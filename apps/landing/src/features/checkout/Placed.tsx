@@ -1,5 +1,6 @@
 "use client";
 import { useEffect } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { Card, Button, Link, PriceTag, Skeleton } from "@jazlah/ui";
 import { Guard } from "@/features/customer/session";
 import { BUTTON, BUTTON_QUIET } from "@/components/catalog/StatePanel";
@@ -23,13 +24,19 @@ export function Placed(props: Props) {
 }
 function Receipt({ lang, id }: Props) {
   const t = checkoutCopy[lang].placed;
+  const queryClient = useQueryClient();
   const { data: o, error, refetch } = useOrder(id);
   useEffect(() => {
-    if (o && !accepted(o))
+    if (!o) return;
+    if (!accepted(o)) {
       location.replace(
         url(lang, "checkout/result/") + "?orderId=" + encodeURIComponent(id),
       );
-  }, [o, lang, id]);
+      return;
+    }
+    void queryClient.invalidateQueries({ queryKey: ["wallet"] });
+    void queryClient.invalidateQueries({ queryKey: ["points"] });
+  }, [o, lang, id, queryClient]);
   if (!isUuid(id) || isNotFound(error)) return <Missing lang={lang} />;
   if (error)
     return (

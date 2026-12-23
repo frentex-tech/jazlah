@@ -39,7 +39,13 @@ function fixture() {
     status: "initiated",
     reads: 0,
     fail: false,
+    failCode: null as string | null,
+    failDetails: undefined as Record<string, unknown> | undefined,
     hold: false,
+    walletFlag: false,
+    loyaltyFlag: false,
+    walletBalance: 0,
+    pointsBalance: 20000,
     keys: [] as string[],
     payments: 0,
     bodies: [] as unknown[],
@@ -83,6 +89,10 @@ const api = createServer(async (req, res) => {
       paused: { isPaused: state.paused },
       codEnabled: true,
       codMaxOrderHalalas: state.blocked ? 50000 : 100000,
+      features: {
+        wallet: state.walletFlag,
+        loyalty: state.loyaltyFlag,
+      },
     });
   if (req.headers.authorization !== "Bearer fixture")
     return send({ code: "UNAUTHORIZED" }, 401);
@@ -144,15 +154,54 @@ const api = createServer(async (req, res) => {
       issues: [],
       canCheckout: true,
     });
-  if (route.startsWith("checkout/payment-methods"))
+  if (route === "points") {
+    if (!state.loyaltyFlag)
+      return send(
+        { code: "FEATURE_DISABLED", details: { feature: "loyalty" } },
+        404,
+      );
     return send({
-      items: (route.includes("?") || state.blocked
-        ? ["card"]
-        : ["cod", "card"]
-      ).map((method) => ({ method, isAvailable: true })),
-      walletBalanceHalalas: 0,
+      balancePoints: state.pointsBalance,
+      balanceValueHalalas: state.pointsBalance,
+      expiringPoints: 0,
+      expiringAt: null,
+      tier: {
+        current: "gold",
+        nextTier: "platinum",
+        pointsToNext: 1000,
+        earnedPoints12m: 4000,
+        nextThreshold: 5000,
+      },
+      pointsPerRiyal: 1,
+      halalasPerPoint: 1,
+      minimumRedeemPoints: 500,
+      maxRedeemPercent: 50,
+      bonusActions: [],
+    });
+  }
+  if (route.startsWith("checkout/payment-methods")) {
+    const baseItems: Array<{
+      method: string;
+      isAvailable: boolean;
+      reason: string | null;
+    }> = (route.includes("?") || state.blocked
+      ? ["card"]
+      : ["cod", "card"]
+    ).map((method) => ({ method, isAvailable: true, reason: null }));
+    if (state.walletFlag && !route.includes("?")) {
+      baseItems.push({
+        method: "wallet",
+        isAvailable: state.walletBalance >= totalHalalas,
+        reason:
+          state.walletBalance >= totalHalalas ? null : "INSUFFICIENT_BALANCE",
+      });
+    }
+    return send({
+      items: baseItems,
+      walletBalanceHalalas: state.walletFlag ? state.walletBalance : 0,
       totalHalalas,
     });
+  }
   const order = {
     id,
     number: "JZ-270111-0012",
@@ -184,11 +233,31 @@ const api = createServer(async (req, res) => {
     else state.payments++;
     while (state.hold && !res.destroyed)
       await new Promise((resolve) => setTimeout(resolve, 30));
+    if (state.failCode) {
+      const code = state.failCode;
+      const details = state.failDetails;
+      state.failCode = null;
+      state.failDetails = undefined;
+      return send(
+        { code, ...(details ? { details } : {}) },
+        code === "POINTS_REDEMPTION_OUT_OF_RANGE" ? 422 : 409,
+      );
+    }
     if (state.fail) return send({ code: "SERVICE_UNAVAILABLE" }, 503);
-    if (body.paymentMethod === "cod") {
+    if (body.paymentMethod === "cod" || body.paymentMethod === "wallet") {
       state.consumed = true;
-      state.status = "cod";
-      return send({ order: { ...order, status: "new" }, payment: null }, 201);
+      state.status = body.paymentMethod === "wallet" ? "captured" : "cod";
+      return send(
+        {
+          order: {
+            ...order,
+            paymentMethod: body.paymentMethod,
+            status: body.paymentMethod === "wallet" ? "confirmed" : "new",
+          },
+          payment: null,
+        },
+        201,
+      );
     }
     return send(
       { order, payment: { nextAction: { redirectUrl: hosted } } },
@@ -446,3 +515,132 @@ for (const lang of ["ar", "en"] as const)
       await shot("failed");
     });
   }
+
+test("checkout with points, partial wallet, new idempotency key on points change, and error recovery", async ({
+  page,
+}) => {
+  f.loyaltyFlag = true;
+  f.walletFlag = true;
+  f.walletBalance = 10000;
+  f.pointsBalance = 20000;
+
+  await login(page);
+  await page.goto("/en/checkout/");
+  await expect(page.getByTestId("checkout-points-box")).toBeVisible();
+
+  await radio(page, day.date).check();
+  await expect(page.getByTestId("checkout-total")).toContainText(
+    sar(97000, "en"),
+  );
+
+  // Turn on points: starts at max (20000 pts = SAR 200.00)
+  const pointsSwitch = page
+    .getByTestId("checkout-points-box")
+    .getByRole("switch");
+  await pointsSwitch.check();
+  await expect(page.getByTestId("checkout-points-discount")).toContainText(
+    sar(20000, "en"),
+  );
+  await expect(page.getByTestId("checkout-total")).toContainText(
+    sar(77000, "en"),
+  );
+
+  // Change points to 10000 pts (SAR 100.00)
+  const pointsField = page
+    .getByTestId("checkout-points-box")
+    .locator('input[type="number"]');
+  await pointsField.fill("10000");
+  await expect(page.getByTestId("checkout-points-discount")).toContainText(
+    sar(10000, "en"),
+  );
+  await expect(page.getByTestId("checkout-total")).toContainText(
+    sar(87000, "en"),
+  );
+
+  // Enable partial wallet (SAR 100.00) + COD
+  await page.getByRole("switch", { name: /Use wallet balance/i }).check();
+  await expect(page.getByTestId("checkout-wallet-paid")).toContainText(
+    sar(10000, "en"),
+  );
+  await expect(page.getByTestId("checkout-remaining")).toContainText(
+    sar(77000, "en"),
+  );
+  await radio(page, "cod").check();
+
+  // First attempt fails with POINTS_INSUFFICIENT -> lowers balance and keeps day/method
+  f.failCode = "POINTS_INSUFFICIENT";
+  f.pointsBalance = 6000;
+  await place(page).click();
+  await expect(
+    page.getByText(checkoutCopy.en.errors.POINTS_INSUFFICIENT),
+  ).toBeVisible();
+  await expect(pointsField).toHaveValue("6000");
+  await expect(radio(page, day.date)).toBeChecked();
+
+  // Second attempt fails with POINTS_REDEMPTION_OUT_OF_RANGE -> clamps to details bounds
+  f.failCode = "POINTS_REDEMPTION_OUT_OF_RANGE";
+  f.failDetails = { minimumPoints: 500, maximumPoints: 4000 };
+  await place(page).click();
+  await expect(
+    page.getByText(checkoutCopy.en.errors.pointsOutOfRange("500", "4000")),
+  ).toBeVisible();
+  await expect(pointsField).toHaveValue("4000");
+
+  // Third attempt succeeds with new idempotency key (pointsToRedeem changed each time)
+  await place(page).click();
+  await expect(page.getByText(checkoutCopy.en.placed.codReview)).toBeVisible();
+  expect(f.keys).toHaveLength(3);
+  expect(new Set(f.keys).size).toBe(3);
+  expect(f.bodies[2]).toEqual({
+    channel: "web",
+    locale: "en",
+    paymentMethod: "cod",
+    walletAmountHalalas: 10000,
+    pointsToRedeem: 4000,
+  });
+});
+
+test("checkout wallet covers full total after points without walletAmountHalalas", async ({
+  page,
+}) => {
+  f.loyaltyFlag = true;
+  f.walletFlag = true;
+  // Pre-points total is 97000, so payment-methods marks wallet INSUFFICIENT_BALANCE,
+  // but after 20000 pts discount, total is 77000 <= 80000 wallet balance.
+  f.walletBalance = 80000;
+  f.pointsBalance = 20000;
+
+  await login(page);
+  await page.goto("/en/checkout/");
+  await radio(page, day.date).check();
+
+  const walletRadio = radio(page, "wallet");
+  await expect(walletRadio).toBeDisabled();
+
+  await page.getByTestId("checkout-points-box").getByRole("switch").check();
+  await expect(walletRadio).toBeEnabled();
+  await walletRadio.check();
+  await place(page).click();
+
+  await expect(page.getByText(checkoutCopy.en.placed.confirmed)).toBeVisible();
+  expect(f.bodies[0]).toEqual({
+    channel: "web",
+    locale: "en",
+    paymentMethod: "wallet",
+    pointsToRedeem: 20000,
+  });
+});
+
+test("checkout hides points and wallet when feature flags are off", async ({
+  page,
+}) => {
+  f.loyaltyFlag = false;
+  f.walletFlag = false;
+  f.walletBalance = 50000;
+
+  await login(page);
+  await page.goto("/en/checkout/");
+  await expect(radio(page, day.date)).toBeVisible();
+  await expect(page.getByTestId("checkout-points-box")).toHaveCount(0);
+  await expect(radio(page, "wallet")).toHaveCount(0);
+});
