@@ -1,6 +1,15 @@
 import type { BadgeTone, TimelineStep } from "@jazlah/ui";
-import { ordersCopy, type OrderStatusKey } from "@/content/orders";
+import { sar } from "@jazlah/ui/format";
+import type { components } from "@jazlah/api-client";
+import {
+  ordersCopy,
+  type OrderStatusKey,
+  type RefundDestinationKey,
+  type RefundStatusKey,
+} from "@/content/orders";
 import type { Locale } from "@/site";
+
+type ApiTimelineEntry = components["schemas"]["OrderTimelineEntryResponseDto"];
 
 export const FINAL_ORDER_STATUSES: ReadonlySet<OrderStatusKey> = new Set([
   "delivered",
@@ -13,6 +22,11 @@ export const ERROR_ORDER_STATUSES: ReadonlySet<OrderStatusKey> = new Set([
   "cancelled",
   "delivery_failed",
   "returned",
+]);
+
+const ERROR_TIMELINE_KINDS: ReadonlySet<string> = new Set([
+  "payment_failed",
+  "complaint_rejected",
 ]);
 
 export function isFinalOrderStatus(status: string): boolean {
@@ -65,6 +79,32 @@ export function statusLabel(lang: Locale, status: string): string {
   return map[status] ?? status;
 }
 
+export function refundStatusBadgeTone(status: string): BadgeTone {
+  switch (status as RefundStatusKey) {
+    case "pending":
+      return "warning";
+    case "succeeded":
+      return "success";
+    case "failed":
+      return "danger";
+    default:
+      return "neutral";
+  }
+}
+
+export function refundStatusLabel(lang: Locale, status: string): string {
+  const map = ordersCopy[lang].refunds.statuses as Record<string, string>;
+  return map[status] ?? status;
+}
+
+export function refundDestinationLabel(
+  lang: Locale,
+  destination: string,
+): string {
+  const map = ordersCopy[lang].refunds.destinations as Record<string, string>;
+  return map[destination as RefundDestinationKey] ?? destination;
+}
+
 export function formatRiyadhTimestamp(lang: Locale, iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
@@ -73,6 +113,40 @@ export function formatRiyadhTimestamp(lang: Locale, iso: string): string {
     dateStyle: "medium",
     timeStyle: "short",
   }).format(date);
+}
+
+export function buildApiOrderTimeline(
+  lang: Locale,
+  entries: readonly ApiTimelineEntry[],
+  orderStatus: string,
+): { steps: TimelineStep[]; current: number } {
+  const sorted = [...entries].sort(
+    (a, b) => new Date(a.at).getTime() - new Date(b.at).getTime(),
+  );
+  const steps: TimelineStep[] = sorted.map((entry, idx) => {
+    const baseLabel = lang === "ar" ? entry.labelAr : entry.labelEn;
+    const title =
+      entry.amountHalalas !== null && entry.amountHalalas > 0
+        ? `${baseLabel} · ${sar(entry.amountHalalas, lang)}`
+        : baseLabel;
+    const isLast = idx === sorted.length - 1;
+    const isError =
+      ERROR_TIMELINE_KINDS.has(entry.kind) ||
+      (isLast &&
+        entry.kind === "status_changed" &&
+        ERROR_ORDER_STATUSES.has(orderStatus as OrderStatusKey));
+    const state: TimelineStep["state"] = isError
+      ? "error"
+      : isLast && !isFinalOrderStatus(orderStatus)
+        ? "current"
+        : "done";
+    return {
+      title,
+      time: formatRiyadhTimestamp(lang, entry.at),
+      state,
+    };
+  });
+  return { steps, current: Math.max(0, steps.length - 1) };
 }
 
 export function buildOrderTimeline(

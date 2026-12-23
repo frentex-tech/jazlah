@@ -1,20 +1,23 @@
 "use client";
-import { useEffect, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button, Card, ErrorState, Link, Skeleton } from "@jazlah/ui";
 import { WarningCircleIcon } from "@jazlah/icons";
-import { useBff } from "@/client";
+import { BffError, useBff } from "@/client";
 import { Guard } from "@/features/customer/session";
 import { BUTTON_QUIET } from "@/components/catalog/StatePanel";
 import { isNotFound, isUuid, type Order } from "@/features/checkout/helpers";
-import { ordersCopy } from "@/content/orders";
+import { OrderRatingCard } from "@/features/ratings/OrderRatingCard";
+import { useFeature } from "@/features/settings/useFeatures";
 import { SupportContacts } from "@/features/settings/SupportContacts";
+import { ordersCopy } from "@/content/orders";
 import { CONTACT_EMAIL, url, type Locale } from "@/site";
 import { orderPollInterval } from "./status";
 import { OrderHeaderCard } from "./OrderHeaderCard";
 import { OrderRetryPaymentCard } from "./OrderRetryPaymentCard";
 import { OrderTimelineCard } from "./OrderTimelineCard";
 import { OrderDeliveryCard } from "./OrderDeliveryCard";
+import { OrderFreshnessCard } from "./OrderFreshnessCard";
 import { OrderItemsCard } from "./OrderItemsCard";
 import { OrderSummaryCard } from "./OrderSummaryCard";
 import { OrderPaymentCard } from "./OrderPaymentCard";
@@ -41,9 +44,16 @@ function useTabVisible() {
 
 function OrderDetailContent({ lang, id }: { lang: Locale; id: string }) {
   const request = useBff();
+  const queryClient = useQueryClient();
   const visible = useTabVisible();
   const t = ordersCopy[lang];
   const [cancelOpen, setCancelOpen] = useState(false);
+  const [cancelNotAllowed, setCancelNotAllowed] = useState(false);
+  const lastMediaReloadAt = useRef(0);
+
+  const cancellationOn = useFeature("cancellation") === true;
+  const complaintsOn = useFeature("complaints") === true;
+  const ratingsOn = useFeature("ratings") === true;
 
   const query = useQuery<Order>({
     queryKey: ["order", id],
@@ -54,6 +64,17 @@ function OrderDetailContent({ lang, id }: { lang: Locale; id: string }) {
     queryFn: ({ signal }) =>
       request("/v1/customer/orders/{id}", "get", { id, signal }),
   });
+
+  const handleCancelNotAllowed = useCallback(() => {
+    setCancelNotAllowed(true);
+    void queryClient.invalidateQueries({ queryKey: ["order", id] });
+  }, [queryClient, id]);
+
+  const handleFreshnessMediaError = useCallback(() => {
+    if (query.dataUpdatedAt === lastMediaReloadAt.current) return;
+    lastMediaReloadAt.current = query.dataUpdatedAt;
+    void query.refetch();
+  }, [query]);
 
   if (!isUuid(id) || isNotFound(query.error)) {
     return (
@@ -74,13 +95,18 @@ function OrderDetailContent({ lang, id }: { lang: Locale; id: string }) {
   }
 
   if (query.isError) {
+    const errDesc =
+      query.error instanceof BffError &&
+      (query.error.status === 429 || query.error.code === "RATE_LIMITED")
+        ? t.error.rateLimited(query.error.retryAfter || "60")
+        : t.error.description;
     return (
       <Card>
         <ErrorState
           heading="h2"
           icon={<WarningCircleIcon size={40} />}
           title={t.error.title}
-          description={t.error.description}
+          description={errDesc}
           action={
             <Button
               className={BUTTON_QUIET}
@@ -96,7 +122,7 @@ function OrderDetailContent({ lang, id }: { lang: Locale; id: string }) {
 
   if (query.isPending || !query.data) {
     return (
-      <div className="grid gap-s16">
+      <div className="grid gap-s16" aria-busy="true">
         <Skeleton />
         <Skeleton />
         <Skeleton />
@@ -116,6 +142,10 @@ function OrderDetailContent({ lang, id }: { lang: Locale; id: string }) {
       order.payment.status === "initiated" ||
       order.payment.status === "failed" ||
       order.payment.status === "cancelled");
+  const isReceived =
+    order.status === "delivered" || order.status === "collected";
+  const showComplain = complaintsOn && order.canComplain;
+  const showCancel = cancellationOn && order.canCancel;
 
   return (
     <div className="grid gap-s16">
@@ -123,9 +153,46 @@ function OrderDetailContent({ lang, id }: { lang: Locale; id: string }) {
 
       {canRetryPayment && <OrderRetryPaymentCard lang={lang} order={order} />}
 
+      {ratingsOn && isReceived && <OrderRatingCard lang={lang} order={order} />}
+
+      {(isReceived || showComplain) && (
+        <Card>
+          <div className="flex flex-wrap items-center gap-s12">
+            {isReceived && (
+              <Link
+                className={BUTTON_QUIET}
+                href={
+                  url(lang, "stories/new/") +
+                  "?order=" +
+                  encodeURIComponent(order.id)
+                }
+              >
+                {t.actions.shareStory}
+              </Link>
+            )}
+            {showComplain && (
+              <Link
+                className={BUTTON_QUIET}
+                href={url(lang, `orders/${order.id}/complaint/`)}
+              >
+                {t.actions.reportProblem}
+              </Link>
+            )}
+          </div>
+        </Card>
+      )}
+
       <OrderTimelineCard lang={lang} order={order} />
 
       <OrderDeliveryCard lang={lang} order={order} />
+
+      {order.freshness && (
+        <OrderFreshnessCard
+          lang={lang}
+          freshness={order.freshness}
+          onMediaError={handleFreshnessMediaError}
+        />
+      )}
 
       <OrderItemsCard lang={lang} order={order} />
 
@@ -134,6 +201,8 @@ function OrderDetailContent({ lang, id }: { lang: Locale; id: string }) {
         <OrderPaymentCard
           lang={lang}
           order={order}
+          canCancel={showCancel}
+          cancelNotAllowed={cancelNotAllowed}
           onOpenCancel={() => setCancelOpen(true)}
         />
       </div>
@@ -146,11 +215,12 @@ function OrderDetailContent({ lang, id }: { lang: Locale; id: string }) {
         <SupportContacts lang={lang} variant="inline" />
       </p>
 
-      {cancelOpen && (
+      {cancelOpen && cancellationOn && (
         <CancelOrderDialog
           lang={lang}
           order={order}
           onDismiss={() => setCancelOpen(false)}
+          onCancelNotAllowed={handleCancelNotAllowed}
         />
       )}
     </div>

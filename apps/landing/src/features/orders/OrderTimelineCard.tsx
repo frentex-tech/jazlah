@@ -3,7 +3,7 @@ import { Card, StatusTimeline } from "@jazlah/ui";
 import type { Order } from "@/features/checkout/helpers";
 import { ordersCopy } from "@/content/orders";
 import type { Locale } from "@/site";
-import { buildOrderTimeline } from "./status";
+import { buildApiOrderTimeline, buildOrderTimeline } from "./status";
 
 export function OrderTimelineCard({
   lang,
@@ -13,11 +13,14 @@ export function OrderTimelineCard({
   order: Order;
 }) {
   const t = ordersCopy[lang];
-  const timeline = buildOrderTimeline(lang, {
-    status: order.status,
-    fulfilment: order.fulfilment,
-    history: order.history,
-  });
+  const timeline =
+    order.timeline && order.timeline.length > 0
+      ? buildApiOrderTimeline(lang, order.timeline, order.status)
+      : buildOrderTimeline(lang, {
+          status: order.status,
+          fulfilment: order.fulfilment,
+          history: order.history,
+        });
 
   return (
     <Card>

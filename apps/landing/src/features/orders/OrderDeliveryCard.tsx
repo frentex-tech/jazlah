@@ -1,6 +1,8 @@
 "use client";
-import { Card } from "@jazlah/ui";
+import { Card, Link } from "@jazlah/ui";
+import { PhoneIcon } from "@jazlah/icons";
 import { text } from "@/catalog";
+import { BUTTON_QUIET } from "@/components/catalog/StatePanel";
 import {
   formatDay,
   formatWindow,
@@ -61,6 +63,21 @@ export function OrderDeliveryCard({
           )}
         </div>
       </div>
+      {order.courier && (
+        <div className="mt-s12 flex flex-wrap items-center justify-between gap-s12 border-t border-border pt-s12">
+          <div className="min-w-0">
+            <p className="text-web-xs text-ink-2">{t.courierLabel}</p>
+            <p className="mt-s4 font-semibold text-ink">{order.courier.name}</p>
+          </div>
+          <Link
+            className={`${BUTTON_QUIET} inline-flex items-center gap-s8`}
+            href={`tel:${order.courier.phone.replace(/\s+/g, "")}`}
+          >
+            <PhoneIcon aria-hidden="true" size={18} />
+            <span>{t.callCourier}</span>
+          </Link>
+        </div>
+      )}
       {order.notes && (
         <p className="mt-s12 border-t border-border pt-s12 text-web-sm text-ink-2">
           {t.notesLabel}: {order.notes}
