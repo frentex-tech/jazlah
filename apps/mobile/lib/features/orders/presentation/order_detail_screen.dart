@@ -321,6 +321,12 @@ class _Body extends ConsumerWidget {
                       : l10n.orderLinePickup(o.vendorName.of(lang), dayLabel, window.$1, window.$2, place)),
             style: JText.bodyM.copyWith(color: JColors.ink2),
           ),
+          // An Adha order shows its cancel deadline while it can still be cancelled (adha.md §4.6).
+          if (detail.adha case final adha? when detail.canCancel)
+            Text(
+              l10n.adhaCancelUntil(orderTimestamp(l10n, adha.cancelUntil)),
+              style: JText.bodyM.copyWith(color: JColors.ink2),
+            ),
         ],
       ),
       TrackingCard(detail: detail),

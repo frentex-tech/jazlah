@@ -6,6 +6,8 @@ export function bannerSnapshot(row: BannerRow): AuditSnapshot {
   return {
     imageArId: row.imageArId,
     imageEnId: row.imageEnId,
+    phoneImageArId: row.phoneImageArId,
+    phoneImageEnId: row.phoneImageEnId,
     link:
       row.linkKind === null
         ? null

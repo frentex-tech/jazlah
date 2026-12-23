@@ -1,6 +1,7 @@
 import 'package:jazla_api/jazla_api.dart';
 
 import 'package:jazlah/core/errors/api_error.dart';
+import 'package:jazlah/features/adha/domain/adha.dart';
 import 'package:jazlah/features/cart/data/api_cart_repository.dart';
 import 'package:jazlah/features/cart/domain/cart.dart';
 import 'package:jazlah/features/checkout/data/checkout_repository.dart';
@@ -41,6 +42,20 @@ class ApiCheckoutRepository implements CheckoutRepository {
           available: d.isAvailable,
           reason: d.reason?.value,
           window: d.window == null ? null : TimeWindow(d.window!.start, d.window!.end),
+          // A season day of an Adha cart (adha.md §4.3); null on ordinary days.
+          label: d.label == null ? null : text(d.label!),
+          hijriDay: d.hijriDay,
+          slots: [
+            for (final s in d.slots ?? const <CheckoutSlotResponseDto>[])
+              AdhaSlot(
+                id: s.id,
+                start: s.start,
+                end: s.end,
+                capacity: s.capacity,
+                remaining: s.remaining,
+                isAvailable: s.isAvailable,
+              ),
+          ],
         ),
     ];
   });
@@ -53,6 +68,8 @@ class ApiCheckoutRepository implements CheckoutRepository {
           method: _method(choice.method),
           addressId: choice.addressId,
           date: choice.date,
+          // Required for an Adha cart, refused for an ordinary one (§4.4): the choice has one only for Adha.
+          slotId: choice.slotId,
         ),
       )).data!,
     ),

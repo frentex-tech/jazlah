@@ -32,6 +32,30 @@ export class CreateBannerDto {
   imageEnId!: string;
 
   @ApiPropertyOptional({
+    type: String,
+    format: 'uuid',
+    nullable: true,
+    example: '0b9e6a1d-0000-4000-8000-000000000003',
+    description:
+      'The Arabic image for phones, 1080×810 (4:3): a confirmed `cms.image` upload. Null or left out: phones show `imageArId`.',
+  })
+  @IsOptional()
+  @IsUUID()
+  phoneImageArId?: string | null;
+
+  @ApiPropertyOptional({
+    type: String,
+    format: 'uuid',
+    nullable: true,
+    example: '0b9e6a1d-0000-4000-8000-000000000004',
+    description:
+      'The English image for phones, 1080×810 (4:3): a confirmed `cms.image` upload. Null or left out: phones show `imageEnId`.',
+  })
+  @IsOptional()
+  @IsUUID()
+  phoneImageEnId?: string | null;
+
+  @ApiPropertyOptional({
     type: CmsLinkDto,
     nullable: true,
     description: 'What it opens; left out or null: nothing.',

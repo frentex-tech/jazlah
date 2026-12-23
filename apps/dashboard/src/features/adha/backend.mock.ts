@@ -1,5 +1,5 @@
 // The in-process mock of backend.ts (DASHBOARD_API_MOCK=1): loaded only through lib/mock-backends.ts. The JSON below is
-// docs/contracts/v11-part3/adha.md's, verbatim. There is no season until the first PUT (GET answers NOT_FOUND, §2.1);
+// docs/contracts/v11-part3/adha.md's (its elided ids written out as uuids). There is no season until the first PUT (GET answers NOT_FOUND, §2.1);
 // the board answers §5.1's example once a season exists. While the `adha` flag is off (every flag starts off) every
 // route answers 404 FEATURE_DISABLED (§1). An admin access token ending in «-limited» is answered PERMISSION_DENIED.
 import type { ApiResult } from '@/lib/auth/panel-session';
@@ -8,11 +8,11 @@ import { riyadhToday } from '@/lib/date';
 import { mockFlags } from '../flags/backend.mock';
 import type { AdhaBackend } from './backend';
 import { seasonIssues } from './rules.mock';
-import type { Season } from './types';
+import type { Board, DayExport, Season } from './types';
 
 // ——— The contract's JSON (§5.1, §5.2) ———
 
-const BOARD = {
+const BOARD: Board = {
   "hijriYear": 1448,
   "phase": "direct",
   "thresholds": { "almostFullPercent": 80 },
@@ -28,29 +28,25 @@ const BOARD = {
           "id": "a1b2c3d4-0000-4000-8000-000000000001", "start": "07:00", "end": "11:00",
           "booked": 60, "capacity": 60, "percent": 100, "status": "full",
           "byMeatType": [
-            { "meatTypeId": "11111111-…", "name": { "ar": "نعيمي", "en": "Naeemi" }, "count": 52 },
-            { "meatTypeId": "22222222-…", "name": { "ar": "حاشي", "en": "Young camel" }, "count": 8 }
+            { "meatTypeId": "11111111-1111-4111-8111-111111111111", "name": { "ar": "نعيمي", "en": "Naeemi" }, "count": 52 },
+            { "meatTypeId": "22222222-2222-4222-8222-222222222222", "name": { "ar": "حاشي", "en": "Young camel" }, "count": 8 }
           ]
         },
         {
           "id": "a1b2c3d4-0000-4000-8000-000000000002", "start": "13:00", "end": "17:00",
           "booked": 28, "capacity": 40, "percent": 70, "status": "available",
-          "byMeatType": [{ "meatTypeId": "11111111-…", "name": { "ar": "نعيمي", "en": "Naeemi" }, "count": 28 }]
+          "byMeatType": [{ "meatTypeId": "11111111-1111-4111-8111-111111111111", "name": { "ar": "نعيمي", "en": "Naeemi" }, "count": 28 }]
         }
       ],
       "vendors": [
-        { "vendorId": "7e1f…", "name": "ملحمة الريان", "booked": 38, "capacity": 50, "percent": 76, "status": "available" },
-        { "vendorId": "8a2b…", "name": "جزلة", "booked": 50, "capacity": 50, "percent": 100, "status": "full" }
+        { "vendorId": "7e1f2a3b-4c5d-4e6f-8a9b-0c1d2e3f4a5b", "name": "ملحمة الريان", "booked": 38, "capacity": 50, "percent": 76, "status": "available" },
+        { "vendorId": "8a2b3c4d-5e6f-4a7b-9c8d-1e2f3a4b5c6d", "name": "جزلة", "booked": 50, "capacity": 50, "percent": 100, "status": "full" }
       ]
     }
   ]
 };
 
-const EXPORT = { "fileName": "jazlah-adha-2027-05-16.csv", "content": "…" };
-
-// shortcut: board/export types inferred from the contract JSON until #131 adds them; then use Schemas[...] and regenerate.
-export type BoardJson = typeof BOARD;
-export type ExportJson = typeof EXPORT;
+const EXPORT: DayExport = { "fileName": "jazlah-adha-2027-05-16.csv", "content": "…" };
 
 /** §2.1's cuts: every active cutting style the picker offers. */
 const CUTS = [
