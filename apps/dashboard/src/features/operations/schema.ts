@@ -47,7 +47,6 @@ export const PageSchema = z.object({
     confirmation: z.enum(['auto', 'review']),
   }),
   complaintWindowHours: int(1, 720),
-  cookingAssignLeadMinutes: int(60, 2880),
   // Saved as E.164; null hides the number in the apps.
   support: z.object({ whatsapp: z.string().regex(/^\+9665\d{8}$/).nullable(), phone: z.string().regex(/^\+9665\d{8}$/).nullable() }),
 }) satisfies z.ZodType<OperationsPage, unknown>;

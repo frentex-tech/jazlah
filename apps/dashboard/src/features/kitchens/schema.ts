@@ -26,7 +26,7 @@ export type ProductCooking = Schemas['ProductCookingResponseDto'];
 export type CookOption = Schemas['ProductCookOptionResponseDto'];
 export type ProductCookingBody = Schemas['ReplaceProductCookingDto'];
 /** A product's order type (ProductResponseDto; narrower than the order's OrderType). */
-export type OrderType = Schemas['ProductResponseDto']['orderType'];
+export type OrderType = NonNullable<Schemas['ProductResponseDto']['orderType']>;
 
 export const KITCHEN_STATUSES = ['active', 'paused'] as const satisfies readonly KitchenStatus[];
 

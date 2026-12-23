@@ -32,7 +32,6 @@ function seed(): OperationsSettings {
     complaintWindowHours: 48,
     cookingAssignLeadMinutes: 420,
     support: { whatsapp: null, phone: null },
-    cookingAssignLeadMinutes: 420, // KIT-DSH-1: kitchens contract §7, the API's default
     updatedAt: new Date().toISOString(),
   };
 }
