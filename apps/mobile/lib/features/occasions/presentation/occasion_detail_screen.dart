@@ -31,6 +31,9 @@ class OccasionDetailScreen extends ConsumerStatefulWidget {
 
   final String id;
 
+  /// How often the detail is read after the hosted page, until the part leaves `pending` (as charity does).
+  static const pollEvery = Duration(seconds: 2);
+
   @override
   ConsumerState<OccasionDetailScreen> createState() => _OccasionDetailScreenState();
 }
@@ -40,7 +43,9 @@ class _OccasionDetailScreenState extends ConsumerState<OccasionDetailScreen> {
   OccasionAction? _busy;
   String? _method;
 
-  /// The pay attempt's key, kept for a retry of the same part and method while the answer may have been lost.
+  /// The pay attempt's key, kept for a retry of the same part and method while the answer may have been lost or
+  /// the attempt is still `pending` (a cancelled hosted page): the retry replays the same session, never
+  /// PAYMENT_IN_PROGRESS.
   String? _payKey;
   (OccasionPaymentPartKind, String)? _payFor;
 
@@ -71,24 +76,47 @@ class _OccasionDetailScreenState extends ConsumerState<OccasionDetailScreen> {
     showJToast(context, message: message, kind: JToastKind.error);
   }
 
-  Future<void> _pay(OccasionAction a, OccasionPaymentPartKind part, int amount, String method) => _act(a, (repo) async {
+  Future<void> _pay(OccasionAction a, OccasionPaymentPartKind part, String method) => _act(a, (repo) async {
     if (_payFor != (part, method)) {
       _payFor = (part, method);
       _payKey = newIdempotencyKey();
     }
     try {
-      final r = await repo.pay(widget.id, part: part, method: method, idempotencyKey: _payKey);
-      _payFor = null;
+      final r = await repo.pay(
+        widget.id,
+        part: part,
+        method: method,
+        idempotencyKey: _payKey,
+        locale: Localizations.localeOf(context).languageCode,
+      );
+      var d = r.occasion;
       if (r.next case final next? when mounted) {
-        // The page says nothing of the outcome: the re-read detail does.
+        // The page says nothing of the outcome (finished or cancelled): the re-read detail does.
         await ref.read(paymentGatewayProvider).startPayment(context, next);
+        d = await _settled(repo, d);
       }
+      if (!d.payPending) _payFor = null;
     } on Object catch (e) {
       final code = ApiError.from(e).code;
       if (code != ApiError.network && code != ApiError.unknown) _payFor = null;
       rethrow;
     }
   });
+
+  /// Reads the detail until no part is `pending`, for about a minute; the last read otherwise.
+  Future<OccasionDetail> _settled(OccasionsRepository repo, OccasionDetail started) async {
+    var d = started;
+    for (var i = 0; i < 30 && d.payPending && mounted; i++) {
+      if (i > 0) await Future<void>.delayed(OccasionDetailScreen.pollEvery);
+      try {
+        d = await repo.detail(widget.id);
+      } on Object {
+        // Still pending as far as we know: the key stays, the screen's re-read shows how it ends.
+        return d;
+      }
+    }
+    return d;
+  }
 
   Future<void> _requestChange() async {
     final note = await showJBottomSheet<String>(
@@ -180,17 +208,22 @@ class _OccasionDetailScreenState extends ConsumerState<OccasionDetailScreen> {
         (OccasionAction.payBalance, OccasionPaymentPartKind.balance, d.balanceHalalas!),
     ];
 
-    Widget button(OccasionAction a, String label, VoidCallback f, [JButtonVariant v = JButtonVariant.primary]) =>
-        Padding(
-          padding: const EdgeInsets.only(top: JSpace.s8),
-          child: JButton(
-            label: label,
-            expand: true,
-            variant: v,
-            loading: _busy == a,
-            onPressed: _busy == null ? f : null,
-          ),
-        );
+    Widget button(
+      OccasionAction a,
+      String label,
+      VoidCallback f, {
+      JButtonVariant v = JButtonVariant.primary,
+      bool enabled = true,
+    }) => Padding(
+      padding: const EdgeInsets.only(top: JSpace.s8),
+      child: JButton(
+        label: label,
+        expand: true,
+        variant: v,
+        loading: _busy == a,
+        onPressed: _busy == null && enabled ? f : null,
+      ),
+    );
 
     return [
       _HeaderCard(d: d),
@@ -199,6 +232,17 @@ class _OccasionDetailScreenState extends ConsumerState<OccasionDetailScreen> {
       if (d.status == OccasionStatus.expired) ...[
         gap,
         OccasionNote(title: l10n.occExpiredBannerTitle, body: l10n.occExpiredBannerBody),
+      ],
+      if (d.status == OccasionStatus.cancelled) ...[
+        gap,
+        OccasionNote(
+          title: switch (d.cancelledBy) {
+            'customer' => l10n.occCancelledByCustomer,
+            'admin' => l10n.occCancelledByAdmin,
+            _ => l10n.occCancelledBySystem,
+          },
+          body: d.cancelReason,
+        ),
       ],
       // Before acceptance the split (Figma Quote); from then on the parts with their pills (Figma Payment).
       if (beforeAccept) ...[
@@ -233,22 +277,24 @@ class _OccasionDetailScreenState extends ConsumerState<OccasionDetailScreen> {
               OccasionPaymentPartKind.full => l10n.occPayFull(formatHalalas(amount)),
               OccasionPaymentPartKind.balance => l10n.occPayBalance(formatHalalas(amount)),
             },
-            () => unawaited(_pay(a, part, amount, method)),
-            a == OccasionAction.payFull ? JButtonVariant.secondary : JButtonVariant.primary,
+            () => unawaited(_pay(a, part, method)),
+            v: a == OccasionAction.payFull ? JButtonVariant.secondary : JButtonVariant.primary,
+            // An open attempt (its part shows «قيد الدفع»): nothing new until it ends.
+            enabled: !d.payPending,
           ),
       if (d.can(OccasionAction.chooseCodBalance))
         button(
           OccasionAction.chooseCodBalance,
           l10n.occCodBalance,
           () => unawaited(_act(OccasionAction.chooseCodBalance, (repo) => repo.balanceCod(widget.id))),
-          JButtonVariant.secondary,
+          v: JButtonVariant.secondary,
         ),
       if (d.can(OccasionAction.requestChange))
         button(
           OccasionAction.requestChange,
           d.status == OccasionStatus.expired ? l10n.occRequestNewQuote : l10n.occRequestChange,
           () => unawaited(_requestChange()),
-          d.status == OccasionStatus.expired ? JButtonVariant.primary : JButtonVariant.secondary,
+          v: d.status == OccasionStatus.expired ? JButtonVariant.primary : JButtonVariant.secondary,
         ),
       if (d.orderId case final orderId?)
         Padding(
@@ -265,7 +311,7 @@ class _OccasionDetailScreenState extends ConsumerState<OccasionDetailScreen> {
           OccasionAction.cancel,
           l10n.occCancel,
           () => unawaited(_cancel(d.refundOnCancelHalalas ?? 0, wallet: wallet)),
-          JButtonVariant.ghost,
+          v: JButtonVariant.ghost,
         ),
       if (d.timeline.isNotEmpty) ...[
         gap,
@@ -321,9 +367,10 @@ class _HeaderCard extends StatelessWidget {
     final muted = JText.bodyM.copyWith(color: JColors.ink2);
     final start = clock12(l10n, d.window.start);
     final end = clock12(l10n, d.window.end);
-    final where = d.pickupPoint != null
-        ? '${l10n.occPickupPoint}: ${d.pickupPoint!.name}، ${d.pickupPoint!.address}'
-        : d.address?.text;
+    final where = switch (d.pickupPoint) {
+      final p? => l10n.occPickupAt(p.name.of(lang), p.address.of(lang)),
+      null => d.address?.text,
+    };
     return CartCard(
       gap: JSpace.s8,
       padding: JSpace.s16,
@@ -374,13 +421,7 @@ class _AwaitingCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final reason = switch (d.reviewReason) {
-      OccasionReviewReason.carcasses => l10n.occReviewCarcasses,
-      OccasionReviewReason.amount => l10n.occReviewAmount,
-      OccasionReviewReason.notes => l10n.occReviewNotes,
-      OccasionReviewReason.changeRequest => l10n.occReviewChange,
-      _ => null,
-    };
+    final reason = occasionReviewText(l10n, d.reviewReason);
     return CartCard(
       gap: JSpace.s8,
       padding: JSpace.s16,
@@ -508,6 +549,27 @@ class _PartsCard extends StatelessWidget {
             ],
           ),
         OccasionKv(l10n.occTotal, l10n.productPrice(formatHalalas(d.totalHalalas)), bold: true),
+        if (d.refunds.isNotEmpty) ...[
+          Text(l10n.occRefunds, style: JText.labelM),
+          for (final r in d.refunds)
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  r.destination == 'wallet' ? l10n.occRefundWallet : l10n.occRefundCard,
+                  style: JText.bodyM.copyWith(color: JColors.ink2),
+                ),
+                Text(
+                  l10n.occRefundRow(formatHalalas(r.amountHalalas), switch (r.status) {
+                    'succeeded' => l10n.occRefundSucceeded,
+                    'failed' => l10n.occRefundFailed,
+                    _ => l10n.occRefundPending,
+                  }),
+                  style: JText.labelM,
+                ),
+              ],
+            ),
+        ],
         if (d.balanceDueAt case final due? when balance?.status == OccasionPartStatus.due)
           Text(l10n.occBalanceDueBy(orderTimestamp(l10n, due)), style: JText.labelM.copyWith(color: JColors.warning)),
         if (balance?.status == OccasionPartStatus.locked && d.status != OccasionStatus.cancelled)

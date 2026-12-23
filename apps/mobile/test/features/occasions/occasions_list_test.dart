@@ -27,7 +27,7 @@ void main() {
 
     await tester.tap(find.text('طلب OC-1042'));
     await tester.pumpAndSettle();
-    expect(find.text('route:/occasions/oc-1043'), findsOneWidget);
+    expect(find.text('route:/occasions/oc-1042'), findsOneWidget);
   });
 
   testWidgets('empty: says so and offers a new request', (tester) async {

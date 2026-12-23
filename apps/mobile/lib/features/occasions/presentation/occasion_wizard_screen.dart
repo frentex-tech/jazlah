@@ -66,6 +66,9 @@ class _OccasionWizardScreenState extends ConsumerState<OccasionWizardScreen> {
   String? _invalidMessage;
 
   OccasionEstimate? _estimate;
+
+  /// A request for the current body is on its way: the card shows it loading, never the old total.
+  bool _estimating = false;
   String? _estimateBody;
   int _estimateSeq = 0;
   Timer? _debounce;
@@ -137,17 +140,23 @@ class _OccasionWizardScreenState extends ConsumerState<OccasionWizardScreen> {
     _estimateBody = body;
     _debounce?.cancel();
     final seq = ++_estimateSeq;
-    if (input == null) {
-      setState(() => _estimate = null);
-      return;
-    }
+    setState(() {
+      _estimate = null;
+      _estimating = input != null;
+    });
+    if (input == null) return;
     _debounce = Timer(const Duration(milliseconds: 300), () async {
+      OccasionEstimate? e;
       try {
-        final e = await ref.read(occasionsRepositoryProvider).estimate(input);
-        if (mounted && seq == _estimateSeq) setState(() => _estimate = e);
+        e = await ref.read(occasionsRepositoryProvider).estimate(input);
       } on Object {
         // No card: the POST answers with the reason.
-        if (mounted && seq == _estimateSeq) setState(() => _estimate = null);
+      }
+      if (mounted && seq == _estimateSeq) {
+        setState(() {
+          _estimate = e;
+          _estimating = false;
+        });
       }
     });
   }
@@ -557,7 +566,11 @@ class _OccasionWizardScreenState extends ConsumerState<OccasionWizardScreen> {
                 ),
               ),
         ] else if (a?.pickupPoint case final point?)
-          OccasionInfoCard(icon: JIcons.storefront, title: point.name, body: point.address),
+          OccasionInfoCard(
+            icon: JIcons.storefront,
+            title: point.name.of(context.lang),
+            body: point.address.of(context.lang),
+          ),
         if (av != null)
           ...switch (av) {
             AsyncValue(:final error?) when !av.isLoading => [
@@ -612,7 +625,7 @@ class _OccasionWizardScreenState extends ConsumerState<OccasionWizardScreen> {
           inputFormatters: [LengthLimitingTextInputFormatter(300)],
           onChanged: (_) => _set(() {}),
         ),
-        if (_estimate case final e?) OccasionEstimateCard(estimate: e),
+        if (_estimate != null || _estimating) OccasionEstimateCard(estimate: _estimate),
       ],
       submit,
     );

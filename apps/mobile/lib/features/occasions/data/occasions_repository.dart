@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:jazlah/core/errors/api_error.dart';
 import 'package:jazlah/features/catalog/domain/catalog.dart';
 import 'package:jazlah/features/checkout/data/order_repository.dart' show newIdempotencyKey;
@@ -46,12 +48,15 @@ abstract interface class OccasionsRepository {
   /// POST …/:id/cancel. [refundTo] is `card` (the default) or `wallet`; it matters only after a payment.
   Future<OccasionDetail> cancel(String id, {String? refundTo, String? reason});
 
-  /// POST …/:id/pay {part, method}. Re-read [detail] after the hosted page returns.
+  /// POST …/:id/pay {part, method, channel, locale}. Re-read [detail] after the hosted page returns.
+  /// PAYMENT_IN_PROGRESS while another attempt is open; the same [idempotencyKey] replays the open one.
   Future<OccasionPayResult> pay(
     String id, {
     required OccasionPaymentPartKind part,
     String method = PaymentMethodCode.mada,
     String? idempotencyKey,
+    String? locale,
+    String channel = 'app',
   });
 
   /// POST …/:id/balance-cod: the balance in cash at delivery or pickup, and the request `scheduled`.
@@ -97,6 +102,8 @@ class ApiOccasionsRepository implements OccasionsRepository {
     required OccasionPaymentPartKind part,
     String method = PaymentMethodCode.mada,
     String? idempotencyKey,
+    String? locale,
+    String channel = 'app',
   }) => throw UnimplementedError();
 
   @override
@@ -169,8 +176,9 @@ ProductDetail occasionProductFromJson(Json d) {
   );
 }
 
-/// Round half up of a / b, for positive integers (VAT and the deposit, §4).
-int _halfUp(int a, int b) => (2 * a + b) ~/ (2 * b);
+/// Round half up of a / b, for positive integers (VAT and the deposit, §4). Mirrors the API's round half up; used
+/// only by the mock.
+int halfUp(int a, int b) => (2 * a + b) ~/ (2 * b);
 
 /// The Riyadh day (UTC+3, no DST) of [utc] plus [days], `yyyy-MM-dd`.
 String _riyadhDay(DateTime utc, [int days = 0]) =>
@@ -211,23 +219,32 @@ class _Req {
   String? orderId;
   String? orderNumber;
   final List<Json> timeline = [];
+  final List<Json> refunds = [];
+
+  /// The open attempt with [MockOccasionsRepository.redirectPayments]: its part, key, method and next action.
+  OccasionPaymentPartKind? pendingPart;
+  String? pendingKey;
+  String? pendingMethod;
+  PaymentAction? pendingAction;
 
   int get total => estimate['totalHalalas'] as int;
   bool get paidAny => depositPaidAt != null || fullPaidAt != null;
-  int get deposit => _halfUp(total * depositPct!, 100);
+  int get deposit => halfUp(total * depositPct!, 100);
   int get balance => total - deposit;
 }
 
 /// Occasions in memory (USE_MOCKS and tests), with the contract's defaults (§9): deposit 30%, review over 5 carcasses,
 /// 1,000,000 halalas or any notes, quotes valid 48 h, 20 carcasses a day, delivery fee 2,500 (Ex A), balance due
 /// 1 day before. Days start 7 days from today (Riyadh); the 2nd is full and the 5th closed. Address `a4` is not
-/// covered. A payment is captured at once (no hosted page).
+/// covered. A payment is captured at once (no hosted page), or with [redirectPayments] answers a hosted page and
+/// stays `pending` until [settle].
 class MockOccasionsRepository implements OccasionsRepository {
   MockOccasionsRepository({
     DateTime Function()? now,
     this.delay = const Duration(milliseconds: 400),
     this.depositPct = 30,
     this.codEnabled = true,
+    this.redirectPayments = false,
     bool seed = true,
   }) : now = now ?? DateTime.now {
     if (seed) {
@@ -260,6 +277,7 @@ class MockOccasionsRepository implements OccasionsRepository {
   final Duration delay;
   final int depositPct;
   final bool codEnabled;
+  final bool redirectPayments;
 
   static const leadDays = 7;
   static const horizonDays = 21;
@@ -461,7 +479,9 @@ class MockOccasionsRepository implements OccasionsRepository {
   };
 
   final List<_Req> _reqs = [];
-  final Map<String, String> _byKey = {};
+
+  /// Idempotency-Key → the request id and the body it created.
+  final Map<String, (String, String)> _byKey = {};
   final Map<String, int> _held = {};
   int _seq = 1042;
 
@@ -627,13 +647,13 @@ class MockOccasionsRepository implements OccasionsRepository {
       });
     }
     final total = lines.fold(0, (n, l) => n + (l['totalHalalas'] as int)) + fee;
-    final vat = _halfUp(total * 15, 115);
+    final vat = halfUp(total * 15, 115);
     breakdown.add({
       'kind': 'vat',
       'label': {'ar': 'شامل ضريبة القيمة المضافة 15%', 'en': 'Includes 15% VAT'},
       'amountHalalas': vat,
     });
-    final deposit = _halfUp(total * depositPct, 100);
+    final deposit = halfUp(total * depositPct, 100);
     final reason = input.carcasses > reviewThresholdCarcasses
         ? OccasionReviewReason.carcasses
         : total > reviewThresholdHalalas
@@ -673,7 +693,7 @@ class MockOccasionsRepository implements OccasionsRepository {
   _Req _create(OccasionRequestInput input) {
     final estimate = _price(input);
     final r = _Req(
-      id: 'oc-${_seq + 1}',
+      id: 'oc-$_seq',
       number: 'OC-${_seq++}',
       input: input,
       type: _types.firstWhere((t) => t['id'] == input.typeId),
@@ -733,6 +753,7 @@ class MockOccasionsRepository implements OccasionsRepository {
     if (r.depositPct == null) return [];
     String? at(DateTime? t) => t?.toIso8601String();
     String done(DateTime? t, String otherwise) => t == null ? otherwise : (r.refunded ? 'refunded' : 'paid');
+    final firstPending = r.pendingPart != null && r.pendingPart != OccasionPaymentPartKind.balance;
     Json part(String part, String status, int amount, String? method, DateTime? paidAt, [DateTime? opensAt]) => {
       'part': part,
       'status': status,
@@ -746,7 +767,7 @@ class MockOccasionsRepository implements OccasionsRepository {
     return [
       part(
         'deposit',
-        done(r.depositPaidAt, r.status == OccasionStatus.accepted ? 'due' : 'locked'),
+        firstPending ? 'pending' : done(r.depositPaidAt, r.status == OccasionStatus.accepted ? 'due' : 'locked'),
         r.deposit,
         r.paidMethod,
         r.depositPaidAt,
@@ -755,6 +776,8 @@ class MockOccasionsRepository implements OccasionsRepository {
         'balance',
         r.balanceMethod == 'cod'
             ? 'cod'
+            : r.pendingPart == OccasionPaymentPartKind.balance
+            ? 'pending'
             : done(r.balancePaidAt, r.status == OccasionStatus.depositPaid ? 'due' : 'locked'),
         r.balance,
         r.balanceMethod == 'cod' ? 'cod' : r.balancePaidMethod,
@@ -834,7 +857,7 @@ class MockOccasionsRepository implements OccasionsRepository {
         ],
         _ => <String>[],
       },
-      'refunds': <Json>[],
+      'refunds': r.refunds,
       'refundOnCancelHalalas': actions.contains(OccasionAction.cancel) ? _paid(r) : null,
       'allowedActions': [for (final a in actions) a.code],
       'orderId': r.orderId,
@@ -856,9 +879,13 @@ class MockOccasionsRepository implements OccasionsRepository {
   Future<OccasionDetail> submit(OccasionRequestInput input, {String? idempotencyKey}) async {
     await _wait();
     final key = idempotencyKey ?? newIdempotencyKey();
-    if (_byKey[key] case final id?) return _detail(_find(id));
+    final body = jsonEncode(input.toJson());
+    if (_byKey[key] case (final id, final was)) {
+      if (was != body) throw const ApiError(code: 'IDEMPOTENCY_KEY_REUSED');
+      return _detail(_find(id));
+    }
     final r = _create(input);
-    _byKey[key] = r.id;
+    _byKey[key] = (r.id, body);
     return _detail(r);
   }
 
@@ -920,6 +947,14 @@ class MockOccasionsRepository implements OccasionsRepository {
     final r = _find(id);
     if (!_actions(r).contains(OccasionAction.cancel)) _notAllowed(r, OccasionAction.cancel);
     if (r.paidAny) {
+      final wallet = refundTo == 'wallet';
+      r.refunds.add({
+        'id': 'rf-${r.id}',
+        'amountHalalas': _paid(r),
+        'destination': wallet ? 'wallet' : 'original',
+        'status': wallet ? 'succeeded' : 'pending',
+        'createdAt': now().toUtc().toIso8601String(),
+      });
       r.refunded = true;
       _held.update(r.input.eventDate, (n) => n - r.input.carcasses, ifAbsent: () => 0);
     }
@@ -937,9 +972,17 @@ class MockOccasionsRepository implements OccasionsRepository {
     required OccasionPaymentPartKind part,
     String method = PaymentMethodCode.mada,
     String? idempotencyKey,
+    String? locale,
+    String channel = 'app',
   }) async {
     await _wait();
     final r = _find(id);
+    if (r.pendingPart != null) {
+      if (idempotencyKey != null && idempotencyKey == r.pendingKey) {
+        return (occasion: _detail(r), next: r.pendingAction);
+      }
+      throw const ApiError(code: 'PAYMENT_IN_PROGRESS');
+    }
     final action = switch (part) {
       OccasionPaymentPartKind.deposit => OccasionAction.payDeposit,
       OccasionPaymentPartKind.full => OccasionAction.payFull,
@@ -951,16 +994,54 @@ class MockOccasionsRepository implements OccasionsRepository {
     if (method != PaymentMethodCode.mada && method != PaymentMethodCode.card) {
       throw const ApiError(code: 'PAYMENT_METHOD_NOT_AVAILABLE');
     }
-    final at = now().toUtc();
-    if (first) {
+    if (first && r.orderId == null) {
       final day = _days().where((d) => d['date'] == r.input.eventDate).firstOrNull;
       if (day == null || (day['remaining'] as int) < r.input.carcasses) throw const ApiError(code: 'DAY_FULL');
       _held.update(r.input.eventDate, (n) => n + r.input.carcasses, ifAbsent: () => r.input.carcasses);
       r
         ..orderId = 'o-${r.id}'
-        ..orderNumber = 'JZ-${_riyadhDay(at).substring(2).replaceAll('-', '')}-${r.number.substring(3)}'
-        ..paidMethod = method;
+        ..orderNumber = 'JZ-${_riyadhDay(now()).substring(2).replaceAll('-', '')}-${r.number.substring(3)}';
     }
+    if (redirectPayments) {
+      final amount = switch (part) {
+        OccasionPaymentPartKind.deposit => r.deposit,
+        OccasionPaymentPartKind.full => r.total,
+        OccasionPaymentPartKind.balance => r.balance,
+      };
+      r
+        ..pendingPart = part
+        ..pendingKey = idempotencyKey
+        ..pendingMethod = method
+        ..pendingAction = PaymentAction(
+          paymentId: 'pay-${r.id}-${part.code}',
+          method: method,
+          amount: amount,
+          redirectUrl: 'https://pay.example.test/session/${r.id}-${part.code}',
+          returnUrl: 'jazla://payments/return',
+        );
+      return (occasion: _detail(r), next: r.pendingAction);
+    }
+    _capture(r, part, method);
+    return (occasion: _detail(r), next: null);
+  }
+
+  /// With [redirectPayments]: the provider's webhook for the open attempt, captured ([paid]) or failed.
+  void settle(String id, {bool paid = true}) {
+    final r = _find(id);
+    final part = r.pendingPart;
+    if (part == null) return;
+    final method = r.pendingMethod!;
+    r
+      ..pendingPart = null
+      ..pendingKey = null
+      ..pendingMethod = null
+      ..pendingAction = null;
+    if (paid) _capture(r, part, method);
+  }
+
+  void _capture(_Req r, OccasionPaymentPartKind part, String method) {
+    final at = now().toUtc();
+    if (part != OccasionPaymentPartKind.balance) r.paidMethod = method;
     switch (part) {
       case OccasionPaymentPartKind.full:
         r
@@ -983,7 +1064,6 @@ class MockOccasionsRepository implements OccasionsRepository {
           ..status = OccasionStatus.scheduled;
         _event(r, 'balance_paid', 'system');
     }
-    return (occasion: _detail(r), next: null);
   }
 
   @override

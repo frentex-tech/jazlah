@@ -122,10 +122,29 @@ void main() {
       expect(d.createdAt.isUtc, isTrue);
     });
 
+    test('a pickup point keeps both languages from a map, and a plain string for both', () {
+      final m = OccasionPickupPoint.fromJson(const {
+        'name': {'ar': 'جزلة', 'en': 'Jazlah'},
+        'address': {'ar': 'الرياض', 'en': 'Riyadh'},
+      });
+      expect((m.name.of('en'), m.address.of('ar')), ('Jazlah', 'الرياض'));
+      final plain = OccasionPickupPoint.fromJson(const {'name': 'جزلة', 'address': 'الرياض'});
+      expect((plain.name.of('en'), plain.address.of('en')), ('جزلة', 'الرياض'));
+    });
+
     test('unknown status and actions', () {
       expect(OccasionStatus.from('draft'), OccasionStatus.unknown);
       expect(OccasionAction.listFrom(['quote', 'accept', 'reject']), [OccasionAction.accept]);
     });
+  });
+
+  test('halfUp mirrors the API rounding (§4)', () {
+    expect(halfUp(998567 * 15, 115), 130248); // VAT of 998,567
+    expect(halfUp(998567 * 30, 100), 299570); // 30% deposit, balance 698,997
+    expect(998567 - halfUp(998567 * 30, 100), 698997);
+    expect(halfUp(288000 * 25, 100), 72000); // Ex C at 25%
+    expect(halfUp(288000 * 15, 115), 37565);
+    expect(288000 - halfUp(288000 * 25, 100), 216000);
   });
 
   group('mock', () {
@@ -173,6 +192,36 @@ void main() {
       }
       return null;
     }
+
+    test('ids match numbers; a reused Idempotency-Key with another body is refused', () async {
+      final a = await repo.submit(input(), idempotencyKey: 'k1');
+      expect((a.id, a.number), ('oc-1042', 'OC-1042'));
+      expect((await repo.submit(input(), idempotencyKey: 'k1')).id, a.id);
+      expect(await error(repo.submit(input(notes: 'بدون عظم'), idempotencyKey: 'k1')), 'IDEMPOTENCY_KEY_REUSED');
+      expect((await repo.submit(input())).number, 'OC-1043');
+    });
+
+    test('redirect payments: pending until settled; the same key replays, another is PAYMENT_IN_PROGRESS', () async {
+      final r = MockOccasionsRepository(now: () => now, delay: Duration.zero, seed: false, redirectPayments: true);
+      final q = await r.submit(input());
+      await r.acceptQuote(q.id);
+      final p = await r.pay(q.id, part: OccasionPaymentPartKind.deposit, idempotencyKey: 'p1');
+      expect(p.next?.amount, 90750);
+      expect(p.occasion.part(OccasionPaymentPartKind.deposit)?.status, OccasionPartStatus.pending);
+      expect(p.occasion.payPending, isTrue);
+      final again = await r.pay(q.id, part: OccasionPaymentPartKind.deposit, idempotencyKey: 'p1');
+      expect(again.next?.redirectUrl, p.next?.redirectUrl);
+      expect(
+        await error(r.pay(q.id, part: OccasionPaymentPartKind.deposit, idempotencyKey: 'p2')),
+        'PAYMENT_IN_PROGRESS',
+      );
+      r.settle(q.id);
+      final d = await r.detail(q.id);
+      expect(
+        (d.status, d.part(OccasionPaymentPartKind.deposit)?.status),
+        (OccasionStatus.depositPaid, OccasionPartStatus.paid),
+      );
+    });
 
     test('availability: 7 days lead, one full and one closed day, a4 not covered', () async {
       final a = await repo.availability(fulfilment: OccasionFulfilment.delivery, addressId: 'a1');
@@ -296,6 +345,8 @@ void main() {
       expect((c.status, c.cancelledBy), (OccasionStatus.cancelled, 'customer'));
       expect(c.allowedActions, isEmpty);
       expect(c.part(OccasionPaymentPartKind.deposit)?.refundedHalalas, 90750);
+      final refund = c.refunds.single;
+      expect((refund.amountHalalas, refund.destination, refund.status), (90750, 'wallet', 'succeeded'));
       expect((await repo.availability(fulfilment: OccasionFulfilment.pickup)).days.first.remaining, 20);
     });
 

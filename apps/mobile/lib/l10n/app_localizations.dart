@@ -5786,12 +5786,6 @@ abstract class AppLocalizations {
   /// **'تحقق من الاتصال ثم أعد المحاولة.'**
   String get occCheckConnection;
 
-  /// No description provided for @occRetry.
-  ///
-  /// In ar, this message translates to:
-  /// **'إعادة المحاولة'**
-  String get occRetry;
-
   /// No description provided for @occGuests.
   ///
   /// In ar, this message translates to:
@@ -5803,12 +5797,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{count, plural, =0{بدون ضيوف} =1{ضيف واحد} =2{ضيفان} few{{count} ضيوف} many{{count} ضيفًا} other{{count} ضيف}}'**
   String occGuestCount(int count);
-
-  /// No description provided for @occCarcassCount.
-  ///
-  /// In ar, this message translates to:
-  /// **'{count, plural, =0{بدون ذبائح} =1{ذبيحة واحدة} =2{ذبيحتان} few{{count} ذبائح} many{{count} ذبيحة} other{{count} ذبيحة}}'**
-  String occCarcassCount(int count);
 
   /// No description provided for @occAnimalType.
   ///
@@ -5924,6 +5912,12 @@ abstract class AppLocalizations {
   /// **'نقطة الاستلام'**
   String get occPickupPoint;
 
+  /// No description provided for @occPickupAt.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقطة الاستلام: {name}، {address}'**
+  String occPickupAt(String name, String address);
+
   /// No description provided for @occEventDay.
   ///
   /// In ar, this message translates to:
@@ -5941,12 +5935,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مغلق'**
   String get occDayClosed;
-
-  /// No description provided for @occArrivalTime.
-  ///
-  /// In ar, this message translates to:
-  /// **'وقت الوصول'**
-  String get occArrivalTime;
 
   /// No description provided for @occArrivalWindow.
   ///
@@ -6002,12 +5990,6 @@ abstract class AppLocalizations {
   /// **'المتاجر مكتملة في هذه الفترة، جرّب عنوانًا آخر أو موعدًا لاحقًا.'**
   String get occDaysEmptyBody;
 
-  /// No description provided for @occChooseOtherAddress.
-  ///
-  /// In ar, this message translates to:
-  /// **'اختيار عنوان آخر'**
-  String get occChooseOtherAddress;
-
   /// No description provided for @occDaysError.
   ///
   /// In ar, this message translates to:
@@ -6020,47 +6002,11 @@ abstract class AppLocalizations {
   /// **'التالي'**
   String get occNext;
 
-  /// No description provided for @occBack.
-  ///
-  /// In ar, this message translates to:
-  /// **'رجوع'**
-  String get occBack;
-
   /// No description provided for @occSubmit.
   ///
   /// In ar, this message translates to:
   /// **'إرسال الطلب'**
   String get occSubmit;
-
-  /// No description provided for @occSummaryTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'ملخص الطلب'**
-  String get occSummaryTitle;
-
-  /// No description provided for @occSummaryOccasion.
-  ///
-  /// In ar, this message translates to:
-  /// **'المناسبة'**
-  String get occSummaryOccasion;
-
-  /// No description provided for @occSummaryGuests.
-  ///
-  /// In ar, this message translates to:
-  /// **'الضيوف'**
-  String get occSummaryGuests;
-
-  /// No description provided for @occSummaryAnimal.
-  ///
-  /// In ar, this message translates to:
-  /// **'الذبيحة'**
-  String get occSummaryAnimal;
-
-  /// No description provided for @occSummaryCooking.
-  ///
-  /// In ar, this message translates to:
-  /// **'الطبخ'**
-  String get occSummaryCooking;
 
   /// No description provided for @occEstimate.
   ///
@@ -6122,12 +6068,6 @@ abstract class AppLocalizations {
   /// **'قبول العرض'**
   String get occAccept;
 
-  /// No description provided for @occAcceptAndPay.
-  ///
-  /// In ar, this message translates to:
-  /// **'قبول العرض ودفع العربون'**
-  String get occAcceptAndPay;
-
   /// No description provided for @occRequestChange.
   ///
   /// In ar, this message translates to:
@@ -6170,12 +6110,6 @@ abstract class AppLocalizations {
   /// **'يراجع فريقنا طلبك ويرسل لك العرض خلال 24 ساعة.'**
   String get occAwaitingQuoteBody;
 
-  /// No description provided for @occEditRequest.
-  ///
-  /// In ar, this message translates to:
-  /// **'تعديل الطلب'**
-  String get occEditRequest;
-
   /// No description provided for @occQuoteError.
   ///
   /// In ar, this message translates to:
@@ -6211,12 +6145,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'يُفتح دفع المتبقي بعد دفع العربون'**
   String get occBalanceLockedTitle;
-
-  /// No description provided for @occBalanceReminder.
-  ///
-  /// In ar, this message translates to:
-  /// **'سنذكّرك يوم {date}.'**
-  String occBalanceReminder(String date);
 
   /// No description provided for @occPaymentTitle.
   ///
@@ -6277,18 +6205,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الدفع عند الاستلام للمتبقي'**
   String get occCodBalance;
-
-  /// No description provided for @occPaymentFailedTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'فشلت عملية الدفع'**
-  String get occPaymentFailedTitle;
-
-  /// No description provided for @occPaymentFailedBody.
-  ///
-  /// In ar, this message translates to:
-  /// **'لم يُخصم أي مبلغ من بطاقتك. جرّب طريقة أخرى.'**
-  String get occPaymentFailedBody;
 
   /// No description provided for @occPartPaid.
   ///
@@ -6512,6 +6428,54 @@ abstract class AppLocalizations {
   /// **'إلى المحفظة'**
   String get occRefundWallet;
 
+  /// No description provided for @occRefunds.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبالغ المستردة'**
+  String get occRefunds;
+
+  /// No description provided for @occRefundRow.
+  ///
+  /// In ar, this message translates to:
+  /// **'{amount} ر.س · {status}'**
+  String occRefundRow(String amount, String status);
+
+  /// No description provided for @occRefundPending.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيد التنفيذ'**
+  String get occRefundPending;
+
+  /// No description provided for @occRefundSucceeded.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم الاسترداد'**
+  String get occRefundSucceeded;
+
+  /// No description provided for @occRefundFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر الاسترداد'**
+  String get occRefundFailed;
+
+  /// No description provided for @occCancelledByCustomer.
+  ///
+  /// In ar, this message translates to:
+  /// **'ألغيت هذا الطلب'**
+  String get occCancelledByCustomer;
+
+  /// No description provided for @occCancelledByAdmin.
+  ///
+  /// In ar, this message translates to:
+  /// **'اعتذر فريق جزلة عن هذا الطلب'**
+  String get occCancelledByAdmin;
+
+  /// No description provided for @occCancelledBySystem.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُلغي هذا الطلب تلقائيًا'**
+  String get occCancelledBySystem;
+
   /// No description provided for @occTrackOrder.
   ///
   /// In ar, this message translates to:
@@ -6631,12 +6595,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'هذا اليوم غير متاح للحجز، اختر يومًا آخر.'**
   String get occErrDayNotAvailable;
-
-  /// No description provided for @occErrAddressNotCovered.
-  ///
-  /// In ar, this message translates to:
-  /// **'هذا العنوان خارج التغطية حاليًا، اختر عنوانًا آخر.'**
-  String get occErrAddressNotCovered;
 
   /// No description provided for @occErrQuoteExpired.
   ///

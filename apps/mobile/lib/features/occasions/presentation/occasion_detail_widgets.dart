@@ -18,6 +18,15 @@ String? occasionStatusLabel(AppLocalizations l10n, OccasionStatus s) => switch (
   OccasionStatus.unknown => null,
 };
 
+/// Why the team reviews the request before pricing it; null when it is not reviewed.
+String? occasionReviewText(AppLocalizations l10n, String? reason) => switch (reason) {
+  OccasionReviewReason.carcasses => l10n.occReviewCarcasses,
+  OccasionReviewReason.amount => l10n.occReviewAmount,
+  OccasionReviewReason.notes => l10n.occReviewNotes,
+  OccasionReviewReason.changeRequest => l10n.occReviewChange,
+  _ => null,
+};
+
 /// The status pill (nothing for an unknown status).
 Widget occasionStatusBadge(AppLocalizations l10n, OccasionStatus s) {
   final label = occasionStatusLabel(l10n, s);

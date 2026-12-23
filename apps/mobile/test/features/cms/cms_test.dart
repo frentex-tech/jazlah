@@ -9,6 +9,7 @@ import 'package:jazlah/app/shell/main_shell.dart';
 import 'package:jazlah/core/errors/api_error.dart';
 import 'package:jazlah/core/features/feature_flags.dart';
 import 'package:jazlah/features/auth/presentation/session_controller.dart';
+import 'package:jazlah/features/catalog/domain/catalog.dart' show LocalizedText;
 import 'package:jazlah/features/cms/data/cms_repository.dart';
 import 'package:jazlah/features/cms/domain/cms.dart';
 import 'package:jazlah/features/cms/presentation/cms_popup.dart';
@@ -31,6 +32,29 @@ class _Session extends SessionController {
 
   @override
   SessionStatus build() => status;
+}
+
+/// One banner and one pop-up, both linking to occasions.
+class _OccasionLinks extends MockCmsRepository {
+  _OccasionLinks() : super(delay: Duration.zero);
+
+  static const CmsLink _link = (kind: CmsLinkKind.occasions, id: null, url: null);
+
+  @override
+  Future<List<CmsBanner>> banners() async => const [
+    (id: 'b9', imageArUrl: 'assets/images/butchers.jpg', imageEnUrl: 'assets/images/butchers.jpg', link: _link),
+  ];
+
+  @override
+  Future<List<CmsPopup>> popups({required bool signedIn}) async => const [
+    CmsPopup(
+      id: 'p9',
+      title: LocalizedText('ذبائح المناسبات', 'Occasions'),
+      body: LocalizedText('اطلب ذبائح مناسبتك', 'Order for your occasion'),
+      frequency: PopupFrequency.everyOpen,
+      link: _link,
+    ),
+  ];
 }
 
 class _NoBanners extends MockCmsRepository {
@@ -159,6 +183,35 @@ void main() {
     testWidgets('on with none live: no banner row', (t) async {
       await home(t, repo: _NoBanners());
       expect(find.byType(PageView), findsNothing);
+    });
+  });
+
+  group('occasions links', () {
+    Future<void> home(WidgetTester t, Set<Feature> flags) async {
+      await t.pumpScreen(
+        const MainShell(location: Routes.home, child: HomeScreen()),
+        overrides: [
+          ...catalogOverrides(FakeCatalog()),
+          cmsRepositoryProvider.overrideWithValue(_OccasionLinks()),
+          sessionProvider.overrideWith(() => _Session(SessionStatus.guest)),
+        ],
+        flags: flags,
+      );
+      await _settle(t);
+    }
+
+    testWidgets('occasions off: its banner and pop-up are hidden', (t) async {
+      await home(t, _on);
+      expect(find.text('اطلب ذبائح مناسبتك'), findsNothing);
+      expect(find.byType(PageView), findsNothing);
+    });
+
+    testWidgets('occasions on: shown', (t) async {
+      await home(t, {..._on, Feature.occasions});
+      expect(find.text('اطلب ذبائح مناسبتك'), findsOneWidget);
+      await t.tap(find.text('إغلاق'));
+      await _settle(t);
+      expect(find.byType(PageView), findsOneWidget);
     });
   });
 

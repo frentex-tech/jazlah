@@ -7,6 +7,7 @@ import 'package:jazlah/features/catalog/presentation/catalog_widgets.dart';
 import 'package:jazlah/features/checkout/domain/fulfilment.dart' show calendarDate;
 import 'package:jazlah/features/checkout/presentation/checkout_screen.dart' show dayText;
 import 'package:jazlah/features/occasions/domain/occasion.dart';
+import 'package:jazlah/features/occasions/presentation/occasion_detail_widgets.dart';
 import 'package:jazlah/l10n/app_localizations.dart';
 
 /// Wizard step 1: a type card (photo or the sand placeholder, name, description), two per row.
@@ -221,12 +222,13 @@ class OccasionInfoCard extends StatelessWidget {
   );
 }
 
-/// The live estimate: the API's breakdown rows as sent (the `vat` row is informational, inside the total), the
-/// total, deposit and balance. Nothing is added up here.
+/// The live estimate: the API's breakdown rows as sent, the total with the `vat` row's label under it (inside the
+/// total, never added), deposit and balance. Nothing is added up here. A request the team reviews shows why instead
+/// of the split (its deposit is not final); a null [estimate] is loading.
 class OccasionEstimateCard extends StatelessWidget {
   const OccasionEstimateCard({required this.estimate, super.key});
 
-  final OccasionEstimate estimate;
+  final OccasionEstimate? estimate;
 
   @override
   Widget build(BuildContext context) {
@@ -247,20 +249,33 @@ class OccasionEstimateCard extends StatelessWidget {
       ),
     );
     final e = estimate;
+    final vat = e?.breakdown.where((b) => b.kind == BreakdownKind.vat).firstOrNull;
+    final review = e == null || !e.needsQuote ? null : occasionReviewText(l10n, e.reviewReason);
     return JCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(l10n.occEstimate, style: JText.h3),
-          for (final b in e.breakdown) row(b.label.of(lang), money(b.amountHalalas)),
-          const Padding(
-            padding: EdgeInsets.only(top: JSpace.s8),
-            child: Divider(height: 1, color: JColors.line),
-          ),
-          row(l10n.occTotal, money(e.totalHalalas), bold: true),
-          if (e.depositHalalas > 0) ...[
-            row(l10n.occDepositAtAccept(e.depositPct), money(e.depositHalalas)),
-            row(l10n.occBalance, money(e.balanceHalalas)),
+          if (e == null) ...[
+            const SizedBox(height: JSpace.s8),
+            const JSkeletonRow(),
+          ] else ...[
+            for (final b in e.breakdown)
+              if (b.kind != BreakdownKind.vat) row(b.label.of(lang), money(b.amountHalalas)),
+            const Padding(
+              padding: EdgeInsets.only(top: JSpace.s8),
+              child: Divider(height: 1, color: JColors.line),
+            ),
+            row(l10n.occTotal, money(e.totalHalalas), bold: true),
+            // As the quote card: the `vat` row's label under the total, never a summed row.
+            Text(vat?.label.of(lang) ?? l10n.occVatIncluded, style: JText.caption.copyWith(color: JColors.muted)),
+            if (e.needsQuote) ...[
+              const SizedBox(height: JSpace.s8),
+              OccasionNote(title: review ?? l10n.occAwaitingQuoteTitle, body: l10n.occQuoteNote),
+            ] else if (e.depositHalalas > 0) ...[
+              row(l10n.occDepositAtAccept(e.depositPct), money(e.depositHalalas)),
+              row(l10n.occBalance, money(e.balanceHalalas)),
+            ],
           ],
         ],
       ),

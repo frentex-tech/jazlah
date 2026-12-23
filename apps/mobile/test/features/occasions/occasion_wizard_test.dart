@@ -8,6 +8,7 @@ import 'package:jazlah/features/addresses/presentation/address_providers.dart';
 import 'package:jazlah/features/occasions/data/occasions_repository.dart';
 import 'package:jazlah/features/occasions/domain/occasion.dart';
 import 'package:jazlah/features/occasions/presentation/occasion_wizard_screen.dart';
+import 'package:jazlah/features/occasions/presentation/occasion_wizard_widgets.dart';
 import 'package:jazlah/features/occasions/presentation/occasions_providers.dart';
 import 'package:jazlah/l10n/app_localizations.dart';
 
@@ -197,12 +198,49 @@ void main() {
     final card = find.byType(JCard).last;
     await _scrollTo(tester, find.text(_ar.occEstimate));
     expect(find.descendant(of: card, matching: find.text('2 × خروف نعيمي')), findsOneWidget);
-    expect(find.descendant(of: card, matching: find.text('شامل ضريبة القيمة المضافة 15%')), findsOneWidget);
-    expect(find.descendant(of: card, matching: find.text('394.57 ${_ar.currency}')), findsOneWidget);
+    final vat = find.descendant(of: card, matching: find.text('شامل ضريبة القيمة المضافة 15%'));
+    expect(vat, findsOneWidget);
+    // The vat row is the caption under the total, as on the quote card: not a summed row with an amount.
+    expect(find.descendant(of: card, matching: find.text('394.57 ${_ar.currency}')), findsNothing);
+    final total = find.descendant(of: card, matching: find.text(_ar.occTotal));
+    expect(tester.getTopLeft(vat).dy, greaterThan(tester.getTopLeft(total).dy));
+    expect(
+      tester.getTopLeft(vat).dy,
+      greaterThan(tester.getTopLeft(find.descendant(of: card, matching: find.text('2 × خروف نعيمي'))).dy),
+    );
     expect(find.descendant(of: card, matching: find.text('3,025.00 ${_ar.currency}')), findsOneWidget);
     expect(find.text('3,419.57 ${_ar.currency}'), findsNothing); // total + VAT
     expect(find.descendant(of: card, matching: find.text('907.50 ${_ar.currency}')), findsOneWidget);
     expect(find.descendant(of: card, matching: find.text('2,117.50 ${_ar.currency}')), findsOneWidget);
+  });
+
+  testWidgets('6 carcasses: the review note instead of a final deposit and balance', (tester) async {
+    await _pump(tester, _Repo());
+    await tester.pumpAndSettle();
+    await _toDate(tester, qty: 6);
+    await _pickDay(tester, '13');
+    await _scrollTo(tester, find.text(_ar.occReviewCarcasses));
+    final card = find.byType(JCard).last;
+    expect(find.descendant(of: card, matching: find.text(_ar.occReviewCarcasses)), findsOneWidget);
+    expect(find.descendant(of: card, matching: find.text(_ar.occQuoteNote)), findsOneWidget);
+    expect(find.descendant(of: card, matching: find.text(_ar.occDepositAtAccept(30))), findsNothing);
+    expect(find.descendant(of: card, matching: find.text(_ar.occBalance)), findsNothing);
+  });
+
+  testWidgets('a changed body clears the old estimate while the new one loads', (tester) async {
+    await _pump(tester, _Repo());
+    await tester.pumpAndSettle();
+    await _toDate(tester, qty: 2);
+    await _pickDay(tester, '13');
+    await _scrollTo(tester, find.text('14'));
+    await tester.tap(find.text('14'));
+    await tester.pump();
+    final card = find.byType(OccasionEstimateCard);
+    expect(find.descendant(of: card, matching: find.text('3,025.00 ${_ar.currency}')), findsNothing);
+    expect(find.descendant(of: card, matching: find.byType(JSkeletonRow)), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pumpAndSettle();
+    expect(find.descendant(of: card, matching: find.text('3,025.00 ${_ar.currency}')), findsOneWidget);
   });
 
   testWidgets('submit opens the detail; a double tap submits once', (tester) async {
@@ -215,7 +253,7 @@ void main() {
     await tester.tap(_button(_ar.occSubmit), warnIfMissed: false);
     await tester.pumpAndSettle();
     expect(repo.submits, 1);
-    expect(find.text('route:/occasions/oc-1043'), findsOneWidget);
+    expect(find.text('route:/occasions/oc-1042'), findsOneWidget);
   });
 
   testWidgets('DAY_FULL shows its toast; a retry of the same body keeps the key', (tester) async {

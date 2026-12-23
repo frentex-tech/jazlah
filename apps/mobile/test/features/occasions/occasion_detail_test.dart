@@ -1,28 +1,54 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jazlah/core/errors/api_error.dart';
 import 'package:jazlah/core/features/feature_flags.dart';
+import 'package:jazlah/core/widgets/widgets.dart';
 import 'package:jazlah/features/occasions/data/occasions_repository.dart';
 import 'package:jazlah/features/occasions/domain/occasion.dart';
 import 'package:jazlah/features/occasions/presentation/occasion_detail_screen.dart';
 import 'package:jazlah/features/occasions/presentation/occasions_providers.dart';
+import 'package:jazlah/features/payment/data/payment_gateway.dart';
+import 'package:jazlah/features/payment/domain/payment_method.dart';
+import 'package:jazlah/features/payment/presentation/payment_providers.dart';
 
 import '../../helpers/pump_screen.dart';
 
 // The seeded request: Ex A (2 × نعيمي + delivery 2,500 = 302,500, deposit 90,750, balance 211,750), `quoted`.
-const _id = 'oc-1043';
+const _id = 'oc-1042';
 
 void main() {
-  Future<void> pump(WidgetTester tester, MockOccasionsRepository repo, {Set<Feature> flags = const {}}) async {
-    await tester.pumpScreen(
+  Future<ProviderContainer> pump(
+    WidgetTester tester,
+    MockOccasionsRepository repo, {
+    Set<Feature> flags = const {},
+    PaymentGateway? gateway,
+  }) async {
+    final c = await tester.pumpScreen(
       const OccasionDetailScreen(id: _id),
-      overrides: [occasionsRepositoryProvider.overrideWithValue(repo)],
+      overrides: [
+        occasionsRepositoryProvider.overrideWithValue(repo),
+        if (gateway != null) paymentGatewayProvider.overrideWithValue(gateway),
+      ],
       flags: flags,
     );
     // Tall enough that the whole list is built (no scrolling in the test).
     tester.view.physicalSize = const Size(390, 3000);
     await tester.pumpAndSettle();
+    return c;
   }
+
+  /// Past the whole poll after the hosted page (30 reads, 2 s apart).
+  Future<void> pollOut(WidgetTester tester) async {
+    for (var i = 0; i < 32; i++) {
+      await tester.pump(OccasionDetailScreen.pollEvery);
+    }
+    await tester.pumpAndSettle();
+  }
+
+  const payDeposit = 'ادفع العربون 907.50 ر.س';
+  bool enabled(WidgetTester tester, String label) =>
+      tester.widget<JButton>(find.widgetWithText(JButton, label)).onPressed != null;
 
   Future<void> tapText(WidgetTester tester, String text) async {
     await tester.tap(find.text(text));
@@ -118,6 +144,74 @@ void main() {
     expect(find.text('ملغي'), findsOneWidget);
     expect(find.text('مسترد'), findsWidgets);
     expect(find.text('إلغاء الطلب'), findsNothing);
+    // Who cancelled, and the refund row with its status.
+    expect(find.text('ألغيت هذا الطلب'), findsOneWidget);
+    expect(find.text('المبالغ المستردة'), findsOneWidget);
+    expect(find.text('907.50 ر.س · تم الاسترداد'), findsOneWidget);
+  });
+
+  testWidgets('redirect: the gateway opens the deposit session; the part shows pending, pay is disabled', (
+    tester,
+  ) async {
+    final repo = _PayRepo(redirectPayments: true);
+    await repo.acceptQuote(_id);
+    final gateway = _Gateway();
+    await pump(tester, repo, gateway: gateway);
+
+    await tester.tap(find.text(payDeposit));
+    await pollOut(tester);
+    expect(gateway.opened.single.amount, 90750);
+    expect(repo.locales, ['ar']);
+    expect(find.text('قيد الدفع'), findsOneWidget);
+    expect(enabled(tester, payDeposit), isFalse);
+  });
+
+  testWidgets('redirect: the poll ends once the part is paid', (tester) async {
+    final repo = _PayRepo(redirectPayments: true);
+    await repo.acceptQuote(_id);
+    await pump(tester, repo, gateway: _Gateway(onOpen: () => repo.settleAfterReads = 2));
+
+    await tester.tap(find.text(payDeposit));
+    await tester.pump();
+    await tester.pump(OccasionDetailScreen.pollEvery);
+    await tester.pump(OccasionDetailScreen.pollEvery);
+    await tester.pumpAndSettle(); // no timer left: the poll stopped
+    expect(repo.settleAfterReads, isNull);
+    expect(find.text('دُفع العربون'), findsWidgets);
+    expect(find.text('مدفوع'), findsOneWidget);
+  });
+
+  testWidgets('redirect cancelled: the key is kept, and the retry sends the same one', (tester) async {
+    final repo = _PayRepo(redirectPayments: true);
+    await repo.acceptQuote(_id);
+    final c = await pump(tester, repo, gateway: _Gateway(result: GatewayResult.cancelled));
+
+    await tester.tap(find.text(payDeposit));
+    await pollOut(tester);
+    expect(find.text('قيد الدفع'), findsOneWidget);
+
+    repo.settle(_id, paid: false); // the attempt ends unpaid
+    c.invalidate(occasionDetailProvider(_id));
+    await tester.pumpAndSettle();
+    expect(enabled(tester, payDeposit), isTrue);
+    await tester.tap(find.text(payDeposit));
+    await pollOut(tester);
+    expect(repo.keys, hasLength(2));
+    expect(repo.keys.last, repo.keys.first);
+  });
+
+  testWidgets('a network error on pay: the retry sends the same key', (tester) async {
+    final repo = _PayRepo(failFirst: true);
+    await repo.acceptQuote(_id);
+    await pump(tester, repo);
+
+    await tapText(tester, payDeposit);
+    await tester.pump(const Duration(seconds: 4)); // the toast goes
+    await tester.pumpAndSettle();
+    await tapText(tester, payDeposit);
+    expect(repo.keys, hasLength(2));
+    expect(repo.keys.last, repo.keys.first);
+    expect(find.text('دُفع العربون'), findsWidgets);
   });
 
   testWidgets('cancel before any payment says nothing is refunded and offers no refund choice', (tester) async {
@@ -189,5 +283,60 @@ class _CountingAccept extends MockOccasionsRepository {
   Future<OccasionDetail> acceptQuote(String id) {
     accepts++;
     return super.acceptQuote(id);
+  }
+}
+
+class _PayRepo extends MockOccasionsRepository {
+  _PayRepo({super.redirectPayments, this.failFirst = false}) : super(delay: Duration.zero);
+
+  /// The first pay call fails as if offline.
+  final bool failFirst;
+  final keys = <String?>[];
+  final locales = <String?>[];
+
+  /// The provider settles the open attempt (paid) at this many detail reads from now.
+  int? settleAfterReads;
+
+  @override
+  Future<OccasionPayResult> pay(
+    String id, {
+    required OccasionPaymentPartKind part,
+    String method = PaymentMethodCode.mada,
+    String? idempotencyKey,
+    String? locale,
+    String channel = 'app',
+  }) async {
+    keys.add(idempotencyKey);
+    locales.add(locale);
+    if (failFirst && keys.length == 1) throw const ApiError(code: ApiError.network);
+    return super.pay(id, part: part, method: method, idempotencyKey: idempotencyKey, locale: locale);
+  }
+
+  @override
+  Future<OccasionDetail> detail(String id) {
+    if (settleAfterReads case final n?) {
+      if (n <= 1) {
+        settleAfterReads = null;
+        settle(id);
+      } else {
+        settleAfterReads = n - 1;
+      }
+    }
+    return super.detail(id);
+  }
+}
+
+class _Gateway implements PaymentGateway {
+  _Gateway({this.result = GatewayResult.finished, this.onOpen});
+
+  final GatewayResult result;
+  final VoidCallback? onOpen;
+  final opened = <PaymentAction>[];
+
+  @override
+  Future<GatewayResult> startPayment(BuildContext context, PaymentAction action) async {
+    opened.add(action);
+    onOpen?.call();
+    return result;
   }
 }

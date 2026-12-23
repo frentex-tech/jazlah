@@ -3290,9 +3290,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get occCheckConnection => 'Check your connection and try again.';
 
   @override
-  String get occRetry => 'Try again';
-
-  @override
   String get occGuests => 'Guests';
 
   @override
@@ -3303,18 +3300,6 @@ class AppLocalizationsEn extends AppLocalizations {
       other: '$count guests',
       one: '1 guest',
       zero: 'No guests',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String occCarcassCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count carcasses',
-      one: '1 carcass',
-      zero: 'No carcasses',
     );
     return '$_temp0';
   }
@@ -3379,6 +3364,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get occPickupPoint => 'Pickup point';
 
   @override
+  String occPickupAt(String name, String address) {
+    return 'Pickup point: $name, $address';
+  }
+
+  @override
   String get occEventDay => 'Occasion day';
 
   @override
@@ -3386,9 +3376,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get occDayClosed => 'Closed';
-
-  @override
-  String get occArrivalTime => 'Arrival time';
 
   @override
   String occArrivalWindow(String start, String end) {
@@ -3424,34 +3411,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get occDaysEmptyBody => 'We\'re fully booked in this period. Try another address or a later date.';
 
   @override
-  String get occChooseOtherAddress => 'Choose another address';
-
-  @override
   String get occDaysError => 'Couldn\'t load the available days';
 
   @override
   String get occNext => 'Next';
 
   @override
-  String get occBack => 'Back';
-
-  @override
   String get occSubmit => 'Send request';
-
-  @override
-  String get occSummaryTitle => 'Request summary';
-
-  @override
-  String get occSummaryOccasion => 'Occasion';
-
-  @override
-  String get occSummaryGuests => 'Guests';
-
-  @override
-  String get occSummaryAnimal => 'Carcass';
-
-  @override
-  String get occSummaryCooking => 'Cooking';
 
   @override
   String get occEstimate => 'Estimate';
@@ -3486,9 +3452,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get occAccept => 'Accept quote';
 
   @override
-  String get occAcceptAndPay => 'Accept and pay the deposit';
-
-  @override
   String get occRequestChange => 'Request a change';
 
   @override
@@ -3508,9 +3471,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get occAwaitingQuoteBody => 'Our team is reviewing your request and will send the quote within 24 hours.';
-
-  @override
-  String get occEditRequest => 'Edit request';
 
   @override
   String get occQuoteError => 'Couldn\'t load the quote';
@@ -3533,11 +3493,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get occBalanceLockedTitle => 'The balance opens once the deposit is paid';
-
-  @override
-  String occBalanceReminder(String date) {
-    return 'We\'ll remind you on $date.';
-  }
 
   @override
   String get occPaymentTitle => 'Payment';
@@ -3578,12 +3533,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get occCodBalance => 'Pay the balance on delivery';
-
-  @override
-  String get occPaymentFailedTitle => 'The payment failed';
-
-  @override
-  String get occPaymentFailedBody => 'Nothing was charged to your card. Try another method.';
 
   @override
   String get occPartPaid => 'Paid';
@@ -3701,6 +3650,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get occRefundWallet => 'To the wallet';
 
   @override
+  String get occRefunds => 'Refunds';
+
+  @override
+  String occRefundRow(String amount, String status) {
+    return 'SAR $amount · $status';
+  }
+
+  @override
+  String get occRefundPending => 'In progress';
+
+  @override
+  String get occRefundSucceeded => 'Refunded';
+
+  @override
+  String get occRefundFailed => 'Refund failed';
+
+  @override
+  String get occCancelledByCustomer => 'You cancelled this request';
+
+  @override
+  String get occCancelledByAdmin => 'The Jazlah team declined this request';
+
+  @override
+  String get occCancelledBySystem => 'This request was cancelled automatically';
+
+  @override
   String get occTrackOrder => 'Track order';
 
   @override
@@ -3759,9 +3734,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get occErrDayNotAvailable => 'This day can\'t be booked. Choose another day.';
-
-  @override
-  String get occErrAddressNotCovered => 'This address is outside our coverage for now. Choose another address.';
 
   @override
   String get occErrQuoteExpired => 'The quote expired. Ask for a new one.';

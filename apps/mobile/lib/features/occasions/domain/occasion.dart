@@ -18,6 +18,9 @@ LocalizedText _text(Object? j) {
 }
 
 LocalizedText? _textOrNull(Object? j) => j == null ? null : _text(j);
+
+/// `{ar, en}`, or one plain string for both languages.
+LocalizedText _textOrPlain(Object? j) => j is Map ? _text(j) : LocalizedText(j! as String, j as String);
 DateTime? _time(Object? j) => j == null ? null : DateTime.parse(j as String).toUtc();
 List<Json> _list(Object? j) => [for (final e in (j as List?) ?? const []) (e as Map).cast<String, dynamic>()];
 int? _int(Object? j) => (j as num?)?.toInt();
@@ -178,14 +181,14 @@ class OccasionPickupPoint {
   const OccasionPickupPoint({required this.name, required this.address, this.latitude, this.longitude});
 
   factory OccasionPickupPoint.fromJson(Json j) => OccasionPickupPoint(
-    name: j['name'] is Map ? _text(j['name']).ar : j['name'] as String,
-    address: j['address'] is Map ? _text(j['address']).ar : j['address'] as String,
+    name: _textOrPlain(j['name']),
+    address: _textOrPlain(j['address']),
     latitude: (j['latitude'] as num?)?.toDouble(),
     longitude: (j['longitude'] as num?)?.toDouble(),
   );
 
-  final String name;
-  final String address;
+  final LocalizedText name;
+  final LocalizedText address;
   final double? latitude;
   final double? longitude;
 }
@@ -516,6 +519,33 @@ class OccasionPaymentPart {
   final DateTime? opensAt;
 }
 
+/// A refund row of the request's order: `destination` `original` (the card) or `wallet`; `status` `pending`,
+/// `succeeded` or `failed`.
+@immutable
+class OccasionRefund {
+  const OccasionRefund({
+    required this.id,
+    required this.amountHalalas,
+    required this.destination,
+    required this.status,
+    required this.createdAt,
+  });
+
+  factory OccasionRefund.fromJson(Json j) => OccasionRefund(
+    id: j['id'] as String,
+    amountHalalas: _int(j['amountHalalas'])!,
+    destination: j['destination'] as String,
+    status: j['status'] as String,
+    createdAt: _time(j['createdAt'])!,
+  );
+
+  final String id;
+  final int amountHalalas;
+  final String destination;
+  final String status;
+  final DateTime createdAt;
+}
+
 /// The address snapshot made at `POST`.
 @immutable
 class OccasionAddress {
@@ -595,6 +625,7 @@ class OccasionDetail {
     this.balanceMethod,
     this.payments = const [],
     this.paymentMethods = const [],
+    this.refunds = const [],
     this.refundOnCancelHalalas,
     this.allowedActions = const [],
     this.orderId,
@@ -638,6 +669,7 @@ class OccasionDetail {
     balanceMethod: j['balanceMethod'] as String?,
     payments: [for (final p in _list(j['payments'])) OccasionPaymentPart.fromJson(p)],
     paymentMethods: [for (final m in (j['paymentMethods'] as List?) ?? const []) m as String],
+    refunds: [for (final r in _list(j['refunds'])) OccasionRefund.fromJson(r)],
     refundOnCancelHalalas: _int(j['refundOnCancelHalalas']),
     allowedActions: OccasionAction.listFrom(j['allowedActions']),
     orderId: j['orderId'] as String?,
@@ -705,6 +737,7 @@ class OccasionDetail {
 
   /// The methods for the next payable part (`mada`, `card`, plus `cod` for the balance). Clients filter nothing.
   final List<String> paymentMethods;
+  final List<OccasionRefund> refunds;
 
   /// What a cancel would refund now; null when cancel is not allowed.
   final int? refundOnCancelHalalas;
@@ -722,6 +755,9 @@ class OccasionDetail {
 
   bool can(OccasionAction a) => allowedActions.contains(a);
   OccasionPaymentPart? part(OccasionPaymentPartKind k) => payments.where((p) => p.part == k).firstOrNull;
+
+  /// An attempt is open (`initiated`): no new one until it ends.
+  bool get payPending => payments.any((p) => p.status == OccasionPartStatus.pending);
 }
 
 /// A row of `GET /v1/customer/occasions` (§5.1).
