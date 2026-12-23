@@ -28,6 +28,7 @@ import { ListProductChangeRequestsUseCase } from './application/list-product-cha
 import { ListProductsUseCase } from './application/list-products.use-case';
 import { ListPublicProductsUseCase } from './application/list-public-products.use-case';
 import { ReadCatalogNamesUseCase } from './application/read-catalog-names.use-case';
+import { InvalidatePublicCatalogUseCase } from './application/invalidate-public-catalog.use-case';
 import { ListPublicCategoriesUseCase } from './application/list-public-categories.use-case';
 import { ListReferenceItemsUseCase } from './application/list-reference-items.use-case';
 import { PublishPlatformProductUseCase } from './application/publish-platform-product.use-case';
@@ -153,6 +154,7 @@ import { VendorDirectoryCatalogVendors } from './infrastructure/vendor-directory
     { provide: CATALOG_VENDORS, useClass: VendorDirectoryCatalogVendors },
     { provide: PRODUCT_RATINGS, useClass: PrismaProductRatings },
     AddProductRatingUseCase,
+    InvalidatePublicCatalogUseCase,
   ],
   exports: [
     PricingService,
@@ -161,6 +163,8 @@ import { VendorDirectoryCatalogVendors } from './infrastructure/vendor-directory
     ListPublicProductsUseCase,
     ReadCatalogNamesUseCase,
     AddProductRatingUseCase,
+    ListVendorPickerItemsUseCase,
+    InvalidatePublicCatalogUseCase,
   ],
 })
 export class CatalogModule {}

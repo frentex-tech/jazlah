@@ -8,6 +8,7 @@ import 'package:jazla_api/src/auth/basic_auth.dart';
 import 'package:jazla_api/src/auth/bearer_auth.dart';
 import 'package:jazla_api/src/auth/oauth.dart';
 import 'package:jazla_api/src/api/admin_account_api.dart';
+import 'package:jazla_api/src/api/admin_adha_api.dart';
 import 'package:jazla_api/src/api/admin_audit_log_api.dart';
 import 'package:jazla_api/src/api/admin_campaigns_api.dart';
 import 'package:jazla_api/src/api/admin_catalog_lists_api.dart';
@@ -54,6 +55,7 @@ import 'package:jazla_api/src/api/customer_vendor_applications_api.dart';
 import 'package:jazla_api/src/api/customer_wallet_api.dart';
 import 'package:jazla_api/src/api/health_api.dart';
 import 'package:jazla_api/src/api/kitchen_account_api.dart';
+import 'package:jazla_api/src/api/public_adha_api.dart';
 import 'package:jazla_api/src/api/public_auth_api.dart';
 import 'package:jazla_api/src/api/public_catalog_api.dart';
 import 'package:jazla_api/src/api/public_charity_api.dart';
@@ -131,6 +133,12 @@ class JazlaApi {
   /// by doing that all interceptors will not be executed
   AdminAccountApi getAdminAccountApi() {
     return AdminAccountApi(dio);
+  }
+
+  /// Get AdminAdhaApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  AdminAdhaApi getAdminAdhaApi() {
+    return AdminAdhaApi(dio);
   }
 
   /// Get AdminAuditLogApi instance, base route and serializer can be overridden by a given but be careful,
@@ -407,6 +415,12 @@ class JazlaApi {
   /// by doing that all interceptors will not be executed
   KitchenAccountApi getKitchenAccountApi() {
     return KitchenAccountApi(dio);
+  }
+
+  /// Get PublicAdhaApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  PublicAdhaApi getPublicAdhaApi() {
+    return PublicAdhaApi(dio);
   }
 
   /// Get PublicAuthApi instance, base route and serializer can be overridden by a given but be careful,

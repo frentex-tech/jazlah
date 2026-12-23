@@ -39,6 +39,7 @@ import { LoyaltyModule } from '@modules/loyalty';
 import { OccasionsModule } from '@modules/occasions';
 import { ComplaintsModule } from '@modules/complaints';
 import { CmsModule } from '@modules/cms';
+import { AdhaModule } from '@modules/adha';
 import { RatingsModule } from '@modules/ratings';
 import { StaffModule } from '@modules/staff';
 
@@ -85,6 +86,7 @@ import { StaffModule } from '@modules/staff';
     CmsModule,
     RatingsModule,
     StaffModule,
+    AdhaModule,
   ],
   providers: [
     // The realtime gateway, registered here (not in RealtimeModule) because its

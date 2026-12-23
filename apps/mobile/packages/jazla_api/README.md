@@ -71,6 +71,11 @@ Class | Method | HTTP request | Description
 ------------ | ------------- | ------------- | -------------
 [*AdminAccountApi*](doc/AdminAccountApi.md) | [**adminGetMe**](doc/AdminAccountApi.md#admingetme) | **GET** /v1/admin/me | Who is signed in
 [*AdminAccountApi*](doc/AdminAccountApi.md) | [**adminLogoutAll**](doc/AdminAccountApi.md#adminlogoutall) | **POST** /v1/admin/auth/logout-all | Sign out of every admin session of this user
+[*AdminAdhaApi*](doc/AdminAdhaApi.md) | [**adminActivateAdhaSeason**](doc/AdminAdhaApi.md#adminactivateadhaseason) | **POST** /v1/admin/adha-season/activate | Turn the season on
+[*AdminAdhaApi*](doc/AdminAdhaApi.md) | [**adminDeactivateAdhaSeason**](doc/AdminAdhaApi.md#admindeactivateadhaseason) | **POST** /v1/admin/adha-season/deactivate | Turn the season off
+[*AdminAdhaApi*](doc/AdminAdhaApi.md) | [**adminGetAdhaSeason**](doc/AdminAdhaApi.md#admingetadhaseason) | **GET** /v1/admin/adha-season | The Eid al-Adha season
+[*AdminAdhaApi*](doc/AdminAdhaApi.md) | [**adminListAdhaCuttingStyles**](doc/AdminAdhaApi.md#adminlistadhacuttingstyles) | **GET** /v1/admin/adha-season/cutting-styles | The cutting styles a season day can offer
+[*AdminAdhaApi*](doc/AdminAdhaApi.md) | [**adminReplaceAdhaSeason**](doc/AdminAdhaApi.md#adminreplaceadhaseason) | **PUT** /v1/admin/adha-season | Save the Eid al-Adha season
 [*AdminAuditLogApi*](doc/AdminAuditLogApi.md) | [**adminGetAuditLogEntry**](doc/AdminAuditLogApi.md#admingetauditlogentry) | **GET** /v1/admin/audit-log/{id} | An audit log entry
 [*AdminAuditLogApi*](doc/AdminAuditLogApi.md) | [**adminListAuditLog**](doc/AdminAuditLogApi.md#adminlistauditlog) | **GET** /v1/admin/audit-log | The audit log
 [*AdminCampaignsApi*](doc/AdminCampaignsApi.md) | [**adminCancelCampaign**](doc/AdminCampaignsApi.md#admincancelcampaign) | **POST** /v1/admin/campaigns/{id}/cancel | Cancel a scheduled campaign
@@ -303,6 +308,7 @@ Class | Method | HTTP request | Description
 [*HealthApi*](doc/HealthApi.md) | [**healthCheckReadiness**](doc/HealthApi.md#healthcheckreadiness) | **GET** /v1/health/ready | Readiness
 [*KitchenAccountApi*](doc/KitchenAccountApi.md) | [**kitchenGetMe**](doc/KitchenAccountApi.md#kitchengetme) | **GET** /v1/kitchen/me | Who is signed in
 [*KitchenAccountApi*](doc/KitchenAccountApi.md) | [**kitchenLogoutAll**](doc/KitchenAccountApi.md#kitchenlogoutall) | **POST** /v1/kitchen/auth/logout-all | Sign out of every kitchen session of this user
+[*PublicAdhaApi*](doc/PublicAdhaApi.md) | [**publicGetAdhaSeason**](doc/PublicAdhaApi.md#publicgetadhaseason) | **GET** /v1/public/adha-season | The Eid al-Adha season
 [*PublicAuthApi*](doc/PublicAuthApi.md) | [**publicLogout**](doc/PublicAuthApi.md#publiclogout) | **POST** /v1/public/auth/logout | Sign out of the session the refresh token belongs to
 [*PublicAuthApi*](doc/PublicAuthApi.md) | [**publicRefreshSession**](doc/PublicAuthApi.md#publicrefreshsession) | **POST** /v1/public/auth/refresh | Exchange the refresh token for a new pair
 [*PublicAuthApi*](doc/PublicAuthApi.md) | [**publicRequestOtp**](doc/PublicAuthApi.md#publicrequestotp) | **POST** /v1/public/auth/otp/request | Send a verification code to a phone number
@@ -374,6 +380,15 @@ Class | Method | HTTP request | Description
 ## Documentation For Models
 
  - [AddCartItemDto](doc/AddCartItemDto.md)
+ - [AdhaCutResponseDto](doc/AdhaCutResponseDto.md)
+ - [AdhaCuttingStyleListResponseDto](doc/AdhaCuttingStyleListResponseDto.md)
+ - [AdhaDayDto](doc/AdhaDayDto.md)
+ - [AdhaDayResponseDto](doc/AdhaDayResponseDto.md)
+ - [AdhaPhase](doc/AdhaPhase.md)
+ - [AdhaSeasonResponseDto](doc/AdhaSeasonResponseDto.md)
+ - [AdhaSlotDto](doc/AdhaSlotDto.md)
+ - [AdhaSlotResponseDto](doc/AdhaSlotResponseDto.md)
+ - [AdhaUpdatedByResponseDto](doc/AdhaUpdatedByResponseDto.md)
  - [AdjustPointsDto](doc/AdjustPointsDto.md)
  - [AdjustWalletDto](doc/AdjustWalletDto.md)
  - [AdminArea](doc/AdminArea.md)
@@ -659,6 +674,9 @@ Class | Method | HTTP request | Description
  - [ProductSizeDto](doc/ProductSizeDto.md)
  - [ProductSizeResponseDto](doc/ProductSizeResponseDto.md)
  - [ProductVendorResponseDto](doc/ProductVendorResponseDto.md)
+ - [PublicAdhaDayResponseDto](doc/PublicAdhaDayResponseDto.md)
+ - [PublicAdhaSeasonResponseDto](doc/PublicAdhaSeasonResponseDto.md)
+ - [PublicAdhaSlotResponseDto](doc/PublicAdhaSlotResponseDto.md)
  - [PublicBannerListResponseDto](doc/PublicBannerListResponseDto.md)
  - [PublicBannerResponseDto](doc/PublicBannerResponseDto.md)
  - [PublicCategoryListResponseDto](doc/PublicCategoryListResponseDto.md)
@@ -684,6 +702,7 @@ Class | Method | HTTP request | Description
  - [RegisterDeviceDto](doc/RegisterDeviceDto.md)
  - [RejectComplaintDto](doc/RejectComplaintDto.md)
  - [RejectProductDto](doc/RejectProductDto.md)
+ - [ReplaceAdhaSeasonDto](doc/ReplaceAdhaSeasonDto.md)
  - [RequestAdminUploadDto](doc/RequestAdminUploadDto.md)
  - [RequestCustomerUploadDto](doc/RequestCustomerUploadDto.md)
  - [RequestOccasionChangeDto](doc/RequestOccasionChangeDto.md)

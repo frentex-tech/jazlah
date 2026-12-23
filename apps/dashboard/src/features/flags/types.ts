@@ -1,8 +1,8 @@
 // Feature flags (v1.1 Part 1): `features.<name>` settings, off by default, switched by an admin. Every dashboard entry
 // point of a flagged feature is hidden while its flag is off. Plain TS: the unit tests run under plain node.
 
-/** The flags of Part 1, in the order the settings page lists them. */
-export const FEATURES = ['wallet', 'complaints', 'cancellation', 'charity', 'loyalty', 'campaigns', 'staffRoles', 'vendorStories', 'finance', 'ratings', 'content'] as const;
+/** The flags (Parts 1-3), in the order the settings page lists them. */
+export const FEATURES = ['wallet', 'complaints', 'cancellation', 'charity', 'loyalty', 'campaigns', 'staffRoles', 'vendorStories', 'finance', 'ratings', 'content', 'occasions', 'kitchens', 'adha'] as const;
 export type FeatureName = (typeof FEATURES)[number];
 export type FeatureFlags = Record<FeatureName, boolean>;
 

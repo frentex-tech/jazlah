@@ -21,3 +21,7 @@ export { PRODUCT_PACKAGINGS } from './domain/product-packagings.constants';
 export type { PublicProductView } from './application/public-product-view.type';
 export { PublicProductResponseDto } from './api/dto/public-product-response.dto';
 export { toPublicProductResponse } from './api/to-public-product-response';
+export { ListVendorPickerItemsUseCase } from './application/list-vendor-picker-items.use-case';
+export { InvalidatePublicCatalogUseCase } from './application/invalidate-public-catalog.use-case';
+export type { NamedReference } from './domain/named-reference.type';
+export { PRODUCT_FULFILMENTS } from './domain/product-fulfilments.constants';

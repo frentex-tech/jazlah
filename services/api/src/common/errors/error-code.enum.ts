@@ -270,4 +270,14 @@ export enum ErrorCode {
   OCCASION_PRODUCT_NOT_OFFERED = 'OCCASION_PRODUCT_NOT_OFFERED',
   /** The cook dish is not a cook option of the line's product. Details: `{ lineIndex }`. Reload the product. */
   COOK_OPTION_INVALID = 'COOK_OPTION_INVALID',
+  /** The season change drops a slot or day that still has bookings. Details: `{ date, start, booked }`. */
+  ADHA_SLOT_HAS_BOOKINGS = 'ADHA_SLOT_HAS_BOOKINGS',
+  /** A slot's new capacity is below what one vendor has already booked in it. Details: `{ date, start, capacity, maxVendorBooked }`. */
+  ADHA_CAPACITY_BELOW_BOOKED = 'ADHA_CAPACITY_BELOW_BOOKED',
+  /** An active Eid al-Adha season cannot be left without days: deactivate it first. */
+  ADHA_SEASON_EMPTIED = 'ADHA_SEASON_EMPTIED',
+  /** The season cannot be activated without days, or with a day without slots. */
+  ADHA_SEASON_NO_DAYS = 'ADHA_SEASON_NO_DAYS',
+  /** The season's last day is before today in Riyadh: it cannot be activated. */
+  ADHA_SEASON_ENDED = 'ADHA_SEASON_ENDED',
 }
