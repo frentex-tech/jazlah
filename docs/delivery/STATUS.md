@@ -54,6 +54,15 @@ Not in v1.1: #253 (the public page; the landing site is Kerolles') and the post-
 
 ## Log
 
+### 2026-12-23 (evening) — Part 3 decisions (manager)
+- **Flags in production:** `occasions`, `kitchens` and `adha` are turned on in production only after v1.1 is the forced minimum version. With `adha` on, a 1.0 app would see Adha products but couldn't finish the purchase (`ADHA_SLOT_REQUIRED`). Staging runs with them on.
+- **Points:** occasion orders earn points on items only, as every other order does (contract Ex A: 3,000, not 3,025).
+- **Occasion quotes:** accepting an expired quote answers 409 `OCCASION_QUOTE_EXPIRED`. Cancelling an occasion takes an `Idempotency-Key` under the same rule as the order cancel.
+- **Occasions with cooking:** these are delivery only, and pickup answers `FULFILMENT_NOT_SUPPORTED`. API-1 updates the occasions contract (Ex C becomes a delivery).
+- **Dish cost:** there is no report in Part 3. The cost is only recorded, for finance later (out of scope).
+- **Adha slaughter list:** it is the admin export only. The vendor side is listed in `docs/frontend/not-built-yet.md`.
+- **Admin refund field:** the admin cancel amount is `refundHalalas`.
+
 ### 2026-12-23 (later) — Part 3 contracts locked; building started (manager)
 - **Contracts merged and locked:** `docs/contracts/v11-part3/adha.md` (#828), `kitchens.md` (#830) and `occasions.md` (#831). From now on, a contract change needs the manager's OK and an edit to the same file in the API PR.
 - **Flags PR merged (#829):** it adds `occasions`, `kitchens` and `adha` to the feature flags; they stay off in production.
