@@ -19,6 +19,7 @@ export type PagePath =
   | (typeof PAGES)[number]
   | 'products/item/'
   | `products/${string}/`
+  | `categories/${string}/`
   | 'account/'
   | 'account/wallet/'
   | 'account/points/'

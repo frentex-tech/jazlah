@@ -12,7 +12,7 @@ export const body = localFont({
 });
 export const display = localFont({
   src: [
-    { path: "../fonts/IBMPlexSansArabic-Bold.ttf", weight: "700" },
+    { path: "../fonts/Changa-ExtraBold.ttf", weight: "700" },
   ],
   variable: "--font-display",
   display: "swap",

@@ -47,8 +47,11 @@ export function StoreDetail({
     queryFn: ({ signal }) => catalog<Vendor>(`/vendors/${encodeURIComponent(storeId)}/`, signal),
   });
 
+  // The address may only hold the store's readable name; the lists below need its id.
+  const vendorId = vendorQuery.data?.id;
   const productsQuery = useInfiniteQuery<CardPage>({
-    queryKey: ['public', 'store-products', storeId, selectedCategory],
+    enabled: !!vendorId,
+    queryKey: ['public', 'store-products', vendorId, selectedCategory],
     initialPageParam: null as string | null,
     initialData:
       !selectedCategory && initialProducts
@@ -59,7 +62,7 @@ export function StoreDetail({
     refetchOnWindowFocus: false,
     queryFn: ({ pageParam, signal }) => {
       const qs = new URLSearchParams();
-      qs.set('vendorId', storeId);
+      qs.set('vendorId', vendorId ?? storeId);
       qs.set('limit', '24');
       if (selectedCategory) qs.set('categoryId', selectedCategory);
       if (typeof pageParam === 'string' && pageParam) qs.set('cursor', pageParam);
@@ -238,7 +241,7 @@ export function StoreDetail({
       </section>
 
       {/* Store reviews */}
-      <ReviewsSection lang={lang} target="vendor" targetId={storeId} />
+      <ReviewsSection lang={lang} target="vendor" targetId={vendor.id} />
     </div>
   );
 }

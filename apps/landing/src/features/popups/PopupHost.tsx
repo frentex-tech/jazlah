@@ -4,9 +4,11 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import type { components } from "@jazlah/api-client";
-import { Dialog, Link } from "@jazlah/ui";
+import { IconButton, Link } from "@jazlah/ui";
+import { LightMark, XIcon } from "@jazlah/icons";
 import { useBff } from "@/client";
 import { usePublicList } from "@/components/catalog/usePublicList";
+import { Forward } from "@/components/SectionHeader";
 import { popupsCopy } from "@/content/popups";
 import { useMe } from "@/features/customer/session";
 import { useFeature } from "@/features/settings/useFeatures";
@@ -106,40 +108,48 @@ export function PopupHost({ lang }: { lang: Locale }) {
   const body = (lang === "en" ? active.bodyEn : active.bodyAr) || active.bodyAr;
   const resolved = contentLink(lang, active.link);
 
-  const action = resolved ? (
-    <Link
-      href={resolved.href}
-      className="action-primary"
-      target={resolved.external ? "_blank" : undefined}
-      rel={resolved.external ? "noopener noreferrer" : undefined}
-      onClick={() => setActive(null)}
-    >
-      {t.openLink}
-    </Link>
-  ) : undefined;
+  const image = active.imageUrl && !imageFailed ? active.imageUrl : null;
 
   return (
-    <Dialog
-      label={title}
-      close={t.close}
-      action={action}
-      onDismiss={() => setActive(null)}
+    <dialog
+      ref={(el) => {
+        if (el && !el.open) el.showModal();
+      }}
+      aria-labelledby="popup-title"
+      className="modal popup inverse"
+      data-image={!!image}
+      onClose={() => setActive(null)}
+      onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
     >
-      <div className="grid gap-s12">
-        {active.imageUrl && !imageFailed && (
-          <div className="overflow-hidden rounded-card bg-surface-muted">
-            <img
-              src={active.imageUrl}
-              alt=""
-              className="aspect-banner w-full object-cover"
-              onError={() => setImageFailed(true)}
-            />
-          </div>
-        )}
-        {body && (
-          <p className="whitespace-pre-line text-web-base leading-reading text-ink-2">{body}</p>
+      {image && (
+        <img src={image} alt="" className="popup-image" onError={() => setImageFailed(true)} />
+      )}
+      <div className="popup-body">
+        <LightMark aria-hidden width={746} height={345} className="mb-s20 h-s40 w-auto" />
+        <h2 id="popup-title" className="display text-web-3xl text-dune">{title}</h2>
+        {body && <p className="mt-s12 whitespace-pre-line leading-reading text-white/90">{body}</p>}
+        {resolved && (
+          <Link
+            href={resolved.href}
+            className="action-gold mt-s24 w-full"
+            target={resolved.external ? "_blank" : undefined}
+            rel={resolved.external ? "noopener noreferrer" : undefined}
+            onClick={() => setActive(null)}
+          >
+            {t.openLink}
+            <Forward />
+          </Link>
         )}
       </div>
-    </Dialog>
+      <span className="absolute end-s12 top-s12">
+        <IconButton
+          label={t.close}
+          className="grid size-touch place-items-center rounded-control bg-primary-night/70 text-white hover:bg-primary"
+          onClick={(e) => e.currentTarget.closest("dialog")?.close()}
+        >
+          <XIcon aria-hidden size={20} />
+        </IconButton>
+      </span>
+    </dialog>
   );
 }

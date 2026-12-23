@@ -60,6 +60,7 @@ export function DeliveryLocation({ lang }: { lang: Locale }) {
       ? selected
       : "";
   const list = me.data ? addresses : cities;
+  const failed = !!(me.error || list.error);
   function close() {
     setOpen(false);
     setAdding(false);
@@ -152,15 +153,16 @@ export function DeliveryLocation({ lang }: { lang: Locale }) {
                   <p className="mt-s8 text-center text-web-sm text-ink-2">{c.gpsHint}</p>
                 </div>
               )}
-              {problem && (
+              {problem && !(failed && problem === c.error) && (
                 <p role="alert" className="rounded-control bg-primary-soft p-s12 text-web-sm font-medium text-danger">
                   {problem}
                 </p>
               )}
-              {me.error || list.error ? (
+              {failed ? (
                 <>
-                  <p role="alert">{c.error}</p>
+                  <p role="alert" className="rounded-control bg-primary-soft p-s12 text-web-sm font-medium text-danger">{t.placesFailed}</p>
                   <Button
+                    variant="secondary"
                     onClick={() => (me.error ? me.refetch() : list.refetch())}
                   >
                     {c.retry}

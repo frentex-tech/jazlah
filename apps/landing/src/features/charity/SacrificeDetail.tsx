@@ -29,7 +29,8 @@ import { FeatureGate } from "@/features/settings/FeatureGate";
 import { useFeature } from "@/features/settings/useFeatures";
 import { loadErrorText } from "@/features/shared/display";
 import { url, type Locale } from "@/site";
-import { charitySacrificeKey, useCharitySacrifice } from "./api";
+import { RecordId, useNumberInAddress } from "@/features/shared/RecordId";
+import { charitySacrificeKey, useCharityPages, useCharitySacrifice } from "./api";
 import {
   buildContributionBody,
   charityBatchTitle,
@@ -55,8 +56,25 @@ export function SacrificeDetail({
 }) {
   return (
     <FeatureGate name="charity" lang={lang}>
-      <SacrificeDetailContent lang={lang} id={id} />
+      <SacrificeById lang={lang} value={id} />
     </FeatureGate>
+  );
+}
+
+const STATUSES = ["open", "full", "executed"] as const;
+
+function SacrificeById({ lang, value }: { lang: Locale; value: string }) {
+  const read = useCharityPages();
+  const { errors } = charityCopy[lang];
+  return (
+    <RecordId
+      kind="sacrifice"
+      value={value}
+      lists={STATUSES.map(read)}
+      copy={{ ...errors, title: errors.loadTitle }}
+    >
+      {(id) => <SacrificeDetailContent lang={lang} id={id} />}
+    </RecordId>
   );
 }
 
@@ -69,6 +87,7 @@ function SacrificeDetailContent({
 }) {
   const t = charityCopy[lang];
   const query = useCharitySacrifice(id);
+  useNumberInAddress(id, query.data?.number);
 
   if (!isUuid(id) || isNotFound(query.error)) {
     return (

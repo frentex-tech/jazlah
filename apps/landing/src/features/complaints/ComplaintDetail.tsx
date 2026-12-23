@@ -17,6 +17,7 @@ import { isNotFound, isUuid } from "@/features/checkout/helpers";
 import { Guard } from "@/features/customer/session";
 import { PrivatePhoto } from "@/features/shared/PrivatePhoto";
 import { formatRiyadhDateTime, loadErrorText } from "@/features/shared/display";
+import { RecordId, useNumberInAddress, type ReadPage } from "@/features/shared/RecordId";
 import { complaintsCopy } from "@/content/complaints";
 import { url, type Locale } from "@/site";
 import {
@@ -31,8 +32,22 @@ type Complaint = components["schemas"]["ComplaintResponseDto"];
 export function ComplaintDetail({ lang, id }: { lang: Locale; id: string }) {
   return (
     <Guard lang={lang}>
-      {() => <ComplaintDetailContent lang={lang} id={id} />}
+      {() => <ComplaintById lang={lang} value={id} />}
     </Guard>
+  );
+}
+
+function ComplaintById({ lang, value }: { lang: Locale; value: string }) {
+  const request = useBff();
+  const list: ReadPage = (cursor, signal) =>
+    request("/v1/customer/complaints", "get", {
+      query: cursor ? new URLSearchParams({ cursor }) : undefined,
+      signal,
+    });
+  return (
+    <RecordId kind="complaint" value={value} lists={[list]} copy={complaintsCopy[lang].error}>
+      {(id) => <ComplaintDetailContent lang={lang} id={id} />}
+    </RecordId>
   );
 }
 
@@ -48,6 +63,8 @@ function ComplaintDetailContent({ lang, id }: { lang: Locale; id: string }) {
     queryFn: ({ signal }) =>
       request("/v1/customer/complaints/{id}", "get", { id, signal }),
   });
+
+  useNumberInAddress(id, query.data?.number);
 
   if (!isUuid(id) || isNotFound(query.error)) {
     return (
@@ -122,7 +139,7 @@ function ComplaintDetailContent({ lang, id }: { lang: Locale; id: string }) {
             <dd className="mt-s4 font-semibold text-ink">
               <Link
                 className="text-ink underline"
-                href={url(lang, `orders/${complaint.orderId}/`)}
+                href={url(lang, `orders/${complaint.orderNumber}/`)}
               >
                 {complaint.orderNumber}
               </Link>
