@@ -531,7 +531,11 @@ The customer `stages` take their times from these fields:
 
 While the job is `unassigned` or `assigned`, the current stage is `preparing` and its `at` is `null`. That is expected: `meatPreparingAt` is set when the order moves to `preparing`.
 
-Admin and vendor (Jazlah): the `AdminCookingJob` of §5.7.
+Admin and vendor (Jazlah): the same fields, plus `job`, the `AdminCookingJob` of §5.7.
+
+**One shape for every audience (manager, 2026-12-23).** `OrderResponseDto` is one DTO shared by the customer, vendor and admin, and the Dart client cannot take a `oneOf`. So `cookingJob` is `OrderCookingJobResponseDto | null` everywhere:
+- `stage`, `kitchenName`, `dueAt` and `stages[]`, as above, for every audience;
+- `job: AdminCookingJob | null`, filled for the admin and the vendor and always `null` for the customer, in every customer route (the order detail, the order list and the action answers).
 
 The order list row (`OrderSummaryResponseDto`, used by the admin and vendor lists and the orders board) gains `hasCookingJob: boolean` (additive). It is `true` when the order has at least one line with a cook dish, whatever the order type and the flag. The board shows the cooking badge from it. Until #127 it is worked out from the order type and the first lines. From #127 on it reads the job.
 
