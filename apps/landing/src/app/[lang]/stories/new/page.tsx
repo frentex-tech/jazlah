@@ -21,7 +21,7 @@ export default async function Page({ params }: Props) {
   return (
     <>
       <Header lang={lang} path="stories/new/" />
-      <main id="main">
+      <main id="main" className="on-light wrap min-h-page py-s32 md:py-s40">
         <Suspense fallback={<Skeleton />}>
           <NewStoryView lang={lang} />
         </Suspense>

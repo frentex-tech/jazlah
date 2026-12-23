@@ -222,7 +222,7 @@ test.describe("Stories feed and viewer", () => {
 
     await page.goto("/ar/stories/");
     await expect(
-      page.getByRole("heading", { name: "قصص الاستلام" }),
+      page.getByRole("heading", { name: "قصص العملاء والملاحم" }),
     ).toBeVisible();
     await expect(page.getByText("ذبيحة طازجة وتقطيع ممتاز")).toBeVisible();
 
@@ -261,6 +261,35 @@ test.describe("Create story flow", () => {
     await mockBff(page, { signedIn: true });
     await page.goto(`/ar/stories/new/?order=${ORDER_PENDING}`);
     await expect(page.getByText("الطلب لم يُستلم بعد")).toBeVisible();
+  });
+
+  test("an order that already has a story shows that story and its status", async ({ page }) => {
+    await mockBff(page, { myStories: [{ ...rejectedMyStory, orderId: ORDER_DELIVERED }] });
+    await page.goto(`/ar/stories/new/?order=${ORDER_DELIVERED}`);
+    await expect(
+      page.getByRole("heading", { level: 1, name: "أرسلت قصة لهذا الطلب من قبل" }),
+    ).toBeVisible();
+    await expect(page.getByText("الصورة غير واضحة")).toBeVisible();
+    await expect(page.locator('input[type="file"]')).toHaveCount(0);
+  });
+
+  test("a video the server measures as too long says so and offers no retry", async ({ page }) => {
+    await mockBff(page);
+    await page.route("http://127.0.0.1:9999/upload", (route) => route.fulfill({ status: 204 }));
+    await page.route(`**/bff/media/${MEDIA_1}/confirm/**`, (route) =>
+      route.fulfill({
+        status: 422,
+        json: { code: "MEDIA_UPLOAD_REJECTED", details: { reason: "DURATION_NOT_ALLOWED" } },
+      }),
+    );
+    await page.goto(`/ar/stories/new/?order=${ORDER_DELIVERED}`);
+    await page.getByLabel("تعليقك (اختياري)").fill("باقٍ");
+    await page
+      .locator('input[type="file"]')
+      .setInputFiles({ name: "story.png", mimeType: "image/png", buffer: PNG_BYTES });
+    await expect(page.locator("main").getByRole("alert")).toHaveText(/30 ثانية/);
+    await expect(page.getByRole("button", { name: "إعادة رفع الملف" })).toHaveCount(0);
+    await expect(page.getByLabel("تعليقك (اختياري)")).toHaveValue("باقٍ");
   });
 
   test("refuses missing or foreign order with clear message", async ({

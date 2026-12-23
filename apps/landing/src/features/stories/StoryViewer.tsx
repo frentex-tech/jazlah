@@ -39,18 +39,14 @@ export function StoryMedia({
   playing?: boolean;
 }) {
   const video = useRef<HTMLVideoElement>(null);
-  const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    setFailed(false);
-  }, [story.mediaUrl]);
+  const [broken, setBroken] = useState<string | null>(null);
 
   useEffect(() => {
     if (playing) void video.current?.play().catch(() => {});
     else video.current?.pause();
   }, [playing]);
 
-  if (!story.mediaUrl || failed) return null;
+  if (!story.mediaUrl || broken === story.mediaUrl) return null;
 
   return story.mediaKind === "video" ? (
     <video
@@ -66,7 +62,7 @@ export function StoryMedia({
     <img
       src={story.mediaUrl}
       alt=""
-      onError={() => setFailed(true)}
+      onError={() => setBroken(story.mediaUrl)}
       className="absolute inset-0 size-full object-cover"
     />
   );
@@ -95,7 +91,7 @@ function Avatar({ group, name }: { group: StoryGroup; name: string }) {
 
 export function StoryViewer({
   lang,
-  groups,
+  groups: current,
   start,
   close,
 }: {
@@ -106,6 +102,8 @@ export function StoryViewer({
 }) {
   const t = landing[lang];
   const request = useBff();
+  // The stories as they were on opening: a refreshed list must not move or remove the one being watched.
+  const [groups] = useState(current);
   const ref = useRef<HTMLDialogElement>(null);
   const [at, setAt] = useState({ g: start, s: 0 });
   const [paused, setPaused] = useState(false);
@@ -144,14 +142,14 @@ export function StoryViewer({
 
   const { name, from } = storyAuthor(group, lang);
   const link = story.link;
+  const vendorId =
+    link?.kind === "store" ? link.id : (group.vendor ?? story.vendor)?.id;
   const href =
     link?.kind === "product" && link.id
       ? url(lang, `products/${link.id}/`)
-      : link?.kind === "store" && link.id
-        ? url(lang, `stores/${link.id}/`)
-        : group.vendor
-          ? url(lang, `stores/${group.vendor.id}/`)
-          : null;
+      : vendorId
+        ? url(lang, `stores/${vendorId}/`)
+        : null;
 
   const round =
     "grid size-touch place-items-center rounded-control bg-primary-night/60 text-white hover:bg-primary-night";

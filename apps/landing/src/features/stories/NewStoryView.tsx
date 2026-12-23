@@ -1,9 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { components } from "@jazlah/api-client";
 import {
   Button,
   Card,
@@ -18,15 +17,13 @@ import {
 } from "@jazlah/ui";
 import { ReceiptIcon, WarningCircleIcon } from "@jazlah/icons";
 import { BffError, useBff } from "@/client";
-import { usePublicList } from "@/components/catalog/usePublicList";
+import { BUTTON, BUTTON_QUIET } from "@/components/catalog/StatePanel";
 import { storiesCopy } from "@/content/stories";
 import { Guard } from "@/features/customer/session";
 import { loadErrorText } from "@/features/shared/display";
 import { useUpload } from "@/features/uploads/useUpload";
+import { MyStoryCard, type CustomerStory } from "./MyStoryCard";
 import { url, type Locale } from "@/site";
-
-type StorySettings = components["schemas"]["StorySettingsResponseDto"];
-type CreatedStory = components["schemas"]["StoryResponseDto"];
 
 const UUID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -62,7 +59,13 @@ function uploadErrorMessage(
     if (err.status === 429 || err.code === "RATE_LIMITED") {
       return t.rateLimited(err.retryAfter || "60");
     }
-    if (err.code === "MEDIA_UPLOAD_REJECTED") return t.errors.mediaRejected;
+    if (err.code === "MEDIA_UPLOAD_REJECTED") {
+      // The server measures the file itself; say which rule it broke.
+      const reason = err.details?.reason;
+      if (reason === "DURATION_NOT_ALLOWED") return t.errors.videoDuration;
+      if (reason === "TOO_LARGE") return t.errors.fileSize;
+      return t.errors.mediaRejected;
+    }
     if (err.code === "MEDIA_CONTENT_TYPE_NOT_ALLOWED") return t.errors.fileType;
   }
   return t.errors.uploadFailed;
@@ -81,8 +84,6 @@ function submitErrorMessage(
         return t.errors.storyExists;
       case "STORY_ORDER_NOT_DELIVERED":
         return t.errors.orderNotDelivered;
-      case "MEDIA_UPLOAD_REJECTED":
-        return t.errors.mediaRejected;
       case "MEDIA_NOT_READY":
       case "MEDIA_NOT_FOUND":
         return t.errors.mediaNotReady;
@@ -92,21 +93,36 @@ function submitErrorMessage(
 }
 
 export function NewStoryView({ lang }: { lang: Locale }) {
+  return <Guard lang={lang}>{() => <NewStoryForm lang={lang} />}</Guard>;
+}
+
+/** The whole page when there is no form to show: why, and where to go next. */
+function Notice({
+  title,
+  body,
+  error = false,
+  action,
+}: {
+  title: string;
+  body: string;
+  error?: boolean;
+  action: ReactNode;
+}) {
+  const State = error ? ErrorState : EmptyState;
+  const Icon = error ? WarningCircleIcon : ReceiptIcon;
   return (
-    <Guard lang={lang}>{() => <NewStoryForm lang={lang} />}</Guard>
+    <State heading="h1" icon={<Icon aria-hidden size={40} />} title={title} description={body} action={action} />
   );
 }
 
 function NewStoryForm({ lang }: { lang: Locale }) {
   const t = storiesCopy[lang];
-  const searchParams = useSearchParams();
-  const orderId = searchParams.get("order")?.trim() ?? "";
+  const orderId = useSearchParams().get("order")?.trim() ?? "";
   const validOrderId = UUID.test(orderId);
 
   const request = useBff();
   const queryClient = useQueryClient();
   const uploader = useUpload("stories.media");
-  const settings = usePublicList<StorySettings>("/stories/settings/");
 
   const orderQuery = useQuery({
     queryKey: ["order", orderId],
@@ -116,8 +132,9 @@ function NewStoryForm({ lang }: { lang: Locale }) {
     retry: false,
   });
 
+  // Says early that this order has a story. When this read fails or the story is on a later page, posting still refuses.
   const myStoriesQuery = useQuery({
-    queryKey: ["customer", "stories", "check", orderId],
+    queryKey: ["customer", "stories", "check"],
     enabled: validOrderId,
     queryFn: ({ signal }) =>
       request("/v1/customer/stories", "get", {
@@ -133,7 +150,9 @@ function NewStoryForm({ lang }: { lang: Locale }) {
   const [fileError, setFileError] = useState<string | null>(null);
   const [canRetryUpload, setCanRetryUpload] = useState(false);
   const [caption, setCaption] = useState("");
-  const [created, setCreated] = useState<CreatedStory | null>(null);
+  const [created, setCreated] = useState<CustomerStory | null>(null);
+  // Only the newest pick counts: reading a video takes a moment, and the customer may choose again meanwhile.
+  const pick = useRef<File | null>(null);
 
   useEffect(() => {
     if (!pickedFile) {
@@ -145,76 +164,56 @@ function NewStoryForm({ lang }: { lang: Locale }) {
     return () => URL.revokeObjectURL(nextUrl);
   }, [pickedFile]);
 
-  const startUpload = useCallback(
-    async (file: File) => {
-      setFileError(null);
-      setCanRetryUpload(false);
-      setMediaId(null);
-      try {
-        const id = await uploader.upload(file);
-        setMediaId(id);
-      } catch (err) {
-        if (err instanceof DOMException && err.name === "AbortError") return;
-        const rejected =
-          err instanceof BffError &&
-          (err.code === "MEDIA_UPLOAD_REJECTED" ||
-            err.code === "MEDIA_CONTENT_TYPE_NOT_ALLOWED");
-        setFileError(uploadErrorMessage(err, t));
-        setCanRetryUpload(!rejected);
+  const { cancel } = uploader;
+  useEffect(() => cancel, [cancel]);
+
+  const startUpload = async (file: File) => {
+    setFileError(null);
+    setCanRetryUpload(false);
+    setMediaId(null);
+    try {
+      setMediaId(await uploader.upload(file));
+    } catch (err) {
+      if (err instanceof DOMException && err.name === "AbortError") return;
+      const refused =
+        err instanceof BffError &&
+        (err.code === "MEDIA_UPLOAD_REJECTED" ||
+          err.code === "MEDIA_CONTENT_TYPE_NOT_ALLOWED");
+      setFileError(uploadErrorMessage(err, t));
+      setCanRetryUpload(!refused);
+    }
+  };
+
+  const handlePick = async ([file]: File[]) => {
+    pick.current = file;
+    setFileError(null);
+    setCanRetryUpload(false);
+    if (file.type === "video/mp4") {
+      const seconds = await readVideoDuration(file).catch(() => null);
+      if (pick.current !== file) return;
+      if (seconds === null || seconds > MAX_VIDEO_SECONDS) {
+        setFileError(seconds === null ? t.errors.videoUnreadable : t.errors.videoDuration);
+        return;
       }
-    },
-    [t, uploader],
-  );
+    }
+    setPickedFile(file);
+    void startUpload(file);
+  };
 
-  const handlePick = useCallback(
-    async (files: File[]) => {
-      const file = files[0];
-      if (!file) return;
-      setFileError(null);
-      setCanRetryUpload(false);
+  const handleReject = ([first]: FileUploadRejection[]) => {
+    setCanRetryUpload(false);
+    setFileError(first.reason === "size" ? t.errors.fileSize : t.errors.fileType);
+  };
 
-      if (file.type === "video/mp4") {
-        try {
-          const duration = await readVideoDuration(file);
-          if (duration > MAX_VIDEO_SECONDS) {
-            setPickedFile(null);
-            setMediaId(null);
-            setFileError(t.errors.videoDuration);
-            return;
-          }
-        } catch {
-          setPickedFile(null);
-          setMediaId(null);
-          setFileError(t.errors.videoUnreadable);
-          return;
-        }
-      }
-
-      setPickedFile(file);
-      void startUpload(file);
-    },
-    [startUpload, t.errors.videoDuration, t.errors.videoUnreadable],
-  );
-
-  const handleReject = useCallback(
-    (rejections: FileUploadRejection[]) => {
-      const first = rejections[0];
-      if (!first) return;
-      setCanRetryUpload(false);
-      if (first.reason === "size") setFileError(t.errors.fileSize);
-      else setFileError(t.errors.fileType);
-    },
-    [t.errors.fileSize, t.errors.fileType],
-  );
-
-  const handleRemove = useCallback(() => {
+  const handleRemove = () => {
+    pick.current = null;
     uploader.cancel();
     uploader.reset();
     setPickedFile(null);
     setMediaId(null);
     setFileError(null);
     setCanRetryUpload(false);
-  }, [uploader]);
+  };
 
   const submitMutation = useMutation({
     mutationFn: async () => {
@@ -232,140 +231,103 @@ function NewStoryForm({ lang }: { lang: Locale }) {
       setCreated(story);
       void queryClient.invalidateQueries({ queryKey: ["customer", "stories"] });
     },
+    onError: (err) => {
+      if (!(err instanceof BffError)) return;
+      // The first answer may have been lost on the way: read the story that is already there.
+      if (err.code === "STORY_ALREADY_EXISTS")
+        void queryClient.invalidateQueries({ queryKey: ["customer", "stories"] });
+      if (err.code === "MEDIA_NOT_FOUND" || err.code === "MEDIA_NOT_READY") {
+        setMediaId(null);
+        setCanRetryUpload(true);
+      }
+    },
   });
 
-  if (!validOrderId) {
-    return (
-      <div className="wrap py-s24 md:py-s32">
-        <EmptyState
-          icon={<ReceiptIcon aria-hidden size={32} />}
-          title={t.missingOrderTitle}
-          description={t.missingOrderBody}
-          action={
-            <Link href={url(lang, "orders/")} className="action">
-              {t.backToOrders}
-            </Link>
-          }
-        />
-      </div>
-    );
-  }
+  const toOrders = (
+    <Link href={url(lang, "orders/")} className={BUTTON}>
+      {t.backToOrders}
+    </Link>
+  );
+  const toOrder = (
+    <Link href={url(lang, `orders/${orderId}/`)} className={BUTTON_QUIET}>
+      {t.backToOrder}
+    </Link>
+  );
 
-  if (orderQuery.isPending) {
-    return (
-      <div className="wrap grid gap-s16 py-s24 md:py-s32">
-        <Skeleton />
-        <Skeleton />
-      </div>
-    );
-  }
+  if (!validOrderId)
+    return <Notice title={t.missingOrderTitle} body={t.missingOrderBody} action={toOrders} />;
 
-  if (orderQuery.isError) {
-    const isNotFound =
-      orderQuery.error instanceof BffError &&
-      (orderQuery.error.status === 404 ||
-        orderQuery.error.code === "NOT_FOUND");
-    if (isNotFound) {
-      return (
-        <div className="wrap py-s24 md:py-s32">
-          <EmptyState
-            icon={<ReceiptIcon aria-hidden size={32} />}
-            title={t.orderNotFoundTitle}
-            description={t.orderNotFoundBody}
-            action={
-              <Link href={url(lang, "orders/")} className="action">
-                {t.backToOrders}
-              </Link>
-            }
-          />
+  if (created) {
+    const live = created.status === "approved";
+    return (
+      <div className="mx-auto grid w-full max-w-feature grid-cols-1 gap-s20" role="status">
+        <header className="grid gap-s8">
+          <h1 className="display text-web-3xl text-ink">
+            {live ? t.postedPostTitle : t.postedPreTitle}
+          </h1>
+          <p className="text-ink-2">{live ? t.postedPostBody : t.postedPreBody}</p>
+        </header>
+        <MyStoryCard lang={lang} story={created} />
+        <div className="flex flex-wrap gap-s12">
+          <Link href={url(lang, "stories/")} className={BUTTON}>
+            {t.viewStories}
+          </Link>
+          {toOrder}
         </div>
-      );
-    }
+      </div>
+    );
+  }
+
+  if (orderQuery.isError && !orderQuery.data) {
+    const missing =
+      orderQuery.error instanceof BffError && orderQuery.error.status === 404;
+    return missing ? (
+      <Notice title={t.orderNotFoundTitle} body={t.orderNotFoundBody} action={toOrders} />
+    ) : (
+      <Notice
+        error
+        title={t.orderErrorTitle}
+        body={loadErrorText(
+          { description: t.errors.generic, rateLimited: t.rateLimited },
+          orderQuery.error,
+        )}
+        action={
+          <Button variant="secondary" onClick={() => void orderQuery.refetch()}>
+            {t.retry}
+          </Button>
+        }
+      />
+    );
+  }
+
+  if (!orderQuery.data || myStoriesQuery.isPending) {
     return (
-      <div className="wrap py-s24 md:py-s32">
-        <ErrorState
-          icon={<WarningCircleIcon aria-hidden size={32} />}
-          title={t.orderNotFoundTitle}
-          description={loadErrorText(
-            { description: t.errors.generic, rateLimited: t.rateLimited },
-            orderQuery.error,
-          )}
-          action={
-            <Button variant="secondary" onClick={() => orderQuery.refetch()}>
-              {t.retry}
-            </Button>
-          }
-        />
+      <div className="mx-auto grid w-full max-w-feature gap-s16" aria-busy="true">
+        <Skeleton />
+        <Skeleton />
+        <Skeleton />
       </div>
     );
   }
 
   const order = orderQuery.data;
-  const isReceived =
-    order.status === "delivered" || order.status === "collected";
-  if (!isReceived) {
+  if (order.status !== "delivered" && order.status !== "collected")
     return (
-      <div className="wrap py-s24 md:py-s32">
-        <EmptyState
-          icon={<ReceiptIcon aria-hidden size={32} />}
-          title={t.orderNotDeliveredTitle}
-          description={t.orderNotDeliveredBody}
-          action={
-            <Link href={url(lang, `orders/${order.id}/`)} className="action-secondary">
-              {t.backToOrder}
-            </Link>
-          }
-        />
-      </div>
+      <Notice title={t.orderNotDeliveredTitle} body={t.orderNotDeliveredBody} action={toOrder} />
     );
-  }
 
-  const alreadyHasStory = myStoriesQuery.data?.items.some(
-    (s) => s.orderId === order.id,
-  );
-  if (alreadyHasStory && !created) {
+  const existing = myStoriesQuery.data?.items.find((s) => s.orderId === order.id);
+  if (existing)
     return (
-      <div className="wrap py-s24 md:py-s32">
-        <EmptyState
-          icon={<ReceiptIcon aria-hidden size={32} />}
-          title={t.alreadyExistsTitle}
-          description={t.alreadyExistsBody}
-          action={
-            <Link href={url(lang, "stories/")} className="action">
-              {t.viewStories}
-            </Link>
-          }
-        />
+      <div className="mx-auto grid w-full max-w-feature grid-cols-1 gap-s20">
+        <header className="grid gap-s8">
+          <h1 className="display text-web-3xl text-ink">{t.alreadyExistsTitle}</h1>
+          <p className="text-ink-2">{t.alreadyExistsBody}</p>
+        </header>
+        <MyStoryCard lang={lang} story={existing} />
+        <div className="flex flex-wrap gap-s12">{toOrder}</div>
       </div>
     );
-  }
-
-  if (created) {
-    const isPost =
-      settings.data?.moderation === "post" || created.status === "approved";
-    return (
-      <div className="wrap py-s24 md:py-s32">
-        <Card>
-          <div className="grid gap-s12">
-            <h1 className="display text-web-2xl text-ink">
-              {isPost ? t.postedPostTitle : t.postedPreTitle}
-            </h1>
-            <p className="text-web-base text-ink-muted">
-              {isPost ? t.postedPostBody : t.postedPreBody}
-            </p>
-            <div className="flex flex-wrap gap-s12 pt-s8">
-              <Link href={url(lang, "stories/")} className="action">
-                {t.viewStories}
-              </Link>
-              <Link href={url(lang, `orders/${order.id}/`)} className="action-secondary">
-                {t.backToOrder}
-              </Link>
-            </div>
-          </div>
-        </Card>
-      </div>
-    );
-  }
 
   const uploadItems: FileUploadItem[] = pickedFile
     ? [
@@ -388,17 +350,17 @@ function NewStoryForm({ lang }: { lang: Locale }) {
     : [];
 
   return (
-    <div className="wrap grid max-w-2xl gap-s24 py-s24 md:py-s32">
+    <div className="mx-auto grid w-full max-w-feature grid-cols-1 gap-s24">
       <header className="grid gap-s8">
         <Link
           href={url(lang, "stories/")}
-          className="action-quiet justify-self-start"
+          className="action-link justify-self-start"
         >
           {t.backToStories}
         </Link>
         <h1 className="display text-web-3xl text-ink">{t.newTitle}</h1>
-        <p className="text-web-base text-ink-muted">
-          {t.newSubtitle} ({t.orderLabel(order.number)})
+        <p className="text-web-base text-ink-2">
+          {t.newSubtitle} {t.orderLabel} <bdi>{order.number}</bdi>
         </p>
       </header>
 
@@ -416,7 +378,7 @@ function NewStoryForm({ lang }: { lang: Locale }) {
           <FileUpload
             label={t.mediaLabel}
             hint={t.mediaHint}
-            error={fileError ?? undefined}
+            error={pickedFile ? undefined : (fileError ?? undefined)}
             accept={ACCEPT_TYPES}
             maxFiles={1}
             maxBytes={MAX_BYTES}
@@ -446,7 +408,7 @@ function NewStoryForm({ lang }: { lang: Locale }) {
               <p className="text-web-sm font-semibold text-ink">
                 {t.previewHeading}
               </p>
-              <div className="story-card w-story-lg">
+              <div className="relative aspect-story w-s256 max-w-full overflow-hidden rounded-card bg-primary-night">
                 {pickedFile.type === "video/mp4" ? (
                   <video
                     src={previewUrl}
@@ -477,7 +439,7 @@ function NewStoryForm({ lang }: { lang: Locale }) {
               onChange={(e) => setCaption(e.target.value)}
               disabled={submitMutation.isPending}
             />
-            <p className="text-end text-web-xs text-ink-muted">
+            <p className="text-end text-web-xs text-ink-2">
               {t.captionCounter(caption.length, MAX_CAPTION)}
             </p>
           </div>
@@ -497,9 +459,7 @@ function NewStoryForm({ lang }: { lang: Locale }) {
             >
               {submitMutation.isPending ? t.submitting : t.submit}
             </Button>
-            <Link href={url(lang, `orders/${order.id}/`)} className="action-secondary">
-              {t.backToOrder}
-            </Link>
+            {toOrder}
           </div>
         </form>
       </Card>

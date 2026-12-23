@@ -15,8 +15,8 @@ export type StoriesCopy = {
   myStoriesTitle: string;
   myStoriesEmpty: string;
   myStoriesError: string;
-  orderLabel: (number: string) => string;
-  viewsLabel: (count: number) => string;
+  orderLabel: string;
+  viewsLabel: string;
   rejectionReasonLabel: string;
   statuses: {
     pending: string;
@@ -32,6 +32,7 @@ export type StoriesCopy = {
   backToOrder: string;
   missingOrderTitle: string;
   missingOrderBody: string;
+  orderErrorTitle: string;
   orderNotFoundTitle: string;
   orderNotFoundBody: string;
   orderNotDeliveredTitle: string;
@@ -71,8 +72,8 @@ export type StoriesCopy = {
 
 export const storiesCopy: Record<Locale, StoriesCopy> = {
   ar: {
-    feedTitle: "قصص الاستلام",
-    feedSubtitle: "صور ومقاطع حقيقية لطلبات عملاء جزلة بعد استلامها.",
+    feedTitle: "قصص العملاء والملاحم",
+    feedSubtitle: "صور ومقاطع قصيرة ينشرها عملاء جزلة وملاحمها.",
     feedEmptyTitle: "لا توجد قصص حالياً",
     feedEmptyBody: "ستظهر هنا قصص العملاء فور نشرها.",
     feedErrorTitle: "تعذّر تحميل القصص",
@@ -80,13 +81,13 @@ export const storiesCopy: Record<Locale, StoriesCopy> = {
     rateLimited: (s) => `محاولات كثيرة. انتظر ${s} ثانية ثم جرّب مرة أخرى.`,
     retry: "إعادة المحاولة",
     loadMore: "عرض المزيد",
-    loadingMore: "جاري التحميل…",
+    loadingMore: "جارٍ التحميل…",
     openStory: (name) => `فتح قصة ${name}`,
     myStoriesTitle: "قصصي",
     myStoriesEmpty: "لم تنشر أي قصة بعد.",
     myStoriesError: "تعذّر تحميل قصصك.",
-    orderLabel: (n) => `طلب #${n}`,
-    viewsLabel: (c) => `${c} مشاهدة`,
+    orderLabel: "الطلب",
+    viewsLabel: "المشاهدات",
     rejectionReasonLabel: "سبب الرفض",
     statuses: {
       pending: "قيد المراجعة",
@@ -102,30 +103,31 @@ export const storiesCopy: Record<Locale, StoriesCopy> = {
     backToOrder: "العودة للطلب",
     missingOrderTitle: "اختر طلباً أولاً",
     missingOrderBody: "يمكنك نشر قصة فقط من صفحة طلب تم استلامه.",
+    orderErrorTitle: "تعذّر تحميل الطلب",
     orderNotFoundTitle: "الطلب غير موجود",
     orderNotFoundBody: "تعذّر العثور على هذا الطلب في حسابك.",
     orderNotDeliveredTitle: "الطلب لم يُستلم بعد",
     orderNotDeliveredBody:
       "يمكنك نشر قصة بعد توصيل الطلب أو استلامه فقط.",
-    alreadyExistsTitle: "تم نشر قصة لهذا الطلب مسبقاً",
-    alreadyExistsBody: "يسمح بنشر قصة واحدة فقط لكل طلب.",
+    alreadyExistsTitle: "أرسلت قصة لهذا الطلب من قبل",
+    alreadyExistsBody: "لكل طلب قصة واحدة. هذه قصتك وحالتها.",
     mediaLabel: "الصورة أو الفيديو",
     mediaHint: "صورة (JPEG أو PNG أو WebP) أو فيديو MP4 حتى 30 ميجابايت وبمدة لا تتجاوز 30 ثانية.",
     pickMedia: "اختر ملفاً",
     removeMedia: "إزالة",
-    uploadingMedia: "جاري الرفع…",
+    uploadingMedia: "جارٍ الرفع…",
     retryUpload: "إعادة رفع الملف",
     previewHeading: "معاينة قبل النشر",
     captionLabel: "تعليقك (اختياري)",
     captionPlaceholder: "اكتب رأيك في الطلب…",
     captionCounter: (c, max) => `${c} / ${max}`,
     submit: "نشر القصة",
-    submitting: "جاري النشر…",
+    submitting: "جارٍ النشر…",
     postedPreTitle: "تم إرسال قصتك للمراجعة",
     postedPreBody: "ستظهر قصتك للجميع فور اعتمادها من فريق المراجعة.",
     postedPostTitle: "تم نشر قصتك بنجاح",
-    postedPostBody: "قصتك أصبحت ظاهرة الآن في صفحة قصص الاستلام.",
-    viewStories: "عرض قصص الاستلام",
+    postedPostBody: "قصتك ظاهرة الآن للجميع في صفحة القصص.",
+    viewStories: "عرض القصص",
     errors: {
       fileType: "نوع الملف غير مدعوم. اختر صورة JPEG أو PNG أو WebP أو فيديو MP4.",
       fileSize: "حجم الملف أكبر من الحد المسموح (30 ميجابايت).",
@@ -134,14 +136,14 @@ export const storiesCopy: Record<Locale, StoriesCopy> = {
       uploadFailed: "فشل رفع الملف. يمكنك إعادة المحاولة دون فقدان تعليقك.",
       mediaRejected: "رُفض الملف لأنه لا يطابق الشروط (النوع أو الحجم أو المدة). اختر ملفاً آخر.",
       mediaNotReady: "الملف لم يكتمل تأكيده بعد. أعد الرفع ثم حاول مرة أخرى.",
-      storyExists: "لقد نشرت قصة لهذا الطلب بالفعل.",
+      storyExists: "أرسلت قصة لهذا الطلب من قبل.",
       orderNotDelivered: "لا يمكن نشر قصة قبل استلام الطلب.",
       generic: "حدث خطأ غير متوقع. جرّب مرة أخرى.",
     },
   },
   en: {
-    feedTitle: "Pickup stories",
-    feedSubtitle: "Real photos and short clips from Jazla customers after receiving their orders.",
+    feedTitle: "Customer and butcher stories",
+    feedSubtitle: "Photos and short clips posted by Jazla’s customers and butchers.",
     feedEmptyTitle: "No stories yet",
     feedEmptyBody: "Customer stories will appear here as soon as they are published.",
     feedErrorTitle: "Could not load stories",
@@ -154,8 +156,8 @@ export const storiesCopy: Record<Locale, StoriesCopy> = {
     myStoriesTitle: "My stories",
     myStoriesEmpty: "You haven't posted any stories yet.",
     myStoriesError: "Could not load your stories.",
-    orderLabel: (n) => `Order #${n}`,
-    viewsLabel: (c) => `${c} views`,
+    orderLabel: "Order",
+    viewsLabel: "Views",
     rejectionReasonLabel: "Reason",
     statuses: {
       pending: "Under review",
@@ -171,15 +173,16 @@ export const storiesCopy: Record<Locale, StoriesCopy> = {
     backToOrder: "Back to order",
     missingOrderTitle: "Choose an order first",
     missingOrderBody: "You can only post a story from a delivered or collected order.",
+    orderErrorTitle: "Could not load the order",
     orderNotFoundTitle: "Order not found",
     orderNotFoundBody: "We could not find this order in your account.",
     orderNotDeliveredTitle: "Order not received yet",
     orderNotDeliveredBody:
       "You can post a story once your order has been delivered or collected.",
-    alreadyExistsTitle: "Story already posted",
-    alreadyExistsBody: "Only one story can be posted per order.",
+    alreadyExistsTitle: "You already sent a story for this order",
+    alreadyExistsBody: "Each order can have one story. Here is yours and its status.",
     mediaLabel: "Photo or video",
-    mediaHint: "JPEG, PNG, WebP photo or MP4 video up to 30 MiB and at most 30 seconds.",
+    mediaHint: "JPEG, PNG, WebP photo or MP4 video up to 30 MB and at most 30 seconds.",
     pickMedia: "Choose file",
     removeMedia: "Remove",
     uploadingMedia: "Uploading…",
@@ -193,11 +196,11 @@ export const storiesCopy: Record<Locale, StoriesCopy> = {
     postedPreTitle: "Story sent for review",
     postedPreBody: "Your story will appear in the feed once our team approves it.",
     postedPostTitle: "Your story is live",
-    postedPostBody: "Your story is now visible in the pickup stories feed.",
-    viewStories: "View pickup stories",
+    postedPostBody: "Everyone can now see it on the stories page.",
+    viewStories: "View stories",
     errors: {
       fileType: "File type not supported. Choose a JPEG, PNG, WebP image or an MP4 video.",
-      fileSize: "File exceeds the 30 MiB size limit.",
+      fileSize: "File exceeds the 30 MB size limit.",
       videoDuration: "Video is longer than 30 seconds. Please choose a shorter clip.",
       videoUnreadable: "Could not read video duration. Please try another MP4 file.",
       uploadFailed: "Upload failed. You can retry without losing your caption.",

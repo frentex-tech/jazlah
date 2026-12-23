@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import type { components } from "@jazlah/api-client";
@@ -26,12 +26,7 @@ type PublicPopupList = components["schemas"]["PublicPopupListResponseDto"];
 // Module-level guard so at most one pop-up is shown per visit, even across re-renders.
 let shownInVisit = false;
 
-export function resetPopupVisitForTest() {
-  shownInVisit = false;
-}
-
 function hasOpenDialog(): boolean {
-  if (typeof document === "undefined") return false;
   return document.querySelector("dialog[open]") !== null;
 }
 
@@ -66,11 +61,10 @@ export function PopupHost({ lang }: { lang: Locale }) {
 
   const [active, setActive] = useState<PublicPopup | null>(null);
   const [imageFailed, setImageFailed] = useState(false);
-  const reportedRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (!canQuery || active || shownInVisit) return;
-    // Never stack over another open dialog (e.g. a story viewer).
+    // Never stack over an open story. The pop-up was not marked as seen, so it comes on the next visit.
     if (hasOpenDialog()) return;
 
     if (isSignedIn && customerPopups.data) {
@@ -79,14 +73,11 @@ export function PopupHost({ lang }: { lang: Locale }) {
       shownInVisit = true;
       setImageFailed(false);
       setActive(first);
-      if (reportedRef.current !== first.id) {
-        reportedRef.current = first.id;
-        void request("/v1/customer/cms/popups/{id}/seen", "post", {
-          id: first.id,
-        }).catch(() => {
-          // Recording a pop-up view is best-effort and must never disrupt the home page.
-        });
-      }
+      void request("/v1/customer/cms/popups/{id}/seen", "post", {
+        id: first.id,
+      }).catch(() => {
+        // Best effort: at worst the customer sees this pop-up again.
+      });
       return;
     }
 
@@ -118,7 +109,7 @@ export function PopupHost({ lang }: { lang: Locale }) {
   const action = resolved ? (
     <Link
       href={resolved.href}
-      className="action"
+      className="action-primary"
       target={resolved.external ? "_blank" : undefined}
       rel={resolved.external ? "noopener noreferrer" : undefined}
       onClick={() => setActive(null)}
@@ -140,13 +131,13 @@ export function PopupHost({ lang }: { lang: Locale }) {
             <img
               src={active.imageUrl}
               alt=""
-              className="aspect-video w-full object-cover"
+              className="aspect-banner w-full object-cover"
               onError={() => setImageFailed(true)}
             />
           </div>
         )}
         {body && (
-          <p className="text-web-base leading-relaxed text-ink-muted">{body}</p>
+          <p className="whitespace-pre-line text-web-base leading-reading text-ink-2">{body}</p>
         )}
       </div>
     </Dialog>
