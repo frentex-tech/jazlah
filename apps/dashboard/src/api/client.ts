@@ -22,7 +22,7 @@ export async function apiCall<T>(p: Promise<{ data?: T; error?: unknown; respons
     const { data, error, response } = await p;
     if (!error && (empty || data !== undefined)) return { ok: true, data: (empty ? null : data) as T, status: response.status };
     const e = error as ErrorResponse | undefined;
-    return { ok: false, code: e?.code ?? 'NETWORK', status: e?.code ? response.status : 502, details: e?.details };
+    return { ok: false, code: e?.code ?? 'NETWORK', status: e?.code ? response.status : 502, details: e?.details, message: e?.message };
   } catch {
     return { ok: false, code: 'NETWORK', status: 502 };
   }

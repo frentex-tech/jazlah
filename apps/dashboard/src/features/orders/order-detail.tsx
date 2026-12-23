@@ -211,10 +211,10 @@ export function OrderDetail({ panel, id }: { panel: OrdersPanel; id: string }) {
       if (code === PERMISSION_DENIED) return setOrder('denied');
       if (code === 'FEATURE_DISABLED') return toast('error', t('cancel.disabled'));
       const conflict = code === ORDER_TRANSITION_NOT_ALLOWED || code === 'TRANSACTION_CONFLICT' || code === 'ORDER_NOT_RETURNED';
-      toast('error', code === NOT_IMPLEMENTED ? ts('soon.toast') : t(
-        conflict ? 'toast.conflict' : code === 'ORDER_SHIPMENT_REQUIRED' ? 'toast.shipmentRequired' :
-          code === 'SERVICE_UNAVAILABLE' ? 'toast.unavailable' : code === 'NOT_FOUND' ? 'toast.missing' : 'toast.failed',
-      ));
+      const said = conflict ? 'toast.conflict' : code === 'ORDER_SHIPMENT_REQUIRED' ? 'toast.shipmentRequired' :
+        code === 'SERVICE_UNAVAILABLE' ? 'toast.unavailable' : code === 'NOT_FOUND' ? 'toast.missing' : null;
+      // A code this page has no text for (a new payment rule, say) says what the API says, in the page's language.
+      toast('error', code === NOT_IMPLEMENTED ? ts('soon.toast') : said ? t(said) : (e instanceof ApiError && e.serverMessage) || t('toast.failed'));
       // The moves changed (another user, the customer, an expiry): reload for the new allowedTransitions.
       if (conflict || code === 'NOT_FOUND') void fetchOrder(true);
     } finally {

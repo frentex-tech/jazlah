@@ -289,8 +289,7 @@ test('an Eid al-Adha order reschedules to a slot of the new day: a full slot is 
   await dialog.getByLabel('الفترة').click();
   const list = page.getByRole('listbox');
   await expect(list.getByRole('option').filter({ hasText: 'متبقي 0' })).toHaveAttribute('aria-disabled', 'true');
-  await page.keyboard.press('Escape');
-  await pick(dialog.getByLabel('الفترة'), OPEN);
+  await list.locator(`[role=option][data-value="${OPEN}"]`).click();
   await dialog.getByRole('button', { name: 'حفظ الموعد' }).click();
   await toast(page, 'الفترة المختارة ليست من فترات هذا اليوم.');
   expect(api.callsTo('post', `/v1/admin/orders/${ORDER_ID}/reschedule`)[0]!.body).toEqual({ date: riyadh(3), slotId: OPEN });
@@ -483,4 +482,14 @@ test('an orders-only admin (no vendors permission) gets JAZLA’s order actions 
   await expect(page.getByRole('button', { name: 'طلب مندوب' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'حفظ توثيق الطزاجة' })).toHaveCount(0);
   expect(api.callsTo('get', '/v1/admin/vendors')).toHaveLength(0);
+});
+
+test('a code the page has no text for says the API\'s own message instead of a generic failure', async ({ page, context, api }) => {
+  await signInAs(context, ['vendor']);
+  api.on('get', '/v1/vendor/orders', 200, page1(summary({ status: 'confirmed', paymentMethod: 'mada' })));
+  api.on('get', '/v1/vendor/orders/{id}', 200, order({ status: 'confirmed', paymentMethod: 'mada', allowedTransitions: ['preparing'] }));
+  api.on('post', '/v1/vendor/orders/{id}/start-preparing', 409, { ...error('PAYMENT_IN_PROGRESS'), message: 'دفعة الباقي لسه قيد التنفيذ، استنى نتيجتها.' });
+  await page.goto(`/vendor/orders/${ORDER_ID}`);
+  await page.getByRole('group', { name: 'تحديث حالة الطلب' }).getByRole('button', { name: 'بدء التجهيز' }).click();
+  await toast(page, 'دفعة الباقي لسه قيد التنفيذ، استنى نتيجتها.');
 });

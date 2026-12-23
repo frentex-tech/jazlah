@@ -158,9 +158,9 @@ test('an Eid al-Adha shipment reschedules to a slot: the day comes with slots, s
   const dialog = page.getByRole('dialog', { name: 'إعادة جدولة الطلب JZ-261221-0016' });
   await expect(dialog.getByRole('button', { name: 'حفظ الموعد' })).toBeDisabled();
   await dialog.getByLabel('الفترة').click();
-  await expect(page.getByRole('listbox').getByRole('option').filter({ hasText: 'متبقي 0' })).toHaveAttribute('aria-disabled', 'true');
-  await page.keyboard.press('Escape');
-  await pick(dialog.getByLabel('الفترة'), OPEN);
+  const list = page.getByRole('listbox');
+  await expect(list.getByRole('option').filter({ hasText: 'متبقي 0' })).toHaveAttribute('aria-disabled', 'true');
+  await list.locator(`[role=option][data-value="${OPEN}"]`).click();
   await dialog.getByRole('button', { name: 'حفظ الموعد' }).click();
   await expect(dialog).toHaveCount(0);
   expect(api.callsTo('post', `/v1/admin/orders/${ORDER_ID}/reschedule`)[0]!.body).toEqual({ date: riyadh(3), slotId: OPEN });

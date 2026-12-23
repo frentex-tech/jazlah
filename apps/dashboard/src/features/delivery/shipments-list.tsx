@@ -303,7 +303,7 @@ function RescheduleDialog({ shipment, onClose, onDone }: { shipment: Shipment; o
       const code = e instanceof ApiError ? e.code : '';
       setBusy(false);
       if (code === 'DAY_NOT_AVAILABLE' || code === 'DAY_FULL') return (toast('error', t('toast.dayGone')), read());
-      toast('error', td('rescheduleFailed'));
+      toast('error', (e instanceof ApiError && e.serverMessage) || td('rescheduleFailed')); // ADHA_SLOT_REQUIRED and the like, in the API's words
       // The order moved meanwhile (picked up, cancelled): the row is read again rather than retried as it was.
       if (code && code !== 'NETWORK' && code !== 'VALIDATION_FAILED') onDone();
     }
