@@ -182,6 +182,61 @@ const BASELINE_CUTOFFS = {
 /** The seed's COD order types: no `adha`. */
 const SEED_COD_TYPES = ['ready_meat', 'carcass', 'cooked', 'occasion', 'mixed'];
 
+/**
+ * ADH-66: the 1.0 keys of a checkout day, a cart fulfilment and an order (the DTOs
+ * before #131), and the keys #131 added, which must answer null for a regular cart.
+ */
+const DAY_KEYS_1_0 = ['date', 'isAvailable', 'reason', 'window'];
+const DAY_ADDITIVE = ['hijriDay', 'label', 'slots'];
+const FULFILMENT_KEYS_1_0 = [
+  'addressId',
+  'date',
+  'method',
+  'pickupPoint',
+  'window',
+];
+const FULFILMENT_ADDITIVE = ['slot'];
+const ORDER_KEYS_1_0 = [
+  'address',
+  'allowedTransitions',
+  'canCancel',
+  'canComplain',
+  'cancelReason',
+  'couponCode',
+  'courier',
+  'createdAt',
+  'customer',
+  'deliveryFeeHalalas',
+  'discountHalalas',
+  'expiresAt',
+  'freshness',
+  'fulfilment',
+  'fulfilmentDate',
+  'history',
+  'id',
+  'internalNote',
+  'items',
+  'notes',
+  'number',
+  'orderType',
+  'payment',
+  'paymentMethod',
+  'pickupPoint',
+  'pointsDiscountHalalas',
+  'refundableCardHalalas',
+  'refundableHalalas',
+  'refunds',
+  'slaughteredAt',
+  'status',
+  'subtotalHalalas',
+  'timeline',
+  'totalHalalas',
+  'vatHalalas',
+  'vendor',
+  'window',
+];
+const ORDER_ADDITIVE = ['adha'];
+
 const SEASON_TABLES = [
   'adha_seasons',
   'adha_days',
@@ -224,8 +279,9 @@ describe('Adha journeys (e2e)', () => {
   let savedSettings: Prisma.OperationsSettingsUpdateInput;
   let savedFeatures: Record<string, unknown> = {};
   const savedSeason: Record<string, unknown[]> = {};
-  const staffIds: string[] = [];
   const roleIds: string[] = [];
+  /** The users of every staff member the suite added (adminO, adminS, ADH-61's); their audit rows go too. */
+  const staffUserIds: string[] = [];
   const tag = randomUUID().slice(0, 8);
   let w: World;
 
@@ -339,33 +395,64 @@ describe('Adha journeys (e2e)', () => {
 
   afterAll(async () => {
     if (app === undefined) return;
+    // Each step runs whatever an earlier one did; the first failure is thrown at the end.
+    let failure: Error | undefined;
+    const step = async (work: () => Promise<unknown>) => {
+      try {
+        await work();
+      } catch (error) {
+        failure ??= error instanceof Error ? error : new Error(String(error));
+      }
+    };
     try {
-      await removeSeason();
-      for (const table of SEASON_TABLES)
-        for (const saved of savedSeason[table] ?? [])
-          await prisma.$executeRawUnsafe(
-            `INSERT INTO "${table}" SELECT * FROM jsonb_populate_record(NULL::"${table}", $1::jsonb)`,
-            JSON.stringify(saved),
-          );
-      await prisma.operationsSettings.update({
-        where: { singleton: true },
-        data: savedSettings,
+      await step(() =>
+        prisma.operationsSettings.update({
+          where: { singleton: true },
+          data: savedSettings,
+        }),
+      );
+      await step(async () => {
+        await removeSeason();
+        for (const table of SEASON_TABLES)
+          for (const saved of savedSeason[table] ?? [])
+            await prisma.$executeRawUnsafe(
+              `INSERT INTO "${table}" SELECT * FROM jsonb_populate_record(NULL::"${table}", $1::jsonb)`,
+              JSON.stringify(saved),
+            );
       });
-      const actors = [admin, adminO, adminS]
-        .filter((user) => user !== undefined)
-        .map((user) => user.userId);
-      await prisma.auditLog.deleteMany({
-        where: { actorId: { in: actors } },
-      });
-      await prisma.auditLog.deleteMany({ where: { entityId: zoneId } });
-      await prisma.coverageZone.deleteMany({ where: { id: zoneId } });
-      await prisma.staffMember.deleteMany({ where: { id: { in: staffIds } } });
-      await prisma.staffRole.deleteMany({ where: { id: { in: roleIds } } });
-      await suiteCatalog.cleanUp();
-      await suite.cleanUp();
+      await step(() =>
+        prisma.auditLog.deleteMany({
+          where: {
+            actorId: {
+              in: [admin?.userId, ...staffUserIds].filter(
+                (id) => id !== undefined,
+              ),
+            },
+          },
+        }),
+      );
+      // `in`, never a bare id: an unset zoneId would match every row.
+      const zones = zoneId === undefined ? [] : [zoneId];
+      await step(() =>
+        prisma.auditLog.deleteMany({ where: { entityId: { in: zones } } }),
+      );
+      await step(() =>
+        prisma.coverageZone.deleteMany({ where: { id: { in: zones } } }),
+      );
+      await step(() =>
+        prisma.staffMember.deleteMany({
+          where: { userId: { in: staffUserIds } },
+        }),
+      );
+      await step(() =>
+        prisma.staffRole.deleteMany({ where: { id: { in: roleIds } } }),
+      );
+      await step(() => suiteCatalog.cleanUp());
+      await step(() => suite.cleanUp());
     } finally {
       await app.close();
     }
+    if (failure !== undefined) throw failure;
   });
 
   // ---------------------------------------------------------------- baseline
@@ -586,21 +673,38 @@ describe('Adha journeys (e2e)', () => {
     return id;
   }
 
-  /** A staff member with these areas, signed in as an admin. */
+  /**
+   * A staff member with these areas, signed in as an admin, through the staff routes
+   * (behind `staffRoles`, on for the call and then back as the suite found it:
+   * only called with the baseline written).
+   */
   async function member(permissions: string[]): Promise<TestUser> {
-    const role = await prisma.staffRole.create({
-      data: { nameAr: `دور ${tag}`, nameEn: `Role ${tag}`, permissions },
-    });
-    roleIds.push(role.id);
+    await setFlag('staffRoles', true);
     const phone = suite.phone('adha-journey-staff');
-    const user = await suite.signIn(phone, 'customer');
-    await prisma.userAccess.create({
-      data: { userId: user.userId, audience: 'admin' },
-    });
-    const staff = await prisma.staffMember.create({
-      data: { userId: user.userId, name: `موظف ${tag}`, roleId: role.id },
-    });
-    staffIds.push(staff.id);
+    try {
+      const n = roleIds.length + 1;
+      const role = await suiteCatalog.http
+        .post('/v1/admin/roles')
+        .set(...bearer(admin))
+        .send({
+          name: { ar: `دور ${tag} ${n}`, en: `Role ${tag} ${n}` },
+          permissions,
+        })
+        .expect(201);
+      roleIds.push((role.body as { id: string }).id);
+      const staff = await suiteCatalog.http
+        .post('/v1/admin/staff')
+        .set(...bearer(admin))
+        .send({
+          name: `موظف ${tag}`,
+          phone,
+          roleId: (role.body as { id: string }).id,
+        })
+        .expect(201);
+      staffUserIds.push((staff.body as { id: string }).id);
+    } finally {
+      await setFlag('staffRoles', savedFeatures.staffRoles === true);
+    }
     return suite.signIn(phone, 'admin');
   }
 
@@ -1252,10 +1356,32 @@ describe('Adha journeys (e2e)', () => {
       await add(user, adhaLine(vendor)).expect(200);
 
       const delivery = await checkoutDays(user, 'delivery');
-      expect(delivery.map((one) => one.date)).toEqual([E1, E2, E3, E4]);
+      expect(
+        delivery.map(({ date, label, hijriDay }) => ({
+          date,
+          label,
+          hijriDay,
+        })),
+      ).toEqual([
+        { date: E1, label: { ar: 'يوم العيد', en: 'Eid day' }, hijriDay: 10 },
+        {
+          date: E2,
+          label: { ar: 'أول أيام التشريق', en: '1st day of Tashreeq' },
+          hijriDay: 11,
+        },
+        {
+          date: E3,
+          label: { ar: 'ثاني أيام التشريق', en: '2nd day of Tashreeq' },
+          hijriDay: 12,
+        },
+        {
+          date: E4,
+          label: { ar: 'ثالث أيام التشريق', en: '3rd day of Tashreeq' },
+          hijriDay: 13,
+        },
+      ]);
       for (const one of delivery) {
-        expect(one.label).not.toBeNull();
-        expect(one.hijriDay).not.toBeNull();
+        expect(one.slots?.length).toBeGreaterThan(0);
         expect(one.slots?.every((slot) => slot.remaining === 2)).toBe(true);
       }
       expect(delivery[0]?.window).toEqual({ start: '07:00', end: '17:00' });
@@ -1437,6 +1563,14 @@ describe('Adha journeys (e2e)', () => {
       const refused = await place(user).expect(409);
       expect(codeOf(refused.body)).toBe('ITEM_UNAVAILABLE');
       expect(await walletOf(user)).toBe(400_000);
+      expect(await prisma.order.count({ where: { userId: user.userId } })).toBe(
+        0,
+      );
+      expect(
+        await prisma.payment.count({
+          where: { order: { userId: user.userId } },
+        }),
+      ).toBe(0);
       expect(codeOf((await publicSeason().expect(404)).body)).toBe('NOT_FOUND');
       expect((await adminOrder(placed.id)).status).toBe('confirmed');
     });
@@ -1640,28 +1774,36 @@ describe('Adha journeys (e2e)', () => {
       await setFlag('kitchens', true);
       const vendor = await v1();
       const suffix = randomUUID().slice(0, 8);
-      const dish = await prisma.dish.create({
-        data: {
-          nameAr: `كبسة ${suffix}`,
-          nameEn: `Kabsa ${suffix}`,
-          servesPeople: 10,
-          costHalalas: 10_000,
-        },
-      });
+      const dish = (
+        await w.catalog.http
+          .post('/v1/admin/dishes')
+          .set(...bearer(admin))
+          .send({
+            name: { ar: `كبسة ${suffix}`, en: `Kabsa ${suffix}` },
+            servesPeople: 10,
+            costHalalas: 10_000,
+          })
+          .expect(201)
+      ).body as { id: string };
       w.dishIds.push(dish.id);
-      const kitchen = await prisma.kitchen.create({
-        data: {
-          nameAr: `مطبخ ${suffix}`,
-          nameEn: `Kitchen ${suffix}`,
-          city: 'الرياض',
-          address: 'حي الملقا، الرياض',
-          latitude: 21.1,
-          longitude: 57.1,
-          dailyCapacity: 50,
-          dishes: { create: { dishId: dish.id } },
-        },
-      });
+      const kitchen = (
+        await w.catalog.http
+          .post('/v1/admin/kitchens')
+          .set(...bearer(admin))
+          .send({
+            name: { ar: `مطبخ ${suffix}`, en: `Kitchen ${suffix}` },
+            city: 'الرياض',
+            address: 'حي الملقا، الرياض',
+            location: { lat: 24.7136, lng: 46.6753 },
+            zoneIds: [],
+            dishIds: [dish.id],
+            dailyCapacity: 50,
+          })
+          .expect(201)
+      ).body as { id: string };
       w.kitchenIds.push(kitchen.id);
+      // Straight to the table: PUT /v1/admin/products/:id/cooking takes only JAZLA's
+      // products (COOKING_PLATFORM_ONLY), and P-ADH-1 is V1's.
       await prisma.productCookOption.create({
         data: {
           productId: vendor.productId,
@@ -1856,7 +1998,7 @@ describe('Adha journeys (e2e)', () => {
       const again = (
         await place(user, { paymentMethod: 'card' }, key).expect(201)
       ).body as PlacedBody;
-      expect(again.order.id).toBe(first.order.id);
+      expect(again).toEqual(first);
       expect(await prisma.order.count({ where: { userId: user.userId } })).toBe(
         1,
       );
@@ -2022,6 +2164,7 @@ describe('Adha journeys (e2e)', () => {
       expect(boardSlot(one, E1, '07:00')).toMatchObject({
         booked: 2,
         capacity: 2,
+        percent: 100,
         status: 'full',
         byMeatType: [{ meatTypeId: meatType.id, count: 2 }],
       });
@@ -2079,14 +2222,14 @@ describe('Adha journeys (e2e)', () => {
       const vendor = await v1();
       const user = await customer('adh-31');
       await add(user, adhaLine(vendor)).expect(200);
+      const before = await cartOf(user);
+      expect(before.totalHalalas).toBe(PRICE);
       const refused = await add(user, await regLine(await pReg())).expect(409);
       expect(refused.body).toMatchObject({
         code: 'ADHA_CART_ISOLATED',
         details: { cartOrderType: 'adha', productOrderType: 'ready_meat' },
       });
-      const cart = await cartOf(user);
-      expect(cart.lines).toHaveLength(1);
-      expect(cart.totalHalalas).toBe(PRICE);
+      expect(await cartOf(user)).toEqual(before);
     });
 
     it('ADH-32 with replaceCart: the cart holds only P-ADH-1, its fulfilment cleared', async () => {
@@ -2188,10 +2331,7 @@ describe('Adha journeys (e2e)', () => {
       await book(user, vendor, E1, '07:00');
       const methods = await paymentMethods(user);
       expect(methods.totalHalalas).toBe(167_500);
-      expect(methodsOf(methods)).toEqual(
-        expect.arrayContaining(['mada', 'card', 'wallet']),
-      );
-      expect(methodsOf(methods)).not.toContain('cod');
+      expect(methodsOf(methods).sort()).toEqual(['card', 'mada', 'wallet']);
       expect(
         methods.items.find((item) => item.method === 'wallet'),
       ).toMatchObject({ isAvailable: true });
@@ -2244,7 +2384,10 @@ describe('Adha journeys (e2e)', () => {
       const after = await prisma.operationsSettings.findUniqueOrThrow({
         where: { singleton: true },
       });
-      expect(after.codAllowedOrderTypes).toEqual(before.codAllowedOrderTypes);
+      expect({ ...after, updatedAt: null }).toEqual({
+        ...before,
+        updatedAt: null,
+      });
       expect(methodsOf(await paymentMethods(user))).not.toContain('cod');
       const cod = await place(user, { paymentMethod: 'cod' }).expect(422);
       expect(codeOf(cod.body)).toBe('PAYMENT_METHOD_NOT_AVAILABLE');
@@ -2342,22 +2485,41 @@ describe('Adha journeys (e2e)', () => {
       expect(await bookedRaw(vendor, E1, '07:00')).toBe(0);
     });
 
-    it('ADH-47 the delivered sale: V1 ledger sale 143 478 − 14 348 = 129 130; the timeline lists the payment once', async () => {
+    it('ADH-47 the handed-over sales: V1 ledger W1 129 130, W2 260 608 (collected), W3 129 130; the timeline lists the payment once', async () => {
       await setFlag('finance', true);
       const vendor = await v1();
-      const user = await c1();
-      const order = await w1(user, vendor);
-      await moveTo(
-        vendor.owner,
-        order.id,
+      const order = await w1(await customer('adh-47-w1'), vendor);
+      const delivered = [
         'preparing',
         'ready',
         'picked_up',
         'out_for_delivery',
         'delivered',
+      ];
+      await moveTo(vendor.owner, order.id, ...delivered);
+      const pickedUp = await w2(await c2(), vendor, E1, '13:00');
+      await moveTo(
+        vendor.owner,
+        pickedUp.id,
+        'preparing',
+        'ready',
+        'collected',
       );
-      await runFinanceFeed([order.id]);
-      await runFinanceFeed([order.id]);
+      // W3: points and a wallet part; Jazlah bears the points, so the sale is W1's.
+      const user = await c1();
+      await book(user, vendor, E3, '08:00');
+      const placed = (
+        await place(user, {
+          paymentMethod: 'card',
+          pointsToRedeem: 10_000,
+          walletAmountHalalas: 50_000,
+        }).expect(201)
+      ).body as PlacedBody;
+      await capture(placed.payment!.id);
+      await moveTo(vendor.owner, placed.order.id, ...delivered);
+      const orderIds = [order.id, pickedUp.id, placed.order.id];
+      await runFinanceFeed(orderIds);
+      await runFinanceFeed(orderIds);
 
       const entries = (
         (
@@ -2375,15 +2537,26 @@ describe('Adha journeys (e2e)', () => {
           }[];
         }
       ).items;
-      expect(entries).toEqual([
-        expect.objectContaining({
-          kind: 'sale',
-          orderId: order.id,
-          salesHalalas: 143_478,
-          commissionHalalas: -14_348,
-          netHalalas: 129_130,
-        }),
-      ]);
+      const sale = (
+        salesHalalas: number,
+        commissionHalalas: number,
+        netHalalas: number,
+      ) => ({ kind: 'sale', salesHalalas, commissionHalalas, netHalalas });
+      expect(
+        entries.map(
+          ({ kind, orderId, salesHalalas, commissionHalalas, netHalalas }) => ({
+            orderId,
+            entry: { kind, salesHalalas, commissionHalalas, netHalalas },
+          }),
+        ),
+      ).toEqual(
+        expect.arrayContaining([
+          { orderId: order.id, entry: sale(143_478, -14_348, 129_130) },
+          { orderId: pickedUp.id, entry: sale(289_565, -28_957, 260_608) },
+          { orderId: placed.order.id, entry: sale(143_478, -14_348, 129_130) },
+        ]),
+      );
+      expect(entries).toHaveLength(3);
       const detail = await adminOrder(order.id);
       expect(detail.status).toBe('delivered');
       expect(
@@ -2447,6 +2620,26 @@ describe('Adha journeys (e2e)', () => {
       expect((res.body as OrderBody).status).toBe('cancelled');
       expect(await bookedRaw(vendor, E1, '07:00')).toBe(0);
       await app.get(SendCardRefundsUseCase).execute(50);
+      const sent = await orderOf(user, placed.order.id);
+      expect(
+        sent.refunds
+          .map((refund) => [
+            refund.destination,
+            refund.amountHalalas,
+            refund.status,
+          ])
+          .sort(),
+      ).toEqual([
+        ['original', 107_500, 'succeeded'],
+        ['wallet', 50_000, 'succeeded'],
+      ]);
+      expect(
+        fake.calls.filter(
+          (call) =>
+            call.operation === 'refund' &&
+            call.paymentId === placed.payment?.id,
+        ),
+      ).toHaveLength(1);
       expect(await walletOf(user)).toBe(400_000);
       await runPointsFeed([placed.order.id]);
       await runPointsFeed([placed.order.id]);
@@ -2842,16 +3035,34 @@ describe('Adha journeys (e2e)', () => {
       const vendor = await v1();
       await w1(await c2(), vendor);
       const user = await customer('adh-65');
-      await add(user, adhaLine(vendor)).expect(200);
+      await book(user, vendor, E1, '07:00');
       await setFlag('adha', false);
+      // ADH-64's state: the line blocked, no days, placing refused.
+      const blocked = await cartOf(user);
+      expect(blocked.lines).toEqual([
+        expect.objectContaining({ isAvailable: false }),
+      ]);
+      expect(await checkoutDays(user, 'delivery')).toEqual([]);
+      expect(codeOf((await place(user).expect(409)).body)).toBe(
+        'ITEM_UNAVAILABLE',
+      );
+      expect(await bookedRaw(vendor, E1, '07:00')).toBe(1);
       await setFlag('adha', true);
+      expect((await cartOf(user)).lines).toEqual([
+        expect.objectContaining({ isAvailable: true }),
+      ]);
       const delivery = await checkoutDays(user, 'delivery');
       expect(delivery.map((one) => one.date)).toEqual([E1, E2, E3, E4]);
       expect(delivery[0]?.slots?.[0]).toMatchObject({ remaining: 1 });
       expect(await bookedRaw(vendor, E1, '07:00')).toBe(1);
     });
 
-    it('ADH-66 1.0 compat with every flag off: a regular journey answers only additive fields (closest check: no pre-#131 baseline in this suite)', async () => {
+    it('ADH-66 1.0 compat with every flag off: a regular journey answers the 1.0 keys plus only the additive ones, null', async () => {
+      // The 1.0 keys are the DTOs' before #131 (git history); the suite has no pre-#131
+      // build to diff values against, so the values of the 1.0 keys are checked by row only.
+      const keysOf = (body: object) => Object.keys(body).sort();
+      const without = (body: object, additive: string[]) =>
+        keysOf(body).filter((key) => !additive.includes(key));
       // V1 and its products exist before the flags go off.
       await pReg();
       await prisma.operationsSettings.update({
@@ -2863,7 +3074,10 @@ describe('Adha journeys (e2e)', () => {
       expect(listed).toEqual([await pReg()]);
       await add(user, await regLine(await pReg())).expect(200);
       const days = await checkoutDays(user, 'delivery');
+      expect(days.length).toBeGreaterThan(0);
       for (const one of days) {
+        expect(without(one, DAY_ADDITIVE)).toEqual(DAY_KEYS_1_0);
+        expect(keysOf(one)).toEqual([...DAY_KEYS_1_0, ...DAY_ADDITIVE].sort());
         expect(one).toMatchObject({ label: null, hijriDay: null, slots: null });
         expect([
           null,
@@ -2886,6 +3100,13 @@ describe('Adha journeys (e2e)', () => {
         subtotalHalalas: REGULAR_PRICE,
         totalHalalas: REGULAR_PRICE + DELIVERY_FEE,
       });
+      const fulfilment = cart.fulfilment ?? {};
+      expect(without(fulfilment, FULFILMENT_ADDITIVE)).toEqual(
+        FULFILMENT_KEYS_1_0,
+      );
+      expect(keysOf(fulfilment)).toEqual(
+        [...FULFILMENT_KEYS_1_0, ...FULFILMENT_ADDITIVE].sort(),
+      );
       expect(cart.fulfilment?.slot).toBeNull();
       const methods = await paymentMethods(user);
       expect(methodsOf(methods)).toContain('cod');
@@ -2896,6 +3117,10 @@ describe('Adha journeys (e2e)', () => {
         totalHalalas: REGULAR_PRICE + DELIVERY_FEE,
         adha: null,
       });
+      expect(without(placed.order, ORDER_ADDITIVE)).toEqual(ORDER_KEYS_1_0);
+      expect(keysOf(placed.order)).toEqual(
+        [...ORDER_KEYS_1_0, ...ORDER_ADDITIVE].sort(),
+      );
       const client = (
         await w.catalog.http.get('/v1/public/settings/client').expect(200)
       ).body as { features: Record<string, boolean> };
