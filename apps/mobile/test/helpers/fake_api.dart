@@ -217,6 +217,9 @@ Map<String, Object?> dayJson(String date, {String? reason}) => {
   'isAvailable': reason == null,
   'reason': reason,
   'window': {'start': '16:00', 'end': '22:00'},
+  'label': null,
+  'hijriDay': null,
+  'slots': null,
 };
 
 /// openapi: ClientSettingsResponseDto.
@@ -348,6 +351,7 @@ Map<String, Object?> orderJson(
   'refundableCardHalalas': 0,
   'internalNote': null,
   'timeline': <Object>[],
+  'adha': null,
 };
 
 /// openapi: PaymentResponseDto with a redirect next action.
