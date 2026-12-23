@@ -3159,10 +3159,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get cookExtra => 'Cooking extra';
-
-  @override
-  String get cookEarliest => 'Earliest delivery';
+  String cookEarliestDay(String day) {
+    return 'Earliest delivery: $day';
+  }
 
   @override
   String cookLine(String dish) {

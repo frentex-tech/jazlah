@@ -5588,17 +5588,11 @@ abstract class AppLocalizations {
   /// **'{price} للوحدة'**
   String cookExtraEach(String price);
 
-  /// No description provided for @cookExtra.
+  /// No description provided for @cookEarliestDay.
   ///
   /// In ar, this message translates to:
-  /// **'إضافة الطبخ'**
-  String get cookExtra;
-
-  /// No description provided for @cookEarliest.
-  ///
-  /// In ar, this message translates to:
-  /// **'أقرب يوم للتوصيل'**
-  String get cookEarliest;
+  /// **'أقرب يوم للتوصيل: {day}'**
+  String cookEarliestDay(String day);
 
   /// No description provided for @cookLine.
   ///
@@ -5609,19 +5603,19 @@ abstract class AppLocalizations {
   /// No description provided for @cookServes.
   ///
   /// In ar, this message translates to:
-  /// **'{count, plural, =1{يكفي شخصًا واحدًا} =2{يكفي شخصين} few{يكفي {count} أشخاص} other{يكفي {count} شخصًا}}'**
+  /// **'{count, plural, =0{يكفي {count} شخص} =1{يكفي شخصًا واحدًا} =2{يكفي شخصين} few{يكفي {count} أشخاص} many{يكفي {count} شخصًا} other{يكفي {count} شخص}}'**
   String cookServes(int count);
 
   /// No description provided for @cookReadyInMinutes.
   ///
   /// In ar, this message translates to:
-  /// **'{count, plural, =1{جاهز خلال دقيقة} =2{جاهز خلال دقيقتين} few{جاهز خلال {count} دقائق} other{جاهز خلال {count} دقيقة}}'**
+  /// **'{count, plural, =0{جاهز خلال {count} دقيقة} =1{جاهز خلال دقيقة} =2{جاهز خلال دقيقتين} few{جاهز خلال {count} دقائق} many{جاهز خلال {count} دقيقة} other{جاهز خلال {count} دقيقة}}'**
   String cookReadyInMinutes(int count);
 
   /// No description provided for @cookReadyInHours.
   ///
   /// In ar, this message translates to:
-  /// **'{count, plural, =1{جاهز خلال ساعة} =2{جاهز خلال ساعتين} few{جاهز خلال {count} ساعات} other{جاهز خلال {count} ساعة}}'**
+  /// **'{count, plural, =0{جاهز خلال {count} ساعة} =1{جاهز خلال ساعة} =2{جاهز خلال ساعتين} few{جاهز خلال {count} ساعات} many{جاهز خلال {count} ساعة} other{جاهز خلال {count} ساعة}}'**
   String cookReadyInHours(int count);
 
   /// No description provided for @cookedDishes.

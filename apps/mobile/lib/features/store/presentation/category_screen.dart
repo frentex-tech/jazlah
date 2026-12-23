@@ -31,7 +31,7 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final query = (categoryId: widget.id, vendorId: null, sort: _sort);
+    final query = (categoryId: widget.id, vendorId: null, sort: _sort, orderType: null, dishId: null);
     final category = ref.watch(categoriesProvider).value?.where((c) => c.id == widget.id).firstOrNull;
     final sorts = {
       ProductSort.popular: l10n.sortPopular,

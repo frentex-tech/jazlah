@@ -5,36 +5,58 @@ import 'package:jazlah/app/router/router.dart';
 import 'package:jazlah/app/theme/theme.dart';
 import 'package:jazlah/core/features/feature_flags.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
+import 'package:jazlah/features/cart/presentation/cart_screen.dart' show CartCard;
 import 'package:jazlah/features/charity/presentation/charity_screens.dart';
 import 'package:jazlah/features/cms/presentation/cms_popup.dart';
 import 'package:jazlah/l10n/app_localizations.dart';
 
 enum MainTab { home, services, orders, account }
 
-/// The tabs (Figma `Bottom tab bar`, home at the start). Services (a placeholder until OCC-MOB-1 #124) is left
-/// out of the bar for the 1.0 release; add it back to [_paths] and the items when it lands.
-class MainShell extends StatelessWidget {
+/// The tabs (Figma `Bottom tab bar`, home at the start). Services shows only with `kitchens` on (its first service,
+/// «الأطباق الجاهزة»), so with the flags off the bar is the 1.0 one.
+class MainShell extends ConsumerWidget {
   const MainShell({required this.location, required this.child, super.key});
 
   final String location;
   final Widget child;
 
-  static const List<String> _paths = [Routes.home, Routes.orders, Routes.account];
+  static String _path(MainTab t) => switch (t) {
+    MainTab.home => Routes.home,
+    MainTab.services => Routes.services,
+    MainTab.orders => Routes.orders,
+    MainTab.account => Routes.account,
+  };
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final active = _paths.lastIndexWhere(location.startsWith).clamp(0, _paths.length - 1);
+    final tabs = [
+      for (final t in MainTab.values)
+        if (t != MainTab.services || ref.watch(featureOnProvider(Feature.kitchens))) t,
+    ];
+    final active = tabs.lastIndexWhere((t) => location.startsWith(_path(t))).clamp(0, tabs.length - 1);
     return Scaffold(
       // Managed pop-ups (CMS-MOB-1), once per app run, behind `content`.
       body: CmsPopupGate(child: child),
       bottomNavigationBar: JBottomTabBar(
         activeIndex: active,
-        onTap: (i) => context.go(_paths[i]),
+        onTap: (i) => context.go(_path(tabs[i])),
         items: [
-          JBottomTabItem(icon: JIcons.house, activeIcon: JIcons.houseFill, label: l10n.tabHome),
-          JBottomTabItem(icon: JIcons.receipt, activeIcon: JIcons.receiptFill, label: l10n.tabOrders),
-          JBottomTabItem(icon: JIcons.user, activeIcon: JIcons.userFill, label: l10n.tabAccount),
+          for (final t in tabs)
+            switch (t) {
+              MainTab.home => JBottomTabItem(icon: JIcons.house, activeIcon: JIcons.houseFill, label: l10n.tabHome),
+              MainTab.services => JBottomTabItem(
+                icon: JIcons.squaresFour,
+                activeIcon: JIcons.squaresFourFill,
+                label: l10n.tabServices,
+              ),
+              MainTab.orders => JBottomTabItem(
+                icon: JIcons.receipt,
+                activeIcon: JIcons.receiptFill,
+                label: l10n.tabOrders,
+              ),
+              MainTab.account => JBottomTabItem(icon: JIcons.user, activeIcon: JIcons.userFill, label: l10n.tabAccount),
+            },
         ],
       ),
     );
@@ -76,20 +98,32 @@ class PlaceholderTab extends StatelessWidget {
   }
 }
 
-/// The Services tab: build 4's "coming soon", with the Sahm Al-Khair card on top once the `charity` flag is on.
+/// The Services tab: build 4's "coming soon", with the Sahm Al-Khair card once `charity` is on and «الأطباق الجاهزة»
+/// once `kitchens` is on.
 class ServicesTab extends ConsumerWidget {
   const ServicesTab({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (!ref.watch(featureOnProvider(Feature.charity))) return const PlaceholderTab(tab: MainTab.services);
+    final charity = ref.watch(featureOnProvider(Feature.charity));
+    final kitchens = ref.watch(featureOnProvider(Feature.kitchens));
+    if (!charity && !kitchens) return const PlaceholderTab(tab: MainTab.services);
     final l10n = AppLocalizations.of(context);
     return SafeArea(
       bottom: false,
       child: Column(
         children: [
           JAppHeader.page(title: l10n.tabServices, cartLabel: l10n.cart),
-          const Padding(padding: EdgeInsets.all(JSpace.s16), child: CharityServiceCard()),
+          Padding(
+            padding: const EdgeInsets.all(JSpace.s16),
+            child: Column(
+              children: [
+                if (kitchens) const CookedDishesServiceCard(),
+                if (charity && kitchens) const SizedBox(height: JSpace.s12),
+                if (charity) const CharityServiceCard(),
+              ],
+            ),
+          ),
           Expanded(
             child: Center(
               child: JEmptyState(
@@ -100,6 +134,46 @@ class ServicesTab extends ConsumerWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// The «الأطباق الجاهزة» row on the Services tab, like the Sahm Al-Khair one.
+class CookedDishesServiceCard extends StatelessWidget {
+  const CookedDishesServiceCard({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Semantics(
+      button: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => context.push(Routes.cookedDishes),
+        child: CartCard(
+          gap: 0,
+          padding: JSpace.s16,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: const BoxDecoration(color: JColors.sand, shape: BoxShape.circle),
+                  child: const Icon(JIcons.cookingPot, size: 22, color: JColors.brand),
+                ),
+                const SizedBox(width: JSpace.s12),
+                Expanded(child: Text(l10n.cookedDishes, style: JText.h3)),
+                Icon(
+                  Directionality.of(context) == TextDirection.rtl ? JIcons.caretLeft : JIcons.caretRight,
+                  size: 16,
+                  color: JColors.muted,
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
