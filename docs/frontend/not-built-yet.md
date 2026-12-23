@@ -133,6 +133,11 @@ What a built dashboard screen needs and the API does not give yet. Until it land
 | A date range on the store's payouts | Store payouts period chips (73) | Every payout is loaded and filtered by the week it ends (one a week) | none open yet |
 | XLSX exports | Finance and orders «تصدير» | CSV only (UTF-8 with a BOM, opens in Excel) | none open yet (left out of #584) |
 | A «has comment» filter and the store's name on admin ratings | Ratings moderation (RAT-DSH-1, no Figma frame) | No «has comment» filter (rows without a comment say «بدون تعليق» and cannot be hidden); the store name comes from the admin stores list by `vendorId` | none open yet |
+| A time picker in the design system | Adha season settings, slot start and end (Adha/Settings) | The browser's time input (Latin digits and AM/PM in Arabic), as `DateTimeInput` does | none open yet (design system) |
+| «Camels are cut in quarters only» rule | Adha settings, cutting rules (Adha/Settings) | Not shown; each day's allowed cuts and cooking switch cover the other two rules | none open yet |
+| PDF of a day's slaughter list | Adha day board «طباعة» / export (Adha/DayBoard) | CSV only (adha contract §5.2) | #132 |
+| Animal counts per store on the Adha board | Adha day board, stores table (Adha/DayBoard) | Counts by meat type per slot only (§5.1 `byMeatType`); the stores table shows booked, capacity, share and status | none open yet |
+| Draft quotes, manual occasion requests, export and print | Occasion requests list and review (Occasions/List, Occasions/Pricing): «حفظ مسودة», «طلب جديد», «تصدير», «طباعة» | Not shown (manager decision, Part 3) | none open yet |
 
 The code length in the code request answer is asked for in the mobile section below; the dashboard needs it too (a dashboard setting today).
 

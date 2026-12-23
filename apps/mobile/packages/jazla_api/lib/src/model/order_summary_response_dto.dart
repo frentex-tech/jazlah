@@ -53,6 +53,8 @@ class OrderSummaryResponseDto {
 
      this.itemNames,
 
+     this.hasCookingJob,
+
     required  this.createdAt,
   });
 
@@ -242,6 +244,19 @@ class OrderSummaryResponseDto {
 
 
 
+      /// Whether the order has a cooking job (at least one line with a cook dish, whatever the order type; KIT-API-1). The orders board shows the cooking badge from it. Always sent by the API; optional in the schema only so clients built before it still compile.
+  @JsonKey(
+    
+    name: r'hasCookingJob',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final bool? hasCookingJob;
+
+
+
       /// When it was placed (UTC).
   @JsonKey(
     
@@ -273,6 +288,7 @@ class OrderSummaryResponseDto {
       other.imageUrl == imageUrl &&
       other.itemCount == itemCount &&
       other.itemNames == itemNames &&
+      other.hasCookingJob == hasCookingJob &&
       other.createdAt == createdAt;
 
     @override
@@ -291,6 +307,7 @@ class OrderSummaryResponseDto {
         (imageUrl == null ? 0 : imageUrl.hashCode) +
         itemCount.hashCode +
         itemNames.hashCode +
+        hasCookingJob.hashCode +
         createdAt.hashCode;
 
   factory OrderSummaryResponseDto.fromJson(Map<String, dynamic> json) => _$OrderSummaryResponseDtoFromJson(json);

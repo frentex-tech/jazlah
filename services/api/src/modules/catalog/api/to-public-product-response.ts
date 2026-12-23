@@ -2,6 +2,7 @@ import { toPackagingResponses } from './to-packaging-responses';
 import type { PublicProductView } from '../application/public-product-view.type';
 import type { PublicProductResponseDto } from './dto/public-product-response.dto';
 import { toImageResponses } from './to-image-responses';
+import { toProductDishResponse } from './to-product-dish-response';
 
 /** A public product page. A public product always has a size, so a lowest price. */
 export function toPublicProductResponse(
@@ -41,5 +42,22 @@ export function toPublicProductResponse(
     ratingAvg: view.rating?.avg ?? null,
     ratingCount: view.rating?.count ?? null,
     pointsToEarn: view.pointsToEarn,
+    ...toProductDishResponse(product),
+    servesPeople: product.dish?.servesPeople ?? null,
+    cookReadyDate: view.cookReadiness?.date ?? null,
+    readyInMinutes: view.cookReadiness?.readyInMinutes ?? null,
+    cookOptions: product.cookOptions.map((option) => ({
+      dishId: option.dishId,
+      name: option.name,
+      servesPeople: option.servesPeople,
+      extraPriceHalalas: option.extraPrice.halalas,
+    })),
+    cookAvailability:
+      view.cookReadiness === null
+        ? null
+        : {
+            earliestDate: view.cookReadiness.date,
+            sameDayCutoff: view.cookReadiness.sameDayCutoff,
+          },
   };
 }

@@ -169,6 +169,11 @@ Business refusals have their own code, never VALIDATION_FAILED. Until a route's 
 | `ORDER_NOT_RETURNED` | 409 | Only a returned order, or a cancelled one with money still to refund, is refunded here. | Admin dashboard: **toast** and reload the order; `details.status` is the order's status now (a `cancelled` one has nothing left: `refundableHalalas` 0). Offer «استرداد» on a returned order, or a cancelled one while `refundableHalalas` > 0. |
 | `ORDER_NOT_RESCHEDULABLE` | 409 | Only a delivery order that is ready, or whose delivery failed, can be rescheduled. | Admin dashboard, «تغيير موعد التوصيل»: **toast** and reload the order; `details.status` and `details.fulfilment` are the order's now (a pickup order, or one already on its way, delivered or cancelled). Offer the action only on a ready or failed delivery. |
 | `RESCHEDULE_SAME_DAY` | 409 | The order is already on that day. | Admin dashboard, «تغيير موعد التوصيل»: **inline** on the day picker: choose another day. |
+| `ADHA_SLOT_HAS_BOOKINGS` | 409 | This slot has bookings and cannot be removed. | Admin dashboard, «موسم الأضاحي» save: **show** on the slot or day named by `details.date` and `details.start` (`details.booked` carcasses); keep it in the form. |
+| `ADHA_CAPACITY_BELOW_BOOKED` | 409 | The capacity is below what is already booked in this slot. | Admin dashboard, «موسم الأضاحي» save: **inline** at that slot's capacity: at least `details.maxVendorBooked`. |
+| `ADHA_SEASON_EMPTIED` | 409 | An active season needs at least one day. Deactivate it first. | Admin dashboard, «موسم الأضاحي» save: **toast**; deactivate before removing every day. |
+| `ADHA_SEASON_NO_DAYS` | 409 | Add the season days and their slots before activating it. | Admin dashboard, «تفعيل الموسم»: **toast**; add a day with at least one slot. |
+| `ADHA_SEASON_ENDED` | 409 | The season days have passed. Update the dates before activating it. | Admin dashboard, «تفعيل الموسم»: **toast**; save next season's dates first. |
 | `STAFF_ALREADY_EXISTS` | 409 | This mobile number is already a staff member. | Admin dashboard: **show** at the mobile field. |
 | `STAFF_PHONE_IS_CUSTOMER` | 409 | This mobile number belongs to a customer. Use another number for the staff member. | Admin dashboard: **show** on the add-staff form, and when reactivating a staff member whose phone signed in to the customer app. |
 | `ACCOUNT_IS_STAFF` | 409 | This mobile number belongs to a staff member. Use another number to order. | Customer app, sign-in: **show** on the code screen (it comes at verify, after a correct code; asking for a code behaves as for any number) and ask for another number. Applies to deactivated staff too. An existing customer session of that phone ends at its next refresh. |
@@ -182,6 +187,11 @@ Business refusals have their own code, never VALIDATION_FAILED. Until a route's 
 | `CAMPAIGN_NOT_EDITABLE` | 409 | This campaign is scheduled and can no longer be changed. | Admin dashboard: **show**; cancel it first. |
 | `CAMPAIGN_ALREADY_SENT` | 409 | This campaign has been sent and can no longer be changed. | Admin dashboard: **reload** the campaign. |
 | `CAMPAIGN_CANCELLED` | 409 | This campaign was cancelled. | Admin dashboard: **reload** the campaign. |
+| `OCCASION_ACTION_NOT_ALLOWED` | 409 | This action is not available for the occasion request now. Reload it. | **Reload** the request; `details.status` is its status now and `details.action` the refused action. Show buttons only from `allowedActions`. |
+| `OCCASION_QUOTE_EXPIRED` | 409 | The quote has expired. You can ask for a new one. | Customer app: **reload** the request (now `expired`) and offer «طلب تعديل». |
+| `QUOTE_NOT_ALLOWED` | 409 | This request cannot be quoted in its status now. Reload it. | Admin dashboard: **toast** and reload the request: only `needs_quote` and `expired` can be quoted. |
+| `OCCASION_PRODUCT_NOT_OFFERED` | 422 | This product is not offered for occasions. Choose another one. | Customer app: **reload** the occasion products and drop the line with `details.productId`. |
+| `COOK_OPTION_INVALID` | 422 | This cooking option is not available for this product. Choose another one. | Customer app: **show** on the line; let the customer pick another dish or none. |
 
 ## Which codes an endpoint returns
 

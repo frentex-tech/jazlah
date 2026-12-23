@@ -15,6 +15,7 @@ import {
   type ProductRepository,
 } from '../domain/ports/product.repository.port';
 import type { ProductFulfilment } from '../domain/product-fulfilment.type';
+import { Product } from '../domain/product.entity';
 import { ProductStatusMachine } from '../domain/product-status.state-machine';
 import { lockWritableProduct } from './lock-writable-product';
 import type { ProductView } from './product-view.type';
@@ -23,7 +24,8 @@ import { toProductView } from './to-product-view';
 
 /**
  * Sets how a product reaches the customer (FR-PRD-07), at once even when published.
- * Under review: PRODUCT_NOT_EDITABLE.
+ * Under review: PRODUCT_NOT_EDITABLE. A cooked dish stays delivery only
+ * (Product.assertFulfilment).
  */
 @Injectable()
 export class SetProductFulfilmentUseCase {
@@ -50,6 +52,7 @@ export class SetProductFulfilmentUseCase {
         this.vendors,
       );
       ProductStatusMachine.assertEditable(live.status);
+      Product.assertFulfilment(live.orderType, input.fulfilment);
       await this.products.setFulfilment(live.id, input.fulfilment);
       return this.products.findDetails(live.id, live.vendorId);
     });

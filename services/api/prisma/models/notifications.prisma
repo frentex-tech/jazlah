@@ -29,6 +29,8 @@ model Notification {
   charitySacrificeId String?                @map("charity_sacrifice_id") @db.Uuid
   /// Null unless the notification is a marketing campaign's.
   campaignId         String?                @map("campaign_id") @db.Uuid
+  /// Null unless the notification is about an occasion request.
+  occasionRequestId  String?                @map("occasion_request_id") @db.Uuid
   /// Null until marked read by its owner.
   readAt             DateTime?              @map("read_at") @db.Timestamptz(3)
   createdAt          DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
@@ -40,6 +42,7 @@ model Notification {
   @@index([userId, createdAt(sort: Desc), id(sort: Desc)])
   @@index([createdAt])
   @@index([campaignId])
+  @@index([occasionRequestId])
   @@map("notifications")
 }
 

@@ -475,6 +475,10 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
           ),
           PriceKind.cut => row(l10n.productCutLine(nameOf(p.cuts, c.optionId)), _extra(l10n, c.halalas)),
           PriceKind.packaging => row(definiteName(nameOf(p.packagings, c.optionId), lang), _extra(l10n, c.halalas)),
+          PriceKind.cook => row(
+            l10n.cookLine(p.cookOptions.firstWhere((o) => o.dishId == c.optionId).name.of(lang)),
+            _extra(l10n, c.halalas),
+          ),
         },
       if (s.quantity > 1) row(l10n.productQuantity, '× ${s.quantity}'),
       row(l10n.productDelivery, l10n.productDeliveryAtCheckout),

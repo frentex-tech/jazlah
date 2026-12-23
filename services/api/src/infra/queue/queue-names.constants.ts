@@ -19,6 +19,8 @@ export const QUEUE_NAMES = {
   financeMaintenance: 'finance-maintenance',
   /** Ends Sahm Al-Khair share holds whose payment did not finish (charity module). */
   charityMaintenance: 'charity-maintenance',
+  /** Expires occasion quotes past `quoteExpiresAt` with no order (occasions module). */
+  occasionQuoteExpiry: 'occasion-quote-expiry',
   /** Starts due marketing campaigns and sends their batches (notifications module). */
   campaigns: 'campaigns',
   /** Asks for a rating 2 hours after an order is received (ratings module). */

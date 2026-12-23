@@ -7,41 +7,44 @@
 /// halalas, VAT included. `cutoffs` and `closed_days` are JSON read through zod schemas
 /// in the settings module.
 model OperationsSettings {
-  id                     String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id                       String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   /// Always true (check constraint `operations_settings_singleton_check`).
-  singleton              Boolean  @default(true)
-  deliveryWindowStart    String   @map("delivery_window_start")
-  deliveryWindowEnd      String   @map("delivery_window_end")
+  singleton                Boolean  @default(true)
+  deliveryWindowStart      String   @map("delivery_window_start")
+  deliveryWindowEnd        String   @map("delivery_window_end")
   /// `{ readyMeat, carcass, cooked, occasion, adha }`, each `{ time: 'HH:mm' | null, leadDays }`.
-  cutoffs                Json
-  defaultOrdersPerDay    Int      @map("default_orders_per_day")
-  defaultCarcassesPerDay Int      @map("default_carcasses_per_day")
-  codEnabled             Boolean  @map("cod_enabled")
+  cutoffs                  Json
+  defaultOrdersPerDay      Int      @map("default_orders_per_day")
+  defaultCarcassesPerDay   Int      @map("default_carcasses_per_day")
+  codEnabled               Boolean  @map("cod_enabled")
   /// Null when cash on delivery has no cap.
-  codMaxOrderHalalas     Int?     @map("cod_max_order_halalas")
-  codAllowedOrderTypes   String[] @map("cod_allowed_order_types")
-  codConfirmation        String   @map("cod_confirmation")
-  bookingHorizonDays     Int      @map("booking_horizon_days")
-  minOrderHalalas        Int      @map("min_order_halalas")
-  deliveryFeeHalalas     Int      @map("delivery_fee_halalas")
-  complaintWindowHours   Int      @map("complaint_window_hours")
+  codMaxOrderHalalas       Int?     @map("cod_max_order_halalas")
+  codAllowedOrderTypes     String[] @map("cod_allowed_order_types")
+  codConfirmation          String   @map("cod_confirmation")
+  bookingHorizonDays       Int      @map("booking_horizon_days")
+  minOrderHalalas          Int      @map("min_order_halalas")
+  deliveryFeeHalalas       Int      @map("delivery_fee_halalas")
+  complaintWindowHours     Int      @map("complaint_window_hours")
+  /// How long before a cooking job is due it must have a kitchen (KIT-API-2, `assignBy`),
+  /// 60 to 2880 minutes (check constraint `operations_settings_cooking_assign_lead_check`).
+  cookingAssignLeadMinutes Int      @default(420) @map("cooking_assign_lead_minutes")
   /// `[{ date: 'yyyy-MM-dd', scope, reasonAr, reasonEn }]` in date order, past days kept.
-  closedDays             Json     @map("closed_days")
-  isPaused               Boolean  @default(false) @map("is_paused")
+  closedDays               Json     @map("closed_days")
+  isPaused                 Boolean  @default(false) @map("is_paused")
   /// Null when ordering is not paused.
-  pauseMessageAr         String?  @map("pause_message_ar")
+  pauseMessageAr           String?  @map("pause_message_ar")
   /// Null when ordering is not paused.
-  pauseMessageEn         String?  @map("pause_message_en")
+  pauseMessageEn           String?  @map("pause_message_en")
   /// The feature flags (`features.<name>`, feature-flags.constants.ts): `{ wallet: true }`.
   /// A name missing from the object is off, so a new flag needs no migration.
-  features               Json     @default("{}")
+  features                 Json     @default("{}")
   /// The support WhatsApp number, Saudi mobile in E.164; null when not offered.
-  supportWhatsapp        String?  @map("support_whatsapp")
+  supportWhatsapp          String?  @map("support_whatsapp")
   /// The support phone number: a Saudi mobile or landline in E.164, or a unified
   /// (`920XXXXXX`) or toll-free (`800XXXXXXX`) number; null when not offered.
-  supportPhone           String?  @map("support_phone")
-  createdAt              DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt              DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  supportPhone             String?  @map("support_phone")
+  createdAt                DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   @@unique([singleton], map: "operations_settings_singleton_key")
   @@map("operations_settings")

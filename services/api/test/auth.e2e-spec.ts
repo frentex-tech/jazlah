@@ -84,10 +84,12 @@ describe('Authentication (e2e)', () => {
 
   /** The vendor rows this file created, deleted after the users' access. */
   const organisations: { vendorId: string; applicationId: string }[] = [];
+  /** The kitchens this file created, deleted after the users' access. */
+  const kitchenIds: string[] = [];
 
   /**
-   * A vendor for a staff access to point at (user_access.organisation_id references
-   * vendors; a kitchen access too, until kitchens are decided), with the approved
+   * A vendor for a vendor access to point at (user_access.organisation_id references
+   * vendors; a kitchen access names a kitchen instead), with the approved
    * application a vendor row requires. Straight in the database: this file tests
    * signing in, not the review.
    */
@@ -133,6 +135,25 @@ describe('Authentication (e2e)', () => {
       create: { phone: number },
       update: {},
     });
+    if (audience === 'kitchen') {
+      // A kitchen access names its kitchen (kitchen_id), which is its organisation (#126).
+      const kitchen = await prisma.kitchen.create({
+        data: {
+          nameAr: `مطبخ اختبار ${number}`,
+          nameEn: `Test kitchen ${number}`,
+          city: 'الرياض',
+          address: 'عنوان اختبار',
+          latitude: 24.7,
+          longitude: 46.7,
+          dailyCapacity: 10,
+        },
+      });
+      kitchenIds.push(kitchen.id);
+      await prisma.userAccess.create({
+        data: { userId: user.id, audience, kitchenId: kitchen.id },
+      });
+      return { userId: user.id, organisationId: kitchen.id };
+    }
     const organisationId =
       audience === 'admin' ? null : await organisation(user.id);
     await prisma.userAccess.create({
@@ -174,6 +195,7 @@ describe('Authentication (e2e)', () => {
       await prisma.userAccess.deleteMany({
         where: { userId: { in: userIds } },
       });
+      await prisma.kitchen.deleteMany({ where: { id: { in: kitchenIds } } });
       await prisma.vendor.deleteMany({
         where: { id: { in: organisations.map((each) => each.vendorId) } },
       });

@@ -24,6 +24,11 @@ export type OrderSummary = Readonly<{
   itemCount: number;
   /** The names of the first lines, in order, at most `ORDER_SUMMARY_ITEM_NAMES`. */
   itemNames: readonly LocalizedText[];
+  /**
+   * Whether the order has a CookingJob (a line with a cook dish, KIT-API-1).
+   * shortcut: from the order type and the first lines (an Adha order's 4th+ cooked line is missed); #127 reads the job.
+   */
+  hasCookingJob: boolean;
   /** The first line's product image as ordered; null when it had none. */
   firstItemImageUrl: string | null;
   /** What can still be refunded of a cancelled or returned order (zero otherwise), as last synced. */

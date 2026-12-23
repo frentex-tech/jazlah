@@ -129,7 +129,7 @@ Cancellation and refund at each stage:
 - After the balance, order `confirmed`, `refundTo: wallet`: wallet +302,500 in one movement. The ledger shows 2 captures (90,750 + 211,750) and no card refund.
 - Same stage, `refundTo: card`: two `order_refunds` rows, 211,750 on the balance payment and 90,750 on the deposit payment, each with its own ledger `refund` entry. The net is 0.
 - After `preparing`: the customer can't cancel (`409 CANCEL_NOT_ALLOWED`, the existing order rule). An admin cancels the order with an amount from 0 to 302,500.
-- Delivered, not cancelled: points are earned once on delivery as for any order. With 1 point a riyal, that is 3,025 points.
+- Delivered, not cancelled: points are earned once on delivery as for any order. Points are worked out on the items only, as in today's code (delivery and services earn none). With 1 point a riyal, that is 3,000 points on the 300,000 of items.
 
 **Ex B: large, admin quote, odd rounding, partial admin refund after slaughter.** No cook option: cook extra 0.
 
@@ -146,28 +146,28 @@ Cancellation and refund at each stage:
 
 Cancellation and refund at each stage:
 - After `quoted`, admin `reject {reason}` → `cancelled` (`cancelledBy: admin`). Refund 0, and the customer gets a notification.
-- After both payments, the admin moves the order to `out_for_delivery` and then cancels the order with `{amount: 500000}`:
+- After both payments, the admin moves the order to `out_for_delivery` and then cancels the order with `{refundHalalas: 500000}` (the field of the existing admin cancel DTO):
   - The card refunds go to the newest payment first: 500,000 on the balance payment (698,997 captured), and 0 on the deposit.
   - `refundableHalalas` left: 498,567.
   - Asking for 998,568 → `422 REFUND_EXCEEDS_PAID`.
   - Carcasses are not released (the day already happened).
 
-**Ex C: cook option, pickup, 25% deposit, balance in cash.** Settings change: `depositPct` 25. COD is already allowed for `occasion` by the seed.
+**Ex C: cook option, delivery, 25% deposit, balance in cash.** Settings change: `depositPct` 25 and, as in Ex A, operations `deliveryFeeHalalas` 2,500. COD is already allowed for `occasion` by the seed. Cooking is delivery only (kitchens contract D-2).
 
 | | Halalas |
 |---|---|
 | 3 × ماعز: unit 90,000 (size only, no cut options) | 270,000 |
 | Cook «مندي» (#126): 6,000 per animal × 3 | 18,000 |
-| Pickup: delivery 0 | 0 |
-| **Estimate = quote** | **288,000** |
-| VAT (37,565.2 → 37,565) | 37,565 |
-| Deposit 25% | 72,000 |
-| Balance (`choose_cod_balance` → `scheduled`) | 216,000 |
+| Delivery (`deliveryFeeHalalas`) | 2,500 |
+| **Estimate = quote** | **290,500** |
+| VAT (290,500 × 15 / 115 = 37,891.30 → half up) | 37,891 |
+| Deposit 25% (exact) | 72,625 |
+| Balance (`choose_cod_balance` → `scheduled`) | 217,875 |
 
 Cancellation and refund at each stage:
-- `choose_cod_balance` sets the order's `codHalalas` to 216,000 (§6.2). At pickup, the vendor collects 216,000 in cash. The ledger shows 1 capture of 72,000, and the COD receivable is 216,000.
-- Cancel by the admin after collection (a return): refundable = 72,000 card + 216,000 cash. The cash part goes to the wallet, as for any COD order.
-- Cancel after the deposit, before `preparing`: refund 72,000 to the card. Nothing is due in cash any more.
+- `choose_cod_balance` sets the order's `codHalalas` to 217,875 (§6.2). At delivery, the courier collects 217,875 in cash. The ledger shows 1 capture of 72,625, and the COD receivable is 217,875.
+- Cancel by the admin after delivery (a return): refundable = 72,625 card + 217,875 cash. The cash part goes to the wallet, as for any COD order.
+- Cancel after the deposit, before `preparing`: refund 72,625 to the card. Nothing is due in cash any more.
 - The kitchen side (cooking job, dish cost) follows the kitchens contract.
 
 ## 5. Endpoints
@@ -229,7 +229,14 @@ An empty list is valid: the client shows «لا توجد مناسبات متاح
   - `404 NOT_FOUND` when `addressId` is not the customer's own.
 - For pickup, `pickupPoint` is the platform vendor's pickup point `{ name, address, latitude, longitude }`, and `covered` is always true.
 
-**`POST /v1/customer/occasions/estimate`**: the request body below without `notes`; nothing is stored. → 200, an `OccasionEstimateResponseDto`:
+**`POST /v1/customer/occasions/estimate`**: the request body below; nothing is stored. → 200, an `OccasionEstimateResponseDto`.
+
+Only `lines` is required, so the app can show a live estimate on the details step before the day and place are picked. Every other field is optional here and checked only when sent:
+- `fulfilment` defaults to `delivery`. Delivery is priced at the operations `deliveryFeeHalalas` whether or not an `addressId` is sent, and pickup at 0. With `addressId`, the address must be the customer's own (404) and covered (`ADDRESS_NOT_COVERED`).
+- `eventDate` and `window`: when both are missing, no day check is made (no `DAY_NOT_AVAILABLE` or `DAY_FULL`). When `eventDate` is sent, the day is checked as for `POST`. When `window` is sent, it must be one of the `arrivalWindows`.
+- `typeId`, `hostName`, `guestCount`, `locationNote` and `notes` are optional. `notes` counts for `needsQuote` and `reviewReason` as on `POST`.
+
+`POST /v1/customer/occasions` (submit) is unchanged: everything its table marks required stays required.
 ```json
 { "lines": [ { "id": null, "productId": "a1f0c2d4-5b6e-4f70-8a91-b2c3d4e5f607", "name": { "ar": "خروف نعيمي", "en": "Naemi lamb" },
     "imageUrl": "https://cdn.jazla-sa.com/p/naemi.jpg",
@@ -249,7 +256,7 @@ An empty list is valid: the client shows «لا توجد مناسبات متاح
 - Breakdown `kind` values: `line` (one per line), `cook` (one per line with a dish), `services`, `delivery`, `vat`.
 - The `vat` line is informational: total = Σ of the other kinds.
 - A line has `id: null` in an estimate, since nothing is stored.
-- Errors are the same as `POST` below, except idempotency.
+- Errors are those of `POST` below for the fields that are sent, except idempotency. `ORDERING_PAUSED`, the product and line errors, `FULFILMENT_NOT_SUPPORTED` and `COOK_OPTION_INVALID` always apply.
 
 **`POST /v1/customer/occasions`**: header `Idempotency-Key: <uuid>` (required; the same key with a different body → `422 IDEMPOTENCY_KEY_REUSED`). → 201 the detail (5.3).
 ```json
@@ -289,6 +296,7 @@ Business errors:
 | `PRODUCT_UNAVAILABLE`, `SIZE_UNAVAILABLE` | 409 | a line's product or size is unavailable (`details.lineIndex`) |
 | `OPTION_NOT_IN_PRODUCT`, `INCOMPATIBLE_CUTTING_PACKAGING` | 422 | a line's options don't fit the product (`details.lineIndex`) |
 | `COOK_OPTION_INVALID` | 422 | the dish is not a cook option of that product (from #126) |
+| `FULFILMENT_NOT_SUPPORTED` | 422 | a line has a `cookDishId` and `fulfilment` is `pickup`: cooking is delivery only (kitchens contract D-2) |
 | `ORDERING_PAUSED` | 409 | ordering is paused |
 
 Capacity is checked at `POST` but **held only at the first payment** (§6.1).
@@ -308,12 +316,13 @@ Capacity is checked at `POST` but **held only at the first payment** (§6.1).
 **`GET /v1/customer/occasions/:id`** → 200 the detail.
 
 **`POST /v1/customer/occasions/:id/accept-quote`** (no body) → 200 detail. Errors:
-- `OCCASION_QUOTE_EXPIRED` (409) once `now ≥ quoteExpiresAt`. Exactly at `quoteExpiresAt` is already expired.
+- `OCCASION_QUOTE_EXPIRED` (409) once `now ≥ quoteExpiresAt`, the only answer for an expired quote. Exactly at `quoteExpiresAt` is already expired.
+- The expiry is applied on read as well: if the job has not run yet, this call (and any `GET` of the request) moves the request to `expired` first, so the client sees `expired` at once.
 - `OCCASION_ACTION_NOT_ALLOWED` (409) in any other status.
 
 **`POST /v1/customer/occasions/:id/request-change`** `{ "note": "نبيها 3 بدل 2" }` (note 1–500 characters) → 200 detail. The request moves to `needs_quote` with `reviewReason: change_request`, and the old quote is cleared from `quote` and kept in the timeline. From any other status than `quoted` or `expired` → `409 OCCASION_ACTION_NOT_ALLOWED`. A note out of range → `400 VALIDATION_FAILED`.
 
-**`POST /v1/customer/occasions/:id/cancel`** `{ "reason": "…"?, "refundTo": "card" | "wallet"? }` → 200 detail.
+**`POST /v1/customer/occasions/:id/cancel`** `{ "reason": "…"?, "refundTo": "card" | "wallet"? }`, header `Idempotency-Key` with the same rule as the order cancel today (a UUID per attempt; a repeat with the same body answers the first result and refunds once; a different body → `422 IDEMPOTENCY_KEY_REUSED`; missing → `400 VALIDATION_FAILED`) → 200 detail.
 - Before any payment: no refund.
 - After a payment: the order is cancelled through the existing cancel-with-refund path (§6.4). `refundTo` defaults to `card`, and behaves as the order cancel does today (`card`: back to the cards as far as they take it, any rest to the wallet; `wallet`: all to the wallet). This endpoint needs only the `occasions` flag, not `cancellation`.
 - Once the order is `preparing` or later: `409 CANCEL_NOT_ALLOWED`.
@@ -350,7 +359,7 @@ This uses the same redirect flow as order payments. After the return, the client
   "type": { "id": "6a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d", "code": "wedding", "name": { "ar": "زواج", "en": "Wedding" } },
   "customer": { "id": "2b3c4d5e-6f70-4812-9a3b-4c5d6e7f8091", "name": "خالد", "phone": "+966500000001" },
   "summary": { "ar": "8 × حري كبير", "en": "8 × Harri large" }, "carcasses": 8,
-  "eventDate": "2027-01-20", "fulfilment": "delivery", "city": { "ar": "الرياض", "en": "Riyadh" },
+  "eventDate": "2027-01-20", "fulfilment": "delivery", "city": { "ar": "الرياض", "en": "الرياض" },
   "totalHalalas": 1104000, "quoteExpiresAt": null, "balanceOverdue": false,
   "orderNumber": null, "createdAt": "2027-01-04T10:00:00.000Z" } ],
   "nextCursor": "eyJrIjoiMDAxIn0" }
@@ -374,7 +383,7 @@ Ex B after the admin quote, written in full:
   "type": { "id": "6a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d", "code": "wedding", "name": { "ar": "زواج", "en": "Wedding" } },
   "customer": { "id": "2b3c4d5e-6f70-4812-9a3b-4c5d6e7f8091", "name": "خالد", "phone": "+966500000001" },
   "summary": { "ar": "8 × حري كبير", "en": "8 × Harri large" },
-  "hostName": "خالد العتيبي", "guestCount": 300, "carcasses": 8,
+  "hostName": "خالد العتيبي", "guestCount": 300, "carcasses": 8, "city": { "ar": "الرياض", "en": "الرياض" },
   "eventDate": "2027-01-20", "window": { "start": "17:00", "end": "19:00" },
   "fulfilment": "delivery",
   "address": { "savedAddressId": "7c8d9e0f-1a2b-4c3d-8e4f-5a6b7c8d9e01", "label": "القاعة", "city": "الرياض", "district": "الملقا",
@@ -398,7 +407,7 @@ Ex B after the admin quote, written in full:
              "quotedAt": "2027-01-04T11:00:00.000Z", "expiresAt": "2027-01-06T11:00:00.000Z",
              "quotedBy": { "id": "3c4d5e6f-7081-4923-a4b5-c6d7e8f90a1b", "name": "سارة" } },
   "quoteExpiresAt": "2027-01-06T11:00:00.000Z",
-  "depositPct": 30, "depositHalalas": 299570, "balanceHalalas": 698997,
+  "depositPct": 30, "depositHalalas": 299570, "balanceHalalas": 698997, "paidHalalas": 0, "balanceStatus": "locked",
   "balanceOpensAt": null, "balanceDueAt": null, "balanceMethod": null,
   "payments": [
     { "part": "deposit", "status": "locked", "amountHalalas": 299570, "refundedHalalas": 0, "method": null, "paidAt": null, "opensAt": null },
@@ -441,7 +450,7 @@ Ex A, after the deposit:
 { "id": "0b6c5e1a-2f3d-4e5f-8a9b-1c2d3e4f5a6b", "number": "OC-1042", "status": "deposit_paid",
   "type": { "id": "5d0c9f2e-6a41-4c1b-9d43-0f6a2b1c8e10", "code": "aqiqah", "name": { "ar": "عقيقة", "en": "Aqiqah" } },
   "summary": { "ar": "2 × خروف نعيمي", "en": "2 × Naemi lamb" },
-  "hostName": "أبو خالد", "guestCount": 60, "carcasses": 2,
+  "hostName": "أبو خالد", "guestCount": 60, "carcasses": 2, "city": { "ar": "الرياض", "en": "الرياض" },
   "eventDate": "2027-01-14", "window": { "start": "12:00", "end": "14:00" },
   "fulfilment": "delivery",
   "address": { "savedAddressId": "c3d1e2f3-0a4b-4c5d-9e6f-7a8b9c0d1e2f", "label": "البيت", "city": "الرياض", "district": "الياسمين",
@@ -461,7 +470,7 @@ Ex A, after the deposit:
   "quote": { "carcassUnitHalalas": null, "servicesHalalas": 0, "deliveryHalalas": 2500, "note": null,
              "quotedAt": "2027-01-04T09:00:00.000Z", "expiresAt": "2027-01-06T09:00:00.000Z" },
   "quoteExpiresAt": "2027-01-06T09:00:00.000Z",
-  "depositPct": 30, "depositHalalas": 90750, "balanceHalalas": 211750,
+  "depositPct": 30, "depositHalalas": 90750, "balanceHalalas": 211750, "paidHalalas": 90750, "balanceStatus": "due",
   "balanceOpensAt": "2027-01-04T09:06:10.000Z", "balanceDueAt": "2027-01-12T21:00:00.000Z", "balanceMethod": null,
   "payments": [
     { "part": "deposit", "status": "paid", "amountHalalas": 90750, "refundedHalalas": 0, "method": "mada", "paidAt": "2027-01-04T09:06:10.000Z", "opensAt": null },
@@ -490,7 +499,47 @@ Field rules:
 - `timeline` kinds: `created`, `quoted`, `change_requested`, `accepted`, `expired`, `deposit_paid`, `balance_paid`, `paid_full`, `balance_cod`, `balance_overdue`, `fulfilled`, `cancelled`, `rejected`.
   - `actor.type` is `customer`, `admin` or `system`.
   - Money movements are **not** repeated here: they stay in the order's money timeline (§6.5).
+- `city` (`{ar, en}`) has the same value and shape in the list row and the detail: the address snapshot's city (the same text in both languages, since saved addresses hold one), or the pickup point's city for pickup.
+- `paidHalalas` = Σ of the `paid` parts' amounts minus their `refundedHalalas` (0 until a payment is captured). `balanceStatus` is the `balance` part's `status`, or null when paid in full (no balance part). Both are in the customer and the admin detail.
+- `cookDish` on a line is `{ id, name: {ar, en}, extraHalalas }`. `extraHalalas` is the extra per animal, and the line's `cookExtraHalalas` = `extraHalalas` × quantity.
 - `address.text` is the snapshot made at `POST`. Editing the saved address later changes nothing.
+
+### 5.4 The optional pieces, filled in
+
+These are the shapes that the examples above show as `null` or `[]`. Mocks use them exactly.
+
+A pickup request's `pickupPoint` (detail and `availability?fulfilment=pickup`):
+```json
+"pickupPoint": { "name": { "ar": "جزلة - فرع الملقا", "en": "Jazlah - Al Malqa" },
+                 "address": { "ar": "الرياض، الملقا، طريق أنس بن مالك", "en": "Riyadh, Al Malqa, Anas Ibn Malik Rd" },
+                 "latitude": 24.8105, "longitude": 46.6122 }
+```
+
+Ex C's line, with a cook dish and an exclusion:
+```json
+{ "id": "f0e1d2c3-b4a5-4697-8879-6a5b4c3d2e1f", "productId": "b2c3d4e5-f607-4182-93a4-b5c6d7e8f901",
+  "name": { "ar": "ماعز", "en": "Goat" }, "imageUrl": "https://cdn.jazla-sa.com/p/goat.jpg",
+  "size": { "id": "c3d4e5f6-0718-4293-a4b5-c6d7e8f90a12", "approxWeightGrams": 12000, "tag": { "ar": "وسط", "en": "Medium" } },
+  "cutting": null, "packaging": null,
+  "exclusions": [ { "id": "d4e5f607-1829-43a4-b5c6-d7e8f90a1b23", "name": { "ar": "بدون رأس", "en": "Without the head" } } ],
+  "cookDish": { "id": "e5f60718-293a-44b5-c6d7-e8f90a1b2c34", "name": { "ar": "مندي", "en": "Mandi" }, "extraHalalas": 6000 },
+  "quantity": 3, "estimateUnitPriceHalalas": 90000, "unitPriceHalalas": 90000,
+  "cookExtraHalalas": 18000, "totalHalalas": 288000 }
+```
+
+Ex A cancelled after both payments with `refundTo: card` (#122), as the detail shows it:
+```json
+"status": "cancelled", "paidHalalas": 0, "balanceStatus": "refunded",
+"payments": [
+  { "part": "deposit", "status": "refunded", "amountHalalas": 90750, "refundedHalalas": 90750, "method": "mada", "paidAt": "2027-01-04T09:06:10.000Z", "opensAt": null },
+  { "part": "balance", "status": "refunded", "amountHalalas": 211750, "refundedHalalas": 211750, "method": "card", "paidAt": "2027-01-05T18:20:00.000Z", "opensAt": "2027-01-04T09:06:10.000Z" } ],
+"refunds": [
+  { "id": "a7b8c9d0-e1f2-4a3b-8c4d-5e6f7a8b9c0d", "amountHalalas": 211750, "destination": "original", "status": "pending", "createdAt": "2027-01-06T10:00:00.000Z" },
+  { "id": "b8c9d0e1-f2a3-4b4c-9d5e-6f7a8b9c0d1e", "amountHalalas": 90750, "destination": "original", "status": "pending", "createdAt": "2027-01-06T10:00:00.000Z" } ],
+"refundOnCancelHalalas": null, "allowedActions": [],
+"cancelledBy": "customer", "cancelReason": "تغيّر موعد المناسبة"
+```
+A refund row is `{ id, amountHalalas, destination, status, createdAt }`: `amountHalalas` is the amount, `destination` is `original` (the card) or `wallet`, and `createdAt` is when it was made. A card refund shows `pending` until the provider confirms it.
 
 ## 6. Payments (#122)
 
@@ -507,7 +556,7 @@ Occasion payments are ordinary `Payment` rows with `orderId` set. The one-target
    - lines at the quoted unit prices (§6.6), `deliveryFee` = the quote's delivery, `serviceFee` = the quote's services
 4. It creates the payment.
 
-Changes to the order inputs (#121):
+Changes to the order inputs (#122, with the first payment that uses them; #121 adds only the columns):
 - `NewOrder` gains `occasionRequestId`, `serviceFee: Money` (zero for every other caller) and `paymentWindow: 'standard' | 'none'`.
 - `'none'` makes `CreateOrderUseCase` store **`expiresAt: null`** instead of now + `PAYMENT_WINDOW_MS`. Every other caller passes `'standard'`, so nothing else changes.
 - `priceOrder` gains the service fee: total = subtotal − discount − points + delivery + service fee.
@@ -625,7 +674,7 @@ Module boundaries:
 - `occasion_types` (id, code unique, name_ar, name_en, description_ar, description_en, sort_order), seeded with the 5 types.
 - `occasion_settings`, a singleton seeded with the §9 defaults.
 - `occasion_requests`:
-  - number, from sequence `occasion_request_number_seq` starting at 1001 and shown as `OC-<n>`; unique
+  - number, from the column's own sequence (`occasion_requests_number_seq`) starting at 1001 and shown as `OC-<n>`; unique
   - user_id FK, type_id FK, status enum `occasion_request_status`, host_name, guest_count null, event_date date, window_start, window_end, fulfilment
   - address snapshot jsonb null (null for pickup), saved_address_id null, location_note null, notes null
   - estimate_halalas, quoted_halalas null (null while needs_quote)
@@ -635,12 +684,12 @@ Module boundaries:
   - order_id null unique FK → orders (null until the first payment)
   - cancelled_by null, cancel_reason null, timestamps
   - checks: quoted ≥ 1; deposit_pct 1–100; window_start < window_end; an address for delivery
-  - indexes: (status, created_at desc, id desc), (user_id, created_at desc), (event_date)
+  - indexes: (status, created_at desc, id desc), (user_id, created_at desc), (event_date), (created_at desc, id desc) for the unfiltered admin queue
 - `occasion_request_lines`: request FK cascade, product_id, size_id, quantity > 0, cutting_style_id null, packaging null, exclusion ids, cook_dish_id null (FK added once #126 is in), estimate_unit_halalas, unit_halalas, cook_extra_halalas, the names snapshot jsonb.
 - `occasion_request_events`, the timeline: request FK, kind, actor_type, actor_id null, note null, created_at.
 - `occasion_day_bookings`: date PK, carcasses ≥ 0.
 - `orders`:
-  - add `service_fee_halalas bigint not null default 0` (≥ 0) and `occasion_request_id uuid null` (unique, FK)
+  - add `service_fee_halalas integer not null default 0` (≥ 0, an integer like `delivery_fee_halalas`) and `occasion_request_id uuid null` (unique, FK to `occasion_requests`; #122 sets it and `occasion_requests.order_id` in the same transaction)
   - **drop and re-create `orders_total_check`** as total = subtotal − discount − points + delivery + service fee
   - Every existing row has service fee 0, so it already satisfies the new check. The re-check is one validating scan of `orders`, under the manager's watch.
 - `notifications`: add `occasion_request_id uuid null`. The target check allows it.
@@ -687,7 +736,7 @@ The texts are on the notifications module templates. Push goes to the app, and S
   - `occasion-quote-expiry`: every minute, batch 100.
   - `occasion-reminders`: every 5 minutes.
   - `occasion-balance-due`: every 5 minutes.
-- Each job is idempotent, keyed by request + kind (`runOnce`), so a retry sends nothing twice.
+- Each job is idempotent, keyed by request + kind (`runOnce`), so a retry sends nothing twice. A notification that can happen again for the same request carries its moment in the key: `occasion-quoted:<id>:<quotedAt>`, `occasion-expired:<id>:<quoteExpiresAt>`; `occasion-rejected:<id>` happens once.
 - Order status notifications (confirmed, out for delivery…) are the existing ones.
 
 ## 11. 1.0 impact

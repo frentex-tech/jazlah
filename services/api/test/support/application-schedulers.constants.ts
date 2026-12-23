@@ -4,6 +4,7 @@ import { FinanceScheduler } from '@modules/finance/finance.scheduler';
 import { LoyaltyScheduler } from '@modules/loyalty/loyalty.scheduler';
 import { MediaCleanupScheduler } from '@modules/media/media-cleanup.scheduler';
 import { NotificationScheduler } from '@modules/notifications/notification.scheduler';
+import { OccasionsScheduler } from '@modules/occasions/occasions.scheduler';
 import { WalletHoldReleaseScheduler } from '@modules/orders/wallet-hold-release.scheduler';
 import { RatingsScheduler } from '@modules/ratings/ratings.scheduler';
 import { CardRefundsScheduler } from '@modules/refunds/card-refunds.scheduler';
@@ -21,6 +22,7 @@ export const APPLICATION_SCHEDULERS: readonly Type[] = [
   LoyaltyScheduler,
   MediaCleanupScheduler,
   NotificationScheduler,
+  OccasionsScheduler,
   WalletHoldReleaseScheduler,
   RatingsScheduler,
   CardRefundsScheduler,

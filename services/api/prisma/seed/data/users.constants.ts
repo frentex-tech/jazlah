@@ -19,7 +19,7 @@ export const SEED_USERS: readonly SeedUser[] = [
   {
     key: 'dev-kitchen',
     phone: '0500000003',
-    role: 'development kitchen (works for the platform vendor)',
+    role: 'development kitchen (works for the development kitchen)',
   },
   { key: 'dev-admin', phone: '0500000004', role: 'development admin' },
   {

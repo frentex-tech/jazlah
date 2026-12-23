@@ -1,6 +1,7 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
 import {
+  IsIn,
   IsInt,
   IsOptional,
   IsString,
@@ -12,6 +13,8 @@ import {
 import { PageQueryDto } from '@common/dto/page-query.dto';
 import { trimText } from '@common/dto/trim-text';
 import { PRODUCT_LIMITS } from '../../domain/product-limits.constants';
+import type { ProductOrderType } from '../../domain/product-order-type.type';
+import { PRODUCT_ORDER_TYPES } from '../../domain/product-order-types.constants';
 
 const UUID_EXAMPLE = '7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b';
 
@@ -91,4 +94,24 @@ export class ListPublicProductsQueryDto extends PageQueryDto {
   @Min(0)
   @Max(PRODUCT_LIMITS.maxPriceHalalas)
   maxPriceHalalas?: number;
+
+  @ApiPropertyOptional({
+    enum: PRODUCT_ORDER_TYPES,
+    example: 'cooked',
+    description:
+      'Only products of this order type (KIT-API-1): `cooked` lists the cooked dishes («أطباق مطبوخة»). While `features.kitchens` is off `cooked` products are never listed, so `cooked` finds nothing. Another value is VALIDATION_FAILED. Left out: every type.',
+  })
+  @IsOptional()
+  @IsIn(PRODUCT_ORDER_TYPES)
+  orderType?: ProductOrderType;
+
+  @ApiPropertyOptional({
+    format: 'uuid',
+    example: UUID_EXAMPLE,
+    description:
+      'Only the `cooked` products of this dish (its id, from GET /v1/public/dishes; KIT-API-1); finds nothing while `features.kitchens` is off. Left out: every dish.',
+  })
+  @IsOptional()
+  @IsUUID()
+  dishId?: string;
 }

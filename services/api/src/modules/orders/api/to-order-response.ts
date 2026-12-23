@@ -115,6 +115,7 @@ function toItem(item: OrderItem): OrderItemResponseDto {
     cutting: item.names.cutting,
     packaging: toPackaging(item.packaging),
     exclusions: [...item.names.exclusions],
+    cook: item.names.cook,
     notes: item.notes,
     quantity: item.quantity,
     unitPriceHalalas: item.unitPrice.halalas,
