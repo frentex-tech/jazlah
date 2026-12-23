@@ -1,7 +1,8 @@
 import { cache } from 'react';
 import createClient from 'openapi-fetch';
 import type { paths } from '@jazlah/api-client';
-import type { Card, Product } from '@/catalog';
+import type { Card, CardPage, Category, CmsPage, CmsPageSlug, Product, Vendor } from '@/catalog';
+import type { Locale } from '@/site';
 import type { InitialCatalog } from '@/components/catalog/ProductsBrowser';
 
 export const CATALOG_REVALIDATE = 300;
@@ -37,6 +38,81 @@ export const fetchPublicProduct = cache(async function fetchPublicProduct(id: st
   }
 });
 
+export type PublicVendorResult =
+  | { status: 'ok'; vendor: Vendor }
+  | { status: 'not_found' }
+  | { status: 'error' };
+
+export const fetchPublicVendor = cache(async function fetchPublicVendor(id: string): Promise<PublicVendorResult> {
+  const api = serverApi();
+  if (!api) return { status: 'error' };
+  try {
+    const res = await api.GET('/v1/public/vendors/{id}', {
+      params: { path: { id } },
+    });
+    if (res.response.status === 404 || res.response.status === 400) {
+      return { status: 'not_found' };
+    }
+    if (res.data) return { status: 'ok', vendor: res.data };
+    return { status: 'error' };
+  } catch {
+    return { status: 'error' };
+  }
+});
+
+export type InitialStoreData =
+  | { status: 'not_found' }
+  | {
+      status: 'ok';
+      vendor: Vendor;
+      categories: Category[];
+      products: CardPage | null;
+    }
+  | { status: 'error' };
+
+export async function fetchInitialStoreData(id: string): Promise<InitialStoreData> {
+  const vendorRes = await fetchPublicVendor(id);
+  if (vendorRes.status === 'not_found') return { status: 'not_found' };
+  if (vendorRes.status === 'error') return { status: 'error' };
+
+  const api = serverApi();
+  if (!api) {
+    return { status: 'ok', vendor: vendorRes.vendor, categories: [], products: null };
+  }
+  try {
+    const [cats, prods] = await Promise.all([
+      api.GET('/v1/public/categories'),
+      api.GET('/v1/public/products', { params: { query: { vendorId: id, limit: 24 } } }),
+    ]);
+    return {
+      status: 'ok',
+      vendor: vendorRes.vendor,
+      categories: cats.data?.items ?? [],
+      products: prods.data ?? null,
+    };
+  } catch {
+    return { status: 'ok', vendor: vendorRes.vendor, categories: [], products: null };
+  }
+}
+
+export type DashboardText = { markdown: string; updatedAt: string };
+
+/** A page written in the dashboard; null (off, missing, empty or unreachable) keeps the text in the code. */
+export async function fetchDashboardText(slug: CmsPageSlug, lang: Locale): Promise<DashboardText | null> {
+  const page = await fetchPage(slug);
+  const markdown = (lang === 'ar' ? page?.contentAr : page?.contentEn)?.trim();
+  return page && markdown ? { markdown, updatedAt: page.updatedAt } : null;
+}
+
+const fetchPage = cache(async function fetchPage(slug: CmsPageSlug): Promise<CmsPage | null> {
+  try {
+    const res = await serverApi()?.GET('/v1/public/pages/{slug}', { params: { path: { slug } } });
+    return res?.data ?? null;
+  } catch {
+    return null;
+  }
+});
+
 export async function fetchInitialCatalog(): Promise<InitialCatalog | undefined> {
   const api = serverApi();
   if (!api) return undefined;
@@ -56,23 +132,32 @@ export async function fetchInitialCatalog(): Promise<InitialCatalog | undefined>
   }
 }
 
-export async function fetchAllPublicProducts(): Promise<Card[]> {
-  const api = serverApi();
-  if (!api) return [];
-  const items: Card[] = [];
+/** Every page of a public list. The API refuses more than 50 a page. */
+async function readAll<T>(
+  read: (query: { limit: number; cursor?: string }) => Promise<{ data?: { items: T[]; nextCursor: string | null } }>,
+): Promise<T[]> {
+  const items: T[] = [];
   let cursor: string | undefined;
   try {
-    for (let page = 0; page < 50; page++) {
-      const res = await api.GET('/v1/public/products', {
-        params: { query: { limit: 100, ...(cursor ? { cursor } : {}) } },
-      });
-      if (!res.data) break;
-      items.push(...res.data.items);
-      if (!res.data.nextCursor) break;
-      cursor = res.data.nextCursor;
+    for (let page = 0; page < 100; page++) {
+      const { data } = await read({ limit: 50, ...(cursor ? { cursor } : {}) });
+      if (!data) break;
+      items.push(...data.items);
+      if (!data.nextCursor) break;
+      cursor = data.nextCursor;
     }
   } catch {
     return items;
   }
   return items;
+}
+
+export async function fetchAllPublicProducts(): Promise<Card[]> {
+  const api = serverApi();
+  return api ? readAll<Card>((query) => api.GET('/v1/public/products', { params: { query } })) : [];
+}
+
+export async function fetchAllPublicVendors(): Promise<Vendor[]> {
+  const api = serverApi();
+  return api ? readAll<Vendor>((query) => api.GET('/v1/public/vendors', { params: { query } })) : [];
 }

@@ -13,7 +13,7 @@ export const STORE_LINKS: { googlePlay: string | null; appStore: string | null }
 export const LOCALES = ['ar', 'en'] as const;
 export type Locale = (typeof LOCALES)[number];
 
-export const PAGES = ['', 'about/', 'products/', 'privacy/', 'terms/', 'delete-account/', 'contact/', 'faq/'] as const;
+export const PAGES = ['', 'about/', 'products/', 'stores/', 'privacy/', 'terms/', 'delete-account/', 'contact/', 'faq/'] as const;
 // The product page is one static file for every product (?id=…), so it is not in PAGES (the sitemap).
 export type PagePath =
   | (typeof PAGES)[number]
@@ -40,7 +40,6 @@ export type PagePath =
   | 'charity/result/'
   | 'stories/'
   | 'stories/new/'
-  | 'stores/'
   | `stores/${string}/`
   | 'notifications/';
 

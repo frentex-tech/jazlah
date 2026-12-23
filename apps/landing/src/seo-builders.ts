@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { LOCALES, PAGES, SITE_URL, url, type PagePath } from '@/site';
-import type { Card } from '@/catalog';
+import type { Card, Vendor } from '@/catalog';
 
 const PRIVATE_PREFIXES = [
   'cart/',
@@ -21,7 +21,7 @@ function alternatesFor(path: PagePath) {
   };
 }
 
-export function buildSitemapEntries(products: Card[]): MetadataRoute.Sitemap {
+export function buildSitemapEntries(products: Card[], vendors: Vendor[] = []): MetadataRoute.Sitemap {
   const staticEntries: MetadataRoute.Sitemap = PAGES.flatMap((path) =>
     LOCALES.map((lang) => ({
       url: `${SITE_URL}${url(lang, path)}`,
@@ -30,6 +30,16 @@ export function buildSitemapEntries(products: Card[]): MetadataRoute.Sitemap {
       alternates: alternatesFor(path),
     })),
   );
+
+  const vendorEntries: MetadataRoute.Sitemap = vendors.flatMap((v) => {
+    const path: PagePath = `stores/${v.id}/`;
+    return LOCALES.map((lang) => ({
+      url: `${SITE_URL}${url(lang, path)}`,
+      changeFrequency: 'daily' as const,
+      priority: 0.8,
+      alternates: alternatesFor(path),
+    }));
+  });
 
   const productEntries: MetadataRoute.Sitemap = products
     .filter((p) => p.isAvailable)
@@ -43,7 +53,7 @@ export function buildSitemapEntries(products: Card[]): MetadataRoute.Sitemap {
       }));
     });
 
-  return [...staticEntries, ...productEntries];
+  return [...staticEntries, ...vendorEntries, ...productEntries];
 }
 
 export function isIndexingEnabled(env: Record<string, string | undefined> = process.env): boolean {

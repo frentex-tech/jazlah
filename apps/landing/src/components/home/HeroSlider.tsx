@@ -17,14 +17,14 @@ const MOVE = 750;
 /** A finger has to travel this far to change the slide. */
 const SWIPE = 48;
 
-function bannerHref(banner: Banner, lang: Locale) {
+function bannerHref(banner: Banner, lang: Locale): string | null {
   const { kind, id, url: href } = banner.link ?? {};
   const all = url(lang, "products/");
   if (kind === "product" && id) return url(lang, `products/${id}/`);
   if (kind === "category" && id) return all + "?category=" + encodeURIComponent(id);
-  if (kind === "store" && id) return all + "?vendor=" + encodeURIComponent(id);
+  if (kind === "store" && id) return url(lang, `stores/${id}/`);
   if (kind === "url" && href && /^https:\/\//.test(href)) return href;
-  return all + "?category=all";
+  return null; // no link, or a screen that only the app has
 }
 
 /** Finished 3:1 designs, shown whole on every screen. The dashboard's banners replace the built-in ones as soon as there are any. */
@@ -148,9 +148,13 @@ export function HeroSlider({ lang }: { lang: Locale }) {
                 aria-label={current ? t.slide(formatNumber(n + 1)) : undefined}
                 className="slide"
               >
-                <Link href={href} aria-label={label} tabIndex={current ? undefined : -1} draggable={false} className="block size-full">
-                  <img src={src} alt="" draggable={false} fetchPriority={n ? "auto" : "high"} className="size-full object-cover" />
-                </Link>
+                {href ? (
+                  <Link href={href} aria-label={label} tabIndex={current ? undefined : -1} draggable={false} className="block size-full">
+                    <img src={src} alt="" draggable={false} fetchPriority={n ? "auto" : "high"} className="size-full object-cover" />
+                  </Link>
+                ) : (
+                  <img src={src} alt={label} draggable={false} fetchPriority={n ? "auto" : "high"} className="size-full object-cover" />
+                )}
               </div>
             );
           })}

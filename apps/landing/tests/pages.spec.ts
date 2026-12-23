@@ -161,7 +161,7 @@ for (const lang of ["ar", "en"] as const)
           );
           await expect(storeCard).toHaveAttribute(
             "href",
-            "/" + lang + "/products/?vendor=" + vendor.id,
+            "/" + lang + "/stores/" + vendor.id + "/",
           );
           if (width >= 1024) {
             const search = await page

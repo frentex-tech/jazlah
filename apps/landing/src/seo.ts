@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { CONTACT_EMAIL, LOCALES, SITE_URL, STORE_LINKS, isLocale, url, type Locale, type PagePath } from '@/site';
-import { text, type Product } from '@/catalog';
+import { text, type Product, type Vendor } from '@/catalog';
 import { notFound } from 'next/navigation';
 
 export type LangParams = { params: Promise<{ lang: string }> };
@@ -68,6 +68,13 @@ export function productMetadata(lang: Locale, product: Product, fallbackDescript
   return pageMetadata(lang, `products/${product.id}/`, name, desc, image);
 }
 
+export function storeMetadata(lang: Locale, vendor: Vendor, fallbackDescription: string): Metadata {
+  const name = text(vendor.name, lang) || siteName(lang);
+  const desc = text(vendor.description, lang) || fallbackDescription;
+  const image = vendor.coverUrl ?? vendor.logoUrl ?? null;
+  return pageMetadata(lang, `stores/${vendor.id}/`, name, desc, image);
+}
+
 export type BreadcrumbItem = { name: string; path?: string };
 
 export function breadcrumbJsonLd(lang: Locale, items: BreadcrumbItem[]) {
@@ -123,6 +130,17 @@ export function productJsonLd(lang: Locale, product: Product, homeLabel: string,
             : 'https://schema.org/OutOfStock',
           seller: { '@type': 'Organization', name: vendorName },
         },
+        ...(product.ratingCount && product.ratingCount > 0 && product.ratingAvg != null
+          ? {
+              aggregateRating: {
+                '@type': 'AggregateRating',
+                ratingValue: Number(product.ratingAvg.toFixed(1)),
+                reviewCount: product.ratingCount,
+                bestRating: 5,
+                worstRating: 1,
+              },
+            }
+          : {}),
       },
       {
         '@type': 'BreadcrumbList',
@@ -135,6 +153,113 @@ export function productJsonLd(lang: Locale, product: Product, homeLabel: string,
       },
     ],
   };
+}
+
+export function storeJsonLd(lang: Locale, vendor: Vendor, homeLabel: string, storesLabel: string) {
+  const name = text(vendor.name, lang) || siteName(lang);
+  const description = truncateDescription(text(vendor.description, lang), 300);
+  const storeUrl = `${SITE_URL}${url(lang, `stores/${vendor.id}/`)}`;
+  const image = vendor.coverUrl ?? vendor.logoUrl ?? undefined;
+  const crumbs: BreadcrumbItem[] = [
+    { name: homeLabel, path: '' },
+    { name: storesLabel, path: 'stores/' },
+    { name, path: `stores/${vendor.id}/` },
+  ];
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Store',
+        name,
+        url: storeUrl,
+        ...(description ? { description } : {}),
+        ...(image ? { image } : {}),
+        ...(vendor.city
+          ? {
+              address: {
+                '@type': 'PostalAddress',
+                addressLocality: vendor.city,
+                addressCountry: 'SA',
+              },
+            }
+          : {}),
+        ...(vendor.ratingCount && vendor.ratingCount > 0 && vendor.ratingAvg != null
+          ? {
+              aggregateRating: {
+                '@type': 'AggregateRating',
+                ratingValue: Number(vendor.ratingAvg.toFixed(1)),
+                reviewCount: vendor.ratingCount,
+                bestRating: 5,
+                worstRating: 1,
+              },
+            }
+          : {}),
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: crumbs.map((item, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: item.name,
+          ...(item.path !== undefined ? { item: `${SITE_URL}/${lang}/${item.path}` } : {}),
+        })),
+      },
+    ],
+  };
+}
+
+export function faqJsonLd(items: ReadonlyArray<{ q: string; a: string }>) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: items.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: item.a,
+      },
+    })),
+  };
+}
+
+/** One line of markdown as the visitor reads it: no list marks, link addresses or emphasis. */
+function plainText(line: string): string {
+  return line
+    .replace(/^(?:[-*+]|\d+\.|>)\s+/, '')
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/[*_`]/g, '')
+    .trim();
+}
+
+export function extractFaqItemsFromMarkdown(markdown: string): Array<{ q: string; a: string }> {
+  const lines = markdown.split(/\r?\n/);
+  const items: Array<{ q: string; a: string }> = [];
+  let currentQ: string | null = null;
+  let currentA: string[] = [];
+
+  const flush = () => {
+    if (currentQ) {
+      const a = currentA.join(' ').replace(/\s+/g, ' ').trim();
+      if (a) items.push({ q: currentQ, a });
+    }
+    currentQ = null;
+    currentA = [];
+  };
+
+  for (const raw of lines) {
+    const line = raw.trim();
+    const heading = /^#{2,3}\s+(.+)$/.exec(line);
+    if (heading) {
+      flush();
+      currentQ = plainText(heading[1]);
+    } else if (currentQ && line && !line.startsWith('#')) {
+      currentA.push(plainText(line));
+    }
+  }
+  flush();
+  return items;
 }
 
 export function jsonLd(lang: Locale, description: string) {

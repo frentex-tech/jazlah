@@ -39,6 +39,19 @@ const MOCK_PRODUCT = {
   incompatiblePairs: [],
 };
 
+const STORE_ID = '22222222-2222-4222-8222-222222222222';
+// A store with nothing but its name: the page must still stand.
+const MOCK_STORE = {
+  id: STORE_ID,
+  name: { ar: 'ملحمة </script> الوادي', en: 'Valley </script> Butchery' },
+  description: { ar: null, en: null },
+  logoUrl: null,
+  coverUrl: null,
+  city: null,
+  ratingAvg: null,
+  ratingCount: null,
+};
+
 let apiServer: http.Server | null = null;
 
 test.beforeAll(async () => {
@@ -80,9 +93,14 @@ test.beforeAll(async () => {
       res.end(JSON.stringify({ items: [MOCK_PRODUCT.category] }));
       return;
     }
+    if (url.pathname === `/v1/public/vendors/${STORE_ID}`) {
+      res.writeHead(200);
+      res.end(JSON.stringify(MOCK_STORE));
+      return;
+    }
     if (url.pathname === '/v1/public/vendors') {
       res.writeHead(200);
-      res.end(JSON.stringify({ items: [MOCK_PRODUCT.vendor], nextCursor: null }));
+      res.end(JSON.stringify({ items: [MOCK_STORE], nextCursor: null }));
       return;
     }
     res.writeHead(404);
@@ -129,6 +147,21 @@ test.describe('Phase 8 SEO', () => {
     expect(res.status()).toBe(404);
   });
 
+  test('store page holds its content in the server HTML, and an unknown store is a 404', async ({ request }) => {
+    for (const lang of ['ar', 'en'] as const) {
+      const res = await request.get(`/${lang}/stores/${STORE_ID}/`);
+      expect(res.status()).toBe(200);
+      const html = await res.text();
+      expect(html).toContain(MOCK_PRODUCT.name[lang]);
+      expect(html).toContain(`https://jazla-sa.com/${lang}/stores/${STORE_ID}/`);
+      const ld = html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)?.[1] ?? '';
+      const store = JSON.parse(ld)['@graph'][0];
+      expect(store.name).toBe(MOCK_STORE.name[lang]);
+      expect(store.aggregateRating).toBeUndefined();
+    }
+    expect((await request.get(`/ar/stores/${MISSING_ID}/`)).status()).toBe(404);
+  });
+
   test('private pages emit noindex,nofollow', async ({ request }) => {
     for (const path of [
       '/ar/cart/',
@@ -169,6 +202,8 @@ test.describe('Phase 8 SEO', () => {
     const xml = await sm.text();
     expect(xml).toContain(`https://jazla-sa.com/ar/products/${PRODUCT_ID}/`);
     expect(xml).toContain(`https://jazla-sa.com/en/products/${PRODUCT_ID}/`);
+    expect(xml).toContain(`https://jazla-sa.com/ar/stores/${STORE_ID}/`);
+    expect(xml).toContain('https://jazla-sa.com/ar/stores/<');
     expect(xml).not.toContain('/cart/');
     expect(xml).not.toContain('/orders/');
 
