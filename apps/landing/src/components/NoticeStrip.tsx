@@ -17,10 +17,10 @@ export function NoticeStrip({ lang }: { lang: Locale }) {
     const timer = setInterval(() => setIndex((i) => (i + 1) % count), 5000);
     return () => clearInterval(timer);
   }, [held, count, index]);
-  const arrow = "grid place-items-center rounded-full text-white/80 hover:text-white";
+  const arrow = "grid place-items-center rounded-full hover:text-primary";
   return (
     <div
-      className="inverse h-strip overflow-hidden bg-header-bg text-header-fg"
+      className="h-strip overflow-hidden bg-dune text-primary-night"
       onPointerEnter={() => setHeld(true)}
       onPointerLeave={() => setHeld(false)}
       onFocus={() => setHeld(true)}

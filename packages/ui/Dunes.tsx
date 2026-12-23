@@ -6,6 +6,12 @@ const RIDGES = {
     ["fill-gold-bright", "M0 84C240 40 420 48 640 70s420 8 560-14 180-8 240 4v50H0Z"],
     ["fill-white", "M0 96C260 62 470 66 700 84s460 2 740-10v40H0Z"],
   ],
+  /** Under a light page heading, down to the white page. */
+  light: [
+    ["fill-dune-deep", "M0 62C180 14 330 20 520 52s340 22 520-12 290-20 400 10v60H0Z"],
+    ["fill-gold-bright", "M0 84C240 40 420 48 640 70s420 8 560-14 180-8 240 4v50H0Z"],
+    ["fill-white", "M0 96C260 62 470 66 700 84s460 2 740-10v40H0Z"],
+  ],
   /** From the white page up into the dune-coloured shelf. */
   shelf: [
     ["fill-dune-deep", "M0 60C200 90 380 20 640 34s420 60 800 10v70H0Z"],

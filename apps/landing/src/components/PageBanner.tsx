@@ -21,11 +21,11 @@ export function PageBanner({
 }) {
   const t = common[lang];
   return (
-    <div className="inverse relative isolate meets-page overflow-hidden bg-primary-deep text-white">
+    <div className="relative isolate meets-page overflow-hidden bg-dune text-ink">
       <div className="wrap pb-shore pt-s24 md:pt-s48">
         <Image src={image} alt="" fill priority sizes="100vw" className="-z-10 object-cover rtl:-scale-x-100" />
         <span aria-hidden className="photo-fade absolute inset-0 -z-10" />
-        <nav aria-label={t.home} className="flex items-center gap-s8 text-web-sm text-white/85">
+        <nav aria-label={t.home} className="flex items-center gap-s8 text-web-sm">
           <Link className="inline-flex items-center hover:underline" href={url(lang)}>
             {t.home}
           </Link>
@@ -35,10 +35,10 @@ export function PageBanner({
           </span>
         </nav>
         <h1 className="display text-section">{title}</h1>
-        {lead && <p className="mt-s12 max-w-lg text-white/90 md:text-web-lg">{lead}</p>}
+        {lead && <p className="mt-s12 max-w-lg md:text-web-lg">{lead}</p>}
         {children}
       </div>
-      <Dunes ridge="page" />
+      <Dunes ridge="light" />
     </div>
   );
 }

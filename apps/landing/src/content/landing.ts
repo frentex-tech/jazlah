@@ -3,7 +3,7 @@
 export const landing = {
   ar: {
     notices: [
-      "نوصّل حاليًا في مكة المكرمة والطائف",
+      "نوصّل الآن في مكة والطائف، وقريبًا في كل مناطق المملكة",
       "الأسعار المعروضة شاملة الضريبة",
       "حدّد التقطيع والتغليف قبل ما تطلب",
     ],
@@ -106,7 +106,7 @@ export const landing = {
   },
   en: {
     notices: [
-      "Now delivering in Makkah and Taif",
+      "Delivering in Makkah and Taif, and soon across Saudi Arabia",
       "Prices shown include VAT",
       "Choose the cut and packaging before you order",
     ],
