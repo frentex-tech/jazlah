@@ -19,7 +19,9 @@ import 'package:jazla_api/src/api/admin_coverage_zones_api.dart';
 import 'package:jazla_api/src/api/admin_customers_api.dart';
 import 'package:jazla_api/src/api/admin_dashboard_api.dart';
 import 'package:jazla_api/src/api/admin_delivery_api.dart';
+import 'package:jazla_api/src/api/admin_dishes_api.dart';
 import 'package:jazla_api/src/api/admin_finance_api.dart';
+import 'package:jazla_api/src/api/admin_kitchens_api.dart';
 import 'package:jazla_api/src/api/admin_loyalty_api.dart';
 import 'package:jazla_api/src/api/admin_media_api.dart';
 import 'package:jazla_api/src/api/admin_operations_settings_api.dart';
@@ -196,10 +198,22 @@ class JazlaApi {
     return AdminDeliveryApi(dio);
   }
 
+  /// Get AdminDishesApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  AdminDishesApi getAdminDishesApi() {
+    return AdminDishesApi(dio);
+  }
+
   /// Get AdminFinanceApi instance, base route and serializer can be overridden by a given but be careful,
   /// by doing that all interceptors will not be executed
   AdminFinanceApi getAdminFinanceApi() {
     return AdminFinanceApi(dio);
+  }
+
+  /// Get AdminKitchensApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  AdminKitchensApi getAdminKitchensApi() {
+    return AdminKitchensApi(dio);
   }
 
   /// Get AdminLoyaltyApi instance, base route and serializer can be overridden by a given but be careful,

@@ -139,14 +139,16 @@ describe('Catalog kitchens (e2e)', () => {
     kitchenIds.push(kitchen.id);
   }
 
-  /** A published JAZLA product with `overrides`; returns its answer. */
+  /** A published JAZLA product with `overrides` (delivered only when cooked); returns its answer. */
   async function platformProduct(
     overrides: Record<string, unknown> = {},
   ): Promise<ProductBody> {
+    const delivery =
+      overrides.orderType === 'cooked' ? { fulfilment: 'delivery' } : {};
     const created = await http()
       .post('/v1/admin/products')
       .set('Authorization', as(admin))
-      .send(catalog.body(options, [image], overrides))
+      .send(catalog.body(options, [image], { ...delivery, ...overrides }))
       .expect(201);
     const id = (created.body as ProductBody).id;
     catalog.rememberProduct(id);
@@ -293,7 +295,8 @@ describe('Catalog kitchens (e2e)', () => {
       expect(errorCode(missing.body)).toBe('NOT_FOUND');
     });
 
-    it('needs the kitchens area: PERMISSION_DENIED for a role without it, UNAUTHORIZED without a token', async () => {
+    it('reads with the catalog or kitchens area, writes with kitchens only: PERMISSION_DENIED otherwise, UNAUTHORIZED without a token', async () => {
+      const seen = await dish('Kabsa read');
       const role = await prisma.staffRole.create({
         data: {
           nameAr: `دور ${tag}`,
@@ -312,13 +315,46 @@ describe('Catalog kitchens (e2e)', () => {
         });
         const staff = await vendors.signIn(phone, 'admin');
 
-        const refused = await http()
+        // The product form picks a cooked product's dish with only `catalog`.
+        await http()
           .get('/v1/admin/dishes')
           .set('Authorization', as(staff))
+          .expect(200);
+        const read = await http()
+          .get(`/v1/admin/dishes/${seen.id}`)
+          .set('Authorization', as(staff))
+          .expect(200);
+        expect(read.body).toMatchObject({ id: seen.id });
+        const refused = await http()
+          .post('/v1/admin/dishes')
+          .set('Authorization', as(staff))
+          .send({
+            name: { ar: `ممنوع ${tag}`, en: `Refused ${tag}` },
+            servesPeople: 4,
+            costHalalas: 0,
+          })
           .expect(403);
         expect(refused.body).toMatchObject({
           code: 'PERMISSION_DENIED',
           details: { permission: 'kitchens' },
+        });
+        const refusedEdit = await http()
+          .patch(`/v1/admin/dishes/${seen.id}`)
+          .set('Authorization', as(staff))
+          .send({ isActive: false })
+          .expect(403);
+        expect(errorCode(refusedEdit.body)).toBe('PERMISSION_DENIED');
+        await prisma.staffRole.update({
+          where: { id: role.id },
+          data: { permissions: ['orders'] },
+        });
+        const neither = await http()
+          .get('/v1/admin/dishes')
+          .set('Authorization', as(staff))
+          .expect(403);
+        expect(neither.body).toMatchObject({
+          code: 'PERMISSION_DENIED',
+          details: { permission: 'catalog' },
         });
         await prisma.staffMember.deleteMany({ where: { userId: user.userId } });
       } finally {
@@ -331,6 +367,25 @@ describe('Catalog kitchens (e2e)', () => {
   describe('product order type and cook options', () => {
     it('round-trips a cooked JAZLA product through admin create and edit', async () => {
       const mandi = await dish('مندي مطبوخ');
+      for (const fulfilment of ['pickup', 'both']) {
+        const refused = await http()
+          .post('/v1/admin/products')
+          .set('Authorization', as(admin))
+          .send(
+            catalog.body(options, [image], {
+              orderType: 'cooked',
+              dishId: mandi.id,
+              fulfilment,
+            }),
+          )
+          .expect(400);
+        expect(refused.body).toMatchObject({
+          code: 'VALIDATION_FAILED',
+          details: [
+            { field: 'fulfilment', constraints: ['isDeliveryForCooked'] },
+          ],
+        });
+      }
       const created = await http()
         .post('/v1/admin/products')
         .set('Authorization', as(admin))
@@ -338,6 +393,7 @@ describe('Catalog kitchens (e2e)', () => {
           catalog.body(options, [image], {
             orderType: 'cooked',
             dishId: mandi.id,
+            fulfilment: 'delivery',
           }),
         )
         .expect(201);
@@ -354,6 +410,36 @@ describe('Catalog kitchens (e2e)', () => {
         .set('Authorization', as(admin))
         .expect(200);
       expect(read.body).toEqual(created.body);
+
+      // An older dashboard sends neither field: the product stays cooked, with its dish.
+      const kept = await http()
+        .put(`/v1/admin/products/${product.id}`)
+        .set('Authorization', as(admin))
+        .send(
+          catalog.body(options, [image], {
+            fulfilment: undefined,
+            name: { ar: 'مندي جديد', en: 'New mandi' },
+          }),
+        )
+        .expect(200);
+      expect(kept.body).toMatchObject({
+        orderType: 'cooked',
+        dishId: mandi.id,
+        name: { en: 'New mandi' },
+      });
+      for (const fulfilment of ['pickup', 'both']) {
+        const res = await http()
+          .patch(`/v1/admin/products/${product.id}/fulfilment`)
+          .set('Authorization', as(admin))
+          .send({ fulfilment })
+          .expect(400);
+        expect(res.body).toMatchObject({
+          code: 'VALIDATION_FAILED',
+          details: [
+            { field: 'fulfilment', constraints: ['isDeliveryForCooked'] },
+          ],
+        });
+      }
 
       const edited = await http()
         .put(`/v1/admin/products/${product.id}`)
@@ -398,7 +484,53 @@ describe('Catalog kitchens (e2e)', () => {
           }),
         )
         .expect(404);
-      expect(errorCode(unknown.body)).toBe('NOT_FOUND');
+      expect(unknown.body).toMatchObject({
+        code: 'NOT_FOUND',
+        details: { field: 'dishId' },
+      });
+      const unknownOnCreate = await http()
+        .post('/v1/admin/products')
+        .set('Authorization', as(admin))
+        .send(
+          catalog.body(options, [image], {
+            orderType: 'cooked',
+            dishId: randomUUID(),
+            fulfilment: 'delivery',
+          }),
+        )
+        .expect(404);
+      expect(unknownOnCreate.body).toMatchObject({
+        code: 'NOT_FOUND',
+        details: { field: 'dishId' },
+      });
+
+      // Becoming cooked needs delivery only first: refused, not forced.
+      const both = await platformProduct();
+      const toCooked = await http()
+        .put(`/v1/admin/products/${both.id}`)
+        .set('Authorization', as(admin))
+        .send(
+          catalog.body(options, [image], {
+            fulfilment: undefined,
+            orderType: 'cooked',
+            dishId: mandi.id,
+          }),
+        )
+        .expect(400);
+      expect(toCooked.body).toMatchObject({
+        code: 'VALIDATION_FAILED',
+        details: [
+          { field: 'fulfilment', constraints: ['isDeliveryForCooked'] },
+        ],
+      });
+      const unchanged = await http()
+        .get(`/v1/admin/products/${both.id}`)
+        .set('Authorization', as(admin))
+        .expect(200);
+      expect(unchanged.body).toMatchObject({
+        orderType: 'ready_meat',
+        fulfilment: 'both',
+      });
       const badType = await http()
         .post('/v1/admin/products')
         .set('Authorization', as(admin))
@@ -432,6 +564,20 @@ describe('Catalog kitchens (e2e)', () => {
         dishId: null,
         dish: null,
       });
+      // An older vendor app's edit (no orderType) keeps an Adha product Adha.
+      const adha = await http()
+        .post('/v1/vendor/products')
+        .set('Authorization', as(owner))
+        .send(catalog.body(options, [vendorImage], { orderType: 'adha' }))
+        .expect(201);
+      const adhaId = (adha.body as ProductBody).id;
+      catalog.rememberProduct(adhaId);
+      const keptAdha = await http()
+        .put(`/v1/vendor/products/${adhaId}`)
+        .set('Authorization', as(owner))
+        .send(catalog.body(options, [vendorImage], { fulfilment: undefined }))
+        .expect(200);
+      expect(keptAdha.body).toMatchObject({ orderType: 'adha', dishId: null });
       // Cook options are JAZLA's only too.
       const options422 = await http()
         .put(`/v1/admin/products/${id}/cooking`)
@@ -503,10 +649,16 @@ describe('Catalog kitchens (e2e)', () => {
         .put(`/v1/admin/products/${carcass.id}/cooking`)
         .set('Authorization', as(admin))
         .send({
-          cookOptions: [{ dishId: randomUUID(), extraPriceHalalas: 1 }],
+          cookOptions: [
+            { dishId: kabsa.id, extraPriceHalalas: 1 },
+            { dishId: randomUUID(), extraPriceHalalas: 1 },
+          ],
         })
         .expect(404);
-      expect(errorCode(unknown.body)).toBe('NOT_FOUND');
+      expect(unknown.body).toMatchObject({
+        code: 'NOT_FOUND',
+        details: { field: 'cookOptions.1.dishId' },
+      });
       const cooked = await platformProduct({
         orderType: 'cooked',
         dishId: kabsa.id,

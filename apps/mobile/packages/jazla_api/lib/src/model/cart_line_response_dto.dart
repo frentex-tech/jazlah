@@ -5,6 +5,7 @@
 // ignore_for_file: unused_element
 import 'package:jazla_api/src/model/localized_text_response_dto.dart';
 import 'package:jazla_api/src/model/order_item_size_response_dto.dart';
+import 'package:jazla_api/src/model/order_type.dart';
 import 'package:jazla_api/src/model/order_option_response_dto.dart';
 import 'package:json_annotation/json_annotation.dart';
 
@@ -36,6 +37,10 @@ class CartLineResponseDto {
     required  this.packaging,
 
     required  this.exclusions,
+
+    required  this.cook,
+
+    required  this.orderType,
 
     required  this.notes,
 
@@ -153,6 +158,33 @@ class CartLineResponseDto {
 
 
 
+      /// The chosen cook option («اطبخها لي»): the dish’s id and name; null when not cooked (KIT-API-1).
+  @JsonKey(
+    
+    name: r'cook',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final OrderOptionResponseDto? cook;
+
+
+
+      /// The kind of order the line makes: `adha` for an Adha product (even cooked), else `cooked` for a cooked product or a line with a cook dish, else the product’s type.
+  @JsonKey(
+    
+    name: r'orderType',
+    required: true,
+    includeIfNull: false,
+  unknownEnumValue: OrderType.unknownDefaultOpenApi,
+  )
+
+
+  final OrderType orderType;
+
+
+
       /// The line’s note; null for none.
   @JsonKey(
     
@@ -230,6 +262,8 @@ class CartLineResponseDto {
       other.cutting == cutting &&
       other.packaging == packaging &&
       other.exclusions == exclusions &&
+      other.cook == cook &&
+      other.orderType == orderType &&
       other.notes == notes &&
       other.quantity == quantity &&
       other.unitPriceHalalas == unitPriceHalalas &&
@@ -246,6 +280,8 @@ class CartLineResponseDto {
         (cutting == null ? 0 : cutting.hashCode) +
         (packaging == null ? 0 : packaging.hashCode) +
         exclusions.hashCode +
+        (cook == null ? 0 : cook.hashCode) +
+        orderType.hashCode +
         (notes == null ? 0 : notes.hashCode) +
         quantity.hashCode +
         unitPriceHalalas.hashCode +

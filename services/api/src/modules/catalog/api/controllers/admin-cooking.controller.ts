@@ -45,7 +45,7 @@ import { toProductCookingResponse } from '../to-product-cooking-response';
 
 /**
  * The catalog's kitchens side for admins (KIT-API-1, contract §5.1, §5.4): the dishes
- * kitchens cook, and the cook options of JAZLA's products. The admin area `kitchens`;
+ * kitchens cook, and the cook options of JAZLA's products. The admin area `kitchens` (dish reads also `catalog`);
  * every route answers FEATURE_DISABLED while `features.kitchens` is off (checked by the
  * use cases: the catalog cannot import the settings module's guard). Writes are audited.
  */
@@ -63,6 +63,8 @@ export class AdminCookingController {
   ) {}
 
   @Get('dishes')
+  // Reads also for the catalog area: the product form picks a cooked product's dish.
+  @RequirePermission('catalog', 'kitchens')
   @ApiTags(API_TAGS.adminDishes.name)
   @ApiOperation({
     operationId: 'adminListDishes',
@@ -94,6 +96,8 @@ export class AdminCookingController {
   }
 
   @Get('dishes/:id')
+  // Reads also for the catalog area: the product form picks a cooked product's dish.
+  @RequirePermission('catalog', 'kitchens')
   @ApiTags(API_TAGS.adminDishes.name)
   @ApiOperation({
     operationId: 'adminGetDish',
@@ -220,7 +224,7 @@ export class AdminCookingController {
     summary: 'Replace a JAZLA product’s cook options',
     description:
       'Admin dashboard, JAZLA product, cooking tab. Replaces the whole list of dishes the product can be cooked as, each with its extra per unit (halalas, VAT included); an empty list removes them all. Applies at once, whatever the product’s status. Customers are offered only active dishes an active kitchen cooks. ' +
-      'Errors: COOKING_PLATFORM_ONLY for a product that is not JAZLA’s, or a `cooked` one; VALIDATION_FAILED for a dish named twice (`isNotRepeated`); NOT_FOUND for an unknown product or dish (`details.dishId`); FEATURE_DISABLED while `features.kitchens` is off. Audited.',
+      'Errors: COOKING_PLATFORM_ONLY for a product that is not JAZLA’s, or a `cooked` one; VALIDATION_FAILED for a dish named twice (`isNotRepeated`); NOT_FOUND for an unknown product, and for an unknown dish with `details.field` `cookOptions.<i>.dishId`; FEATURE_DISABLED while `features.kitchens` is off. Audited.',
   })
   @ApiOkResponse({
     type: ProductCookingResponseDto,

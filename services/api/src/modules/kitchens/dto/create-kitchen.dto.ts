@@ -118,7 +118,6 @@ export class CreateKitchenDto {
   @ApiPropertyOptional({
     enum: KITCHEN_STATUSES,
     enumName: 'KitchenStatus',
-    default: 'active',
     description: '`paused`: takes no new jobs. Left out: `active`.',
     example: 'active',
   })

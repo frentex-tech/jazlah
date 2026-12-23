@@ -211,6 +211,33 @@ describe('CreateProductUseCase', () => {
     });
   });
 
+  it('refuses a cooked dish sent with pickup or both: VALIDATION_FAILED on fulfilment, creating nothing', async () => {
+    const kit = buildCatalogUseCases();
+    seedCatalog(kit);
+    const dishId = await seedDish(kit, 'مندي');
+
+    for (const fulfilment of ['pickup', 'both'] as const) {
+      await expect(
+        kit.createProduct.execute({
+          scope: { kind: 'platform' },
+          actorId: ADMIN,
+          fulfilment,
+          content: content({
+            imageMediaIds: [ADMIN_IMAGE],
+            orderType: 'cooked',
+            dishId,
+          }),
+        }),
+      ).rejects.toMatchObject({
+        code: ErrorCode.VALIDATION_FAILED,
+        details: [
+          { field: 'fulfilment', constraints: ['isDeliveryForCooked'] },
+        ],
+      });
+    }
+    expect(kit.products.rows).toEqual([]);
+  });
+
   it('keeps an Adha product as sent, and defaults to ready meat', async () => {
     const kit = buildCatalogUseCases();
     seedCatalog(kit);
@@ -238,7 +265,7 @@ describe('CreateProductUseCase', () => {
       platformDraft(kit, { orderType: 'cooked', dishId: UNKNOWN }),
     ).rejects.toMatchObject({
       code: ErrorCode.NOT_FOUND,
-      details: { dishId: UNKNOWN },
+      details: { field: 'dishId' },
     });
     await expect(platformDraft(kit, { dishId })).rejects.toMatchObject({
       code: ErrorCode.VALIDATION_FAILED,

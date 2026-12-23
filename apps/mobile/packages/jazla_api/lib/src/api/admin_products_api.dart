@@ -14,8 +14,10 @@ import 'package:jazla_api/src/model/create_product_dto.dart';
 import 'package:jazla_api/src/model/error_response_dto.dart';
 import 'package:jazla_api/src/model/product_card_page_response_dto.dart';
 import 'package:jazla_api/src/model/product_content_dto.dart';
+import 'package:jazla_api/src/model/product_cooking_response_dto.dart';
 import 'package:jazla_api/src/model/product_response_dto.dart';
 import 'package:jazla_api/src/model/reject_product_dto.dart';
+import 'package:jazla_api/src/model/replace_product_cooking_dto.dart';
 import 'package:jazla_api/src/model/review_queue_page_response_dto.dart';
 import 'package:jazla_api/src/model/review_queue_status.dart';
 import 'package:jazla_api/src/model/reviewed_submission_dto.dart';
@@ -223,7 +225,7 @@ _responseData = rawData == null ? null : deserialize<ProductResponseDto, Product
   }
 
   /// Create a JAZLA product (a draft of the platform vendor)
-  /// Admin dashboard, JAZLA products, new product form. JAZLA sells its own products through the platform vendor, and admins write them directly, with no review. Creates a &#x60;draft&#x60; of the platform vendor, available, with the content and fulfilment sent; publish it with POST …/{id}/publish. Upload each image first (POST /v1/admin/media/uploads with purpose &#x60;catalog.product-image&#x60;, then POST /v1/admin/media/{id}/confirm) and send the media ids in display order: the first is the cover. A draft may be incomplete. Prices are integer halalas, VAT included. Errors: VALIDATION_FAILED also for an inactive category, meat type, cutting style or \&quot;without\&quot; item, or a repeat; MEDIA_NOT_FOUND / MEDIA_NOT_READY for an image not uploaded and confirmed by this admin (&#x60;details.mediaId&#x60;); NOT_FOUND with &#x60;details.reason&#x60; PLATFORM_VENDOR_MISSING while JAZLA’s own vendor has not been set up.
+  /// Admin dashboard, JAZLA products, new product form. JAZLA sells its own products through the platform vendor, and admins write them directly, with no review. Creates a &#x60;draft&#x60; of the platform vendor, available, with the content and fulfilment sent; publish it with POST …/{id}/publish. Upload each image first (POST /v1/admin/media/uploads with purpose &#x60;catalog.product-image&#x60;, then POST /v1/admin/media/{id}/confirm) and send the media ids in display order: the first is the cover. A draft may be incomplete. Prices are integer halalas, VAT included. Order type (KIT-API-1): &#x60;orderType&#x60; &#x60;ready_meat&#x60; (left out), &#x60;cooked&#x60; (needs &#x60;dishId&#x60;, an existing dish, and sets fulfilment to &#x60;delivery&#x60;; its cook options are dropped) or &#x60;adha&#x60;; &#x60;dishId&#x60; on another type is VALIDATION_FAILED &#x60;isOnlyForCooked&#x60;, &#x60;cooked&#x60; without it &#x60;isRequiredForCooked&#x60;; an unknown dish is NOT_FOUND (&#x60;details.dishId&#x60;). Errors: VALIDATION_FAILED also for an inactive category, meat type, cutting style or \&quot;without\&quot; item, or a repeat; MEDIA_NOT_FOUND / MEDIA_NOT_READY for an image not uploaded and confirmed by this admin (&#x60;details.mediaId&#x60;); NOT_FOUND with &#x60;details.reason&#x60; PLATFORM_VENDOR_MISSING while JAZLA’s own vendor has not been set up.
   ///
   /// Parameters:
   /// * [createProductDto] 
@@ -383,6 +385,83 @@ _responseData = rawData == null ? null : deserialize<ProductResponseDto, Product
     }
 
     return Response<ProductResponseDto>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// A product’s cook options («اطبخها لي»)
+  /// Admin dashboard, JAZLA product, cooking tab. Every cook option stored, by dish name, with whether its dish is active. NOT_FOUND for an unknown product; FEATURE_DISABLED while &#x60;features.kitchens&#x60; is off.
+  ///
+  /// Parameters:
+  /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [ProductCookingResponseDto] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<ProductCookingResponseDto>> adminGetProductCooking({ 
+    required String id,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/v1/admin/products/{id}/cooking'.replaceAll('{' r'id' '}', id.toString());
+    final _options = Options(
+      method: r'GET',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearer',
+          },
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    ProductCookingResponseDto? _responseData;
+
+    try {
+final rawData = _response.data;
+_responseData = rawData == null ? null : deserialize<ProductCookingResponseDto, ProductCookingResponseDto>(rawData, 'ProductCookingResponseDto', growable: true);
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<ProductCookingResponseDto>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,
@@ -759,6 +838,103 @@ _responseData = rawData == null ? null : deserialize<ProductResponseDto, Product
     );
   }
 
+  /// Replace a JAZLA product’s cook options
+  /// Admin dashboard, JAZLA product, cooking tab. Replaces the whole list of dishes the product can be cooked as, each with its extra per unit (halalas, VAT included); an empty list removes them all. Applies at once, whatever the product’s status. Customers are offered only active dishes an active kitchen cooks. Errors: COOKING_PLATFORM_ONLY for a product that is not JAZLA’s, or a &#x60;cooked&#x60; one; VALIDATION_FAILED for a dish named twice (&#x60;isNotRepeated&#x60;); NOT_FOUND for an unknown product or dish (&#x60;details.dishId&#x60;); FEATURE_DISABLED while &#x60;features.kitchens&#x60; is off. Audited.
+  ///
+  /// Parameters:
+  /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.
+  /// * [replaceProductCookingDto] 
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [ProductCookingResponseDto] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<ProductCookingResponseDto>> adminReplaceProductCooking({ 
+    required String id,
+    required ReplaceProductCookingDto replaceProductCookingDto,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/v1/admin/products/{id}/cooking'.replaceAll('{' r'id' '}', id.toString());
+    final _options = Options(
+      method: r'PUT',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearer',
+          },
+        ],
+        ...?extra,
+      },
+      contentType: 'application/json',
+      validateStatus: validateStatus,
+    );
+
+    dynamic _bodyData;
+
+    try {
+_bodyData=jsonEncode(replaceProductCookingDto);
+    } catch(error, stackTrace) {
+      throw DioException(
+         requestOptions: _options.compose(
+          _dio.options,
+          _path,
+        ),
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    final _response = await _dio.request<Object>(
+      _path,
+      data: _bodyData,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    ProductCookingResponseDto? _responseData;
+
+    try {
+final rawData = _response.data;
+_responseData = rawData == null ? null : deserialize<ProductCookingResponseDto, ProductCookingResponseDto>(rawData, 'ProductCookingResponseDto', growable: true);
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<ProductCookingResponseDto>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
   /// Switch a JAZLA product on or off, at once
   /// Admin dashboard, JAZLA products, the availability switches: the product, and optionally some of its sizes. Applies at once, also on a published product: an unavailable product leaves the public list until it is switched on again (its page shows it out of stock); an unavailable size stays on the page, not orderable. Errors: VALIDATION_FAILED for a size not of this product (&#x60;isSizeOfProduct&#x60;) or named twice (&#x60;isNotRepeated&#x60;); PRODUCT_NOT_EDITABLE for a product under review (&#x60;details.status&#x60;); NOT_FOUND for an unknown id or a product of another vendor (admins act on other vendors’ products only through review), and with &#x60;details.reason&#x60; PLATFORM_VENDOR_MISSING while JAZLA’s own vendor has not been set up.
   ///
@@ -954,7 +1130,7 @@ _responseData = rawData == null ? null : deserialize<ProductResponseDto, Product
   }
 
   /// Replace a JAZLA product’s content
-  /// Admin dashboard, JAZLA products, edit form. Replaces the whole content of a platform vendor product (send every field, lists in display order); availability, fulfilment and prices have their own endpoints. Applies at once, also when published: no change request. An edit of a published product is recorded in the audit log and must meet the submission rules (at least one size and one image). Keep an existing size by sending its &#x60;id&#x60;; a size left out is removed; a size without &#x60;id&#x60; is new. Existing sizes, cutting styles and packagings must carry their current prices (VALIDATION_FAILED &#x60;isLivePrice&#x60;): change them with PATCH …/{id}/prices. Errors: VALIDATION_FAILED also for an inactive reference, a size id not of this product or a repeat; MEDIA_NOT_FOUND / MEDIA_NOT_READY for a new image not uploaded and confirmed by this admin; PRODUCT_NOT_SUBMITTABLE (published only) with &#x60;details.reasons&#x60;; PRODUCT_NOT_EDITABLE for a product under review; NOT_FOUND for an unknown id or a product of another vendor (admins act on other vendors’ products only through review), and with &#x60;details.reason&#x60; PLATFORM_VENDOR_MISSING while JAZLA’s own vendor has not been set up.
+  /// Admin dashboard, JAZLA products, edit form. Replaces the whole content of a platform vendor product (send every field, lists in display order); availability, fulfilment and prices have their own endpoints. Applies at once, also when published: no change request. An edit of a published product is recorded in the audit log and must meet the submission rules (at least one size and one image). Keep an existing size by sending its &#x60;id&#x60;; a size left out is removed; a size without &#x60;id&#x60; is new. Existing sizes, cutting styles and packagings must carry their current prices (VALIDATION_FAILED &#x60;isLivePrice&#x60;): change them with PATCH …/{id}/prices. Order type (KIT-API-1): &#x60;orderType&#x60; &#x60;ready_meat&#x60; (left out), &#x60;cooked&#x60; (needs &#x60;dishId&#x60;, an existing dish, and sets fulfilment to &#x60;delivery&#x60;; its cook options are dropped) or &#x60;adha&#x60;; &#x60;dishId&#x60; on another type is VALIDATION_FAILED &#x60;isOnlyForCooked&#x60;, &#x60;cooked&#x60; without it &#x60;isRequiredForCooked&#x60;; an unknown dish is NOT_FOUND (&#x60;details.dishId&#x60;). Errors: VALIDATION_FAILED also for an inactive reference, a size id not of this product or a repeat; MEDIA_NOT_FOUND / MEDIA_NOT_READY for a new image not uploaded and confirmed by this admin; PRODUCT_NOT_SUBMITTABLE (published only) with &#x60;details.reasons&#x60;; PRODUCT_NOT_EDITABLE for a product under review; NOT_FOUND for an unknown id or a product of another vendor (admins act on other vendors’ products only through review), and with &#x60;details.reason&#x60; PLATFORM_VENDOR_MISSING while JAZLA’s own vendor has not been set up.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.

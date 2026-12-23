@@ -23,6 +23,7 @@ export function toOperationsSettingsResponse(
     minOrderHalalas: settings.minOrderHalalas,
     deliveryFeeHalalas: settings.deliveryFeeHalalas,
     complaintWindowHours: settings.complaintWindowHours,
+    cookingAssignLeadMinutes: settings.cookingAssignLeadMinutes,
     closedDays: settings.closedDays.map((day) => ({ ...day })),
     paused: { ...settings.paused },
     support: { ...settings.support },

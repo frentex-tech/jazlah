@@ -57,7 +57,7 @@ void main() {
   };
   final cases = (fixture['cases'] as List).cast<Map<String, dynamic>>();
 
-  test('the fixture has its 27 cases', () => expect(cases, hasLength(27)));
+  test('the fixture has its 32 cases', () => expect(cases, hasLength(32)));
 
   for (final c in cases) {
     test(c['name'] as String, () {

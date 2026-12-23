@@ -67,6 +67,7 @@ export class ReplaceProductCookingUseCase {
       await assertDishesExist(
         input.cookOptions.map((option) => option.dishId),
         this.dishes,
+        (index) => `cookOptions.${index}.dishId`,
       );
       await this.products.replaceCookOptions(live.id, input.cookOptions);
       await this.audit.write({

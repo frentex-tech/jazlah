@@ -222,7 +222,7 @@ export interface paths {
         };
         /**
          * Who is signed in
-         * @description Kitchen dashboard, at start-up and in the account menu: the signed-in user of this session, with the phone number masked. `organisationId` is the kitchen the user works for.
+         * @description Kitchen dashboard, at start-up and in the account menu: the signed-in user of this session, with the phone number masked. `organisationId` is the kitchen the user works for, and `kitchen` names it (null while the kitchens feature is off). Works with the feature off, as does signing out everywhere.
          *
          *     Errors:
          *     - UNAUTHORIZED (401): also when the user no longer exists; go to the sign-in screen.
@@ -2002,7 +2002,7 @@ export interface paths {
         put?: never;
         /**
          * Create a draft product
-         * @description Vendor dashboard, new product form. Creates a product of the signed-in vendor in status `draft`, available, with the content and fulfilment sent; nobody but the vendor and admins sees it until it is published. Upload each image first (POST /v1/vendor/media/uploads with purpose `catalog.product-image`, then POST /v1/vendor/media/{id}/confirm) and send the media ids in display order: the first is the cover. A draft may be incomplete (no size, no image): the submission rules apply only when it is submitted (POST …/{id}/submit). Prices are integer halalas, VAT included (`95000` is 950.00 SAR). Errors: VALIDATION_FAILED for an invalid body and also, with field details, for a category, meat type, cutting style or "without" item that is not an active entry (`isActiveCategory`, `isActiveMeatType`, `isActiveCuttingStyle`, `isActiveExclusionItem`) or a repeated cutting style (`isNotRepeated`); MEDIA_NOT_FOUND for an image id that is not a product image uploaded by this user; MEDIA_NOT_READY for an image whose upload was not confirmed (`details.mediaId` names it).
+         * @description Vendor dashboard, new product form. Creates a product of the signed-in vendor in status `draft`, available, with the content and fulfilment sent; nobody but the vendor and admins sees it until it is published. Upload each image first (POST /v1/vendor/media/uploads with purpose `catalog.product-image`, then POST /v1/vendor/media/{id}/confirm) and send the media ids in display order: the first is the cover. A draft may be incomplete (no size, no image): the submission rules apply only when it is submitted (POST …/{id}/submit). Prices are integer halalas, VAT included (`95000` is 950.00 SAR). Order type (KIT-API-1): `orderType` `ready_meat` (left out) or `adha`; `cooked` is JAZLA’s only: COOKING_PLATFORM_ONLY; `dishId` is refused (VALIDATION_FAILED `isOnlyForCooked`). Errors: VALIDATION_FAILED for an invalid body and also, with field details, for a category, meat type, cutting style or "without" item that is not an active entry (`isActiveCategory`, `isActiveMeatType`, `isActiveCuttingStyle`, `isActiveExclusionItem`) or a repeated cutting style (`isNotRepeated`); MEDIA_NOT_FOUND for an image id that is not a product image uploaded by this user; MEDIA_NOT_READY for an image whose upload was not confirmed (`details.mediaId` names it).
          */
         post: operations["vendorCreateProduct"];
         delete?: never;
@@ -2025,7 +2025,7 @@ export interface paths {
         get: operations["vendorGetProduct"];
         /**
          * Replace a product’s content
-         * @description Vendor dashboard, edit product form. Replaces the whole content (names, description, category, meat type, images, sizes, cutting styles, packagings, "without" items); send every field, lists in display order. Availability, fulfilment and prices have their own endpoints and are not changed here. By status: `draft` or `rejected`: saved at once (a rejected product stays rejected until submitted again). `published`: nothing changes on the live product; the edit becomes a new pending change request for admin review (any pending one is closed as `superseded`), returned in `changeRequest`, and it must meet the submission rules (at least one size and one image; a cutting style and packaging pair an admin rule forbids does not block it: customers cannot choose the pair, and the cart, CRT-API-1, will refuse it). `pending_review`: refused with PRODUCT_NOT_EDITABLE until an admin decides. Keep an existing size by sending its `id`; a size left out is removed; a size without `id` is new. Existing sizes, cutting styles and packagings must carry their current prices (VALIDATION_FAILED `isLivePrice`): change prices with PATCH …/{id}/prices, which applies at once. New sizes, cutting styles and packagings take the prices sent (halalas, VAT included). Errors: VALIDATION_FAILED also for an inactive reference, a size id not of this product (`isSizeOfProduct`) or a repeat (`isNotRepeated`); MEDIA_NOT_FOUND / MEDIA_NOT_READY for a new image not uploaded and confirmed by this user; PRODUCT_NOT_SUBMITTABLE (published only) with `details.reasons` (NO_SIZE, NO_IMAGE); NOT_FOUND for an unknown id or another vendor’s product.
+         * @description Vendor dashboard, edit product form. Replaces the whole content (names, description, category, meat type, images, sizes, cutting styles, packagings, "without" items); send every field, lists in display order. Availability, fulfilment and prices have their own endpoints and are not changed here. By status: `draft` or `rejected`: saved at once (a rejected product stays rejected until submitted again). `published`: nothing changes on the live product; the edit becomes a new pending change request for admin review (any pending one is closed as `superseded`), returned in `changeRequest`, and it must meet the submission rules (at least one size and one image; a cutting style and packaging pair an admin rule forbids does not block it: customers cannot choose the pair, and the cart, CRT-API-1, will refuse it). `pending_review`: refused with PRODUCT_NOT_EDITABLE until an admin decides. Keep an existing size by sending its `id`; a size left out is removed; a size without `id` is new. Existing sizes, cutting styles and packagings must carry their current prices (VALIDATION_FAILED `isLivePrice`): change prices with PATCH …/{id}/prices, which applies at once. New sizes, cutting styles and packagings take the prices sent (halalas, VAT included). Order type (KIT-API-1): `orderType` `ready_meat` (left out) or `adha`; `cooked` is JAZLA’s only: COOKING_PLATFORM_ONLY; `dishId` is refused (VALIDATION_FAILED `isOnlyForCooked`). Errors: VALIDATION_FAILED also for an inactive reference, a size id not of this product (`isSizeOfProduct`) or a repeat (`isNotRepeated`); MEDIA_NOT_FOUND / MEDIA_NOT_READY for a new image not uploaded and confirmed by this user; PRODUCT_NOT_SUBMITTABLE (published only) with `details.reasons` (NO_SIZE, NO_IMAGE); NOT_FOUND for an unknown id or another vendor’s product.
          */
         put: operations["vendorUpdateProductContent"];
         post?: never;
@@ -2218,7 +2218,7 @@ export interface paths {
         put?: never;
         /**
          * Create a JAZLA product (a draft of the platform vendor)
-         * @description Admin dashboard, JAZLA products, new product form. JAZLA sells its own products through the platform vendor, and admins write them directly, with no review. Creates a `draft` of the platform vendor, available, with the content and fulfilment sent; publish it with POST …/{id}/publish. Upload each image first (POST /v1/admin/media/uploads with purpose `catalog.product-image`, then POST /v1/admin/media/{id}/confirm) and send the media ids in display order: the first is the cover. A draft may be incomplete. Prices are integer halalas, VAT included. Errors: VALIDATION_FAILED also for an inactive category, meat type, cutting style or "without" item, or a repeat; MEDIA_NOT_FOUND / MEDIA_NOT_READY for an image not uploaded and confirmed by this admin (`details.mediaId`); NOT_FOUND with `details.reason` PLATFORM_VENDOR_MISSING while JAZLA’s own vendor has not been set up.
+         * @description Admin dashboard, JAZLA products, new product form. JAZLA sells its own products through the platform vendor, and admins write them directly, with no review. Creates a `draft` of the platform vendor, available, with the content and fulfilment sent; publish it with POST …/{id}/publish. Upload each image first (POST /v1/admin/media/uploads with purpose `catalog.product-image`, then POST /v1/admin/media/{id}/confirm) and send the media ids in display order: the first is the cover. A draft may be incomplete. Prices are integer halalas, VAT included. Order type (KIT-API-1): `orderType` `ready_meat` (left out), `cooked` (needs `dishId`, an existing dish, and sets fulfilment to `delivery`; its cook options are dropped) or `adha`; `dishId` on another type is VALIDATION_FAILED `isOnlyForCooked`, `cooked` without it `isRequiredForCooked`; an unknown dish is NOT_FOUND (`details.dishId`). Errors: VALIDATION_FAILED also for an inactive category, meat type, cutting style or "without" item, or a repeat; MEDIA_NOT_FOUND / MEDIA_NOT_READY for an image not uploaded and confirmed by this admin (`details.mediaId`); NOT_FOUND with `details.reason` PLATFORM_VENDOR_MISSING while JAZLA’s own vendor has not been set up.
          */
         post: operations["adminCreatePlatformProduct"];
         delete?: never;
@@ -2241,7 +2241,7 @@ export interface paths {
         get: operations["adminGetProduct"];
         /**
          * Replace a JAZLA product’s content
-         * @description Admin dashboard, JAZLA products, edit form. Replaces the whole content of a platform vendor product (send every field, lists in display order); availability, fulfilment and prices have their own endpoints. Applies at once, also when published: no change request. An edit of a published product is recorded in the audit log and must meet the submission rules (at least one size and one image). Keep an existing size by sending its `id`; a size left out is removed; a size without `id` is new. Existing sizes, cutting styles and packagings must carry their current prices (VALIDATION_FAILED `isLivePrice`): change them with PATCH …/{id}/prices. Errors: VALIDATION_FAILED also for an inactive reference, a size id not of this product or a repeat; MEDIA_NOT_FOUND / MEDIA_NOT_READY for a new image not uploaded and confirmed by this admin; PRODUCT_NOT_SUBMITTABLE (published only) with `details.reasons`; PRODUCT_NOT_EDITABLE for a product under review; NOT_FOUND for an unknown id or a product of another vendor (admins act on other vendors’ products only through review), and with `details.reason` PLATFORM_VENDOR_MISSING while JAZLA’s own vendor has not been set up.
+         * @description Admin dashboard, JAZLA products, edit form. Replaces the whole content of a platform vendor product (send every field, lists in display order); availability, fulfilment and prices have their own endpoints. Applies at once, also when published: no change request. An edit of a published product is recorded in the audit log and must meet the submission rules (at least one size and one image). Keep an existing size by sending its `id`; a size left out is removed; a size without `id` is new. Existing sizes, cutting styles and packagings must carry their current prices (VALIDATION_FAILED `isLivePrice`): change them with PATCH …/{id}/prices. Order type (KIT-API-1): `orderType` `ready_meat` (left out), `cooked` (needs `dishId`, an existing dish, and sets fulfilment to `delivery`; its cook options are dropped) or `adha`; `dishId` on another type is VALIDATION_FAILED `isOnlyForCooked`, `cooked` without it `isRequiredForCooked`; an unknown dish is NOT_FOUND (`details.dishId`). Errors: VALIDATION_FAILED also for an inactive reference, a size id not of this product or a repeat; MEDIA_NOT_FOUND / MEDIA_NOT_READY for a new image not uploaded and confirmed by this admin; PRODUCT_NOT_SUBMITTABLE (published only) with `details.reasons`; PRODUCT_NOT_EDITABLE for a product under review; NOT_FOUND for an unknown id or a product of another vendor (admins act on other vendors’ products only through review), and with `details.reason` PLATFORM_VENDOR_MISSING while JAZLA’s own vendor has not been set up.
          */
         put: operations["adminUpdatePlatformProductContent"];
         post?: never;
@@ -2451,6 +2451,78 @@ export interface paths {
         patch: operations["adminChangePlatformProductPrices"];
         trace?: never;
     };
+    "/v1/admin/dishes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The dishes, by name
+         * @description Admin dashboard, kitchens, dishes tab. Every dish, by Arabic name, with how many kitchens cook it; `isActive` filters active or inactive ones. Keyset paging: send `nextCursor` back as `cursor` until it is null. FEATURE_DISABLED while `features.kitchens` is off.
+         */
+        get: operations["adminListDishes"];
+        put?: never;
+        /**
+         * Add a dish
+         * @description Admin dashboard, kitchens, new dish form. Adds a dish (active unless `isActive` is false) that kitchens can cook and cooked products and cook options can name. DISH_NAME_TAKEN (`details.field` `ar` or `en`) for a name another dish has, letter case ignored; FEATURE_DISABLED while `features.kitchens` is off. Audited.
+         */
+        post: operations["adminCreateDish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/dishes/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One dish
+         * @description Admin dashboard, kitchens, dish form. NOT_FOUND for an unknown id; FEATURE_DISABLED while `features.kitchens` is off.
+         */
+        get: operations["adminGetDish"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Edit or switch off a dish
+         * @description Admin dashboard, kitchens, dish form. Changes only the fields sent; applies at once. A dish switched off is no longer offered as a cook option and its cooked products show as unavailable. NOT_FOUND for an unknown id; DISH_NAME_TAKEN (`details.field`) for a name another dish has; FEATURE_DISABLED while `features.kitchens` is off. Audited.
+         */
+        patch: operations["adminUpdateDish"];
+        trace?: never;
+    };
+    "/v1/admin/products/{id}/cooking": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A product’s cook options («اطبخها لي»)
+         * @description Admin dashboard, JAZLA product, cooking tab. Every cook option stored, by dish name, with whether its dish is active. NOT_FOUND for an unknown product; FEATURE_DISABLED while `features.kitchens` is off.
+         */
+        get: operations["adminGetProductCooking"];
+        /**
+         * Replace a JAZLA product’s cook options
+         * @description Admin dashboard, JAZLA product, cooking tab. Replaces the whole list of dishes the product can be cooked as, each with its extra per unit (halalas, VAT included); an empty list removes them all. Applies at once, whatever the product’s status. Customers are offered only active dishes an active kitchen cooks. Errors: COOKING_PLATFORM_ONLY for a product that is not JAZLA’s, or a `cooked` one; VALIDATION_FAILED for a dish named twice (`isNotRepeated`); NOT_FOUND for an unknown product or dish (`details.dishId`); FEATURE_DISABLED while `features.kitchens` is off. Audited.
+         */
+        put: operations["adminReplaceProductCooking"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/public/categories": {
         parameters: {
             query?: never;
@@ -2471,6 +2543,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/public/dishes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The cooked dishes on sale, by name
+         * @description Customer app and web, the cooked dishes chips (مندي، مظبي، كبسة…); public, no sign-in needed. Every active dish an active kitchen cooks that at least one buyable `cooked` product is, by Arabic name; the whole list, not paged. List a chip’s products with GET /v1/public/products?dishId=…. FEATURE_DISABLED (404) while `features.kitchens` is off: hide the chips.
+         */
+        get: operations["publicListDishes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/public/products": {
         parameters: {
             query?: never;
@@ -2480,7 +2572,7 @@ export interface paths {
         };
         /**
          * Products, newest first, with filters
-         * @description Customer app and web, product lists (home, a category, a store, search by price); public, no sign-in needed. Only products customers can buy: published, switched on (available), of an active (not suspended) vendor, in an active category. Newest first; keyset paging: send `nextCursor` back as `cursor` until it is null; no total count. Optional filters, combined: `categoryId`, `vendorId`, `meatTypeId`, and a range on the product’s lowest size price in halalas, VAT included (`minPriceHalalas`, `maxPriceHalalas`, both ends included; a range with min above max simply finds nothing), and `q`, a text of 2 to 100 characters the Arabic or English name must contain (Arabic diacritics, tatweel, alef forms, alef maqsura, teh marbuta and English case ignored). An unknown id finds nothing rather than an error.
+         * @description Customer app and web, product lists (home, a category, a store, search by price); public, no sign-in needed. Only products customers can buy: published, switched on (available), of an active (not suspended) vendor, in an active category. Newest first; keyset paging: send `nextCursor` back as `cursor` until it is null; no total count. Optional filters, combined: `categoryId`, `vendorId`, `meatTypeId`, `orderType` and `dishId` (KIT-API-1: cooked dishes; never listed while `features.kitchens` is off), and a range on the product’s lowest size price in halalas, VAT included (`minPriceHalalas`, `maxPriceHalalas`, both ends included; a range with min above max simply finds nothing), and `q`, a text of 2 to 100 characters the Arabic or English name must contain (Arabic diacritics, tatweel, alef forms, alef maqsura, teh marbuta and English case ignored). An unknown id finds nothing rather than an error.
          */
         get: operations["publicListProducts"];
         put?: never;
@@ -2754,7 +2846,7 @@ export interface paths {
         put?: never;
         /**
          * Add to my cart
-         * @description Customer app, product page "add to cart". Prices the selection with the catalog’s rules; the same configuration (size, options, note) adds to its line’s quantity (past 99: VALIDATION_FAILED on `quantity`). A product of another store: CART_VENDOR_MISMATCH (`details.vendorId`, `details.vendorName`: the cart’s store) unless `replaceCart` is true. Selection refusals, in this order: PRODUCT_UNAVAILABLE, OPTION_NOT_IN_PRODUCT, SIZE_UNAVAILABLE, INCOMPATIBLE_CUTTING_PACKAGING, OPTION_REQUIRED. ORDERING_PAUSED while orders are paused (`details.messageAr`, `details.messageEn`: the admin’s message).
+         * @description Customer app, product page "add to cart". Prices the selection with the catalog’s rules; the same configuration (size, options, note) adds to its line’s quantity (past 99: VALIDATION_FAILED on `quantity`). A cooking line (a `cooked` product, or `cookDishId`) and a non-cooking line never share a cart that is not Adha: COOKING_CART_ISOLATED (`details.cartOrderType`, `details.productOrderType`), checked before the store. A product of another store: CART_VENDOR_MISMATCH (`details.vendorId`, `details.vendorName`: the cart’s store). With `replaceCart` true either empties the cart (and its fulfilment) first. `cookDishId` while kitchens are off: FEATURE_DISABLED. Selection refusals, in this order: PRODUCT_UNAVAILABLE, OPTION_NOT_IN_PRODUCT, SIZE_UNAVAILABLE, INCOMPATIBLE_CUTTING_PACKAGING, OPTION_REQUIRED. ORDERING_PAUSED while orders are paused (`details.messageAr`, `details.messageEn`: the admin’s message).
          */
         post: operations["customerAddCartItem"];
         delete?: never;
@@ -2782,7 +2874,7 @@ export interface paths {
         head?: never;
         /**
          * Change a line’s quantity
-         * @description Customer app, cart stepper; also how the customer accepts a changed price (send the same quantity). NOT_FOUND for a line not in the cart. ORDERING_PAUSED while orders are paused (`details.messageAr`, `details.messageEn`: the admin’s message).
+         * @description Customer app, cart stepper; also how the customer accepts a changed price (send the same quantity). `cookDishId` changes the line’s cook option (null: not cooked; left out: unchanged); FEATURE_DISABLED while kitchens are off, OPTION_NOT_IN_PRODUCT for a dish the product is not cooked as, COOKING_CART_ISOLATED when it would mix cooking and other lines; a line that becomes the same choice as another joins it. NOT_FOUND for a line not in the cart. ORDERING_PAUSED while orders are paused (`details.messageAr`, `details.messageEn`: the admin’s message).
          */
         patch: operations["customerUpdateCartItem"];
         trace?: never;
@@ -5119,6 +5211,98 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/kitchens": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The kitchens, by name
+         * @description Admin dashboard, kitchens page: every kitchen (or those of `status`) by Arabic name, with its zones, dishes, today’s load and supervisor. Keyset paging: send `nextCursor` back as `cursor` until it is null; no total count.
+         */
+        get: operations["adminListKitchens"];
+        put?: never;
+        /**
+         * Add a kitchen
+         * @description Admin dashboard, the kitchen editor. KITCHEN_NAME_TAKEN: another kitchen has the name (`details.field` `ar` or `en`, whatever the case). NOT_FOUND: an unknown zone or dish (`details.field` `zoneIds` or `dishIds`). VALIDATION_FAILED also for a location outside Saudi Arabia (`location`, constraint `isInSaudiArabia`).
+         */
+        post: operations["adminCreateKitchen"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/kitchens/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One kitchen
+         * @description Admin dashboard, the kitchen editor. NOT_FOUND for an unknown id.
+         */
+        get: operations["adminGetKitchen"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Edit, pause or resume a kitchen
+         * @description Admin dashboard, the kitchen editor. Changes only the fields sent; `zoneIds` and `dishIds` replace the lists. Pausing or lowering the capacity below today’s load only stops new jobs. Errors as for adding, and NOT_FOUND for an unknown id.
+         */
+        patch: operations["adminUpdateKitchen"];
+        trace?: never;
+    };
+    "/v1/admin/kitchens/{id}/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The users of a kitchen
+         * @description Admin dashboard, the kitchen’s users tab: every user, active or not, earliest invited first; not paged. NOT_FOUND for an unknown kitchen.
+         */
+        get: operations["adminListKitchenUsers"];
+        put?: never;
+        /**
+         * Invite a user to a kitchen
+         * @description Admin dashboard, the kitchen’s users tab. Creates the user when no one has the phone; they then sign in with a code by SMS on the kitchen panel. KITCHEN_ACCESS_ALREADY_HELD: the phone is active in another kitchen. STAFF_ALREADY_EXISTS: already active in this one. NOT_FOUND for an unknown kitchen.
+         */
+        post: operations["adminAddKitchenUser"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/kitchens/{id}/users/{userId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Turn a kitchen user off or back on
+         * @description Admin dashboard, the kitchen’s users tab. Off: signing in is refused and their kitchen sessions end. NOT_FOUND for a kitchen or user not linked.
+         */
+        patch: operations["adminUpdateKitchenUser"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -5172,7 +5356,7 @@ export interface components {
          * @description Stable error code. Clients branch on it; it is never renamed or reused.
          * @enum {string}
          */
-        ErrorCode: "SLAUGHTER_TIME_REQUIRED" | "SLAUGHTER_TIME_INVALID" | "VALIDATION_FAILED" | "BAD_REQUEST" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNAUTHORIZED" | "FORBIDDEN" | "PERMISSION_DENIED" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "UNSUPPORTED_MEDIA_TYPE" | "RATE_LIMITED" | "TRANSACTION_CONFLICT" | "SERVICE_UNAVAILABLE" | "INTERNAL_ERROR" | "MEDIA_CONTENT_TYPE_NOT_ALLOWED" | "MEDIA_NOT_FOUND" | "MEDIA_UPLOAD_EXPIRED" | "MEDIA_UPLOAD_REJECTED" | "MEDIA_NOT_READY" | "OTP_INVALID" | "OTP_EXPIRED" | "REFRESH_TOKEN_INVALID" | "ACCESS_TOKEN_EXPIRED" | "ACCOUNT_DISABLED" | "VENDOR_APPLICATION_ALREADY_PENDING" | "VENDOR_APPLICATION_NOT_PENDING" | "VENDOR_SUSPENDED" | "VENDOR_ACCESS_ALREADY_HELD" | "VENDOR_CR_EXISTS" | "PRODUCT_NOT_EDITABLE" | "PRODUCT_NOT_SUBMITTABLE" | "PRODUCT_CHANGE_REQUEST_SUPERSEDED" | "ADDRESS_LIMIT_REACHED" | "ADDRESS_IN_USE" | "ACCOUNT_HAS_STAFF_ACCESS" | "ACCOUNT_HAS_ACTIVE_ORDERS" | "RECENT_SIGN_IN_REQUIRED" | "INVALID_POLYGON" | "NOT_IMPLEMENTED" | "CART_EMPTY" | "CART_VENDOR_MISMATCH" | "PRODUCT_UNAVAILABLE" | "SIZE_UNAVAILABLE" | "OPTION_NOT_IN_PRODUCT" | "INCOMPATIBLE_CUTTING_PACKAGING" | "OPTION_REQUIRED" | "PRICE_CHANGED" | "ITEM_UNAVAILABLE" | "MIN_ORDER_NOT_MET" | "COUPON_NOT_FOUND" | "COUPON_EXPIRED" | "COUPON_NOT_APPLICABLE" | "COUPON_MIN_ORDER" | "COUPON_LIMIT_REACHED" | "COUPON_CODE_TAKEN" | "FULFILMENT_REQUIRED" | "FULFILMENT_NOT_SUPPORTED" | "ADDRESS_NOT_COVERED" | "DAY_FULL" | "DAY_NOT_AVAILABLE" | "ORDERING_PAUSED" | "PROFILE_INCOMPLETE" | "WALLET_INSUFFICIENT" | "PAYMENT_METHOD_NOT_AVAILABLE" | "ORDER_NOT_PAYABLE" | "PAYMENT_IN_PROGRESS" | "IDEMPOTENCY_KEY_REUSED" | "ORDER_TRANSITION_NOT_ALLOWED" | "ORDER_SHIPMENT_REQUIRED" | "STORY_ORDER_NOT_DELIVERED" | "STORY_ALREADY_EXISTS" | "STORY_ALREADY_REVIEWED" | "STORY_NOT_PUBLISHED" | "STORY_MEDIA_IN_USE" | "FEATURE_DISABLED" | "CHARITY_SHARES_UNAVAILABLE" | "CHARITY_SACRIFICE_NOT_FULL" | "CHARITY_SACRIFICE_ALREADY_EXECUTED" | "POINTS_INSUFFICIENT" | "CANCEL_NOT_ALLOWED" | "COMPLAINT_WINDOW_CLOSED" | "COMPLAINT_NOT_OPEN" | "COMPLAINT_ALREADY_OPEN" | "COMPLAINT_ASSIGNEE_NOT_ALLOWED" | "REFUND_EXCEEDS_PAID" | "PAYMENT_NOT_REFUNDABLE" | "REFUND_NOT_REDIRECTABLE" | "ORDER_NOT_RETURNED" | "STAFF_ALREADY_EXISTS" | "STAFF_PHONE_IS_CUSTOMER" | "ACCOUNT_IS_STAFF" | "STAFF_SELF_CHANGE" | "STAFF_SELF_ROLE_CHANGE" | "ROLE_LOCKED" | "ROLE_SELF_CHANGE" | "PERMISSION_NOT_HELD" | "TARGET_ABOVE_YOU" | "CAMPAIGN_NOT_CANCELLABLE" | "CAMPAIGN_CANCELLED" | "CAMPAIGN_ALREADY_SENT" | "CAMPAIGN_NOT_EDITABLE" | "POINTS_REDEMPTION_OUT_OF_RANGE" | "RATING_ORDER_NOT_RECEIVED" | "RATING_ALREADY_EXISTS" | "PAYOUT_NOT_PAYABLE" | "ORDER_NOT_RESCHEDULABLE" | "RESCHEDULE_SAME_DAY";
+        ErrorCode: "SLAUGHTER_TIME_REQUIRED" | "SLAUGHTER_TIME_INVALID" | "VALIDATION_FAILED" | "BAD_REQUEST" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNAUTHORIZED" | "FORBIDDEN" | "PERMISSION_DENIED" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "UNSUPPORTED_MEDIA_TYPE" | "RATE_LIMITED" | "TRANSACTION_CONFLICT" | "SERVICE_UNAVAILABLE" | "INTERNAL_ERROR" | "MEDIA_CONTENT_TYPE_NOT_ALLOWED" | "MEDIA_NOT_FOUND" | "MEDIA_UPLOAD_EXPIRED" | "MEDIA_UPLOAD_REJECTED" | "MEDIA_NOT_READY" | "OTP_INVALID" | "OTP_EXPIRED" | "REFRESH_TOKEN_INVALID" | "ACCESS_TOKEN_EXPIRED" | "ACCOUNT_DISABLED" | "VENDOR_APPLICATION_ALREADY_PENDING" | "VENDOR_APPLICATION_NOT_PENDING" | "VENDOR_SUSPENDED" | "VENDOR_ACCESS_ALREADY_HELD" | "VENDOR_CR_EXISTS" | "PRODUCT_NOT_EDITABLE" | "PRODUCT_NOT_SUBMITTABLE" | "PRODUCT_CHANGE_REQUEST_SUPERSEDED" | "ADDRESS_LIMIT_REACHED" | "ADDRESS_IN_USE" | "ACCOUNT_HAS_STAFF_ACCESS" | "ACCOUNT_HAS_ACTIVE_ORDERS" | "RECENT_SIGN_IN_REQUIRED" | "INVALID_POLYGON" | "NOT_IMPLEMENTED" | "CART_EMPTY" | "CART_VENDOR_MISMATCH" | "PRODUCT_UNAVAILABLE" | "SIZE_UNAVAILABLE" | "OPTION_NOT_IN_PRODUCT" | "INCOMPATIBLE_CUTTING_PACKAGING" | "OPTION_REQUIRED" | "PRICE_CHANGED" | "ITEM_UNAVAILABLE" | "MIN_ORDER_NOT_MET" | "COUPON_NOT_FOUND" | "COUPON_EXPIRED" | "COUPON_NOT_APPLICABLE" | "COUPON_MIN_ORDER" | "COUPON_LIMIT_REACHED" | "COUPON_CODE_TAKEN" | "FULFILMENT_REQUIRED" | "FULFILMENT_NOT_SUPPORTED" | "ADDRESS_NOT_COVERED" | "DAY_FULL" | "DAY_NOT_AVAILABLE" | "ORDERING_PAUSED" | "PROFILE_INCOMPLETE" | "WALLET_INSUFFICIENT" | "PAYMENT_METHOD_NOT_AVAILABLE" | "ORDER_NOT_PAYABLE" | "PAYMENT_IN_PROGRESS" | "IDEMPOTENCY_KEY_REUSED" | "ORDER_TRANSITION_NOT_ALLOWED" | "ORDER_SHIPMENT_REQUIRED" | "STORY_ORDER_NOT_DELIVERED" | "STORY_ALREADY_EXISTS" | "STORY_ALREADY_REVIEWED" | "STORY_NOT_PUBLISHED" | "STORY_MEDIA_IN_USE" | "FEATURE_DISABLED" | "CHARITY_SHARES_UNAVAILABLE" | "CHARITY_SACRIFICE_NOT_FULL" | "CHARITY_SACRIFICE_ALREADY_EXECUTED" | "POINTS_INSUFFICIENT" | "CANCEL_NOT_ALLOWED" | "COMPLAINT_WINDOW_CLOSED" | "COMPLAINT_NOT_OPEN" | "COMPLAINT_ALREADY_OPEN" | "COMPLAINT_ASSIGNEE_NOT_ALLOWED" | "REFUND_EXCEEDS_PAID" | "PAYMENT_NOT_REFUNDABLE" | "REFUND_NOT_REDIRECTABLE" | "ORDER_NOT_RETURNED" | "STAFF_ALREADY_EXISTS" | "STAFF_PHONE_IS_CUSTOMER" | "ACCOUNT_IS_STAFF" | "STAFF_SELF_CHANGE" | "STAFF_SELF_ROLE_CHANGE" | "ROLE_LOCKED" | "ROLE_SELF_CHANGE" | "PERMISSION_NOT_HELD" | "TARGET_ABOVE_YOU" | "CAMPAIGN_NOT_CANCELLABLE" | "CAMPAIGN_CANCELLED" | "CAMPAIGN_ALREADY_SENT" | "CAMPAIGN_NOT_EDITABLE" | "POINTS_REDEMPTION_OUT_OF_RANGE" | "RATING_ORDER_NOT_RECEIVED" | "RATING_ALREADY_EXISTS" | "PAYOUT_NOT_PAYABLE" | "ORDER_NOT_RESCHEDULABLE" | "RESCHEDULE_SAME_DAY" | "KITCHEN_NAME_TAKEN" | "DISH_NAME_TAKEN" | "KITCHEN_ACCESS_ALREADY_HELD" | "COOKING_CART_ISOLATED" | "COOKING_PLATFORM_ONLY";
         ErrorResponseDto: {
             /**
              * @description Stable error code. Clients branch on it; it is never renamed or reused.
@@ -5389,6 +5573,71 @@ export interface components {
             /** @description Whether the customer agreed to receive marketing messages. */
             marketingConsent: components["schemas"]["MarketingConsentResponseDto"];
         };
+        LocalizedTextResponseDto: {
+            /**
+             * @description The text in Arabic.
+             * @example ملحمة النخبة
+             */
+            ar: string;
+            /**
+             * @description The text in English.
+             * @example Al Nokhba Butchery
+             */
+            en: string;
+        };
+        /**
+         * @description `paused`: the kitchen takes no new jobs, and keeps working on those it has.
+         * @enum {string}
+         */
+        KitchenStatus: "active" | "paused";
+        KitchenSummaryResponseDto: {
+            /**
+             * Format: uuid
+             * @description The kitchen (UUID); the same as `organisationId`.
+             * @example a1b2c3d4-0000-4000-8000-000000000001
+             */
+            id: string;
+            /** @description The kitchen name in Arabic and English. */
+            name: components["schemas"]["LocalizedTextResponseDto"];
+            /**
+             * @description `paused`: the kitchen takes no new jobs, and keeps working on those it has.
+             * @example active
+             */
+            status: components["schemas"]["KitchenStatus"];
+        };
+        KitchenMeResponseDto: {
+            /**
+             * Format: uuid
+             * @description The user (UUID). The same person has one user id in every app.
+             * @example 7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b
+             */
+            userId: string;
+            /**
+             * @description The phone number, masked: the country code and the last two digits only.
+             * @example +966*******78
+             */
+            phone: string;
+            /**
+             * @description The one audience this sign-in is for: its tokens work only on the routes of that audience (`/v1/<audience>/...`).
+             * @example customer
+             * @enum {string}
+             */
+            audience: "customer" | "vendor" | "kitchen" | "admin";
+            /**
+             * Format: uuid
+             * @description The vendor or kitchen the user acts for (UUID); null for customers and admins.
+             * @example null
+             */
+            organisationId: string | null;
+            /**
+             * Format: uuid
+             * @description The session (UUID): one sign-in on one device, ended by signing out.
+             * @example 0b9f6a0e-58e5-4f6b-8e0a-5a1d3d0c2b10
+             */
+            sessionId: string;
+            /** @description The kitchen the user works for; null while the kitchens feature is off (hide the kitchen panel) or when the access names no kitchen. */
+            kitchen: components["schemas"]["KitchenSummaryResponseDto"] | null;
+        };
         /**
          * @description The areas they may open; every area for an owner. Hide the others; their routes answer PERMISSION_DENIED.
          * @enum {string}
@@ -5528,18 +5777,6 @@ export interface components {
             location: components["schemas"]["GeoPointDto"];
             /** @description At least one document of each required kind (commercial_registration, health_certificate, facility_photo); the other kinds (municipality_licence, national_id) are optional. Each file once, at most 10 in all. */
             documents: components["schemas"]["VendorApplicationDocumentDto"][];
-        };
-        LocalizedTextResponseDto: {
-            /**
-             * @description The text in Arabic.
-             * @example ملحمة النخبة
-             */
-            ar: string;
-            /**
-             * @description The text in English.
-             * @example Al Nokhba Butchery
-             */
-            en: string;
         };
         OptionalLocalizedTextResponseDto: {
             /**
@@ -7022,6 +7259,8 @@ export interface components {
             packaging: "trays" | "bags" | "vacuum" | "none" | null;
             /** @description The "without" items chosen; empty for none. */
             exclusions: components["schemas"]["OrderOptionResponseDto"][];
+            /** @description The cook option («اطبخها لي») as ordered: the dish’s id and name; null when not cooked (KIT-API-1). Kept while kitchens are off. */
+            cook: components["schemas"]["OrderOptionResponseDto"] | null;
             /**
              * @description The customer’s note on the line; null for none.
              * @example بدون شحم
@@ -8732,6 +8971,19 @@ export interface components {
              */
             exclusionItemIds: string[];
             /**
+             * @description The kind of order the product makes (KIT-API-1): `ready_meat` (left out: this), `cooked` (a cooked dish: only on JAZLA's products, and it sets fulfilment to `delivery`; a vendor sending it gets COOKING_PLATFORM_ONLY) or `adha`. An edit replaces it like the rest of the content.
+             * @default ready_meat
+             * @example ready_meat
+             * @enum {string}
+             */
+            orderType: "ready_meat" | "cooked" | "adha";
+            /**
+             * Format: uuid
+             * @description The dish (from GET /v1/admin/dishes) a `cooked` product is: required when `orderType` is `cooked`, refused otherwise (VALIDATION_FAILED `isRequiredForCooked`, `isOnlyForCooked`); an unknown dish is NOT_FOUND.
+             * @example 7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b
+             */
+            dishId?: Record<string, never> | null;
+            /**
              * @description How the product reaches the customer: `delivery`, `pickup` or `both`. Change it later with PATCH …/{id}/fulfilment.
              * @example both
              * @enum {string}
@@ -8804,6 +9056,16 @@ export interface components {
              */
             extraPriceHalalas: number;
         };
+        ProductDishResponseDto: {
+            /**
+             * Format: uuid
+             * @description The dish id (UUID).
+             * @example 6d1f2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b
+             */
+            id: string;
+            /** @description The dish name in Arabic and English. */
+            name: components["schemas"]["LocalizedTextResponseDto"];
+        };
         ProductContentResponseDto: {
             /** @description The proposed name in Arabic and English. */
             name: components["schemas"]["LocalizedTextResponseDto"];
@@ -8836,6 +9098,18 @@ export interface components {
              *     ]
              */
             exclusionItemIds: string[];
+            /**
+             * @description The proposed order type (KIT-API-1).
+             * @example ready_meat
+             * @enum {string}
+             */
+            orderType: "ready_meat" | "cooked" | "adha";
+            /**
+             * Format: uuid
+             * @description The proposed dish of a `cooked` product; null for every other type.
+             * @example null
+             */
+            dishId: string | null;
         };
         ProductChangeRequestResponseDto: {
             /**
@@ -8930,6 +9204,20 @@ export interface components {
             packagings: components["schemas"]["ProductPackagingResponseDto"][];
             /** @description The "without" items a customer may ask to leave out, with their names. */
             exclusions: components["schemas"]["NamedReferenceResponseDto"][];
+            /**
+             * @description The kind of order it makes (KIT-API-1): `ready_meat`, `cooked` (a cooked dish of JAZLA, delivered only) or `adha`.
+             * @example ready_meat
+             * @enum {string}
+             */
+            orderType: "ready_meat" | "cooked" | "adha";
+            /**
+             * Format: uuid
+             * @description The dish a `cooked` product is (the id of `dish`, as product writes take it); null for every other type.
+             * @example null
+             */
+            dishId: string | null;
+            /** @description The dish a `cooked` product is; null for every other type. */
+            dish: components["schemas"]["ProductDishResponseDto"] | null;
             /**
              * @description The lowest size price in halalas, VAT included (`95000` is 950.00 SAR); null while there is no size.
              * @example 95000
@@ -9048,6 +9336,36 @@ export interface components {
              * @example 950
              */
             pointsToEarn?: number | null;
+            /**
+             * @description The kind of order it makes (KIT-API-1): `ready_meat`, `cooked` (a cooked dish of JAZLA, delivered only) or `adha`.
+             * @example ready_meat
+             * @enum {string}
+             */
+            orderType: "ready_meat" | "cooked" | "adha";
+            /**
+             * Format: uuid
+             * @description The dish a `cooked` product is (the id of `dish`, as product writes take it); null for every other type.
+             * @example null
+             */
+            dishId: string | null;
+            /** @description The dish a `cooked` product is; null for every other type. */
+            dish: components["schemas"]["ProductDishResponseDto"] | null;
+            /**
+             * @description How many people one unit serves: a `cooked` product only (its dish); null otherwise.
+             * @example null
+             */
+            servesPeople: number | null;
+            /**
+             * Format: date
+             * @description The earliest Riyadh day (`yyyy-MM-dd`) it can arrive cooked if ordered now (`cutoffs.cooked`): set on `cooked` products and on products with a cook option; null otherwise, while `features.kitchens` is off, when no day is open, and in the admin and vendor lists.
+             * @example null
+             */
+            cookReadyDate: string | null;
+            /**
+             * @description Minutes from now until the delivery window opens on `cookReadyDate` (Riyadh): the soonest the cooked food can reach the customer; null exactly when `cookReadyDate` is. Answers may be cached up to 30 seconds.
+             * @example null
+             */
+            readyInMinutes: number | null;
         };
         ProductCardPageResponseDto: {
             /** @description The products of this page, newest first; empty when none match. */
@@ -9095,6 +9413,19 @@ export interface components {
              *     ]
              */
             exclusionItemIds: string[];
+            /**
+             * @description The kind of order the product makes (KIT-API-1): `ready_meat` (left out: this), `cooked` (a cooked dish: only on JAZLA's products, and it sets fulfilment to `delivery`; a vendor sending it gets COOKING_PLATFORM_ONLY) or `adha`. An edit replaces it like the rest of the content.
+             * @default ready_meat
+             * @example ready_meat
+             * @enum {string}
+             */
+            orderType: "ready_meat" | "cooked" | "adha";
+            /**
+             * Format: uuid
+             * @description The dish (from GET /v1/admin/dishes) a `cooked` product is: required when `orderType` is `cooked`, refused otherwise (VALIDATION_FAILED `isRequiredForCooked`, `isOnlyForCooked`); an unknown dish is NOT_FOUND.
+             * @example 7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b
+             */
+            dishId?: Record<string, never> | null;
         };
         SizeAvailabilityDto: {
             /**
@@ -9384,9 +9715,176 @@ export interface components {
              */
             nextCursor: string | null;
         };
+        DishResponseDto: {
+            /**
+             * Format: uuid
+             * @description The dish id (UUID).
+             * @example 6d1f2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b
+             */
+            id: string;
+            /** @description The dish name in Arabic and English. */
+            name: components["schemas"]["LocalizedTextResponseDto"];
+            /**
+             * @description How many people one unit serves.
+             * @example 4
+             */
+            servesPeople: number;
+            /**
+             * @description What one unit costs JAZLA, in halalas; for reports only.
+             * @example 9000
+             */
+            costHalalas: number;
+            /**
+             * @description Whether it is offered (as a cook option, and its cooked products).
+             * @example true
+             */
+            isActive: boolean;
+            /**
+             * @description How many kitchens (active or paused) cook it.
+             * @example 3
+             */
+            kitchensCount: number;
+            /**
+             * Format: date-time
+             * @description When the dish was added, UTC ISO 8601.
+             * @example 2026-12-23T08:00:00.000Z
+             */
+            createdAt: string;
+        };
+        DishPageResponseDto: {
+            /** @description The dishes of this page, by Arabic name; empty when none match. */
+            items: components["schemas"]["DishResponseDto"][];
+            /**
+             * @description Send as `cursor` for the next page; null on the last page.
+             * @example null
+             */
+            nextCursor: string | null;
+        };
+        DishNameDto: {
+            /**
+             * @description The name in Arabic, 2 to 60 characters; trimmed. No two dishes share one (letter case ignored): DISH_NAME_TAKEN `field` `ar`.
+             * @example مندي لحم
+             */
+            ar: string;
+            /**
+             * @description The name in English, 2 to 60 characters; trimmed. No two dishes share one (letter case ignored): DISH_NAME_TAKEN `field` `en`.
+             * @example Lamb mandi
+             */
+            en: string;
+        };
+        CreateDishDto: {
+            /** @description The dish name in Arabic and English, as customers see it. */
+            name: components["schemas"]["DishNameDto"];
+            /**
+             * @description How many people one unit serves, 1 to 200.
+             * @example 4
+             */
+            servesPeople: number;
+            /**
+             * @description What one unit costs JAZLA, in halalas (`9000` is 90.00 SAR), 0 to 10,000,000; for reports only, never shown to customers.
+             * @example 9000
+             */
+            costHalalas: number;
+            /**
+             * @description Whether it is offered; left out: active. An inactive dish is not offered as a cook option and its cooked products are unavailable.
+             * @default true
+             * @example true
+             */
+            isActive: boolean;
+        };
+        UpdateDishDto: {
+            /** @description The new name in Arabic and English, both together; left out: the name stays. */
+            name?: components["schemas"]["DishNameDto"];
+            /**
+             * @description How many people one unit serves, 1 to 200.
+             * @example 6
+             */
+            servesPeople?: number;
+            /**
+             * @description What one unit costs JAZLA, in halalas, 0 to 10,000,000; for reports only.
+             * @example 9500
+             */
+            costHalalas?: number;
+            /**
+             * @description `false`: no longer offered (its cook options are hidden, its cooked products unavailable); `true`: offered again.
+             * @example false
+             */
+            isActive?: boolean;
+        };
+        ProductCookOptionResponseDto: {
+            /**
+             * Format: uuid
+             * @description The dish id (UUID).
+             * @example 6d1f2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b
+             */
+            dishId: string;
+            /** @description The dish name in Arabic and English. */
+            name: components["schemas"]["LocalizedTextResponseDto"];
+            /**
+             * @description How many people one unit serves.
+             * @example 6
+             */
+            servesPeople: number;
+            /**
+             * @description The extra per unit, in halalas, VAT included.
+             * @example 6000
+             */
+            extraPriceHalalas: number;
+            /**
+             * @description Whether the dish is active; customers are offered it only then, and only while an active kitchen cooks it.
+             * @example true
+             */
+            isActive: boolean;
+        };
+        ProductCookingResponseDto: {
+            /**
+             * Format: uuid
+             * @description The product id (UUID).
+             * @example 7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b
+             */
+            productId: string;
+            /** @description Every cook option stored, by dish name; empty: none. */
+            cookOptions: components["schemas"]["ProductCookOptionResponseDto"][];
+        };
+        CookOptionDto: {
+            /**
+             * Format: uuid
+             * @description The dish (from GET /v1/admin/dishes); an unknown one is NOT_FOUND, each once.
+             * @example 6d1f2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b
+             */
+            dishId: string;
+            /**
+             * @description The extra per unit for cooking it as this dish, in halalas, VAT included (`6000` is 60.00 SAR), 0 to 10,000,000; multiplied by the quantity.
+             * @example 6000
+             */
+            extraPriceHalalas: number;
+        };
+        ReplaceProductCookingDto: {
+            /** @description Every cook option the product offers, at most 30, each dish once (VALIDATION_FAILED `isNotRepeated` on `cookOptions.<i>.dishId`); empty: none. */
+            cookOptions: components["schemas"]["CookOptionDto"][];
+        };
         PublicCategoryListResponseDto: {
             /** @description Every active category, by `sortOrder` (lower first), then oldest first; empty when there is none. */
             items: components["schemas"]["ReferenceItemResponseDto"][];
+        };
+        PublicDishResponseDto: {
+            /**
+             * Format: uuid
+             * @description The dish id (UUID): list its products with GET /v1/public/products?dishId=….
+             * @example 6d1f2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b
+             */
+            id: string;
+            /** @description The dish name in Arabic and English. */
+            name: components["schemas"]["LocalizedTextResponseDto"];
+            /**
+             * @description How many people one unit serves.
+             * @example 4
+             */
+            servesPeople: number;
+        };
+        PublicDishListResponseDto: {
+            /** @description Every active dish that some active kitchen cooks and at least one buyable cooked product is, by Arabic name; empty when none. */
+            items: components["schemas"]["PublicDishResponseDto"][];
         };
         PublicProductSizeResponseDto: {
             /**
@@ -9441,6 +9939,39 @@ export interface components {
              * @enum {string}
              */
             packaging: "trays" | "bags" | "vacuum" | "none";
+        };
+        PublicCookOptionResponseDto: {
+            /**
+             * Format: uuid
+             * @description The dish id (UUID): send it as `cookDishId` on the cart line.
+             * @example 6d1f2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b
+             */
+            dishId: string;
+            /** @description The dish name in Arabic and English. */
+            name: components["schemas"]["LocalizedTextResponseDto"];
+            /**
+             * @description How many people one unit serves.
+             * @example 6
+             */
+            servesPeople: number;
+            /**
+             * @description The extra per unit, in halalas, VAT included; multiplied by the quantity.
+             * @example 6000
+             */
+            extraPriceHalalas: number;
+        };
+        CookAvailabilityResponseDto: {
+            /**
+             * Format: date
+             * @description The earliest Riyadh day (`yyyy-MM-dd`) cooked food ordered now can be delivered.
+             * @example 2026-12-24
+             */
+            earliestDate: string;
+            /**
+             * @description The time of day (`HH:mm`, Riyadh) cooked orders must be placed by for the soonest day the rules allow; null when there is no cut-off.
+             * @example 18:00
+             */
+            sameDayCutoff: string | null;
         };
         PublicProductResponseDto: {
             /**
@@ -9508,6 +10039,40 @@ export interface components {
              * @example 950
              */
             pointsToEarn?: number | null;
+            /**
+             * @description The kind of order it makes (KIT-API-1): `ready_meat`, `cooked` (a cooked dish of JAZLA, delivered only) or `adha`.
+             * @example ready_meat
+             * @enum {string}
+             */
+            orderType: "ready_meat" | "cooked" | "adha";
+            /**
+             * Format: uuid
+             * @description The dish a `cooked` product is (the id of `dish`, as product writes take it); null for every other type.
+             * @example null
+             */
+            dishId: string | null;
+            /** @description The dish a `cooked` product is; null for every other type. */
+            dish: components["schemas"]["ProductDishResponseDto"] | null;
+            /**
+             * @description How many people one unit serves: a `cooked` product only (its dish); null otherwise.
+             * @example null
+             */
+            servesPeople: number | null;
+            /**
+             * Format: date
+             * @description The earliest Riyadh day (`yyyy-MM-dd`) it can arrive cooked if ordered now (`cutoffs.cooked`): set on `cooked` products and on products with a cook option; null otherwise, while `features.kitchens` is off, when no day is open, and in the admin and vendor lists.
+             * @example null
+             */
+            cookReadyDate: string | null;
+            /**
+             * @description Minutes from now until the delivery window opens on `cookReadyDate` (Riyadh): the soonest the cooked food can reach the customer; null exactly when `cookReadyDate` is. Answers may be cached up to 30 seconds.
+             * @example null
+             */
+            readyInMinutes: number | null;
+            /** @description The dishes it can be cooked as, «اطبخها لي» (send one as `cookDishId` on the cart line), by dish name: only active dishes an active kitchen cooks; empty for none, for a `cooked` product, and while `features.kitchens` is off. */
+            cookOptions: components["schemas"]["PublicCookOptionResponseDto"][];
+            /** @description When it can arrive cooked if ordered now: set on a `cooked` product and on a product with a cook option; null otherwise, while `features.kitchens` is off, and when no day is open. */
+            cookAvailability: components["schemas"]["CookAvailabilityResponseDto"] | null;
         };
         /**
          * @description The tier now: `silver` from 0, `gold` and `platinum` from the admin’s thresholds, on points earned in the last 12 months (expired ones count, points taken back with a returned order do not).
@@ -9919,6 +10484,13 @@ export interface components {
             packaging: "trays" | "bags" | "vacuum" | "none" | null;
             /** @description The "without" items; empty for none. */
             exclusions: components["schemas"]["OrderOptionResponseDto"][];
+            /** @description The chosen cook option («اطبخها لي»): the dish’s id and name; null when not cooked (KIT-API-1). */
+            cook: components["schemas"]["OrderOptionResponseDto"] | null;
+            /**
+             * @description The kind of order the line makes: `adha` for an Adha product (even cooked), else `cooked` for a cooked product or a line with a cook dish, else the product’s type.
+             * @example ready_meat
+             */
+            orderType: components["schemas"]["OrderType"];
             /**
              * @description The line’s note; null for none.
              * @example null
@@ -10054,6 +10626,11 @@ export interface components {
              * @example true
              */
             canCheckout: boolean;
+            /**
+             * @description The kind of order the cart makes, from its lines (`ready_meat`, `cooked`, `adha`…); null for an empty cart. A cooking cart holds only cooking lines (COOKING_CART_ISOLATED).
+             * @example ready_meat
+             */
+            orderType: components["schemas"]["OrderType"] | null;
         };
         AddCartItemDto: {
             /**
@@ -10088,6 +10665,12 @@ export interface components {
              */
             exclusionItemIds?: string[];
             /**
+             * Format: uuid
+             * @description The chosen cook option («اطبخها لي», `cookOptions[].dishId`); null or left out: not cooked. OPTION_NOT_IN_PRODUCT when the product does not offer it; FEATURE_DISABLED while kitchens are off. The same choice with and without cooking makes two lines.
+             * @example 7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b
+             */
+            cookDishId?: string | null;
+            /**
              * @description A note on the line, up to 200 characters; lines differing only by note stay separate.
              * @example بدون شحم
              */
@@ -10098,7 +10681,7 @@ export interface components {
              */
             quantity: number;
             /**
-             * @description `true`: when the cart holds another store’s products, empty it first (after the customer agreed); left out or false: CART_VENDOR_MISMATCH instead.
+             * @description `true`: when the cart holds another store’s products, or another kind of order (`orderType`, same store or not), empty it and its fulfilment first (after the customer agreed); left out or false: COOKING_CART_ISOLATED or CART_VENDOR_MISMATCH instead.
              * @example false
              */
             replaceCart?: boolean;
@@ -10109,6 +10692,12 @@ export interface components {
              * @example 2
              */
             quantity: number;
+            /**
+             * Format: uuid
+             * @description The line’s new cook option («اطبخها لي», `cookOptions[].dishId`); null: not cooked any more; left out: unchanged. OPTION_NOT_IN_PRODUCT when the product does not offer it; FEATURE_DISABLED while kitchens are off; COOKING_CART_ISOLATED when it would mix cooking and other lines.
+             * @example 7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b
+             */
+            cookDishId?: string | null;
         };
         CartItemInputDto: {
             /**
@@ -10142,6 +10731,12 @@ export interface components {
              *     ]
              */
             exclusionItemIds?: string[];
+            /**
+             * Format: uuid
+             * @description The chosen cook option («اطبخها لي», `cookOptions[].dishId`); null or left out: not cooked. OPTION_NOT_IN_PRODUCT when the product does not offer it; FEATURE_DISABLED while kitchens are off. The same choice with and without cooking makes two lines.
+             * @example 7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b
+             */
+            cookDishId?: string | null;
             /**
              * @description A note on the line, up to 200 characters; lines differing only by note stay separate.
              * @example بدون شحم
@@ -13683,6 +14278,295 @@ export interface components {
              */
             reason: string;
         };
+        KitchenLocationDto: {
+            /**
+             * @description Latitude in decimal degrees (WGS 84).
+             * @example 24.7136
+             */
+            lat: number;
+            /**
+             * @description Longitude in decimal degrees (WGS 84).
+             * @example 46.6753
+             */
+            lng: number;
+        };
+        KitchenZoneResponseDto: {
+            /**
+             * Format: uuid
+             * @description The coverage zone (UUID).
+             * @example 5a6b7c8d-0000-4000-8000-000000000001
+             */
+            id: string;
+            /** @description The zone name in Arabic and English. */
+            name: components["schemas"]["LocalizedTextResponseDto"];
+        };
+        KitchenDishResponseDto: {
+            /**
+             * Format: uuid
+             * @description The dish (UUID).
+             * @example 6d1f7c8d-0000-4000-8000-000000000001
+             */
+            id: string;
+            /** @description The dish name in Arabic and English. */
+            name: components["schemas"]["LocalizedTextResponseDto"];
+            /**
+             * @description How many people one dish serves.
+             * @example 4
+             */
+            servesPeople: number;
+            /**
+             * @description False: the dish is switched off in the catalog.
+             * @example true
+             */
+            isActive: boolean;
+        };
+        KitchenSupervisorResponseDto: {
+            /**
+             * @description Their name, as the admin gave it.
+             * @example سالم العتيبي
+             */
+            name: string;
+        };
+        KitchenResponseDto: {
+            /**
+             * Format: uuid
+             * @description The kitchen (UUID).
+             * @example a1b2c3d4-0000-4000-8000-000000000001
+             */
+            id: string;
+            /** @description The kitchen name in Arabic and English. */
+            name: components["schemas"]["LocalizedTextResponseDto"];
+            /**
+             * @description The city.
+             * @example الرياض
+             */
+            city: string;
+            /**
+             * @description The street address.
+             * @example طريق الملك فهد، حي العليا
+             */
+            address: string;
+            /** @description The courier pickup point. */
+            location: components["schemas"]["KitchenLocationDto"];
+            /**
+             * @description The pickup point mobile, E.164; null when none.
+             * @example +966551234567
+             */
+            phone: string | null;
+            /** @description The coverage zones it serves. */
+            zones: components["schemas"]["KitchenZoneResponseDto"][];
+            /** @description The dishes it cooks. */
+            dishes: components["schemas"]["KitchenDishResponseDto"][];
+            /**
+             * @description Dishes per Riyadh day.
+             * @example 40
+             */
+            dailyCapacity: number;
+            /**
+             * @description Dishes booked for today (Riyadh day).
+             * @example 12
+             */
+            todayLoad: number;
+            /**
+             * @description `todayLoad >= dailyCapacity`: no new job for today.
+             * @example false
+             */
+            isFullToday: boolean;
+            /**
+             * @description `paused`: takes no new jobs, keeps those it has.
+             * @example active
+             */
+            status: components["schemas"]["KitchenStatus"];
+            /** @description Its earliest-invited active user; null when none. */
+            supervisor: components["schemas"]["KitchenSupervisorResponseDto"] | null;
+            /**
+             * @description Its active users.
+             * @example 2
+             */
+            usersCount: number;
+            /**
+             * Format: date-time
+             * @description When it was added (UTC).
+             * @example 2026-12-23T08:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * Format: date-time
+             * @description When it last changed (UTC).
+             * @example 2026-12-23T08:00:00.000Z
+             */
+            updatedAt: string;
+        };
+        KitchenPageResponseDto: {
+            /** @description The kitchens of this page, by Arabic name; empty when none. */
+            items: components["schemas"]["KitchenResponseDto"][];
+            /**
+             * @description Send as `cursor` for the next page; null on the last page.
+             * @example null
+             */
+            nextCursor: string | null;
+        };
+        KitchenNameDto: {
+            /**
+             * @description The name in Arabic, 2 to 80 characters; trimmed. Taken by another kitchen: KITCHEN_NAME_TAKEN with `details.field` `ar`.
+             * @example مطبخ الريان
+             */
+            ar: string;
+            /**
+             * @description The name in English, 2 to 80 characters; trimmed. Taken by another kitchen, in any case: KITCHEN_NAME_TAKEN with `details.field` `en`.
+             * @example Al Rayyan Kitchen
+             */
+            en: string;
+        };
+        CreateKitchenDto: {
+            /** @description The kitchen name in Arabic and English. */
+            name: components["schemas"]["KitchenNameDto"];
+            /**
+             * @description The city, 2 to 60 characters after invisible format characters are removed and spaces trimmed.
+             * @example الرياض
+             */
+            city: string;
+            /**
+             * @description The street address, 5 to 200 characters; on the courier's pickup point.
+             * @example طريق الملك فهد، حي العليا
+             */
+            address: string;
+            /** @description The pickup point on the map. Outside Saudi Arabia: VALIDATION_FAILED on `location` (constraint `isInSaudiArabia`). */
+            location: components["schemas"]["KitchenLocationDto"];
+            /**
+             * @description A Saudi mobile for the pickup point, any common form; stored E.164. Null or left out: none.
+             * @example 0551234567
+             */
+            phone?: string | null;
+            /**
+             * @description The coverage zones the kitchen serves (UUIDs, from GET /v1/admin/coverage-zones), each once. Unknown: NOT_FOUND with `details.field` `zoneIds`.
+             * @example [
+             *       "5a6b7c8d-0000-4000-8000-000000000001"
+             *     ]
+             */
+            zoneIds: string[];
+            /**
+             * @description The dishes the kitchen cooks (UUIDs, from GET /v1/admin/dishes), each once. Unknown: NOT_FOUND with `details.field` `dishIds`.
+             * @example [
+             *       "6d1f7c8d-0000-4000-8000-000000000001"
+             *     ]
+             */
+            dishIds: string[];
+            /**
+             * @description Dishes (the sum of job quantities) the kitchen takes per Riyadh day, 1 to 500.
+             * @example 40
+             */
+            dailyCapacity: number;
+            /**
+             * @description `paused`: takes no new jobs. Left out: `active`.
+             * @default active
+             * @example active
+             */
+            status: components["schemas"]["KitchenStatus"];
+        };
+        UpdateKitchenDto: {
+            /** @description The new name in Arabic and English, both together. */
+            name?: components["schemas"]["KitchenNameDto"];
+            /**
+             * @description The city, 2 to 60 characters.
+             * @example الرياض
+             */
+            city?: string;
+            /**
+             * @description The street address, 5 to 200 characters.
+             * @example طريق الملك فهد، حي العليا
+             */
+            address?: string;
+            /** @description The new pickup point. Outside Saudi Arabia: VALIDATION_FAILED on `location` (constraint `isInSaudiArabia`). */
+            location?: components["schemas"]["KitchenLocationDto"];
+            /**
+             * @description A Saudi mobile, any common form; null removes it.
+             * @example 0551234567
+             */
+            phone?: string | null;
+            /**
+             * @description Replaces the zones served, each once. Unknown: NOT_FOUND with `details.field` `zoneIds`.
+             * @example [
+             *       "5a6b7c8d-0000-4000-8000-000000000001"
+             *     ]
+             */
+            zoneIds?: string[];
+            /**
+             * @description Replaces the dishes cooked, each once. Unknown: NOT_FOUND with `details.field` `dishIds`.
+             * @example [
+             *       "6d1f7c8d-0000-4000-8000-000000000001"
+             *     ]
+             */
+            dishIds?: string[];
+            /**
+             * @description Dishes per Riyadh day, 1 to 500. Below today's load is allowed: it only stops new assignments.
+             * @example 40
+             */
+            dailyCapacity?: number;
+            /**
+             * @description `paused` stops new jobs (the jobs it has stay); `active` resumes.
+             * @example paused
+             */
+            status?: components["schemas"]["KitchenStatus"];
+        };
+        KitchenUserResponseDto: {
+            /**
+             * Format: uuid
+             * @description The user (UUID).
+             * @example 1b2c3d4e-0000-4000-8000-000000000001
+             */
+            id: string;
+            /**
+             * @description Their name, as the admin gave it.
+             * @example سالم العتيبي
+             */
+            name: string;
+            /**
+             * @description Their mobile, masked.
+             * @example +966*******67
+             */
+            phone: string;
+            /**
+             * @description False: signing in is refused and their sessions have ended.
+             * @example true
+             */
+            isActive: boolean;
+            /**
+             * Format: date-time
+             * @description Their last sign-in to the kitchen panel (UTC); null if never.
+             * @example null
+             */
+            lastSignInAt: string | null;
+            /**
+             * Format: date-time
+             * @description When they were first invited (UTC).
+             * @example 2026-12-23T08:00:00.000Z
+             */
+            invitedAt: string;
+        };
+        KitchenUserListResponseDto: {
+            /** @description The users, active or not, earliest invited first. */
+            items: components["schemas"]["KitchenUserResponseDto"][];
+        };
+        CreateKitchenUserDto: {
+            /**
+             * @description Their name, 2 to 80 characters; trimmed.
+             * @example سالم العتيبي
+             */
+            name: string;
+            /**
+             * @description Their Saudi mobile, any common form; stored E.164. A user is created when none has it.
+             * @example 0551234567
+             */
+            phone: string;
+        };
+        UpdateKitchenUserDto: {
+            /**
+             * @description `false`: signing in is refused and their kitchen sessions end; `true`: they may sign in again.
+             * @example false
+             */
+            isActive: boolean;
+        };
     };
     responses: never;
     parameters: never;
@@ -14342,13 +15226,13 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The signed-in user of this session. */
+            /** @description The signed-in user of this session, with their kitchen. */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PrincipalResponseDto"];
+                    "application/json": components["schemas"]["KitchenMeResponseDto"];
                 };
             };
             /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
@@ -22711,7 +23595,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: MEDIA_NOT_FOUND. */
+            /** @description Error. code: MEDIA_NOT_FOUND, NOT_FOUND. */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -22722,6 +23606,15 @@ export interface operations {
             };
             /** @description Error. code: MEDIA_NOT_READY, TRANSACTION_CONFLICT. */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: COOKING_PLATFORM_ONLY. */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -22914,7 +23807,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: PRODUCT_NOT_SUBMITTABLE. */
+            /** @description Error. code: COOKING_PLATFORM_ONLY, PRODUCT_NOT_SUBMITTABLE. */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -25219,6 +26112,571 @@ export interface operations {
             };
         };
     };
+    adminListDishes: {
+        parameters: {
+            query?: {
+                /** @description The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it. */
+                cursor?: string;
+                /** @description How many items to return, 1 to 50. */
+                limit?: number;
+                /** @description `true`: only active dishes; `false`: only inactive ones. Left out: both. */
+                isActive?: "true" | "false";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of dishes. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DishPageResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminCreateDish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateDishDto"];
+            };
+        };
+        responses: {
+            /** @description The new dish. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DishResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: DISH_NAME_TAKEN. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminGetDish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The dish. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DishResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminUpdateDish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateDishDto"];
+            };
+        };
+        responses: {
+            /** @description The dish as saved. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DishResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: DISH_NAME_TAKEN. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminGetProductCooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The product’s cook options. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductCookingResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminReplaceProductCooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReplaceProductCookingDto"];
+            };
+        };
+        responses: {
+            /** @description The product’s cook options as saved. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductCookingResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: COOKING_PLATFORM_ONLY. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
     publicListCategories: {
         parameters: {
             query?: never;
@@ -25235,6 +26693,62 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PublicCategoryListResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    publicListDishes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Every dish on sale. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicDishListResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
             /** @description Error. code: RATE_LIMITED. */
@@ -25285,6 +26799,10 @@ export interface operations {
                 minPriceHalalas?: number;
                 /** @description Only products whose lowest size price is at most this, in halalas, VAT included (`150000` is 1,500.00 SAR); included. */
                 maxPriceHalalas?: number;
+                /** @description Only products of this order type (KIT-API-1): `cooked` lists the cooked dishes («أطباق مطبوخة»). While `features.kitchens` is off `cooked` products are never listed, so `cooked` finds nothing. Another value is VALIDATION_FAILED. Left out: every type. */
+                orderType?: "ready_meat" | "cooked" | "adha";
+                /** @description Only the `cooked` products of this dish (its id, from GET /v1/public/dishes; KIT-API-1); finds nothing while `features.kitchens` is off. Left out: every dish. */
+                dishId?: string;
             };
             header?: never;
             path?: never;
@@ -26481,7 +27999,16 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: PRODUCT_UNAVAILABLE, SIZE_UNAVAILABLE, CART_VENDOR_MISMATCH, ORDERING_PAUSED, TRANSACTION_CONFLICT. */
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: PRODUCT_UNAVAILABLE, SIZE_UNAVAILABLE, COOKING_CART_ISOLATED, CART_VENDOR_MISMATCH, ORDERING_PAUSED, TRANSACTION_CONFLICT. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -26675,7 +28202,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: NOT_FOUND. */
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -26684,8 +28211,17 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: PRODUCT_UNAVAILABLE, SIZE_UNAVAILABLE, ORDERING_PAUSED, TRANSACTION_CONFLICT. */
+            /** @description Error. code: PRODUCT_UNAVAILABLE, SIZE_UNAVAILABLE, COOKING_CART_ISOLATED, ORDERING_PAUSED, TRANSACTION_CONFLICT. */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: OPTION_NOT_IN_PRODUCT. */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -38281,6 +39817,663 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdminRatingResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminListKitchens: {
+        parameters: {
+            query?: {
+                /** @description The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it. */
+                cursor?: string;
+                /** @description How many items to return, 1 to 50. */
+                limit?: number;
+                /** @description Only kitchens in this status; left out: every kitchen. */
+                status?: components["schemas"]["KitchenStatus"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KitchenPageResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminCreateKitchen: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateKitchenDto"];
+            };
+        };
+        responses: {
+            /** @description The new kitchen. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KitchenResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: KITCHEN_NAME_TAKEN, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminGetKitchen: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The kitchen. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KitchenResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminUpdateKitchen: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateKitchenDto"];
+            };
+        };
+        responses: {
+            /** @description The kitchen as saved. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KitchenResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: KITCHEN_NAME_TAKEN, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminListKitchenUsers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The users. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KitchenUserListResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminAddKitchenUser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateKitchenUserDto"];
+            };
+        };
+        responses: {
+            /** @description The user. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KitchenUserResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: KITCHEN_ACCESS_ALREADY_HELD, STAFF_ALREADY_EXISTS, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminUpdateKitchenUser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The kitchen (UUID). */
+                id: string;
+                /** @description The user (UUID). */
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateKitchenUserDto"];
+            };
+        };
+        responses: {
+            /** @description The user as saved. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KitchenUserResponseDto"];
                 };
             };
             /** @description Error. code: VALIDATION_FAILED. */

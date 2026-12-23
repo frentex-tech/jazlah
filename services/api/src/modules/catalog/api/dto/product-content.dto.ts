@@ -137,10 +137,9 @@ export class ProductContentDto {
 
   @ApiPropertyOptional({
     enum: PRODUCT_ORDER_TYPES,
-    default: 'ready_meat',
     example: 'ready_meat',
     description:
-      "The kind of order the product makes (KIT-API-1): `ready_meat` (left out: this), `cooked` (a cooked dish: only on JAZLA's products, and it sets fulfilment to `delivery`; a vendor sending it gets COOKING_PLATFORM_ONLY) or `adha`. An edit replaces it like the rest of the content.",
+      "The kind of order the product makes (KIT-API-1): `ready_meat`, `cooked` (a cooked dish: only on JAZLA's products, a vendor sending it gets COOKING_PLATFORM_ONLY; delivered only, so fulfilment `pickup` or `both` is VALIDATION_FAILED `isDeliveryForCooked` on `fulfilment`) or `adha`. Left out on a create: `ready_meat`; left out on an edit: unchanged (with its dish).",
   })
   @IsOptional()
   @IsIn(PRODUCT_ORDER_TYPES)
@@ -151,7 +150,7 @@ export class ProductContentDto {
     nullable: true,
     example: UUID_EXAMPLE,
     description:
-      'The dish (from GET /v1/admin/dishes) a `cooked` product is: required when `orderType` is `cooked`, refused otherwise (VALIDATION_FAILED `isRequiredForCooked`, `isOnlyForCooked`); an unknown dish is NOT_FOUND.',
+      'The dish (from GET /v1/admin/dishes) a `cooked` product is: required when the product is `cooked`, refused otherwise (VALIDATION_FAILED `isRequiredForCooked`, `isOnlyForCooked`; null is fine on another type); an unknown dish is NOT_FOUND with `details.field` `dishId`. Left out on an edit: unchanged while the product stays `cooked`, none otherwise.',
   })
   @IsOptional()
   @IsUUID()

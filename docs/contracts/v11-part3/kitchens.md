@@ -53,7 +53,7 @@ When the flag is off, clients hide every entry point, count and badge: «الم�
 
 Turning the flag off while jobs are live freezes them. Ops must not do that; admin can still cancel the orders.
 
-Admin permission: the existing `AdminArea` `kitchens` covers kitchens, dishes, cooking jobs and product cooking. Without it, the answer is `PERMISSION_DENIED` (403).
+Admin permission: the existing `AdminArea` `kitchens` covers kitchens, dishes, cooking jobs and product cooking. Without it, the answer is `PERMISSION_DENIED` (403). Reading dishes (`GET /admin/dishes`, `GET /admin/dishes/:id`) also accepts the `catalog` area, so the product form can pick a dish. Writing dishes stays `kitchens` only.
 
 ## 2. Migrations
 
@@ -163,7 +163,7 @@ Admin permission: the existing `AdminArea` `kitchens` covers kitchens, dishes, c
 - It is changed only like `day_capacities`: `INSERT … ON CONFLICT DO NOTHING`, then a conditional `UPDATE kitchen_day_loads l SET booked = booked + q FROM kitchens k WHERE k.id = l.kitchen_id AND booked + q <= k.daily_capacity`. Zero rows updated means `KITCHEN_FULL`. Two parallel assigns cannot oversell.
 
 **`operations_settings`**
-- Add `cooking_assign_lead_minutes int NOT NULL DEFAULT 420` (CHECK 60–2880).
+- `cooking_assign_lead_minutes int NOT NULL DEFAULT 420` (CHECK 60–2880) was added early, by 20261223000100 (#126), so the settings screen has it.
 - `assignBy = dueAt − lead`. With the 16:00 window start, the default gives «أسندها قبل 9:00 صباحًا».
 
 ## 3. Status machine: `CookingJob.status`
@@ -419,14 +419,15 @@ Audit actions: `kitchens.user.added`, `.deactivated` and `.reactivated`, on enti
 ### 5.4 Products: `orderType`, `dishId` and cook options
 
 **Product create and edit.** These are the admin's `POST /admin/products` and `PUT /admin/products/:id`, and the vendor's create and edit, which keep their existing moderation.
-- Both take `orderType?: "ready_meat" | "cooked" | "adha"` (default `ready_meat`), plus `dishId?: uuid` (required when `orderType` is `cooked`, refused otherwise).
-- `cooked` is accepted only on platform (Jazlah) products, and it forces fulfilment to `delivery`. `adha` rules belong to the Adha contract (API-3).
+- Both take `orderType?: "ready_meat" | "cooked" | "adha"`, plus `dishId?: uuid` (required when `orderType` is `cooked`, refused otherwise).
+- Left out on create: `ready_meat`. **Left out on an edit (`PUT`): the product keeps its current `orderType` and `dishId`.** Older dashboards and vendor apps never send them.
+- `cooked` is accepted only on platform (Jazlah) products, and a cooked product is delivery only. Setting its fulfilment to `pickup` or `both`, in create or `PUT` (admin and vendor) or `PATCH …/fulfilment`, answers `VALIDATION_FAILED` with `details: [{ "field": "fulfilment", … }]`. `adha` rules belong to the Adha contract (API-3).
 - **Every product response** gains `orderType` and `dish: {id, name:{ar,en}} | null`. That covers admin, vendor and public responses, card and detail. `dishId` is kept alongside for writes. All fields are additive.
 
 Errors:
 - `COOKING_PLATFORM_ONLY` (422): `cooked` on a product that is not Jazlah's, or a vendor sending `cooked`
 - `VALIDATION_FAILED` (400): `cooked` without `dishId`, or `dishId` on another type
-- `NOT_FOUND` (404): an unknown `dishId`
+- `NOT_FOUND` (404): an unknown `dishId`, with `details.field = "dishId"`
 
 **Cook options.** `GET /admin/products/:id/cooking` and `PUT /admin/products/:id/cooking` (the full replace) both answer:
 
@@ -675,7 +676,7 @@ Errors: `COOKING_JOB_TRANSITION_NOT_ALLOWED` (409) and `NOT_FOUND` (404).
 - **Jobs.** None are new. Auto-assignment runs in the confirming transaction, and there is no retry cron: unassigned jobs are assigned by hand.
 - **Settings.**
   - `cutoffs.cooked` already exists: `{time:"18:00", leadDays:1}`, with `leadDays` from 0 to 30.
-  - `cookingAssignLeadMinutes` is new: default 420, range 60–2880. It goes on `GET/PATCH /admin/settings/operations`, and its error is `VALIDATION_FAILED`.
+  - `cookingAssignLeadMinutes` is new: default 420, range 60–2880. #126 adds it (migration 20261223000100). `GET /admin/settings/operations` always answers it, whatever the `kitchens` flag. `PATCH` saves it, and a value out of range gives `VALIDATION_FAILED`.
 
 ## 8. Error codes (new)
 

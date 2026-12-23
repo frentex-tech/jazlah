@@ -2,6 +2,8 @@ import { platformDraft, seedDish } from './catalog-test-data.fake';
 import { ErrorCode } from '@common/errors/error-code.enum';
 import { Money } from '@common/money/money';
 import { Product } from '../domain/product.entity';
+import type { ProductContent } from '../domain/product-content.type';
+import type { ProductContentInput } from '../domain/product-content-input.type';
 import { buildCatalogUseCases } from './catalog-use-cases.fake';
 import {
   ADMIN,
@@ -18,6 +20,11 @@ import {
 } from './catalog-test-data.fake';
 
 const vendorScope = { kind: 'vendor', vendorId: VENDOR } as const;
+
+/** The content as an older client sends it: no `orderType`, no `dishId`. */
+function legacy(full: ProductContent): ProductContentInput {
+  return { ...full, orderType: undefined, dishId: undefined };
+}
 
 describe('UpdateProductContentUseCase', () => {
   it('keeps a switched-off size switched off through a content save; a new size starts available', async () => {
@@ -409,7 +416,7 @@ describe('UpdateProductContentUseCase', () => {
     });
   });
 
-  it('turns a JAZLA draft into a cooked dish: delivered only, its cook options dropped (KIT-API-1)', async () => {
+  it('turns a JAZLA draft into a cooked dish once delivered only, its cook options dropped (KIT-API-1)', async () => {
     const kit = buildCatalogUseCases();
     seedCatalog(kit);
     kit.flags.on.add('kitchens');
@@ -420,8 +427,7 @@ describe('UpdateProductContentUseCase', () => {
       productId: draft.product.id,
       cookOptions: [{ dishId, extraPrice: Money.of(6_000) }],
     });
-
-    const view = await kit.updateContent.execute({
+    const toCooked = {
       scope: { kind: 'platform' },
       actorId: ADMIN,
       productId: draft.product.id,
@@ -430,7 +436,23 @@ describe('UpdateProductContentUseCase', () => {
         orderType: 'cooked',
         dishId,
       }),
+    } as const;
+
+    // Fulfilment `both` is refused, not forced to delivery.
+    await expect(kit.updateContent.execute(toCooked)).rejects.toMatchObject({
+      code: ErrorCode.VALIDATION_FAILED,
+      details: [{ field: 'fulfilment', constraints: ['isDeliveryForCooked'] }],
     });
+    expect(
+      (await kit.getProduct.execute({ kind: 'any' }, draft.product.id)).product
+        .orderType,
+    ).toBe('ready_meat');
+    await kit.setFulfilment.execute({
+      scope: { kind: 'platform' },
+      productId: draft.product.id,
+      fulfilment: 'delivery',
+    });
+    const view = await kit.updateContent.execute(toCooked);
 
     expect(view.product).toMatchObject({
       orderType: 'cooked',
@@ -465,5 +487,46 @@ describe('UpdateProductContentUseCase', () => {
         content: content({ orderType: 'cooked', dishId }),
       }),
     ).rejects.toMatchObject({ code: ErrorCode.COOKING_PLATFORM_ONLY });
+  });
+
+  it('keeps the order type and dish when an edit leaves them out (older clients)', async () => {
+    const kit = buildCatalogUseCases();
+    seedCatalog(kit);
+    const dishId = await seedDish(kit, 'مندي');
+    const cooked = await platformDraft(kit, { orderType: 'cooked', dishId });
+
+    const kept = await kit.updateContent.execute({
+      scope: { kind: 'platform' },
+      actorId: ADMIN,
+      productId: cooked.product.id,
+      content: legacy(content({ imageMediaIds: [ADMIN_IMAGE] })),
+    });
+    expect(kept.product).toMatchObject({ orderType: 'cooked', dishId });
+
+    const adha = await vendorDraft(kit, { orderType: 'adha' });
+    const vendorKept = await kit.updateContent.execute({
+      scope: vendorScope,
+      actorId: VENDOR_USER,
+      productId: adha.product.id,
+      content: legacy(content({ name: { ar: 'ب', en: 'B' } })),
+    });
+    expect(vendorKept.product).toMatchObject({
+      orderType: 'adha',
+      dishId: null,
+      name: { en: 'B' },
+    });
+
+    // A vendor's change request of a published product keeps it too.
+    const live = await publishedVendorProduct(kit);
+    const requested = await kit.updateContent.execute({
+      scope: vendorScope,
+      actorId: VENDOR_USER,
+      productId: live.product.id,
+      content: legacy(content({ name: { ar: 'ج', en: 'C' } })),
+    });
+    expect(requested.changeRequest?.content).toMatchObject({
+      orderType: 'ready_meat',
+      dishId: null,
+    });
   });
 });

@@ -186,6 +186,7 @@ export class OperationsSettingsService {
       minOrderHalalas: changes.minOrderHalalas,
       deliveryFeeHalalas: changes.deliveryFeeHalalas,
       complaintWindowHours: changes.complaintWindowHours,
+      cookingAssignLeadMinutes: changes.cookingAssignLeadMinutes,
       ...(closedDays && { closedDays: closedDays.map((day) => ({ ...day })) }),
       ...(support && {
         supportWhatsapp: support.whatsapp,
@@ -221,6 +222,7 @@ export class OperationsSettingsService {
       minOrderHalalas: row.minOrderHalalas,
       deliveryFeeHalalas: row.deliveryFeeHalalas,
       complaintWindowHours: row.complaintWindowHours,
+      cookingAssignLeadMinutes: row.cookingAssignLeadMinutes,
       closedDays: loose.closedDays,
       paused: {
         isPaused: row.isPaused,

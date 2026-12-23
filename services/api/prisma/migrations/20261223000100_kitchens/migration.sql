@@ -177,3 +177,7 @@ ALTER TABLE "user_access" ADD CONSTRAINT "user_access_organisation_check" CHECK 
   OR ("audience" = 'kitchen' AND "organisation_id" IS NULL
       AND ("kitchen_id" IS NOT NULL OR "deactivated_at" IS NOT NULL))
 );
+
+-- How long before a cooking job is due it must have a kitchen (assignBy = dueAt - lead).
+ALTER TABLE "operations_settings" ADD COLUMN "cooking_assign_lead_minutes" INTEGER NOT NULL DEFAULT 420;
+ALTER TABLE "operations_settings" ADD CONSTRAINT "operations_settings_cooking_assign_lead_check" CHECK ("cooking_assign_lead_minutes" BETWEEN 60 AND 2880);

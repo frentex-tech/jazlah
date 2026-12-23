@@ -94,7 +94,7 @@ describe('ReplaceProductCookingUseCase', () => {
       }),
     ).rejects.toMatchObject({
       code: ErrorCode.NOT_FOUND,
-      details: { dishId: UNKNOWN },
+      details: { field: 'cookOptions.0.dishId' },
     });
     await expect(
       kit.replaceCooking.execute({

@@ -108,7 +108,10 @@ export async function publishedVendorProduct(
   });
 }
 
-/** A JAZLA draft (the platform vendor's), written by an admin, with the complete content. */
+/**
+ * A JAZLA draft (the platform vendor's), written by an admin, with the complete content;
+ * delivered only when cooked (Product.assertFulfilment), both otherwise.
+ */
 export function platformDraft(
   kit: CatalogKit,
   overrides: Partial<ProductContent> = {},
@@ -116,7 +119,7 @@ export function platformDraft(
   return kit.createProduct.execute({
     scope: { kind: 'platform' },
     actorId: ADMIN,
-    fulfilment: 'both',
+    fulfilment: overrides.orderType === 'cooked' ? 'delivery' : 'both',
     content: content({ imageMediaIds: [ADMIN_IMAGE], ...overrides }),
   });
 }

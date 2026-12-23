@@ -3,6 +3,7 @@ import { ErrorCode } from '@common/errors/error-code.enum';
 import type { FieldError } from '@common/errors/field-error.type';
 import type { CookOptionInput } from './cook-option-input.type';
 import type { ProductContent } from './product-content.type';
+import type { ProductContentInput } from './product-content-input.type';
 import type { ProductFulfilment } from './product-fulfilment.type';
 import type { ProductDetails } from './product-details.type';
 import type { ProductPriceChanges } from './product-price-changes.type';
@@ -43,7 +44,7 @@ export class Product {
    * `cuttings.<i>.cuttingStyleId`, `packagings.<i>.packaging` (constraint
    * `isNotRepeated`). New sizes (id null) may repeat.
    */
-  static assertNoRepeats(content: ProductContent): void {
+  static assertNoRepeats(content: ProductContentInput): void {
     Product.throwRepeats([
       ...Product.repeatsOf(
         content.sizes.map((size) => size.id),
@@ -190,6 +191,24 @@ export class Product {
         (index) => `sizes.${index}.sizeId`,
       ),
     ]);
+  }
+
+  /**
+   * The content with its order type resolved: left out, `orderType` is the live
+   * product's (`ready_meat` on a create, `live` null); `dishId` left out is the live
+   * dish while the type stays `cooked`, null otherwise. Sent values win.
+   */
+  static withOrderType(
+    content: ProductContentInput,
+    live: Pick<ProductDetails, 'orderType' | 'dishId'> | null,
+  ): ProductContent {
+    const orderType = content.orderType ?? live?.orderType ?? 'ready_meat';
+    const keptDish = orderType === 'cooked' ? (live?.dishId ?? null) : null;
+    return {
+      ...content,
+      orderType,
+      dishId: content.dishId === undefined ? keptDish : content.dishId,
+    };
   }
 
   /**

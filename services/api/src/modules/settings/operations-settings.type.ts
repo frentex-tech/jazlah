@@ -16,6 +16,8 @@ export type OperationsSettings = Readonly<{
   minOrderHalalas: number;
   deliveryFeeHalalas: number;
   complaintWindowHours: number;
+  /** Minutes before a cooking job is due by which it must have a kitchen (KIT-API-2), 60 to 2880. */
+  cookingAssignLeadMinutes: number;
   /** In date order, past days included. */
   closedDays: readonly ClosedDay[];
   paused: OrderingPause;

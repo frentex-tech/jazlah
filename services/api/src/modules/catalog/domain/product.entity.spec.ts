@@ -2,6 +2,7 @@ import { ErrorCode } from '@common/errors/error-code.enum';
 import { Money } from '@common/money/money';
 import { Product } from './product.entity';
 import type { ProductContent } from './product-content.type';
+import type { ProductContentInput } from './product-content-input.type';
 import type { ProductDetails } from './product-details.type';
 
 const CUT = '00000000-0000-4000-8000-0000000000c1';
@@ -416,5 +417,42 @@ describe('Product.assertCookOptions', () => {
         { field: 'cookOptions.2.dishId', constraints: ['isNotRepeated'] },
       ],
     });
+  });
+});
+
+describe('Product.withOrderType', () => {
+  const DISH = '00000000-0000-4000-8000-0000000000aa';
+  const OTHER_DISH = '00000000-0000-4000-8000-0000000000ab';
+  const legacy: ProductContentInput = {
+    ...CONTENT,
+    orderType: undefined,
+    dishId: undefined,
+  };
+  const cookedLive = { orderType: 'cooked', dishId: DISH } as const;
+
+  it('defaults a create to ready meat without a dish', () => {
+    expect(Product.withOrderType(legacy, null)).toEqual(CONTENT);
+  });
+
+  it('keeps the live type and dish when an edit leaves them out', () => {
+    expect(Product.withOrderType(legacy, cookedLive)).toMatchObject(cookedLive);
+    expect(
+      Product.withOrderType(legacy, { orderType: 'adha', dishId: null }),
+    ).toMatchObject({ orderType: 'adha', dishId: null });
+  });
+
+  it('lets sent values win: a new dish, or another type dropping the dish', () => {
+    expect(
+      Product.withOrderType({ ...legacy, dishId: OTHER_DISH }, cookedLive),
+    ).toMatchObject({ orderType: 'cooked', dishId: OTHER_DISH });
+    expect(
+      Product.withOrderType({ ...legacy, orderType: 'adha' }, cookedLive),
+    ).toMatchObject({ orderType: 'adha', dishId: null });
+    expect(
+      Product.withOrderType(
+        { ...legacy, orderType: 'ready_meat', dishId: null },
+        cookedLive,
+      ),
+    ).toMatchObject({ orderType: 'ready_meat', dishId: null });
   });
 });
