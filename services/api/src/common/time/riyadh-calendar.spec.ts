@@ -44,6 +44,20 @@ describe('RiyadhCalendar', () => {
     });
   });
 
+  describe('timeOfDayOf', () => {
+    it('is 00:00 at Riyadh midnight, 23:59 one minute before, 20:00 at 17:00 UTC', () => {
+      expect(RiyadhCalendar.timeOfDayOf(new Date('2026-11-29T21:00:00Z'))).toBe(
+        '00:00',
+      );
+      expect(RiyadhCalendar.timeOfDayOf(new Date('2026-11-29T20:59:59Z'))).toBe(
+        '23:59',
+      );
+      expect(RiyadhCalendar.timeOfDayOf(new Date('2026-11-29T17:00:00Z'))).toBe(
+        '20:00',
+      );
+    });
+  });
+
   describe('day arithmetic', () => {
     it('adds days across a month, a leap day and a year', () => {
       expect(RiyadhCalendar.addDays('2026-11-30', 1)).toBe('2026-12-01');

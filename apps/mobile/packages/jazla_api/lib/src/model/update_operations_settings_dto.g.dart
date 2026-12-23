@@ -46,6 +46,10 @@ UpdateOperationsSettingsDto _$UpdateOperationsSettingsDtoFromJson(
       'complaintWindowHours',
       (v) => (v as num?)?.toInt(),
     ),
+    cookingAssignLeadMinutes: $checkedConvert(
+      'cookingAssignLeadMinutes',
+      (v) => (v as num?)?.toInt(),
+    ),
     closedDays: $checkedConvert(
       'closedDays',
       (v) => (v as List<dynamic>?)
@@ -73,6 +77,7 @@ Map<String, dynamic> _$UpdateOperationsSettingsDtoToJson(
   'minOrderHalalas': ?instance.minOrderHalalas,
   'deliveryFeeHalalas': ?instance.deliveryFeeHalalas,
   'complaintWindowHours': ?instance.complaintWindowHours,
+  'cookingAssignLeadMinutes': ?instance.cookingAssignLeadMinutes,
   'closedDays': ?instance.closedDays?.map((e) => e.toJson()).toList(),
   'support': ?instance.support?.toJson(),
 };

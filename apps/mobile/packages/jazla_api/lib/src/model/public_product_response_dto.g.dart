@@ -125,6 +125,46 @@ PublicProductResponseDto _$PublicProductResponseDtoFromJson(
     ratingAvg: $checkedConvert('ratingAvg', (v) => v as num?),
     ratingCount: $checkedConvert('ratingCount', (v) => (v as num?)?.toInt()),
     pointsToEarn: $checkedConvert('pointsToEarn', (v) => (v as num?)?.toInt()),
+    orderType: $checkedConvert(
+      'orderType',
+      (v) => $enumDecodeNullable(
+        _$PublicProductResponseDtoOrderTypeEnumEnumMap,
+        v,
+        unknownValue:
+            PublicProductResponseDtoOrderTypeEnum.unknownDefaultOpenApi,
+      ),
+    ),
+    dishId: $checkedConvert('dishId', (v) => v as String?),
+    dish: $checkedConvert(
+      'dish',
+      (v) => v == null
+          ? null
+          : ProductDishResponseDto.fromJson(v as Map<String, dynamic>),
+    ),
+    servesPeople: $checkedConvert('servesPeople', (v) => (v as num?)?.toInt()),
+    cookReadyDate: $checkedConvert(
+      'cookReadyDate',
+      (v) => v == null ? null : DateTime.parse(v as String),
+    ),
+    readyInMinutes: $checkedConvert(
+      'readyInMinutes',
+      (v) => (v as num?)?.toInt(),
+    ),
+    cookOptions: $checkedConvert(
+      'cookOptions',
+      (v) => (v as List<dynamic>?)
+          ?.map(
+            (e) =>
+                PublicCookOptionResponseDto.fromJson(e as Map<String, dynamic>),
+          )
+          .toList(),
+    ),
+    cookAvailability: $checkedConvert(
+      'cookAvailability',
+      (v) => v == null
+          ? null
+          : CookAvailabilityResponseDto.fromJson(v as Map<String, dynamic>),
+    ),
   );
   return val;
 });
@@ -154,6 +194,15 @@ Map<String, dynamic> _$PublicProductResponseDtoToJson(
   'ratingAvg': ?instance.ratingAvg,
   'ratingCount': ?instance.ratingCount,
   'pointsToEarn': ?instance.pointsToEarn,
+  'orderType':
+      ?_$PublicProductResponseDtoOrderTypeEnumEnumMap[instance.orderType],
+  'dishId': ?instance.dishId,
+  'dish': ?instance.dish?.toJson(),
+  'servesPeople': ?instance.servesPeople,
+  'cookReadyDate': ?instance.cookReadyDate?.toIso8601String(),
+  'readyInMinutes': ?instance.readyInMinutes,
+  'cookOptions': ?instance.cookOptions?.map((e) => e.toJson()).toList(),
+  'cookAvailability': ?instance.cookAvailability?.toJson(),
 };
 
 const _$PublicProductResponseDtoFulfilmentEnumEnumMap = {
@@ -161,5 +210,13 @@ const _$PublicProductResponseDtoFulfilmentEnumEnumMap = {
   PublicProductResponseDtoFulfilmentEnum.pickup: 'pickup',
   PublicProductResponseDtoFulfilmentEnum.both: 'both',
   PublicProductResponseDtoFulfilmentEnum.unknownDefaultOpenApi:
+      'unknown_default_open_api',
+};
+
+const _$PublicProductResponseDtoOrderTypeEnumEnumMap = {
+  PublicProductResponseDtoOrderTypeEnum.readyMeat: 'ready_meat',
+  PublicProductResponseDtoOrderTypeEnum.cooked: 'cooked',
+  PublicProductResponseDtoOrderTypeEnum.adha: 'adha',
+  PublicProductResponseDtoOrderTypeEnum.unknownDefaultOpenApi:
       'unknown_default_open_api',
 };

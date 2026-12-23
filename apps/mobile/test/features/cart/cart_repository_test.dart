@@ -13,6 +13,56 @@ MockCartRepository mock({ProductLookup? products}) => MockCartRepository(delay: 
 Matcher apiError(String code) => isA<ApiError>().having((e) => e.code, 'code', code);
 
 void main() {
+  group('«اطبخها لي»', () {
+    const cooked = CartItemInput(
+      productId: 'p-falah-naimi-whole',
+      sizeId: 'sz-small',
+      cutId: 'cut-whole',
+      quantity: 2,
+      cookDishId: 'dish-kabsa',
+    );
+    const dish = CartItemInput(productId: 'p-jazlah-mandi', sizeId: 'sz-dish');
+
+    test('CartItemInput carries cookDishId from the selection, through JSON and quantity changes', () {
+      const s = ProductSelection(sizeId: 'sz-small', cutId: 'cut-whole', cookDishId: 'dish-kabsa');
+      expect(CartItemInput.fromSelection('p', s).cookDishId, 'dish-kabsa');
+      expect(CartItemInput.fromJson(cooked.toJson()).cookDishId, 'dish-kabsa');
+      expect(cooked.withQuantity(3).cookDishId, 'dish-kabsa');
+      expect(cooked.selection.cookDishId, 'dish-kabsa');
+    });
+
+    test('the mock cart prices the cook extra per unit and names the dish; raw meat is another order', () async {
+      final r = mock();
+      var cart = await r.add(cooked);
+      final line = cart.lines.single;
+      expect(line.cook?.ar, 'كبسة');
+      expect(line.unitPrice, 165000 + 6000);
+      expect(line.lineTotal, 2 * (165000 + 6000));
+      const raw = CartItemInput(productId: 'p-falah-naimi-whole', sizeId: 'sz-small', cutId: 'cut-whole');
+      await expectLater(r.add(raw), throwsA(apiError(CartError.cookingIsolated)));
+      cart = await r.add(raw, replace: true);
+      expect(cart.lines.single.cook, isNull);
+      expect(cart.lines.single.item.productId, raw.productId);
+    });
+
+    test('a cooked dish is a cooking line too; it is checked before the store (device cart)', () async {
+      SharedPreferences.setMockInitialValues({});
+      final local = LocalCartRepository(await Prefs.load(), MockCartRepository.catalogProduct);
+      await local.add(kebab);
+      await expectLater(local.add(dish), throwsA(apiError(CartError.cookingIsolated)));
+      final cart = await local.add(dish, replace: true);
+      expect(cart.lines.single.item.productId, dish.productId);
+    });
+
+    test('merge: another order type is treated like another store, the guest cart wins', () async {
+      final r = mock();
+      await r.add(kebab);
+      final result = await r.merge([cooked.withQuantity(1)]); // same store, but a cooking line
+      expect(result.replacedPreviousCart, isTrue);
+      expect(result.cart.lines.single.item.cookDishId, 'dish-kabsa');
+    });
+  });
+
   group('totals', () {
     test('subtotal, VAT included, minimum order and checkout', () async {
       final r = mock();

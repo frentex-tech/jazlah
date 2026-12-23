@@ -63,6 +63,7 @@ describe('Operations settings (e2e)', () => {
         "min_order_halalas" = ${saved.minOrderHalalas},
         "delivery_fee_halalas" = ${saved.deliveryFeeHalalas},
         "complaint_window_hours" = ${saved.complaintWindowHours},
+        "cooking_assign_lead_minutes" = ${saved.cookingAssignLeadMinutes},
         "closed_days" = ${JSON.stringify(saved.closedDays)}::jsonb,
         "is_paused" = ${saved.isPaused},
         "pause_message_ar" = ${saved.pauseMessageAr},
@@ -145,6 +146,9 @@ describe('Operations settings (e2e)', () => {
         ratings: false,
         finance: false,
         content: false,
+        occasions: false,
+        kitchens: false,
+        adha: false,
       },
       support: { whatsapp: null, phone: null },
     });
@@ -335,6 +339,35 @@ describe('Operations settings (e2e)', () => {
     });
   });
 
+  it('answers the cooking assign lead with the kitchens flag off, saves it in range, refuses out of range', async () => {
+    await prisma.operationsSettings.update({
+      where: { singleton: true },
+      data: { features: {}, cookingAssignLeadMinutes: 420 },
+    });
+    const first = await http()
+      .get('/v1/admin/settings/operations')
+      .set(...token(admin))
+      .expect(200);
+    expect(first.body).toMatchObject({ cookingAssignLeadMinutes: 420 });
+
+    const saved = await patch({ cookingAssignLeadMinutes: 60 }).expect(200);
+    const after = await http()
+      .get('/v1/admin/settings/operations')
+      .set(...token(admin))
+      .expect(200);
+    expect(saved.body).toEqual(after.body);
+    expect(after.body).toMatchObject({ cookingAssignLeadMinutes: 60 });
+
+    const low = await patch({ cookingAssignLeadMinutes: 59 }).expect(400);
+    const high = await patch({ cookingAssignLeadMinutes: 2881 }).expect(400);
+    for (const res of [low, high]) {
+      expect(res.body).toMatchObject({
+        code: 'VALIDATION_FAILED',
+        details: [{ field: 'cookingAssignLeadMinutes' }],
+      });
+    }
+  });
+
   it('saves closed days in date order and refuses a new past day or a repeated one', async () => {
     const day = (date: string) => ({
       date,
@@ -507,6 +540,24 @@ describe('Operations settings (e2e)', () => {
       after: { wallet: 'true' },
     });
     expect(audit?.ip).not.toBeNull();
+  });
+
+  it('turns the Part 3 flags (occasions, kitchens, adha) on and the apps see them', async () => {
+    const res = await http()
+      .patch('/v1/admin/settings/features')
+      .set(...token(admin))
+      .send({ occasions: true, kitchens: true, adha: true })
+      .expect(200);
+    const after = await http()
+      .get('/v1/admin/settings/features')
+      .set(...token(admin))
+      .expect(200);
+    const client = await http().get('/v1/public/settings/client').expect(200);
+
+    const on = { occasions: true, kitchens: true, adha: true, wallet: false };
+    expect(res.body).toEqual(after.body);
+    expect(res.body).toMatchObject(on);
+    expect(client.body).toMatchObject({ features: on });
   });
 
   it('refuses a flag that is not a boolean, an unknown flag, and non-admins', async () => {

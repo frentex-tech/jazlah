@@ -4,8 +4,8 @@ import type { SeedContext } from './seed-context.type';
 /**
  * The all-panels development account (staging review: one phone that opens every staff
  * panel): admin as `pnpm admin:create` grants it, vendor for Al Nokhba Butchery (the
- * development vendor's store) and kitchen for the platform vendor. Accesses already
- * there are left as they are.
+ * development vendor's store); the kitchen access comes with the development kitchen
+ * (seedKitchens). Accesses already there are left as they are.
  */
 export async function grantAllPanelsAccess(
   context: SeedContext,
@@ -33,13 +33,8 @@ export async function grantAllPanelsAccess(
         audience: 'vendor',
         organisationId: pickId(vendorIds, 'nokhba', 'vendor'),
       },
-      {
-        userId,
-        audience: 'kitchen',
-        organisationId: pickId(vendorIds, 'platform', 'vendor'),
-      },
     ],
     skipDuplicates: true,
   });
-  tally.add('staff access', count, 2 - count);
+  tally.add('staff access', count, 1 - count);
 }

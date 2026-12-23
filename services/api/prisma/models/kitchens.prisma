@@ -1,0 +1,79 @@
+// Domain: kitchens. Owned by the kitchens module (src/modules/kitchens/): contracted
+// kitchens, the zones they serve, the dishes they cook and their daily load (KIT-API-1,
+// contract docs/contracts/v11-part3/kitchens.md). Dishes and cook options are catalog's.
+
+/// Whether a kitchen takes new assignments: a paused kitchen keeps the jobs it has.
+enum KitchenStatus {
+  active
+  paused
+
+  @@map("kitchen_status")
+}
+
+
+/// A contracted kitchen (FR-ADM-07): where cooked orders are cooked and picked up from.
+/// Names are unique in each language, case-insensitively (indexes `kitchens_name_ar_key`,
+/// `kitchens_name_en_key` on lower(name)). The location is the courier pickup point.
+model Kitchen {
+  id            String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  nameAr        String        @map("name_ar")
+  nameEn        String        @map("name_en")
+  city          String
+  address       String
+  latitude      Float
+  longitude     Float
+  /// Nullable: null when the kitchen gave no phone. A Saudi mobile in +966 form.
+  phone         String?
+  /// Dishes (the sum of job quantities) per Riyadh day, 1 to 500 (check constraint
+  /// `kitchens_daily_capacity_check`).
+  dailyCapacity Int           @map("daily_capacity")
+  status        KitchenStatus @default(active)
+  createdAt     DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  zones    KitchenZone[]
+  dishes   KitchenDish[]
+  dayLoads KitchenDayLoad[]
+  access   UserAccess[]
+
+  @@index([nameAr, id])
+  @@index([status, nameAr, id])
+  @@map("kitchens")
+}
+
+/// A coverage zone a kitchen serves (auto-assignment matches the delivery address's zone).
+model KitchenZone {
+  kitchenId String       @map("kitchen_id") @db.Uuid
+  zoneId    String       @map("zone_id") @db.Uuid
+  kitchen   Kitchen      @relation(fields: [kitchenId], references: [id], onDelete: Cascade)
+  zone      CoverageZone @relation(fields: [zoneId], references: [id], onDelete: Restrict)
+
+  @@id([kitchenId, zoneId])
+  @@index([zoneId])
+  @@map("kitchen_zones")
+}
+
+/// A dish a kitchen can cook.
+model KitchenDish {
+  kitchenId String  @map("kitchen_id") @db.Uuid
+  dishId    String  @map("dish_id") @db.Uuid
+  kitchen   Kitchen @relation(fields: [kitchenId], references: [id], onDelete: Cascade)
+  dish      Dish    @relation(fields: [dishId], references: [id], onDelete: Restrict)
+
+  @@id([kitchenId, dishId])
+  @@index([dishId])
+  @@map("kitchen_dishes")
+}
+
+/// Dishes booked at a kitchen on one Riyadh day. Changed only by a conditional update
+/// against the kitchen's daily capacity (KIT-API-2), so it is never oversold; read for the
+/// admin list's today load (check constraint `kitchen_day_loads_booked_check`).
+model KitchenDayLoad {
+  kitchenId String   @map("kitchen_id") @db.Uuid
+  date      DateTime @db.Date
+  booked    Int      @default(0)
+  kitchen   Kitchen  @relation(fields: [kitchenId], references: [id], onDelete: Cascade)
+
+  @@id([kitchenId, date])
+  @@map("kitchen_day_loads")
+}

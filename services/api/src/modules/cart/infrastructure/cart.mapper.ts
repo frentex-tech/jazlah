@@ -23,6 +23,7 @@ export const CartMapper = {
           packaging: item.packaging,
           exclusionItemIds: [...item.exclusionItemIds].sort(),
           notes: item.notes,
+          cookDishId: item.cookDishId,
         },
         quantity: item.quantity,
         unitPrice: Money.of(item.unitPriceHalalas),
@@ -37,7 +38,10 @@ export const CartMapper = {
   toFulfilment(
     row: Pick<
       CartWithItemsRow,
-      'fulfilmentMethod' | 'fulfilmentAddressId' | 'fulfilmentDate'
+      | 'fulfilmentMethod'
+      | 'fulfilmentAddressId'
+      | 'fulfilmentDate'
+      | 'adhaSlotId'
     >,
   ): CartFulfilment | null {
     if (row.fulfilmentMethod === null || row.fulfilmentDate === null) {
@@ -48,6 +52,7 @@ export const CartMapper = {
       addressId: row.fulfilmentAddressId,
       // A DATE column comes back as UTC midnight of that calendar day.
       date: row.fulfilmentDate.toISOString().slice(0, 10),
+      slotId: row.adhaSlotId,
     };
   },
 
@@ -56,12 +61,14 @@ export const CartMapper = {
     fulfilmentMethod: CartFulfilment['method'] | null;
     fulfilmentAddressId: string | null;
     fulfilmentDate: Date | null;
+    adhaSlotId: string | null;
   } {
     return {
       fulfilmentMethod: fulfilment?.method ?? null,
       fulfilmentAddressId: fulfilment?.addressId ?? null,
       fulfilmentDate:
         fulfilment === null ? null : new Date(`${fulfilment.date}T00:00:00Z`),
+      adhaSlotId: fulfilment?.slotId ?? null,
     };
   },
 
@@ -76,6 +83,7 @@ export const CartMapper = {
       packaging: CartMapper.toPackaging(line.choice.packaging),
       exclusionItemIds: [...line.choice.exclusionItemIds],
       notes: line.choice.notes,
+      cookDishId: line.choice.cookDishId,
       quantity: line.quantity,
       unitPriceHalalas: line.unitPrice.halalas,
       configurationKey: Cart.configurationKey(line.choice),
@@ -83,6 +91,7 @@ export const CartMapper = {
         ...line.display,
         size: { ...line.display.size },
         exclusions: line.display.exclusions.map((item) => ({ ...item })),
+        cook: line.display.cook === null ? null : { ...line.display.cook },
       },
     };
   },

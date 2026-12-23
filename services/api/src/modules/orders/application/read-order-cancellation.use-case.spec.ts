@@ -14,18 +14,31 @@ it('reads canCancel, the refunds and what is refundable of the order through the
     actorId: null,
     overdue: false,
   };
-  const useCase = new ReadOrderCancellationUseCase({
-    canCancel: (order, actor) =>
-      Promise.resolve(order.status === 'preparing' && actor === 'admin'),
-    refundsOf: (orderId) => Promise.resolve(orderId === 'o1' ? [refund] : []),
-    refundableOf: () =>
-      Promise.resolve({ total: Money.of(900), card: Money.of(500) }),
-  });
+  const adha = {
+    slotId: 'slot-1',
+    slotStart: '07:00',
+    slotEnd: '11:00',
+    cancelUntil: new Date('2027-05-14T04:00:00.000Z'),
+  };
+  const useCase = new ReadOrderCancellationUseCase(
+    {
+      canCancel: (order, actor) =>
+        Promise.resolve(order.status === 'preparing' && actor === 'admin'),
+      refundsOf: (orderId) => Promise.resolve(orderId === 'o1' ? [refund] : []),
+      refundableOf: () =>
+        Promise.resolve({ total: Money.of(900), card: Money.of(500) }),
+    },
+    { execute: () => Promise.resolve(adha) },
+  );
   expect(
-    await useCase.execute({ id: 'o1', status: 'preparing' } as Order, 'admin'),
+    await useCase.execute(
+      { id: 'o1', status: 'preparing', adhaSlotId: 'slot-1' } as Order,
+      'admin',
+    ),
   ).toEqual({
     canCancel: true,
     refunds: [refund],
     refundable: { total: Money.of(900), card: Money.of(500) },
+    adha,
   });
 });

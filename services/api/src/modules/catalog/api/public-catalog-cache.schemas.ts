@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { PRODUCT_FULFILMENTS } from '../domain/product-fulfilments.constants';
+import { PRODUCT_ORDER_TYPES } from '../domain/product-order-types.constants';
 import { PRODUCT_PACKAGINGS } from '../domain/product-packagings.constants';
 import { PRODUCT_STATUSES } from '../domain/product-statuses.constants';
 import type { ProductCardPageResponseDto } from './dto/product-card-page-response.dto';
@@ -9,6 +10,14 @@ const text = z.object({ ar: z.string(), en: z.string() });
 const named = z.object({ id: z.string(), name: text });
 const vendor = z.object({ id: z.string(), name: text.nullable() });
 const packaging = z.enum(PRODUCT_PACKAGINGS);
+const cooking = {
+  orderType: z.enum(PRODUCT_ORDER_TYPES),
+  dishId: z.string().nullable(),
+  dish: named.nullable(),
+  servesPeople: z.number().nullable(),
+  cookReadyDate: z.string().nullable(),
+  readyInMinutes: z.number().nullable(),
+};
 
 /**
  * The public catalog's answers as the cache gives them back (JSON text): each schema
@@ -31,6 +40,7 @@ export const CACHED_PRODUCT_CARD_PAGE = z.object({
       ratingAvg: z.number().nullable().optional(),
       ratingCount: z.number().nullable().optional(),
       pointsToEarn: z.number().nullable().optional(),
+      ...cooking,
     }),
   ),
   nextCursor: z.string().nullable(),
@@ -77,4 +87,16 @@ export const CACHED_PUBLIC_PRODUCT = z.object({
   ratingAvg: z.number().nullable().optional(),
   ratingCount: z.number().nullable().optional(),
   pointsToEarn: z.number().nullable().optional(),
+  ...cooking,
+  cookOptions: z.array(
+    z.object({
+      dishId: z.string(),
+      name: text,
+      servesPeople: z.number(),
+      extraPriceHalalas: z.number(),
+    }),
+  ),
+  cookAvailability: z
+    .object({ earliestDate: z.string(), sameDayCutoff: z.string().nullable() })
+    .nullable(),
 }) satisfies z.ZodType<PublicProductResponseDto>;

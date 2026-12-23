@@ -78,6 +78,9 @@ describe('computeCheckoutDays', () => {
         isAvailable: true,
         reason: null,
         window: WINDOW,
+        label: null,
+        hijriDay: null,
+        slots: null,
       });
     });
   });
@@ -254,6 +257,9 @@ describe('checkoutDayOf', () => {
       isAvailable: true,
       reason: null,
       window: WINDOW,
+      label: null,
+      hijriDay: null,
+      slots: null,
     });
   });
 

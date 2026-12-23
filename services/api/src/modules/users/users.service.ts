@@ -12,6 +12,7 @@ import { mapPrismaError } from '@infra/database/map-prisma-error';
 import { TransactionRunner } from '@infra/database/transaction-runner';
 import type { CustomerAccount } from './customer-account.type';
 import type { CustomerAccountFilter } from './customer-account-filter.type';
+import type { KitchenAccess } from './kitchen-access.type';
 import type { StaffAccess } from './staff-access.type';
 import type { StaffAccount } from './staff-account.type';
 import type { StaffAudience } from '@common/auth/staff-audience.type';
@@ -133,7 +134,12 @@ export class UsersService {
     }
   }
 
-  /** The user's access for a staff audience, or null when none is active. */
+  /**
+   * The user's access for a staff audience, or null when none is active. A kitchen
+   * access's organisation is its kitchen (`kitchen_id`: `organisation_id` keeps its
+   * vendors foreign key, DECISIONS.md KIT-API-1), so the principal, its sessions and the
+   * realtime room `kitchen:{id}` name the kitchen.
+   */
   async findActiveAccess(
     userId: string,
     audience: StaffAudience,
@@ -144,7 +150,12 @@ export class UsersService {
       });
       return row === null
         ? null
-        : { userId, audience, organisationId: row.organisationId };
+        : {
+            userId,
+            audience,
+            organisationId:
+              audience === 'kitchen' ? row.kitchenId : row.organisationId,
+          };
     } catch (error) {
       mapPrismaError(error);
     }
@@ -458,6 +469,108 @@ export class UsersService {
       if (error instanceof AppError) {
         throw error;
       }
+      mapPrismaError(error);
+    }
+  }
+
+  /**
+   * Grants kitchen access for `kitchenId` to an existing user, named `name` (KIT-API-1):
+   * creates the access, or reactivates a deactivated one (also one deactivated before
+   * kitchens existed) and points it at this kitchen. A user works for one kitchen: an
+   * active access here is STAFF_ALREADY_EXISTS, one for another kitchen
+   * KITCHEN_ACCESS_ALREADY_HELD, and nothing changes. Database only, inside the caller's
+   * transaction; each step is one conditional write.
+   */
+  async grantKitchenAccess(
+    userId: string,
+    kitchenId: string,
+    name: string,
+  ): Promise<void> {
+    try {
+      const created = await this.db.client.userAccess.createMany({
+        data: [{ userId, audience: 'kitchen', kitchenId, name }],
+        skipDuplicates: true,
+      });
+      if (created.count === 1) return;
+      const reactivated = await this.db.client.userAccess.updateMany({
+        where: { userId, audience: 'kitchen', deactivatedAt: { not: null } },
+        data: { kitchenId, name, deactivatedAt: null },
+      });
+      if (reactivated.count === 1) return;
+      const active = await this.db.client.userAccess.findFirst({
+        where: { userId, audience: 'kitchen', deactivatedAt: null },
+      });
+      throw new AppError(
+        active?.kitchenId === kitchenId
+          ? ErrorCode.STAFF_ALREADY_EXISTS
+          : ErrorCode.KITCHEN_ACCESS_ALREADY_HELD,
+      );
+    } catch (error) {
+      if (error instanceof AppError) {
+        throw error;
+      }
+      mapPrismaError(error);
+    }
+  }
+
+  /**
+   * Turns the user's access to this kitchen off (signing in and refreshing refuse it) or
+   * back on; false when the user has no access to this kitchen. Database only, inside
+   * the caller's transaction.
+   */
+  async setKitchenAccessActive(
+    userId: string,
+    kitchenId: string,
+    active: boolean,
+    at: Date,
+  ): Promise<boolean> {
+    try {
+      const { count } = await this.db.client.userAccess.updateMany({
+        where: { userId, audience: 'kitchen', kitchenId },
+        data: { deactivatedAt: active ? null : at },
+      });
+      return count === 1;
+    } catch (error) {
+      mapPrismaError(error);
+    }
+  }
+
+  /**
+   * The users of these kitchens, active or not, earliest invited first (deleted
+   * accounts left out).
+   */
+  async kitchenAccessesOf(
+    kitchenIds: readonly string[],
+  ): Promise<KitchenAccess[]> {
+    if (kitchenIds.length === 0) return [];
+    try {
+      const rows = await this.db.client.userAccess.findMany({
+        where: {
+          audience: 'kitchen',
+          kitchenId: { in: [...kitchenIds] },
+          user: { deletedAt: null },
+        },
+        include: { user: { select: { phone: true } } },
+        orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+      });
+      return rows.flatMap((row) =>
+        row.kitchenId === null || row.user.phone === null
+          ? []
+          : [
+              {
+                userId: row.userId,
+                kitchenId: row.kitchenId,
+                name: row.name ?? '',
+                phone: row.user.phone,
+                isActive: row.deactivatedAt === null,
+                lastSignInAt: row.lastSignInAt,
+                // shortcut: a re-invited access keeps the time it was first granted; add an
+                // invited_at column if supervisors must follow the latest invitation.
+                invitedAt: row.createdAt,
+              },
+            ],
+      );
+    } catch (error) {
       mapPrismaError(error);
     }
   }

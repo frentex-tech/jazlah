@@ -94,4 +94,31 @@ export class UpdateFeatureFlagsDto {
   @IsOptional()
   @IsBoolean()
   content?: boolean;
+
+  @ApiPropertyOptional({
+    example: true,
+    description:
+      'Occasion requests (weddings, aqiqah and gatherings): quote, deposit and balance (OCC-API-1, OCC-API-2).',
+  })
+  @IsOptional()
+  @IsBoolean()
+  occasions?: boolean;
+
+  @ApiPropertyOptional({
+    example: true,
+    description:
+      'Cooked orders: partner kitchens, dishes and cooking jobs (KIT-API-1, KIT-API-2).',
+  })
+  @IsOptional()
+  @IsBoolean()
+  kitchens?: boolean;
+
+  @ApiPropertyOptional({
+    example: true,
+    description:
+      'The Eid al-Adha season: sacrifice orders on the Adha days (ADH-API-1).',
+  })
+  @IsOptional()
+  @IsBoolean()
+  adha?: boolean;
 }

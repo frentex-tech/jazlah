@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jazlah/features/catalog/domain/catalog.dart';
+import 'package:jazlah/features/cooking/domain/cooking.dart';
 import 'package:jazlah/features/product/domain/price.dart';
 import 'package:jazlah/features/product/domain/product.dart';
 
@@ -43,6 +44,11 @@ void main() {
       for (final i in (p['incompatiblePairs'] as List).cast<Map<String, dynamic>>())
         (i['cuttingStyleId'] as String, i['packaging'] as String),
     ]),
+    // KIT-API-1 (#126) adds `cookOptions` to the products and `cookDishId` to the selections.
+    cookOptions: [
+      for (final o in ((p['cookOptions'] as List?) ?? const []).cast<Map<String, dynamic>>())
+        CookOption(dishId: o['dishId'] as String, name: name, extraHalalas: o['extraPriceHalalas'] as int),
+    ],
   );
 
   final products = {
@@ -51,7 +57,7 @@ void main() {
   };
   final cases = (fixture['cases'] as List).cast<Map<String, dynamic>>();
 
-  test('the fixture has its 27 cases', () => expect(cases, hasLength(27)));
+  test('the fixture has its 32 cases', () => expect(cases, hasLength(32)));
 
   for (final c in cases) {
     test(c['name'] as String, () {
@@ -64,6 +70,7 @@ void main() {
           packagingId: s['packaging'] as String?,
           exclusionIds: {...(s['exclusionItemIds'] as List).cast<String>()},
           quantity: s['quantity'] as int,
+          cookDishId: s['cookDishId'] as String?,
         ),
       );
       final e = c['expected'] as Map<String, dynamic>;
@@ -77,6 +84,7 @@ void main() {
               PriceKind.size => 'size',
               PriceKind.cut => 'cutting',
               PriceKind.packaging => 'packaging',
+              PriceKind.cook => 'cook',
             },
             'optionId': b.optionId,
             'halalas': b.halalas,

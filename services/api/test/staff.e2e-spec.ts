@@ -684,7 +684,7 @@ describe('Staff and roles (e2e)', () => {
   });
 
   it('refuses every admin endpoint with an area to a role without it', async () => {
-    // `kitchens` guards no route yet, so a role with only it may open none of them.
+    // A role with only `kitchens` opens the kitchens routes (KIT-API-1) and no other area's.
     const role = await addRole(['kitchens']);
     const { user } = await addStaff(role.id);
     const document = JSON.parse(
@@ -696,8 +696,10 @@ describe('Staff and roles (e2e)', () => {
       'post /v1/admin/media/uploads',
       'post /v1/admin/media/{id}/confirm',
     ]);
+    const kitchensArea =
+      /^\/v1\/admin\/(kitchens|dishes|cooking-jobs)(\/|$)|^\/v1\/admin\/products\/\{id\}\/cooking$/;
     const routes = Object.entries(document.paths).flatMap(([path, methods]) =>
-      path.startsWith('/v1/admin/')
+      path.startsWith('/v1/admin/') && !kitchensArea.test(path)
         ? Object.keys(methods).map((method) => `${method} ${path}`)
         : [],
     );

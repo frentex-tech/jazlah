@@ -37,6 +37,22 @@ class _Server extends MockCartRepository {
   };
 }
 
+/// Refuses every add without replace with [code] (409 COOKING_/ADHA_CART_ISOLATED); records each add's replace.
+class _Isolated extends _Server {
+  _Isolated(this.code, this.message);
+
+  final String code;
+  String? message;
+  final replaces = <bool>[];
+
+  @override
+  Future<Cart> add(CartItemInput item, {bool replace = false}) {
+    replaces.add(replace);
+    if (!replace) return Future.error(ApiError(code: code, message: message));
+    return super.add(item, replace: replace);
+  }
+}
+
 /// Signed in with the mock account cart and ops settings, unless [server] is null (a real build: the cart
 /// stays on the device and nothing about fees or minimums is known).
 List<dynamic> _overrides(MockCartRepository? server, {bool guest = false}) {
@@ -253,6 +269,63 @@ void main() {
     expect(c.read(cartCountProvider), 1);
     await _settle(t); // the dialog has closed
     expect(find.bySemanticsLabel('السلة 1'), findsOneWidget);
+  });
+
+  for (final (code, fallback) in [
+    (CartError.cookingIsolated, 'الأطباق المطبوخة لازم تكون في سلة لحالها، فرّغ السلة عشان تكمل'),
+    (CartError.adhaIsolated, 'الأضحية لازم تكون في سلة لحالها، فرّغ السلة عشان تكمل'),
+  ]) {
+    testWidgets('product page: $code shows the server message; confirm resends with replace, cancel does not', (
+      t,
+    ) async {
+      final server = _Isolated(code, '');
+      await t.pumpScreen(const ProductScreen(id: 'p-nukhba-lamb-kebab'), overrides: _overrides(server));
+      await t.pump();
+      await t.pump();
+
+      // An empty server message: the app's own text.
+      await t.tap(find.text('أضف إلى السلة'));
+      await _settle(t);
+      expect(find.text(fallback), findsOneWidget);
+      await t.tap(find.text('إلغاء'));
+      await _settle(t);
+
+      server.message = 'رسالة الخادم';
+      await t.tap(find.text('أضف إلى السلة'));
+      await _settle(t);
+      expect(find.text('رسالة الخادم'), findsOneWidget);
+      await t.tap(find.text('إلغاء'));
+      await _settle(t);
+      expect(server.replaces, [false, false]);
+
+      await t.tap(find.text('أضف إلى السلة'));
+      await _settle(t);
+      await t.tap(find.text('تفريغ السلة والمتابعة'));
+      await t.pump();
+      await t.pump();
+      expect(server.replaces, [false, false, false, true]);
+      expect(find.text('أُضيفت القطعة إلى السلة'), findsOneWidget);
+      await _settle(t);
+    });
+  }
+
+  testWidgets('mocks: a cooked dish on a raw-meat cart asks to empty it, not the store body of «استبدال السلة؟»', (
+    t,
+  ) async {
+    final server = _Server();
+    await server.add(kebab);
+    await t.pumpScreen(const ProductScreen(id: 'p-jazlah-mandi'), overrides: _overrides(server));
+    await t.pump();
+    await t.pump();
+    await t.tap(find.text('أضف إلى السلة'));
+    await _settle(t);
+    expect(find.text('الأطباق المطبوخة لازم تكون في سلة لحالها، فرّغ السلة عشان تكمل'), findsOneWidget);
+    expect(find.textContaining('السلة تجمع متجرًا واحدًا'), findsNothing);
+    await t.tap(find.text('تفريغ السلة والمتابعة'));
+    await t.pump();
+    await t.pump();
+    expect((await server.get()).lines.single.item.productId, 'p-jazlah-mandi');
+    await _settle(t);
   });
 
   testWidgets('cart trash button removes the line', (t) async {

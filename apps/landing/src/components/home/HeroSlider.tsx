@@ -4,9 +4,10 @@ import { Button, IconButton, Link } from "@jazlah/ui";
 import { CaretLeftIcon, CaretRightIcon, PauseIcon, PlayGlyphIcon } from "@jazlah/icons";
 import { Dunes } from "@jazlah/ui/dunes";
 import { formatNumber } from "@jazlah/ui/format";
-import type { Banner, Banners } from "@/catalog";
+import type { Banners } from "@/catalog";
 import { landing } from "@/content/landing";
 import { store } from "@/content/store";
+import { contentLink } from "@/features/shared/contentLink";
 import { url, type Locale } from "@/site";
 import { usePublicList } from "../catalog/usePublicList";
 
@@ -17,16 +18,6 @@ const EDGE = 2;
 const MOVE = 750;
 /** A finger has to travel this far to change the slide. */
 const SWIPE = 48;
-
-function bannerHref(banner: Banner, lang: Locale): string | null {
-  const { kind, id, url: href } = banner.link ?? {};
-  const all = url(lang, "products/");
-  if (kind === "product" && id) return url(lang, `products/${id}/`);
-  if (kind === "category" && id) return all + "?category=" + encodeURIComponent(id);
-  if (kind === "store" && id) return url(lang, `stores/${id}/`);
-  if (kind === "url" && href && /^https:\/\//.test(href)) return href;
-  return null; // no link, or a screen that only the app has
-}
 
 /** Finished 3:1 designs across the whole page; phones have their own 4:3 size. The dashboard's banners replace the built-in ones as soon as there are any. */
 export function HeroSlider({ lang }: { lang: Locale }) {
@@ -49,7 +40,7 @@ export function HeroSlider({ lang }: { lang: Locale }) {
         key: b.id,
         src: (lang === "en" && b.imageEnUrl) || b.imageArUrl,
         phone: undefined,
-        href: bannerHref(b, lang),
+        href: contentLink(lang, b.link)?.href ?? null,
         label: t.slide(formatNumber(i + 1)),
       }))
     : (["stores", "cut", "points"] as const).map((key) => ({

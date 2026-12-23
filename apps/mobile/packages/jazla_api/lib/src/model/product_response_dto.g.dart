@@ -118,6 +118,21 @@ ProductResponseDto _$ProductResponseDtoFromJson(
           )
           .toList(),
     ),
+    orderType: $checkedConvert(
+      'orderType',
+      (v) => $enumDecodeNullable(
+        _$ProductResponseDtoOrderTypeEnumEnumMap,
+        v,
+        unknownValue: ProductResponseDtoOrderTypeEnum.unknownDefaultOpenApi,
+      ),
+    ),
+    dishId: $checkedConvert('dishId', (v) => v as String?),
+    dish: $checkedConvert(
+      'dish',
+      (v) => v == null
+          ? null
+          : ProductDishResponseDto.fromJson(v as Map<String, dynamic>),
+    ),
     minPriceHalalas: $checkedConvert('minPriceHalalas', (v) => v as num?),
     rejectionReason: $checkedConvert('rejectionReason', (v) => v as String?),
     submittedAt: $checkedConvert(
@@ -161,6 +176,9 @@ Map<String, dynamic> _$ProductResponseDtoToJson(
   'cuttings': instance.cuttings.map((e) => e.toJson()).toList(),
   'packagings': instance.packagings.map((e) => e.toJson()).toList(),
   'exclusions': instance.exclusions.map((e) => e.toJson()).toList(),
+  'orderType': ?_$ProductResponseDtoOrderTypeEnumEnumMap[instance.orderType],
+  'dishId': ?instance.dishId,
+  'dish': ?instance.dish?.toJson(),
   'minPriceHalalas': instance.minPriceHalalas,
   'rejectionReason': instance.rejectionReason,
   'submittedAt': instance.submittedAt?.toIso8601String(),
@@ -185,5 +203,13 @@ const _$ProductResponseDtoFulfilmentEnumEnumMap = {
   ProductResponseDtoFulfilmentEnum.pickup: 'pickup',
   ProductResponseDtoFulfilmentEnum.both: 'both',
   ProductResponseDtoFulfilmentEnum.unknownDefaultOpenApi:
+      'unknown_default_open_api',
+};
+
+const _$ProductResponseDtoOrderTypeEnumEnumMap = {
+  ProductResponseDtoOrderTypeEnum.readyMeat: 'ready_meat',
+  ProductResponseDtoOrderTypeEnum.cooked: 'cooked',
+  ProductResponseDtoOrderTypeEnum.adha: 'adha',
+  ProductResponseDtoOrderTypeEnum.unknownDefaultOpenApi:
       'unknown_default_open_api',
 };

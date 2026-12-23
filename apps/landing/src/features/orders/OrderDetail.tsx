@@ -162,7 +162,7 @@ function OrderDetailContent({ lang, id }: { lang: Locale; id: string }) {
                 href={
                   url(lang, "stories/new/") +
                   "?order=" +
-                  encodeURIComponent(order.id)
+                  encodeURIComponent(order.number)
                 }
               >
                 {t.actions.shareStory}

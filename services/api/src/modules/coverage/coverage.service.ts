@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import type { LocalizedText } from '@common/i18n/localized-text.type';
 import type { GeoPoint } from '@infra/database/geo-point.type';
 import { isPointInPolygon } from '@infra/database/is-point-in-polygon';
 import type { ActiveCoverageZone } from './active-coverage-zone.type';
@@ -49,6 +50,16 @@ export class CoverageService {
   /** Whether an active zone covers `point`. */
   async isCovered(point: GeoPoint): Promise<boolean> {
     return (await this.findZone(point)) !== null;
+  }
+
+  /**
+   * The names of the zones with these ids, active or not, from the database (kitchens name
+   * the zones they serve); unknown ids are left out.
+   */
+  zoneNamesOf(
+    ids: readonly string[],
+  ): Promise<ReadonlyMap<string, LocalizedText>> {
+    return this.zones.namesOf(ids);
   }
 
   /** The cities served today: every city an active zone names, distinct, oldest zone first. */

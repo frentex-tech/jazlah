@@ -35,7 +35,9 @@ class MockSearchRepository implements SearchRepository {
     final all = [
       for (final p in MockCatalogRepository.productList)
         // No text: no text filter (only a text with no word left answers an empty page).
-        if ((q.text.trim().isEmpty || matchesSearch(p, q.text)) &&
+        // The cooked dishes stay in their own list (KIT #129).
+        if (p.dish == null &&
+            (q.text.trim().isEmpty || matchesSearch(p, q.text)) &&
             (q.categoryId == null || p.categoryId == q.categoryId) &&
             (q.vendorId == null || p.vendorId == q.vendorId) &&
             // A card without a price never matches a price bound.

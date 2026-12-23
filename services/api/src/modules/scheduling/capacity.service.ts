@@ -7,6 +7,7 @@ import { mapPrismaError } from '@infra/database/map-prisma-error';
 import { TransactionRunner } from '@infra/database/transaction-runner';
 import { ReadExpiredCapacityUseCase } from '@modules/orders';
 import { OperationsSettingsService } from '@modules/settings';
+import { AdhaSlotBookingsService } from './adha-slot-bookings.service';
 import type { CapacityRequest } from './capacity-request.type';
 import type { DayBooking } from './day-booking.type';
 import type { VendorDailyLimits } from './vendor-daily-limits.type';
@@ -22,6 +23,11 @@ import type { VendorDailyLimits } from './vendor-daily-limits.type';
  * the vendor's daily limit (`vendor_capacities`), else the operations settings'
  * default. Call `reserve` and `release` inside the transaction that places or cancels
  * the order (`TransactionRunner.run`).
+ *
+ * An Eid al-Adha order (a request with `adhaSlotId`, #131) never touches the day: its
+ * carcasses are taken from and given back to its slot (`AdhaSlotBookingsService`), so
+ * every caller that reserves or releases (placing, cancelling, expiry, reschedule)
+ * branches here, in one place.
  */
 @Injectable()
 export class CapacityService {
@@ -31,6 +37,7 @@ export class CapacityService {
     @Inject(forwardRef(() => ReadExpiredCapacityUseCase))
     private readonly expiredCapacity: ReadExpiredCapacityUseCase,
     private readonly transactions: TransactionRunner,
+    private readonly slots: AdhaSlotBookingsService,
   ) {}
 
   /** The vendor's bookings from `from` to `to` (both included), by day; days without a row are left out. */
@@ -94,10 +101,13 @@ export class CapacityService {
     return row ?? { ordersPerDay: null, carcassesPerDay: null };
   }
 
-  /** Takes one order and `carcasses` whole carcasses on the day; DAY_FULL when either would pass its limit. */
+  /** Takes one order and `carcasses` whole carcasses on the day (or in its Adha slot); DAY_FULL when either would pass its limit. */
   async reserve(request: CapacityRequest): Promise<void> {
+    const { vendorId, date, carcasses, adhaSlotId } = request;
+    if (adhaSlotId !== undefined && adhaSlotId !== null) {
+      return this.slots.reserve({ slotId: adhaSlotId, vendorId, carcasses });
+    }
     const { defaultCapacity } = await this.settings.current();
-    const { vendorId, date, carcasses } = request;
     await this.query(
       () => this.db.client.$executeRaw`
         INSERT INTO "day_capacities" ("vendor_id", "date", "updated_at")
@@ -125,7 +135,10 @@ export class CapacityService {
 
   /** Gives back what `reserve` took (an order cancelled); never below zero. */
   async release(request: CapacityRequest): Promise<void> {
-    const { vendorId, date, carcasses } = request;
+    const { vendorId, date, carcasses, adhaSlotId } = request;
+    if (adhaSlotId !== undefined && adhaSlotId !== null) {
+      return this.slots.release({ slotId: adhaSlotId, vendorId, carcasses });
+    }
     await this.query(
       () => this.db.client.$executeRaw`
         UPDATE "day_capacities"

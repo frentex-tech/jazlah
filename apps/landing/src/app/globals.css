@@ -304,6 +304,20 @@
 @layer components {
   .modal { width: min(100% - 2rem, 28rem); }
   .modal-sheet { width: 100%; }
+  /* The dashboard's pop-up: its picture on one half, its words on ours. */
+  .popup { @apply overflow-x-hidden overflow-y-auto rounded-banner bg-primary-deep text-white; max-height: 92dvh; }
+  .popup-image { @apply w-full bg-primary-night object-cover; aspect-ratio: var(--jz-aspectRatio-tile); }
+  .popup-body { @apply flex flex-col items-start justify-center p-s24; }
+  @media (width >= 768px) {
+    .popup[data-image="true"] { width: min(100% - 4rem, 54rem); }
+    .popup[data-image="true"][open] { display: grid; grid-template-columns: 1fr 1fr; }
+    .popup-image { height: 100%; min-height: 28rem; }
+    .popup-body { @apply p-s40; }
+  }
+  .charity-band { @apply grid overflow-hidden rounded-banner bg-primary text-white lg:grid-cols-2; }
+  .charity-photo { @apply size-full object-cover; aspect-ratio: var(--jz-aspectRatio-tile); object-position: 60% 100%; }
+  .share-mark { @apply h-s8 flex-1 rounded-control bg-white/25; }
+  .share-mark[data-taken="true"] { @apply bg-gold-bright; }
   .modal::backdrop, .store-drawer::backdrop {
     background: color-mix(in srgb, var(--jz-colors-primary-night) 62%, transparent);
   }
@@ -448,6 +462,7 @@
   /* Centred while they fit; a longer row still starts at its first story. */
   .story-rail { justify-content: safe center; }
   .story-card { @apply relative block overflow-hidden rounded-full border-2 border-gold-bright bg-surface-muted; aspect-ratio: 1; }
+  .story-all { @apply grid place-items-center bg-white text-primary group-hover:bg-primary group-hover:text-white motion-safe:transition-colors motion-safe:duration-base; }
   .story-view { @apply m-auto overflow-hidden rounded-banner bg-primary-night text-white; height: min(92dvh, 46rem); width: auto; max-width: 96vw; aspect-ratio: var(--jz-aspectRatio-story); }
   .story-view::backdrop { background: color-mix(in srgb, var(--jz-colors-primary-night) 88%, transparent); }
   .story-bar { @apply h-hair flex-1 overflow-hidden rounded-pill bg-white/30; }

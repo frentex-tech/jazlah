@@ -17,5 +17,7 @@ export function toPublicProductFilter(
     ...(query.maxPriceHalalas === undefined
       ? {}
       : { maxPrice: Money.of(query.maxPriceHalalas) }),
+    ...(query.orderType === undefined ? {} : { orderType: query.orderType }),
+    ...(query.dishId === undefined ? {} : { dishId: query.dishId }),
   };
 }

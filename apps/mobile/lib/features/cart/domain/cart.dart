@@ -13,6 +13,12 @@ import 'package:jazlah/features/product/domain/product.dart';
 
 abstract final class CartError {
   static const vendorMismatch = 'CART_VENDOR_MISMATCH';
+
+  /// A cooking line meets a non-cooking one (kitchens §5.5); `replaceCart` empties the cart and adds.
+  static const cookingIsolated = 'COOKING_CART_ISOLATED';
+
+  /// An Adha line meets a non-Adha one; checked before [cookingIsolated].
+  static const adhaIsolated = 'ADHA_CART_ISOLATED';
   static const couponNotFound = 'COUPON_NOT_FOUND';
   static const couponExpired = 'COUPON_EXPIRED';
   static const couponMinOrder = 'COUPON_MIN_ORDER';
@@ -37,6 +43,7 @@ class CartItemInput {
     this.exclusionIds = const [],
     this.notes = '',
     this.quantity = 1,
+    this.cookDishId,
   });
 
   factory CartItemInput.fromSelection(String productId, ProductSelection s, {String notes = ''}) => CartItemInput(
@@ -47,6 +54,7 @@ class CartItemInput {
     exclusionIds: s.exclusionIds.toList()..sort(),
     notes: notes.trim(),
     quantity: s.quantity,
+    cookDishId: s.cookDishId,
   );
 
   factory CartItemInput.fromJson(Map<String, dynamic> j) => CartItemInput(
@@ -57,6 +65,7 @@ class CartItemInput {
     exclusionIds: [for (final e in j['exclusionIds'] as List) e as String],
     notes: j['notes'] as String? ?? '',
     quantity: j['quantity'] as int,
+    cookDishId: j['cookDishId'] as String?,
   );
 
   final String productId;
@@ -67,6 +76,9 @@ class CartItemInput {
   final String notes;
   final int quantity;
 
+  /// The «اطبخها لي» dish; null is «بدون طبخ».
+  final String? cookDishId;
+
   Map<String, Object?> toJson() => {
     'productId': productId,
     'sizeId': sizeId,
@@ -75,6 +87,7 @@ class CartItemInput {
     'exclusionIds': exclusionIds,
     'notes': notes,
     'quantity': quantity,
+    'cookDishId': cookDishId,
   };
 
   ProductSelection get selection => ProductSelection(
@@ -83,6 +96,7 @@ class CartItemInput {
     packagingId: packagingId,
     exclusionIds: exclusionIds.toSet(),
     quantity: quantity,
+    cookDishId: cookDishId,
   );
 
   /// Same product and choices: adding or merging it sums the quantities instead of a new line.
@@ -91,6 +105,7 @@ class CartItemInput {
       sizeId == o.sizeId &&
       cutId == o.cutId &&
       packagingId == o.packagingId &&
+      cookDishId == o.cookDishId &&
       setEquals(exclusionIds.toSet(), o.exclusionIds.toSet()) &&
       notes.trim() == o.notes.trim();
 
@@ -102,6 +117,7 @@ class CartItemInput {
     exclusionIds: exclusionIds,
     notes: notes,
     quantity: q.clamp(1, ProductSelection.maxQuantity),
+    cookDishId: cookDishId,
   );
 }
 
@@ -151,6 +167,7 @@ class CartLine {
     this.image,
     this.sizeGrams,
     this.cutName,
+    this.cook,
   });
 
   final String id;
@@ -161,6 +178,9 @@ class CartLine {
   final String? image;
   final int? sizeGrams;
   final LocalizedText? cutName;
+
+  /// The dish's name on a «اطبخها لي» line (the contract's `cook: {id, name}`); null without cooking.
+  final LocalizedText? cook;
 
   /// 0 when not [available].
   final int unitPrice;
@@ -324,6 +344,7 @@ Cart priceCart(
         image: p?.images.firstOrNull,
         sizeGrams: p?.sizes.where((s) => s.id == e.item.sizeId).firstOrNull?.grams,
         cutName: p?.cuts.where((c) => c.id == e.item.cutId).firstOrNull?.name,
+        cook: p?.cookOptions.where((o) => o.dishId == e.item.cookDishId).firstOrNull?.name,
         unitPrice: ok ? priced!.unitPrice : 0,
         lineTotal: ok ? priced!.lineTotal : 0,
         unitPriceSnapshot: e.unitPriceSnapshot,

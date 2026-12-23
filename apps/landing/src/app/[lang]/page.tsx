@@ -12,6 +12,8 @@ import { CuttingSection } from "@/components/home/CuttingSection";
 import { HowItWorks } from "@/components/home/HowItWorks";
 import { Faq } from "@/components/home/Faq";
 import { AppDownload } from "@/components/home/AppDownload";
+import { CharityBanner } from "@/features/charity";
+import { PopupHost } from "@/features/popups";
 import { FeaturedProducts } from "@/components/catalog/FeaturedProducts";
 
 export async function generateMetadata({ params }: LangParams) {
@@ -38,11 +40,13 @@ export default async function HomePage({ params }: LangParams) {
         <FeaturedProducts lang={lang} />
         <CuttingSection lang={lang} />
         <PartnerStores lang={lang} />
+        <CharityBanner lang={lang} />
         <HowItWorks lang={lang} />
         <Faq lang={lang} />
         <AppDownload lang={lang} />
       </main>
       <Footer lang={lang} />
+      <PopupHost lang={lang} />
     </>
   );
 }

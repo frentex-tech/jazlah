@@ -83,6 +83,10 @@ export const AUDIT_FIELD_LABELS: Readonly<Record<string, LocalizedText>> = {
     ar: 'مهلة الشكوى (ساعات)',
     en: 'Complaint window (hours)',
   },
+  cookingAssignLeadMinutes: {
+    ar: 'مهلة إسناد الطبخ (دقائق)',
+    en: 'Cooking assignment lead (minutes)',
+  },
   closedDays: { ar: 'أيام الإغلاق', en: 'Closed days' },
   'support.phone': { ar: 'رقم الدعم', en: 'Support phone' },
   'support.whatsapp': { ar: 'واتساب الدعم', en: 'Support WhatsApp' },
@@ -122,6 +126,17 @@ export const AUDIT_FIELD_LABELS: Readonly<Record<string, LocalizedText>> = {
   refundHalalas: { ar: 'المبلغ المسترد (هللة)', en: 'Refund (halalas)' },
   // Finance
   amountHalalas: { ar: 'المبلغ (هللة)', en: 'Amount (halalas)' },
+  // Eid al-Adha season (adha.season.*)
+  hijriYear: { ar: 'السنة الهجرية', en: 'Hijri year' },
+  bookingOpensAt: { ar: 'بداية الحجز', en: 'Booking opens' },
+  earlyBookingEndsAt: { ar: 'نهاية الحجز المبكر', en: 'Early booking ends' },
+  lastBookingDate: { ar: 'آخر يوم للحجز', en: 'Last booking day' },
+  eidDate: { ar: 'يوم العيد', en: 'Eid day' },
+  cancelUntilHoursBefore: {
+    ar: 'مهلة الإلغاء (ساعات قبل الموعد)',
+    en: 'Cancel until (hours before)',
+  },
+  days: { ar: 'أيام الموسم وفتراتها', en: 'Season days and slots' },
   // Feature flags (settings.features.updated)
   wallet: { ar: 'المحفظة', en: 'Wallet' },
   complaints: { ar: 'الشكاوى والإلغاء', en: 'Complaints & cancellation' },
@@ -134,4 +149,7 @@ export const AUDIT_FIELD_LABELS: Readonly<Record<string, LocalizedText>> = {
   ratings: { ar: 'التقييمات', en: 'Ratings' },
   finance: { ar: 'المالية والأرباح', en: 'Finance and earnings' },
   content: { ar: 'المحتوى', en: 'Content' },
+  occasions: { ar: 'المناسبات', en: 'Occasions' },
+  kitchens: { ar: 'المطابخ والطبخ', en: 'Kitchens & cooking' },
+  adha: { ar: 'الأضحى', en: 'Eid al-Adha' },
 };

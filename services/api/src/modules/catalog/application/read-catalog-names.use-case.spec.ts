@@ -1,6 +1,7 @@
 import { ReadCatalogNamesUseCase } from './read-catalog-names.use-case';
 import {
   CATEGORY,
+  CUT,
   seedCatalog,
   UNKNOWN,
   VENDOR,
@@ -29,5 +30,18 @@ describe('ReadCatalogNamesUseCase', () => {
       [CATEGORY, null],
       [INACTIVE, null],
     ]);
+  });
+
+  it('names cutting styles, an inactive one too', async () => {
+    const kit = buildCatalogUseCases();
+    seedCatalog(kit);
+    kit.lists.seed('cutting_styles', INACTIVE, false);
+    const names = new ReadCatalogNamesUseCase(kit.products, kit.lists);
+
+    expect(
+      (await names.execute('cutting_style', [CUT, INACTIVE, UNKNOWN])).map(
+        (item) => item.id,
+      ),
+    ).toEqual([CUT, INACTIVE]);
   });
 });

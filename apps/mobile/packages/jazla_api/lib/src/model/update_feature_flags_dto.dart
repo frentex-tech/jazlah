@@ -39,6 +39,12 @@ class UpdateFeatureFlagsDto {
      this.finance,
 
      this.content,
+
+     this.occasions,
+
+     this.kitchens,
+
+     this.adha,
   });
 
       /// The customer wallet: balance, history, paying with it (WAL-API-1).
@@ -184,6 +190,45 @@ class UpdateFeatureFlagsDto {
 
 
 
+      /// Occasion requests (weddings, aqiqah and gatherings): quote, deposit and balance (OCC-API-1, OCC-API-2).
+  @JsonKey(
+    
+    name: r'occasions',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final bool? occasions;
+
+
+
+      /// Cooked orders: partner kitchens, dishes and cooking jobs (KIT-API-1, KIT-API-2).
+  @JsonKey(
+    
+    name: r'kitchens',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final bool? kitchens;
+
+
+
+      /// The Eid al-Adha season: sacrifice orders on the Adha days (ADH-API-1).
+  @JsonKey(
+    
+    name: r'adha',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final bool? adha;
+
+
+
 
 
     @override
@@ -198,7 +243,10 @@ class UpdateFeatureFlagsDto {
       other.cancellation == cancellation &&
       other.ratings == ratings &&
       other.finance == finance &&
-      other.content == content;
+      other.content == content &&
+      other.occasions == occasions &&
+      other.kitchens == kitchens &&
+      other.adha == adha;
 
     @override
     int get hashCode =>
@@ -212,7 +260,10 @@ class UpdateFeatureFlagsDto {
         cancellation.hashCode +
         ratings.hashCode +
         finance.hashCode +
-        content.hashCode;
+        content.hashCode +
+        occasions.hashCode +
+        kitchens.hashCode +
+        adha.hashCode;
 
   factory UpdateFeatureFlagsDto.fromJson(Map<String, dynamic> json) => _$UpdateFeatureFlagsDtoFromJson(json);
 

@@ -28,6 +28,8 @@ class CartItemInputDto {
 
      this.exclusionItemIds,
 
+     this.cookDishId,
+
      this.notes,
 
     required  this.quantity,
@@ -99,6 +101,19 @@ class CartItemInputDto {
 
 
 
+      /// The chosen cook option («اطبخها لي», `cookOptions[].dishId`); null or left out: not cooked. OPTION_NOT_IN_PRODUCT when the product does not offer it; FEATURE_DISABLED while kitchens are off. The same choice with and without cooking makes two lines.
+  @JsonKey(
+    
+    name: r'cookDishId',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final String? cookDishId;
+
+
+
       /// A note on the line, up to 200 characters; lines differing only by note stay separate.
   @JsonKey(
     
@@ -136,6 +151,7 @@ class CartItemInputDto {
       other.cuttingStyleId == cuttingStyleId &&
       other.packaging == packaging &&
       other.exclusionItemIds == exclusionItemIds &&
+      other.cookDishId == cookDishId &&
       other.notes == notes &&
       other.quantity == quantity;
 
@@ -146,6 +162,7 @@ class CartItemInputDto {
         (cuttingStyleId == null ? 0 : cuttingStyleId.hashCode) +
         (packaging == null ? 0 : packaging.hashCode) +
         exclusionItemIds.hashCode +
+        (cookDishId == null ? 0 : cookDishId.hashCode) +
         notes.hashCode +
         quantity.hashCode;
 

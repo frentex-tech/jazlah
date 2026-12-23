@@ -66,10 +66,11 @@ class FakeHttp implements HttpClientAdapter {
 Map<String, dynamic> jsonBody(RequestOptions r) =>
     (r.data is String ? jsonDecode(r.data as String) : r.data) as Map<String, dynamic>;
 
+/// The generated client on [http], for a repository tested on its own.
+JazlaApi apiFor(FakeHttp http) => JazlaApi(dio: Dio(BaseOptions(baseUrl: 'http://api.test'))..httpClientAdapter = http);
+
 /// Overrides the generated client with one on [http].
-Override apiOn(FakeHttp http) => apiProvider.overrideWithValue(
-  JazlaApi(dio: Dio(BaseOptions(baseUrl: 'http://api.test'))..httpClientAdapter = http),
-);
+Override apiOn(FakeHttp http) => apiProvider.overrideWithValue(apiFor(http));
 
 Map<String, Object?> ar(String ar, [String? en]) => {'ar': ar, 'en': en ?? ar};
 
@@ -93,8 +94,29 @@ Map<String, Object?> vendorJson(String id, String name) => {
   'city': 'الرياض',
 };
 
+/// openapi: ProductDishResponseDto (`dish` on a cooked product, `cook` on a line: the same `{id, name}`).
+Map<String, Object?> dishJson(String id, String name) => {'id': id, 'name': ar(name)};
+
+/// The KIT (#126 §5.4–§5.5) fields of a card or detail: a ready-meat product unless [dish] is set (a cooked one).
+Map<String, Object?> _kitchenFields(Map<String, Object?>? dish, int? servesPeople, int? readyInMinutes) => {
+  'orderType': dish == null ? 'ready_meat' : 'cooked',
+  'dishId': dish?['id'],
+  'dish': dish,
+  'servesPeople': servesPeople,
+  'cookReadyDate': readyInMinutes == null ? null : '2026-12-24',
+  'readyInMinutes': readyInMinutes,
+};
+
 /// openapi: ProductCardResponseDto.
-Map<String, Object?> cardJson(String id, String name, {String vendorId = 'v1', String vendor = 'ملحمة النخبة'}) => {
+Map<String, Object?> cardJson(
+  String id,
+  String name, {
+  String vendorId = 'v1',
+  String vendor = 'ملحمة النخبة',
+  Map<String, Object?>? dish,
+  int? servesPeople,
+  int? readyInMinutes,
+}) => {
   'id': id,
   'vendor': {'id': vendorId, 'name': ar(vendor)},
   'name': ar(name),
@@ -105,6 +127,7 @@ Map<String, Object?> cardJson(String id, String name, {String vendorId = 'v1', S
   'minPriceHalalas': 6500,
   'coverUrl': null,
   'createdAt': '2026-11-01T06:00:00.000Z',
+  ..._kitchenFields(dish, servesPeople, readyInMinutes),
 };
 
 /// openapi: PublicProductResponseDto.
@@ -115,6 +138,11 @@ Map<String, Object?> productJson(
   List<Map<String, Object?>> incompatiblePairs = const [],
   bool isAvailable = true,
   String vendorId = 'v1',
+  List<Map<String, Object?>> cookOptions = const [],
+  Map<String, Object?>? cookAvailability,
+  Map<String, Object?>? dish,
+  int? servesPeople,
+  int? readyInMinutes,
 }) => {
   'id': id,
   'vendor': {'id': vendorId, 'name': ar(vendorId == 'v1' ? 'ملحمة النخبة' : 'ملحمة الفلاح')},
@@ -134,6 +162,9 @@ Map<String, Object?> productJson(
   'exclusions': <Object>[],
   'incompatiblePairs': incompatiblePairs,
   'minPriceHalalas': 145000,
+  ..._kitchenFields(dish, servesPeople, readyInMinutes),
+  'cookOptions': cookOptions,
+  'cookAvailability': cookAvailability,
 };
 
 // ---- Sprint 3 contract bodies (openapi: CartResponseDto, OrderResponseDto, …) ----
@@ -146,6 +177,7 @@ Map<String, Object?> cartLineJson(
   int quantity = 1,
   int unitPrice = 8900,
   bool isAvailable = true,
+  Map<String, Object?>? cook,
 }) => {
   'id': id,
   'productId': productId,
@@ -160,6 +192,8 @@ Map<String, Object?> cartLineJson(
   'unitPriceHalalas': unitPrice,
   'totalHalalas': unitPrice * quantity,
   'isAvailable': isAvailable,
+  'cook': cook,
+  'orderType': cook == null ? 'ready_meat' : 'cooked',
 };
 
 /// openapi: CartResponseDto. The totals are the server's, given as is.
@@ -177,6 +211,7 @@ Map<String, Object?> cartJson({
   final remaining = minOrderRemaining ?? (minOrder - subtotal).clamp(0, minOrder);
   final total = subtotal - discount + deliveryFee;
   return {
+    'orderType': lines.isEmpty ? null : lines.first['orderType'],
     'vendor': lines.isEmpty ? null : {'id': 'v1', 'name': ar('ملحمة النخبة')},
     'lines': lines,
     'coupon': coupon == null ? null : {'code': coupon, 'discountHalalas': discount},
@@ -217,6 +252,9 @@ Map<String, Object?> dayJson(String date, {String? reason}) => {
   'isAvailable': reason == null,
   'reason': reason,
   'window': {'start': '16:00', 'end': '22:00'},
+  'label': null,
+  'hijriDay': null,
+  'slots': null,
 };
 
 /// openapi: ClientSettingsResponseDto.
@@ -240,6 +278,9 @@ Map<String, Object?> clientSettingsJson({bool paused = false}) => {
     'ratings': false,
     'finance': false,
     'content': false,
+    'occasions': false,
+    'kitchens': false,
+    'adha': false,
   },
   'support': {'whatsapp': null, 'phone': null},
 };
@@ -269,6 +310,7 @@ Map<String, Object?> orderJson(
   String? paymentId,
   int walletRestored = 0,
   List<Map<String, Object?>> history = const [],
+  Map<String, Object?>? cook,
 }) => {
   'id': id,
   'number': 'JZ-261110-0007',
@@ -297,6 +339,7 @@ Map<String, Object?> orderJson(
       'cutting': null,
       'packaging': 'trays',
       'exclusions': <Object>[],
+      'cook': cook,
       'notes': null,
       'quantity': 3,
       'unitPriceHalalas': 3600,
@@ -345,6 +388,7 @@ Map<String, Object?> orderJson(
   'refundableCardHalalas': 0,
   'internalNote': null,
   'timeline': <Object>[],
+  'adha': null,
 };
 
 /// openapi: PaymentResponseDto with a redirect next action.
