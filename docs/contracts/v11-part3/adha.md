@@ -12,7 +12,7 @@ Conventions are those of `docs/frontend/conventions.md` and `docs/frontend/error
 
 | Today (develop) | This contract |
 |---|---|
-| `OrderType` already has `adha`. Products carry no order type, so every cart is `ready_meat`. | `products.order_type` (`ready_meat` or `adha`). Cart and order types come from the lines. |
+| `OrderType` already has `adha`. Products carry no order type, so every cart is `ready_meat`. | `products.order_type` (`ready_meat`, `cooked` or `adha`) comes **from #126** (KIT-API-1, migration `20261223000100`), as do the cart and order types computed from the lines (`order-types-of.ts`). #131 depends on #126 and uses its `adha` value. |
 | Scheduling gives a day with one window. Capacity is counted per vendor per day (`day_capacities`). | Season days with **slots**. Capacity is counted per vendor per slot, in carcasses (`adha_slot_bookings`), separately from ordinary days. |
 | COD is never offered for `adha` (`cod.allowedOrderTypes` default). | The rule becomes absolute: `adha` cannot be added to `cod.allowedOrderTypes`. |
 | Customer cancel depends only on status (`pending_payment`, `new` or `confirmed`). | Adha orders also need `now ≤ cancelUntil` (`cancelUntilHoursBefore`). |
@@ -282,12 +282,12 @@ This is the day picker of the product page, before anything is in the cart.
 
 ### 4.1 Products
 
-- Product create and edit (vendor and admin) take an optional `orderType`: `ready_meat` (the default) or `adha`.
-- Every product response (vendor, admin, public) gains `orderType`. This is additive. An Adha product needs at least one cutting option. `fulfilment` stays as it is.
+- **From #126:** product create and edit (vendor and admin) take an optional `orderType`: `ready_meat` (the default), `cooked` or `adha`, and every product response (vendor, admin, public) gains `orderType` (additive). The column, its DTOs and the line-based cart and order types are #126's; the kitchens contract owns their shape.
+- **Added by #131:** `orderType: "adha"` while the `adha` flag is off is `FEATURE_DISABLED` (§1), an Adha product needs at least one cutting option, and the visibility rules of §1 and §2.3. `fulfilment` stays as it is.
 
 ### 4.2 Cart isolation: `ADHA_CART_ISOLATED` (409)
 
-`POST /v1/customer/cart/items` refuses an Adha product into a cart that has regular lines, and a regular product into a cart that has Adha lines:
+`POST /v1/customer/cart/items` refuses an Adha product into a cart that has non-Adha lines (`ready_meat` or `cooked`), and a non-Adha product into a cart that has Adha lines. An Adha product with a cook option is still an Adha line:
 
 ```json
 {
@@ -305,7 +305,7 @@ The EN message is "An Adha order needs its own cart. Empty your cart to continue
 - **Continue:** resend the same `POST /v1/customer/cart/items` with `"replaceCart": true`. No new endpoint. **This extends `replaceCart`:** today it empties the cart only when the store differs. From #131 it also empties the cart, and clears the fulfilment, when the order types differ (same store or not), then adds the line, in one transaction. `DELETE /v1/customer/cart` then add also works, in two requests.
 - **Merge:** the guest merge (`POST /v1/customer/cart/merge`) never refuses (as today). An order-type difference is treated like a different store: the guest cart replaces the account cart, and the answer says `replacedPreviousCart: true`.
 
-The cart response gains `orderType` (`ready_meat`, `adha`, or `null` when empty), and each line gains `orderType`. Both are additive.
+The cart and line `orderType` fields come from #126. With this rule, a cart holding an Adha line is always `adha`.
 
 ### 4.3 Days and slots for an Adha cart
 
@@ -579,7 +579,6 @@ Cancelled in time with `refundTo: card`: 164500 goes to the card, and the 3000 p
 
 | Change | Detail |
 |---|---|
-| `products.order_type` | `order_type` enum, NOT NULL, default `ready_meat`. Check `products_order_type_check`: `ready_meat` or `adha` only. Index `(order_type, status)`. Backfill: every existing product gets `ready_meat` (the default). |
 | `adha_seasons` | One row (singleton, unique `singleton = true`). Columns: `id`, `hijri_year` int (1440 to 1600), `is_active` bool default false, `booking_opens_at` timestamptz, `early_booking_ends_at` timestamptz null, `last_booking_date` date, `eid_date` date, `cancel_until_hours_before` int default 48 (check 0 to 168), `updated_at`, `updated_by` uuid → users. Checks mirror the DTO (`early_booking_ends_at >= booking_opens_at`). No row is created: GET answers `NOT_FOUND` until the first PUT. |
 | `adha_days` | `id`, `season_id` → `adha_seasons` (cascade), `date` date (unique per season), `methods` product_fulfilment, `cooking_allowed` bool, `allowed_cut_ids` uuid[] (validated in code: cutting styles are a catalog list). |
 | `adha_slots` | `id`, `day_id` → `adha_days`, `start_minute`, `end_minute` int (0 to 1440, end > start), `capacity` int (1 to 10000). Unique `(day_id, start_minute)`. Delete is RESTRICT while bookings exist. |
@@ -587,7 +586,7 @@ Cancelled in time with `refundTo: card`: 164500 goes to the card, and the 3000 p
 | `carts.adha_slot_id`, `orders.adha_slot_id` | uuid null → `adha_slots` (RESTRICT). Set only for Adha carts and orders. Orders keep `fulfilment_date` and `window_start`/`window_end` = the slot. |
 | `operations_settings.cod_allowed_order_types` | Remove `adha` if present (data fix only). |
 
-No other table changes. The `adha` flag needs no migration: a missing JSON key means off.
+Adha tables only. `products.order_type` is not here: it is in #126's migration `20261223000100`. The `adha` flag needs no migration: a missing JSON key means off.
 
 ## 8. Settings keys, notifications, jobs
 
@@ -605,8 +604,8 @@ No other table changes. The `adha` flag needs no migration: a missing JSON key m
 
 | Endpoint the 1.0 app calls | What it sees |
 |---|---|
-| `GET /v1/public/products`, `/products/{id}`, the store pages | The same products: no Adha product exists or shows while the flag is off. Product objects gain `orderType: "ready_meat"`, an additive field that 1.0 ignores. |
-| `GET/POST/PATCH /v1/customer/cart…` | The same answers. `orderType` and `fulfilment.slot` are additive (`"ready_meat"` and `null`). `ADHA_CART_ISOLATED` can never fire, because there are no Adha products. |
+| `GET /v1/public/products`, `/products/{id}`, the store pages | The same products: no Adha product exists or shows while the flag is off. Product objects carry `orderType` from #126 (additive, 1.0 ignores it). |
+| `GET/POST/PATCH /v1/customer/cart…` | The same answers. `fulfilment.slot` is an additive `null` (and `orderType` is #126's additive field). `ADHA_CART_ISOLATED` can never fire, because there are no Adha products. |
 | `GET /v1/customer/checkout/days` | The same days. `label`, `hijriDay` and `slots` are `null` additive fields. No new `reason` value can appear, because those values are Adha-only. |
 | `GET /v1/customer/checkout/payment-methods`, `POST /v1/customer/orders` | Unchanged. |
 | `GET /v1/customer/orders…` | `adha: null` is additive. `orderType` values are unchanged, and `adha` has existed since 1.0. |
