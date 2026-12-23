@@ -17,4 +17,7 @@ export const NOTIFICATION_KINDS = [
   'rating_request',
   'courier_assigned',
   'delivery_rescheduled',
+  'occasion_quoted',
+  'occasion_rejected',
+  'occasion_expired',
 ] as const;

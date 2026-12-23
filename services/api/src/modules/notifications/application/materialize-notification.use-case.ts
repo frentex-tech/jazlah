@@ -37,14 +37,19 @@ export class MaterializeNotificationUseCase {
         .object({
           userId: z.uuid(),
           kind: z.enum(NOTIFICATION_KINDS),
-          // The values a template's `{key}` names (courier_assigned, delivery_rescheduled).
+          // The values a template's `{key}` names (courier_assigned, delivery_rescheduled, the occasion kinds).
           courierName: z.string().max(100).optional(),
           date: z.iso.date().optional(),
+          number: z.string().max(20).optional(),
+          expiresAt: z.iso.datetime().optional(),
+          // Producers cap reasons in code points (500 emoji are 1000 UTF-16 units): never drop one.
+          reason: z.string().max(2000).optional(),
         })
         .and(
           z.union([
             z.object({ orderId: z.uuid() }),
             z.object({ charitySacrificeId: z.uuid() }),
+            z.object({ occasionRequestId: z.uuid() }),
           ]),
         )
         .safeParse(event.payload);
@@ -56,17 +61,25 @@ export class MaterializeNotificationUseCase {
         await this.outbox.complete(eventId);
         return;
       }
-      const { userId, kind, courierName, date } = parsed.data;
+      const { userId, kind, courierName, date, number, expiresAt, reason } =
+        parsed.data;
       const params = (language: 'ar' | 'en') => ({
         ...(courierName === undefined ? {} : { courierName }),
         ...(date === undefined
           ? {}
           : { date: RiyadhCalendar.longDayOf(date, language) }),
+        ...(number === undefined ? {} : { number }),
+        ...(reason === undefined ? {} : { reason }),
+        ...(expiresAt === undefined
+          ? {}
+          : { expiresAt: riyadhMoment(new Date(expiresAt), language) }),
       });
       const target: NotificationTarget =
         'orderId' in parsed.data
           ? { route: 'order', id: parsed.data.orderId }
-          : { route: 'charity', id: parsed.data.charitySacrificeId };
+          : 'charitySacrificeId' in parsed.data
+            ? { route: 'charity', id: parsed.data.charitySacrificeId }
+            : { route: 'occasion', id: parsed.data.occasionRequestId };
       const user = await this.users.lockForWrite(userId);
       if ((await this.outbox.find(eventId))?.processedAt != null) return;
       if (user !== null && user.disabledAt === null) {
@@ -83,4 +96,10 @@ export class MaterializeNotificationUseCase {
       await this.outbox.complete(eventId);
     });
   }
+}
+
+/** `الأربعاء 6 يناير 14:00`: the Riyadh day and time a quote runs out. */
+function riyadhMoment(at: Date, language: 'ar' | 'en'): string {
+  const day = RiyadhCalendar.longDayOf(RiyadhCalendar.dateOf(at), language);
+  return `${day} ${RiyadhCalendar.timeOfDayOf(at)}`;
 }

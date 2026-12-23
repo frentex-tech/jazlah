@@ -1,0 +1,1377 @@
+import { randomUUID } from 'node:crypto';
+import type { INestApplication } from '@nestjs/common';
+import request from 'supertest';
+import type { App } from 'supertest/types';
+import { CLOCK } from '@common/time/clock.port';
+import { RiyadhCalendar } from '@common/time/riyadh-calendar';
+import { PrismaService } from '@infra/database/prisma.service';
+import { SMS_PORTS } from '@integrations/sms';
+import { FakeSmsProvider } from '@integrations/sms/testing';
+import { STORAGE_PORT } from '@integrations/storage';
+import { FakeStorageProvider } from '@integrations/storage/testing';
+import { ExpireOccasionQuotesUseCase } from '@modules/occasions/application/expire-occasion-quotes.use-case';
+import { CreatePlatformVendorUseCase } from '@modules/vendors';
+import { CatalogJourney, type CatalogOptions } from './support/catalog-journey';
+import { createHttpApp } from './support/create-http-app';
+import { TestClock } from './support/test-clock';
+import { VendorJourney, type TestUser } from './support/vendor-journey';
+
+type Detail = {
+  id: string;
+  number: string;
+  status: string;
+  reviewReason: string | null;
+  changeRequestNote: string | null;
+  estimateHalalas: number;
+  quotedHalalas: number | null;
+  totalHalalas: number;
+  vatHalalas: number;
+  depositPct: number | null;
+  depositHalalas: number | null;
+  balanceHalalas: number | null;
+  quoteExpiresAt: string | null;
+  quote: {
+    carcassUnitHalalas: number | null;
+    servicesHalalas: number;
+    deliveryHalalas: number;
+    expiresAt: string;
+  } | null;
+  lines: { unitPriceHalalas: number; estimateUnitPriceHalalas: number }[];
+  allowedActions: string[];
+  paymentMethods?: string[];
+  refundOnCancelHalalas?: number | null;
+  cancelledBy: string | null;
+  cancelReason: string | null;
+  timeline: { kind: string }[];
+};
+type Availability = {
+  covered: boolean;
+  earliestDate: string | null;
+  days: { date: string; status: string; remaining: number }[];
+  arrivalWindows: { start: string; end: string }[];
+  pickupPoint: { name: { ar: string; en: string } } | null;
+};
+
+const ZONE = {
+  type: 'Polygon',
+  coordinates: [
+    [
+      [60, 25],
+      [60.2, 25],
+      [60.2, 25.2],
+      [60, 25.2],
+      [60, 25],
+    ],
+  ],
+};
+const INSIDE = { latitude: 25.1, longitude: 60.1 };
+const OUTSIDE = { latitude: 25.1, longitude: 61.1 };
+const WINDOWS = [
+  { start: '08:00', end: '10:00' },
+  { start: '12:00', end: '14:00' },
+  { start: '17:00', end: '19:00' },
+];
+const HORIZON_DAYS = 30;
+const LEAD_DAYS = 3;
+
+/**
+ * Occasion requests end to end (OCC-API-1, contract docs/contracts/v11-part3/occasions.md):
+ * types, products, availability, the estimate (Ex A to the halala), auto and admin
+ * quotes (Ex B), accept, change, cancel, reject, the expiry on read and by the job, the
+ * admin queue and settings. Writes the `occasions` flag and the operations and occasion
+ * settings singletons (restored afterwards), so it runs in the serial phase; it deletes
+ * its requests, outbox facts, audit rows and day bookings.
+ */
+describe('Occasions (e2e)', () => {
+  const clock = new TestClock();
+  let app: INestApplication<App>;
+  let prisma: PrismaService;
+  let vendors: VendorJourney;
+  let catalog: CatalogJourney;
+  let options: CatalogOptions;
+  let admin: TestUser;
+  let customer: TestUser;
+  let other: TestUser;
+  let productA: string;
+  let sizeA: string;
+  let productB: string;
+  let sizeB: string;
+  let aqiqahId: string;
+  let addressId: string;
+  let uncoveredAddressId: string;
+  let otherAddressId: string;
+  let zoneId: string;
+  let today: string;
+  let earliest: string;
+  let fullDay: string;
+  let closedDay: string;
+  let eventDay: string;
+  let savedOperations: Awaited<
+    ReturnType<PrismaService['operationsSettings']['findUniqueOrThrow']>
+  >;
+  let savedOccasionSettings: Awaited<
+    ReturnType<PrismaService['occasionSettings']['findUniqueOrThrow']>
+  >;
+  let savedBooking: { date: Date; carcasses: number } | null = null;
+  const staffRoleIds: string[] = [];
+
+  const http = () => request(app.getHttpServer());
+  const as = (user: TestUser) => `Bearer ${user.accessToken}`;
+  const setFlag = (on: boolean) => prisma.$executeRaw`
+    UPDATE "operations_settings"
+    SET "features" = "features" || jsonb_build_object('occasions'::text, ${on}::boolean)
+    WHERE "singleton"`;
+
+  const settingsBody = (overrides: Record<string, unknown> = {}) => ({
+    depositPct: 30,
+    reviewThresholdCarcasses: 5,
+    reviewThresholdHalalas: 1_000_000,
+    balanceDueDaysBefore: 1,
+    quoteValidityHours: 48,
+    carcassesPerDay: 20,
+    arrivalWindows: WINDOWS,
+    productIds: [productA, productB],
+    ...overrides,
+  });
+
+  /** Ex A: 2 × Naemi medium, fridge cut, vacuum, delivered. */
+  const exA = (overrides: Record<string, unknown> = {}) => ({
+    typeId: aqiqahId,
+    hostName: 'أبو خالد',
+    guestCount: 60,
+    eventDate: eventDay,
+    window: { start: '12:00', end: '14:00' },
+    fulfilment: 'delivery',
+    addressId,
+    locationNote: 'استراحة الياسمين، البوابة الشرقية',
+    lines: [
+      {
+        productId: productA,
+        sizeId: sizeA,
+        quantity: 2,
+        cuttingStyleId: options.cuttingStyleId,
+        packaging: 'vacuum',
+        exclusionItemIds: [],
+        cookDishId: null,
+      },
+    ],
+    ...overrides,
+  });
+  /** Ex B: 8 × Harri large, the defaults for cut and packaging. */
+  const exB = (overrides: Record<string, unknown> = {}) =>
+    exA({
+      hostName: 'خالد العتيبي',
+      guestCount: 300,
+      window: { start: '17:00', end: '19:00' },
+      locationNote: null,
+      lines: [{ productId: productB, sizeId: sizeB, quantity: 8 }],
+      ...overrides,
+    });
+
+  const create = (
+    body: object,
+    key: string = randomUUID(),
+    user: TestUser = customer,
+  ) =>
+    http()
+      .post('/v1/customer/occasions')
+      .set('Authorization', as(user))
+      .set('Idempotency-Key', key)
+      .send(body);
+  const created = async (body: object = exA({ notes: null })) =>
+    (await create(body).expect(201)).body as Detail;
+  const customerGet = async (id: string, user: TestUser = customer) =>
+    (
+      await http()
+        .get(`/v1/customer/occasions/${id}`)
+        .set('Authorization', as(user))
+        .expect(200)
+    ).body as Detail;
+  const adminGet = async (id: string) =>
+    (
+      await http()
+        .get(`/v1/admin/occasions/${id}`)
+        .set('Authorization', as(admin))
+        .expect(200)
+    ).body as Detail;
+  const accept = (id: string, user: TestUser = customer) =>
+    http()
+      .post(`/v1/customer/occasions/${id}/accept-quote`)
+      .set('Authorization', as(user));
+  const cancel = (
+    id: string,
+    key: string = randomUUID(),
+    body: object = { reason: 'تغيّر موعد المناسبة' },
+  ) =>
+    http()
+      .post(`/v1/customer/occasions/${id}/cancel`)
+      .set('Authorization', as(customer))
+      .set('Idempotency-Key', key)
+      .send(body);
+  const quote = (id: string, body: object = EX_B_QUOTE) =>
+    http()
+      .post(`/v1/admin/occasions/${id}/quote`)
+      .set('Authorization', as(admin))
+      .send(body);
+  const EX_B_QUOTE = {
+    carcassUnitHalalas: 118_000,
+    servicesHalalas: 49_567,
+    deliveryHalalas: 5_000,
+    note: 'شامل الذبح والتقطيع',
+  };
+  const notices = (requestId: string, kind: string) =>
+    prisma.outboxEvent.count({
+      where: {
+        topic: 'notifications.transactional',
+        AND: [
+          { payload: { path: ['occasionRequestId'], equals: requestId } },
+          { payload: { path: ['kind'], equals: kind } },
+        ],
+      },
+    });
+  const expireInDb = (id: string) =>
+    prisma.occasionRequest.update({
+      where: { id },
+      data: { quoteExpiresAt: new Date(clock.now().getTime() - 1_000) },
+    });
+
+  async function platformProduct(
+    overrides: Record<string, unknown>,
+  ): Promise<{ productId: string; sizeId: string }> {
+    const image = await catalog.image(admin, 'admin');
+    const res = await http()
+      .post('/v1/admin/products')
+      .set('Authorization', as(admin))
+      .send(catalog.body(options, [image], overrides))
+      .expect(201);
+    const productId = (res.body as { id: string }).id;
+    catalog.rememberProduct(productId);
+    await http()
+      .post(`/v1/admin/products/${productId}/publish`)
+      .set('Authorization', as(admin))
+      .expect(200);
+    const product = await http()
+      .get(`/v1/public/products/${productId}`)
+      .expect(200);
+    const sizeId = (product.body as { sizes: { id: string }[] }).sizes[0]?.id;
+    if (sizeId === undefined) throw new Error('Missing size');
+    return { productId, sizeId };
+  }
+
+  async function address(
+    user: TestUser,
+    location: { latitude: number; longitude: number },
+  ): Promise<string> {
+    const res = await http()
+      .post('/v1/customer/addresses')
+      .set('Authorization', as(user))
+      .send({ label: 'البيت', location, city: 'الرياض' })
+      .expect(201);
+    return (res.body as { id: string }).id;
+  }
+
+  /** A signed-in admin whose role has only `areas`. */
+  async function staffWith(areas: string[]): Promise<TestUser> {
+    const role = await prisma.staffRole.create({
+      data: {
+        nameAr: `دور مناسبات ${randomUUID()}`,
+        nameEn: 'Occasions test role',
+        permissions: areas,
+      },
+    });
+    staffRoleIds.push(role.id);
+    const phone = vendors.phone('occasions-staff');
+    const user = await vendors.signIn(phone, 'customer');
+    await prisma.userAccess.create({
+      data: { userId: user.userId, audience: 'admin' },
+    });
+    await prisma.staffMember.create({
+      data: { userId: user.userId, name: 'موظف المناسبات', roleId: role.id },
+    });
+    return vendors.signIn(phone, 'admin');
+  }
+
+  beforeAll(async () => {
+    const sms = new FakeSmsProvider();
+    const storage = new FakeStorageProvider();
+    app = await createHttpApp({
+      overrides: [
+        { provide: CLOCK, useValue: clock },
+        { provide: SMS_PORTS, useValue: [sms] },
+        { provide: STORAGE_PORT, useValue: storage },
+      ],
+    });
+    prisma = app.get(PrismaService);
+    // No Riyadh midnight while the suite runs, so its days stay the same.
+    clock.keepClearOfDayChanges(2);
+    vendors = new VendorJourney(app, sms, storage);
+    catalog = new CatalogJourney(app, vendors);
+    admin = await vendors.admin();
+    options = await catalog.options(admin);
+    await app.get(CreatePlatformVendorUseCase, { strict: false }).execute();
+    ({ productId: productA, sizeId: sizeA } = await platformProduct({
+      name: { ar: 'خروف نعيمي', en: 'Naemi lamb' },
+      sizes: [
+        {
+          approxWeightGrams: 18_000,
+          priceHalalas: 140_000,
+          tag: { ar: 'وسط', en: 'Medium' },
+        },
+      ],
+      cuttings: [
+        { cuttingStyleId: options.cuttingStyleId, extraPriceHalalas: 5_000 },
+      ],
+      packagings: [{ packaging: 'vacuum', extraPriceHalalas: 5_000 }],
+    }));
+    ({ productId: productB, sizeId: sizeB } = await platformProduct({
+      name: { ar: 'حري', en: 'Harri' },
+      sizes: [
+        {
+          approxWeightGrams: 25_000,
+          priceHalalas: 135_000,
+          tag: { ar: 'كبير', en: 'Large' },
+        },
+      ],
+      cuttings: [
+        { cuttingStyleId: options.cuttingStyleId, extraPriceHalalas: 3_000 },
+      ],
+      packagings: [],
+    }));
+    const zone = await http()
+      .post('/v1/admin/coverage-zones')
+      .set('Authorization', as(admin))
+      .send({
+        name: { ar: 'منطقة المناسبات', en: 'Occasions test zone' },
+        city: 'الرياض',
+        polygon: ZONE,
+      })
+      .expect(201);
+    zoneId = (zone.body as { id: string }).id;
+
+    savedOperations = await prisma.operationsSettings.findUniqueOrThrow({
+      where: { singleton: true },
+    });
+    savedOccasionSettings = await prisma.occasionSettings.findUniqueOrThrow({
+      where: { singleton: true },
+    });
+    today = RiyadhCalendar.dateOf(clock.now());
+    earliest = RiyadhCalendar.addDays(today, LEAD_DAYS);
+    fullDay = RiyadhCalendar.addDays(earliest, 1);
+    closedDay = RiyadhCalendar.addDays(earliest, 2);
+    eventDay = RiyadhCalendar.addDays(earliest, 4);
+    const cutoffs = savedOperations.cutoffs as Record<string, unknown>;
+    await prisma.operationsSettings.update({
+      where: { singleton: true },
+      data: {
+        deliveryFeeHalalas: 2_500,
+        bookingHorizonDays: HORIZON_DAYS,
+        isPaused: false,
+        cutoffs: { ...cutoffs, occasion: { time: null, leadDays: LEAD_DAYS } },
+        closedDays: [
+          {
+            date: closedDay,
+            scope: 'both',
+            reasonAr: 'إجازة',
+            reasonEn: 'Holiday',
+          },
+        ],
+      },
+    });
+    await setFlag(true);
+    const day = new Date(`${fullDay}T00:00:00.000Z`);
+    savedBooking = await prisma.occasionDayBooking.findUnique({
+      where: { date: day },
+    });
+    await prisma.occasionDayBooking.upsert({
+      where: { date: day },
+      create: { date: day, carcasses: 20 },
+      update: { carcasses: 20 },
+    });
+    aqiqahId = (
+      await prisma.occasionType.findUniqueOrThrow({
+        where: { code: 'aqiqah' },
+      })
+    ).id;
+    await http()
+      .put('/v1/admin/occasions/settings')
+      .set('Authorization', as(admin))
+      .send(settingsBody())
+      .expect(200);
+
+    customer = await vendors.customer('occasions');
+    other = await vendors.customer('occasions-other');
+    await http()
+      .patch('/v1/customer/profile')
+      .set('Authorization', as(customer))
+      .send({ fullName: 'أبو خالد' })
+      .expect(200);
+    addressId = await address(customer, INSIDE);
+    uncoveredAddressId = await address(customer, OUTSIDE);
+    otherAddressId = await address(other, INSIDE);
+  });
+
+  afterAll(async () => {
+    if (app === undefined) return;
+    try {
+      const userIds = [customer?.userId, other?.userId].filter(
+        (id): id is string => id !== undefined,
+      );
+      const requests = await prisma.occasionRequest.findMany({
+        where: { userId: { in: userIds } },
+        select: { id: true },
+      });
+      const requestIds = requests.map(({ id }) => id);
+      // Facts the notifications worker would turn into inbox items; none runs here.
+      for (const userId of userIds)
+        await prisma.outboxEvent.deleteMany({
+          where: {
+            topic: 'notifications.transactional',
+            payload: { path: ['userId'], equals: userId },
+          },
+        });
+      await prisma.auditLog.deleteMany({
+        where: { entityId: { in: [...requestIds, zoneId] } },
+      });
+      await prisma.auditLog.deleteMany({
+        where: { action: { startsWith: 'occasions.' }, actorId: admin.userId },
+      });
+      await prisma.idempotencyKey.deleteMany({
+        where: {
+          operation: { in: ['occasion-request', 'occasion-cancel'] },
+          OR: userIds.map((id) => ({ key: { startsWith: `${id}:` } })),
+        },
+      });
+      await prisma.occasionRequest.deleteMany({
+        where: { id: { in: requestIds } },
+      });
+      const day = new Date(`${fullDay}T00:00:00.000Z`);
+      if (savedBooking === null)
+        await prisma.occasionDayBooking.deleteMany({ where: { date: day } });
+      else
+        await prisma.occasionDayBooking.update({
+          where: { date: day },
+          data: { carcasses: savedBooking.carcasses },
+        });
+      const saved = savedOccasionSettings;
+      await prisma.occasionSettings.update({
+        where: { singleton: true },
+        data: {
+          depositPct: saved.depositPct,
+          reviewThresholdCarcasses: saved.reviewThresholdCarcasses,
+          reviewThresholdHalalas: saved.reviewThresholdHalalas,
+          balanceDueDaysBefore: saved.balanceDueDaysBefore,
+          quoteValidityHours: saved.quoteValidityHours,
+          carcassesPerDay: saved.carcassesPerDay,
+          arrivalWindows: saved.arrivalWindows ?? [],
+          productIds: saved.productIds,
+        },
+      });
+      await prisma.operationsSettings.update({
+        where: { singleton: true },
+        data: {
+          deliveryFeeHalalas: savedOperations.deliveryFeeHalalas,
+          bookingHorizonDays: savedOperations.bookingHorizonDays,
+          isPaused: savedOperations.isPaused,
+          cutoffs: savedOperations.cutoffs ?? {},
+          closedDays: savedOperations.closedDays ?? [],
+          features: savedOperations.features ?? {},
+        },
+      });
+      await prisma.coverageZone.deleteMany({ where: { id: zoneId } });
+      await prisma.staffMember.deleteMany({
+        where: { roleId: { in: staffRoleIds } },
+      });
+      await prisma.staffRole.deleteMany({
+        where: { id: { in: staffRoleIds } },
+      });
+      await catalog.cleanUp();
+      await vendors.cleanUp();
+    } finally {
+      await app.close();
+    }
+  });
+
+  it('answers FEATURE_DISABLED on every route but the settings while the flag is off', async () => {
+    const id = randomUUID();
+    await setFlag(false);
+    try {
+      const calls: [string, request.Test][] = [
+        ['types', http().get('/v1/public/occasions/types')],
+        [
+          'products',
+          http()
+            .get('/v1/customer/occasions/products')
+            .set('Authorization', as(customer)),
+        ],
+        [
+          'availability',
+          http()
+            .get('/v1/customer/occasions/availability?fulfilment=pickup')
+            .set('Authorization', as(customer)),
+        ],
+        [
+          'estimate',
+          http()
+            .post('/v1/customer/occasions/estimate')
+            .set('Authorization', as(customer))
+            .send(exA()),
+        ],
+        ['create', create(exA())],
+        [
+          'list',
+          http()
+            .get('/v1/customer/occasions')
+            .set('Authorization', as(customer)),
+        ],
+        [
+          'detail',
+          http()
+            .get(`/v1/customer/occasions/${id}`)
+            .set('Authorization', as(customer)),
+        ],
+        ['accept', accept(id)],
+        [
+          'request-change',
+          http()
+            .post(`/v1/customer/occasions/${id}/request-change`)
+            .set('Authorization', as(customer))
+            .send({ note: 'نبيها 3' }),
+        ],
+        ['cancel', cancel(id)],
+        [
+          'admin list',
+          http().get('/v1/admin/occasions').set('Authorization', as(admin)),
+        ],
+        [
+          'admin counts',
+          http()
+            .get('/v1/admin/occasions/counts')
+            .set('Authorization', as(admin)),
+        ],
+        [
+          'admin detail',
+          http()
+            .get(`/v1/admin/occasions/${id}`)
+            .set('Authorization', as(admin)),
+        ],
+        ['admin quote', quote(id)],
+        [
+          'admin reject',
+          http()
+            .post(`/v1/admin/occasions/${id}/reject`)
+            .set('Authorization', as(admin))
+            .send({ reason: 'لا يتوفر' }),
+        ],
+      ];
+      for (const [name, call] of calls) {
+        const res = await call;
+        expect({ name, status: res.status, body: res.body as object }).toEqual({
+          name,
+          status: 404,
+          body: expect.objectContaining({
+            code: 'FEATURE_DISABLED',
+            details: { feature: 'occasions' },
+          }) as object,
+        });
+      }
+      // The admin prepares the settings before launch.
+      await http()
+        .get('/v1/admin/occasions/settings')
+        .set('Authorization', as(admin))
+        .expect(200);
+      await http()
+        .put('/v1/admin/occasions/settings')
+        .set('Authorization', as(admin))
+        .send(settingsBody())
+        .expect(200);
+    } finally {
+      await setFlag(true);
+    }
+  });
+
+  it('lists the five seeded types in order, to guests too', async () => {
+    const res = await http().get('/v1/public/occasions/types').expect(200);
+    const items = (res.body as { items: { code: string; name: object }[] })
+      .items;
+    expect(items.map((item) => item.code)).toEqual([
+      'wedding',
+      'aqiqah',
+      'funeral',
+      'eid',
+      'other',
+    ]);
+    expect(items[1]).toMatchObject({
+      name: { ar: 'عقيقة', en: 'Aqiqah' },
+      imageUrl: null,
+    });
+  });
+
+  it('lists the offered products in the settings order, to customers only', async () => {
+    await http()
+      .put('/v1/admin/occasions/settings')
+      .set('Authorization', as(admin))
+      .send(settingsBody({ productIds: [productB, productA] }))
+      .expect(200);
+    try {
+      const res = await http()
+        .get('/v1/customer/occasions/products')
+        .set('Authorization', as(customer))
+        .expect(200);
+      const items = (res.body as { items: { id: string; sizes: object[] }[] })
+        .items;
+      expect(items.map((item) => item.id)).toEqual([productB, productA]);
+      expect(items[1]).toMatchObject({
+        sizes: [expect.objectContaining({ priceHalalas: 140_000 })],
+        packagings: [{ packaging: 'vacuum', extraPriceHalalas: 5_000 }],
+      });
+    } finally {
+      await http()
+        .put('/v1/admin/occasions/settings')
+        .set('Authorization', as(admin))
+        .send(settingsBody())
+        .expect(200);
+    }
+    await http().get('/v1/customer/occasions/products').expect(401);
+    await http()
+      .get('/v1/customer/occasions/products')
+      .set('Authorization', as(admin))
+      .expect(403);
+  });
+
+  it('shows the days from the lead time, with closed and full days, and the pickup point', async () => {
+    const res = await http()
+      .get('/v1/customer/occasions/availability')
+      .query({ fulfilment: 'delivery', addressId })
+      .set('Authorization', as(customer))
+      .expect(200);
+    const body = res.body as Availability;
+    expect(body).toMatchObject({
+      covered: true,
+      earliestDate: earliest,
+      arrivalWindows: WINDOWS,
+      pickupPoint: null,
+    });
+    expect(body.days[0]).toEqual({
+      date: earliest,
+      status: 'available',
+      remaining: 20,
+    });
+    expect(body.days.at(-1)?.date).toBe(
+      RiyadhCalendar.addDays(today, HORIZON_DAYS - 1),
+    );
+    expect(body.days).toHaveLength(HORIZON_DAYS - LEAD_DAYS);
+    expect(body.days.find((d) => d.date === fullDay)).toEqual({
+      date: fullDay,
+      status: 'full',
+      remaining: 0,
+    });
+    expect(body.days.find((d) => d.date === closedDay)).toEqual({
+      date: closedDay,
+      status: 'closed',
+      remaining: 0,
+    });
+
+    const uncovered = await http()
+      .get('/v1/customer/occasions/availability')
+      .query({ fulfilment: 'delivery', addressId: uncoveredAddressId })
+      .set('Authorization', as(customer))
+      .expect(200);
+    expect(uncovered.body).toMatchObject({ covered: false, days: [] });
+
+    const pickup = await http()
+      .get('/v1/customer/occasions/availability')
+      .query({ fulfilment: 'pickup' })
+      .set('Authorization', as(customer))
+      .expect(200);
+    const pickupBody = pickup.body as Availability;
+    expect(pickupBody.covered).toBe(true);
+    expect(pickupBody.pickupPoint).toEqual(
+      expect.objectContaining({ name: expect.any(Object) as object }),
+    );
+    expect(pickupBody.earliestDate).toBe(earliest);
+
+    for (const query of [
+      {},
+      { fulfilment: 'drone' },
+      { fulfilment: 'delivery' },
+    ]) {
+      const bad = await http()
+        .get('/v1/customer/occasions/availability')
+        .query(query)
+        .set('Authorization', as(customer))
+        .expect(400);
+      expect(bad.body).toMatchObject({ code: 'VALIDATION_FAILED' });
+    }
+    await http()
+      .get('/v1/customer/occasions/availability')
+      .query({ fulfilment: 'delivery', addressId: otherAddressId })
+      .set('Authorization', as(customer))
+      .expect(404);
+    await http()
+      .get('/v1/customer/occasions/availability?fulfilment=pickup')
+      .expect(401);
+  });
+
+  it('estimates Ex A to the halala and stores nothing', async () => {
+    const before = await prisma.occasionRequest.count({
+      where: { userId: customer.userId },
+    });
+    const res = await http()
+      .post('/v1/customer/occasions/estimate')
+      .set('Authorization', as(customer))
+      .send(exA())
+      .expect(200);
+    expect(res.body).toMatchObject({
+      totalHalalas: 302_500,
+      vatHalalas: 39_457,
+      depositPct: 30,
+      depositHalalas: 90_750,
+      balanceHalalas: 211_750,
+      needsQuote: false,
+      reviewReason: null,
+      lines: [
+        {
+          id: null,
+          productId: productA,
+          packaging: 'vacuum',
+          quantity: 2,
+          estimateUnitPriceHalalas: 150_000,
+          unitPriceHalalas: 150_000,
+          cookExtraHalalas: 0,
+          totalHalalas: 300_000,
+        },
+      ],
+      breakdown: [
+        { kind: 'line', amountHalalas: 300_000 },
+        { kind: 'delivery', amountHalalas: 2_500 },
+        { kind: 'vat', amountHalalas: 39_457 },
+      ],
+    });
+    expect(
+      await prisma.occasionRequest.count({
+        where: { userId: customer.userId },
+      }),
+    ).toBe(before);
+    // Ex B's estimate says it needs a quote, for its carcasses first.
+    const large = await http()
+      .post('/v1/customer/occasions/estimate')
+      .set('Authorization', as(customer))
+      .send(exB())
+      .expect(200);
+    expect(large.body).toMatchObject({
+      totalHalalas: 8 * 138_000 + 2_500,
+      needsQuote: true,
+      reviewReason: 'carcasses',
+    });
+    // Lines only (the details step, before the day and place): delivery by default, its fee counted.
+    const linesOnly = await http()
+      .post('/v1/customer/occasions/estimate')
+      .set('Authorization', as(customer))
+      .send({ lines: exA().lines })
+      .expect(200);
+    expect(linesOnly.body).toMatchObject({
+      totalHalalas: 302_500,
+      needsQuote: false,
+      reviewReason: null,
+    });
+    await http()
+      .post('/v1/customer/occasions/estimate')
+      .send(exA())
+      .expect(401);
+  });
+
+  it('auto-quotes a small request at the estimate for 48 hours, once per Idempotency-Key', async () => {
+    const key = randomUUID();
+    const before = clock.now().getTime();
+    const res = await create(exA({ notes: null }), key).expect(201);
+    const after = clock.now().getTime();
+    const detail = res.body as Detail;
+    expect(detail).toMatchObject({
+      status: 'quoted',
+      reviewReason: null,
+      estimateHalalas: 302_500,
+      quotedHalalas: 302_500,
+      totalHalalas: 302_500,
+      vatHalalas: 39_457,
+      depositPct: 30,
+      depositHalalas: 90_750,
+      balanceHalalas: 211_750,
+      quote: {
+        carcassUnitHalalas: null,
+        servicesHalalas: 0,
+        deliveryHalalas: 2_500,
+      },
+      paymentMethods: [],
+      refundOnCancelHalalas: 0,
+      cancelledBy: null,
+    });
+    expect(detail.number).toMatch(/^OC-\d+$/);
+    expect(detail.allowedActions).toEqual(
+      expect.arrayContaining(['accept', 'request_change', 'cancel']),
+    );
+    const expiresAt = new Date(detail.quoteExpiresAt ?? '').getTime();
+    expect(expiresAt).toBeGreaterThanOrEqual(before + 48 * 3_600_000);
+    expect(expiresAt).toBeLessThanOrEqual(after + 48 * 3_600_000);
+    expect(detail.quote?.expiresAt).toBe(detail.quoteExpiresAt);
+    expect(detail.timeline.map((entry) => entry.kind)).toEqual([
+      'created',
+      'quoted',
+    ]);
+    expect(detail).toEqual(await customerGet(detail.id));
+    // The automatic quote sends no `occasion_quoted`.
+    expect(await notices(detail.id, 'occasion_quoted')).toBe(0);
+
+    const replay = await create(exA({ notes: null }), key).expect(201);
+    expect((replay.body as Detail).id).toBe(detail.id);
+    const reused = await create(exA({ guestCount: 61 }), key).expect(422);
+    expect(reused.body).toMatchObject({ code: 'IDEMPOTENCY_KEY_REUSED' });
+    expect(
+      await prisma.occasionRequest.count({
+        where: { userId: customer.userId },
+      }),
+    ).toBeGreaterThanOrEqual(1);
+    const missingKey = await http()
+      .post('/v1/customer/occasions')
+      .set('Authorization', as(customer))
+      .send(exA())
+      .expect(400);
+    expect(missingKey.body).toMatchObject({ code: 'VALIDATION_FAILED' });
+    await http().post('/v1/customer/occasions').send(exA()).expect(401);
+
+    const mine = await http()
+      .get('/v1/customer/occasions')
+      .set('Authorization', as(customer))
+      .expect(200);
+    expect(
+      (mine.body as { items: { id: string; nextAction: string | null }[] })
+        .items[0],
+    ).toMatchObject({ id: detail.id, nextAction: 'accept' });
+    const theirs = await http()
+      .get('/v1/customer/occasions')
+      .set('Authorization', as(other))
+      .expect(200);
+    expect((theirs.body as { items: unknown[] }).items).toEqual([]);
+  });
+
+  it('sends a large request for review, prices Ex B, notifies once, and the customer accepts', async () => {
+    const large = await created(exB());
+    expect(large).toMatchObject({
+      status: 'needs_quote',
+      reviewReason: 'carcasses',
+      quote: null,
+      quotedHalalas: null,
+      quoteExpiresAt: null,
+      estimateHalalas: 8 * 138_000 + 2_500,
+      totalHalalas: 8 * 138_000 + 2_500,
+      allowedActions: ['cancel'],
+    });
+    const noted = await created(exA({ notes: 'نبي الذبح بعد العصر' }));
+    expect(noted).toMatchObject({
+      status: 'needs_quote',
+      reviewReason: 'notes',
+    });
+    expect(
+      (await adminGet(noted.id)).allowedActions.sort((a, b) =>
+        a.localeCompare(b),
+      ),
+    ).toEqual(['quote', 'reject']);
+
+    const invalid = await quote(large.id, {
+      ...EX_B_QUOTE,
+      carcassUnitHalalas: 0,
+    }).expect(400);
+    expect(invalid.body).toMatchObject({ code: 'VALIDATION_FAILED' });
+
+    const res = await quote(large.id).expect(200);
+    const quoted = res.body as Detail & { quote: { quotedBy: unknown } };
+    expect(quoted).toMatchObject({
+      status: 'quoted',
+      reviewReason: 'carcasses',
+      quotedHalalas: 998_567,
+      totalHalalas: 998_567,
+      vatHalalas: 130_248,
+      depositPct: 30,
+      depositHalalas: 299_570,
+      balanceHalalas: 698_997,
+      quote: {
+        carcassUnitHalalas: 118_000,
+        servicesHalalas: 49_567,
+        deliveryHalalas: 5_000,
+        note: 'شامل الذبح والتقطيع',
+        quotedBy: { id: admin.userId },
+      },
+      lines: [{ unitPriceHalalas: 118_000, estimateUnitPriceHalalas: 138_000 }],
+      allowedActions: ['reject'],
+    });
+    expect(quoted).not.toHaveProperty('paymentMethods');
+    expect(quoted).toEqual(await adminGet(large.id));
+    expect(await notices(large.id, 'occasion_quoted')).toBe(1);
+    expect(
+      await prisma.auditLog.count({
+        where: { action: 'occasions.request.quoted', entityId: large.id },
+      }),
+    ).toBe(1);
+
+    const again = await quote(large.id).expect(409);
+    expect(again.body).toMatchObject({ code: 'QUOTE_NOT_ALLOWED' });
+
+    const accepted = await accept(large.id).expect(200);
+    expect(accepted.body).toMatchObject({
+      status: 'accepted',
+      paymentMethods: ['mada', 'card'],
+      allowedActions: expect.arrayContaining([
+        'pay_deposit',
+        'pay_full',
+        'cancel',
+      ]) as string[],
+    });
+    expect(accepted.body).toEqual(await customerGet(large.id));
+    const twice = await accept(large.id).expect(409);
+    expect(twice.body).toMatchObject({
+      code: 'OCCASION_ACTION_NOT_ALLOWED',
+      details: { status: 'accepted', action: 'accept' },
+    });
+    await quote(large.id).expect(409);
+    expect(await notices(large.id, 'occasion_quoted')).toBe(1);
+  });
+
+  it('expires a quote on read, refuses its accept, and the job expires another once', async () => {
+    const onRead = await created();
+    await expireInDb(onRead.id);
+    const refused = await accept(onRead.id).expect(409);
+    expect(refused.body).toMatchObject({ code: 'OCCASION_QUOTE_EXPIRED' });
+    const shown = await customerGet(onRead.id);
+    expect(shown).toMatchObject({ status: 'expired' });
+    expect(shown.allowedActions).not.toContain('accept');
+    expect(shown.timeline.map((entry) => entry.kind)).toContain('expired');
+    const stillRefused = await accept(onRead.id).expect(409);
+    expect(stillRefused.body).toMatchObject({ code: 'OCCASION_QUOTE_EXPIRED' });
+    expect(await notices(onRead.id, 'occasion_expired')).toBe(1);
+
+    const byJob = await created();
+    await expireInDb(byJob.id);
+    const job = app.get(ExpireOccasionQuotesUseCase, { strict: false });
+    expect(await job.execute()).toBeGreaterThanOrEqual(1);
+    expect(await job.execute()).toBe(0);
+    expect(
+      (
+        await prisma.occasionRequest.findUniqueOrThrow({
+          where: { id: byJob.id },
+        })
+      ).status,
+    ).toBe('expired');
+    expect(await notices(byJob.id, 'occasion_expired')).toBe(1);
+    expect(await notices(onRead.id, 'occasion_expired')).toBe(1);
+
+    // An admin quotes an expired request again.
+    const requoted = await quote(byJob.id).expect(200);
+    expect(requoted.body).toMatchObject({
+      status: 'quoted',
+      quotedHalalas: 118_000 * 2 + 49_567 + 5_000,
+    });
+    expect(requoted.body).toEqual(await adminGet(byJob.id));
+    expect(await notices(byJob.id, 'occasion_quoted')).toBe(1);
+  });
+
+  it('takes a change request on a quote, clearing the quote', async () => {
+    const quoted = await created();
+    const blank = await http()
+      .post(`/v1/customer/occasions/${quoted.id}/request-change`)
+      .set('Authorization', as(customer))
+      .send({ note: '' })
+      .expect(400);
+    expect(blank.body).toMatchObject({ code: 'VALIDATION_FAILED' });
+    const res = await http()
+      .post(`/v1/customer/occasions/${quoted.id}/request-change`)
+      .set('Authorization', as(customer))
+      .send({ note: 'نبيها 3 بدل 2' })
+      .expect(200);
+    expect(res.body).toMatchObject({
+      status: 'needs_quote',
+      reviewReason: 'change_request',
+      changeRequestNote: 'نبيها 3 بدل 2',
+      quote: null,
+      quotedHalalas: null,
+      quoteExpiresAt: null,
+      totalHalalas: 302_500,
+      lines: [{ unitPriceHalalas: 150_000, estimateUnitPriceHalalas: 150_000 }],
+    });
+    expect(res.body).toEqual(await customerGet(quoted.id));
+    expect((res.body as Detail).timeline.map((entry) => entry.kind)).toContain(
+      'change_requested',
+    );
+    const again = await http()
+      .post(`/v1/customer/occasions/${quoted.id}/request-change`)
+      .set('Authorization', as(customer))
+      .send({ note: 'مرة ثانية' })
+      .expect(409);
+    expect(again.body).toMatchObject({
+      code: 'OCCASION_ACTION_NOT_ALLOWED',
+      details: { status: 'needs_quote', action: 'request_change' },
+    });
+  });
+
+  it('lets the customer cancel once and the admin reject, with a notification', async () => {
+    const quoted = await created();
+    const key = randomUUID();
+    const res = await cancel(quoted.id, key).expect(200);
+    expect(res.body).toMatchObject({
+      status: 'cancelled',
+      cancelledBy: 'customer',
+      cancelReason: 'تغيّر موعد المناسبة',
+      allowedActions: [],
+      refundOnCancelHalalas: null,
+    });
+    expect(res.body).toEqual(await customerGet(quoted.id));
+    const replay = await cancel(quoted.id, key).expect(200);
+    expect((replay.body as Detail).id).toBe(quoted.id);
+    await cancel(quoted.id, key, { reason: 'سبب آخر' }).expect(422);
+    const again = await cancel(quoted.id).expect(409);
+    expect(again.body).toMatchObject({
+      code: 'OCCASION_ACTION_NOT_ALLOWED',
+      details: { status: 'cancelled', action: 'cancel' },
+    });
+    await http()
+      .post(`/v1/customer/occasions/${quoted.id}/cancel`)
+      .set('Authorization', as(customer))
+      .send({})
+      .expect(400);
+
+    const waiting = await created(exB());
+    const reject = (body: object) =>
+      http()
+        .post(`/v1/admin/occasions/${waiting.id}/reject`)
+        .set('Authorization', as(admin))
+        .send(body);
+    await reject({ reason: '' }).expect(400);
+    const rejected = await reject({ reason: 'لا يتوفر العدد' }).expect(200);
+    expect(rejected.body).toMatchObject({
+      status: 'cancelled',
+      cancelledBy: 'admin',
+      cancelReason: 'لا يتوفر العدد',
+      allowedActions: [],
+    });
+    expect(rejected.body).toEqual(await adminGet(waiting.id));
+    expect(await notices(waiting.id, 'occasion_rejected')).toBe(1);
+    expect(
+      await prisma.auditLog.count({
+        where: { action: 'occasions.request.rejected', entityId: waiting.id },
+      }),
+    ).toBe(1);
+    const twice = await reject({ reason: 'مرة ثانية' }).expect(409);
+    expect(twice.body).toMatchObject({ code: 'OCCASION_ACTION_NOT_ALLOWED' });
+    const quoteCancelled = await quote(waiting.id).expect(409);
+    expect(quoteCancelled.body).toMatchObject({ code: 'QUOTE_NOT_ALLOWED' });
+  });
+
+  it('refuses a request that breaks a rule, by its code', async () => {
+    const line = exA().lines[0];
+    const cases: [string, object, number, object][] = [
+      [
+        'pickup with a cook dish',
+        exA({
+          fulfilment: 'pickup',
+          addressId: undefined,
+          lines: [{ ...line, cookDishId: randomUUID() }],
+        }),
+        422,
+        { code: 'FULFILMENT_NOT_SUPPORTED' },
+      ],
+      [
+        'a cook dish',
+        exA({ lines: [{ ...line, cookDishId: randomUUID() }] }),
+        422,
+        { code: 'COOK_OPTION_INVALID' },
+      ],
+      [
+        'a product not offered',
+        exA({ lines: [{ ...line, productId: options.categoryId }] }),
+        422,
+        {
+          code: 'OCCASION_PRODUCT_NOT_OFFERED',
+          details: { productId: options.categoryId },
+        },
+      ],
+      [
+        'inside the lead time',
+        exA({ eventDate: RiyadhCalendar.addDays(earliest, -1) }),
+        409,
+        { code: 'DAY_NOT_AVAILABLE', details: { reason: 'PAST_CUTOFF' } },
+      ],
+      [
+        'a closed day',
+        exA({ eventDate: closedDay }),
+        409,
+        { code: 'DAY_NOT_AVAILABLE', details: { reason: 'CLOSED' } },
+      ],
+      [
+        'after the horizon',
+        exA({ eventDate: RiyadhCalendar.addDays(today, HORIZON_DAYS) }),
+        409,
+        { code: 'DAY_NOT_AVAILABLE', details: { reason: 'OUTSIDE_HORIZON' } },
+      ],
+      ['a full day', exA({ eventDate: fullDay }), 409, { code: 'DAY_FULL' }],
+      [
+        'an uncovered address',
+        exA({ addressId: uncoveredAddressId }),
+        422,
+        { code: 'ADDRESS_NOT_COVERED' },
+      ],
+      [
+        "another customer's address",
+        exA({ addressId: otherAddressId }),
+        404,
+        { code: 'NOT_FOUND' },
+      ],
+      [
+        'a window not offered',
+        exA({ window: { start: '10:00', end: '12:00' } }),
+        400,
+        {
+          code: 'VALIDATION_FAILED',
+          details: [{ field: 'window', constraints: ['isArrivalWindow'] }],
+        },
+      ],
+      [
+        'an unknown type',
+        exA({ typeId: randomUUID() }),
+        400,
+        {
+          code: 'VALIDATION_FAILED',
+          details: [{ field: 'typeId', constraints: ['exists'] }],
+        },
+      ],
+      [
+        'a short host name',
+        exA({ hostName: 'أ' }),
+        400,
+        { code: 'VALIDATION_FAILED' },
+      ],
+      ['no lines', exA({ lines: [] }), 400, { code: 'VALIDATION_FAILED' }],
+      [
+        'a delivery without an address',
+        exA({ addressId: undefined }),
+        400,
+        { code: 'VALIDATION_FAILED' },
+      ],
+    ];
+    const before = await prisma.occasionRequest.count({
+      where: { userId: customer.userId },
+    });
+    for (const [name, body, status, expected] of cases) {
+      const res = await create(body);
+      expect({ name, status: res.status, body: res.body as object }).toEqual({
+        name,
+        status,
+        body: expect.objectContaining(expected) as object,
+      });
+    }
+    expect(
+      await prisma.occasionRequest.count({
+        where: { userId: customer.userId },
+      }),
+    ).toBe(before);
+  });
+
+  it('keeps requests to their owner and the queue to staff with `orders`', async () => {
+    const mine = await created();
+    await http()
+      .get(`/v1/customer/occasions/${mine.id}`)
+      .set('Authorization', as(other))
+      .expect(404);
+    await accept(mine.id, other).expect(404);
+    await http()
+      .post(`/v1/customer/occasions/${mine.id}/cancel`)
+      .set('Authorization', as(other))
+      .set('Idempotency-Key', randomUUID())
+      .send({})
+      .expect(404);
+    await http()
+      .post(`/v1/customer/occasions/${mine.id}/request-change`)
+      .set('Authorization', as(other))
+      .send({ note: 'تغيير' })
+      .expect(404);
+    await http().get(`/v1/customer/occasions/${mine.id}`).expect(401);
+    await http().get('/v1/admin/occasions').expect(401);
+    await http()
+      .get('/v1/admin/occasions')
+      .set('Authorization', as(customer))
+      .expect(403);
+    await quote(randomUUID()).expect(404);
+
+    const complaintsDesk = await staffWith(['complaints']);
+    for (const call of [
+      http().get('/v1/admin/occasions'),
+      http().get('/v1/admin/occasions/counts'),
+      http().get(`/v1/admin/occasions/${mine.id}`),
+      http().post(`/v1/admin/occasions/${mine.id}/quote`).send(EX_B_QUOTE),
+      http()
+        .post(`/v1/admin/occasions/${mine.id}/reject`)
+        .send({ reason: 'لا' }),
+      http().get('/v1/admin/occasions/settings'),
+    ]) {
+      const res = await call
+        .set('Authorization', as(complaintsDesk))
+        .expect(403);
+      expect(res.body).toMatchObject({ code: 'PERMISSION_DENIED' });
+    }
+    const ordersDesk = await staffWith(['orders']);
+    await http()
+      .get(`/v1/admin/occasions/${mine.id}`)
+      .set('Authorization', as(ordersDesk))
+      .expect(200);
+    await http()
+      .put('/v1/admin/occasions/settings')
+      .set('Authorization', as(ordersDesk))
+      .send(settingsBody())
+      .expect(403);
+  });
+
+  it('accepts a quote once under two parallel accepts', async () => {
+    const quoted = await created();
+    const answers = await Promise.all([accept(quoted.id), accept(quoted.id)]);
+    expect(answers.map((res) => res.status).sort()).toEqual([200, 409]);
+    const loser = answers.find((res) => res.status === 409);
+    expect(loser?.body).toMatchObject({ code: 'OCCASION_ACTION_NOT_ALLOWED' });
+    const detail = await customerGet(quoted.id);
+    expect(detail.status).toBe('accepted');
+    expect(
+      detail.timeline.filter((entry) => entry.kind === 'accepted'),
+    ).toHaveLength(1);
+  });
+
+  it('puts needs_quote first in the admin queue, finds by number and counts per status', async () => {
+    const waiting = await created(exB());
+    const res = await http()
+      .get('/v1/admin/occasions')
+      .query({ limit: 50 })
+      .set('Authorization', as(admin))
+      .expect(200);
+    const statuses = (res.body as { items: { status: string }[] }).items.map(
+      (item) => item.status,
+    );
+    const firstOther = statuses.findIndex((status) => status !== 'needs_quote');
+    expect(firstOther).toBeGreaterThan(0);
+    expect(statuses.slice(firstOther)).not.toContain('needs_quote');
+
+    const found = await http()
+      .get('/v1/admin/occasions')
+      .query({ q: waiting.number })
+      .set('Authorization', as(admin))
+      .expect(200);
+    expect(found.body).toMatchObject({
+      items: [
+        {
+          id: waiting.id,
+          number: waiting.number,
+          status: 'needs_quote',
+          reviewReason: 'carcasses',
+          carcasses: 8,
+          customer: { id: customer.userId },
+        },
+      ],
+    });
+    const quotedOnly = await http()
+      .get('/v1/admin/occasions')
+      .query({ status: 'quoted', limit: 50 })
+      .set('Authorization', as(admin))
+      .expect(200);
+    expect(
+      (quotedOnly.body as { items: { status: string }[] }).items.every(
+        (item) => item.status === 'quoted',
+      ),
+    ).toBe(true);
+    await http()
+      .get('/v1/admin/occasions')
+      .query({ status: 'draft' })
+      .set('Authorization', as(admin))
+      .expect(400);
+
+    const counts = await http()
+      .get('/v1/admin/occasions/counts')
+      .set('Authorization', as(admin))
+      .expect(200);
+    const rows = await prisma.occasionRequest.groupBy({
+      by: ['status'],
+      _count: { _all: true },
+    });
+    const expected: Record<string, number> = {
+      needs_quote: 0,
+      quoted: 0,
+      accepted: 0,
+      deposit_paid: 0,
+      scheduled: 0,
+      fulfilled: 0,
+      cancelled: 0,
+      expired: 0,
+      balanceOverdue: 0,
+    };
+    for (const row of rows) expected[row.status] = row._count._all;
+    expect(counts.body).toEqual(expected);
+  });
+
+  it('validates and audits the settings', async () => {
+    const put = (body: object) =>
+      http()
+        .put('/v1/admin/occasions/settings')
+        .set('Authorization', as(admin))
+        .send(body);
+    const invalid: [object, string, string | undefined][] = [
+      [settingsBody({ depositPct: 0 }), 'depositPct', undefined],
+      [
+        settingsBody({ quoteValidityHours: 169 }),
+        'quoteValidityHours',
+        undefined,
+      ],
+      [settingsBody({ carcassesPerDay: 1001 }), 'carcassesPerDay', undefined],
+      [
+        settingsBody({
+          arrivalWindows: [
+            { start: '08:00', end: '11:00' },
+            { start: '10:00', end: '12:00' },
+          ],
+        }),
+        'arrivalWindows',
+        'overlap',
+      ],
+      [
+        settingsBody({ arrivalWindows: [{ start: '12:00', end: '10:00' }] }),
+        'arrivalWindows',
+        'endBeforeStart',
+      ],
+      [
+        settingsBody({ productIds: [options.categoryId] }),
+        'productIds',
+        'platformVendorProduct',
+      ],
+    ];
+    for (const [body, field, constraint] of invalid) {
+      const res = await put(body);
+      expect({ field, status: res.status }).toEqual({ field, status: 400 });
+      const details = (res.body as { details: { field: string }[] }).details;
+      expect(res.body).toMatchObject({ code: 'VALIDATION_FAILED' });
+      expect(details.map((d) => d.field)).toEqual(
+        expect.arrayContaining([expect.stringMatching(`^${field}`)]),
+      );
+      if (constraint !== undefined)
+        expect(details).toEqual([{ field, constraints: [constraint] }]);
+    }
+    const auditsBefore = await prisma.auditLog.count({
+      where: { action: 'occasions.settings.updated', actorId: admin.userId },
+    });
+    const body = settingsBody({ depositPct: 25, quoteValidityHours: 24 });
+    const saved = await put(body).expect(200);
+    expect(saved.body).toEqual(body);
+    const read = await http()
+      .get('/v1/admin/occasions/settings')
+      .set('Authorization', as(admin))
+      .expect(200);
+    expect(read.body).toEqual(body);
+    expect(
+      await prisma.auditLog.count({
+        where: { action: 'occasions.settings.updated', actorId: admin.userId },
+      }),
+    ).toBe(auditsBefore + 1);
+    await put(settingsBody()).expect(200);
+  });
+});

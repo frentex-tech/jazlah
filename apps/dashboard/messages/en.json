@@ -30,8 +30,9 @@
       "marketing": "Marketing",
       "staff": "Staff & roles",
       "audit": "Audit log",
-      "occasions": "Occasions",
-      "settings": "Settings"
+      "adha": "Eid al-Adha",
+      "settings": "Settings",
+      "occasions": "Occasions"
     },
     "vendor": {
       "home": "Home",
@@ -1472,9 +1473,9 @@
       "label": "Settings pages",
       "operations": "Operations",
       "coverage": "Coverage zones",
-      "occasions": "Occasions",
       "features": "Features",
-      "charity": "Sahm Al-Khair"
+      "charity": "Sahm Al-Khair",
+      "occasions": "Occasions"
     },
     "pause": {
       "section": "Taking orders",
@@ -2742,6 +2743,15 @@
           "updated": "Loyalty tiers changed"
         }
       },
+      "occasions": {
+        "request": {
+          "quoted": "Occasion quote sent",
+          "rejected": "Occasion request rejected"
+        },
+        "settings": {
+          "updated": "Occasion settings changed"
+        }
+      },
       "orders": {
         "status": {
           "transitioned": "Order status changed"
@@ -2851,6 +2861,13 @@
         "coverage-zone": {
           "seeded": "Starter delivery zones added"
         }
+      },
+      "adha": {
+        "season": {
+          "updated": "Updated the Eid al-Adha season",
+          "activated": "Activated the Eid al-Adha season",
+          "deactivated": "Deactivated the Eid al-Adha season"
+        }
       }
     },
     "system": "System",
@@ -2866,6 +2883,8 @@
       "finance_settings": "Finance settings",
       "freshness-record": "Freshness record",
       "loyalty_settings": "Loyalty settings",
+      "occasion_request": "Occasion request",
+      "occasion_settings": "Occasion settings",
       "operations_settings": "Operations settings",
       "order": "Order",
       "payment": "Payment",
@@ -2884,7 +2903,8 @@
       "rating": "Rating",
       "cms_banner": "Banner",
       "cms_popup": "Pop-up",
-      "cms_page": "Page"
+      "cms_page": "Page",
+      "adha_season": "Eid al-Adha season"
     },
     "flag": {
       "on": "On",
@@ -3844,6 +3864,161 @@
     "rescheduleFor": "Reschedule shipment {ref}",
     "rescheduleTitle": "Reschedule order {number}",
     "rescheduleFailed": "Couldn't save the new day. Try again."
+  },
+  "adha": {
+    "tabs": {
+      "label": "Adha pages",
+      "season": "Settings",
+      "board": "Day bookings"
+    },
+    "disabled": {
+      "title": "Eid al-Adha is turned off in settings.",
+      "body": "Turn it on in Settings → Features to see the Adha season."
+    },
+    "season": {
+      "breadcrumb": "Adha / Settings",
+      "title": "Adha {year} settings",
+      "titleNew": "Adha settings",
+      "active": {
+        "title": "Adha season",
+        "label": "Season on",
+        "unsaved": "Save the season settings first, then turn it on.",
+        "confirmOn": {
+          "title": "Turn the season on?",
+          "body": "Customers see Adha products and the seasonal screens within the booking dates.",
+          "action": "Turn on"
+        },
+        "confirmOff": {
+          "title": "Turn the season off?",
+          "body": "Adha products are hidden and new bookings stop right away. Existing orders stay as they are.",
+          "action": "Turn off"
+        },
+        "on": "Adha season turned on",
+        "off": "Adha season turned off",
+        "failed": "We couldn't change the season. Try again.",
+        "refused": {
+          "NOT_FOUND": "Save the season settings before turning it on.",
+          "ADHA_SEASON_NO_DAYS": "Can't turn it on: add at least one day, each with a slot, then save.",
+          "ADHA_SEASON_ENDED": "Can't turn it on: this season's days have passed. Update the dates and days, then save."
+        }
+      },
+      "phase": {
+        "inactive": "Booking closed",
+        "opens": "Booking opens {date}",
+        "early": "Early booking open",
+        "direct": "Booking open",
+        "ended": "Booking ended"
+      },
+      "dates": {
+        "title": "Season dates",
+        "body": "Customers book from the opening date to the last booking day, Riyadh time.",
+        "hijriYear": "Hijri year",
+        "bookingOpensAt": "Early booking opens",
+        "earlyBookingEndsAt": "Early booking ends",
+        "earlyHint": "Leave empty for no early booking",
+        "lastBookingDate": "Last booking day",
+        "eidDate": "Expected Eid day",
+        "eidHint": "Updated after the moon sighting",
+        "cancelUntilHoursBefore": "Cancellation window in hours",
+        "cancelHint": "Customers can cancel up to this many hours before their slot starts, 0 to 168"
+      },
+      "days": {
+        "title": "Season days",
+        "body": "Eid day and the days of Tashreeq, up to four days. Capacity is carcasses per store in each slot.",
+        "add": "Add day",
+        "addHint": "Pick the Eid day first to add days.",
+        "empty": "No days added yet.",
+        "date": "Day date",
+        "remove": "Remove day",
+        "addSlot": "Add slot",
+        "removeSlot": "Remove slot",
+        "noSlots": "Add at least one slot for this day.",
+        "start": "From",
+        "end": "To",
+        "capacity": "Capacity",
+        "cuts": "Allowed cuts",
+        "method": "Handover",
+        "cookingAllowed": "Allow cooking"
+      },
+      "methods": {
+        "delivery": "Delivery",
+        "pickup": "Pickup",
+        "both": "Delivery and pickup"
+      },
+      "errors": {
+        "required": "This field is required",
+        "date": "Enter a valid date",
+        "time": "Enter a valid time",
+        "hijriYear": "Enter a Hijri year from 1440 to 1600",
+        "cancelUntilHoursBefore": "Enter 0 to 168 hours",
+        "capacity": "Enter a valid capacity from 1 to 10000",
+        "endBeforeStart": "The slot must end after it starts",
+        "overlaps": "This slot overlaps another slot on the same day",
+        "beforeBookingOpens": "Must be after booking opens",
+        "afterLastBookingDate": "Must not be after the last booking day",
+        "afterLastDay": "Must not be after the last season day",
+        "outsideEidDays": "Pick Eid day or one of the three days of Tashreeq",
+        "repeatedDay": "This day is added more than once",
+        "notPast": "This day has passed",
+        "unknownCut": "One of the cuts is no longer available",
+        "repeatedCut": "A cut is repeated",
+        "cuts": "Pick at least one cut",
+        "slots": "Add 1 to 12 slots",
+        "days": "Four days at most",
+        "invalid": "Invalid value",
+        "belowBooked": "Below one store's bookings in this slot ({booked})"
+      },
+      "conflicts": {
+        "ADHA_SLOT_HAS_BOOKINGS": "Nothing was saved: the {start} slot on {day} has {booked, plural, one {# booking} other {# bookings}}, so it can't be removed.",
+        "ADHA_SEASON_EMPTIED": "Nothing was saved: you can't remove every day while the season is on. Turn it off first.",
+        "TRANSACTION_CONFLICT": "The settings changed elsewhere, so we're showing the latest version. Check it, then save."
+      },
+      "invalid": "Check the highlighted fields.",
+      "save": "Save settings",
+      "cancel": "Cancel",
+      "saved": "Adha settings saved",
+      "failed": "We couldn't save. Try again."
+    },
+    "board": {
+      "breadcrumb": "Adha / Day bookings",
+      "title": "Day board",
+      "export": "Export day",
+      "exported": "Slaughter list exported",
+      "exportFailed": "We couldn't export. Try again.",
+      "vendor": "Store",
+      "allVendors": "All stores",
+      "percent": "{value}%",
+      "period": "{start} to {end}",
+      "slotsTitle": "{day} · Slots",
+      "vendorsTitle": "{count, plural, one {Stores · # store} other {Stores · # stores}}",
+      "cols": {
+        "period": "Slot",
+        "vendor": "Store",
+        "booked": "Booked",
+        "capacity": "Capacity",
+        "percent": "Share",
+        "status": "Status"
+      },
+      "status": {
+        "available": "Available",
+        "almost_full": "Almost full",
+        "full": "Full"
+      },
+      "noVendors": {
+        "title": "No stores taking part",
+        "body": "Active stores with a published Adha product show here."
+      },
+      "empty": {
+        "title": "No season days yet",
+        "body": "Add the season's days and slots in settings to see their bookings here.",
+        "action": "Adha settings"
+      },
+      "missing": {
+        "title": "The Adha season isn't set up yet",
+        "body": "Save the season settings first to see the day board.",
+        "action": "Adha settings"
+      }
+    }
   },
   "occasions": {
     "title": "Occasion requests",

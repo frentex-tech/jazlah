@@ -1,0 +1,73 @@
+import { Inject, Injectable } from '@nestjs/common';
+import { AppError } from '@common/errors/app-error';
+import { ErrorCode } from '@common/errors/error-code.enum';
+import { CLOCK, type Clock } from '@common/time/clock.port';
+import { TransactionRunner } from '@infra/database/transaction-runner';
+import {
+  OCCASION_ACTOR_NAMES,
+  type OccasionActorNames,
+} from '../domain/ports/occasion-actor-names.port';
+import {
+  OCCASION_CUSTOMERS,
+  type OccasionCustomers,
+} from '../domain/ports/occasion-customers.port';
+import {
+  OCCASION_NOTICES,
+  type OccasionNotices,
+} from '../domain/ports/occasion-notices.port';
+import {
+  OCCASION_PICKUP_POINTS,
+  type OccasionPickupPoints,
+} from '../domain/ports/occasion-pickup-points.port';
+import {
+  OCCASION_REQUESTS,
+  type OccasionRequestRepository,
+} from '../domain/ports/occasion-request.repository.port';
+import type { AdminOccasionView } from './admin-occasion-view.type';
+import { expireOccasionOnRead } from './expire-occasion-on-read';
+import { loadAdminOccasionView } from './load-admin-occasion-view';
+
+/** Any request, as the admin detail shows it, expired first when due (the expiry on read); NOT_FOUND for none. */
+@Injectable()
+export class GetAdminOccasionUseCase {
+  constructor(
+    @Inject(OCCASION_REQUESTS)
+    private readonly requests: Pick<
+      OccasionRequestRepository,
+      'findForAdmin' | 'expireIfDue'
+    >,
+    @Inject(OCCASION_NOTICES) private readonly notices: OccasionNotices,
+    @Inject(OCCASION_PICKUP_POINTS)
+    private readonly pickupPoints: OccasionPickupPoints,
+    @Inject(OCCASION_ACTOR_NAMES) private readonly names: OccasionActorNames,
+    @Inject(OCCASION_CUSTOMERS)
+    private readonly customers: Pick<OccasionCustomers, 'contactsOf'>,
+    @Inject(TransactionRunner)
+    private readonly transactions: Pick<TransactionRunner, 'run'>,
+    @Inject(CLOCK) private readonly clock: Clock,
+  ) {}
+
+  async execute(id: string): Promise<AdminOccasionView> {
+    const now = this.clock.now();
+    const found = await this.requests.findForAdmin(id);
+    if (found === null) throw new AppError(ErrorCode.NOT_FOUND);
+    const request = await expireOccasionOnRead(
+      {
+        requests: this.requests,
+        notices: this.notices,
+        transactions: this.transactions,
+      },
+      found,
+      now,
+    );
+    return loadAdminOccasionView(
+      {
+        pickupPoints: this.pickupPoints,
+        names: this.names,
+        customers: this.customers,
+      },
+      request,
+      now,
+    );
+  }
+}

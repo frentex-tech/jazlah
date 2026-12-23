@@ -260,4 +260,24 @@ export enum ErrorCode {
   ORDER_NOT_RESCHEDULABLE = 'ORDER_NOT_RESCHEDULABLE',
   /** The order is already on that delivery day: choose another day. */
   RESCHEDULE_SAME_DAY = 'RESCHEDULE_SAME_DAY',
+  /** The occasion request can't take this action in its status now, or not from this caller. Details: `{ status, action }`. Reload the request. */
+  OCCASION_ACTION_NOT_ALLOWED = 'OCCASION_ACTION_NOT_ALLOWED',
+  /** The occasion quote passed `quoteExpiresAt` (exactly at it counts as expired). Ask for a new quote (request-change). */
+  OCCASION_QUOTE_EXPIRED = 'OCCASION_QUOTE_EXPIRED',
+  /** An admin quotes only a request that awaits a quote or whose quote expired. Details: `{ status }`. Reload the request. */
+  QUOTE_NOT_ALLOWED = 'QUOTE_NOT_ALLOWED',
+  /** A product of the request is not offered for occasions (`occasions.productIds`). Details: `{ productId }`. Reload the products. */
+  OCCASION_PRODUCT_NOT_OFFERED = 'OCCASION_PRODUCT_NOT_OFFERED',
+  /** The cook dish is not a cook option of the line's product. Details: `{ lineIndex }`. Reload the product. */
+  COOK_OPTION_INVALID = 'COOK_OPTION_INVALID',
+  /** The season change drops a slot or day that still has bookings. Details: `{ date, start, booked }`. */
+  ADHA_SLOT_HAS_BOOKINGS = 'ADHA_SLOT_HAS_BOOKINGS',
+  /** A slot's new capacity is below what one vendor has already booked in it. Details: `{ date, start, capacity, maxVendorBooked }`. */
+  ADHA_CAPACITY_BELOW_BOOKED = 'ADHA_CAPACITY_BELOW_BOOKED',
+  /** An active Eid al-Adha season cannot be left without days: deactivate it first. */
+  ADHA_SEASON_EMPTIED = 'ADHA_SEASON_EMPTIED',
+  /** The season cannot be activated without days, or with a day without slots. */
+  ADHA_SEASON_NO_DAYS = 'ADHA_SEASON_NO_DAYS',
+  /** The season's last day is before today in Riyadh: it cannot be activated. */
+  ADHA_SEASON_ENDED = 'ADHA_SEASON_ENDED',
 }

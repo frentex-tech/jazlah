@@ -4,6 +4,7 @@
  * unknown action reads «إجراء آخر»; an unknown entity type shows as received.
  */
 export const AUDIT_ACTIONS = [
+  'adha.season.updated', 'adha.season.activated', 'adha.season.deactivated',
   'auth.account.deleted',
   'campaign.created', 'campaign.updated', 'campaign.scheduled', 'campaign.cancelled', 'campaign.deleted',
   'catalog.product.approved', 'catalog.product.rejected', 'catalog.product.published', 'catalog.product.updated', 'catalog.product.price_changed',
@@ -18,6 +19,7 @@ export const AUDIT_ACTIONS = [
   'finance.payout.paid', 'finance.payout.capped', 'finance.settings.updated',
   'freshness.record.updated',
   'loyalty.points.adjusted', 'loyalty.settings.updated', 'loyalty.tiers.updated',
+  'occasions.request.quoted', 'occasions.request.rejected', 'occasions.settings.updated',
   'orders.status.transitioned', 'orders.order.courier-requested', 'orders.order.internal_note_changed',
   'payments.payment.late_captured',
   'ratings.rating.hidden', 'ratings.rating.unhidden',
@@ -33,8 +35,8 @@ export const AUDIT_ACTIONS = [
 ] as const;
 
 export const AUDIT_ENTITIES = [
-  'campaign', 'charity_sacrifice', 'charity_settings', 'cms_banner', 'cms_page', 'cms_popup', 'cod-settlement', 'complaint', 'coupon', 'coverage_zone', 'customer',
-  'finance_settings', 'freshness-record', 'loyalty_settings', 'operations_settings', 'order', 'payment', 'points_transaction',
+  'adha_season', 'campaign', 'charity_sacrifice', 'charity_settings', 'cms_banner', 'cms_page', 'cms_popup', 'cod-settlement', 'complaint', 'coupon', 'coverage_zone', 'customer',
+  'finance_settings', 'freshness-record', 'loyalty_settings', 'occasion_request', 'occasion_settings', 'operations_settings', 'order', 'payment', 'points_transaction',
   'product', 'product_change_request', 'rating', 'shipment', 'staff_member', 'staff_role', 'story', 'story_settings', 'user', 'vendor', 'vendor_application',
   'vendor_payout',
 ] as const;

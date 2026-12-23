@@ -30,10 +30,12 @@ const SEGMENT: Record<string, Area> = {
   '': 'overview', orders: 'orders', vendors: 'vendors', catalog: 'catalog', customers: 'customers', complaints: 'complaints',
   delivery: 'delivery', kitchens: 'kitchens', finance: 'finance', stories: 'stories', ratings: 'ratings', loyalty: 'loyalty', charity: 'charity',
   marketing: 'marketing', content: 'marketing', staff: 'staff', 'audit-log': 'audit', settings: 'settings',
+  adha: 'settings', // the season (adha contract §2); its board is under orders, below
   occasions: 'orders', // the queue, detail, quoting and rejecting are under orders (occasions contract §2)
 };
 export function areaOf(pathname: string): Area | null {
   if (/^(?:\/en)?\/admin\/customers\/[^/]+\/points\/?$/.test(pathname)) return 'loyalty'; // a customer's points (QA U-13)
+  if (/^(?:\/en)?\/admin\/adha\/board(?:\/|$)/.test(pathname)) return 'orders'; // the Adha board and export (§2)
   if (/^(?:\/en)?\/admin\/delivery\/cod(?:\/|$)/.test(pathname)) return 'finance'; // the API's cash area, so no 403 call (QA7 V-5)
   const m = /^(?:\/en)?\/admin(?:\/([^/]*))?/.exec(pathname);
   return m ? (SEGMENT[m[1] ?? ''] ?? null) : null;

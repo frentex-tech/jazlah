@@ -110,6 +110,7 @@ model Vendor {
 
   carts          Cart[]
   dayCapacities  DayCapacity[]
+  adhaSlotBookings AdhaSlotBooking[]
   capacity       VendorCapacity?
   orders         Order[]
   complaints     Complaint[]

@@ -28861,6 +28861,2043 @@
         "security": []
       }
     },
+    "/v1/public/occasions/types": {
+      "get": {
+        "description": "Customer app, «ذبائح المناسبات» → «نوع المناسبة»: every type in display order, guests included. An empty list is valid: show «لا توجد مناسبات متاحة». Refused with FEATURE_DISABLED while the `occasions` flag is off.",
+        "operationId": "publicListOccasionTypes",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The types.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OccasionTypesResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Occasion types",
+        "tags": [
+          "Public occasions"
+        ],
+        "security": []
+      }
+    },
+    "/v1/customer/occasions/products": {
+      "get": {
+        "description": "Customer app, «اختر الذبيحة»: the products a request can ask for, in the admin’s order, in the public product shape (sizes, cuts, packagings, exclusions): build the animal chips from it. Empty while none is offered. Refused with FEATURE_DISABLED while the `occasions` flag is off.",
+        "operationId": "customerListOccasionProducts",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The products.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OccasionProductsResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, ACCOUNT_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Products for an occasion",
+        "tags": [
+          "Customer occasions"
+        ]
+      }
+    },
+    "/v1/customer/occasions/availability": {
+      "get": {
+        "description": "Customer app, «الموعد»: the event days from the earliest (today + the lead days, one more after today’s cut-off) to the booking horizon, each `available`, `full` or `closed` with the carcasses left, the arrival windows, and for pickup the pickup point. Outside every zone `covered` is false and there are no days. NOT_FOUND for another customer’s address. Refused with FEATURE_DISABLED while the `occasions` flag is off.",
+        "operationId": "customerGetOccasionAvailability",
+        "parameters": [
+          {
+            "name": "fulfilment",
+            "required": true,
+            "in": "query",
+            "description": "`delivery` or `pickup`.",
+            "schema": {
+              "example": "delivery",
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/OccasionFulfilment"
+                }
+              ]
+            }
+          },
+          {
+            "name": "addressId",
+            "required": false,
+            "in": "query",
+            "description": "One of the customer’s saved addresses; required for delivery (NOT_FOUND for another’s), ignored for pickup.",
+            "schema": {
+              "format": "uuid",
+              "example": "c3d1e2f3-0a4b-4c5d-9e6f-7a8b9c0d1e2f",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The days and windows.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OccasionAvailabilityResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, ACCOUNT_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: FEATURE_DISABLED, NOT_FOUND.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Occasion days and windows",
+        "tags": [
+          "Customer occasions"
+        ]
+      }
+    },
+    "/v1/customer/occasions/estimate": {
+      "post": {
+        "description": "Customer app, «ملخص الطلب» before sending: the lines priced (a missing cut or packaging is the product’s first), delivery, the VAT inside, the deposit and balance, and whether sending it would wait for an admin quote. Nothing is stored. Only `lines` is required, so it can be priced before the day and place are picked; every other field is checked as sending checks it, only when sent. Refused with FEATURE_DISABLED while the `occasions` flag is off.",
+        "operationId": "customerEstimateOccasion",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EstimateOccasionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The estimate.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OccasionEstimateResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, ACCOUNT_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: FEATURE_DISABLED, NOT_FOUND.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: DAY_NOT_AVAILABLE, DAY_FULL, PRODUCT_UNAVAILABLE, SIZE_UNAVAILABLE, ORDERING_PAUSED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error. code: ADDRESS_NOT_COVERED, OCCASION_PRODUCT_NOT_OFFERED, OPTION_NOT_IN_PRODUCT, INCOMPATIBLE_CUTTING_PACKAGING, COOK_OPTION_INVALID, FULFILMENT_NOT_SUPPORTED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Price an occasion request",
+        "tags": [
+          "Customer occasions"
+        ]
+      }
+    },
+    "/v1/customer/occasions": {
+      "post": {
+        "description": "Customer app, «إرسال الطلب»: checked and priced as the estimate. Under the review thresholds and without notes it is `quoted` at once at the estimate (accept it before `quoteExpiresAt`); otherwise `needs_quote` until an admin prices it («سيتم مراجعة طلبك وتسعيره»). The day’s capacity is checked, not held (held at the first payment). A retry with the same `Idempotency-Key` answers the first request. Refused with FEATURE_DISABLED while the `occasions` flag is off.",
+        "operationId": "customerCreateOccasionRequest",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "A UUID the app makes once per attempt and sends again on a retry of the same attempt: the same key and body answer the first request again, the same key with another body is IDEMPOTENCY_KEY_REUSED; a refusal is not kept. Missing or not a UUID: VALIDATION_FAILED on `Idempotency-Key`.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "3c1f8e2a-5b7d-4c9e-a1f0-6d2b8c4e7a90"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateOccasionRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The request, `quoted` or `needs_quote`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OccasionResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, ACCOUNT_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: FEATURE_DISABLED, NOT_FOUND.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: DAY_NOT_AVAILABLE, DAY_FULL, PRODUCT_UNAVAILABLE, SIZE_UNAVAILABLE, ORDERING_PAUSED, TRANSACTION_CONFLICT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error. code: ADDRESS_NOT_COVERED, OCCASION_PRODUCT_NOT_OFFERED, OPTION_NOT_IN_PRODUCT, INCOMPATIBLE_CUTTING_PACKAGING, COOK_OPTION_INVALID, FULFILMENT_NOT_SUPPORTED, IDEMPOTENCY_KEY_REUSED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Send an occasion request",
+        "tags": [
+          "Customer occasions"
+        ]
+      },
+      "get": {
+        "description": "Customer app, «طلبات المناسبات»: newest first, each with its total and next action. A quote that ran out shows `expired`. Refused with FEATURE_DISABLED while the `occasions` flag is off.",
+        "operationId": "customerListOccasionRequests",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it.",
+            "schema": {
+              "example": "WyIyMDI2LTExLTE1VDEwOjAwOjAwLjAwMFoiLCI3ZjNhIl0",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "How many items to return, 1 to 50.",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20,
+              "example": 20,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OccasionPageResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, ACCOUNT_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: TRANSACTION_CONFLICT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "My occasion requests",
+        "tags": [
+          "Customer occasions"
+        ]
+      }
+    },
+    "/v1/customer/occasions/{id}": {
+      "get": {
+        "description": "Customer app, «تفاصيل طلب المناسبة»: the lines, price, quote, payments, what can be done now (`allowedActions`) and the timeline. A quote that ran out is expired on this read. NOT_FOUND for an unknown id or another customer’s. Refused with FEATURE_DISABLED while the `occasions` flag is off.",
+        "operationId": "customerGetOccasionRequest",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
+            "schema": {
+              "format": "uuid",
+              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OccasionResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, ACCOUNT_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: FEATURE_DISABLED, NOT_FOUND.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: TRANSACTION_CONFLICT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "An occasion request",
+        "tags": [
+          "Customer occasions"
+        ]
+      }
+    },
+    "/v1/customer/occasions/{id}/accept-quote": {
+      "post": {
+        "description": "Customer app, «قبول العرض»: `quoted` → `accepted`; then pay before `quoteExpiresAt`. OCCASION_QUOTE_EXPIRED once the quote ran out (exactly at `quoteExpiresAt` too; the request then reads `expired`); OCCASION_ACTION_NOT_ALLOWED from any other status. NOT_FOUND for another customer’s. Refused with FEATURE_DISABLED while the `occasions` flag is off.",
+        "operationId": "customerAcceptOccasionQuote",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
+            "schema": {
+              "format": "uuid",
+              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request, `accepted`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OccasionResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, ACCOUNT_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: FEATURE_DISABLED, NOT_FOUND.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: OCCASION_QUOTE_EXPIRED, OCCASION_ACTION_NOT_ALLOWED, TRANSACTION_CONFLICT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Accept the quote",
+        "tags": [
+          "Customer occasions"
+        ]
+      }
+    },
+    "/v1/customer/occasions/{id}/request-change": {
+      "post": {
+        "description": "Customer app, «طلب تعديل»: from `quoted` or `expired` back to `needs_quote` with the note (`reviewReason: change_request`); the old quote is cleared and stays in the timeline. OCCASION_ACTION_NOT_ALLOWED from any other status. NOT_FOUND for another customer’s. Refused with FEATURE_DISABLED while the `occasions` flag is off.",
+        "operationId": "customerRequestOccasionChange",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
+            "schema": {
+              "format": "uuid",
+              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestOccasionChangeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The request, `needs_quote`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OccasionResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, ACCOUNT_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: FEATURE_DISABLED, NOT_FOUND.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: OCCASION_ACTION_NOT_ALLOWED, TRANSACTION_CONFLICT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Ask for another quote",
+        "tags": [
+          "Customer occasions"
+        ]
+      }
+    },
+    "/v1/customer/occasions/{id}/cancel": {
+      "post": {
+        "description": "Customer app, «إلغاء الطلب»: from `needs_quote`, `quoted`, `accepted` or `expired`, before any payment, to `cancelled`; nothing to refund. Once paid: OCCASION_ACTION_NOT_ALLOWED until the paid cancel arrives (#122), as from any other status. A retry with the same `Idempotency-Key` and body answers the first result. NOT_FOUND for another customer’s. Refused with FEATURE_DISABLED while the `occasions` flag is off.",
+        "operationId": "customerCancelOccasionRequest",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
+            "schema": {
+              "format": "uuid",
+              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "A UUID made once per attempt and sent again on a retry of it: the same key with the same body answers the first result and refunds once. A different body gives IDEMPOTENCY_KEY_REUSED. Missing or not a UUID: VALIDATION_FAILED on `Idempotency-Key`.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "3c1f8e2a-5b7d-4c9e-a1f0-6d2b8c4e7a90"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelOccasionRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The request, `cancelled`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OccasionResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, ACCOUNT_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: FEATURE_DISABLED, NOT_FOUND.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: OCCASION_ACTION_NOT_ALLOWED, TRANSACTION_CONFLICT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error. code: IDEMPOTENCY_KEY_REUSED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cancel an occasion request",
+        "tags": [
+          "Customer occasions"
+        ]
+      }
+    },
+    "/v1/admin/occasions": {
+      "get": {
+        "description": "Admin dashboard, «طلبات المناسبات»: without `status`, `needs_quote` first, then the rest, each newest first. `q` matches a request number or part of the customer’s name or mobile; `from`/`to` filter the event day. A quote that ran out shows `expired` at once.",
+        "operationId": "adminListOccasions",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it.",
+            "schema": {
+              "example": "WyIyMDI2LTExLTE1VDEwOjAwOjAwLjAwMFoiLCI3ZjNhIl0",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "How many items to return, 1 to 50.",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20,
+              "example": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "description": "Only this status, newest first; omit for all, `needs_quote` first.",
+            "schema": {
+              "example": "needs_quote",
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/OccasionRequestStatus"
+                }
+              ]
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "A request number, or part of the customer’s name or mobile; trimmed.",
+            "schema": {
+              "minLength": 1,
+              "maxLength": 100,
+              "example": "OC-1043",
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "Event days from this one (Riyadh, included).",
+            "schema": {
+              "format": "date",
+              "example": "2027-01-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Event days up to this one (Riyadh, included).",
+            "schema": {
+              "format": "date",
+              "example": "2027-01-31",
+              "type": "string"
+            }
+          },
+          {
+            "name": "balanceOverdue",
+            "required": false,
+            "in": "query",
+            "description": "Only requests whose balance is past due (none before #122).",
+            "schema": {
+              "example": false,
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOccasionPageResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: TRANSACTION_CONFLICT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The occasions queue",
+        "tags": [
+          "Admin occasions"
+        ]
+      }
+    },
+    "/v1/admin/occasions/counts": {
+      "get": {
+        "description": "Admin dashboard, the queue’s tabs and the nav badge: requests per status, whatever the filters, and how many balances are past due.",
+        "operationId": "adminCountOccasions",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The counts.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOccasionCountsResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Occasion requests per status",
+        "tags": [
+          "Admin occasions"
+        ]
+      }
+    },
+    "/v1/admin/occasions/settings": {
+      "get": {
+        "description": "Admin dashboard, occasions settings: deposit, review thresholds, quote validity, daily carcasses, arrival windows and the products on offer. Open while the `occasions` flag is off.",
+        "operationId": "adminGetOccasionSettings",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The rules.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OccasionSettingsResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The occasion rules",
+        "tags": [
+          "Admin occasions"
+        ]
+      },
+      "put": {
+        "description": "Admin dashboard, occasions settings: a full replace, applied to the next request and quote; recorded in the audit log. Open while the `occasions` flag is off.",
+        "operationId": "adminUpdateOccasionSettings",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateOccasionSettingsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The rules as saved.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OccasionSettingsResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: TRANSACTION_CONFLICT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Replace the occasion rules",
+        "tags": [
+          "Admin occasions"
+        ]
+      }
+    },
+    "/v1/admin/occasions/{id}": {
+      "get": {
+        "description": "Admin dashboard, request detail: lines, price breakdown, quote, payment parts, timeline and the customer; `allowedActions` says whether it can be quoted or rejected now. NOT_FOUND for an unknown id.",
+        "operationId": "adminGetOccasion",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
+            "schema": {
+              "format": "uuid",
+              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOccasionResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: NOT_FOUND, FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: TRANSACTION_CONFLICT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "An occasion request",
+        "tags": [
+          "Admin occasions"
+        ]
+      }
+    },
+    "/v1/admin/occasions/{id}/quote": {
+      "post": {
+        "description": "Admin dashboard, «تسعير الطلب»: the price per carcass replaces every line’s unit price; total = carcass price × carcasses + cook extras + services + delivery. Only from `needs_quote` or `expired` (QUOTE_NOT_ALLOWED otherwise). The customer is notified; audited.",
+        "operationId": "adminQuoteOccasion",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
+            "schema": {
+              "format": "uuid",
+              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuoteOccasionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The request, `quoted`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOccasionResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: NOT_FOUND, FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: QUOTE_NOT_ALLOWED, TRANSACTION_CONFLICT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Quote an occasion request",
+        "tags": [
+          "Admin occasions"
+        ]
+      }
+    },
+    "/v1/admin/occasions/{id}/reject": {
+      "post": {
+        "description": "Admin dashboard, «رفض الطلب»: cancels a request with no payment (`needs_quote`, `quoted`, `accepted`, `expired`; OCCASION_ACTION_NOT_ALLOWED otherwise) with a reason the customer sees in the notification. Once paid, cancel the order instead. Audited.",
+        "operationId": "adminRejectOccasion",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
+            "schema": {
+              "format": "uuid",
+              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReasonDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The request, `cancelled` by admin.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOccasionResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: NOT_FOUND, FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: OCCASION_ACTION_NOT_ALLOWED, TRANSACTION_CONFLICT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Reject an occasion request",
+        "tags": [
+          "Admin occasions"
+        ]
+      }
+    },
     "/v1/customer/orders/{id}/complaints": {
       "post": {
         "description": "Customer app, order screen «عندي مشكلة»: within the complaint window after the order was delivered or collected (COMPLAINT_WINDOW_CLOSED after it, or before delivery). NOT_FOUND for an order that is not the customer’s. COMPLAINT_ALREADY_OPEN (`details.complaintId`) while the order has a pending complaint; a new one is possible once it is resolved or rejected. FEATURE_DISABLED while `features.complaints` is off.",
@@ -32702,6 +34739,558 @@
           "Admin ratings"
         ]
       }
+    },
+    "/v1/admin/adha-season": {
+      "get": {
+        "description": "Admin dashboard, «موسم الأضاحي»: the season with its days (by date, with label and Hijri day), slots (by start), capacities per vendor (a day’s is the sum of its slots’), cuts and the `phase` now. NOT_FOUND before the first save: show the empty form.",
+        "operationId": "adminGetAdhaSeason",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The season.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdhaSeasonResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: NOT_FOUND, FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The Eid al-Adha season",
+        "tags": [
+          "Admin adha"
+        ]
+      },
+      "put": {
+        "description": "Admin dashboard, «موسم الأضاحي» save: replaces the whole season (also while active, e.g. to move `eidDate`). A slot sent with the same day and start keeps its id and bookings. VALIDATION_FAILED with the constraint names of each field’s description. ADHA_SLOT_HAS_BOOKINGS for a removed slot or day with bookings, ADHA_CAPACITY_BELOW_BOOKED for a capacity below one vendor’s bookings, ADHA_SEASON_EMPTIED for no day while active; nothing changes then. Answers what the next GET answers. Audited.",
+        "operationId": "adminReplaceAdhaSeason",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplaceAdhaSeasonDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The season after it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdhaSeasonResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: ADHA_SLOT_HAS_BOOKINGS, ADHA_CAPACITY_BELOW_BOOKED, ADHA_SEASON_EMPTIED, TRANSACTION_CONFLICT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Save the Eid al-Adha season",
+        "tags": [
+          "Admin adha"
+        ]
+      }
+    },
+    "/v1/admin/adha-season/activate": {
+      "post": {
+        "description": "Admin dashboard, «تفعيل الموسم»: the seasonal UI and Adha products show while the phase is open. NOT_FOUND before the first save; ADHA_SEASON_NO_DAYS without a day or with a day without a slot; ADHA_SEASON_ENDED when the last day is before today in Riyadh. Already on: the same answer, not audited again. Audited.",
+        "operationId": "adminActivateAdhaSeason",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The season.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdhaSeasonResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: NOT_FOUND, FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: ADHA_SEASON_NO_DAYS, ADHA_SEASON_ENDED, TRANSACTION_CONFLICT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Turn the season on",
+        "tags": [
+          "Admin adha"
+        ]
+      }
+    },
+    "/v1/admin/adha-season/deactivate": {
+      "post": {
+        "description": "Admin dashboard, «إيقاف الموسم»: hides Adha products and the seasonal UI and refuses new Adha checkouts; orders already placed go on as usual. NOT_FOUND before the first save. Already off: the same answer, not audited again. Audited.",
+        "operationId": "adminDeactivateAdhaSeason",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The season.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdhaSeasonResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: NOT_FOUND, FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: TRANSACTION_CONFLICT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Turn the season off",
+        "tags": [
+          "Admin adha"
+        ]
+      }
+    },
+    "/v1/admin/adha-season/cutting-styles": {
+      "get": {
+        "description": "Admin dashboard, the season form’s cut picker: every active cutting style, oldest first, not paged (under `settings`, unlike GET /v1/admin/lists/cutting-styles).",
+        "operationId": "adminListAdhaCuttingStyles",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The active cutting styles.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdhaCuttingStyleListResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The cutting styles a season day can offer",
+        "tags": [
+          "Admin adha"
+        ]
+      }
+    },
+    "/v1/public/adha-season": {
+      "get": {
+        "description": "Customer app: the active season, its booking `phase` and days with their slots (no capacity: it is per vendor). Read from the database on each request (cache it at most 60 s). No sign-in needed. NOT_FOUND with no active season and FEATURE_DISABLED while `features.adha` is off: hide the seasonal UI.",
+        "operationId": "publicGetAdhaSeason",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The active season.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicAdhaSeasonResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: NOT_FOUND, FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "The Eid al-Adha season",
+        "tags": [
+          "Public adha"
+        ],
+        "security": []
+      }
     }
   },
   "info": {
@@ -32738,6 +35327,10 @@
     {
       "name": "Public charity",
       "description": "Sahm Al-Khair charity sacrifices and the shares left in each. Public."
+    },
+    {
+      "name": "Public occasions",
+      "description": "The occasion types (wedding, aqiqah…) an occasion request can be for. Public."
     },
     {
       "name": "Customer account",
@@ -32852,6 +35445,10 @@
       "description": "Buying Sahm Al-Khair shares with an intention, and the customer’s contributions with their proof. Customer app."
     },
     {
+      "name": "Customer occasions",
+      "description": "Occasion requests (ذبائح المناسبات): the products, days and windows, the estimate, sending a request, the customer’s requests, accepting a quote, asking for a change and cancelling. Customer app."
+    },
+    {
       "name": "Customer loyalty",
       "description": "The loyalty points balance, its rules and its history. Customer app."
     },
@@ -32890,6 +35487,10 @@
     {
       "name": "Admin charity",
       "description": "Sahm Al-Khair batches, executing them with proof, contributions, the report and the settings. Admin dashboard."
+    },
+    {
+      "name": "Admin occasions",
+      "description": "Occasion requests: the queue and counts, the detail, quoting and rejecting, and the occasion settings. Admin dashboard."
     },
     {
       "name": "Admin loyalty",
@@ -32970,6 +35571,14 @@
     {
       "name": "Public content",
       "description": "The banners and pop-ups showing now, and the static pages. Customer app."
+    },
+    {
+      "name": "Admin adha",
+      "description": "The Eid al-Adha season: its days, slots and capacities, activating it, and the cutting styles its days offer. Admin dashboard."
+    },
+    {
+      "name": "Public adha",
+      "description": "The active Eid al-Adha season and its booking phase, for the seasonal banner and theme. Customer app."
     }
   ],
   "servers": [],
@@ -33172,7 +35781,17 @@
           "RATING_ALREADY_EXISTS",
           "PAYOUT_NOT_PAYABLE",
           "ORDER_NOT_RESCHEDULABLE",
-          "RESCHEDULE_SAME_DAY"
+          "RESCHEDULE_SAME_DAY",
+          "OCCASION_ACTION_NOT_ALLOWED",
+          "OCCASION_QUOTE_EXPIRED",
+          "QUOTE_NOT_ALLOWED",
+          "OCCASION_PRODUCT_NOT_OFFERED",
+          "COOK_OPTION_INVALID",
+          "ADHA_SLOT_HAS_BOOKINGS",
+          "ADHA_CAPACITY_BELOW_BOOKED",
+          "ADHA_SEASON_EMPTIED",
+          "ADHA_SEASON_NO_DAYS",
+          "ADHA_SEASON_ENDED"
         ],
         "description": "Stable error code. Clients branch on it; it is never renamed or reused."
       },
@@ -37434,7 +40053,7 @@
               "ready_meat",
               "cooked"
             ],
-            "description": "The kinds of order it is offered for; empty: none.",
+            "description": "The kinds of order it is offered for; empty: none. Never `adha` (VALIDATION_FAILED `adhaNeverCod`).",
             "items": {
               "$ref": "#/components/schemas/OrderType"
             }
@@ -38591,17 +41210,18 @@
         "properties": {
           "route": {
             "type": "string",
-            "description": "Allowlisted route key: `order` opens the authenticated order detail, `charity` one Sahm Al-Khair batch, `campaign` a marketing message (its `link`, if any). Show an unknown route as a plain message.",
+            "description": "Allowlisted route key: `order` opens the authenticated order detail, `charity` one Sahm Al-Khair batch, `campaign` a marketing message (its `link`, if any), `occasion` the customer’s occasion request detail. Show an unknown route as a plain message.",
             "enum": [
               "order",
               "charity",
-              "campaign"
+              "campaign",
+              "occasion"
             ],
             "example": "order"
           },
           "id": {
             "type": "string",
-            "description": "Order id for `order`, charity sacrifice id for `charity`, campaign id for `campaign`; never empty. The target endpoint still enforces ownership.",
+            "description": "Order id for `order`, charity sacrifice id for `charity`, campaign id for `campaign`, occasion request id for `occasion`; never empty. The target endpoint still enforces ownership.",
             "format": "uuid",
             "example": "bbbbbbbb-bbbb-4bbb-bbbb-bbbbbbbbbbbb"
           },
@@ -46364,6 +48984,2629 @@
           "maxSharesPerContribution"
         ]
       },
+      "OccasionTypeResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "5d0c9f2e-6a41-4c1b-9d43-0f6a2b1c8e10",
+            "description": "The type (UUID): `typeId` of a request."
+          },
+          "code": {
+            "type": "string",
+            "example": "aqiqah",
+            "description": "A stable code: `wedding`, `aqiqah`, `funeral`, `eid` or `other` (seeded; more may come)."
+          },
+          "name": {
+            "description": "The name the chip shows, e.g. «عقيقة».",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedTextResponseDto"
+              }
+            ]
+          },
+          "description": {
+            "description": "A short line under the name, e.g. «ذبيحة المولود».",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedTextResponseDto"
+              }
+            ]
+          },
+          "imageUrl": {
+            "type": "string",
+            "nullable": true,
+            "example": null,
+            "description": "Its picture; null when it has none (the app shows its own icon)."
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "description",
+          "imageUrl"
+        ]
+      },
+      "OccasionTypesResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "The types, in display order.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OccasionTypeResponseDto"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "OccasionProductsResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "The products, as the public product page shows them; empty while none is offered.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicProductResponseDto"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "OccasionFulfilment": {
+        "type": "string",
+        "enum": [
+          "delivery",
+          "pickup"
+        ]
+      },
+      "OccasionDayStatus": {
+        "type": "string",
+        "enum": [
+          "available",
+          "full",
+          "closed"
+        ],
+        "description": "`available`, `full` (no carcasses left: «مكتمل») or `closed` («مغلق»)."
+      },
+      "OccasionDayResponseDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "example": "2027-01-11",
+            "description": "The Riyadh day, `yyyy-MM-dd`."
+          },
+          "status": {
+            "example": "available",
+            "description": "`available`, `full` (no carcasses left: «مكتمل») or `closed` («مغلق»).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OccasionDayStatus"
+              }
+            ]
+          },
+          "remaining": {
+            "type": "integer",
+            "example": 14,
+            "description": "How many carcasses that day can still take; 0 when full or closed."
+          }
+        },
+        "required": [
+          "date",
+          "status",
+          "remaining"
+        ]
+      },
+      "OccasionPickupPointResponseDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "description": "The store’s name, e.g. «جزلة».",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedTextResponseDto"
+              }
+            ]
+          },
+          "address": {
+            "nullable": true,
+            "description": "The address text; null when the store has none.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedTextResponseDto"
+              }
+            ]
+          },
+          "latitude": {
+            "type": "number",
+            "nullable": true,
+            "example": 24.7,
+            "description": "Latitude for the map; null when the store has no map point."
+          },
+          "longitude": {
+            "type": "number",
+            "nullable": true,
+            "example": 46.68,
+            "description": "Longitude for the map; null when the store has no map point."
+          }
+        },
+        "required": [
+          "name",
+          "address",
+          "latitude",
+          "longitude"
+        ]
+      },
+      "OccasionAvailabilityResponseDto": {
+        "type": "object",
+        "properties": {
+          "covered": {
+            "type": "boolean",
+            "example": true,
+            "description": "Whether we deliver to the address; false: «العنوان خارج نطاق التوصيل» and no days. Always true for pickup."
+          },
+          "earliestDate": {
+            "type": "string",
+            "nullable": true,
+            "example": "2027-01-11",
+            "description": "The first day that can be chosen (today + the lead days, one more once today’s cut-off has passed); null when it falls past the booking horizon."
+          },
+          "days": {
+            "description": "Each day from `earliestDate` to the end of the booking horizon; empty when not covered.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OccasionDayResponseDto"
+            }
+          },
+          "arrivalWindows": {
+            "description": "The arrival windows to choose from («وقت الوصول»).",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TimeWindowDto"
+            }
+          },
+          "pickupPoint": {
+            "nullable": true,
+            "description": "For pickup, where to collect; null for delivery.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OccasionPickupPointResponseDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "covered",
+          "earliestDate",
+          "days",
+          "arrivalWindows",
+          "pickupPoint"
+        ]
+      },
+      "OccasionLineInputDto": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "a1f0c2d4-5b6e-4f70-8a91-b2c3d4e5f607",
+            "description": "The product, one of `GET /v1/customer/occasions/products` (OCCASION_PRODUCT_NOT_OFFERED otherwise)."
+          },
+          "sizeId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "5e1f2a3b-4c5d-4e6f-8091-a2b3c4d5e6f7",
+            "description": "The size (`sizes[].id` of the product)."
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "example": 2,
+            "description": "How many carcasses, 1 to 100."
+          },
+          "cuttingStyleId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "example": "c7d8e9f0-1a2b-4c3d-8e4f-5a6b7c8d9e0f",
+            "description": "The cut (`cuttings[].cuttingStyleId`); null or left out: the product’s first cut, or none when it has none."
+          },
+          "packaging": {
+            "type": "string",
+            "enum": [
+              "trays",
+              "bags",
+              "vacuum",
+              "none"
+            ],
+            "nullable": true,
+            "example": "vacuum",
+            "description": "The packaging (`packagings[].packaging`); null or left out: the product’s first packaging, or none when it has none."
+          },
+          "exclusionItemIds": {
+            "example": [],
+            "description": "The \"without\" items (`exclusions[].id`), each once, at most 20; left out: none.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "cookDishId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "example": null,
+            "description": "A cook dish of the product (#126; delivery only: FULFILMENT_NOT_SUPPORTED for pickup). Refused with COOK_OPTION_INVALID until cooking is offered."
+          }
+        },
+        "required": [
+          "productId",
+          "sizeId",
+          "quantity"
+        ]
+      },
+      "EstimateOccasionDto": {
+        "type": "object",
+        "properties": {
+          "typeId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "5d0c9f2e-6a41-4c1b-9d43-0f6a2b1c8e10",
+            "description": "The occasion type (`GET /v1/public/occasions/types`); optional; VALIDATION_FAILED `exists` for an unknown one."
+          },
+          "hostName": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 80,
+            "example": "أبو خالد",
+            "description": "The host’s name («اسم صاحب المناسبة»), 2 to 80 characters; trimmed; optional."
+          },
+          "guestCount": {
+            "type": "integer",
+            "nullable": true,
+            "minimum": 1,
+            "maximum": 5000,
+            "example": 60,
+            "description": "How many guests («عدد الضيوف»), 1 to 5000; optional."
+          },
+          "eventDate": {
+            "type": "string",
+            "example": "2027-01-14",
+            "description": "The event’s Riyadh day, `yyyy-MM-dd`; optional. When sent, checked as on `POST` (DAY_NOT_AVAILABLE or DAY_FULL); when left out, no day is checked."
+          },
+          "window": {
+            "description": "The arrival window; optional. When sent, one of the availability’s `arrivalWindows` (VALIDATION_FAILED `isArrivalWindow` otherwise).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TimeWindowDto"
+              }
+            ]
+          },
+          "fulfilment": {
+            "example": "delivery",
+            "default": "delivery",
+            "description": "`delivery` (the default) or `pickup`. Delivery is priced at the delivery fee with or without `addressId`, pickup at 0.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OccasionFulfilment"
+              }
+            ]
+          },
+          "addressId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "c3d1e2f3-0a4b-4c5d-9e6f-7a8b9c0d1e2f",
+            "description": "One of the customer’s saved addresses; optional. When sent for delivery: NOT_FOUND for another’s, ADDRESS_NOT_COVERED outside every zone; ignored for pickup."
+          },
+          "locationNote": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 300,
+            "example": "استراحة الياسمين، البوابة الشرقية",
+            "description": "A note on the place («وصف المكان»), up to 300 characters; trimmed; optional; it does not send the request for review."
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 500,
+            "example": null,
+            "description": "Notes for us («ملاحظات»), up to 500 characters; trimmed; optional. Any notes mean `POST` waits for an admin quote (`needsQuote`, `reviewReason: notes`)."
+          },
+          "lines": {
+            "minItems": 1,
+            "maxItems": 10,
+            "description": "The lines, 1 to 10; the only required field.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OccasionLineInputDto"
+            }
+          }
+        },
+        "required": [
+          "lines"
+        ]
+      },
+      "OccasionLineSizeResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "5e1f2a3b-4c5d-4e6f-8091-a2b3c4d5e6f7",
+            "description": "The size (`sizes[].id` of the product)."
+          },
+          "approxWeightGrams": {
+            "type": "integer",
+            "example": 18000,
+            "description": "Its approximate weight in grams."
+          },
+          "tag": {
+            "nullable": true,
+            "description": "Its tag, e.g. «وسط»; null when it has none.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedTextResponseDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "approxWeightGrams",
+          "tag"
+        ]
+      },
+      "OccasionNamedResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "c7d8e9f0-1a2b-4c3d-8e4f-5a6b7c8d9e0f",
+            "description": "The option (UUID)."
+          },
+          "name": {
+            "description": "Its name, e.g. «تقطيع ثلاجة».",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedTextResponseDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "OccasionCookDishResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "d4e5f607-1829-4a3b-8c4d-5e6f708192a3",
+            "description": "The dish (UUID)."
+          },
+          "name": {
+            "description": "Its name, e.g. «مندي».",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedTextResponseDto"
+              }
+            ]
+          },
+          "extraHalalas": {
+            "type": "integer",
+            "example": 25000,
+            "description": "The cooking extra per animal, halalas, VAT included."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "extraHalalas"
+        ]
+      },
+      "OccasionLineResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "example": "e1f20304-a5b6-4c7d-8e9f-0a1b2c3d4e5f",
+            "description": "The line (UUID); null in an estimate, where nothing is stored."
+          },
+          "productId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "a1f0c2d4-5b6e-4f70-8a91-b2c3d4e5f607",
+            "description": "The product (UUID)."
+          },
+          "name": {
+            "description": "The product’s name when the request was sent, e.g. «خروف نعيمي».",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedTextResponseDto"
+              }
+            ]
+          },
+          "imageUrl": {
+            "type": "string",
+            "nullable": true,
+            "example": "https://cdn.jazla-sa.com/p/naemi.jpg",
+            "description": "The product’s first image; null when it had none."
+          },
+          "size": {
+            "description": "The size asked for.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OccasionLineSizeResponseDto"
+              }
+            ]
+          },
+          "cutting": {
+            "nullable": true,
+            "description": "The cut: the one chosen, else the product’s first; null when the product has none.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OccasionNamedResponseDto"
+              }
+            ]
+          },
+          "packaging": {
+            "type": "string",
+            "enum": [
+              "trays",
+              "bags",
+              "vacuum",
+              "none"
+            ],
+            "nullable": true,
+            "example": "vacuum",
+            "description": "The packaging: the one chosen, else the product’s first; null when the product has none."
+          },
+          "exclusions": {
+            "description": "The \"without\" items chosen («بدون»).",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OccasionNamedResponseDto"
+            }
+          },
+          "cookDish": {
+            "nullable": true,
+            "description": "The cook dish (#126) with its extra per animal; null without one (always null until #126).",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OccasionCookDishResponseDto"
+              }
+            ]
+          },
+          "quantity": {
+            "type": "integer",
+            "example": 2,
+            "description": "How many carcasses, 1 to 100."
+          },
+          "estimateUnitPriceHalalas": {
+            "type": "integer",
+            "example": 150000,
+            "description": "The unit price at the estimate, halalas, VAT included: size + cut extra + packaging extra. Never changes."
+          },
+          "unitPriceHalalas": {
+            "type": "integer",
+            "example": 150000,
+            "description": "The unit price now, halalas: the estimate’s, or the admin quote’s carcass price."
+          },
+          "cookExtraHalalas": {
+            "type": "integer",
+            "example": 0,
+            "description": "The cook extra of the whole line, `cookDish.extraHalalas` × `quantity`, halalas; 0 without a dish."
+          },
+          "totalHalalas": {
+            "type": "integer",
+            "example": 300000,
+            "description": "The line’s total, halalas: unit price × quantity + the cook extra."
+          }
+        },
+        "required": [
+          "id",
+          "productId",
+          "name",
+          "imageUrl",
+          "size",
+          "cutting",
+          "packaging",
+          "exclusions",
+          "cookDish",
+          "quantity",
+          "estimateUnitPriceHalalas",
+          "unitPriceHalalas",
+          "cookExtraHalalas",
+          "totalHalalas"
+        ]
+      },
+      "OccasionBreakdownKind": {
+        "type": "string",
+        "enum": [
+          "line",
+          "cook",
+          "services",
+          "delivery",
+          "vat"
+        ],
+        "description": "`line` (one per line), `cook` (one per line with a dish), `services`, `delivery`, `vat` (informational: included, never added)."
+      },
+      "OccasionBreakdownEntryResponseDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "example": "line",
+            "description": "`line` (one per line), `cook` (one per line with a dish), `services`, `delivery`, `vat` (informational: included, never added).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OccasionBreakdownKind"
+              }
+            ]
+          },
+          "label": {
+            "description": "What the row shows, e.g. «2 × خروف نعيمي» or «التوصيل».",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedTextResponseDto"
+              }
+            ]
+          },
+          "amountHalalas": {
+            "type": "integer",
+            "example": 300000,
+            "description": "Its amount, halalas, VAT included."
+          }
+        },
+        "required": [
+          "kind",
+          "label",
+          "amountHalalas"
+        ]
+      },
+      "OccasionEstimateReviewReason": {
+        "type": "string",
+        "enum": [
+          "carcasses",
+          "amount",
+          "notes"
+        ],
+        "description": "Why it would wait: `carcasses` or `amount` (notes are not part of an estimate); null when it would not."
+      },
+      "OccasionEstimateResponseDto": {
+        "type": "object",
+        "properties": {
+          "lines": {
+            "description": "The lines priced, each with `id` null, the defaults filled in.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OccasionLineResponseDto"
+            }
+          },
+          "breakdown": {
+            "description": "The price breakdown («ملخص السعر»).",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OccasionBreakdownEntryResponseDto"
+            }
+          },
+          "totalHalalas": {
+            "type": "integer",
+            "example": 302500,
+            "description": "The estimate, halalas, VAT included: the lines + delivery."
+          },
+          "vatHalalas": {
+            "type": "integer",
+            "example": 39457,
+            "description": "The VAT inside it (15/115, half up); informational."
+          },
+          "depositPct": {
+            "type": "integer",
+            "example": 30,
+            "description": "The deposit’s share now, percent."
+          },
+          "depositHalalas": {
+            "type": "integer",
+            "example": 90750,
+            "description": "The deposit at this estimate, halalas."
+          },
+          "balanceHalalas": {
+            "type": "integer",
+            "example": 211750,
+            "description": "The balance at this estimate, halalas."
+          },
+          "needsQuote": {
+            "type": "boolean",
+            "example": false,
+            "description": "Whether sending it waits for an admin quote («سيتم مراجعة طلبك وتسعيره») instead of being quoted at once."
+          },
+          "reviewReason": {
+            "nullable": true,
+            "example": null,
+            "description": "Why it would wait: `carcasses` or `amount` (notes are not part of an estimate); null when it would not.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OccasionEstimateReviewReason"
+              }
+            ]
+          }
+        },
+        "required": [
+          "lines",
+          "breakdown",
+          "totalHalalas",
+          "vatHalalas",
+          "depositPct",
+          "depositHalalas",
+          "balanceHalalas",
+          "needsQuote",
+          "reviewReason"
+        ]
+      },
+      "CreateOccasionRequestDto": {
+        "type": "object",
+        "properties": {
+          "typeId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "5d0c9f2e-6a41-4c1b-9d43-0f6a2b1c8e10",
+            "description": "The occasion type (`GET /v1/public/occasions/types`); VALIDATION_FAILED `exists` for an unknown one."
+          },
+          "hostName": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 80,
+            "example": "أبو خالد",
+            "description": "The host’s name («اسم صاحب المناسبة»), 2 to 80 characters; trimmed."
+          },
+          "guestCount": {
+            "type": "integer",
+            "nullable": true,
+            "minimum": 1,
+            "maximum": 5000,
+            "example": 60,
+            "description": "How many guests («عدد الضيوف»), 1 to 5000; optional."
+          },
+          "eventDate": {
+            "type": "string",
+            "example": "2027-01-14",
+            "description": "The event’s Riyadh day, `yyyy-MM-dd`, one the availability offers (DAY_NOT_AVAILABLE or DAY_FULL otherwise)."
+          },
+          "window": {
+            "description": "The arrival window, one of the availability’s `arrivalWindows` (VALIDATION_FAILED `isArrivalWindow` otherwise).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TimeWindowDto"
+              }
+            ]
+          },
+          "fulfilment": {
+            "example": "delivery",
+            "description": "`delivery` or `pickup`.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OccasionFulfilment"
+              }
+            ]
+          },
+          "addressId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "c3d1e2f3-0a4b-4c5d-9e6f-7a8b9c0d1e2f",
+            "description": "One of the customer’s saved addresses; required for delivery (NOT_FOUND for another’s, ADDRESS_NOT_COVERED outside every zone), ignored for pickup."
+          },
+          "locationNote": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 300,
+            "example": "استراحة الياسمين، البوابة الشرقية",
+            "description": "A note on the place («وصف المكان»), up to 300 characters; trimmed; it does not send the request for review."
+          },
+          "lines": {
+            "minItems": 1,
+            "maxItems": 10,
+            "description": "The lines, 1 to 10.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OccasionLineInputDto"
+            }
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 500,
+            "example": null,
+            "description": "Notes for us («ملاحظات»), up to 500 characters; trimmed. Any notes send the request for an admin quote (`reviewReason: notes`)."
+          }
+        },
+        "required": [
+          "typeId",
+          "hostName",
+          "eventDate",
+          "window",
+          "fulfilment",
+          "lines"
+        ]
+      },
+      "OccasionRequestStatus": {
+        "type": "string",
+        "enum": [
+          "needs_quote",
+          "quoted",
+          "accepted",
+          "deposit_paid",
+          "scheduled",
+          "fulfilled",
+          "cancelled",
+          "expired"
+        ],
+        "description": "`needs_quote` «بانتظار التسعير», `quoted` «أُرسل العرض», `accepted` «قُبل العرض», `deposit_paid` «دُفع العربون», `scheduled` «مؤكد», `fulfilled` «تم التسليم», `cancelled` «ملغي», `expired` «انتهى العرض»."
+      },
+      "OccasionTypeRefResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "5d0c9f2e-6a41-4c1b-9d43-0f6a2b1c8e10",
+            "description": "The type (UUID)."
+          },
+          "code": {
+            "type": "string",
+            "example": "aqiqah",
+            "description": "Its stable code."
+          },
+          "name": {
+            "description": "Its name, e.g. «عقيقة».",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedTextResponseDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name"
+        ]
+      },
+      "OccasionAddressResponseDto": {
+        "type": "object",
+        "properties": {
+          "savedAddressId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "example": "c3d1e2f3-0a4b-4c5d-9e6f-7a8b9c0d1e2f",
+            "description": "The saved address it came from; null once that address is deleted."
+          },
+          "label": {
+            "type": "string",
+            "example": "البيت",
+            "description": "The customer’s label for it."
+          },
+          "city": {
+            "type": "string",
+            "nullable": true,
+            "example": "الرياض",
+            "description": "The city; null when not given."
+          },
+          "district": {
+            "type": "string",
+            "nullable": true,
+            "example": "الياسمين",
+            "description": "The district; null when not given."
+          },
+          "text": {
+            "type": "string",
+            "example": "الرياض، الياسمين، شارع 12",
+            "description": "The address on one line, as «العنوان» shows it."
+          },
+          "latitude": {
+            "type": "number",
+            "example": 24.82,
+            "description": "Latitude of the map point."
+          },
+          "longitude": {
+            "type": "number",
+            "example": 46.64,
+            "description": "Longitude of the map point."
+          }
+        },
+        "required": [
+          "savedAddressId",
+          "label",
+          "city",
+          "district",
+          "text",
+          "latitude",
+          "longitude"
+        ]
+      },
+      "OccasionReviewReason": {
+        "type": "string",
+        "enum": [
+          "carcasses",
+          "amount",
+          "notes",
+          "change_request"
+        ],
+        "description": "Why it waits or waited for an admin quote: `carcasses`, `amount`, `notes`, `change_request`; null when quoted automatically."
+      },
+      "OccasionQuoteResponseDto": {
+        "type": "object",
+        "properties": {
+          "carcassUnitHalalas": {
+            "type": "integer",
+            "nullable": true,
+            "example": null,
+            "description": "The admin’s price per carcass, halalas, VAT included; null on an automatic quote."
+          },
+          "servicesHalalas": {
+            "type": "integer",
+            "example": 0,
+            "description": "Services (slaughter, cutting, packing), halalas; 0 on an automatic quote."
+          },
+          "deliveryHalalas": {
+            "type": "integer",
+            "example": 2500,
+            "description": "Delivery, halalas; 0 for pickup."
+          },
+          "note": {
+            "type": "string",
+            "nullable": true,
+            "example": null,
+            "description": "The admin’s note to the customer; null when none."
+          },
+          "quotedAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2027-01-04T09:00:00.000Z",
+            "description": "When it was quoted (UTC)."
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2027-01-06T09:00:00.000Z",
+            "description": "Until when it can be accepted and the first payment made (UTC); «العرض صالح حتى»."
+          }
+        },
+        "required": [
+          "carcassUnitHalalas",
+          "servicesHalalas",
+          "deliveryHalalas",
+          "note",
+          "quotedAt",
+          "expiresAt"
+        ]
+      },
+      "OccasionBalanceMethod": {
+        "type": "string",
+        "enum": [
+          "online",
+          "cod"
+        ],
+        "description": "How the balance is paid: `online` or `cod` (cash); null until chosen."
+      },
+      "OccasionPaymentPartKind": {
+        "type": "string",
+        "enum": [
+          "deposit",
+          "balance",
+          "full"
+        ],
+        "description": "`deposit` and `balance`, or `full` once paid in one go."
+      },
+      "OccasionPaymentPartStatus": {
+        "type": "string",
+        "enum": [
+          "locked",
+          "due",
+          "pending",
+          "paid",
+          "cod",
+          "refunded"
+        ],
+        "description": "`locked` (not payable yet), `due`, `pending` (a payment is under way), `paid`, `cod` (the balance in cash), `refunded` (whole)."
+      },
+      "OccasionPaymentMethod": {
+        "type": "string",
+        "enum": [
+          "mada",
+          "card",
+          "cod"
+        ],
+        "description": "How it was paid, or `cod`; null until then."
+      },
+      "OccasionPaymentPartResponseDto": {
+        "type": "object",
+        "properties": {
+          "part": {
+            "example": "deposit",
+            "description": "`deposit` and `balance`, or `full` once paid in one go.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OccasionPaymentPartKind"
+              }
+            ]
+          },
+          "status": {
+            "example": "due",
+            "description": "`locked` (not payable yet), `due`, `pending` (a payment is under way), `paid`, `cod` (the balance in cash), `refunded` (whole).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OccasionPaymentPartStatus"
+              }
+            ]
+          },
+          "amountHalalas": {
+            "type": "integer",
+            "example": 90750,
+            "description": "Its amount, halalas, VAT included."
+          },
+          "refundedHalalas": {
+            "type": "integer",
+            "example": 0,
+            "description": "How much of it was refunded, halalas (a partial refund)."
+          },
+          "method": {
+            "nullable": true,
+            "example": null,
+            "description": "How it was paid, or `cod`; null until then.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OccasionPaymentMethod"
+              }
+            ]
+          },
+          "paidAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "example": null,
+            "description": "When it was paid (UTC); null until then."
+          },
+          "opensAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "example": null,
+            "description": "When the balance can first be paid (UTC); null for the deposit and before it is paid."
+          }
+        },
+        "required": [
+          "part",
+          "status",
+          "amountHalalas",
+          "refundedHalalas",
+          "method",
+          "paidAt",
+          "opensAt"
+        ]
+      },
+      "OccasionRefundDestination": {
+        "type": "string",
+        "enum": [
+          "original",
+          "wallet"
+        ],
+        "description": "`original`: back to the card; `wallet`: to the Jazlah wallet."
+      },
+      "OccasionRefundStatus": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "succeeded",
+          "failed"
+        ],
+        "description": "Where it is."
+      },
+      "OccasionRefundResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "6f5e4d3c-2b1a-4098-8765-43210fedcba9",
+            "description": "The refund (UUID)."
+          },
+          "amountHalalas": {
+            "type": "integer",
+            "example": 90750,
+            "description": "How much, halalas."
+          },
+          "destination": {
+            "example": "original",
+            "description": "`original`: back to the card; `wallet`: to the Jazlah wallet.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OccasionRefundDestination"
+              }
+            ]
+          },
+          "status": {
+            "example": "succeeded",
+            "description": "Where it is.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OccasionRefundStatus"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2027-01-05T10:00:00.000Z",
+            "description": "When it was made (UTC)."
+          }
+        },
+        "required": [
+          "id",
+          "amountHalalas",
+          "destination",
+          "status",
+          "createdAt"
+        ]
+      },
+      "OccasionCustomerAction": {
+        "type": "string",
+        "enum": [
+          "accept",
+          "request_change",
+          "pay_deposit",
+          "pay_full",
+          "pay_balance",
+          "choose_cod_balance",
+          "cancel"
+        ],
+        "description": "What the customer can do now, in this order: `accept` «قبول العرض», `request_change` «طلب تعديل», `pay_deposit`, `pay_full`, `pay_balance`, `choose_cod_balance`, `cancel` «إلغاء الطلب». Show a button only for these."
+      },
+      "OccasionActorType": {
+        "type": "string",
+        "enum": [
+          "customer",
+          "admin",
+          "system"
+        ],
+        "description": "Who cancelled it: `customer`, `admin` (a rejection) or `system`; null unless cancelled."
+      },
+      "OccasionTimelineKind": {
+        "type": "string",
+        "enum": [
+          "created",
+          "quoted",
+          "change_requested",
+          "accepted",
+          "expired",
+          "deposit_paid",
+          "balance_paid",
+          "paid_full",
+          "balance_cod",
+          "balance_overdue",
+          "fulfilled",
+          "cancelled",
+          "rejected"
+        ],
+        "description": "What happened."
+      },
+      "OccasionTimelineActorResponseDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "example": "customer",
+            "description": "`customer`, `admin` or `system`.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OccasionActorType"
+              }
+            ]
+          },
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "example": "أبو خالد",
+            "description": "The customer’s or staff member’s name; null for the system or one without a name."
+          }
+        },
+        "required": [
+          "type",
+          "name"
+        ]
+      },
+      "OccasionTimelineEntryResponseDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "example": "created",
+            "description": "What happened.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OccasionTimelineKind"
+              }
+            ]
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2027-01-04T09:00:00.000Z",
+            "description": "When (UTC)."
+          },
+          "actor": {
+            "description": "Who did it.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OccasionTimelineActorResponseDto"
+              }
+            ]
+          },
+          "note": {
+            "type": "string",
+            "nullable": true,
+            "example": null,
+            "description": "The note given with it (a change request, a quote note, a reason); null when none."
+          }
+        },
+        "required": [
+          "kind",
+          "at",
+          "actor",
+          "note"
+        ]
+      },
+      "OccasionResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "0b6c5e1a-2f3d-4e5f-8a9b-1c2d3e4f5a6b",
+            "description": "The request (UUID)."
+          },
+          "number": {
+            "type": "string",
+            "example": "OC-1042",
+            "description": "The number the customer quotes, `OC-<n>`."
+          },
+          "status": {
+            "example": "quoted",
+            "description": "`needs_quote` «بانتظار التسعير», `quoted` «أُرسل العرض», `accepted` «قُبل العرض», `deposit_paid` «دُفع العربون», `scheduled` «مؤكد», `fulfilled` «تم التسليم», `cancelled` «ملغي», `expired` «انتهى العرض».",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OccasionRequestStatus"
+              }
+            ]
+          },
+          "type": {
+            "description": "The occasion type.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OccasionTypeRefResponseDto"
+              }
+            ]
+          },
+          "summary": {
+            "description": "The lines on one line, e.g. «2 × خروف نعيمي».",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedTextResponseDto"
+              }
+            ]
+          },
+          "hostName": {
+            "type": "string",
+            "example": "أبو خالد",
+            "description": "The host’s name («اسم صاحب المناسبة»)."
+          },
+          "guestCount": {
+            "type": "integer",
+            "nullable": true,
+            "example": 60,
+            "description": "How many guests; null when not given."
+          },
+          "carcasses": {
+            "type": "integer",
+            "example": 2,
+            "description": "How many carcasses in all."
+          },
+          "eventDate": {
+            "type": "string",
+            "example": "2027-01-14",
+            "description": "The event’s Riyadh day, `yyyy-MM-dd`."
+          },
+          "window": {
+            "description": "The arrival window, Riyadh time.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TimeWindowDto"
+              }
+            ]
+          },
+          "fulfilment": {
+            "example": "delivery",
+            "description": "`delivery` («توصيل») or `pickup` («استلام»).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OccasionFulfilment"
+              }
+            ]
+          },
+          "address": {
+            "nullable": true,
+            "description": "The delivery address as sent; null for pickup.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OccasionAddressResponseDto"
+              }
+            ]
+          },
+          "city": {
+            "nullable": true,
+            "description": "The delivery city, as the customer wrote it (the same text in both languages), as in the list rows; null for pickup or without a city.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedTextResponseDto"
+              }
+            ]
+          },
+          "pickupPoint": {
+            "nullable": true,
+            "description": "Where to collect, for pickup; null for delivery.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OccasionPickupPointResponseDto"
+              }
+            ]
+          },
+          "locationNote": {
+            "type": "string",
+            "nullable": true,
+            "example": "استراحة الياسمين، البوابة الشرقية",
+            "description": "A note on the place («وصف المكان»); null when none."
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true,
+            "example": null,
+            "description": "The customer’s notes («ملاحظات»); a request with notes waits for an admin quote. Null when none."
+          },
+          "lines": {
+            "description": "The lines, in order.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OccasionLineResponseDto"
+            }
+          },
+          "breakdown": {
+            "description": "The price breakdown of `totalHalalas` («ملخص السعر»).",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OccasionBreakdownEntryResponseDto"
+            }
+          },
+          "estimateHalalas": {
+            "type": "integer",
+            "example": 302500,
+            "description": "The estimate, halalas, VAT included: what the request was priced at when sent. Never changes."
+          },
+          "quotedHalalas": {
+            "type": "integer",
+            "nullable": true,
+            "example": 302500,
+            "description": "The quote, halalas; null while `needs_quote`."
+          },
+          "totalHalalas": {
+            "type": "integer",
+            "example": 302500,
+            "description": "What the customer pays: the quote, or the estimate while `needs_quote`."
+          },
+          "vatHalalas": {
+            "type": "integer",
+            "example": 39457,
+            "description": "The VAT inside `totalHalalas` (15/115, half up); informational."
+          },
+          "reviewReason": {
+            "nullable": true,
+            "example": null,
+            "description": "Why it waits or waited for an admin quote: `carcasses`, `amount`, `notes`, `change_request`; null when quoted automatically.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OccasionReviewReason"
+              }
+            ]
+          },
+          "changeRequestNote": {
+            "type": "string",
+            "nullable": true,
+            "example": null,
+            "description": "The customer’s note asking for another quote; null when none."
+          },
+          "quote": {
+            "nullable": true,
+            "description": "The quote; null while `needs_quote`.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OccasionQuoteResponseDto"
+              }
+            ]
+          },
+          "quoteExpiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "example": "2027-01-06T09:00:00.000Z",
+            "description": "Until when the quote can be accepted and the first payment made (UTC); null while `needs_quote`."
+          },
+          "depositPct": {
+            "type": "integer",
+            "nullable": true,
+            "example": 30,
+            "description": "The deposit’s share of the quote, percent (100: no balance); null until quoted."
+          },
+          "depositHalalas": {
+            "type": "integer",
+            "nullable": true,
+            "example": 90750,
+            "description": "The deposit («العربون»), halalas (half up); null until quoted."
+          },
+          "balanceHalalas": {
+            "type": "integer",
+            "nullable": true,
+            "example": 211750,
+            "description": "The balance («الباقي»), halalas: the quote less the deposit; null until quoted."
+          },
+          "balanceOpensAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "example": null,
+            "description": "When the balance can first be paid: the deposit’s capture (UTC); null before."
+          },
+          "balanceDueAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "example": null,
+            "description": "When the balance is due (UTC); null before the deposit."
+          },
+          "balanceMethod": {
+            "nullable": true,
+            "example": null,
+            "description": "How the balance is paid: `online` or `cod` (cash); null until chosen.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OccasionBalanceMethod"
+              }
+            ]
+          },
+          "payments": {
+            "description": "`[deposit, balance]`, or `[full]` once paid in full; empty until quoted.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OccasionPaymentPartResponseDto"
+            }
+          },
+          "paidHalalas": {
+            "type": "integer",
+            "example": 0,
+            "description": "What has been paid, halalas: the `paid` parts of `payments` less what was refunded of them. 0 before the first payment."
+          },
+          "balanceStatus": {
+            "nullable": true,
+            "example": "locked",
+            "description": "The `balance` part’s `status` in `payments`; null without a balance part (paid in full, or not quoted yet).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OccasionPaymentPartStatus"
+              }
+            ]
+          },
+          "paymentMethods": {
+            "type": "array",
+            "example": [
+              "mada",
+              "card"
+            ],
+            "description": "The methods for the next payable part; empty when none is payable. Clients filter nothing.",
+            "items": {
+              "$ref": "#/components/schemas/OccasionPaymentMethod"
+            }
+          },
+          "refunds": {
+            "description": "The order’s refunds; empty while nothing is paid.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OccasionRefundResponseDto"
+            }
+          },
+          "refundOnCancelHalalas": {
+            "type": "integer",
+            "nullable": true,
+            "example": 0,
+            "description": "What cancelling now would refund, halalas: 0 before any payment; null when the customer can’t cancel."
+          },
+          "allowedActions": {
+            "type": "array",
+            "example": [
+              "accept",
+              "request_change",
+              "cancel"
+            ],
+            "description": "What the customer can do now, in this order: `accept` «قبول العرض», `request_change` «طلب تعديل», `pay_deposit`, `pay_full`, `pay_balance`, `choose_cod_balance`, `cancel` «إلغاء الطلب». Show a button only for these.",
+            "items": {
+              "$ref": "#/components/schemas/OccasionCustomerAction"
+            }
+          },
+          "orderId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "example": null,
+            "description": "The order made at the first payment; null before."
+          },
+          "orderNumber": {
+            "type": "string",
+            "nullable": true,
+            "example": null,
+            "description": "That order’s number; null before."
+          },
+          "cancelledBy": {
+            "nullable": true,
+            "example": null,
+            "description": "Who cancelled it: `customer`, `admin` (a rejection) or `system`; null unless cancelled.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OccasionActorType"
+              }
+            ]
+          },
+          "cancelReason": {
+            "type": "string",
+            "nullable": true,
+            "example": null,
+            "description": "Why it was cancelled or rejected; null when not given."
+          },
+          "timeline": {
+            "description": "What happened to it, oldest first («سجل الطلب»).",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OccasionTimelineEntryResponseDto"
+            }
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2027-01-04T09:00:00.000Z",
+            "description": "When it was sent (UTC)."
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2027-01-04T09:00:00.000Z",
+            "description": "When it last changed (UTC)."
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "status",
+          "type",
+          "summary",
+          "hostName",
+          "guestCount",
+          "carcasses",
+          "eventDate",
+          "window",
+          "fulfilment",
+          "address",
+          "city",
+          "pickupPoint",
+          "locationNote",
+          "notes",
+          "lines",
+          "breakdown",
+          "estimateHalalas",
+          "quotedHalalas",
+          "totalHalalas",
+          "vatHalalas",
+          "reviewReason",
+          "changeRequestNote",
+          "quote",
+          "quoteExpiresAt",
+          "depositPct",
+          "depositHalalas",
+          "balanceHalalas",
+          "balanceOpensAt",
+          "balanceDueAt",
+          "balanceMethod",
+          "payments",
+          "paidHalalas",
+          "balanceStatus",
+          "paymentMethods",
+          "refunds",
+          "refundOnCancelHalalas",
+          "allowedActions",
+          "orderId",
+          "orderNumber",
+          "cancelledBy",
+          "cancelReason",
+          "timeline",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "OccasionListItemResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "0b6c5e1a-2f3d-4e5f-8a9b-1c2d3e4f5a6b",
+            "description": "The request (UUID)."
+          },
+          "number": {
+            "type": "string",
+            "example": "OC-1042",
+            "description": "Its number."
+          },
+          "status": {
+            "example": "quoted",
+            "description": "Its status (texts as in the detail).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OccasionRequestStatus"
+              }
+            ]
+          },
+          "type": {
+            "description": "The occasion type.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OccasionTypeRefResponseDto"
+              }
+            ]
+          },
+          "summary": {
+            "description": "The lines on one line, e.g. «2 × خروف نعيمي».",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedTextResponseDto"
+              }
+            ]
+          },
+          "eventDate": {
+            "type": "string",
+            "example": "2027-01-14",
+            "description": "The event’s Riyadh day."
+          },
+          "totalHalalas": {
+            "type": "integer",
+            "example": 302500,
+            "description": "The quote, or the estimate while `needs_quote`, halalas."
+          },
+          "quoteExpiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "example": "2027-01-06T09:00:00.000Z",
+            "description": "Until when the quote runs (UTC); null while `needs_quote`."
+          },
+          "nextAction": {
+            "nullable": true,
+            "example": "accept",
+            "description": "The first of the detail’s `allowedActions` (the row’s button); null when none.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OccasionCustomerAction"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2027-01-04T09:00:00.000Z",
+            "description": "When it was sent (UTC)."
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "status",
+          "type",
+          "summary",
+          "eventDate",
+          "totalHalalas",
+          "quoteExpiresAt",
+          "nextAction",
+          "createdAt"
+        ]
+      },
+      "OccasionPageResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "The requests on this page.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OccasionListItemResponseDto"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "example": "eyJjIjoiMjAyNy0wMS0wNFQwOTowMDowMC4wMDBaIn0",
+            "description": "Send as `cursor` for the next page; null on the last."
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
+      "RequestOccasionChangeDto": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "example": "نبيها 3 بدل 2",
+            "description": "The change, in the customer’s words, 1 to 500 characters; trimmed. The admin reads it to quote again."
+          }
+        },
+        "required": [
+          "note"
+        ]
+      },
+      "OccasionRefundTo": {
+        "type": "string",
+        "enum": [
+          "card",
+          "wallet"
+        ],
+        "description": "Where a refund goes once something is paid (#122): `card` (default; any rest to the wallet) or `wallet`. Nothing is refunded before a payment."
+      },
+      "CancelOccasionRequestDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "example": "تغيّر موعد المناسبة",
+            "description": "Why, 1 to 500 characters; trimmed; optional."
+          },
+          "refundTo": {
+            "example": "card",
+            "description": "Where a refund goes once something is paid (#122): `card` (default; any rest to the wallet) or `wallet`. Nothing is refunded before a payment.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OccasionRefundTo"
+              }
+            ]
+          }
+        }
+      },
+      "AdminOccasionCustomerResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "2b3c4d5e-6f70-4812-9a3b-4c5d6e7f8091",
+            "description": "The customer (UUID)."
+          },
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "example": "خالد",
+            "description": "Their name; null if they gave none."
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true,
+            "example": "+966500000001",
+            "description": "Their mobile (E.164); null once the account is deleted."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "phone"
+        ]
+      },
+      "AdminOccasionSummaryResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "4e2a9c71-8b3d-4f60-a1e5-7c9d0b2f3a48",
+            "description": "The request (UUID)."
+          },
+          "number": {
+            "type": "string",
+            "example": "OC-1043",
+            "description": "The request number."
+          },
+          "status": {
+            "example": "needs_quote",
+            "description": "Where the request is.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OccasionRequestStatus"
+              }
+            ]
+          },
+          "reviewReason": {
+            "nullable": true,
+            "example": "carcasses",
+            "description": "Why it needed an admin quote; null when quoted automatically.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OccasionReviewReason"
+              }
+            ]
+          },
+          "type": {
+            "description": "The occasion.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OccasionTypeRefResponseDto"
+              }
+            ]
+          },
+          "customer": {
+            "description": "Who made it.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AdminOccasionCustomerResponseDto"
+              }
+            ]
+          },
+          "summary": {
+            "description": "The lines in short (`8 × حري كبير`).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedTextResponseDto"
+              }
+            ]
+          },
+          "carcasses": {
+            "type": "integer",
+            "example": 8,
+            "description": "Carcasses in all."
+          },
+          "eventDate": {
+            "type": "string",
+            "format": "date",
+            "example": "2027-01-20",
+            "description": "The event day (Riyadh)."
+          },
+          "fulfilment": {
+            "example": "delivery",
+            "description": "Delivered, or collected.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OccasionFulfilment"
+              }
+            ]
+          },
+          "city": {
+            "nullable": true,
+            "description": "The delivery city, as the customer wrote it (the same text in both languages); null for pickup or without a city.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedTextResponseDto"
+              }
+            ]
+          },
+          "totalHalalas": {
+            "type": "integer",
+            "example": 1104000,
+            "description": "The quote, or the estimate while `needs_quote`, in halalas."
+          },
+          "quoteExpiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "example": null,
+            "description": "When the quote expires (UTC); null while `needs_quote`."
+          },
+          "balanceOverdue": {
+            "type": "boolean",
+            "example": false,
+            "description": "Whether the balance is past due (#122; always false before)."
+          },
+          "orderNumber": {
+            "type": "string",
+            "nullable": true,
+            "example": null,
+            "description": "The order number; null before the first payment."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2027-01-04T10:00:00.000Z",
+            "description": "When it was made (UTC)."
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "status",
+          "reviewReason",
+          "type",
+          "customer",
+          "summary",
+          "carcasses",
+          "eventDate",
+          "fulfilment",
+          "city",
+          "totalHalalas",
+          "quoteExpiresAt",
+          "balanceOverdue",
+          "orderNumber",
+          "createdAt"
+        ]
+      },
+      "AdminOccasionPageResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "The requests on this page.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminOccasionSummaryResponseDto"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "example": "eyJrIjoiMDAxIn0",
+            "description": "Send as `cursor` for the next page; null on the last."
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
+      "AdminOccasionCountsResponseDto": {
+        "type": "object",
+        "properties": {
+          "needs_quote": {
+            "type": "integer",
+            "example": 3,
+            "description": "Requests awaiting a quote."
+          },
+          "quoted": {
+            "type": "integer",
+            "example": 5,
+            "description": "Requests quoted."
+          },
+          "accepted": {
+            "type": "integer",
+            "example": 1,
+            "description": "Requests accepted."
+          },
+          "deposit_paid": {
+            "type": "integer",
+            "example": 4,
+            "description": "Requests with the deposit paid."
+          },
+          "scheduled": {
+            "type": "integer",
+            "example": 6,
+            "description": "Requests confirmed."
+          },
+          "fulfilled": {
+            "type": "integer",
+            "example": 40,
+            "description": "Requests delivered."
+          },
+          "cancelled": {
+            "type": "integer",
+            "example": 7,
+            "description": "Requests cancelled."
+          },
+          "expired": {
+            "type": "integer",
+            "example": 2,
+            "description": "Requests whose quote expired."
+          },
+          "balanceOverdue": {
+            "type": "integer",
+            "example": 1,
+            "description": "Requests whose balance is past due (0 until #122)."
+          }
+        },
+        "required": [
+          "needs_quote",
+          "quoted",
+          "accepted",
+          "deposit_paid",
+          "scheduled",
+          "fulfilled",
+          "cancelled",
+          "expired",
+          "balanceOverdue"
+        ]
+      },
+      "OccasionSettingsResponseDto": {
+        "type": "object",
+        "properties": {
+          "depositPct": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "example": 30,
+            "description": "The deposit’s share of a quote in percent, 1 to 100 (100: no balance)."
+          },
+          "reviewThresholdCarcasses": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "example": 5,
+            "description": "More carcasses than this in a request: an admin quotes it. 1 to 100."
+          },
+          "reviewThresholdHalalas": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000,
+            "example": 1000000,
+            "description": "An estimate above this, in halalas: an admin quotes it. 0 to 100000000."
+          },
+          "balanceDueDaysBefore": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 30,
+            "example": 1,
+            "description": "The balance is due at 00:00 Riyadh this many days before the event. 0 to 30."
+          },
+          "quoteValidityHours": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 168,
+            "example": 48,
+            "description": "How long a quote lasts, in hours. 1 to 168."
+          },
+          "carcassesPerDay": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "example": 20,
+            "description": "Occasion carcasses per event day. 1 to 1000."
+          },
+          "arrivalWindows": {
+            "description": "The arrival windows a request can choose (Riyadh), 1 to 6, none overlapping.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TimeWindowDto"
+            }
+          },
+          "productIds": {
+            "example": [
+              "a1f0c2d4-5b6e-4f70-8a91-b2c3d4e5f607"
+            ],
+            "description": "The platform vendor’s products on offer, in display order.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "required": [
+          "depositPct",
+          "reviewThresholdCarcasses",
+          "reviewThresholdHalalas",
+          "balanceDueDaysBefore",
+          "quoteValidityHours",
+          "carcassesPerDay",
+          "arrivalWindows",
+          "productIds"
+        ]
+      },
+      "UpdateOccasionSettingsDto": {
+        "type": "object",
+        "properties": {
+          "depositPct": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "example": 30,
+            "description": "The deposit’s share of a quote in percent, 1 to 100 (100: no balance)."
+          },
+          "reviewThresholdCarcasses": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "example": 5,
+            "description": "More carcasses than this in a request: an admin quotes it. 1 to 100."
+          },
+          "reviewThresholdHalalas": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000,
+            "example": 1000000,
+            "description": "An estimate above this, in halalas: an admin quotes it. 0 to 100000000."
+          },
+          "balanceDueDaysBefore": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 30,
+            "example": 1,
+            "description": "The balance is due at 00:00 Riyadh this many days before the event. 0 to 30."
+          },
+          "quoteValidityHours": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 168,
+            "example": 48,
+            "description": "How long a quote lasts, in hours. 1 to 168."
+          },
+          "carcassesPerDay": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "example": 20,
+            "description": "Occasion carcasses per event day. 1 to 1000."
+          },
+          "arrivalWindows": {
+            "minItems": 1,
+            "maxItems": 6,
+            "description": "The arrival windows (Riyadh), 1 to 6; each ends after it starts (`endBeforeStart`) and none overlap (`overlap`), else VALIDATION_FAILED.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TimeWindowDto"
+            }
+          },
+          "productIds": {
+            "maxItems": 20,
+            "example": [
+              "a1f0c2d4-5b6e-4f70-8a91-b2c3d4e5f607"
+            ],
+            "description": "The products on offer, in display order, 0 to 20, no repeats; each must be the platform vendor’s (`platformVendorProduct`).",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "required": [
+          "depositPct",
+          "reviewThresholdCarcasses",
+          "reviewThresholdHalalas",
+          "balanceDueDaysBefore",
+          "quoteValidityHours",
+          "carcassesPerDay",
+          "arrivalWindows",
+          "productIds"
+        ]
+      },
+      "AdminOccasionStaffResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "3c4d5e6f-7081-4923-a4b5-c6d7e8f90a1b",
+            "description": "The admin (UUID)."
+          },
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "example": "سارة",
+            "description": "Their staff name, else their mobile; null when neither is known."
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "AdminOccasionQuoteResponseDto": {
+        "type": "object",
+        "properties": {
+          "carcassUnitHalalas": {
+            "type": "integer",
+            "nullable": true,
+            "example": null,
+            "description": "The admin’s price per carcass, halalas, VAT included; null on an automatic quote."
+          },
+          "servicesHalalas": {
+            "type": "integer",
+            "example": 0,
+            "description": "Services (slaughter, cutting, packing), halalas; 0 on an automatic quote."
+          },
+          "deliveryHalalas": {
+            "type": "integer",
+            "example": 2500,
+            "description": "Delivery, halalas; 0 for pickup."
+          },
+          "note": {
+            "type": "string",
+            "nullable": true,
+            "example": null,
+            "description": "The admin’s note to the customer; null when none."
+          },
+          "quotedAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2027-01-04T09:00:00.000Z",
+            "description": "When it was quoted (UTC)."
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2027-01-06T09:00:00.000Z",
+            "description": "Until when it can be accepted and the first payment made (UTC); «العرض صالح حتى»."
+          },
+          "quotedBy": {
+            "nullable": true,
+            "description": "Who quoted it; null on an automatic quote.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AdminOccasionStaffResponseDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "carcassUnitHalalas",
+          "servicesHalalas",
+          "deliveryHalalas",
+          "note",
+          "quotedAt",
+          "expiresAt",
+          "quotedBy"
+        ]
+      },
+      "OccasionAdminAction": {
+        "type": "string",
+        "enum": [
+          "quote",
+          "reject"
+        ],
+        "description": "What an admin can do now."
+      },
+      "AdminOccasionResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "0b6c5e1a-2f3d-4e5f-8a9b-1c2d3e4f5a6b",
+            "description": "The request (UUID)."
+          },
+          "number": {
+            "type": "string",
+            "example": "OC-1042",
+            "description": "The number the customer quotes, `OC-<n>`."
+          },
+          "status": {
+            "example": "quoted",
+            "description": "`needs_quote` «بانتظار التسعير», `quoted` «أُرسل العرض», `accepted` «قُبل العرض», `deposit_paid` «دُفع العربون», `scheduled` «مؤكد», `fulfilled` «تم التسليم», `cancelled` «ملغي», `expired` «انتهى العرض».",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OccasionRequestStatus"
+              }
+            ]
+          },
+          "type": {
+            "description": "The occasion type.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OccasionTypeRefResponseDto"
+              }
+            ]
+          },
+          "summary": {
+            "description": "The lines on one line, e.g. «2 × خروف نعيمي».",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedTextResponseDto"
+              }
+            ]
+          },
+          "hostName": {
+            "type": "string",
+            "example": "أبو خالد",
+            "description": "The host’s name («اسم صاحب المناسبة»)."
+          },
+          "guestCount": {
+            "type": "integer",
+            "nullable": true,
+            "example": 60,
+            "description": "How many guests; null when not given."
+          },
+          "carcasses": {
+            "type": "integer",
+            "example": 2,
+            "description": "How many carcasses in all."
+          },
+          "eventDate": {
+            "type": "string",
+            "example": "2027-01-14",
+            "description": "The event’s Riyadh day, `yyyy-MM-dd`."
+          },
+          "window": {
+            "description": "The arrival window, Riyadh time.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TimeWindowDto"
+              }
+            ]
+          },
+          "fulfilment": {
+            "example": "delivery",
+            "description": "`delivery` («توصيل») or `pickup` («استلام»).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OccasionFulfilment"
+              }
+            ]
+          },
+          "address": {
+            "nullable": true,
+            "description": "The delivery address as sent; null for pickup.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OccasionAddressResponseDto"
+              }
+            ]
+          },
+          "city": {
+            "nullable": true,
+            "description": "The delivery city, as the customer wrote it (the same text in both languages), as in the list rows; null for pickup or without a city.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedTextResponseDto"
+              }
+            ]
+          },
+          "pickupPoint": {
+            "nullable": true,
+            "description": "Where to collect, for pickup; null for delivery.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OccasionPickupPointResponseDto"
+              }
+            ]
+          },
+          "locationNote": {
+            "type": "string",
+            "nullable": true,
+            "example": "استراحة الياسمين، البوابة الشرقية",
+            "description": "A note on the place («وصف المكان»); null when none."
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true,
+            "example": null,
+            "description": "The customer’s notes («ملاحظات»); a request with notes waits for an admin quote. Null when none."
+          },
+          "lines": {
+            "description": "The lines, in order.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OccasionLineResponseDto"
+            }
+          },
+          "breakdown": {
+            "description": "The price breakdown of `totalHalalas` («ملخص السعر»).",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OccasionBreakdownEntryResponseDto"
+            }
+          },
+          "estimateHalalas": {
+            "type": "integer",
+            "example": 302500,
+            "description": "The estimate, halalas, VAT included: what the request was priced at when sent. Never changes."
+          },
+          "quotedHalalas": {
+            "type": "integer",
+            "nullable": true,
+            "example": 302500,
+            "description": "The quote, halalas; null while `needs_quote`."
+          },
+          "totalHalalas": {
+            "type": "integer",
+            "example": 302500,
+            "description": "What the customer pays: the quote, or the estimate while `needs_quote`."
+          },
+          "vatHalalas": {
+            "type": "integer",
+            "example": 39457,
+            "description": "The VAT inside `totalHalalas` (15/115, half up); informational."
+          },
+          "reviewReason": {
+            "nullable": true,
+            "example": null,
+            "description": "Why it waits or waited for an admin quote: `carcasses`, `amount`, `notes`, `change_request`; null when quoted automatically.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OccasionReviewReason"
+              }
+            ]
+          },
+          "changeRequestNote": {
+            "type": "string",
+            "nullable": true,
+            "example": null,
+            "description": "The customer’s note asking for another quote; null when none."
+          },
+          "quoteExpiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "example": "2027-01-06T09:00:00.000Z",
+            "description": "Until when the quote can be accepted and the first payment made (UTC); null while `needs_quote`."
+          },
+          "depositPct": {
+            "type": "integer",
+            "nullable": true,
+            "example": 30,
+            "description": "The deposit’s share of the quote, percent (100: no balance); null until quoted."
+          },
+          "depositHalalas": {
+            "type": "integer",
+            "nullable": true,
+            "example": 90750,
+            "description": "The deposit («العربون»), halalas (half up); null until quoted."
+          },
+          "balanceHalalas": {
+            "type": "integer",
+            "nullable": true,
+            "example": 211750,
+            "description": "The balance («الباقي»), halalas: the quote less the deposit; null until quoted."
+          },
+          "balanceOpensAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "example": null,
+            "description": "When the balance can first be paid: the deposit’s capture (UTC); null before."
+          },
+          "balanceDueAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "example": null,
+            "description": "When the balance is due (UTC); null before the deposit."
+          },
+          "balanceMethod": {
+            "nullable": true,
+            "example": null,
+            "description": "How the balance is paid: `online` or `cod` (cash); null until chosen.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OccasionBalanceMethod"
+              }
+            ]
+          },
+          "payments": {
+            "description": "`[deposit, balance]`, or `[full]` once paid in full; empty until quoted.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OccasionPaymentPartResponseDto"
+            }
+          },
+          "paidHalalas": {
+            "type": "integer",
+            "example": 0,
+            "description": "What has been paid, halalas: the `paid` parts of `payments` less what was refunded of them. 0 before the first payment."
+          },
+          "balanceStatus": {
+            "nullable": true,
+            "example": "locked",
+            "description": "The `balance` part’s `status` in `payments`; null without a balance part (paid in full, or not quoted yet).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OccasionPaymentPartStatus"
+              }
+            ]
+          },
+          "refunds": {
+            "description": "The order’s refunds; empty while nothing is paid.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OccasionRefundResponseDto"
+            }
+          },
+          "orderId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "example": null,
+            "description": "The order made at the first payment; null before."
+          },
+          "orderNumber": {
+            "type": "string",
+            "nullable": true,
+            "example": null,
+            "description": "That order’s number; null before."
+          },
+          "cancelledBy": {
+            "nullable": true,
+            "example": null,
+            "description": "Who cancelled it: `customer`, `admin` (a rejection) or `system`; null unless cancelled.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OccasionActorType"
+              }
+            ]
+          },
+          "cancelReason": {
+            "type": "string",
+            "nullable": true,
+            "example": null,
+            "description": "Why it was cancelled or rejected; null when not given."
+          },
+          "timeline": {
+            "description": "What happened to it, oldest first («سجل الطلب»).",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OccasionTimelineEntryResponseDto"
+            }
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2027-01-04T09:00:00.000Z",
+            "description": "When it was sent (UTC)."
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2027-01-04T09:00:00.000Z",
+            "description": "When it last changed (UTC)."
+          },
+          "customer": {
+            "description": "Who made it.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AdminOccasionCustomerResponseDto"
+              }
+            ]
+          },
+          "quote": {
+            "nullable": true,
+            "description": "The quote; null while `needs_quote`.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AdminOccasionQuoteResponseDto"
+              }
+            ]
+          },
+          "allowedActions": {
+            "type": "array",
+            "example": [
+              "reject"
+            ],
+            "description": "What an admin can do now.",
+            "items": {
+              "$ref": "#/components/schemas/OccasionAdminAction"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "status",
+          "type",
+          "summary",
+          "hostName",
+          "guestCount",
+          "carcasses",
+          "eventDate",
+          "window",
+          "fulfilment",
+          "address",
+          "city",
+          "pickupPoint",
+          "locationNote",
+          "notes",
+          "lines",
+          "breakdown",
+          "estimateHalalas",
+          "quotedHalalas",
+          "totalHalalas",
+          "vatHalalas",
+          "reviewReason",
+          "changeRequestNote",
+          "quoteExpiresAt",
+          "depositPct",
+          "depositHalalas",
+          "balanceHalalas",
+          "balanceOpensAt",
+          "balanceDueAt",
+          "balanceMethod",
+          "payments",
+          "paidHalalas",
+          "balanceStatus",
+          "refunds",
+          "orderId",
+          "orderNumber",
+          "cancelledBy",
+          "cancelReason",
+          "timeline",
+          "createdAt",
+          "updatedAt",
+          "customer",
+          "quote",
+          "allowedActions"
+        ]
+      },
+      "QuoteOccasionDto": {
+        "type": "object",
+        "properties": {
+          "carcassUnitHalalas": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100000000,
+            "example": 118000,
+            "description": "The price of one carcass in halalas, VAT included; replaces every line’s unit price. 1 to 100000000."
+          },
+          "servicesHalalas": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000,
+            "example": 49567,
+            "description": "Slaughter, cutting and packing, in halalas. 0 to 100000000."
+          },
+          "deliveryHalalas": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000,
+            "example": 5000,
+            "description": "Delivery, in halalas. 0 to 100000000."
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 500,
+            "example": "شامل الذبح والتقطيع",
+            "description": "A note the customer sees, up to 500 characters; trimmed."
+          }
+        },
+        "required": [
+          "carcassUnitHalalas",
+          "servicesHalalas",
+          "deliveryHalalas"
+        ]
+      },
       "CreateComplaintDto": {
         "type": "object",
         "properties": {
@@ -48096,6 +53339,536 @@
         },
         "required": [
           "reason"
+        ]
+      },
+      "AdhaPhase": {
+        "type": "string",
+        "enum": [
+          "closed",
+          "early",
+          "direct"
+        ],
+        "description": "Where booking stands now: `closed` (inactive, not yet open, or ended), `early` or `direct`; computed on every read."
+      },
+      "AdhaCutResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "0b8e1d52-7c41-4a3e-9f10-2a6b5c4d3e21",
+            "description": "The cutting style’s id."
+          },
+          "name": {
+            "description": "Its name in both languages.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedTextResponseDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "AdhaSlotResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "a1b2c3d4-0000-4000-8000-000000000001",
+            "description": "The slot’s id, kept while its day and start stay."
+          },
+          "start": {
+            "type": "string",
+            "example": "07:00",
+            "description": "Start, Riyadh `HH:mm`."
+          },
+          "end": {
+            "type": "string",
+            "example": "11:00",
+            "description": "End, Riyadh `HH:mm`."
+          },
+          "capacity": {
+            "type": "integer",
+            "example": 30,
+            "description": "Carcasses each vendor can take in this slot."
+          }
+        },
+        "required": [
+          "id",
+          "start",
+          "end",
+          "capacity"
+        ]
+      },
+      "AdhaDayResponseDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "example": "2027-05-16",
+            "description": "The day, Riyadh `yyyy-MM-dd`."
+          },
+          "label": {
+            "description": "Its name from its offset to `eidDate`: «يوم العيد», then the days of Tashreeq.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedTextResponseDto"
+              }
+            ]
+          },
+          "hijriDay": {
+            "type": "integer",
+            "example": 10,
+            "description": "Its day of Dhu al-Hijjah, 10 to 13."
+          },
+          "methods": {
+            "type": "string",
+            "enum": [
+              "delivery",
+              "pickup",
+              "both"
+            ],
+            "example": "both",
+            "description": "`delivery`, `pickup` or `both`."
+          },
+          "cookingAllowed": {
+            "type": "boolean",
+            "example": false,
+            "description": "Whether a line with a cook option may book this day."
+          },
+          "allowedCuts": {
+            "description": "The cutting styles this day offers, in the order saved.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdhaCutResponseDto"
+            }
+          },
+          "slots": {
+            "description": "Its slots, by start time.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdhaSlotResponseDto"
+            }
+          },
+          "capacity": {
+            "type": "integer",
+            "example": 50,
+            "description": "Carcasses per vendor this day: the sum of its slots’ capacities."
+          }
+        },
+        "required": [
+          "date",
+          "label",
+          "hijriDay",
+          "methods",
+          "cookingAllowed",
+          "allowedCuts",
+          "slots",
+          "capacity"
+        ]
+      },
+      "AdhaUpdatedByResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "c0ffee00-1111-4222-8333-444455556666",
+            "description": "The admin’s user id."
+          },
+          "name": {
+            "type": "string",
+            "example": "سارة",
+            "description": "Their staff name, else their phone number."
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "AdhaSeasonResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "6f1c2a8e-3b4d-4e5f-9a0b-1c2d3e4f5a6b",
+            "description": "The season’s id."
+          },
+          "hijriYear": {
+            "type": "integer",
+            "example": 1448,
+            "description": "The Hijri year."
+          },
+          "isActive": {
+            "type": "boolean",
+            "example": false,
+            "description": "Whether the season is on (activate, deactivate)."
+          },
+          "phase": {
+            "example": "closed",
+            "description": "Where booking stands now: `closed` (inactive, not yet open, or ended), `early` or `direct`; computed on every read.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AdhaPhase"
+              }
+            ]
+          },
+          "bookingOpensAt": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2027-04-25T21:00:00.000Z",
+            "description": "When booking opens, UTC."
+          },
+          "earlyBookingEndsAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "example": "2027-05-05T20:59:59.000Z",
+            "description": "When early booking ends, UTC; null: no early phase."
+          },
+          "lastBookingDate": {
+            "type": "string",
+            "example": "2027-05-15",
+            "description": "The last day booking is open, Riyadh `yyyy-MM-dd`."
+          },
+          "eidDate": {
+            "type": "string",
+            "example": "2027-05-16",
+            "description": "Eid day, Riyadh `yyyy-MM-dd`."
+          },
+          "cancelUntilHoursBefore": {
+            "type": "integer",
+            "example": 48,
+            "description": "Hours before its slot until which a customer may cancel."
+          },
+          "days": {
+            "description": "The season days, by date.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdhaDayResponseDto"
+            }
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2026-12-23T12:00:00.000Z",
+            "description": "When it was last saved, activated or deactivated, UTC."
+          },
+          "updatedBy": {
+            "description": "Who did it.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AdhaUpdatedByResponseDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "hijriYear",
+          "isActive",
+          "phase",
+          "bookingOpensAt",
+          "earlyBookingEndsAt",
+          "lastBookingDate",
+          "eidDate",
+          "cancelUntilHoursBefore",
+          "days",
+          "updatedAt",
+          "updatedBy"
+        ]
+      },
+      "AdhaSlotDto": {
+        "type": "object",
+        "properties": {
+          "start": {
+            "type": "string",
+            "example": "07:00",
+            "description": "Start, Riyadh time, `HH:mm` (VALIDATION_FAILED `isTimeOfDay`). A slot sent again with the same day and start keeps its id and bookings."
+          },
+          "end": {
+            "type": "string",
+            "example": "11:00",
+            "description": "End, Riyadh time, `HH:mm`, after `start` (`endBeforeStart`); slots of one day may not overlap (`overlaps` on `days.<i>.slots.<j>`)."
+          },
+          "capacity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000,
+            "example": 30,
+            "description": "Carcasses each vendor can take in this slot, 1 to 10000. Below what one vendor has already booked: ADHA_CAPACITY_BELOW_BOOKED."
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "capacity"
+        ]
+      },
+      "AdhaDayDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "example": "2027-05-16",
+            "description": "The day, Riyadh calendar `yyyy-MM-dd` (`isCalendarDate`): from `eidDate` to `eidDate` + 3 (`outsideEidDays`), once (`isNotRepeated`), not in the past unless already saved (`notPast`)."
+          },
+          "methods": {
+            "type": "string",
+            "enum": [
+              "delivery",
+              "pickup",
+              "both"
+            ],
+            "example": "both",
+            "description": "How orders of this day are fulfilled: `delivery`, `pickup` or `both`."
+          },
+          "cookingAllowed": {
+            "type": "boolean",
+            "example": false,
+            "description": "Whether a line with a cook option may book this day."
+          },
+          "allowedCutIds": {
+            "example": [
+              "0b8e1d52-7c41-4a3e-9f10-2a6b5c4d3e21"
+            ],
+            "description": "The cutting styles this day offers, 1 to 50, each an active cutting style (`unknownCut`) named once (`isNotRepeated`); shown in this order.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "slots": {
+            "description": "The booking slots of the day, 1 to 12.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdhaSlotDto"
+            }
+          }
+        },
+        "required": [
+          "date",
+          "methods",
+          "cookingAllowed",
+          "allowedCutIds",
+          "slots"
+        ]
+      },
+      "ReplaceAdhaSeasonDto": {
+        "type": "object",
+        "properties": {
+          "hijriYear": {
+            "type": "integer",
+            "minimum": 1440,
+            "maximum": 1600,
+            "example": 1448,
+            "description": "The Hijri year of this Eid."
+          },
+          "bookingOpensAt": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2027-04-25T21:00:00.000Z",
+            "description": "When booking opens, UTC; not after the end of `lastBookingDate` in Riyadh (`afterLastBookingDate`)."
+          },
+          "earlyBookingEndsAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "example": "2027-05-05T20:59:59.000Z",
+            "description": "When early booking ends, UTC, from `bookingOpensAt` (`beforeBookingOpens`) to the end of `lastBookingDate` in Riyadh (`afterLastBookingDate`); null: no early phase."
+          },
+          "lastBookingDate": {
+            "type": "string",
+            "example": "2027-05-15",
+            "description": "The last day booking is open, Riyadh calendar `yyyy-MM-dd`; not after the last season day (`afterLastDay`)."
+          },
+          "eidDate": {
+            "type": "string",
+            "example": "2027-05-16",
+            "description": "Eid day (10 Dhu al-Hijjah), Riyadh calendar `yyyy-MM-dd`."
+          },
+          "cancelUntilHoursBefore": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 168,
+            "default": 48,
+            "example": 48,
+            "description": "Hours before its slot starts until which a customer may cancel an Adha order; left out: 48 (the PUT replaces the whole season)."
+          },
+          "days": {
+            "description": "The season days, 0 to 4 (empty only while the season is inactive: ADHA_SEASON_EMPTIED). A day or slot left out is removed; one with a live booking cannot be (ADHA_SLOT_HAS_BOOKINGS).",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdhaDayDto"
+            }
+          }
+        },
+        "required": [
+          "hijriYear",
+          "bookingOpensAt",
+          "earlyBookingEndsAt",
+          "lastBookingDate",
+          "eidDate",
+          "days"
+        ]
+      },
+      "AdhaCuttingStyleListResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "The active cutting styles, oldest first.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdhaCutResponseDto"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "PublicAdhaSlotResponseDto": {
+        "type": "object",
+        "properties": {
+          "start": {
+            "type": "string",
+            "example": "07:00",
+            "description": "Start, Riyadh `HH:mm`."
+          },
+          "end": {
+            "type": "string",
+            "example": "11:00",
+            "description": "End, Riyadh `HH:mm`."
+          }
+        },
+        "required": [
+          "start",
+          "end"
+        ]
+      },
+      "PublicAdhaDayResponseDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "example": "2027-05-16",
+            "description": "The day, Riyadh `yyyy-MM-dd`."
+          },
+          "label": {
+            "description": "Its name: «يوم العيد», then the days of Tashreeq.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedTextResponseDto"
+              }
+            ]
+          },
+          "hijriDay": {
+            "type": "integer",
+            "example": 10,
+            "description": "Its day of Dhu al-Hijjah, 10 to 13."
+          },
+          "methods": {
+            "type": "string",
+            "enum": [
+              "delivery",
+              "pickup",
+              "both"
+            ],
+            "example": "both",
+            "description": "`delivery`, `pickup` or `both`."
+          },
+          "cookingAllowed": {
+            "type": "boolean",
+            "example": false,
+            "description": "Whether a line with a cook option may book this day."
+          },
+          "slots": {
+            "description": "Its slots, by start time.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicAdhaSlotResponseDto"
+            }
+          }
+        },
+        "required": [
+          "date",
+          "label",
+          "hijriDay",
+          "methods",
+          "cookingAllowed",
+          "slots"
+        ]
+      },
+      "PublicAdhaSeasonResponseDto": {
+        "type": "object",
+        "properties": {
+          "hijriYear": {
+            "type": "integer",
+            "example": 1448,
+            "description": "The Hijri year."
+          },
+          "phase": {
+            "example": "early",
+            "description": "Where booking stands now: `closed` (not yet open, or ended; show `bookingOpensAt`), `early` or `direct` (both bookable).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AdhaPhase"
+              }
+            ]
+          },
+          "bookingOpensAt": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2027-04-25T21:00:00.000Z",
+            "description": "When booking opens, UTC."
+          },
+          "earlyBookingEndsAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "example": "2027-05-05T20:59:59.000Z",
+            "description": "When early booking ends, UTC; null: no early phase."
+          },
+          "lastBookingDate": {
+            "type": "string",
+            "example": "2027-05-15",
+            "description": "The last day booking is open, Riyadh `yyyy-MM-dd`."
+          },
+          "eidDate": {
+            "type": "string",
+            "example": "2027-05-16",
+            "description": "Eid day, Riyadh `yyyy-MM-dd`."
+          },
+          "cancelUntilHoursBefore": {
+            "type": "integer",
+            "example": 48,
+            "description": "Hours before its slot until which an Adha order can be cancelled."
+          },
+          "days": {
+            "description": "The season days, by date.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicAdhaDayResponseDto"
+            }
+          }
+        },
+        "required": [
+          "hijriYear",
+          "phase",
+          "bookingOpensAt",
+          "earlyBookingEndsAt",
+          "lastBookingDate",
+          "eidDate",
+          "cancelUntilHoursBefore",
+          "days"
         ]
       }
     }
