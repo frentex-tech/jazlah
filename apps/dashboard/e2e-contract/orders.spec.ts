@@ -461,6 +461,16 @@ test('an occasion order with its balance unpaid: start-preparing answers OCCASIO
   await expect(actions.getByRole('button', { name: 'بدء التجهيز' })).toBeVisible(); // still confirmed
 });
 
+test('a code the page has no text for says the API\'s own message instead of a generic failure', async ({ page, context, api }) => {
+  await signInAs(context, ['vendor']);
+  api.on('get', '/v1/vendor/orders', 200, page1(summary({ status: 'confirmed', paymentMethod: 'mada' })));
+  api.on('get', '/v1/vendor/orders/{id}', 200, order({ status: 'confirmed', paymentMethod: 'mada', allowedTransitions: ['preparing'] }));
+  api.on('post', '/v1/vendor/orders/{id}/start-preparing', 409, { ...error('PAYMENT_IN_PROGRESS'), message: 'دفعة الباقي لسه قيد التنفيذ، استنى نتيجتها.' });
+  await page.goto(`/vendor/orders/${ORDER_ID}`);
+  await page.getByRole('group', { name: 'تحديث حالة الطلب' }).getByRole('button', { name: 'بدء التجهيز' }).click();
+  await toast(page, 'دفعة الباقي لسه قيد التنفيذ، استنى نتيجتها.');
+});
+
 test('an occasion order shows its service fee, what is paid, the cash still due and a link to its request; an ordinary order shows none of them', async ({ page, context, api }) => {
   const REQUEST = '4e2a9c71-8b3d-4f60-a1e5-7c9d0b2f3a48';
   await signInAs(context, ['admin']);
