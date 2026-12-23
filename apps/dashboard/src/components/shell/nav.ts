@@ -1,5 +1,5 @@
 import {
-  Bank, CalendarStar, ChatCircleText, ClipboardText, IdentificationBadge, Camera, ChartLineUp, CookingPot, Gear, ListChecks, Package, PawPrint, Receipt, Star, Storefront, Ticket, Truck, Users, Wallet,
+  Bank, CalendarCheck, CalendarStar, ChatCircleText, ClipboardText, IdentificationBadge, Camera, ChartLineUp, CookingPot, Gear, ListChecks, Package, PawPrint, Receipt, Star, Storefront, Ticket, Truck, Users, Wallet,
 } from '@phosphor-icons/react/dist/ssr';
 import type { Icon, IconWeight } from '@phosphor-icons/react';
 import type { FeatureName } from '@/features/flags/types';
@@ -42,6 +42,8 @@ export const NAV: Record<Panel, NavItem[]> = {
     // No staff or audit items in the shell frame (135:46622; their pages 135:59822, 135:61502): added with ADM-DSH-1.
     { key: 'staff', href: '/admin/staff', icon: IdentificationBadge, flag: 'staffRoles' },
     { key: 'audit', href: '/admin/audit-log', icon: ClipboardText, flag: 'staffRoles' },
+    // No occasions item in the shell frame (135:46622): added with OCC-DSH-1 (#123).
+    { key: 'occasions', href: '/admin/occasions', icon: CalendarCheck, flag: 'occasions' },
     // No Adha item in the shell frame (135:46622): added with ADH-DSH-1 (#132). The season is under settings, its board
     // under orders, so a role with orders only goes to the board.
     { key: 'adha', href: '/admin/adha', orHref: '/admin/adha/board', icon: CalendarStar, flag: 'adha' },
