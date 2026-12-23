@@ -2,6 +2,8 @@ import { test, expect, type Page } from "@playwright/test";
 
 import AxeBuilder from "@axe-core/playwright";
 import { settle } from "./settle";
+// Only whole ids and readable names open a product page.
+const ADDRESS = "33333333-3333-4333-8333-333333333333";
 const category = {
   id: "1",
   imageUrl: "/images/lamb-raw.jpg",
@@ -91,7 +93,7 @@ for (const lang of ["ar", "en"] as const)
               },
             });
           }
-          if (url.pathname.endsWith("/demo/")) {
+          if (url.pathname.endsWith("/" + ADDRESS + "/")) {
             return route.fulfill({ json: product });
           }
           return route.fulfill({
@@ -103,7 +105,7 @@ for (const lang of ["ar", "en"] as const)
             lang +
             "/" +
             (path ? path + "/" : "") +
-            (path === "products/item" ? "?id=demo" : ""),
+            (path === "products/item" ? "?id=" + ADDRESS : ""),
         );
         expect(response?.status()).toBe(200);
         await expect(page.locator("html")).toHaveAttribute(
