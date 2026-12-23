@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { addDays, riyadhToday } from '../src/lib/date';
-import { follow, signInAs } from './helpers';
+import { follow, getJson, kitchensFlag as flag, signInAs } from './helpers';
 
 // KIT-DSH-1 scaffold: /admin/kitchens, /admin/kitchens/new, /admin/cooking and the /kitchen board, behind the `kitchens`
 // flag. One mock store for the run: the flag is turned on here and off again after each test (other specs assume it off).
@@ -8,10 +8,6 @@ import { follow, signInAs } from './helpers';
 // Far from Riyadh (UTC+14): for part of the day the browser's own date is not Riyadh's, so the first day tab proves it.
 test.use({ timezoneId: 'Pacific/Kiritimati' });
 
-async function flag(page: Page, on: boolean) {
-  if (!page.url().includes('/admin')) await page.goto('/admin');
-  return page.evaluate(async (v) => (await fetch('/api/admin/settings/features', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kitchens: v }) })).ok, on);
-}
 const nav = (page: Page) => page.getByRole('navigation', { name: 'القائمة الرئيسية' }).first();
 const h1 = (page: Page, name: string) => expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
 const notFound = (page: Page) => expect(page.getByRole('status').filter({ hasText: 'الصفحة غير موجودة' })).toBeVisible();
@@ -19,7 +15,8 @@ const notFound = (page: Page) => expect(page.getByRole('status').filter({ hasTex
 const dayLabel = (date: string, opts: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn', { ...opts, timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`)).replace('،', '');
 
-test.afterEach(async ({ page }) => {
+test.afterEach(async ({ page, context }) => {
+  await signInAs(context, ['admin', 'kitchen']); // a test may have left a «-limited» token
   expect(await flag(page, false)).toBe(true);
 });
 
@@ -39,6 +36,24 @@ test('with the flag off the kitchens pages are hidden and the kitchen panel says
   await expect(page.getByRole('status').filter({ hasText: 'خدمة الطبخ غير مفعّلة حاليًا' })).toBeVisible();
   await expect(nav(page).getByRole('link', { name: 'الطلبات الجارية' })).toHaveAttribute('aria-current', 'page');
   await expect(page.getByRole('tab', { name: 'اليوم والقادم' })).toHaveCount(0);
+  await expect(nav(page).getByRole('button', { name: 'تسجيل الخروج' })).toBeEnabled();
+  expect(await page.evaluate(async () => (await fetch('/api/kitchen/jobs/finished')).status)).toBe(404);
+});
+
+test('a «-limited» admin gets the denied state; the kitchen board needs a kitchen session', async ({ page, context }) => {
+  await signInAs(context, ['admin']);
+  expect(await flag(page, true)).toBe(true);
+  await page.goto('/kitchen');
+  await expect(page).toHaveURL(/\/login\?panel=kitchen/);
+
+  await context.addCookies([{ url: `http://localhost:${process.env.PORT ?? 3001}`, httpOnly: true, name: 'jz_at_admin', value: 'mock-at-admin-limited' }]);
+  for (const [url, title] of [['/admin/kitchens', 'المطابخ'], ['/admin/cooking', 'مهام الطبخ']] as const) {
+    await page.goto(url);
+    await h1(page, title);
+    await expect(page.getByText('ليست لديك صلاحية')).toBeVisible();
+    await expect(page.getByRole('table')).toHaveCount(0);
+  }
+  await expect(page.getByRole('button', { name: 'إسناد يدوي' })).toHaveCount(0);
 });
 
 test('with the flag on: kitchens from the vendors list, its links, and the cooking jobs day tabs in Riyadh time', async ({ page, context }) => {
@@ -49,23 +64,26 @@ test('with the flag on: kitchens from the vendors list, its links, and the cooki
   await h1(page, 'المطابخ');
   await expect(nav(page).getByRole('link', { name: 'المتاجر' })).toHaveAttribute('aria-current', 'page');
   await expect(page.getByRole('link', { name: 'إضافة مطبخ' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'تصدير' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'تصدير' })).toBeEnabled();
 
   await follow(page, page.getByRole('link', { name: 'عرض المهام' }), /\/admin\/cooking$/);
   await h1(page, 'مهام الطبخ');
   await expect(nav(page).getByRole('link', { name: 'مهام الطبخ' })).toHaveAttribute('aria-current', 'page');
   await expect(page.getByRole('button', { name: 'إسناد يدوي' })).toBeVisible();
   const today = riyadhToday();
-  const tabs = page.getByRole('tablist', { name: 'أيام المهام' }).getByRole('tab');
+  const { days } = await getJson<{ days: { date: string; count: number }[] }>(page, '/api/admin/cooking-jobs/summary');
+  const count = (i: number) => days.find((d) => d.date === addDays(today, i))?.count ?? 0;
+  const tabs = page.getByRole('group', { name: 'أيام المهام' }).getByRole('button');
   await expect(tabs).toHaveCount(4);
   await expect(tabs.nth(0)).not.toContainText('،');
-  await expect(tabs.nth(0)).toHaveText(`اليوم · ${dayLabel(today, { weekday: 'long', day: 'numeric', month: 'long' })}`);
-  await expect(tabs.nth(0)).toHaveAttribute('aria-selected', 'true');
-  await expect(tabs.nth(1)).toHaveText('غدًا');
-  await expect(tabs.nth(2)).toHaveText(dayLabel(addDays(today, 2), { weekday: 'long', day: 'numeric' }));
+  // Each tab ends with its day's job count.
+  await expect(tabs.nth(0)).toHaveText(`اليوم · ${dayLabel(today, { weekday: 'long', day: 'numeric', month: 'long' })}${count(0)}`);
+  await expect(tabs.nth(0)).toHaveAttribute('aria-pressed', 'true');
+  await expect(tabs.nth(1)).toHaveText(`غدًا${count(1)}`);
+  await expect(tabs.nth(2)).toHaveText(`${dayLabel(addDays(today, 2), { weekday: 'long', day: 'numeric' })}${count(2)}`);
   await tabs.nth(1).click();
-  await expect(tabs.nth(1)).toHaveAttribute('aria-selected', 'true');
-  await expect(tabs.nth(0)).toHaveAttribute('aria-selected', 'false');
+  await expect(tabs.nth(1)).toHaveAttribute('aria-pressed', 'true');
+  await expect(tabs.nth(0)).toHaveAttribute('aria-pressed', 'false');
 
   await page.goto('/admin/kitchens');
   await follow(page, page.getByRole('link', { name: 'إضافة مطبخ' }), /\/admin\/kitchens\/new$/);
