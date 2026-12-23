@@ -1,3 +1,4 @@
+import { Money } from '@common/money/money';
 import { VAT_IN_GROSS } from '@common/money/vat.constants';
 import type { OccasionLinePrice } from '../domain/occasion-line-price.type';
 import type { OccasionView } from '../application/occasion-view.type';
@@ -8,6 +9,7 @@ import { occasionPaymentParts } from '../domain/occasion-payment-parts';
 import { priceOccasion } from '../domain/price-occasion';
 import { splitOccasionDeposit } from '../domain/split-occasion-deposit';
 import type { OccasionResponseDto } from './dto/occasion-response.dto';
+import { toOccasionCity } from './to-occasion-city';
 import { toOccasionBreakdownResponse } from './to-occasion-breakdown-response';
 import { toOccasionLineResponse } from './to-occasion-line-response';
 import { toOccasionSummary } from './to-occasion-summary';
@@ -16,7 +18,8 @@ import { toOccasionSummary } from './to-occasion-summary';
  * The customer's detail of a request (contract §5.3). The admin detail starts from it.
  * #121 has no order yet, so the money of #122 is what the request alone says: the payment
  * parts `locked`/`due` (`occasionPaymentParts`), `mada`/`card` while a first payment can
- * be made, no refunds, and 0 to refund while the customer can cancel.
+ * be made, no refunds, and 0 to refund while the customer can cancel. `paidHalalas` is
+ * what the `paid` parts hold after their refunds (0 in #121).
  */
 export function toOccasionResponse(view: OccasionView): OccasionResponseDto {
   const { request, now } = view;
@@ -34,6 +37,22 @@ export function toOccasionResponse(view: OccasionView): OccasionResponseDto {
   const firstPayable =
     allowedActions.includes('pay_deposit') ||
     allowedActions.includes('pay_full');
+  const payments = occasionPaymentParts(request, now).map((part) => ({
+    part: part.part,
+    status: part.status,
+    amountHalalas: part.amount.halalas,
+    refundedHalalas: 0,
+    method: null,
+    paidAt: null,
+    opensAt: null,
+  }));
+  const paid = Money.sum(
+    payments
+      .filter((part) => part.status === 'paid')
+      .map((part) =>
+        Money.of(part.amountHalalas).subtract(Money.of(part.refundedHalalas)),
+      ),
+  );
   return {
     id: request.id,
     number: formatOccasionNumber(request.number),
@@ -50,6 +69,7 @@ export function toOccasionResponse(view: OccasionView): OccasionResponseDto {
       request.address === null
         ? null
         : { savedAddressId: request.savedAddressId, ...request.address },
+    city: toOccasionCity(request),
     pickupPoint: view.pickupPoint,
     locationNote: request.locationNote,
     notes: request.notes,
@@ -86,15 +106,10 @@ export function toOccasionResponse(view: OccasionView): OccasionResponseDto {
     balanceOpensAt: null,
     balanceDueAt: null,
     balanceMethod: null,
-    payments: occasionPaymentParts(request, now).map((part) => ({
-      part: part.part,
-      status: part.status,
-      amountHalalas: part.amount.halalas,
-      refundedHalalas: 0,
-      method: null,
-      paidAt: null,
-      opensAt: null,
-    })),
+    payments,
+    paidHalalas: paid.halalas,
+    balanceStatus:
+      payments.find((part) => part.part === 'balance')?.status ?? null,
     paymentMethods: firstPayable ? ['mada', 'card'] : [],
     refunds: [],
     refundOnCancelHalalas: allowedActions.includes('cancel') ? 0 : null,

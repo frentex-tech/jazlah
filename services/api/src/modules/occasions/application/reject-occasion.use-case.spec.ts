@@ -14,7 +14,7 @@ function setup() {
     kit.customers,
     kit.transactions,
     kit.audit,
-    kit.outbox,
+    kit.notices,
     kit.clock,
   );
   return { kit, useCase };
@@ -45,18 +45,8 @@ it('cancels a quoted request by admin with the reason, audited and notified', as
     note: REASON,
   });
   expect(kit.requests.locks).toEqual([request.id]);
-  expect(kit.outbox.facts).toEqual([
-    {
-      key: `occasion-rejected:${request.id}`,
-      topic: 'notifications.transactional',
-      payload: {
-        userId: 'customer-1',
-        occasionRequestId: request.id,
-        kind: 'occasion_rejected',
-        number: 'OC-1001',
-        reason: REASON,
-      },
-    },
+  expect(kit.notices.sent).toEqual([
+    { kind: 'occasion_rejected', requestId: request.id },
   ]);
   expect(kit.audit.rows).toEqual([
     expect.objectContaining({
@@ -79,5 +69,5 @@ it('refuses a cancelled request with OCCASION_ACTION_NOT_ALLOWED, and an unknown
     ErrorCode.NOT_FOUND,
     undefined,
   ]);
-  expect(kit.outbox.facts).toHaveLength(1);
+  expect(kit.notices.sent).toHaveLength(1);
 });

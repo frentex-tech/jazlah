@@ -4,7 +4,7 @@ import { OCCASION_FULFILMENTS } from '../../domain/occasion-fulfilments.constant
 import { OCCASION_REQUEST_STATUSES } from '../../domain/occasion-request-statuses.constants';
 import { OCCASION_REVIEW_REASONS } from '../../domain/occasion-review-reasons.constants';
 import { AdminOccasionCustomerResponseDto } from './admin-occasion-customer-response.dto';
-import { AdminOccasionTypeResponseDto } from './admin-occasion-type-response.dto';
+import { OccasionTypeRefResponseDto } from './occasion-type-ref-response.dto';
 
 /** One row of the admin occasions queue. */
 export class AdminOccasionSummaryResponseDto {
@@ -37,10 +37,10 @@ export class AdminOccasionSummaryResponseDto {
   reviewReason!: (typeof OCCASION_REVIEW_REASONS)[number] | null;
 
   @ApiProperty({
-    type: AdminOccasionTypeResponseDto,
+    type: OccasionTypeRefResponseDto,
     description: 'The occasion.',
   })
-  type!: AdminOccasionTypeResponseDto;
+  type!: OccasionTypeRefResponseDto;
 
   @ApiProperty({
     type: AdminOccasionCustomerResponseDto,

@@ -1,3 +1,4 @@
+import { Money } from '@common/money/money';
 import { occasionTestKit } from '../application/occasion-test-kit.fake';
 import { toOccasionResponse } from './to-occasion-response';
 
@@ -33,12 +34,16 @@ describe('toOccasionResponse', () => {
       refundOnCancelHalalas: 0,
       allowedActions: ['accept', 'request_change', 'cancel'],
       address: { savedAddressId: 'c3d1e2f3-0a4b-4c5d-9e6f-7a8b9c0d1e2f' },
+      city: { ar: 'الرياض', en: 'الرياض' },
+      paidHalalas: 0,
+      balanceStatus: 'locked',
     });
     expect(body.lines[0]).toMatchObject({
       packaging: 'vacuum',
       unitPriceHalalas: 150_000,
       cookExtraHalalas: 0,
       totalHalalas: 300_000,
+      cookDish: null,
     });
     expect(body.breakdown.map((row) => [row.kind, row.amountHalalas])).toEqual([
       ['line', 300_000],
@@ -64,5 +69,48 @@ describe('toOccasionResponse', () => {
     expect(
       toOccasionResponse({ ...view, request: cancelled }).refundOnCancelHalalas,
     ).toBeNull();
+  });
+
+  it('shows a cook dish with its extra per animal, and no city or balance before a quote for pickup', async () => {
+    const kit = occasionTestKit();
+    const seeded = await kit.seed();
+    const [line] = seeded.lines;
+    if (line === undefined) throw new Error('Ex A has a line');
+    const request = {
+      ...seeded,
+      address: null,
+      quoted: null,
+      depositPct: null,
+      lines: [
+        {
+          ...line,
+          cookExtraPerUnit: Money.of(25_000),
+          names: {
+            ...line.names,
+            cookDish: { id: 'dish-1', name: { ar: 'مندي', en: 'Mandi' } },
+          },
+        },
+      ],
+    };
+    const body = toOccasionResponse({
+      request,
+      pickupPoint: null,
+      actorNames: new Map(),
+      now: kit.clock.now(),
+    });
+    expect(body.lines[0]).toMatchObject({
+      cookDish: {
+        id: 'dish-1',
+        name: { ar: 'مندي', en: 'Mandi' },
+        extraHalalas: 25_000,
+      },
+      cookExtraHalalas: 50_000,
+    });
+    expect(body).toMatchObject({
+      city: null,
+      payments: [],
+      paidHalalas: 0,
+      balanceStatus: null,
+    });
   });
 });

@@ -22,7 +22,6 @@ function setup() {
     kit.customers,
     kit.transactions,
     kit.audit,
-    kit.outbox,
     kit.clock,
   );
   return { kit, useCase };
@@ -59,18 +58,8 @@ it('prices a request waiting for a quote (contract Ex B), audited and notified, 
   });
   expect(view.actorNames.get('admin-1')).toBe('سارة');
   expect(kit.requests.locks).toEqual([request.id]);
-  expect(kit.outbox.facts).toEqual([
-    {
-      key: `occasion-quoted:${request.id}:2027-01-04T11:00:00.000Z`,
-      topic: 'notifications.transactional',
-      payload: {
-        userId: 'customer-1',
-        occasionRequestId: request.id,
-        kind: 'occasion_quoted',
-        number: 'OC-1001',
-        expiresAt: '2027-01-06T11:00:00.000Z',
-      },
-    },
+  expect(kit.notices.sent).toEqual([
+    { kind: 'occasion_quoted', requestId: request.id },
   ]);
   expect(kit.audit.rows).toEqual([
     expect.objectContaining({
@@ -96,7 +85,7 @@ it('refuses a request already quoted with QUOTE_NOT_ALLOWED, and an unknown one 
   expect(await codeOf(useCase.execute('admin-1', 'none', QUOTE))).toBe(
     ErrorCode.NOT_FOUND,
   );
-  expect(kit.outbox.facts).toEqual([]);
+  expect(kit.notices.sent).toEqual([]);
   expect(kit.audit.rows).toEqual([]);
 });
 
@@ -114,5 +103,6 @@ it('expires a quote that ran out before quoting it again', async () => {
   ]);
   expect(kit.notices.sent).toEqual([
     { kind: 'occasion_expired', requestId: request.id },
+    { kind: 'occasion_quoted', requestId: request.id },
   ]);
 });

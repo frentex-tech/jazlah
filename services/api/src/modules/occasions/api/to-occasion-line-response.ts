@@ -18,7 +18,10 @@ export function toOccasionLineResponse(
     cutting: names.cutting,
     packaging: line.packaging,
     exclusions: [...names.exclusions],
-    cookDish: names.cookDish,
+    cookDish:
+      names.cookDish === null
+        ? null
+        : { ...names.cookDish, extraHalalas: line.cookExtraPerUnit.halalas },
     quantity: line.quantity,
     estimateUnitPriceHalalas: line.estimateUnit.halalas,
     unitPriceHalalas: line.unit.halalas,

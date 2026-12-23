@@ -41,6 +41,7 @@ const _$NotificationDataDtoRouteEnumEnumMap = {
   NotificationDataDtoRouteEnum.order: 'order',
   NotificationDataDtoRouteEnum.charity: 'charity',
   NotificationDataDtoRouteEnum.campaign: 'campaign',
+  NotificationDataDtoRouteEnum.occasion: 'occasion',
   NotificationDataDtoRouteEnum.unknownDefaultOpenApi:
       'unknown_default_open_api',
 };

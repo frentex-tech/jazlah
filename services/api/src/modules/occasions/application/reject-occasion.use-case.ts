@@ -3,7 +3,6 @@ import { AppError } from '@common/errors/app-error';
 import { ErrorCode } from '@common/errors/error-code.enum';
 import { CLOCK, type Clock } from '@common/time/clock.port';
 import { AuditLogWriter } from '@infra/audit/audit-log-writer';
-import { OutboxWriter } from '@infra/database/outbox-writer';
 import { TransactionRunner } from '@infra/database/transaction-runner';
 import { formatOccasionNumber } from '../domain/format-occasion-number';
 import { OCCASION_AUDIT_ACTIONS } from '../domain/occasion-audit-actions.constants';
@@ -15,6 +14,10 @@ import {
   OCCASION_CUSTOMERS,
   type OccasionCustomers,
 } from '../domain/ports/occasion-customers.port';
+import {
+  OCCASION_NOTICES,
+  type OccasionNotices,
+} from '../domain/ports/occasion-notices.port';
 import {
   OCCASION_PICKUP_POINTS,
   type OccasionPickupPoints,
@@ -31,7 +34,7 @@ import { loadAdminOccasionView } from './load-admin-occasion-view';
  * An admin rejects a request with no order (contract §5.2): → `cancelled`, `cancelledBy:
  * admin`, with the reason; OCCASION_ACTION_NOT_ALLOWED from another status, NOT_FOUND for
  * none. Under the request's lock, audited (`occasions.request.rejected`), and the customer
- * gets `occasion_rejected` with the reason (outbox), in one transaction.
+ * gets `occasion_rejected` with the reason (`OccasionNotices`), in one transaction.
  */
 @Injectable()
 export class RejectOccasionUseCase {
@@ -50,8 +53,7 @@ export class RejectOccasionUseCase {
     private readonly transactions: Pick<TransactionRunner, 'run'>,
     @Inject(AuditLogWriter)
     private readonly audit: Pick<AuditLogWriter, 'write'>,
-    @Inject(OutboxWriter)
-    private readonly outbox: Pick<OutboxWriter, 'write'>,
+    @Inject(OCCASION_NOTICES) private readonly notices: OccasionNotices,
     @Inject(CLOCK) private readonly clock: Clock,
   ) {}
 
@@ -72,17 +74,7 @@ export class RejectOccasionUseCase {
       );
       const stored = await this.requests.save(request, [event]);
       const number = formatOccasionNumber(stored.number);
-      await this.outbox.write(
-        `occasion-rejected:${id}`,
-        'notifications.transactional',
-        {
-          userId: stored.userId,
-          occasionRequestId: id,
-          kind: 'occasion_rejected',
-          number,
-          reason,
-        },
-      );
+      await this.notices.rejected(stored, reason);
       await this.audit.write({
         actorId: adminId,
         action: OCCASION_AUDIT_ACTIONS.requestRejected,

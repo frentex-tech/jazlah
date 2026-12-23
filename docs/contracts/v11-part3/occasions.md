@@ -352,7 +352,7 @@ This uses the same redirect flow as order payments. After the return, the client
   "type": { "id": "6a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d", "code": "wedding", "name": { "ar": "زواج", "en": "Wedding" } },
   "customer": { "id": "2b3c4d5e-6f70-4812-9a3b-4c5d6e7f8091", "name": "خالد", "phone": "+966500000001" },
   "summary": { "ar": "8 × حري كبير", "en": "8 × Harri large" }, "carcasses": 8,
-  "eventDate": "2027-01-20", "fulfilment": "delivery", "city": { "ar": "الرياض", "en": "Riyadh" },
+  "eventDate": "2027-01-20", "fulfilment": "delivery", "city": { "ar": "الرياض", "en": "الرياض" },
   "totalHalalas": 1104000, "quoteExpiresAt": null, "balanceOverdue": false,
   "orderNumber": null, "createdAt": "2027-01-04T10:00:00.000Z" } ],
   "nextCursor": "eyJrIjoiMDAxIn0" }
@@ -376,7 +376,7 @@ Ex B after the admin quote, written in full:
   "type": { "id": "6a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d", "code": "wedding", "name": { "ar": "زواج", "en": "Wedding" } },
   "customer": { "id": "2b3c4d5e-6f70-4812-9a3b-4c5d6e7f8091", "name": "خالد", "phone": "+966500000001" },
   "summary": { "ar": "8 × حري كبير", "en": "8 × Harri large" },
-  "hostName": "خالد العتيبي", "guestCount": 300, "carcasses": 8,
+  "hostName": "خالد العتيبي", "guestCount": 300, "carcasses": 8, "city": { "ar": "الرياض", "en": "الرياض" },
   "eventDate": "2027-01-20", "window": { "start": "17:00", "end": "19:00" },
   "fulfilment": "delivery",
   "address": { "savedAddressId": "7c8d9e0f-1a2b-4c3d-8e4f-5a6b7c8d9e01", "label": "القاعة", "city": "الرياض", "district": "الملقا",
@@ -400,7 +400,7 @@ Ex B after the admin quote, written in full:
              "quotedAt": "2027-01-04T11:00:00.000Z", "expiresAt": "2027-01-06T11:00:00.000Z",
              "quotedBy": { "id": "3c4d5e6f-7081-4923-a4b5-c6d7e8f90a1b", "name": "سارة" } },
   "quoteExpiresAt": "2027-01-06T11:00:00.000Z",
-  "depositPct": 30, "depositHalalas": 299570, "balanceHalalas": 698997,
+  "depositPct": 30, "depositHalalas": 299570, "balanceHalalas": 698997, "paidHalalas": 0, "balanceStatus": "locked",
   "balanceOpensAt": null, "balanceDueAt": null, "balanceMethod": null,
   "payments": [
     { "part": "deposit", "status": "locked", "amountHalalas": 299570, "refundedHalalas": 0, "method": null, "paidAt": null, "opensAt": null },
@@ -443,7 +443,7 @@ Ex A, after the deposit:
 { "id": "0b6c5e1a-2f3d-4e5f-8a9b-1c2d3e4f5a6b", "number": "OC-1042", "status": "deposit_paid",
   "type": { "id": "5d0c9f2e-6a41-4c1b-9d43-0f6a2b1c8e10", "code": "aqiqah", "name": { "ar": "عقيقة", "en": "Aqiqah" } },
   "summary": { "ar": "2 × خروف نعيمي", "en": "2 × Naemi lamb" },
-  "hostName": "أبو خالد", "guestCount": 60, "carcasses": 2,
+  "hostName": "أبو خالد", "guestCount": 60, "carcasses": 2, "city": { "ar": "الرياض", "en": "الرياض" },
   "eventDate": "2027-01-14", "window": { "start": "12:00", "end": "14:00" },
   "fulfilment": "delivery",
   "address": { "savedAddressId": "c3d1e2f3-0a4b-4c5d-9e6f-7a8b9c0d1e2f", "label": "البيت", "city": "الرياض", "district": "الياسمين",
@@ -463,7 +463,7 @@ Ex A, after the deposit:
   "quote": { "carcassUnitHalalas": null, "servicesHalalas": 0, "deliveryHalalas": 2500, "note": null,
              "quotedAt": "2027-01-04T09:00:00.000Z", "expiresAt": "2027-01-06T09:00:00.000Z" },
   "quoteExpiresAt": "2027-01-06T09:00:00.000Z",
-  "depositPct": 30, "depositHalalas": 90750, "balanceHalalas": 211750,
+  "depositPct": 30, "depositHalalas": 90750, "balanceHalalas": 211750, "paidHalalas": 90750, "balanceStatus": "due",
   "balanceOpensAt": "2027-01-04T09:06:10.000Z", "balanceDueAt": "2027-01-12T21:00:00.000Z", "balanceMethod": null,
   "payments": [
     { "part": "deposit", "status": "paid", "amountHalalas": 90750, "refundedHalalas": 0, "method": "mada", "paidAt": "2027-01-04T09:06:10.000Z", "opensAt": null },
@@ -492,7 +492,47 @@ Field rules:
 - `timeline` kinds: `created`, `quoted`, `change_requested`, `accepted`, `expired`, `deposit_paid`, `balance_paid`, `paid_full`, `balance_cod`, `balance_overdue`, `fulfilled`, `cancelled`, `rejected`.
   - `actor.type` is `customer`, `admin` or `system`.
   - Money movements are **not** repeated here: they stay in the order's money timeline (§6.5).
+- `city` (`{ar, en}`) has the same value and shape in the list row and the detail: the address snapshot's city (the same text in both languages, since saved addresses hold one), or the pickup point's city for pickup.
+- `paidHalalas` = Σ of the `paid` parts' amounts minus their `refundedHalalas` (0 until a payment is captured). `balanceStatus` is the `balance` part's `status`, or null when paid in full (no balance part). Both are in the customer and the admin detail.
+- `cookDish` on a line is `{ id, name: {ar, en}, extraHalalas }`. `extraHalalas` is the extra per animal, and the line's `cookExtraHalalas` = `extraHalalas` × quantity.
 - `address.text` is the snapshot made at `POST`. Editing the saved address later changes nothing.
+
+### 5.4 The optional pieces, filled in
+
+These are the shapes that the examples above show as `null` or `[]`. Mocks use them exactly.
+
+A pickup request's `pickupPoint` (detail and `availability?fulfilment=pickup`):
+```json
+"pickupPoint": { "name": { "ar": "جزلة - فرع الملقا", "en": "Jazlah - Al Malqa" },
+                 "address": { "ar": "الرياض، الملقا، طريق أنس بن مالك", "en": "Riyadh, Al Malqa, Anas Ibn Malik Rd" },
+                 "latitude": 24.8105, "longitude": 46.6122 }
+```
+
+Ex C's line, with a cook dish and an exclusion:
+```json
+{ "id": "f0e1d2c3-b4a5-4697-8879-6a5b4c3d2e1f", "productId": "b2c3d4e5-f607-4182-93a4-b5c6d7e8f901",
+  "name": { "ar": "ماعز", "en": "Goat" }, "imageUrl": "https://cdn.jazla-sa.com/p/goat.jpg",
+  "size": { "id": "c3d4e5f6-0718-4293-a4b5-c6d7e8f90a12", "approxWeightGrams": 12000, "tag": { "ar": "وسط", "en": "Medium" } },
+  "cutting": null, "packaging": null,
+  "exclusions": [ { "id": "d4e5f607-1829-43a4-b5c6-d7e8f90a1b23", "name": { "ar": "بدون رأس", "en": "Without the head" } } ],
+  "cookDish": { "id": "e5f60718-293a-44b5-c6d7-e8f90a1b2c34", "name": { "ar": "مندي", "en": "Mandi" }, "extraHalalas": 6000 },
+  "quantity": 3, "estimateUnitPriceHalalas": 90000, "unitPriceHalalas": 90000,
+  "cookExtraHalalas": 18000, "totalHalalas": 288000 }
+```
+
+Ex A cancelled after both payments with `refundTo: card` (#122), as the detail shows it:
+```json
+"status": "cancelled", "paidHalalas": 0, "balanceStatus": "refunded",
+"payments": [
+  { "part": "deposit", "status": "refunded", "amountHalalas": 90750, "refundedHalalas": 90750, "method": "mada", "paidAt": "2027-01-04T09:06:10.000Z", "opensAt": null },
+  { "part": "balance", "status": "refunded", "amountHalalas": 211750, "refundedHalalas": 211750, "method": "card", "paidAt": "2027-01-05T18:20:00.000Z", "opensAt": "2027-01-04T09:06:10.000Z" } ],
+"refunds": [
+  { "id": "a7b8c9d0-e1f2-4a3b-8c4d-5e6f7a8b9c0d", "amountHalalas": 211750, "destination": "original", "status": "pending", "createdAt": "2027-01-06T10:00:00.000Z" },
+  { "id": "b8c9d0e1-f2a3-4b4c-9d5e-6f7a8b9c0d1e", "amountHalalas": 90750, "destination": "original", "status": "pending", "createdAt": "2027-01-06T10:00:00.000Z" } ],
+"refundOnCancelHalalas": null, "allowedActions": [],
+"cancelledBy": "customer", "cancelReason": "تغيّر موعد المناسبة"
+```
+A refund row is `{ id, amountHalalas, destination, status, createdAt }`: `amountHalalas` is the amount, `destination` is `original` (the card) or `wallet`, and `createdAt` is when it was made. A card refund shows `pending` until the provider confirms it.
 
 ## 6. Payments (#122)
 
@@ -689,7 +729,7 @@ The texts are on the notifications module templates. Push goes to the app, and S
   - `occasion-quote-expiry`: every minute, batch 100.
   - `occasion-reminders`: every 5 minutes.
   - `occasion-balance-due`: every 5 minutes.
-- Each job is idempotent, keyed by request + kind (`runOnce`), so a retry sends nothing twice.
+- Each job is idempotent, keyed by request + kind (`runOnce`), so a retry sends nothing twice. A notification that can happen again for the same request carries its moment in the key: `occasion-quoted:<id>:<quotedAt>`, `occasion-expired:<id>:<quoteExpiresAt>`; `occasion-rejected:<id>` happens once.
 - Order status notifications (confirmed, out for delivery…) are the existing ones.
 
 ## 11. 1.0 impact

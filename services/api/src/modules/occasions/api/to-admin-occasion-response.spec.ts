@@ -16,7 +16,6 @@ it('maps an admin quote as contract Ex B shows it', async () => {
     kit.customers,
     kit.transactions,
     kit.audit,
-    kit.outbox,
     kit.clock,
   ).execute('admin-1', request.id, {
     carcassUnit: Money.of(118_000),
@@ -47,6 +46,9 @@ it('maps an admin quote as contract Ex B shows it', async () => {
       { part: 'balance', status: 'locked', amountHalalas: 698_997 },
     ],
     refunds: [],
+    city: { ar: 'الرياض', en: 'الرياض' },
+    paidHalalas: 0,
+    balanceStatus: 'locked',
     allowedActions: ['reject'],
     orderNumber: null,
   });

@@ -8,6 +8,7 @@ import type { OccasionCustomerAction } from '../../domain/occasion-customer-acti
 import type { OccasionFulfilment } from '../../domain/occasion-fulfilment.type';
 import { OCCASION_FULFILMENTS } from '../../domain/occasion-fulfilments.constants';
 import { OCCASION_PAYMENT_METHODS } from '../../domain/occasion-payment-methods.constants';
+import { OCCASION_PAYMENT_PART_STATUSES } from '../../domain/occasion-payment-part-statuses.constants';
 import type { OccasionRequestStatus } from '../../domain/occasion-request-status.type';
 import { OCCASION_REQUEST_STATUSES } from '../../domain/occasion-request-statuses.constants';
 import type { OccasionReviewReason } from '../../domain/occasion-review-reason.type';
@@ -110,6 +111,14 @@ export class OccasionResponseDto {
     description: 'The delivery address as sent; null for pickup.',
   })
   address!: OccasionAddressResponseDto | null;
+
+  @ApiProperty({
+    type: LocalizedTextResponseDto,
+    nullable: true,
+    description:
+      'The delivery city, as the customer wrote it (the same text in both languages), as in the list rows; null for pickup or without a city.',
+  })
+  city!: LocalizedTextResponseDto | null;
 
   @ApiProperty({
     type: OccasionPickupPointResponseDto,
@@ -277,6 +286,24 @@ export class OccasionResponseDto {
       '`[deposit, balance]`, or `[full]` once paid in full; empty until quoted.',
   })
   payments!: OccasionPaymentPartResponseDto[];
+
+  @ApiProperty({
+    type: 'integer',
+    example: 0,
+    description:
+      'What has been paid, halalas: the `paid` parts of `payments` less what was refunded of them. 0 before the first payment.',
+  })
+  paidHalalas!: number;
+
+  @ApiProperty({
+    enum: OCCASION_PAYMENT_PART_STATUSES,
+    enumName: 'OccasionPaymentPartStatus',
+    nullable: true,
+    example: 'locked',
+    description:
+      'The `balance` part’s `status` in `payments`; null without a balance part (paid in full, or not quoted yet).',
+  })
+  balanceStatus!: (typeof OCCASION_PAYMENT_PART_STATUSES)[number] | null;
 
   @ApiProperty({
     enum: OCCASION_PAYMENT_METHODS,

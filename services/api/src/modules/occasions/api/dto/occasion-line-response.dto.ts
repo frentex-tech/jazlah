@@ -1,6 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { LocalizedTextResponseDto } from '@common/dto/localized-text-response.dto';
 import { PRODUCT_PACKAGINGS } from '@modules/catalog';
+import { OccasionCookDishResponseDto } from './occasion-cook-dish-response.dto';
 import { OccasionLineSizeResponseDto } from './occasion-line-size-response.dto';
 import { OccasionNamedResponseDto } from './occasion-named-response.dto';
 
@@ -68,12 +69,12 @@ export class OccasionLineResponseDto {
   exclusions!: OccasionNamedResponseDto[];
 
   @ApiProperty({
-    type: OccasionNamedResponseDto,
+    type: OccasionCookDishResponseDto,
     nullable: true,
     description:
-      'The cook dish (#126); null without one (always null until #126).',
+      'The cook dish (#126) with its extra per animal; null without one (always null until #126).',
   })
-  cookDish!: OccasionNamedResponseDto | null;
+  cookDish!: OccasionCookDishResponseDto | null;
 
   @ApiProperty({
     type: 'integer',
@@ -102,7 +103,7 @@ export class OccasionLineResponseDto {
     type: 'integer',
     example: 0,
     description:
-      'The cook extra of the whole line (per animal × quantity), halalas; 0 without a dish.',
+      'The cook extra of the whole line, `cookDish.extraHalalas` × `quantity`, halalas; 0 without a dish.',
   })
   cookExtraHalalas!: number;
 

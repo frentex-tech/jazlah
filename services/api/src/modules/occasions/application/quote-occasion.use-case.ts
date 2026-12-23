@@ -3,7 +3,6 @@ import { AppError } from '@common/errors/app-error';
 import { ErrorCode } from '@common/errors/error-code.enum';
 import { CLOCK, type Clock } from '@common/time/clock.port';
 import { AuditLogWriter } from '@infra/audit/audit-log-writer';
-import { OutboxWriter } from '@infra/database/outbox-writer';
 import { TransactionRunner } from '@infra/database/transaction-runner';
 import { formatOccasionNumber } from '../domain/format-occasion-number';
 import { isQuoteExpired } from '../domain/is-quote-expired';
@@ -41,8 +40,8 @@ import { loadAdminOccasionView } from './load-admin-occasion-view';
  * An admin prices a request (contract §4.2) from `needs_quote` or `expired`, else
  * QUOTE_NOT_ALLOWED; NOT_FOUND for none. Under the request's lock: a quote that is due to
  * expire is expired first (so it can be quoted again), then quoted, audited
- * (`occasions.request.quoted`) and the customer gets `occasion_quoted` (outbox, keyed by the
- * quote's time so a later quote notifies again), all in one transaction.
+ * (`occasions.request.quoted`) and the customer gets `occasion_quoted` (keyed by the quote's
+ * time so a later quote notifies again), all in one transaction.
  */
 @Injectable()
 export class QuoteOccasionUseCase {
@@ -64,8 +63,6 @@ export class QuoteOccasionUseCase {
     private readonly transactions: Pick<TransactionRunner, 'run'>,
     @Inject(AuditLogWriter)
     private readonly audit: Pick<AuditLogWriter, 'write'>,
-    @Inject(OutboxWriter)
-    private readonly outbox: Pick<OutboxWriter, 'write'>,
     @Inject(CLOCK) private readonly clock: Clock,
   ) {}
 
@@ -95,19 +92,7 @@ export class QuoteOccasionUseCase {
       );
       const stored = await this.requests.save(request, [event]);
       const number = formatOccasionNumber(stored.number);
-      await this.outbox.write(
-        `occasion-quoted:${id}:${now.toISOString()}`,
-        'notifications.transactional',
-        {
-          userId: stored.userId,
-          occasionRequestId: id,
-          kind: 'occasion_quoted',
-          number,
-          ...(stored.quoteExpiresAt === null
-            ? {}
-            : { expiresAt: stored.quoteExpiresAt.toISOString() }),
-        },
-      );
+      await this.notices.quoted(stored);
       await this.audit.write({
         actorId: adminId,
         action: OCCASION_AUDIT_ACTIONS.requestQuoted,

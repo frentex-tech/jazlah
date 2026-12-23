@@ -17,7 +17,7 @@ export const ADMIN_KIT_NOW = new Date('2027-01-04T09:00:00.000Z');
 
 /**
  * The admin occasion use cases' collaborators in memory (unit tests only): customer-1
- * (خالد) and admin-1 (سارة), an outbox that records its facts, and `open` to store a
+ * (خالد) and admin-1 (سارة), and `open` to store a
  * request as `POST` decides it (2 × 150,000 + 2,500 delivery is quoted automatically;
  * more than 5 carcasses waits for a quote).
  */
@@ -25,21 +25,6 @@ export function adminOccasionTestKit() {
   const clock = new FixedClock(ADMIN_KIT_NOW);
   const requests = new InMemoryOccasionRequests();
   const settings = new InMemoryOccasionSettings();
-  const outbox = {
-    facts: [] as {
-      key: string;
-      topic: string;
-      payload: Readonly<Record<string, string>>;
-    }[],
-    write(
-      key: string,
-      topic: string,
-      payload: Readonly<Record<string, string>>,
-    ): Promise<void> {
-      this.facts.push({ key, topic, payload });
-      return Promise.resolve();
-    },
-  };
   const line = (quantity: number): NewOccasionRequestLine => ({
     productId: 'product-1',
     sizeId: 'size-1',
@@ -96,7 +81,6 @@ export function adminOccasionTestKit() {
     clock,
     requests,
     settings,
-    outbox,
     open,
     audit: new InMemoryAuditLog(),
     notices: new RecordedOccasionNotices(),
