@@ -14,7 +14,7 @@ final occasionsMocksProvider = Provider<bool>((ref) => Env.useMocks);
 /// The mock in mock builds, the API's (OCC-API #121/#122) otherwise.
 final occasionsRepositoryProvider = Provider<OccasionsRepository>((ref) {
   ref.watch(accountDataClearedProvider);
-  return ref.watch(occasionsMocksProvider) ? MockOccasionsRepository() : ApiOccasionsRepository();
+  return ref.watch(occasionsMocksProvider) ? MockOccasionsRepository() : ApiOccasionsRepository(ref.watch(apiProvider));
 });
 
 /// Wizard step 1: the type cards.

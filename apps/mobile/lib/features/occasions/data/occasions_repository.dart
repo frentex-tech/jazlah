@@ -1,5 +1,8 @@
 import 'dart:convert';
 
+import 'package:dio/dio.dart' show Response;
+import 'package:jazla_api/jazla_api.dart' as api;
+
 import 'package:jazlah/core/errors/api_error.dart';
 import 'package:jazlah/features/catalog/domain/catalog.dart';
 import 'package:jazlah/features/checkout/data/order_repository.dart' show newIdempotencyKey;
@@ -26,8 +29,8 @@ abstract interface class OccasionsRepository {
   /// GET /v1/customer/occasions/availability. [addressId] is required for delivery and ignored for pickup.
   Future<Availability> availability({required OccasionFulfilment fulfilment, String? addressId});
 
-  /// POST /v1/customer/occasions/estimate: nothing is stored.
-  Future<OccasionEstimate> estimate(OccasionRequestInput input);
+  /// POST /v1/customer/occasions/estimate: nothing is stored. Only the lines are required.
+  Future<OccasionEstimate> estimate(OccasionEstimateInput input);
 
   /// POST /v1/customer/occasions: answers the request already `quoted` or `needs_quote`. The same
   /// [idempotencyKey] creates it once.
@@ -63,39 +66,102 @@ abstract interface class OccasionsRepository {
   Future<OccasionDetail> balanceCod(String id);
 }
 
-// shortcut: occasions endpoints map once the client is regenerated from #121/#122.
+/// The generated client (#121). Answers go through the DTO's `toJson` into the domain's `fromJson`, the shape the mock
+/// shares, and bodies through the DTO's `fromJson`, so the generated types check every key both ways.
 class ApiOccasionsRepository implements OccasionsRepository {
-  @override
-  Future<List<OccasionType>> types() => throw UnimplementedError();
+  ApiOccasionsRepository(api.JazlaApi client)
+    : _public = client.getPublicOccasionsApi(),
+      _customer = client.getCustomerOccasionsApi();
+
+  final api.PublicOccasionsApi _public;
+  final api.CustomerOccasionsApi _customer;
+
+  Future<T> _call<T>(Future<T> Function() f) async {
+    try {
+      return await f();
+    } on Object catch (e) {
+      throw ApiError.from(e);
+    }
+  }
+
+  Future<OccasionDetail> _detail(Future<Response<api.OccasionResponseDto>> f) =>
+      _call(() async => OccasionDetail.fromJson((await f).data!.toJson()));
 
   @override
-  Future<List<ProductDetail>> products() => throw UnimplementedError();
+  Future<List<OccasionType>> types() => _call(
+    () async => [
+      for (final t in (await _public.publicListOccasionTypes()).data!.items) OccasionType.fromJson(t.toJson()),
+    ],
+  );
 
   @override
-  Future<Availability> availability({required OccasionFulfilment fulfilment, String? addressId}) =>
-      throw UnimplementedError();
+  Future<List<ProductDetail>> products() => _call(
+    () async => [
+      for (final p in (await _customer.customerListOccasionProducts()).data!.items) ApiProductRepository.detailFrom(p),
+    ],
+  );
 
   @override
-  Future<OccasionEstimate> estimate(OccasionRequestInput input) => throw UnimplementedError();
+  Future<Availability> availability({required OccasionFulfilment fulfilment, String? addressId}) => _call(
+    () async => Availability.fromJson(
+      (await _customer.customerGetOccasionAvailability(
+        fulfilment: fulfilment == OccasionFulfilment.pickup
+            ? api.OccasionFulfilment.pickup
+            : api.OccasionFulfilment.delivery,
+        addressId: fulfilment == OccasionFulfilment.pickup ? null : addressId,
+      )).data!.toJson(),
+    ),
+  );
 
   @override
-  Future<OccasionDetail> submit(OccasionRequestInput input, {String? idempotencyKey}) => throw UnimplementedError();
+  Future<OccasionEstimate> estimate(OccasionEstimateInput input) => _call(
+    () async => OccasionEstimate.fromJson(
+      (await _customer.customerEstimateOccasion(
+        estimateOccasionDto: api.EstimateOccasionDto.fromJson(input.toJson()),
+      )).data!.toJson(),
+    ),
+  );
 
   @override
-  Future<OccasionPage> list({String? cursor}) => throw UnimplementedError();
+  Future<OccasionDetail> submit(OccasionRequestInput input, {String? idempotencyKey}) => _detail(
+    _customer.customerCreateOccasionRequest(
+      idempotencyKey: idempotencyKey ?? newIdempotencyKey(),
+      createOccasionRequestDto: api.CreateOccasionRequestDto.fromJson(input.toJson()),
+    ),
+  );
 
   @override
-  Future<OccasionDetail> detail(String id) => throw UnimplementedError();
+  Future<OccasionPage> list({String? cursor}) => _call(
+    () async => occasionPageFromJson((await _customer.customerListOccasionRequests(cursor: cursor)).data!.toJson()),
+  );
 
   @override
-  Future<OccasionDetail> acceptQuote(String id) => throw UnimplementedError();
+  Future<OccasionDetail> detail(String id) => _detail(_customer.customerGetOccasionRequest(id: id));
 
   @override
-  Future<OccasionDetail> requestChange(String id, String note) => throw UnimplementedError();
+  Future<OccasionDetail> acceptQuote(String id) => _detail(_customer.customerAcceptOccasionQuote(id: id));
 
   @override
-  Future<OccasionDetail> cancel(String id, {String? refundTo, String? reason}) => throw UnimplementedError();
+  Future<OccasionDetail> requestChange(String id, String note) => _detail(
+    _customer.customerRequestOccasionChange(
+      id: id,
+      requestOccasionChangeDto: api.RequestOccasionChangeDto(note: note.trim()),
+    ),
+  );
 
+  // shortcut: a new key per call (the interface takes none), so a retry after a lost answer is a second cancel the
+  // server refuses or answers as done; pass the screen's key through if a double refund ever shows up.
+  @override
+  Future<OccasionDetail> cancel(String id, {String? refundTo, String? reason}) => _detail(
+    _customer.customerCancelOccasionRequest(
+      id: id,
+      idempotencyKey: newIdempotencyKey(),
+      cancelOccasionRequestDto: api.CancelOccasionRequestDto.fromJson({'reason': reason, 'refundTo': refundTo}),
+    ),
+  );
+
+  // shortcut: pay and balance-cod are not in the client yet (#122); they answer NOT_IMPLEMENTED, so the detail shows
+  // «قريبًا». Map them once the client is regenerated from #122.
   @override
   Future<OccasionPayResult> pay(
     String id, {
@@ -104,10 +170,11 @@ class ApiOccasionsRepository implements OccasionsRepository {
     String? idempotencyKey,
     String? locale,
     String channel = 'app',
-  }) => throw UnimplementedError();
+  }) async => throw const ApiError(code: ApiError.notImplemented, details: {'task': '#122'});
 
   @override
-  Future<OccasionDetail> balanceCod(String id) => throw UnimplementedError();
+  Future<OccasionDetail> balanceCod(String id) async =>
+      throw const ApiError(code: ApiError.notImplemented, details: {'task': '#122'});
 }
 
 /// A public product JSON (`PublicProductResponseDto`, with #126's `cookOptions`) as the product page reads it,
@@ -540,19 +607,22 @@ class MockOccasionsRepository implements OccasionsRepository {
     ],
   );
 
-  /// Validates [input] and prices it as §4.1; the answer is the estimate JSON.
-  Json _price(OccasionRequestInput input, {bool withNotes = true}) {
+  /// Validates [input] and prices it as §4.1; the answer is the estimate JSON. An estimate checks only the fields it
+  /// sends; [submit] is the whole POST body, whose required fields are checked too.
+  Json _price(OccasionEstimateInput input, {OccasionRequestInput? submit}) {
     final bad = <String>[];
-    final host = input.hostName.trim().length;
-    if (host < 2 || host > 80) bad.add('hostName');
-    if (input.guestCount case final g? when g < 1 || g > 5000) bad.add('guestCount');
-    if (!_types.any((t) => t['id'] == input.typeId)) bad.add('typeId');
-    if (!RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(input.eventDate)) bad.add('eventDate');
-    if (!arrivalWindows.contains(input.window)) bad.add('window');
-    final delivery = input.fulfilment == OccasionFulfilment.delivery;
-    if (delivery && input.addressId == null) bad.add('addressId');
-    if ((input.locationNote?.length ?? 0) > 300) bad.add('locationNote');
-    if (withNotes && (input.notes?.length ?? 0) > 500) bad.add('notes');
+    final delivery = input.fulfilment != OccasionFulfilment.pickup;
+    if (submit != null) {
+      final host = submit.hostName.trim().length;
+      if (host < 2 || host > 80) bad.add('hostName');
+      if (submit.guestCount case final g? when g < 1 || g > 5000) bad.add('guestCount');
+      if (!_types.any((t) => t['id'] == submit.typeId)) bad.add('typeId');
+      if (delivery && input.addressId == null) bad.add('addressId');
+      if ((submit.locationNote?.length ?? 0) > 300) bad.add('locationNote');
+    }
+    if (input.eventDate case final d? when !RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(d)) bad.add('eventDate');
+    if (input.window case final w? when !arrivalWindows.contains(w)) bad.add('window');
+    if ((input.notes?.length ?? 0) > 500) bad.add('notes');
     if (input.lines.isEmpty || input.lines.length > 10) bad.add('lines');
     for (final (i, l) in input.lines.indexed) {
       if (l.quantity < 1 || l.quantity > 100) bad.add('lines.$i.quantity');
@@ -561,14 +631,17 @@ class MockOccasionsRepository implements OccasionsRepository {
 
     if (!delivery && input.hasCookDish) throw const ApiError(code: 'FULFILMENT_NOT_SUPPORTED');
     if (delivery && uncoveredAddressIds.contains(input.addressId)) throw const ApiError(code: 'ADDRESS_NOT_COVERED');
-    final days = _days();
-    if (input.eventDate.compareTo(days.first['date'] as String) < 0) {
-      throw const ApiError(code: 'DAY_NOT_AVAILABLE', details: {'reason': 'PAST_CUTOFF'});
+    // No day check without a day (§5.1 estimate).
+    if (input.eventDate case final date?) {
+      final days = _days();
+      if (date.compareTo(days.first['date'] as String) < 0) {
+        throw const ApiError(code: 'DAY_NOT_AVAILABLE', details: {'reason': 'PAST_CUTOFF'});
+      }
+      final day = days.where((d) => d['date'] == date).firstOrNull;
+      if (day == null) throw const ApiError(code: 'DAY_NOT_AVAILABLE', details: {'reason': 'OUTSIDE_HORIZON'});
+      if (day['status'] == 'closed') throw const ApiError(code: 'DAY_NOT_AVAILABLE', details: {'reason': 'CLOSED'});
+      if (input.carcasses > (day['remaining'] as int)) throw const ApiError(code: 'DAY_FULL');
     }
-    final day = days.where((d) => d['date'] == input.eventDate).firstOrNull;
-    if (day == null) throw const ApiError(code: 'DAY_NOT_AVAILABLE', details: {'reason': 'OUTSIDE_HORIZON'});
-    if (day['status'] == 'closed') throw const ApiError(code: 'DAY_NOT_AVAILABLE', details: {'reason': 'CLOSED'});
-    if (input.carcasses > (day['remaining'] as int)) throw const ApiError(code: 'DAY_FULL');
 
     final lines = <Json>[];
     final breakdown = <Json>[];
@@ -663,7 +736,7 @@ class MockOccasionsRepository implements OccasionsRepository {
         ? OccasionReviewReason.carcasses
         : total > reviewThresholdHalalas
         ? OccasionReviewReason.amount
-        : withNotes && (input.notes?.trim().isNotEmpty ?? false)
+        : input.notes?.trim().isNotEmpty ?? false
         ? OccasionReviewReason.notes
         : null;
     return {
@@ -696,7 +769,7 @@ class MockOccasionsRepository implements OccasionsRepository {
   }
 
   _Req _create(OccasionRequestInput input) {
-    final estimate = _price(input);
+    final estimate = _price(input.priced, submit: input);
     final r = _Req(
       id: 'oc-$_seq',
       number: 'OC-${_seq++}',
@@ -875,9 +948,9 @@ class MockOccasionsRepository implements OccasionsRepository {
   }
 
   @override
-  Future<OccasionEstimate> estimate(OccasionRequestInput input) async {
+  Future<OccasionEstimate> estimate(OccasionEstimateInput input) async {
     await _wait();
-    return OccasionEstimate.fromJson(_price(input, withNotes: false));
+    return OccasionEstimate.fromJson(_price(input));
   }
 
   @override

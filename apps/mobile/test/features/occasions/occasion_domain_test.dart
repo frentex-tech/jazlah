@@ -236,9 +236,33 @@ void main() {
     });
 
     test('Ex A estimate', () async {
-      final e = await repo.estimate(input());
+      final e = await repo.estimate(input().priced);
       expect((e.totalHalalas, e.vatHalalas, e.depositHalalas, e.balanceHalalas), (302500, 39457, 90750, 211750));
       expect(e.needsQuote, isFalse);
+    });
+
+    test('an estimate needs only the lines: no day check, delivery priced, sent fields still checked', () async {
+      final lines = input().lines;
+      final e = await repo.estimate(OccasionEstimateInput(lines: lines));
+      expect(e.totalHalalas, 302500); // delivery by default, at the fee, with no address
+      final pickup = await repo.estimate(OccasionEstimateInput(lines: lines, fulfilment: OccasionFulfilment.pickup));
+      expect(pickup.totalHalalas, 300000);
+      expect((await repo.estimate(OccasionEstimateInput(lines: lines, notes: 'بدون عظم'))).needsQuote, isTrue);
+      expect(await error(repo.estimate(OccasionEstimateInput(lines: lines, addressId: 'a4'))), 'ADDRESS_NOT_COVERED');
+      expect(
+        await error(repo.estimate(OccasionEstimateInput(lines: lines, eventDate: '2026-12-01'))),
+        'DAY_NOT_AVAILABLE',
+      );
+      expect(
+        await error(repo.estimate(OccasionEstimateInput(lines: lines, window: (start: '09:00', end: '10:00')))),
+        'VALIDATION_FAILED',
+      );
+      expect(await error(repo.estimate(const OccasionEstimateInput(lines: []))), 'VALIDATION_FAILED');
+      expect(
+        OccasionEstimateInput(lines: lines).toJson().keys,
+        ['lines'],
+        reason: 'unsent fields stay out of the body',
+      );
     });
 
     test('Ex C cook extra × quantity; pickup with a cook dish is refused', () async {
@@ -248,7 +272,7 @@ void main() {
         delay: Duration.zero,
         seed: false,
         depositPct: 25,
-      ).estimate(input(lines: goat));
+      ).estimate(input(lines: goat).priced);
       expect(e.lines.single.cookExtraHalalas, 18000);
       expect(e.lines.single.totalHalalas, 288000);
       expect(e.breakdown.firstWhere((b) => b.kind == BreakdownKind.cook).amountHalalas, 18000);
@@ -256,7 +280,7 @@ void main() {
       expect(e.vatHalalas, 37891); // 290,500 × 15 / 115 = 37,891.3
       expect((e.depositHalalas, e.balanceHalalas), (72625, 217875));
       expect(
-        await error(repo.estimate(input(lines: goat, fulfilment: OccasionFulfilment.pickup))),
+        await error(repo.estimate(input(lines: goat, fulfilment: OccasionFulfilment.pickup).priced)),
         'FULFILMENT_NOT_SUPPORTED',
       );
     });

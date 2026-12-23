@@ -25,7 +25,8 @@ class ApiProductRepository implements ProductRepository {
 
   static LocalizedText _text(LocalizedTextResponseDto t) => LocalizedText(t.ar, t.en);
 
-  static ProductDetail _detail(PublicProductResponseDto d) {
+  /// The generated product DTO as the product page reads it (also the occasion animals, §5.1).
+  static ProductDetail detailFrom(PublicProductResponseDto d) {
     final ar = d.description.ar ?? d.description.en;
     final en = d.description.en ?? d.description.ar;
     return ProductDetail(
@@ -74,7 +75,7 @@ class ApiProductRepository implements ProductRepository {
   @override
   Future<ProductDetail> product(String id) async {
     try {
-      return _detail((await _api.getPublicCatalogApi().publicGetProduct(id: id)).data!);
+      return detailFrom((await _api.getPublicCatalogApi().publicGetProduct(id: id)).data!);
     } catch (e) {
       throw ApiError.from(e);
     }

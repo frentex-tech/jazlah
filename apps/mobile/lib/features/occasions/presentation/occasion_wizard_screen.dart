@@ -108,12 +108,11 @@ class _OccasionWizardScreenState extends ConsumerState<OccasionWizardScreen> {
   }
 
   /// The body, once everything it needs is chosen; null before.
-  OccasionRequestInput? _input({bool withNotes = false}) {
-    final p = _product;
-    final size = p == null ? null : _sizeId(p);
+  OccasionRequestInput? _input() {
+    final lines = _lines();
     final address = _address(ref.read(addressesProvider).value);
     final delivery = _fulfilment == OccasionFulfilment.delivery;
-    if (_typeId == null || p == null || size == null || !_hostValid) return null;
+    if (_typeId == null || lines == null || !_hostValid) return null;
     if (_date == null || _window == null || (delivery && address == null)) return null;
     return OccasionRequestInput(
       typeId: _typeId!,
@@ -124,17 +123,24 @@ class _OccasionWizardScreenState extends ConsumerState<OccasionWizardScreen> {
       fulfilment: _fulfilment,
       addressId: delivery ? address : null,
       locationNote: _location.text,
-      lines: [
-        OccasionLineInput(productId: p.id, sizeId: size, quantity: _quantity, cookDishId: _cook ? _dishId : null),
-      ],
-      notes: withNotes ? _notes.text : null,
+      lines: lines,
+      notes: _notes.text,
     );
   }
 
-  /// setState, then a new estimate if the body changed (debounced; a stale answer is dropped).
+  /// The lines, once an animal is chosen; the estimate needs nothing else (§5.1), so step 2 prices them.
+  List<OccasionLineInput>? _lines() {
+    final p = _product;
+    final size = p == null ? null : _sizeId(p);
+    if (p == null || size == null) return null;
+    return [OccasionLineInput(productId: p.id, sizeId: size, quantity: _quantity, cookDishId: _cook ? _dishId : null)];
+  }
+
+  /// setState, then a new estimate if the lines changed (debounced; a stale answer is dropped).
   void _set(VoidCallback fn) {
     setState(fn);
-    final input = _input();
+    final lines = _lines();
+    final input = lines == null ? null : OccasionEstimateInput(lines: lines, fulfilment: _fulfilment);
     final body = input == null ? null : jsonEncode(input.toJson());
     if (body == _estimateBody) return;
     _estimateBody = body;
@@ -176,7 +182,7 @@ class _OccasionWizardScreenState extends ConsumerState<OccasionWizardScreen> {
   }
 
   Future<void> _submit() async {
-    final input = _input(withNotes: true);
+    final input = _input();
     if (input == null || _busy) return;
     final l10n = AppLocalizations.of(context);
     // The same body retried keeps its key, so the server creates it once.
@@ -447,6 +453,7 @@ class _OccasionWizardScreenState extends ConsumerState<OccasionWizardScreen> {
               ),
           ],
         ],
+        if (_estimate != null || _estimating) OccasionEstimateCard(estimate: _estimate),
         JTextField(
           label: l10n.occHostName,
           placeholder: l10n.occHostNamePlaceholder,
@@ -625,7 +632,6 @@ class _OccasionWizardScreenState extends ConsumerState<OccasionWizardScreen> {
           inputFormatters: [LengthLimitingTextInputFormatter(300)],
           onChanged: (_) => _set(() {}),
         ),
-        if (_estimate != null || _estimating) OccasionEstimateCard(estimate: _estimate),
       ],
       submit,
     );

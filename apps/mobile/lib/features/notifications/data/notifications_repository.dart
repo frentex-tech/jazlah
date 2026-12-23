@@ -53,10 +53,10 @@ AppNotification notificationFrom(NotificationResponseDto n) => AppNotification(
   titleEn: n.titleEn,
   bodyAr: n.bodyAr,
   bodyEn: n.bodyEn,
-  // shortcut: map NotificationDataDtoRouteEnum.occasion once the client is regenerated from #121.
   route: switch (n.data.route) {
     NotificationDataDtoRouteEnum.order => 'order',
     NotificationDataDtoRouteEnum.charity => 'charity',
+    NotificationDataDtoRouteEnum.occasion => 'occasion',
     _ => null,
   },
   targetId: n.data.id,

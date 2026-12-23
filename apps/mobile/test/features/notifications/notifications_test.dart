@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jazla_api/jazla_api.dart';
 import 'package:jazlah/app/providers.dart';
+import 'package:jazlah/app/router/router.dart';
 import 'package:jazlah/core/errors/api_error.dart';
 import 'package:jazlah/core/storage/token_storage.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
@@ -366,6 +367,23 @@ void main() {
       );
       final n = (await repository(http).list()).items.single;
       expect((n.route, n.targetId), ('charity', 's-118'));
+    });
+
+    test('the inbox maps the API route occasion to the request detail (#124)', () async {
+      final http = FakeHttp(
+        (_) => {
+          'items': [
+            {
+              ...entry('n1'),
+              'data': {'route': 'occasion', 'id': 'oc-1'},
+            },
+          ],
+          'nextCursor': null,
+        },
+      );
+      final n = (await repository(http).list()).items.single;
+      expect((n.route, n.targetId), ('occasion', 'oc-1'));
+      expect(notificationLocation(n.route, n.targetId), Routes.occasion('oc-1'));
     });
 
     testWidgets('tapping it opens my charity', (tester) async {

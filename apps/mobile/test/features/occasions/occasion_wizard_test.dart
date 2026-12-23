@@ -72,8 +72,8 @@ bool _enabled(WidgetTester tester, String label) => tester.widget<JButton>(_butt
 Future<void> _scrollTo(WidgetTester tester, Finder f) =>
     tester.scrollUntilVisible(f, 200, scrollable: find.byType(Scrollable).first);
 
-/// Type, then the details (quantity [qty]); ends on step 3.
-Future<void> _toDate(WidgetTester tester, {String animal = 'خروف نعيمي', int qty = 1}) async {
+/// Type, then the animal and quantity [qty] on step 2, with the debounced estimate answered.
+Future<void> _toLines(WidgetTester tester, {String animal = 'خروف نعيمي', int qty = 1}) async {
   await tester.tap(find.text('عقيقة'));
   await tester.pump();
   await tester.tap(_button(_ar.occNext));
@@ -84,6 +84,19 @@ Future<void> _toDate(WidgetTester tester, {String animal = 'خروف نعيمي'
     await tester.tap(find.byIcon(JIcons.plus).at(1));
     await tester.pump();
   }
+  await tester.pump(const Duration(milliseconds: 350));
+  await tester.pumpAndSettle();
+}
+
+/// Type, then the details (quantity [qty]); ends on step 3.
+Future<void> _toDate(WidgetTester tester, {String animal = 'خروف نعيمي', int qty = 1}) async {
+  await _toLines(tester, animal: animal, qty: qty);
+  await _toDateFromLines(tester);
+}
+
+/// The host name, then Next to step 3.
+Future<void> _toDateFromLines(WidgetTester tester) async {
+  await _scrollTo(tester, find.widgetWithText(JTextField, _ar.occHostName));
   await tester.enterText(find.widgetWithText(JTextField, _ar.occHostName), 'أبو خالد');
   await tester.pump();
   await tester.tap(_button(_ar.occNext));
@@ -190,12 +203,13 @@ void main() {
     expect(_enabled(tester, _ar.occSubmit), isFalse);
   });
 
-  testWidgets('the estimate card shows Ex A as the API sends it; VAT is not added', (tester) async {
+  testWidgets('step 2 prices the lines before the day and place: Ex A as the API sends it; VAT is not added', (
+    tester,
+  ) async {
     await _pump(tester, _Repo());
     await tester.pumpAndSettle();
-    await _toDate(tester, qty: 2);
-    await _pickDay(tester, '13');
-    final card = find.byType(JCard).last;
+    await _toLines(tester, qty: 2);
+    final card = find.byType(OccasionEstimateCard);
     await _scrollTo(tester, find.text(_ar.occEstimate));
     expect(find.descendant(of: card, matching: find.text('2 × خروف نعيمي')), findsOneWidget);
     final vat = find.descendant(of: card, matching: find.text('شامل ضريبة القيمة المضافة 15%'));
@@ -212,35 +226,48 @@ void main() {
     expect(find.text('3,419.57 ${_ar.currency}'), findsNothing); // total + VAT
     expect(find.descendant(of: card, matching: find.text('907.50 ${_ar.currency}')), findsOneWidget);
     expect(find.descendant(of: card, matching: find.text('2,117.50 ${_ar.currency}')), findsOneWidget);
+    // The card sits right after the lines, above the host name.
+    expect(
+      tester.getTopLeft(card).dy,
+      lessThan(tester.getTopLeft(find.widgetWithText(JTextField, _ar.occHostName)).dy),
+    );
+  });
+
+  testWidgets('the estimate stays on step 2: step 3 shows no card', (tester) async {
+    await _pump(tester, _Repo());
+    await tester.pumpAndSettle();
+    await _toDate(tester, qty: 2);
+    await _pickDay(tester, '13');
+    expect(find.byType(OccasionEstimateCard), findsNothing);
   });
 
   testWidgets('6 carcasses: the review note instead of a final deposit and balance', (tester) async {
     await _pump(tester, _Repo());
     await tester.pumpAndSettle();
-    await _toDate(tester, qty: 6);
-    await _pickDay(tester, '13');
+    await _toLines(tester, qty: 6);
     await _scrollTo(tester, find.text(_ar.occReviewCarcasses));
-    final card = find.byType(JCard).last;
+    final card = find.byType(OccasionEstimateCard);
     expect(find.descendant(of: card, matching: find.text(_ar.occReviewCarcasses)), findsOneWidget);
     expect(find.descendant(of: card, matching: find.text(_ar.occQuoteNote)), findsOneWidget);
     expect(find.descendant(of: card, matching: find.text(_ar.occDepositAtAccept(30))), findsNothing);
     expect(find.descendant(of: card, matching: find.text(_ar.occBalance)), findsNothing);
   });
 
-  testWidgets('a changed body clears the old estimate while the new one loads', (tester) async {
+  testWidgets('a changed line clears the old estimate while the new one loads', (tester) async {
     await _pump(tester, _Repo());
     await tester.pumpAndSettle();
-    await _toDate(tester, qty: 2);
-    await _pickDay(tester, '13');
-    await _scrollTo(tester, find.text('14'));
-    await tester.tap(find.text('14'));
+    await _toLines(tester, qty: 2);
+    await tester.tap(find.byIcon(JIcons.plus).at(1));
     await tester.pump();
     final card = find.byType(OccasionEstimateCard);
     expect(find.descendant(of: card, matching: find.text('3,025.00 ${_ar.currency}')), findsNothing);
     expect(find.descendant(of: card, matching: find.byType(JSkeletonRow)), findsOneWidget);
     await tester.pump(const Duration(milliseconds: 350));
     await tester.pumpAndSettle();
-    expect(find.descendant(of: card, matching: find.text('3,025.00 ${_ar.currency}')), findsOneWidget);
+    expect(
+      find.descendant(of: card, matching: find.text('4,525.00 ${_ar.currency}')),
+      findsOneWidget,
+    ); // 3 × 1,500 + 25
   });
 
   testWidgets('submit opens the detail; a double tap submits once', (tester) async {
@@ -282,9 +309,11 @@ void main() {
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await _pump(tester, _Repo());
     await tester.pumpAndSettle();
-    await _toDate(tester, qty: 2);
-    await _pickDay(tester, '13');
+    await _toLines(tester, qty: 2);
     await _scrollTo(tester, find.text(_ar.occEstimate));
+    expect(tester.takeException(), isNull);
+    await _toDateFromLines(tester);
+    await _pickDay(tester, '13');
     expect(tester.takeException(), isNull);
   });
 }

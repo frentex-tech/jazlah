@@ -273,7 +273,44 @@ class OccasionLineInput {
   };
 }
 
-/// The body of `POST /v1/customer/occasions` (and of `…/estimate`, which ignores `notes`).
+/// The body of `POST /v1/customer/occasions/estimate`: only [lines] is required; every other field is checked by the
+/// server only when sent, so the details step prices before the day and place are picked (§5.1).
+@immutable
+class OccasionEstimateInput {
+  const OccasionEstimateInput({
+    required this.lines,
+    this.fulfilment,
+    this.addressId,
+    this.eventDate,
+    this.window,
+    this.notes,
+  });
+
+  final List<OccasionLineInput> lines;
+
+  /// Null prices as delivery (the server's default).
+  final OccasionFulfilment? fulfilment;
+  final String? addressId;
+  final String? eventDate;
+  final ArrivalWindow? window;
+
+  /// Not empty → `needsQuote` with `reviewReason: notes`, as on POST.
+  final String? notes;
+
+  int get carcasses => lines.fold(0, (n, l) => n + l.quantity);
+  bool get hasCookDish => lines.any((l) => l.cookDishId != null);
+
+  Json toJson() => {
+    'lines': [for (final l in lines) l.toJson()],
+    if (fulfilment != null) 'fulfilment': fulfilment!.code,
+    'addressId': ?addressId,
+    'eventDate': ?eventDate,
+    if (window != null) 'window': windowToJson(window!),
+    'notes': ?notes,
+  };
+}
+
+/// The body of `POST /v1/customer/occasions`.
 @immutable
 class OccasionRequestInput {
   const OccasionRequestInput({
@@ -308,6 +345,16 @@ class OccasionRequestInput {
 
   /// Pickup is refused for a line with a cook dish (FULFILMENT_NOT_SUPPORTED): the form disables it.
   bool get hasCookDish => lines.any((l) => l.cookDishId != null);
+
+  /// The priced part of this body, as the estimate takes it.
+  OccasionEstimateInput get priced => OccasionEstimateInput(
+    lines: lines,
+    fulfilment: fulfilment,
+    addressId: fulfilment == OccasionFulfilment.delivery ? addressId : null,
+    eventDate: eventDate,
+    window: window,
+    notes: notes,
+  );
 
   Json toJson() {
     String? blank(String? s) => (s == null || s.trim().isEmpty) ? null : s.trim();
