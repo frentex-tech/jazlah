@@ -22,3 +22,4 @@ export { mockFinance as finance } from './finance/backend.mock';
 export { mockRatings as ratings } from './ratings/backend.mock';
 export { mockContent as content } from './content/backend.mock';
 export { mockDelivery as delivery } from './delivery/backend.mock';
+export { mockAdha as adha } from './adha/backend.mock';
