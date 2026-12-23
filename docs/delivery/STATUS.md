@@ -63,6 +63,9 @@ Not in v1.1: #253 (the public page; the landing site is Kerolles') and the post-
 - **Adha slaughter list:** it is the admin export only. The vendor side is listed in `docs/frontend/not-built-yet.md`.
 - **Admin refund field:** the admin cancel amount is `refundHalalas`.
 
+### 2026-12-23 (later) — KIT-API-1 in review (JAZ-API-2)
+- **#126 kitchens, dishes and the cook option (API) in review:** PR #835 on `feature/126-kitchens-dishes-cooking-option` (contract `docs/contracts/v11-part3/kitchens.md`, migration `20261223000100_kitchens`). It covers the admin kitchens and their users, dishes, product `orderType` and cook options, the cook line in pricing, cart and orders (cooking carts are isolated), `/kitchen/me`, `cookingAssignLeadMinutes` and `hasCookingJob` on the order list. Cooking jobs, assignment, the kitchen board and the kitchen fit on checkout days are #127.
+
 ### 2026-12-23 (later) — OCC-API-1 in review (JAZ-API)
 - **#121 occasion requests (API) in review:** the `occasions` module on `feature/121-occasion-requests` (contract `docs/contracts/v11-part3/occasions.md`, migration `20261223000300_occasions`): public types, the customer flow up to accept, change and cancel, the admin queue, quote, reject and settings, the quote-expiry job and the three occasion notifications. Payments and the order are #122.
 
