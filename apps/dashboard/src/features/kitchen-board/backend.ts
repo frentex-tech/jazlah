@@ -22,11 +22,7 @@ const notYet = async () => ({ ok: false, code: 'NOT_IMPLEMENTED', status: 501 })
 function apiBackend(): KitchenBoardBackend {
   const api = apiClient();
   return {
-    // KIT-DSH-1: `kitchen` comes with the generated client after #126 openapi; until then the principal only, kitchen null.
-    me: async (token, lang) => {
-      const r = await call(api.GET('/v1/kitchen/me', { headers: headers(token, lang) }));
-      return r.ok ? { ok: true, data: { kitchen: null } } : r;
-    },
+    me: async (token, lang) => call(api.GET('/v1/kitchen/me', { headers: headers(token, lang) })),
     // KIT-DSH-1: generated client after #126/#127 openapi.
     jobs: notYet, // GET /v1/kitchen/jobs?from&to
     finished: notYet, // GET /v1/kitchen/jobs/finished?cursor&limit

@@ -6,7 +6,7 @@ import { mockFlags } from '@/features/flags/backend.mock';
 import type { ApiResult } from '@/lib/auth/panel-session';
 import type { KitchensBackend } from './backend';
 import type { Bilingual, Dish, DishBody, Kitchen, KitchenBody, KitchenUser } from './contract.tmp';
-import { maskPhone } from './schema';
+import { maskPhone, SAUDI } from './schema';
 
 const PAGE = 20;
 type StoredKitchen = Omit<Kitchen, 'zones' | 'dishes' | 'supervisor' | 'usersCount' | 'isFullToday'> & { zoneIds: string[]; dishIds: string[] };
@@ -62,7 +62,7 @@ const lower = (s: string) => s.trim().toLowerCase();
 const takenField = (rows: { id: string; name: Bilingual }[], name: Bilingual | undefined, id?: string) =>
   name && (['ar', 'en'] as const).find((f) => rows.some((r) => r.id !== id && lower(r.name[f]) === lower(name[f])));
 // Saudi Arabia's bounding box, as the API checks a kitchen's pickup point.
-const inSaudi = ({ lat, lng }: { lat: number; lng: number }) => lat >= 16 && lat <= 32.2 && lng >= 34.5 && lng <= 55.7;
+const inSaudi = ({ lat, lng }: { lat: number; lng: number }) => lat >= SAUDI.lat[0] && lat <= SAUDI.lat[1] && lng >= SAUDI.lng[0] && lng <= SAUDI.lng[1];
 
 function view(k: StoredKitchen): Kitchen {
   const s = state();
@@ -92,7 +92,7 @@ async function checkKitchen(body: Partial<KitchenBody>, id?: string): Promise<Ap
     if (body.zoneIds.some((z) => !s.zones.has(z))) return notFound('zoneIds');
   }
   if (body.dishIds?.some((d) => !s.dishes.some((x) => x.id === d))) return notFound('dishIds');
-  if (body.location && !inSaudi(body.location)) return { ok: false, code: 'VALIDATION_FAILED', status: 400, details: [{ field: 'location', constraints: ['insideSaudiArabia'] }] };
+  if (body.location && !inSaudi(body.location)) return { ok: false, code: 'VALIDATION_FAILED', status: 400, details: [{ field: 'location', constraints: ['isInSaudiArabia'] }] };
   return null;
 }
 
@@ -171,7 +171,7 @@ export const mockKitchens: KitchensBackend = {
     if (no) return no;
     const field = takenField(state().dishes, body.name);
     if (field) return { ok: false, code: 'DISH_NAME_TAKEN', status: 409, details: { field } };
-    const d = { ...body, isActive: body.isActive ?? true, id: crypto.randomUUID(), createdAt: new Date().toISOString() };
+    const d = { ...body, id: crypto.randomUUID(), createdAt: new Date().toISOString() };
     state().dishes.push(d);
     return { ok: true, data: dishView(d), status: 201 };
   },

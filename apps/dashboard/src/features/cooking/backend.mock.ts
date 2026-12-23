@@ -164,7 +164,7 @@ export const mockCooking: CookingBackend = {
     const today = riyadhToday();
     const { from = today, to = addDays(today, 6), date = today } = query;
     const span = (Date.parse(to) - Date.parse(from)) / 86_400_000;
-    if (span < 0 || span > 30) return { ok: false, code: 'VALIDATION_FAILED', status: 400, details: [{ field: 'to', constraints: ['range'] }] };
+    if (span < 0 || span > 30) return { ok: false, code: 'VALIDATION_FAILED', status: 400, details: [{ field: 'to', constraints: [span < 0 ? 'minRange' : 'maxRange'] }] };
     const jobs = state().jobs.filter(live);
     const days = Array.from({ length: span + 1 }, (_, i) => addDays(from, i)).map((d) => ({ date: d, count: jobs.filter((j) => dayOf(j) === d).length }));
     const kpis: CookingSummary['kpis'] = { unassigned: 0, meatPreparing: 0, atKitchen: 0, readyForPickup: 0 };

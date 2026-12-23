@@ -31,6 +31,9 @@ assert.deepEqual(Object.keys(errors(KitchenSchema, kitchenBody({ ...d, phone: '5
 // Bounds: names 2–80, capacity 1–500, location numbers.
 assert.deepEqual(Object.keys(errors(KitchenSchema, kitchenBody({ ...d, nameEn: 'K', dailyCapacity: '501', lat: '' }))).sort(), ['dailyCapacity', 'location', 'name.en']);
 assert.deepEqual(Object.keys(errors(KitchenSchema, kitchenBody({ ...d, dailyCapacity: '0', address: 'حي' }))).sort(), ['address', 'dailyCapacity']);
+// Saudi Arabia's box (the API's SAUDI_ARABIA_BOUNDS), ends included: Cairo is out.
+assert.deepEqual(errors(KitchenSchema, kitchenBody({ ...d, lat: '33', lng: '34' })), {});
+assert.deepEqual(Object.keys(errors(KitchenSchema, kitchenBody({ ...d, lat: '30.04', lng: '31.24' }))), ['location']);
 
 // Dishes: cost in SAR → halalas; serves 1–200; names 2–60.
 const dish = dishBody({ nameAr: 'مندي لحم', nameEn: 'Lamb mandi', servesPeople: '4', cost: '90', isActive: true });

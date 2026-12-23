@@ -11,6 +11,8 @@ export const KITCHEN_STATUSES = ['active', 'paused'] as const satisfies readonly
 
 /** §2.1 bounds. */
 export const KITCHEN = { name: [2, 80], city: [2, 60], address: [5, 200], capacity: [1, 500] } as const;
+/** The API's SAUDI_ARABIA_BOUNDS (KitchenLocationDto, `isInSaudiArabia`), ends included. */
+export const SAUDI = { lat: [16, 33], lng: [34, 56] } as const;
 export const DISH = { name: [2, 60], serves: [1, 200], cost: [0, 10_000_000] } as const;
 
 const text = ([min, max]: readonly [number, number]) => z.string().trim().min(min).max(max);
@@ -24,7 +26,7 @@ export const KitchenSchema = z.object({
   name: names(KITCHEN.name),
   city: text(KITCHEN.city),
   address: text(KITCHEN.address),
-  location: z.object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180) }),
+  location: z.object({ lat: z.number().min(SAUDI.lat[0]).max(SAUDI.lat[1]), lng: z.number().min(SAUDI.lng[0]).max(SAUDI.lng[1]) }),
   phone: e164.nullable().optional(),
   zoneIds: ids,
   dishIds: ids,
@@ -38,7 +40,7 @@ export const DishSchema = z.object({
   name: names(DISH.name),
   servesPeople: z.int().min(DISH.serves[0]).max(DISH.serves[1]),
   costHalalas: z.int().min(DISH.cost[0]).max(DISH.cost[1]),
-  isActive: z.boolean().optional(),
+  isActive: z.boolean(),
 }) satisfies z.ZodType<DishBody, unknown>;
 export const DishPatchSchema = DishSchema.partial();
 export const DishQuerySchema = z.object({ isActive: z.enum(['true', 'false']).transform((v) => v === 'true').optional(), cursor, limit });
