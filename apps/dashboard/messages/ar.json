@@ -4092,7 +4092,6 @@
       "lineSize": "{tag} · {kg} كجم تقريبًا",
       "unitPrice": "سعر الذبيحة: {price}",
       "estimateUnit": "التقدير: {price}",
-      "cookExtra": "الطبخ: {price}",
       "pricing": "التسعير",
       "carcassUnit": "سعر الذبيحة الواحدة (ر.س)",
       "carcasses": "عدد الذبائح",
@@ -4102,7 +4101,7 @@
       "noteHint": "تظهر للعميل مع العرض.",
       "pricesHint": "الأسعار شاملة ضريبة القيمة المضافة 15%.",
       "quote": "العرض",
-      "quotedBy": "سعّره",
+      "quotedBy": "سعّر العرض",
       "auto": "تلقائي (بالتقدير)",
       "quotedAt": "أُرسل",
       "errors": {
@@ -4171,7 +4170,25 @@
         },
         "order": "الطلب المُنشأ",
         "viewOrder": "عرض الطلب {number}",
-        "noOrder": "لم يُنشأ بعد"
+        "noOrder": "لم يُنشأ بعد",
+        "paid": "المدفوع",
+        "balanceStatus": "حالة المتبقي"
+      },
+      "pickupPoint": "نقطة الاستلام",
+      "city": "المدينة",
+      "cookDish": "الطبخ: {name} (+{price} للذبيحة)",
+      "exclusions": "بدون: {items}",
+      "refunds": {
+        "title": "المبالغ المستردة",
+        "destination": {
+          "original": "إلى وسيلة الدفع",
+          "wallet": "إلى محفظة جزلة"
+        },
+        "status": {
+          "pending": "قيد التنفيذ",
+          "succeeded": "تم الاسترداد",
+          "failed": "تعذّر الاسترداد"
+        }
       }
     },
     "reject": {

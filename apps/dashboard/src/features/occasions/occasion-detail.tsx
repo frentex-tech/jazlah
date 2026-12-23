@@ -21,7 +21,7 @@ import { dayOf, timeOf } from '@/lib/date';
 import { halalasOf, sar, sarInput } from '@/lib/money';
 import { ApiError, failedState, panelFetch, PERMISSION_DENIED } from '@/lib/panel-fetch';
 import { cn } from '@/lib/utils';
-import { badgeOf } from './occasions-list';
+import { STATUS_BADGE } from './occasions-list';
 import { type AdminOccasion, FEATURE_DISABLED, QUOTE, REASON } from './types';
 
 const box = 'flex w-full flex-col gap-s12 rounded-md border border-line bg-paper p-s24 max-md:p-s16';
@@ -176,7 +176,7 @@ export function OccasionDetail({ id }: { id: string }) {
 
   // A render helper, not a component: a component declared here would remount (and drop focus) on every keystroke.
   function body(o: AdminOccasion) {
-    const can = (a: string) => o.allowedActions.includes(a);
+    const can = (a: AdminOccasion['allowedActions'][number]) => o.allowedActions.includes(a);
     const cancelled = o.status === 'cancelled';
     const breakdown = o.breakdown.filter((b) => b.kind !== 'vat');
     const vat = o.breakdown.find((b) => b.kind === 'vat');
@@ -196,15 +196,17 @@ export function OccasionDetail({ id }: { id: string }) {
           <section aria-labelledby="occ-details" className={box}>
             <div className="flex items-center justify-between gap-s8">
               <h2 id="occ-details" className="text-h3 text-ink">{t('detail.details')}</h2>
-              <Badge type={badgeOf(o.status)}>{t(`statuses.${o.status}`)}</Badge>
+              <Badge type={STATUS_BADGE[o.status]}>{t(`statuses.${o.status}`)}</Badge>
             </div>
             <dl className="flex flex-col gap-s12">
-              <Kv k={t('detail.customer')} v={<>{o.customer.name} · <bdi dir="ltr">{o.customer.phone}</bdi></>} />
+              <Kv k={t('detail.customer')} v={<>{o.customer.name ?? '—'} · <bdi dir="ltr">{o.customer.phone ?? '—'}</bdi></>} />
               <Kv k={t('detail.host')} v={o.hostName} />
               <Kv k={t('detail.occasion')} v={o.guestCount ? t('detail.occasionValue', { type: nameOf(o.type.name, locale), guests: o.guestCount }) : nameOf(o.type.name, locale)} />
               <Kv k={t('detail.day')} v={t('detail.dayValue', { day: longDay(o.eventDate, locale), from: hm(o.window.start, locale), to: hm(o.window.end, locale) })} />
               <Kv k={t('detail.fulfilment')} v={t(`fulfilment.${o.fulfilment}`)} />
+              {o.city && <Kv k={t('detail.city')} v={nameOf(o.city, locale)} />}
               {o.address && <Kv k={t('detail.address')} v={o.address.label ? `${o.address.label} · ${o.address.text}` : o.address.text} />}
+              {o.pickupPoint && <Kv k={t('detail.pickupPoint')} v={[nameOf(o.pickupPoint.name, locale), o.pickupPoint.address && nameOf(o.pickupPoint.address, locale)].filter(Boolean).join(' · ')} />}
               {o.locationNote && <Kv k={t('detail.locationNote')} v={o.locationNote} />}
               {o.notes && <Kv k={t('detail.notes')} v={o.notes} />}
             </dl>
@@ -217,10 +219,12 @@ export function OccasionDetail({ id }: { id: string }) {
                   <div className="flex min-w-0 flex-col gap-[2px]">
                     <span className="text-label-m text-ink">{nameOf(l.name, locale)}</span>
                     <span className="text-caption text-ink-2">
-                      {[t('detail.lineSize', { tag: nameOf(l.size.tag, locale), kg: Math.round(l.size.approxWeightGrams / 1000) }), l.cutting && nameOf(l.cutting.name, locale), l.packaging && tp(l.packaging)].filter(Boolean).join(' · ')}
+                      {[t('detail.lineSize', { tag: l.size.tag ? nameOf(l.size.tag, locale) : '—', kg: Math.round(l.size.approxWeightGrams / 1000) }), l.cutting && nameOf(l.cutting.name, locale), l.packaging && tp(l.packaging)].filter(Boolean).join(' · ')}
                     </span>
+                    {l.exclusions.length > 0 && <span className="text-caption text-ink-2">{t('detail.exclusions', { items: l.exclusions.map((x) => nameOf(x.name, locale)).join('، ') })}</span>}
+                    {l.cookDish && <span className="text-caption text-ink-2">{t('detail.cookDish', { name: nameOf(l.cookDish.name, locale), price: sar(l.cookDish.extraHalalas, locale) })}</span>}
                     <span className="text-caption text-ink-2">
-                      {[t('detail.unitPrice', { price: sar(l.unitPriceHalalas, locale) }), l.estimateUnitPriceHalalas !== l.unitPriceHalalas && t('detail.estimateUnit', { price: sar(l.estimateUnitPriceHalalas, locale) }), l.cookExtraHalalas > 0 && t('detail.cookExtra', { price: sar(l.cookExtraHalalas, locale) })].filter(Boolean).join(' · ')}
+                      {[t('detail.unitPrice', { price: sar(l.unitPriceHalalas, locale) }), l.estimateUnitPriceHalalas !== l.unitPriceHalalas && t('detail.estimateUnit', { price: sar(l.estimateUnitPriceHalalas, locale) })].filter(Boolean).join(' · ')}
                     </span>
                   </div>
                   <span className="shrink-0 text-body-m text-ink">{t('detail.quantity', { count: l.quantity })}</span>
@@ -263,7 +267,7 @@ export function OccasionDetail({ id }: { id: string }) {
               </section>
             )
           )}
-          {/* The request's own events, no money: payments and refunds are the order's timeline (§6.5). */}
+          {/* The request's own events, no money (§6.5): the payments and refunds have their own cards. */}
           <StatusTimeline label={t('detail.timeline')} steps={o.timeline.map((e, i) => {
             const last = i === o.timeline.length - 1;
             return {
@@ -304,6 +308,8 @@ export function OccasionDetail({ id }: { id: string }) {
                     {p.refundedHalalas > 0 && <span className="text-caption text-ink-2">{t('detail.payment.refunded', { amount: sar(p.refundedHalalas, locale) })}</span>}
                   </span>} />
               ))}
+              <Kv strong k={t('detail.payment.paid')} v={sar(o.paidHalalas, locale)} />
+              {o.balanceStatus && <Kv k={t('detail.payment.balanceStatus')} v={t(`detail.payment.status.${o.balanceStatus}`)} />}
               {o.balanceDueAt && <Kv k={t('detail.payment.balanceDue')} v={at(o.balanceDueAt)} />}
               {o.balanceMethod && <Kv k={t('detail.payment.balanceMethod')} v={t(`detail.payment.methods.${o.balanceMethod}`)} />}
               <Kv k={t('detail.payment.order')} v={o.orderId ? (
@@ -311,6 +317,20 @@ export function OccasionDetail({ id }: { id: string }) {
               ) : t('detail.payment.noOrder')} />
             </dl>
           </section>
+          {o.refunds.length > 0 && (
+            <section aria-labelledby="occ-refunds" className={box}>
+              <h2 id="occ-refunds" className="text-h3 text-ink">{t('detail.refunds.title')}</h2>
+              <dl className="flex flex-col gap-s12">
+                {o.refunds.map((r) => (
+                  <Kv key={r.id} k={`${sar(r.amountHalalas, locale)} · ${t(`detail.refunds.destination.${r.destination}`)}`}
+                    v={<span className="flex flex-col items-end gap-[2px]">
+                      <Badge type={r.status === 'succeeded' ? 'success' : r.status === 'failed' ? 'danger' : 'warning'}>{t(`detail.refunds.status.${r.status}`)}</Badge>
+                      <span className="text-caption text-ink-2">{at(r.createdAt)}</span>
+                    </span>} />
+                ))}
+              </dl>
+            </section>
+          )}
         </div>
       </div>
     );

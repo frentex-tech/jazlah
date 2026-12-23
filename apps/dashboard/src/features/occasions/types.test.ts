@@ -7,7 +7,7 @@ assert.deepEqual(adminActions('needs_quote'), ['quote', 'reject']);
 assert.deepEqual(adminActions('quoted'), ['reject']);
 assert.deepEqual(adminActions('accepted'), ['reject']);
 assert.deepEqual(adminActions('expired'), ['quote', 'reject']);
-for (const s of ['deposit_paid', 'scheduled', 'fulfilled', 'cancelled']) assert.deepEqual(adminActions(s), []);
+for (const s of ['deposit_paid', 'scheduled', 'fulfilled', 'cancelled'] as const) assert.deepEqual(adminActions(s), []);
 
 // §4.4 Ex B: 118,000 × 8 + 49,567 + 5,000; VAT inside, half up; deposit 30% half up, the balance the rest.
 assert.deepEqual(quoteTotals([{ quantity: 8, cookExtraHalalas: 0 }], { carcassUnitHalalas: 118_000, servicesHalalas: 49_567, deliveryHalalas: 5_000 }, 30), { quoted: 998_567, vat: 130_248, deposit: 299_570, balance: 698_997 });

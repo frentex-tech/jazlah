@@ -1,32 +1,33 @@
-// Occasion requests for the admin (#123 OCC-DSH-1), from docs/contracts/v11-part3/occasions.md. Type-only imports:
-// the unit tests run under plain node.
-import type { AdminOccasionJson, CountsJson, PageJson, RowJson, SettingsJson } from './backend.mock.ts';
+// Occasion requests for the admin (#123 OCC-DSH-1), as the generated client types them (#121 OCC-API-1). Type-only
+// imports: the unit tests run under plain node.
+import type { Schemas } from '../../api/client.ts';
 
-// shortcut: types inferred from the contract JSON until #121 lands; then use Schemas['AdminOccasionResponseDto'] etc. and generate the client.
-export type AdminOccasion = AdminOccasionJson;
-export type OccasionRow = RowJson;
-export type OccasionPage = PageJson;
-export type OccasionCounts = CountsJson;
-export type OccasionSettings = SettingsJson;
+export type AdminOccasion = Schemas['AdminOccasionResponseDto'];
+export type OccasionRow = Schemas['AdminOccasionSummaryResponseDto'];
+export type OccasionPage = Schemas['AdminOccasionPageResponseDto'];
+export type OccasionCounts = Schemas['AdminOccasionCountsResponseDto'];
+export type OccasionSettings = Schemas['OccasionSettingsResponseDto'];
+export type QuoteBody = Schemas['QuoteOccasionDto'];
+export type RejectBody = Schemas['ReasonDto'];
 
 /** §3, in the table's order. */
-export const STATUSES = ['needs_quote', 'quoted', 'accepted', 'deposit_paid', 'scheduled', 'fulfilled', 'cancelled', 'expired'] as const;
-export type Status = (typeof STATUSES)[number];
-export type AdminAction = 'quote' | 'reject';
+export const STATUSES = ['needs_quote', 'quoted', 'accepted', 'deposit_paid', 'scheduled', 'fulfilled', 'cancelled', 'expired'] as const satisfies readonly Schemas['OccasionRequestStatus'][];
+export type Status = Schemas['OccasionRequestStatus'];
+export type AdminAction = Schemas['OccasionAdminAction'];
 
 /** §3 transitions an admin can use from each status: quote from needs_quote and expired, reject before any payment. */
-export function adminActions(status: string): AdminAction[] {
+export function adminActions(status: Status): AdminAction[] {
   return [...(status === 'needs_quote' || status === 'expired' ? (['quote'] as const) : []), ...(['needs_quote', 'quoted', 'accepted', 'expired'].includes(status) ? (['reject'] as const) : [])];
 }
 
 /** §2: every queue endpoint answers this (404) while the `occasions` flag is off, also when it goes off mid-session. */
 export const FEATURE_DISABLED = 'FEATURE_DISABLED';
 
-/** The §5.2 quote body's bounds. */
+/** QuoteOccasionDto's bounds (and ReasonDto's), as the contract §5.2 gives them. */
 export const QUOTE = { min: 0, max: 100_000_000, note: 500 } as const;
 export const REASON = { min: 1, max: 500 } as const;
 
-/** The §9 number bounds, in the form's order. */
+/** UpdateOccasionSettingsDto's number bounds (§9), in the form's order. */
 export const SETTINGS = {
   depositPct: [1, 100],
   reviewThresholdCarcasses: [1, 100],

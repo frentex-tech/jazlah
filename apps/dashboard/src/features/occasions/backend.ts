@@ -1,9 +1,10 @@
-// Occasion requests for the admin (#123) behind one interface: the API (#121 OCC-API-1, `/v1/admin/occasions/*`), or
-// the in-memory mock with the same shapes (DASHBOARD_API_MOCK=1).
+// Occasion requests for the admin (#123) behind one interface: the API through the generated client (#121 OCC-API-1,
+// `/v1/admin/occasions/*`), or the in-memory mock with the same shapes (DASHBOARD_API_MOCK=1).
+import { apiCall as call, apiClient, apiHeaders as headers } from '@/api/client';
 import type { ApiResult } from '@/lib/auth/panel-session';
 import { mockBackends } from '@/lib/mock-backends';
-import type { OccasionQuery, QuoteBody, RejectBody } from './schema';
-import type { AdminOccasion, OccasionCounts, OccasionPage, OccasionSettings } from './types';
+import type { OccasionQuery } from './schema';
+import type { AdminOccasion, OccasionCounts, OccasionPage, OccasionSettings, QuoteBody, RejectBody } from './types';
 
 export interface OccasionsBackend {
   /** Without `status`, needs_quote first, then newest first. */
@@ -20,13 +21,20 @@ export interface OccasionsBackend {
   updateSettings(token: string, lang: string, body: OccasionSettings): Promise<ApiResult<OccasionSettings>>;
 }
 
-// shortcut: types inferred from the contract JSON until #121 lands; then use Schemas['AdminOccasionResponseDto'] etc. and generate the client.
-// The generated client has no occasions paths yet, so every call answers NOT_IMPLEMENTED: the pages show «قريبًا».
-const unavailable = async () => ({ ok: false, code: 'NOT_IMPLEMENTED', status: 501 }) as const;
-const apiBackend: OccasionsBackend = {
-  list: unavailable, counts: unavailable, get: unavailable, quote: unavailable, reject: unavailable, settings: unavailable, updateSettings: unavailable,
-};
+function apiBackend(): OccasionsBackend {
+  const api = apiClient();
+  const path = (id: string) => ({ path: { id } });
+  return {
+    list: (token, lang, query) => call(api.GET('/v1/admin/occasions', { params: { query }, headers: headers(token, lang) })),
+    counts: (token, lang) => call(api.GET('/v1/admin/occasions/counts', { headers: headers(token, lang) })),
+    get: (token, lang, id) => call(api.GET('/v1/admin/occasions/{id}', { params: path(id), headers: headers(token, lang) })),
+    quote: (token, lang, id, body) => call(api.POST('/v1/admin/occasions/{id}/quote', { params: path(id), body, headers: headers(token, lang) })),
+    reject: (token, lang, id, body) => call(api.POST('/v1/admin/occasions/{id}/reject', { params: path(id), body, headers: headers(token, lang) })),
+    settings: (token, lang) => call(api.GET('/v1/admin/occasions/settings', { headers: headers(token, lang) })),
+    updateSettings: (token, lang, body) => call(api.PUT('/v1/admin/occasions/settings', { body, headers: headers(token, lang) })),
+  };
+}
 
 export function occasionsBackend(): OccasionsBackend {
-  return mockBackends()?.occasions ?? apiBackend;
+  return mockBackends()?.occasions ?? apiBackend();
 }

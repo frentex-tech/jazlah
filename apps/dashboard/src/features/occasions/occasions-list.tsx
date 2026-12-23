@@ -23,8 +23,6 @@ import { FEATURE_DISABLED, type OccasionCounts, type OccasionPage, type Occasion
 export const STATUS_BADGE: Record<Status, BadgeType> = {
   needs_quote: 'warning', quoted: 'info', accepted: 'brand', deposit_paid: 'brand', scheduled: 'success', fulfilled: 'success', cancelled: 'danger', expired: 'neutral',
 };
-/** The badge of a status the API sends (a string until the generated client types it). */
-export const badgeOf = (s: string): BadgeType => STATUS_BADGE[s as Status] ?? 'neutral';
 
 const TABS = ['', ...STATUSES, 'balanceOverdue'] as const;
 type Tab = (typeof TABS)[number];
@@ -97,7 +95,7 @@ export function OccasionsList() {
       },
       { id: 'occasion', header: t('cols.occasion'), meta: { width: 130, skeleton: 70 }, cell: ({ row }) => nameOf(row.original.type.name, locale) },
       { id: 'day', header: t('cols.day'), meta: { width: 230, skeleton: 90 }, cell: ({ row }) => longDay(row.original.eventDate, locale) },
-      { id: 'city', header: t('cols.city'), meta: { width: 110, skeleton: 60 }, cell: ({ row }) => nameOf(row.original.city, locale) },
+      { id: 'city', header: t('cols.city'), meta: { width: 110, skeleton: 60 }, cell: ({ row }) => (row.original.city ? nameOf(row.original.city, locale) : '—') },
       { id: 'total', header: t('cols.total'), meta: { width: 140, skeleton: 80 }, cell: ({ row }) => sar(row.original.totalHalalas, locale) },
       {
         id: 'status',
@@ -105,7 +103,7 @@ export function OccasionsList() {
         meta: { width: 170, skeleton: 80 },
         cell: ({ row: { original: o } }) => (
           <span className="flex flex-wrap gap-s4">
-            <Badge type={badgeOf(o.status)}>{t(`statuses.${o.status}`)}</Badge>
+            <Badge type={STATUS_BADGE[o.status]}>{t(`statuses.${o.status}`)}</Badge>
             {o.balanceOverdue && <Badge type="danger">{t('overdue')}</Badge>}
           </span>
         ),
