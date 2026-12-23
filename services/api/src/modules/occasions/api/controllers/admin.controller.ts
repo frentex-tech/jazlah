@@ -89,16 +89,17 @@ export class AdminOccasionsController {
   async list(
     @Query() query: ListAdminOccasionsQueryDto,
   ): Promise<AdminOccasionPageResponseDto> {
-    const { page, customers, pickupPoint } = await this.listUseCase.execute(
-      query,
-      toPageRequest(query),
-    );
+    const { page, customers, pickupPoint, orderNumbers } =
+      await this.listUseCase.execute(query, toPageRequest(query));
     return {
       items: page.items.map((request) =>
         toAdminOccasionSummaryResponse(
           request,
           customers.get(request.userId),
           pickupPoint,
+          request.orderId === null
+            ? null
+            : (orderNumbers.get(request.orderId) ?? null),
         ),
       ),
       nextCursor: toNextCursor(page),

@@ -2,7 +2,7 @@
   "moduleFileExtensions": ["js", "json", "ts"],
   "rootDir": ".",
   "testEnvironment": "node",
-  "testRegex": "(adha-season|campaigns|cancellation|cart|cms|charity|complaints|finance|loyalty|occasions|operations-settings|place-order|ratings|scheduling|staff|stories|wallet|wallet-tender)\\.e2e-spec\\.ts$",
+  "testRegex": "(adha-season|campaigns|cancellation|cart|cms|charity|complaints|finance|loyalty|occasions|operations-settings|order-money-regression|place-order|ratings|scheduling|staff|stories|wallet|wallet-tender)\\.e2e-spec\\.ts$",
   "testTimeout": 30000,
   "transform": {
     "^.+\\.(t|j)s$": "ts-jest"

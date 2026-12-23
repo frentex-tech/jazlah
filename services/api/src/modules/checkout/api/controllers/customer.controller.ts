@@ -150,6 +150,7 @@ export class CustomerCheckoutController {
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.NOT_FOUND,
     ErrorCode.ORDER_NOT_PAYABLE,
+    ErrorCode.OCCASION_ACTION_NOT_ALLOWED,
     ErrorCode.PAYMENT_IN_PROGRESS,
     ErrorCode.PAYMENT_METHOD_NOT_AVAILABLE,
     ErrorCode.WALLET_INSUFFICIENT,

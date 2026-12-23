@@ -1,0 +1,185 @@
+import { Money } from '@common/money/money';
+import { FixedClock } from '@common/time/fixed-clock.fake';
+import type { AuditLogWriter } from '@infra/audit/audit-log-writer';
+import type { IdempotencyRunner } from '@infra/database/idempotency-runner';
+import type { OutboxWriter } from '@infra/database/outbox-writer';
+import type { TransactionRunner } from '@infra/database/transaction-runner';
+import type { EventPublisher } from '@infra/event-bus/event-publisher';
+import {
+  PaymentProviderService,
+  type PaymentProvider,
+} from '@integrations/payments';
+import type {
+  PaymentAttempt,
+  PaymentOccasionPart,
+  PaymentRepository,
+} from '@modules/payments';
+import { InMemoryOrderRepository } from '../domain/fakes/in-memory-order.repository.fake';
+import { placeTestOrder } from '../domain/fakes/place-test-order.fake';
+import type { OrderStatus } from '../domain/order-status.type';
+import { ApplyPaymentStatusUseCase } from './apply-payment-status.use-case';
+import type { ExpireOrderUseCase } from './expire-order.use-case';
+import type { RestoreOrderWalletPartUseCase } from './restore-order-wallet-part.use-case';
+import type { TransitionOrderUseCase } from './transition-order.use-case';
+
+const NOW = new Date('2026-12-23T10:00:00Z');
+
+/** Captured payments refunded by the provider at once. */
+const provider: PaymentProvider = {
+  name: 'fake',
+  createIntent: () => Promise.reject(new Error('createIntent')),
+  getStatus: () => Promise.reject(new Error('getStatus')),
+  refund: () =>
+    Promise.resolve({ status: 'refunded', providerRef: 'refund-1' }),
+  verifyWebhook: () => false,
+  parseWebhook: () => {
+    throw new Error('parseWebhook');
+  },
+};
+
+async function setUp(
+  orderStatus: OrderStatus,
+  occasionPart?: PaymentOccasionPart,
+) {
+  const orders = new InMemoryOrderRepository();
+  const order = await placeTestOrder(orders, {
+    number: 'JZ-261223-0001',
+    status: orderStatus,
+    paymentMethod: 'card',
+    at: new Date('2026-12-23T09:00:00Z'),
+  });
+  orders.saved[0] = { ...order, orderType: 'occasion', expiresAt: null };
+  const payment: PaymentAttempt = {
+    id: 'payment-1',
+    orderId: order.id,
+    charityContributionId: null,
+    provider: 'fake',
+    method: 'card',
+    amount: Money.of(90_750),
+    status: 'initiated',
+    providerRef: 'ref-1',
+    redirectUrl: null,
+    createdAt: new Date('2026-12-23T09:30:00Z'),
+    ...(occasionPart === undefined ? {} : { occasionPart }),
+  };
+  const stored = new Map([[payment.id, payment]]);
+  const lateRefunds = new Map<string, 'pending' | 'refunded'>();
+  const payments: Partial<PaymentRepository> = {
+    lockForWrite: (id) => Promise.resolve(stored.get(id) ?? null),
+    recordEvent: () => Promise.resolve(),
+    move: (moved, status) => {
+      stored.set(moved.id, { ...moved, status });
+      return Promise.resolve();
+    },
+    startRefund: (late) => {
+      lateRefunds.set(late.id, 'pending');
+      return Promise.resolve();
+    },
+    hasPendingRefund: (id) =>
+      Promise.resolve(lateRefunds.get(id) === 'pending'),
+    completeRefund: (id) => {
+      lateRefunds.set(id, 'refunded');
+      return Promise.resolve();
+    },
+  };
+  const transitions: OrderStatus[] = [];
+  const told: PaymentAttempt[] = [];
+  const useCase = new ApplyPaymentStatusUseCase(
+    orders,
+    payments as PaymentRepository,
+    new FixedClock(NOW),
+    { run: (work) => work() } as TransactionRunner,
+    {} as IdempotencyRunner,
+    {
+      execute: (_id: string, to: OrderStatus) => {
+        transitions.push(to);
+        return Promise.resolve(orders.saved[0]);
+      },
+    } as unknown as TransitionOrderUseCase,
+    {} as ExpireOrderUseCase,
+    { write: () => Promise.resolve() } as unknown as AuditLogWriter,
+    new PaymentProviderService(
+      {
+        activeProvider: 'fake',
+        deploymentEnv: 'development',
+        publicBaseUrl: 'http://localhost',
+      },
+      [provider],
+    ),
+    { write: () => Promise.resolve() } as unknown as OutboxWriter,
+    { publish: () => undefined } as unknown as EventPublisher,
+    {} as RestoreOrderWalletPartUseCase,
+    undefined,
+    {
+      captured: (captured) => {
+        told.push(captured);
+        return Promise.resolve();
+      },
+    },
+  );
+  const capture = () =>
+    useCase.execute(payment, {
+      providerRef: 'ref-1',
+      status: 'captured',
+      amount: Money.of(90_750),
+      redirectUrl: null,
+    });
+  return { stored, lateRefunds, transitions, told, capture };
+}
+
+describe('ApplyPaymentStatusUseCase', () => {
+  it('confirms an unpaid order on its deposit, then tells occasions', async () => {
+    const kit = await setUp('pending_payment', 'deposit');
+
+    await kit.capture();
+
+    expect(kit.stored.get('payment-1')?.status).toBe('captured');
+    expect(kit.transitions).toEqual(['confirmed']);
+    expect(kit.told.map((p) => [p.id, p.status, p.occasionPart])).toEqual([
+      ['payment-1', 'captured', 'deposit'],
+    ]);
+    expect(kit.lateRefunds.size).toBe(0);
+  });
+
+  it.each<OrderStatus>(['confirmed', 'preparing'])(
+    'takes a balance on a %s order as a normal capture: no move, no late refund',
+    async (status) => {
+      const kit = await setUp(status, 'balance');
+
+      await kit.capture();
+
+      expect(kit.stored.get('payment-1')?.status).toBe('captured');
+      expect(kit.transitions).toEqual([]);
+      expect(kit.lateRefunds.size).toBe(0);
+      expect(kit.told.map((p) => p.occasionPart)).toEqual(['balance']);
+    },
+  );
+
+  it.each<[OrderStatus, PaymentOccasionPart | undefined]>([
+    ['cancelled', 'balance'],
+    ['cancelled', 'deposit'],
+    ['confirmed', 'deposit'],
+    ['cancelled', undefined],
+  ])(
+    'refunds whole a capture on a %s order (%s) as a late capture, telling occasions nothing',
+    async (status, part) => {
+      const kit = await setUp(status, part);
+
+      await kit.capture();
+
+      expect(kit.transitions).toEqual([]);
+      expect(kit.lateRefunds.get('payment-1')).toBe('refunded');
+      expect(kit.stored.get('payment-1')?.status).toBe('refunded');
+      expect(kit.told).toEqual([]);
+    },
+  );
+
+  it('never calls the occasions port for an ordinary payment', async () => {
+    const kit = await setUp('pending_payment');
+
+    await kit.capture();
+
+    expect(kit.transitions).toEqual(['confirmed']);
+    expect(kit.told).toEqual([]);
+  });
+});

@@ -8,3 +8,8 @@ export { SumRefundsUseCase } from './application/sum-refunds.use-case';
 export { SumRefundsForOrdersUseCase } from './application/sum-refunds-for-orders.use-case';
 export type { RefundOrderRequest } from './domain/refund-order-request.type';
 export type { RefundOrderResult } from './domain/refund-order-result.type';
+export { CancelOrderUseCase } from './application/cancel-order.use-case';
+export { ListOrderRefundsUseCase } from './application/list-order-refunds.use-case';
+export type { CancelOrderRequest } from './domain/cancel-order-request.type';
+export type { RefundView } from './domain/refund-view.type';
+export type { Refundable } from './domain/refundable.type';

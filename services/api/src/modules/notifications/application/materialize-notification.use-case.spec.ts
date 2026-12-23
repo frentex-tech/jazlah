@@ -107,6 +107,70 @@ it('fills the occasion texts and opens the request, without SMS (OCC-API-1)', as
     en: { body: 'The quote for OC-1043 expired. You can ask for a new one.' },
   });
 });
+it('fills the balance and reminder texts, with SMS except for d3 (OCC-API-2)', async () => {
+  const occasionRequestId = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd';
+  const due = setup('occasion_balance_due', {
+    occasionRequestId,
+    number: 'OC-1042',
+    dueAt: '2027-01-12T21:00:00.000Z',
+  });
+  await due.service.execute('event');
+  expect(due.save.mock.calls[0]?.[0]).toMatchObject({
+    target: { route: 'occasion', id: occasionRequestId },
+    sms: true,
+    ar: { body: 'باقي مبلغ طلب OC-1042 مستحق قبل الأربعاء 13 يناير 00:00' },
+    en: {
+      body: 'The balance for OC-1042 is due before Wednesday 13 January 00:00.',
+    },
+  });
+  const overdue = setup('occasion_balance_overdue', {
+    occasionRequestId,
+    number: 'OC-1042',
+  });
+  await overdue.service.execute('event');
+  expect(overdue.save.mock.calls[0]?.[0]).toMatchObject({
+    sms: true,
+    ar: { body: 'ما وصلنا باقي مبلغ OC-1042، ادفعه عشان نجهّز طلبك' },
+    en: {
+      body: 'We haven’t received the balance for OC-1042. Pay it so we can prepare your order.',
+    },
+  });
+  const d3 = setup('occasion_reminder_d3', {
+    occasionRequestId,
+    number: 'OC-1042',
+  });
+  await d3.service.execute('event');
+  expect(d3.save.mock.calls[0]?.[0]).toMatchObject({
+    sms: false,
+    ar: { body: 'باقي 3 أيام على مناسبتك، طلبك OC-1042 في الموعد' },
+    en: { body: '3 days to your occasion. Order OC-1042 is on schedule.' },
+  });
+  const d1 = setup('occasion_reminder_d1', {
+    occasionRequestId,
+    number: 'OC-1042',
+    windowStart: '12:00',
+    windowEnd: '14:00',
+  });
+  await d1.service.execute('event');
+  expect(d1.save.mock.calls[0]?.[0]).toMatchObject({
+    sms: true,
+    ar: { body: 'مناسبتك بكرة، نوصل بين 12:00 و14:00' },
+    en: {
+      body: 'Your occasion is tomorrow. We arrive between 12:00 and 14:00.',
+    },
+  });
+});
+it('drops a reminder whose window is not HH:mm (OCC-API-2)', async () => {
+  const kit = setup('occasion_reminder_d1', {
+    occasionRequestId: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
+    number: 'OC-1042',
+    windowStart: '12:00:00',
+    windowEnd: '14:00',
+  });
+  await kit.service.execute('event');
+  expect(kit.save).not.toHaveBeenCalled();
+  expect(kit.outbox.complete).toHaveBeenCalledWith('event');
+});
 it('keeps a 500-emoji reject reason (1000 UTF-16 units)', async () => {
   const reason = '🐑'.repeat(500);
   const kit = setup('occasion_rejected', {

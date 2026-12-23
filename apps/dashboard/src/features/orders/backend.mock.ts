@@ -110,6 +110,10 @@ function build(s: Seed): Stored {
     refundableHalalas: s.status === 'returned' && online ? s.total - (s.wallet ?? 0) : 0,
     refundableCardHalalas: s.status === 'returned' && online ? s.total - (s.wallet ?? 0) : 0,
     internalNote: null,
+    occasionRequestId: null,
+    serviceFeeHalalas: 0,
+    paidHalalas: (s.method === 'wallet' ? s.total : (s.wallet ?? 0)) + (online ? (s.status === 'cancelled' ? 0 : s.total - (s.wallet ?? 0)) : s.method === 'cod' && ['delivered', 'collected'].includes(s.status) ? s.total : 0),
+    cashToCollectHalalas: s.method === 'cod' ? s.total - (s.wallet ?? 0) : 0,
   };
 }
 
@@ -133,9 +137,9 @@ const summary = (o: Stored): OrderSummary => ({
 const AR: Partial<Record<OrderStatus, string>> = { new: 'جديد', pending_payment: 'بانتظار الدفع', confirmed: 'مؤكد', preparing: 'قيد التجهيز', ready: 'جاهز', picked_up: 'استلمه المندوب', out_for_delivery: 'في الطريق', delivered: 'تم التوصيل', cancelled: 'ملغى', delivery_failed: 'تعذّر التسليم', returned: 'مرتجع', collected: 'تم الاستلام' };
 const timelineOf = (o: Stored): TimelineEntry[] =>
   [
-    ...o.history.map((h): TimelineEntry => ({ at: h.at, kind: 'status_changed', labelAr: `الحالة: ${AR[h.to] ?? h.to}`, labelEn: `Status: ${h.to}`, amountHalalas: null, actorName: h.actorType === 'admin' ? 'سارة' : null })),
+    ...o.history.map((h): TimelineEntry => ({ at: h.at, kind: 'status_changed', labelAr: `الحالة: ${AR[h.to] ?? h.to}`, labelEn: `Status: ${h.to}`, amountHalalas: null, actorName: h.actorType === 'admin' ? 'سارة' : null, occasionPart: null })),
     ...o.refunds.map((x): TimelineEntry => ({
-      at: x.createdAt, kind: 'refund_created', labelAr: `استرداد إلى ${x.destination === 'wallet' ? 'المحفظة' : 'وسيلة الدفع'}`, labelEn: `Refund to the ${x.destination === 'wallet' ? 'wallet' : 'card'}`, amountHalalas: x.amountHalalas, actorName: null,
+      at: x.createdAt, kind: 'refund_created', labelAr: `استرداد إلى ${x.destination === 'wallet' ? 'المحفظة' : 'وسيلة الدفع'}`, labelEn: `Refund to the ${x.destination === 'wallet' ? 'wallet' : 'card'}`, amountHalalas: x.amountHalalas, actorName: null, occasionPart: null,
     })),
   ].sort((a, b) => a.at.localeCompare(b.at));
 const out = (o: Stored, panel: OrdersPanel): ApiResult<Order> =>

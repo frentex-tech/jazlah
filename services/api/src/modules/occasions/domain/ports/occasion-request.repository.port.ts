@@ -1,6 +1,7 @@
 import type { Page } from '@common/pagination/page.type';
 import type { PageRequest } from '@common/pagination/page-request.type';
 import type { NewOccasionRequest } from '../new-occasion-request.type';
+import type { OccasionBalanceDue } from '../occasion-balance-due.type';
 import type { NewOccasionRequestEvent } from '../new-occasion-request-event.type';
 import type { OccasionAdminListFilter } from '../occasion-admin-list-filter.type';
 import type { OccasionRequest } from '../occasion-request.type';
@@ -61,4 +62,47 @@ export interface OccasionRequestRepository {
    * expired request when this call expired it, else null. Used by the job and on read.
    */
   expireIfDue(id: string, now: Date): Promise<OccasionRequest | null>;
+
+  /** The request of an order with its row locked (`SELECT … FOR UPDATE`); null for none (#122). */
+  lockForOrder(orderId: string): Promise<OccasionRequest | null>;
+
+  /**
+   * Up to `limit` `accepted` requests with an order whose quote ran out at `now`, the
+   * earliest expiry first (the expiry job: the order is still waiting for its first
+   * payment, since a capture moves the request on).
+   */
+  listOrdersDueForExpiry(
+    now: Date,
+    limit: number,
+  ): Promise<readonly Readonly<{ requestId: string; orderId: string }>[]>;
+
+  /**
+   * As `expireIfDue`, for an `accepted` request with an order (a conditional update);
+   * the caller has locked the order and cancels it in the same transaction.
+   */
+  expireWithOrderIfDue(id: string, now: Date): Promise<OccasionRequest | null>;
+
+  /** How many `deposit_paid` requests have a balance marked overdue (`balance_overdue_at`). */
+  countBalanceOverdue(): Promise<number>;
+
+  /**
+   * The `deposit_paid` requests whose balance (not set to cash) is due by `until` and not
+   * yet marked overdue, the earliest due first (the balance-due job, contract §6.3).
+   * Unbounded: only the requests of the next day or so of events qualify.
+   */
+  listBalanceDue(until: Date): Promise<readonly OccasionBalanceDue[]>;
+
+  /**
+   * Marks one request's balance overdue (`balance_overdue_at = now`) if it is still
+   * `deposit_paid`, not set to cash, unmarked and due at `now` (a conditional update, so a
+   * repeat or a race does nothing) and appends its `balance_overdue` row by the system. The
+   * request when this call marked it, else null.
+   */
+  markBalanceOverdueIfDue(
+    id: string,
+    now: Date,
+  ): Promise<OccasionRequest | null>;
+
+  /** Ids of the requests in `OCCASION_REMINDER_STATUSES` whose event day is `eventDate` (`yyyy-MM-dd`). */
+  listForReminder(eventDate: string): Promise<readonly string[]>;
 }

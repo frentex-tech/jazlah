@@ -19,6 +19,8 @@ import 'package:jazla_api/src/model/occasion_fulfilment.dart';
 import 'package:jazla_api/src/model/occasion_page_response_dto.dart';
 import 'package:jazla_api/src/model/occasion_products_response_dto.dart';
 import 'package:jazla_api/src/model/occasion_response_dto.dart';
+import 'package:jazla_api/src/model/occasion_with_payment_response_dto.dart';
+import 'package:jazla_api/src/model/pay_occasion_dto.dart';
 import 'package:jazla_api/src/model/request_occasion_change_dto.dart';
 
 class CustomerOccasionsApi {
@@ -105,7 +107,7 @@ _responseData = rawData == null ? null : deserialize<OccasionResponseDto, Occasi
   }
 
   /// Cancel an occasion request
-  /// Customer app, «إلغاء الطلب»: from &#x60;needs_quote&#x60;, &#x60;quoted&#x60;, &#x60;accepted&#x60; or &#x60;expired&#x60;, before any payment, to &#x60;cancelled&#x60;; nothing to refund. Once paid: OCCASION_ACTION_NOT_ALLOWED until the paid cancel arrives (#122), as from any other status. A retry with the same &#x60;Idempotency-Key&#x60; and body answers the first result. NOT_FOUND for another customer’s. Refused with FEATURE_DISABLED while the &#x60;occasions&#x60; flag is off.
+  /// Customer app, «إلغاء الطلب»: to &#x60;cancelled&#x60;. Before any payment (&#x60;needs_quote&#x60;, &#x60;quoted&#x60;, &#x60;accepted&#x60;, &#x60;expired&#x60;) nothing is refunded. After a payment, while the order is &#x60;new&#x60; or &#x60;confirmed&#x60;, the order is cancelled and everything paid is refunded (&#x60;refundTo&#x60;: &#x60;card&#x60; by default, newest payment first, any rest to the wallet; &#x60;wallet&#x60;: all to the wallet); &#x60;refundOnCancelHalalas&#x60; in the detail says how much. Once the order is &#x60;preparing&#x60; or later: CANCEL_NOT_ALLOWED. Any other status: OCCASION_ACTION_NOT_ALLOWED. Needs only the &#x60;occasions&#x60; flag, not &#x60;cancellation&#x60;. A retry with the same &#x60;Idempotency-Key&#x60; and body answers the first result and refunds once. NOT_FOUND for another customer’s. Refused with FEATURE_DISABLED while the &#x60;occasions&#x60; flag is off.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.
@@ -171,6 +173,83 @@ _bodyData=jsonEncode(cancelOccasionRequestDto);
     final _response = await _dio.request<Object>(
       _path,
       data: _bodyData,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    OccasionResponseDto? _responseData;
+
+    try {
+final rawData = _response.data;
+_responseData = rawData == null ? null : deserialize<OccasionResponseDto, OccasionResponseDto>(rawData, 'OccasionResponseDto', growable: true);
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<OccasionResponseDto>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// Pay the balance of an occasion request in cash
+  /// Customer app, «ادفع الباقي كاش عند الاستلام»: from &#x60;deposit_paid&#x60;, the balance is collected in cash at delivery or pickup; the request becomes &#x60;scheduled&#x60; with &#x60;balanceMethod: cod&#x60;. Offered only while cash on delivery is on for occasions and the balance is within its cap (&#x60;paymentMethods&#x60; holds &#x60;cod&#x60;), else PAYMENT_METHOD_NOT_AVAILABLE. Another status: OCCASION_ACTION_NOT_ALLOWED. NOT_FOUND for another customer’s. Refused with FEATURE_DISABLED while the &#x60;occasions&#x60; flag is off.
+  ///
+  /// Parameters:
+  /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [OccasionResponseDto] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<OccasionResponseDto>> customerChooseOccasionCodBalance({ 
+    required String id,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/v1/customer/occasions/{id}/balance-cod'.replaceAll('{' r'id' '}', id.toString());
+    final _options = Options(
+      method: r'POST',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearer',
+          },
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _response = await _dio.request<Object>(
+      _path,
       options: _options,
       cancelToken: cancelToken,
       onSendProgress: onSendProgress,
@@ -708,6 +787,106 @@ _responseData = rawData == null ? null : deserialize<OccasionPageResponseDto, Oc
     }
 
     return Response<OccasionPageResponseDto>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// Pay a part of an occasion request
+  /// Customer app, «ادفع العربون» / «ادفع كامل المبلغ» / «ادفع الباقي»: starts an online payment of the part (contract §5.1, §6.1). The first payment (&#x60;deposit&#x60; or &#x60;full&#x60;, from &#x60;accepted&#x60; before &#x60;quoteExpiresAt&#x60;) holds the carcasses on the event day (DAY_FULL when they no longer fit, nothing charged) and makes the order; &#x60;balance&#x60; is paid after the deposit (&#x60;deposit_paid&#x60;). Open &#x60;payment.nextAction.redirectUrl&#x60;; after the return, re-read GET …/:id. The part is not payable now: OCCASION_ACTION_NOT_ALLOWED (&#x60;details.action&#x60;); a first payment at or after &#x60;quoteExpiresAt&#x60;: OCCASION_QUOTE_EXPIRED; an attempt of the same part still running (under 10 minutes): PAYMENT_IN_PROGRESS; no online payments: PAYMENT_METHOD_NOT_AVAILABLE. A retry with the same &#x60;Idempotency-Key&#x60; and body answers the same payment. NOT_FOUND for another customer’s. Refused with FEATURE_DISABLED while the &#x60;occasions&#x60; flag is off.
+  ///
+  /// Parameters:
+  /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.
+  /// * [idempotencyKey] - A UUID made once per attempt and sent again on a retry of it: the same key with the same body answers the same payment. A different body gives IDEMPOTENCY_KEY_REUSED. Missing or not a UUID: VALIDATION_FAILED on `Idempotency-Key`.
+  /// * [payOccasionDto] 
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [OccasionWithPaymentResponseDto] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<OccasionWithPaymentResponseDto>> customerPayOccasionRequest({ 
+    required String id,
+    required String idempotencyKey,
+    required PayOccasionDto payOccasionDto,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/v1/customer/occasions/{id}/pay'.replaceAll('{' r'id' '}', id.toString());
+    final _options = Options(
+      method: r'POST',
+      headers: <String, dynamic>{
+        r'Idempotency-Key': idempotencyKey,
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearer',
+          },
+        ],
+        ...?extra,
+      },
+      contentType: 'application/json',
+      validateStatus: validateStatus,
+    );
+
+    dynamic _bodyData;
+
+    try {
+_bodyData=jsonEncode(payOccasionDto);
+    } catch(error, stackTrace) {
+      throw DioException(
+         requestOptions: _options.compose(
+          _dio.options,
+          _path,
+        ),
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    final _response = await _dio.request<Object>(
+      _path,
+      data: _bodyData,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    OccasionWithPaymentResponseDto? _responseData;
+
+    try {
+final rawData = _response.data;
+_responseData = rawData == null ? null : deserialize<OccasionWithPaymentResponseDto, OccasionWithPaymentResponseDto>(rawData, 'OccasionWithPaymentResponseDto', growable: true);
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<OccasionWithPaymentResponseDto>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,

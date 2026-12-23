@@ -51,6 +51,12 @@ export class RetryOrderPaymentUseCase {
   ) {
     const original = await this.orders.findOfCustomer(userId, orderId);
     if (original === null) throw new AppError(ErrorCode.NOT_FOUND);
+    // Occasion payments go through …/occasions/{id}/pay (contract §7).
+    if (original.orderType === 'occasion') {
+      throw new AppError(ErrorCode.OCCASION_ACTION_NOT_ALLOWED, {
+        details: { action: 'retry_payment' },
+      });
+    }
     const { order, checkedPaymentId, pendingPaymentId, status } =
       await this.reconcile.execute(original);
     const provider = this.providers.activeProvider;

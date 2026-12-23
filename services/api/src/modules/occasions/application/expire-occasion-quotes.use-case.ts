@@ -3,6 +3,14 @@ import { CLOCK, type Clock } from '@common/time/clock.port';
 import { TransactionRunner } from '@infra/database/transaction-runner';
 import { OCCASION_EXPIRY_BATCH } from '../domain/occasion-expiry-batch.constants';
 import {
+  OCCASION_ORDER_DESK,
+  type OccasionOrderDesk,
+} from '../domain/ports/occasion-order-desk.port';
+import {
+  OCCASION_ORDERS,
+  type OccasionOrders,
+} from '../domain/ports/occasion-orders.port';
+import {
   OCCASION_NOTICES,
   type OccasionNotices,
 } from '../domain/ports/occasion-notices.port';
@@ -10,13 +18,17 @@ import {
   OCCASION_REQUESTS,
   type OccasionRequestRepository,
 } from '../domain/ports/occasion-request.repository.port';
+import { expireWaitingOccasionOrder } from './expire-waiting-occasion-order';
 
 /**
  * The quote-expiry job's body (contract §10; runs whatever the flag): up to one batch of
  * `quoted` or `accepted` requests past `quoteExpiresAt` with no order move to `expired`,
  * each in its own transaction with its timeline row and the `occasion_expired`
- * notification. The expiry is a conditional update, so a repeat, a retry or a read that
- * expired it first changes and sends nothing. Returns how many it expired.
+ * notification. Then up to one batch of `accepted` requests whose order still waits for
+ * the first payment (`expireWaitingOccasionOrder`: the order is cancelled, and left alone
+ * while a payment of it is under way). The expiry is a conditional update, so a repeat, a
+ * retry or a read that expired it first changes and sends nothing. Returns how many it
+ * expired.
  */
 @Injectable()
 export class ExpireOccasionQuotesUseCase {
@@ -24,12 +36,19 @@ export class ExpireOccasionQuotesUseCase {
     @Inject(OCCASION_REQUESTS)
     private readonly requests: Pick<
       OccasionRequestRepository,
-      'listDueForExpiry' | 'expireIfDue'
+      | 'listDueForExpiry'
+      | 'expireIfDue'
+      | 'listOrdersDueForExpiry'
+      | 'expireWithOrderIfDue'
     >,
     @Inject(OCCASION_NOTICES) private readonly notices: OccasionNotices,
     @Inject(TransactionRunner)
     private readonly transactions: Pick<TransactionRunner, 'run'>,
     @Inject(CLOCK) private readonly clock: Clock,
+    @Inject(OCCASION_ORDERS)
+    private readonly orders: Pick<OccasionOrders, 'lock'>,
+    @Inject(OCCASION_ORDER_DESK)
+    private readonly desk: Pick<OccasionOrderDesk, 'cancelUnpaid'>,
   ) {}
 
   async execute(): Promise<number> {
@@ -46,6 +65,24 @@ export class ExpireOccasionQuotesUseCase {
         return request !== null;
       });
       if (done) expired += 1;
+    }
+    const sources = {
+      requests: this.requests,
+      orders: this.orders,
+      desk: this.desk,
+      notices: this.notices,
+    };
+    for (const {
+      requestId,
+      orderId,
+    } of await this.requests.listOrdersDueForExpiry(
+      now,
+      OCCASION_EXPIRY_BATCH,
+    )) {
+      const done = await this.transactions.run(() =>
+        expireWaitingOccasionOrder(sources, requestId, orderId, now),
+      );
+      if (done !== null) expired += 1;
     }
     return expired;
   }

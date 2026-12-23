@@ -5,7 +5,6 @@ import type { OccasionRequestStatus } from './occasion-request-status.type';
  * then the rest, each newest first. `search` holds what the typed text matched, either of
  * which selects a row: a request number (`parseOccasionNumber`), or the customers whose name
  * or mobile matched (looked up by the use case in the customers module; empty for none).
- * The order number joins with #122.
  */
 export type OccasionAdminListFilter = Readonly<{
   status?: OccasionRequestStatus | undefined;
@@ -15,4 +14,6 @@ export type OccasionAdminListFilter = Readonly<{
   eventFrom?: string | undefined;
   /** Event days up to this one, included. */
   eventTo?: string | undefined;
+  /** Only `deposit_paid` requests whose balance is marked overdue. */
+  balanceOverdue?: boolean | undefined;
 }>;

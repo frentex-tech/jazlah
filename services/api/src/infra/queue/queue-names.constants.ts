@@ -21,6 +21,12 @@ export const QUEUE_NAMES = {
   charityMaintenance: 'charity-maintenance',
   /** Expires occasion quotes past `quoteExpiresAt` with no order (occasions module). */
   occasionQuoteExpiry: 'occasion-quote-expiry',
+  /** Sends the occasion balance-due notices and marks unpaid balances overdue (occasions module). */
+  occasionBalanceDue: 'occasion-balance-due',
+  /** Sends the 3-day and 1-day occasion event reminders (occasions module). */
+  occasionReminders: 'occasion-reminders',
+  /** Follows occasion orders: cancels or fulfils their requests, gives cancelled orders' carcasses back (occasions module). */
+  occasionOrderEvents: 'occasion-order-events',
   /** Starts due marketing campaigns and sends their batches (notifications module). */
   campaigns: 'campaigns',
   /** Asks for a rating 2 hours after an order is received (ratings module). */

@@ -16,6 +16,18 @@ import {
   type OccasionNotices,
 } from '../domain/ports/occasion-notices.port';
 import {
+  OCCASION_OPERATIONS,
+  type OccasionOperationsSource,
+} from '../domain/ports/occasion-operations.port';
+import {
+  OCCASION_ORDER_DESK,
+  type OccasionOrderDesk,
+} from '../domain/ports/occasion-order-desk.port';
+import {
+  OCCASION_ORDERS,
+  type OccasionOrders,
+} from '../domain/ports/occasion-orders.port';
+import {
   OCCASION_PICKUP_POINTS,
   type OccasionPickupPoints,
 } from '../domain/ports/occasion-pickup-points.port';
@@ -34,7 +46,7 @@ export class GetAdminOccasionUseCase {
     @Inject(OCCASION_REQUESTS)
     private readonly requests: Pick<
       OccasionRequestRepository,
-      'findForAdmin' | 'expireIfDue'
+      'findForAdmin' | 'expireIfDue' | 'expireWithOrderIfDue'
     >,
     @Inject(OCCASION_NOTICES) private readonly notices: OccasionNotices,
     @Inject(OCCASION_PICKUP_POINTS)
@@ -45,6 +57,11 @@ export class GetAdminOccasionUseCase {
     @Inject(TransactionRunner)
     private readonly transactions: Pick<TransactionRunner, 'run'>,
     @Inject(CLOCK) private readonly clock: Clock,
+    @Inject(OCCASION_ORDERS) private readonly orders: OccasionOrders,
+    @Inject(OCCASION_ORDER_DESK)
+    private readonly desk: Pick<OccasionOrderDesk, 'cancelUnpaid'>,
+    @Inject(OCCASION_OPERATIONS)
+    private readonly operations: OccasionOperationsSource,
   ) {}
 
   async execute(id: string): Promise<AdminOccasionView> {
@@ -56,6 +73,8 @@ export class GetAdminOccasionUseCase {
         requests: this.requests,
         notices: this.notices,
         transactions: this.transactions,
+        orders: this.orders,
+        desk: this.desk,
       },
       found,
       now,
@@ -65,6 +84,8 @@ export class GetAdminOccasionUseCase {
         pickupPoints: this.pickupPoints,
         names: this.names,
         customers: this.customers,
+        orders: this.orders,
+        operations: this.operations,
       },
       request,
       now,

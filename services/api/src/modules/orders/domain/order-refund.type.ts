@@ -12,6 +12,8 @@ export type OrderRefund = Readonly<{
   createdAt: Date;
   /** The admin who made it; null for the customer or the system. */
   actorId: string | null;
+  /** The captured payment a card refund goes back to; null (or absent) for a wallet refund. */
+  paymentId?: string | null;
   /** A card refund still waiting for the provider more than a day after it was made. */
   overdue: boolean;
 }>;

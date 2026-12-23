@@ -95,4 +95,34 @@ describe('priceOrder', () => {
       ),
     ).toThrow(RangeError);
   });
+
+  it('adds a service fee to the total and the VAT, zero by default', () => {
+    expect(
+      priceOrder([line(10_000, 1)], Money.of(2_500)).serviceFee.halalas,
+    ).toBe(0);
+    const priced = priceOrder(
+      [line(150_000, 2)],
+      Money.of(5_000),
+      Money.zero(),
+      Money.zero(),
+      Money.of(49_567),
+    );
+
+    expect(priced.serviceFee.halalas).toBe(49_567);
+    expect(priced.total.halalas).toBe(354_567);
+    // 354567 x 15 / 115 = 46247.86... -> 46248
+    expect(priced.vat.halalas).toBe(46_248);
+  });
+
+  it('refuses a negative service fee', () => {
+    expect(() =>
+      priceOrder(
+        [line(100, 1)],
+        Money.zero(),
+        Money.zero(),
+        Money.zero(),
+        Money.of(-1),
+      ),
+    ).toThrow(RangeError);
+  });
 });

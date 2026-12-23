@@ -13,7 +13,9 @@ import {
   type ProviderStatus,
 } from '@integrations/payments';
 import {
+  OCCASION_PAYMENT_STATUS,
   PAYMENT_REPOSITORY,
+  type OccasionPaymentStatus,
   type PaymentAttempt,
   type PaymentEventRecord,
   type PaymentRepository,
@@ -48,6 +50,10 @@ export class ApplyPaymentStatusUseCase {
     @Optional()
     @Inject(SyncRefundPendingUseCase)
     private readonly refundPending?: Pick<SyncRefundPendingUseCase, 'execute'>,
+    // Provided by occasions (global); absent where it is not loaded.
+    @Optional()
+    @Inject(OCCASION_PAYMENT_STATUS)
+    private readonly occasions?: OccasionPaymentStatus,
   ) {}
 
   /** Applies verified status, then resumes any pending late refund after commit. */
@@ -131,7 +137,12 @@ export class ApplyPaymentStatusUseCase {
           type: 'system',
           id: null,
         });
-      } else {
+      } else if (
+        // An occasion's balance after its deposit confirmed the order is a normal capture
+        // and the order does not move (contract §6.1); anything else is late.
+        payment.occasionPart !== 'balance' ||
+        order.status === 'cancelled'
+      ) {
         await this.payments.startRefund(payment);
         await this.audit.write({
           actorId: null,
@@ -143,6 +154,9 @@ export class ApplyPaymentStatusUseCase {
         // Captured late on a cancelled order: held until the provider refunds it.
         await this.refundPending?.execute(order.id);
         return { lateCaptured: true, newlyCaptured: true };
+      }
+      if (payment.occasionPart !== undefined) {
+        await this.occasions?.captured({ ...payment, status: 'captured' });
       }
     } else if (status.status === 'failed' && payment.status === 'initiated') {
       await this.payments.move(payment, 'failed');

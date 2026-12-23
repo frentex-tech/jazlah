@@ -1,6 +1,8 @@
 import type { OccasionRequest } from '../domain/occasion-request.type';
 import type { OccasionActorNames } from '../domain/ports/occasion-actor-names.port';
 import type { OccasionCustomers } from '../domain/ports/occasion-customers.port';
+import type { OccasionOperationsSource } from '../domain/ports/occasion-operations.port';
+import type { OccasionOrders } from '../domain/ports/occasion-orders.port';
 import type { OccasionPickupPoints } from '../domain/ports/occasion-pickup-points.port';
 import type { AdminOccasionView } from './admin-occasion-view.type';
 import { loadOccasionView } from './load-occasion-view';
@@ -11,6 +13,8 @@ export async function loadAdminOccasionView(
     pickupPoints: OccasionPickupPoints;
     names: OccasionActorNames;
     customers: Pick<OccasionCustomers, 'contactsOf'>;
+    orders?: OccasionOrders;
+    operations?: OccasionOperationsSource;
   }>,
   request: OccasionRequest,
   now: Date,

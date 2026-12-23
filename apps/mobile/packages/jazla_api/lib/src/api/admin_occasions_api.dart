@@ -262,7 +262,7 @@ _responseData = rawData == null ? null : deserialize<OccasionSettingsResponseDto
   /// * [q] - A request number, or part of the customer’s name or mobile; trimmed.
   /// * [from] - Event days from this one (Riyadh, included).
   /// * [to] - Event days up to this one (Riyadh, included).
-  /// * [balanceOverdue] - Only requests whose balance is past due (none before #122).
+  /// * [balanceOverdue] - Only requests whose balance is past due: `deposit_paid`, marked overdue at `balanceDueAt`.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request

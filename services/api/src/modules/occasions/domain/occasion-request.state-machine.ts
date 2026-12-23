@@ -1,8 +1,8 @@
 import { AppError } from '@common/errors/app-error';
 import { ErrorCode } from '@common/errors/error-code.enum';
-import { isQuoteExpired } from './is-quote-expired';
 import { OCCASION_ACTIONS } from './occasion-actions.constants';
 import type { OccasionAction } from './occasion-action.type';
+import type { OccasionActionContext } from './occasion-action-context.type';
 import type { OccasionActorType } from './occasion-actor-type.type';
 import type { OccasionAdminAction } from './occasion-admin-action.type';
 import type { OccasionAudience } from './occasion-audience.type';
@@ -13,12 +13,19 @@ import type { OccasionTransitionRule } from './occasion-transition-rule.type';
 type Subject = Pick<OccasionRequest, 'status' | 'quoteExpiresAt' | 'orderId'>;
 
 const UNPAID = ['needs_quote', 'quoted', 'accepted', 'expired'] as const;
+/** The statuses a request with an order can be in before it ends. */
+const WITH_ORDER = ['accepted', 'deposit_paid', 'scheduled'] as const;
+const NO_CONTEXT: OccasionActionContext = {
+  orderCancellable: false,
+  codBalance: false,
+};
 
 /**
  * The request's transitions (contract §3), one table for both the action endpoints and
- * `allowedActions`. #121 has only requests without an order; #122 adds `pay_balance` and
- * `choose_cod_balance` from `deposit_paid`, the paid cancel, the payment webhook moves and
- * the expiry of an accepted request whose order waits.
+ * `allowedActions`. The first payment (`pay_deposit`, `pay_full`) makes the order and
+ * leaves the status; the captures move it (`capture_*`, by the payment webhook), as do the
+ * order's own events (`fulfil` on delivery, `close` when it is cancelled). The customer's
+ * cancel with an order needs the order still cancellable (`OccasionActionContext`).
  */
 export const OCCASION_TRANSITION_RULES: readonly OccasionTransitionRule[] = [
   {
@@ -57,11 +64,34 @@ export const OCCASION_TRANSITION_RULES: readonly OccasionTransitionRule[] = [
     beforeQuoteExpiry: true,
   },
   {
+    action: 'pay_balance',
+    from: ['deposit_paid'],
+    to: null,
+    who: 'customer',
+    withOrder: true,
+  },
+  {
+    action: 'choose_cod_balance',
+    from: ['deposit_paid'],
+    to: 'scheduled',
+    who: 'customer',
+    withOrder: true,
+    codBalance: true,
+  },
+  {
     action: 'cancel',
     from: UNPAID,
     to: 'cancelled',
     who: 'customer',
     withoutOrder: true,
+  },
+  {
+    action: 'cancel',
+    from: WITH_ORDER,
+    to: 'cancelled',
+    who: 'customer',
+    withOrder: true,
+    orderCancellable: true,
   },
   {
     action: 'reject',
@@ -78,6 +108,49 @@ export const OCCASION_TRANSITION_RULES: readonly OccasionTransitionRule[] = [
     afterQuoteExpiry: true,
     withoutOrder: true,
   },
+  {
+    action: 'expire',
+    from: ['accepted'],
+    to: 'expired',
+    who: 'system',
+    afterQuoteExpiry: true,
+    withOrder: true,
+  },
+  {
+    action: 'capture_deposit',
+    from: ['accepted'],
+    to: 'deposit_paid',
+    who: 'system',
+    withOrder: true,
+  },
+  {
+    action: 'capture_full',
+    from: ['accepted'],
+    to: 'scheduled',
+    who: 'system',
+    withOrder: true,
+  },
+  {
+    action: 'capture_balance',
+    from: ['deposit_paid'],
+    to: 'scheduled',
+    who: 'system',
+    withOrder: true,
+  },
+  {
+    action: 'fulfil',
+    from: ['deposit_paid', 'scheduled'],
+    to: 'fulfilled',
+    who: 'system',
+    withOrder: true,
+  },
+  {
+    action: 'close',
+    from: WITH_ORDER,
+    to: 'cancelled',
+    who: 'system',
+    withOrder: true,
+  },
 ];
 
 /** Actions refused with OCCASION_QUOTE_EXPIRED rather than OCCASION_ACTION_NOT_ALLOWED once the quote ran out. */
@@ -91,14 +164,20 @@ function permits(
   rule: OccasionTransitionRule,
   request: Subject,
   now: Date,
+  context: OccasionActionContext,
 ): boolean {
+  const live =
+    request.quoteExpiresAt !== null &&
+    now.getTime() < request.quoteExpiresAt.getTime();
   return (
     rule.from.includes(request.status) &&
     (rule.withoutOrder !== true || request.orderId === null) &&
-    (rule.beforeQuoteExpiry !== true ||
-      (request.quoteExpiresAt !== null &&
-        now.getTime() < request.quoteExpiresAt.getTime())) &&
-    (rule.afterQuoteExpiry !== true || isQuoteExpired(request, now))
+    (rule.withOrder !== true || request.orderId !== null) &&
+    (rule.orderCancellable !== true || context.orderCancellable) &&
+    (rule.codBalance !== true || context.codBalance) &&
+    (rule.beforeQuoteExpiry !== true || live) &&
+    (rule.afterQuoteExpiry !== true ||
+      (request.quoteExpiresAt !== null && !live))
   );
 }
 
@@ -108,13 +187,14 @@ export function occasionRuleFor(
   action: OccasionAction,
   who: OccasionActorType,
   now: Date,
+  context: OccasionActionContext = NO_CONTEXT,
 ): OccasionTransitionRule | null {
   return (
     OCCASION_TRANSITION_RULES.find(
       (rule) =>
         rule.action === action &&
         rule.who === who &&
-        permits(rule, request, now),
+        permits(rule, request, now, context),
     ) ?? null
   );
 }
@@ -124,20 +204,24 @@ export function allowedOccasionActions(
   request: Subject,
   audience: 'customer',
   now: Date,
+  context?: OccasionActionContext,
 ): OccasionCustomerAction[];
 export function allowedOccasionActions(
   request: Subject,
   audience: 'admin',
   now: Date,
+  context?: OccasionActionContext,
 ): OccasionAdminAction[];
 export function allowedOccasionActions(
   request: Subject,
   audience: OccasionAudience,
   now: Date,
+  context: OccasionActionContext = NO_CONTEXT,
 ): OccasionAction[] {
   const actions: readonly OccasionAction[] = OCCASION_ACTIONS[audience];
   return actions.filter(
-    (action) => occasionRuleFor(request, action, audience, now) !== null,
+    (action) =>
+      occasionRuleFor(request, action, audience, now, context) !== null,
   );
 }
 
@@ -152,8 +236,9 @@ export function assertOccasionAction(
   action: OccasionAction,
   who: OccasionActorType,
   now: Date,
+  context: OccasionActionContext = NO_CONTEXT,
 ): OccasionTransitionRule {
-  const rule = occasionRuleFor(request, action, who, now);
+  const rule = occasionRuleFor(request, action, who, now, context);
   if (rule !== null) return rule;
   if (
     NEEDS_LIVE_QUOTE.includes(action) &&

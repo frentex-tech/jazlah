@@ -32,6 +32,8 @@ import { toPublicProductResponse } from '@modules/catalog';
 import { RequireFeature } from '@modules/settings';
 import { AcceptOccasionQuoteUseCase } from '../../application/accept-occasion-quote.use-case';
 import { CancelMyOccasionUseCase } from '../../application/cancel-my-occasion.use-case';
+import { ChooseOccasionCodBalanceUseCase } from '../../application/choose-occasion-cod-balance.use-case';
+import { PayOccasionUseCase } from '../../application/pay-occasion.use-case';
 import { CreateOccasionRequestUseCase } from '../../application/create-occasion-request.use-case';
 import { EstimateOccasionUseCase } from '../../application/estimate-occasion.use-case';
 import { GetMyOccasionUseCase } from '../../application/get-my-occasion.use-case';
@@ -50,6 +52,8 @@ import { OccasionAvailabilityQueryDto } from '../dto/occasion-availability-query
 import { OccasionAvailabilityResponseDto } from '../dto/occasion-availability-response.dto';
 import { OccasionEstimateResponseDto } from '../dto/occasion-estimate-response.dto';
 import { OccasionPageResponseDto } from '../dto/occasion-page-response.dto';
+import { OccasionWithPaymentResponseDto } from '../dto/occasion-with-payment-response.dto';
+import { PayOccasionDto } from '../dto/pay-occasion.dto';
 import { OccasionProductsResponseDto } from '../dto/occasion-products-response.dto';
 import { OccasionResponseDto } from '../dto/occasion-response.dto';
 import { RequestOccasionChangeDto } from '../dto/request-occasion-change.dto';
@@ -87,7 +91,7 @@ const IDEMPOTENCY_KEY_SCHEMA = {
 /**
  * The customer's occasion requests (OCC-API-1, contract §5.1): what can be asked for and
  * when, the estimate, sending, the list and detail, accepting the quote, asking for a
- * change, cancelling. Only the caller's own requests (NOT_FOUND for another's). Behind
+ * change, cancelling, paying (#122). Only the caller's own requests (NOT_FOUND for another's). Behind
  * the `occasions` flag.
  */
 @ApiTags(API_TAGS.customerOccasions.name)
@@ -105,6 +109,8 @@ export class CustomerOccasionsController {
     private readonly accept: AcceptOccasionQuoteUseCase,
     private readonly requestChange: RequestOccasionChangeUseCase,
     private readonly cancel: CancelMyOccasionUseCase,
+    private readonly pay: PayOccasionUseCase,
+    private readonly codBalance: ChooseOccasionCodBalanceUseCase,
   ) {}
 
   @Get('products')
@@ -240,13 +246,13 @@ export class CustomerOccasionsController {
     @CurrentUser() user: AuthenticatedUser,
     @Query() query: PageQueryDto,
   ): Promise<OccasionPageResponseDto> {
-    const { page, now } = await this.listMine.execute(
+    const { page, now, pickupPoint } = await this.listMine.execute(
       user.userId,
       toPageRequest(query),
     );
     return {
       items: page.items.map((request) =>
-        toOccasionListItemResponse(request, now),
+        toOccasionListItemResponse(request, now, pickupPoint),
       ),
       nextCursor: toNextCursor(page),
     };
@@ -345,7 +351,7 @@ export class CustomerOccasionsController {
     operationId: 'customerCancelOccasionRequest',
     summary: 'Cancel an occasion request',
     description:
-      'Customer app, «إلغاء الطلب»: from `needs_quote`, `quoted`, `accepted` or `expired`, before any payment, to `cancelled`; nothing to refund. Once paid: OCCASION_ACTION_NOT_ALLOWED until the paid cancel arrives (#122), as from any other status. A retry with the same `Idempotency-Key` and body answers the first result. NOT_FOUND for another customer’s. Refused with FEATURE_DISABLED while the `occasions` flag is off.',
+      'Customer app, «إلغاء الطلب»: to `cancelled`. Before any payment (`needs_quote`, `quoted`, `accepted`, `expired`) nothing is refunded. After a payment, while the order is `new` or `confirmed`, the order is cancelled and everything paid is refunded (`refundTo`: `card` by default, newest payment first, any rest to the wallet; `wallet`: all to the wallet); `refundOnCancelHalalas` in the detail says how much. Once the order is `preparing` or later: CANCEL_NOT_ALLOWED. Any other status: OCCASION_ACTION_NOT_ALLOWED. Needs only the `occasions` flag, not `cancellation`. A retry with the same `Idempotency-Key` and body answers the first result and refunds once. NOT_FOUND for another customer’s. Refused with FEATURE_DISABLED while the `occasions` flag is off.',
   })
   @ApiHeader({
     name: 'Idempotency-Key',
@@ -363,6 +369,7 @@ export class CustomerOccasionsController {
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.NOT_FOUND,
     ErrorCode.OCCASION_ACTION_NOT_ALLOWED,
+    ErrorCode.CANCEL_NOT_ALLOWED,
     ErrorCode.IDEMPOTENCY_KEY_REUSED,
     ErrorCode.TRANSACTION_CONFLICT,
     ErrorCode.SERVICE_UNAVAILABLE,
@@ -382,6 +389,96 @@ export class CustomerOccasionsController {
         reason: body.reason ?? null,
         refundTo: body.refundTo ?? null,
       }),
+    );
+  }
+  @Post(':id/pay')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    operationId: 'customerPayOccasionRequest',
+    summary: 'Pay a part of an occasion request',
+    description:
+      'Customer app, «ادفع العربون» / «ادفع كامل المبلغ» / «ادفع الباقي»: starts an online payment of the part (contract §5.1, §6.1). The first payment (`deposit` or `full`, from `accepted` before `quoteExpiresAt`) holds the carcasses on the event day (DAY_FULL when they no longer fit, nothing charged) and makes the order; `balance` is paid after the deposit (`deposit_paid`). Open `payment.nextAction.redirectUrl`; after the return, re-read GET …/:id. The part is not payable now: OCCASION_ACTION_NOT_ALLOWED (`details.action`); a first payment at or after `quoteExpiresAt`: OCCASION_QUOTE_EXPIRED; an attempt of the same part still running (under 10 minutes): PAYMENT_IN_PROGRESS; no online payments: PAYMENT_METHOD_NOT_AVAILABLE. A retry with the same `Idempotency-Key` and body answers the same payment. NOT_FOUND for another customer’s. Refused with FEATURE_DISABLED while the `occasions` flag is off.',
+  })
+  @ApiHeader({
+    name: 'Idempotency-Key',
+    required: true,
+    description:
+      'A UUID made once per attempt and sent again on a retry of it: the same key with the same body answers the same payment. A different body gives IDEMPOTENCY_KEY_REUSED. Missing or not a UUID: VALIDATION_FAILED on `Idempotency-Key`.',
+    schema: IDEMPOTENCY_KEY_SCHEMA,
+  })
+  @ApiOkResponse({
+    type: OccasionWithPaymentResponseDto,
+    description: 'The request and its payment attempt.',
+  })
+  @ApiErrorResponses(
+    ErrorCode.FEATURE_DISABLED,
+    ErrorCode.VALIDATION_FAILED,
+    ErrorCode.NOT_FOUND,
+    ErrorCode.OCCASION_ACTION_NOT_ALLOWED,
+    ErrorCode.OCCASION_QUOTE_EXPIRED,
+    ErrorCode.DAY_FULL,
+    ErrorCode.PAYMENT_METHOD_NOT_AVAILABLE,
+    ErrorCode.PAYMENT_IN_PROGRESS,
+    ErrorCode.IDEMPOTENCY_KEY_REUSED,
+    ErrorCode.TRANSACTION_CONFLICT,
+    ErrorCode.SERVICE_UNAVAILABLE,
+    ...CUSTOMER_AUTH_ERRORS,
+  )
+  async payOccasionRequest(
+    @CurrentUser() user: AuthenticatedUser,
+    @IdempotencyKey() idempotencyKey: string,
+    @Param() params: IdParamDto,
+    @Body() body: PayOccasionDto,
+  ): Promise<OccasionWithPaymentResponseDto> {
+    const { occasion, payment, nextAction } = await this.pay.execute({
+      userId: user.userId,
+      requestId: params.id,
+      idempotencyKey,
+      part: body.part,
+      method: body.method,
+      channel: body.channel ?? 'app',
+      locale: body.locale ?? 'ar',
+    });
+    return {
+      occasion: toOccasionResponse(occasion),
+      payment: {
+        id: payment.id,
+        method: payment.method,
+        status: payment.status,
+        amountHalalas: payment.amount.halalas,
+        nextAction,
+        createdAt: payment.createdAt,
+      },
+    };
+  }
+
+  @Post(':id/balance-cod')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    operationId: 'customerChooseOccasionCodBalance',
+    summary: 'Pay the balance of an occasion request in cash',
+    description:
+      'Customer app, «ادفع الباقي كاش عند الاستلام»: from `deposit_paid`, the balance is collected in cash at delivery or pickup; the request becomes `scheduled` with `balanceMethod: cod`. Offered only while cash on delivery is on for occasions and the balance is within its cap (`paymentMethods` holds `cod`), else PAYMENT_METHOD_NOT_AVAILABLE. Another status: OCCASION_ACTION_NOT_ALLOWED. NOT_FOUND for another customer’s. Refused with FEATURE_DISABLED while the `occasions` flag is off.',
+  })
+  @ApiOkResponse({
+    type: OccasionResponseDto,
+    description: 'The request, `scheduled`, the balance `cod`.',
+  })
+  @ApiErrorResponses(
+    ErrorCode.FEATURE_DISABLED,
+    ErrorCode.VALIDATION_FAILED,
+    ErrorCode.NOT_FOUND,
+    ErrorCode.OCCASION_ACTION_NOT_ALLOWED,
+    ErrorCode.PAYMENT_METHOD_NOT_AVAILABLE,
+    ErrorCode.TRANSACTION_CONFLICT,
+    ...CUSTOMER_AUTH_ERRORS,
+  )
+  async chooseOccasionCodBalance(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param() params: IdParamDto,
+  ): Promise<OccasionResponseDto> {
+    return toOccasionResponse(
+      await this.codBalance.execute(user.userId, params.id),
     );
   }
 }

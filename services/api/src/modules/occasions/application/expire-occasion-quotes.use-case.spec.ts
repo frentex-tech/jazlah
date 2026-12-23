@@ -1,3 +1,4 @@
+import { Money } from '@common/money/money';
 import { adminOccasionTestKit } from './admin-occasion-test-kit.fake';
 import { ExpireOccasionQuotesUseCase } from './expire-occasion-quotes.use-case';
 
@@ -13,6 +14,8 @@ it('expires the quotes that ran out once, with one notification each, and leaves
     kit.notices,
     kit.transactions,
     kit.clock,
+    kit.orders,
+    kit.desk,
   );
   kit.clock.set(new Date('2027-01-06T09:00:00.000Z'));
   expect(await useCase.execute()).toBe(1);
@@ -24,5 +27,49 @@ it('expires the quotes that ran out once, with one notification each, and leaves
   expect(await statusOf(waiting.id)).toBe('needs_quote');
   expect(kit.notices.sent).toEqual([
     { kind: 'occasion_expired', requestId: due.id },
+  ]);
+});
+
+it('expires an accepted request whose order waits unpaid, cancelling the order, but waits on an attempt under 15 minutes old', async () => {
+  const kit = adminOccasionTestKit();
+  const opened = await kit.open(2);
+  kit.requests.requests = kit.requests.requests.map((r) =>
+    r.id === opened.id ? { ...r, status: 'accepted', orderId: 'order-1' } : r,
+  );
+  kit.orders.states.set('order-1', {
+    id: 'order-1',
+    number: 'JZ-270104-0001',
+    status: 'pending_payment',
+    payments: [
+      {
+        id: 'payment-1',
+        part: 'deposit',
+        status: 'initiated',
+        method: 'mada',
+        amount: Money.of(90_750),
+        createdAt: new Date('2027-01-06T08:50:00.000Z'),
+      },
+    ],
+    refunds: [],
+  });
+  const useCase = new ExpireOccasionQuotesUseCase(
+    kit.requests,
+    kit.notices,
+    kit.transactions,
+    kit.clock,
+    kit.orders,
+    kit.desk,
+  );
+  kit.clock.set(new Date('2027-01-06T09:04:00.000Z'));
+  expect(await useCase.execute()).toBe(0);
+  expect(kit.desk.unpaidCancels).toEqual([]);
+  kit.clock.set(new Date('2027-01-06T09:06:00.000Z'));
+  expect(await useCase.execute()).toBe(1);
+  expect(await useCase.execute()).toBe(0);
+  expect((await kit.requests.findForAdmin(opened.id))?.status).toBe('expired');
+  expect(kit.desk.unpaidCancels).toEqual(['order-1']);
+  expect(kit.orders.locks).toContain('order-1');
+  expect(kit.notices.sent).toEqual([
+    { kind: 'occasion_expired', requestId: opened.id },
   ]);
 });

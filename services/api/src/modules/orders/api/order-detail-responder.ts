@@ -30,7 +30,8 @@ export class OrderDetailResponder {
   ) {}
 
   async admin(found: Order): Promise<OrderResponseDto> {
-    const { order, payment } = await this.readPayment.execute(found);
+    const { order, payment, occasionCardPaid } =
+      await this.readPayment.execute(found);
     const { canCancel, refunds, refundable } = await this.cancellation.execute(
       order,
       'admin',
@@ -42,6 +43,7 @@ export class OrderDetailResponder {
         'admin',
         payment,
         await this.findCourier.execute(order.id),
+        occasionCardPaid,
       ),
       canCancel,
       timeline: timeline.map(toOrderTimelineResponse),
@@ -53,17 +55,20 @@ export class OrderDetailResponder {
 
   /** What the store sees: payment and courier, no refunds, timeline or freshness (QA8 K-2). */
   async vendor(found: Order): Promise<OrderResponseDto> {
-    const { order, payment } = await this.readPayment.execute(found);
+    const { order, payment, occasionCardPaid } =
+      await this.readPayment.execute(found);
     return toOrderResponse(
       order,
       'vendor',
       payment,
       await this.findCourier.execute(order.id),
+      occasionCardPaid,
     );
   }
 
   async customer(found: Order): Promise<OrderResponseDto> {
-    const { order, payment } = await this.readPayment.execute(found);
+    const { order, payment, occasionCardPaid } =
+      await this.readPayment.execute(found);
     const { canCancel, refunds } = await this.cancellation.execute(
       order,
       'customer',
@@ -74,6 +79,7 @@ export class OrderDetailResponder {
         'customer',
         payment,
         await this.findCourier.execute(order.id),
+        occasionCardPaid,
       ),
       freshness: await this.freshness.getForOrder(order.id),
       canCancel,

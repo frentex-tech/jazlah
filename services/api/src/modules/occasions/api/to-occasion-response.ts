@@ -5,9 +5,10 @@ import type { OccasionView } from '../application/occasion-view.type';
 import { countOccasionCarcasses } from '../domain/count-occasion-carcasses';
 import { formatOccasionNumber } from '../domain/format-occasion-number';
 import { allowedOccasionActions } from '../domain/occasion-request.state-machine';
+import { isOccasionOrderCancellable } from '../domain/is-occasion-order-cancellable';
 import { occasionPaymentParts } from '../domain/occasion-payment-parts';
-import { occasionPaymentState } from '../domain/occasion-payment-state';
 import { priceOccasion } from '../domain/price-occasion';
+import { refundOnCancel } from '../domain/refund-on-cancel';
 import { splitOccasionDeposit } from '../domain/split-occasion-deposit';
 import type { OccasionResponseDto } from './dto/occasion-response.dto';
 import { toOccasionCity } from './to-occasion-city';
@@ -18,11 +19,11 @@ import { toOccasionSummary } from './to-occasion-summary';
 
 /**
  * The customer's detail of a request (contract §5.3). The admin detail starts from it.
- * #121 has no order yet, so the money of #122 is what the request alone says: the payment
- * parts `locked`/`due` (`occasionPaymentParts`), what the order holds (`occasionPaymentState`:
- * nothing paid, refunded or due), `mada`/`card` while a first payment can be made, and 0 to
- * refund while the customer can cancel. `paidHalalas` is what the `paid` parts hold after
- * their refunds (0 in #121).
+ * The money is the order's (`view.order`, null before the first payment): the payment
+ * parts (`occasionPaymentParts`), the order's refunds, `mada`/`card` for the next payable
+ * part plus `cod` for a balance that may go to cash, and what a cancel would refund now
+ * (`refundOnCancel`; null when the customer can't cancel). `paidHalalas` is what the
+ * `paid` parts hold after their refunds.
  */
 export function toOccasionResponse(view: OccasionView): OccasionResponseDto {
   const { request, now } = view;
@@ -36,26 +37,29 @@ export function toOccasionResponse(view: OccasionView): OccasionResponseDto {
     request.quoted === null || request.depositPct === null
       ? null
       : splitOccasionDeposit(request.quoted, request.depositPct);
-  const allowedActions = allowedOccasionActions(request, 'customer', now);
-  const firstPayable =
+  const { order } = view;
+  const allowedActions = allowedOccasionActions(request, 'customer', now, {
+    orderCancellable: isOccasionOrderCancellable(order),
+    codBalance: view.codBalance,
+  });
+  const payable =
     allowedActions.includes('pay_deposit') ||
-    allowedActions.includes('pay_full');
-  const money = occasionPaymentState(request);
-  const payments = occasionPaymentParts(request, now).map((part) => ({
+    allowedActions.includes('pay_full') ||
+    allowedActions.includes('pay_balance');
+  const parts = occasionPaymentParts(request, order, now);
+  const payments = parts.map((part) => ({
     part: part.part,
     status: part.status,
     amountHalalas: part.amount.halalas,
-    refundedHalalas: money.partRefunded.halalas,
-    method: money.partMethod,
-    paidAt: money.partPaidAt?.toISOString() ?? null,
-    opensAt: money.partOpensAt?.toISOString() ?? null,
+    refundedHalalas: part.refunded.halalas,
+    method: part.method,
+    paidAt: part.paidAt?.toISOString() ?? null,
+    opensAt: part.opensAt?.toISOString() ?? null,
   }));
   const paid = Money.sum(
-    payments
+    parts
       .filter((part) => part.status === 'paid')
-      .map((part) =>
-        Money.of(part.amountHalalas).subtract(Money.of(part.refundedHalalas)),
-      ),
+      .map((part) => part.amount.subtract(part.refunded)),
   );
   return {
     id: request.id,
@@ -107,19 +111,32 @@ export function toOccasionResponse(view: OccasionView): OccasionResponseDto {
     depositPct: request.depositPct,
     depositHalalas: split?.deposit.halalas ?? null,
     balanceHalalas: split?.balance.halalas ?? null,
-    balanceOpensAt: money.balanceOpensAt?.toISOString() ?? null,
-    balanceDueAt: money.balanceDueAt?.toISOString() ?? null,
-    balanceMethod: money.balanceMethod,
+    balanceOpensAt: request.depositPaidAt?.toISOString() ?? null,
+    balanceDueAt: request.balanceDueAt?.toISOString() ?? null,
+    balanceMethod: request.balanceMethod,
     payments,
     paidHalalas: paid.halalas,
     balanceStatus:
       payments.find((part) => part.part === 'balance')?.status ?? null,
-    paymentMethods: firstPayable ? ['mada', 'card'] : [],
-    refunds: money.refunds,
-    refundOnCancelHalalas: allowedActions.includes('cancel') ? 0 : null,
+    paymentMethods: [
+      ...(payable ? (['mada', 'card'] as const) : []),
+      ...(allowedActions.includes('choose_cod_balance')
+        ? (['cod'] as const)
+        : []),
+    ],
+    refunds: (order?.refunds ?? []).map((refund) => ({
+      id: refund.id,
+      amountHalalas: refund.amount.halalas,
+      destination: refund.destination,
+      status: refund.status,
+      createdAt: refund.createdAt.toISOString(),
+    })),
+    refundOnCancelHalalas: allowedActions.includes('cancel')
+      ? refundOnCancel(order).halalas
+      : null,
     allowedActions,
     orderId: request.orderId,
-    orderNumber: money.orderNumber,
+    orderNumber: order?.number ?? null,
     cancelledBy: request.cancelledBy,
     cancelReason: request.cancelReason,
     timeline: request.events.map((event) => ({

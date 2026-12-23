@@ -102,7 +102,8 @@ export class AdminOccasionSummaryResponseDto {
 
   @ApiProperty({
     example: false,
-    description: 'Whether the balance is past due (#122; always false before).',
+    description:
+      'Whether the balance is past due: `deposit_paid`, marked overdue at `balanceDueAt`.',
   })
   balanceOverdue!: boolean;
 

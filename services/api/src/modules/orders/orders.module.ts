@@ -45,6 +45,8 @@ import { ReceivePaymentWebhookUseCase } from './application/receive-payment-webh
 import { RetryOrderPaymentUseCase } from './application/retry-order-payment.use-case';
 import { PaymentWebhooksController } from './api/controllers/payment-webhook.controller';
 import { FakePaymentPagesController } from './api/controllers/fake-payment-pages.controller';
+import { SetOrderCashPartUseCase } from './application/set-order-cash-part.use-case';
+import { ReadCardPaidUseCase } from './application/read-card-paid.use-case';
 import { ReadOrderPaymentUseCase } from './application/read-order-payment.use-case';
 import { ExpireOrderPageUseCase } from './application/expire-order-page.use-case';
 import { OrderDetailResponder } from './api/order-detail-responder';
@@ -110,6 +112,8 @@ import { ORDER_REPOSITORY } from './domain/ports/order.repository.port';
     ReconcileOrderPaymentUseCase,
     ReceivePaymentWebhookUseCase,
     ReadOrderPaymentUseCase,
+    ReadCardPaidUseCase,
+    SetOrderCashPartUseCase,
     ExpireOrderPageUseCase,
     OrderDetailResponder,
     RetryOrderPaymentUseCase,
@@ -125,6 +129,7 @@ import { ORDER_REPOSITORY } from './domain/ports/order.repository.port';
     { provide: CLOCK, useClass: SystemClock },
   ],
   exports: [
+    SetOrderCashPartUseCase,
     RescheduleOrderUseCase,
     ListRescheduleDaysUseCase,
     LockOrderUseCase,

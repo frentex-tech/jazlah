@@ -127,7 +127,7 @@ test('an admin confirms or rejects a cash-on-delivery order', async ({ page, con
     (current = order({ status: 'cancelled', allowedTransitions: [], cancelReason: c.body.note ?? null })),
   );
   // The answer is the full detail, timeline included (#780): the page shows it at once (QA8 K-2).
-  const accepted = { at: '2026-11-23T09:00:00.000Z', kind: 'status_changed' as const, labelAr: 'الحالة: مؤكد', labelEn: 'Status: confirmed', amountHalalas: null, actorName: 'سارة' };
+  const accepted = { at: '2026-11-23T09:00:00.000Z', kind: 'status_changed' as const, labelAr: 'الحالة: مؤكد', labelEn: 'Status: confirmed', amountHalalas: null, actorName: 'سارة', occasionPart: null };
   // The answer is the full detail, as the next read would be (QA9 L-4: proven below without the re-read).
   api.on('post', '/v1/admin/orders/{id}/accept', 200, () => {
     current = order({ status: 'confirmed', allowedTransitions: ['preparing', 'cancelled'], timeline: [accepted] });
@@ -244,7 +244,7 @@ test('an admin reschedules a ready delivery: the days from reschedule-days, a fu
   api.on('post', '/v1/admin/orders/{id}/reschedule', 200, ({ body }) => {
     const date = (body as { date: string }).date;
     // The API's reschedule line names the new day (QA U-4): the page shows it as given.
-    const moved = { at: '2026-11-23T09:00:00.000Z', kind: 'delivery_rescheduled' as const, labelAr: `إعادة جدولة التوصيل إلى ${date}`, labelEn: `Delivery rescheduled to ${date}`, amountHalalas: null, actorName: 'سارة' };
+    const moved = { at: '2026-11-23T09:00:00.000Z', kind: 'delivery_rescheduled' as const, labelAr: `إعادة جدولة التوصيل إلى ${date}`, labelEn: `Delivery rescheduled to ${date}`, amountHalalas: null, actorName: 'سارة', occasionPart: null };
     current = order({ ...current, fulfilmentDate: date, timeline: [moved] });
     return { id: '7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b', orderId: ORDER_ID, orderNumber: current.number, deliveryDate: current.fulfilmentDate, window: current.window, vendorId: VENDOR_ID, provider: 'manual', externalId: null, status: 'created' as const, active: true, courierName: null, courierPhone: null, trackingUrl: null, codAmountHalalas: 0, attempts: 1, createdAt: '2026-11-23T07:00:00.000Z', history: [] };
   });
@@ -343,15 +343,15 @@ test('the internal note: PATCH UpdateOrderInternalNoteDto, then cleared; the ful
   let current = order({
     status: 'confirmed', allowedTransitions: ['preparing'],
     timeline: [
-      { at: '2026-11-23T07:00:00.000Z', kind: 'status_changed', labelAr: 'الحالة: جديد', labelEn: 'Status: new', amountHalalas: null, actorName: null },
-      { at: '2026-11-23T08:00:00.000Z', kind: 'refund_created', labelAr: 'استرداد إلى المحفظة (تم)', labelEn: 'Refund to the wallet (succeeded)', amountHalalas: 3400, actorName: 'سارة' },
+      { at: '2026-11-23T07:00:00.000Z', kind: 'status_changed', labelAr: 'الحالة: جديد', labelEn: 'Status: new', amountHalalas: null, actorName: null, occasionPart: null },
+      { at: '2026-11-23T08:00:00.000Z', kind: 'refund_created', labelAr: 'استرداد إلى المحفظة (تم)', labelEn: 'Refund to the wallet (succeeded)', amountHalalas: 3400, actorName: 'سارة', occasionPart: null },
     ],
   });
   api.on('get', '/v1/admin/orders', 200, page1(summary()));
   api.on('get', '/v1/admin/orders/{id}', 200, () => current);
   // As the API since #780: the answer is the full detail. Its extra line is only in the answer, so it shows the
   // page took the answer as is, with no re-read putting the old timeline back (QA8 K-2).
-  const noted = { at: '2026-11-23T09:00:00.000Z', kind: 'status_changed' as const, labelAr: 'الحالة: مؤكد', labelEn: 'Status: confirmed', amountHalalas: null, actorName: 'سارة' };
+  const noted = { at: '2026-11-23T09:00:00.000Z', kind: 'status_changed' as const, labelAr: 'الحالة: مؤكد', labelEn: 'Status: confirmed', amountHalalas: null, actorName: 'سارة', occasionPart: null };
   api.on('patch', '/v1/admin/orders/{id}/internal-note', 200, (c) => {
     current = order({ ...current, internalNote: c.body.note || null });
     return { ...current, timeline: [...current.timeline, noted] };

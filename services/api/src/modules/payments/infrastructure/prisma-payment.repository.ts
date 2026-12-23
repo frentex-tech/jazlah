@@ -6,6 +6,7 @@ import { DbContext } from '@infra/database/db-context';
 import { mapPrismaError } from '@infra/database/map-prisma-error';
 import type { PaymentAttempt } from '../domain/payment-attempt.type';
 import type { PaymentEventRecord } from '../domain/payment-event-record.type';
+import type { PaymentOccasionPart } from '../domain/payment-occasion-part.type';
 import type { PaymentOrderEvent } from '../domain/payment-order-event.type';
 import { canMovePayment } from '../domain/payment-status-transition';
 import type { PaymentRepository } from '../domain/ports/payment-repository.port';
@@ -80,6 +81,13 @@ export class PrismaPaymentRepository implements PaymentRepository {
   }
 
   async orderEvents(orderId: string): Promise<PaymentOrderEvent[]> {
+    const partOf = (row: {
+      id: string;
+      occasionPart: PaymentOccasionPart | null;
+    }) => ({
+      paymentId: row.id,
+      ...(row.occasionPart === null ? {} : { occasionPart: row.occasionPart }),
+    });
     const rows = await this.query(() =>
       this.db.client.payment.findMany({
         where: { orderId },
@@ -104,6 +112,7 @@ export class PrismaPaymentRepository implements PaymentRepository {
         at: entry.createdAt,
         amount: Money.of(Number(entry.amountHalalas)),
         method: row.method,
+        ...partOf(row),
       })),
       ...(row.status === 'failed'
         ? [
@@ -112,6 +121,7 @@ export class PrismaPaymentRepository implements PaymentRepository {
               at: row.updatedAt,
               amount: Money.of(Number(row.amountHalalas)),
               method: row.method,
+              ...partOf(row),
             },
           ]
         : []),

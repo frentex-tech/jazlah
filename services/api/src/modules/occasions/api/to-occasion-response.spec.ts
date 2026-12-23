@@ -10,6 +10,8 @@ describe('toOccasionResponse', () => {
       request,
       pickupPoint: null,
       actorNames: new Map([['user-1', 'أبو خالد']]),
+      order: null,
+      codBalance: false,
       now: kit.clock.now(),
     });
     expect(body).toMatchObject({
@@ -61,7 +63,13 @@ describe('toOccasionResponse', () => {
     const kit = occasionTestKit();
     const accepted = await kit.seed({ status: 'accepted' });
     const now = kit.clock.now();
-    const view = { pickupPoint: null, actorNames: new Map(), now };
+    const view = {
+      pickupPoint: null,
+      actorNames: new Map(),
+      order: null,
+      codBalance: false,
+      now,
+    };
     const body = toOccasionResponse({ ...view, request: accepted });
     expect(body.paymentMethods).toEqual(['mada', 'card']);
     expect(body.payments[0]?.status).toBe('due');
@@ -69,6 +77,69 @@ describe('toOccasionResponse', () => {
     expect(
       toOccasionResponse({ ...view, request: cancelled }).refundOnCancelHalalas,
     ).toBeNull();
+  });
+
+  it('writes Ex A after its deposit from the order: paid, balance due, cancel refunds what was paid', async () => {
+    const kit = occasionTestKit();
+    const depositAt = new Date('2027-01-04T09:05:00.000Z');
+    const request = await kit.seed({
+      status: 'deposit_paid',
+      orderId: 'order-1',
+      depositPaidAt: depositAt,
+      balanceDueAt: new Date('2027-01-12T21:00:00.000Z'),
+      events: [
+        ...(await kit.seed()).events,
+        {
+          id: 'event-9',
+          kind: 'deposit_paid',
+          actorType: 'system',
+          actorId: null,
+          note: null,
+          createdAt: depositAt,
+        },
+      ],
+    });
+    const order = {
+      id: 'order-1',
+      number: 'JZ-270104-0001',
+      status: 'new',
+      payments: [
+        {
+          id: 'payment-1',
+          part: 'deposit' as const,
+          status: 'captured' as const,
+          method: 'mada' as const,
+          amount: Money.of(90_750),
+          createdAt: kit.clock.now(),
+        },
+      ],
+      refunds: [],
+    };
+    const body = toOccasionResponse({
+      request,
+      pickupPoint: null,
+      actorNames: new Map(),
+      order,
+      codBalance: true,
+      now: kit.clock.now(),
+    });
+    expect(body).toMatchObject({
+      orderNumber: 'JZ-270104-0001',
+      paidHalalas: 90_750,
+      balanceStatus: 'due',
+      balanceDueAt: '2027-01-12T21:00:00.000Z',
+      paymentMethods: ['mada', 'card', 'cod'],
+      refundOnCancelHalalas: 90_750,
+    });
+    expect(body.allowedActions).toEqual([
+      'pay_balance',
+      'choose_cod_balance',
+      'cancel',
+    ]);
+    expect(body.payments.map((p) => [p.part, p.status])).toEqual([
+      ['deposit', 'paid'],
+      ['balance', 'due'],
+    ]);
   });
 
   it('shows a cook dish with its extra per animal, and no city or balance before a quote for pickup', async () => {
@@ -96,6 +167,8 @@ describe('toOccasionResponse', () => {
       request,
       pickupPoint: null,
       actorNames: new Map(),
+      order: null,
+      codBalance: false,
       now: kit.clock.now(),
     });
     expect(body.lines[0]).toMatchObject({

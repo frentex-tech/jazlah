@@ -24,6 +24,9 @@ function setUp() {
     kit.pickupPoints,
     kit.names,
     kit.clock,
+    kit.orders,
+    kit.desk,
+    kit.operations,
   );
   const command = (
     requestId: string,
@@ -66,17 +69,48 @@ describe('CancelMyOccasionUseCase', () => {
     ).toHaveLength(1);
   });
 
-  it('refuses a request with an order (#122) and one already cancelled', async () => {
-    const { useCase, seed, command } = setUp();
-    const paid = await seed({ status: 'deposit_paid', orderId: 'order-1' });
-    await expect(useCase.execute(command(paid.id))).rejects.toMatchObject({
-      code: 'OCCASION_ACTION_NOT_ALLOWED',
-      details: { status: 'deposit_paid', action: 'cancel' },
+  it('cancels a paid request with its order, locking the order first, refunding as asked', async () => {
+    const { useCase, seed, command, requests, orders, desk } = setUp();
+    orders.states.set('order-1', {
+      id: 'order-1',
+      number: 'JZ-270104-0001',
+      status: 'new',
+      payments: [],
+      refunds: [],
     });
-    const accepted = await seed({ status: 'accepted', orderId: 'order-2' });
-    await expect(
-      useCase.execute({ ...command(accepted.id), idempotencyKey: 'key-2' }),
-    ).rejects.toMatchObject({ code: 'OCCASION_ACTION_NOT_ALLOWED' });
+    const paid = await seed({ status: 'deposit_paid', orderId: 'order-1' });
+    const view = await useCase.execute({
+      ...command(paid.id),
+      refundTo: 'wallet',
+    });
+    expect(view.request.status).toBe('cancelled');
+    expect(orders.locks).toEqual(['order-1']);
+    expect(requests.locks).toEqual([paid.id]);
+    expect(desk.cancels).toEqual([
+      {
+        orderId: 'order-1',
+        userId: OCCASION_KIT.userId,
+        note: 'تغيّر الموعد',
+        refundTo: 'wallet',
+        idempotencyKey: 'key-1',
+      },
+    ]);
+  });
+
+  it('refuses CANCEL_NOT_ALLOWED once the order is being prepared, and a cancelled request', async () => {
+    const { useCase, seed, command, orders, desk } = setUp();
+    orders.states.set('order-1', {
+      id: 'order-1',
+      number: 'JZ-270104-0001',
+      status: 'preparing',
+      payments: [],
+      refunds: [],
+    });
+    const preparing = await seed({ status: 'scheduled', orderId: 'order-1' });
+    await expect(useCase.execute(command(preparing.id))).rejects.toMatchObject({
+      code: 'CANCEL_NOT_ALLOWED',
+    });
+    expect(desk.cancels).toEqual([]);
     const done = await seed({ status: 'cancelled' });
     await expect(
       useCase.execute({ ...command(done.id), idempotencyKey: 'key-3' }),

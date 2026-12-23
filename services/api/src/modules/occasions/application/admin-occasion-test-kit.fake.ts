@@ -4,9 +4,12 @@ import { InMemoryAuditLog } from '@infra/audit/in-memory-audit-log.fake';
 import { DEFAULT_OCCASION_SETTINGS } from '../domain/default-occasion-settings.constants';
 import { FixedOccasionActorNames } from '../domain/fakes/fixed-occasion-actor-names.fake';
 import { FixedOccasionCustomers } from '../domain/fakes/fixed-occasion-customers.fake';
+import { FixedOccasionOperations } from '../domain/fakes/fixed-occasion-operations.fake';
+import { InMemoryOccasionOrders } from '../domain/fakes/in-memory-occasion-orders.fake';
 import { FixedOccasionPickupPoints } from '../domain/fakes/fixed-occasion-pickup-points.fake';
 import { InMemoryOccasionRequests } from '../domain/fakes/in-memory-occasion-requests.fake';
 import { InMemoryOccasionSettings } from '../domain/fakes/in-memory-occasion-settings.fake';
+import { RecordedOccasionOrderDesk } from '../domain/fakes/recorded-occasion-order-desk.fake';
 import { RecordedOccasionNotices } from '../domain/fakes/recorded-occasion-notices.fake';
 import type { NewOccasionRequestLine } from '../domain/new-occasion-request-line.type';
 import type { OccasionRequest } from '../domain/occasion-request.type';
@@ -25,6 +28,7 @@ export function adminOccasionTestKit() {
   const clock = new FixedClock(ADMIN_KIT_NOW);
   const requests = new InMemoryOccasionRequests();
   const settings = new InMemoryOccasionSettings();
+  const orders = new InMemoryOccasionOrders();
   const line = (quantity: number): NewOccasionRequestLine => ({
     productId: 'product-1',
     sizeId: 'size-1',
@@ -90,6 +94,9 @@ export function adminOccasionTestKit() {
       'admin-1': 'سارة',
     }),
     pickupPoints: new FixedOccasionPickupPoints(),
+    orders,
+    desk: new RecordedOccasionOrderDesk(orders),
+    operations: new FixedOccasionOperations(),
     transactions: { run: <T>(work: () => Promise<T>) => work() },
   };
 }

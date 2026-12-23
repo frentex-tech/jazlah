@@ -52,6 +52,9 @@ export interface OrderRepository {
   /** Sets the admin team's internal note (null clears it). Call after `lockForWrite`, in its transaction. */
   setInternalNote(id: string, note: string | null): Promise<Order>;
 
+  /** Sets the cash part of a card-paid order (`codPart`, `SetOrderCashPartUseCase`); under the order's lock. */
+  setCodPart(id: string, amount: Money): Promise<Order>;
+
   /** Sets `refundPending` (`SyncRefundPendingUseCase`); under the order's lock. */
   setRefundPending(id: string, amount: Money): Promise<void>;
 

@@ -18,6 +18,7 @@ OrderTimelineEntryResponseDto _$OrderTimelineEntryResponseDtoFromJson(
       'labelEn',
       'amountHalalas',
       'actorName',
+      'occasionPart',
     ],
   );
   final val = OrderTimelineEntryResponseDto(
@@ -37,6 +38,14 @@ OrderTimelineEntryResponseDto _$OrderTimelineEntryResponseDtoFromJson(
       (v) => (v as num?)?.toInt(),
     ),
     actorName: $checkedConvert('actorName', (v) => v as String?),
+    occasionPart: $checkedConvert(
+      'occasionPart',
+      (v) => $enumDecodeNullable(
+        _$PaymentOccasionPartEnumMap,
+        v,
+        unknownValue: PaymentOccasionPart.unknownDefaultOpenApi,
+      ),
+    ),
   );
   return val;
 });
@@ -50,6 +59,7 @@ Map<String, dynamic> _$OrderTimelineEntryResponseDtoToJson(
   'labelEn': instance.labelEn,
   'amountHalalas': instance.amountHalalas,
   'actorName': instance.actorName,
+  'occasionPart': _$PaymentOccasionPartEnumMap[instance.occasionPart],
 };
 
 const _$OrderTimelineKindEnumMap = {
@@ -65,4 +75,11 @@ const _$OrderTimelineKindEnumMap = {
   OrderTimelineKind.complaintResolved: 'complaint_resolved',
   OrderTimelineKind.complaintRejected: 'complaint_rejected',
   OrderTimelineKind.unknownDefaultOpenApi: 'unknown_default_open_api',
+};
+
+const _$PaymentOccasionPartEnumMap = {
+  PaymentOccasionPart.deposit: 'deposit',
+  PaymentOccasionPart.balance: 'balance',
+  PaymentOccasionPart.full: 'full',
+  PaymentOccasionPart.unknownDefaultOpenApi: 'unknown_default_open_api',
 };

@@ -9,9 +9,11 @@ import { KEYSET_ORDER } from '@infra/database/keyset-order.constants';
 import { mapPrismaError } from '@infra/database/map-prisma-error';
 import type { NewOccasionRequest } from '../domain/new-occasion-request.type';
 import type { NewOccasionRequestEvent } from '../domain/new-occasion-request-event.type';
+import type { OccasionBalanceDue } from '../domain/occasion-balance-due.type';
 import { occasionAdminRank } from '../domain/occasion-admin-rank';
 import type { OccasionAdminListFilter } from '../domain/occasion-admin-list-filter.type';
 import type { OccasionRequest } from '../domain/occasion-request.type';
+import { OCCASION_REMINDER_STATUSES } from '../domain/occasion-reminder-statuses.constants';
 import { OCCASION_REQUEST_STATUSES } from '../domain/occasion-request-statuses.constants';
 import type { OccasionStatusCounts } from '../domain/occasion-status-counts.type';
 import type { OccasionRequestRepository } from '../domain/ports/occasion-request.repository.port';
@@ -25,6 +27,28 @@ const dueForExpiry = (now: Date): Prisma.OccasionRequestWhereInput => ({
   orderId: null,
   quoteExpiresAt: { lte: now },
 });
+
+/** A `deposit_paid` balance not set to cash, due by `until` and not marked overdue (the balance-due job). */
+const balanceDueBy = (until: Date): Prisma.OccasionRequestWhereInput => ({
+  status: 'deposit_paid',
+  // `not: 'cod'` would also drop the nulls (SQL `<>`), so name both allowed values.
+  OR: [{ balanceMethod: null }, { balanceMethod: 'online' }],
+  balanceOverdueAt: null,
+  balanceDueAt: { lte: until },
+});
+
+/** An `accepted` request whose order waits and whose quote ran out (the expiry job). */
+const orderDueForExpiry = (now: Date): Prisma.OccasionRequestWhereInput => ({
+  status: 'accepted',
+  orderId: { not: null },
+  quoteExpiresAt: { lte: now },
+});
+
+/** A balance still due and marked overdue (the admin alert). */
+const BALANCE_OVERDUE: Prisma.OccasionRequestWhereInput = {
+  status: 'deposit_paid',
+  balanceOverdueAt: { not: null },
+};
 
 /** `OccasionRequestRepository` on `occasion_requests`, `occasion_request_lines` and `occasion_request_events`. */
 @Injectable()
@@ -107,6 +131,9 @@ export class PrismaOccasionRequestRepository implements OccasionRequestRepositor
           status: request.status,
           ...quoteColumns(request),
           orderId: request.orderId,
+          balanceMethod: request.balanceMethod,
+          balanceDueAt: request.balanceDueAt,
+          depositPaidAt: request.depositPaidAt,
           events: { create: events.map(toEventData) },
         },
       }),
@@ -224,6 +251,120 @@ export class PrismaOccasionRequestRepository implements OccasionRequestRepositor
     return this.findOne({ id });
   }
 
+  async listBalanceDue(until: Date): Promise<readonly OccasionBalanceDue[]> {
+    const rows = await this.query(() =>
+      this.db.client.occasionRequest.findMany({
+        where: balanceDueBy(until),
+        orderBy: [{ balanceDueAt: 'asc' }, { id: 'asc' }],
+        select: { id: true, balanceDueAt: true },
+      }),
+    );
+    return rows.flatMap(({ id, balanceDueAt }) =>
+      balanceDueAt === null ? [] : [{ id, balanceDueAt }],
+    );
+  }
+
+  async markBalanceOverdueIfDue(
+    id: string,
+    now: Date,
+  ): Promise<OccasionRequest | null> {
+    const { count } = await this.query(() =>
+      this.db.client.occasionRequest.updateMany({
+        where: { id, ...balanceDueBy(now) },
+        data: { balanceOverdueAt: now },
+      }),
+    );
+    if (count === 0) return null;
+    await this.query(() =>
+      this.db.client.occasionRequestEvent.create({
+        data: {
+          requestId: id,
+          ...toEventData({
+            kind: 'balance_overdue',
+            actorType: 'system',
+            actorId: null,
+            note: null,
+            at: now,
+          }),
+        },
+      }),
+    );
+    return this.findOne({ id });
+  }
+
+  async listForReminder(eventDate: string): Promise<readonly string[]> {
+    const rows = await this.query(() =>
+      this.db.client.occasionRequest.findMany({
+        where: {
+          status: { in: [...OCCASION_REMINDER_STATUSES] },
+          eventDate: OccasionMapper.fromCalendarDate(eventDate),
+        },
+        orderBy: { id: 'asc' },
+        select: { id: true },
+      }),
+    );
+    return rows.map(({ id }) => id);
+  }
+
+  async lockForOrder(orderId: string): Promise<OccasionRequest | null> {
+    await this.query(
+      () => this.db.client.$queryRaw`
+        SELECT "id" FROM "occasion_requests" WHERE "order_id" = ${orderId}::uuid FOR UPDATE`,
+    );
+    return this.findOne({ orderId });
+  }
+
+  async listOrdersDueForExpiry(
+    now: Date,
+    limit: number,
+  ): Promise<readonly Readonly<{ requestId: string; orderId: string }>[]> {
+    const rows = await this.query(() =>
+      this.db.client.occasionRequest.findMany({
+        where: orderDueForExpiry(now),
+        orderBy: [{ quoteExpiresAt: 'asc' }, { id: 'asc' }],
+        take: limit,
+        select: { id: true, orderId: true },
+      }),
+    );
+    return rows.flatMap(({ id, orderId }) =>
+      orderId === null ? [] : [{ requestId: id, orderId }],
+    );
+  }
+
+  async expireWithOrderIfDue(
+    id: string,
+    now: Date,
+  ): Promise<OccasionRequest | null> {
+    const { count } = await this.query(() =>
+      this.db.client.occasionRequest.updateMany({
+        where: { id, ...orderDueForExpiry(now) },
+        data: { status: 'expired' },
+      }),
+    );
+    if (count === 0) return null;
+    await this.query(() =>
+      this.db.client.occasionRequestEvent.create({
+        data: {
+          requestId: id,
+          ...toEventData({
+            kind: 'expired',
+            actorType: 'system',
+            actorId: null,
+            note: null,
+            at: now,
+          }),
+        },
+      }),
+    );
+    return this.findOne({ id });
+  }
+
+  countBalanceOverdue(): Promise<number> {
+    return this.query(() =>
+      this.db.client.occasionRequest.count({ where: BALANCE_OVERDUE }),
+    );
+  }
+
   private async findOne(
     where: Prisma.OccasionRequestWhereInput,
   ): Promise<OccasionRequest | null> {
@@ -314,6 +455,7 @@ function toAdminWhere(
 ): Prisma.OccasionRequestWhereInput {
   const all: Prisma.OccasionRequestWhereInput[] = [];
   if (filter.status !== undefined) all.push({ status: filter.status });
+  if (filter.balanceOverdue === true) all.push(BALANCE_OVERDUE);
   if (filter.eventFrom !== undefined) {
     all.push({
       eventDate: { gte: OccasionMapper.fromCalendarDate(filter.eventFrom) },

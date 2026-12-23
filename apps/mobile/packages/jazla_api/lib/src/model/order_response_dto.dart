@@ -76,6 +76,14 @@ class OrderResponseDto {
 
     required  this.deliveryFeeHalalas,
 
+    required  this.serviceFeeHalalas,
+
+    required  this.occasionRequestId,
+
+    required  this.paidHalalas,
+
+    required  this.cashToCollectHalalas,
+
     required  this.vatHalalas,
 
     required  this.couponCode,
@@ -386,6 +394,58 @@ class OrderResponseDto {
 
 
 
+      /// An occasion quote’s services (slaughter, cutting, packing), in halalas, inside totalHalalas; 0 for every other order. total = subtotal - discount - pointsDiscount + deliveryFee + serviceFee.
+  @JsonKey(
+    
+    name: r'serviceFeeHalalas',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final int serviceFeeHalalas;
+
+
+
+      /// The occasion request the order was made for (GET …/occasions/{id}); null for every other order.
+  @JsonKey(
+    
+    name: r'occasionRequestId',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final String? occasionRequestId;
+
+
+
+      /// What was paid so far, in halalas: the wallet part, the card part and the cash collected (payment.walletPaidHalalas + payment.cardOrCashPaidHalalas). An occasion order with only its deposit captured shows the deposit.
+  @JsonKey(
+    
+    name: r'paidHalalas',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final int paidHalalas;
+
+
+
+      /// The cash to collect at delivery or pickup, in halalas: a COD order its total less the wallet part held; an occasion order with its balance in cash, that balance; 0 for every other order.
+  @JsonKey(
+    
+    name: r'cashToCollectHalalas',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final int cashToCollectHalalas;
+
+
+
       /// The VAT inside totalHalalas: round half up of total × 15 / 115.
   @JsonKey(
     
@@ -619,6 +679,10 @@ class OrderResponseDto {
       other.discountHalalas == discountHalalas &&
       other.pointsDiscountHalalas == pointsDiscountHalalas &&
       other.deliveryFeeHalalas == deliveryFeeHalalas &&
+      other.serviceFeeHalalas == serviceFeeHalalas &&
+      other.occasionRequestId == occasionRequestId &&
+      other.paidHalalas == paidHalalas &&
+      other.cashToCollectHalalas == cashToCollectHalalas &&
       other.vatHalalas == vatHalalas &&
       other.couponCode == couponCode &&
       other.notes == notes &&
@@ -659,6 +723,10 @@ class OrderResponseDto {
         discountHalalas.hashCode +
         pointsDiscountHalalas.hashCode +
         deliveryFeeHalalas.hashCode +
+        serviceFeeHalalas.hashCode +
+        (occasionRequestId == null ? 0 : occasionRequestId.hashCode) +
+        paidHalalas.hashCode +
+        cashToCollectHalalas.hashCode +
         vatHalalas.hashCode +
         (couponCode == null ? 0 : couponCode.hashCode) +
         (notes == null ? 0 : notes.hashCode) +

@@ -5,6 +5,7 @@
 // ignore_for_file: unused_element
 import 'package:jazla_api/src/model/payment_status.dart';
 import 'package:jazla_api/src/model/payment_next_action_response_dto.dart';
+import 'package:jazla_api/src/model/payment_occasion_part.dart';
 import 'package:jazla_api/src/model/payment_method.dart';
 import 'package:json_annotation/json_annotation.dart';
 
@@ -32,6 +33,8 @@ class PaymentResponseDto {
     required  this.nextAction,
 
     required  this.createdAt,
+
+     this.occasionPart,
   });
 
       /// The payment (UUID).
@@ -114,6 +117,20 @@ class PaymentResponseDto {
 
 
 
+      /// The part of an occasion request it pays (`deposit`, `balance`, or `full`); null for every other payment.
+  @JsonKey(
+    
+    name: r'occasionPart',
+    required: false,
+    includeIfNull: false,
+  unknownEnumValue: PaymentOccasionPart.unknownDefaultOpenApi,
+  )
+
+
+  final PaymentOccasionPart? occasionPart;
+
+
+
 
 
     @override
@@ -123,7 +140,8 @@ class PaymentResponseDto {
       other.status == status &&
       other.amountHalalas == amountHalalas &&
       other.nextAction == nextAction &&
-      other.createdAt == createdAt;
+      other.createdAt == createdAt &&
+      other.occasionPart == occasionPart;
 
     @override
     int get hashCode =>
@@ -132,7 +150,8 @@ class PaymentResponseDto {
         status.hashCode +
         amountHalalas.hashCode +
         (nextAction == null ? 0 : nextAction.hashCode) +
-        createdAt.hashCode;
+        createdAt.hashCode +
+        (occasionPart == null ? 0 : occasionPart.hashCode);
 
   factory PaymentResponseDto.fromJson(Map<String, dynamic> json) => _$PaymentResponseDtoFromJson(json);
 

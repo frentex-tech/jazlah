@@ -1,19 +1,29 @@
 import { randomUUID } from 'node:crypto';
 import type { INestApplication } from '@nestjs/common';
+import { getQueueToken } from '@nestjs/bullmq';
+import type { Queue } from 'bullmq';
 import request from 'supertest';
 import type { App } from 'supertest/types';
 import { CLOCK } from '@common/time/clock.port';
+import { paymentsConfig } from '@config/payments.config';
 import { RiyadhCalendar } from '@common/time/riyadh-calendar';
 import { PrismaService } from '@infra/database/prisma.service';
+import { QUEUE_NAMES } from '@infra/queue/queue-names.constants';
+import {
+  FAKE_PAYMENT_SESSIONS,
+  FakePaymentProvider,
+} from '@integrations/payments/testing';
 import { SMS_PORTS } from '@integrations/sms';
 import { FakeSmsProvider } from '@integrations/sms/testing';
 import { STORAGE_PORT } from '@integrations/storage';
 import { FakeStorageProvider } from '@integrations/storage/testing';
 import { ExpireOccasionQuotesUseCase } from '@modules/occasions/application/expire-occasion-quotes.use-case';
+import { OccasionOrderEventsProcessor } from '@modules/occasions/occasion-order-events.processor';
 import { CreatePlatformVendorUseCase } from '@modules/vendors';
 import { CatalogJourney, type CatalogOptions } from './support/catalog-journey';
 import { createHttpApp } from './support/create-http-app';
 import { TestClock } from './support/test-clock';
+import { waitForWorkerEvent } from './support/wait-for-worker-event';
 import { VendorJourney, type TestUser } from './support/vendor-journey';
 
 type Detail = {
@@ -106,6 +116,12 @@ describe('Occasions (e2e)', () => {
   let fullDay: string;
   let closedDay: string;
   let eventDay: string;
+  /** The day the payment tests book carcasses on, restored after the suite. */
+  let payDay: string;
+  let savedPayDayBooking: { date: Date; carcasses: number } | null = null;
+  let productC: string;
+  let sizeC: string;
+  const fake = new FakePaymentProvider();
   let savedOperations: Awaited<
     ReturnType<PrismaService['operationsSettings']['findUniqueOrThrow']>
   >;
@@ -299,7 +315,18 @@ describe('Occasions (e2e)', () => {
         { provide: CLOCK, useValue: clock },
         { provide: SMS_PORTS, useValue: [sms] },
         { provide: STORAGE_PORT, useValue: storage },
+        { provide: FAKE_PAYMENT_SESSIONS, useValue: fake },
+        {
+          provide: paymentsConfig.KEY,
+          useValue: {
+            activeProvider: 'fake',
+            deploymentEnv: 'development',
+            publicBaseUrl: 'http://localhost',
+            webBaseUrl: 'https://shop.example',
+          },
+        },
       ],
+      workers: [OccasionOrderEventsProcessor],
     });
     prisma = app.get(PrismaService);
     // No Riyadh midnight while the suite runs, so its days stay the same.
@@ -337,6 +364,20 @@ describe('Occasions (e2e)', () => {
       ],
       packagings: [],
     }));
+    ({ productId: productC, sizeId: sizeC } = await platformProduct({
+      name: { ar: 'ماعز', en: 'Goat' },
+      sizes: [
+        {
+          approxWeightGrams: 12_000,
+          priceHalalas: 91_000,
+          tag: { ar: 'وسط', en: 'Medium' },
+        },
+      ],
+      cuttings: [
+        { cuttingStyleId: options.cuttingStyleId, extraPriceHalalas: 5_000 },
+      ],
+      packagings: [],
+    }));
     const zone = await http()
       .post('/v1/admin/coverage-zones')
       .set('Authorization', as(admin))
@@ -359,6 +400,7 @@ describe('Occasions (e2e)', () => {
     fullDay = RiyadhCalendar.addDays(earliest, 1);
     closedDay = RiyadhCalendar.addDays(earliest, 2);
     eventDay = RiyadhCalendar.addDays(earliest, 4);
+    payDay = RiyadhCalendar.addDays(earliest, 5);
     const cutoffs = savedOperations.cutoffs as Record<string, unknown>;
     await prisma.operationsSettings.update({
       where: { singleton: true },
@@ -366,6 +408,11 @@ describe('Occasions (e2e)', () => {
         deliveryFeeHalalas: 2_500,
         bookingHorizonDays: HORIZON_DAYS,
         isPaused: false,
+        codEnabled: true,
+        codMaxOrderHalalas: null,
+        codAllowedOrderTypes: [
+          ...new Set([...savedOperations.codAllowedOrderTypes, 'occasion']),
+        ],
         cutoffs: { ...cutoffs, occasion: { time: null, leadDays: LEAD_DAYS } },
         closedDays: [
           {
@@ -381,6 +428,9 @@ describe('Occasions (e2e)', () => {
     const day = new Date(`${fullDay}T00:00:00.000Z`);
     savedBooking = await prisma.occasionDayBooking.findUnique({
       where: { date: day },
+    });
+    savedPayDayBooking = await prisma.occasionDayBooking.findUnique({
+      where: { date: new Date(`${payDay}T00:00:00.000Z`) },
     });
     await prisma.occasionDayBooking.upsert({
       where: { date: day },
@@ -441,9 +491,60 @@ describe('Occasions (e2e)', () => {
           OR: userIds.map((id) => ({ key: { startsWith: `${id}:` } })),
         },
       });
+      const orderIds = (
+        await prisma.order.findMany({
+          where: { occasionRequestId: { in: requestIds } },
+          select: { id: true },
+        })
+      ).map(({ id }) => id);
+      await prisma.idempotencyKey.deleteMany({
+        where: {
+          OR: [
+            {
+              operation: 'occasion-pay',
+              OR: userIds.map((id) => ({ key: { startsWith: `${id}:` } })),
+            },
+            ...orderIds.map((id) => ({ key: { contains: id } })),
+          ],
+        },
+      });
+      // The request and its order point at each other; unlink before deleting.
+      await prisma.occasionRequest.updateMany({
+        where: { id: { in: requestIds } },
+        data: { orderId: null },
+      });
+      await prisma.order.updateMany({
+        where: { id: { in: orderIds } },
+        data: { occasionRequestId: null },
+      });
       await prisma.occasionRequest.deleteMany({
         where: { id: { in: requestIds } },
       });
+      const payment = { orderId: { in: orderIds } };
+      // The payment, wallet and vendor ledgers are insert-only in the application; a test removes its own rows.
+      await prisma.paymentLedgerEntry.deleteMany({ where: { payment } });
+      await prisma.orderRefund.deleteMany({ where: payment });
+      await prisma.refund.deleteMany({ where: { payment } });
+      await prisma.paymentEvent.deleteMany({ where: { payment } });
+      await prisma.auditLog.deleteMany({
+        where: { entityId: { in: orderIds } },
+      });
+      await prisma.payment.deleteMany({ where: payment });
+      await prisma.walletTransaction.deleteMany({
+        where: { wallet: { userId: { in: userIds } } },
+      });
+      await prisma.wallet.deleteMany({ where: { userId: { in: userIds } } });
+      await prisma.vendorLedgerEntry.deleteMany({ where: payment });
+      await prisma.shipment.deleteMany({ where: payment });
+      await prisma.order.deleteMany({ where: { id: { in: orderIds } } });
+      const paid = new Date(`${payDay}T00:00:00.000Z`);
+      if (savedPayDayBooking === null)
+        await prisma.occasionDayBooking.deleteMany({ where: { date: paid } });
+      else
+        await prisma.occasionDayBooking.update({
+          where: { date: paid },
+          data: { carcasses: savedPayDayBooking.carcasses },
+        });
       const day = new Date(`${fullDay}T00:00:00.000Z`);
       if (savedBooking === null)
         await prisma.occasionDayBooking.deleteMany({ where: { date: day } });
@@ -472,6 +573,9 @@ describe('Occasions (e2e)', () => {
           deliveryFeeHalalas: savedOperations.deliveryFeeHalalas,
           bookingHorizonDays: savedOperations.bookingHorizonDays,
           isPaused: savedOperations.isPaused,
+          codEnabled: savedOperations.codEnabled,
+          codMaxOrderHalalas: savedOperations.codMaxOrderHalalas,
+          codAllowedOrderTypes: savedOperations.codAllowedOrderTypes,
           cutoffs: savedOperations.cutoffs ?? {},
           closedDays: savedOperations.closedDays ?? [],
           features: savedOperations.features ?? {},
@@ -487,6 +591,9 @@ describe('Occasions (e2e)', () => {
       await catalog.cleanUp();
       await vendors.cleanUp();
     } finally {
+      await app
+        .get<Queue>(getQueueToken(QUEUE_NAMES.occasionOrderEvents))
+        .obliterate({ force: true });
       await app.close();
     }
   });
@@ -846,6 +953,10 @@ describe('Occasions (e2e)', () => {
       (mine.body as { items: { id: string; nextAction: string | null }[] })
         .items[0],
     ).toMatchObject({ id: detail.id, nextAction: 'accept' });
+    expect(
+      (mine.body as { items: { city: { ar: string; en: string } | null }[] })
+        .items[0]?.city,
+    ).toEqual({ ar: 'الرياض', en: 'الرياض' });
     const theirs = await http()
       .get('/v1/customer/occasions')
       .set('Authorization', as(other))
@@ -1373,5 +1484,430 @@ describe('Occasions (e2e)', () => {
       }),
     ).toBe(auditsBefore + 1);
     await put(settingsBody()).expect(200);
+  });
+
+  describe('payments (#122)', () => {
+    type Paid = {
+      occasion: Detail & {
+        orderNumber: string | null;
+        paidHalalas: number;
+        balanceStatus: string;
+        balanceMethod: string | null;
+      };
+      payment: {
+        id: string;
+        status: string;
+        amountHalalas: number;
+        nextAction: { type: string } | null;
+      };
+    };
+    type AdminOrder = {
+      totalHalalas: number;
+      paidHalalas: number;
+      cashToCollectHalalas: number;
+      status: string;
+      refundableHalalas: number;
+      timeline: {
+        kind: string;
+        amountHalalas: number | null;
+        occasionPart: string | null;
+      }[];
+    };
+    const setFeature = (name: string, on: boolean) => prisma.$executeRaw`
+      UPDATE "operations_settings"
+      SET "features" = "features" || jsonb_build_object(${name}::text, ${on}::boolean)
+      WHERE "singleton"`;
+    const payDayBooked = async () =>
+      (
+        await prisma.occasionDayBooking.findUnique({
+          where: { date: new Date(`${payDay}T00:00:00.000Z`) },
+        })
+      )?.carcasses ?? 0;
+    const pay = (
+      id: string,
+      body: object,
+      key: string = randomUUID(),
+      user: TestUser = customer,
+    ) =>
+      http()
+        .post(`/v1/customer/occasions/${id}/pay`)
+        .set('Authorization', as(user))
+        .set('Idempotency-Key', key)
+        .send(body);
+    const paid = async (id: string, part: string) =>
+      (await pay(id, { part, method: 'mada' }).expect(200)).body as Paid;
+    async function capture(paymentId: string): Promise<void> {
+      const callback = fake.resolve(paymentId, 'captured');
+      if (callback === null) throw new Error('Missing fake session');
+      await http()
+        .post('/v1/webhooks/payments/fake')
+        .set('Content-Type', 'application/json')
+        .set(
+          'x-fake-payment-signature',
+          callback.headers['x-fake-payment-signature'],
+        )
+        .send(callback.rawBody.toString('utf8'))
+        .expect(200);
+    }
+    const orderOf = async (requestId: string) => {
+      const row = await prisma.occasionRequest.findUniqueOrThrow({
+        where: { id: requestId },
+        select: { orderId: true },
+      });
+      if (row.orderId === null) throw new Error('Missing order');
+      return row.orderId;
+    };
+    const adminOrder = async (orderId: string) =>
+      (
+        await http()
+          .get(`/v1/admin/orders/${orderId}`)
+          .set('Authorization', as(admin))
+          .expect(200)
+      ).body as AdminOrder;
+    /** Ex A on the pay day, accepted. */
+    const acceptedExA = async () => {
+      const detail = await created(exA({ notes: null, eventDate: payDay }));
+      await accept(detail.id).expect(200);
+      return detail;
+    };
+    /** Ex A with its deposit and balance captured. */
+    const fullyPaidExA = async () => {
+      const detail = await acceptedExA();
+      await capture((await paid(detail.id, 'deposit')).payment.id);
+      await capture((await paid(detail.id, 'balance')).payment.id);
+      return detail;
+    };
+    /** Waits for the order-events job of an order to finish. */
+    const followed = (orderId: string) =>
+      waitForWorkerEvent(
+        app.get(OccasionOrderEventsProcessor).worker,
+        'completed',
+        (job) => (job.data as { orderId?: string }).orderId === orderId,
+      );
+
+    beforeAll(async () => {
+      await setFeature('wallet', true);
+      await setFeature('cancellation', true);
+    });
+
+    it('takes Ex A’s deposit of 90,750 then its balance of 211,750 on one order of 302,500, one timeline line each', async () => {
+      const detail = await acceptedExA();
+      const before = await payDayBooked();
+      const key = randomUUID();
+      const deposit = (
+        await pay(detail.id, { part: 'deposit', method: 'mada' }, key).expect(
+          200,
+        )
+      ).body as Paid;
+      expect(deposit.payment).toMatchObject({
+        status: 'initiated',
+        amountHalalas: 90_750,
+        nextAction: { type: 'redirect' },
+      });
+      expect(await payDayBooked()).toBe(before + 2);
+      const replay = (
+        await pay(detail.id, { part: 'deposit', method: 'mada' }, key).expect(
+          200,
+        )
+      ).body as Paid;
+      expect(replay.payment.id).toBe(deposit.payment.id);
+      const reused = await pay(
+        detail.id,
+        { part: 'deposit', method: 'card' },
+        key,
+      ).expect(422);
+      expect(reused.body).toMatchObject({ code: 'IDEMPOTENCY_KEY_REUSED' });
+      await capture(deposit.payment.id);
+      const afterDeposit = (await customerGet(detail.id)) as Paid['occasion'];
+      expect(afterDeposit).toMatchObject({
+        status: 'deposit_paid',
+        paidHalalas: 90_750,
+        balanceStatus: 'due',
+      });
+      expect(afterDeposit.allowedActions).toEqual(
+        expect.arrayContaining(['pay_balance', 'choose_cod_balance', 'cancel']),
+      );
+      const balance = await paid(detail.id, 'balance');
+      expect(balance.payment.amountHalalas).toBe(211_750);
+      await capture(balance.payment.id);
+      expect(await customerGet(detail.id)).toMatchObject({
+        status: 'scheduled',
+        paidHalalas: 302_500,
+        balanceMethod: 'online',
+      });
+      const order = await adminOrder(await orderOf(detail.id));
+      expect(order).toMatchObject({
+        totalHalalas: 302_500,
+        paidHalalas: 302_500,
+        status: 'confirmed',
+      });
+      expect(
+        order.timeline
+          .filter((t) => t.kind === 'payment_captured')
+          .map((t) => [t.occasionPart, t.amountHalalas])
+          .sort(),
+      ).toEqual([
+        ['balance', 211_750],
+        ['deposit', 90_750],
+      ]);
+    });
+
+    it('refuses preparing with OCCASION_BALANCE_UNPAID while only the deposit is paid', async () => {
+      const detail = await acceptedExA();
+      await capture((await paid(detail.id, 'deposit')).payment.id);
+      const orderId = await orderOf(detail.id);
+      const refused = await http()
+        .post(`/v1/admin/orders/${orderId}/transition`)
+        .set('Authorization', as(admin))
+        .send({ to: 'preparing' })
+        .expect(409);
+      expect(refused.body).toMatchObject({ code: 'OCCASION_BALANCE_UNPAID' });
+    });
+
+    it('cancels Ex A after both payments with the card refunds newest first: 211,750 then 90,750', async () => {
+      const detail = await fullyPaidExA();
+      const orderId = await orderOf(detail.id);
+      const payments = await prisma.payment.findMany({
+        where: { orderId },
+        select: { id: true, occasionPart: true },
+      });
+      const idOf = (part: string) =>
+        payments.find((p) => p.occasionPart === part)?.id;
+      const before = await payDayBooked();
+      const done = followed(orderId);
+      const res = await cancel(detail.id, randomUUID(), {
+        reason: 'تغيّر موعد المناسبة',
+        refundTo: 'card',
+      }).expect(200);
+      expect(res.body).toMatchObject({ status: 'cancelled' });
+      const refunds = await prisma.orderRefund.findMany({
+        where: { orderId },
+        orderBy: { amountHalalas: 'desc' },
+        select: { amountHalalas: true, destination: true, paymentId: true },
+      });
+      expect(refunds).toEqual([
+        {
+          amountHalalas: 211_750n,
+          destination: 'original',
+          paymentId: idOf('balance'),
+        },
+        {
+          amountHalalas: 90_750n,
+          destination: 'original',
+          paymentId: idOf('deposit'),
+        },
+      ]);
+      await done;
+      expect(await payDayBooked()).toBe(before - 2);
+    });
+
+    it('cancels Ex A after both payments to the wallet in one movement of 302,500', async () => {
+      const detail = await fullyPaidExA();
+      const orderId = await orderOf(detail.id);
+      await cancel(detail.id, randomUUID(), {
+        reason: 'تغيّر موعد المناسبة',
+        refundTo: 'wallet',
+      }).expect(200);
+      const movements = await prisma.walletTransaction.findMany({
+        where: { orderId, kind: 'order_refund' },
+        select: { amountHalalas: true },
+      });
+      expect(movements).toEqual([{ amountHalalas: 302_500 }]);
+      expect(
+        await prisma.orderRefund.count({
+          where: { orderId, destination: 'original' },
+        }),
+      ).toBe(0);
+    });
+
+    it('refunds 500,000 of Ex B on its balance payment when the admin cancels out for delivery, keeping the carcasses', async () => {
+      const large = await created(exB({ notes: null, eventDate: payDay }));
+      await quote(large.id).expect(200);
+      await accept(large.id).expect(200);
+      const deposit = await paid(large.id, 'deposit');
+      expect(deposit.payment.amountHalalas).toBe(299_570);
+      await capture(deposit.payment.id);
+      const balance = await paid(large.id, 'balance');
+      expect(balance.payment.amountHalalas).toBe(698_997);
+      await capture(balance.payment.id);
+      const orderId = await orderOf(large.id);
+      await http()
+        .post(`/v1/admin/orders/${orderId}/start-preparing`)
+        .set('Authorization', as(admin))
+        .send({ slaughteredAt: new Date(clock.now().getTime() - 60_000) })
+        .expect(200);
+      for (const to of ['ready', 'picked_up', 'out_for_delivery'])
+        await http()
+          .post(`/v1/admin/orders/${orderId}/transition`)
+          .set('Authorization', as(admin))
+          .send({ to })
+          .expect(200);
+      const tooMuch = await http()
+        .post(`/v1/admin/orders/${orderId}/cancel`)
+        .set('Authorization', as(admin))
+        .send({
+          reason: 'تلف أثناء التوصيل',
+          refundTo: 'card',
+          refundHalalas: 998_568,
+        })
+        .expect(422);
+      expect(tooMuch.body).toMatchObject({ code: 'REFUND_EXCEEDS_PAID' });
+      const before = await payDayBooked();
+      const done = followed(orderId);
+      await http()
+        .post(`/v1/admin/orders/${orderId}/cancel`)
+        .set('Authorization', as(admin))
+        .send({
+          reason: 'تلف أثناء التوصيل',
+          refundTo: 'card',
+          refundHalalas: 500_000,
+        })
+        .expect(200);
+      const refunds = await prisma.orderRefund.findMany({
+        where: { orderId },
+        select: { amountHalalas: true, paymentId: true },
+      });
+      expect(refunds).toEqual([
+        { amountHalalas: 500_000n, paymentId: balance.payment.id },
+      ]);
+      expect((await adminOrder(orderId)).refundableHalalas).toBe(498_567);
+      await done;
+      expect((await customerGet(large.id)).status).toBe('cancelled');
+      expect(await payDayBooked()).toBe(before);
+    });
+
+    it('takes Ex C’s balance of 217,875 in cash after a 25% deposit of 72,625', async () => {
+      await http()
+        .put('/v1/admin/occasions/settings')
+        .set('Authorization', as(admin))
+        .send(
+          settingsBody({
+            depositPct: 25,
+            productIds: [productA, productB, productC],
+          }),
+        )
+        .expect(200);
+      try {
+        const detail = await created(
+          exA({
+            notes: null,
+            eventDate: payDay,
+            lines: [
+              {
+                productId: productC,
+                sizeId: sizeC,
+                quantity: 3,
+                cuttingStyleId: options.cuttingStyleId,
+              },
+            ],
+          }),
+        );
+        expect(detail).toMatchObject({
+          quotedHalalas: 290_500,
+          vatHalalas: 37_891,
+          depositHalalas: 72_625,
+          balanceHalalas: 217_875,
+        });
+        await accept(detail.id).expect(200);
+        const early = await http()
+          .post(`/v1/customer/occasions/${detail.id}/balance-cod`)
+          .set('Authorization', as(customer))
+          .expect(409);
+        expect(early.body).toMatchObject({
+          code: 'OCCASION_ACTION_NOT_ALLOWED',
+        });
+        await capture((await paid(detail.id, 'deposit')).payment.id);
+        const cod = await http()
+          .post(`/v1/customer/occasions/${detail.id}/balance-cod`)
+          .set('Authorization', as(customer))
+          .expect(200);
+        expect(cod.body).toMatchObject({
+          status: 'scheduled',
+          balanceMethod: 'cod',
+        });
+        expect(await adminOrder(await orderOf(detail.id))).toMatchObject({
+          totalHalalas: 290_500,
+          paidHalalas: 72_625,
+          cashToCollectHalalas: 217_875,
+        });
+      } finally {
+        await http()
+          .put('/v1/admin/occasions/settings')
+          .set('Authorization', as(admin))
+          .send(settingsBody())
+          .expect(200);
+      }
+    });
+
+    it('refuses DAY_FULL before any charge, PAYMENT_IN_PROGRESS on a second attempt, and another customer’s request', async () => {
+      const full = await acceptedExA();
+      const day = new Date(`${payDay}T00:00:00.000Z`);
+      const booked = await payDayBooked();
+      await prisma.occasionDayBooking.upsert({
+        where: { date: day },
+        create: { date: day, carcasses: 19 },
+        update: { carcasses: 19 },
+      });
+      try {
+        const refused = await pay(full.id, {
+          part: 'deposit',
+          method: 'mada',
+        }).expect(409);
+        expect(refused.body).toMatchObject({ code: 'DAY_FULL' });
+        expect(
+          await prisma.payment.count({
+            where: { order: { occasionRequestId: full.id } },
+          }),
+        ).toBe(0);
+      } finally {
+        await prisma.occasionDayBooking.update({
+          where: { date: day },
+          data: { carcasses: booked },
+        });
+      }
+      const detail = await acceptedExA();
+      await paid(detail.id, 'deposit');
+      const twice = await pay(detail.id, {
+        part: 'deposit',
+        method: 'mada',
+      }).expect(409);
+      expect(twice.body).toMatchObject({ code: 'PAYMENT_IN_PROGRESS' });
+      await pay(
+        detail.id,
+        { part: 'deposit', method: 'mada' },
+        randomUUID(),
+        other,
+      ).expect(404);
+      const invalid = await pay(detail.id, {
+        part: 'all',
+        method: 'mada',
+      }).expect(400);
+      expect(invalid.body).toMatchObject({ code: 'VALIDATION_FAILED' });
+    });
+
+    it('expires an accepted quote whose order waits unpaid, cancelling the order and giving its carcasses back', async () => {
+      const detail = await acceptedExA();
+      await paid(detail.id, 'deposit');
+      const orderId = await orderOf(detail.id);
+      const before = await payDayBooked();
+      await prisma.occasionRequest.update({
+        where: { id: detail.id },
+        data: { quoteExpiresAt: new Date(clock.now().getTime() - 1_000) },
+      });
+      // The attempt is under 15 minutes old: the order waits for it.
+      await app.get(ExpireOccasionQuotesUseCase).execute();
+      expect((await customerGet(detail.id)).status).toBe('accepted');
+      await prisma.payment.updateMany({
+        where: { orderId },
+        data: { createdAt: new Date(clock.now().getTime() - 16 * 60_000) },
+      });
+      const done = followed(orderId);
+      await app.get(ExpireOccasionQuotesUseCase).execute();
+      expect((await customerGet(detail.id)).status).toBe('expired');
+      expect((await adminOrder(orderId)).status).toBe('cancelled');
+      await done;
+      expect(await payDayBooked()).toBe(before - 2);
+      expect(await notices(detail.id, 'occasion_expired')).toBe(1);
+    });
   });
 });

@@ -42,6 +42,9 @@ export class MaterializeNotificationUseCase {
           date: z.iso.date().optional(),
           number: z.string().max(20).optional(),
           expiresAt: z.iso.datetime().optional(),
+          dueAt: z.iso.datetime().optional(),
+          windowStart: z.iso.time({ precision: -1 }).optional(),
+          windowEnd: z.iso.time({ precision: -1 }).optional(),
           // Producers cap reasons in code points (500 emoji are 1000 UTF-16 units): never drop one.
           reason: z.string().max(2000).optional(),
         })
@@ -61,8 +64,18 @@ export class MaterializeNotificationUseCase {
         await this.outbox.complete(eventId);
         return;
       }
-      const { userId, kind, courierName, date, number, expiresAt, reason } =
-        parsed.data;
+      const {
+        userId,
+        kind,
+        courierName,
+        date,
+        number,
+        expiresAt,
+        dueAt,
+        windowStart,
+        windowEnd,
+        reason,
+      } = parsed.data;
       const params = (language: 'ar' | 'en') => ({
         ...(courierName === undefined ? {} : { courierName }),
         ...(date === undefined
@@ -73,6 +86,11 @@ export class MaterializeNotificationUseCase {
         ...(expiresAt === undefined
           ? {}
           : { expiresAt: riyadhMoment(new Date(expiresAt), language) }),
+        ...(dueAt === undefined
+          ? {}
+          : { dueAt: riyadhMoment(new Date(dueAt), language) }),
+        ...(windowStart === undefined ? {} : { windowStart }),
+        ...(windowEnd === undefined ? {} : { windowEnd }),
       });
       const target: NotificationTarget =
         'orderId' in parsed.data
@@ -98,7 +116,7 @@ export class MaterializeNotificationUseCase {
   }
 }
 
-/** `الأربعاء 6 يناير 14:00`: the Riyadh day and time a quote runs out. */
+/** `الأربعاء 6 يناير 14:00`: the Riyadh day and time a quote runs out or a balance falls due. */
 function riyadhMoment(at: Date, language: 'ar' | 'en'): string {
   const day = RiyadhCalendar.longDayOf(RiyadhCalendar.dateOf(at), language);
   return `${day} ${RiyadhCalendar.timeOfDayOf(at)}`;

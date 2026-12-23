@@ -282,12 +282,14 @@ Class | Method | HTTP request | Description
 [*CustomerNotificationsApi*](doc/CustomerNotificationsApi.md) | [**customerUnregisterDevice**](doc/CustomerNotificationsApi.md#customerunregisterdevice) | **DELETE** /v1/customer/devices/{deviceId} | Remove my push device
 [*CustomerOccasionsApi*](doc/CustomerOccasionsApi.md) | [**customerAcceptOccasionQuote**](doc/CustomerOccasionsApi.md#customeracceptoccasionquote) | **POST** /v1/customer/occasions/{id}/accept-quote | Accept the quote
 [*CustomerOccasionsApi*](doc/CustomerOccasionsApi.md) | [**customerCancelOccasionRequest**](doc/CustomerOccasionsApi.md#customercanceloccasionrequest) | **POST** /v1/customer/occasions/{id}/cancel | Cancel an occasion request
+[*CustomerOccasionsApi*](doc/CustomerOccasionsApi.md) | [**customerChooseOccasionCodBalance**](doc/CustomerOccasionsApi.md#customerchooseoccasioncodbalance) | **POST** /v1/customer/occasions/{id}/balance-cod | Pay the balance of an occasion request in cash
 [*CustomerOccasionsApi*](doc/CustomerOccasionsApi.md) | [**customerCreateOccasionRequest**](doc/CustomerOccasionsApi.md#customercreateoccasionrequest) | **POST** /v1/customer/occasions | Send an occasion request
 [*CustomerOccasionsApi*](doc/CustomerOccasionsApi.md) | [**customerEstimateOccasion**](doc/CustomerOccasionsApi.md#customerestimateoccasion) | **POST** /v1/customer/occasions/estimate | Price an occasion request
 [*CustomerOccasionsApi*](doc/CustomerOccasionsApi.md) | [**customerGetOccasionAvailability**](doc/CustomerOccasionsApi.md#customergetoccasionavailability) | **GET** /v1/customer/occasions/availability | Occasion days and windows
 [*CustomerOccasionsApi*](doc/CustomerOccasionsApi.md) | [**customerGetOccasionRequest**](doc/CustomerOccasionsApi.md#customergetoccasionrequest) | **GET** /v1/customer/occasions/{id} | An occasion request
 [*CustomerOccasionsApi*](doc/CustomerOccasionsApi.md) | [**customerListOccasionProducts**](doc/CustomerOccasionsApi.md#customerlistoccasionproducts) | **GET** /v1/customer/occasions/products | Products for an occasion
 [*CustomerOccasionsApi*](doc/CustomerOccasionsApi.md) | [**customerListOccasionRequests**](doc/CustomerOccasionsApi.md#customerlistoccasionrequests) | **GET** /v1/customer/occasions | My occasion requests
+[*CustomerOccasionsApi*](doc/CustomerOccasionsApi.md) | [**customerPayOccasionRequest**](doc/CustomerOccasionsApi.md#customerpayoccasionrequest) | **POST** /v1/customer/occasions/{id}/pay | Pay a part of an occasion request
 [*CustomerOccasionsApi*](doc/CustomerOccasionsApi.md) | [**customerRequestOccasionChange**](doc/CustomerOccasionsApi.md#customerrequestoccasionchange) | **POST** /v1/customer/occasions/{id}/request-change | Ask for another quote
 [*CustomerOrdersApi*](doc/CustomerOrdersApi.md) | [**customerCancelOrder**](doc/CustomerOrdersApi.md#customercancelorder) | **POST** /v1/customer/orders/{id}/cancel | Cancel my order
 [*CustomerOrdersApi*](doc/CustomerOrdersApi.md) | [**customerGetCancellationQuote**](doc/CustomerOrdersApi.md#customergetcancellationquote) | **GET** /v1/customer/orders/{id}/cancellation-quote | What cancelling my order gives back
@@ -587,7 +589,9 @@ Class | Method | HTTP request | Description
  - [OccasionLineSizeResponseDto](doc/OccasionLineSizeResponseDto.md)
  - [OccasionListItemResponseDto](doc/OccasionListItemResponseDto.md)
  - [OccasionNamedResponseDto](doc/OccasionNamedResponseDto.md)
+ - [OccasionOnlineMethod](doc/OccasionOnlineMethod.md)
  - [OccasionPageResponseDto](doc/OccasionPageResponseDto.md)
+ - [OccasionPayPart](doc/OccasionPayPart.md)
  - [OccasionPaymentMethod](doc/OccasionPaymentMethod.md)
  - [OccasionPaymentPartKind](doc/OccasionPaymentPartKind.md)
  - [OccasionPaymentPartResponseDto](doc/OccasionPaymentPartResponseDto.md)
@@ -609,6 +613,7 @@ Class | Method | HTTP request | Description
  - [OccasionTypeRefResponseDto](doc/OccasionTypeRefResponseDto.md)
  - [OccasionTypeResponseDto](doc/OccasionTypeResponseDto.md)
  - [OccasionTypesResponseDto](doc/OccasionTypesResponseDto.md)
+ - [OccasionWithPaymentResponseDto](doc/OccasionWithPaymentResponseDto.md)
  - [OperationsSettingsResponseDto](doc/OperationsSettingsResponseDto.md)
  - [OptionalLocalizedTextResponseDto](doc/OptionalLocalizedTextResponseDto.md)
  - [OrderAddressResponseDto](doc/OrderAddressResponseDto.md)
@@ -637,10 +642,12 @@ Class | Method | HTTP request | Description
  - [PackagingPriceDto](doc/PackagingPriceDto.md)
  - [PageListResponseDto](doc/PageListResponseDto.md)
  - [PageResponseDto](doc/PageResponseDto.md)
+ - [PayOccasionDto](doc/PayOccasionDto.md)
  - [PaymentMethod](doc/PaymentMethod.md)
  - [PaymentMethodListResponseDto](doc/PaymentMethodListResponseDto.md)
  - [PaymentMethodOptionResponseDto](doc/PaymentMethodOptionResponseDto.md)
  - [PaymentNextActionResponseDto](doc/PaymentNextActionResponseDto.md)
+ - [PaymentOccasionPart](doc/PaymentOccasionPart.md)
  - [PaymentResponseDto](doc/PaymentResponseDto.md)
  - [PaymentStatus](doc/PaymentStatus.md)
  - [PaymentWebhookAckResponseDto](doc/PaymentWebhookAckResponseDto.md)

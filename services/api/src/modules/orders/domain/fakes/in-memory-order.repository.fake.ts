@@ -182,6 +182,17 @@ export class InMemoryOrderRepository
     return Promise.resolve();
   }
 
+  setCodPart(id: string, amount: Money): Promise<Order> {
+    const index = this.saved.findIndex((order) => order.id === id);
+    const order = this.saved[index];
+    if (order === undefined) {
+      return Promise.reject(new AppError(ErrorCode.NOT_FOUND));
+    }
+    const updated: Order = { ...order, codPart: amount };
+    this.saved[index] = updated;
+    return Promise.resolve(updated);
+  }
+
   setInternalNote(id: string, note: string | null): Promise<Order> {
     const index = this.saved.findIndex((order) => order.id === id);
     const order = this.saved[index];

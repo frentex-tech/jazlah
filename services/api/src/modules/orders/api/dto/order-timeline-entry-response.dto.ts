@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { PAYMENT_OCCASION_PARTS } from '@modules/payments';
 import { ORDER_TIMELINE_KINDS } from '../../domain/order-timeline-kinds.constants';
 
 /** One thing that happened to the order, for the admin's timeline (ADM-DSH-2). */
@@ -47,4 +48,14 @@ export class OrderTimelineEntryResponseDto {
       'Who did it, when known: a staff member’s name (or phone, for an admin without a staff profile), the customer, or the store; the admin who made a refund; null for the system, payments and wallet moves.',
   })
   actorName!: string | null;
+
+  @ApiProperty({
+    enum: PAYMENT_OCCASION_PARTS,
+    enumName: 'PaymentOccasionPart',
+    nullable: true,
+    example: null,
+    description:
+      'A payment line of an occasion order: the part it paid (`deposit`, `balance`, `full`; each captured payment is its own line). Null for every other line.',
+  })
+  occasionPart!: (typeof PAYMENT_OCCASION_PARTS)[number] | null;
 }

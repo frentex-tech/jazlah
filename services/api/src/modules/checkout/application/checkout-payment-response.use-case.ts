@@ -36,6 +36,7 @@ export class CheckoutPaymentResponseUseCase {
       status: payment.status,
       amountHalalas: payment.amount.halalas,
       createdAt: payment.createdAt,
+      occasionPart: payment.occasionPart ?? null,
       nextAction:
         order.status === 'pending_payment' && !deferSession
           ? await this.sessions.execute(payment, lang, knownStatus, webLocale)

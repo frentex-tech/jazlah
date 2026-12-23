@@ -135,6 +135,8 @@ export const OrderMapper = {
         {
           paymentMethod: row.paymentMethod,
           status: row.status,
+          orderType: row.orderType,
+          codPart: Money.of(Number(row.codHalalas)),
           total: Money.of(Number(row.totalHalalas)),
           wallet: Money.of(row.walletHalalas),
           walletRestored: Money.of(row.walletRestoredHalalas),

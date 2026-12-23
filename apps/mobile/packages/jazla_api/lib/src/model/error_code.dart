@@ -350,6 +350,9 @@ enum ErrorCode {
       @JsonValue(r'COOK_OPTION_INVALID')
       COOK_OPTION_INVALID(r'COOK_OPTION_INVALID'),
           /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'OCCASION_BALANCE_UNPAID')
+      OCCASION_BALANCE_UNPAID(r'OCCASION_BALANCE_UNPAID'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
       @JsonValue(r'ADHA_SLOT_HAS_BOOKINGS')
       ADHA_SLOT_HAS_BOOKINGS(r'ADHA_SLOT_HAS_BOOKINGS'),
           /// Stable error code. Clients branch on it; it is never renamed or reused.
