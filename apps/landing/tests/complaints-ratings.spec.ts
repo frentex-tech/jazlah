@@ -279,7 +279,8 @@ test.describe("Task 3: Cancel, Complaints, Rating, Tracking", () => {
 
     // Back to the card: the wallet part still goes to the wallet, and the dialog says so
     await expect(page.getByText("goes back to it")).toHaveCount(0);
-    await page.getByLabel("Refund to").selectOption("card");
+    await page.getByRole("combobox", { name: "Refund to" }).click();
+    await page.getByRole("option", { name: "Original card (ending in 4242)" }).click();
     await expect(page.getByText("goes back to it")).toBeVisible();
 
     // First click fails (503), second click retries same body -> same idempotency key
