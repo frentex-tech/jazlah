@@ -8,7 +8,9 @@ import 'package:jazlah/features/product/data/product_repository.dart' show ApiPr
 import 'package:jazlah/features/product/domain/product.dart';
 
 /// A payment step: the request as after the call, and the hosted page to open (null when nothing opens).
-typedef OccasionPayResult = ({OccasionDetail occasion, String? redirectUrl});
+/// The detail as after `pay`, and the payment's `nextAction` (`{redirectUrl, returnUrl}`) when the provider's page
+/// must open; null when nothing is left to do (the mock captures at once).
+typedef OccasionPayResult = ({OccasionDetail occasion, PaymentAction? next});
 
 /// Occasion requests, customer side (docs/contracts/v11-part3/occasions.md §5.1, #121/#122). Every entry point stays
 /// behind the `occasions` flag. Errors are [ApiError] with the contract codes.
@@ -981,7 +983,7 @@ class MockOccasionsRepository implements OccasionsRepository {
           ..status = OccasionStatus.scheduled;
         _event(r, 'balance_paid', 'system');
     }
-    return (occasion: _detail(r), redirectUrl: null);
+    return (occasion: _detail(r), next: null);
   }
 
   @override

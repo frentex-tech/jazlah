@@ -276,7 +276,7 @@ void main() {
       await repo.acceptQuote(q.id);
       final paid = await repo.pay(q.id, part: OccasionPaymentPartKind.deposit);
       final d = paid.occasion;
-      expect(paid.redirectUrl, isNull);
+      expect(paid.next, isNull);
       expect(d.status, OccasionStatus.depositPaid);
       expect(d.part(OccasionPaymentPartKind.deposit)?.status, OccasionPartStatus.paid);
       expect(d.part(OccasionPaymentPartKind.balance)?.status, OccasionPartStatus.due);

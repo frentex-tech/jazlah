@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:jazlah/app/router/router.dart';
 import 'package:jazlah/app/theme/theme.dart';
+import 'package:jazlah/core/features/feature_flags.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
 import 'package:jazlah/features/auth/presentation/session_controller.dart';
 import 'package:jazlah/features/cart/presentation/cart_providers.dart';
@@ -18,6 +19,7 @@ import 'package:jazlah/features/location/presentation/choose_location.dart';
 import 'package:jazlah/features/location/presentation/location_providers.dart';
 import 'package:jazlah/features/location/presentation/map_picker_screen.dart';
 import 'package:jazlah/features/notifications/presentation/notifications_providers.dart';
+import 'package:jazlah/features/occasions/presentation/occasions_gate.dart';
 import 'package:jazlah/features/stories/presentation/stories_providers.dart';
 import 'package:jazlah/features/stories/presentation/story_widgets.dart';
 import 'package:jazlah/l10n/app_localizations.dart';
@@ -197,6 +199,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
           }
           case final banners when banners.isNotEmpty)
         _Banners(banners, onOpen: (link) => openCmsLink(context, ref, link)),
+      // «ذبائح المناسبات» (OCC-MOB-1 #124), only with `occasions` on: no slot, so no gap, while off.
+      if (ref.watch(featureOnProvider(Feature.occasions))) const OccasionsServiceCard(),
       if (f.categories.isNotEmpty) ...[
         JSectionHeader(
           title: l10n.homeCategories,

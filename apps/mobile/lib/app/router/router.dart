@@ -36,6 +36,7 @@ import 'package:jazlah/features/loyalty/presentation/points_screens.dart';
 import 'package:jazlah/features/notifications/presentation/notifications_screen.dart';
 import 'package:jazlah/features/occasions/presentation/occasion_detail_screen.dart';
 import 'package:jazlah/features/occasions/presentation/occasion_wizard_screen.dart';
+import 'package:jazlah/features/occasions/presentation/occasions_gate.dart';
 import 'package:jazlah/features/occasions/presentation/occasions_list_screen.dart';
 import 'package:jazlah/features/orders/presentation/cancel_order_screen.dart';
 import 'package:jazlah/features/orders/presentation/order_detail_screen.dart';
@@ -211,11 +212,19 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: Routes.pointsHistory, builder: (_, _) => const PointsHistoryScreen()),
       // «الأطباق الجاهزة» (the `kitchens` flag): from the Services tab. Full screen.
       GoRoute(path: Routes.cookedDishes, builder: (_, _) => const CookedDishesScreen()),
-      GoRoute(path: Routes.occasionNew, builder: (_, _) => const OccasionWizardScreen()),
-      GoRoute(path: Routes.occasions, builder: (_, _) => const OccasionsListScreen()),
+      // Occasions (the `occasions` flag): from the Services tab, home, the account menu, CMS links and pushes.
+      // Full screen; a link while the flag is off shows "service unavailable".
+      GoRoute(
+        path: Routes.occasionNew,
+        builder: (_, _) => const OccasionsGate(child: OccasionWizardScreen()),
+      ),
+      GoRoute(
+        path: Routes.occasions,
+        builder: (_, _) => const OccasionsGate(child: OccasionsListScreen()),
+      ),
       GoRoute(
         path: '/occasions/:id',
-        builder: (_, state) => OccasionDetailScreen(id: state.pathParameters['id']!),
+        builder: (_, state) => OccasionsGate(child: OccasionDetailScreen(id: state.pathParameters['id']!)),
       ),
       // Sahm Al-Khair (the `charity` flag): from the Services tab and the account menu. Full screen.
       GoRoute(path: Routes.charity, builder: (_, _) => const CharityScreen()),

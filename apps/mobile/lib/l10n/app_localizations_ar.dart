@@ -3756,6 +3756,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get occTrackOrder => 'تتبّع الطلب';
 
   @override
+  String get occPayDepositShort => 'ادفع العربون';
+
+  @override
+  String get occActorCustomer => 'أنت';
+
+  @override
+  String get occActorAdmin => 'فريق جزلة';
+
+  @override
+  String get occActorSystem => 'تلقائي';
+
+  @override
   String get occEventCreated => 'أُرسل الطلب';
 
   @override

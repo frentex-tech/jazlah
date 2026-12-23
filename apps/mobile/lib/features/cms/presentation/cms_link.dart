@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:jazlah/app/router/router.dart';
+import 'package:jazlah/core/features/feature_flags.dart';
 import 'package:jazlah/features/cms/domain/cms.dart';
 import 'package:jazlah/features/cms/presentation/cms_providers.dart';
 
@@ -21,8 +22,11 @@ void openCmsLink(BuildContext context, WidgetRef ref, CmsLink link) {
     case CmsLinkKind.url:
       final uri = Uri.tryParse(link.url ?? '');
       if (uri != null && uri.scheme == 'https') unawaited(ref.read(webPageOpenerProvider)(uri));
-    // shortcut: occasions, visits and the feed have no app screens yet (OCC-MOB-1, VIS-MOB-1, FED-MOB-1); the tap
-    // does nothing until they land.
+    // The occasions link is inert while `occasions` is off (contract §2: no entry point).
+    case CmsLinkKind.occasions when ref.read(featureOnProvider(Feature.occasions)):
+      unawaited(context.push(Routes.occasionNew));
+    // shortcut: visits and the feed have no app screens yet (VIS-MOB-1, FED-MOB-1); the tap does nothing until
+    // they land.
     case _:
   }
 }

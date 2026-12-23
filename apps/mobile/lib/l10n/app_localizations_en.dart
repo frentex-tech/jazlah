@@ -3704,6 +3704,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get occTrackOrder => 'Track order';
 
   @override
+  String get occPayDepositShort => 'Pay the deposit';
+
+  @override
+  String get occActorCustomer => 'You';
+
+  @override
+  String get occActorAdmin => 'Jazlah team';
+
+  @override
+  String get occActorSystem => 'Automatic';
+
+  @override
   String get occEventCreated => 'Request sent';
 
   @override

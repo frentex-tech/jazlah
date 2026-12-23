@@ -6518,6 +6518,30 @@ abstract class AppLocalizations {
   /// **'تتبّع الطلب'**
   String get occTrackOrder;
 
+  /// No description provided for @occPayDepositShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'ادفع العربون'**
+  String get occPayDepositShort;
+
+  /// No description provided for @occActorCustomer.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنت'**
+  String get occActorCustomer;
+
+  /// No description provided for @occActorAdmin.
+  ///
+  /// In ar, this message translates to:
+  /// **'فريق جزلة'**
+  String get occActorAdmin;
+
+  /// No description provided for @occActorSystem.
+  ///
+  /// In ar, this message translates to:
+  /// **'تلقائي'**
+  String get occActorSystem;
+
   /// No description provided for @occEventCreated.
   ///
   /// In ar, this message translates to:
