@@ -9100,7 +9100,7 @@ export interface components {
              * @description The dish (from GET /v1/admin/dishes) a `cooked` product is: required when the product is `cooked`, refused otherwise (VALIDATION_FAILED `isRequiredForCooked`, `isOnlyForCooked`; null is fine on another type); an unknown dish is NOT_FOUND with `details.field` `dishId`. Left out on an edit: unchanged while the product stays `cooked`, none otherwise.
              * @example 7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b
              */
-            dishId?: Record<string, never> | null;
+            dishId?: string | null;
             /**
              * @description How the product reaches the customer: `delivery`, `pickup` or `both`. Change it later with PATCH …/{id}/fulfilment.
              * @example both
@@ -9542,7 +9542,7 @@ export interface components {
              * @description The dish (from GET /v1/admin/dishes) a `cooked` product is: required when the product is `cooked`, refused otherwise (VALIDATION_FAILED `isRequiredForCooked`, `isOnlyForCooked`; null is fine on another type); an unknown dish is NOT_FOUND with `details.field` `dishId`. Left out on an edit: unchanged while the product stays `cooked`, none otherwise.
              * @example 7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b
              */
-            dishId?: Record<string, never> | null;
+            dishId?: string | null;
         };
         SizeAvailabilityDto: {
             /**

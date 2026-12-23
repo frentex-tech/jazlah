@@ -146,6 +146,7 @@ export class ProductContentDto {
   orderType?: ProductOrderType;
 
   @ApiPropertyOptional({
+    type: String,
     format: 'uuid',
     nullable: true,
     example: UUID_EXAMPLE,

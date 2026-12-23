@@ -41868,7 +41868,7 @@
             "description": "The kind of order the product makes (KIT-API-1): `ready_meat`, `cooked` (a cooked dish: only on JAZLA's products, a vendor sending it gets COOKING_PLATFORM_ONLY; delivered only, so fulfilment `pickup` or `both` is VALIDATION_FAILED `isDeliveryForCooked` on `fulfilment`) or `adha`. Left out on a create: `ready_meat`; left out on an edit: unchanged (with its dish)."
           },
           "dishId": {
-            "type": "object",
+            "type": "string",
             "format": "uuid",
             "nullable": true,
             "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
@@ -42727,7 +42727,7 @@
             "description": "The kind of order the product makes (KIT-API-1): `ready_meat`, `cooked` (a cooked dish: only on JAZLA's products, a vendor sending it gets COOKING_PLATFORM_ONLY; delivered only, so fulfilment `pickup` or `both` is VALIDATION_FAILED `isDeliveryForCooked` on `fulfilment`) or `adha`. Left out on a create: `ready_meat`; left out on an edit: unchanged (with its dish)."
           },
           "dishId": {
-            "type": "object",
+            "type": "string",
             "format": "uuid",
             "nullable": true,
             "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",

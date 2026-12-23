@@ -847,4 +847,6 @@ The contract is `docs/contracts/v11-part3/kitchens.md` (#830, locked), and its Â
 - **`cook_dish_id` on cart and order lines is a plain id** like the other options (size, cutting). The order line's snapshot carries the dish name.
 - **The cook extra is per unit:** `line = (size + cutting + packaging + cook extra) Ã— quantity`. The shared fixture `docs/frontend/fixtures/pricing-cases.json` carries the cases.
 - **`replaceCart`** also empties the cart when the order types differ, from the same store or not (`COOKING_CART_ISOLATED`, 409, then resend with `replaceCart: true`). #131 reuses it for Adha.
+- **The admin kitchens list** (manager, 2026-12-23): sorted by `(name_ar, id)`, with the shared cursor holding the last id. A rename between two pages can skip or repeat a row; that is accepted, since kitchens are few. `usersCount` counts active users only; a user's `invitedAt` is the access row's `createdAt`; a customer's phone may be invited as a kitchen user.
+- **A pickup-only product offers no cook option** (cooking is delivered only, D-2): the cart answers `OPTION_NOT_IN_PRODUCT`.
 - Kitchen payables stay out (question 2). `dishes.cost_halalas` is recorded for reports only.

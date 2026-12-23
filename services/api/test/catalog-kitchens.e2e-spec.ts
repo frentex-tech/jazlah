@@ -676,6 +676,60 @@ describe('Catalog kitchens (e2e)', () => {
         .expect(200);
       expect(after.body).toEqual(put.body);
     });
+    it('reads and replaces cook options with the kitchens area only: PERMISSION_DENIED otherwise, UNAUTHORIZED without a token', async () => {
+      const carcass = await platformProduct();
+      const role = await prisma.staffRole.create({
+        data: {
+          nameAr: `دور الطبخ ${tag}`,
+          nameEn: `Cooking role ${tag}`,
+          permissions: ['catalog'],
+        },
+      });
+      try {
+        const phone = vendors.phone('catalog-kitchens-cooking-staff');
+        const user = await vendors.signIn(phone, 'customer');
+        await prisma.userAccess.create({
+          data: { userId: user.userId, audience: 'admin' },
+        });
+        await prisma.staffMember.create({
+          data: {
+            userId: user.userId,
+            name: `Cooking staff ${tag}`,
+            roleId: role.id,
+          },
+        });
+        const staff = await vendors.signIn(phone, 'admin');
+
+        const read = await http()
+          .get(`/v1/admin/products/${carcass.id}/cooking`)
+          .set('Authorization', as(staff))
+          .expect(403);
+        const write = await http()
+          .put(`/v1/admin/products/${carcass.id}/cooking`)
+          .set('Authorization', as(staff))
+          .send({ cookOptions: [] })
+          .expect(403);
+
+        for (const body of [read.body, write.body]) {
+          expect(body).toMatchObject({
+            code: 'PERMISSION_DENIED',
+            details: { permission: 'kitchens' },
+          });
+        }
+        await prisma.staffMember.deleteMany({ where: { userId: user.userId } });
+      } finally {
+        await prisma.staffRole.delete({ where: { id: role.id } });
+      }
+      const anonymousRead = await http()
+        .get(`/v1/admin/products/${carcass.id}/cooking`)
+        .expect(401);
+      const anonymousWrite = await http()
+        .put(`/v1/admin/products/${carcass.id}/cooking`)
+        .send({ cookOptions: [] })
+        .expect(401);
+      expect(errorCode(anonymousRead.body)).toBe('UNAUTHORIZED');
+      expect(errorCode(anonymousWrite.body)).toBe('UNAUTHORIZED');
+    });
   });
 
   describe('public catalog', () => {

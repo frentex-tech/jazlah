@@ -2,6 +2,7 @@ import { Inject, Injectable, Optional } from '@nestjs/common';
 import { FEATURE_FLAG_READER } from '@common/features/feature-flag-reader.constants';
 import type { FeatureFlagReader } from '@common/features/feature-flag-reader.interface';
 import { AuditLogWriter } from '@infra/audit/audit-log-writer';
+import { TransactionRunner } from '@infra/database/transaction-runner';
 import { CATALOG_AUDIT } from '../domain/catalog-audit-actions.constants';
 import type { NewDish } from '../domain/new-dish.type';
 import {
@@ -19,7 +20,7 @@ import { toDishViews } from './to-dish-views';
 /**
  * An admin adds a dish (KIT-API-1, contract §5.1): FEATURE_DISABLED while kitchens are
  * off, DISH_NAME_TAKEN for a name already used (`details.field`). Audited
- * `catalog.dish.created`. One statement, so no transaction.
+ * `catalog.dish.created`. The dish and its audit row are one transaction.
  */
 @Injectable()
 export class CreateDishUseCase {
@@ -28,6 +29,8 @@ export class CreateDishUseCase {
     @Inject(FEATURE_FLAG_READER) private readonly flags: FeatureFlagReader,
     @Inject(AuditLogWriter)
     private readonly audit: Pick<AuditLogWriter, 'write'>,
+    @Inject(TransactionRunner)
+    private readonly transactions: Pick<TransactionRunner, 'run'>,
     @Optional()
     @Inject(DISH_KITCHEN_COUNTS)
     private readonly counts: DishKitchenCounts | null = null,
@@ -37,11 +40,14 @@ export class CreateDishUseCase {
     input: Readonly<{ actorId: string; dish: NewDish }>,
   ): Promise<DishView> {
     await assertKitchensEnabled(this.flags);
-    const dish = await this.dishes.create(input.dish);
-    await this.audit.write({
-      actorId: input.actorId,
-      ...CATALOG_AUDIT.dishCreated,
-      entityId: dish.id,
+    const dish = await this.transactions.run(async () => {
+      const created = await this.dishes.create(input.dish);
+      await this.audit.write({
+        actorId: input.actorId,
+        ...CATALOG_AUDIT.dishCreated,
+        entityId: created.id,
+      });
+      return created;
     });
     const [view] = await toDishViews([dish], this.counts);
     return view;

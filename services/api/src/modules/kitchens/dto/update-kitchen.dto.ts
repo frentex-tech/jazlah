@@ -1,11 +1,13 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
 import {
+  IsDefined,
   ArrayUnique,
   IsArray,
   IsIn,
   IsInt,
   IsOptional,
+  ValidateIf,
   IsString,
   IsUUID,
   Length,
@@ -24,13 +26,14 @@ import { KitchenNameDto } from './kitchen-name.dto';
 
 const { city, address, dailyCapacity } = KITCHEN_LIMITS;
 
-/** Changes to a kitchen; a field left out stays as it is. */
+/** Changes to a kitchen; a field left out stays as it is; null is VALIDATION_FAILED (except `phone`). */
 export class UpdateKitchenDto {
   @ApiPropertyOptional({
     type: KitchenNameDto,
     description: 'The new name in Arabic and English, both together.',
   })
-  @IsOptional()
+  @ValidateIf((_dto, value) => value !== undefined)
+  @IsDefined()
   @ValidateNested()
   @Type(() => KitchenNameDto)
   name?: KitchenNameDto;
@@ -41,7 +44,7 @@ export class UpdateKitchenDto {
     description: `The city, ${city.min} to ${city.max} characters.`,
     example: 'الرياض',
   })
-  @IsOptional()
+  @ValidateIf((_dto, value) => value !== undefined)
   @Transform(toCompactText)
   @IsString()
   @Length(city.min, city.max)
@@ -53,7 +56,7 @@ export class UpdateKitchenDto {
     description: `The street address, ${address.min} to ${address.max} characters.`,
     example: 'طريق الملك فهد، حي العليا',
   })
-  @IsOptional()
+  @ValidateIf((_dto, value) => value !== undefined)
   @Transform(toCompactText)
   @IsString()
   @Length(address.min, address.max)
@@ -64,7 +67,8 @@ export class UpdateKitchenDto {
     description:
       'The new pickup point. Outside Saudi Arabia: VALIDATION_FAILED on `location` (constraint `isInSaudiArabia`).',
   })
-  @IsOptional()
+  @ValidateIf((_dto, value) => value !== undefined)
+  @IsDefined()
   @ValidateNested()
   @Type(() => KitchenLocationDto)
   @IsInSaudiArabia()
@@ -87,7 +91,7 @@ export class UpdateKitchenDto {
       'Replaces the zones served, each once. Unknown: NOT_FOUND with `details.field` `zoneIds`.',
     example: ['5a6b7c8d-0000-4000-8000-000000000001'],
   })
-  @IsOptional()
+  @ValidateIf((_dto, value) => value !== undefined)
   @IsArray()
   @ArrayUnique()
   @IsUUID('all', { each: true })
@@ -100,7 +104,7 @@ export class UpdateKitchenDto {
       'Replaces the dishes cooked, each once. Unknown: NOT_FOUND with `details.field` `dishIds`.',
     example: ['6d1f7c8d-0000-4000-8000-000000000001'],
   })
-  @IsOptional()
+  @ValidateIf((_dto, value) => value !== undefined)
   @IsArray()
   @ArrayUnique()
   @IsUUID('all', { each: true })
@@ -112,7 +116,7 @@ export class UpdateKitchenDto {
     description: `Dishes per Riyadh day, ${dailyCapacity.min} to ${dailyCapacity.max}. Below today's load is allowed: it only stops new assignments.`,
     example: 40,
   })
-  @IsOptional()
+  @ValidateIf((_dto, value) => value !== undefined)
   @IsInt()
   @Min(dailyCapacity.min)
   @Max(dailyCapacity.max)
@@ -125,7 +129,7 @@ export class UpdateKitchenDto {
       '`paused` stops new jobs (the jobs it has stay); `active` resumes.',
     example: 'paused',
   })
-  @IsOptional()
+  @ValidateIf((_dto, value) => value !== undefined)
   @IsIn(KITCHEN_STATUSES)
   status?: KitchenStatus;
 }

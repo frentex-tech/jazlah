@@ -69,7 +69,7 @@ ProductContentDto _$ProductContentDtoFromJson(Map<String, dynamic> json) =>
             unknownValue: ProductContentDtoOrderTypeEnum.unknownDefaultOpenApi,
           ),
         ),
-        dishId: $checkedConvert('dishId', (v) => v),
+        dishId: $checkedConvert('dishId', (v) => v as String?),
       );
       return val;
     });
