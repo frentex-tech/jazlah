@@ -7,7 +7,7 @@
 | Item | Value |
 |---|---|
 | Phase | **v1.0.0 (build 4) in App Store review; production live on our server. Building update v1.1 in 6 parts (see "Update v1.1 — Parts 1–6")** |
-| Current work | **v1.1 Part 3 in progress** (occasions, kitchens, Eid al-Adha; started 2026-12-23, see `docs/delivery/v11-part3-playbook.md`). The three contracts are locked (#828 #830 #831) and building has started. Parts 1 and 2 are closed, and the Part 2 backend runs in production with every `features.*` flag off |
+| Current work | **v1.1 Part 3 in progress** (occasions, kitchens, Eid al-Adha; started 2026-12-23, see `docs/delivery/v11-part3-playbook.md`). The three contracts are locked (#828 #830 #831) and building has started; the first API and dashboard PRs are merged (Part 3 at 29% on the progress page). Parts 1 and 2 are closed, and the Part 2 backend runs in production with every `features.*` flag off |
 | Last release | v1.0.0 build 4 submitted to App Store review (2026-12-17). Production: `api.jazla-sa.com`, `dashboard.jazla-sa.com`, at develop `9532ba7d` since the second deploy on 2026-12-22 (v1.1 backend with the QA9/QA10 fixes and the card-refund ledger, flags off) |
 | Feature flags | Every v1.1 feature ships behind a `features.<name>` setting, **off by default**, so build 4 sees no change until the admin turns it on |
 | Scope baseline | SRS v1.0 (approved 2026-11-09), 44 client decisions (`docs/decisions/`) |
@@ -54,6 +54,20 @@ Not in v1.1: #253 (the public page; the landing site is Kerolles') and the post-
 
 ## Log
 
+### 2026-12-23 (night) — first Part 3 PRs merged (manager)
+- **Merged:**
+  - #829: flags API.
+  - #833: flags dashboard.
+  - #838: Adha season configuration API; closes #131.
+  - #843: Adha season settings and daily board in the dashboard; refs #132.
+  - #844: occasion requests, estimate, quote and expiry API; refs #121, which stays open for the conversion to orders.
+  - #840: occasions queue, quoting and settings in the dashboard; closes #123.
+- **Open (draft):**
+  - #835: kitchens API, #126.
+  - #839 and #842: kitchens dashboard, #128.
+  - #837, #841 and #845: mobile, #129 #124 #133.
+- **Progress:** v1.1 Part 3 is at 29% and the project ring at 69% (109 of 161 units). Every flag is still off in production.
+
 ### 2026-12-23 (evening) — Part 3 decisions (manager)
 - **Flags in production:** `occasions`, `kitchens` and `adha` are turned on in production only after v1.1 is the forced minimum version. With `adha` on, a 1.0 app would see Adha products but couldn't finish the purchase (`ADHA_SLOT_REQUIRED`). Staging runs with them on.
 - **Points:** occasion orders earn points on items only, as every other order does (contract Ex A: 3,000, not 3,025).
@@ -62,6 +76,9 @@ Not in v1.1: #253 (the public page; the landing site is Kerolles') and the post-
 - **Dish cost:** there is no report in Part 3. The cost is only recorded, for finance later (out of scope).
 - **Adha slaughter list:** it is the admin export only. The vendor side is listed in `docs/frontend/not-built-yet.md`.
 - **Admin refund field:** the admin cancel amount is `refundHalalas`.
+
+### 2026-12-23 (later) — KIT-API-1 in review (JAZ-API-2)
+- **#126 kitchens, dishes and the cook option (API) in review:** PR #835 on `feature/126-kitchens-dishes-cooking-option` (contract `docs/contracts/v11-part3/kitchens.md`, migration `20261223000100_kitchens`). It covers the admin kitchens and their users, dishes, product `orderType` and cook options, the cook line in pricing, cart and orders (cooking carts are isolated), `/kitchen/me`, `cookingAssignLeadMinutes` and `hasCookingJob` on the order list. Cooking jobs, assignment, the kitchen board and the kitchen fit on checkout days are #127.
 
 ### 2026-12-23 (later) — OCC-API-1 in review (JAZ-API)
 - **#121 occasion requests (API) in review:** the `occasions` module on `feature/121-occasion-requests` (contract `docs/contracts/v11-part3/occasions.md`, migration `20261223000300_occasions`): public types, the customer flow up to accept, change and cancel, the admin queue, quote, reject and settings, the quote-expiry job and the three occasion notifications. Payments and the order are #122.

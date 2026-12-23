@@ -5,6 +5,7 @@ import { FakeCartSettings } from '../domain/fakes/fake-cart-settings.fake';
 import { InMemoryCartRepository } from '../domain/fakes/in-memory-cart.repository.fake';
 import { AddCartItemUseCase } from './add-cart-item.use-case';
 import { CartPricer } from './cart-pricer';
+import { FixedFeatureFlags } from './fixed-feature-flags.fake';
 import { LockCartForCheckoutUseCase } from './lock-cart-for-checkout.use-case';
 
 const USER = 'user-1';
@@ -15,6 +16,7 @@ const CHOICE = {
   packaging: null,
   exclusionItemIds: [],
   notes: null,
+  cookDishId: null,
 };
 
 function setUp() {
@@ -34,6 +36,7 @@ function setUp() {
     settings,
     { run: (work) => work() },
     pricer,
+    new FixedFeatureFlags(),
   );
   return {
     carts,

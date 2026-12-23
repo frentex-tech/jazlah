@@ -28,6 +28,8 @@ class AddCartItemDto {
 
      this.exclusionItemIds,
 
+     this.cookDishId,
+
      this.notes,
 
     required  this.quantity,
@@ -101,6 +103,19 @@ class AddCartItemDto {
 
 
 
+      /// The chosen cook option («اطبخها لي», `cookOptions[].dishId`); null or left out: not cooked. OPTION_NOT_IN_PRODUCT when the product does not offer it; FEATURE_DISABLED while kitchens are off. The same choice with and without cooking makes two lines.
+  @JsonKey(
+    
+    name: r'cookDishId',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final String? cookDishId;
+
+
+
       /// A note on the line, up to 200 characters; lines differing only by note stay separate.
   @JsonKey(
     
@@ -129,7 +144,7 @@ class AddCartItemDto {
 
 
 
-      /// `true`: when the cart holds another store’s products, empty it first (after the customer agreed); left out or false: CART_VENDOR_MISMATCH instead.
+      /// `true`: when the cart holds another store’s products, or another kind of order (`orderType`, same store or not), empty it and its fulfilment first (after the customer agreed); left out or false: COOKING_CART_ISOLATED or CART_VENDOR_MISMATCH instead.
   @JsonKey(
     
     name: r'replaceCart',
@@ -151,6 +166,7 @@ class AddCartItemDto {
       other.cuttingStyleId == cuttingStyleId &&
       other.packaging == packaging &&
       other.exclusionItemIds == exclusionItemIds &&
+      other.cookDishId == cookDishId &&
       other.notes == notes &&
       other.quantity == quantity &&
       other.replaceCart == replaceCart;
@@ -162,6 +178,7 @@ class AddCartItemDto {
         (cuttingStyleId == null ? 0 : cuttingStyleId.hashCode) +
         (packaging == null ? 0 : packaging.hashCode) +
         exclusionItemIds.hashCode +
+        (cookDishId == null ? 0 : cookDishId.hashCode) +
         notes.hashCode +
         quantity.hashCode +
         replaceCart.hashCode;

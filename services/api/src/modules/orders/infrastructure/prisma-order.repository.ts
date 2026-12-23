@@ -29,11 +29,7 @@ import { PAST_ORDER_STATUSES } from '../domain/past-order-statuses.constants';
 import { pointsBaseOf } from '../domain/points-base-of';
 import type { OrderRepository } from '../domain/ports/order.repository.port';
 import { OrderMapper } from './order.mapper';
-
-const WITH_DETAILS = {
-  items: { orderBy: { position: 'asc' } },
-  history: { orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] },
-} satisfies Prisma.OrderInclude;
+import { WITH_DETAILS } from './order-details-include.constants';
 
 /** A list row's glimpse of the lines, read in the list query itself (no read per order). */
 const WITH_SUMMARY = {
@@ -59,6 +55,7 @@ export class PrismaOrderRepository
     id: string,
     date: string,
     window: TimeWindow | null,
+    adhaSlotId: string | null,
   ): Promise<Order> {
     const row = await this.query(() =>
       this.db.client.order.update({
@@ -67,6 +64,7 @@ export class PrismaOrderRepository
           fulfilmentDate: new Date(`${date}T00:00:00Z`),
           windowStart: window?.start ?? null,
           windowEnd: window?.end ?? null,
+          adhaSlotId,
         },
         include: WITH_DETAILS,
       }),
@@ -244,9 +242,29 @@ export class PrismaOrderRepository
       WHERE vendor_id = ${vendorId}::uuid
         AND fulfilment_date BETWEEN ${from}::date AND ${to}::date
         AND status = 'pending_payment' AND expires_at < ${now}
+        AND adha_slot_id IS NULL
       GROUP BY fulfilment_date
     `,
     );
+  }
+
+  async expiredAdhaCarcasses(
+    vendorId: string,
+    slotIds: readonly string[],
+    now: Date,
+  ): Promise<Map<string, number>> {
+    if (slotIds.length === 0) return new Map();
+    const rows = await this.query(
+      () => this.db.client.$queryRaw<{ slotId: string; carcasses: number }[]>`
+      SELECT adha_slot_id AS "slotId", sum(carcasses)::int AS carcasses
+      FROM orders
+      WHERE vendor_id = ${vendorId}::uuid
+        AND adha_slot_id = ANY(${[...slotIds]}::uuid[])
+        AND status = 'pending_payment' AND expires_at < ${now}
+      GROUP BY adha_slot_id
+    `,
+    );
+    return new Map(rows.map((row) => [row.slotId, row.carcasses]));
   }
 
   async transition(change: OrderStatusChange): Promise<Order> {

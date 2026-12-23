@@ -30,7 +30,7 @@ class AssignComplaintDto {
   )
 
 
-  final Object? staffUserId;
+  final String? staffUserId;
 
 
 

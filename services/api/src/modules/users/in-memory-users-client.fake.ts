@@ -12,6 +12,8 @@ type AccessRow = {
   userId: string;
   audience: string;
   organisationId: string | null;
+  kitchenId: string | null;
+  name: string | null;
   deactivatedAt: Date | null;
 };
 
@@ -107,11 +109,23 @@ export class InMemoryUsersClient {
 
   readonly userAccess = {
     createMany: (args: {
-      data: { userId: string; audience: string; organisationId?: string }[];
+      data: {
+        userId: string;
+        audience: string;
+        organisationId?: string;
+        kitchenId?: string;
+        name?: string;
+      }[];
       skipDuplicates: boolean;
     }): Promise<{ count: number }> => {
       let count = 0;
-      for (const { userId, audience, organisationId } of args.data) {
+      for (const {
+        userId,
+        audience,
+        organisationId,
+        kitchenId,
+        name,
+      } of args.data) {
         if (
           !this.accesses.some(
             (row) => row.userId === userId && row.audience === audience,
@@ -122,6 +136,8 @@ export class InMemoryUsersClient {
             userId,
             audience,
             organisationId: organisationId ?? null,
+            kitchenId: kitchenId ?? null,
+            name: name ?? null,
             deactivatedAt: null,
           });
           count += 1;
@@ -130,60 +146,65 @@ export class InMemoryUsersClient {
       return Promise.resolve({ count });
     },
     /**
-     * The two updates the service sends: reactivating a deactivated access (where
-     * `deactivatedAt: { not: null }`), and grantVendorAccess's conditional update (where
-     * `OR: [{ organisationId }, { deactivatedAt: { not: null } }]`).
+     * The conditional updates the service sends: plain field equality, `deactivatedAt:
+     * { not: null }` or `null`, and grantVendorAccess's `OR: [{ organisationId },
+     * { deactivatedAt: { not: null } }]`; every field of `data` is written.
      */
     updateMany: (args: {
-      where: {
-        userId: string;
-        audience: string;
-        deactivatedAt?: { not: null };
-        OR?: [{ organisationId: string }, { deactivatedAt: { not: null } }];
-      };
-      data: { deactivatedAt: null; organisationId?: string };
+      where: AccessWhere;
+      data: Partial<Omit<AccessRow, 'id' | 'userId' | 'audience'>>;
     }): Promise<{ count: number }> => {
-      const { where, data } = args;
       let count = 0;
       for (const row of this.accesses) {
-        const matches =
-          row.userId === where.userId &&
-          row.audience === where.audience &&
-          (where.OR === undefined
-            ? row.deactivatedAt !== null
-            : row.organisationId === where.OR[0].organisationId ||
-              row.deactivatedAt !== null);
-        if (matches) {
-          row.deactivatedAt = data.deactivatedAt;
-          if (data.organisationId !== undefined) {
-            row.organisationId = data.organisationId;
-          }
+        if (accessMatches(row, args.where)) {
+          Object.assign(
+            row,
+            Object.fromEntries(
+              Object.entries(args.data).filter(
+                ([, value]) => value !== undefined,
+              ),
+            ),
+          );
           count += 1;
         }
       }
       return Promise.resolve({ count });
     },
-    findFirst: (args: {
-      where: { userId: string; audience: string; deactivatedAt: null };
-    }): Promise<AccessRow | null> => {
-      const row = this.accesses.find(
-        (access) =>
-          access.userId === args.where.userId &&
-          access.audience === args.where.audience &&
-          access.deactivatedAt === null,
+    findFirst: (args: { where: AccessWhere }): Promise<AccessRow | null> => {
+      const row = this.accesses.find((access) =>
+        accessMatches(access, args.where),
       );
       return Promise.resolve(row === undefined ? null : { ...row });
     },
     /** hasActiveStaffAccess: `where: { userId, deactivatedAt: null }`. */
-    count: (args: {
-      where: { userId: string; deactivatedAt: null };
-    }): Promise<number> =>
+    count: (args: { where: AccessWhere }): Promise<number> =>
       Promise.resolve(
-        this.accesses.filter(
-          (access) =>
-            access.userId === args.where.userId &&
-            access.deactivatedAt === null,
-        ).length,
+        this.accesses.filter((access) => accessMatches(access, args.where))
+          .length,
       ),
   };
+}
+
+type AccessWhere = Readonly<{
+  userId?: string;
+  audience?: string;
+  kitchenId?: string;
+  organisationId?: string;
+  deactivatedAt?: null | { not: null };
+  OR?: readonly AccessWhere[];
+}>;
+
+/** Whether an access row matches a `where` of the shapes the service sends. */
+function accessMatches(row: AccessRow, where: AccessWhere): boolean {
+  const { OR, deactivatedAt, ...fields } = where;
+  return (
+    Object.entries(fields).every(
+      ([key, value]) => row[key as keyof AccessRow] === value,
+    ) &&
+    (deactivatedAt === undefined ||
+      (deactivatedAt === null
+        ? row.deactivatedAt === null
+        : row.deactivatedAt !== null)) &&
+    (OR === undefined || OR.some((each) => accessMatches(row, each)))
+  );
 }

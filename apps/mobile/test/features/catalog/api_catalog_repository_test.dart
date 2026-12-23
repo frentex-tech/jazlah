@@ -46,6 +46,12 @@ Map<String, Object?> _card(String id, {Map<String, String>? vendorName}) => {
   'minPriceHalalas': 8900,
   'coverUrl': null,
   'createdAt': '2026-11-20T10:00:00.000Z',
+  'orderType': 'ready_meat',
+  'dishId': null,
+  'dish': null,
+  'servesPeople': null,
+  'cookReadyDate': null,
+  'readyInMinutes': null,
 };
 
 Map<String, Object?> _vendor(String id, Map<String, String?> description) => {
@@ -124,17 +130,4 @@ void main() {
   });
 
   test('the API cannot sort yet', () => expect(_repo(_Api({})).canSort, isFalse));
-
-  test('cooked lists (orderType / dishId): an empty page, no request, until the client is regenerated', () async {
-    final a = _Api({});
-    for (final q in [
-      (categoryId: null, vendorId: null, sort: ProductSort.popular, orderType: 'cooked', dishId: null),
-      (categoryId: null, vendorId: null, sort: ProductSort.popular, orderType: null, dishId: 'dish-mandi'),
-    ]) {
-      final page = await _repo(a).products(q);
-      expect(page.items, isEmpty);
-      expect(page.nextCursor, isNull);
-    }
-    expect(a.requests, isEmpty);
-  });
 }

@@ -19,6 +19,8 @@ function line(
     size: { id: 's1', approxWeightGrams: 8000, tag: null },
     cutting: null,
     exclusions: [],
+    cook: null,
+    productOrderType: 'ready_meat' as const,
   };
   return {
     id,
@@ -31,6 +33,7 @@ function line(
         packaging: 'vacuum',
         exclusionItemIds: [],
         notes: null,
+        cookDishId: null,
       },
       quantity: 2,
       unitPrice: Money.of(97_000),
@@ -40,6 +43,7 @@ function line(
     imageUrl: null,
     isAvailable: true,
     fulfilment: 'both',
+    orderType: 'ready_meat',
     total: Money.of(194_000),
     ...overrides,
   };
@@ -66,6 +70,8 @@ function cart(overrides: Partial<PricedCart> = {}): PricedCart {
       date: '2026-11-28',
       window: { start: '14:00', end: '22:00' },
       pickupPoint: null,
+      slotId: null,
+      slot: null,
     },
     orderTypes: ['ready_meat'],
     canCheckout: true,
@@ -79,7 +85,12 @@ type Setup = Readonly<{
   isCovered: boolean;
   addressMissing: boolean;
   paused: boolean;
-  cod: { enabled: boolean; autoConfirm: boolean; maxOrder?: Money };
+  cod: {
+    enabled: boolean;
+    autoConfirm: boolean;
+    maxOrder?: Money;
+    allowedOrderTypes?: string[];
+  };
   dayError: AppError | null;
   reserveError: AppError | null;
   accountError: AppError | null;
@@ -109,6 +120,7 @@ function build(setup: Partial<Setup> = {}) {
   const created: unknown[] = [];
   const transitioned: unknown[] = [];
   const reserved: unknown[] = [];
+  const dayRequests: unknown[][] = [];
   let cleared = 0;
   const calls: string[] = [];
   const taken: { amount: number; key: string }[] = [];
@@ -139,7 +151,7 @@ function build(setup: Partial<Setup> = {}) {
         Promise.resolve({
           enabled: s.cod.enabled,
           maxOrder: s.cod.maxOrder ?? null,
-          allowedOrderTypes: ['ready_meat'],
+          allowedOrderTypes: s.cod.allowedOrderTypes ?? ['ready_meat'],
           autoConfirm: s.cod.autoConfirm,
         }),
     },
@@ -204,15 +216,20 @@ function build(setup: Partial<Setup> = {}) {
       commissionBasisPointsOf: () => Promise.resolve(1250),
     },
     {
-      assertDayAvailable: () =>
-        s.dayError === null
+      assertDayAvailable: (...args) => {
+        dayRequests.push(args);
+        return s.dayError === null
           ? Promise.resolve({
               date: '2026-11-28',
               isAvailable: true,
               reason: null,
               window: { start: '14:00', end: '22:00' },
+              label: null,
+              hijriDay: null,
+              slots: null,
             })
-          : Promise.reject(s.dayError),
+          : Promise.reject(s.dayError);
+      },
       pickupTerms: () =>
         Promise.resolve({
           isOffered: true,
@@ -303,6 +320,7 @@ function build(setup: Partial<Setup> = {}) {
     created,
     transitioned,
     reserved,
+    dayRequests,
     redeemed,
     pointsPriced,
     pointsRedeemed,
@@ -327,6 +345,91 @@ async function code(promise: Promise<unknown>): Promise<unknown> {
 }
 
 describe('PlaceOrderUseCase', () => {
+  it('places an Adha cart on its slot: checked with its lines, the carcasses reserved in the slot, the slot kept, no window stored for pickup (#131)', async () => {
+    const adhaLine = (id: string, quantity: number) => {
+      const base = line(id);
+      return line(id, {
+        orderType: 'adha',
+        line: {
+          ...base.line,
+          quantity,
+          choice: { ...base.line.choice, cuttingStyleId: 'cut-1' },
+        },
+      });
+    };
+    const { useCase, reserved, created, dayRequests } = build({
+      cart: cart({
+        lines: [adhaLine('l1', 2), adhaLine('l2', 1)],
+        orderTypes: ['adha'],
+        deliveryFee: Money.zero(),
+        fulfilment: {
+          method: 'pickup',
+          addressId: null,
+          date: '2026-11-28',
+          slotId: 'slot-2',
+          window: { start: '13:00', end: '17:00' },
+          pickupPoint: null,
+          slot: { id: 'slot-2', start: '13:00', end: '17:00' },
+        },
+      }),
+      walletBalance: Money.of(1_000_000),
+    });
+
+    await useCase.execute(USER, KEY, { paymentMethod: 'wallet' });
+
+    expect(dayRequests).toEqual([
+      [
+        {
+          vendorId: 'vendor-1',
+          method: 'pickup',
+          orderTypes: ['adha'],
+          adha: {
+            carcasses: 3,
+            lines: [
+              { lineId: 'l1', cuttingStyleId: 'cut-1', cooked: false },
+              { lineId: 'l2', cuttingStyleId: 'cut-1', cooked: false },
+            ],
+            rescheduling: false,
+          },
+        },
+        '2026-11-28',
+        'slot-2',
+      ],
+    ]);
+    expect(reserved).toEqual([
+      {
+        vendorId: 'vendor-1',
+        date: '2026-11-28',
+        carcasses: 3,
+        adhaSlotId: 'slot-2',
+      },
+    ]);
+    expect(created[0]).toMatchObject({
+      orderType: 'adha',
+      fulfilment: 'pickup',
+      window: null,
+      adhaSlotId: 'slot-2',
+      carcasses: 3,
+    });
+  });
+
+  it('refuses cash on delivery for an Adha cart, whatever the settings: PAYMENT_METHOD_NOT_AVAILABLE (#131)', async () => {
+    const { useCase, reserved } = build({
+      cart: cart({ orderTypes: ['adha'] }),
+      cod: {
+        enabled: true,
+        autoConfirm: false,
+        allowedOrderTypes: ['ready_meat', 'adha'],
+      },
+    });
+
+    expect(await code(useCase.execute(USER, KEY, BODY))).toEqual({
+      code: ErrorCode.PAYMENT_METHOD_NOT_AVAILABLE,
+      details: { method: 'cod' },
+    });
+    expect(reserved).toEqual([]);
+  });
+
   it('places a delivery order from the server cart, snapshots it and empties the cart', async () => {
     const { useCase, created, transitioned, reserved, cleared } = build();
 
@@ -394,6 +497,8 @@ describe('PlaceOrderUseCase', () => {
           date: '2026-11-28',
           window: null,
           pickupPoint: null,
+          slotId: null,
+          slot: null,
         },
       }),
     });
@@ -630,6 +735,8 @@ describe('PlaceOrderUseCase', () => {
           date: '2026-11-28',
           window: null,
           pickupPoint: null,
+          slotId: null,
+          slot: null,
         },
       }),
     });

@@ -1,3 +1,4 @@
+import { platformDraft, seedDish } from './catalog-test-data.fake';
 import { ADMIN } from './catalog-test-data.fake';
 import { ErrorCode } from '@common/errors/error-code.enum';
 import { buildCatalogUseCases } from './catalog-use-cases.fake';
@@ -105,5 +106,39 @@ describe('GetPublicProductUseCase', () => {
       ADMIN,
     );
     await expect(read()).rejects.toMatchObject({ code: ErrorCode.NOT_FOUND });
+  });
+
+  it('says when a product that can be cooked can arrive, and nothing for another (KIT-API-1)', async () => {
+    const kit = buildCatalogUseCases();
+    seedCatalog(kit);
+    kit.flags.on.add('kitchens');
+    const dishId = await seedDish(kit, 'مندي');
+    const live = await publishedVendorProduct(kit);
+    expect(
+      (await kit.getPublicProduct.execute(live.product.id)).cookReadiness,
+    ).toBeNull();
+
+    const cooked = await platformDraft(kit, { orderType: 'cooked', dishId });
+    await kit.publishPlatformProduct.execute({
+      actorId: ADMIN,
+      productId: cooked.product.id,
+    });
+    // 2026-12-23 22:00 Riyadh to 2026-12-24 16:00 Riyadh: 18 hours.
+    expect(
+      (await kit.getPublicProduct.execute(cooked.product.id)).cookReadiness,
+    ).toEqual({
+      date: '2026-12-24',
+      readyInMinutes: 1_080,
+      sameDayCutoff: '18:00',
+    });
+
+    kit.cookSchedule.day = {
+      earliestDate: null,
+      windowStart: null,
+      sameDayCutoff: '18:00',
+    };
+    expect(
+      (await kit.getPublicProduct.execute(cooked.product.id)).cookReadiness,
+    ).toBeNull();
   });
 });

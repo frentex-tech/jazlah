@@ -1,5 +1,6 @@
 import type { LocalizedText } from '@common/i18n/localized-text.type';
 import type { NamedOption } from './named-option.type';
+import type { ProductOrderType } from './product-order-type.type';
 
 /**
  * What a line shows: its store, product name, size and chosen options with their names.
@@ -17,4 +18,8 @@ export type LineDisplay = Readonly<{
   }>;
   cutting: NamedOption | null;
   exclusions: readonly NamedOption[];
+  /** The chosen cook option's dish; null when not cooked (KIT-API-1). */
+  cook: NamedOption | null;
+  /** The product's order type when last priced (KIT-API-1); the line's own type is `lineOrderType`. */
+  productOrderType: ProductOrderType;
 }>;

@@ -8,6 +8,7 @@ import { InMemoryCartRepository } from '../domain/fakes/in-memory-cart.repositor
 import type { LineChoice } from '../domain/line-choice.type';
 import { AddCartItemUseCase } from './add-cart-item.use-case';
 import { CartPricer } from './cart-pricer';
+import { FixedFeatureFlags } from './fixed-feature-flags.fake';
 import { MergeCartUseCase } from './merge-cart.use-case';
 
 const USER = 'user-1';
@@ -18,6 +19,7 @@ const choice = (over: Partial<LineChoice> = {}): LineChoice => ({
   packaging: null,
   exclusionItemIds: [],
   notes: null,
+  cookDishId: null,
   ...over,
 });
 const line = (quantity: number, over: Partial<LineChoice> = {}) => ({
@@ -62,6 +64,7 @@ function setUp() {
     settings,
     transactions,
     pricer,
+    new FixedFeatureFlags(),
   );
   catalog.set('naimi', { vendorId: 'v1', unitPriceHalalas: 97_000 });
   catalog.set('harri', { vendorId: 'v1', unitPriceHalalas: 80_000 });
@@ -119,6 +122,20 @@ describe('MergeCartUseCase', () => {
     ]);
   });
 
+  it('replaces an account cart of another kind of order, same store, with a cooking guest cart (KIT-API-1)', async () => {
+    const { catalog, useCase, add } = setUp();
+    catalog.set('naimi', { cookOptions: { kabsa: 6_000 } });
+    await add.execute(USER, line(1, { productId: 'harri' }), false);
+
+    const merged = await useCase.execute(USER, 'merge-cook', [
+      line(2, { cookDishId: 'kabsa' }),
+    ]);
+
+    expect(merged.replacedPreviousCart).toBe(true);
+    expect(merged.cart.orderTypes).toEqual(['cooked']);
+    expect(merged.cart.lines.map((l) => l.line.quantity)).toEqual([2]);
+  });
+
   it('replaces an account cart of another store with the guest cart, dropping its fulfilment', async () => {
     const { carts, useCase, add } = setUp();
     await add.execute(USER, line(3, { productId: 'lamb' }), false);
@@ -127,6 +144,7 @@ describe('MergeCartUseCase', () => {
       method: 'pickup',
       addressId: null,
       date: '2026-12-01',
+      slotId: null,
     });
     await carts.save(before);
 

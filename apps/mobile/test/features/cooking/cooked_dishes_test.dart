@@ -12,6 +12,7 @@ import 'package:jazlah/features/cooking/presentation/cooking_providers.dart';
 import 'package:jazlah/l10n/app_localizations_ar.dart';
 
 import '../../helpers/catalog_fakes.dart';
+import '../../helpers/fake_api.dart';
 import '../../helpers/pump_screen.dart';
 
 const Set<Feature> _on = {Feature.kitchens};
@@ -116,8 +117,8 @@ void main() {
       expect(find.text('مندي لحم'), findsOneWidget);
     });
 
-    testWidgets('no dishes route on the client yet: the error state, no crash', (t) async {
-      await pump(t, cooking: ApiCookingRepository());
+    testWidgets('a failed GET /v1/public/dishes on the real client: the error state, no crash', (t) async {
+      await pump(t, cooking: ApiCookingRepository(apiFor(FakeHttp((r) => apiError(500, 'INTERNAL')))));
       expect(t.takeException(), isNull);
       expect(find.text('مندي لحم'), findsNothing);
       expect(find.byType(CookedDishesScreen), findsOneWidget);

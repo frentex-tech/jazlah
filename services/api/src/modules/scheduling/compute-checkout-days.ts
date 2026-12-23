@@ -4,6 +4,9 @@ import type { CheckoutDay } from './checkout-day.type';
 import type { DayRules } from './day-rules.type';
 import { ORDER_TYPE_CUTOFF_KEYS } from './order-type-cutoff-keys.constants';
 
+/** The season fields of an ordinary day (#131). */
+const ORDINARY = { label: null, hijriDay: null, slots: null } as const;
+
 /**
  * The days of the booking horizon and whether each can be chosen (SCH-API-2, FR-SCH-02
  * to 05), all in the Riyadh calendar. Pure: the caller reads the clock, the settings
@@ -30,8 +33,8 @@ export function computeCheckoutDays(rules: DayRules): CheckoutDay[] {
             ? 'FULL'
             : null;
     return reason === null
-      ? { date, isAvailable: true, reason, window: rules.window }
-      : { date, isAvailable: false, reason, window: null };
+      ? { date, isAvailable: true, reason, window: rules.window, ...ORDINARY }
+      : { date, isAvailable: false, reason, window: null, ...ORDINARY };
   });
 }
 

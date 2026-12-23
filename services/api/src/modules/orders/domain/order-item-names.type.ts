@@ -11,4 +11,6 @@ export type OrderItemNames = Readonly<{
   }>;
   cutting: OrderOptionSnapshot | null;
   exclusions: readonly OrderOptionSnapshot[];
+  /** The cook option's dish as ordered (KIT-API-1); null when not cooked, and for lines ordered before. */
+  cook: OrderOptionSnapshot | null;
 }>;

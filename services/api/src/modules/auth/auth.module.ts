@@ -28,6 +28,7 @@ import { DeleteCustomerAccountUseCase } from './application/delete-customer-acco
 import { GetAdminAccessUseCase } from './application/get-admin-access.use-case';
 import { GetCurrentUserUseCase } from './application/get-current-user.use-case';
 import { GetCustomerMeUseCase } from './application/get-customer-me.use-case';
+import { GetKitchenMeUseCase } from './application/get-kitchen-me.use-case';
 import { LogoutAllUseCase } from './application/logout-all.use-case';
 import { LogoutUseCase } from './application/logout.use-case';
 import { RefreshSessionUseCase } from './application/refresh-session.use-case';
@@ -125,6 +126,7 @@ import { VendorsPlatformVendor } from './infrastructure/vendors-platform-vendor'
     GetCurrentUserUseCase,
     GetAdminAccessUseCase,
     GetCustomerMeUseCase,
+    GetKitchenMeUseCase,
     DeleteCustomerAccountUseCase,
     JwtAccessTokens,
     { provide: ACCESS_TOKENS, useExisting: JwtAccessTokens },

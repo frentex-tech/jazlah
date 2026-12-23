@@ -1,4 +1,5 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { ORDER_TYPES } from '@modules/orders';
 import { CartCouponResponseDto } from './cart-coupon-response.dto';
 import { CartFulfilmentResponseDto } from './cart-fulfilment-response.dto';
 import { CartIssueResponseDto } from './cart-issue-response.dto';
@@ -99,4 +100,14 @@ export class CartResponseDto {
       'True when there are lines, no issues and the minimum is reached.',
   })
   canCheckout!: boolean;
+
+  @ApiPropertyOptional({
+    enum: ORDER_TYPES,
+    enumName: 'OrderType',
+    nullable: true,
+    example: 'ready_meat',
+    description:
+      'The kind of order the cart makes, from its lines (`ready_meat`, `cooked`, `adha`…); null for an empty cart. A cooking cart holds only cooking lines (COOKING_CART_ISOLATED). Always sent by the API; optional in the schema only so clients built before it still compile.',
+  })
+  orderType!: (typeof ORDER_TYPES)[number] | null;
 }

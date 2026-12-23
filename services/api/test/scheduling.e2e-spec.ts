@@ -286,8 +286,8 @@ describe('Scheduling (e2e)', () => {
       ['TYP-04', 'cooked', '14:01', day(1)],
       ['TYP-05', 'occasion', '15:59', day(2)],
       ['TYP-06', 'occasion', '16:01', day(3)],
-      ['TYP-07', 'adha', '19:59', day(3)],
-      ['TYP-08', 'adha', '20:01', day(4)],
+      // TYP-07/08 (adha): Adha days are the season's since #131; cutoffs.adha on them is
+      // proven in compute-adha-checkout-days.spec.ts and adha-booking.e2e-spec.ts.
     ] as const)(
       '%s: %s at %s Riyadh starts on %s',
       async (_id, type, time, first) => {

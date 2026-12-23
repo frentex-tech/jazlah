@@ -22,6 +22,7 @@ async function build() {
   const order: Order = { ...placed, fulfilment: 'delivery', carcasses: 2 };
   orders.saved[0] = order;
   const locks: { operation: string; request: CapacityRequest }[] = [];
+  const expired: [string, string][] = [];
   const scheduling: Pick<SchedulingService, 'assertDayAvailable'> = {
     assertDayAvailable: jest.fn((_, date) =>
       Promise.resolve({
@@ -29,6 +30,9 @@ async function build() {
         isAvailable: true,
         reason: null,
         window: WINDOW,
+        label: null,
+        hijriDay: null,
+        slots: null,
       }),
     ),
   };
@@ -48,7 +52,13 @@ async function build() {
     locks,
     capacity,
     scheduling,
-    useCase: new RescheduleOrderUseCase(orders, capacity, scheduling),
+    expired,
+    useCase: new RescheduleOrderUseCase(orders, capacity, scheduling, {
+      execute: (vendorId: string, date: string) => {
+        expired.push([vendorId, date]);
+        return Promise.resolve();
+      },
+    }),
   };
 }
 
@@ -86,9 +96,87 @@ describe('RescheduleOrderUseCase', () => {
           orderTypes: ['ready_meat'],
         },
         '2026-12-09',
+        null,
       );
+      // The target day's expired unpaid orders are released first, as placing does.
+      expect(kit.expired).toEqual([[order.vendorId, '2026-12-09']]);
     },
   );
+
+  it('refuses a slot for an order that is not Adha: ADHA_SLOT_REQUIRED notAdhaCart, before RESCHEDULE_SAME_DAY (#131)', async () => {
+    const kit = await build();
+
+    await expect(
+      kit.useCase.execute(kit.order, OLD_DAY, 'slot-am'),
+    ).rejects.toMatchObject({
+      code: ErrorCode.ADHA_SLOT_REQUIRED,
+      details: { reason: 'notAdhaCart' },
+    });
+    expect(kit.locks).toEqual([]);
+    expect(kit.expired).toEqual([]);
+  });
+
+  it('moves an Adha order from its slot to another of a season day, its window the slot’s, never touching a day (#131)', async () => {
+    const kit = await build();
+    const order = {
+      ...kit.order,
+      orderType: 'adha' as const,
+      adhaSlotId: 'slot-am',
+    };
+    kit.orders.saved[0] = order;
+
+    const changed = await kit.useCase.execute(order, OLD_DAY, 'slot-pm');
+
+    expect(changed).toMatchObject({
+      fulfilmentDate: OLD_DAY,
+      adhaSlotId: 'slot-pm',
+      window: WINDOW,
+    });
+    expect(kit.locks).toEqual([
+      {
+        operation: 'release',
+        request: {
+          vendorId: order.vendorId,
+          date: OLD_DAY,
+          carcasses: 2,
+          adhaSlotId: 'slot-am',
+        },
+      },
+      {
+        operation: 'reserve',
+        request: {
+          vendorId: order.vendorId,
+          date: OLD_DAY,
+          carcasses: 2,
+          adhaSlotId: 'slot-pm',
+        },
+      },
+    ]);
+    expect(kit.scheduling.assertDayAvailable).toHaveBeenCalledWith(
+      {
+        vendorId: order.vendorId,
+        method: 'delivery',
+        orderTypes: ['adha'],
+        adha: { carcasses: 2, lines: [], rescheduling: true },
+      },
+      OLD_DAY,
+      'slot-pm',
+    );
+  });
+
+  it('refuses an Adha order’s own slot: RESCHEDULE_SAME_DAY (#131)', async () => {
+    const kit = await build();
+    const order = {
+      ...kit.order,
+      orderType: 'adha' as const,
+      adhaSlotId: 'slot-am',
+    };
+
+    await expect(
+      kit.useCase.execute(order, '2026-12-09', 'slot-am'),
+    ).rejects.toMatchObject({ code: ErrorCode.RESCHEDULE_SAME_DAY });
+    expect(kit.locks).toEqual([]);
+  });
 
   it('takes capacity locks in date order when moving to an earlier day', async () => {
     const kit = await build();
@@ -164,9 +252,10 @@ describe('RescheduleOrderUseCase', () => {
       {
         vendorId: kit.order.vendorId,
         method: 'delivery',
-        orderTypes: ['ready_meat', 'carcass', 'cooked', 'occasion', 'adha'],
+        orderTypes: ['ready_meat', 'carcass', 'cooked', 'occasion'],
       },
       '2026-12-09',
+      null,
     );
   });
 });

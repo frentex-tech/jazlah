@@ -448,6 +448,26 @@ export const ERROR_MESSAGES: Readonly<Record<ErrorCode, LocalizedText>> = {
     ar: 'الطلب أصلاً على هاليوم، اختر يوم ثاني',
     en: 'The order is already on that day. Choose another day.',
   },
+  [ErrorCode.KITCHEN_NAME_TAKEN]: {
+    ar: 'فيه مطبخ ثاني بنفس الاسم، اختر اسم ثاني',
+    en: 'Another kitchen already has this name.',
+  },
+  [ErrorCode.DISH_NAME_TAKEN]: {
+    ar: 'فيه طبق ثاني بنفس الاسم، اختر اسم ثاني',
+    en: 'Another dish already has this name.',
+  },
+  [ErrorCode.KITCHEN_ACCESS_ALREADY_HELD]: {
+    ar: 'هذا الرقم مرتبط بمطبخ ثاني، أوقفه هناك أول',
+    en: 'This phone already works for another kitchen.',
+  },
+  [ErrorCode.COOKING_CART_ISOLATED]: {
+    ar: 'الأطباق المطبوخة لازم تكون في سلة لحالها، فرّغ السلة عشان تكمل',
+    en: 'Cooked dishes need their own cart. Empty your cart to continue.',
+  },
+  [ErrorCode.COOKING_PLATFORM_ONLY]: {
+    ar: 'الطبخ متاح لمنتجات جزلة بس',
+    en: 'Cooking is only available on Jazlah’s own products.',
+  },
   [ErrorCode.OCCASION_ACTION_NOT_ALLOWED]: {
     ar: 'ما يمديك تسوي هالخطوة على الطلب الحين، حدّث الصفحة وشيّك على حالته',
     en: 'This action is not available for the occasion request now. Reload it.',
@@ -487,5 +507,25 @@ export const ERROR_MESSAGES: Readonly<Record<ErrorCode, LocalizedText>> = {
   [ErrorCode.ADHA_SEASON_ENDED]: {
     ar: 'أيام الموسم انتهت، عدّل التواريخ قبل ما تفعّله',
     en: 'The season days have passed. Update the dates before activating it.',
+  },
+  [ErrorCode.ADHA_CANCEL_WINDOW_CLOSED]: {
+    ar: 'انتهت مدة إلغاء الأضحية، تواصل مع خدمة العملاء',
+    en: 'The time to cancel this Adha order has passed. Please contact customer service.',
+  },
+  [ErrorCode.ADHA_CART_ISOLATED]: {
+    ar: 'الأضحية لازم تكون في سلة لحالها، فرّغ السلة عشان تكمل',
+    en: 'An Adha order needs its own cart. Empty your cart to continue.',
+  },
+  [ErrorCode.ADHA_SLOT_REQUIRED]: {
+    ar: 'الوقت المختار ما يناسب هالطلب، اختر وقتًا من أوقات الأضحية المتاحة',
+    en: "This time doesn't fit this order. Choose one of the available Adha times.",
+  },
+  [ErrorCode.ADHA_CUT_NOT_ALLOWED]: {
+    ar: 'هالتقطيع غير متاح في هاليوم، اختر تقطيع ثاني أو يوم ثاني',
+    en: 'This cut is not available on this day. Choose another cut or day.',
+  },
+  [ErrorCode.ADHA_COOKING_NOT_ALLOWED]: {
+    ar: 'الطبخ غير متاح في هاليوم، اختر يوم ثاني أو شيل الطبخ',
+    en: 'Cooking is not available on this day. Choose another day or remove the cooking.',
   },
 };

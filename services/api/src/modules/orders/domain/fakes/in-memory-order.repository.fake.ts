@@ -28,11 +28,12 @@ export class InMemoryOrderRepository
     id: string,
     date: string,
     window: TimeWindow | null,
+    adhaSlotId: string | null,
   ): Promise<Order> {
     const index = this.saved.findIndex((order) => order.id === id);
     const order = this.saved[index];
     if (order === undefined) throw new AppError(ErrorCode.NOT_FOUND);
-    const updated = { ...order, fulfilmentDate: date, window };
+    const updated = { ...order, fulfilmentDate: date, window, adhaSlotId };
     this.saved[index] = updated;
     return Promise.resolve(updated);
   }
@@ -72,6 +73,7 @@ export class InMemoryOrderRepository
       const date = order.fulfilmentDate;
       if (
         order.vendorId !== vendorId ||
+        order.adhaSlotId !== null ||
         date < from ||
         date > to ||
         order.status !== 'pending_payment' ||
@@ -85,6 +87,30 @@ export class InMemoryOrderRepository
       counts.set(date, count);
     }
     return Promise.resolve([...counts.values()]);
+  }
+
+  expiredAdhaCarcasses(
+    vendorId: string,
+    slotIds: readonly string[],
+    now: Date,
+  ): Promise<Map<string, number>> {
+    const sums = new Map<string, number>();
+    for (const order of this.saved) {
+      if (
+        order.vendorId !== vendorId ||
+        order.adhaSlotId === null ||
+        !slotIds.includes(order.adhaSlotId) ||
+        order.status !== 'pending_payment' ||
+        order.expiresAt === null ||
+        order.expiresAt >= now
+      )
+        continue;
+      sums.set(
+        order.adhaSlotId,
+        (sums.get(order.adhaSlotId) ?? 0) + order.carcasses,
+      );
+    }
+    return Promise.resolve(sums);
   }
 
   create(draft: OrderDraft): Promise<Order> {
@@ -106,6 +132,7 @@ export class InMemoryOrderRepository
       fulfilment: request.fulfilment,
       fulfilmentDate: request.fulfilmentDate,
       window: request.window,
+      adhaSlotId: request.adhaSlotId,
       address: request.address,
       pickupPoint: request.pickupPoint,
       paymentMethod: request.paymentMethod,
@@ -357,6 +384,11 @@ export class InMemoryOrderRepository
       itemNames: order.items
         .slice(0, ORDER_SUMMARY_ITEM_NAMES)
         .map((item) => item.names.name),
+      hasCookingJob:
+        order.orderType === 'cooked' ||
+        order.items
+          .slice(0, ORDER_SUMMARY_ITEM_NAMES)
+          .some((item) => item.names.cook !== null),
       firstItemImageUrl: order.items[0]?.imageUrl ?? null,
       refundPending: order.refundPending,
       createdAt: order.createdAt,

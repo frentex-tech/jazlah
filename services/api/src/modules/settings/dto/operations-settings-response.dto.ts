@@ -67,6 +67,14 @@ export class OperationsSettingsResponseDto {
   complaintWindowHours!: number;
 
   @ApiProperty({
+    type: 'integer',
+    example: 420,
+    description:
+      'Minutes before a cooking job is due by which it must have a kitchen (kitchens: `assignBy` = due time minus this). 60 to 2880; 420 until an admin saves another. Answered whatever the `kitchens` flag.',
+  })
+  cookingAssignLeadMinutes!: number;
+
+  @ApiProperty({
     type: [ClosedDayDto],
     description: 'The closed days, past ones included, in date order.',
   })

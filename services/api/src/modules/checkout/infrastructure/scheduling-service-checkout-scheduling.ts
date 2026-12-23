@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { SchedulingService } from '@modules/scheduling';
+import { adhaDemandOf, SchedulingService } from '@modules/scheduling';
 import type { CheckoutCart } from '../domain/checkout-cart.type';
 import type { CheckoutDay } from '../domain/checkout-day.type';
 import type { CheckoutScheduling } from '../domain/ports/checkout-scheduling.port';
@@ -14,8 +14,16 @@ export class SchedulingServiceCheckoutScheduling implements CheckoutScheduling {
       vendorId: string;
       method: 'delivery' | 'pickup';
       orderTypes: CheckoutCart['orderTypes'];
+      lines: CheckoutCart['lines'];
     }>,
   ): Promise<CheckoutDay[]> {
-    return this.scheduling.availableDays(request);
+    return this.scheduling.availableDays({
+      vendorId: request.vendorId,
+      method: request.method,
+      orderTypes: request.orderTypes,
+      ...(request.orderTypes.includes('adha')
+        ? { adha: adhaDemandOf(request.lines) }
+        : {}),
+    });
   }
 }

@@ -32,6 +32,7 @@ The batch of API changes decided after the design comparison (issue #243) is bui
 - Itemised rejection feedback (per field), and re-uploading a single document of an application.
 - Vendor invitations, exports, and product counts in admin lists.
 - Eid al-Adha slaughter list for vendors. In v1.1 Part 3 the list is the admin export only (Adha contract §5.2); nothing on the vendor side shows it (manager, 2026-12-23).
+- The Eid al-Adha slaughter list as PDF (#132): only CSV is built (`format=csv`), as the manager decided (Adha contract §5.2).
 
 ## Sahm Al-Khair and loyalty points (built, v1.1)
 
@@ -137,6 +138,7 @@ What a built dashboard screen needs and the API does not give yet. Until it land
 | «Camels are cut in quarters only» rule | Adha settings, cutting rules (Adha/Settings) | Not shown; each day's allowed cuts and cooking switch cover the other two rules | none open yet |
 | PDF of a day's slaughter list | Adha day board «طباعة» / export (Adha/DayBoard) | CSV only (adha contract §5.2) | #132 |
 | Animal counts per store on the Adha board | Adha day board, stores table (Adha/DayBoard) | Counts by meat type per slot only (§5.1 `byMeatType`); the stores table shows booked, capacity, share and status | none open yet |
+| Draft quotes, manual occasion requests, export and print | Occasion requests list and review (Occasions/List, Occasions/Pricing): «حفظ مسودة», «طلب جديد», «تصدير», «طباعة» | Not shown (manager decision, Part 3) | none open yet |
 
 The code length in the code request answer is asked for in the mobile section below; the dashboard needs it too (a dashboard setting today).
 

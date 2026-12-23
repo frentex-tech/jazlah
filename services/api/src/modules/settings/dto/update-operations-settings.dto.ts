@@ -120,6 +120,20 @@ export class UpdateOperationsSettingsDto {
   complaintWindowHours?: number;
 
   @ApiPropertyOptional({
+    type: 'integer',
+    minimum: 60,
+    maximum: 2880,
+    example: 420,
+    description:
+      'Minutes before a cooking job is due by which it must have a kitchen (kitchens). 60 to 2880. Left out: unchanged; null: VALIDATION_FAILED.',
+  })
+  @ValidateIf((_dto, value) => value !== undefined)
+  @IsInt()
+  @Min(60)
+  @Max(2880)
+  cookingAssignLeadMinutes?: number;
+
+  @ApiPropertyOptional({
     type: [ClosedDayDto],
     maxItems: 366,
     description:

@@ -41,6 +41,8 @@ class OperationsSettingsResponseDto {
 
     required  this.complaintWindowHours,
 
+    required  this.cookingAssignLeadMinutes,
+
     required  this.closedDays,
 
     required  this.paused,
@@ -154,6 +156,19 @@ class OperationsSettingsResponseDto {
 
 
 
+      /// Minutes before a cooking job is due by which it must have a kitchen (kitchens: `assignBy` = due time minus this). 60 to 2880; 420 until an admin saves another. Answered whatever the `kitchens` flag.
+  @JsonKey(
+    
+    name: r'cookingAssignLeadMinutes',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final int cookingAssignLeadMinutes;
+
+
+
       /// The closed days, past ones included, in date order.
   @JsonKey(
     
@@ -218,6 +233,7 @@ class OperationsSettingsResponseDto {
       other.minOrderHalalas == minOrderHalalas &&
       other.deliveryFeeHalalas == deliveryFeeHalalas &&
       other.complaintWindowHours == complaintWindowHours &&
+      other.cookingAssignLeadMinutes == cookingAssignLeadMinutes &&
       other.closedDays == closedDays &&
       other.paused == paused &&
       other.support == support &&
@@ -233,6 +249,7 @@ class OperationsSettingsResponseDto {
         minOrderHalalas.hashCode +
         deliveryFeeHalalas.hashCode +
         complaintWindowHours.hashCode +
+        cookingAssignLeadMinutes.hashCode +
         closedDays.hashCode +
         paused.hashCode +
         support.hashCode +
