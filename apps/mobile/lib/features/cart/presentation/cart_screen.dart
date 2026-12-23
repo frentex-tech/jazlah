@@ -19,14 +19,33 @@ import 'package:jazlah/features/product/domain/product.dart';
 import 'package:jazlah/l10n/app_localizations.dart';
 
 /// «أضف إلى السلة»: adds [item]; when the cart holds another store's products, asks «استبدال السلة؟»
-/// first (409 CART_VENDOR_MISMATCH) and replaces it on confirm. True when added. Other failures throw.
+/// first (409 CART_VENDOR_MISMATCH) and replaces it on confirm. A cooking or Adha line that cannot share the
+/// cart (409 COOKING_/ADHA_CART_ISOLATED, kitchens §5.5) asks to empty it the same way. True when added.
+/// Other failures throw.
 Future<bool> addToCart(BuildContext context, WidgetRef ref, CartItemInput item) async {
   final cart = ref.read(cartProvider.notifier);
   try {
     await cart.add(item);
   } on ApiError catch (e) {
-    if (e.code != CartError.vendorMismatch || !context.mounted) rethrow;
+    const isolated = {CartError.cookingIsolated, CartError.adhaIsolated};
+    if ((e.code != CartError.vendorMismatch && !isolated.contains(e.code)) || !context.mounted) rethrow;
     final l10n = AppLocalizations.of(context);
+    if (isolated.contains(e.code)) {
+      final empty = await showJDialog(
+        context,
+        title: l10n.cartReplaceTitle,
+        body: (e.message?.isNotEmpty ?? false)
+            ? e.message!
+            : e.code == CartError.adhaIsolated
+            ? l10n.cartIsolatedAdha
+            : l10n.cartIsolatedCooking,
+        confirmLabel: l10n.cartEmptyAndContinue,
+        cancelLabel: l10n.cancel,
+      );
+      if (empty != true) return false;
+      await cart.add(item, replace: true);
+      return true;
+    }
     // `details.vendorName`: the cart's store (a plain name or `{ar, en}`).
     final named = e.details is Map ? (e.details! as Map)['vendorName'] : null;
     final vendor =
@@ -503,6 +522,7 @@ class _LineRow extends StatelessWidget {
     // Figma: «500 جم للقطعة» for several pieces, «نحو 1.5 كجم» for one (the size weight is approximate).
     final details = [
       ?line.cutName?.of(lang),
+      if (line.cook != null) l10n.cookLine(line.cook!.of(lang)),
       if (weight != null) line.item.quantity > 1 ? l10n.cartWeightEach(weight) : l10n.cartWeightAbout(weight),
     ].join(' · ');
     final row = Row(

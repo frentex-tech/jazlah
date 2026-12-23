@@ -7,4 +7,6 @@ export type CartFulfilment = Readonly<{
   addressId: string | null;
   /** Riyadh calendar `yyyy-MM-dd`. */
   date: string;
+  /** An Adha cart's slot of that day (#131); null for every other cart, and for an Adha one whose slot was removed. */
+  slotId: string | null;
 }>;

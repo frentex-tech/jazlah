@@ -113,6 +113,63 @@ describe('CancelOrderUseCase', () => {
     expect([...preparing.refunds.rows, ...other.refunds.rows]).toEqual([]);
   });
 
+  describe('an Eid al-Adha order (cancelUntil)', () => {
+    // The kit's clock is 2026-12-20T09:00:00Z.
+    function adha(cancelUntil: string) {
+      const kit = setUp({ adhaSlotId: 'slot-1', orderType: 'adha' });
+      kit.adhaTerms.set('slot-1', {
+        slotId: 'slot-1',
+        slotStart: '07:00',
+        slotEnd: '11:00',
+        cancelUntil: new Date(cancelUntil),
+      });
+      return kit;
+    }
+
+    it('lets the customer cancel up to the deadline itself', async () => {
+      const kit = adha('2026-12-20T09:00:00.000Z');
+      const { order } = await kit.cancel.execute({
+        ...customer,
+        refundTo: 'card',
+      });
+      expect(order.status).toBe('cancelled');
+    });
+
+    it('refuses the customer after it, refunding nothing', async () => {
+      const kit = adha('2026-12-20T08:59:59.999Z');
+      await expect(
+        kit.cancel.execute({ ...customer, refundTo: 'card' }),
+      ).rejects.toMatchObject({
+        code: 'ADHA_CANCEL_WINDOW_CLOSED',
+        details: { cancelUntil: '2026-12-20T08:59:59.999Z' },
+      });
+      expect(kit.refunds.rows).toEqual([]);
+      expect(kit.transitions).toEqual([]);
+    });
+
+    it('leaves an admin unbound by it', async () => {
+      const kit = adha('2026-12-19T09:00:00.000Z');
+      const { order } = await kit.cancel.execute({
+        ...admin,
+        refundTo: 'card',
+      });
+      expect(order.status).toBe('cancelled');
+    });
+
+    it('checks the status first', async () => {
+      const kit = setUp({ adhaSlotId: 'slot-1', status: 'preparing' });
+      kit.adhaTerms.set('slot-1', {
+        slotId: 'slot-1',
+        slotStart: '07:00',
+        slotEnd: '11:00',
+        cancelUntil: new Date('2026-12-19T09:00:00.000Z'),
+      });
+      await expect(
+        kit.cancel.execute({ ...customer, refundTo: 'card' }),
+      ).rejects.toMatchObject({ code: 'CANCEL_NOT_ALLOWED' });
+    });
+  });
+
   it('lets an admin cancel while preparing with a partial refund, audited', async () => {
     const kit = setUp({ status: 'preparing' });
     const { refunds } = await kit.cancel.execute({

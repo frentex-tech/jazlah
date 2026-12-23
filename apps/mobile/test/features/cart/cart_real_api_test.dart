@@ -7,6 +7,7 @@ import 'package:jazlah/core/storage/token_storage.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
 import 'package:jazlah/features/auth/data/auth_repository.dart';
 import 'package:jazlah/features/auth/presentation/session_controller.dart';
+import 'package:jazlah/features/cart/data/api_cart_repository.dart';
 import 'package:jazlah/features/cart/domain/cart.dart';
 import 'package:jazlah/features/cart/presentation/cart_providers.dart';
 import 'package:jazlah/features/cart/presentation/cart_screen.dart';
@@ -136,5 +137,46 @@ void main() {
     final cart = await c.read(cartProvider.future);
     expect(cart.minOrder, 10000);
     expect(http.to('/v1/public/settings/client').length, greaterThanOrEqualTo(2));
+  });
+
+  group('«اطبخها لي» on the account cart (KIT #126 §5.5)', () {
+    test('add sends cookDishId; the answered line carries cook and its dish id', () async {
+      Map<String, dynamic>? body;
+      final http = FakeHttp((r) {
+        if (r.path != '/v1/customer/cart/items') return null;
+        body = jsonBody(r);
+        return cartJson(lines: [cartLineJson('l1', cook: dishJson('d1', 'كبسة'))]);
+      });
+      final cart = await ApiCartRepository(
+        apiFor(http),
+      ).add(const CartItemInput(productId: 'p1', sizeId: 'sz-1', cookDishId: 'd1'));
+      expect(body!['cookDishId'], 'd1');
+      final line = cart.lines.single;
+      expect(line.cook!.ar, 'كبسة');
+      expect(line.item.cookDishId, 'd1');
+    });
+
+    test('without cooking: no cookDishId sent, a line without cook', () async {
+      Map<String, dynamic>? body;
+      final http = FakeHttp((r) {
+        body = jsonBody(r);
+        return cartJson(lines: [cartLineJson('l1')]);
+      });
+      final cart = await ApiCartRepository(apiFor(http)).add(const CartItemInput(productId: 'p1', sizeId: 'sz-1'));
+      expect(body!.containsKey('cookDishId'), isFalse);
+      expect((cart.lines.single.cook, cart.lines.single.item.cookDishId), (null, null));
+    });
+
+    test('the guest merge sends each line its cookDishId', () async {
+      Map<String, dynamic>? body;
+      final http = FakeHttp((r) {
+        body = jsonBody(r);
+        return {'cart': cartJson(), 'replacedPreviousCart': false, 'skippedCount': 0};
+      });
+      await ApiCartRepository(apiFor(http)).merge([
+        const CartItemInput(productId: 'p1', sizeId: 'sz-1', cookDishId: 'd1'),
+      ], mergeId: 'm1');
+      expect((body!['items'] as List).cast<Map<String, dynamic>>().single['cookDishId'], 'd1');
+    });
   });
 }

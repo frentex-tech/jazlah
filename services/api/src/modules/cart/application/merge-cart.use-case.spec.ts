@@ -144,6 +144,7 @@ describe('MergeCartUseCase', () => {
       method: 'pickup',
       addressId: null,
       date: '2026-12-01',
+      slotId: null,
     });
     await carts.save(before);
 

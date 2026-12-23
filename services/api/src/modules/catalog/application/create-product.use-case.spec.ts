@@ -241,6 +241,7 @@ describe('CreateProductUseCase', () => {
   it('keeps an Adha product as sent, and defaults to ready meat', async () => {
     const kit = buildCatalogUseCases();
     seedCatalog(kit);
+    kit.flags.on.add('adha');
 
     expect(
       (await vendorDraft(kit, { orderType: 'adha' })).product,
@@ -251,6 +252,23 @@ describe('CreateProductUseCase', () => {
       fulfilment: 'both',
     });
     expect((await vendorDraft(kit)).product.orderType).toBe('ready_meat');
+  });
+
+  it('refuses an Adha product while the adha flag is off (FEATURE_DISABLED), and one without a cutting option (#131), creating nothing', async () => {
+    const kit = buildCatalogUseCases();
+    seedCatalog(kit);
+
+    await expect(vendorDraft(kit, { orderType: 'adha' })).rejects.toMatchObject(
+      { code: ErrorCode.FEATURE_DISABLED, details: { feature: 'adha' } },
+    );
+    kit.flags.on.add('adha');
+    await expect(
+      vendorDraft(kit, { orderType: 'adha', cuttings: [] }),
+    ).rejects.toMatchObject({
+      code: ErrorCode.VALIDATION_FAILED,
+      details: [{ field: 'cuttings', constraints: ['adhaNeedsCutting'] }],
+    });
+    expect(kit.products.rows).toEqual([]);
   });
 
   it('refuses cooked from a vendor (COOKING_PLATFORM_ONLY) and an unknown dish (NOT_FOUND), creating nothing', async () => {

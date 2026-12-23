@@ -88,7 +88,8 @@ export interface ProductRepository {
   /**
    * The public list (FR-CAT-03): published, available products of active vendors in
    * active categories, newest first, in one query served by an index (status and
-   * availability as index conditions).
+   * availability as index conditions). No Adha product while Adha booking is closed
+   * (AdhaBooking, #131).
    */
   listPublic(
     filter: PublicProductFilter,
@@ -98,7 +99,8 @@ export interface ProductRepository {
   /**
    * The product if the public may see its page: published, of an active vendor, in an
    * active category, available or not (the page shows it out of stock, where listPublic
-   * leaves it out); null otherwise. Cooking as `offeredCooking` decides with the
+   * leaves it out); null otherwise, and for an Adha product while Adha booking is closed
+   * (#131). Cooking as `offeredCooking` decides with the
    * `kitchens` flag and the cookable dishes (KIT-API-1).
    */
   findPublic(id: string): Promise<ProductDetails | null>;

@@ -41,6 +41,9 @@ import { ListProductChangeRequestsUseCase } from './application/list-product-cha
 import { ListProductsUseCase } from './application/list-products.use-case';
 import { ListPublicProductsUseCase } from './application/list-public-products.use-case';
 import { ReadCatalogNamesUseCase } from './application/read-catalog-names.use-case';
+import { ReadAdhaProductsUseCase } from './application/read-adha-products.use-case';
+import { ADHA_PRODUCT_REPOSITORY } from './domain/ports/adha-product.repository.port';
+import { PrismaAdhaProductRepository } from './infrastructure/prisma-adha-product.repository';
 import { InvalidatePublicCatalogUseCase } from './application/invalidate-public-catalog.use-case';
 import { ListPublicCategoriesUseCase } from './application/list-public-categories.use-case';
 import { ListReferenceItemsUseCase } from './application/list-reference-items.use-case';
@@ -111,6 +114,11 @@ import { VendorDirectoryCatalogVendors } from './infrastructure/vendor-directory
     RejectProductChangeRequestUseCase,
     ListPublicProductsUseCase,
     ReadCatalogNamesUseCase,
+    ReadAdhaProductsUseCase,
+    {
+      provide: ADHA_PRODUCT_REPOSITORY,
+      useClass: PrismaAdhaProductRepository,
+    },
     GetPublicProductUseCase,
     PricingService,
     ListReviewQueueUseCase,
@@ -187,6 +195,7 @@ import { VendorDirectoryCatalogVendors } from './infrastructure/vendor-directory
     ListPublicCategoriesUseCase,
     ListPublicProductsUseCase,
     ReadCatalogNamesUseCase,
+    ReadAdhaProductsUseCase,
     AddProductRatingUseCase,
     ReadDishesUseCase,
     ListVendorPickerItemsUseCase,

@@ -131,4 +131,9 @@ export const ERROR_STATUSES: Readonly<Record<ErrorCode, number>> = {
   [ErrorCode.ADHA_SEASON_EMPTIED]: 409,
   [ErrorCode.ADHA_SEASON_NO_DAYS]: 409,
   [ErrorCode.ADHA_SEASON_ENDED]: 409,
+  [ErrorCode.ADHA_CANCEL_WINDOW_CLOSED]: 409,
+  [ErrorCode.ADHA_CART_ISOLATED]: 409,
+  [ErrorCode.ADHA_SLOT_REQUIRED]: 422,
+  [ErrorCode.ADHA_CUT_NOT_ALLOWED]: 422,
+  [ErrorCode.ADHA_COOKING_NOT_ALLOWED]: 422,
 };

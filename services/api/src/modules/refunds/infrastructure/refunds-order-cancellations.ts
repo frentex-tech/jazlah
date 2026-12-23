@@ -1,16 +1,22 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { CLOCK, type Clock } from '@common/time/clock.port';
 import {
   canCancelWithRefund,
   type Order,
   type OrderCancellations,
   type OrderRefund,
   type OrderRefundable,
+  ReadOrderAdhaTermsUseCase,
 } from '@modules/orders';
 import { FeatureFlagsService } from '@modules/settings';
 import { ListOrderRefundsUseCase } from '../application/list-order-refunds.use-case';
 import { ReadRefundableUseCase } from '../application/read-refundable.use-case';
+import { isAdhaCancelOpen } from '../domain/is-adha-cancel-open';
 
-/** The orders module's `OrderCancellations` on this module's refunds, what is refundable and the `cancellation` flag. */
+/**
+ * The orders module's `OrderCancellations` on this module's refunds, what is refundable,
+ * the `cancellation` flag and, for a customer's Eid al-Adha order, its `cancelUntil`.
+ */
 @Injectable()
 export class RefundsOrderCancellations implements OrderCancellations {
   constructor(
@@ -19,12 +25,21 @@ export class RefundsOrderCancellations implements OrderCancellations {
     private readonly flags: FeatureFlagsService,
     @Inject(ReadRefundableUseCase)
     private readonly refundable: Pick<ReadRefundableUseCase, 'execute'>,
+    @Inject(ReadOrderAdhaTermsUseCase)
+    private readonly adhaTerms: Pick<ReadOrderAdhaTermsUseCase, 'execute'>,
+    @Inject(CLOCK) private readonly clock: Clock,
   ) {}
 
   async canCancel(order: Order, actor: 'customer' | 'admin'): Promise<boolean> {
-    return (
-      canCancelWithRefund(order, actor) &&
-      (await this.flags.isEnabled('cancellation'))
+    if (
+      !canCancelWithRefund(order, actor) ||
+      !(await this.flags.isEnabled('cancellation'))
+    )
+      return false;
+    if (actor === 'admin') return true;
+    return isAdhaCancelOpen(
+      await this.adhaTerms.execute(order),
+      this.clock.now(),
     );
   }
 

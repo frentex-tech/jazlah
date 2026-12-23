@@ -33,12 +33,18 @@ const closed: CheckoutDay = {
   isAvailable: false,
   reason: 'PAST_CUTOFF',
   window: null,
+  label: null,
+  hijriDay: null,
+  slots: null,
 };
 const open: CheckoutDay = {
   date: '2026-12-24',
   isAvailable: true,
   reason: null,
   window: { start: '16:00', end: '22:00' },
+  label: null,
+  hijriDay: null,
+  slots: null,
 };
 
 describe('KitchenCookScheduleService', () => {
