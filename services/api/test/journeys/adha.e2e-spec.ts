@@ -31,6 +31,7 @@ import { SendCardRefundsUseCase } from '@modules/refunds/application/send-card-r
 import { CatalogJourney } from '../support/catalog-journey';
 import { createHttpApp } from '../support/create-http-app';
 import { VendorJourney, type TestUser } from '../support/vendor-journey';
+import { CreatePlatformVendorUseCase } from '@modules/vendors';
 
 type Name = { ar: string; en: string };
 type SeasonSlot = { id: string; start: string; end: string; capacity: number };
@@ -315,6 +316,8 @@ describe('Adha journeys (e2e)', () => {
       ],
     });
     prisma = app.get(PrismaService);
+    // P-ADH-J (ADH-16) is JAZLA's own product: the platform vendor must exist (idempotent).
+    await app.get(CreatePlatformVendorUseCase, { strict: false }).execute();
     await app.listen(0, '127.0.0.1');
     config.publicBaseUrl = await app.getUrl();
     suite = new VendorJourney(app, sms, storage);
@@ -1772,7 +1775,6 @@ describe('Adha journeys (e2e)', () => {
 
     it('ADH-16 cook option on a no-cooking day: E1 ADHA_COOKING_NOT_ALLOWED, E2 priced 187 500 with VAT 24 457', async () => {
       await setFlag('kitchens', true);
-      const vendor = await v1();
       const suffix = randomUUID().slice(0, 8);
       const dish = (
         await w.catalog.http
@@ -1802,21 +1804,36 @@ describe('Adha journeys (e2e)', () => {
           .expect(201)
       ).body as { id: string };
       w.kitchenIds.push(kitchen.id);
-      // Straight to the table: PUT /v1/admin/products/:id/cooking takes only JAZLA's
-      // products (COOKING_PLATFORM_ONLY), and P-ADH-1 is V1's.
-      await prisma.productCookOption.create({
-        data: {
-          productId: vendor.productId,
-          dishId: dish.id,
-          extraPriceHalalas: 20_000,
-        },
-      });
+      // Manager decision (#136): cook options are JAZLA's only (COOKING_PLATFORM_ONLY), so
+      // the row uses P-ADH-J, JAZLA's own Adha product, set up through HTTP.
+      const image = await w.catalog.image(admin, 'admin');
+      const created = await w.catalog.http
+        .post('/v1/admin/products')
+        .set(...bearer(admin))
+        .send({ ...adhaBody(), imageMediaIds: [image] })
+        .expect(201);
+      const productId = (created.body as { id: string }).id;
+      w.catalog.rememberProduct(productId);
+      await w.catalog.http
+        .post(`/v1/admin/products/${productId}/publish`)
+        .set(...bearer(admin))
+        .expect(200);
+      await w.catalog.http
+        .put(`/v1/admin/products/${productId}/cooking`)
+        .set(...bearer(admin))
+        .send({ cookOptions: [{ dishId: dish.id, extraPriceHalalas: 20_000 }] })
+        .expect(200);
       const user = await customer('adh-16');
       const cart = (
-        await add(
-          user,
-          adhaLine(vendor, 1, quarters, { cookDishId: dish.id }),
-        ).expect(200)
+        await add(user, {
+          productId,
+          sizeId: await sizeOf(productId),
+          cuttingStyleId: quarters,
+          packaging: null,
+          exclusionItemIds: [],
+          quantity: 1,
+          cookDishId: dish.id,
+        }).expect(200)
       ).body as CartBody;
 
       const refused = await choose(user, E1, '07:00', 'delivery', 422);
