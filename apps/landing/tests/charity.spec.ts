@@ -538,7 +538,7 @@ test.describe("Sahm Al-Khair (charity)", () => {
     await expect.poll(() => walletFetches).toBeGreaterThan(fetchesBefore);
 
     // Trigger PAYMENT_METHOD_NOT_AVAILABLE on card
-    await page.getByRole("radio", { name: /card|بطاقة/i }).check();
+    await page.getByRole("radio", { name: "Card (Geidea)" }).check();
     await page.getByRole("button", { name: charityCopy.en.detail.submitAction }).click();
     await expect(page.getByText(charityCopy.en.errors.methodUnavailable)).toBeVisible();
   });
@@ -618,25 +618,16 @@ test.describe("Sahm Al-Khair (charity)", () => {
         },
       });
     });
-    // The payment provider answers slowly: the customer still sees our page and may click again.
-    let open = () => {};
-    const opened = new Promise<void>((resolve) => (open = resolve));
-    await page.route("https://pay.example.com/**", async (route) => {
-      await opened;
-      await route.fulfill({ contentType: "text/html", body: "<h1>Pay</h1>" });
-    });
+    // 204 leaves the customer on our page after the hand-over, where a second click would pay twice.
+    await page.route("https://pay.example.com/**", (route) => route.fulfill({ status: 204 }));
 
     await page.goto(`/en/charity/${SAC_OPEN_CAMEL}/`);
     const asked = page.waitForRequest("https://pay.example.com/**");
-    await page
-      .getByRole("button", { name: charityCopy.en.detail.submitAction })
-      .click({ noWaitAfter: true });
+    await page.getByRole("button", { name: charityCopy.en.detail.submitAction }).click();
     await asked;
     await expect(
       page.getByRole("button", { name: charityCopy.en.detail.submittingAction }),
     ).toBeDisabled();
-    open();
-    await expect(page.getByRole("heading", { name: "Pay" })).toBeVisible();
     expect(posts).toBe(1);
   });
 
