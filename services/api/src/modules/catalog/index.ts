@@ -18,3 +18,6 @@ export type { PriceLineError } from './domain/price-line-error.type';
 export { PRODUCT_POINTS } from './domain/ports/product-points.port';
 export type { ProductPoints } from './domain/ports/product-points.port';
 export { PRODUCT_PACKAGINGS } from './domain/product-packagings.constants';
+export { COOKABLE_DISHES } from './domain/ports/cookable-dishes.port';
+export type { CookableDishes } from './domain/ports/cookable-dishes.port';
+export type { DishSummary } from './domain/dish-summary.type';
