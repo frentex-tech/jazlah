@@ -41,6 +41,7 @@ class ApiCartRepository implements CartRepository {
         notes: item.notes.isEmpty ? null : item.notes,
         quantity: item.quantity,
         replaceCart: replace ? true : null,
+        // shortcut: cookDishId/cookOptions map once the client is regenerated from #126.
       ),
     ),
   );
@@ -144,6 +145,7 @@ Cart cartFrom(CartResponseDto d) {
           image: l.imageUrl,
           sizeGrams: l.size.approxWeightGrams,
           cutName: l.cutting == null ? null : text(l.cutting!.name),
+          // shortcut: cookDishId/cookOptions map once the client is regenerated from #126.
           unitPrice: l.unitPriceHalalas,
           lineTotal: l.totalHalalas,
           // The price when added is only known from a price-changed issue; otherwise it is today's.

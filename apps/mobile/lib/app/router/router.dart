@@ -26,6 +26,7 @@ import 'package:jazlah/features/cms/domain/cms.dart';
 import 'package:jazlah/features/cms/presentation/content_page_screen.dart';
 import 'package:jazlah/features/complaints/presentation/complaints_screen.dart';
 import 'package:jazlah/features/complaints/presentation/new_complaint_screen.dart';
+import 'package:jazlah/features/cooking/presentation/cooked_dishes_screen.dart';
 import 'package:jazlah/features/home/presentation/categories_screen.dart';
 import 'package:jazlah/features/home/presentation/home_screen.dart';
 import 'package:jazlah/features/home/presentation/stores_screen.dart';
@@ -80,6 +81,7 @@ abstract final class Routes {
   static String complaint(String id) => '/account/complaints/$id';
   static const orders = '/orders';
   static const services = '/services';
+  static const cookedDishes = '/services/cooked-dishes';
   static const charity = '/charity';
   static const charityChoose = '/charity/choose';
   static const charityIntention = '/charity/intention';
@@ -199,6 +201,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       // Behind the `loyalty` flag, reached only from the account menu.
       GoRoute(path: Routes.points, builder: (_, _) => const PointsScreen()),
       GoRoute(path: Routes.pointsHistory, builder: (_, _) => const PointsHistoryScreen()),
+      // «الأطباق الجاهزة» (the `kitchens` flag): from the Services tab. Full screen.
+      GoRoute(path: Routes.cookedDishes, builder: (_, _) => const CookedDishesScreen()),
       // Sahm Al-Khair (the `charity` flag): from the Services tab and the account menu. Full screen.
       GoRoute(path: Routes.charity, builder: (_, _) => const CharityScreen()),
       GoRoute(path: Routes.charityChoose, builder: (_, _) => const CharityChooseScreen()),

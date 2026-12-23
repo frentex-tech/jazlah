@@ -326,7 +326,13 @@ void main() {
     final v1 = await catalog.store('v1');
     expect((v1.rating, v1.ratingCount), (4.6, 31));
     expect((await catalog.store('v2')).rating, isNull);
-    final cards = (await catalog.products((categoryId: null, vendorId: null, sort: ProductSort.popular))).items;
+    final cards = (await catalog.products((
+      categoryId: null,
+      vendorId: null,
+      sort: ProductSort.popular,
+      orderType: null,
+      dishId: null,
+    ))).items;
     expect([for (final c in cards) c.rating], [4.8, null]);
   });
 }

@@ -6,6 +6,8 @@ import 'package:go_router/go_router.dart';
 import 'package:jazlah/app/router/router.dart';
 import 'package:jazlah/core/errors/api_error.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
+import 'package:jazlah/features/catalog/domain/catalog.dart';
+import 'package:jazlah/features/cooking/domain/cooking.dart';
 import 'package:jazlah/features/product/data/mock_product_repository.dart';
 import 'package:jazlah/features/product/domain/product.dart';
 import 'package:jazlah/features/product/presentation/product_providers.dart';
@@ -48,6 +50,51 @@ String _total(WidgetTester t) {
 }
 
 void main() {
+  group('«اطبخها لي»', () {
+    const kabsa = CookOption(
+      dishId: 'kabsa',
+      name: LocalizedText('كبسة', 'Kabsa'),
+      extraHalalas: 6000,
+      servesPeople: 6,
+    );
+    ProductDetail carcass({List<CookOption> cook = const [kabsa]}) => ProductDetail(
+      id: 'p-cook',
+      vendorId: 'v-jazlah',
+      name: const LocalizedText('ذبيحة', 'Carcass'),
+      sizes: const [ProductSize(id: 'sz', grams: 14000, priceHalalas: 12500)],
+      cookOptions: cook,
+      cookAvailability: cook.isEmpty ? null : const CookAvailability(earliestDate: '2026-12-24'),
+    );
+
+    testWidgets('no cook options: no card and no earliest day', (t) async {
+      await _pump(t, repo: _Repo(() async => carcass(cook: const [])));
+      expect(find.text('اطبخها لي'), findsNothing);
+      expect(find.text('بدون طبخ'), findsNothing);
+      expect(find.textContaining('أقرب يوم للتوصيل'), findsNothing);
+    });
+
+    testWidgets('a dish adds its extra × quantity; «بدون طبخ» (the default) resets', (t) async {
+      await _pump(t, repo: _Repo(() async => carcass()));
+      expect(find.text('اطبخها لي'), findsOneWidget);
+      expect(find.text('يكفي 6 أشخاص · 60.00 ر.س للوحدة'), findsOneWidget);
+      expect(find.text('أقرب يوم للتوصيل: الخميس 24 ديسمبر'), findsOneWidget);
+      expect(t.widget<JRadio>(find.widgetWithText(JRadio, 'بدون طبخ')).checked, isTrue);
+      expect(_total(t), '125.00');
+
+      await _tap(t, 'كبسة');
+      expect(_total(t), '185.00');
+      await t.scrollUntilVisible(find.byType(JStepper), 200, scrollable: _page);
+      for (var i = 0; i < 3; i++) {
+        await t.tap(find.bySemanticsLabel('زيادة الكمية'));
+        await t.pump();
+      }
+      expect(_total(t), '740.00'); // (125.00 + 60.00) × 4 = 74,000 halalas
+
+      await _tap(t, 'بدون طبخ');
+      expect(_total(t), '500.00');
+    });
+  });
+
   testWidgets('default: the Figma product with the default size and a live total', (t) async {
     await _pump(t);
     expect(find.text('ريب آي بقري طازج'), findsOneWidget);

@@ -54,6 +54,7 @@ class ApiCatalogRepository implements CatalogRepository {
     coverUrl: d.coverUrl,
     rating: (d.ratingCount ?? 0) > 0 ? d.ratingAvg?.toDouble() : null,
     pointsToEarn: d.pointsToEarn,
+    // shortcut: orderType/dishId/servesPeople/readyInMinutes/dish map once the client is regenerated from #126.
   );
 
   static Store _store(PublicVendorResponseDto d) => Store(
@@ -97,6 +98,7 @@ class ApiCatalogRepository implements CatalogRepository {
       limit: limit,
       categoryId: query.categoryId,
       vendorId: query.vendorId,
+      // shortcut: orderType/dishId/servesPeople/readyInMinutes/dish map once the client is regenerated from #126.
     )).data!;
     return CatalogPage([for (final d in res.items) card(d)], res.nextCursor);
   });

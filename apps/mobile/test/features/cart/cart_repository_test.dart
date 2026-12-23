@@ -13,6 +13,36 @@ MockCartRepository mock({ProductLookup? products}) => MockCartRepository(delay: 
 Matcher apiError(String code) => isA<ApiError>().having((e) => e.code, 'code', code);
 
 void main() {
+  group('«اطبخها لي»', () {
+    const cooked = CartItemInput(
+      productId: 'p-falah-naimi-whole',
+      sizeId: 'sz-small',
+      cutId: 'cut-whole',
+      quantity: 2,
+      cookDishId: 'dish-kabsa',
+    );
+
+    test('CartItemInput carries cookDishId from the selection, through JSON and quantity changes', () {
+      const s = ProductSelection(sizeId: 'sz-small', cutId: 'cut-whole', cookDishId: 'dish-kabsa');
+      expect(CartItemInput.fromSelection('p', s).cookDishId, 'dish-kabsa');
+      expect(CartItemInput.fromJson(cooked.toJson()).cookDishId, 'dish-kabsa');
+      expect(cooked.withQuantity(3).cookDishId, 'dish-kabsa');
+      expect(cooked.selection.cookDishId, 'dish-kabsa');
+    });
+
+    test('the mock cart prices the cook extra per unit and names the dish; uncooked is another line', () async {
+      final r = mock();
+      var cart = await r.add(cooked);
+      final line = cart.lines.single;
+      expect(line.cook?.ar, 'كبسة');
+      expect(line.unitPrice, 165000 + 6000);
+      expect(line.lineTotal, 2 * (165000 + 6000));
+      cart = await r.add(const CartItemInput(productId: 'p-falah-naimi-whole', sizeId: 'sz-small', cutId: 'cut-whole'));
+      expect(cart.lines, hasLength(2));
+      expect(cart.lines.last.cook, isNull);
+    });
+  });
+
   group('totals', () {
     test('subtotal, VAT included, minimum order and checkout', () async {
       final r = mock();

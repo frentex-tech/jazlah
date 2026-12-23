@@ -74,6 +74,7 @@ class ApiOrderRepository implements OrderRepository, OrdersRepository, Cancellat
       canCancel: o.canCancel,
       canComplain: o.canComplain,
       tracking: o.courier == null ? null : OrderTracking(courierName: o.courier!.name, courierPhone: o.courier!.phone),
+      // shortcut: cookingJob/cook map once the client is regenerated from #126/#127.
     );
   });
 
@@ -209,6 +210,7 @@ Order orderFrom(OrderResponseDto o) {
           unitPrice: i.unitPriceHalalas,
           lineTotal: i.totalHalalas,
           image: i.imageUrl,
+          // shortcut: cookingJob/cook map once the client is regenerated from #126/#127.
         ),
     ],
   );

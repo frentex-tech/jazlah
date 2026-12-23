@@ -1,6 +1,7 @@
 import 'package:jazlah/core/errors/api_error.dart';
 import 'package:jazlah/features/catalog/data/catalog_repository.dart';
 import 'package:jazlah/features/catalog/domain/catalog.dart';
+import 'package:jazlah/features/cooking/domain/cooking.dart';
 
 /// In-memory catalog for USE_MOCKS and tests: the Figma vendors, categories and products, with the
 /// API-gap fields filled. Product ids are stable (`p-<vendor>-<item>`) so later screens can link to them.
@@ -340,7 +341,41 @@ class MockCatalogRepository implements CatalogRepository {
   /// Out of stock in the mock (the card's unavailable state).
   static const _unavailable = {'p-nukhba-hashi-hump', 'p-waha-veal-cubes'};
 
-  /// 52 products, in "popular" order.
+  /// The dishes of the cooked products (KIT #126), in chip order.
+  static const dishes = [
+    Dish(id: 'dish-mandi', name: LocalizedText('مندي', 'Mandi')),
+    Dish(id: 'dish-madhbi', name: LocalizedText('مظبي', 'Madhbi')),
+    Dish(id: 'dish-kabsa', name: LocalizedText('كبسة', 'Kabsa')),
+    Dish(id: 'dish-mashawi', name: LocalizedText('مشاوي', 'Grills')),
+  ];
+
+  static const _kitchen = LocalizedText('مطبخ جزلة', 'JAZLA Kitchen');
+
+  /// The Figma «الأطباق الجاهزة»: Jazlah products (`orderType` cooked, contract D-7), only in cooked lists.
+  static final List<ProductCard> cookedList = [
+    for (final (slug, ar, en, dish, price, serves, ready, image) in const [
+      ('mandi', 'مندي لحم', 'Lamb mandi', 0, 24500, 4, 180, 'lamb-raw'),
+      ('madhbi', 'مظبي ضأن', 'Lamb madhbi', 1, 26500, 4, 180, 'steaks-dark'),
+      ('kabsa', 'كبسة لحم', 'Meat kabsa', 2, 18500, 3, 120, 'ribeye-paper'),
+      ('mashawi', 'مشاوي مشكّلة', 'Mixed grills', 3, 15900, null, 60, 'cuts'),
+    ])
+      ProductCard(
+        id: 'p-jazlah-$slug',
+        vendorId: 'v-jazlah',
+        vendorName: _kitchen,
+        name: LocalizedText(ar, en),
+        categoryId: 'c-feasts',
+        isAvailable: true,
+        minPriceHalalas: price,
+        coverUrl: '$_img/$image.jpg',
+        subtitle: serves == null ? const LocalizedText('1 كجم', '1 kg') : null,
+        servesPeople: serves,
+        readyInMinutes: ready,
+        dish: dishes[dish],
+      ),
+  ];
+
+  /// 52 products, in "popular" order, then the cooked dishes (product pages and the cart find them by id).
   static final List<ProductCard> productList = [
     for (var round = 0; round < 3; round++)
       for (final (slug, ar, en, category, meatType, price, subAr, subEn, image, sellers) in _items)
@@ -359,6 +394,7 @@ class MockCatalogRepository implements CatalogRepository {
             subtitle: LocalizedText(subAr, subEn),
             freshToday: category != 'c-feed' && category != 'c-grills',
           ),
+    ...cookedList,
   ];
 
   Future<void> _wait() async {
@@ -400,7 +436,10 @@ class MockCatalogRepository implements CatalogRepository {
       if (!empty)
         for (final p in productList)
           if ((query.categoryId == null || p.categoryId == query.categoryId) &&
-              (query.vendorId == null || p.vendorId == query.vendorId))
+              (query.vendorId == null || p.vendorId == query.vendorId) &&
+              // Cooked dishes only in a cooked list, and nowhere else.
+              (p.dish != null) == (query.orderType == 'cooked') &&
+              (query.dishId == null || p.dish?.id == query.dishId))
             p,
     ];
     if (query.sort != ProductSort.popular) {

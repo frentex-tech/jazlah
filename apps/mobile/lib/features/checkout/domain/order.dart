@@ -8,6 +8,7 @@ import 'package:jazlah/features/addresses/domain/address.dart';
 import 'package:jazlah/features/cart/domain/cart.dart';
 import 'package:jazlah/features/catalog/domain/catalog.dart';
 import 'package:jazlah/features/checkout/domain/fulfilment.dart';
+import 'package:jazlah/features/cooking/domain/cooking.dart';
 import 'package:jazlah/features/payment/domain/payment_method.dart';
 import 'package:jazlah/features/product/domain/product.dart';
 import 'package:jazlah/features/tracking/domain/order_tracking.dart';
@@ -68,7 +69,11 @@ class OrderItem {
     this.exclusionIds = const [],
     this.notes = '',
     this.image,
+    this.cook,
   });
+
+  /// The dish a kitchen cooks this line into (`cook: {id, name}`, KIT); null for a line without cooking.
+  final LocalizedText? cook;
 
   /// The product's picture when ordered (the order list thumbnail).
   final String? image;
@@ -260,6 +265,7 @@ class OrderDetail {
     this.tracking,
     this.freshness,
     this.cancelReason,
+    this.cookingJob,
   });
 
   final Order order;
@@ -272,6 +278,9 @@ class OrderDetail {
   final OrderTracking? tracking;
   final FreshnessRecord? freshness;
   final String? cancelReason;
+
+  /// The kitchen's stages when the order has cooked lines (KIT §5.6); null otherwise.
+  final CookingJob? cookingJob;
 }
 
 /// Statuses a customer sees as done (the «المكتملة» tab, ORD-API-3 scope past).

@@ -121,7 +121,7 @@ void main() {
     }
     // The loaded list itself, not what was seen on screen: a page appended twice would show here.
     final container = ProviderScope.containerOf(t.element(find.byType(CategoryScreen)));
-    const query = (categoryId: 'c1', vendorId: null, sort: ProductSort.popular);
+    const query = (categoryId: 'c1', vendorId: null, sort: ProductSort.popular, orderType: null, dishId: null);
     final ids = [for (final p in container.read(productPagesProvider(query)).value!.items) p.id];
     expect(ids, hasLength(25));
     expect(ids.toSet(), hasLength(25)); // no repeats

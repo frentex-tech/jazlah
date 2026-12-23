@@ -58,7 +58,7 @@ Map<String, Object?> _vendor(String id, Map<String, String?> description) => {
 };
 
 void main() {
-  const query = (categoryId: 'c1', vendorId: 'v1', sort: ProductSort.popular);
+  const query = (categoryId: 'c1', vendorId: 'v1', sort: ProductSort.popular, orderType: null, dishId: null);
 
   test('products: filters sent, cursor passed through, vendor name optional, price as int', () async {
     final a = _Api({

@@ -8,9 +8,11 @@ import 'package:jazlah/features/addresses/domain/address.dart';
 import 'package:jazlah/features/cart/data/cart_repository.dart';
 import 'package:jazlah/features/cart/domain/cart.dart';
 import 'package:jazlah/features/catalog/data/mock_catalog_repository.dart';
+import 'package:jazlah/features/catalog/domain/catalog.dart';
 import 'package:jazlah/features/checkout/data/checkout_repository.dart';
 import 'package:jazlah/features/checkout/domain/fulfilment.dart';
 import 'package:jazlah/features/checkout/domain/order.dart';
+import 'package:jazlah/features/cooking/domain/cooking.dart';
 import 'package:jazlah/features/orders/data/cancellation_repository.dart';
 import 'package:jazlah/features/orders/data/orders_repository.dart';
 import 'package:jazlah/features/payment/data/payment_repository.dart';
@@ -264,6 +266,7 @@ class MockOrderRepository implements OrderRepository, OrdersRepository, OrderRea
       canCancel: o.status == OrderStatus.created || o.status == OrderStatus.confirmed,
       canComplain: o.status == OrderStatus.delivered || o.status == OrderStatus.collected,
       cancelReason: _cancelReasons[id],
+      cookingJob: _cookingJobs[id],
     );
   }
 
@@ -311,15 +314,15 @@ class MockOrderRepository implements OrderRepository, OrdersRepository, OrderRea
   /// Two past orders of Al Falah (delivered a week ago, cancelled before that), for the order list.
   void _seed() {
     final created = now().toUtc();
-    Order past(int daysAgo, String status, String productId, int quantity) {
+    Order past(int daysAgo, String status, String productId, int quantity, {LocalizedText? cook}) {
       final card = MockCatalogRepository.productList.firstWhere((p) => p.id == productId);
       final at = created.subtract(Duration(days: daysAgo));
       final riyadh = at.add(const Duration(hours: 3));
       final date = '${riyadh.year}-${riyadh.month.toString().padLeft(2, '0')}-${riyadh.day.toString().padLeft(2, '0')}';
       final price = card.minPriceHalalas!;
-      final n = ++_count;
+      final n = cook == null ? ++_count : 900;
       final o = Order(
-        id: 'o-$n',
+        id: cook == null ? 'o-$n' : 'o-cooked',
         number: 'JZ-${date.substring(2).replaceAll('-', '')}-${n.toString().padLeft(4, '0')}',
         status: status,
         vendorId: card.vendorId,
@@ -344,6 +347,7 @@ class MockOrderRepository implements OrderRepository, OrdersRepository, OrderRea
             unitPrice: price,
             lineTotal: price * quantity,
             image: card.coverUrl,
+            cook: cook,
           ),
         ],
       );
@@ -357,7 +361,25 @@ class MockOrderRepository implements OrderRepository, OrdersRepository, OrderRea
 
     past(9, OrderStatus.cancelled, 'p-falah-naimi-mince', 3);
     past(7, OrderStatus.delivered, 'p-falah-naimi-whole', 1);
+
+    // An open cooked order (orderType cooked) at the kitchen's `cooking` stage, KIT §5.6. Its own id keeps the
+    // ids of the orders placed in tests.
+    final cooked = past(0, OrderStatus.preparing, 'p-falah-naimi-whole', 1, cook: const LocalizedText('كبسة', 'Kabsa'));
+    _cookingJobs[cooked.id] = CookingJob(
+      stage: CookingStage.cooking,
+      kitchenName: const LocalizedText('مطبخ الريان', 'Al Rayyan Kitchen'),
+      dueAt: DateTime.utc(2026, 12, 24, 13),
+      stages: [
+        CookingStep(CookingStage.preparing, DateTime.utc(2026, 12, 24, 6, 10)),
+        CookingStep(CookingStage.atKitchen, DateTime.utc(2026, 12, 24, 8, 5)),
+        CookingStep(CookingStage.cooking, DateTime.utc(2026, 12, 24, 9, 40)),
+        const CookingStep(CookingStage.ready, null),
+        const CookingStep(CookingStage.onTheWay, null),
+      ],
+    );
   }
+
+  final _cookingJobs = <String, CookingJob>{};
 
   static const _seedAddress = Address(
     id: 'a-seed',

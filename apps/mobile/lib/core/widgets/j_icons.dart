@@ -9,6 +9,7 @@ import 'package:flutter/widgets.dart';
 abstract final class JIcons {
   static const pencilSimple = IconData(0xe3b4, fontFamily: _regular, fontPackage: _package);
   static const pawPrint = IconData(0xe648, fontFamily: _regular, fontPackage: _package);
+  static const cookingPot = IconData(0xe764, fontFamily: _regular, fontPackage: _package);
   static const camera = IconData(0xe10e, fontFamily: _regular, fontPackage: _package);
   static const gear = IconData(0xe270, fontFamily: _regular, fontPackage: _package);
   static const chatCircleText = IconData(0xe16e, fontFamily: _regular, fontPackage: _package);
