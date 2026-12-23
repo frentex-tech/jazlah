@@ -73,12 +73,34 @@ const rejectedMyStory = {
   reviewedAt: "2026-12-20T11:00:00.000Z",
 };
 
-async function stubCommon(page: Page, signedIn: boolean) {
-  await page.route("**/bff/settings/client/**", (route) =>
-    route.fulfill({
-      status: 200,
-      contentType: "application/json",
-      body: JSON.stringify({
+type MockBffOptions = {
+  signedIn?: boolean;
+  myStories?: unknown[];
+  failFirstUpload?: boolean;
+  onViewPost?: () => void;
+};
+
+async function mockBff(page: Page, opts: MockBffOptions = {}) {
+  const signedIn = opts.signedIn ?? true;
+  let ticketCalls = 0;
+
+  await page.route("**/bff/**", async (route) => {
+    const req = route.request();
+    const method = req.method();
+    const u = new URL(req.url());
+    const p = u.pathname.replace(/\/$/, "");
+    const json = (data: unknown, status = 200) =>
+      route.fulfill({
+        status,
+        contentType: "application/json",
+        body: JSON.stringify(data),
+      });
+
+    if (p === "/bff/session") {
+      return json({ csrfToken: "test-csrf" });
+    }
+    if (p === "/bff/settings/client") {
+      return json({
         features: {
           content: true,
           vendorStories: true,
@@ -86,80 +108,109 @@ async function stubCommon(page: Page, signedIn: boolean) {
           charity: true,
           wallet: true,
         },
-      }),
-    }),
-  );
+      });
+    }
+    if (p === "/bff/me") {
+      return signedIn
+        ? json(meFixture)
+        : json({ code: "UNAUTHORIZED" }, 401);
+    }
+    if (p === "/bff/notifications/unread-count") {
+      return json({ count: 0 });
+    }
+    if (p === "/bff/cart") {
+      return json({ items: [], itemCount: 0 });
+    }
+    if (p === "/bff/catalog/stories/feed") {
+      return json({
+        items: [publicStoryPhoto, publicStoryVideo],
+        nextCursor: null,
+      });
+    }
+    if (p === "/bff/catalog/stories/settings") {
+      return json({ moderation: "pre", visibilityHours: 24 });
+    }
+    if (p === `/bff/stories/${STORY_1}/views` && method === "POST") {
+      opts.onViewPost?.();
+      return route.fulfill({ status: 500, body: "" });
+    }
+    if (p === "/bff/stories" && method === "GET") {
+      return json({ items: opts.myStories ?? [], nextCursor: null });
+    }
+    if (p === "/bff/stories" && method === "POST") {
+      return json(
+        {
+          ...publicStoryPhoto,
+          status: "pending",
+          isExpired: false,
+          orderId: ORDER_DELIVERED,
+          orderNumber: "JZ-261218-0011",
+          rejectionReason: null,
+          viewCount: 0,
+          reviewedAt: null,
+        },
+        201,
+      );
+    }
+    if (p === `/bff/orders/${ORDER_PENDING}`) {
+      return json({
+        id: ORDER_PENDING,
+        number: "JZ-261221-0042",
+        status: "confirmed",
+      });
+    }
+    if (p === `/bff/orders/${ORDER_DELIVERED}`) {
+      return json({
+        id: ORDER_DELIVERED,
+        number: "JZ-261218-0011",
+        status: "delivered",
+      });
+    }
+    if (p === `/bff/orders/${ORDER_MISSING}`) {
+      return json({ code: "NOT_FOUND" }, 404);
+    }
+    if (p === "/bff/media/uploads" && method === "POST") {
+      ticketCalls++;
+      if (opts.failFirstUpload && ticketCalls === 1) {
+        return json({ code: "SERVICE_UNAVAILABLE" }, 503);
+      }
+      return json(
+        {
+          mediaId: MEDIA_1,
+          url: "http://127.0.0.1:9999/upload",
+          fields: { key: "stories/test.png" },
+          expiresAt: "2026-12-23T12:00:00.000Z",
+          confirmBy: "2026-12-23T13:00:00.000Z",
+        },
+        201,
+      );
+    }
+    if (p === `/bff/media/${MEDIA_1}/confirm` && method === "POST") {
+      return json({
+        id: MEDIA_1,
+        purpose: "stories.media",
+        visibility: "public",
+        status: "ready",
+        sizeBytes: PNG_BYTES.length,
+        contentType: "image/png",
+      });
+    }
 
-  await page.route("**/bff/me/**", (route) =>
-    route.fulfill(
-      signedIn
-        ? {
-            status: 200,
-            contentType: "application/json",
-            body: JSON.stringify(meFixture),
-          }
-        : {
-            status: 401,
-            contentType: "application/json",
-            body: JSON.stringify({ code: "UNAUTHORIZED" }),
-          },
-    ),
-  );
-
-  await page.route("**/bff/notifications/unread-count/**", (route) =>
-    route.fulfill({
-      status: 200,
-      contentType: "application/json",
-      body: JSON.stringify({ count: 0 }),
-    }),
-  );
-
-  await page.route("**/bff/cart/**", (route) =>
-    route.fulfill({
-      status: 200,
-      contentType: "application/json",
-      body: JSON.stringify({ items: [], itemCount: 0 }),
-    }),
-  );
+    return json({ code: "NOT_FOUND" }, 404);
+  });
 }
 
 test.describe("Stories feed and viewer", () => {
   test("renders feed, does not autoplay videos, counts views once, and shows my stories", async ({
     page,
   }) => {
-    await stubCommon(page, true);
-
-    await page.route("**/bff/catalog/stories/feed/**", (route) =>
-      route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({
-          items: [publicStoryPhoto, publicStoryVideo],
-          nextCursor: null,
-        }),
-      }),
-    );
-
-    await page.route("**/bff/stories/**", (route) => {
-      const url = route.request().url();
-      if (url.includes("/views")) {
-        return route.fulfill({ status: 500, body: "" });
-      }
-      return route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({ items: [rejectedMyStory], nextCursor: null }),
-      });
-    });
-
     let viewCalls = 0;
-    page.on("request", (req) => {
-      if (
-        req.method() === "POST" &&
-        req.url().includes(`/bff/stories/${STORY_1}/views`)
-      ) {
+    await mockBff(page, {
+      signedIn: true,
+      myStories: [rejectedMyStory],
+      onViewPost: () => {
         viewCalls++;
-      }
+      },
     });
 
     await page.goto("/ar/stories/");
@@ -182,10 +233,11 @@ test.describe("Stories feed and viewer", () => {
     await page.getByRole("button", { name: "فتح قصة خالد" }).click();
     const dialog = page.locator("dialog[open]");
     await expect(dialog).toBeVisible();
-    await expect(
-      dialog.getByRole("link", { name: /المتجر/ }),
-    ).toHaveAttribute("href", `/ar/stores/${VENDOR_1}/`);
-    expect(viewCalls).toBe(1);
+    await expect(dialog.getByRole("link", { name: /المتجر/ })).toHaveAttribute(
+      "href",
+      `/ar/stores/${VENDOR_1}/`,
+    );
+    await expect.poll(() => viewCalls).toBe(1);
 
     // Close viewer
     await dialog.getByRole("button", { name: "إغلاق" }).click();
@@ -199,28 +251,7 @@ test.describe("Stories feed and viewer", () => {
 
 test.describe("Create story flow", () => {
   test("refuses non-delivered order with clear message", async ({ page }) => {
-    await stubCommon(page, true);
-
-    await page.route(`**/bff/orders/${ORDER_PENDING}/**`, (route) =>
-      route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({
-          id: ORDER_PENDING,
-          number: "JZ-261221-0042",
-          status: "confirmed",
-        }),
-      }),
-    );
-
-    await page.route("**/bff/stories/**", (route) =>
-      route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({ items: [], nextCursor: null }),
-      }),
-    );
-
+    await mockBff(page, { signedIn: true });
     await page.goto(`/ar/stories/new/?order=${ORDER_PENDING}`);
     await expect(page.getByText("الطلب لم يُستلم بعد")).toBeVisible();
   });
@@ -228,24 +259,7 @@ test.describe("Create story flow", () => {
   test("refuses missing or foreign order with clear message", async ({
     page,
   }) => {
-    await stubCommon(page, true);
-
-    await page.route(`**/bff/orders/${ORDER_MISSING}/**`, (route) =>
-      route.fulfill({
-        status: 404,
-        contentType: "application/json",
-        body: JSON.stringify({ code: "NOT_FOUND" }),
-      }),
-    );
-
-    await page.route("**/bff/stories/**", (route) =>
-      route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({ items: [], nextCursor: null }),
-      }),
-    );
-
+    await mockBff(page, { signedIn: true });
     await page.goto(`/ar/stories/new/?order=${ORDER_MISSING}`);
     await expect(page.getByText("الطلب غير موجود")).toBeVisible();
   });
@@ -253,93 +267,11 @@ test.describe("Create story flow", () => {
   test("retries failed upload without losing caption and posts story", async ({
     page,
   }) => {
-    await stubCommon(page, true);
-
-    await page.route(`**/bff/orders/${ORDER_DELIVERED}/**`, (route) =>
-      route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({
-          id: ORDER_DELIVERED,
-          number: "JZ-261218-0011",
-          status: "delivered",
-        }),
-      }),
-    );
-
-    await page.route("**/bff/catalog/stories/settings/**", (route) =>
-      route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({ moderation: "pre", visibilityHours: 24 }),
-      }),
-    );
-
-    let ticketCalls = 0;
-    await page.route("**/bff/media/uploads/**", (route) => {
-      ticketCalls++;
-      if (ticketCalls === 1) {
-        return route.fulfill({
-          status: 503,
-          contentType: "application/json",
-          body: JSON.stringify({ code: "SERVICE_UNAVAILABLE" }),
-        });
-      }
-      return route.fulfill({
-        status: 201,
-        contentType: "application/json",
-        body: JSON.stringify({
-          mediaId: MEDIA_1,
-          url: "http://127.0.0.1:9999/upload",
-          fields: { key: "stories/test.png" },
-          expiresAt: "2026-12-23T12:00:00.000Z",
-          confirmBy: "2026-12-23T13:00:00.000Z",
-        }),
-      });
-    });
+    await mockBff(page, { signedIn: true, failFirstUpload: true });
 
     await page.route("http://127.0.0.1:9999/upload", (route) =>
       route.fulfill({ status: 204, body: "" }),
     );
-
-    await page.route(`**/bff/media/${MEDIA_1}/confirm/**`, (route) =>
-      route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({
-          id: MEDIA_1,
-          purpose: "stories.media",
-          visibility: "public",
-          status: "ready",
-          sizeBytes: PNG_BYTES.length,
-          contentType: "image/png",
-        }),
-      }),
-    );
-
-    await page.route("**/bff/stories/**", (route) => {
-      if (route.request().method() === "POST") {
-        return route.fulfill({
-          status: 201,
-          contentType: "application/json",
-          body: JSON.stringify({
-            ...publicStoryPhoto,
-            status: "pending",
-            isExpired: false,
-            orderId: ORDER_DELIVERED,
-            orderNumber: "JZ-261218-0011",
-            rejectionReason: null,
-            viewCount: 0,
-            reviewedAt: null,
-          }),
-        });
-      }
-      return route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({ items: [], nextCursor: null }),
-      });
-    });
 
     await page.goto(`/ar/stories/new/?order=${ORDER_DELIVERED}`);
     await expect(
@@ -356,7 +288,9 @@ test.describe("Create story flow", () => {
     });
 
     // First upload fails; caption is preserved and retry button appears
-    await expect(page.getByRole("button", { name: "إعادة رفع الملف" })).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "إعادة رفع الملف" }),
+    ).toBeVisible();
     await expect(captionBox).toHaveValue("مفطح العزيمة وصل طازج");
 
     // Retry succeeds

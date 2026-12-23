@@ -60,7 +60,6 @@ export function StoryMedia({
       muted
       playsInline
       preload="metadata"
-      onError={() => setFailed(true)}
       className="absolute inset-0 size-full object-cover"
     />
   ) : (
