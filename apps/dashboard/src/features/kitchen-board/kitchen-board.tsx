@@ -1,66 +1,209 @@
 'use client';
 
-import { Hourglass } from '@phosphor-icons/react';
-import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal, flushSync } from 'react-dom';
+import { BackButton } from '@/components/shell/back-button';
 import { PageHeader } from '@/components/shell/page-header';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Notice } from '@/components/ui/notice';
 import { Skeleton } from '@/components/ui/skeleton';
 import { StateCard } from '@/components/ui/state-card';
 import { Tabs } from '@/components/ui/tabs';
+import { toast } from '@/components/ui/toast';
+import { useAlarm } from '@/features/orders/use-alarm';
+import { csvTime, downloadCsv } from '@/lib/csv';
+import { addDays, riyadhToday } from '@/lib/date';
+import { ApiError, failedState, panelFetch, PERMISSION_DENIED } from '@/lib/panel-fetch';
+import { FinishedJobs } from './finished-jobs';
+import { JobSheet, ltr, PrepCard, useJobLines, useWhen } from './job-sheet';
+import { BOARD_COLUMNS, byColumn, COUNT_KEY, PILL, rangeOf, type KitchenAction, type KitchenJob, type KitchenJobList } from './types';
 
-const COLUMNS = ['new', 'cooking', 'ready', 'delivered'] as const;
 type Tab = 'current' | 'finished';
+type Board = KitchenJobList | 'loading' | 'error' | 'denied' | 'soon';
+const POLL_MS = 30_000;
+const DONE_KEY: Record<KitchenAction, 'start' | 'cooking' | 'ready' | 'requestCourier' | null> = { start: 'start', cooking: 'cooking', ready: 'ready', 'request-courier': 'requestCourier', received: null };
 
 /**
  * KIT-DSH-1: «لوحة المطبخ» (131:79506; states 131:79598 loading, 131:79653 empty, 131:79720 error; task details sheet
- * 410:39291; finished tab 410:39150). Scaffold: the four columns in the loading look, «قريبًا» until the kitchens
- * contract is locked. The kitchen never sees customer data (kitchen.privacy); the occasion shows only when present.
+ * 410:39291; finished tab 410:39150), on contract §5.8. Columns come from the API's `boardColumn` and `counts`; the
+ * kitchen never sees customer data. A new job in «جديد» plays the board's chime until its sheet is opened.
  */
 export function KitchenBoard() {
   const t = useTranslations('kitchen');
-  const ts = useTranslations('state.soon');
+  const ts = useTranslations('state');
+  const locale = useLocale();
+  const when = useWhen();
+  const lines = useJobLines();
   const [tab, setTab] = useState<Tab>('current');
+  const [disabled, setDisabled] = useState(false);
+  const today = riyadhToday();
+  const [start, setStart] = useState(today);
+  const range = rangeOf(start);
+  const [data, setData] = useState<Board>('loading');
+  const [selected, setSelected] = useState<KitchenJob | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [printing, setPrinting] = useState<KitchenJob[] | null>(null);
+  const { ring, ack } = useAlarm((o) => ({ title: t('notification.title'), body: t('notification.body', { number: ltr(o.number) }) }));
+
+  // shortcut: polling every 30 s instead of the kitchen:{id} socket room (§7 `kitchen.job.assigned`), upgrade when the
+  // orders socket relay (features/orders/socket-relay.ts) gains a kitchen audience and an SSE route for it.
+  const seen = useRef<Set<string> | null>(null);
+  const latest = useRef(0);
+  const load = useCallback(
+    async (silent = false) => {
+      const req = ++latest.current;
+      if (!silent) setData('loading');
+      try {
+        const list = await panelFetch<KitchenJobList>('kitchen', `/api/kitchen/jobs?${new URLSearchParams(rangeOf(start))}`);
+        if (req !== latest.current) return;
+        const fresh = list.items.filter((j) => j.boardColumn === 'new');
+        if (seen.current) for (const j of fresh) if (!seen.current.has(j.id)) ring({ id: j.id, number: j.orderNumber });
+        seen.current = new Set([...(seen.current ?? []), ...fresh.map((j) => j.id)]);
+        setData(list);
+      } catch (e) {
+        if (req !== latest.current) return;
+        if (e instanceof ApiError && e.code === 'FEATURE_DISABLED') setDisabled(true);
+        else if (!silent) setData(failedState(e));
+      }
+    },
+    [start, ring],
+  );
+  useEffect(() => {
+    seen.current = null; // a new range rings nothing on its first read
+    void load();
+  }, [load]);
+  useEffect(() => {
+    if (tab !== 'current') return;
+    const id = setInterval(() => void load(true), POLL_MS);
+    return () => clearInterval(id);
+  }, [tab, load]);
+
+  const items = typeof data === 'object' ? data.items : [];
+  const open = (j: KitchenJob) => {
+    ack(j.id);
+    setSelected(j);
+  };
+  const current = selected && (items.find((j) => j.id === selected.id) ?? selected);
+
+  async function act(j: KitchenJob, action: KitchenAction) {
+    if (busy) return;
+    setBusy(true);
+    try {
+      const answer = await panelFetch<KitchenJob>('kitchen', `/api/kitchen/jobs/${j.id}/${action}`, { method: 'POST' });
+      setSelected(answer);
+      setData((d) => (typeof d === 'object' ? { ...d, items: d.items.map((x) => (x.id === answer.id ? answer : x)) } : d));
+      const done = DONE_KEY[action];
+      if (done) toast('success', t(`details.done.${done}`));
+    } catch (e) {
+      const code = e instanceof ApiError ? e.code : '';
+      if (code === 'FEATURE_DISABLED') setDisabled(true);
+      else if (code === 'COOKING_JOB_TRANSITION_NOT_ALLOWED' || code === 'NOT_FOUND') {
+        toast('warning', t('details.moved'));
+        if (code === 'NOT_FOUND') setSelected(null);
+      } else if (code === PERMISSION_DENIED) setData('denied');
+      else toast('error', t('details.failed'));
+    } finally {
+      setBusy(false);
+      void load(true); // the counts move with the answer
+    }
+  }
+
+  const print = (jobs: KitchenJob[]) => {
+    flushSync(() => setPrinting(jobs));
+    window.print();
+    setPrinting(null);
+  };
+  const exportCsv = () =>
+    downloadCsv(`jazla-kitchen-${range.from}.csv`, [
+      [t('csv.order'), t('csv.dish'), t('csv.quantity'), t('csv.people'), t('csv.due'), t('csv.status'), t('csv.occasion'), t('csv.notes')],
+      ...items.map((j) => [
+        j.orderNumber, j.items.map((i) => t('card.dish', { dish: i.dish.name[locale === 'en' ? 'en' : 'ar'], count: i.quantity })).join('، '), j.quantity, j.servings,
+        csvTime(j.dueAt), t(`status.${j.status}`), j.occasionTypeName?.[locale === 'en' ? 'en' : 'ar'] ?? null, j.customerNotes,
+      ]),
+    ]);
+
+  if (disabled)
+    return (
+      <>
+        <PageHeader breadcrumb={t('breadcrumb')} title={t('title')} />
+        <StateCard kind="soon" title={t('disabled.title')} body={t('disabled.body')} />
+      </>
+    );
+
+  const ready = typeof data === 'object' && items.length > 0;
+  const cols = byColumn(items);
   return (
     <>
-      <PageHeader
-        breadcrumb={t('breadcrumb')}
-        title={t('title')}
-        actions={
-          <>
-            <Button disabled>{t('print')}</Button>
-            <Button variant="secondary" disabled>{t('export')}</Button>
-          </>
-        }
-      />
-      <Tabs label={t('tabsLabel')} value={tab} onChange={setTab} controls="kitchen-panel" idPrefix="kitchen-tab"
-        tabs={(['current', 'finished'] as const).map((key) => ({ key, label: t(`tabs.${key}`) }))} />
-      <div id="kitchen-panel" role="tabpanel" aria-labelledby={`kitchen-tab-${tab}`} className="flex w-full flex-col gap-s16">
-        {tab === 'current' ? (
-          <>
-            <Notice tone="info" icon={Hourglass} text={ts('body')} />
-            {/* KIT-DSH-1: wire to the kitchens contract (cards per column with a count beside each header as in 131:79506: card.*, details sheet: details.*; empty: kitchen.empty) */}
+      <div className="flex flex-col gap-s16 print:hidden md:gap-s24">
+        <PageHeader
+          breadcrumb={t('breadcrumb')}
+          title={t('title')}
+          actions={
+            tab === 'current' && data !== 'denied' && data !== 'soon' && (
+              <>
+                <Button disabled={!ready} onClick={() => print(items)}>{t('print')}</Button>
+                <Button variant="secondary" disabled={!ready} onClick={exportCsv}>{t('export')}</Button>
+              </>
+            )
+          }
+        />
+        <div className="flex flex-wrap items-center gap-s12">
+          <Tabs label={t('tabsLabel')} value={tab} onChange={setTab} controls="kitchen-panel" idPrefix="kitchen-tab"
+            tabs={(['current', 'finished'] as const).map((key) => ({ key, label: t(`tabs.${key}`) }))} />
+          {tab === 'current' && start !== today && <Button variant="ghost" size="S" onClick={() => setStart(today)}>{t('backToToday')}</Button>}
+        </div>
+        <div id="kitchen-panel" role="tabpanel" aria-labelledby={`kitchen-tab-${tab}`} className="flex w-full flex-col gap-s16">
+          {tab === 'finished' ? (
+            <FinishedJobs onDisabled={() => setDisabled(true)} />
+          ) : data === 'denied' ? (
+            <StateCard kind="denied" title={ts('denied.title')} body={ts('denied.body')} action={<BackButton label={ts('denied.action')} panel="kitchen" />} />
+          ) : data === 'soon' ? (
+            <StateCard kind="soon" title={ts('soon.title')} body={ts('soon.body')} />
+          ) : data === 'error' ? (
+            <StateCard kind="error" title={ts('error.title')} body={ts('error.body')} action={<Button onClick={() => void load()}>{ts('error.action')}</Button>} />
+          ) : data !== 'loading' && items.length === 0 ? (
+            <StateCard kind="orders" title={t('empty.title')} body={t('empty.body')} action={<Button onClick={() => setStart(addDays(start, 1))}>{t('empty.action')}</Button>} />
+          ) : (
             <div className="grid w-full grid-cols-1 gap-s16 sm:grid-cols-2 xl:grid-cols-4">
-              {COLUMNS.map((c) => (
-                <section key={c} aria-label={t(`columns.${c}`)} className="flex min-h-[520px] flex-col gap-s12 rounded-md bg-sand p-s12">
-                  <h2 className="text-label-m text-ink">{t(`columns.${c}`)}</h2>
-                  {[0, 1].map((i) => (
-                    <div key={i} aria-hidden className="flex flex-col gap-s8 rounded-md bg-paper p-s12">
-                      <Skeleton className="w-3/4" />
-                      <Skeleton className="w-1/2" />
-                      <Skeleton className="h-6 w-24 rounded-pill" />
-                    </div>
-                  ))}
+              {BOARD_COLUMNS.map((c) => (
+                <section key={c} aria-label={t(`columns.${c}`)} aria-busy={data === 'loading'} className="flex min-h-[520px] flex-col gap-s12 rounded-md bg-sand p-s12">
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-label-m text-ink">{t(`columns.${c}`)}</h2>
+                    {typeof data === 'object' && <span className="text-label-m text-ink-2">{data.counts[COUNT_KEY[c]]}</span>}
+                  </div>
+                  {data === 'loading'
+                    ? [0, 1].map((i) => (
+                        <div key={i} aria-hidden className="flex flex-col gap-s8 rounded-md bg-paper p-s12">
+                          <Skeleton className="w-3/4" />
+                          <Skeleton className="w-1/2" />
+                          <Skeleton className="h-6 w-24 rounded-pill" />
+                        </div>
+                      ))
+                    : cols[c].map((j) => {
+                        const l = lines(j);
+                        return (
+                          <button key={j.id} type="button" onClick={() => open(j)} className="flex flex-col items-start gap-s8 rounded-md bg-paper p-s12 text-start">
+                            <span className="text-label-m text-ink">{l.title}</span>
+                            <span className="text-body-m text-ink-2">{l.order}</span>
+                            <Badge type={PILL[c]}>{t('card.due', { time: when(j.dueAt, { bareToday: true }) })}</Badge>
+                          </button>
+                        );
+                      })}
                 </section>
               ))}
             </div>
-          </>
-        ) : (
-          // KIT-DSH-1: wire to the kitchens contract (DataTable: finished.cols, onTime/late, today/yesterday; finished.note)
-          <StateCard kind="soon" title={ts('title')} body={ts('body')} />
-        )}
+          )}
+        </div>
       </div>
+      <JobSheet job={current} busy={busy} onClose={() => setSelected(null)} onAct={(j, a) => void act(j, a)} onPrint={(j) => print([j])} />
+      {printing &&
+        createPortal(
+          <div className="hidden print:absolute print:inset-x-0 print:top-0 print:block print:visible print:[&_*]:visible">
+            {printing.map((j) => <PrepCard key={j.id} job={j} />)}
+          </div>,
+          document.body,
+        )}
     </>
   );
 }
