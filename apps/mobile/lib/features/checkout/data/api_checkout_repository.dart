@@ -41,6 +41,7 @@ class ApiCheckoutRepository implements CheckoutRepository {
           available: d.isAvailable,
           reason: d.reason?.value,
           window: d.window == null ? null : TimeWindow(d.window!.start, d.window!.end),
+          // shortcut: label, hijriDay and slots stay null/empty until the client is regenerated from #131.
         ),
     ];
   });
@@ -53,6 +54,7 @@ class ApiCheckoutRepository implements CheckoutRepository {
           method: _method(choice.method),
           addressId: choice.addressId,
           date: choice.date,
+          // shortcut: slotId is not sent until the client is regenerated from #131.
         ),
       )).data!,
     ),

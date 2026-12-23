@@ -2,8 +2,11 @@ import 'dart:math';
 
 import 'package:jazlah/core/errors/api_error.dart';
 import 'package:jazlah/features/addresses/data/address_repository.dart';
+import 'package:jazlah/features/adha/data/adha_repository.dart';
+import 'package:jazlah/features/adha/domain/adha.dart';
 import 'package:jazlah/features/cart/data/cart_repository.dart';
 import 'package:jazlah/features/cart/domain/cart.dart';
+import 'package:jazlah/features/catalog/data/mock_catalog_repository.dart';
 import 'package:jazlah/features/checkout/domain/fulfilment.dart';
 import 'package:jazlah/features/product/data/mock_product_repository.dart';
 import 'package:jazlah/features/product/domain/product.dart';
@@ -41,6 +44,7 @@ class MockCheckoutRepository implements CheckoutRepository {
     this.closed = const {3: null, 5: Fulfilment.delivery},
     this.full = const {2},
     this.pickupClosedWeekdays = const {DateTime.friday},
+    this.adhaFullSlots = const {'a1b2c3d4-0000-4000-8000-000000000001'},
     this.delay = const Duration(milliseconds: 300),
   }) : now = now ?? DateTime.now;
 
@@ -61,6 +65,9 @@ class MockCheckoutRepository implements CheckoutRepository {
 
   /// The store's pickup hours skip these weekdays (VENDOR_CLOSED, pickup only).
   final Set<int> pickupClosedWeekdays;
+
+  /// Season slots whose carcasses are all booked, on top of the mock season's (contract §4.3: Eid day's morning).
+  final Set<String> adhaFullSlots;
 
   /// `ops.cutoffs` defaults (adha comes with its own task).
   static const cutoffs = {
@@ -103,6 +110,7 @@ class MockCheckoutRepository implements CheckoutRepository {
     if (method == Fulfilment.pickup && current.lines.isNotEmpty && current.pickup == null) {
       throw const ApiError(code: FulfilmentError.notSupported); // the store has no pickup
     }
+    if (isAdha(current)) return _adhaDays(method, current);
 
     final riyadh = now().toUtc().add(const Duration(hours: 3));
     final today = DateTime.utc(riyadh.year, riyadh.month, riyadh.day);
@@ -146,10 +154,85 @@ class MockCheckoutRepository implements CheckoutRepository {
       if (address == null) throw const ApiError(code: 'NOT_FOUND');
       if (!address.covered) throw const ApiError(code: FulfilmentError.addressNotCovered);
     }
+    final current = await cart.get();
     if (day == null || !day.available) {
-      throw dayRefusal(day);
+      throw dayRefusal(day, adha: isAdha(current));
     }
-    cart.fulfilment = choice;
+    final slot = slotFor(choice, day, current);
+    cart.fulfilment = FulfilmentChoice(
+      method: choice.method,
+      date: choice.date,
+      addressId: choice.addressId,
+      slotId: slot?.id,
+      slot: slot?.window,
+    );
     return cart.get();
+  }
+
+  /// An Adha cart: one with an Adha product (its `orderType`, adha.md §4.2 keeps it alone).
+  static bool isAdha(Cart c) => c.lines.any((l) => MockCatalogRepository.isAdha(l.item.productId));
+
+  /// The carcasses an Adha cart books: its Adha quantities (§4.3).
+  static int carcasses(Cart c) =>
+      c.lines.where((l) => MockCatalogRepository.isAdha(l.item.productId)).fold(0, (n, l) => n + l.item.quantity);
+
+  /// The chosen slot of an Adha cart's [day] (§4.4): required and on that day, with room for the cart's carcasses;
+  /// refused on an ordinary cart. Null for an ordinary cart.
+  AdhaSlot? slotFor(FulfilmentChoice choice, CheckoutDay day, Cart c) {
+    if (!isAdha(c)) {
+      if (choice.slotId != null) throw const ApiError(code: AdhaError.slotRequired, details: {'reason': 'notAdhaCart'});
+      return null;
+    }
+    final slot = day.slots.where((s) => s.id == choice.slotId).firstOrNull;
+    if (slot == null) {
+      throw ApiError(
+        code: AdhaError.slotRequired,
+        details: {'reason': choice.slotId == null ? 'missing' : 'notOnDate'},
+      );
+    }
+    if (slot.remaining < carcasses(c)) {
+      throw ApiError(code: FulfilmentError.dayFull, details: {'slotId': slot.id, 'remaining': slot.remaining});
+    }
+    return slot;
+  }
+
+  /// §4.3: the season days of the method (horizon, closed days and day capacity ignored), from the mock season.
+  Future<List<CheckoutDay>> _adhaDays(Fulfilment method, Cart c) async {
+    final season = await MockAdhaRepository(delay: Duration.zero).days(vendorId: MockAdhaRepository.vendorId);
+    return [
+      for (final d in season.days)
+        if (d.methods == Fulfilment.both || d.methods == method) _adhaDay(d, season.phase, c),
+    ];
+  }
+
+  CheckoutDay _adhaDay(AdhaDay d, AdhaPhase phase, Cart c) {
+    final slots = [
+      for (final s in d.slots)
+        adhaFullSlots.contains(s.id)
+            ? AdhaSlot(id: s.id, start: s.start, end: s.end, capacity: s.capacity, remaining: 0, isAvailable: false)
+            : s,
+    ];
+    final refused = {
+      for (final cut in d.cuts)
+        if (!cut.available) cut.cutId,
+    };
+    final reason = phase == AdhaPhase.closed
+        ? DayReason.pastCutoff
+        : !slots.any((s) => s.isAvailable)
+        ? DayReason.full
+        : c.lines.any((l) => refused.contains(l.item.cutId))
+        ? DayReason.cutNotAllowed
+        : !d.cookingAllowed && c.lines.any((l) => l.item.cookDishId != null)
+        ? DayReason.cookingNotAllowed
+        : null;
+    return CheckoutDay(
+      date: d.date,
+      available: reason == null,
+      reason: reason,
+      window: TimeWindow(slots.first.start, slots.last.end),
+      label: d.label,
+      hijriDay: d.hijriDay,
+      slots: slots,
+    );
   }
 }

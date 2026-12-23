@@ -1026,6 +1026,7 @@
   "adhaEidRulesBody": "The small cuts are available from {date}.",
   "adhaHashiQuartersOnly": "Hashi is cut in quarters only.",
   "adhaNext": "Next",
+  "adhaChooseDay": "Choose the slaughter day",
   "adhaContinue": "Continue",
   "adhaCancelUntil": "You can cancel until {date}",
   "adhaErrCancelWindowClosed": "The time to cancel this Adha order has passed. Please contact customer service.",

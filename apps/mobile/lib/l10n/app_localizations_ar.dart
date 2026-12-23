@@ -3430,6 +3430,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get adhaNext => 'التالي';
 
   @override
+  String get adhaChooseDay => 'اختر يوم الذبح';
+
+  @override
   String get adhaContinue => 'متابعة';
 
   @override

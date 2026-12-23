@@ -9,6 +9,7 @@ import 'package:jazlah/features/addresses/domain/address.dart';
 import 'package:jazlah/features/addresses/presentation/address_form_screen.dart';
 import 'package:jazlah/features/addresses/presentation/addresses_screen.dart';
 import 'package:jazlah/features/adha/presentation/adha_day_screen.dart';
+import 'package:jazlah/features/adha/presentation/adha_gate.dart';
 import 'package:jazlah/features/adha/presentation/adha_landing_screen.dart';
 import 'package:jazlah/features/auth/domain/otp_challenge.dart';
 import 'package:jazlah/features/auth/presentation/complete_profile_screen.dart';
@@ -212,13 +213,18 @@ final routerProvider = Provider<GoRouter>((ref) {
       // «الأطباق الجاهزة» (the `kitchens` flag): from the Services tab. Full screen.
       GoRoute(path: Routes.cookedDishes, builder: (_, _) => const CookedDishesScreen()),
       // The Adha season (the `adha` flag, ADH #133): from the Services tab and the home banner. Full screen.
-      GoRoute(path: Routes.adha, builder: (_, _) => const AdhaLandingScreen()),
+      GoRoute(
+        path: Routes.adha,
+        builder: (_, _) => const AdhaGate(child: AdhaLandingScreen()),
+      ),
       GoRoute(
         path: Routes.adhaDays,
         redirect: (_, state) => state.uri.queryParameters['vendorId'] == null ? Routes.adha : null,
-        builder: (_, state) => AdhaDayScreen(
-          vendorId: state.uri.queryParameters['vendorId']!,
-          productId: state.uri.queryParameters['productId'],
+        builder: (_, state) => AdhaGate(
+          child: AdhaDayScreen(
+            vendorId: state.uri.queryParameters['vendorId']!,
+            productId: state.uri.queryParameters['productId'],
+          ),
         ),
       ),
       // Sahm Al-Khair (the `charity` flag): from the Services tab and the account menu. Full screen.

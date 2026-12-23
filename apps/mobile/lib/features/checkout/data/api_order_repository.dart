@@ -75,6 +75,7 @@ class ApiOrderRepository implements OrderRepository, OrdersRepository, Cancellat
       canComplain: o.canComplain,
       tracking: o.courier == null ? null : OrderTracking(courierName: o.courier!.name, courierPhone: o.courier!.phone),
       // shortcut: cookingJob/cook map once the client is regenerated from #126/#127.
+      // shortcut: adha (AdhaOrderInfo.fromJson) stays null until the client is regenerated from #131.
     );
   });
 

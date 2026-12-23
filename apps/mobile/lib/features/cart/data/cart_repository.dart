@@ -18,6 +18,7 @@ abstract interface class CartRepository {
 
   /// Throws [CartError.vendorMismatch] when the cart holds another store's products and not [replace].
   /// Throws [CartError.cookingIsolated] (checked first) when cooking and other lines would meet and not [replace].
+  /// Throws [CartError.adhaIsolated] (checked before both) when Adha and other lines would meet and not [replace].
   Future<Cart> add(CartItemInput item, {bool replace = false});
   Future<Cart> update(String lineId, int quantity);
   Future<Cart> remove(String lineId);
@@ -71,10 +72,19 @@ abstract class EntriesCart implements CartRepository {
   /// A cooking line: «اطبخها لي» or a cooked dish (kitchens §5.5).
   static bool cooking(CartItemInput item, ProductDetail? p) => item.cookDishId != null || p?.dish != null;
 
-  /// Whether [entries] (one order type, never mixed) are cooking lines.
-  Future<bool> cookingEntries(List<CartEntry> entries) async {
+  /// The line's order type: `adha`, `cooked` or `ready_meat`. An Adha line with a cook option stays Adha (adha §4.2).
+  // The mock ids too: a deleted product (null) or a detail without `orderType` (API until #126 maps) still counts.
+  static String orderType(CartItemInput item, ProductDetail? p) =>
+      p?.orderType == 'adha' || MockCatalogRepository.isAdha(item.productId)
+      ? 'adha'
+      : cooking(item, p)
+      ? 'cooked'
+      : 'ready_meat';
+
+  /// The order type of [entries] (one order type, never mixed).
+  Future<String> entriesType(List<CartEntry> entries) async {
     final first = entries.first.item;
-    return cooking(first, await product(first.productId));
+    return orderType(first, await product(first.productId));
   }
 
   @override
@@ -87,9 +97,13 @@ abstract class EntriesCart implements CartRepository {
     final line = priceLine(p, item.selection);
     if (!line.ok) throw ApiError(code: line.errors.first);
     var entries = await read();
-    // kitchens §5.5: cooking lines and other lines never share a cart; checked before the store.
-    if (entries.isNotEmpty && await cookingEntries(entries) != cooking(item, p)) {
-      if (!replace) throw const ApiError(code: CartError.cookingIsolated);
+    // adha §4.2 then kitchens §5.5: Adha, cooking and other lines never share a cart; checked before the store.
+    final type = entries.isEmpty ? null : await entriesType(entries);
+    final adding = orderType(item, p);
+    if (type != null && type != adding) {
+      if (!replace) {
+        throw ApiError(code: type == 'adha' || adding == 'adha' ? CartError.adhaIsolated : CartError.cookingIsolated);
+      }
       entries = [];
       onCleared();
     }
@@ -418,7 +432,7 @@ class MockCartRepository extends EntriesCart {
   Future<CartMergeResult> _merge(List<CartItemInput> items) async {
     var skipped = 0;
     String? vendor;
-    bool? isCooking;
+    String? type;
     final valid = <(CartItemInput, String, int)>[];
     for (final item in items) {
       final p = await product(item.productId);
@@ -426,19 +440,19 @@ class MockCartRepository extends EntriesCart {
       if (p == null ||
           !line!.ok ||
           (vendor != null && vendor != p.vendorId) ||
-          (isCooking != null && isCooking != EntriesCart.cooking(item, p))) {
+          (type != null && type != EntriesCart.orderType(item, p))) {
         skipped++;
         continue;
       }
       vendor = p.vendorId;
-      isCooking = EntriesCart.cooking(item, p);
+      type = EntriesCart.orderType(item, p);
       valid.add((item, p.vendorId, line.unitPrice));
     }
     var replaced = false;
-    // Another order type (cooking or not) is treated like another store: the guest cart wins.
+    // Another order type (Adha, cooking or neither) is treated like another store: the guest cart wins.
     if (vendor != null &&
         _entries.isNotEmpty &&
-        (_entries.first.vendorId != vendor || await cookingEntries(_entries) != isCooking)) {
+        (_entries.first.vendorId != vendor || await entriesType(_entries) != type)) {
       _entries = [];
       onCleared();
       replaced = true;

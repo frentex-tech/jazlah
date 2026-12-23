@@ -3382,6 +3382,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adhaNext => 'Next';
 
   @override
+  String get adhaChooseDay => 'Choose the slaughter day';
+
+  @override
   String get adhaContinue => 'Continue';
 
   @override

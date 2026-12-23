@@ -1640,6 +1640,7 @@
   "@adhaEidRulesBody": {"placeholders": {"date": {"type": "String"}}},
   "adhaHashiQuartersOnly": "الحاشي يُقطّع أرباعًا فقط.",
   "adhaNext": "التالي",
+  "adhaChooseDay": "اختر يوم الذبح",
   "adhaContinue": "متابعة",
   "adhaCancelUntil": "يمكنك الإلغاء حتى {date}",
   "@adhaCancelUntil": {"placeholders": {"date": {"type": "String"}}},

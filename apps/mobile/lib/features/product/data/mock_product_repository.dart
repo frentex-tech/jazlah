@@ -194,6 +194,7 @@ class MockProductRepository implements ProductRepository {
       dish: card.dish,
       servesPeople: card.servesPeople,
       readyInMinutes: card.readyInMinutes,
+      orderType: MockCatalogRepository.orderTypeOf(card),
     );
   }
 

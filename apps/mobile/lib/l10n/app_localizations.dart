@@ -5918,6 +5918,12 @@ abstract class AppLocalizations {
   /// **'التالي'**
   String get adhaNext;
 
+  /// No description provided for @adhaChooseDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر يوم الذبح'**
+  String get adhaChooseDay;
+
   /// No description provided for @adhaContinue.
   ///
   /// In ar, this message translates to:

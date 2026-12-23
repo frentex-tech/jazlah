@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 
 import 'package:jazlah/core/geo/geo_point.dart';
 import 'package:jazlah/features/catalog/domain/catalog.dart';
+import 'package:jazlah/features/checkout/domain/fulfilment.dart';
 import 'package:jazlah/features/product/domain/price.dart';
 import 'package:jazlah/features/product/domain/product.dart';
 
@@ -209,15 +210,18 @@ class CartSettings {
 }
 
 /// How and when the order is received (`PATCH /v1/customer/cart/fulfilment`, SCH-API-2). [date] is a Riyadh
-/// `yyyy-MM-dd` as the server sends it; [addressId] only for delivery.
+/// `yyyy-MM-dd` as the server sends it; [addressId] only for delivery. An Adha cart also has its slot ([slotId] sent,
+/// [slot] its window as the cart answers it, `fulfilment.slot`).
 @immutable
 class FulfilmentChoice {
-  const FulfilmentChoice({required this.method, required this.date, this.addressId});
+  const FulfilmentChoice({required this.method, required this.date, this.addressId, this.slotId, this.slot});
 
   /// Delivery or pickup ([Fulfilment.both] is a product flag, never a choice).
   final Fulfilment method;
   final String date;
   final String? addressId;
+  final String? slotId;
+  final TimeWindow? slot;
 }
 
 /// Where a pickup order is collected: the contract's `pickupPoint { name, address, location, phone, hours }`.
