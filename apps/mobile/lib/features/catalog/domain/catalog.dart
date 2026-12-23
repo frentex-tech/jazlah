@@ -4,6 +4,7 @@
 library;
 
 import 'package:jazlah/features/cms/domain/cms.dart';
+import 'package:jazlah/features/cooking/domain/cooking.dart';
 
 class LocalizedText {
   const LocalizedText(this.ar, this.en);
@@ -37,6 +38,9 @@ class ProductCard {
     this.freshToday = false,
     this.rating,
     this.pointsToEarn,
+    this.servesPeople,
+    this.readyInMinutes,
+    this.dish,
   });
 
   final String id;
@@ -62,6 +66,13 @@ class ProductCard {
 
   /// The loyalty points the from-price earns (LOY-API-1), as the API sends it; null while `loyalty` is off.
   final int? pointsToEarn;
+
+  /// KIT (#126): a `cooked` product's servings, and the minutes until it can reach the customer; null otherwise.
+  final int? servesPeople;
+  final int? readyInMinutes;
+
+  /// The dish of a `cooked` product (a Jazlah product, contract D-7); null on every other product.
+  final Dish? dish;
 }
 
 class Store {
@@ -155,4 +166,5 @@ class CatalogPage<T> {
 enum ProductSort { popular, priceAsc, priceDesc }
 
 /// What a product list shows; a record, so equal queries share one provider.
-typedef ProductQuery = ({String? categoryId, String? vendorId, ProductSort sort});
+/// `orderType` `cooked` lists the cooked dishes (KIT #126), of `dishId` when set; null: the usual lists.
+typedef ProductQuery = ({String? categoryId, String? vendorId, ProductSort sort, String? orderType, String? dishId});

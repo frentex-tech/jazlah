@@ -25,3 +25,12 @@ export async function follow(page: Page, link: Locator, url: RegExp) {
     await expect(page).toHaveURL(url, { timeout: 2_000 });
   }).toPass({ timeout: 15_000 });
 }
+
+/** Turns the `kitchens` flag on or off through the admin API (KIT-DSH-1 specs); true when the store took it. */
+export async function kitchensFlag(page: Page, on: boolean) {
+  if (!page.url().includes('/admin')) await page.goto('/admin');
+  return page.evaluate(async (v) => (await fetch('/api/admin/settings/features', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kitchens: v }) })).ok, on);
+}
+
+/** A JSON GET from the page, with its session cookies. */
+export const getJson = <T,>(page: Page, url: string) => page.evaluate(async (u) => (await fetch(u)).json(), url) as Promise<T>;

@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { GetCartUseCase } from '@modules/cart';
+import { toCheckoutLine } from '../application/to-checkout-line';
 import type { CheckoutCart } from '../domain/checkout-cart.type';
 import type { CheckoutCartSource } from '../domain/ports/checkout-cart-source.port';
 
@@ -14,6 +15,7 @@ export class GetCartCheckoutCartSource implements CheckoutCartSource {
       vendorId: cart.lines.length === 0 ? null : cart.vendorId,
       lineFulfilments: cart.lines.map((line) => line.fulfilment),
       orderTypes: cart.orderTypes,
+      lines: cart.lines.map(toCheckoutLine),
       total: cart.total,
     };
   }

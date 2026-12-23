@@ -9,7 +9,9 @@ import 'dart:convert';
 import 'package:jazla_api/src/deserialize.dart';
 import 'package:dio/dio.dart';
 
+import 'package:jazla_api/src/model/adha_board_response_dto.dart';
 import 'package:jazla_api/src/model/adha_cutting_style_list_response_dto.dart';
+import 'package:jazla_api/src/model/adha_export_response_dto.dart';
 import 'package:jazla_api/src/model/adha_season_response_dto.dart';
 import 'package:jazla_api/src/model/error_response_dto.dart';
 import 'package:jazla_api/src/model/replace_adha_season_dto.dart';
@@ -159,6 +161,178 @@ _responseData = rawData == null ? null : deserialize<AdhaSeasonResponseDto, Adha
     }
 
     return Response<AdhaSeasonResponseDto>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// Export a season day’s slaughter list
+  /// Admin dashboard, «تصدير كشف الذبح» (area &#x60;orders&#x60;): the day’s orders not cancelled (an unpaid order past its expiry left out) as CSV, one row per order line, by slot start then order number, headers and values in &#x60;lang&#x60;; «حالة الدفع» tells paid from awaiting. The store column only without &#x60;vendorId&#x60;. Answers JSON, as GET /v1/admin/orders/export: save &#x60;content&#x60; under &#x60;fileName&#x60;. NOT_FOUND when &#x60;date&#x60; is not a season day or before the first save.
+  ///
+  /// Parameters:
+  /// * [date] - The day, Riyadh `yyyy-MM-dd`; not a real day: VALIDATION_FAILED `isCalendarDate`; not a season day: NOT_FOUND.
+  /// * [vendorId] - Only this vendor’s orders (UUID): the store column is left out and the file name gains the id’s first 8 characters.
+  /// * [format] - Only `csv` (a PDF is not built).
+  /// * [lang] - The language of the headers and values; `ar` when absent.
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [AdhaExportResponseDto] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<AdhaExportResponseDto>> adminExportAdhaDay({ 
+    required String date,
+    String? vendorId,
+    String? format = 'csv',
+    String? lang = 'ar',
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/v1/admin/adha-season/days/{date}/export'.replaceAll('{' r'date' '}', date.toString());
+    final _options = Options(
+      method: r'GET',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearer',
+          },
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _queryParameters = <String, dynamic>{
+      if (vendorId != null) r'vendorId': vendorId,
+      if (format != null) r'format': format,
+      if (lang != null) r'lang': lang,
+    };
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      queryParameters: _queryParameters,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    AdhaExportResponseDto? _responseData;
+
+    try {
+final rawData = _response.data;
+_responseData = rawData == null ? null : deserialize<AdhaExportResponseDto, AdhaExportResponseDto>(rawData, 'AdhaExportResponseDto', growable: true);
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<AdhaExportResponseDto>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// The season’s daily board
+  /// Admin dashboard, «لوحة الأضاحي» (area &#x60;orders&#x60;): per season day and slot, the carcasses booked (orders not cancelled; an unpaid order past its expiry left out) against the capacity of the vendors counted (active vendors with a published Adha product; × 1 with &#x60;vendorId&#x60;), the percent and status, the bookings by meat type and per vendor. Vendor names in the &#x60;Accept-Language&#x60; language. The client computes nothing. NOT_FOUND before the first save.
+  ///
+  /// Parameters:
+  /// * [vendorId] - Only this vendor (UUID): capacities × 1 and only its bookings. Not a UUID: VALIDATION_FAILED.
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [AdhaBoardResponseDto] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<AdhaBoardResponseDto>> adminGetAdhaBoard({ 
+    String? vendorId,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/v1/admin/adha-season/board';
+    final _options = Options(
+      method: r'GET',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearer',
+          },
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _queryParameters = <String, dynamic>{
+      if (vendorId != null) r'vendorId': vendorId,
+    };
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      queryParameters: _queryParameters,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    AdhaBoardResponseDto? _responseData;
+
+    try {
+final rawData = _response.data;
+_responseData = rawData == null ? null : deserialize<AdhaBoardResponseDto, AdhaBoardResponseDto>(rawData, 'AdhaBoardResponseDto', growable: true);
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<AdhaBoardResponseDto>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,

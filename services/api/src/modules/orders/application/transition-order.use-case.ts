@@ -140,11 +140,15 @@ export class TransitionOrderUseCase {
         this.clock.now(),
       );
       const at = this.nextTimestamp(order);
+      // An Adha order gives back its slot instead of the day (CapacityService, #131); an occasion order holds none.
       if (rule.releaseCapacity && order.orderType !== 'occasion') {
         await this.capacity.release({
           vendorId: order.vendorId,
           date: order.fulfilmentDate,
           carcasses: order.carcasses,
+          ...(order.adhaSlotId === null
+            ? {}
+            : { adhaSlotId: order.adhaSlotId }),
         });
       }
       if ((to === 'cancelled' && !refunding) || to === 'returned') {

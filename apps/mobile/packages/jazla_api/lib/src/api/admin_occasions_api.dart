@@ -450,7 +450,7 @@ _responseData = rawData == null ? null : deserialize<AdminOccasionResponseDto, A
   }
 
   /// Reject an occasion request
-  /// Admin dashboard, «رفض الطلب»: cancels a request with no payment (&#x60;needs_quote&#x60;, &#x60;quoted&#x60;, &#x60;accepted&#x60;, &#x60;expired&#x60;; OCCASION_ACTION_NOT_ALLOWED otherwise) with a reason the customer sees in the notification. Once paid, cancel the order instead. Audited.
+  /// Admin dashboard, «رفض الطلب»: cancels a request with no payment (&#x60;needs_quote&#x60;, &#x60;quoted&#x60;, &#x60;accepted&#x60;, &#x60;expired&#x60;; OCCASION_ACTION_NOT_ALLOWED otherwise) with a reason the customer sees in the notification; an order still waiting for its first payment is cancelled with it. Once paid, cancel the order instead. Audited.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.

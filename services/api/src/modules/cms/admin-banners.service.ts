@@ -17,6 +17,7 @@ import type { BannerListResponseDto } from './dto/banner-list-response.dto';
 import type { BannerResponseDto } from './dto/banner-response.dto';
 import type { CreateBannerDto } from './dto/create-banner.dto';
 import type { UpdateBannerDto } from './dto/update-banner.dto';
+import { imageIdsOf } from './image-ids-of';
 import { isLive } from './is-live';
 import { CmsLinkTargets } from './cms-link-targets.service';
 import { toLinkColumns } from './to-link-columns';
@@ -53,12 +54,14 @@ export class AdminBannersService {
     assertCmsWindow(startsAt, endsAt);
     const link = toLinkColumns(body.link ?? null);
     await this.linkTargets.assert(link);
-    await assertCmsImages(this.media, [body.imageArId, body.imageEnId]);
+    await assertCmsImages(this.media, imageIdsOf(body));
     const row = await this.transactions.run(async () => {
       const created = await this.db.client.cmsBanner.create({
         data: {
           imageArId: body.imageArId,
           imageEnId: body.imageEnId,
+          phoneImageArId: body.phoneImageArId,
+          phoneImageEnId: body.phoneImageEnId,
           ...link,
           startsAt,
           endsAt,
@@ -86,10 +89,7 @@ export class AdminBannersService {
     body: UpdateBannerDto,
     actor: CmsActor,
   ): Promise<BannerResponseDto> {
-    const images = [body.imageArId, body.imageEnId].filter(
-      (value): value is string => value !== undefined,
-    );
-    await assertCmsImages(this.media, images);
+    await assertCmsImages(this.media, imageIdsOf(body));
     const link = body.link === undefined ? {} : toLinkColumns(body.link);
     await this.linkTargets.assert(link);
     const row = await this.transactions.run(async () => {
@@ -112,6 +112,8 @@ export class AdminBannersService {
         data: {
           imageArId: body.imageArId,
           imageEnId: body.imageEnId,
+          phoneImageArId: body.phoneImageArId,
+          phoneImageEnId: body.phoneImageEnId,
           ...link,
           startsAt,
           endsAt,
@@ -165,7 +167,7 @@ export class AdminBannersService {
     rows: readonly BannerRow[],
   ): Promise<BannerResponseDto[]> {
     const urls = await this.media.getPublicUrls(
-      rows.flatMap((row) => [row.imageArId, row.imageEnId]),
+      rows.flatMap((row) => imageIdsOf(row)),
     );
     const now = this.clock.now();
     return rows.map((row) => ({
@@ -174,6 +176,10 @@ export class AdminBannersService {
       imageEnId: row.imageEnId,
       imageArUrl: urls.get(row.imageArId) ?? null,
       imageEnUrl: urls.get(row.imageEnId) ?? null,
+      phoneImageArId: row.phoneImageArId,
+      phoneImageEnId: row.phoneImageEnId,
+      phoneImageArUrl: urls.get(row.phoneImageArId ?? '') ?? null,
+      phoneImageEnUrl: urls.get(row.phoneImageEnId ?? '') ?? null,
       link: toLinkResponse(row),
       startsAt: row.startsAt,
       endsAt: row.endsAt,

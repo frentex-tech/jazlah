@@ -4,25 +4,29 @@
 /// A home banner: an image per language, what it opens, and when it shows. Live while
 /// active and now is within [startsAt, endsAt).
 model CmsBanner {
-  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   /// The Arabic image: a ready `cms.image` upload.
-  imageArId String    @map("image_ar_id") @db.Uuid
+  imageArId      String    @map("image_ar_id") @db.Uuid
   /// The English image: a ready `cms.image` upload.
-  imageEnId String    @map("image_en_id") @db.Uuid
+  imageEnId      String    @map("image_en_id") @db.Uuid
+  /// Nullable: the Arabic image for phones (4:3), a ready `cms.image` upload; null shows imageArId.
+  phoneImageArId String?   @map("phone_image_ar_id") @db.Uuid
+  /// Nullable: the English image for phones (4:3), a ready `cms.image` upload; null shows imageEnId.
+  phoneImageEnId String?   @map("phone_image_en_id") @db.Uuid
   /// Nullable: null when it opens nothing. product, category, store, url, occasions, visits or feed.
-  linkKind  String?   @map("link_kind")
+  linkKind       String?   @map("link_kind")
   /// Nullable: set only for a product, category or store link.
-  linkId    String?   @map("link_id") @db.Uuid
+  linkId         String?   @map("link_id") @db.Uuid
   /// Nullable: set only for a url link (https).
-  linkUrl   String?   @map("link_url")
+  linkUrl        String?   @map("link_url")
   /// Nullable: null shows it from now.
-  startsAt  DateTime? @map("starts_at") @db.Timestamptz(3)
+  startsAt       DateTime? @map("starts_at") @db.Timestamptz(3)
   /// Nullable: null shows it until it is switched off.
-  endsAt    DateTime? @map("ends_at") @db.Timestamptz(3)
-  sortOrder Int       @default(0) @map("sort_order")
-  isActive  Boolean   @default(true) @map("is_active")
-  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  endsAt         DateTime? @map("ends_at") @db.Timestamptz(3)
+  sortOrder      Int       @default(0) @map("sort_order")
+  isActive       Boolean   @default(true) @map("is_active")
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   @@index([isActive, sortOrder])
   @@map("cms_banners")

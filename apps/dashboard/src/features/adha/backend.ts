@@ -21,9 +21,6 @@ export interface AdhaBackend {
   exportDay(token: string, lang: string, date: string, query: ExportQuery): Promise<ApiResult<DayExport>>;
 }
 
-// The generated client has no board or export paths yet (#131): they answer NOT_IMPLEMENTED, the page shows «قريبًا».
-const unavailable = async () => ({ ok: false, code: 'NOT_IMPLEMENTED', status: 501 }) as const;
-
 function apiBackend(): AdhaBackend {
   const api = apiClient();
   return {
@@ -32,8 +29,9 @@ function apiBackend(): AdhaBackend {
     activate: (token, lang) => call(api.POST('/v1/admin/adha-season/activate', { headers: headers(token, lang) })),
     deactivate: (token, lang) => call(api.POST('/v1/admin/adha-season/deactivate', { headers: headers(token, lang) })),
     cuttingStyles: (token, lang) => call(api.GET('/v1/admin/adha-season/cutting-styles', { headers: headers(token, lang) })),
-    board: unavailable,
-    exportDay: unavailable,
+    board: (token, lang, query) => call(api.GET('/v1/admin/adha-season/board', { params: { query }, headers: headers(token, lang) })),
+    exportDay: (token, lang, date, query) =>
+      call(api.GET('/v1/admin/adha-season/days/{date}/export', { params: { path: { date }, query: { ...query, format: 'csv' } }, headers: headers(token, lang) })),
   };
 }
 

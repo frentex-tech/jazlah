@@ -468,7 +468,7 @@ _responseData = rawData == null ? null : deserialize<ShipmentResponseDto, Shipme
   }
 
   /// Days an open delivery can move to
-  /// The days &#x60;adminRescheduleDelivery&#x60; accepts, by the same rules (the store’s capacity, cut-offs, closed days, the booking horizon), without the order’s current day; an unavailable day says why. Ready or failed delivery only (ORDER_NOT_RESCHEDULABLE otherwise). Needs &#x60;orders&#x60; or &#x60;delivery&#x60;.
+  /// The days &#x60;adminRescheduleDelivery&#x60; accepts, by the same rules (the store’s capacity, cut-offs, closed days, the booking horizon), without the order’s current day; an unavailable day says why. An Eid al-Adha order (#131): the season days, its own day kept (another slot of it is a move), each with its &#x60;slots&#x60; for the store. Ready or failed delivery only (ORDER_NOT_RESCHEDULABLE otherwise). Needs &#x60;orders&#x60; or &#x60;delivery&#x60;.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.
@@ -642,7 +642,7 @@ _responseData = rawData == null ? null : deserialize<ShipmentPageResponseDto, Sh
   }
 
   /// Reschedule an open delivery
-  /// Ready or failed delivery only (ORDER_NOT_RESCHEDULABLE otherwise, with &#x60;details.status&#x60; and &#x60;details.fulfilment&#x60;; RESCHEDULE_SAME_DAY for the order’s current day): atomically moves capacity, cancels the previous shipment, and creates its replacement. The order status is preserved. Provider work occurs after commit.
+  /// Ready or failed delivery only (ORDER_NOT_RESCHEDULABLE otherwise, with &#x60;details.status&#x60; and &#x60;details.fulfilment&#x60;; RESCHEDULE_SAME_DAY for the order’s current day): atomically moves capacity (an Eid al-Adha order: from its slot to &#x60;slotId&#x60;, required, a slot of a season day; DAY_NOT_AVAILABLE &#x60;NOT_SEASON_DAY&#x60; for another day, DAY_FULL &#x60;details.slotId&#x60;, &#x60;details.remaining&#x60; when full, RESCHEDULE_SAME_DAY for its own slot), cancels the previous shipment, and creates its replacement. The order status is preserved. Provider work occurs after commit.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.

@@ -32,6 +32,7 @@ The batch of API changes decided after the design comparison (issue #243) is bui
 - Itemised rejection feedback (per field), and re-uploading a single document of an application.
 - Vendor invitations, exports, and product counts in admin lists.
 - Eid al-Adha slaughter list for vendors. In v1.1 Part 3 the list is the admin export only (Adha contract §5.2); nothing on the vendor side shows it (manager, 2026-12-23).
+- The Eid al-Adha slaughter list as PDF (#132): only CSV is built (`format=csv`), as the manager decided (Adha contract §5.2).
 
 ## Sahm Al-Khair and loyalty points (built, v1.1)
 
@@ -256,5 +257,16 @@ Search reads the public product list with its words, category, store and price r
 | An "available now only" filter | Filters sheet: switch and its chip | Switch hidden; the mock filters | CAT-API-5 #50 |
 | A public list of meat types | Filters sheet: meat type (not in the design) | Not shown; the product list already accepts a meat type, so it can be added once names can be listed | CAT-API-5 #50 |
 | Store names for any store id (or the whole store list in one call) | Search: store chips in the filters sheet and the active store chip | Only the first page of stores is offered; a chosen store outside it shows as a generic "Store" chip | CAT-API-5 #50 |
+
+### Cooked dishes and «اطبخها لي» (KIT-MOB-1 #129)
+
+Behind `kitchens` ([kitchens.md](../contracts/v11-part3/kitchens.md) §5.5): the Services tab (in the bar only with the flag on) opens «الأطباق الجاهزة», the dish chips from `GET /v1/public/dishes` and the cooked products from `GET /v1/public/products?orderType=cooked&dishId=`. Real builds show the screen's error state until the client is regenerated from #126; with the mock switch on, four Jazlah dishes are seeded and kept out of every other list.
+
+| Not built | Screen | Why | Issue |
+|---|---|---|---|
+| «تنبيهي عند التوفر» | «الأطباق الجاهزة»: empty state | No endpoint for it; the empty state has no button | KIT-API-1 #126 |
+| «الطبخ غير متاح يوم كذا» | «اطبخها لي»: per-day state | The contract refuses such a day in the checkout days instead | KIT-API-1 #126 |
+| A «اطبخها لي» service tile | Services tab | No list endpoint for the cookable products; the option lives on the product page | KIT-API-1 #126 |
+| «يُطبخ يوميًا… اطلب قبل الساعة» info banner | «الأطباق الجاهزة» | No list-level cutoff field (only `cookAvailability` on the product detail) | KIT-API-1 #126 |
 
 When one of these lands, its endpoints appear in `openapi.json`, and this file and the module guides are updated in the same pull request.

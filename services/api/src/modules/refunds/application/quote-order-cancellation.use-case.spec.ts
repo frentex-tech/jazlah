@@ -46,4 +46,29 @@ describe('QuoteOrderCancellationUseCase', () => {
       code: 'NOT_FOUND',
     });
   });
+
+  it('refuses an Eid al-Adha order after its cancelUntil, and quotes it up to it', async () => {
+    // The kit's clock is 2026-12-20T09:00:00Z.
+    const kit = setUp({ adhaSlotId: 'slot-1', orderType: 'adha' });
+    const terms = {
+      slotId: 'slot-1',
+      slotStart: '07:00',
+      slotEnd: '11:00',
+      cancelUntil: new Date('2026-12-20T09:00:00.000Z'),
+    };
+    kit.adhaTerms.set('slot-1', terms);
+    await expect(kit.quote.execute('user-1', 'order-1')).resolves.toMatchObject(
+      {
+        refund: Money.of(100_000),
+      },
+    );
+    kit.adhaTerms.set('slot-1', {
+      ...terms,
+      cancelUntil: new Date('2026-12-20T08:59:59.999Z'),
+    });
+    await expect(kit.quote.execute('user-1', 'order-1')).rejects.toMatchObject({
+      code: 'ADHA_CANCEL_WINDOW_CLOSED',
+      details: { cancelUntil: '2026-12-20T08:59:59.999Z' },
+    });
+  });
 });

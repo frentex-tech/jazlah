@@ -41,6 +41,44 @@ export class BannerResponseDto {
   imageEnUrl!: string | null;
 
   @ApiProperty({
+    type: String,
+    format: 'uuid',
+    nullable: true,
+    example: '0b9e6a1d-0000-4000-8000-000000000003',
+    description:
+      'The Arabic phone image upload; null: phones show the wide Arabic image.',
+  })
+  phoneImageArId!: string | null;
+
+  @ApiProperty({
+    type: String,
+    format: 'uuid',
+    nullable: true,
+    example: '0b9e6a1d-0000-4000-8000-000000000004',
+    description:
+      'The English phone image upload; null: phones show the wide English image.',
+  })
+  phoneImageEnId!: string | null;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    example: 'https://cdn.example.com/cms/image/2026/12/ar-phone.webp',
+    description:
+      'The Arabic phone image’s public URL (4:3); null: show `imageArUrl` on phones too.',
+  })
+  phoneImageArUrl!: string | null;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    example: 'https://cdn.example.com/cms/image/2026/12/en-phone.webp',
+    description:
+      'The English phone image’s public URL (4:3); null: show `imageEnUrl` on phones too.',
+  })
+  phoneImageEnUrl!: string | null;
+
+  @ApiProperty({
     type: CmsLinkResponseDto,
     nullable: true,
     description: 'What it opens; null: nothing.',

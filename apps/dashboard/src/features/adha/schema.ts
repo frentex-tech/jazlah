@@ -19,8 +19,7 @@ export const SeasonBodySchema = z.object({
     slots: z.array(z.object({ start: hm, end: hm, capacity: int(LIMITS.capacity) })).min(1).max(LIMITS.slots),
   })).max(LIMITS.days),
 });
-// Vendor ids go to the API as they are (the contract's examples are not uuids).
-const vendorId = z.string().trim().min(1).max(100).optional();
+const vendorId = z.uuid().optional();
 export const BoardQuerySchema = z.object({ vendorId });
 export const ExportQuerySchema = z.object({ vendorId, lang: z.enum(['ar', 'en']).optional() });
 export const DateSchema = z.iso.date();

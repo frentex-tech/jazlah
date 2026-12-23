@@ -39,6 +39,7 @@ const REQUEST: NewOrder = {
   fulfilment: 'pickup',
   fulfilmentDate: '2026-11-28',
   window: null,
+  adhaSlotId: null,
   savedAddressId: null,
   address: null,
   pickupPoint: {

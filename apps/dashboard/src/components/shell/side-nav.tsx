@@ -24,7 +24,7 @@ export function SideNav({ panel, features = ALL_OFF, badges: given = {}, classNa
   const me = useMe(); // null outside the admin panel
   const review = useReviewCount(panel === 'admin' && can(me, 'catalog'));
   const badges = review ? { products: review, ...given } : given;
-  const store = useStore(panel === 'vendor', locale);
+  const store = useStore(panel, locale);
 
   return (
     <nav aria-label={t('nav.label')} className={cn('sticky top-0 flex h-dvh w-[260px] shrink-0 flex-col gap-s4 overflow-y-auto bg-brand p-s12', className)}>
@@ -43,7 +43,7 @@ export function SideNav({ panel, features = ALL_OFF, badges: given = {}, classNa
               <span aria-hidden className="flex size-9 shrink-0 items-center justify-center rounded-pill bg-gold-light text-label-m text-brand">{store.name.slice(0, 1)}</span>
             )}
             <span className="flex min-w-0 flex-col">
-              <span className="text-caption text-sand">{t('nav.store')}</span>
+              <span className="text-caption text-sand">{t(panel === 'kitchen' ? 'panel.kitchen' : 'nav.store')}</span>
               <span className="truncate font-display text-label-m text-paper">{store.name}</span>
             </span>
           </div>
@@ -118,24 +118,28 @@ function useReviewCount(enabled: boolean) {
   return count;
 }
 
-/** The vendor's store for the header, read once per tab. A refused read only hides it; the page handles the session. */
-let storeCache: { name: { ar: string; en: string }; logoUrl: string | null } | null = null;
+/** The vendor's store, or the kitchen's name (KIT-DSH-1 `GET /kitchen/me`, none with the flag off), for the header, read
+ * once per tab. A refused read only hides it; the page handles the session. */
+type Store = { name: { ar: string; en: string }; logoUrl: string | null };
+const storeCache: Partial<Record<Panel, Store>> = {};
 
-function useStore(enabled: boolean, locale: string) {
-  const [store, setStore] = useState(storeCache);
+function useStore(panel: Panel, locale: string) {
+  const enabled = panel === 'vendor' || panel === 'kitchen';
+  const [store, setStore] = useState(storeCache[panel]);
   useEffect(() => {
-    if (!enabled || storeCache) return;
+    if (!enabled || storeCache[panel]) return;
     let live = true;
-    fetch('/api/vendor/profile')
-      .then((r) => (r.ok ? (r.json() as Promise<NonNullable<typeof storeCache>>) : null))
+    fetch(panel === 'vendor' ? '/api/vendor/profile' : '/api/kitchen/me')
+      .then((r) => (r.ok ? (r.json() as Promise<Store & { kitchen?: { name: Store['name'] } | null }>) : null))
       .then((p) => {
-        if (!p) return;
-        storeCache = { name: p.name, logoUrl: p.logoUrl };
-        if (live) setStore(storeCache);
+        const s = panel === 'vendor' ? p && { name: p.name, logoUrl: p.logoUrl } : p?.kitchen && { name: p.kitchen.name, logoUrl: null };
+        if (!s) return;
+        storeCache[panel] = s;
+        if (live) setStore(s);
       }, () => {});
     return () => {
       live = false;
     };
-  }, [enabled]);
+  }, [enabled, panel]);
   return enabled && store ? { name: locale === 'en' ? store.name.en : store.name.ar, logoUrl: store.logoUrl } : null;
 }

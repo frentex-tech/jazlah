@@ -46,6 +46,12 @@ Map<String, Object?> _card(String id, {Map<String, String>? vendorName}) => {
   'minPriceHalalas': 8900,
   'coverUrl': null,
   'createdAt': '2026-11-20T10:00:00.000Z',
+  'orderType': 'ready_meat',
+  'dishId': null,
+  'dish': null,
+  'servesPeople': null,
+  'cookReadyDate': null,
+  'readyInMinutes': null,
 };
 
 Map<String, Object?> _vendor(String id, Map<String, String?> description) => {
@@ -58,7 +64,7 @@ Map<String, Object?> _vendor(String id, Map<String, String?> description) => {
 };
 
 void main() {
-  const query = (categoryId: 'c1', vendorId: 'v1', sort: ProductSort.popular);
+  const query = (categoryId: 'c1', vendorId: 'v1', sort: ProductSort.popular, orderType: null, dishId: null);
 
   test('products: filters sent, cursor passed through, vendor name optional, price as int', () async {
     final a = _Api({

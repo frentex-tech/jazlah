@@ -73,6 +73,8 @@ Class | Method | HTTP request | Description
 [*AdminAccountApi*](doc/AdminAccountApi.md) | [**adminLogoutAll**](doc/AdminAccountApi.md#adminlogoutall) | **POST** /v1/admin/auth/logout-all | Sign out of every admin session of this user
 [*AdminAdhaApi*](doc/AdminAdhaApi.md) | [**adminActivateAdhaSeason**](doc/AdminAdhaApi.md#adminactivateadhaseason) | **POST** /v1/admin/adha-season/activate | Turn the season on
 [*AdminAdhaApi*](doc/AdminAdhaApi.md) | [**adminDeactivateAdhaSeason**](doc/AdminAdhaApi.md#admindeactivateadhaseason) | **POST** /v1/admin/adha-season/deactivate | Turn the season off
+[*AdminAdhaApi*](doc/AdminAdhaApi.md) | [**adminExportAdhaDay**](doc/AdminAdhaApi.md#adminexportadhaday) | **GET** /v1/admin/adha-season/days/{date}/export | Export a season day’s slaughter list
+[*AdminAdhaApi*](doc/AdminAdhaApi.md) | [**adminGetAdhaBoard**](doc/AdminAdhaApi.md#admingetadhaboard) | **GET** /v1/admin/adha-season/board | The season’s daily board
 [*AdminAdhaApi*](doc/AdminAdhaApi.md) | [**adminGetAdhaSeason**](doc/AdminAdhaApi.md#admingetadhaseason) | **GET** /v1/admin/adha-season | The Eid al-Adha season
 [*AdminAdhaApi*](doc/AdminAdhaApi.md) | [**adminListAdhaCuttingStyles**](doc/AdminAdhaApi.md#adminlistadhacuttingstyles) | **GET** /v1/admin/adha-season/cutting-styles | The cutting styles a season day can offer
 [*AdminAdhaApi*](doc/AdminAdhaApi.md) | [**adminReplaceAdhaSeason**](doc/AdminAdhaApi.md#adminreplaceadhaseason) | **PUT** /v1/admin/adha-season | Save the Eid al-Adha season
@@ -324,6 +326,7 @@ Class | Method | HTTP request | Description
 [*KitchenAccountApi*](doc/KitchenAccountApi.md) | [**kitchenGetMe**](doc/KitchenAccountApi.md#kitchengetme) | **GET** /v1/kitchen/me | Who is signed in
 [*KitchenAccountApi*](doc/KitchenAccountApi.md) | [**kitchenLogoutAll**](doc/KitchenAccountApi.md#kitchenlogoutall) | **POST** /v1/kitchen/auth/logout-all | Sign out of every kitchen session of this user
 [*PublicAdhaApi*](doc/PublicAdhaApi.md) | [**publicGetAdhaSeason**](doc/PublicAdhaApi.md#publicgetadhaseason) | **GET** /v1/public/adha-season | The Eid al-Adha season
+[*PublicAdhaApi*](doc/PublicAdhaApi.md) | [**publicListAdhaVendorDays**](doc/PublicAdhaApi.md#publiclistadhavendordays) | **GET** /v1/public/adha-season/days | A vendor’s Eid al-Adha days
 [*PublicAuthApi*](doc/PublicAuthApi.md) | [**publicLogout**](doc/PublicAuthApi.md#publiclogout) | **POST** /v1/public/auth/logout | Sign out of the session the refresh token belongs to
 [*PublicAuthApi*](doc/PublicAuthApi.md) | [**publicRefreshSession**](doc/PublicAuthApi.md#publicrefreshsession) | **POST** /v1/public/auth/refresh | Exchange the refresh token for a new pair
 [*PublicAuthApi*](doc/PublicAuthApi.md) | [**publicRequestOtp**](doc/PublicAuthApi.md#publicrequestotp) | **POST** /v1/public/auth/otp/request | Send a verification code to a phone number
@@ -396,15 +399,24 @@ Class | Method | HTTP request | Description
 ## Documentation For Models
 
  - [AddCartItemDto](doc/AddCartItemDto.md)
+ - [AdhaBoardDayResponseDto](doc/AdhaBoardDayResponseDto.md)
+ - [AdhaBoardMeatTypeResponseDto](doc/AdhaBoardMeatTypeResponseDto.md)
+ - [AdhaBoardResponseDto](doc/AdhaBoardResponseDto.md)
+ - [AdhaBoardSlotResponseDto](doc/AdhaBoardSlotResponseDto.md)
+ - [AdhaBoardThresholdsResponseDto](doc/AdhaBoardThresholdsResponseDto.md)
+ - [AdhaBoardVendorResponseDto](doc/AdhaBoardVendorResponseDto.md)
  - [AdhaCutResponseDto](doc/AdhaCutResponseDto.md)
  - [AdhaCuttingStyleListResponseDto](doc/AdhaCuttingStyleListResponseDto.md)
+ - [AdhaDayCutResponseDto](doc/AdhaDayCutResponseDto.md)
  - [AdhaDayDto](doc/AdhaDayDto.md)
  - [AdhaDayResponseDto](doc/AdhaDayResponseDto.md)
+ - [AdhaExportResponseDto](doc/AdhaExportResponseDto.md)
  - [AdhaPhase](doc/AdhaPhase.md)
  - [AdhaSeasonResponseDto](doc/AdhaSeasonResponseDto.md)
  - [AdhaSlotDto](doc/AdhaSlotDto.md)
  - [AdhaSlotResponseDto](doc/AdhaSlotResponseDto.md)
  - [AdhaUpdatedByResponseDto](doc/AdhaUpdatedByResponseDto.md)
+ - [AdhaVendorSlotResponseDto](doc/AdhaVendorSlotResponseDto.md)
  - [AdjustPointsDto](doc/AdjustPointsDto.md)
  - [AdjustWalletDto](doc/AdjustWalletDto.md)
  - [AdminArea](doc/AdminArea.md)
@@ -461,6 +473,7 @@ Class | Method | HTTP request | Description
  - [CartItemInputDto](doc/CartItemInputDto.md)
  - [CartLineResponseDto](doc/CartLineResponseDto.md)
  - [CartResponseDto](doc/CartResponseDto.md)
+ - [CartSlotResponseDto](doc/CartSlotResponseDto.md)
  - [CartVendorResponseDto](doc/CartVendorResponseDto.md)
  - [ChangeProductPricesDto](doc/ChangeProductPricesDto.md)
  - [ChangeShipmentStatusDto](doc/ChangeShipmentStatusDto.md)
@@ -479,6 +492,7 @@ Class | Method | HTTP request | Description
  - [CharityStatsResponseDto](doc/CharityStatsResponseDto.md)
  - [CheckoutDayListResponseDto](doc/CheckoutDayListResponseDto.md)
  - [CheckoutDayResponseDto](doc/CheckoutDayResponseDto.md)
+ - [CheckoutSlotResponseDto](doc/CheckoutSlotResponseDto.md)
  - [ClientSettingsResponseDto](doc/ClientSettingsResponseDto.md)
  - [ClosedDayDto](doc/ClosedDayDto.md)
  - [CmsLinkDto](doc/CmsLinkDto.md)
@@ -651,6 +665,7 @@ Class | Method | HTTP request | Description
  - [OperationsSettingsResponseDto](doc/OperationsSettingsResponseDto.md)
  - [OptionalLocalizedTextResponseDto](doc/OptionalLocalizedTextResponseDto.md)
  - [OrderAddressResponseDto](doc/OrderAddressResponseDto.md)
+ - [OrderAdhaResponseDto](doc/OrderAdhaResponseDto.md)
  - [OrderBoardColumnResponseDto](doc/OrderBoardColumnResponseDto.md)
  - [OrderBoardResponseDto](doc/OrderBoardResponseDto.md)
  - [OrderCourierResponseDto](doc/OrderCourierResponseDto.md)
@@ -721,6 +736,8 @@ Class | Method | HTTP request | Description
  - [PublicAdhaDayResponseDto](doc/PublicAdhaDayResponseDto.md)
  - [PublicAdhaSeasonResponseDto](doc/PublicAdhaSeasonResponseDto.md)
  - [PublicAdhaSlotResponseDto](doc/PublicAdhaSlotResponseDto.md)
+ - [PublicAdhaVendorDayResponseDto](doc/PublicAdhaVendorDayResponseDto.md)
+ - [PublicAdhaVendorDaysResponseDto](doc/PublicAdhaVendorDaysResponseDto.md)
  - [PublicBannerListResponseDto](doc/PublicBannerListResponseDto.md)
  - [PublicBannerResponseDto](doc/PublicBannerResponseDto.md)
  - [PublicCategoryListResponseDto](doc/PublicCategoryListResponseDto.md)

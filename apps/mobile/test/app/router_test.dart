@@ -9,6 +9,7 @@ import 'package:jazlah/core/config/env.dart';
 import 'package:jazlah/core/features/feature_flags.dart';
 import 'package:jazlah/core/storage/prefs.dart';
 import 'package:jazlah/features/auth/presentation/session_controller.dart';
+import 'package:jazlah/features/cooking/presentation/cooked_dishes_screen.dart';
 import 'package:jazlah/features/home/presentation/categories_screen.dart';
 import 'package:jazlah/features/home/presentation/home_screen.dart';
 import 'package:jazlah/features/home/presentation/stores_screen.dart';
@@ -69,6 +70,15 @@ void main() {
     expect(find.text('مجازر الفلاح'), findsWidgets);
   });
   testWidgets('product page', (t) => open(t, Routes.product('p-falah-ribeye'), ProductScreen));
+  testWidgets('cooked dishes, full screen without the tab bar', (t) async {
+    await open(t, Routes.cookedDishes, CookedDishesScreen);
+    expect(find.byType(MainShell), findsNothing);
+  });
+  testWidgets('flags off: the 1.0 tab bar, no Services', (t) async {
+    await open(t, Routes.home, HomeScreen);
+    expect(find.text('الخدمات'), findsNothing);
+    expect(find.text('الطلبات'), findsOneWidget);
+  });
   testWidgets('search, full screen without the tab bar', (t) async {
     await open(t, Routes.search, SearchScreen);
     expect(find.byType(MainShell), findsNothing);

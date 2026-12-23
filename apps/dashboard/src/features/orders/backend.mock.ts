@@ -114,6 +114,7 @@ function build(s: Seed): Stored {
     serviceFeeHalalas: 0,
     paidHalalas: (s.method === 'wallet' ? s.total : (s.wallet ?? 0)) + (online ? (s.status === 'cancelled' ? 0 : s.total - (s.wallet ?? 0)) : s.method === 'cod' && ['delivered', 'collected'].includes(s.status) ? s.total : 0),
     cashToCollectHalalas: s.method === 'cod' ? s.total - (s.wallet ?? 0) : 0,
+    adha: null,
   };
 }
 

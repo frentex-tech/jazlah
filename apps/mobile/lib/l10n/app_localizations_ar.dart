@@ -3193,10 +3193,9 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get cookExtra => 'إضافة الطبخ';
-
-  @override
-  String get cookEarliest => 'أقرب يوم للتوصيل';
+  String cookEarliestDay(String day) {
+    return 'أقرب يوم للتوصيل: $day';
+  }
 
   @override
   String cookLine(String dish) {
@@ -3208,10 +3207,12 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'يكفي $count شخصًا',
+      other: 'يكفي $count شخص',
+      many: 'يكفي $count شخصًا',
       few: 'يكفي $count أشخاص',
       two: 'يكفي شخصين',
       one: 'يكفي شخصًا واحدًا',
+      zero: 'يكفي $count شخص',
     );
     return '$_temp0';
   }
@@ -3222,9 +3223,11 @@ class AppLocalizationsAr extends AppLocalizations {
       count,
       locale: localeName,
       other: 'جاهز خلال $count دقيقة',
+      many: 'جاهز خلال $count دقيقة',
       few: 'جاهز خلال $count دقائق',
       two: 'جاهز خلال دقيقتين',
       one: 'جاهز خلال دقيقة',
+      zero: 'جاهز خلال $count دقيقة',
     );
     return '$_temp0';
   }
@@ -3235,9 +3238,11 @@ class AppLocalizationsAr extends AppLocalizations {
       count,
       locale: localeName,
       other: 'جاهز خلال $count ساعة',
+      many: 'جاهز خلال $count ساعة',
       few: 'جاهز خلال $count ساعات',
       two: 'جاهز خلال ساعتين',
       one: 'جاهز خلال ساعة',
+      zero: 'جاهز خلال $count ساعة',
     );
     return '$_temp0';
   }
@@ -3285,4 +3290,188 @@ class AppLocalizationsAr extends AppLocalizations {
   String cookKitchen(String name) {
     return 'المطبخ: $name';
   }
+
+  @override
+  String get adhaTitle => 'الأضاحي';
+
+  @override
+  String adhaHeroTitle(int year) {
+    return 'عيد الأضحى $year';
+  }
+
+  @override
+  String adhaHeroExpected(String date) {
+    return 'المتوقع $date بحسب الرؤية';
+  }
+
+  @override
+  String get adhaPhaseClosed => 'الحجز مغلق';
+
+  @override
+  String adhaPhaseOpensAt(String date) {
+    return 'يبدأ الحجز $date';
+  }
+
+  @override
+  String get adhaPhaseEarly => 'الحجز المبكر متاح';
+
+  @override
+  String get adhaPhaseDirect => 'الحجز متاح';
+
+  @override
+  String get adhaPhaseEnded => 'انتهى الحجز';
+
+  @override
+  String get adhaEarlyOpen => 'الحجز المبكر مفتوح';
+
+  @override
+  String adhaEarlyUntil(String date) {
+    return 'حتى $date';
+  }
+
+  @override
+  String get adhaEarlyClosed => 'أُغلق الحجز المبكر';
+
+  @override
+  String get adhaEarlyClosedBody => 'تبقّى الحجز المباشر في أيام العيد حسب التوفر.';
+
+  @override
+  String get adhaBook => 'احجز أضحيتك';
+
+  @override
+  String adhaFromPrice(String price) {
+    return 'من $price';
+  }
+
+  @override
+  String get adhaEmptyTitle => 'الموسم لم يبدأ بعد';
+
+  @override
+  String adhaEmptyBody(int year) {
+    return 'يفتح الحجز المبكر لعيد الأضحى $year قريبًا، سنخبرك فور فتحه.';
+  }
+
+  @override
+  String get adhaRemindMe => 'ذكّرني';
+
+  @override
+  String get adhaError => 'تعذّر تحميل الموسم';
+
+  @override
+  String get adhaErrorBody => 'تحقق من الاتصال ثم أعد المحاولة.';
+
+  @override
+  String get adhaDayTitle => 'يوم الذبح';
+
+  @override
+  String get adhaDayQuestion => 'متى تريد ذبح أضحيتك؟';
+
+  @override
+  String adhaHijriDay(int day) {
+    return '$day ذو الحجة';
+  }
+
+  @override
+  String adhaRemaining(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count موعد متبقٍ',
+      many: '$count موعدًا متبقيًا',
+      few: '$count مواعيد متبقية',
+      two: 'موعدان متبقيان',
+      one: 'موعد واحد متبقٍ',
+      zero: 'مكتمل',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get adhaFull => 'مكتمل';
+
+  @override
+  String adhaSlot(String start, String end) {
+    return 'من $start إلى $end';
+  }
+
+  @override
+  String get adhaDaysNoteTitle => 'تتأكد الأيام بعد رؤية الهلال';
+
+  @override
+  String get adhaDaysNoteBody => 'ننقل حجزك تلقائيًا إذا تغيّر التاريخ.';
+
+  @override
+  String get adhaDaysEmptyTitle => 'لم تُعلن الأيام بعد';
+
+  @override
+  String get adhaDaysEmptyBody => 'تُؤكَّد أيام الذبح بعد إعلان رؤية الهلال، وسنرسل لك إشعارًا.';
+
+  @override
+  String get adhaDaysError => 'تعذّر تحميل الأيام';
+
+  @override
+  String get adhaCutsTitle => 'طريقة التقطيع';
+
+  @override
+  String get adhaCutsError => 'تعذّر تحميل خيارات التقطيع';
+
+  @override
+  String get adhaEidRulesTitle => 'قيود يوم العيد';
+
+  @override
+  String adhaEidRulesBody(String date) {
+    return 'الخيارات الصغيرة متاحة من $date.';
+  }
+
+  @override
+  String get adhaHashiQuartersOnly => 'الحاشي يُقطّع أرباعًا فقط.';
+
+  @override
+  String get adhaNext => 'التالي';
+
+  @override
+  String get adhaChooseDay => 'اختر يوم الذبح';
+
+  @override
+  String get adhaContinue => 'متابعة';
+
+  @override
+  String adhaCancelUntil(String date) {
+    return 'يمكنك الإلغاء حتى $date';
+  }
+
+  @override
+  String get adhaErrCancelWindowClosed => 'انتهت مدة إلغاء الأضحية، تواصل مع خدمة العملاء';
+
+  @override
+  String get adhaErrSlotRequired => 'اختر فترة الذبح للمتابعة.';
+
+  @override
+  String get adhaErrCutNotAllowed => 'هذا التقطيع غير متاح في اليوم المختار، غيّر التقطيع أو اليوم.';
+
+  @override
+  String get adhaErrCookingNotAllowed => 'الطبخ غير متاح في هذا اليوم، اختر يومًا آخر أو أزل الطبخ.';
+
+  @override
+  String get adhaErrSlotFull => 'اكتملت هذه الفترة، اختر فترة أخرى.';
+
+  @override
+  String get adhaNoCod => 'لا يتوفر الدفع عند الاستلام للأضاحي';
+
+  @override
+  String get adhaServiceTitle => 'موسم الأضحى';
+
+  @override
+  String get adhaServiceSubtitle => 'احجز أضحيتك واختر يوم الذبح';
+
+  @override
+  String get adhaBannerTag => 'موسم الأضحى';
+
+  @override
+  String adhaBannerTitle(int year) {
+    return 'احجز أضحيتك لعيد الأضحى $year';
+  }
+
+  @override
+  String get adhaBannerBody => 'اختر يوم الذبح وطريقة التقطيع ونوصلها لك';
 }

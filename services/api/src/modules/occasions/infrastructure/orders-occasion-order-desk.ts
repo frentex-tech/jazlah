@@ -97,6 +97,7 @@ export class OrdersOccasionOrderDesk implements OccasionOrderDesk {
       paymentMethod: method,
       notes: request.notes,
       carcasses: countOccasionCarcasses(request.lines),
+      adhaSlotId: null,
       occasionRequestId: request.id,
       paymentWindow: 'none',
     } satisfies NewOrder);
