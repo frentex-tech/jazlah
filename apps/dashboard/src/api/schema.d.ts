@@ -7676,8 +7676,8 @@ export interface components {
             packaging: "trays" | "bags" | "vacuum" | "none" | null;
             /** @description The "without" items chosen; empty for none. */
             exclusions: components["schemas"]["OrderOptionResponseDto"][];
-            /** @description The cook option («اطبخها لي») as ordered: the dish’s id and name; null when not cooked (KIT-API-1). Kept while kitchens are off. */
-            cook: components["schemas"]["OrderOptionResponseDto"] | null;
+            /** @description The cook option («اطبخها لي») as ordered: the dish’s id and name; null when not cooked (KIT-API-1). Kept while kitchens are off. Always sent by the API; optional in the schema only so clients built before it still compile. */
+            cook?: components["schemas"]["OrderOptionResponseDto"] | null;
             /**
              * @description The customer’s note on the line; null for none.
              * @example بدون شحم
@@ -9525,17 +9525,17 @@ export interface components {
              */
             exclusionItemIds: string[];
             /**
-             * @description The proposed order type (KIT-API-1).
+             * @description The proposed order type (KIT-API-1). Always sent by the API; optional in the schema only so clients built before it still compile.
              * @example ready_meat
              * @enum {string}
              */
-            orderType: "ready_meat" | "cooked" | "adha";
+            orderType?: "ready_meat" | "cooked" | "adha";
             /**
              * Format: uuid
-             * @description The proposed dish of a `cooked` product; null for every other type.
+             * @description The proposed dish of a `cooked` product; null for every other type. Always sent by the API; optional in the schema only so clients built before it still compile.
              * @example null
              */
-            dishId: string | null;
+            dishId?: string | null;
         };
         ProductChangeRequestResponseDto: {
             /**
@@ -9631,19 +9631,19 @@ export interface components {
             /** @description The "without" items a customer may ask to leave out, with their names. */
             exclusions: components["schemas"]["NamedReferenceResponseDto"][];
             /**
-             * @description The kind of order it makes (KIT-API-1): `ready_meat`, `cooked` (a cooked dish of JAZLA, delivered only) or `adha`.
+             * @description The kind of order it makes (KIT-API-1): `ready_meat`, `cooked` (a cooked dish of JAZLA, delivered only) or `adha`. Always sent by the API; optional in the schema only so clients built before it still compile.
              * @example ready_meat
              * @enum {string}
              */
-            orderType: "ready_meat" | "cooked" | "adha";
+            orderType?: "ready_meat" | "cooked" | "adha";
             /**
              * Format: uuid
-             * @description The dish a `cooked` product is (the id of `dish`, as product writes take it); null for every other type.
+             * @description The dish a `cooked` product is (the id of `dish`, as product writes take it); null for every other type. Always sent by the API; optional in the schema only so clients built before it still compile.
              * @example null
              */
-            dishId: string | null;
-            /** @description The dish a `cooked` product is; null for every other type. */
-            dish: components["schemas"]["ProductDishResponseDto"] | null;
+            dishId?: string | null;
+            /** @description The dish a `cooked` product is; null for every other type. Always sent by the API; optional in the schema only so clients built before it still compile. */
+            dish?: components["schemas"]["ProductDishResponseDto"] | null;
             /**
              * @description The lowest size price in halalas, VAT included (`95000` is 950.00 SAR); null while there is no size.
              * @example 95000
@@ -9763,35 +9763,35 @@ export interface components {
              */
             pointsToEarn?: number | null;
             /**
-             * @description The kind of order it makes (KIT-API-1): `ready_meat`, `cooked` (a cooked dish of JAZLA, delivered only) or `adha`.
+             * @description The kind of order it makes (KIT-API-1): `ready_meat`, `cooked` (a cooked dish of JAZLA, delivered only) or `adha`. Always sent by the API; optional in the schema only so clients built before it still compile.
              * @example ready_meat
              * @enum {string}
              */
-            orderType: "ready_meat" | "cooked" | "adha";
+            orderType?: "ready_meat" | "cooked" | "adha";
             /**
              * Format: uuid
-             * @description The dish a `cooked` product is (the id of `dish`, as product writes take it); null for every other type.
+             * @description The dish a `cooked` product is (the id of `dish`, as product writes take it); null for every other type. Always sent by the API; optional in the schema only so clients built before it still compile.
              * @example null
              */
-            dishId: string | null;
-            /** @description The dish a `cooked` product is; null for every other type. */
-            dish: components["schemas"]["ProductDishResponseDto"] | null;
+            dishId?: string | null;
+            /** @description The dish a `cooked` product is; null for every other type. Always sent by the API; optional in the schema only so clients built before it still compile. */
+            dish?: components["schemas"]["ProductDishResponseDto"] | null;
             /**
-             * @description How many people one unit serves: a `cooked` product only (its dish); null otherwise.
+             * @description How many people one unit serves: a `cooked` product only (its dish); null otherwise. Always sent by the API; optional in the schema only so clients built before it still compile.
              * @example null
              */
-            servesPeople: number | null;
+            servesPeople?: number | null;
             /**
              * Format: date
-             * @description The earliest Riyadh day (`yyyy-MM-dd`) it can arrive cooked if ordered now (`cutoffs.cooked`): set on `cooked` products and on products with a cook option; null otherwise, while `features.kitchens` is off, when no day is open, and in the admin and vendor lists.
+             * @description The earliest Riyadh day (`yyyy-MM-dd`) it can arrive cooked if ordered now (`cutoffs.cooked`): set on `cooked` products and on products with a cook option; null otherwise, while `features.kitchens` is off, when no day is open, and in the admin and vendor lists. Always sent by the API; optional in the schema only so clients built before it still compile.
              * @example null
              */
-            cookReadyDate: string | null;
+            cookReadyDate?: string | null;
             /**
-             * @description Minutes from now until the delivery window opens on `cookReadyDate` (Riyadh): the soonest the cooked food can reach the customer; null exactly when `cookReadyDate` is. Answers may be cached up to 30 seconds.
+             * @description Minutes from now until the delivery window opens on `cookReadyDate` (Riyadh): the soonest the cooked food can reach the customer; null exactly when `cookReadyDate` is. Answers may be cached up to 30 seconds. Always sent by the API; optional in the schema only so clients built before it still compile.
              * @example null
              */
-            readyInMinutes: number | null;
+            readyInMinutes?: number | null;
         };
         ProductCardPageResponseDto: {
             /** @description The products of this page, newest first; empty when none match. */
@@ -10465,39 +10465,39 @@ export interface components {
              */
             pointsToEarn?: number | null;
             /**
-             * @description The kind of order it makes (KIT-API-1): `ready_meat`, `cooked` (a cooked dish of JAZLA, delivered only) or `adha`.
+             * @description The kind of order it makes (KIT-API-1): `ready_meat`, `cooked` (a cooked dish of JAZLA, delivered only) or `adha`. Always sent by the API; optional in the schema only so clients built before it still compile.
              * @example ready_meat
              * @enum {string}
              */
-            orderType: "ready_meat" | "cooked" | "adha";
+            orderType?: "ready_meat" | "cooked" | "adha";
             /**
              * Format: uuid
-             * @description The dish a `cooked` product is (the id of `dish`, as product writes take it); null for every other type.
+             * @description The dish a `cooked` product is (the id of `dish`, as product writes take it); null for every other type. Always sent by the API; optional in the schema only so clients built before it still compile.
              * @example null
              */
-            dishId: string | null;
-            /** @description The dish a `cooked` product is; null for every other type. */
-            dish: components["schemas"]["ProductDishResponseDto"] | null;
+            dishId?: string | null;
+            /** @description The dish a `cooked` product is; null for every other type. Always sent by the API; optional in the schema only so clients built before it still compile. */
+            dish?: components["schemas"]["ProductDishResponseDto"] | null;
             /**
-             * @description How many people one unit serves: a `cooked` product only (its dish); null otherwise.
+             * @description How many people one unit serves: a `cooked` product only (its dish); null otherwise. Always sent by the API; optional in the schema only so clients built before it still compile.
              * @example null
              */
-            servesPeople: number | null;
+            servesPeople?: number | null;
             /**
              * Format: date
-             * @description The earliest Riyadh day (`yyyy-MM-dd`) it can arrive cooked if ordered now (`cutoffs.cooked`): set on `cooked` products and on products with a cook option; null otherwise, while `features.kitchens` is off, when no day is open, and in the admin and vendor lists.
+             * @description The earliest Riyadh day (`yyyy-MM-dd`) it can arrive cooked if ordered now (`cutoffs.cooked`): set on `cooked` products and on products with a cook option; null otherwise, while `features.kitchens` is off, when no day is open, and in the admin and vendor lists. Always sent by the API; optional in the schema only so clients built before it still compile.
              * @example null
              */
-            cookReadyDate: string | null;
+            cookReadyDate?: string | null;
             /**
-             * @description Minutes from now until the delivery window opens on `cookReadyDate` (Riyadh): the soonest the cooked food can reach the customer; null exactly when `cookReadyDate` is. Answers may be cached up to 30 seconds.
+             * @description Minutes from now until the delivery window opens on `cookReadyDate` (Riyadh): the soonest the cooked food can reach the customer; null exactly when `cookReadyDate` is. Answers may be cached up to 30 seconds. Always sent by the API; optional in the schema only so clients built before it still compile.
              * @example null
              */
-            readyInMinutes: number | null;
-            /** @description The dishes it can be cooked as, «اطبخها لي» (send one as `cookDishId` on the cart line), by dish name: only active dishes an active kitchen cooks; empty for none, for a `cooked` product, and while `features.kitchens` is off. */
-            cookOptions: components["schemas"]["PublicCookOptionResponseDto"][];
-            /** @description When it can arrive cooked if ordered now: set on a `cooked` product and on a product with a cook option; null otherwise, while `features.kitchens` is off, and when no day is open. */
-            cookAvailability: components["schemas"]["CookAvailabilityResponseDto"] | null;
+            readyInMinutes?: number | null;
+            /** @description The dishes it can be cooked as, «اطبخها لي» (send one as `cookDishId` on the cart line), by dish name: only active dishes an active kitchen cooks; empty for none, for a `cooked` product, and while `features.kitchens` is off. Always sent by the API; optional in the schema only so clients built before it still compile. */
+            cookOptions?: components["schemas"]["PublicCookOptionResponseDto"][];
+            /** @description When it can arrive cooked if ordered now: set on a `cooked` product and on a product with a cook option; null otherwise, while `features.kitchens` is off, and when no day is open. Always sent by the API; optional in the schema only so clients built before it still compile. */
+            cookAvailability?: components["schemas"]["CookAvailabilityResponseDto"] | null;
         };
         /**
          * @description The tier now: `silver` from 0, `gold` and `platinum` from the admin’s thresholds, on points earned in the last 12 months (expired ones count, points taken back with a returned order do not).
@@ -10909,13 +10909,13 @@ export interface components {
             packaging: "trays" | "bags" | "vacuum" | "none" | null;
             /** @description The "without" items; empty for none. */
             exclusions: components["schemas"]["OrderOptionResponseDto"][];
-            /** @description The chosen cook option («اطبخها لي»): the dish’s id and name; null when not cooked (KIT-API-1). */
-            cook: components["schemas"]["OrderOptionResponseDto"] | null;
+            /** @description The chosen cook option («اطبخها لي»): the dish’s id and name; null when not cooked (KIT-API-1). Always sent by the API; optional in the schema only so clients built before it still compile. */
+            cook?: components["schemas"]["OrderOptionResponseDto"] | null;
             /**
-             * @description The kind of order the line makes: `adha` for an Adha product (even cooked), else `cooked` for a cooked product or a line with a cook dish, else the product’s type.
+             * @description The kind of order the line makes: `adha` for an Adha product (even cooked), else `cooked` for a cooked product or a line with a cook dish, else the product’s type. Always sent by the API; optional in the schema only so clients built before it still compile.
              * @example ready_meat
              */
-            orderType: components["schemas"]["OrderType"];
+            orderType?: components["schemas"]["OrderType"];
             /**
              * @description The line’s note; null for none.
              * @example null
@@ -11052,10 +11052,10 @@ export interface components {
              */
             canCheckout: boolean;
             /**
-             * @description The kind of order the cart makes, from its lines (`ready_meat`, `cooked`, `adha`…); null for an empty cart. A cooking cart holds only cooking lines (COOKING_CART_ISOLATED).
+             * @description The kind of order the cart makes, from its lines (`ready_meat`, `cooked`, `adha`…); null for an empty cart. A cooking cart holds only cooking lines (COOKING_CART_ISOLATED). Always sent by the API; optional in the schema only so clients built before it still compile.
              * @example ready_meat
              */
-            orderType: components["schemas"]["OrderType"] | null;
+            orderType?: components["schemas"]["OrderType"] | null;
         };
         AddCartItemDto: {
             /**

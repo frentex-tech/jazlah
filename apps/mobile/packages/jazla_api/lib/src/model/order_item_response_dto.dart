@@ -37,7 +37,7 @@ class OrderItemResponseDto {
 
     required  this.exclusions,
 
-    required  this.cook,
+     this.cook,
 
     required  this.notes,
 
@@ -153,12 +153,12 @@ class OrderItemResponseDto {
 
 
 
-      /// The cook option («اطبخها لي») as ordered: the dish’s id and name; null when not cooked (KIT-API-1). Kept while kitchens are off.
+      /// The cook option («اطبخها لي») as ordered: the dish’s id and name; null when not cooked (KIT-API-1). Kept while kitchens are off. Always sent by the API; optional in the schema only so clients built before it still compile.
   @JsonKey(
     
     name: r'cook',
-    required: true,
-    includeIfNull: true,
+    required: false,
+    includeIfNull: false,
   )
 
 

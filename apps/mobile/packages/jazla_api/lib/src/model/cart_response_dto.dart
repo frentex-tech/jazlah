@@ -50,7 +50,7 @@ class CartResponseDto {
 
     required  this.canCheckout,
 
-    required  this.orderType,
+     this.orderType,
   });
 
       /// The store; null while the cart is empty.
@@ -222,12 +222,12 @@ class CartResponseDto {
 
 
 
-      /// The kind of order the cart makes, from its lines (`ready_meat`, `cooked`, `adha`…); null for an empty cart. A cooking cart holds only cooking lines (COOKING_CART_ISOLATED).
+      /// The kind of order the cart makes, from its lines (`ready_meat`, `cooked`, `adha`…); null for an empty cart. A cooking cart holds only cooking lines (COOKING_CART_ISOLATED). Always sent by the API; optional in the schema only so clients built before it still compile.
   @JsonKey(
     
     name: r'orderType',
-    required: true,
-    includeIfNull: true,
+    required: false,
+    includeIfNull: false,
   unknownEnumValue: OrderType.unknownDefaultOpenApi,
   )
 

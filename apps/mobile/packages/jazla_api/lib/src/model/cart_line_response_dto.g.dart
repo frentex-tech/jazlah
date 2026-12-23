@@ -20,8 +20,6 @@ CartLineResponseDto _$CartLineResponseDtoFromJson(
       'cutting',
       'packaging',
       'exclusions',
-      'cook',
-      'orderType',
       'notes',
       'quantity',
       'unitPriceHalalas',
@@ -71,7 +69,7 @@ CartLineResponseDto _$CartLineResponseDtoFromJson(
     ),
     orderType: $checkedConvert(
       'orderType',
-      (v) => $enumDecode(
+      (v) => $enumDecodeNullable(
         _$OrderTypeEnumMap,
         v,
         unknownValue: OrderType.unknownDefaultOpenApi,
@@ -100,8 +98,8 @@ Map<String, dynamic> _$CartLineResponseDtoToJson(
   'cutting': instance.cutting?.toJson(),
   'packaging': _$CartLineResponseDtoPackagingEnumEnumMap[instance.packaging],
   'exclusions': instance.exclusions.map((e) => e.toJson()).toList(),
-  'cook': instance.cook?.toJson(),
-  'orderType': _$OrderTypeEnumMap[instance.orderType]!,
+  'cook': ?instance.cook?.toJson(),
+  'orderType': ?_$OrderTypeEnumMap[instance.orderType],
   'notes': instance.notes,
   'quantity': instance.quantity,
   'unitPriceHalalas': instance.unitPriceHalalas,

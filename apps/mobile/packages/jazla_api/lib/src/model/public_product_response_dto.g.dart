@@ -28,14 +28,6 @@ PublicProductResponseDto _$PublicProductResponseDtoFromJson(
       'exclusions',
       'incompatiblePairs',
       'minPriceHalalas',
-      'orderType',
-      'dishId',
-      'dish',
-      'servesPeople',
-      'cookReadyDate',
-      'readyInMinutes',
-      'cookOptions',
-      'cookAvailability',
     ],
   );
   final val = PublicProductResponseDto(
@@ -135,7 +127,7 @@ PublicProductResponseDto _$PublicProductResponseDtoFromJson(
     pointsToEarn: $checkedConvert('pointsToEarn', (v) => (v as num?)?.toInt()),
     orderType: $checkedConvert(
       'orderType',
-      (v) => $enumDecode(
+      (v) => $enumDecodeNullable(
         _$PublicProductResponseDtoOrderTypeEnumEnumMap,
         v,
         unknownValue:
@@ -160,8 +152,8 @@ PublicProductResponseDto _$PublicProductResponseDtoFromJson(
     ),
     cookOptions: $checkedConvert(
       'cookOptions',
-      (v) => (v as List<dynamic>)
-          .map(
+      (v) => (v as List<dynamic>?)
+          ?.map(
             (e) =>
                 PublicCookOptionResponseDto.fromJson(e as Map<String, dynamic>),
           )
@@ -203,14 +195,14 @@ Map<String, dynamic> _$PublicProductResponseDtoToJson(
   'ratingCount': ?instance.ratingCount,
   'pointsToEarn': ?instance.pointsToEarn,
   'orderType':
-      _$PublicProductResponseDtoOrderTypeEnumEnumMap[instance.orderType]!,
-  'dishId': instance.dishId,
-  'dish': instance.dish?.toJson(),
-  'servesPeople': instance.servesPeople,
-  'cookReadyDate': instance.cookReadyDate?.toIso8601String(),
-  'readyInMinutes': instance.readyInMinutes,
-  'cookOptions': instance.cookOptions.map((e) => e.toJson()).toList(),
-  'cookAvailability': instance.cookAvailability?.toJson(),
+      ?_$PublicProductResponseDtoOrderTypeEnumEnumMap[instance.orderType],
+  'dishId': ?instance.dishId,
+  'dish': ?instance.dish?.toJson(),
+  'servesPeople': ?instance.servesPeople,
+  'cookReadyDate': ?instance.cookReadyDate?.toIso8601String(),
+  'readyInMinutes': ?instance.readyInMinutes,
+  'cookOptions': ?instance.cookOptions?.map((e) => e.toJson()).toList(),
+  'cookAvailability': ?instance.cookAvailability?.toJson(),
 };
 
 const _$PublicProductResponseDtoFulfilmentEnumEnumMap = {

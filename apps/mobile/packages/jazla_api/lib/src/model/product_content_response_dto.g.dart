@@ -21,8 +21,6 @@ ProductContentResponseDto _$ProductContentResponseDtoFromJson(
       'cuttings',
       'packagings',
       'exclusionItemIds',
-      'orderType',
-      'dishId',
     ],
   );
   final val = ProductContentResponseDto(
@@ -77,7 +75,7 @@ ProductContentResponseDto _$ProductContentResponseDtoFromJson(
     ),
     orderType: $checkedConvert(
       'orderType',
-      (v) => $enumDecode(
+      (v) => $enumDecodeNullable(
         _$ProductContentResponseDtoOrderTypeEnumEnumMap,
         v,
         unknownValue:
@@ -102,8 +100,8 @@ Map<String, dynamic> _$ProductContentResponseDtoToJson(
   'packagings': instance.packagings.map((e) => e.toJson()).toList(),
   'exclusionItemIds': instance.exclusionItemIds,
   'orderType':
-      _$ProductContentResponseDtoOrderTypeEnumEnumMap[instance.orderType]!,
-  'dishId': instance.dishId,
+      ?_$ProductContentResponseDtoOrderTypeEnumEnumMap[instance.orderType],
+  'dishId': ?instance.dishId,
 };
 
 const _$ProductContentResponseDtoOrderTypeEnumEnumMap = {

@@ -55,11 +55,11 @@ class ProductResponseDto {
 
     required  this.exclusions,
 
-    required  this.orderType,
+     this.orderType,
 
-    required  this.dishId,
+     this.dishId,
 
-    required  this.dish,
+     this.dish,
 
     required  this.minPriceHalalas,
 
@@ -262,26 +262,26 @@ class ProductResponseDto {
 
 
 
-      /// The kind of order it makes (KIT-API-1): `ready_meat`, `cooked` (a cooked dish of JAZLA, delivered only) or `adha`.
+      /// The kind of order it makes (KIT-API-1): `ready_meat`, `cooked` (a cooked dish of JAZLA, delivered only) or `adha`. Always sent by the API; optional in the schema only so clients built before it still compile.
   @JsonKey(
     
     name: r'orderType',
-    required: true,
+    required: false,
     includeIfNull: false,
   unknownEnumValue: ProductResponseDtoOrderTypeEnum.unknownDefaultOpenApi,
   )
 
 
-  final ProductResponseDtoOrderTypeEnum orderType;
+  final ProductResponseDtoOrderTypeEnum? orderType;
 
 
 
-      /// The dish a `cooked` product is (the id of `dish`, as product writes take it); null for every other type.
+      /// The dish a `cooked` product is (the id of `dish`, as product writes take it); null for every other type. Always sent by the API; optional in the schema only so clients built before it still compile.
   @JsonKey(
     
     name: r'dishId',
-    required: true,
-    includeIfNull: true,
+    required: false,
+    includeIfNull: false,
   )
 
 
@@ -289,12 +289,12 @@ class ProductResponseDto {
 
 
 
-      /// The dish a `cooked` product is; null for every other type.
+      /// The dish a `cooked` product is; null for every other type. Always sent by the API; optional in the schema only so clients built before it still compile.
   @JsonKey(
     
     name: r'dish',
-    required: true,
-    includeIfNull: true,
+    required: false,
+    includeIfNull: false,
   )
 
 
@@ -526,18 +526,18 @@ String toString() => value;
 }
 
 
-/// The kind of order it makes (KIT-API-1): `ready_meat`, `cooked` (a cooked dish of JAZLA, delivered only) or `adha`.
+/// The kind of order it makes (KIT-API-1): `ready_meat`, `cooked` (a cooked dish of JAZLA, delivered only) or `adha`. Always sent by the API; optional in the schema only so clients built before it still compile.
 enum ProductResponseDtoOrderTypeEnum {
-    /// The kind of order it makes (KIT-API-1): `ready_meat`, `cooked` (a cooked dish of JAZLA, delivered only) or `adha`.
+    /// The kind of order it makes (KIT-API-1): `ready_meat`, `cooked` (a cooked dish of JAZLA, delivered only) or `adha`. Always sent by the API; optional in the schema only so clients built before it still compile.
 @JsonValue(r'ready_meat')
 readyMeat(r'ready_meat'),
-    /// The kind of order it makes (KIT-API-1): `ready_meat`, `cooked` (a cooked dish of JAZLA, delivered only) or `adha`.
+    /// The kind of order it makes (KIT-API-1): `ready_meat`, `cooked` (a cooked dish of JAZLA, delivered only) or `adha`. Always sent by the API; optional in the schema only so clients built before it still compile.
 @JsonValue(r'cooked')
 cooked(r'cooked'),
-    /// The kind of order it makes (KIT-API-1): `ready_meat`, `cooked` (a cooked dish of JAZLA, delivered only) or `adha`.
+    /// The kind of order it makes (KIT-API-1): `ready_meat`, `cooked` (a cooked dish of JAZLA, delivered only) or `adha`. Always sent by the API; optional in the schema only so clients built before it still compile.
 @JsonValue(r'adha')
 adha(r'adha'),
-    /// The kind of order it makes (KIT-API-1): `ready_meat`, `cooked` (a cooked dish of JAZLA, delivered only) or `adha`.
+    /// The kind of order it makes (KIT-API-1): `ready_meat`, `cooked` (a cooked dish of JAZLA, delivered only) or `adha`. Always sent by the API; optional in the schema only so clients built before it still compile.
 @JsonValue(r'unknown_default_open_api')
 unknownDefaultOpenApi(r'unknown_default_open_api');
 

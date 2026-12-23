@@ -26,9 +26,6 @@ ProductResponseDto _$ProductResponseDtoFromJson(
       'cuttings',
       'packagings',
       'exclusions',
-      'orderType',
-      'dishId',
-      'dish',
       'minPriceHalalas',
       'rejectionReason',
       'submittedAt',
@@ -123,7 +120,7 @@ ProductResponseDto _$ProductResponseDtoFromJson(
     ),
     orderType: $checkedConvert(
       'orderType',
-      (v) => $enumDecode(
+      (v) => $enumDecodeNullable(
         _$ProductResponseDtoOrderTypeEnumEnumMap,
         v,
         unknownValue: ProductResponseDtoOrderTypeEnum.unknownDefaultOpenApi,
@@ -179,9 +176,9 @@ Map<String, dynamic> _$ProductResponseDtoToJson(
   'cuttings': instance.cuttings.map((e) => e.toJson()).toList(),
   'packagings': instance.packagings.map((e) => e.toJson()).toList(),
   'exclusions': instance.exclusions.map((e) => e.toJson()).toList(),
-  'orderType': _$ProductResponseDtoOrderTypeEnumEnumMap[instance.orderType]!,
-  'dishId': instance.dishId,
-  'dish': instance.dish?.toJson(),
+  'orderType': ?_$ProductResponseDtoOrderTypeEnumEnumMap[instance.orderType],
+  'dishId': ?instance.dishId,
+  'dish': ?instance.dish?.toJson(),
   'minPriceHalalas': instance.minPriceHalalas,
   'rejectionReason': instance.rejectionReason,
   'submittedAt': instance.submittedAt?.toIso8601String(),
