@@ -123,6 +123,7 @@ Class | Method | HTTP request | Description
 [*AdminCookingJobsApi*](doc/AdminCookingJobsApi.md) | [**adminListCookingJobCandidates**](doc/AdminCookingJobsApi.md#adminlistcookingjobcandidates) | **GET** /v1/admin/cooking-jobs/{id}/candidates | The kitchens that could take a job
 [*AdminCookingJobsApi*](doc/AdminCookingJobsApi.md) | [**adminListCookingJobs**](doc/AdminCookingJobsApi.md#adminlistcookingjobs) | **GET** /v1/admin/cooking-jobs | One day’s cooking jobs
 [*AdminCookingJobsApi*](doc/AdminCookingJobsApi.md) | [**adminMarkCookingJobMeatSent**](doc/AdminCookingJobsApi.md#adminmarkcookingjobmeatsent) | **POST** /v1/admin/cooking-jobs/{id}/meat-sent | Record the meat sent to the kitchen
+[*AdminCookingJobsApi*](doc/AdminCookingJobsApi.md) | [**adminRescheduleCookingJob**](doc/AdminCookingJobsApi.md#adminreschedulecookingjob) | **POST** /v1/admin/cooking-jobs/{id}/reschedule | Move a cooking job and its order to another day
 [*AdminCouponsApi*](doc/AdminCouponsApi.md) | [**adminCreateCoupon**](doc/AdminCouponsApi.md#admincreatecoupon) | **POST** /v1/admin/coupons | Create a coupon
 [*AdminCouponsApi*](doc/AdminCouponsApi.md) | [**adminGetCoupon**](doc/AdminCouponsApi.md#admingetcoupon) | **GET** /v1/admin/coupons/{id} | One coupon
 [*AdminCouponsApi*](doc/AdminCouponsApi.md) | [**adminGetCouponUsage**](doc/AdminCouponsApi.md#admingetcouponusage) | **GET** /v1/admin/coupons/{id}/usage | How a coupon was used
@@ -787,6 +788,7 @@ Class | Method | HTTP request | Description
  - [RequestOccasionChangeDto](doc/RequestOccasionChangeDto.md)
  - [RequestOtpDto](doc/RequestOtpDto.md)
  - [RequestVendorUploadDto](doc/RequestVendorUploadDto.md)
+ - [RescheduleCookingJobDto](doc/RescheduleCookingJobDto.md)
  - [RescheduleDayListResponseDto](doc/RescheduleDayListResponseDto.md)
  - [RescheduleDeliveryDto](doc/RescheduleDeliveryDto.md)
  - [ResolveComplaintDto](doc/ResolveComplaintDto.md)

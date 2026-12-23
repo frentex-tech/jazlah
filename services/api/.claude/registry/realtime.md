@@ -6,6 +6,6 @@ One line per building block: name, path, purpose; the detail is in that file's d
 - **Realtime gateway** — `src/infra/realtime/realtime.gateway.ts` — the `/rt` namespace: token/origin/vendor checks, token-derived room, disconnect at verified expiry.
 - **Realtime service** — `src/infra/realtime/realtime.service.ts` — the port's one implementation; publishes on the Redis channel `<REDIS_KEY_PREFIX>:realtime` and delivers what any process publishes to its own sockets; a failure is logged, never thrown.
 - **Rooms** — `src/infra/realtime/realtime-rooms.ts` — the room each audience's token lands in (`user:{id}`, `vendor:{id}`, `kitchen:{id}`, `admin:orders`).
-- **Events and namespace** — `src/infra/realtime/realtime.constants.ts` — `REALTIME_NAMESPACE`, the `order.created` / `order.updated` names.
+- **Events and namespace** — `src/infra/realtime/realtime.constants.ts` — `REALTIME_NAMESPACE`, the `order.created` / `order.updated` names, and the kitchen board's `kitchen.job.assigned` / `kitchen.job.updated` (room `kitchen:{kitchenId}`, KIT-API-2).
 - **Realtime module** — `src/infra/realtime/realtime.module.ts` — global; works with several API replicas and the worker (publication through Redis, #438).
 - **Order notifications** — `src/modules/orders/infrastructure/order-realtime-notifications.ts` — the committed `OrderPlacedEvent` / `OrderStatusChangedEvent` to rooms, ids and status only.

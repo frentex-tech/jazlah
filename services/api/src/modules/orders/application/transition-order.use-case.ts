@@ -1,5 +1,9 @@
 import { Inject, Injectable, Optional, forwardRef } from '@nestjs/common';
 import {
+  ORDER_COOKING_EFFECT,
+  type OrderCookingEffect,
+} from '../domain/ports/order-cooking-effect.port';
+import {
   ORDER_TRANSITION_EFFECT,
   type OrderTransitionEffect,
 } from '../domain/ports/order-transition-effect.port';
@@ -31,7 +35,8 @@ import {
  * or admin rejecting the order, expiry, a failed payment) and a return give back what the
  * order holds from the wallet, once (`RestoreOrderWalletPartUseCase`); cancelling with a
  * refund (`CancelOrderUseCase`) refunds the wallet part instead. A captured card payment
- * of a returned order is refunded by an admin (`RefundReturnedOrderUseCase`).
+ * of a returned order is refunded by an admin (`RefundReturnedOrderUseCase`). The order's
+ * cooking job follows the move (`ORDER_COOKING_EFFECT`, KIT-API-2).
  */
 @Injectable()
 export class TransitionOrderUseCase {
@@ -64,6 +69,9 @@ export class TransitionOrderUseCase {
     @Optional()
     @Inject(SyncRefundPendingUseCase)
     private readonly refundPending?: Pick<SyncRefundPendingUseCase, 'execute'>,
+    @Optional()
+    @Inject(ORDER_COOKING_EFFECT)
+    private readonly cooking?: OrderCookingEffect,
   ) {}
 
   execute(
@@ -147,6 +155,8 @@ export class TransitionOrderUseCase {
           metadata: { from: order.status, to },
         });
       }
+      // Before delivery's effect: the shipment of a cooking order leaves from the job's kitchen.
+      await this.cooking?.apply(updated, actor.type);
       await this.effects?.apply(updated);
       // A cancel or return may leave money to refund (the refund itself syncs again).
       if (to === 'cancelled' || to === 'returned') {

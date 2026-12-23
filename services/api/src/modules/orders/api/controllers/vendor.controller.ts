@@ -135,6 +135,7 @@ export class VendorOrdersController {
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.NOT_FOUND,
     ErrorCode.ORDER_TRANSITION_NOT_ALLOWED,
+    ErrorCode.ORDER_READY_BY_KITCHEN,
     ErrorCode.SLAUGHTER_TIME_REQUIRED,
     ErrorCode.SLAUGHTER_TIME_INVALID,
     ErrorCode.ORDER_SHIPMENT_REQUIRED,

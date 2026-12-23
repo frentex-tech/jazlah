@@ -463,6 +463,7 @@ lib/src/model/request_customer_upload_dto.dart
 lib/src/model/request_occasion_change_dto.dart
 lib/src/model/request_otp_dto.dart
 lib/src/model/request_vendor_upload_dto.dart
+lib/src/model/reschedule_cooking_job_dto.dart
 lib/src/model/reschedule_day_list_response_dto.dart
 lib/src/model/reschedule_delivery_dto.dart
 lib/src/model/resolve_complaint_dto.dart

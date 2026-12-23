@@ -64,5 +64,11 @@ const _$OrderTimelineKindEnumMap = {
   OrderTimelineKind.complaintOpened: 'complaint_opened',
   OrderTimelineKind.complaintResolved: 'complaint_resolved',
   OrderTimelineKind.complaintRejected: 'complaint_rejected',
+  OrderTimelineKind.cookingAssigned: 'cooking_assigned',
+  OrderTimelineKind.cookingMeatSent: 'cooking_meat_sent',
+  OrderTimelineKind.cookingReceived: 'cooking_received',
+  OrderTimelineKind.cookingStarted: 'cooking_started',
+  OrderTimelineKind.cookingReady: 'cooking_ready',
+  OrderTimelineKind.cookingRescheduled: 'cooking_rescheduled',
   OrderTimelineKind.unknownDefaultOpenApi: 'unknown_default_open_api',
 };

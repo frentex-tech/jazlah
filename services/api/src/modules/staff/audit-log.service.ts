@@ -134,9 +134,18 @@ export class AuditLogService {
   }
 
   /** The orders module's `OrderAuditTrail`: one order's entries with `action`, oldest first. */
-  async entriesOf(orderId: string, action: string): Promise<OrderAuditEntry[]> {
+  entriesOf(orderId: string, action: string): Promise<OrderAuditEntry[]> {
+    return this.entriesOfEntity('order', orderId, action);
+  }
+
+  /** The orders module's `OrderAuditTrail`: one entity's entries with `action`, oldest first. */
+  async entriesOfEntity(
+    entity: string,
+    entityId: string,
+    action: string,
+  ): Promise<OrderAuditEntry[]> {
     const rows = await this.db.client.auditLog.findMany({
-      where: { entity: 'order', entityId: orderId, action },
+      where: { entity, entityId, action },
       orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
       select: { createdAt: true, actorId: true, metadata: true },
     });

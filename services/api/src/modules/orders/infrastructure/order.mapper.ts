@@ -114,8 +114,7 @@ export const OrderMapper = {
       total: Money.of(Number(row.totalHalalas)),
       itemCount: row._count.items,
       itemNames: names.map((line) => line.name),
-      hasCookingJob:
-        row.orderType === 'cooked' || names.some((line) => line.cook !== null),
+      hasCookingJob: row.cookingJob !== null,
       firstItemImageUrl: row.items[0]?.imageUrl ?? null,
       refundPending: Money.of(row.refundPendingHalalas),
       createdAt: row.createdAt,

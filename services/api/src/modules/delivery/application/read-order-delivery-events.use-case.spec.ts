@@ -29,6 +29,7 @@ describe('ReadOrderDeliveryEventsUseCase', () => {
           },
         ]);
       },
+      entriesOfEntity: () => Promise.resolve([]),
     }).deliveryEventsOf('order-1');
 
     expect(asked).toEqual(['order-1 delivery.order.rescheduled']);

@@ -52,6 +52,7 @@ export type { OrderOverview } from './domain/order-overview.type';
 export { LockOrderUseCase } from './application/lock-order.use-case';
 export { SyncRefundPendingUseCase } from './application/sync-refund-pending.use-case';
 export { RescheduleOrderUseCase } from './application/reschedule-order.use-case';
+export { MoveOrderDayUseCase } from './application/move-order-day.use-case';
 export { ListRescheduleDaysUseCase } from './application/list-reschedule-days.use-case';
 export { ORDER_TRANSITION_EFFECT } from './domain/ports/order-transition-effect.port';
 export {
@@ -95,3 +96,25 @@ export type { OrderRefundTotals } from './domain/ports/order-refund-totals.port'
 export type { OrderCancellations } from './domain/ports/order-cancellations.port';
 export type { OrderRefund } from './domain/order-refund.type';
 export type { OrderRefundable } from './domain/order-refundable.type';
+export { RequestOrderCourierUseCase } from './application/request-order-courier.use-case';
+export {
+  ORDER_COOKING_EFFECT,
+  type OrderCookingEffect,
+} from './domain/ports/order-cooking-effect.port';
+export {
+  ORDER_COOKING_JOBS,
+  type OrderCookingJobs,
+} from './domain/ports/order-cooking-jobs.port';
+export {
+  ORDER_KITCHEN_PICKUP,
+  type OrderKitchenPickupReader,
+} from './domain/ports/order-kitchen-pickup.port';
+export {
+  ORDER_COOKING_EVENTS,
+  type OrderCookingEvents,
+} from './domain/ports/order-cooking-events.port';
+export type { OrderCookingJob } from './domain/order-cooking-job.type';
+export type { OrderCookingJobDetail } from './domain/order-cooking-job-detail.type';
+export type { OrderKitchenPickup } from './domain/order-kitchen-pickup.type';
+export type { OrderStatus } from './domain/order-status.type';
+export type { OrderActorType } from './domain/order-actor-type.type';

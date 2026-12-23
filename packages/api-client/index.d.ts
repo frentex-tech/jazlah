@@ -4222,7 +4222,7 @@ export interface paths {
         put?: never;
         /**
          * Mark prepared order ready
-         * @description Only preparing orders. The existing transition path creates the delivery shipment atomically. Own vendor only; NOT_FOUND for another vendor.
+         * @description Only preparing orders; ORDER_READY_BY_KITCHEN for a cooking order, which its kitchen marks ready. The existing transition path creates the delivery shipment atomically. Own vendor only; NOT_FOUND for another vendor.
          */
         post: operations["vendorMarkOrderReady"];
         delete?: never;
@@ -4322,7 +4322,7 @@ export interface paths {
         put?: never;
         /**
          * Mark prepared order ready
-         * @description Only preparing orders. The existing transition path creates the delivery shipment atomically. Platform vendor orders only; NOT_FOUND for partner orders. Admin audience represents orders.manage until granular permissions land.
+         * @description Only preparing orders; ORDER_READY_BY_KITCHEN for a cooking order, which its kitchen marks ready. The existing transition path creates the delivery shipment atomically. Platform vendor orders only; NOT_FOUND for partner orders. Admin audience represents orders.manage until granular permissions land.
          */
         post: operations["adminMarkOrderReady"];
         delete?: never;
@@ -5620,7 +5620,7 @@ export interface paths {
         };
         /**
          * One day’s cooking jobs
-         * @description Admin dashboard, «مهام الطبخ»: the jobs due on `date` (default today), optionally of one `status` or `kitchenId`, by `dueAt` then id. Keyset paging: send `nextCursor` back as `cursor` until it is null; no total count. Until KIT-API-2 lands: NOT_IMPLEMENTED.
+         * @description Admin dashboard, «مهام الطبخ»: the jobs due on `date` (default today), optionally of one `status` or `kitchenId`, by `dueAt` then id. Keyset paging: send `nextCursor` back as `cursor` until it is null; no total count.
          */
         get: operations["adminListCookingJobs"];
         put?: never;
@@ -5640,7 +5640,7 @@ export interface paths {
         };
         /**
          * The cooking page’s day strip and KPIs
-         * @description Admin dashboard, «مهام الطبخ» header: the jobs per day from `from` to `to` (default today to today + 6, at most 31 days), the KPI groups of `date` (default today) and the no-kitchen banner. Until KIT-API-2 lands: NOT_IMPLEMENTED.
+         * @description Admin dashboard, «مهام الطبخ» header: the jobs per day from `from` to `to` (default today to today + 6, at most 31 days), the KPI groups of `date` (default today) and the no-kitchen banner.
          */
         get: operations["adminGetCookingJobsSummary"];
         put?: never;
@@ -5660,7 +5660,7 @@ export interface paths {
         };
         /**
          * One cooking job
-         * @description Admin dashboard, a job’s panel. NOT_FOUND for an unknown id. Until KIT-API-2 lands: NOT_IMPLEMENTED.
+         * @description Admin dashboard, a job’s panel. NOT_FOUND for an unknown id.
          */
         get: operations["adminGetCookingJob"];
         put?: never;
@@ -5680,7 +5680,7 @@ export interface paths {
         };
         /**
          * The kitchens that could take a job
-         * @description Admin dashboard, the «إسناد يدوي» picker: every active or paused kitchen with its capacity left on the job’s day, whether it serves the zone and cooks the dishes, its distance and whether it is available; available ones first, then by distance. Not paged. NOT_FOUND for an unknown job. Until KIT-API-2 lands: NOT_IMPLEMENTED.
+         * @description Admin dashboard, the «إسناد يدوي» picker: every active or paused kitchen with its capacity left on the job’s day, whether it serves the zone and cooks the dishes, its distance and whether it is available; available ones first, then by distance. Not paged. NOT_FOUND for an unknown job.
          */
         get: operations["adminListCookingJobCandidates"];
         put?: never;
@@ -5702,7 +5702,7 @@ export interface paths {
         put?: never;
         /**
          * Give a job to a kitchen, or move it to another
-         * @description Admin dashboard, the picker’s confirm: assigns an unassigned job, or reassigns one still `assigned` or `meat_preparing` (the day load moves). KITCHEN_PAUSED: the kitchen is paused. KITCHEN_ZONE_NOT_SERVED: it does not serve the address zone. KITCHEN_DISH_NOT_COOKED: it does not cook a dish (`details.dishIds`). KITCHEN_FULL: no capacity left that day (`details: {date, remaining}`). COOKING_JOB_TRANSITION_NOT_ALLOWED: the job is past `meat_preparing` or cancelled (`details: {status, action}`). NOT_FOUND: an unknown job or kitchen. Until KIT-API-2 lands: NOT_IMPLEMENTED.
+         * @description Admin dashboard, the picker’s confirm: assigns an unassigned job, or reassigns one still `assigned` or `meat_preparing` (the day load moves). KITCHEN_PAUSED: the kitchen is paused. KITCHEN_ZONE_NOT_SERVED: it does not serve the address zone. KITCHEN_DISH_NOT_COOKED: it does not cook a dish (`details.dishIds`). KITCHEN_FULL: no capacity left that day (`details: {date, remaining}`). COOKING_JOB_TRANSITION_NOT_ALLOWED: the job is past `meat_preparing` or cancelled (`details: {status, action}`). NOT_FOUND: an unknown job or kitchen.
          */
         post: operations["adminAssignCookingJob"];
         delete?: never;
@@ -5722,9 +5722,29 @@ export interface paths {
         put?: never;
         /**
          * Record the meat sent to the kitchen
-         * @description Admin dashboard, «أرسلت اللحم»: records Jazlah’s driver taking the meat to the kitchen; the job moves from `meat_preparing` to `meat_sent`. COOKING_JOB_TRANSITION_NOT_ALLOWED from any other status (`details: {status, action}`). NOT_FOUND for an unknown job. Until KIT-API-2 lands: NOT_IMPLEMENTED.
+         * @description Admin dashboard, «أرسلت اللحم»: records Jazlah’s driver taking the meat to the kitchen; the job moves from `meat_preparing` to `meat_sent`. COOKING_JOB_TRANSITION_NOT_ALLOWED from any other status (`details: {status, action}`). NOT_FOUND for an unknown job.
          */
         post: operations["adminMarkCookingJobMeatSent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/cooking-jobs/{id}/reschedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Move a cooking job and its order to another day
+         * @description Admin dashboard, «إعادة جدولة»: moves a job from `unassigned` up to `cooking`, and its order’s delivery day, to `date` in one transaction (the day capacity and the kitchen’s day load move with it). Before the meat is sent, a kitchen must be able to take the job that day; if its own kitchen is full then, the job goes back to `unassigned`. From `meat_sent` on the meat is at the kitchen, so the job stays there even over its capacity. DAY_NOT_AVAILABLE: the day is not open for the order (cutoff, a closed day, the order’s current day). DAY_FULL: the day capacity, or every kitchen, is full. COOKING_JOB_TRANSITION_NOT_ALLOWED: the job is `ready`, `picked_up` or `cancelled` (`details: {status, action}`). NOT_FOUND for an unknown job. The order’s own reschedule route is unchanged.
+         */
+        post: operations["adminRescheduleCookingJob"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5740,7 +5760,7 @@ export interface paths {
         };
         /**
          * The kitchen board
-         * @description Kitchen dashboard, the board (polled every 30 s): the kitchen’s jobs due from `from` to `to` (default today, at most 7 days) that are not cancelled, by `dueAt`, with how many are in each column. Not paged. Until KIT-API-2 lands: NOT_IMPLEMENTED.
+         * @description Kitchen dashboard, the board (polled every 30 s): the kitchen’s jobs due from `from` to `to` (default today, at most 7 days) that are not cancelled, by `dueAt`, with how many are in each column. Not paged.
          */
         get: operations["kitchenListJobs"];
         put?: never;
@@ -5760,7 +5780,7 @@ export interface paths {
         };
         /**
          * The finished jobs
-         * @description Kitchen dashboard, «المنتهية»: the kitchen’s picked-up and cancelled jobs of the last 30 Riyadh days, newest first. Keyset paging: send `nextCursor` back as `cursor` until it is null; no total count. Until KIT-API-2 lands: NOT_IMPLEMENTED.
+         * @description Kitchen dashboard, «المنتهية»: the kitchen’s picked-up and cancelled jobs of the last 30 Riyadh days, newest first. Keyset paging: send `nextCursor` back as `cursor` until it is null; no total count.
          */
         get: operations["kitchenListFinishedJobs"];
         put?: never;
@@ -5780,7 +5800,7 @@ export interface paths {
         };
         /**
          * One job
-         * @description Kitchen dashboard, a job card’s detail. The kitchen comes from the token: NOT_FOUND for another kitchen’s job or an unassigned one. Until KIT-API-2 lands: NOT_IMPLEMENTED.
+         * @description Kitchen dashboard, a job card’s detail. The kitchen comes from the token: NOT_FOUND for another kitchen’s job or an unassigned one.
          */
         get: operations["kitchenGetJob"];
         put?: never;
@@ -5802,7 +5822,7 @@ export interface paths {
         put?: never;
         /**
          * Record the meat received
-         * @description Kitchen dashboard, «استلمت اللحم»: `meat_sent` → `received`. Repeating a step already made answers 200 with the job, unchanged. COOKING_JOB_TRANSITION_NOT_ALLOWED from another status (`details: {status, action}`). The kitchen comes from the token: NOT_FOUND for another kitchen’s job or an unassigned one. Until KIT-API-2 lands: NOT_IMPLEMENTED.
+         * @description Kitchen dashboard, «استلمت اللحم»: `meat_sent` → `received`. Repeating a step already made answers 200 with the job, unchanged. COOKING_JOB_TRANSITION_NOT_ALLOWED from another status (`details: {status, action}`). The kitchen comes from the token: NOT_FOUND for another kitchen’s job or an unassigned one.
          */
         post: operations["kitchenMarkJobReceived"];
         delete?: never;
@@ -5822,7 +5842,7 @@ export interface paths {
         put?: never;
         /**
          * Start cooking
-         * @description Kitchen dashboard, «بدء الطبخ»: `received` → `cooking`. Repeating a step already made answers 200 with the job, unchanged. COOKING_JOB_TRANSITION_NOT_ALLOWED from another status (`details: {status, action}`). The kitchen comes from the token: NOT_FOUND for another kitchen’s job or an unassigned one. Until KIT-API-2 lands: NOT_IMPLEMENTED.
+         * @description Kitchen dashboard, «بدء الطبخ»: `received` → `cooking`. Repeating a step already made answers 200 with the job, unchanged. COOKING_JOB_TRANSITION_NOT_ALLOWED from another status (`details: {status, action}`). The kitchen comes from the token: NOT_FOUND for another kitchen’s job or an unassigned one.
          */
         post: operations["kitchenStartJobCooking"];
         delete?: never;
@@ -5842,7 +5862,7 @@ export interface paths {
         put?: never;
         /**
          * Record the meat received and start cooking
-         * @description Kitchen dashboard, «استلمت اللحم — بدء الطبخ»: `meat_sent` → `cooking`, the meat received and cooking started at the same instant. Repeating a step already made answers 200 with the job, unchanged. COOKING_JOB_TRANSITION_NOT_ALLOWED from another status (`details: {status, action}`). The kitchen comes from the token: NOT_FOUND for another kitchen’s job or an unassigned one. Until KIT-API-2 lands: NOT_IMPLEMENTED.
+         * @description Kitchen dashboard, «استلمت اللحم — بدء الطبخ»: `meat_sent` → `cooking`, the meat received and cooking started at the same instant. Repeating a step already made answers 200 with the job, unchanged. COOKING_JOB_TRANSITION_NOT_ALLOWED from another status (`details: {status, action}`). The kitchen comes from the token: NOT_FOUND for another kitchen’s job or an unassigned one.
          */
         post: operations["kitchenReceiveAndStartJob"];
         delete?: never;
@@ -5862,7 +5882,7 @@ export interface paths {
         put?: never;
         /**
          * Mark the job ready
-         * @description Kitchen dashboard, «جاهز»: `cooking` → `ready`; the order becomes ready and its shipment leaves from the kitchen. Repeating a step already made answers 200 with the job, unchanged. COOKING_JOB_TRANSITION_NOT_ALLOWED from another status (`details: {status, action}`). The kitchen comes from the token: NOT_FOUND for another kitchen’s job or an unassigned one. Until KIT-API-2 lands: NOT_IMPLEMENTED.
+         * @description Kitchen dashboard, «جاهز»: `cooking` → `ready`; the order becomes ready and its shipment leaves from the kitchen. Repeating a step already made answers 200 with the job, unchanged. COOKING_JOB_TRANSITION_NOT_ALLOWED from another status (`details: {status, action}`). The kitchen comes from the token: NOT_FOUND for another kitchen’s job or an unassigned one.
          */
         post: operations["kitchenMarkJobReady"];
         delete?: never;
@@ -5882,7 +5902,7 @@ export interface paths {
         put?: never;
         /**
          * Ask again for a courier
-         * @description Kitchen dashboard, «طلب المندوب»: on a `ready` job, asks operations again for a courier; no status change and no second shipment; repeat it as needed. COOKING_JOB_TRANSITION_NOT_ALLOWED from another status (`details: {status, action}`). The kitchen comes from the token: NOT_FOUND for another kitchen’s job or an unassigned one. Until KIT-API-2 lands: NOT_IMPLEMENTED.
+         * @description Kitchen dashboard, «طلب المندوب»: on a `ready` job, asks operations again for a courier; no status change and no second shipment; repeat it as needed. COOKING_JOB_TRANSITION_NOT_ALLOWED from another status (`details: {status, action}`). The kitchen comes from the token: NOT_FOUND for another kitchen’s job or an unassigned one.
          */
         post: operations["kitchenRequestJobCourier"];
         delete?: never;
@@ -8169,10 +8189,10 @@ export interface components {
             at: string;
         };
         /**
-         * @description What happened: a status move, a card payment captured or failed, the wallet part paid or given back, a refund (its status now in the label), a courier assigned, a delivery rescheduled (to the date in the label), a complaint opened, resolved or rejected.
+         * @description What happened: a status move, a card payment captured or failed, the wallet part paid or given back, a refund (its status now in the label), a courier assigned, a delivery rescheduled (to the date in the label), a complaint opened, resolved or rejected, a cooking job given to a kitchen, its meat sent, received by the kitchen, cooking started, ready, its day moved (to the date in the label) (KIT-API-2).
          * @enum {string}
          */
-        OrderTimelineKind: "status_changed" | "payment_captured" | "payment_failed" | "wallet_paid" | "wallet_restored" | "refund_created" | "courier_assigned" | "delivery_rescheduled" | "complaint_opened" | "complaint_resolved" | "complaint_rejected";
+        OrderTimelineKind: "status_changed" | "payment_captured" | "payment_failed" | "wallet_paid" | "wallet_restored" | "refund_created" | "courier_assigned" | "delivery_rescheduled" | "complaint_opened" | "complaint_resolved" | "complaint_rejected" | "cooking_assigned" | "cooking_meat_sent" | "cooking_received" | "cooking_started" | "cooking_ready" | "cooking_rescheduled";
         OrderTimelineEntryResponseDto: {
             /**
              * Format: date-time
@@ -8181,7 +8201,7 @@ export interface components {
              */
             at: string;
             /**
-             * @description What happened: a status move, a card payment captured or failed, the wallet part paid or given back, a refund (its status now in the label), a courier assigned, a delivery rescheduled (to the date in the label), a complaint opened, resolved or rejected.
+             * @description What happened: a status move, a card payment captured or failed, the wallet part paid or given back, a refund (its status now in the label), a courier assigned, a delivery rescheduled (to the date in the label), a complaint opened, resolved or rejected, a cooking job given to a kitchen, its meat sent, received by the kitchen, cooking started, ready, its day moved (to the date in the label) (KIT-API-2).
              * @example refund_created
              */
             kind: components["schemas"]["OrderTimelineKind"];
@@ -8217,225 +8237,6 @@ export interface components {
              * @example +966500000003
              */
             phone: string;
-        };
-        /**
-         * @description The current step: يتجهّز اللحم في جزلة، في المطبخ، يُطبخ الآن، جاهز، في الطريق إليك; `cancelled` shows the order’s cancelled state instead.
-         * @enum {string}
-         */
-        CookingStage: "preparing" | "at_kitchen" | "cooking" | "ready" | "on_the_way" | "cancelled";
-        CookingStageEntryResponseDto: {
-            /**
-             * @description The step.
-             * @example cooking
-             */
-            stage: components["schemas"]["CookingStage"];
-            /**
-             * Format: date-time
-             * @description When it was reached (UTC); null until then.
-             * @example 2026-12-24T09:40:00.000Z
-             */
-            at: string | null;
-        };
-        /**
-         * @description Where the job is (§3). Labels: بانتظار الإسناد، مُسند للمطبخ، اللحم قيد التجهيز، اللحم في الطريق للمطبخ، استلم المطبخ اللحم، قيد الطبخ، جاهز · طلب المندوب، تم الاستلام، ملغاة.
-         * @enum {string}
-         */
-        CookingJobStatus: "unassigned" | "assigned" | "meat_preparing" | "meat_sent" | "received" | "cooking" | "ready" | "picked_up" | "cancelled";
-        CookingNamedRefResponseDto: {
-            /**
-             * Format: uuid
-             * @description The dish, kitchen or zone (UUID).
-             * @example 6d1f7c8d-0000-4000-8000-000000000001
-             */
-            id: string;
-            /** @description Its name in Arabic and English. */
-            name: components["schemas"]["LocalizedTextResponseDto"];
-        };
-        CookingJobItemResponseDto: {
-            /** @description The dish to cook, its name as ordered. */
-            dish: components["schemas"]["CookingNamedRefResponseDto"];
-            /**
-             * @description How many of the dish.
-             * @example 4
-             */
-            quantity: number;
-            /**
-             * @description How many people it serves: the dish’s servings × quantity.
-             * @example 16
-             */
-            servings: number;
-            /**
-             * @description The customer’s note on the line; null for none.
-             * @example null
-             */
-            notes: string | null;
-        };
-        /**
-         * @description Who gave it its kitchen: `auto` (on confirmation) or `admin`; null while unassigned.
-         * @enum {string}
-         */
-        CookingAssignedBy: "auto" | "admin";
-        CookingCourierResponseDto: {
-            /**
-             * @description The driver’s name.
-             * @example فهد
-             */
-            name: string;
-            /**
-             * @description The driver’s Saudi mobile, E.164.
-             * @example +966500000000
-             */
-            phone: string;
-        };
-        CookingJobTimestampsResponseDto: {
-            /**
-             * Format: date-time
-             * @description When a kitchen was (last) given the job (UTC); null until then.
-             * @example 2026-12-24T06:00:00.000Z
-             */
-            assignedAt: string | null;
-            /**
-             * Format: date-time
-             * @description When the order moved to preparing (Jazlah prepares the meat) (UTC); null until then.
-             * @example 2026-12-24T06:00:00.000Z
-             */
-            meatPreparingAt: string | null;
-            /**
-             * Format: date-time
-             * @description When Jazlah sent the meat to the kitchen (UTC); null until then.
-             * @example null
-             */
-            meatSentAt: string | null;
-            /**
-             * Format: date-time
-             * @description When the kitchen received the meat (UTC); null until then.
-             * @example null
-             */
-            meatReceivedAt: string | null;
-            /**
-             * Format: date-time
-             * @description When the kitchen started cooking (UTC); null until then.
-             * @example null
-             */
-            cookingAt: string | null;
-            /**
-             * Format: date-time
-             * @description When the kitchen marked it ready (UTC); null until then.
-             * @example null
-             */
-            readyAt: string | null;
-            /**
-             * Format: date-time
-             * @description When the courier picked it up (UTC); null until then.
-             * @example null
-             */
-            pickedUpAt: string | null;
-            /**
-             * Format: date-time
-             * @description When the order was delivered (UTC); null until then.
-             * @example null
-             */
-            deliveredAt: string | null;
-            /**
-             * Format: date-time
-             * @description When the job was cancelled with its order (UTC); null until then.
-             * @example null
-             */
-            cancelledAt: string | null;
-        };
-        AdminCookingJobResponseDto: {
-            /**
-             * Format: uuid
-             * @description The cooking job (UUID).
-             * @example 3c4d5e6f-0000-4000-8000-000000000001
-             */
-            id: string;
-            /**
-             * Format: uuid
-             * @description Its order (UUID); one job per order.
-             * @example 7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b
-             */
-            orderId: string;
-            /**
-             * @description The order number (`JZ-yymmdd-nnnn`), the one number on admin and kitchen screens.
-             * @example JZ-261224-0042
-             */
-            orderNumber: string;
-            /**
-             * @description Where the job is (§3). Labels: بانتظار الإسناد، مُسند للمطبخ، اللحم قيد التجهيز، اللحم في الطريق للمطبخ، استلم المطبخ اللحم، قيد الطبخ، جاهز · طلب المندوب، تم الاستلام، ملغاة.
-             * @example meat_preparing
-             */
-            status: components["schemas"]["CookingJobStatus"];
-            /** @description The cooked lines, in the order’s line order. */
-            items: components["schemas"]["CookingJobItemResponseDto"][];
-            /**
-             * @description The sum of the item quantities: what the job takes of a kitchen’s daily capacity.
-             * @example 4
-             */
-            quantity: number;
-            /**
-             * @description The sum of the item servings.
-             * @example 16
-             */
-            servings: number;
-            /** @description The kitchen that cooks it; null while unassigned. */
-            kitchen: components["schemas"]["CookingNamedRefResponseDto"] | null;
-            /** @description The coverage zone of the delivery address; null when it is outside every zone. */
-            zone: components["schemas"]["CookingNamedRefResponseDto"] | null;
-            /**
-             * Format: date-time
-             * @description When it is due (UTC): the order’s fulfilment day at its window start, Riyadh time.
-             * @example 2026-12-24T13:00:00.000Z
-             */
-            dueAt: string;
-            /**
-             * Format: date-time
-             * @description Assign a kitchen before this (UTC): `dueAt` less the operations setting `cookingAssignLeadMinutes`.
-             * @example 2026-12-24T06:00:00.000Z
-             */
-            assignBy: string;
-            /**
-             * @description Who gave it its kitchen: `auto` (on confirmation) or `admin`; null while unassigned.
-             * @example auto
-             */
-            assignedBy: components["schemas"]["CookingAssignedBy"] | null;
-            /**
-             * @description The customer’s note on the order; null for none.
-             * @example بدون بهارات حارة
-             */
-            customerNotes: string | null;
-            /** @description The occasion type of an occasion order (عقيقة…); null for other orders. */
-            occasionTypeName: components["schemas"]["LocalizedTextResponseDto"] | null;
-            /** @description The store that sold the order (Jazlah). */
-            vendorName: components["schemas"]["LocalizedTextResponseDto"];
-            /** @description Jazlah’s driver who took the meat to the kitchen (meat-sent); null before. */
-            meatCourier: components["schemas"]["CookingCourierResponseDto"] | null;
-            /** @description When each step happened. */
-            timestamps: components["schemas"]["CookingJobTimestampsResponseDto"];
-            /**
-             * @description How late the kitchen was: whole minutes from `dueAt` to `readyAt`, at least 0 (0: «في الموعد»); null until ready, and on cancelled jobs.
-             * @example null
-             */
-            lateMinutes: number | null;
-        };
-        OrderCookingJobResponseDto: {
-            /**
-             * @description The current step: يتجهّز اللحم في جزلة، في المطبخ، يُطبخ الآن، جاهز، في الطريق إليك; `cancelled` shows the order’s cancelled state instead.
-             * @example cooking
-             */
-            stage: components["schemas"]["CookingStage"];
-            /** @description The kitchen cooking it; null while unassigned. All the customer learns of the kitchen. */
-            kitchenName: components["schemas"]["LocalizedTextResponseDto"] | null;
-            /**
-             * Format: date-time
-             * @description When it is due (UTC).
-             * @example 2026-12-24T13:00:00.000Z
-             */
-            dueAt: string;
-            /** @description The five steps in order (`preparing`, `at_kitchen`, `cooking`, `ready`, `on_the_way`), each with when it was reached. */
-            stages: components["schemas"]["CookingStageEntryResponseDto"][];
-            /** @description Admin and store responses: the whole job, as GET /v1/admin/cooking-jobs/{id} answers it; always null in the customer app. */
-            job: components["schemas"]["AdminCookingJobResponseDto"] | null;
         };
         OrderResponseDto: {
             /** @description Optional freshness proof with private media links; included on authorized customer detail. Null without a record. */
@@ -16926,6 +16727,225 @@ export interface components {
              */
             isActive: boolean;
         };
+        /**
+         * @description The current step: يتجهّز اللحم في جزلة، في المطبخ، يُطبخ الآن، جاهز، في الطريق إليك; `cancelled` shows the order’s cancelled state instead.
+         * @enum {string}
+         */
+        CookingStage: "preparing" | "at_kitchen" | "cooking" | "ready" | "on_the_way" | "cancelled";
+        CookingStageEntryResponseDto: {
+            /**
+             * @description The step.
+             * @example cooking
+             */
+            stage: components["schemas"]["CookingStage"];
+            /**
+             * Format: date-time
+             * @description When it was reached (UTC); null until then.
+             * @example 2026-12-24T09:40:00.000Z
+             */
+            at: string | null;
+        };
+        /**
+         * @description Where the job is (§3). Labels: بانتظار الإسناد، مُسند للمطبخ، اللحم قيد التجهيز، اللحم في الطريق للمطبخ، استلم المطبخ اللحم، قيد الطبخ، جاهز · طلب المندوب، تم الاستلام، ملغاة.
+         * @enum {string}
+         */
+        CookingJobStatus: "unassigned" | "assigned" | "meat_preparing" | "meat_sent" | "received" | "cooking" | "ready" | "picked_up" | "cancelled";
+        CookingNamedRefResponseDto: {
+            /**
+             * Format: uuid
+             * @description The dish, kitchen or zone (UUID).
+             * @example 6d1f7c8d-0000-4000-8000-000000000001
+             */
+            id: string;
+            /** @description Its name in Arabic and English. */
+            name: components["schemas"]["LocalizedTextResponseDto"];
+        };
+        CookingJobItemResponseDto: {
+            /** @description The dish to cook, its name as ordered. */
+            dish: components["schemas"]["CookingNamedRefResponseDto"];
+            /**
+             * @description How many of the dish.
+             * @example 4
+             */
+            quantity: number;
+            /**
+             * @description How many people it serves: the dish’s servings × quantity.
+             * @example 16
+             */
+            servings: number;
+            /**
+             * @description The customer’s note on the line; null for none.
+             * @example null
+             */
+            notes: string | null;
+        };
+        /**
+         * @description Who gave it its kitchen: `auto` (on confirmation) or `admin`; null while unassigned.
+         * @enum {string}
+         */
+        CookingAssignedBy: "auto" | "admin";
+        CookingCourierResponseDto: {
+            /**
+             * @description The driver’s name.
+             * @example فهد
+             */
+            name: string;
+            /**
+             * @description The driver’s Saudi mobile, E.164.
+             * @example +966500000000
+             */
+            phone: string;
+        };
+        CookingJobTimestampsResponseDto: {
+            /**
+             * Format: date-time
+             * @description When a kitchen was (last) given the job (UTC); null until then.
+             * @example 2026-12-24T06:00:00.000Z
+             */
+            assignedAt: string | null;
+            /**
+             * Format: date-time
+             * @description When the order moved to preparing (Jazlah prepares the meat) (UTC); null until then.
+             * @example 2026-12-24T06:00:00.000Z
+             */
+            meatPreparingAt: string | null;
+            /**
+             * Format: date-time
+             * @description When Jazlah sent the meat to the kitchen (UTC); null until then.
+             * @example null
+             */
+            meatSentAt: string | null;
+            /**
+             * Format: date-time
+             * @description When the kitchen received the meat (UTC); null until then.
+             * @example null
+             */
+            meatReceivedAt: string | null;
+            /**
+             * Format: date-time
+             * @description When the kitchen started cooking (UTC); null until then.
+             * @example null
+             */
+            cookingAt: string | null;
+            /**
+             * Format: date-time
+             * @description When the kitchen marked it ready (UTC); null until then.
+             * @example null
+             */
+            readyAt: string | null;
+            /**
+             * Format: date-time
+             * @description When the courier picked it up (UTC); null until then.
+             * @example null
+             */
+            pickedUpAt: string | null;
+            /**
+             * Format: date-time
+             * @description When the order was delivered (UTC); null until then.
+             * @example null
+             */
+            deliveredAt: string | null;
+            /**
+             * Format: date-time
+             * @description When the job was cancelled with its order (UTC); null until then.
+             * @example null
+             */
+            cancelledAt: string | null;
+        };
+        AdminCookingJobResponseDto: {
+            /**
+             * Format: uuid
+             * @description The cooking job (UUID).
+             * @example 3c4d5e6f-0000-4000-8000-000000000001
+             */
+            id: string;
+            /**
+             * Format: uuid
+             * @description Its order (UUID); one job per order.
+             * @example 7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b
+             */
+            orderId: string;
+            /**
+             * @description The order number (`JZ-yymmdd-nnnn`), the one number on admin and kitchen screens.
+             * @example JZ-261224-0042
+             */
+            orderNumber: string;
+            /**
+             * @description Where the job is (§3). Labels: بانتظار الإسناد، مُسند للمطبخ، اللحم قيد التجهيز، اللحم في الطريق للمطبخ، استلم المطبخ اللحم، قيد الطبخ، جاهز · طلب المندوب، تم الاستلام، ملغاة.
+             * @example meat_preparing
+             */
+            status: components["schemas"]["CookingJobStatus"];
+            /** @description The cooked lines, in the order’s line order. */
+            items: components["schemas"]["CookingJobItemResponseDto"][];
+            /**
+             * @description The sum of the item quantities: what the job takes of a kitchen’s daily capacity.
+             * @example 4
+             */
+            quantity: number;
+            /**
+             * @description The sum of the item servings.
+             * @example 16
+             */
+            servings: number;
+            /** @description The kitchen that cooks it; null while unassigned. */
+            kitchen: components["schemas"]["CookingNamedRefResponseDto"] | null;
+            /** @description The coverage zone of the delivery address; null when it is outside every zone. */
+            zone: components["schemas"]["CookingNamedRefResponseDto"] | null;
+            /**
+             * Format: date-time
+             * @description When it is due (UTC): the order’s fulfilment day at its window start, Riyadh time.
+             * @example 2026-12-24T13:00:00.000Z
+             */
+            dueAt: string;
+            /**
+             * Format: date-time
+             * @description Assign a kitchen before this (UTC): `dueAt` less the operations setting `cookingAssignLeadMinutes`.
+             * @example 2026-12-24T06:00:00.000Z
+             */
+            assignBy: string;
+            /**
+             * @description Who gave it its kitchen: `auto` (on confirmation) or `admin`; null while unassigned.
+             * @example auto
+             */
+            assignedBy: components["schemas"]["CookingAssignedBy"] | null;
+            /**
+             * @description The customer’s note on the order; null for none.
+             * @example بدون بهارات حارة
+             */
+            customerNotes: string | null;
+            /** @description The occasion type of an occasion order (عقيقة…); null for other orders. */
+            occasionTypeName: components["schemas"]["LocalizedTextResponseDto"] | null;
+            /** @description The store that sold the order (Jazlah). */
+            vendorName: components["schemas"]["LocalizedTextResponseDto"];
+            /** @description Jazlah’s driver who took the meat to the kitchen (meat-sent); null before. */
+            meatCourier: components["schemas"]["CookingCourierResponseDto"] | null;
+            /** @description When each step happened. */
+            timestamps: components["schemas"]["CookingJobTimestampsResponseDto"];
+            /**
+             * @description How late the kitchen was: whole minutes from `dueAt` to `readyAt`, at least 0 (0: «في الموعد»); null until ready, and on cancelled jobs.
+             * @example null
+             */
+            lateMinutes: number | null;
+        };
+        OrderCookingJobResponseDto: {
+            /**
+             * @description The current step: يتجهّز اللحم في جزلة، في المطبخ، يُطبخ الآن، جاهز، في الطريق إليك; `cancelled` shows the order’s cancelled state instead.
+             * @example cooking
+             */
+            stage: components["schemas"]["CookingStage"];
+            /** @description The kitchen cooking it; null while unassigned. All the customer learns of the kitchen. */
+            kitchenName: components["schemas"]["LocalizedTextResponseDto"] | null;
+            /**
+             * Format: date-time
+             * @description When it is due (UTC).
+             * @example 2026-12-24T13:00:00.000Z
+             */
+            dueAt: string;
+            /** @description The five steps in order (`preparing`, `at_kitchen`, `cooking`, `ready`, `on_the_way`), each with when it was reached. */
+            stages: components["schemas"]["CookingStageEntryResponseDto"][];
+            /** @description Admin and store responses: the whole job, as GET /v1/admin/cooking-jobs/{id} answers it; always null in the customer app. */
+            job: components["schemas"]["AdminCookingJobResponseDto"] | null;
+        };
         AdminCookingJobPageResponseDto: {
             /** @description The jobs of this page, by `dueAt` then id; empty when none. */
             items: components["schemas"]["AdminCookingJobResponseDto"][];
@@ -17060,6 +17080,14 @@ export interface components {
              * @example 0500000000
              */
             courierPhone: string;
+        };
+        RescheduleCookingJobDto: {
+            /**
+             * Format: date
+             * @description The new Riyadh fulfilment day, `yyyy-MM-dd`: open for the order’s cooked delivery (cutoff, closed days, the day capacity) and, before the meat is sent, with a kitchen that can take the job.
+             * @example 2026-12-26
+             */
+            date: string;
         };
         /**
          * @description The board column (جديد، قيد الطبخ، جاهز، تم التسليم); null for a cancelled job, which shows only under «المنتهية».
@@ -22584,7 +22612,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: ORDER_TRANSITION_NOT_ALLOWED, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT. */
+            /** @description Error. code: ORDER_TRANSITION_NOT_ALLOWED, ORDER_READY_BY_KITCHEN, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -23110,7 +23138,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: ORDER_TRANSITION_NOT_ALLOWED, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT. */
+            /** @description Error. code: ORDER_TRANSITION_NOT_ALLOWED, ORDER_READY_BY_KITCHEN, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -37781,7 +37809,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: ORDER_TRANSITION_NOT_ALLOWED, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT. */
+            /** @description Error. code: ORDER_TRANSITION_NOT_ALLOWED, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT, ORDER_READY_BY_KITCHEN. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -38260,7 +38288,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: ORDER_TRANSITION_NOT_ALLOWED, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT. */
+            /** @description Error. code: ORDER_TRANSITION_NOT_ALLOWED, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT, ORDER_READY_BY_KITCHEN. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -45094,15 +45122,6 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
             /** @description Error. code: SERVICE_UNAVAILABLE. */
             503: {
                 headers: {
@@ -45186,15 +45205,6 @@ export interface operations {
             };
             /** @description Error. code: INTERNAL_ERROR. */
             500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -45288,15 +45298,6 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
             /** @description Error. code: SERVICE_UNAVAILABLE. */
             503: {
                 headers: {
@@ -45376,15 +45377,6 @@ export interface operations {
             };
             /** @description Error. code: INTERNAL_ERROR. */
             500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -45500,15 +45492,6 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
             /** @description Error. code: SERVICE_UNAVAILABLE. */
             503: {
                 headers: {
@@ -45608,8 +45591,98 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminRescheduleCookingJob: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RescheduleCookingJobDto"];
+            };
+        };
+        responses: {
+            /** @description The job as saved, as the next GET answers it. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminCookingJobResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: DAY_NOT_AVAILABLE, DAY_FULL, COOKING_JOB_TRANSITION_NOT_ALLOWED, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -45705,15 +45778,6 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
             /** @description Error. code: SERVICE_UNAVAILABLE. */
             503: {
                 headers: {
@@ -45802,15 +45866,6 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
             /** @description Error. code: SERVICE_UNAVAILABLE. */
             503: {
                 headers: {
@@ -45890,15 +45945,6 @@ export interface operations {
             };
             /** @description Error. code: INTERNAL_ERROR. */
             500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -46001,15 +46047,6 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
             /** @description Error. code: SERVICE_UNAVAILABLE. */
             503: {
                 headers: {
@@ -46098,15 +46135,6 @@ export interface operations {
             };
             /** @description Error. code: INTERNAL_ERROR. */
             500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -46209,15 +46237,6 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
             /** @description Error. code: SERVICE_UNAVAILABLE. */
             503: {
                 headers: {
@@ -46313,15 +46332,6 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
             /** @description Error. code: SERVICE_UNAVAILABLE. */
             503: {
                 headers: {
@@ -46410,15 +46420,6 @@ export interface operations {
             };
             /** @description Error. code: INTERNAL_ERROR. */
             500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
                 headers: {
                     [name: string]: unknown;
                 };

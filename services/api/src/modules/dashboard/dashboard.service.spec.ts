@@ -1,6 +1,7 @@
 import { Money } from '@common/money/money';
 import type { ComplaintCountsService } from '@modules/complaints';
 import type { CountPayoutsAwaitingApprovalUseCase } from '@modules/finance';
+import type { CountCookingJobsWithoutKitchenUseCase } from '@modules/cooking';
 import type {
   GetOrderKpisUseCase,
   GetOrderOverviewUseCase,
@@ -29,6 +30,7 @@ function setUp(sales: OrderKpis['sales']) {
     users,
     {} as ComplaintCountsService,
     {} as CountPayoutsAwaitingApprovalUseCase,
+    {} as CountCookingJobsWithoutKitchenUseCase,
   );
   return { service, asked };
 }
@@ -113,6 +115,9 @@ describe('DashboardService.adminOverview', () => {
       {
         execute: () => Promise.resolve(1),
       } as unknown as CountPayoutsAwaitingApprovalUseCase,
+      {
+        execute: () => Promise.resolve(4),
+      } as unknown as CountCookingJobsWithoutKitchenUseCase,
     );
 
     const { attention } = await service.adminOverview('7d');
@@ -121,7 +126,7 @@ describe('DashboardService.adminOverview', () => {
       openComplaints: 2,
       lateShipments: 3,
       payoutsAwaitingApproval: 1,
-      cookingJobsWithoutKitchen: 0,
+      cookingJobsWithoutKitchen: 4,
     });
   });
 });

@@ -614,7 +614,7 @@ There is no bulk assignment. The «إسناد يدوي» header button opens the
 - The new day passes the same checks as checkout's days for a cooking order, through the same scheduling code: the `cooked` cut-off, closed days, the store's day capacity and a fitting kitchen (§5.5).
 - In one transaction: the job's `dueAt` and `dueDate`; the kitchen load (the old day goes down by `quantity`, the new day goes up; a full new day frees the load and the job goes back to `unassigned`, except from `meat_sent` on, §3); and the order's delivery day with its day capacity.
 - Audit action `kitchens.job.rescheduled` on entity `cooking_job`, plus an admin timeline line. Flag gate and permission as every admin cooking route.
-- Errors: `COOKING_JOB_TRANSITION_NOT_ALLOWED` (409: `picked_up`, `ready` or `cancelled`), `DAY_FULL` (409), `DAY_NOT_AVAILABLE` (a day the cut-off or a closed day refuses, as at checkout), `VALIDATION_FAILED` (400: a malformed date), `FEATURE_DISABLED` (404), `NOT_FOUND` (404).
+- Errors: `COOKING_JOB_TRANSITION_NOT_ALLOWED` (409: `picked_up`, `ready` or `cancelled`), `DAY_FULL` (409), `DAY_NOT_AVAILABLE` (409: a day the cut-off or a closed day refuses, as at checkout), `VALIDATION_FAILED` (400: a malformed date), `FEATURE_DISABLED` (404), `NOT_FOUND` (404).
 - e2e: an ordinary move; a full kitchen day sends the job back to `unassigned`; two parallel reschedules never book past capacity; flag off.
 
 Concurrency: every job action locks the job row. A double submit gets the second answer from the same state, or the transition error. Two parallel assigns of jobs to a kitchen with room for one: one succeeds and the other gets `KITCHEN_FULL`. This gets an e2e test.

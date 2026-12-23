@@ -4,8 +4,8 @@ import type { OrderTimelineKind } from './order-timeline-kind.type';
 /**
  * One thing that happened to an order, for the admin's timeline (ADM-DSH-2). `detail` is
  * what the label names: the status moved to, the payment method, the refund's
- * destination, the courier's name, a reschedule's new date (`yyyy-MM-dd`) or the
- * complaint's number (null when nothing).
+ * destination, the courier's name, a reschedule's new date (`yyyy-MM-dd`), the
+ * complaint's number, the cooking kitchen's name or the meat driver's name (null when nothing).
  */
 export type OrderTimelineEntry = Readonly<{
   at: Date;

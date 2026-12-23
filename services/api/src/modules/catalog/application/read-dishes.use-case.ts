@@ -21,6 +21,7 @@ export class ReadDishesUseCase {
       name: dish.name,
       servesPeople: dish.servesPeople,
       isActive: dish.isActive,
+      cost: dish.cost,
     }));
   }
 }

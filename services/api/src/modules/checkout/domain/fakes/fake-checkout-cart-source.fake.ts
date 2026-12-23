@@ -8,6 +8,7 @@ export class FakeCheckoutCartSource implements CheckoutCartSource {
     vendorId: null,
     lineFulfilments: [],
     orderTypes: [],
+    cookedDishes: [],
     total: Money.zero(),
   };
 

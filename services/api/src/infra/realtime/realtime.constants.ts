@@ -13,4 +13,14 @@ export const REALTIME_EVENTS = {
    * change's timestamp — no customer data, no order object.
    */
   orderUpdated: 'order.updated',
+  /**
+   * A kitchen was given a cooking job (auto or by an admin), to room `kitchen:{id}`
+   * (KIT-API-2). Payload: `{ jobId }` only; the board re-reads `GET /v1/kitchen/jobs`.
+   */
+  kitchenJobAssigned: 'kitchen.job.assigned',
+  /**
+   * One of a kitchen's cooking jobs changed (meat sent, cancelled, moved to another
+   * kitchen, picked up, delivered), to room `kitchen:{id}`. Payload: `{ jobId }` only.
+   */
+  kitchenJobUpdated: 'kitchen.job.updated',
 } as const satisfies Readonly<Record<string, string>>;

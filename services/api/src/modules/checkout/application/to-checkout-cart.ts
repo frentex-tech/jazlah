@@ -7,6 +7,11 @@ export function toCheckoutCart(cart: PricedCart): CheckoutCart {
     vendorId: cart.vendorId,
     lineFulfilments: cart.lines.map((line) => line.fulfilment),
     orderTypes: cart.orderTypes,
+    cookedDishes: cart.lines.flatMap(({ line }) =>
+      line.choice.cookDishId === null
+        ? []
+        : [{ dishId: line.choice.cookDishId, quantity: line.quantity }],
+    ),
     total: cart.total,
   };
 }

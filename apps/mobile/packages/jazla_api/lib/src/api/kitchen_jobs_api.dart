@@ -21,7 +21,7 @@ class KitchenJobsApi {
   const KitchenJobsApi(this._dio);
 
   /// One job
-  /// Kitchen dashboard, a job card’s detail. The kitchen comes from the token: NOT_FOUND for another kitchen’s job or an unassigned one. Until KIT-API-2 lands: NOT_IMPLEMENTED.
+  /// Kitchen dashboard, a job card’s detail. The kitchen comes from the token: NOT_FOUND for another kitchen’s job or an unassigned one.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.
@@ -98,7 +98,7 @@ _responseData = rawData == null ? null : deserialize<KitchenJobResponseDto, Kitc
   }
 
   /// The finished jobs
-  /// Kitchen dashboard, «المنتهية»: the kitchen’s picked-up and cancelled jobs of the last 30 Riyadh days, newest first. Keyset paging: send &#x60;nextCursor&#x60; back as &#x60;cursor&#x60; until it is null; no total count. Until KIT-API-2 lands: NOT_IMPLEMENTED.
+  /// Kitchen dashboard, «المنتهية»: the kitchen’s picked-up and cancelled jobs of the last 30 Riyadh days, newest first. Keyset paging: send &#x60;nextCursor&#x60; back as &#x60;cursor&#x60; until it is null; no total count.
   ///
   /// Parameters:
   /// * [cursor] - The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it.
@@ -183,7 +183,7 @@ _responseData = rawData == null ? null : deserialize<KitchenJobPageResponseDto, 
   }
 
   /// The kitchen board
-  /// Kitchen dashboard, the board (polled every 30 s): the kitchen’s jobs due from &#x60;from&#x60; to &#x60;to&#x60; (default today, at most 7 days) that are not cancelled, by &#x60;dueAt&#x60;, with how many are in each column. Not paged. Until KIT-API-2 lands: NOT_IMPLEMENTED.
+  /// Kitchen dashboard, the board (polled every 30 s): the kitchen’s jobs due from &#x60;from&#x60; to &#x60;to&#x60; (default today, at most 7 days) that are not cancelled, by &#x60;dueAt&#x60;, with how many are in each column. Not paged.
   ///
   /// Parameters:
   /// * [from] - The first Riyadh day, `yyyy-MM-dd`; left out: today.
@@ -268,7 +268,7 @@ _responseData = rawData == null ? null : deserialize<KitchenJobListResponseDto, 
   }
 
   /// Mark the job ready
-  /// Kitchen dashboard, «جاهز»: &#x60;cooking&#x60; → &#x60;ready&#x60;; the order becomes ready and its shipment leaves from the kitchen. Repeating a step already made answers 200 with the job, unchanged. COOKING_JOB_TRANSITION_NOT_ALLOWED from another status (&#x60;details: {status, action}&#x60;). The kitchen comes from the token: NOT_FOUND for another kitchen’s job or an unassigned one. Until KIT-API-2 lands: NOT_IMPLEMENTED.
+  /// Kitchen dashboard, «جاهز»: &#x60;cooking&#x60; → &#x60;ready&#x60;; the order becomes ready and its shipment leaves from the kitchen. Repeating a step already made answers 200 with the job, unchanged. COOKING_JOB_TRANSITION_NOT_ALLOWED from another status (&#x60;details: {status, action}&#x60;). The kitchen comes from the token: NOT_FOUND for another kitchen’s job or an unassigned one.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.
@@ -345,7 +345,7 @@ _responseData = rawData == null ? null : deserialize<KitchenJobResponseDto, Kitc
   }
 
   /// Record the meat received
-  /// Kitchen dashboard, «استلمت اللحم»: &#x60;meat_sent&#x60; → &#x60;received&#x60;. Repeating a step already made answers 200 with the job, unchanged. COOKING_JOB_TRANSITION_NOT_ALLOWED from another status (&#x60;details: {status, action}&#x60;). The kitchen comes from the token: NOT_FOUND for another kitchen’s job or an unassigned one. Until KIT-API-2 lands: NOT_IMPLEMENTED.
+  /// Kitchen dashboard, «استلمت اللحم»: &#x60;meat_sent&#x60; → &#x60;received&#x60;. Repeating a step already made answers 200 with the job, unchanged. COOKING_JOB_TRANSITION_NOT_ALLOWED from another status (&#x60;details: {status, action}&#x60;). The kitchen comes from the token: NOT_FOUND for another kitchen’s job or an unassigned one.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.
@@ -422,7 +422,7 @@ _responseData = rawData == null ? null : deserialize<KitchenJobResponseDto, Kitc
   }
 
   /// Record the meat received and start cooking
-  /// Kitchen dashboard, «استلمت اللحم — بدء الطبخ»: &#x60;meat_sent&#x60; → &#x60;cooking&#x60;, the meat received and cooking started at the same instant. Repeating a step already made answers 200 with the job, unchanged. COOKING_JOB_TRANSITION_NOT_ALLOWED from another status (&#x60;details: {status, action}&#x60;). The kitchen comes from the token: NOT_FOUND for another kitchen’s job or an unassigned one. Until KIT-API-2 lands: NOT_IMPLEMENTED.
+  /// Kitchen dashboard, «استلمت اللحم — بدء الطبخ»: &#x60;meat_sent&#x60; → &#x60;cooking&#x60;, the meat received and cooking started at the same instant. Repeating a step already made answers 200 with the job, unchanged. COOKING_JOB_TRANSITION_NOT_ALLOWED from another status (&#x60;details: {status, action}&#x60;). The kitchen comes from the token: NOT_FOUND for another kitchen’s job or an unassigned one.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.
@@ -499,7 +499,7 @@ _responseData = rawData == null ? null : deserialize<KitchenJobResponseDto, Kitc
   }
 
   /// Ask again for a courier
-  /// Kitchen dashboard, «طلب المندوب»: on a &#x60;ready&#x60; job, asks operations again for a courier; no status change and no second shipment; repeat it as needed. COOKING_JOB_TRANSITION_NOT_ALLOWED from another status (&#x60;details: {status, action}&#x60;). The kitchen comes from the token: NOT_FOUND for another kitchen’s job or an unassigned one. Until KIT-API-2 lands: NOT_IMPLEMENTED.
+  /// Kitchen dashboard, «طلب المندوب»: on a &#x60;ready&#x60; job, asks operations again for a courier; no status change and no second shipment; repeat it as needed. COOKING_JOB_TRANSITION_NOT_ALLOWED from another status (&#x60;details: {status, action}&#x60;). The kitchen comes from the token: NOT_FOUND for another kitchen’s job or an unassigned one.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.
@@ -576,7 +576,7 @@ _responseData = rawData == null ? null : deserialize<KitchenJobResponseDto, Kitc
   }
 
   /// Start cooking
-  /// Kitchen dashboard, «بدء الطبخ»: &#x60;received&#x60; → &#x60;cooking&#x60;. Repeating a step already made answers 200 with the job, unchanged. COOKING_JOB_TRANSITION_NOT_ALLOWED from another status (&#x60;details: {status, action}&#x60;). The kitchen comes from the token: NOT_FOUND for another kitchen’s job or an unassigned one. Until KIT-API-2 lands: NOT_IMPLEMENTED.
+  /// Kitchen dashboard, «بدء الطبخ»: &#x60;received&#x60; → &#x60;cooking&#x60;. Repeating a step already made answers 200 with the job, unchanged. COOKING_JOB_TRANSITION_NOT_ALLOWED from another status (&#x60;details: {status, action}&#x60;). The kitchen comes from the token: NOT_FOUND for another kitchen’s job or an unassigned one.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.

@@ -13,6 +13,7 @@ function setUp() {
   carts.cart = {
     vendorId: 'v1',
     lineFulfilments: ['both', 'delivery'],
+    cookedDishes: [],
     orderTypes: ['ready_meat'],
     total: Money.of(10_000),
   };

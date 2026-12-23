@@ -10,6 +10,8 @@ export type CheckoutCart = Readonly<{
   orderTypes: readonly (
     'ready_meat' | 'carcass' | 'cooked' | 'occasion' | 'adha'
   )[];
+  /** The cooked lines' dishes («اطبخها لي»), for the kitchens' fit (contract kitchens.md §5.5); empty for none. */
+  cookedDishes: readonly Readonly<{ dishId: string; quantity: number }>[];
   /** subtotal − discount + delivery fee, VAT included. */
   total: Money;
 }>;

@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
 import { hashRequestBody } from '@common/crypto/hash-request-body';
 import { PaymentProviderService } from '@integrations/payments';
 import { AppError } from '@common/errors/app-error';
@@ -34,6 +34,10 @@ import { assertMinimumReached } from '../domain/assert-minimum-reached';
 import { assertOrderingOpen } from '../domain/assert-ordering-open';
 import type { CheckoutCart } from '../domain/checkout-cart.type';
 import { paymentMethodsFor } from '../domain/payment-methods-for';
+import {
+  CHECKOUT_KITCHENS,
+  type CheckoutKitchens,
+} from '../domain/ports/checkout-kitchens.port';
 import type { PlaceOrderRequest } from '../domain/place-order-request.type';
 import {
   CHECKOUT_COUPONS,
@@ -78,7 +82,8 @@ import { toOrderLine } from './to-order-line';
  *   price the customer did not see); then MIN_ORDER_NOT_MET.
  * - **Fulfilment.** FULFILMENT_REQUIRED (none chosen, or the address is gone),
  *   FULFILMENT_NOT_SUPPORTED, ADDRESS_NOT_COVERED, then the day through the scheduling
- *   engine, as the days route does (DAY_NOT_AVAILABLE, DAY_FULL), and its capacity
+ *   engine, as the days route does (DAY_NOT_AVAILABLE, DAY_FULL; a cooking cart's day
+ *   also needs a kitchen that fits it for the address, DAY_FULL), and its capacity
  *   taken by `CapacityService.reserve` (an atomic conditional update: of two orders for
  *   the last place, one wins).
  * - **Payment.** Cash on delivery when the cart may use it (`paymentMethodsFor`), an
@@ -152,6 +157,9 @@ export class PlaceOrderUseCase {
     @Inject(TakeOrderWalletPartUseCase)
     private readonly takeWallet: Pick<TakeOrderWalletPartUseCase, 'execute'>,
     @Inject(CHECKOUT_WALLET) private readonly wallet: CheckoutWallet,
+    @Optional()
+    @Inject(CHECKOUT_KITCHENS)
+    private readonly kitchens?: CheckoutKitchens,
   ) {}
 
   async execute(
@@ -211,6 +219,7 @@ export class PlaceOrderUseCase {
       { vendorId, method: fulfilment.method, orderTypes: cart.orderTypes },
       fulfilment.date,
     );
+    await this.assertKitchenFits(checkoutCart, address, fulfilment.date);
     const { paymentMethod } = request;
     const provider = this.providers.activeProvider;
     const walletPart = Money.of(request.walletAmountHalalas ?? 0);
@@ -403,6 +412,21 @@ export class PlaceOrderUseCase {
       shortNationalAddress: address.shortNationalAddress,
       driverInstructions: address.driverInstructions,
     };
+  }
+
+  /** A cooking cart's day needs a kitchen that fits it (contract kitchens.md §5.5): DAY_FULL. */
+  private async assertKitchenFits(
+    cart: CheckoutCart,
+    address: OrderAddressSnapshot | null,
+    date: string,
+  ): Promise<void> {
+    if (this.kitchens === undefined || cart.cookedDishes.length === 0) return;
+    const open = await this.kitchens.daysWithKitchen({
+      dishes: cart.cookedDishes,
+      point: address?.location ?? null,
+      dates: [date],
+    });
+    if (!open.has(date)) throw new AppError(ErrorCode.DAY_FULL);
   }
 
   private async assertPaymentAllowed(

@@ -2,6 +2,7 @@ import { PAYMENT_METHOD_NAMES, type PaymentAttempt } from '@modules/payments';
 import { PRODUCT_PACKAGINGS } from '@modules/catalog';
 import { allowedOrderTransitions } from '../domain/order-state-machine';
 import type { OrderActorType } from '../domain/order-actor-type.type';
+import type { OrderCookingJob } from '../domain/order-cooking-job.type';
 import type { OrderCourier } from '../domain/order-courier.type';
 import type { Order } from '../domain/order.type';
 import type { OrderItem } from '../domain/order-item.type';
@@ -20,6 +21,7 @@ export function toOrderResponse(
   actorType: OrderActorType = 'customer',
   payment: Pick<PaymentAttempt, 'id' | 'method' | 'status'> | null = null,
   courier: OrderCourier | null = null,
+  cookingJob: OrderCookingJob | null = null,
 ): OrderResponseDto {
   const paid = orderPaidParts(order, order.history);
   return {
@@ -91,9 +93,11 @@ export function toOrderResponse(
       actorType,
     ).filter(
       (status) =>
-        order.status !== 'new' ||
-        status !== 'confirmed' ||
-        order.paymentMethod === 'cod',
+        (order.status !== 'new' ||
+          status !== 'confirmed' ||
+          order.paymentMethod === 'cod') &&
+        // Only the kitchen marks a cooking order ready (D-4).
+        (status !== 'ready' || cookingJob === null),
     ),
     // False here: OrderDetailResponder sets it for admins and customers; the store never cancels this way.
     canCancel: false,
@@ -102,8 +106,8 @@ export function toOrderResponse(
     // Null unless the caller passes it: OrderDetailResponder does for every order detail
     // and action answer; placing an order and retrying its payment have none yet.
     courier,
-    // shortcut: no cooking jobs yet; #127's logic fills it from the order's job.
-    cookingJob: null,
+    // Null unless the caller passes it: OrderDetailResponder does for every order detail.
+    cookingJob,
   };
 }
 

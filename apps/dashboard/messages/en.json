@@ -2878,6 +2878,12 @@
           "added": "Add a kitchen user",
           "deactivated": "Deactivate a kitchen user",
           "reactivated": "Reactivate a kitchen user"
+        },
+        "job": {
+          "assigned": "Assign a cooking job",
+          "reassigned": "Reassign a cooking job",
+          "meat_sent": "Send the meat to the kitchen",
+          "rescheduled": "Reschedule a cooking job"
         }
       },
       "adha": {
@@ -2925,6 +2931,7 @@
       "dish": "Dish",
       "kitchen": "Kitchen",
       "kitchen_user": "Kitchen user",
+      "cooking_job": "Cooking job",
       "adha_season": "Eid al-Adha season"
     },
     "flag": {

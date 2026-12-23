@@ -6593,7 +6593,7 @@
             }
           },
           "409": {
-            "description": "Error. code: ORDER_TRANSITION_NOT_ALLOWED, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT.",
+            "description": "Error. code: ORDER_TRANSITION_NOT_ALLOWED, ORDER_READY_BY_KITCHEN, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7395,7 +7395,7 @@
             }
           },
           "409": {
-            "description": "Error. code: ORDER_TRANSITION_NOT_ALLOWED, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT.",
+            "description": "Error. code: ORDER_TRANSITION_NOT_ALLOWED, ORDER_READY_BY_KITCHEN, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT.",
             "content": {
               "application/json": {
                 "schema": {
@@ -26853,7 +26853,7 @@
     },
     "/v1/vendor/orders/{id}/mark-ready": {
       "post": {
-        "description": "Only preparing orders. The existing transition path creates the delivery shipment atomically. Own vendor only; NOT_FOUND for another vendor.",
+        "description": "Only preparing orders; ORDER_READY_BY_KITCHEN for a cooking order, which its kitchen marks ready. The existing transition path creates the delivery shipment atomically. Own vendor only; NOT_FOUND for another vendor.",
         "operationId": "vendorMarkOrderReady",
         "parameters": [
           {
@@ -26920,7 +26920,7 @@
             }
           },
           "409": {
-            "description": "Error. code: ORDER_TRANSITION_NOT_ALLOWED, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT.",
+            "description": "Error. code: ORDER_TRANSITION_NOT_ALLOWED, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT, ORDER_READY_BY_KITCHEN.",
             "content": {
               "application/json": {
                 "schema": {
@@ -27463,7 +27463,7 @@
     },
     "/v1/admin/orders/{id}/mark-ready": {
       "post": {
-        "description": "Only preparing orders. The existing transition path creates the delivery shipment atomically. Platform vendor orders only; NOT_FOUND for partner orders. Admin audience represents orders.manage until granular permissions land.",
+        "description": "Only preparing orders; ORDER_READY_BY_KITCHEN for a cooking order, which its kitchen marks ready. The existing transition path creates the delivery shipment atomically. Platform vendor orders only; NOT_FOUND for partner orders. Admin audience represents orders.manage until granular permissions land.",
         "operationId": "adminMarkOrderReady",
         "parameters": [
           {
@@ -27530,7 +27530,7 @@
             }
           },
           "409": {
-            "description": "Error. code: ORDER_TRANSITION_NOT_ALLOWED, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT.",
+            "description": "Error. code: ORDER_TRANSITION_NOT_ALLOWED, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT, ORDER_READY_BY_KITCHEN.",
             "content": {
               "application/json": {
                 "schema": {
@@ -36469,7 +36469,7 @@
     },
     "/v1/admin/cooking-jobs": {
       "get": {
-        "description": "Admin dashboard, «مهام الطبخ»: the jobs due on `date` (default today), optionally of one `status` or `kitchenId`, by `dueAt` then id. Keyset paging: send `nextCursor` back as `cursor` until it is null; no total count. Until KIT-API-2 lands: NOT_IMPLEMENTED.",
+        "description": "Admin dashboard, «مهام الطبخ»: the jobs due on `date` (default today), optionally of one `status` or `kitchenId`, by `dueAt` then id. Keyset paging: send `nextCursor` back as `cursor` until it is null; no total count.",
         "operationId": "adminListCookingJobs",
         "parameters": [
           {
@@ -36603,16 +36603,6 @@
               }
             }
           },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
           "503": {
             "description": "Error. code: SERVICE_UNAVAILABLE.",
             "content": {
@@ -36637,7 +36627,7 @@
     },
     "/v1/admin/cooking-jobs/summary": {
       "get": {
-        "description": "Admin dashboard, «مهام الطبخ» header: the jobs per day from `from` to `to` (default today to today + 6, at most 31 days), the KPI groups of `date` (default today) and the no-kitchen banner. Until KIT-API-2 lands: NOT_IMPLEMENTED.",
+        "description": "Admin dashboard, «مهام الطبخ» header: the jobs per day from `from` to `to` (default today to today + 6, at most 31 days), the KPI groups of `date` (default today) and the no-kitchen banner.",
         "operationId": "adminGetCookingJobsSummary",
         "parameters": [
           {
@@ -36745,16 +36735,6 @@
               }
             }
           },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
           "503": {
             "description": "Error. code: SERVICE_UNAVAILABLE.",
             "content": {
@@ -36779,7 +36759,7 @@
     },
     "/v1/admin/cooking-jobs/{id}": {
       "get": {
-        "description": "Admin dashboard, a job’s panel. NOT_FOUND for an unknown id. Until KIT-API-2 lands: NOT_IMPLEMENTED.",
+        "description": "Admin dashboard, a job’s panel. NOT_FOUND for an unknown id.",
         "operationId": "adminGetCookingJob",
         "parameters": [
           {
@@ -36865,16 +36845,6 @@
               }
             }
           },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
           "503": {
             "description": "Error. code: SERVICE_UNAVAILABLE.",
             "content": {
@@ -36899,7 +36869,7 @@
     },
     "/v1/admin/cooking-jobs/{id}/candidates": {
       "get": {
-        "description": "Admin dashboard, the «إسناد يدوي» picker: every active or paused kitchen with its capacity left on the job’s day, whether it serves the zone and cooks the dishes, its distance and whether it is available; available ones first, then by distance. Not paged. NOT_FOUND for an unknown job. Until KIT-API-2 lands: NOT_IMPLEMENTED.",
+        "description": "Admin dashboard, the «إسناد يدوي» picker: every active or paused kitchen with its capacity left on the job’s day, whether it serves the zone and cooks the dishes, its distance and whether it is available; available ones first, then by distance. Not paged. NOT_FOUND for an unknown job.",
         "operationId": "adminListCookingJobCandidates",
         "parameters": [
           {
@@ -36985,16 +36955,6 @@
               }
             }
           },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
           "503": {
             "description": "Error. code: SERVICE_UNAVAILABLE.",
             "content": {
@@ -37019,7 +36979,7 @@
     },
     "/v1/admin/cooking-jobs/{id}/assign": {
       "post": {
-        "description": "Admin dashboard, the picker’s confirm: assigns an unassigned job, or reassigns one still `assigned` or `meat_preparing` (the day load moves). KITCHEN_PAUSED: the kitchen is paused. KITCHEN_ZONE_NOT_SERVED: it does not serve the address zone. KITCHEN_DISH_NOT_COOKED: it does not cook a dish (`details.dishIds`). KITCHEN_FULL: no capacity left that day (`details: {date, remaining}`). COOKING_JOB_TRANSITION_NOT_ALLOWED: the job is past `meat_preparing` or cancelled (`details: {status, action}`). NOT_FOUND: an unknown job or kitchen. Until KIT-API-2 lands: NOT_IMPLEMENTED.",
+        "description": "Admin dashboard, the picker’s confirm: assigns an unassigned job, or reassigns one still `assigned` or `meat_preparing` (the day load moves). KITCHEN_PAUSED: the kitchen is paused. KITCHEN_ZONE_NOT_SERVED: it does not serve the address zone. KITCHEN_DISH_NOT_COOKED: it does not cook a dish (`details.dishIds`). KITCHEN_FULL: no capacity left that day (`details: {date, remaining}`). COOKING_JOB_TRANSITION_NOT_ALLOWED: the job is past `meat_preparing` or cancelled (`details: {status, action}`). NOT_FOUND: an unknown job or kitchen.",
         "operationId": "adminAssignCookingJob",
         "parameters": [
           {
@@ -37135,16 +37095,6 @@
               }
             }
           },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
           "503": {
             "description": "Error. code: SERVICE_UNAVAILABLE.",
             "content": {
@@ -37169,7 +37119,7 @@
     },
     "/v1/admin/cooking-jobs/{id}/meat-sent": {
       "post": {
-        "description": "Admin dashboard, «أرسلت اللحم»: records Jazlah’s driver taking the meat to the kitchen; the job moves from `meat_preparing` to `meat_sent`. COOKING_JOB_TRANSITION_NOT_ALLOWED from any other status (`details: {status, action}`). NOT_FOUND for an unknown job. Until KIT-API-2 lands: NOT_IMPLEMENTED.",
+        "description": "Admin dashboard, «أرسلت اللحم»: records Jazlah’s driver taking the meat to the kitchen; the job moves from `meat_preparing` to `meat_sent`. COOKING_JOB_TRANSITION_NOT_ALLOWED from any other status (`details: {status, action}`). NOT_FOUND for an unknown job.",
         "operationId": "adminMarkCookingJobMeatSent",
         "parameters": [
           {
@@ -37275,8 +37225,128 @@
               }
             }
           },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Record the meat sent to the kitchen",
+        "tags": [
+          "Admin cooking jobs"
+        ]
+      }
+    },
+    "/v1/admin/cooking-jobs/{id}/reschedule": {
+      "post": {
+        "description": "Admin dashboard, «إعادة جدولة»: moves a job from `unassigned` up to `cooking`, and its order’s delivery day, to `date` in one transaction (the day capacity and the kitchen’s day load move with it). Before the meat is sent, a kitchen must be able to take the job that day; if its own kitchen is full then, the job goes back to `unassigned`. From `meat_sent` on the meat is at the kitchen, so the job stays there even over its capacity. DAY_NOT_AVAILABLE: the day is not open for the order (cutoff, a closed day, the order’s current day). DAY_FULL: the day capacity, or every kitchen, is full. COOKING_JOB_TRANSITION_NOT_ALLOWED: the job is `ready`, `picked_up` or `cancelled` (`details: {status, action}`). NOT_FOUND for an unknown job. The order’s own reschedule route is unchanged.",
+        "operationId": "adminRescheduleCookingJob",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
+            "schema": {
+              "format": "uuid",
+              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RescheduleCookingJobDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The job as saved, as the next GET answers it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminCookingJobResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: NOT_FOUND, FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: DAY_NOT_AVAILABLE, DAY_FULL, COOKING_JOB_TRANSITION_NOT_ALLOWED, TRANSACTION_CONFLICT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
             "content": {
               "application/json": {
                 "schema": {
@@ -37301,7 +37371,7 @@
             "bearer": []
           }
         ],
-        "summary": "Record the meat sent to the kitchen",
+        "summary": "Move a cooking job and its order to another day",
         "tags": [
           "Admin cooking jobs"
         ]
@@ -37309,7 +37379,7 @@
     },
     "/v1/kitchen/jobs": {
       "get": {
-        "description": "Kitchen dashboard, the board (polled every 30 s): the kitchen’s jobs due from `from` to `to` (default today, at most 7 days) that are not cancelled, by `dueAt`, with how many are in each column. Not paged. Until KIT-API-2 lands: NOT_IMPLEMENTED.",
+        "description": "Kitchen dashboard, the board (polled every 30 s): the kitchen’s jobs due from `from` to `to` (default today, at most 7 days) that are not cancelled, by `dueAt`, with how many are in each column. Not paged.",
         "operationId": "kitchenListJobs",
         "parameters": [
           {
@@ -37406,16 +37476,6 @@
               }
             }
           },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
           "503": {
             "description": "Error. code: SERVICE_UNAVAILABLE.",
             "content": {
@@ -37440,7 +37500,7 @@
     },
     "/v1/kitchen/jobs/finished": {
       "get": {
-        "description": "Kitchen dashboard, «المنتهية»: the kitchen’s picked-up and cancelled jobs of the last 30 Riyadh days, newest first. Keyset paging: send `nextCursor` back as `cursor` until it is null; no total count. Until KIT-API-2 lands: NOT_IMPLEMENTED.",
+        "description": "Kitchen dashboard, «المنتهية»: the kitchen’s picked-up and cancelled jobs of the last 30 Riyadh days, newest first. Keyset paging: send `nextCursor` back as `cursor` until it is null; no total count.",
         "operationId": "kitchenListFinishedJobs",
         "parameters": [
           {
@@ -37538,16 +37598,6 @@
               }
             }
           },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
           "503": {
             "description": "Error. code: SERVICE_UNAVAILABLE.",
             "content": {
@@ -37572,7 +37622,7 @@
     },
     "/v1/kitchen/jobs/{id}": {
       "get": {
-        "description": "Kitchen dashboard, a job card’s detail. The kitchen comes from the token: NOT_FOUND for another kitchen’s job or an unassigned one. Until KIT-API-2 lands: NOT_IMPLEMENTED.",
+        "description": "Kitchen dashboard, a job card’s detail. The kitchen comes from the token: NOT_FOUND for another kitchen’s job or an unassigned one.",
         "operationId": "kitchenGetJob",
         "parameters": [
           {
@@ -37658,16 +37708,6 @@
               }
             }
           },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
           "503": {
             "description": "Error. code: SERVICE_UNAVAILABLE.",
             "content": {
@@ -37692,7 +37732,7 @@
     },
     "/v1/kitchen/jobs/{id}/received": {
       "post": {
-        "description": "Kitchen dashboard, «استلمت اللحم»: `meat_sent` → `received`. Repeating a step already made answers 200 with the job, unchanged. COOKING_JOB_TRANSITION_NOT_ALLOWED from another status (`details: {status, action}`). The kitchen comes from the token: NOT_FOUND for another kitchen’s job or an unassigned one. Until KIT-API-2 lands: NOT_IMPLEMENTED.",
+        "description": "Kitchen dashboard, «استلمت اللحم»: `meat_sent` → `received`. Repeating a step already made answers 200 with the job, unchanged. COOKING_JOB_TRANSITION_NOT_ALLOWED from another status (`details: {status, action}`). The kitchen comes from the token: NOT_FOUND for another kitchen’s job or an unassigned one.",
         "operationId": "kitchenMarkJobReceived",
         "parameters": [
           {
@@ -37788,16 +37828,6 @@
               }
             }
           },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
           "503": {
             "description": "Error. code: SERVICE_UNAVAILABLE.",
             "content": {
@@ -37822,7 +37852,7 @@
     },
     "/v1/kitchen/jobs/{id}/cooking": {
       "post": {
-        "description": "Kitchen dashboard, «بدء الطبخ»: `received` → `cooking`. Repeating a step already made answers 200 with the job, unchanged. COOKING_JOB_TRANSITION_NOT_ALLOWED from another status (`details: {status, action}`). The kitchen comes from the token: NOT_FOUND for another kitchen’s job or an unassigned one. Until KIT-API-2 lands: NOT_IMPLEMENTED.",
+        "description": "Kitchen dashboard, «بدء الطبخ»: `received` → `cooking`. Repeating a step already made answers 200 with the job, unchanged. COOKING_JOB_TRANSITION_NOT_ALLOWED from another status (`details: {status, action}`). The kitchen comes from the token: NOT_FOUND for another kitchen’s job or an unassigned one.",
         "operationId": "kitchenStartJobCooking",
         "parameters": [
           {
@@ -37918,16 +37948,6 @@
               }
             }
           },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
           "503": {
             "description": "Error. code: SERVICE_UNAVAILABLE.",
             "content": {
@@ -37952,7 +37972,7 @@
     },
     "/v1/kitchen/jobs/{id}/start": {
       "post": {
-        "description": "Kitchen dashboard, «استلمت اللحم — بدء الطبخ»: `meat_sent` → `cooking`, the meat received and cooking started at the same instant. Repeating a step already made answers 200 with the job, unchanged. COOKING_JOB_TRANSITION_NOT_ALLOWED from another status (`details: {status, action}`). The kitchen comes from the token: NOT_FOUND for another kitchen’s job or an unassigned one. Until KIT-API-2 lands: NOT_IMPLEMENTED.",
+        "description": "Kitchen dashboard, «استلمت اللحم — بدء الطبخ»: `meat_sent` → `cooking`, the meat received and cooking started at the same instant. Repeating a step already made answers 200 with the job, unchanged. COOKING_JOB_TRANSITION_NOT_ALLOWED from another status (`details: {status, action}`). The kitchen comes from the token: NOT_FOUND for another kitchen’s job or an unassigned one.",
         "operationId": "kitchenReceiveAndStartJob",
         "parameters": [
           {
@@ -38048,16 +38068,6 @@
               }
             }
           },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
           "503": {
             "description": "Error. code: SERVICE_UNAVAILABLE.",
             "content": {
@@ -38082,7 +38092,7 @@
     },
     "/v1/kitchen/jobs/{id}/ready": {
       "post": {
-        "description": "Kitchen dashboard, «جاهز»: `cooking` → `ready`; the order becomes ready and its shipment leaves from the kitchen. Repeating a step already made answers 200 with the job, unchanged. COOKING_JOB_TRANSITION_NOT_ALLOWED from another status (`details: {status, action}`). The kitchen comes from the token: NOT_FOUND for another kitchen’s job or an unassigned one. Until KIT-API-2 lands: NOT_IMPLEMENTED.",
+        "description": "Kitchen dashboard, «جاهز»: `cooking` → `ready`; the order becomes ready and its shipment leaves from the kitchen. Repeating a step already made answers 200 with the job, unchanged. COOKING_JOB_TRANSITION_NOT_ALLOWED from another status (`details: {status, action}`). The kitchen comes from the token: NOT_FOUND for another kitchen’s job or an unassigned one.",
         "operationId": "kitchenMarkJobReady",
         "parameters": [
           {
@@ -38178,16 +38188,6 @@
               }
             }
           },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
           "503": {
             "description": "Error. code: SERVICE_UNAVAILABLE.",
             "content": {
@@ -38212,7 +38212,7 @@
     },
     "/v1/kitchen/jobs/{id}/request-courier": {
       "post": {
-        "description": "Kitchen dashboard, «طلب المندوب»: on a `ready` job, asks operations again for a courier; no status change and no second shipment; repeat it as needed. COOKING_JOB_TRANSITION_NOT_ALLOWED from another status (`details: {status, action}`). The kitchen comes from the token: NOT_FOUND for another kitchen’s job or an unassigned one. Until KIT-API-2 lands: NOT_IMPLEMENTED.",
+        "description": "Kitchen dashboard, «طلب المندوب»: on a `ready` job, asks operations again for a courier; no status change and no second shipment; repeat it as needed. COOKING_JOB_TRANSITION_NOT_ALLOWED from another status (`details: {status, action}`). The kitchen comes from the token: NOT_FOUND for another kitchen’s job or an unassigned one.",
         "operationId": "kitchenRequestJobCourier",
         "parameters": [
           {
@@ -38300,16 +38300,6 @@
           },
           "500": {
             "description": "Error. code: INTERNAL_ERROR.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -43046,9 +43036,15 @@
           "delivery_rescheduled",
           "complaint_opened",
           "complaint_resolved",
-          "complaint_rejected"
+          "complaint_rejected",
+          "cooking_assigned",
+          "cooking_meat_sent",
+          "cooking_received",
+          "cooking_started",
+          "cooking_ready",
+          "cooking_rescheduled"
         ],
-        "description": "What happened: a status move, a card payment captured or failed, the wallet part paid or given back, a refund (its status now in the label), a courier assigned, a delivery rescheduled (to the date in the label), a complaint opened, resolved or rejected."
+        "description": "What happened: a status move, a card payment captured or failed, the wallet part paid or given back, a refund (its status now in the label), a courier assigned, a delivery rescheduled (to the date in the label), a complaint opened, resolved or rejected, a cooking job given to a kitchen, its meat sent, received by the kitchen, cooking started, ready, its day moved (to the date in the label) (KIT-API-2)."
       },
       "OrderTimelineEntryResponseDto": {
         "type": "object",
@@ -43061,7 +43057,7 @@
           },
           "kind": {
             "example": "refund_created",
-            "description": "What happened: a status move, a card payment captured or failed, the wallet part paid or given back, a refund (its status now in the label), a courier assigned, a delivery rescheduled (to the date in the label), a complaint opened, resolved or rejected.",
+            "description": "What happened: a status move, a card payment captured or failed, the wallet part paid or given back, a refund (its status now in the label), a courier assigned, a delivery rescheduled (to the date in the label), a complaint opened, resolved or rejected, a cooking job given to a kitchen, its meat sent, received by the kitchen, cooking started, ready, its day moved (to the date in the label) (KIT-API-2).",
             "allOf": [
               {
                 "$ref": "#/components/schemas/OrderTimelineKind"
@@ -43117,434 +43113,6 @@
         "required": [
           "name",
           "phone"
-        ]
-      },
-      "CookingStage": {
-        "type": "string",
-        "enum": [
-          "preparing",
-          "at_kitchen",
-          "cooking",
-          "ready",
-          "on_the_way",
-          "cancelled"
-        ],
-        "description": "The current step: يتجهّز اللحم في جزلة، في المطبخ، يُطبخ الآن، جاهز، في الطريق إليك; `cancelled` shows the order’s cancelled state instead."
-      },
-      "CookingStageEntryResponseDto": {
-        "type": "object",
-        "properties": {
-          "stage": {
-            "example": "cooking",
-            "description": "The step.",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/CookingStage"
-              }
-            ]
-          },
-          "at": {
-            "format": "date-time",
-            "type": "string",
-            "nullable": true,
-            "example": "2026-12-24T09:40:00.000Z",
-            "description": "When it was reached (UTC); null until then."
-          }
-        },
-        "required": [
-          "stage",
-          "at"
-        ]
-      },
-      "CookingJobStatus": {
-        "type": "string",
-        "enum": [
-          "unassigned",
-          "assigned",
-          "meat_preparing",
-          "meat_sent",
-          "received",
-          "cooking",
-          "ready",
-          "picked_up",
-          "cancelled"
-        ],
-        "description": "Where the job is (§3). Labels: بانتظار الإسناد، مُسند للمطبخ، اللحم قيد التجهيز، اللحم في الطريق للمطبخ، استلم المطبخ اللحم، قيد الطبخ، جاهز · طلب المندوب، تم الاستلام، ملغاة."
-      },
-      "CookingNamedRefResponseDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "description": "The dish, kitchen or zone (UUID).",
-            "example": "6d1f7c8d-0000-4000-8000-000000000001"
-          },
-          "name": {
-            "description": "Its name in Arabic and English.",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/LocalizedTextResponseDto"
-              }
-            ]
-          }
-        },
-        "required": [
-          "id",
-          "name"
-        ]
-      },
-      "CookingJobItemResponseDto": {
-        "type": "object",
-        "properties": {
-          "dish": {
-            "description": "The dish to cook, its name as ordered.",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/CookingNamedRefResponseDto"
-              }
-            ]
-          },
-          "quantity": {
-            "type": "integer",
-            "example": 4,
-            "description": "How many of the dish."
-          },
-          "servings": {
-            "type": "integer",
-            "example": 16,
-            "description": "How many people it serves: the dish’s servings × quantity."
-          },
-          "notes": {
-            "type": "string",
-            "nullable": true,
-            "example": null,
-            "description": "The customer’s note on the line; null for none."
-          }
-        },
-        "required": [
-          "dish",
-          "quantity",
-          "servings",
-          "notes"
-        ]
-      },
-      "CookingAssignedBy": {
-        "type": "string",
-        "enum": [
-          "auto",
-          "admin"
-        ],
-        "description": "Who gave it its kitchen: `auto` (on confirmation) or `admin`; null while unassigned."
-      },
-      "CookingCourierResponseDto": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "example": "فهد",
-            "description": "The driver’s name."
-          },
-          "phone": {
-            "type": "string",
-            "example": "+966500000000",
-            "description": "The driver’s Saudi mobile, E.164."
-          }
-        },
-        "required": [
-          "name",
-          "phone"
-        ]
-      },
-      "CookingJobTimestampsResponseDto": {
-        "type": "object",
-        "properties": {
-          "assignedAt": {
-            "format": "date-time",
-            "type": "string",
-            "nullable": true,
-            "example": "2026-12-24T06:00:00.000Z",
-            "description": "When a kitchen was (last) given the job (UTC); null until then."
-          },
-          "meatPreparingAt": {
-            "format": "date-time",
-            "type": "string",
-            "nullable": true,
-            "example": "2026-12-24T06:00:00.000Z",
-            "description": "When the order moved to preparing (Jazlah prepares the meat) (UTC); null until then."
-          },
-          "meatSentAt": {
-            "format": "date-time",
-            "type": "string",
-            "nullable": true,
-            "example": null,
-            "description": "When Jazlah sent the meat to the kitchen (UTC); null until then."
-          },
-          "meatReceivedAt": {
-            "format": "date-time",
-            "type": "string",
-            "nullable": true,
-            "example": null,
-            "description": "When the kitchen received the meat (UTC); null until then."
-          },
-          "cookingAt": {
-            "format": "date-time",
-            "type": "string",
-            "nullable": true,
-            "example": null,
-            "description": "When the kitchen started cooking (UTC); null until then."
-          },
-          "readyAt": {
-            "format": "date-time",
-            "type": "string",
-            "nullable": true,
-            "example": null,
-            "description": "When the kitchen marked it ready (UTC); null until then."
-          },
-          "pickedUpAt": {
-            "format": "date-time",
-            "type": "string",
-            "nullable": true,
-            "example": null,
-            "description": "When the courier picked it up (UTC); null until then."
-          },
-          "deliveredAt": {
-            "format": "date-time",
-            "type": "string",
-            "nullable": true,
-            "example": null,
-            "description": "When the order was delivered (UTC); null until then."
-          },
-          "cancelledAt": {
-            "format": "date-time",
-            "type": "string",
-            "nullable": true,
-            "example": null,
-            "description": "When the job was cancelled with its order (UTC); null until then."
-          }
-        },
-        "required": [
-          "assignedAt",
-          "meatPreparingAt",
-          "meatSentAt",
-          "meatReceivedAt",
-          "cookingAt",
-          "readyAt",
-          "pickedUpAt",
-          "deliveredAt",
-          "cancelledAt"
-        ]
-      },
-      "AdminCookingJobResponseDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "example": "3c4d5e6f-0000-4000-8000-000000000001",
-            "description": "The cooking job (UUID)."
-          },
-          "orderId": {
-            "type": "string",
-            "format": "uuid",
-            "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
-            "description": "Its order (UUID); one job per order."
-          },
-          "orderNumber": {
-            "type": "string",
-            "example": "JZ-261224-0042",
-            "description": "The order number (`JZ-yymmdd-nnnn`), the one number on admin and kitchen screens."
-          },
-          "status": {
-            "example": "meat_preparing",
-            "description": "Where the job is (§3). Labels: بانتظار الإسناد، مُسند للمطبخ، اللحم قيد التجهيز، اللحم في الطريق للمطبخ، استلم المطبخ اللحم، قيد الطبخ، جاهز · طلب المندوب، تم الاستلام، ملغاة.",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/CookingJobStatus"
-              }
-            ]
-          },
-          "items": {
-            "description": "The cooked lines, in the order’s line order.",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/CookingJobItemResponseDto"
-            }
-          },
-          "quantity": {
-            "type": "integer",
-            "example": 4,
-            "description": "The sum of the item quantities: what the job takes of a kitchen’s daily capacity."
-          },
-          "servings": {
-            "type": "integer",
-            "example": 16,
-            "description": "The sum of the item servings."
-          },
-          "kitchen": {
-            "nullable": true,
-            "description": "The kitchen that cooks it; null while unassigned.",
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/CookingNamedRefResponseDto"
-              }
-            ]
-          },
-          "zone": {
-            "nullable": true,
-            "description": "The coverage zone of the delivery address; null when it is outside every zone.",
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/CookingNamedRefResponseDto"
-              }
-            ]
-          },
-          "dueAt": {
-            "format": "date-time",
-            "type": "string",
-            "example": "2026-12-24T13:00:00.000Z",
-            "description": "When it is due (UTC): the order’s fulfilment day at its window start, Riyadh time."
-          },
-          "assignBy": {
-            "format": "date-time",
-            "type": "string",
-            "example": "2026-12-24T06:00:00.000Z",
-            "description": "Assign a kitchen before this (UTC): `dueAt` less the operations setting `cookingAssignLeadMinutes`."
-          },
-          "assignedBy": {
-            "nullable": true,
-            "example": "auto",
-            "description": "Who gave it its kitchen: `auto` (on confirmation) or `admin`; null while unassigned.",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/CookingAssignedBy"
-              }
-            ]
-          },
-          "customerNotes": {
-            "type": "string",
-            "nullable": true,
-            "example": "بدون بهارات حارة",
-            "description": "The customer’s note on the order; null for none."
-          },
-          "occasionTypeName": {
-            "nullable": true,
-            "description": "The occasion type of an occasion order (عقيقة…); null for other orders.",
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/LocalizedTextResponseDto"
-              }
-            ]
-          },
-          "vendorName": {
-            "description": "The store that sold the order (Jazlah).",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/LocalizedTextResponseDto"
-              }
-            ]
-          },
-          "meatCourier": {
-            "nullable": true,
-            "description": "Jazlah’s driver who took the meat to the kitchen (meat-sent); null before.",
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/CookingCourierResponseDto"
-              }
-            ]
-          },
-          "timestamps": {
-            "description": "When each step happened.",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/CookingJobTimestampsResponseDto"
-              }
-            ]
-          },
-          "lateMinutes": {
-            "type": "integer",
-            "nullable": true,
-            "example": null,
-            "description": "How late the kitchen was: whole minutes from `dueAt` to `readyAt`, at least 0 (0: «في الموعد»); null until ready, and on cancelled jobs."
-          }
-        },
-        "required": [
-          "id",
-          "orderId",
-          "orderNumber",
-          "status",
-          "items",
-          "quantity",
-          "servings",
-          "kitchen",
-          "zone",
-          "dueAt",
-          "assignBy",
-          "assignedBy",
-          "customerNotes",
-          "occasionTypeName",
-          "vendorName",
-          "meatCourier",
-          "timestamps",
-          "lateMinutes"
-        ]
-      },
-      "OrderCookingJobResponseDto": {
-        "type": "object",
-        "properties": {
-          "stage": {
-            "example": "cooking",
-            "description": "The current step: يتجهّز اللحم في جزلة، في المطبخ، يُطبخ الآن، جاهز، في الطريق إليك; `cancelled` shows the order’s cancelled state instead.",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/CookingStage"
-              }
-            ]
-          },
-          "kitchenName": {
-            "nullable": true,
-            "description": "The kitchen cooking it; null while unassigned. All the customer learns of the kitchen.",
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/LocalizedTextResponseDto"
-              }
-            ]
-          },
-          "dueAt": {
-            "format": "date-time",
-            "type": "string",
-            "example": "2026-12-24T13:00:00.000Z",
-            "description": "When it is due (UTC)."
-          },
-          "stages": {
-            "description": "The five steps in order (`preparing`, `at_kitchen`, `cooking`, `ready`, `on_the_way`), each with when it was reached.",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/CookingStageEntryResponseDto"
-            }
-          },
-          "job": {
-            "nullable": true,
-            "description": "Admin and store responses: the whole job, as GET /v1/admin/cooking-jobs/{id} answers it; always null in the customer app.",
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/AdminCookingJobResponseDto"
-              }
-            ]
-          }
-        },
-        "required": [
-          "stage",
-          "kitchenName",
-          "dueAt",
-          "stages",
-          "job"
         ]
       },
       "OrderResponseDto": {
@@ -43810,14 +43378,14 @@
             ]
           },
           "cookingJob": {
-            "nullable": true,
-            "description": "The cooking job of a cooking order (KIT-API-2): the customer’s steps, and the whole job in `job` for admins and the store; null without a job or while `features.kitchens` is off. Always sent by the API; optional in the schema only so clients built before it still compile.",
             "type": "object",
             "allOf": [
               {
                 "$ref": "#/components/schemas/OrderCookingJobResponseDto"
               }
-            ]
+            ],
+            "nullable": true,
+            "description": "The cooking job of a cooking order (KIT-API-2): the customer’s steps, and the whole job in `job` for admins and the store; null without a job or while `features.kitchens` is off. Always sent by the API; optional in the schema only so clients built before it still compile."
           }
         },
         "required": [
@@ -58696,6 +58264,434 @@
           "isActive"
         ]
       },
+      "CookingStage": {
+        "type": "string",
+        "enum": [
+          "preparing",
+          "at_kitchen",
+          "cooking",
+          "ready",
+          "on_the_way",
+          "cancelled"
+        ],
+        "description": "The current step: يتجهّز اللحم في جزلة، في المطبخ، يُطبخ الآن، جاهز، في الطريق إليك; `cancelled` shows the order’s cancelled state instead."
+      },
+      "CookingStageEntryResponseDto": {
+        "type": "object",
+        "properties": {
+          "stage": {
+            "example": "cooking",
+            "description": "The step.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CookingStage"
+              }
+            ]
+          },
+          "at": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "example": "2026-12-24T09:40:00.000Z",
+            "description": "When it was reached (UTC); null until then."
+          }
+        },
+        "required": [
+          "stage",
+          "at"
+        ]
+      },
+      "CookingJobStatus": {
+        "type": "string",
+        "enum": [
+          "unassigned",
+          "assigned",
+          "meat_preparing",
+          "meat_sent",
+          "received",
+          "cooking",
+          "ready",
+          "picked_up",
+          "cancelled"
+        ],
+        "description": "Where the job is (§3). Labels: بانتظار الإسناد، مُسند للمطبخ، اللحم قيد التجهيز، اللحم في الطريق للمطبخ، استلم المطبخ اللحم، قيد الطبخ، جاهز · طلب المندوب، تم الاستلام، ملغاة."
+      },
+      "CookingNamedRefResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The dish, kitchen or zone (UUID).",
+            "example": "6d1f7c8d-0000-4000-8000-000000000001"
+          },
+          "name": {
+            "description": "Its name in Arabic and English.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedTextResponseDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "CookingJobItemResponseDto": {
+        "type": "object",
+        "properties": {
+          "dish": {
+            "description": "The dish to cook, its name as ordered.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CookingNamedRefResponseDto"
+              }
+            ]
+          },
+          "quantity": {
+            "type": "integer",
+            "example": 4,
+            "description": "How many of the dish."
+          },
+          "servings": {
+            "type": "integer",
+            "example": 16,
+            "description": "How many people it serves: the dish’s servings × quantity."
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true,
+            "example": null,
+            "description": "The customer’s note on the line; null for none."
+          }
+        },
+        "required": [
+          "dish",
+          "quantity",
+          "servings",
+          "notes"
+        ]
+      },
+      "CookingAssignedBy": {
+        "type": "string",
+        "enum": [
+          "auto",
+          "admin"
+        ],
+        "description": "Who gave it its kitchen: `auto` (on confirmation) or `admin`; null while unassigned."
+      },
+      "CookingCourierResponseDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "فهد",
+            "description": "The driver’s name."
+          },
+          "phone": {
+            "type": "string",
+            "example": "+966500000000",
+            "description": "The driver’s Saudi mobile, E.164."
+          }
+        },
+        "required": [
+          "name",
+          "phone"
+        ]
+      },
+      "CookingJobTimestampsResponseDto": {
+        "type": "object",
+        "properties": {
+          "assignedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "example": "2026-12-24T06:00:00.000Z",
+            "description": "When a kitchen was (last) given the job (UTC); null until then."
+          },
+          "meatPreparingAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "example": "2026-12-24T06:00:00.000Z",
+            "description": "When the order moved to preparing (Jazlah prepares the meat) (UTC); null until then."
+          },
+          "meatSentAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "example": null,
+            "description": "When Jazlah sent the meat to the kitchen (UTC); null until then."
+          },
+          "meatReceivedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "example": null,
+            "description": "When the kitchen received the meat (UTC); null until then."
+          },
+          "cookingAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "example": null,
+            "description": "When the kitchen started cooking (UTC); null until then."
+          },
+          "readyAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "example": null,
+            "description": "When the kitchen marked it ready (UTC); null until then."
+          },
+          "pickedUpAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "example": null,
+            "description": "When the courier picked it up (UTC); null until then."
+          },
+          "deliveredAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "example": null,
+            "description": "When the order was delivered (UTC); null until then."
+          },
+          "cancelledAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "example": null,
+            "description": "When the job was cancelled with its order (UTC); null until then."
+          }
+        },
+        "required": [
+          "assignedAt",
+          "meatPreparingAt",
+          "meatSentAt",
+          "meatReceivedAt",
+          "cookingAt",
+          "readyAt",
+          "pickedUpAt",
+          "deliveredAt",
+          "cancelledAt"
+        ]
+      },
+      "AdminCookingJobResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "3c4d5e6f-0000-4000-8000-000000000001",
+            "description": "The cooking job (UUID)."
+          },
+          "orderId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+            "description": "Its order (UUID); one job per order."
+          },
+          "orderNumber": {
+            "type": "string",
+            "example": "JZ-261224-0042",
+            "description": "The order number (`JZ-yymmdd-nnnn`), the one number on admin and kitchen screens."
+          },
+          "status": {
+            "example": "meat_preparing",
+            "description": "Where the job is (§3). Labels: بانتظار الإسناد، مُسند للمطبخ، اللحم قيد التجهيز، اللحم في الطريق للمطبخ، استلم المطبخ اللحم، قيد الطبخ، جاهز · طلب المندوب، تم الاستلام، ملغاة.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CookingJobStatus"
+              }
+            ]
+          },
+          "items": {
+            "description": "The cooked lines, in the order’s line order.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CookingJobItemResponseDto"
+            }
+          },
+          "quantity": {
+            "type": "integer",
+            "example": 4,
+            "description": "The sum of the item quantities: what the job takes of a kitchen’s daily capacity."
+          },
+          "servings": {
+            "type": "integer",
+            "example": 16,
+            "description": "The sum of the item servings."
+          },
+          "kitchen": {
+            "nullable": true,
+            "description": "The kitchen that cooks it; null while unassigned.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CookingNamedRefResponseDto"
+              }
+            ]
+          },
+          "zone": {
+            "nullable": true,
+            "description": "The coverage zone of the delivery address; null when it is outside every zone.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CookingNamedRefResponseDto"
+              }
+            ]
+          },
+          "dueAt": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2026-12-24T13:00:00.000Z",
+            "description": "When it is due (UTC): the order’s fulfilment day at its window start, Riyadh time."
+          },
+          "assignBy": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2026-12-24T06:00:00.000Z",
+            "description": "Assign a kitchen before this (UTC): `dueAt` less the operations setting `cookingAssignLeadMinutes`."
+          },
+          "assignedBy": {
+            "nullable": true,
+            "example": "auto",
+            "description": "Who gave it its kitchen: `auto` (on confirmation) or `admin`; null while unassigned.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CookingAssignedBy"
+              }
+            ]
+          },
+          "customerNotes": {
+            "type": "string",
+            "nullable": true,
+            "example": "بدون بهارات حارة",
+            "description": "The customer’s note on the order; null for none."
+          },
+          "occasionTypeName": {
+            "nullable": true,
+            "description": "The occasion type of an occasion order (عقيقة…); null for other orders.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedTextResponseDto"
+              }
+            ]
+          },
+          "vendorName": {
+            "description": "The store that sold the order (Jazlah).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedTextResponseDto"
+              }
+            ]
+          },
+          "meatCourier": {
+            "nullable": true,
+            "description": "Jazlah’s driver who took the meat to the kitchen (meat-sent); null before.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CookingCourierResponseDto"
+              }
+            ]
+          },
+          "timestamps": {
+            "description": "When each step happened.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CookingJobTimestampsResponseDto"
+              }
+            ]
+          },
+          "lateMinutes": {
+            "type": "integer",
+            "nullable": true,
+            "example": null,
+            "description": "How late the kitchen was: whole minutes from `dueAt` to `readyAt`, at least 0 (0: «في الموعد»); null until ready, and on cancelled jobs."
+          }
+        },
+        "required": [
+          "id",
+          "orderId",
+          "orderNumber",
+          "status",
+          "items",
+          "quantity",
+          "servings",
+          "kitchen",
+          "zone",
+          "dueAt",
+          "assignBy",
+          "assignedBy",
+          "customerNotes",
+          "occasionTypeName",
+          "vendorName",
+          "meatCourier",
+          "timestamps",
+          "lateMinutes"
+        ]
+      },
+      "OrderCookingJobResponseDto": {
+        "type": "object",
+        "properties": {
+          "stage": {
+            "example": "cooking",
+            "description": "The current step: يتجهّز اللحم في جزلة، في المطبخ، يُطبخ الآن، جاهز، في الطريق إليك; `cancelled` shows the order’s cancelled state instead.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CookingStage"
+              }
+            ]
+          },
+          "kitchenName": {
+            "nullable": true,
+            "description": "The kitchen cooking it; null while unassigned. All the customer learns of the kitchen.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedTextResponseDto"
+              }
+            ]
+          },
+          "dueAt": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2026-12-24T13:00:00.000Z",
+            "description": "When it is due (UTC)."
+          },
+          "stages": {
+            "description": "The five steps in order (`preparing`, `at_kitchen`, `cooking`, `ready`, `on_the_way`), each with when it was reached.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CookingStageEntryResponseDto"
+            }
+          },
+          "job": {
+            "nullable": true,
+            "description": "Admin and store responses: the whole job, as GET /v1/admin/cooking-jobs/{id} answers it; always null in the customer app.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AdminCookingJobResponseDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "stage",
+          "kitchenName",
+          "dueAt",
+          "stages",
+          "job"
+        ]
+      },
       "AdminCookingJobPageResponseDto": {
         "type": "object",
         "properties": {
@@ -58942,6 +58938,20 @@
         "required": [
           "courierName",
           "courierPhone"
+        ]
+      },
+      "RescheduleCookingJobDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-12-26",
+            "description": "The new Riyadh fulfilment day, `yyyy-MM-dd`: open for the order’s cooked delivery (cutoff, closed days, the day capacity) and, before the meat is sent, with a kitchen that can take the job."
+          }
+        },
+        "required": [
+          "date"
         ]
       },
       "KitchenBoardColumn": {

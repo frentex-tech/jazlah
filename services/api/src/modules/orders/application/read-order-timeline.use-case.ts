@@ -9,6 +9,10 @@ import {
   type OrderActorNames,
 } from '../domain/ports/order-actor-names.port';
 import {
+  ORDER_COOKING_EVENTS,
+  type OrderCookingEvents,
+} from '../domain/ports/order-cooking-events.port';
+import {
   ORDER_COMPLAINT_EVENTS,
   type OrderComplaintEvents,
 } from '../domain/ports/order-complaint-events.port';
@@ -25,8 +29,8 @@ import {
  * The admin order detail's timeline (ADM-DSH-2), oldest first: its status moves, its
  * payments captured or failed (and a late capture's automatic refund), its wallet part
  * taken and given back, its refunds (with the admin who made one), its deliveries
- * (courier assigned, rescheduled to a date) and its complaints (opened, resolved,
- * rejected). Staff are named through
+ * (courier assigned, rescheduled to a date), its complaints (opened, resolved,
+ * rejected) and its cooking job (a kitchen assigned, the meat sent, the kitchen's steps). Staff are named through
  * `ORDER_ACTOR_NAMES`; the customer and the store by the order's own names. A module not
  * bound (a test app without it) adds nothing.
  */
@@ -47,18 +51,23 @@ export class ReadOrderTimelineUseCase {
     @Optional()
     @Inject(ORDER_WALLET_EVENTS)
     private readonly wallet?: OrderWalletEvents,
+    @Optional()
+    @Inject(ORDER_COOKING_EVENTS)
+    private readonly cooking?: OrderCookingEvents,
   ) {}
 
   async execute(
     order: Order,
     refunds: readonly OrderRefund[],
   ): Promise<OrderTimelineEntry[]> {
-    const [payments, wallet, deliveries, complaints] = await Promise.all([
-      this.payments.orderEvents(order.id),
-      this.wallet?.walletEventsOf(order.id) ?? [],
-      this.deliveries?.deliveryEventsOf(order.id) ?? [],
-      this.complaints?.complaintEventsOf(order.id) ?? [],
-    ]);
+    const [payments, wallet, deliveries, complaints, cooking] =
+      await Promise.all([
+        this.payments.orderEvents(order.id),
+        this.wallet?.walletEventsOf(order.id) ?? [],
+        this.deliveries?.deliveryEventsOf(order.id) ?? [],
+        this.complaints?.complaintEventsOf(order.id) ?? [],
+        this.cooking?.cookingEventsOf(order.id) ?? [],
+      ]);
     const statusNames = new Map<string, string | null>();
     const events: OrderTimelineEvent[] = [
       ...order.history.map((entry) => {
@@ -115,6 +124,7 @@ export class ReadOrderTimelineUseCase {
       ...wallet,
       ...deliveries,
       ...complaints,
+      ...cooking,
     ];
     const ids = events.flatMap(({ actorId }) =>
       actorId === null ? [] : [actorId],

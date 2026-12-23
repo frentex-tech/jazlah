@@ -7,6 +7,7 @@ import { placeTestOrder } from '../domain/fakes/place-test-order.fake';
 import type { Order } from '../domain/order.type';
 import { ORDER_STATUSES } from '../domain/order-statuses.constants';
 import { RescheduleOrderUseCase } from './reschedule-order.use-case';
+import { MoveOrderDayUseCase } from './move-order-day.use-case';
 
 const OLD_DAY = '2026-12-08';
 const WINDOW = { start: '10:00', end: '14:00' };
@@ -48,7 +49,9 @@ async function build() {
     locks,
     capacity,
     scheduling,
-    useCase: new RescheduleOrderUseCase(orders, capacity, scheduling),
+    useCase: new RescheduleOrderUseCase(
+      new MoveOrderDayUseCase(orders, capacity, scheduling),
+    ),
   };
 }
 
