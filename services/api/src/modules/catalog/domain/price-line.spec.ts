@@ -32,6 +32,14 @@ const PRODUCT: PriceableProduct = {
   ],
   packagings: [{ packaging: 'vacuum', extraPrice: Money.of(500) }],
   exclusions: [{ id: 'fat', name: { ar: 'بدون شحم', en: 'No fat' } }],
+  cookOptions: [
+    {
+      dishId: 'kabsa',
+      name: { ar: 'كبسة', en: 'Kabsa' },
+      servesPeople: 6,
+      extraPrice: Money.of(6_000),
+    },
+  ],
   incompatiblePairs: [],
 };
 
@@ -40,10 +48,46 @@ const SELECTION: LineSelection = {
   cuttingStyleId: 'cubes',
   packaging: 'vacuum',
   exclusionItemIds: ['fat'],
+  cookDishId: null,
   quantity: 3,
 };
 
 describe('priceLine', () => {
+  it('adds the cook extra per unit, after the other options (KIT-API-1)', () => {
+    const line = priceLine(PRODUCT, { ...SELECTION, cookDishId: 'kabsa' });
+
+    expect(line.unitPrice.halalas).toBe(11_650);
+    expect(line.lineTotal.halalas).toBe(34_950);
+    expect(line.breakdown.at(-1)).toEqual({
+      kind: 'cook',
+      optionId: 'kabsa',
+      amount: Money.of(6_000),
+    });
+    expect(line.errors).toEqual([]);
+  });
+
+  it('refuses a dish the product is not cooked as: OPTION_NOT_IN_PRODUCT once, zeroed', () => {
+    const line = priceLine(PRODUCT, {
+      ...SELECTION,
+      cuttingStyleId: 'slices',
+      cookDishId: 'mandi',
+    });
+
+    expect(line.errors).toEqual(['OPTION_NOT_IN_PRODUCT']);
+    expect(line.lineTotal.halalas).toBe(0);
+    expect(line.breakdown).toEqual([]);
+  });
+
+  it('puts SIZE_UNAVAILABLE before an unknown dish', () => {
+    const line = priceLine(PRODUCT, {
+      ...SELECTION,
+      sizeId: 'large',
+      cookDishId: 'mandi',
+    });
+
+    expect(line.errors).toEqual(['SIZE_UNAVAILABLE', 'OPTION_NOT_IN_PRODUCT']);
+  });
+
   it('adds the size, cutting and packaging, then multiplies by the quantity', () => {
     const line = priceLine(PRODUCT, SELECTION);
 

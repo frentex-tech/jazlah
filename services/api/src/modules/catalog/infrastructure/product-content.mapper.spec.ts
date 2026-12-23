@@ -26,6 +26,8 @@ const CONTENT: ProductContent = {
     { packaging: 'none', extraPrice: Money.zero() },
   ],
   exclusionItemIds: ['e1'],
+  orderType: 'cooked',
+  dishId: 'd1',
 };
 
 describe('product content mapper', () => {
@@ -49,6 +51,17 @@ describe('product content mapper', () => {
     expect(read.packagings.map((option) => option.extraPrice.halalas)).toEqual([
       250, 0,
     ]);
+  });
+
+  it('reads a request stored before KIT-API-1 as a ready-meat product without a dish', () => {
+    const stored: Partial<ReturnType<typeof toStoredProductContent>> =
+      toStoredProductContent(CONTENT);
+    delete stored.orderType;
+    delete stored.dishId;
+    const read = toProductContent(stored);
+
+    expect(read.orderType).toBe('ready_meat');
+    expect(read.dishId).toBeNull();
   });
 
   it('reads a request stored before packagings had prices as price 0', () => {

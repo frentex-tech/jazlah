@@ -1,6 +1,7 @@
 import type { LocalizedText } from '@common/i18n/localized-text.type';
 import type { OptionalLocalizedText } from '@common/i18n/optional-localized-text.type';
 import type { ProductCuttingInput } from './product-cutting-input.type';
+import type { ProductOrderType } from './product-order-type.type';
 import type { ProductPackagingOption } from './product-packaging-option.type';
 import type { ProductSizeInput } from './product-size-input.type';
 
@@ -20,4 +21,8 @@ export type ProductContent = Readonly<{
   cuttings: readonly ProductCuttingInput[];
   packagings: readonly ProductPackagingOption[];
   exclusionItemIds: readonly string[];
+  /** The kind of order it makes (KIT-API-1); `cooked` only on JAZLA's products (Product.assertOrderType). */
+  orderType: ProductOrderType;
+  /** The dish a `cooked` product is; null for every other type. */
+  dishId: string | null;
 }>;

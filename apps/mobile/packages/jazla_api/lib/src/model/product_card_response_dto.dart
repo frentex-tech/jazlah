@@ -4,6 +4,7 @@
 
 // ignore_for_file: unused_element
 import 'package:jazla_api/src/model/localized_text_response_dto.dart';
+import 'package:jazla_api/src/model/product_dish_response_dto.dart';
 import 'package:jazla_api/src/model/product_vendor_response_dto.dart';
 import 'package:json_annotation/json_annotation.dart';
 
@@ -45,6 +46,18 @@ class ProductCardResponseDto {
      this.ratingCount,
 
      this.pointsToEarn,
+
+     this.orderType,
+
+     this.dishId,
+
+     this.dish,
+
+     this.servesPeople,
+
+     this.cookReadyDate,
+
+     this.readyInMinutes,
   });
 
       /// The product id (UUID).
@@ -217,6 +230,85 @@ class ProductCardResponseDto {
 
 
 
+      /// The kind of order it makes (KIT-API-1): `ready_meat`, `cooked` (a cooked dish of JAZLA, delivered only) or `adha`. Always sent by the API; optional in the schema only so clients built before it still compile.
+  @JsonKey(
+    
+    name: r'orderType',
+    required: false,
+    includeIfNull: false,
+  unknownEnumValue: ProductCardResponseDtoOrderTypeEnum.unknownDefaultOpenApi,
+  )
+
+
+  final ProductCardResponseDtoOrderTypeEnum? orderType;
+
+
+
+      /// The dish a `cooked` product is (the id of `dish`, as product writes take it); null for every other type. Always sent by the API; optional in the schema only so clients built before it still compile.
+  @JsonKey(
+    
+    name: r'dishId',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final String? dishId;
+
+
+
+      /// The dish a `cooked` product is; null for every other type. Always sent by the API; optional in the schema only so clients built before it still compile.
+  @JsonKey(
+    
+    name: r'dish',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final ProductDishResponseDto? dish;
+
+
+
+      /// How many people one unit serves: a `cooked` product only (its dish); null otherwise. Always sent by the API; optional in the schema only so clients built before it still compile.
+  @JsonKey(
+    
+    name: r'servesPeople',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final int? servesPeople;
+
+
+
+      /// The earliest Riyadh day (`yyyy-MM-dd`) it can arrive cooked if ordered now (`cutoffs.cooked`): set on `cooked` products and on products with a cook option; null otherwise, while `features.kitchens` is off, when no day is open, and in the admin and vendor lists. Always sent by the API; optional in the schema only so clients built before it still compile.
+  @JsonKey(
+    
+    name: r'cookReadyDate',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final DateTime? cookReadyDate;
+
+
+
+      /// Minutes from now until the delivery window opens on `cookReadyDate` (Riyadh): the soonest the cooked food can reach the customer; null exactly when `cookReadyDate` is. Answers may be cached up to 30 seconds. Always sent by the API; optional in the schema only so clients built before it still compile.
+  @JsonKey(
+    
+    name: r'readyInMinutes',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final int? readyInMinutes;
+
+
+
 
 
     @override
@@ -233,7 +325,13 @@ class ProductCardResponseDto {
       other.createdAt == createdAt &&
       other.ratingAvg == ratingAvg &&
       other.ratingCount == ratingCount &&
-      other.pointsToEarn == pointsToEarn;
+      other.pointsToEarn == pointsToEarn &&
+      other.orderType == orderType &&
+      other.dishId == dishId &&
+      other.dish == dish &&
+      other.servesPeople == servesPeople &&
+      other.cookReadyDate == cookReadyDate &&
+      other.readyInMinutes == readyInMinutes;
 
     @override
     int get hashCode =>
@@ -249,7 +347,13 @@ class ProductCardResponseDto {
         createdAt.hashCode +
         (ratingAvg == null ? 0 : ratingAvg.hashCode) +
         (ratingCount == null ? 0 : ratingCount.hashCode) +
-        (pointsToEarn == null ? 0 : pointsToEarn.hashCode);
+        (pointsToEarn == null ? 0 : pointsToEarn.hashCode) +
+        orderType.hashCode +
+        (dishId == null ? 0 : dishId.hashCode) +
+        (dish == null ? 0 : dish.hashCode) +
+        (servesPeople == null ? 0 : servesPeople.hashCode) +
+        (cookReadyDate == null ? 0 : cookReadyDate.hashCode) +
+        (readyInMinutes == null ? 0 : readyInMinutes.hashCode);
 
   factory ProductCardResponseDto.fromJson(Map<String, dynamic> json) => _$ProductCardResponseDtoFromJson(json);
 
@@ -281,6 +385,30 @@ rejected(r'rejected'),
 unknownDefaultOpenApi(r'unknown_default_open_api');
 
 const ProductCardResponseDtoStatusEnum(this.value);
+
+final String value;
+
+@override
+String toString() => value;
+}
+
+
+/// The kind of order it makes (KIT-API-1): `ready_meat`, `cooked` (a cooked dish of JAZLA, delivered only) or `adha`. Always sent by the API; optional in the schema only so clients built before it still compile.
+enum ProductCardResponseDtoOrderTypeEnum {
+    /// The kind of order it makes (KIT-API-1): `ready_meat`, `cooked` (a cooked dish of JAZLA, delivered only) or `adha`. Always sent by the API; optional in the schema only so clients built before it still compile.
+@JsonValue(r'ready_meat')
+readyMeat(r'ready_meat'),
+    /// The kind of order it makes (KIT-API-1): `ready_meat`, `cooked` (a cooked dish of JAZLA, delivered only) or `adha`. Always sent by the API; optional in the schema only so clients built before it still compile.
+@JsonValue(r'cooked')
+cooked(r'cooked'),
+    /// The kind of order it makes (KIT-API-1): `ready_meat`, `cooked` (a cooked dish of JAZLA, delivered only) or `adha`. Always sent by the API; optional in the schema only so clients built before it still compile.
+@JsonValue(r'adha')
+adha(r'adha'),
+    /// The kind of order it makes (KIT-API-1): `ready_meat`, `cooked` (a cooked dish of JAZLA, delivered only) or `adha`. Always sent by the API; optional in the schema only so clients built before it still compile.
+@JsonValue(r'unknown_default_open_api')
+unknownDefaultOpenApi(r'unknown_default_open_api');
+
+const ProductCardResponseDtoOrderTypeEnum(this.value);
 
 final String value;
 

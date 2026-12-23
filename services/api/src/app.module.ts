@@ -42,6 +42,7 @@ import { CmsModule } from '@modules/cms';
 import { AdhaModule } from '@modules/adha';
 import { RatingsModule } from '@modules/ratings';
 import { StaffModule } from '@modules/staff';
+import { KitchensModule } from '@modules/kitchens';
 
 @Module({
   imports: [
@@ -86,6 +87,7 @@ import { StaffModule } from '@modules/staff';
     CmsModule,
     RatingsModule,
     StaffModule,
+    KitchensModule,
     AdhaModule,
   ],
   providers: [

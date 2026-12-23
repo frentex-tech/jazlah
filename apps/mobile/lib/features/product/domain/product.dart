@@ -4,6 +4,7 @@
 library;
 
 import 'package:jazlah/features/catalog/domain/catalog.dart';
+import 'package:jazlah/features/cooking/domain/cooking.dart';
 
 /// How the product can be received.
 enum Fulfilment { delivery, pickup, both }
@@ -57,6 +58,11 @@ class ProductDetail {
     this.defaultSizeId,
     this.incompatible = const {},
     this.pointsToEarn,
+    this.cookOptions = const [],
+    this.cookAvailability,
+    this.dish,
+    this.servesPeople,
+    this.readyInMinutes,
   });
 
   final String id;
@@ -94,13 +100,33 @@ class ProductDetail {
   /// counts points itself. Null while `loyalty` is off.
   final int? pointsToEarn;
 
+  /// «اطبخها لي» dishes (KIT, a Jazlah carcass only); empty while `kitchens` is off.
+  final List<CookOption> cookOptions;
+
+  /// Set on a cooked dish or a product with cook options; null otherwise.
+  final CookAvailability? cookAvailability;
+
+  /// The dish of a cooked product (`orderType = cooked`), with [servesPeople] for its size line.
+  final Dish? dish;
+  final int? servesPeople;
+
+  /// Minutes from now until the earliest delivery of the cooked dish, as the API computes it.
+  final int? readyInMinutes;
+
   bool compatible(String? cutId, String? packagingId) =>
       cutId == null || packagingId == null || !(incompatible[packagingId]?.contains(cutId) ?? false);
 }
 
 /// What the customer picked on the page. Immutable; the page swaps it on every change.
 class ProductSelection {
-  const ProductSelection({this.sizeId, this.cutId, this.packagingId, this.exclusionIds = const {}, this.quantity = 1});
+  const ProductSelection({
+    this.sizeId,
+    this.cutId,
+    this.packagingId,
+    this.exclusionIds = const {},
+    this.quantity = 1,
+    this.cookDishId,
+  });
 
   /// The default size if it can be bought, else the first one that can; nothing else is pre-picked.
   factory ProductSelection.initial(ProductDetail p) {
@@ -115,6 +141,9 @@ class ProductSelection {
   final Set<String> exclusionIds;
   final int quantity;
 
+  /// The «اطبخها لي» dish; null is «بدون طبخ».
+  final String? cookDishId;
+
   static const maxQuantity = 99;
 
   ProductSelection _copy({
@@ -123,12 +152,14 @@ class ProductSelection {
     required String? packagingId,
     Set<String>? exclusionIds,
     int? quantity,
+    String? Function()? cookDishId,
   }) => ProductSelection(
     sizeId: sizeId,
     cutId: cutId,
     packagingId: packagingId,
     exclusionIds: exclusionIds ?? this.exclusionIds,
     quantity: quantity ?? this.quantity,
+    cookDishId: cookDishId == null ? this.cookDishId : cookDishId(),
   );
 
   ProductSelection withSize(String id) => _copy(sizeId: id, cutId: cutId, packagingId: packagingId);
@@ -147,6 +178,10 @@ class ProductSelection {
     packagingId: packagingId,
     exclusionIds: exclusionIds.contains(id) ? ({...exclusionIds}..remove(id)) : {...exclusionIds, id},
   );
+
+  /// A dish id, or null for «بدون طبخ».
+  ProductSelection withCook(String? dishId) =>
+      _copy(sizeId: sizeId, cutId: cutId, packagingId: packagingId, cookDishId: () => dishId);
 
   ProductSelection withQuantity(int q) =>
       _copy(sizeId: sizeId, cutId: cutId, packagingId: packagingId, quantity: q.clamp(1, maxQuantity));

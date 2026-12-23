@@ -9,6 +9,8 @@ import { API_TAGS } from '@infra/api-docs/api-tags.constants';
 import { GetPublicProductUseCase } from '../../application/get-public-product.use-case';
 import { ListPublicProductsUseCase } from '../../application/list-public-products.use-case';
 import { ListPublicCategoriesUseCase } from '../../application/list-public-categories.use-case';
+import { ListPublicDishesUseCase } from '../../application/list-public-dishes.use-case';
+import { PublicDishListResponseDto } from '../dto/public-dish-list-response.dto';
 import {
   PUBLIC_CATALOG_CACHE,
   type PublicCatalogCache,
@@ -34,7 +36,9 @@ import { toReferenceItemResponse } from '../to-reference-item-response';
  *
  * The product list and a product's page are answered from the public catalog cache
  * (PublicCatalogCache: 30 seconds, forgotten at once by any catalog change). Both are the
- * same for everyone: no language, city or user changes them.
+ * same for everyone: no language, city or user changes them. Their time-dependent cooking
+ * fields (`cookReadyDate`, `readyInMinutes`, `cookAvailability`, KIT-API-1) are cached
+ * with them: up to 30 seconds old, accepted because checkout re-checks the day.
  */
 @ApiTags(API_TAGS.publicCatalog.name)
 @Controller('public')
@@ -43,6 +47,7 @@ export class PublicCatalogController {
     private readonly listCategories: ListPublicCategoriesUseCase,
     private readonly listProducts: ListPublicProductsUseCase,
     private readonly getProduct: GetPublicProductUseCase,
+    private readonly listDishes: ListPublicDishesUseCase,
     @Inject(PUBLIC_CATALOG_CACHE) private readonly cache: PublicCatalogCache,
   ) {}
 
@@ -64,13 +69,39 @@ export class PublicCatalogController {
     };
   }
 
+  @Get('dishes')
+  @ApiOperation({
+    operationId: 'publicListDishes',
+    summary: 'The cooked dishes on sale, by name',
+    description:
+      'Customer app and web, the cooked dishes chips (مندي، مظبي، كبسة…); public, no sign-in needed. Every active dish an active kitchen cooks that at least one buyable `cooked` product is, by Arabic name; the whole list, not paged. List a chip’s products with GET /v1/public/products?dishId=…. FEATURE_DISABLED (404) while `features.kitchens` is off: hide the chips.',
+  })
+  @ApiOkResponse({
+    type: PublicDishListResponseDto,
+    description: 'Every dish on sale.',
+  })
+  @ApiErrorResponses(
+    ErrorCode.FEATURE_DISABLED,
+    ErrorCode.RATE_LIMITED,
+    ErrorCode.SERVICE_UNAVAILABLE,
+  )
+  async dishes(): Promise<PublicDishListResponseDto> {
+    return {
+      items: (await this.listDishes.execute()).map((dish) => ({
+        id: dish.id,
+        name: dish.name,
+        servesPeople: dish.servesPeople,
+      })),
+    };
+  }
+
   @Get('products')
   @ApiOperation({
     operationId: 'publicListProducts',
     summary: 'Products, newest first, with filters',
     description:
       'Customer app and web, product lists (home, a category, a store, search by price); public, no sign-in needed. Only products customers can buy: published, switched on (available), of an active (not suspended) vendor, in an active category. Newest first; keyset paging: send `nextCursor` back as `cursor` until it is null; no total count. ' +
-      'Optional filters, combined: `categoryId`, `vendorId`, `meatTypeId`, and a range on the product’s lowest size price in halalas, VAT included (`minPriceHalalas`, `maxPriceHalalas`, both ends included; a range with min above max simply finds nothing), and `q`, a text of 2 to 100 characters the Arabic or English name must contain (Arabic diacritics, tatweel, alef forms, alef maqsura, teh marbuta and English case ignored). An unknown id finds nothing rather than an error.',
+      'Optional filters, combined: `categoryId`, `vendorId`, `meatTypeId`, `orderType` and `dishId` (KIT-API-1: cooked dishes; never listed while `features.kitchens` is off), and a range on the product’s lowest size price in halalas, VAT included (`minPriceHalalas`, `maxPriceHalalas`, both ends included; a range with min above max simply finds nothing), and `q`, a text of 2 to 100 characters the Arabic or English name must contain (Arabic diacritics, tatweel, alef forms, alef maqsura, teh marbuta and English case ignored). An unknown id finds nothing rather than an error.',
   })
   @ApiOkResponse({
     type: ProductCardPageResponseDto,

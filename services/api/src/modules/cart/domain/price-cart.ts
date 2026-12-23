@@ -4,6 +4,7 @@ import type { Cart } from './cart.entity';
 import type { CartIssue } from './cart-issue.type';
 import type { CartPricingRules } from './cart-pricing-rules.type';
 import type { LineQuote } from './line-quote.type';
+import { lineOrderType } from './line-order-type';
 import { orderTypesOf } from './order-types-of';
 import type { PricedCart } from './priced-cart.type';
 import type { PricedCartLine } from './priced-cart-line.type';
@@ -44,7 +45,14 @@ export function priceCart(
     return {
       id,
       line,
-      display: quote?.display ?? line.display,
+      display:
+        quote?.display == null
+          ? line.display
+          : { ...quote.display, cook: quote.display.cook ?? line.display.cook },
+      orderType: lineOrderType(
+        line.display.productOrderType,
+        line.choice.cookDishId,
+      ),
       imageUrl: quote?.imageUrl ?? null,
       isAvailable,
       fulfilment: quote?.fulfilment ?? null,

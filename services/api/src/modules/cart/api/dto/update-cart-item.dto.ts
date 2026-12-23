@@ -1,7 +1,7 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { IsInt, Max, Min } from 'class-validator';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { IsInt, IsOptional, IsUUID, Max, Min } from 'class-validator';
 
-/** Changes a line’s quantity, accepting today’s price. */
+/** Changes a line’s quantity (and its cook option), accepting today’s price. */
 export class UpdateCartItemDto {
   @ApiProperty({
     type: 'integer',
@@ -15,4 +15,16 @@ export class UpdateCartItemDto {
   @Min(1)
   @Max(99)
   quantity!: number;
+
+  @ApiPropertyOptional({
+    type: String,
+    format: 'uuid',
+    nullable: true,
+    example: '7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b',
+    description:
+      'The line’s new cook option («اطبخها لي», `cookOptions[].dishId`); null: not cooked any more; left out: unchanged. OPTION_NOT_IN_PRODUCT when the product does not offer it; FEATURE_DISABLED while kitchens are off; COOKING_CART_ISOLATED when it would mix cooking and other lines.',
+  })
+  @IsOptional()
+  @IsUUID()
+  cookDishId?: string | null;
 }

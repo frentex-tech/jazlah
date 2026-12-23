@@ -335,6 +335,21 @@ enum ErrorCode {
       @JsonValue(r'RESCHEDULE_SAME_DAY')
       RESCHEDULE_SAME_DAY(r'RESCHEDULE_SAME_DAY'),
           /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'KITCHEN_NAME_TAKEN')
+      KITCHEN_NAME_TAKEN(r'KITCHEN_NAME_TAKEN'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'DISH_NAME_TAKEN')
+      DISH_NAME_TAKEN(r'DISH_NAME_TAKEN'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'KITCHEN_ACCESS_ALREADY_HELD')
+      KITCHEN_ACCESS_ALREADY_HELD(r'KITCHEN_ACCESS_ALREADY_HELD'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'COOKING_CART_ISOLATED')
+      COOKING_CART_ISOLATED(r'COOKING_CART_ISOLATED'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'COOKING_PLATFORM_ONLY')
+      COOKING_PLATFORM_ONLY(r'COOKING_PLATFORM_ONLY'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
       @JsonValue(r'OCCASION_ACTION_NOT_ALLOWED')
       OCCASION_ACTION_NOT_ALLOWED(r'OCCASION_ACTION_NOT_ALLOWED'),
           /// Stable error code. Clients branch on it; it is never renamed or reused.

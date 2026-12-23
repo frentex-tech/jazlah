@@ -33,6 +33,8 @@ export function toChangeRequestResponse(
       })),
       packagings: toPackagingResponses(content.packagings),
       exclusionItemIds: [...content.exclusionItemIds],
+      orderType: content.orderType,
+      dishId: content.dishId,
     },
     rejectionReason: request.rejectionReason,
     createdAt: request.createdAt,

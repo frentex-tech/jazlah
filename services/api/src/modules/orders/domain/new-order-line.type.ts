@@ -11,6 +11,8 @@ export type NewOrderLine = Readonly<{
   /** A packaging name of the catalog; null for none. */
   packaging: string | null;
   notes: string | null;
+  /** The cook option's dish (KIT-API-1, `order_items.cook_dish_id`); null when not cooked. */
+  cookDishId: string | null;
   imageUrl: string | null;
   names: OrderItemNames;
 }>;

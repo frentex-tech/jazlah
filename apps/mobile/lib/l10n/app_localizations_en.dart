@@ -3140,4 +3140,109 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get featureUnavailableBody => 'It\'ll show up here again once it\'s back on.';
+
+  @override
+  String get cookItForMe => 'Cook it for me';
+
+  @override
+  String get cookChooseStyle => 'Choose how to cook it';
+
+  @override
+  String get cookNone => 'No cooking';
+
+  @override
+  String get cookNoneHint => 'You receive the meat raw and cut';
+
+  @override
+  String cookExtraEach(String price) {
+    return '$price each';
+  }
+
+  @override
+  String get cookExtra => 'Cooking extra';
+
+  @override
+  String get cookEarliest => 'Earliest delivery';
+
+  @override
+  String cookLine(String dish) {
+    return 'Cooking ($dish)';
+  }
+
+  @override
+  String cookServes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Serves $count',
+      one: 'Serves 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cookReadyInMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ready in $count minutes',
+      one: 'Ready in 1 minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cookReadyInHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ready in $count hours',
+      one: 'Ready in 1 hour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cookedDishes => 'Ready dishes';
+
+  @override
+  String get cookedDishesAll => 'All';
+
+  @override
+  String get cookedDishesEmptyTitle => 'No dishes right now';
+
+  @override
+  String get cookedDishesEmptyBody => 'We add new dishes all the time. Check back later.';
+
+  @override
+  String get cookedDishesError => 'Couldn\'t load the dishes';
+
+  @override
+  String get cartIsolatedCooking => 'Cooked dishes need their own cart. Empty your cart to continue.';
+
+  @override
+  String get cartIsolatedAdha => 'An Adha order needs its own cart. Empty your cart to continue.';
+
+  @override
+  String get cartEmptyAndContinue => 'Empty cart and continue';
+
+  @override
+  String get cookStagePreparing => 'Preparing the meat at Jazlah';
+
+  @override
+  String get cookStageAtKitchen => 'At the kitchen';
+
+  @override
+  String get cookStageCooking => 'Cooking';
+
+  @override
+  String get cookStageReady => 'Ready';
+
+  @override
+  String get cookStageOnTheWay => 'On the way';
+
+  @override
+  String cookKitchen(String name) {
+    return 'Kitchen: $name';
+  }
 }

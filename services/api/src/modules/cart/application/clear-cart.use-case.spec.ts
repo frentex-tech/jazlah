@@ -7,6 +7,7 @@ import { FakeCartScheduling } from '../domain/fakes/fake-cart-scheduling.fake';
 import { InMemoryCartRepository } from '../domain/fakes/in-memory-cart.repository.fake';
 import { AddCartItemUseCase } from './add-cart-item.use-case';
 import { CartPricer } from './cart-pricer';
+import { FixedFeatureFlags } from './fixed-feature-flags.fake';
 import { ClearCartUseCase } from './clear-cart.use-case';
 
 const USER = 'user-1';
@@ -30,6 +31,7 @@ async function setUp() {
     settings,
     transactions,
     pricer,
+    new FixedFeatureFlags(),
   ).execute(
     USER,
     {
@@ -40,6 +42,7 @@ async function setUp() {
         packaging: null,
         exclusionItemIds: [],
         notes: null,
+        cookDishId: null,
       },
       quantity: 2,
     },

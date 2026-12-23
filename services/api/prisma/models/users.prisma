@@ -80,15 +80,22 @@ model User {
 
 /// Staff access granted to a user for one audience: vendor, kitchen or admin, never
 /// customer (check constraint `user_access_audience_check`). One access per user per
-/// audience. The organisation is null exactly for admin (check constraint
-/// `user_access_organisation_check`).
+/// audience. A vendor access names its vendor (`organisation_id`), a kitchen access its
+/// kitchen (`kitchen_id`, null only once deactivated), an admin access neither (check
+/// constraint `user_access_organisation_check`, #126).
 model UserAccess {
   id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   userId         String    @map("user_id") @db.Uuid
   audience       Audience
-  /// Nullable: null for admin access. Otherwise the organisation the user works for: a
-  /// vendor (foreign key to vendors; kitchens are decided later, DECISIONS.md).
+  /// Nullable: set exactly for vendor access, the vendor the user works for.
   organisationId String?   @map("organisation_id") @db.Uuid
+  /// Nullable: the kitchen of a kitchen access, null for other audiences and for a kitchen
+  /// access deactivated before kitchens existed (one column cannot point at two tables;
+  /// the API reads it as the principal's organisation).
+  kitchenId      String?   @map("kitchen_id") @db.Uuid
+  /// Nullable: the name an admin gave a kitchen user when inviting them (POST
+  /// /v1/admin/kitchens/{id}/users); null for other audiences.
+  name           String?
   /// Nullable: null while the access is active.
   deactivatedAt  DateTime? @map("deactivated_at") @db.Timestamptz(3)
   /// Nullable: null until the user's first sign-in to this audience after sign-ins were
@@ -98,10 +105,12 @@ model UserAccess {
   updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   user         User    @relation(fields: [userId], references: [id], onDelete: Cascade)
-  organisation Vendor? @relation(fields: [organisationId], references: [id], onDelete: Restrict)
+  organisation Vendor?  @relation(fields: [organisationId], references: [id], onDelete: Restrict)
+  kitchen      Kitchen? @relation(fields: [kitchenId], references: [id], onDelete: Restrict)
 
   // Also the index of the foreign key (user_id is its first column).
   @@unique([userId, audience], map: "user_access_user_id_audience_key")
   @@index([organisationId])
+  @@index([kitchenId])
   @@map("user_access")
 }

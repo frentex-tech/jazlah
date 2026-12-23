@@ -36,6 +36,20 @@ import { UpdateProductContentUseCase } from './update-product-content.use-case';
 import { UpdateReferenceItemUseCase } from './update-reference-item.use-case';
 import { ListReviewQueueUseCase } from './list-review-queue.use-case';
 import { InMemoryReviewQueue } from '../domain/fakes/in-memory-review-queue.fake';
+import { FixedClock } from '@common/time/fixed-clock.fake';
+import { InMemoryCookSchedule } from '../domain/fakes/in-memory-cook-schedule.fake';
+import { InMemoryCookableDishes } from '../domain/fakes/in-memory-cookable-dishes.fake';
+import { InMemoryDishKitchenCounts } from '../domain/fakes/in-memory-dish-kitchen-counts.fake';
+import { InMemoryDishes } from '../domain/fakes/in-memory-dishes.fake';
+import { CreateDishUseCase } from './create-dish.use-case';
+import { FixedFeatureFlags } from './fixed-feature-flags.fake';
+import { GetDishUseCase } from './get-dish.use-case';
+import { GetProductCookingUseCase } from './get-product-cooking.use-case';
+import { ListDishesUseCase } from './list-dishes.use-case';
+import { ListPublicDishesUseCase } from './list-public-dishes.use-case';
+import { ReadDishesUseCase } from './read-dishes.use-case';
+import { ReplaceProductCookingUseCase } from './replace-product-cooking.use-case';
+import { UpdateDishUseCase } from './update-dish.use-case';
 
 /**
  * Every use case of the catalog wired to the in-memory fakes, for the unit tests: no
@@ -47,7 +61,14 @@ export function buildCatalogUseCases() {
   const lists = new InMemoryReferenceLists();
   const rules = new InMemoryCuttingPackagingIncompatibilities();
   const locks = new InMemoryProductLocks();
-  const products = new InMemoryProductRepository(lists, locks);
+  const dishes = new InMemoryDishes();
+  const products = new InMemoryProductRepository(lists, locks, dishes);
+  const flags = new FixedFeatureFlags();
+  const cookable = new InMemoryCookableDishes();
+  const kitchenCounts = new InMemoryDishKitchenCounts();
+  const cookSchedule = new InMemoryCookSchedule();
+  // 2026-12-23 19:00 UTC, 22:00 in Riyadh.
+  const clock = new FixedClock(new Date('2026-12-23T19:00:00.000Z'));
   const changeRequests = new InMemoryProductChangeRequests(locks);
   const media = new InMemoryCatalogMedia();
   const vendors = new InMemoryCatalogVendors();
@@ -59,6 +80,7 @@ export function buildCatalogUseCases() {
     async run<T>(work: () => Promise<T>): Promise<T> {
       const before = {
         products: products.rows,
+        cookOptions: products.cookOptions,
         changeRequests: changeRequests.rows,
         audit: audit.rows,
       };
@@ -67,6 +89,7 @@ export function buildCatalogUseCases() {
         return await work();
       } catch (error) {
         products.rows = before.products;
+        products.cookOptions = before.cookOptions;
         changeRequests.rows = before.changeRequests;
         audit.rows = before.audit;
         throw error;
@@ -80,6 +103,12 @@ export function buildCatalogUseCases() {
     lists,
     rules,
     products,
+    dishes,
+    flags,
+    cookable,
+    kitchenCounts,
+    cookSchedule,
+    clock,
     changeRequests,
     media,
     vendors,
@@ -111,6 +140,7 @@ export function buildCatalogUseCases() {
       media,
       vendors,
       transactions,
+      dishes,
     ),
     updateContent: new UpdateProductContentUseCase(
       products,
@@ -118,6 +148,34 @@ export function buildCatalogUseCases() {
       lists,
       media,
       vendors,
+      audit,
+      transactions,
+      dishes,
+    ),
+    readDishes: new ReadDishesUseCase(dishes),
+    createDish: new CreateDishUseCase(
+      dishes,
+      flags,
+      audit,
+      transactions,
+      kitchenCounts,
+    ),
+    updateDish: new UpdateDishUseCase(
+      dishes,
+      flags,
+      audit,
+      transactions,
+      kitchenCounts,
+    ),
+    getDish: new GetDishUseCase(dishes, flags, kitchenCounts),
+    listDishes: new ListDishesUseCase(dishes, flags, kitchenCounts),
+    listPublicDishes: new ListPublicDishesUseCase(dishes, flags, cookable),
+    getCooking: new GetProductCookingUseCase(products, flags),
+    replaceCooking: new ReplaceProductCookingUseCase(
+      products,
+      dishes,
+      vendors,
+      flags,
       audit,
       transactions,
     ),
@@ -185,6 +243,8 @@ export function buildCatalogUseCases() {
       vendors,
       ratings,
       points,
+      clock,
+      cookSchedule,
     ),
     listReviewQueue: new ListReviewQueueUseCase(
       new InMemoryReviewQueue(products, changeRequests),
@@ -197,6 +257,8 @@ export function buildCatalogUseCases() {
       rules,
       ratings,
       points,
+      clock,
+      cookSchedule,
     ),
   };
 }

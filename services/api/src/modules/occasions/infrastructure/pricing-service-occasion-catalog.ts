@@ -60,6 +60,8 @@ export class PricingServiceOccasionCatalog implements OccasionCatalog {
         exclusionItemIds: line.exclusionItemIds,
         cuttingStyleId,
         packaging: packaging ?? null,
+        // A cook dish is refused before pricing (COOK_OPTION_INVALID) until occasions take #126's cooking.
+        cookDishId: null,
       })),
     );
     return quotes.map((quote, index) => {
