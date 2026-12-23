@@ -549,7 +549,7 @@ Occasion payments are ordinary `Payment` rows with `orderId` set. The one-target
    - lines at the quoted unit prices (§6.6), `deliveryFee` = the quote's delivery, `serviceFee` = the quote's services
 4. It creates the payment.
 
-Changes to the order inputs (#121):
+Changes to the order inputs (#122, with the first payment that uses them; #121 adds only the columns):
 - `NewOrder` gains `occasionRequestId`, `serviceFee: Money` (zero for every other caller) and `paymentWindow: 'standard' | 'none'`.
 - `'none'` makes `CreateOrderUseCase` store **`expiresAt: null`** instead of now + `PAYMENT_WINDOW_MS`. Every other caller passes `'standard'`, so nothing else changes.
 - `priceOrder` gains the service fee: total = subtotal − discount − points + delivery + service fee.
@@ -667,7 +667,7 @@ Module boundaries:
 - `occasion_types` (id, code unique, name_ar, name_en, description_ar, description_en, sort_order), seeded with the 5 types.
 - `occasion_settings`, a singleton seeded with the §9 defaults.
 - `occasion_requests`:
-  - number, from sequence `occasion_request_number_seq` starting at 1001 and shown as `OC-<n>`; unique
+  - number, from the column's own sequence (`occasion_requests_number_seq`) starting at 1001 and shown as `OC-<n>`; unique
   - user_id FK, type_id FK, status enum `occasion_request_status`, host_name, guest_count null, event_date date, window_start, window_end, fulfilment
   - address snapshot jsonb null (null for pickup), saved_address_id null, location_note null, notes null
   - estimate_halalas, quoted_halalas null (null while needs_quote)
@@ -677,12 +677,12 @@ Module boundaries:
   - order_id null unique FK → orders (null until the first payment)
   - cancelled_by null, cancel_reason null, timestamps
   - checks: quoted ≥ 1; deposit_pct 1–100; window_start < window_end; an address for delivery
-  - indexes: (status, created_at desc, id desc), (user_id, created_at desc), (event_date)
+  - indexes: (status, created_at desc, id desc), (user_id, created_at desc), (event_date); #122's migration adds (created_at desc, id desc) for the unfiltered admin queue
 - `occasion_request_lines`: request FK cascade, product_id, size_id, quantity > 0, cutting_style_id null, packaging null, exclusion ids, cook_dish_id null (FK added once #126 is in), estimate_unit_halalas, unit_halalas, cook_extra_halalas, the names snapshot jsonb.
 - `occasion_request_events`, the timeline: request FK, kind, actor_type, actor_id null, note null, created_at.
 - `occasion_day_bookings`: date PK, carcasses ≥ 0.
 - `orders`:
-  - add `service_fee_halalas bigint not null default 0` (≥ 0) and `occasion_request_id uuid null` (unique, FK)
+  - add `service_fee_halalas integer not null default 0` (≥ 0, an integer like `delivery_fee_halalas`) and `occasion_request_id uuid null` (unique; the foreign key is `occasion_requests.order_id`, and #122 sets both in the same transaction)
   - **drop and re-create `orders_total_check`** as total = subtotal − discount − points + delivery + service fee
   - Every existing row has service fee 0, so it already satisfies the new check. The re-check is one validating scan of `orders`, under the manager's watch.
 - `notifications`: add `occasion_request_id uuid null`. The target check allows it.

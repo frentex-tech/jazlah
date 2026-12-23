@@ -84,14 +84,18 @@ export class OccasionMapper {
       orderId: row.orderId,
       cancelledBy: row.cancelledBy,
       cancelReason: row.cancelReason,
-      events: row.events.map((event) => ({
-        id: event.id,
-        kind: OCCASION_TIMELINE_KIND_SCHEMA.parse(event.kind),
-        actorType: OCCASION_ACTOR_TYPE_SCHEMA.parse(event.actorType),
-        actorId: event.actorId,
-        note: event.note,
-        createdAt: event.createdAt,
-      })),
+      // An auto-quoted POST writes `created` and `quoted` at one instant; the row ids
+      // (random uuids) can't order them, so `created` goes first on a tie.
+      events: [...row.events]
+        .sort((a, b) => OccasionMapper.byTimelineOrder(a, b))
+        .map((event) => ({
+          id: event.id,
+          kind: OCCASION_TIMELINE_KIND_SCHEMA.parse(event.kind),
+          actorType: OCCASION_ACTOR_TYPE_SCHEMA.parse(event.actorType),
+          actorId: event.actorId,
+          note: event.note,
+          createdAt: event.createdAt,
+        })),
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
     };
@@ -119,5 +123,14 @@ export class OccasionMapper {
       imageUrl: row.imageUrl,
       sortOrder: row.sortOrder,
     };
+  }
+
+  private static byTimelineOrder(
+    a: OccasionRequestRow['events'][number],
+    b: OccasionRequestRow['events'][number],
+  ): number {
+    const byTime = a.createdAt.getTime() - b.createdAt.getTime();
+    if (byTime !== 0) return byTime;
+    return Number(b.kind === 'created') - Number(a.kind === 'created');
   }
 }
