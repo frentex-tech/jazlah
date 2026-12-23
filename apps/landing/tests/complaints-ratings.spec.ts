@@ -727,7 +727,7 @@ test.describe("Task 3: Cancel, Complaints, Rating, Tracking", () => {
     await expect(page.getByRole("button", { name: "Submit complaint" })).toBeEnabled();
 
     await page.getByRole("button", { name: "Submit complaint" }).click();
-    await page.waitForURL(new RegExp(`/en/complaints/${COMPLAINT_1}/`));
+    await page.waitForURL(/\/en\/complaints\/C-3021\//);
     expect(orderReloaded).toBe(true);
 
     // Complaint detail page

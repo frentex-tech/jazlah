@@ -1,6 +1,7 @@
 import { Link } from '@jazlah/ui';
 import { MapPinIcon } from '@jazlah/icons';
 import { text, type Vendor } from '@/catalog';
+import { storePath } from '@/links';
 import { Rating } from '@/features/reviews/Rating';
 import { landing } from '@/content/landing';
 import { Forward } from '@/components/SectionHeader';
@@ -13,7 +14,7 @@ export function StoreCard({ vendor, lang }: { vendor: Vendor; lang: Locale }) {
   return (
     <Link
       className="profile lift group flex h-full min-w-0 flex-col overflow-hidden rounded-card border border-border bg-white"
-      href={url(lang, `stores/${vendor.id}/`)}
+      href={url(lang, storePath(vendor))}
     >
       <span className="zoom-media relative block aspect-tile bg-primary-deep">
         <StoreCover src={vendor.coverUrl} lazy />

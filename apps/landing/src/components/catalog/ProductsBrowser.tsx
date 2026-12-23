@@ -3,15 +3,13 @@ import { formatNumber } from '@jazlah/ui/format';
 import { StorefrontIcon } from '@jazlah/icons';
 import { Button, Select } from '@jazlah/ui';
 import {usePublicList,useVendors} from './usePublicList';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { url, type Locale } from '@/site';
 import { PageBanner } from '../PageBanner';
 import { store } from '@/content/store';
 import { products } from '@/content/products';
 import {
   catalog,
-  categoryPath,
-  findCategory,
   isAbort,
   text,
   type Card,
@@ -20,6 +18,7 @@ import {
   type Categories,
   type Vendor,
 } from '@/catalog';
+import { canBeSlug, categoryPath, findBySlug, findCategory, slugOf } from '@/links';
 import { CategoryChips } from './CategoryChips';
 import { CardSkeletons, GRID, ProductCard } from './ProductCard';
 import { BUTTON, BUTTON_QUIET, StatePanel } from './StatePanel';
@@ -42,7 +41,8 @@ export function ProductsBrowser({ lang, initial, slug }: { lang: Locale; initial
   const categoriesQuery = usePublicList<Categories>('/categories/');
   const categories = categoriesQuery.data?.items ?? initial?.categories ?? [];
   const storeList = useVendors();
-  const vendors = storeList.items ?? initial?.vendors ?? [];
+  const storeItems = storeList.items ?? initial?.vendors;
+  const vendors = useMemo(() => storeItems ?? [], [storeItems]);
   const [filter, setFilter] = useState<Filter | null>(null);
   const [list, setList] = useState<List | 'loading' | 'error'>(
     initial?.page ? { items: initial.page.items, next: initial.page.nextCursor } : 'loading',
@@ -55,17 +55,18 @@ export function ProductsBrowser({ lang, initial, slug }: { lang: Locale; initial
   const waiting = !!slug && !named && categoriesQuery.isPending;
   const started = useRef(false);
   useEffect(() => {
-    if (waiting || started.current) return;
-    started.current = true;
     const params = new URLSearchParams(window.location.search);
-    const category = params.get('category') ?? named ?? '';
     const vendor = params.get('vendor') ?? '';
+    const namedStore = canBeSlug(vendor) && !UUID.test(vendor);
+    if (waiting || started.current || (namedStore && storeList.query.isPending)) return;
+    started.current = true;
+    const category = params.get('category') ?? named ?? '';
     const q = (params.get('q') ?? '').trim().slice(0, 100);
     const qText = q.length < 2 ? '' : q;
-    const namedVendor = UUID.test(vendor) ? vendor : ALL;
+    const namedVendor = UUID.test(vendor) ? vendor : (findBySlug(vendors, vendor)?.id ?? ALL);
     const namedCategory = UUID.test(category) || category === ALL ? category : ALL;
     setFilter({ category: namedCategory, vendor: namedVendor, q: qText });
-  }, [named, waiting]);
+  }, [named, waiting, vendors, storeList.query.isPending]);
 
   const load = useCallback(async (f: Filter, cursor: string | null, previous: Card[]) => {
     request.current?.abort();
@@ -100,15 +101,17 @@ export function ProductsBrowser({ lang, initial, slug }: { lang: Locale; initial
   const chosen = categories.find((c) => c.id === (filter ? filter.category : named));
   const path = chosen ? categoryPath(chosen, categories) : 'products/';
   const known = !!chosen;
+  const chosenStore = vendors.find((v) => v.id === filter?.vendor);
+  const storeName = chosenStore ? slugOf(chosenStore) : filter?.vendor;
   useEffect(() => {
     if (filter === null) return;
     const params = new URLSearchParams({
       ...(filter.category !== ALL && !known && { category: filter.category }),
-      ...(filter.vendor !== ALL && { vendor: filter.vendor }),
+      ...(filter.vendor !== ALL && storeName && { vendor: storeName }),
       ...(filter.q && { q: filter.q }),
     });
     window.history.replaceState(null, '', url(lang, path) + (params.size ? `?${params}` : ''));
-  }, [filter, known, lang, path]);
+  }, [filter, known, lang, path, storeName]);
 
   const filtered = filter !== null && (filter.category !== ALL || filter.vendor !== ALL || filter.q !== '');
   const clear = () => {

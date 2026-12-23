@@ -6,6 +6,7 @@ import { Badge, Link, PriceTag } from "@jazlah/ui";
 import { url, type Locale } from "@/site";
 import { products } from "@/content/products";
 import { text, type Card } from "@/catalog";
+import { productPath } from "@/links";
 import { ProductImage } from "./ProductImage";
 
 // One product in a grid: the photo in a fixed frame, the name, vendor, real rating when there is one, and lowest price.
@@ -28,7 +29,7 @@ export function ProductCard({
 
   return (
     <Link
-      href={url(lang, `products/${product.id}/`)}
+      href={url(lang, productPath(product))}
       className="product-link lift group flex h-full min-w-0 flex-col overflow-hidden rounded-card border border-border bg-white"
     >
       <div className="zoom-media relative aspect-square w-full shrink-0 bg-surface-muted">

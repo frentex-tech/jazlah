@@ -23,7 +23,8 @@ import { landing } from "@/content/landing";
 import { DeliveryLocation } from "@/features/customer/DeliveryLocation";
 import { CartBadgeLink } from "@/features/cart/useCart";
 import { NotificationsBell } from "@/features/notifications/Notifications";
-import { categoryPath, text, type Categories } from "@/catalog";
+import { text, type Categories } from "@/catalog";
+import { categoryPath } from "@/links";
 import { ProductImage } from "./catalog/ProductImage";
 
 import { useFeature } from "@/features/settings/useFeatures";

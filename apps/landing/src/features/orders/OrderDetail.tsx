@@ -11,6 +11,8 @@ import { OrderRatingCard } from "@/features/ratings/OrderRatingCard";
 import { useFeature } from "@/features/settings/useFeatures";
 import { SupportContacts } from "@/features/settings/SupportContacts";
 import { loadErrorText } from "@/features/shared/display";
+import { useNumberInAddress } from "@/features/shared/RecordId";
+import { OrderId } from "./OrderId";
 import { ordersCopy } from "@/content/orders";
 import { CONTACT_EMAIL, url, type Locale } from "@/site";
 import { orderPollInterval } from "./status";
@@ -27,7 +29,11 @@ import { CancelOrderDialog } from "./CancelOrderDialog";
 export function OrderDetail({ lang, id }: { lang: Locale; id: string }) {
   return (
     <Guard lang={lang}>
-      {() => <OrderDetailContent lang={lang} id={id} />}
+      {() => (
+        <OrderId lang={lang} value={id}>
+          {(id) => <OrderDetailContent lang={lang} id={id} />}
+        </OrderId>
+      )}
     </Guard>
   );
 }
@@ -64,6 +70,8 @@ function OrderDetailContent({ lang, id }: { lang: Locale; id: string }) {
     queryFn: ({ signal }) =>
       request("/v1/customer/orders/{id}", "get", { id, signal }),
   });
+
+  useNumberInAddress(id, query.data?.number);
 
   const handleCancelNotAllowed = useCallback(() => {
     setCancelNotAllowed(true);
@@ -163,7 +171,7 @@ function OrderDetailContent({ lang, id }: { lang: Locale; id: string }) {
             {showComplain && (
               <Link
                 className={BUTTON_QUIET}
-                href={url(lang, `orders/${order.id}/complaint/`)}
+                href={url(lang, `orders/${order.number}/complaint/`)}
               >
                 {t.actions.reportProblem}
               </Link>

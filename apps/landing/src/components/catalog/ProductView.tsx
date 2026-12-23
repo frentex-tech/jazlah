@@ -21,6 +21,7 @@ import { url, type Locale } from '@/site';
 import { products } from '@/content/products';
 import { cartCopy } from '@/content/cart';
 import { NotFoundError, catalog, text, type Product } from '@/catalog';
+import { categoryPath, storePath } from '@/links';
 import {
   initialSelection,
   isCompatible,
@@ -206,7 +207,7 @@ export function ProductView({
             {t.title}
           </Link>
           <span aria-hidden="true" className="mx-s8">/</span>
-          <Link href={`${url(lang, 'products/')}?category=${product.category.id}`} className="inline-flex items-center hover:text-primary hover:underline">
+          <Link href={url(lang, categoryPath(product.category))} className="inline-flex items-center hover:text-primary hover:underline">
             {text(product.category.name, lang)}
           </Link>
         </nav>
@@ -252,7 +253,7 @@ export function ProductView({
                     <span>
                       {t.soldBy}{' '}
                       <Link
-                        href={url(lang, `stores/${product.vendor.id}/`)}
+                        href={url(lang, storePath(product.vendor))}
                         className="font-medium text-ink hover:text-primary hover:underline"
                       >
                         <bdi>{vendor}</bdi>

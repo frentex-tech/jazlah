@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { LOCALES, PAGES, SITE_URL, url, type PagePath } from '@/site';
-import { categoryPath, type Card, type Category, type Vendor } from '@/catalog';
+import type { Card, Category, Vendor } from '@/catalog';
+import { categoryPath, productPath, storePath } from '@/links';
 
 const PRIVATE_PREFIXES = [
   'cart/',
@@ -32,7 +33,7 @@ export function buildSitemapEntries(products: Card[], vendors: Vendor[] = [], ca
   );
 
   const vendorEntries: MetadataRoute.Sitemap = vendors.flatMap((v) => {
-    const path: PagePath = `stores/${v.id}/`;
+    const path = storePath(v);
     return LOCALES.map((lang) => ({
       url: `${SITE_URL}${url(lang, path)}`,
       changeFrequency: 'daily' as const,
@@ -54,7 +55,7 @@ export function buildSitemapEntries(products: Card[], vendors: Vendor[] = [], ca
   const productEntries: MetadataRoute.Sitemap = products
     .filter((p) => p.isAvailable)
     .flatMap((p) => {
-      const path: PagePath = `products/${p.id}/`;
+      const path = productPath(p);
       return LOCALES.map((lang) => ({
         url: `${SITE_URL}${url(lang, path)}`,
         changeFrequency: 'daily' as const,

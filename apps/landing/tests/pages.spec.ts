@@ -161,7 +161,7 @@ for (const lang of ["ar", "en"] as const)
           );
           await expect(storeCard).toHaveAttribute(
             "href",
-            "/" + lang + "/stores/" + vendor.id + "/",
+            "/" + lang + "/stores/najd-butchery-111111/",
           );
           if (width >= 1024) {
             const search = await page

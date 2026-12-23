@@ -367,13 +367,15 @@ test.describe("Phase 7: Orders and Notifications", () => {
         await page.setViewportSize({ width, height: 900 });
         await mockBff(page);
 
-        await page.goto(`/${lang}/orders/${ORDER_ACTIVE}/`);
+        // By its number, as every link writes it; the ones below come in by the id and move to the number.
+        await page.goto(`/${lang}/orders/JZ-261221-0042/`);
         await expect(page.getByText("JZ-261221-0042")).toBeVisible();
         await checkAxe(page);
         await page.screenshot({ path: shotPath(`order-detail-active-${lang}-${width}`), fullPage: true });
 
         await page.goto(`/${lang}/orders/${ORDER_DELIVERED}/`);
         await expect(page.getByText("JZ-261218-0011")).toBeVisible();
+        await expect(page).toHaveURL(new RegExp(`/${lang}/orders/JZ-261218-0011/$`));
         await page.screenshot({ path: shotPath(`order-detail-delivered-${lang}-${width}`), fullPage: true });
 
         await page.goto(`/${lang}/orders/${ORDER_CANCELLED}/`);

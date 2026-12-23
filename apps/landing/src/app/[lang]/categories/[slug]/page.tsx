@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { categoryPath, findCategory, text } from '@/catalog';
+import { text } from '@/catalog';
+import { categoryPath, findCategory } from '@/links';
 import { fetchInitialCatalog, fetchPublicCategories } from '@/catalog-server';
 import { ProductsBrowser } from '@/components/catalog/ProductsBrowser';
 import { Footer } from '@/components/Footer';

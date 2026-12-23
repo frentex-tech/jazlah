@@ -2,6 +2,7 @@ import { cache } from 'react';
 import createClient from 'openapi-fetch';
 import type { paths } from '@jazlah/api-client';
 import type { Card, CardPage, Category, CmsPage, CmsPageSlug, Product, Vendor } from '@/catalog';
+import { canBeSlug, findBySlug, isId } from '@/links';
 import type { Locale } from '@/site';
 import type { InitialCatalog } from '@/components/catalog/ProductsBrowser';
 
@@ -145,29 +146,51 @@ export async function fetchInitialCatalog(categoryId?: string): Promise<InitialC
 /** Every page of a public list. The API refuses more than 50 a page. */
 async function readAll<T>(
   read: (query: { limit: number; cursor?: string }) => Promise<{ data?: { items: T[]; nextCursor: string | null } }>,
-): Promise<T[]> {
+): Promise<{ items: T[]; whole: boolean }> {
   const items: T[] = [];
   let cursor: string | undefined;
   try {
     for (let page = 0; page < 100; page++) {
       const { data } = await read({ limit: 50, ...(cursor ? { cursor } : {}) });
-      if (!data) break;
+      if (!data) return { items, whole: false };
       items.push(...data.items);
       if (!data.nextCursor) break;
       cursor = data.nextCursor;
     }
   } catch {
-    return items;
+    return { items, whole: false };
   }
-  return items;
+  return { items, whole: true };
 }
 
 export async function fetchAllPublicProducts(): Promise<Card[]> {
   const api = serverApi();
-  return api ? readAll<Card>((query) => api.GET('/v1/public/products', { params: { query } })) : [];
+  return api ? (await readAll<Card>((query) => api.GET('/v1/public/products', { params: { query } }))).items : [];
 }
 
 export async function fetchAllPublicVendors(): Promise<Vendor[]> {
   const api = serverApi();
-  return api ? readAll<Vendor>((query) => api.GET('/v1/public/vendors', { params: { query } })) : [];
+  return api ? (await readAll<Vendor>((query) => api.GET('/v1/public/vendors', { params: { query } }))).items : [];
 }
+
+export type Found = { status: 'ok'; id: string } | { status: 'not_found' } | { status: 'error' };
+
+/**
+ * The id of the product or store an address names. One added since the list was last read is looked for
+ * once more in a newer copy; the header only gives that copy its own place in the cache, twice a minute.
+ */
+export const findId = cache(async function findId(kind: 'products' | 'vendors', value: string): Promise<Found> {
+  if (isId(value)) return { status: 'ok', id: value };
+  if (!canBeSlug(value)) return { status: 'not_found' };
+  const api = serverApi();
+  if (!api) return { status: 'error' };
+  for (const headers of [{}, { 'x-catalog-copy': String(Math.floor(Date.now() / 30_000)) }]) {
+    const { items, whole } = await (kind === 'products'
+      ? readAll<Card>((query) => api.GET('/v1/public/products', { params: { query }, headers }))
+      : readAll<Vendor>((query) => api.GET('/v1/public/vendors', { params: { query }, headers })));
+    const found = findBySlug<{ id: string; name: Vendor['name'] }>(items, value);
+    if (found) return { status: 'ok', id: found.id };
+    if (!whole) return { status: 'error' };
+  }
+  return { status: 'not_found' };
+});

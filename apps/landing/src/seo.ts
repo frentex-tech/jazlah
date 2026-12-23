@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { CONTACT_EMAIL, LOCALES, SITE_URL, STORE_LINKS, isLocale, url, type Locale, type PagePath } from '@/site';
-import { categoryPath, text, type Product, type Vendor } from '@/catalog';
+import { text, type Product, type Vendor } from '@/catalog';
+import { categoryPath, productPath, storePath } from '@/links';
 import { notFound } from 'next/navigation';
 
 export type LangParams = { params: Promise<{ lang: string }> };
@@ -65,14 +66,14 @@ export function productMetadata(lang: Locale, product: Product, fallbackDescript
   const name = text(product.name, lang) || siteName(lang);
   const desc = text(product.description, lang) || fallbackDescription;
   const image = product.images[0]?.url ?? null;
-  return pageMetadata(lang, `products/${product.id}/`, name, desc, image);
+  return pageMetadata(lang, productPath(product), name, desc, image);
 }
 
 export function storeMetadata(lang: Locale, vendor: Vendor, fallbackDescription: string): Metadata {
   const name = text(vendor.name, lang) || siteName(lang);
   const desc = text(vendor.description, lang) || fallbackDescription;
   const image = vendor.coverUrl ?? vendor.logoUrl ?? null;
-  return pageMetadata(lang, `stores/${vendor.id}/`, name, desc, image);
+  return pageMetadata(lang, storePath(vendor), name, desc, image);
 }
 
 export type BreadcrumbItem = { name: string; path?: string };
@@ -95,7 +96,7 @@ export function productJsonLd(lang: Locale, product: Product, homeLabel: string,
   const description = truncateDescription(text(product.description, lang), 300);
   const vendorName = text(product.vendor?.name, lang) || siteName(lang);
   const categoryName = text(product.category?.name, lang);
-  const productUrl = `${SITE_URL}${url(lang, `products/${product.id}/`)}`;
+  const productUrl = `${SITE_URL}${url(lang, productPath(product))}`;
   const images = product.images.map((i) => i.url).filter(Boolean);
   const priceSar =
     product.minPriceHalalas && product.minPriceHalalas > 0
@@ -106,7 +107,7 @@ export function productJsonLd(lang: Locale, product: Product, homeLabel: string,
     { name: homeLabel, path: '' },
     { name: productsLabel, path: 'products/' },
     ...(categoryName ? [{ name: categoryName, path: categoryPath(product.category) }] : []),
-    { name, path: `products/${product.id}/` },
+    { name, path: productPath(product) },
   ];
 
   return {
@@ -158,12 +159,12 @@ export function productJsonLd(lang: Locale, product: Product, homeLabel: string,
 export function storeJsonLd(lang: Locale, vendor: Vendor, homeLabel: string, storesLabel: string) {
   const name = text(vendor.name, lang) || siteName(lang);
   const description = truncateDescription(text(vendor.description, lang), 300);
-  const storeUrl = `${SITE_URL}${url(lang, `stores/${vendor.id}/`)}`;
+  const storeUrl = `${SITE_URL}${url(lang, storePath(vendor))}`;
   const image = vendor.coverUrl ?? vendor.logoUrl ?? undefined;
   const crumbs: BreadcrumbItem[] = [
     { name: homeLabel, path: '' },
     { name: storesLabel, path: 'stores/' },
-    { name, path: `stores/${vendor.id}/` },
+    { name, path: storePath(vendor) },
   ];
 
   return {

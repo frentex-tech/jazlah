@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Button, IconButton, Link } from "@jazlah/ui";
 import { CaretLeftIcon, CaretRightIcon, PauseIcon, PlayGlyphIcon, StorefrontIcon, XIcon } from "@jazlah/icons";
 import { text, type StoryGroup, type StoryGroups } from "@/catalog";
+import { storePath } from "@/links";
 import { landing } from "@/content/landing";
 import { store } from "@/content/store";
 import { url, type Locale } from "@/site";
@@ -117,7 +118,7 @@ function Viewer({
     link?.kind === "product" && link.id
       ? url(lang, `products/${link.id}/`)
       : group.vendor
-        ? url(lang, "products/") + "?vendor=" + encodeURIComponent(group.vendor.id)
+        ? url(lang, storePath(group.vendor))
         : null;
   const round = "grid size-touch place-items-center rounded-control bg-primary-night/60 text-white hover:bg-primary-night";
   return (

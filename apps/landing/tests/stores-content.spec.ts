@@ -54,7 +54,7 @@ test.describe("Stores directory, banners, reviews and CMS pages", () => {
 
     const firstStoreLink = page.getByRole("link", { name: /ملحمة النخبة/ });
     await expect(firstStoreLink).toBeVisible();
-    await expect(firstStoreLink).toHaveAttribute("href", `/ar/stores/${VENDOR_1}/`);
+    await expect(firstStoreLink).toHaveAttribute("href", "/ar/stores/al-nokhba-butchery-111111/");
 
     // The store is on the second page, which nobody has opened yet, and is typed without exact spelling
     const searchInput = page.getByPlaceholder("ابحث باسم المتجر");
