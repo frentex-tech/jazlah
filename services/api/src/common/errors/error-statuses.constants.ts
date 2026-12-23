@@ -116,4 +116,9 @@ export const ERROR_STATUSES: Readonly<Record<ErrorCode, number>> = {
   [ErrorCode.PAYOUT_NOT_PAYABLE]: 409,
   [ErrorCode.ORDER_NOT_RESCHEDULABLE]: 409,
   [ErrorCode.RESCHEDULE_SAME_DAY]: 409,
+  [ErrorCode.OCCASION_ACTION_NOT_ALLOWED]: 409,
+  [ErrorCode.OCCASION_QUOTE_EXPIRED]: 409,
+  [ErrorCode.QUOTE_NOT_ALLOWED]: 409,
+  [ErrorCode.OCCASION_PRODUCT_NOT_OFFERED]: 422,
+  [ErrorCode.COOK_OPTION_INVALID]: 422,
 };

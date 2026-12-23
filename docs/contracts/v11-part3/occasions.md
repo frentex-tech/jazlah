@@ -129,7 +129,7 @@ Cancellation and refund at each stage:
 - After the balance, order `confirmed`, `refundTo: wallet`: wallet +302,500 in one movement. The ledger shows 2 captures (90,750 + 211,750) and no card refund.
 - Same stage, `refundTo: card`: two `order_refunds` rows, 211,750 on the balance payment and 90,750 on the deposit payment, each with its own ledger `refund` entry. The net is 0.
 - After `preparing`: the customer can't cancel (`409 CANCEL_NOT_ALLOWED`, the existing order rule). An admin cancels the order with an amount from 0 to 302,500.
-- Delivered, not cancelled: points are earned once on delivery as for any order. With 1 point a riyal, that is 3,025 points.
+- Delivered, not cancelled: points are earned once on delivery as for any order. Points are worked out on the items only, as in today's code (delivery and services earn none). With 1 point a riyal, that is 3,000 points on the 300,000 of items.
 
 **Ex B: large, admin quote, odd rounding, partial admin refund after slaughter.** No cook option: cook extra 0.
 
@@ -146,28 +146,28 @@ Cancellation and refund at each stage:
 
 Cancellation and refund at each stage:
 - After `quoted`, admin `reject {reason}` → `cancelled` (`cancelledBy: admin`). Refund 0, and the customer gets a notification.
-- After both payments, the admin moves the order to `out_for_delivery` and then cancels the order with `{amount: 500000}`:
+- After both payments, the admin moves the order to `out_for_delivery` and then cancels the order with `{refundHalalas: 500000}` (the field of the existing admin cancel DTO):
   - The card refunds go to the newest payment first: 500,000 on the balance payment (698,997 captured), and 0 on the deposit.
   - `refundableHalalas` left: 498,567.
   - Asking for 998,568 → `422 REFUND_EXCEEDS_PAID`.
   - Carcasses are not released (the day already happened).
 
-**Ex C: cook option, pickup, 25% deposit, balance in cash.** Settings change: `depositPct` 25. COD is already allowed for `occasion` by the seed.
+**Ex C: cook option, delivery, 25% deposit, balance in cash.** Settings change: `depositPct` 25 and, as in Ex A, operations `deliveryFeeHalalas` 2,500. COD is already allowed for `occasion` by the seed. Cooking is delivery only (kitchens contract D-2).
 
 | | Halalas |
 |---|---|
 | 3 × ماعز: unit 90,000 (size only, no cut options) | 270,000 |
 | Cook «مندي» (#126): 6,000 per animal × 3 | 18,000 |
-| Pickup: delivery 0 | 0 |
-| **Estimate = quote** | **288,000** |
-| VAT (37,565.2 → 37,565) | 37,565 |
-| Deposit 25% | 72,000 |
-| Balance (`choose_cod_balance` → `scheduled`) | 216,000 |
+| Delivery (`deliveryFeeHalalas`) | 2,500 |
+| **Estimate = quote** | **290,500** |
+| VAT (290,500 × 15 / 115 = 37,891.30 → half up) | 37,891 |
+| Deposit 25% (exact) | 72,625 |
+| Balance (`choose_cod_balance` → `scheduled`) | 217,875 |
 
 Cancellation and refund at each stage:
-- `choose_cod_balance` sets the order's `codHalalas` to 216,000 (§6.2). At pickup, the vendor collects 216,000 in cash. The ledger shows 1 capture of 72,000, and the COD receivable is 216,000.
-- Cancel by the admin after collection (a return): refundable = 72,000 card + 216,000 cash. The cash part goes to the wallet, as for any COD order.
-- Cancel after the deposit, before `preparing`: refund 72,000 to the card. Nothing is due in cash any more.
+- `choose_cod_balance` sets the order's `codHalalas` to 217,875 (§6.2). At delivery, the courier collects 217,875 in cash. The ledger shows 1 capture of 72,625, and the COD receivable is 217,875.
+- Cancel by the admin after delivery (a return): refundable = 72,625 card + 217,875 cash. The cash part goes to the wallet, as for any COD order.
+- Cancel after the deposit, before `preparing`: refund 72,625 to the card. Nothing is due in cash any more.
 - The kitchen side (cooking job, dish cost) follows the kitchens contract.
 
 ## 5. Endpoints
@@ -289,6 +289,7 @@ Business errors:
 | `PRODUCT_UNAVAILABLE`, `SIZE_UNAVAILABLE` | 409 | a line's product or size is unavailable (`details.lineIndex`) |
 | `OPTION_NOT_IN_PRODUCT`, `INCOMPATIBLE_CUTTING_PACKAGING` | 422 | a line's options don't fit the product (`details.lineIndex`) |
 | `COOK_OPTION_INVALID` | 422 | the dish is not a cook option of that product (from #126) |
+| `FULFILMENT_NOT_SUPPORTED` | 422 | a line has a `cookDishId` and `fulfilment` is `pickup`: cooking is delivery only (kitchens contract D-2) |
 | `ORDERING_PAUSED` | 409 | ordering is paused |
 
 Capacity is checked at `POST` but **held only at the first payment** (§6.1).
@@ -308,12 +309,13 @@ Capacity is checked at `POST` but **held only at the first payment** (§6.1).
 **`GET /v1/customer/occasions/:id`** → 200 the detail.
 
 **`POST /v1/customer/occasions/:id/accept-quote`** (no body) → 200 detail. Errors:
-- `OCCASION_QUOTE_EXPIRED` (409) once `now ≥ quoteExpiresAt`. Exactly at `quoteExpiresAt` is already expired.
+- `OCCASION_QUOTE_EXPIRED` (409) once `now ≥ quoteExpiresAt`, the only answer for an expired quote. Exactly at `quoteExpiresAt` is already expired.
+- The expiry is applied on read as well: if the job has not run yet, this call (and any `GET` of the request) moves the request to `expired` first, so the client sees `expired` at once.
 - `OCCASION_ACTION_NOT_ALLOWED` (409) in any other status.
 
 **`POST /v1/customer/occasions/:id/request-change`** `{ "note": "نبيها 3 بدل 2" }` (note 1–500 characters) → 200 detail. The request moves to `needs_quote` with `reviewReason: change_request`, and the old quote is cleared from `quote` and kept in the timeline. From any other status than `quoted` or `expired` → `409 OCCASION_ACTION_NOT_ALLOWED`. A note out of range → `400 VALIDATION_FAILED`.
 
-**`POST /v1/customer/occasions/:id/cancel`** `{ "reason": "…"?, "refundTo": "card" | "wallet"? }` → 200 detail.
+**`POST /v1/customer/occasions/:id/cancel`** `{ "reason": "…"?, "refundTo": "card" | "wallet"? }`, header `Idempotency-Key` with the same rule as the order cancel today (a UUID per attempt; a repeat with the same body answers the first result and refunds once; a different body → `422 IDEMPOTENCY_KEY_REUSED`; missing → `400 VALIDATION_FAILED`) → 200 detail.
 - Before any payment: no refund.
 - After a payment: the order is cancelled through the existing cancel-with-refund path (§6.4). `refundTo` defaults to `card`, and behaves as the order cancel does today (`card`: back to the cards as far as they take it, any rest to the wallet; `wallet`: all to the wallet). This endpoint needs only the `occasions` flag, not `cancellation`.
 - Once the order is `preparing` or later: `409 CANCEL_NOT_ALLOWED`.

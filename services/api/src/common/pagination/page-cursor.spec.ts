@@ -16,7 +16,16 @@ describe('page cursors', () => {
     ).toEqual({ createdAt: AT, id: ID });
   });
 
+  it('round-trips a cursor with a rank', () => {
+    expect(
+      decodePageCursor(encodePageCursor({ createdAt: AT, id: ID, rank: 1 })),
+    ).toEqual({ createdAt: AT, id: ID, rank: 1 });
+  });
+
   it.each([
+    ['a negative rank', encoded([AT.toISOString(), ID, -1])],
+    ['a fractional rank', encoded([AT.toISOString(), ID, 0.5])],
+    ['four parts', encoded([AT.toISOString(), ID, 0, 0])],
     ['empty', ''],
     ['not base64url', 'a+b/c='],
     ['not JSON', Buffer.from('nope').toString('base64url')],

@@ -36,6 +36,7 @@ import { OrderOperationsModule } from '@modules/orders';
 import { FreshnessModule } from '@modules/freshness';
 import { CharityModule } from '@modules/charity';
 import { LoyaltyModule } from '@modules/loyalty';
+import { OccasionsModule } from '@modules/occasions';
 import { ComplaintsModule } from '@modules/complaints';
 import { CmsModule } from '@modules/cms';
 import { RatingsModule } from '@modules/ratings';
@@ -78,6 +79,7 @@ import { StaffModule } from '@modules/staff';
     FreshnessModule,
     NotificationsModule,
     CharityModule,
+    OccasionsModule,
     LoyaltyModule,
     ComplaintsModule,
     CmsModule,
