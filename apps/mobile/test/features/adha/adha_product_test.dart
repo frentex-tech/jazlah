@@ -60,12 +60,12 @@ void main() {
 
       await tap(t, 'يوم الذبح');
       await tap(t, 'يوم العيد · الأحد 16 مايو');
-      await tap(t, 'من 07:00 إلى 11:00');
+      await tap(t, 'من 1 م إلى 5 م');
       await tap(t, 'أرباع');
       await tap(t, 'متابعة');
 
       expect(find.byType(AdhaDayScreen), findsNothing);
-      expect(find.text('الأحد 16 مايو · من 07:00 إلى 11:00'), findsOneWidget);
+      expect(find.text('الأحد 16 مايو · من 1 م إلى 5 م'), findsOneWidget);
       expect(find.text('اختر فترة الذبح للمتابعة.'), findsNothing);
       expect(radio(t, 'أرباع').checked, isTrue, reason: 'the cut chosen with the day');
       expect(radio(t, 'مفروم ومقطّع صغير').onTap, isNull);

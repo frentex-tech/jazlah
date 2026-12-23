@@ -10,17 +10,20 @@ import 'package:jazlah/features/adha/presentation/adha_providers.dart';
 import 'package:jazlah/features/adha/presentation/adha_selection.dart';
 import 'package:jazlah/features/adha/presentation/adha_widgets.dart';
 import 'package:jazlah/features/catalog/presentation/catalog_widgets.dart';
-import 'package:jazlah/features/checkout/presentation/checkout_screen.dart' show dayText;
+import 'package:jazlah/features/checkout/presentation/checkout_screen.dart' show adhaSlotFits, adhaSlotText, dayText;
 import 'package:jazlah/l10n/app_localizations.dart';
 
 /// «يوم الذبح» (Figma 62-OCC-DES-1 "4. day picker" and "5. cut restrictions") for a vendor, and its product when
 /// known, behind `adha`: a day, its slot, and a cut the day allows. «متابعة» stores the choice in
 /// [adhaSelectionProvider] and pops with it.
 class AdhaDayScreen extends ConsumerStatefulWidget {
-  const AdhaDayScreen({required this.vendorId, super.key, this.productId});
+  const AdhaDayScreen({required this.vendorId, super.key, this.productId, this.quantity = 1});
 
   final String vendorId;
   final String? productId;
+
+  /// The carcasses the product page asks for: a slot with fewer left cannot be picked (§4.3).
+  final int quantity;
 
   @override
   ConsumerState<AdhaDayScreen> createState() => _AdhaDayScreenState();
@@ -52,7 +55,7 @@ class _AdhaDayScreenState extends ConsumerState<AdhaDayScreen> {
     final list = days.value?.days ?? const <AdhaDay>[];
     // A choice that is no longer available (reloaded counts) is dropped.
     final day = list.where((d) => d.date == _date && d.isAvailable).firstOrNull;
-    final slot = day?.slots.where((s) => s.id == _slotId && s.isAvailable).firstOrNull;
+    final slot = day?.slots.where((s) => s.id == _slotId && adhaSlotFits(s, widget.quantity)).firstOrNull;
     final cut = day?.cuts.where((c) => c.cutId == _cutId && c.available).firstOrNull;
     final ready = day != null && slot != null && (day.cuts.isEmpty || cut != null);
     return Scaffold(
@@ -149,7 +152,7 @@ class _AdhaDayScreenState extends ConsumerState<AdhaDayScreen> {
                     if (_date == d.date) return;
                     // A new day: its own slots and cuts, picked again (a single open slot is picked for you).
                     _date = d.date;
-                    final open = d.slots.where((s) => s.isAvailable).toList();
+                    final open = d.slots.where((s) => adhaSlotFits(s, widget.quantity)).toList();
                     _slotId = open.length == 1 ? open.single.id : null;
                     if (!d.cuts.any((c) => c.cutId == _cutId && c.available)) _cutId = null;
                   })
@@ -164,9 +167,9 @@ class _AdhaDayScreenState extends ConsumerState<AdhaDayScreen> {
             children: [
               for (final s in day.slots)
                 JChip(
-                  label: [l10n.adhaSlot(s.start, s.end), if (!s.isAvailable) l10n.adhaFull].join(' · '),
+                  label: [adhaSlotText(l10n, s.start, s.end), if (!s.isAvailable) l10n.adhaFull].join(' · '),
                   selected: s.id == slot?.id,
-                  onTap: s.isAvailable ? () => setState(() => _slotId = s.id) : null,
+                  onTap: adhaSlotFits(s, widget.quantity) ? () => setState(() => _slotId = s.id) : null,
                 ),
             ],
           ),

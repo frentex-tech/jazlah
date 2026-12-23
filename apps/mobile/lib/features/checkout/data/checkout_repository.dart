@@ -44,12 +44,17 @@ class MockCheckoutRepository implements CheckoutRepository {
     this.closed = const {3: null, 5: Fulfilment.delivery},
     this.full = const {2},
     this.pickupClosedWeekdays = const {DateTime.friday},
-    this.adhaFullSlots = const {'a1b2c3d4-0000-4000-8000-000000000001'},
+    this.adhaFullSlots = const {},
+    AdhaRepository? adha,
     this.delay = const Duration(milliseconds: 300),
-  }) : now = now ?? DateTime.now;
+  }) : now = now ?? DateTime.now,
+       adha = adha ?? MockAdhaRepository(delay: Duration.zero);
 
   final MockCartRepository cart;
   final AddressRepository addresses;
+
+  /// The season the Adha days come from (the app's, so deactivating it shows here too).
+  final AdhaRepository adha;
   final DateTime Function() now;
   final Duration delay;
 
@@ -66,7 +71,7 @@ class MockCheckoutRepository implements CheckoutRepository {
   /// The store's pickup hours skip these weekdays (VENDOR_CLOSED, pickup only).
   final Set<int> pickupClosedWeekdays;
 
-  /// Season slots whose carcasses are all booked, on top of the mock season's (contract §4.3: Eid day's morning).
+  /// Season slots whose carcasses are all booked, on top of the mock season's (its Eid morning, contract §4.3).
   final Set<String> adhaFullSlots;
 
   /// `ops.cutoffs` defaults (adha comes with its own task).
@@ -196,9 +201,11 @@ class MockCheckoutRepository implements CheckoutRepository {
     return slot;
   }
 
-  /// §4.3: the season days of the method (horizon, closed days and day capacity ignored), from the mock season.
+  /// §4.3: the season days of the method (horizon, closed days and day capacity ignored), from [adha]; none while
+  /// `adha` is off or the season inactive or closed (contract §1).
   Future<List<CheckoutDay>> _adhaDays(Fulfilment method, Cart c) async {
-    final season = await MockAdhaRepository(delay: Duration.zero).days(vendorId: MockAdhaRepository.vendorId);
+    if (!await cart.sellsAdha()) return const [];
+    final season = await adha.days(vendorId: MockAdhaRepository.vendorId);
     return [
       for (final d in season.days)
         if (d.methods == Fulfilment.both || d.methods == method) _adhaDay(d, season.phase, c),

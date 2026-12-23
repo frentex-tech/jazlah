@@ -88,9 +88,11 @@ abstract final class Routes {
   static const adha = '/services/adha';
   static const adhaDays = '/services/adha/days';
 
-  /// The day picker of [vendorId]'s Adha offers, of [productId] when known.
-  static String adhaDaysOf(String vendorId, {String? productId}) =>
-      Uri(path: adhaDays, queryParameters: {'vendorId': vendorId, 'productId': ?productId}).toString();
+  /// The day picker of [vendorId]'s Adha offers, of [productId] when known, for [quantity] carcasses.
+  static String adhaDaysOf(String vendorId, {String? productId, int? quantity}) => Uri(
+    path: adhaDays,
+    queryParameters: {'vendorId': vendorId, 'productId': ?productId, 'quantity': ?quantity?.toString()},
+  ).toString();
   static const charity = '/charity';
   static const charityChoose = '/charity/choose';
   static const charityIntention = '/charity/intention';
@@ -224,6 +226,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           child: AdhaDayScreen(
             vendorId: state.uri.queryParameters['vendorId']!,
             productId: state.uri.queryParameters['productId'],
+            quantity: int.tryParse(state.uri.queryParameters['quantity'] ?? '') ?? 1,
           ),
         ),
       ),

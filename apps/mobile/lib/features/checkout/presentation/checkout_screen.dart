@@ -46,6 +46,9 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
 
   /// The Adha slot tapped last (adha.md §4.3); cleared with another day.
   String? _slotId;
+
+  /// A slot refused as full (DAY_FULL): the saved or picked slot is no longer suggested, the customer picks one.
+  bool _slotRefused = false;
   bool _saving = false;
 
   void _pickDay(String date) => setState(() {
@@ -103,7 +106,12 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
           AdhaError.cutNotAllowed ||
           AdhaError.cookingNotAllowed:
         ref.invalidate(checkoutDaysProvider);
-        if (code == FulfilmentError.dayFull && mounted) setState(() => _slotId = null); // the slot filled up
+        if (code == FulfilmentError.dayFull && mounted) {
+          setState(() {
+            _slotId = null; // the slot filled up
+            _slotRefused = true;
+          });
+        }
     }
   }
 
@@ -140,22 +148,27 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         : null;
     final days = daysAsync?.value ?? const <CheckoutDay>[];
     bool known(String? date) => days.any((d) => d.date == date);
-    final saved = cart.value?.fulfilment?.date;
-    // An Adha cart answers season days with slots (§4.3); its slot is required. The day screen's choice prefills it.
+    final saved = cart.value?.fulfilment;
+    // An Adha cart answers season days with slots (§4.3); its slot is required. The cart's saved day and slot win;
+    // else the day screen's choice for this cart's store (and product) prefills it.
     final adha = days.any((d) => d.slots.isNotEmpty);
-    final picked = adha ? ref.watch(adhaSelectionProvider) : null;
+    final lines = cart.value?.lines ?? const <CartLine>[];
+    final selection = adha && saved == null ? ref.watch(adhaSelectionProvider) : null;
+    final picked = selection != null && cart.value != null && selection.fitsCart(cart.value!)
+        ? (date: selection.date, slotId: selection.slotId)
+        : saved == null
+        ? null
+        : (date: saved.date, slotId: saved.slotId);
+    // An Adha cart holds Adha lines only: each one books its quantity of carcasses in the slot (§4.3).
+    final carcasses = lines.fold(0, (n, l) => n + l.item.quantity);
     bool open(String? date) => days.any((d) => d.date == date && d.available);
     final date =
         (known(_date) ? _date : null) ??
         (open(picked?.date) ? picked!.date : null) ??
-        (open(saved) ? saved : null) ??
         days.where((d) => d.available).firstOrNull?.date;
     final day = days.where((d) => d.date == date).firstOrNull;
-    final slotId =
-        _slotId ??
-        (picked != null && date == picked.date ? picked.slotId : null) ??
-        (date == saved ? cart.value?.fulfilment?.slotId : null);
-    final slot = day?.slots.where((s) => s.isAvailable && s.id == slotId).firstOrNull;
+    final slotId = _slotId ?? (!_slotRefused && picked != null && date == picked.date ? picked.slotId : null);
+    final slot = day?.slots.where((s) => s.id == slotId && adhaSlotFits(s, carcasses)).firstOrNull;
 
     final paused = pause?.isPaused ?? false;
     final ready =
@@ -228,7 +241,12 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                 if (day != null && (!day.available || day.window != null))
                   day.available ? _WindowCard(day: day, method: method, window: slot?.window) : _ReasonCard(day: day),
                 if (adha && (day?.available ?? false))
-                  _Slots(slots: day!.slots, selected: slot?.id, onTap: (id) => setState(() => _slotId = id)),
+                  _Slots(
+                    slots: day!.slots,
+                    carcasses: carcasses,
+                    selected: slot?.id,
+                    onTap: (id) => setState(() => _slotId = id),
+                  ),
                 if ((day?.available ?? false) && !paused) _Legend(days: days),
               ],
             },
@@ -663,6 +681,13 @@ String clockText(AppLocalizations l10n, String hhmm, {bool period = true, bool s
   }}';
 }
 
+/// «من 7 ص إلى 11 ص»: an Adha slot's Riyadh `HH:mm` bounds.
+String adhaSlotText(AppLocalizations l10n, String start, String end) =>
+    l10n.adhaSlot(clockText(l10n, start, short: true), clockText(l10n, end, short: true));
+
+/// A slot can take [carcasses] more (adha.md §4.3: DAY_FULL otherwise).
+bool adhaSlotFits(AdhaSlot s, int carcasses) => s.isAvailable && s.remaining >= carcasses;
+
 /// «الأربعاء 11 نوفمبر».
 String dayText(BuildContext context, DateTime d) {
   final lang = context.lang;
@@ -844,9 +869,10 @@ class _WindowCard extends StatelessWidget {
 
 /// The Adha day's slots «من 7 ص إلى 11 ص · 12 موعد متبقٍ»; a full one reads «مكتمل» and cannot be chosen.
 class _Slots extends StatelessWidget {
-  const _Slots({required this.slots, required this.selected, required this.onTap});
+  const _Slots({required this.slots, required this.carcasses, required this.selected, required this.onTap});
 
   final List<AdhaSlot> slots;
+  final int carcasses;
   final String? selected;
   final ValueChanged<String> onTap;
 
@@ -860,10 +886,10 @@ class _Slots extends StatelessWidget {
         for (final s in slots)
           JChip(
             label:
-                '${l10n.adhaSlot(clockText(l10n, s.start, short: true), clockText(l10n, s.end, short: true))}'
+                '${adhaSlotText(l10n, s.start, s.end)}'
                 ' · ${s.isAvailable ? l10n.adhaRemaining(s.remaining) : l10n.adhaFull}',
             selected: s.id == selected,
-            onTap: s.isAvailable ? () => onTap(s.id) : null,
+            onTap: adhaSlotFits(s, carcasses) ? () => onTap(s.id) : null,
           ),
       ],
     );

@@ -63,10 +63,13 @@ class MockOrderRepository implements OrderRepository, OrdersRepository, OrderRea
     DateTime Function()? now,
     this.codAutoConfirm = false,
     bool seedPast = false,
+    bool seedAdha = true,
+    bool seedCooked = true,
     this.delay = const Duration(milliseconds: 600),
   }) : wallet = wallet ?? MockWallet(),
        now = now ?? DateTime.now {
-    if (seedPast) _seed();
+    // [seedAdha] / [seedCooked]: the open Adha and cooked orders, only while `adha` / `kitchens` are on.
+    if (seedPast) _seed(adha: seedAdha, cooked: seedCooked);
   }
 
   final MockCartRepository cart;
@@ -345,7 +348,7 @@ class MockOrderRepository implements OrderRepository, OrdersRepository, OrderRea
   final _cancelReasons = <String, String>{};
 
   /// Two past orders of Al Falah (delivered a week ago, cancelled before that), for the order list.
-  void _seed() {
+  void _seed({required bool adha, required bool cooked}) {
     final created = now().toUtc();
     Order past(
       int daysAgo,
@@ -409,24 +412,30 @@ class MockOrderRepository implements OrderRepository, OrdersRepository, OrderRea
 
     // An open cooked order (orderType cooked) at the kitchen's `cooking` stage, KIT §5.6. Its own id keeps the
     // ids of the orders placed in tests.
-    final cooked = past(0, OrderStatus.preparing, 'p-falah-naimi-whole', 1, cook: const LocalizedText('كبسة', 'Kabsa'));
-    _cookingJobs[cooked.id] = CookingJob(
-      stage: CookingStage.cooking,
-      kitchenName: const LocalizedText('مطبخ الريان', 'Al Rayyan Kitchen'),
-      dueAt: DateTime.utc(2026, 12, 24, 13),
-      stages: [
-        CookingStep(CookingStage.preparing, DateTime.utc(2026, 12, 24, 6, 10)),
-        CookingStep(CookingStage.atKitchen, DateTime.utc(2026, 12, 24, 8, 5)),
-        CookingStep(CookingStage.cooking, DateTime.utc(2026, 12, 24, 9, 40)),
-        const CookingStep(CookingStage.ready, null),
-        const CookingStep(CookingStage.onTheWay, null),
-      ],
-    );
+    if (cooked) {
+      final o = past(0, OrderStatus.preparing, 'p-falah-naimi-whole', 1, cook: const LocalizedText('كبسة', 'Kabsa'));
+      _cookingJobs[o.id] = _cookingJob;
+    }
     // An open Adha order (ADH #133) booked two weeks ago: Eid day's afternoon slot, cancellable until 48 h before it.
-    const slot = TimeWindow('13:00', '17:00');
-    past(14, OrderStatus.confirmed, 'p-falah-adha-naimi', 1, id: 'o-adha', date: '2027-05-16', window: slot);
-    _adha['o-adha'] = adhaInfo('2027-05-16', 'a1b2c3d4-0000-4000-8000-000000000002', slot);
+    if (adha) {
+      const slot = TimeWindow('13:00', '17:00');
+      past(14, OrderStatus.confirmed, 'p-falah-adha-naimi', 1, id: 'o-adha', date: '2027-05-16', window: slot);
+      _adha['o-adha'] = adhaInfo('2027-05-16', 'a1b2c3d4-0000-4000-8000-000000000002', slot);
+    }
   }
+
+  static final _cookingJob = CookingJob(
+    stage: CookingStage.cooking,
+    kitchenName: const LocalizedText('مطبخ الريان', 'Al Rayyan Kitchen'),
+    dueAt: DateTime.utc(2026, 12, 24, 13),
+    stages: [
+      CookingStep(CookingStage.preparing, DateTime.utc(2026, 12, 24, 6, 10)),
+      CookingStep(CookingStage.atKitchen, DateTime.utc(2026, 12, 24, 8, 5)),
+      CookingStep(CookingStage.cooking, DateTime.utc(2026, 12, 24, 9, 40)),
+      const CookingStep(CookingStage.ready, null),
+      const CookingStep(CookingStage.onTheWay, null),
+    ],
+  );
 
   final _cookingJobs = <String, CookingJob>{};
 

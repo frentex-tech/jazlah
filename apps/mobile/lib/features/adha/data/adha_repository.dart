@@ -24,9 +24,9 @@ class ApiAdhaRepository implements AdhaRepository {
       throw UnimplementedError('GET /v1/public/adha-season/days (#131)');
 }
 
-/// The contract's season 1448 in memory (USE_MOCKS and tests), its four days with the Figma counts: 86, 12, full and
-/// 40 left; Eid day refuses «مفروم ومقطّع صغير». The phase is computed from [now] as the API does (§2.3); [active]
-/// false is an inactive season (null: the UI hides).
+/// The contract's season 1448 in memory (USE_MOCKS and tests), its four days: 40 (Eid morning full, as §3.2), 12,
+/// full and 40 left; Eid day refuses «مفروم ومقطّع صغير». The phase is computed from [now] as the API does (§2.3);
+/// [active] false is an inactive season (null: the UI hides), and may be switched off mid-test (an admin deactivating).
 class MockAdhaRepository implements AdhaRepository {
   MockAdhaRepository({DateTime Function()? now, this.active = true, this.delay = const Duration(milliseconds: 400)})
     : now = now ?? (() => demoNow);
@@ -35,7 +35,7 @@ class MockAdhaRepository implements AdhaRepository {
   static final demoNow = DateTime.utc(2027, 5);
 
   final DateTime Function() now;
-  final bool active;
+  bool active;
   final Duration delay;
 
   /// The Adha products' vendor (the mock catalog's [MockCatalogRepository.adhaList]).
@@ -63,7 +63,7 @@ class MockAdhaRepository implements AdhaRepository {
       'both',
       false,
       [
-        ('a1b2c3d4-0000-4000-8000-000000000001', '07:00', '11:00', 60, 46),
+        ('a1b2c3d4-0000-4000-8000-000000000001', '07:00', '11:00', 60, 0),
         ('a1b2c3d4-0000-4000-8000-000000000002', '13:00', '17:00', 40, 40),
       ],
     ),

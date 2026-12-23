@@ -206,10 +206,10 @@ void main() {
   group('mock days', () {
     final repo = MockAdhaRepository(delay: Duration.zero);
 
-    test('the Figma counts, and Eid day refuses the mince', () async {
+    test('the counts (Eid morning full, as §3.2), and Eid day refuses the mince', () async {
       final v = await repo.days(vendorId: MockAdhaRepository.vendorId);
       expect(v.phase, AdhaPhase.early);
-      expect(v.days.map((d) => d.remaining), [86, 12, 0, 40]);
+      expect(v.days.map((d) => d.remaining), [40, 12, 0, 40]);
       expect(v.days.map((d) => d.isAvailable), [true, true, false, true]);
       expect(v.days.first.slots.map((s) => s.id.substring(24)), ['000000000001', '000000000002']);
       final eid = {for (final c in v.days.first.cuts) c.name.ar: c};

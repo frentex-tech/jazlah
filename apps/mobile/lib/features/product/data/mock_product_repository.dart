@@ -9,9 +9,13 @@ import 'package:jazlah/features/product/domain/product.dart';
 /// The ribeye of Al Falah (`p-falah-ribeye`) is the Figma product, option for option; the API-gap fields
 /// (availability, per-size stock, rating, freshness, cut↔packaging rules) are filled.
 class MockProductRepository implements ProductRepository {
-  MockProductRepository({this.delay = const Duration(milliseconds: 400)});
+  MockProductRepository({this.delay = const Duration(milliseconds: 400), this.sells});
 
   final Duration delay;
+
+  /// Whether an `adha` or `cooked` product is shown now (its flag on, and for Adha the season open); NOT_FOUND
+  /// otherwise, as the API (adha §1, kitchens §1). Null: always.
+  final Future<bool> Function(String orderType)? sells;
 
   static const _img = 'assets/images';
   static const _photos = ['ribeye-paper', 'steaks-dark', 'cuts', 'lamb-raw', 'butchers'];
@@ -97,7 +101,8 @@ class MockProductRepository implements ProductRepository {
   /// A whole or half carcass (order type carcass for the scheduling mock); every other mock product is ready meat.
   static bool isCarcass(String productId) => _carcasses.contains(productId.split('-').skip(2).join('-'));
 
-  static ProductDetail detail(ProductCard card) {
+  /// [available] overrides the card's (an Adha offer outside its season).
+  static ProductDetail detail(ProductCard card, {bool? available}) {
     final slug = card.id.split('-').skip(2).join('-');
     final p = card.minPriceHalalas ?? 0;
     final List<ProductSize> sizes;
@@ -178,7 +183,7 @@ class MockProductRepository implements ProductRepository {
       cuts: cuts,
       packagings: packagings,
       exclusions: exclusions,
-      available: card.isAvailable,
+      available: available ?? card.isAvailable,
       fulfilment: MockCatalogRepository.vendors.where((v) => v.id == card.vendorId).firstOrNull?.pickup ?? false
           ? Fulfilment.both
           : Fulfilment.delivery,
@@ -202,7 +207,10 @@ class MockProductRepository implements ProductRepository {
   Future<ProductDetail> product(String id) async {
     if (delay > Duration.zero) await Future<void>.delayed(delay);
     final card = MockCatalogRepository.productList.where((p) => p.id == id).firstOrNull;
-    if (card == null) throw const ApiError(code: 'NOT_FOUND');
+    final type = card == null ? null : MockCatalogRepository.orderTypeOf(card);
+    if (card == null || (type != null && sells != null && !await sells!(type))) {
+      throw const ApiError(code: 'NOT_FOUND');
+    }
     return detail(card);
   }
 }

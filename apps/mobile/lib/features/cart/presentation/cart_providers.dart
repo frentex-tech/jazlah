@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:jazlah/app/providers.dart';
 import 'package:jazlah/core/config/env.dart';
 import 'package:jazlah/core/errors/api_error.dart';
+import 'package:jazlah/features/adha/presentation/adha_providers.dart';
 import 'package:jazlah/features/auth/presentation/session_controller.dart';
 import 'package:jazlah/features/cart/data/api_cart_repository.dart';
 import 'package:jazlah/features/cart/data/cart_repository.dart';
@@ -17,7 +18,9 @@ final cartMocksProvider = Provider<bool>((ref) => Env.useMocks);
 final cartRepositoryProvider = Provider<CartRepository>((ref) {
   // A new mock account cart after sign-out: the next account on the phone does not see this one's.
   ref.watch(accountDataClearedProvider);
-  return ref.watch(cartMocksProvider) ? MockCartRepository() : ApiCartRepository(ref.watch(apiProvider));
+  return ref.watch(cartMocksProvider)
+      ? MockCartRepository(adhaOpen: () => adhaOpenNow(ref))
+      : ApiCartRepository(ref.watch(apiProvider));
 });
 
 /// The public client settings' minimum order and delivery fee (`GET /v1/public/settings/client`), for the cart on

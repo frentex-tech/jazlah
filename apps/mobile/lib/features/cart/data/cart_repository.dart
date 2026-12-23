@@ -276,10 +276,19 @@ class _Coupon {
 /// against the mock catalog ([MockProductRepository]) on every read.
 // USE_MOCKS only (demos and tests); real builds use ApiCartRepository.
 class MockCartRepository extends EntriesCart {
-  MockCartRepository({ProductLookup? products, this.delay = const Duration(milliseconds: 300)})
-    : super(products ?? catalogProduct, settings: opsSettings);
+  MockCartRepository({
+    ProductLookup? products,
+    this.adhaOpen,
+    this.delay = const Duration(milliseconds: 300),
+  }) : super(products ?? catalogProduct, settings: opsSettings);
 
   final Duration delay;
+
+  /// Whether Adha lines can be bought now (`adha` on, the season active and open); null: always.
+  final Future<bool> Function()? adhaOpen;
+
+  /// [adhaOpen]: else Adha lines are ITEM_UNAVAILABLE, so checkout and placing refuse them (contract §1).
+  Future<bool> sellsAdha() async => adhaOpen == null || await adhaOpen!();
 
   /// Ops settings as SCH-API-1 #68 would serve them.
   static const opsSettings = CartSettings(minOrder: 10000, deliveryFee: 1500);
@@ -375,6 +384,12 @@ class MockCartRepository extends EntriesCart {
   @override
   Future<Cart> priced(List<CartEntry> entries) async {
     final found = await products(entries.map((e) => e.item.productId));
+    if (found.keys.any(MockCatalogRepository.isAdha) && !await sellsAdha()) {
+      for (final id in found.keys.where(MockCatalogRepository.isAdha).toList()) {
+        final card = MockCatalogRepository.adhaList.firstWhere((p) => p.id == id);
+        found[id] = MockProductRepository.detail(card, available: false);
+      }
+    }
     Cart? plain;
     Cart price(String? code) => priceCart(
       entries,

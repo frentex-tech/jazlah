@@ -18,7 +18,7 @@ import 'package:jazlah/features/cart/presentation/cart_providers.dart';
 import 'package:jazlah/features/cart/presentation/cart_screen.dart';
 import 'package:jazlah/features/catalog/presentation/catalog_widgets.dart';
 import 'package:jazlah/features/checkout/domain/fulfilment.dart' show calendarDate;
-import 'package:jazlah/features/checkout/presentation/checkout_screen.dart' show dayText;
+import 'package:jazlah/features/checkout/presentation/checkout_screen.dart' show adhaSlotText, dayText;
 import 'package:jazlah/features/product/domain/price.dart';
 import 'package:jazlah/features/product/domain/product.dart';
 import 'package:jazlah/features/product/presentation/product_providers.dart';
@@ -74,7 +74,9 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
             ?.cuts;
 
   Future<void> _pickDay(ProductDetail p) async {
-    final r = await context.push<AdhaSelection>(Routes.adhaDaysOf(p.vendorId, productId: p.id));
+    final r = await context.push<AdhaSelection>(
+      Routes.adhaDaysOf(p.vendorId, productId: p.id, quantity: _selection?.quantity),
+    );
     final cutId = r?.cutId;
     // The cut chosen with the day becomes the page's cut.
     if (mounted && cutId != null && p.cuts.any((c) => c.id == cutId)) _set(_selection!.withCut(p, cutId));
@@ -499,7 +501,7 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
               title: l10n.adhaDayTitle,
               subtitle: pick == null
                   ? l10n.adhaChooseDay
-                  : '${dayText(context, calendarDate(pick.date))} · ${l10n.adhaSlot(pick.slotStart, pick.slotEnd)}',
+                  : '${dayText(context, calendarDate(pick.date))} · ${adhaSlotText(l10n, pick.slotStart, pick.slotEnd)}',
               selected: pick != null,
               onTap: p.available ? () => _pickDay(p) : null,
             ),

@@ -47,18 +47,34 @@ CartItemInput _naimi([int quantity = 1]) => CartItemInput(
 const _eidMorning = 'a1b2c3d4-0000-4000-8000-000000000001';
 const _eidAfternoon = 'a1b2c3d4-0000-4000-8000-000000000002';
 
-/// Records the saves and the days asked; [failNext] refuses the next save.
+/// Records the saves and the days asked; [failNext] refuses the next save; [left] sets slots' remaining.
 class _Checkout extends MockCheckoutRepository {
-  _Checkout(super.cart, {required super.addresses}) : super(delay: Duration.zero);
+  _Checkout(super.cart, {required super.addresses, this.left = const {}}) : super(delay: Duration.zero);
 
   final saved = <FulfilmentChoice>[];
+  final Map<String, int> left;
   int asked = 0;
   ApiError? failNext;
 
   @override
-  Future<List<CheckoutDay>> days(Fulfilment method) {
+  Future<List<CheckoutDay>> days(Fulfilment method) async {
     asked++;
-    return super.days(method);
+    AdhaSlot slot(AdhaSlot s) => switch (left[s.id]) {
+      null => s,
+      final n => AdhaSlot(id: s.id, start: s.start, end: s.end, capacity: s.capacity, remaining: n, isAvailable: n > 0),
+    };
+    return [
+      for (final d in await super.days(method))
+        CheckoutDay(
+          date: d.date,
+          available: d.available,
+          reason: d.reason,
+          window: d.window,
+          label: d.label,
+          hijriDay: d.hijriDay,
+          slots: [for (final s in d.slots) slot(s)],
+        ),
+    ];
   }
 
   @override
@@ -87,12 +103,13 @@ Future<void> _pump(
   CartItemInput? item,
   FulfilmentChoice? fulfilment,
   AdhaSelection? selection,
+  Map<String, int> slots = const {},
 }) async {
   _cart = MockCartRepository(delay: Duration.zero);
   await _cart.add(item ?? _naimi());
   _cart.fulfilment = fulfilment;
   final book = MockAddressRepository(seed: [_home]);
-  _checkout = _Checkout(_cart, addresses: book);
+  _checkout = _Checkout(_cart, addresses: book, left: slots);
   final orders = MockOrderRepository(_cart, _checkout, addresses: book, delay: Duration.zero);
   final tokens = MemoryTokens(const AuthTokens(accessToken: 'a', refreshToken: 'r'));
   final c = await t.pumpScreen(
@@ -167,6 +184,87 @@ void main() {
         (_checkout.saved.single.date, _checkout.saved.single.slotId),
         ('2027-05-19', 'a1b2c3d4-0000-4000-8000-000000000005'),
       );
+    });
+
+    testWidgets("the cart's saved day and slot win over the day screen's choice", (t) async {
+      await _pump(
+        t,
+        fulfilment: const FulfilmentChoice(
+          method: Fulfilment.delivery,
+          date: '2027-05-17',
+          addressId: 'a1',
+          slotId: 'a1b2c3d4-0000-4000-8000-000000000003',
+        ),
+        selection: const AdhaSelection(
+          vendorId: 'v-falah',
+          date: '2027-05-19',
+          slotId: 'a1b2c3d4-0000-4000-8000-000000000005',
+          slotStart: '08:00',
+          slotEnd: '14:00',
+        ),
+      );
+      await t.tap(find.text('متابعة إلى الدفع'));
+      await _settle(t);
+      expect(
+        (_checkout.saved.single.date, _checkout.saved.single.slotId),
+        ('2027-05-17', 'a1b2c3d4-0000-4000-8000-000000000003'),
+      );
+    });
+
+    for (final (why, vendorId, productId) in [
+      ('another store', 'v-nukhba', null),
+      ('a product not in the cart', 'v-falah', 'p-falah-adha-goat'),
+    ]) {
+      testWidgets('a choice for $why does not prefill', (t) async {
+        await _pump(
+          t,
+          selection: AdhaSelection(
+            vendorId: vendorId,
+            productId: productId,
+            date: '2027-05-19',
+            slotId: 'a1b2c3d4-0000-4000-8000-000000000005',
+            slotStart: '08:00',
+            slotEnd: '14:00',
+          ),
+        );
+        expect(find.text('من 1 م إلى 5 م · 40 موعدًا متبقيًا'), findsOneWidget, reason: 'Eid day, the first open one');
+        expect(_continue(t), isNull);
+      });
+    }
+
+    testWidgets('2 carcasses: a slot with 1 left cannot be picked, nor prefilled', (t) async {
+      await _pump(
+        t,
+        item: _naimi(2),
+        selection: const AdhaSelection(
+          vendorId: 'v-falah',
+          date: '2027-05-16',
+          slotId: _eidAfternoon,
+          slotStart: '13:00',
+          slotEnd: '17:00',
+        ),
+        slots: const {_eidAfternoon: 1},
+      );
+      expect(_chip(t, 'من 1 م إلى 5 م · موعد واحد متبقٍ').onTap, isNull);
+      expect(_continue(t), isNull);
+    });
+
+    testWidgets('DAY_FULL on the saved slot: it is not chosen again by itself', (t) async {
+      await _pump(
+        t,
+        fulfilment: const FulfilmentChoice(
+          method: Fulfilment.delivery,
+          date: '2027-05-16',
+          addressId: 'a1',
+          slotId: _eidAfternoon,
+        ),
+      );
+      expect(_chip(t, 'من 1 م إلى 5 م · 40 موعدًا متبقيًا').selected, isTrue);
+      _checkout.failNext = const ApiError(code: FulfilmentError.dayFull, details: {'slotId': _eidAfternoon});
+      await t.tap(find.text('متابعة إلى الدفع'));
+      await _settle(t);
+      expect(_chip(t, 'من 1 م إلى 5 م · 40 موعدًا متبقيًا').selected, isFalse);
+      expect(_continue(t), isNull);
     });
 
     testWidgets('DAY_FULL on the slot: the slot text, the days read again, the slot chosen again', (t) async {
