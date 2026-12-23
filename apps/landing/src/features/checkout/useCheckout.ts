@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { components } from "@jazlah/api-client";
-import { sar as formatMoney } from "@jazlah/ui/format";
+import { formatNumber, sar as formatMoney } from "@jazlah/ui/format";
 import { BffError, useBff } from "@/client";
 import { toastNext } from "@/components/toast";
 import { checkoutCopy } from "@/content/checkout";
@@ -19,9 +19,11 @@ import {
   type OrderWithPayment,
   type PaymentMethods,
 } from "./helpers";
+import { calculateCheckoutTotals, type PointsRules } from "./totals";
 
 export type PaymentMethod = components["schemas"]["PaymentMethod"];
 export type Fulfilment = components["schemas"]["FulfilmentMethod"];
+export type PointsSummary = components["schemas"]["PointsResponseDto"];
 
 export type MethodRow = {
   method: PaymentMethod;
@@ -46,6 +48,8 @@ export function useCheckout(lang: Locale) {
 
   const settingsQuery = useClientSettings({ staleTime: 0 });
   const settings = settingsQuery.data;
+  const walletEnabled = settings?.features?.wallet === true;
+  const loyaltyEnabled = settings?.features?.loyalty === true;
 
   const addressesQuery = useQuery({
     queryKey: ["addresses"],
@@ -62,8 +66,16 @@ export function useCheckout(lang: Locale) {
   const [patchBusy, setPatchBusy] = useState(false);
   const [patchError, setPatchError] = useState<string | null>(null);
   const [addingAddress, setAddingAddress] = useState(false);
-  const [pickedPayment, setPickedPayment] = useState<string | null>(null);
+  const [pickedPayment, setPickedPayment] = useState<PaymentMethod | null>(
+    null,
+  );
   const [useWalletFlag, setUseWalletFlag] = useState(false);
+  const [usePointsFlag, setUsePointsFlag] = useState(false);
+  const [pointsInput, setPointsInput] = useState("");
+  const [pointsBoundsOverride, setPointsBoundsOverride] = useState<{
+    min: number;
+    max: number;
+  } | null>(null);
   const [placing, setPlacing] = useState(false);
   const [redirecting, setRedirecting] = useState(false);
   const [placeError, setPlaceError] = useState<string | null>(null);
@@ -179,12 +191,99 @@ export function useCheckout(lang: Locale) {
   });
   const methods: PaymentMethods | undefined = paymentMethodsQuery.data;
 
+  const pointsQuery = useQuery({
+    queryKey: ["points"],
+    queryFn: ({ signal }) => request("/v1/customer/points", "get", { signal }),
+    enabled: hasCart && loyaltyEnabled,
+    retry: false,
+  });
+  const pointsData: PointsSummary | undefined = pointsQuery.data;
+
   useEffect(() => {
     if (!leftRef.current && !cartLoading && cart && cart.lines.length === 0) {
       leftRef.current = true;
       window.location.replace(url(lang, "cart/"));
     }
   }, [cart, cartLoading, lang]);
+
+  const pointsRules: PointsRules | null =
+    loyaltyEnabled && pointsData
+      ? {
+          balancePoints:
+            pointsBoundsOverride !== null
+              ? Math.min(pointsData.balancePoints, pointsBoundsOverride.max)
+              : pointsData.balancePoints,
+          halalasPerPoint: pointsData.halalasPerPoint,
+          minimumRedeemPoints:
+            pointsBoundsOverride !== null
+              ? pointsBoundsOverride.min
+              : pointsData.minimumRedeemPoints,
+          maxRedeemPercent: pointsData.maxRedeemPercent,
+        }
+      : null;
+
+  const trimmedPoints = pointsInput.trim();
+  const parsedPoints = /^\d+$/.test(trimmedPoints)
+    ? Number(trimmedPoints)
+    : null;
+
+  const balance = walletEnabled ? (methods?.walletBalanceHalalas ?? 0) : 0;
+  const methodsTotal = methods?.totalHalalas ?? cartTotal;
+
+  const totals = calculateCheckoutTotals({
+    subtotalHalalas: cart?.subtotalHalalas ?? 0,
+    discountHalalas: cart?.discountHalalas ?? 0,
+    deliveryFeeHalalas: cart?.deliveryFeeHalalas ?? 0,
+    loyaltyEnabled,
+    points: pointsRules,
+    usePoints: usePointsFlag,
+    requestedPoints: parsedPoints,
+    walletEnabled,
+    walletBalanceHalalas: balance,
+    useWallet: useWalletFlag,
+    selectedPaymentMethod: pickedPayment,
+  });
+
+  const pointsInputError =
+    loyaltyEnabled && usePointsFlag && totals.canUsePoints
+      ? parsedPoints === null ||
+        parsedPoints < totals.minPoints ||
+        parsedPoints > totals.maxPoints
+        ? t.payment.pointsOutOfRangeInput(
+            formatNumber(totals.minPoints),
+            formatNumber(totals.maxPoints),
+          )
+        : null
+      : null;
+
+  function togglePoints(on: boolean) {
+    setPlaceError(null);
+    if (on) {
+      setUsePointsFlag(true);
+      setPointsInput(String(totals.maxPoints));
+    } else {
+      setUsePointsFlag(false);
+    }
+  }
+
+  function changePointsInput(value: string) {
+    setPlaceError(null);
+    setPointsInput(value);
+  }
+
+  function blurPointsInput() {
+    if (!usePointsFlag || !totals.canUsePoints) return;
+    if (pointsInput.trim() === "") {
+      setPointsInput(String(totals.maxPoints));
+    }
+  }
+
+  function selectPayment(next: PaymentMethod) {
+    setPickedPayment(next);
+    if (next === "wallet" || totals.walletCanCoverAll) {
+      setUseWalletFlag(false);
+    }
+  }
 
   function updateWalletContribution(on: boolean) {
     setUseWalletFlag(on);
@@ -243,22 +342,30 @@ export function useCheckout(lang: Locale) {
     }
   }
 
-  const balance = methods?.walletBalanceHalalas ?? 0;
-  const methodsTotal = methods?.totalHalalas ?? cartTotal;
-  const tender = balance > 0 && balance < methodsTotal ? balance : null;
-  const useWallet = useWalletFlag && tender !== null;
+  // Partial wallet switch appears only when wallet is enabled, balance > 0, and balance does not cover totalAfterPoints.
+  const tender =
+    walletEnabled && balance > 0 && !totals.walletCanCoverAll ? balance : null;
+  const useWallet = walletEnabled && useWalletFlag && tender !== null;
 
   const codItem = methods?.items.find((m) => m.method === "cod");
+  const cashToCollect = totals.remainingHalalas;
   const codMaxBlocked =
     !!settings &&
     settings.codMaxOrderHalalas !== null &&
-    cartTotal > settings.codMaxOrderHalalas;
+    cashToCollect > settings.codMaxOrderHalalas;
   const codDisabledBySettings = !!settings && !settings.codEnabled;
+  // GET /v1/customer/checkout/payment-methods omits COD when pre-points total exceeds codMaxOrderHalalas.
+  // PlaceOrderUseCase checks codMaxOrderHalalas on cash collected after points and wallet.
+  const codWasOmittedByPrePointsCap =
+    !codItem &&
+    !!settings &&
+    settings.codEnabled &&
+    settings.codMaxOrderHalalas !== null &&
+    methodsTotal > settings.codMaxOrderHalalas;
   const codAvailable =
-    !!codItem &&
-    codItem.isAvailable &&
+    !codDisabledBySettings &&
     !codMaxBlocked &&
-    !codDisabledBySettings;
+    ((!!codItem && codItem.isAvailable) || codWasOmittedByPrePointsCap);
   const codReason = codDisabledBySettings
     ? t.payment.codDisabled
     : codMaxBlocked && settings?.codMaxOrderHalalas != null
@@ -276,25 +383,37 @@ export function useCheckout(lang: Locale) {
   };
   const otherRows: MethodRow[] = (methods?.items ?? [])
     .filter((m) => m.method !== "cod")
+    .filter((m) => walletEnabled || m.method !== "wallet")
     .filter((m) => !(useWallet && m.method === "wallet"))
     .map((m) => {
-      const online = m.method !== "wallet";
+      if (m.method === "wallet") {
+        // Re-evaluate wallet availability against totalAfterPointsHalalas.
+        const available = totals.walletCanCoverAll;
+        return {
+          method: m.method,
+          label: paymentMethodLabel(lang, m.method),
+          available,
+          reason: available ? undefined : t.payment.reasonInsufficient,
+          badge: available ? undefined : t.payment.unavailableBadge,
+        };
+      }
       return {
         method: m.method,
         label: paymentMethodLabel(lang, m.method),
-        detail: online ? t.payment.geideaDetail : undefined,
+        detail: t.payment.geideaDetail,
         available: m.isAvailable,
         reason: m.isAvailable ? undefined : paymentReason(lang, m.reason),
         badge: !m.isAvailable
           ? t.payment.unavailableBadge
-          : online
-            ? t.payment.onlineBadge
-            : undefined,
+          : t.payment.onlineBadge,
       };
     });
   const rows = [codRow, ...otherRows];
+  const effectiveMethod = totals.walletCoversAll
+    ? "wallet"
+    : pickedPayment;
   const chosen =
-    rows.find((r) => r.method === pickedPayment && r.available) ?? null;
+    rows.find((r) => r.method === effectiveMethod && r.available) ?? null;
 
   const paused = !!settings?.paused.isPaused;
   const pausedMessage =
@@ -332,6 +451,7 @@ export function useCheckout(lang: Locale) {
   else if (cart.issues.some((i) => i.code === "PRICE_CHANGED"))
     missing = t.errors.PRICE_CHANGED;
   else if (!cart.canCheckout) missing = t.action.missing.cartIssue;
+  else if (pointsInputError) missing = pointsInputError;
   else if (!chosen) missing = t.action.missing.choosePayment;
 
   const ready = missing === null && !placing && !redirecting;
@@ -339,8 +459,11 @@ export function useCheckout(lang: Locale) {
   async function placeOrder() {
     if (leftRef.current || !ready || !cart || !chosen || !method || !activeDate)
       return;
+    const pointsToRedeem = loyaltyEnabled ? totals.pointsToRedeem : 0;
     const walletAmount =
-      chosen.method !== "wallet" && useWallet && tender !== null ? tender : 0;
+      walletEnabled && chosen.method !== "wallet"
+        ? totals.walletAmountHalalas
+        : 0;
 
     leftRef.current = true;
     setPlacing(true);
@@ -351,6 +474,7 @@ export function useCheckout(lang: Locale) {
         channel: "web" as const,
         locale: lang,
         ...(walletAmount > 0 ? { walletAmountHalalas: walletAmount } : {}),
+        ...(pointsToRedeem > 0 ? { pointsToRedeem } : {}),
       };
       const version = await attempt("checkout", [
         cart.vendor?.id,
@@ -382,6 +506,7 @@ export function useCheckout(lang: Locale) {
         cart.fulfilment?.addressId,
         cart.coupon?.code,
         cart.totalHalalas,
+        pointsToRedeem,
         body,
       ]);
       const placed: OrderWithPayment = await request(
@@ -392,6 +517,9 @@ export function useCheckout(lang: Locale) {
       version.complete();
       leftRef.current = true;
       queryClient.setQueryData(["cart"], EMPTY_CART);
+      void queryClient.invalidateQueries({ queryKey: ["wallet"] });
+      void queryClient.invalidateQueries({ queryKey: ["points"] });
+      void queryClient.invalidateQueries({ queryKey: ["payment-methods"] });
       const redirectUrl = placed.payment?.nextAction?.redirectUrl;
       if (redirectUrl && /^https?:\/\//i.test(redirectUrl)) {
         setRedirecting(true);
@@ -411,12 +539,87 @@ export function useCheckout(lang: Locale) {
     } catch (error) {
       leftRef.current = false;
       setPlacing(false);
-      setPlaceError(errorText(lang, error));
       const code = errorCode(error);
+      let handledMessage: string | null = null;
+
       if (code === "ORDERING_PAUSED") void settingsQuery.refetch();
+      if (code === "FEATURE_DISABLED") {
+        void settingsQuery.refetch();
+        const feature =
+          error instanceof BffError ? error.details?.feature : undefined;
+        if (feature === "loyalty") {
+          setUsePointsFlag(false);
+          setPointsInput("");
+        }
+        if (feature === "wallet") {
+          setUseWalletFlag(false);
+          if (pickedPayment === "wallet") setPickedPayment(null);
+        }
+      }
       if (code === "WALLET_INSUFFICIENT") {
         setUseWalletFlag(false);
+        if (pickedPayment === "wallet") setPickedPayment(null);
         void paymentMethodsQuery.refetch();
+        void queryClient.invalidateQueries({ queryKey: ["wallet"] });
+      }
+      if (code === "POINTS_INSUFFICIENT") {
+        handledMessage = t.errors.POINTS_INSUFFICIENT;
+        setPointsBoundsOverride(null);
+        void pointsQuery.refetch().then((fresh) => {
+          const data = fresh.data;
+          if (!data || !cart) {
+            setUsePointsFlag(false);
+            setPointsInput("");
+            return;
+          }
+          const updated = calculateCheckoutTotals({
+            subtotalHalalas: cart.subtotalHalalas,
+            discountHalalas: cart.discountHalalas,
+            deliveryFeeHalalas: cart.deliveryFeeHalalas,
+            loyaltyEnabled: true,
+            points: data,
+            usePoints: true,
+            walletEnabled,
+            walletBalanceHalalas: balance,
+            useWallet: useWalletFlag,
+            selectedPaymentMethod: pickedPayment,
+          });
+          if (updated.canUsePoints) {
+            setPointsInput(String(updated.maxPoints));
+          } else {
+            setUsePointsFlag(false);
+            setPointsInput("");
+          }
+        });
+      }
+      if (code === "POINTS_REDEMPTION_OUT_OF_RANGE") {
+        const details = error instanceof BffError ? error.details : undefined;
+        const min = details?.minimumPoints;
+        const max = details?.maximumPoints;
+        if (typeof max === "number") {
+          const effectiveMin =
+            typeof min === "number" ? min : totals.minPoints;
+          if (max === 0 || max < effectiveMin) {
+            setUsePointsFlag(false);
+            setPointsInput("");
+            setPointsBoundsOverride(null);
+            handledMessage = t.errors.pointsNoneAllowed;
+          } else {
+            setPointsBoundsOverride({ min: effectiveMin, max });
+            const clamped = Math.min(
+              Math.max(totals.pointsToRedeem, effectiveMin),
+              max,
+            );
+            setPointsInput(String(clamped));
+            handledMessage = t.errors.pointsOutOfRange(
+              formatNumber(effectiveMin),
+              formatNumber(max),
+            );
+          }
+        } else {
+          handledMessage = t.errors.POINTS_REDEMPTION_OUT_OF_RANGE;
+        }
+        void pointsQuery.refetch();
       }
       if (code === "PAYMENT_METHOD_NOT_AVAILABLE") {
         setPickedPayment(null);
@@ -441,6 +644,7 @@ export function useCheckout(lang: Locale) {
       ) {
         void queryClient.invalidateQueries({ queryKey: ["cart"] });
       }
+      setPlaceError(handledMessage ?? errorText(lang, error));
     }
   }
 
@@ -450,6 +654,8 @@ export function useCheckout(lang: Locale) {
     cartError,
     refreshCart,
     settingsQuery,
+    walletEnabled,
+    loyaltyEnabled,
     addressesQuery,
     addresses,
     covered,
@@ -469,12 +675,20 @@ export function useCheckout(lang: Locale) {
     setAddingAddress,
     handleAddressSaved,
     paymentMethodsQuery,
+    pointsQuery,
+    pointsData,
+    totals,
+    usePointsFlag,
+    pointsInput,
+    pointsInputError,
+    togglePoints,
+    changePointsInput,
+    blurPointsInput,
     rows,
     chosen,
-    setPickedPayment,
+    selectPayment,
     tender,
     useWallet,
-    methodsTotal,
     updateWalletContribution,
     paused,
     pausedMessage,

@@ -151,11 +151,23 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
             onRetry={() => void c.paymentMethodsQuery.refetch()}
             rows={c.rows}
             chosen={c.chosen}
-            onSelectPayment={c.setPickedPayment}
+            onSelectPayment={c.selectPayment}
+            walletEnabled={c.walletEnabled}
             tender={c.tender}
             useWallet={c.useWallet}
-            methodsTotal={c.methodsTotal}
             onToggleWallet={c.updateWalletContribution}
+            loyaltyEnabled={c.loyaltyEnabled}
+            pointsPending={c.pointsQuery.isPending}
+            pointsError={c.pointsQuery.error}
+            onRetryPoints={() => void c.pointsQuery.refetch()}
+            pointsData={c.pointsData}
+            totals={c.totals}
+            usePoints={c.usePointsFlag}
+            pointsInput={c.pointsInput}
+            pointsInputError={c.pointsInputError}
+            onTogglePoints={c.togglePoints}
+            onChangePoints={c.changePointsInput}
+            onBlurPoints={c.blurPointsInput}
             disabled={c.placing || c.redirecting}
           />
         </div>
@@ -163,9 +175,7 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
         <OrderSummary
           lang={lang}
           cart={c.cart}
-          tender={c.tender}
-          useWallet={c.useWallet}
-          methodsTotal={c.methodsTotal}
+          totals={c.totals}
           minShortfall={c.minShortfall}
           hasUnavailable={c.hasUnavailable}
           placeError={c.placeError}
@@ -179,7 +189,7 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
 
       <CheckoutStickyBar
         lang={lang}
-        totalHalalas={c.cart.totalHalalas}
+        totalHalalas={c.totals.totalAfterPointsHalalas}
         missing={c.missing}
         placing={c.placing}
         redirecting={c.redirecting}

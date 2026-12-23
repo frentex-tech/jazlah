@@ -1,7 +1,7 @@
 "use client";
 
 import { Badge, Button, Card, PriceTag } from "@jazlah/ui";
-import { sar as formatMoney, weight } from "@jazlah/ui/format";
+import { formatNumber, sar as formatMoney, weight } from "@jazlah/ui/format";
 import { text } from "@/catalog";
 import { ProductImage } from "@/components/catalog/ProductImage";
 import { BUTTON } from "@/components/catalog/StatePanel";
@@ -9,13 +9,12 @@ import { checkoutCopy } from "@/content/checkout";
 import { products } from "@/content/products";
 import type { Locale } from "@/site";
 import type { Cart } from "./helpers";
+import type { CheckoutTotals } from "./totals";
 
 export function OrderSummary({
   lang,
   cart,
-  tender,
-  useWallet,
-  methodsTotal,
+  totals,
   minShortfall,
   hasUnavailable,
   placeError,
@@ -27,9 +26,7 @@ export function OrderSummary({
 }: {
   lang: Locale;
   cart: Cart;
-  tender: number | null;
-  useWallet: boolean;
-  methodsTotal: number;
+  totals: CheckoutTotals;
   minShortfall: number;
   hasUnavailable: boolean;
   placeError: string | null;
@@ -42,6 +39,8 @@ export function OrderSummary({
   const t = checkoutCopy[lang];
   const pt = products[lang];
   const showDesktopMissing = missing && !placing && !redirecting;
+  const displayVat =
+    totals.pointsDiscountHalalas > 0 ? totals.vatHalalas : cart.vatHalalas;
 
   return (
     <div className="grid gap-s16 lg:sticky lg:top-s112">
@@ -130,6 +129,19 @@ export function OrderSummary({
               </dd>
             </div>
           )}
+          {totals.pointsDiscountHalalas > 0 && (
+            <div
+              className="flex items-center justify-between gap-s12 text-ink"
+              data-testid="checkout-points-discount"
+            >
+              <dt className="text-ink-2">
+                {t.review.pointsLine(formatNumber(totals.pointsToRedeem))}
+              </dt>
+              <dd className="font-medium">
+                − <PriceTag halalas={totals.pointsDiscountHalalas} lang={lang} />
+              </dd>
+            </div>
+          )}
           {cart.deliveryFeeHalalas > 0 && (
             <div className="flex items-center justify-between gap-s12">
               <dt className="text-ink-2">{t.review.deliveryFee}</dt>
@@ -141,18 +153,24 @@ export function OrderSummary({
               </dd>
             </div>
           )}
-          {useWallet && tender !== null && (
+          {totals.walletPaidHalalas > 0 && (
             <>
-              <div className="flex items-center justify-between gap-s12">
+              <div
+                className="flex items-center justify-between gap-s12"
+                data-testid="checkout-wallet-paid"
+              >
                 <dt className="text-ink-2">{t.review.walletLine}</dt>
                 <dd className="font-medium text-ink">
-                  − {formatMoney(tender, lang)}
+                  − <PriceTag halalas={totals.walletPaidHalalas} lang={lang} />
                 </dd>
               </div>
-              <div className="flex items-center justify-between gap-s12">
+              <div
+                className="flex items-center justify-between gap-s12"
+                data-testid="checkout-remaining"
+              >
                 <dt className="text-ink-2">{t.review.remainingLine}</dt>
                 <dd className="font-medium text-ink">
-                  {formatMoney(methodsTotal - tender, lang)}
+                  <PriceTag halalas={totals.remainingHalalas} lang={lang} />
                 </dd>
               </div>
             </>
@@ -163,12 +181,12 @@ export function OrderSummary({
               className="display text-web-2xl text-ink"
               data-testid="checkout-total"
             >
-              <PriceTag halalas={cart.totalHalalas} lang={lang} />
+              <PriceTag halalas={totals.totalAfterPointsHalalas} lang={lang} />
             </dd>
           </div>
         </dl>
         <p className="mt-s8 text-web-xs text-ink-2">
-          {t.review.vatNote(formatMoney(cart.vatHalalas, lang))}
+          {t.review.vatNote(formatMoney(displayVat, lang))}
         </p>
         {minShortfall > 0 && (
           <p

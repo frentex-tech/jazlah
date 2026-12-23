@@ -86,6 +86,24 @@ export const checkoutCopy = {
       useWallet: (amount: string) => `استخدام رصيد المحفظة (${amount})`,
       walletHint: 'يطبّق الرصيد على هذا الطلب ويُدفع الباقي بالطريقة المختارة.',
       walletRemaining: (amount: string) => `المتبقي للدفع: ${amount}`,
+      walletCoversAll: 'رصيد المحفظة يغطي كامل المبلغ بعد النقاط.',
+      pointsTitle: 'نقاط الولاء',
+      usePoints: (points: string, value: string) =>
+        `استخدام نقاط الولاء (${points} نقطة = ${value})`,
+      pointsHint: (min: string, max: string, percent: string) =>
+        `يمكنك استبدال من ${min} إلى ${max} نقطة (حتى ${percent}% من قيمة المنتجات دون رسوم التوصيل).`,
+      pointsInputLabel: 'عدد النقاط للاستبدال',
+      pointsInputHint: (min: string, max: string) =>
+        `الحد الأدنى ${min} والحد الأقصى ${max} نقطة.`,
+      pointsOutOfRangeInput: (min: string, max: string) =>
+        `أدخل عددًا بين ${min} و${max} نقطة.`,
+      pointsDiscountPreview: (value: string) => `خصم النقاط: ${value}`,
+      pointsIneligibleBalance: (balance: string, min: string) =>
+        `رصيدك الحالي (${balance} نقطة) أقل من الحد الأدنى للاستبدال (${min} نقطة).`,
+      pointsIneligibleOrder: (min: string, percent: string) =>
+        `لا يمكن استخدام النقاط على هذا الطلب لأن الحد المسموح (${percent}% من المنتجات) أقل من الحد الأدنى (${min} نقطة).`,
+      pointsLoading: 'جارٍ تحميل رصيد النقاط…',
+      pointsError: 'تعذّر تحميل رصيد النقاط.',
     },
     review: {
       title: 'ملخص الطلب',
@@ -94,6 +112,7 @@ export const checkoutCopy = {
       note: 'ملاحظة',
       subtotal: 'المجموع الفرعي',
       discount: 'الخصم',
+      pointsLine: (points: string) => `خصم النقاط (${points} نقطة)`,
       deliveryFee: 'رسوم التوصيل',
       total: 'الإجمالي',
       vatNote: (amount: string) => `شامل ضريبة القيمة المضافة 15% (${amount})`,
@@ -136,6 +155,11 @@ export const checkoutCopy = {
       PROFILE_INCOMPLETE: 'أكمل اسمك في حسابك قبل إتمام الطلب.',
       PAYMENT_METHOD_NOT_AVAILABLE: 'طريقة الدفع غير متاحة لهذا الطلب.',
       WALLET_INSUFFICIENT: 'رصيد المحفظة غير كافٍ. اختر طريقة أخرى أو حدّث الصفحة.',
+      POINTS_INSUFFICIENT: 'رصيد نقاطك غير كافٍ. تم تحديث الرصيد والحد المتاح.',
+      POINTS_REDEMPTION_OUT_OF_RANGE: 'عدد النقاط خارج النطاق المسموح لهذا الطلب.',
+      pointsOutOfRange: (min: string, max: string) =>
+        `يمكنك استبدال بين ${min} و${max} نقطة على هذا الطلب.`,
+      pointsNoneAllowed: 'لا يمكن استبدال نقاط على هذا الطلب.',
       ORDER_NOT_PAYABLE: 'لم يعد بالإمكان دفع هذا الطلب.',
       PAYMENT_IN_PROGRESS: 'هناك عملية دفع جارية لهذا الطلب. حدّث الحالة بعد قليل.',
       IDEMPOTENCY_KEY_REUSED: 'تغيّرت تفاصيل الطلب أثناء الإرسال. حدّث الصفحة وحاول مجددًا.',
@@ -315,6 +339,24 @@ export const checkoutCopy = {
       useWallet: (amount: string) => `Use wallet balance (${amount})`,
       walletHint: 'Applies your balance to this order; pay the rest with the selected method.',
       walletRemaining: (amount: string) => `Remaining to pay: ${amount}`,
+      walletCoversAll: 'Your wallet balance covers the full total after points.',
+      pointsTitle: 'Loyalty points',
+      usePoints: (points: string, value: string) =>
+        `Use loyalty points (${points} pts = ${value})`,
+      pointsHint: (min: string, max: string, percent: string) =>
+        `Redeem between ${min} and ${max} points (up to ${percent}% of items, excluding delivery).`,
+      pointsInputLabel: 'Points to redeem',
+      pointsInputHint: (min: string, max: string) =>
+        `Minimum ${min}, maximum ${max} points.`,
+      pointsOutOfRangeInput: (min: string, max: string) =>
+        `Enter a number between ${min} and ${max} points.`,
+      pointsDiscountPreview: (value: string) => `Points discount: ${value}`,
+      pointsIneligibleBalance: (balance: string, min: string) =>
+        `Your current balance (${balance} pts) is below the minimum to redeem (${min} pts).`,
+      pointsIneligibleOrder: (min: string, percent: string) =>
+        `Points cannot be used on this order because the cap (${percent}% of items) is below the minimum (${min} pts).`,
+      pointsLoading: 'Loading points balance…',
+      pointsError: 'Could not load points balance.',
     },
     review: {
       title: 'Order summary',
@@ -323,6 +365,7 @@ export const checkoutCopy = {
       note: 'Note',
       subtotal: 'Subtotal',
       discount: 'Discount',
+      pointsLine: (points: string) => `Points discount (${points} pts)`,
       deliveryFee: 'Delivery fee',
       total: 'Total',
       vatNote: (amount: string) => `Includes 15% VAT (${amount})`,
@@ -365,6 +408,11 @@ export const checkoutCopy = {
       PROFILE_INCOMPLETE: 'Complete your name in your account before placing the order.',
       PAYMENT_METHOD_NOT_AVAILABLE: 'That payment method is unavailable for this order.',
       WALLET_INSUFFICIENT: 'Your wallet balance is insufficient. Choose another method or refresh the page.',
+      POINTS_INSUFFICIENT: 'Your points balance is not enough. Your balance and available amount were updated.',
+      POINTS_REDEMPTION_OUT_OF_RANGE: 'That points amount is outside the allowed range for this order.',
+      pointsOutOfRange: (min: string, max: string) =>
+        `You can redeem between ${min} and ${max} points on this order.`,
+      pointsNoneAllowed: 'Points cannot be redeemed on this order.',
       ORDER_NOT_PAYABLE: 'This order can no longer be paid.',
       PAYMENT_IN_PROGRESS: 'A payment is already in progress for this order. Refresh the status shortly.',
       IDEMPOTENCY_KEY_REUSED: 'The order changed while sending. Refresh the page and try again.',
