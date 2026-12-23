@@ -96,6 +96,9 @@ export const OrderMapper = {
 
   /** A row of `orders`, with its first lines and line count, as a list row. */
   toSummary(row: OrderSummaryRow): OrderSummary {
+    const names = row.items.map((item) =>
+      ORDER_ITEM_NAMES_SCHEMA.parse(item.snapshot),
+    );
     return {
       id: row.id,
       number: row.number,
@@ -110,9 +113,9 @@ export const OrderMapper = {
       paymentMethod: row.paymentMethod,
       total: Money.of(Number(row.totalHalalas)),
       itemCount: row._count.items,
-      itemNames: row.items.map(
-        (item) => ORDER_ITEM_NAMES_SCHEMA.parse(item.snapshot).name,
-      ),
+      itemNames: names.map((line) => line.name),
+      hasCookingJob:
+        row.orderType === 'cooked' || names.some((line) => line.cook !== null),
       firstItemImageUrl: row.items[0]?.imageUrl ?? null,
       refundPending: Money.of(row.refundPendingHalalas),
       createdAt: row.createdAt,
@@ -208,6 +211,7 @@ export const OrderMapper = {
       totalHalalas: BigInt(line.unitPrice.multiply(line.quantity).halalas),
       packaging: OrderMapper.toPackaging(line.packaging),
       notes: line.notes,
+      cookDishId: line.cookDishId,
       imageUrl: line.imageUrl,
       snapshot: line.names,
     };

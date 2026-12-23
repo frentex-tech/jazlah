@@ -448,4 +448,64 @@ export const ERROR_MESSAGES: Readonly<Record<ErrorCode, LocalizedText>> = {
     ar: 'الطلب أصلاً على هاليوم، اختر يوم ثاني',
     en: 'The order is already on that day. Choose another day.',
   },
+  [ErrorCode.KITCHEN_NAME_TAKEN]: {
+    ar: 'فيه مطبخ ثاني بنفس الاسم، اختر اسم ثاني',
+    en: 'Another kitchen already has this name.',
+  },
+  [ErrorCode.DISH_NAME_TAKEN]: {
+    ar: 'فيه طبق ثاني بنفس الاسم، اختر اسم ثاني',
+    en: 'Another dish already has this name.',
+  },
+  [ErrorCode.KITCHEN_ACCESS_ALREADY_HELD]: {
+    ar: 'هذا الرقم مرتبط بمطبخ ثاني، أوقفه هناك أول',
+    en: 'This phone already works for another kitchen.',
+  },
+  [ErrorCode.COOKING_CART_ISOLATED]: {
+    ar: 'الأطباق المطبوخة لازم تكون في سلة لحالها، فرّغ السلة عشان تكمل',
+    en: 'Cooked dishes need their own cart. Empty your cart to continue.',
+  },
+  [ErrorCode.COOKING_PLATFORM_ONLY]: {
+    ar: 'الطبخ متاح لمنتجات جزلة بس',
+    en: 'Cooking is only available on Jazlah’s own products.',
+  },
+  [ErrorCode.OCCASION_ACTION_NOT_ALLOWED]: {
+    ar: 'ما يمديك تسوي هالخطوة على الطلب الحين، حدّث الصفحة وشيّك على حالته',
+    en: 'This action is not available for the occasion request now. Reload it.',
+  },
+  [ErrorCode.OCCASION_QUOTE_EXPIRED]: {
+    ar: 'عرض السعر انتهى، تقدر تطلب عرض جديد',
+    en: 'The quote has expired. You can ask for a new one.',
+  },
+  [ErrorCode.QUOTE_NOT_ALLOWED]: {
+    ar: 'هالطلب ما يحتاج تسعير الحين، حدّث الصفحة وشيّك على حالته',
+    en: 'This request cannot be quoted in its status now. Reload it.',
+  },
+  [ErrorCode.OCCASION_PRODUCT_NOT_OFFERED]: {
+    ar: 'هالمنتج غير متاح للمناسبات، اختر منتج ثاني',
+    en: 'This product is not offered for occasions. Choose another one.',
+  },
+  [ErrorCode.COOK_OPTION_INVALID]: {
+    ar: 'خيار الطبخ هذا غير متاح لهالمنتج، اختر خيار ثاني',
+    en: 'This cooking option is not available for this product. Choose another one.',
+  },
+  [ErrorCode.ADHA_SLOT_HAS_BOOKINGS]: {
+    ar: 'هالفترة فيها حجوزات، ما تقدر تحذفها',
+    en: 'This slot has bookings and cannot be removed.',
+  },
+  [ErrorCode.ADHA_CAPACITY_BELOW_BOOKED]: {
+    ar: 'السعة أقل من المحجوز في هالفترة، ارفع السعة وجرّب مرة ثانية',
+    en: 'The capacity is below what is already booked in this slot.',
+  },
+  [ErrorCode.ADHA_SEASON_EMPTIED]: {
+    ar: 'الموسم مفعّل ولازم يكون فيه يوم واحد على الأقل، أوقف الموسم أول',
+    en: 'An active season needs at least one day. Deactivate it first.',
+  },
+  [ErrorCode.ADHA_SEASON_NO_DAYS]: {
+    ar: 'أضف أيام الموسم وفتراتها قبل ما تفعّله',
+    en: 'Add the season days and their slots before activating it.',
+  },
+  [ErrorCode.ADHA_SEASON_ENDED]: {
+    ar: 'أيام الموسم انتهت، عدّل التواريخ قبل ما تفعّله',
+    en: 'The season days have passed. Update the dates before activating it.',
+  },
 };

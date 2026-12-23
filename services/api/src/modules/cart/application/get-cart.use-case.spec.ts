@@ -6,6 +6,7 @@ import { FakeCartScheduling } from '../domain/fakes/fake-cart-scheduling.fake';
 import { InMemoryCartRepository } from '../domain/fakes/in-memory-cart.repository.fake';
 import { AddCartItemUseCase } from './add-cart-item.use-case';
 import { CartPricer } from './cart-pricer';
+import { FixedFeatureFlags } from './fixed-feature-flags.fake';
 import { GetCartUseCase } from './get-cart.use-case';
 
 const USER = 'user-1';
@@ -16,6 +17,7 @@ const CHOICE = {
   packaging: null,
   exclusionItemIds: [],
   notes: null,
+  cookDishId: null,
 };
 
 function setUp() {
@@ -35,6 +37,7 @@ function setUp() {
     settings,
     { run: (work) => work() },
     pricer,
+    new FixedFeatureFlags(),
   );
   return {
     carts,

@@ -8,6 +8,7 @@ import { InMemoryCartRepository } from '../domain/fakes/in-memory-cart.repositor
 import type { LineChoice } from '../domain/line-choice.type';
 import { AddCartItemUseCase } from './add-cart-item.use-case';
 import { CartPricer } from './cart-pricer';
+import { FixedFeatureFlags } from './fixed-feature-flags.fake';
 
 const USER = 'user-1';
 const choice = (over: Partial<LineChoice> = {}): LineChoice => ({
@@ -17,6 +18,7 @@ const choice = (over: Partial<LineChoice> = {}): LineChoice => ({
   packaging: null,
   exclusionItemIds: [],
   notes: null,
+  cookDishId: null,
   ...over,
 });
 
@@ -24,6 +26,8 @@ function setUp() {
   const carts = new InMemoryCartRepository();
   const catalog = new FakeCartCatalog();
   const settings = new FakeCartSettings();
+  const flags = new FixedFeatureFlags();
+  flags.on.add('kitchens');
   const useCase = new AddCartItemUseCase(
     carts,
     catalog,
@@ -36,9 +40,10 @@ function setUp() {
       new FakeCartCoupons(),
       carts,
     ),
+    flags,
   );
   catalog.set('naimi', { vendorId: 'v1', unitPriceHalalas: 97_000 });
-  return { carts, catalog, settings, useCase };
+  return { carts, catalog, settings, flags, useCase };
 }
 
 const failure = (promise: Promise<unknown>): Promise<AppError | null> =>
@@ -185,5 +190,176 @@ describe('AddCartItemUseCase', () => {
     expect(error?.code).toBe(ErrorCode.ORDERING_PAUSED);
     expect(error?.details).toEqual({ messageAr: 'متوقف', messageEn: 'Paused' });
     expect(carts.locks).toBe(0);
+  });
+
+  describe('cooking (KIT-API-1)', () => {
+    function cooking() {
+      const set = setUp();
+      set.catalog.set('naimi', {
+        vendorId: 'v1',
+        unitPriceHalalas: 12_500,
+        cookOptions: { kabsa: 6_000 },
+      });
+      set.catalog.set('mandi', {
+        vendorId: 'v1',
+        unitPriceHalalas: 18_000,
+        orderType: 'cooked',
+        fulfilment: 'delivery',
+      });
+      return set;
+    }
+
+    it('adds a cook line at (size + cook extra) × quantity, cooked, delivered only', async () => {
+      const { useCase } = cooking();
+
+      const cart = await useCase.execute(
+        USER,
+        { choice: choice({ cookDishId: 'kabsa' }), quantity: 4 },
+        false,
+      );
+
+      expect(cart.lines[0]?.line.unitPrice.halalas).toBe(18_500);
+      expect(cart.subtotal.halalas).toBe(74_000);
+      expect(cart.lines[0]?.display.cook).toEqual({
+        id: 'kabsa',
+        name: { ar: 'kabsa', en: 'kabsa' },
+      });
+      expect(cart.lines[0]?.orderType).toBe('cooked');
+      expect(cart.orderTypes).toEqual(['cooked']);
+      expect(cart.lines[0]?.fulfilment).toBe('delivery');
+    });
+
+    it('keeps the same choice with and without cooking on two lines', async () => {
+      const { useCase } = cooking();
+      await useCase.execute(
+        USER,
+        { choice: choice({ cookDishId: 'kabsa' }), quantity: 1 },
+        false,
+      );
+
+      const cart = await useCase.execute(
+        USER,
+        { choice: choice({ cookDishId: 'kabsa' }), quantity: 2 },
+        false,
+      );
+
+      expect(cart.lines.map((line) => line.line.quantity)).toEqual([3]);
+    });
+
+    it('refuses a cook dish while kitchens are off, nothing changed', async () => {
+      const { carts, flags, useCase } = cooking();
+      flags.on.delete('kitchens');
+
+      const error = await failure(
+        useCase.execute(
+          USER,
+          { choice: choice({ cookDishId: 'kabsa' }), quantity: 1 },
+          false,
+        ),
+      );
+
+      expect(error?.code).toBe(ErrorCode.FEATURE_DISABLED);
+      expect(error?.details).toEqual({ feature: 'kitchens' });
+      expect(await carts.findByUser(USER)).toBeNull();
+    });
+
+    it('refuses a dish the product is not cooked as: OPTION_NOT_IN_PRODUCT', async () => {
+      const { useCase } = cooking();
+
+      const error = await failure(
+        useCase.execute(
+          USER,
+          { choice: choice({ cookDishId: 'mandi-dish' }), quantity: 1 },
+          false,
+        ),
+      );
+
+      expect(error?.code).toBe(ErrorCode.OPTION_NOT_IN_PRODUCT);
+    });
+
+    it.each([
+      [
+        'a cook line into a ready-meat cart',
+        {},
+        { cookDishId: 'kabsa' },
+        'ready_meat',
+        'cooked',
+      ],
+      [
+        'a cooked product into a ready-meat cart',
+        {},
+        { productId: 'mandi' },
+        'ready_meat',
+        'cooked',
+      ],
+      [
+        'a ready-meat line into a cooking cart',
+        { cookDishId: 'kabsa' },
+        {},
+        'cooked',
+        'ready_meat',
+      ],
+    ] as const)(
+      'refuses %s with COOKING_CART_ISOLATED before the store, same store',
+      async (_name, first, second, cartOrderType, productOrderType) => {
+        const { carts, useCase } = cooking();
+        await useCase.execute(
+          USER,
+          { choice: choice(first), quantity: 1 },
+          false,
+        );
+
+        const error = await failure(
+          useCase.execute(USER, { choice: choice(second), quantity: 1 }, false),
+        );
+
+        expect(error?.code).toBe(ErrorCode.COOKING_CART_ISOLATED);
+        expect(error?.details).toEqual({ cartOrderType, productOrderType });
+        expect((await carts.findByUser(USER))?.lines).toHaveLength(1);
+      },
+    );
+
+    it('checks cooking isolation before the store', async () => {
+      const { catalog, useCase } = cooking();
+      catalog.set('harri', { vendorId: 'v2', cookOptions: { kabsa: 6_000 } });
+      await useCase.execute(USER, { choice: choice(), quantity: 1 }, false);
+
+      const error = await failure(
+        useCase.execute(
+          USER,
+          {
+            choice: choice({ productId: 'harri', cookDishId: 'kabsa' }),
+            quantity: 1,
+          },
+          false,
+        ),
+      );
+
+      expect(error?.code).toBe(ErrorCode.COOKING_CART_ISOLATED);
+    });
+
+    it('with replaceCart empties a cart of another kind, same store, and its fulfilment, then adds', async () => {
+      const { carts, useCase } = cooking();
+      await useCase.execute(USER, { choice: choice(), quantity: 2 }, false);
+      const saved = await carts.findByUser(USER);
+      saved?.setFulfilment({
+        method: 'pickup',
+        addressId: null,
+        date: '2026-12-24',
+      });
+      if (saved) {
+        await carts.save(saved);
+      }
+
+      const cart = await useCase.execute(
+        USER,
+        { choice: choice({ cookDishId: 'kabsa' }), quantity: 1 },
+        true,
+      );
+
+      expect(cart.lines.map((line) => line.orderType)).toEqual(['cooked']);
+      expect(cart.fulfilment).toBeNull();
+      expect(cart.vendorId).toBe('v1');
+    });
   });
 });

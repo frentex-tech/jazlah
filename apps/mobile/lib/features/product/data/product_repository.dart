@@ -67,7 +67,7 @@ class ApiProductRepository implements ProductRepository {
       defaultSizeId: d.defaultSizeId,
       incompatible: incompatibleFrom([for (final i in d.incompatiblePairs) (i.cuttingStyleId, i.packaging.value)]),
       cookOptions: [
-        for (final c in d.cookOptions)
+        for (final c in d.cookOptions ?? const <PublicCookOptionResponseDto>[])
           CookOption(
             dishId: c.dishId,
             name: _text(c.name),

@@ -23,6 +23,7 @@ export const CartMapper = {
           packaging: item.packaging,
           exclusionItemIds: [...item.exclusionItemIds].sort(),
           notes: item.notes,
+          cookDishId: item.cookDishId,
         },
         quantity: item.quantity,
         unitPrice: Money.of(item.unitPriceHalalas),
@@ -76,6 +77,7 @@ export const CartMapper = {
       packaging: CartMapper.toPackaging(line.choice.packaging),
       exclusionItemIds: [...line.choice.exclusionItemIds],
       notes: line.choice.notes,
+      cookDishId: line.choice.cookDishId,
       quantity: line.quantity,
       unitPriceHalalas: line.unitPrice.halalas,
       configurationKey: Cart.configurationKey(line.choice),
@@ -83,6 +85,7 @@ export const CartMapper = {
         ...line.display,
         size: { ...line.display.size },
         exclusions: line.display.exclusions.map((item) => ({ ...item })),
+        cook: line.display.cook === null ? null : { ...line.display.cook },
       },
     };
   },

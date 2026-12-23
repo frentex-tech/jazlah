@@ -7,6 +7,7 @@ import { FakeCartScheduling } from '../domain/fakes/fake-cart-scheduling.fake';
 import { InMemoryCartRepository } from '../domain/fakes/in-memory-cart.repository.fake';
 import { AddCartItemUseCase } from './add-cart-item.use-case';
 import { CartPricer } from './cart-pricer';
+import { FixedFeatureFlags } from './fixed-feature-flags.fake';
 import { GetCartUseCase } from './get-cart.use-case';
 import { UpdateCartItemUseCase } from './update-cart-item.use-case';
 
@@ -18,6 +19,7 @@ const CHOICE = {
   packaging: null,
   exclusionItemIds: [],
   notes: null,
+  cookDishId: null,
 };
 
 async function setUp() {
@@ -39,16 +41,20 @@ async function setUp() {
     settings,
     transactions,
     pricer,
+    new FixedFeatureFlags(),
   ).execute(USER, { choice: CHOICE, quantity: 1 }, false);
+  const flags = new FixedFeatureFlags();
+  flags.on.add('kitchens');
   const useCase = new UpdateCartItemUseCase(
     carts,
     catalog,
     settings,
     transactions,
     pricer,
+    flags,
   );
   const lineId = added.lines[0]?.id ?? '';
-  return { carts, catalog, settings, useCase, pricer, lineId };
+  return { carts, catalog, settings, flags, useCase, pricer, lineId };
 }
 
 const failure = (promise: Promise<unknown>): Promise<AppError | null> =>
@@ -125,5 +131,48 @@ describe('UpdateCartItemUseCase', () => {
     expect((await failure(useCase.execute(USER, lineId, 2)))?.code).toBe(
       ErrorCode.ORDERING_PAUSED,
     );
+  });
+
+  describe('cook dish (KIT-API-1)', () => {
+    it('cooks the line at (size + cook extra), keeping it when left out', async () => {
+      const { catalog, useCase, lineId } = await setUp();
+      catalog.set('naimi', { cookOptions: { kabsa: 6_000 } });
+
+      const cooked = await useCase.execute(USER, lineId, 2, 'kabsa');
+      const kept = await useCase.execute(USER, lineId, 3);
+
+      expect(cooked.lines[0]?.line.unitPrice.halalas).toBe(101_000);
+      expect(cooked.lines[0]?.orderType).toBe('cooked');
+      expect(kept.lines[0]?.line.choice.cookDishId).toBe('kabsa');
+      expect(kept.subtotal.halalas).toBe(303_000);
+    });
+
+    it('takes the cooking off with null', async () => {
+      const { catalog, useCase, lineId } = await setUp();
+      catalog.set('naimi', { cookOptions: { kabsa: 6_000 } });
+      await useCase.execute(USER, lineId, 1, 'kabsa');
+
+      const cart = await useCase.execute(USER, lineId, 1, null);
+
+      expect(cart.lines[0]?.line.choice.cookDishId).toBeNull();
+      expect(cart.lines[0]?.line.unitPrice.halalas).toBe(95_000);
+    });
+
+    it('refuses a dish the product is not cooked as: OPTION_NOT_IN_PRODUCT', async () => {
+      const { useCase, lineId } = await setUp();
+
+      const error = await failure(useCase.execute(USER, lineId, 1, 'mandi'));
+
+      expect(error?.code).toBe(ErrorCode.OPTION_NOT_IN_PRODUCT);
+    });
+
+    it('refuses a cook dish while kitchens are off: FEATURE_DISABLED', async () => {
+      const { flags, useCase, lineId } = await setUp();
+      flags.on.delete('kitchens');
+
+      const error = await failure(useCase.execute(USER, lineId, 1, 'kabsa'));
+
+      expect(error?.code).toBe(ErrorCode.FEATURE_DISABLED);
+    });
   });
 });

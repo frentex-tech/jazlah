@@ -8,3 +8,4 @@ export type { PreferredLanguage } from './preferred-language.type';
 export { PREFERRED_LANGUAGES } from './preferred-languages.constants';
 export { CUSTOMER_LIMITS } from './customer-limits.constants';
 export { MarketingConsentResponseDto } from './dto/marketing-consent-response.dto';
+export { phoneSearchParts } from './phone-search-parts';

@@ -41,7 +41,8 @@ export class CodSettingsDto {
     enumName: 'OrderType',
     isArray: true,
     example: ['ready_meat', 'cooked'],
-    description: 'The kinds of order it is offered for; empty: none.',
+    description:
+      'The kinds of order it is offered for; empty: none. Never `adha` (VALIDATION_FAILED `adhaNeverCod`).',
   })
   @IsArray()
   @ArrayUnique()

@@ -38,9 +38,9 @@ class CartLineResponseDto {
 
     required  this.exclusions,
 
-    required  this.cook,
+     this.cook,
 
-    required  this.orderType,
+     this.orderType,
 
     required  this.notes,
 
@@ -158,12 +158,12 @@ class CartLineResponseDto {
 
 
 
-      /// The chosen cook option («اطبخها لي»): the dish’s id and name; null when not cooked (KIT-API-1).
+      /// The chosen cook option («اطبخها لي»): the dish’s id and name; null when not cooked (KIT-API-1). Always sent by the API; optional in the schema only so clients built before it still compile.
   @JsonKey(
     
     name: r'cook',
-    required: true,
-    includeIfNull: true,
+    required: false,
+    includeIfNull: false,
   )
 
 
@@ -171,17 +171,17 @@ class CartLineResponseDto {
 
 
 
-      /// The kind of order the line makes: `adha` for an Adha product (even cooked), else `cooked` for a cooked product or a line with a cook dish, else the product’s type.
+      /// The kind of order the line makes: `adha` for an Adha product (even cooked), else `cooked` for a cooked product or a line with a cook dish, else the product’s type. Always sent by the API; optional in the schema only so clients built before it still compile.
   @JsonKey(
     
     name: r'orderType',
-    required: true,
+    required: false,
     includeIfNull: false,
   unknownEnumValue: OrderType.unknownDefaultOpenApi,
   )
 
 
-  final OrderType orderType;
+  final OrderType? orderType;
 
 
 

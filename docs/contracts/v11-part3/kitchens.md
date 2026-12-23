@@ -53,7 +53,7 @@ When the flag is off, clients hide every entry point, count and badge: «الم�
 
 Turning the flag off while jobs are live freezes them. Ops must not do that; admin can still cancel the orders.
 
-Admin permission: the existing `AdminArea` `kitchens` covers kitchens, dishes, cooking jobs and product cooking. Without it, the answer is `PERMISSION_DENIED` (403).
+Admin permission: the existing `AdminArea` `kitchens` covers kitchens, dishes, cooking jobs and product cooking. Without it, the answer is `PERMISSION_DENIED` (403). Reading dishes (`GET /admin/dishes`, `GET /admin/dishes/:id`) also accepts the `catalog` area, so the product form can pick a dish. Writing dishes stays `kitchens` only.
 
 ## 2. Migrations
 
@@ -78,7 +78,7 @@ Admin permission: the existing `AdminArea` `kitchens` covers kitchens, dishes, c
 | `name_ar`, `name_en` | text | each 2–80 chars; UNIQUE (`lower(name_ar)`), UNIQUE (`lower(name_en)`) |
 | `city` | text | 2–60 chars |
 | `address` | text | 5–200 chars |
-| `latitude`, `longitude` | float8 | Required. This is the courier pickup point. CHECK that it is inside Saudi Arabia's bounding box, as for vendors. |
+| `latitude`, `longitude` | float8 | Required. This is the courier pickup point. The API accepts only Saudi Arabia's bounding box: latitude 16 to 33 and longitude 34 to 56, ends included. The DB CHECK `kitchens_location_check` holds only valid coordinates, as for vendors. |
 | `phone` | text | Saudi mobile, nullable. Goes on the pickup point. |
 | `daily_capacity` | int | Dishes (sum of item quantities) per Riyadh day. CHECK 1–500. |
 | `status` | enum `kitchen_status` (`active`, `paused`) | default `active` |
@@ -101,11 +101,11 @@ Admin permission: the existing `AdminArea` `kitchens` covers kitchens, dishes, c
 - Backfill: the column default fills every existing row with `ready_meat` and no dish. Nothing changes for them.
 
 **`cart_items`**
-- Add `cook_dish_id uuid NULL` FK dishes RESTRICT.
+- Add `cook_dish_id uuid NULL`, a plain id with no FK, like the size and cutting ids on the line (DECISIONS, KIT-API-1). Dishes are never deleted, only switched off.
 - `configuration_key` gains a `cook:<dishId>` part, **only when `cook_dish_id` is set**. Existing rows' keys stay byte-identical. The same product with and without cooking gives two lines.
 
 **`order_items`**
-- Add `cook_dish_id uuid NULL` (FK dishes RESTRICT).
+- Add `cook_dish_id uuid NULL`, a plain id as on the cart line; the snapshot carries the dish name.
 - The `snapshot` JSON gains `cook: {id, name:{ar,en}} | null`. Old rows read as `null`.
 
 **`user_access`**
@@ -163,7 +163,7 @@ Admin permission: the existing `AdminArea` `kitchens` covers kitchens, dishes, c
 - It is changed only like `day_capacities`: `INSERT … ON CONFLICT DO NOTHING`, then a conditional `UPDATE kitchen_day_loads l SET booked = booked + q FROM kitchens k WHERE k.id = l.kitchen_id AND booked + q <= k.daily_capacity`. Zero rows updated means `KITCHEN_FULL`. Two parallel assigns cannot oversell.
 
 **`operations_settings`**
-- Add `cooking_assign_lead_minutes int NOT NULL DEFAULT 420` (CHECK 60–2880).
+- `cooking_assign_lead_minutes int NOT NULL DEFAULT 420` (CHECK 60–2880) was added early, by 20261223000100 (#126), so the settings screen has it.
 - `assignBy = dueAt − lead`. With the 16:00 window start, the default gives «أسندها قبل 9:00 صباحًا».
 
 ## 3. Status machine: `CookingJob.status`
@@ -353,7 +353,7 @@ Errors:
 - `DISH_NAME_TAKEN` (409, `details.field`: `ar` | `en`)
 - `NOT_FOUND` (404)
 
-Audit actions: `kitchens.dish.created` and `kitchens.dish.updated`, on entity `dish`.
+Audit actions: `catalog.dish.created` and `catalog.dish.updated`, on entity `dish` (dishes are a catalog list).
 
 ### 5.2 Admin: kitchens
 
@@ -385,10 +385,12 @@ Computed fields:
 - `isFullToday` is `todayLoad >= dailyCapacity`. It is a boolean, never a status value.
 - `supervisor` is the earliest-invited active user, or `null`.
 
+The zone picker reads the existing `GET /v1/admin/coverage-zones`, and `zoneIds` are those zones' ids.
+
 Lowering `dailyCapacity` below the day's load is allowed: it only stops new assignments. The same goes for pausing: jobs already assigned stay. The «تصدير» CSV is built on the client from the rows.
 
 Errors:
-- `VALIDATION_FAILED` (400): includes a location outside Saudi Arabia, and `dailyCapacity` outside 1–500
+- `VALIDATION_FAILED` (400): includes `dailyCapacity` outside 1–500, and a location outside the box of §2.1. That case gives `details: [{ "field": "location", "constraints": ["isInSaudiArabia"] }]`, the existing validation body.
 - `KITCHEN_NAME_TAKEN` (409, `details.field`)
 - `NOT_FOUND` (404): also an unknown `zoneIds` or `dishIds`, with `details.field`
 
@@ -417,14 +419,15 @@ Audit actions: `kitchens.user.added`, `.deactivated` and `.reactivated`, on enti
 ### 5.4 Products: `orderType`, `dishId` and cook options
 
 **Product create and edit.** These are the admin's `POST /admin/products` and `PUT /admin/products/:id`, and the vendor's create and edit, which keep their existing moderation.
-- Both take `orderType?: "ready_meat" | "cooked" | "adha"` (default `ready_meat`), plus `dishId?: uuid` (required when `orderType` is `cooked`, refused otherwise).
-- `cooked` is accepted only on platform (Jazlah) products, and it forces fulfilment to `delivery`. `adha` rules belong to the Adha contract (API-3).
+- Both take `orderType?: "ready_meat" | "cooked" | "adha"`, plus `dishId?: uuid` (required when `orderType` is `cooked`, refused otherwise).
+- Left out on create: `ready_meat`. **Left out on an edit (`PUT`): the product keeps its current `orderType` and `dishId`.** Older dashboards and vendor apps never send them.
+- `cooked` is accepted only on platform (Jazlah) products, and a cooked product is delivery only. Setting its fulfilment to `pickup` or `both`, in create or `PUT` (admin and vendor) or `PATCH …/fulfilment`, answers `VALIDATION_FAILED` with `details: [{ "field": "fulfilment", … }]`. `adha` rules belong to the Adha contract (API-3).
 - **Every product response** gains `orderType` and `dish: {id, name:{ar,en}} | null`. That covers admin, vendor and public responses, card and detail. `dishId` is kept alongside for writes. All fields are additive.
 
 Errors:
 - `COOKING_PLATFORM_ONLY` (422): `cooked` on a product that is not Jazlah's, or a vendor sending `cooked`
 - `VALIDATION_FAILED` (400): `cooked` without `dishId`, or `dishId` on another type
-- `NOT_FOUND` (404): an unknown `dishId`
+- `NOT_FOUND` (404): an unknown `dishId`, with `details.field = "dishId"`
 
 **Cook options.** `GET /admin/products/:id/cooking` and `PUT /admin/products/:id/cooking` (the full replace) both answer:
 
@@ -496,8 +499,8 @@ With the flag off it answers `FEATURE_DISABLED` (404).
 
 **Checkout days.**
 - A cooking cart uses `cutoffs.cooked` (§4.2) together with Jazlah's existing orders-per-day capacity (`day_capacities`), which is unchanged.
-- On top of that, a day is open only if at least one candidate kitchen (§3.1) fits the cart on that day. Otherwise the day is full.
-- `place-order` re-checks this and answers `DAY_FULL` (409).
+- **From #127:** on top of that, a day is open only if at least one candidate kitchen (§3.1) fits the cart on that day. Otherwise the day is full.
+- **From #127:** `place-order` re-checks this and answers `DAY_FULL` (409). Until then a cooking cart's days are those of `cutoffs.cooked` and `day_capacities` only.
 - It does not reserve kitchen load. Assignment on confirmation books it, and losing that race leaves the job `unassigned` with the admin alert.
 
 ### 5.6 Order detail: `cookingJob`
@@ -529,6 +532,8 @@ The customer `stages` take their times from these fields:
 While the job is `unassigned` or `assigned`, the current stage is `preparing` and its `at` is `null`. That is expected: `meatPreparingAt` is set when the order moves to `preparing`.
 
 Admin and vendor (Jazlah): the `AdminCookingJob` of §5.7.
+
+The order list row (`OrderSummaryResponseDto`, used by the admin and vendor lists and the orders board) gains `hasCookingJob: boolean` (additive). It is `true` when the order has at least one line with a cook dish, whatever the order type and the flag. The board shows the cooking badge from it. Until #127 it is worked out from the order type and the first lines. From #127 on it reads the job.
 
 The admin timeline gains these kinds: `cooking_assigned`, `cooking_meat_sent`, `cooking_received`, `cooking_started`, `cooking_ready`. Labels are in AR/EN, the actor is the admin or `kitchen` as actor, and there are no money lines.
 
@@ -577,6 +582,7 @@ There is no bulk assignment. The «إسناد يدوي» header button opens the
   "noKitchen": { "count": 3, "assignBy": "2026-12-24T06:00:00.000Z" } }
 ```
 
+- `days` holds **every** day from `from` to `to`, in order, with `count: 0` on days without jobs.
 - `count` covers every job that is not cancelled.
 - `noKitchen` counts the `unassigned` jobs on `date` that have no candidate right now. Its `assignBy` is the earliest among them, or `null`.
 
@@ -664,7 +670,7 @@ Errors: `COOKING_JOB_TRANSITION_NOT_ALLOWED` (409) and `NOT_FOUND` (404).
 ## 7. Notifications, realtime, alerts, settings
 
 - **Realtime.** Room `kitchen:{kitchenId}` (already derived from the token in `realtime-rooms.ts`), with the existing gateway auth.
-  - `kitchen.job.assigned` `{jobId}`: on auto or admin assignment. The board plays its sound.
+  - `kitchen.job.assigned` `{jobId}`: on auto or admin assignment. The events are emitted as stated, but the kitchen board does not depend on them for now: it polls `GET /kitchen/jobs` every 30 s and plays its sound when a new job appears.
   - `kitchen.job.updated` `{jobId}`: on meat-sent, cancel, reassign away, picked-up or delivered.
   - The existing `order.updated` events are unchanged.
 - **Admin alert.** `GET /admin/dashboard/overview` gains `attention.cookingJobsWithoutKitchen`: the unassigned jobs due today or tomorrow that have no candidate, from the same rule as `noKitchen`. It is 0 when the flag is off. The cooking page shows the banner from `summary.noKitchen`.
@@ -672,7 +678,7 @@ Errors: `COOKING_JOB_TRANSITION_NOT_ALLOWED` (409) and `NOT_FOUND` (404).
 - **Jobs.** None are new. Auto-assignment runs in the confirming transaction, and there is no retry cron: unassigned jobs are assigned by hand.
 - **Settings.**
   - `cutoffs.cooked` already exists: `{time:"18:00", leadDays:1}`, with `leadDays` from 0 to 30.
-  - `cookingAssignLeadMinutes` is new: default 420, range 60–2880. It goes on `GET/PATCH /admin/settings/operations`, and its error is `VALIDATION_FAILED`.
+  - `cookingAssignLeadMinutes` is new: default 420, range 60–2880. #126 adds it (migration 20261223000100). `GET /admin/settings/operations` always answers it, whatever the `kitchens` flag. `PATCH` saves it, and a value out of range gives `VALIDATION_FAILED`.
 
 ## 8. Error codes (new)
 

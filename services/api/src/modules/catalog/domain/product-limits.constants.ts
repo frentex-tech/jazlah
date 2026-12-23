@@ -8,6 +8,9 @@ export const PRODUCT_LIMITS = {
   sizes: 20,
   cuttings: 30,
   exclusions: 30,
+  cookOptions: 30,
+  /** The highest cook option extra and dish cost (kitchens contract: 10,000,000 halalas). */
+  maxCookHalalas: 10_000_000,
   maxPriceHalalas: 100_000_000,
   maxWeightGrams: 10_000_000,
 } as const;

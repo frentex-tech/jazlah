@@ -7,6 +7,7 @@ import { FakeCartScheduling } from '../domain/fakes/fake-cart-scheduling.fake';
 import { InMemoryCartRepository } from '../domain/fakes/in-memory-cart.repository.fake';
 import { AddCartItemUseCase } from './add-cart-item.use-case';
 import { CartPricer } from './cart-pricer';
+import { FixedFeatureFlags } from './fixed-feature-flags.fake';
 import { RemoveCartItemUseCase } from './remove-cart-item.use-case';
 
 const USER = 'user-1';
@@ -17,6 +18,7 @@ const choice = (notes: string | null) => ({
   packaging: null,
   exclusionItemIds: [],
   notes,
+  cookDishId: null,
 });
 
 async function setUp() {
@@ -38,6 +40,7 @@ async function setUp() {
     settings,
     transactions,
     pricer,
+    new FixedFeatureFlags(),
   );
   await add.execute(USER, { choice: choice(null), quantity: 1 }, false);
   const cart = await add.execute(

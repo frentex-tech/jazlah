@@ -18,23 +18,23 @@ enum OrderRefundStatus {
 /// only the status moves. At most one card refund per payment (not `failed`), checked
 /// under the order's lock.
 model OrderRefund {
-  id            String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  orderId       String                 @map("order_id") @db.Uuid
-  userId        String                 @map("user_id") @db.Uuid
-  amountHalalas BigInt                 @map("amount_halalas")
-  destination   OrderRefundDestination
-  status        OrderRefundStatus
+  id                 String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  orderId            String                 @map("order_id") @db.Uuid
+  userId             String                 @map("user_id") @db.Uuid
+  amountHalalas      BigInt                 @map("amount_halalas")
+  destination        OrderRefundDestination
+  status             OrderRefundStatus
   /// Null for a wallet refund; the captured payment a card refund goes back to.
-  paymentId     String?                @map("payment_id") @db.Uuid
-  reason        String
+  paymentId          String?                @map("payment_id") @db.Uuid
+  reason             String
   /// Null when the customer or the system made it.
-  actorId       String?                @map("actor_id") @db.Uuid
-  createdAt     DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt     DateTime               @updatedAt @map("updated_at") @db.Timestamptz(3)
-  order         Order                  @relation(fields: [orderId], references: [id], onDelete: Restrict)
-  user          User                   @relation("OrderRefundCustomer", fields: [userId], references: [id], onDelete: Restrict)
-  payment       Payment?               @relation(fields: [paymentId], references: [id], onDelete: Restrict)
-  actor         User?                  @relation("OrderRefundActor", fields: [actorId], references: [id], onDelete: Restrict)
+  actorId            String?                @map("actor_id") @db.Uuid
+  createdAt          DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime               @updatedAt @map("updated_at") @db.Timestamptz(3)
+  order              Order                  @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  user               User                   @relation("OrderRefundCustomer", fields: [userId], references: [id], onDelete: Restrict)
+  payment            Payment?               @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+  actor              User?                  @relation("OrderRefundActor", fields: [actorId], references: [id], onDelete: Restrict)
   paymentLedgerEntry PaymentLedgerEntry?
 
   @@index([orderId, createdAt], map: "order_refunds_order_id_created_at_idx")

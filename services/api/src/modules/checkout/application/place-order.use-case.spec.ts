@@ -19,6 +19,8 @@ function line(
     size: { id: 's1', approxWeightGrams: 8000, tag: null },
     cutting: null,
     exclusions: [],
+    cook: null,
+    productOrderType: 'ready_meat' as const,
   };
   return {
     id,
@@ -31,6 +33,7 @@ function line(
         packaging: 'vacuum',
         exclusionItemIds: [],
         notes: null,
+        cookDishId: null,
       },
       quantity: 2,
       unitPrice: Money.of(97_000),
@@ -40,6 +43,7 @@ function line(
     imageUrl: null,
     isAvailable: true,
     fulfilment: 'both',
+    orderType: 'ready_meat',
     total: Money.of(194_000),
     ...overrides,
   };

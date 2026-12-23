@@ -1,3 +1,4 @@
+import { platformDraft, seedDish } from './catalog-test-data.fake';
 import { ErrorCode } from '@common/errors/error-code.enum';
 import { buildCatalogUseCases } from './catalog-use-cases.fake';
 import {
@@ -50,5 +51,20 @@ describe('SetProductFulfilmentUseCase', () => {
         fulfilment: 'pickup',
       }),
     ).rejects.toMatchObject({ code: ErrorCode.NOT_FOUND });
+  });
+
+  it('keeps a cooked dish delivery only (KIT-API-1)', async () => {
+    const kit = buildCatalogUseCases();
+    seedCatalog(kit);
+    const dishId = await seedDish(kit, 'مندي');
+    const cooked = await platformDraft(kit, { orderType: 'cooked', dishId });
+
+    await expect(
+      kit.setFulfilment.execute({
+        scope: { kind: 'platform' },
+        productId: cooked.product.id,
+        fulfilment: 'both',
+      }),
+    ).rejects.toMatchObject({ code: ErrorCode.VALIDATION_FAILED });
   });
 });

@@ -63,6 +63,7 @@ describe('Operations settings (e2e)', () => {
         "min_order_halalas" = ${saved.minOrderHalalas},
         "delivery_fee_halalas" = ${saved.deliveryFeeHalalas},
         "complaint_window_hours" = ${saved.complaintWindowHours},
+        "cooking_assign_lead_minutes" = ${saved.cookingAssignLeadMinutes},
         "closed_days" = ${JSON.stringify(saved.closedDays)}::jsonb,
         "is_paused" = ${saved.isPaused},
         "pause_message_ar" = ${saved.pauseMessageAr},
@@ -336,6 +337,35 @@ describe('Operations settings (e2e)', () => {
     expect(range.body).toMatchObject({
       details: [{ field: 'bookingHorizonDays' }],
     });
+  });
+
+  it('answers the cooking assign lead with the kitchens flag off, saves it in range, refuses out of range', async () => {
+    await prisma.operationsSettings.update({
+      where: { singleton: true },
+      data: { features: {}, cookingAssignLeadMinutes: 420 },
+    });
+    const first = await http()
+      .get('/v1/admin/settings/operations')
+      .set(...token(admin))
+      .expect(200);
+    expect(first.body).toMatchObject({ cookingAssignLeadMinutes: 420 });
+
+    const saved = await patch({ cookingAssignLeadMinutes: 60 }).expect(200);
+    const after = await http()
+      .get('/v1/admin/settings/operations')
+      .set(...token(admin))
+      .expect(200);
+    expect(saved.body).toEqual(after.body);
+    expect(after.body).toMatchObject({ cookingAssignLeadMinutes: 60 });
+
+    const low = await patch({ cookingAssignLeadMinutes: 59 }).expect(400);
+    const high = await patch({ cookingAssignLeadMinutes: 2881 }).expect(400);
+    for (const res of [low, high]) {
+      expect(res.body).toMatchObject({
+        code: 'VALIDATION_FAILED',
+        details: [{ field: 'cookingAssignLeadMinutes' }],
+      });
+    }
   });
 
   it('saves closed days in date order and refuses a new past day or a repeated one', async () => {

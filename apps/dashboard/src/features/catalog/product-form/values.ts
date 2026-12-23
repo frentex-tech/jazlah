@@ -37,6 +37,7 @@ export const emptySize = (): SizeRow => ({ key: rowKey(), id: null, tagAr: '', t
 export const liveContent = (p: Product): ProductContentResponse => ({
   name: p.name, description: p.description, categoryId: p.category.id, meatTypeId: p.meatType?.id ?? null, images: p.images, sizes: p.sizes,
   cuttings: p.cuttings, packagings: p.packagings, exclusionItemIds: p.exclusions.map((x) => x.id),
+  orderType: p.orderType, dishId: p.dishId,
 });
 
 /**

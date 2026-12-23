@@ -10,4 +10,6 @@ export type LineChoice = Readonly<{
   exclusionItemIds: readonly string[];
   /** Null when the line has no note. */
   notes: string | null;
+  /** The dish of the chosen cook option («اطبخها لي», KIT-API-1); null when not cooked. */
+  cookDishId: string | null;
 }>;
