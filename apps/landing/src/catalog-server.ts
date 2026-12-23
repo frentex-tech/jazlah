@@ -113,14 +113,24 @@ const fetchPage = cache(async function fetchPage(slug: CmsPageSlug): Promise<Cms
   }
 });
 
-export async function fetchInitialCatalog(): Promise<InitialCatalog | undefined> {
+/** null when the list could not be read. */
+export const fetchPublicCategories = cache(async function fetchPublicCategories(): Promise<Category[] | null> {
+  try {
+    const res = await serverApi()?.GET('/v1/public/categories');
+    return res?.data?.items ?? null;
+  } catch {
+    return null;
+  }
+});
+
+export async function fetchInitialCatalog(categoryId?: string): Promise<InitialCatalog | undefined> {
   const api = serverApi();
   if (!api) return undefined;
   try {
     const [cats, vends, prods] = await Promise.all([
       api.GET('/v1/public/categories'),
       api.GET('/v1/public/vendors', { params: { query: { limit: 50 } } }),
-      api.GET('/v1/public/products', { params: { query: { limit: 24 } } }),
+      api.GET('/v1/public/products', { params: { query: { limit: 24, ...(categoryId ? { categoryId } : {}) } } }),
     ]);
     return {
       categories: cats.data?.items ?? [],

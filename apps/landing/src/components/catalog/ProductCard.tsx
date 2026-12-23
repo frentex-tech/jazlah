@@ -57,6 +57,13 @@ export function ProductCard({
             {!!product.ratingCount && <span className="text-ink-2">({formatNumber(product.ratingCount)})</span>}
           </p>
         )}
+        {/* No count at all means ratings are switched off. */}
+        {!product.ratingAvg && product.ratingCount === 0 && (
+          <p className="mt-s6 flex items-center gap-s4 text-web-sm text-ink-2">
+            <StarIcon aria-hidden size={16} />
+            {landing[lang].noRating}
+          </p>
+        )}
         <div className="mt-auto pt-s12">
           {price !== null && (
             <p className="flex flex-wrap items-baseline gap-x-s6 text-web-sm text-ink-2">

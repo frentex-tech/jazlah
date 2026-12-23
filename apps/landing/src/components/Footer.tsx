@@ -25,7 +25,7 @@ export function Footer({ lang }: { lang: Locale }) {
       title: l.shop,
       shop: true,
       links: [
-        { href: url(lang, "products/") + "?category=all", label: t.nav.products },
+        { href: url(lang, "products/"), label: t.nav.products },
         { href: url(lang, "stores/"), label: t.nav.stores },
         { href: url(lang, "orders/"), label: store[lang].orders },
         { href: url(lang, "account/"), label: customer[lang].account },

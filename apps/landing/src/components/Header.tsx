@@ -1,5 +1,6 @@
 "use client";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { usePublicList } from "./catalog/usePublicList";
 import { IconButton, Link, MenuDrawer, TextField } from "@jazlah/ui";
@@ -22,7 +23,7 @@ import { landing } from "@/content/landing";
 import { DeliveryLocation } from "@/features/customer/DeliveryLocation";
 import { CartBadgeLink } from "@/features/cart/useCart";
 import { NotificationsBell } from "@/features/notifications/Notifications";
-import { text, type Categories } from "@/catalog";
+import { categoryPath, text, type Categories } from "@/catalog";
 import { ProductImage } from "./catalog/ProductImage";
 
 import { useFeature } from "@/features/settings/useFeatures";
@@ -40,6 +41,7 @@ export function CategoriesNav({
   mode?: "tiles" | "drawer" | "bar";
 }) {
   const list = usePublicList<Categories>("/categories/");
+  const here = usePathname();
   const items = list.data?.items;
   const t = store[lang],
     tiles = mode === "tiles",
@@ -60,7 +62,8 @@ export function CategoriesNav({
     <Link
       data-category
       key={cat.id}
-      href={url(lang, "products/") + "?category=" + encodeURIComponent(cat.id)}
+      href={url(lang, categoryPath(cat, items))}
+      aria-current={bar && here === url(lang, categoryPath(cat, items)) ? "page" : undefined}
       className={
         bar
           ? "header-nav-link shrink"
@@ -117,7 +120,7 @@ export function CategoriesNav({
     <section className="wrap py-section" aria-labelledby="categories-title">
       <SectionHeader id="categories-title" title={landing[lang].today.title} />
       <div className="today">
-        <Link className="ram-tile group" href={url(lang, "products/") + "?category=all"}>
+        <Link className="ram-tile group" href={url(lang, "products/")}>
           <span className="ram-photo">
             <Image src="/images/cutouts/ram.webp" alt="" width={810} height={693} sizes="(min-width: 1024px) 34rem, 24rem" />
           </span>
@@ -267,6 +270,7 @@ export function Header({ lang, path }: { lang: Locale; path?: PagePath }) {
   const t = common[lang],
     s = store[lang],
     p = products[lang];
+  const here = usePathname();
   const charityOn = useFeature("charity") === true;
   const [drawer, setDrawer] = useState(false);
   return (
@@ -335,8 +339,8 @@ export function Header({ lang, path }: { lang: Locale; path?: PagePath }) {
         </Link>
         <Link
           className="header-nav-link shrink-0"
-          aria-current={path === "products/" ? "page" : undefined}
-          href={url(lang, "products/") + "?category=all"}
+          aria-current={here === url(lang, "products/") ? "page" : undefined}
+          href={url(lang, "products/")}
         >
           {t.nav.products}
         </Link>

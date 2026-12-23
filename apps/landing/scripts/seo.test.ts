@@ -14,6 +14,7 @@ import {
   truncateDescription,
 } from '../src/seo';
 import { buildRobots, buildSitemapEntries, isIndexingEnabled } from '../src/seo-builders';
+import { categoryPath, findCategory } from '../src/catalog';
 import { fetchAllPublicProducts, fetchAllPublicVendors } from '../src/catalog-server';
 import { jsonLdText } from '../src/components/JsonLd';
 import type { Card, Product, Vendor } from '../src/catalog';
@@ -242,4 +243,14 @@ test('the sitemap reads every page of a list, 50 at a time', async () => {
     else process.env.API_ORIGIN = realOrigin;
   }
   assert.deepEqual(asked, ['?limit=50', '?limit=50&cursor=next', '?limit=50', '?limit=50&cursor=next']);
+});
+
+test('a category address is readable, and always leads back to its category', () => {
+  const lamb = { id: 'c-1', name: { ar: 'الأغنام', en: 'Lamb & Goat' } };
+  const twin = { id: 'c-2', name: { ar: 'أغنام', en: 'lamb goat' } };
+  const arabicOnly = { id: 'c-3', name: { ar: 'الإبل', en: '' } };
+  const all = [lamb, twin, arabicOnly];
+  assert.deepEqual(all.map((c) => categoryPath(c, all)), ['categories/lamb-goat/', 'categories/c-2/', 'categories/c-3/']);
+  for (const c of all) assert.equal(findCategory(all, categoryPath(c, all).split('/')[1]), c);
+  assert.equal(findCategory(all, 'missing'), undefined);
 });

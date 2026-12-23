@@ -3,7 +3,7 @@ import { IconButton, Link, TextField } from "@jazlah/ui";
 import { MagnifyingGlassIcon } from "@jazlah/icons";
 import { usePublicList } from "@/components/catalog/usePublicList";
 import { ProductImage } from "@/components/catalog/ProductImage";
-import { text, type Categories } from "@/catalog";
+import { categoryPath, text, type Categories } from "@/catalog";
 import { products } from "@/content/products";
 import { systemCopy } from "@/content/system";
 import { url, type Locale } from "@/site";
@@ -56,7 +56,7 @@ export function NotFoundPanel({
           <Link className="action-primary" href={url(lang)}>
             {t.home}
           </Link>
-          <Link className="action-outline" href={url(lang, "products/") + "?category=all"}>
+          <Link className="action-outline" href={url(lang, "products/")}>
             {t.products}
           </Link>
           <Link className="action-outline" href={url(lang, "orders/")}>
@@ -73,7 +73,7 @@ export function NotFoundPanel({
             {items.map((cat) => (
               <Link
                 key={cat.id}
-                href={url(lang, "products/") + "?category=" + encodeURIComponent(cat.id)}
+                href={url(lang, categoryPath(cat, items))}
                 className="group relative isolate flex aspect-landscape min-w-0 items-end overflow-hidden rounded-card bg-primary-deep text-white"
               >
                 <span className="absolute inset-0 -z-10">

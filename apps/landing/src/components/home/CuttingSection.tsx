@@ -37,7 +37,7 @@ export function CuttingSection({ lang }: { lang: Locale }) {
               </Button>
             ))}
           </div>
-          <Link className="action-gold mt-s24 w-full sm:w-auto" href={url(lang, "products/") + "?category=all"}>
+          <Link className="action-gold mt-s24 w-full sm:w-auto" href={url(lang, "products/")}>
             {t.cta}
             <Forward />
           </Link>

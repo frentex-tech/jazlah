@@ -41,7 +41,7 @@ export function HeroSlider({ lang }: { lang: Locale }) {
   const [still, setStill] = useState(true);
   const live = usePublicList<Banners>("/banners/").data?.items?.filter((b) => b.imageArUrl) ?? [];
 
-  const all = url(lang, "products/") + "?category=all";
+  const all = url(lang, "products/");
   const slides = live.length
     ? live.map((b, i) => ({
         key: b.id,

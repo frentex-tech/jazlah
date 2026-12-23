@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { CONTACT_EMAIL, LOCALES, SITE_URL, STORE_LINKS, isLocale, url, type Locale, type PagePath } from '@/site';
-import { text, type Product, type Vendor } from '@/catalog';
+import { categoryPath, text, type Product, type Vendor } from '@/catalog';
 import { notFound } from 'next/navigation';
 
 export type LangParams = { params: Promise<{ lang: string }> };
@@ -105,7 +105,7 @@ export function productJsonLd(lang: Locale, product: Product, homeLabel: string,
   const crumbs: BreadcrumbItem[] = [
     { name: homeLabel, path: '' },
     { name: productsLabel, path: 'products/' },
-    ...(categoryName ? [{ name: categoryName, path: `products/?category=${product.category.id}` }] : []),
+    ...(categoryName ? [{ name: categoryName, path: categoryPath(product.category) }] : []),
     { name, path: `products/${product.id}/` },
   ];
 

@@ -38,7 +38,7 @@ export function Stories({ lang }: { lang: Locale }) {
   return (
     <section className="wrap pt-s20 md:pt-s32" aria-labelledby="stories-title">
       <h2 id="stories-title" className="sr-only">{t.stories}</h2>
-      <ul className="rail">
+      <ul className="rail story-rail">
         {groups.map((g, i) => {
           const { name } = author(g, lang);
           return (
@@ -47,7 +47,8 @@ export function Stories({ lang }: { lang: Locale }) {
                 <span className="story-card">
                   <Media story={g.stories[0]} />
                 </span>
-                <bdi className="mt-s4 block truncate text-center text-web-xs font-medium">{name}</bdi>
+                <bdi className="mt-s8 block truncate text-center text-web-sm font-semibold">{name}</bdi>
+                <span className="block text-center text-web-xs text-ink-2">{g.authorType === "customer" ? t.storyCustomer : t.storyButcher}</span>
               </Button>
             </li>
           );

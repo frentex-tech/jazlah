@@ -355,8 +355,8 @@
     transform: scaleX(0);
     transition: transform var(--jz-transitionDuration-slow) var(--jz-transitionTimingFunction-emphasized);
   }
-  .site-nav > .header-nav-link:hover::after, .site-nav > nav .header-nav-link:hover::after, .site-nav > .header-nav-link[aria-current="page"]::after, .site-nav summary.header-nav-link[data-on="true"]::after { transform: none; }
-  .site-nav > .header-nav-link[aria-current="page"], .site-nav summary.header-nav-link[data-on="true"], .site-nav .help-menu[open] > summary { @apply bg-transparent font-medium text-gold-bright; }
+  .site-nav > .header-nav-link:hover::after, .site-nav > nav .header-nav-link:hover::after, .site-nav .header-nav-link[aria-current="page"]::after, .site-nav summary.header-nav-link[data-on="true"]::after { transform: none; }
+  .site-nav > .header-nav-link[aria-current="page"], .site-nav > nav .header-nav-link[aria-current="page"], .site-nav summary.header-nav-link[data-on="true"], .site-nav .help-menu[open] > summary { @apply bg-transparent font-medium text-gold-bright; }
 }
 
 /* ── Hero banners ─────────────────────────────────────────────── */
@@ -443,6 +443,8 @@
 @layer components {
   .rail { @apply flex snap-x gap-s12 overflow-x-auto py-s4 md:gap-s16; scrollbar-width: none; }
   .rail::-webkit-scrollbar { display: none; }
+  /* Centred while they fit; a longer row still starts at its first story. */
+  .story-rail { justify-content: safe center; }
   .story-card { @apply relative block overflow-hidden rounded-full border-2 border-gold-bright bg-surface-muted; aspect-ratio: 1; }
   .story-view { @apply m-auto overflow-hidden rounded-banner bg-primary-night text-white; height: min(92dvh, 46rem); width: auto; max-width: 96vw; aspect-ratio: var(--jz-aspectRatio-story); }
   .story-view::backdrop { background: color-mix(in srgb, var(--jz-colors-primary-night) 88%, transparent); }

@@ -4,12 +4,14 @@ import { StorefrontIcon } from '@jazlah/icons';
 import { Button, Select } from '@jazlah/ui';
 import {usePublicList,useVendors} from './usePublicList';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { Locale } from '@/site';
+import { url, type Locale } from '@/site';
 import { PageBanner } from '../PageBanner';
 import { store } from '@/content/store';
 import { products } from '@/content/products';
 import {
   catalog,
+  categoryPath,
+  findCategory,
   isAbort,
   text,
   type Card,
@@ -35,7 +37,7 @@ export type InitialCatalog = {
   page?: CardPage | null;
 };
 
-export function ProductsBrowser({ lang, initial }: { lang: Locale; initial?: InitialCatalog }) {
+export function ProductsBrowser({ lang, initial, slug }: { lang: Locale; initial?: InitialCatalog; slug?: string }) {
   const t = products[lang];
   const categoriesQuery = usePublicList<Categories>('/categories/');
   const categories = categoriesQuery.data?.items ?? initial?.categories ?? [];
@@ -48,16 +50,22 @@ export function ProductsBrowser({ lang, initial }: { lang: Locale; initial?: Ini
   const [more, setMore] = useState<'idle' | 'loading' | 'error'>('idle');
   const request = useRef<AbortController | null>(null);
 
+  // The category in the address, once the list that names it is here.
+  const named = slug ? findCategory(categories, slug)?.id : undefined;
+  const waiting = !!slug && !named && categoriesQuery.isPending;
+  const started = useRef(false);
   useEffect(() => {
+    if (waiting || started.current) return;
+    started.current = true;
     const params = new URLSearchParams(window.location.search);
-    const category = params.get('category') ?? '';
+    const category = params.get('category') ?? named ?? '';
     const vendor = params.get('vendor') ?? '';
     const q = (params.get('q') ?? '').trim().slice(0, 100);
     const qText = q.length < 2 ? '' : q;
     const namedVendor = UUID.test(vendor) ? vendor : ALL;
     const namedCategory = UUID.test(category) || category === ALL ? category : ALL;
     setFilter({ category: namedCategory, vendor: namedVendor, q: qText });
-  }, []);
+  }, [named, waiting]);
 
   const load = useCallback(async (f: Filter, cursor: string | null, previous: Card[]) => {
     request.current?.abort();
@@ -85,15 +93,22 @@ export function ProductsBrowser({ lang, initial }: { lang: Locale; initial?: Ini
 
   useEffect(() => {
     if (filter === null) return;
-    const params = new URLSearchParams({
-      category: filter.category,
-      ...(filter.vendor !== ALL && { vendor: filter.vendor }),
-      ...(filter.q && { q: filter.q }),
-    });
-    window.history.replaceState(null, '', `${window.location.pathname}?${params}`);
     void load(filter, null, []);
     return () => request.current?.abort();
   }, [filter, load]);
+
+  const chosen = categories.find((c) => c.id === (filter ? filter.category : named));
+  const path = chosen ? categoryPath(chosen, categories) : 'products/';
+  const known = !!chosen;
+  useEffect(() => {
+    if (filter === null) return;
+    const params = new URLSearchParams({
+      ...(filter.category !== ALL && !known && { category: filter.category }),
+      ...(filter.vendor !== ALL && { vendor: filter.vendor }),
+      ...(filter.q && { q: filter.q }),
+    });
+    window.history.replaceState(null, '', url(lang, path) + (params.size ? `?${params}` : ''));
+  }, [filter, known, lang, path]);
 
   const filtered = filter !== null && (filter.category !== ALL || filter.vendor !== ALL || filter.q !== '');
   const clear = () => {
@@ -103,7 +118,7 @@ export function ProductsBrowser({ lang, initial }: { lang: Locale; initial?: Ini
 
   return (
     <>
-      <PageBanner lang={lang} title={t.title} lead={t.lead} image="/images/prep.webp" />
+      <PageBanner lang={lang} title={chosen ? text(chosen.name, lang) : t.title} lead={t.lead} image="/images/prep.webp" />
 
       <div>
         <div className="wrap pb-s40 pt-s24 md:pt-s32">
@@ -120,7 +135,7 @@ export function ProductsBrowser({ lang, initial }: { lang: Locale; initial?: Ini
               <CategoryChips
                 lang={lang}
                 categories={categories}
-                value={filter?.category ?? ALL}
+                value={filter?.category ?? named ?? ALL}
                 all={ALL}
                 allLabel={t.all}
                 onChange={(category) => setFilter((f) => (f ? { ...f, category } : f))}
