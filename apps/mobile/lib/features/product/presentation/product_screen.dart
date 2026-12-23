@@ -13,6 +13,8 @@ import 'package:jazlah/features/cart/domain/cart.dart';
 import 'package:jazlah/features/cart/presentation/cart_providers.dart';
 import 'package:jazlah/features/cart/presentation/cart_screen.dart';
 import 'package:jazlah/features/catalog/presentation/catalog_widgets.dart';
+import 'package:jazlah/features/checkout/domain/fulfilment.dart' show calendarDate;
+import 'package:jazlah/features/checkout/presentation/checkout_screen.dart' show dayText;
 import 'package:jazlah/features/product/domain/price.dart';
 import 'package:jazlah/features/product/domain/product.dart';
 import 'package:jazlah/features/product/presentation/product_providers.dart';
@@ -175,6 +177,11 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
             ),
           ),
           gap(Text(p.name.of(lang), style: JText.h1)),
+          if (p.dish != null && p.servesPeople != null)
+            Padding(
+              padding: const EdgeInsets.only(top: JSpace.s4),
+              child: Text(l10n.cookServes(p.servesPeople!), style: JText.bodyM.copyWith(color: JColors.ink2)),
+            ),
           if (p.description != null)
             gap(Text(p.description!.of(lang), style: JText.bodyM.copyWith(color: JColors.ink2))),
           if (p.slaughteredAt != null) gap(_freshness(p)),
@@ -258,6 +265,45 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
               ]),
             ),
           ],
+          if (p.cookOptions.isNotEmpty) ...[
+            gap(_Head(l10n.cookItForMe, l10n.cookChooseStyle)),
+            gap(
+              _Options([
+                for (final o in [...p.cookOptions, null])
+                  _OptionRow(
+                    radio: JRadio(
+                      checked: o?.dishId == s.cookDishId,
+                      label: o?.name.of(lang) ?? l10n.cookNone,
+                      onTap: on ? () => _set(s.withCook(o?.dishId)) : null,
+                    ),
+                    subtitle: o == null
+                        ? l10n.cookNoneHint
+                        : [
+                            if (o.servesPeople != null) l10n.cookServes(o.servesPeople!),
+                            l10n.cookExtraEach(l10n.productPrice(formatHalalas(o.extraHalalas))),
+                          ].join(' · '),
+                    enabled: on,
+                    onTap: on ? () => _set(s.withCook(o?.dishId)) : null,
+                  ),
+              ]),
+            ),
+          ],
+          // The earliest day matters only for a cooking order (a cooked dish or a chosen «اطبخها لي» dish).
+          if (p.cookAvailability != null && (p.dish != null || s.cookDishId != null))
+            gap(
+              Row(
+                children: [
+                  const Icon(JIcons.calendarBlank, size: 20, color: JColors.ink2),
+                  const SizedBox(width: JSpace.s8),
+                  Expanded(
+                    child: Text(
+                      l10n.cookEarliestDay(dayText(context, calendarDate(p.cookAvailability!.earliestDate))),
+                      style: JText.bodyM.copyWith(color: JColors.ink2),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           if (p.exclusions.isNotEmpty) ...[
             gap(_Head(l10n.productExclusions, l10n.productExclusionsHint)),
             gap(
@@ -577,21 +623,38 @@ class _Options extends StatelessWidget {
 /// A null [onTap] (a disabled product, or the incompatible row's quiet state) leaves the row inert and
 /// the disabled look to the radio.
 class _OptionRow extends StatelessWidget {
-  const _OptionRow({required this.radio, required this.price, this.enabled = true, this.onTap});
+  const _OptionRow({required this.radio, this.price, this.subtitle, this.enabled = true, this.onTap});
 
   final Widget radio;
-  final String price;
+
+  /// The extra at the end edge; null for none (the cook rows carry it in [subtitle]).
+  final String? price;
+
+  /// A muted line under the label, lined up with it.
+  final String? subtitle;
   final bool enabled;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
+    final muted = JText.bodyM.copyWith(color: enabled ? JColors.ink2 : JColors.mutedSoft);
     final row = Row(
       children: [
         Expanded(
-          child: Align(alignment: AlignmentDirectional.centerStart, child: radio),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              radio,
+              if (subtitle != null)
+                Padding(
+                  // Under the label: the radio's 24 px circle and its 12 px gap.
+                  padding: const EdgeInsetsDirectional.only(start: 24 + JSpace.s12),
+                  child: Text(subtitle!, style: muted),
+                ),
+            ],
+          ),
         ),
-        Text(price, style: JText.bodyM.copyWith(color: enabled ? JColors.ink2 : JColors.mutedSoft)),
+        if (price != null) Text(price!, style: muted),
       ],
     );
     return onTap == null ? row : GestureDetector(behavior: HitTestBehavior.opaque, onTap: onTap, child: row);

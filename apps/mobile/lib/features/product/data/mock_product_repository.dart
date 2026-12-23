@@ -1,6 +1,7 @@
 import 'package:jazlah/core/errors/api_error.dart';
 import 'package:jazlah/features/catalog/data/mock_catalog_repository.dart';
 import 'package:jazlah/features/catalog/domain/catalog.dart';
+import 'package:jazlah/features/cooking/domain/cooking.dart';
 import 'package:jazlah/features/product/data/product_repository.dart';
 import 'package:jazlah/features/product/domain/product.dart';
 
@@ -67,6 +68,18 @@ class MockProductRepository implements ProductRepository {
     'c-feed': LocalizedText('علف طبيعي من مزارعنا', 'Natural feed from our farms'),
   };
 
+  /// «اطبخها لي» on one carcass (the contract's §5.5 values); the mock has no Jazlah store, so Al Falah's.
+  static const cookedCarcass = 'p-falah-naimi-whole';
+  static const _cookOptions = [
+    CookOption(dishId: 'dish-kabsa', name: LocalizedText('كبسة', 'Kabsa'), extraHalalas: 6000, servesPeople: 6),
+    CookOption(dishId: 'dish-mandi', name: LocalizedText('مندي', 'Mandi'), extraHalalas: 6000, servesPeople: 6),
+    CookOption(dishId: 'dish-madhbi', name: LocalizedText('مظبي', 'Madhbi'), extraHalalas: 7500, servesPeople: 6),
+  ];
+
+  /// Tomorrow in Riyadh (UTC+3, no DST), `yyyy-MM-dd`.
+  static String _tomorrow() =>
+      DateTime.now().toUtc().add(const Duration(days: 1, hours: 3)).toIso8601String().substring(0, 10);
+
   static const _carcasses = {'naimi-whole', 'harri-half', 'tais-whole'};
 
   /// A whole or half carcass (order type carcass for the scheduling mock); every other mock product is ready meat.
@@ -82,7 +95,10 @@ class MockProductRepository implements ProductRepository {
     var rules = const <String, Set<String>>{};
     String? defaultSize;
 
-    if (card.categoryId == 'c-feed') {
+    if (card.dish != null) {
+      // A cooked dish (KIT #129) comes as one tray, cooked as it is: no cut or packaging to choose.
+      sizes = [ProductSize(id: 'sz-dish', grams: 1000, priceHalalas: p)];
+    } else if (card.categoryId == 'c-feed') {
       sizes = [ProductSize(id: 'sz-unit', grams: slug == 'barley' ? 40000 : 20000, priceHalalas: p)];
     } else if (_carcasses.contains(slug)) {
       final whole = slug != 'harri-half';
@@ -149,6 +165,13 @@ class MockProductRepository implements ProductRepository {
       deliveredWithinHours: card.freshToday ? 3 : null,
       defaultSizeId: defaultSize,
       incompatible: rules,
+      cookOptions: card.id == cookedCarcass ? _cookOptions : const [],
+      cookAvailability: card.id == cookedCarcass || card.dish != null
+          ? CookAvailability(earliestDate: _tomorrow(), sameDayCutoff: '18:00')
+          : null,
+      dish: card.dish,
+      servesPeople: card.servesPeople,
+      readyInMinutes: card.readyInMinutes,
     );
   }
 

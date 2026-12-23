@@ -3193,10 +3193,9 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get cookExtra => 'إضافة الطبخ';
-
-  @override
-  String get cookEarliest => 'أقرب يوم للتوصيل';
+  String cookEarliestDay(String day) {
+    return 'أقرب يوم للتوصيل: $day';
+  }
 
   @override
   String cookLine(String dish) {
@@ -3208,10 +3207,12 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'يكفي $count شخصًا',
+      other: 'يكفي $count شخص',
+      many: 'يكفي $count شخصًا',
       few: 'يكفي $count أشخاص',
       two: 'يكفي شخصين',
       one: 'يكفي شخصًا واحدًا',
+      zero: 'يكفي $count شخص',
     );
     return '$_temp0';
   }
@@ -3222,9 +3223,11 @@ class AppLocalizationsAr extends AppLocalizations {
       count,
       locale: localeName,
       other: 'جاهز خلال $count دقيقة',
+      many: 'جاهز خلال $count دقيقة',
       few: 'جاهز خلال $count دقائق',
       two: 'جاهز خلال دقيقتين',
       one: 'جاهز خلال دقيقة',
+      zero: 'جاهز خلال $count دقيقة',
     );
     return '$_temp0';
   }
@@ -3235,9 +3238,11 @@ class AppLocalizationsAr extends AppLocalizations {
       count,
       locale: localeName,
       other: 'جاهز خلال $count ساعة',
+      many: 'جاهز خلال $count ساعة',
       few: 'جاهز خلال $count ساعات',
       two: 'جاهز خلال ساعتين',
       one: 'جاهز خلال ساعة',
+      zero: 'جاهز خلال $count ساعة',
     );
     return '$_temp0';
   }

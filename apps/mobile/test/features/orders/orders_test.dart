@@ -336,7 +336,7 @@ void main() {
       expect(find.text('بانتظار التأكيد'), findsOneWidget);
       _orders.transition('o-3', OrderStatus.preparing);
       await _settle(t);
-      expect(find.text('قيد التجهيز'), findsOneWidget);
+      expect(find.text('قيد التجهيز'), findsNWidgets(2)); // with the seeded cooked order
       expect(find.text('بانتظار التأكيد'), findsNothing);
     });
 
@@ -551,6 +551,15 @@ void main() {
       expect(find.text('رجوع'), findsOneWidget);
     });
 
+    testWidgets('a cooked order: the kitchen stages, the kitchen and the dish on its line', (t) async {
+      await _pump(t, const OrderDetailScreen(id: 'o-cooked'), place: null);
+      final timeline = t.widget<JStatusTimeline>(find.byType(JStatusTimeline));
+      expect(timeline.steps[timeline.stage - 1].title, 'يُطبخ الآن');
+      expect(find.text('المطبخ: مطبخ الريان'), findsOneWidget);
+      await t.scrollUntilVisible(find.text('الطبخ (كبسة)'), 200);
+      expect(find.text('الطبخ (كبسة)'), findsOneWidget);
+    });
+
     testWidgets('delivered order marks final timeline step as complete', (t) async {
       await _pump(t, const OrderDetailScreen(id: 'o-2'));
       final timeline = t.widget<JStatusTimeline>(find.byType(JStatusTimeline));
@@ -579,7 +588,7 @@ void main() {
     c.read(accountDataClearedProvider.notifier).fire();
     final after = await c.read(ordersProvider(null).future);
     expect(after.map((o) => o.number), isNot(contains(placed.order.number)));
-    expect(after.every((o) => pastOrderStatuses.contains(o.status)), isTrue); // only the seeds
+    expect(after.every((o) => o.id == 'o-cooked' || pastOrderStatuses.contains(o.status)), isTrue); // the seeds
     sub.close();
   });
 }

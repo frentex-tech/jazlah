@@ -334,6 +334,8 @@ class _Body extends ConsumerWidget {
           stage: timeline.$2,
           completeLast: o.status == OrderStatus.delivered || o.status == OrderStatus.collected,
         ),
+      if (detail.cookingJob?.kitchenName case final kitchen? when timeline != null)
+        Text(l10n.cookKitchen(kitchen.of(lang)), style: JText.bodyM.copyWith(color: JColors.ink2)),
       if (!delivery && o.pickupSnapshot != null)
         section(l10n.checkoutPickupPlace, [
           Text(o.pickupSnapshot!.name.of(lang), style: JText.labelM),
@@ -395,6 +397,8 @@ class _Body extends ConsumerWidget {
                     if ([if (i.sizeGrams != null) formatWeight(l10n, i.sizeGrams!), ?i.cutName?.of(lang)]
                         case final options when options.isNotEmpty)
                       Text(options.join(' · '), style: JText.bodyM.copyWith(color: JColors.ink2)),
+                    if (i.cook case final dish?)
+                      Text(l10n.cookLine(dish.of(lang)), style: JText.bodyM.copyWith(color: JColors.ink2)),
                     if (i.notes.isNotEmpty)
                       Text(l10n.orderNotes(i.notes), style: JText.bodyM.copyWith(color: JColors.ink2)),
                   ],
