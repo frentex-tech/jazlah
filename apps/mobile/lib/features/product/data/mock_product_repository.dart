@@ -9,9 +9,13 @@ import 'package:jazlah/features/product/domain/product.dart';
 /// The ribeye of Al Falah (`p-falah-ribeye`) is the Figma product, option for option; the API-gap fields
 /// (availability, per-size stock, rating, freshness, cut↔packaging rules) are filled.
 class MockProductRepository implements ProductRepository {
-  MockProductRepository({this.delay = const Duration(milliseconds: 400)});
+  MockProductRepository({this.delay = const Duration(milliseconds: 400), this.sells});
 
   final Duration delay;
+
+  /// Whether an `adha` or `cooked` product is shown now (its flag on, and for Adha the season open); NOT_FOUND
+  /// otherwise, as the API (adha §1, kitchens §1). Null: always.
+  final Future<bool> Function(String orderType)? sells;
 
   static const _img = 'assets/images';
   static const _photos = ['ribeye-paper', 'steaks-dark', 'cuts', 'lamb-raw', 'butchers'];
@@ -32,6 +36,18 @@ class MockProductRepository implements ProductRepository {
     ProductOption(id: 'cut-fridge', name: LocalizedText('تقطيع ثلاجة', 'Fridge cut')),
     ProductOption(id: 'cut-hadrami', name: LocalizedText('تقطيع حضرمي', 'Hadrami cut'), extraHalalas: 2000),
     ProductOption(id: 'cut-joints', name: LocalizedText('مفصّل', 'Jointed'), extraHalalas: 3000),
+  ];
+
+  /// The Adha cutting options (Figma «طريقة التقطيع»); «أرباع» and «مفروم» carry the contract's cut ids.
+  static const adhaWhole = 'cut-adha-whole';
+  static const adhaQuarters = '0b8e1d52-7c41-4a3e-9f10-2a6b5c4d3e21';
+  static const adhaCooking = 'cut-adha-cooking';
+  static const adhaMinced = '9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d';
+  static const _adhaCuts = [
+    ProductOption(id: adhaWhole, name: LocalizedText('كاملة بدون تقطيع', 'Whole, uncut')),
+    ProductOption(id: adhaQuarters, name: LocalizedText('أرباع', 'Quarters')),
+    ProductOption(id: adhaCooking, name: LocalizedText('قطع للطبخ', 'Cooking pieces')),
+    ProductOption(id: adhaMinced, name: LocalizedText('مفروم ومقطّع صغير', 'Minced and small pieces')),
   ];
 
   static const _bag = ProductOption(id: 'bags', name: LocalizedText('كيس عادي', 'Regular bag'));
@@ -85,7 +101,8 @@ class MockProductRepository implements ProductRepository {
   /// A whole or half carcass (order type carcass for the scheduling mock); every other mock product is ready meat.
   static bool isCarcass(String productId) => _carcasses.contains(productId.split('-').skip(2).join('-'));
 
-  static ProductDetail detail(ProductCard card) {
+  /// [available] overrides the card's (an Adha offer outside its season).
+  static ProductDetail detail(ProductCard card, {bool? available}) {
     final slug = card.id.split('-').skip(2).join('-');
     final p = card.minPriceHalalas ?? 0;
     final List<ProductSize> sizes;
@@ -95,7 +112,17 @@ class MockProductRepository implements ProductRepository {
     var rules = const <String, Set<String>>{};
     String? defaultSize;
 
-    if (card.dish != null) {
+    if (MockCatalogRepository.isAdha(card.id)) {
+      // An Adha carcass (ADH #133): at least one cut; the hashi is cut in quarters only (Figma).
+      final hashi = slug == 'adha-hashi';
+      sizes = hashi
+          ? [ProductSize(id: 'sz-adha', grams: 150000, priceHalalas: p)]
+          : [
+              ProductSize(id: 'sz-adha-medium', grams: slug == 'adha-goat' ? 30000 : 45000, priceHalalas: p),
+              ProductSize(id: 'sz-adha-large', grams: slug == 'adha-goat' ? 40000 : 55000, priceHalalas: p + 40000),
+            ];
+      cuts = hashi ? [_adhaCuts[1]] : _adhaCuts;
+    } else if (card.dish != null) {
       // A cooked dish (KIT #129) comes as one tray, cooked as it is: no cut or packaging to choose.
       sizes = [ProductSize(id: 'sz-dish', grams: 1000, priceHalalas: p)];
     } else if (card.categoryId == 'c-feed') {
@@ -156,7 +183,7 @@ class MockProductRepository implements ProductRepository {
       cuts: cuts,
       packagings: packagings,
       exclusions: exclusions,
-      available: card.isAvailable,
+      available: available ?? card.isAvailable,
       fulfilment: MockCatalogRepository.vendors.where((v) => v.id == card.vendorId).firstOrNull?.pickup ?? false
           ? Fulfilment.both
           : Fulfilment.delivery,
@@ -172,6 +199,7 @@ class MockProductRepository implements ProductRepository {
       dish: card.dish,
       servesPeople: card.servesPeople,
       readyInMinutes: card.readyInMinutes,
+      orderType: MockCatalogRepository.orderTypeOf(card),
     );
   }
 
@@ -179,7 +207,10 @@ class MockProductRepository implements ProductRepository {
   Future<ProductDetail> product(String id) async {
     if (delay > Duration.zero) await Future<void>.delayed(delay);
     final card = MockCatalogRepository.productList.where((p) => p.id == id).firstOrNull;
-    if (card == null) throw const ApiError(code: 'NOT_FOUND');
+    final type = card == null ? null : MockCatalogRepository.orderTypeOf(card);
+    if (card == null || (type != null && sells != null && !await sells!(type))) {
+      throw const ApiError(code: 'NOT_FOUND');
+    }
     return detail(card);
   }
 }

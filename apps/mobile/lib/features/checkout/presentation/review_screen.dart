@@ -7,11 +7,11 @@ import 'package:go_router/go_router.dart';
 import 'package:jazlah/app/router/router.dart';
 import 'package:jazlah/app/theme/theme.dart';
 import 'package:jazlah/core/errors/api_error.dart';
-import 'package:jazlah/core/errors/error_text.dart';
 import 'package:jazlah/core/features/feature_flags.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
 import 'package:jazlah/features/addresses/domain/address.dart';
 import 'package:jazlah/features/addresses/presentation/address_providers.dart';
+import 'package:jazlah/features/adha/domain/adha.dart';
 import 'package:jazlah/features/cart/domain/cart.dart';
 import 'package:jazlah/features/cart/presentation/cart_providers.dart';
 import 'package:jazlah/features/cart/presentation/cart_screen.dart';
@@ -40,6 +40,9 @@ ReviewExit? reviewExit(String code) => switch (code) {
   FulfilmentError.notSupported ||
   FulfilmentError.orderingPaused ||
   OrderError.fulfilmentRequired ||
+  AdhaError.slotRequired ||
+  AdhaError.cutNotAllowed ||
+  AdhaError.cookingNotAllowed ||
   'NOT_FOUND' => ReviewExit.fulfilment,
   OrderError.profileIncomplete || PaymentError.methodNotAvailable => null,
   OrderError.priceChanged ||
@@ -109,7 +112,12 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
     } on Object catch (e) {
       if (!mounted) return;
       final code = ApiError.from(e).code;
-      showJToast(context, message: errorText(context, e), kind: JToastKind.error);
+      final adha = ref.read(cartProvider).value?.fulfilment?.slotId != null;
+      showJToast(
+        context,
+        message: checkoutErrorText(context, e, adha: adha),
+        kind: JToastKind.error,
+      );
       final exit = reviewExit(code);
       // Definite refusals that the methods answer: the balance changed, or the method cannot pay this order.
       final wallet = code == OrderError.walletInsufficient || code == PaymentError.methodNotAvailable;
@@ -225,6 +233,13 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
             onUseWallet: (on) => setState(() => _useWallet = on),
             remaining: total == null || tender == null ? null : total - tender.walletAmount,
           ),
+          // An Adha cart (its fulfilment has a slot) is never paid on delivery (adha.md §4.5).
+          if (c?.fulfilment?.slotId != null &&
+              methods.hasValue &&
+              !options.any((m) => m.method == PaymentMethodCode.cod)) ...[
+            const SizedBox(height: JSpace.s8),
+            Text(l10n.adhaNoCod, style: JText.caption.copyWith(color: JColors.ink2)),
+          ],
           const SizedBox(height: JSpace.s8),
           Text(l10n.reviewTerms, style: JText.bodyM.copyWith(color: JColors.ink2)),
         ],
@@ -337,7 +352,7 @@ class _Summary extends ConsumerWidget {
     if (f != null) {
       final delivery = f.method == Fulfilment.delivery;
       final days = ref.watch(checkoutDaysProvider((method: f.method, addressId: delivery ? f.addressId : null))).value;
-      final window = days?.where((d) => d.date == f.date).firstOrNull?.window;
+      final window = f.slot ?? days?.where((d) => d.date == f.date).firstOrNull?.window;
       final day = dayText(context, calendarDate(f.date));
       if (window == null) {
         when = day;

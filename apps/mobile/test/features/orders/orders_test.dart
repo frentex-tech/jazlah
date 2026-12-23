@@ -588,7 +588,10 @@ void main() {
     c.read(accountDataClearedProvider.notifier).fire();
     final after = await c.read(ordersProvider(null).future);
     expect(after.map((o) => o.number), isNot(contains(placed.order.number)));
-    expect(after.every((o) => o.id == 'o-cooked' || pastOrderStatuses.contains(o.status)), isTrue); // the seeds
+    expect(
+      after.every((o) => {'o-cooked', 'o-adha'}.contains(o.id) || pastOrderStatuses.contains(o.status)),
+      isTrue,
+    ); // the seeds
     sub.close();
   });
 }
