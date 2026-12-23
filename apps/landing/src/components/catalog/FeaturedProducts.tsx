@@ -7,26 +7,25 @@ import { landing } from "@/content/landing";
 import { products } from "@/content/products";
 import { store } from "@/content/store";
 import { url, type Locale } from "@/site";
-import type { CardPage, Categories } from "@/catalog";
+import type { CardPage } from "@/catalog";
 import { usePublicList } from "./usePublicList";
 import { CardSkeletons, ProductCard } from "./ProductCard";
 import { Forward } from "../SectionHeader";
 import { CollectionState } from "./CollectionState";
 
-export function FeaturedProducts({ lang }: { lang: Locale }) {
-  const categories = usePublicList<Categories>("/categories/");
-  const first = categories.data?.items[0];
-  const list = usePublicList<CardPage>(
-    categories.isPending
-      ? null
-      : "/products/?limit=20" +
-          (first ? "&categoryId=" + encodeURIComponent(first.id) : ""),
+/** One product from each category in turn, those that can be ordered first. */
+function mixed(items: CardPage["items"]) {
+  const groups = new Map<string, CardPage["items"]>();
+  for (const item of items) groups.set(item.categoryId, [...(groups.get(item.categoryId) ?? []), item]);
+  const turns = [...groups.values()].flatMap((group) =>
+    group.sort((a, b) => Number(b.isAvailable) - Number(a.isAvailable)).map((item, turn) => ({ item, turn })),
   );
-  // Preserve the existing first-category selection without claiming a sales rank.
-  const items = list.data?.items
-    .slice()
-    .sort((a, b) => (b.minPriceHalalas ?? 0) - (a.minPriceHalalas ?? 0))
-    .slice(0, 8);
+  return turns.sort((a, b) => a.turn - b.turn).map(({ item }) => item);
+}
+
+export function FeaturedProducts({ lang }: { lang: Locale }) {
+  const list = usePublicList<CardPage>("/products/?limit=50");
+  const items = list.data && mixed(list.data.items).slice(0, 8);
   const t = products[lang];
   const shelf = useRef<HTMLUListElement>(null);
   /** One screen further, or back to the start from the end. */
