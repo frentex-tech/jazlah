@@ -4,7 +4,7 @@ What the marketing team shows in the app without a release (CMS-API-1, #162): th
 
 ## Customer app
 
-**Home banners.** `GET /v1/public/cms/banners` (no sign-in) gives `{ items: [{ id, imageArUrl, imageEnUrl, link }] }`, in display order. Show `imageArUrl` or `imageEnUrl` by language; empty `items`: hide the row. Only banners showing now are returned: switched on, and now between `startsAt` and `endsAt`. A scheduled banner appears and disappears on its time on the next request; the API does not cache it.
+**Home banners.** `GET /v1/public/cms/banners` (no sign-in) gives `{ items: [{ id, imageArUrl, imageEnUrl, phoneImageArUrl, phoneImageEnUrl, link }] }`, in display order. Show `imageArUrl` or `imageEnUrl` by language; `phoneImageArUrl` and `phoneImageEnUrl` are optional 4:3 designs for narrow screens (null: use the wide one); empty `items`: hide the row. Only banners showing now are returned: switched on, and now between `startsAt` and `endsAt`. A scheduled banner appears and disappears on its time on the next request; the API does not cache it.
 
 **What a tap opens (`link`).** Null: nothing. Otherwise `{ kind, id, url }`:
 
@@ -27,7 +27,7 @@ Each item: `{ id, titleAr, titleEn, bodyAr, bodyEn, imageUrl, link, frequency }`
 
 All under the admin content routes (`/v1/admin/cms/banners`, `/v1/admin/cms/popups`, `/v1/admin/cms/pages`), audited, with the `marketing` permission.
 
-- **Banners:** `GET banners` (every banner, lowest `sortOrder` first, with `isLive`), `POST banners`, `PATCH banners/{id}` (only the fields sent; null clears `link`, `startsAt`, `endsAt`), `DELETE banners/{id}` (204). Upload each image first as purpose `cms.image` (jpeg, png or webp, up to 2 MiB; [uploads.md](uploads.md)): one Arabic, one English.
+- **Banners:** `GET banners` (every banner, lowest `sortOrder` first, with `isLive`), `POST banners`, `PATCH banners/{id}` (only the fields sent; null clears `phoneImageArId`, `phoneImageEnId`, `link`, `startsAt`, `endsAt`), `DELETE banners/{id}` (204). Upload each image first as purpose `cms.image` (jpeg, png or webp, up to 2 MiB; [uploads.md](uploads.md)): one Arabic, one English, and optionally one of each for phones (`phoneImageArId`, `phoneImageEnId`, 1080×810).
 - **Pop-ups:** `GET popups` (newest first, with `isLive`), `POST popups`, `PATCH popups/{id}` (null also clears `imageId`), `DELETE popups/{id}`. `frequency` `once` (default), `daily` or `every_open`; `audience` `all` (default) or `new`.
 - **Link picker:** `GET link-targets?type=product|category|store&q=` gives `{ items: [{ id, name: { ar, en }, vendorName }] }`, at most 20, not paged: what a customer can open, whose name contains `q` (`vendorName` is a product's store, null otherwise). It answers by the same rule as the `link.id` check, so a picked item is always accepted; use it instead of the catalog and vendor admin routes, which a `marketing`-only role cannot read. `type` is the `link.kind` you send. To show the links already saved, send `ids` instead (comma-separated, up to 50): you get the names of those whatever their state now (a suspended store, an unpublished or unavailable product, an inactive category), so an existing link never shows without a name; unknown ids are left out. The search also leaves out a published product that is out of stock, which a link still accepts (the customer can open its page, shown as unavailable).
 - **Pages:** `GET pages` (the ones written so far), `PUT pages/{slug}` with `{ contentAr, contentEn }` (markdown, up to 50,000 characters each).

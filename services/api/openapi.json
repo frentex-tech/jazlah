@@ -46986,6 +46986,32 @@
             "example": "https://cdn.example.com/cms/image/2026/12/en.webp",
             "description": "The English image’s public URL; null if the file is gone."
           },
+          "phoneImageArId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "example": "0b9e6a1d-0000-4000-8000-000000000003",
+            "description": "The Arabic phone image upload; null: phones show the wide Arabic image."
+          },
+          "phoneImageEnId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "example": "0b9e6a1d-0000-4000-8000-000000000004",
+            "description": "The English phone image upload; null: phones show the wide English image."
+          },
+          "phoneImageArUrl": {
+            "type": "string",
+            "nullable": true,
+            "example": "https://cdn.example.com/cms/image/2026/12/ar-phone.webp",
+            "description": "The Arabic phone image’s public URL (4:3); null: show `imageArUrl` on phones too."
+          },
+          "phoneImageEnUrl": {
+            "type": "string",
+            "nullable": true,
+            "example": "https://cdn.example.com/cms/image/2026/12/en-phone.webp",
+            "description": "The English phone image’s public URL (4:3); null: show `imageEnUrl` on phones too."
+          },
           "link": {
             "nullable": true,
             "description": "What it opens; null: nothing.",
@@ -47038,6 +47064,10 @@
           "imageEnId",
           "imageArUrl",
           "imageEnUrl",
+          "phoneImageArId",
+          "phoneImageEnId",
+          "phoneImageArUrl",
+          "phoneImageEnUrl",
           "link",
           "startsAt",
           "endsAt",
@@ -47111,6 +47141,20 @@
             "example": "0b9e6a1d-0000-4000-8000-000000000002",
             "description": "The English image: a confirmed `cms.image` upload."
           },
+          "phoneImageArId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "example": "0b9e6a1d-0000-4000-8000-000000000003",
+            "description": "The Arabic image for phones, 1080×810 (4:3): a confirmed `cms.image` upload. Null or left out: phones show `imageArId`."
+          },
+          "phoneImageEnId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "example": "0b9e6a1d-0000-4000-8000-000000000004",
+            "description": "The English image for phones, 1080×810 (4:3): a confirmed `cms.image` upload. Null or left out: phones show `imageEnId`."
+          },
           "link": {
             "nullable": true,
             "description": "What it opens; left out or null: nothing.",
@@ -47169,6 +47213,20 @@
             "format": "uuid",
             "example": "0b9e6a1d-0000-4000-8000-000000000002",
             "description": "The English image: a confirmed `cms.image` upload."
+          },
+          "phoneImageArId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "example": "0b9e6a1d-0000-4000-8000-000000000003",
+            "description": "The Arabic image for phones, 1080×810 (4:3): a confirmed `cms.image` upload. Null or left out: phones show `imageArId`."
+          },
+          "phoneImageEnId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "example": "0b9e6a1d-0000-4000-8000-000000000004",
+            "description": "The English image for phones, 1080×810 (4:3): a confirmed `cms.image` upload. Null or left out: phones show `imageEnId`."
           },
           "link": {
             "nullable": true,
@@ -47630,6 +47688,18 @@
             "example": "https://cdn.example.com/cms/image/2026/12/en.webp",
             "description": "The image for English; stable public URL."
           },
+          "phoneImageArUrl": {
+            "type": "string",
+            "nullable": true,
+            "example": "https://cdn.example.com/cms/image/2026/12/ar-phone.webp",
+            "description": "The Arabic phone image’s public URL (4:3); null: show `imageArUrl` on phones too."
+          },
+          "phoneImageEnUrl": {
+            "type": "string",
+            "nullable": true,
+            "example": "https://cdn.example.com/cms/image/2026/12/en-phone.webp",
+            "description": "The English phone image’s public URL (4:3); null: show `imageEnUrl` on phones too."
+          },
           "link": {
             "nullable": true,
             "description": "What a tap opens; null: nothing.",
@@ -47645,6 +47715,8 @@
           "id",
           "imageArUrl",
           "imageEnUrl",
+          "phoneImageArUrl",
+          "phoneImageEnUrl",
           "link"
         ]
       },

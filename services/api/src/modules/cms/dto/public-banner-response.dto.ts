@@ -23,6 +23,24 @@ export class PublicBannerResponseDto {
   imageEnUrl!: string;
 
   @ApiProperty({
+    type: String,
+    nullable: true,
+    example: 'https://cdn.example.com/cms/image/2026/12/ar-phone.webp',
+    description:
+      'The Arabic phone image’s public URL (4:3); null: show `imageArUrl` on phones too.',
+  })
+  phoneImageArUrl!: string | null;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    example: 'https://cdn.example.com/cms/image/2026/12/en-phone.webp',
+    description:
+      'The English phone image’s public URL (4:3); null: show `imageEnUrl` on phones too.',
+  })
+  phoneImageEnUrl!: string | null;
+
+  @ApiProperty({
     type: CmsLinkResponseDto,
     nullable: true,
     description: 'What a tap opens; null: nothing.',

@@ -25,7 +25,7 @@ function seed(): State {
   const at = (ms: number) => new Date(now() + ms).toISOString();
   const banner = (n: number, over: Partial<Banner>): Banner => ({
     id: `c1000000-0000-4000-8000-00000000000${n}`, imageArId: `c2000000-0000-4000-8000-00000000000${n}`, imageEnId: `c3000000-0000-4000-8000-00000000000${n}`,
-    imageArUrl: PICTURE, imageEnUrl: PICTURE, link: null, startsAt: null, endsAt: null, sortOrder: n - 1, isActive: true, isLive: true, createdAt: at(-n * day), ...over,
+    imageArUrl: PICTURE, imageEnUrl: PICTURE, phoneImageArId: null, phoneImageEnId: null, phoneImageArUrl: null, phoneImageEnUrl: null, link: null, startsAt: null, endsAt: null, sortOrder: n - 1, isActive: true, isLive: true, createdAt: at(-n * day), ...over,
   });
   return {
     banners: [
@@ -74,10 +74,15 @@ export const mockContent: ContentBackend = {
     const en = image(body.imageEnId);
     if (!ar.ok) return ar;
     if (!en.ok) return en;
+    const phoneAr = body.phoneImageArId ? image(body.phoneImageArId) : ok(null);
+    const phoneEn = body.phoneImageEnId ? image(body.phoneImageEnId) : ok(null);
+    if (!phoneAr.ok) return phoneAr;
+    if (!phoneEn.ok) return phoneEn;
     const w = badWindow(body.startsAt ?? null, body.endsAt ?? null);
     if (w) return w;
     const b: Banner = {
-      id: crypto.randomUUID(), imageArId: body.imageArId, imageEnId: body.imageEnId, imageArUrl: ar.data, imageEnUrl: en.data, link: linkOut(body.link),
+      id: crypto.randomUUID(), imageArId: body.imageArId, imageEnId: body.imageEnId, imageArUrl: ar.data, imageEnUrl: en.data,
+      phoneImageArId: body.phoneImageArId ?? null, phoneImageEnId: body.phoneImageEnId ?? null, phoneImageArUrl: phoneAr.data, phoneImageEnUrl: phoneEn.data, link: linkOut(body.link),
       startsAt: body.startsAt ?? null, endsAt: body.endsAt ?? null, sortOrder: body.sortOrder, isActive: body.isActive, isLive: false, createdAt: new Date().toISOString(),
     };
     state().banners.push(b);
@@ -94,6 +99,12 @@ export const mockContent: ContentBackend = {
         const r = isSeed(body[key]!) ? ok(PICTURE) : image(body[key]!);
         if (!r.ok) return r;
         Object.assign(next, { [key]: body[key], [`image${side}Url`]: r.data });
+      }
+      const phone = body[`phoneImage${side}Id`];
+      if (phone !== undefined && phone !== b[`phoneImage${side}Id`]) {
+        const r = phone ? image(phone) : ok(null);
+        if (!r.ok) return r;
+        Object.assign(next, { [`phoneImage${side}Id`]: phone, [`phoneImage${side}Url`]: r.data });
       }
     }
     if (body.link !== undefined) next.link = linkOut(body.link);
