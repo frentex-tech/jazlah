@@ -18,6 +18,7 @@ import {
   type Categories,
   type Vendor,
 } from '@/catalog';
+import { CategoryChips } from './CategoryChips';
 import { CardSkeletons, GRID, ProductCard } from './ProductCard';
 import { BUTTON, BUTTON_QUIET, StatePanel } from './StatePanel';
 
@@ -98,21 +99,6 @@ export function ProductsBrowser({ lang, initial }: { lang: Locale; initial?: Ini
   const clear = () => {
     setFilter({ category: ALL, vendor: ALL, q: '' });
   };
-  const chip = (id: string, label: string) => {
-    const on = (filter?.category ?? ALL) === id;
-    return (
-      <li key={id} className="max-w-full shrink-0 break-words">
-        <Button
-          type="button"
-          aria-pressed={on}
-          onClick={() => setFilter((f) => (f ? { ...f, category: id } : f))}
-          className={`rounded-control border px-s20 py-s8 text-caption-web motion-safe:transition-colors ${on ? 'border-primary bg-primary font-medium text-white' : 'border-border bg-surface text-ink-2 hover:border-primary hover:text-ink'}`}
-        >
-          {label}
-        </Button>
-      </li>
-    );
-  };
   const ready = typeof list === 'object';
 
   return (
@@ -131,10 +117,14 @@ export function ProductsBrowser({ lang, initial }: { lang: Locale; initial?: Ini
                   </Button>
                 </p>
               )}
-              <ul className="rail lg:flex-wrap">
-                {chip(ALL, t.all)}
-                {categories.map((c) => chip(c.id, text(c.name, lang)))}
-              </ul>
+              <CategoryChips
+                lang={lang}
+                categories={categories}
+                value={filter?.category ?? ALL}
+                all={ALL}
+                allLabel={t.all}
+                onChange={(category) => setFilter((f) => (f ? { ...f, category } : f))}
+              />
             </nav>
             {vendors.length > 0 && (
               <div className="w-full shrink-0 sm:w-s256 lg:pb-s4">

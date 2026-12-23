@@ -1,6 +1,7 @@
 import { products } from '@/content/products';
 import { fetchInitialCatalog } from '@/catalog-server';
 import { breadcrumbJsonLd, langOf, pageMetadata, siteName, type LangParams } from '@/seo';
+import { JsonLd } from '@/components/JsonLd';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { ProductsBrowser } from '@/components/catalog/ProductsBrowser';
@@ -21,10 +22,7 @@ export default async function ProductsPage({ params }: LangParams) {
   ]);
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }}
-      />
+      <JsonLd data={ld} />
       <Header lang={lang} path="products/" />
       <main id="main">
         <ProductsBrowser lang={lang} initial={initial} />

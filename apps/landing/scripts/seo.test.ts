@@ -2,15 +2,21 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   breadcrumbJsonLd,
+  extractFaqItemsFromMarkdown,
+  faqJsonLd,
   formatTitle,
   jsonLd,
   pageMetadata,
   productJsonLd,
   productMetadata,
+  storeJsonLd,
+  storeMetadata,
   truncateDescription,
 } from '../src/seo';
 import { buildRobots, buildSitemapEntries, isIndexingEnabled } from '../src/seo-builders';
-import type { Card, Product } from '../src/catalog';
+import { fetchAllPublicProducts, fetchAllPublicVendors } from '../src/catalog-server';
+import { jsonLdText } from '../src/components/JsonLd';
+import type { Card, Product, Vendor } from '../src/catalog';
 
 const SAMPLE_PRODUCT: Product = {
   id: '11111111-1111-4111-8111-111111111111',
@@ -129,4 +135,111 @@ test('buildRobots & isIndexingEnabled block non-prod and allow prod public pages
   assert.ok(rules.disallow.includes('/en/orders/'));
   assert.ok(rules.disallow.includes('/ar/notifications/'));
   assert.equal(prod.sitemap, 'https://jazla-sa.com/sitemap.xml');
+});
+
+test('productJsonLd includes aggregateRating only when ratingCount > 0 and ratingAvg is set', () => {
+  const noRatingLd = productJsonLd('en', SAMPLE_PRODUCT, 'Home', 'Products');
+  const noRatingNode = noRatingLd['@graph'].find((n) => n['@type'] === 'Product') as Record<string, unknown>;
+  assert.equal(noRatingNode.aggregateRating, undefined);
+
+  const ratedProduct: Product = {
+    ...SAMPLE_PRODUCT,
+    ratingAvg: 4.7,
+    ratingCount: 23,
+  } as unknown as Product;
+  const ratedLd = productJsonLd('en', ratedProduct, 'Home', 'Products');
+  const ratedNode = ratedLd['@graph'].find((n) => n['@type'] === 'Product') as {
+    aggregateRating?: { ratingValue: number; reviewCount: number };
+  };
+  assert.deepEqual(ratedNode.aggregateRating, {
+    '@type': 'AggregateRating',
+    ratingValue: 4.7,
+    reviewCount: 23,
+    bestRating: 5,
+    worstRating: 1,
+  });
+});
+
+test('storeMetadata, storeJsonLd, and sitemap include stores without invented fields', () => {
+  const vendor: Vendor = {
+    id: '22222222-2222-4222-8222-222222222222',
+    name: { ar: 'ملحمة النخبة', en: 'Al-Nokhba Butchery' },
+    description: { ar: 'لحوم بلدية طازجة', en: null },
+    logoUrl: null,
+    coverUrl: null,
+    city: 'مكة المكرمة',
+    ratingAvg: null,
+    ratingCount: 0,
+  };
+
+  const meta = storeMetadata('en', vendor, 'Fallback store description');
+  assert.equal(meta.title, 'Al-Nokhba Butchery | Jazla');
+  assert.equal(meta.alternates?.canonical, `/en/stores/${vendor.id}/`);
+  assert.equal(meta.alternates?.languages?.ar, `/ar/stores/${vendor.id}/`);
+  assert.equal(meta.alternates?.languages?.['x-default'], `/ar/stores/${vendor.id}/`);
+
+  const ld = storeJsonLd('ar', vendor, 'جزلة', 'المتاجر الشريكة');
+  const storeNode = ld['@graph'].find((n) => n['@type'] === 'Store') as Record<string, unknown>;
+  assert.equal(storeNode.name, 'ملحمة النخبة');
+  assert.equal(storeNode.aggregateRating, undefined);
+  assert.equal(storeNode.image, undefined);
+
+  const ratedVendor: Vendor = { ...vendor, ratingAvg: 4.5, ratingCount: 12 };
+  const ratedLd = storeJsonLd('ar', ratedVendor, 'جزلة', 'المتاجر الشريكة');
+  const ratedNode = ratedLd['@graph'].find((n) => n['@type'] === 'Store') as {
+    aggregateRating?: { ratingValue: number; reviewCount: number };
+  };
+  assert.equal(ratedNode.aggregateRating?.ratingValue, 4.5);
+  assert.equal(ratedNode.aggregateRating?.reviewCount, 12);
+
+  const sitemapEntries = buildSitemapEntries([], [vendor]);
+  const urls = sitemapEntries.map((e) => e.url);
+  assert.ok(urls.includes(`https://jazla-sa.com/ar/stores/${vendor.id}/`));
+  assert.ok(urls.includes(`https://jazla-sa.com/en/stores/${vendor.id}/`));
+});
+
+test('faqJsonLd and extractFaqItemsFromMarkdown match visible Q&A items', () => {
+  const md = '## كيف أطلب؟\n\nاختر المنتج وأضفه للسلة.\n\n### هل يوجد توصيل؟\n\nنعم، توصيل مبرّد.';
+  const items = extractFaqItemsFromMarkdown(md);
+  assert.equal(items.length, 2);
+  assert.equal(items[0].q, 'كيف أطلب؟');
+  assert.equal(items[0].a, 'اختر المنتج وأضفه للسلة.');
+
+  const ld = faqJsonLd(items);
+  assert.equal(ld['@type'], 'FAQPage');
+  assert.equal(ld.mainEntity.length, 2);
+});
+
+test('faq answers read like the page: no list marks, addresses or emphasis', () => {
+  const [item] = extractFaqItemsFromMarkdown('## **كيف أدفع؟**\n\n- مدى أو [المحفظة](/ar/account/wallet/)\n- *نقدًا*');
+  assert.deepEqual(item, { q: 'كيف أدفع؟', a: 'مدى أو المحفظة نقدًا' });
+});
+
+test('structured data cannot close its script tag', () => {
+  const data = { name: '</script><script>alert(1)</script>' };
+  const out = jsonLdText(data);
+  assert.ok(!out.includes('<'));
+  assert.deepEqual(JSON.parse(out), data);
+});
+
+test('the sitemap reads every page of a list, 50 at a time', async () => {
+  const asked: string[] = [];
+  const realFetch = globalThis.fetch;
+  const realOrigin = process.env.API_ORIGIN;
+  process.env.API_ORIGIN = 'https://api.example.com';
+  globalThis.fetch = async (input) => {
+    const address = new URL(input instanceof Request ? input.url : String(input));
+    asked.push(address.search);
+    const last = address.searchParams.has('cursor');
+    return Response.json({ items: [{ id: last ? 'b' : 'a' }], nextCursor: last ? null : 'next' });
+  };
+  try {
+    assert.deepEqual((await fetchAllPublicVendors()).map((v) => v.id), ['a', 'b']);
+    assert.deepEqual((await fetchAllPublicProducts()).map((p) => p.id), ['a', 'b']);
+  } finally {
+    globalThis.fetch = realFetch;
+    if (realOrigin === undefined) delete process.env.API_ORIGIN;
+    else process.env.API_ORIGIN = realOrigin;
+  }
+  assert.deepEqual(asked, ['?limit=50', '?limit=50&cursor=next', '?limit=50', '?limit=50&cursor=next']);
 });

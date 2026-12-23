@@ -37,6 +37,8 @@ import {
 import { CartError } from '@/features/cart/guestCart';
 import { useCart } from '@/features/cart/useCart';
 import { ProhibitIcon, StorefrontIcon, TruckIcon, WarningCircleIcon } from '@jazlah/icons';
+import { ReviewsSection } from '@/features/reviews/ReviewsSection';
+import { Rating } from '@/features/reviews/Rating';
 import { ProductImage } from './ProductImage';
 import { BUTTON, BUTTON_QUIET, StatePanel } from './StatePanel';
 
@@ -248,10 +250,17 @@ export function ProductView({
                   <span className="inline-flex items-center gap-s6">
                     <StorefrontIcon aria-hidden />
                     <span>
-                      {t.soldBy} <strong className="font-medium text-ink">{vendor}</strong>
+                      {t.soldBy}{' '}
+                      <Link
+                        href={url(lang, `stores/${product.vendor.id}/`)}
+                        className="font-medium text-ink hover:text-primary hover:underline"
+                      >
+                        <bdi>{vendor}</bdi>
+                      </Link>
                     </span>
                   </span>
                 )}
+                <Rating lang={lang} avg={product.ratingAvg} count={product.ratingCount} />
                 {!available && <Badge>{t.unavailable}</Badge>}
               </div>
               {description && <p className="mt-s16 max-w-s62ch whitespace-pre-line text-web-lg text-ink-2">{description}</p>}
@@ -507,6 +516,8 @@ export function ProductView({
 
           </div>
         </div>
+
+        <ReviewsSection lang={lang} target="product" targetId={product.id} className="mt-s48" />
       </div>
 
       {/* Mobile Sticky Action Bar — always visible at bottom of viewport, nothing may cover it */}

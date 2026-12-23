@@ -161,6 +161,8 @@ function makeSettings(flags: Partial<Record<string, boolean>> = {}) {
 }
 
 async function checkAxe(page: Page) {
+  // After a link inside the site, Next adds the new page's title a moment after its content.
+  await expect(page).toHaveTitle(/\S/);
   const results = await new AxeBuilder({ page }).analyze();
   expect(results.violations).toEqual([]);
 }

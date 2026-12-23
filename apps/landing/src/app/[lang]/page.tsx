@@ -2,6 +2,7 @@ import { CategoriesNav } from "@/components/Header";
 import { PartnerStores } from "@/components/PartnerStores";
 import { home } from "@/content/home";
 import { langOf, jsonLd, pageMetadata, type LangParams } from "@/seo";
+import { JsonLd } from "@/components/JsonLd";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 
@@ -29,12 +30,7 @@ export default async function HomePage({ params }: LangParams) {
   const t = home[lang];
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(jsonLd(lang, t.meta.description)),
-        }}
-      />
+      <JsonLd data={jsonLd(lang, t.meta.description)} />
       <Header lang={lang} path="" />
       <main id="main">
         <HeroSlider lang={lang} />

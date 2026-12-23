@@ -1,3 +1,4 @@
+import { CatalogError } from "@/catalog";
 import { BffError } from "@/client";
 import type { Locale } from "@/site";
 
@@ -23,8 +24,12 @@ function riyadh(
 }
 
 /** A UTC instant as a Gregorian day in Riyadh. */
-export function formatRiyadhDate(lang: Locale, iso: string): string {
-  return riyadh(lang, iso, {});
+export function formatRiyadhDate(
+  lang: Locale,
+  iso: string,
+  month: "short" | "long" = "short",
+): string {
+  return riyadh(lang, iso, { month });
 }
 
 /** A UTC instant as a Gregorian day and time in Riyadh. */
@@ -37,7 +42,7 @@ export function loadErrorText(
   copy: { description: string; rateLimited: (seconds: string) => string },
   error: unknown,
 ): string {
-  return error instanceof BffError &&
+  return (error instanceof BffError || error instanceof CatalogError) &&
     (error.status === 429 || error.code === "RATE_LIMITED")
     ? copy.rateLimited(error.retryAfter || "60")
     : copy.description;
