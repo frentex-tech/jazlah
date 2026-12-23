@@ -71,3 +71,4 @@ What exists, by area. Before writing anything, read this index, then open the ar
 - **staff** — `.claude/registry/staff.md` — `StaffModule`: staff, roles, permissions, audit log query.
 - **notifications** — `.claude/registry/notifications.md` — durable customer notifications, devices and inbox.
 - **cms** — `.claude/registry/cms.md` — `CmsModule`: home banners, pop-ups and static pages.
+- **adha** — `.claude/registry/adha.md` — `AdhaModule`: the Eid al-Adha season, its days and slots.

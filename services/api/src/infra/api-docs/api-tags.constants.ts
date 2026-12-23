@@ -326,6 +326,16 @@ export const API_TAGS = {
     description:
       'The banners and pop-ups showing now, and the static pages. Customer app.',
   },
+  adminAdha: {
+    name: 'Admin adha',
+    description:
+      'The Eid al-Adha season: its days, slots and capacities, activating it, and the cutting styles its days offer. Admin dashboard.',
+  },
+  publicAdha: {
+    name: 'Public adha',
+    description:
+      'The active Eid al-Adha season and its booking phase, for the seasonal banner and theme. Customer app.',
+  },
 } as const satisfies Record<
   string,
   Readonly<{ name: string; description: string }>

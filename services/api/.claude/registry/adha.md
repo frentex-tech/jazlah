@@ -1,0 +1,10 @@
+# Registry: Eid al-Adha season
+
+One line per building block: name, path, purpose; the detail is in that file's doc comment. Listed by the index, `.claude/REGISTRY.md`. Paths are relative to `services/api/`.
+
+- **AdhaModule** — `src/modules/adha/index.ts` — the Eid al-Adha season (ADH-API-1 #131), behind the `adha` flag: admin GET, PUT, activate, deactivate and the cut picker (area `settings`), the public season; exports nothing else yet.
+- **AdhaSeasonService** — `src/modules/adha/adha-season.service.ts` — the singleton season row with days and slots: reads, the whole-season save (slot identity by date and start), activate and deactivate (a repeat writes nothing), audited (`src/modules/adha/adha-audit-actions.constants.ts`, snapshot `src/modules/adha/adha-season-snapshot.ts`), each write clearing the public catalog cache; not exported.
+- **adhaPhaseOf** — `src/modules/adha/adha-phase-of.ts` — the season's `closed`/`early`/`direct` phase at an instant (`src/modules/adha/adha-phases.constants.ts`, `src/modules/adha/adha-phase.type.ts`).
+- **adhaDayLabelOf** — `src/modules/adha/adha-day-label-of.ts` — a season day's label and Hijri day by its offset to Eid (`src/modules/adha/adha-day-labels.constants.ts`).
+- **checkAdhaSeason**, **planAdhaSlots**, **assertAdhaBookingsKept**, **assertAdhaSeasonActivatable** — `src/modules/adha/check-adha-season.ts`, `src/modules/adha/plan-adha-slots.ts`, `src/modules/adha/assert-adha-bookings-kept.ts`, `src/modules/adha/assert-adha-season-activatable.ts` — the save's field rules (`src/modules/adha/adha-season-check-context.type.ts`), the kept and dropped slots (`src/modules/adha/adha-slot-plan.type.ts`), the refusals over bookings, the activation refusals.
+- **Mapping** — `src/modules/adha/to-adha-season-response.ts`, `src/modules/adha/to-public-adha-season-response.ts`, `src/modules/adha/to-calendar-date.ts`, `src/modules/adha/to-date-column.ts`, `src/modules/adha/to-time-of-day.ts`; row `src/modules/adha/adha-season-row.type.ts`, actor `src/modules/adha/adha-actor.type.ts`.

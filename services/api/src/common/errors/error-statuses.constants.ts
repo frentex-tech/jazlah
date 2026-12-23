@@ -116,4 +116,9 @@ export const ERROR_STATUSES: Readonly<Record<ErrorCode, number>> = {
   [ErrorCode.PAYOUT_NOT_PAYABLE]: 409,
   [ErrorCode.ORDER_NOT_RESCHEDULABLE]: 409,
   [ErrorCode.RESCHEDULE_SAME_DAY]: 409,
+  [ErrorCode.ADHA_SLOT_HAS_BOOKINGS]: 409,
+  [ErrorCode.ADHA_CAPACITY_BELOW_BOOKED]: 409,
+  [ErrorCode.ADHA_SEASON_EMPTIED]: 409,
+  [ErrorCode.ADHA_SEASON_NO_DAYS]: 409,
+  [ErrorCode.ADHA_SEASON_ENDED]: 409,
 };

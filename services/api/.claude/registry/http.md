@@ -16,6 +16,8 @@ One line per building block: name, path, purpose; the detail is in that file's d
 - **CUSTOMER_AUTH_ERRORS** — `src/common/decorators/customer-auth-errors.constants.ts` — the authentication error codes every customer endpoint lists.
 - **MaxDayRange** — `src/common/decorators/max-day-range.decorator.ts` — the last day of a `yyyy-MM-dd` range: not before the first (`minRange`), at most N days after it (`maxRange`, only when N is given).
 - **CharLength** — `src/common/decorators/char-length.decorator.ts` — a string length in code points, as PostgreSQL's `char_length` counts it (constraint `charLength`): for every length a check constraint also limits.
+- **IsCalendarDate** — `src/common/decorators/is-calendar-date.decorator.ts` — a real `yyyy-MM-dd` day (constraint `isCalendarDate`; `@Matches` with that message reports `matches`).
+- **IsTimeOfDay** — `src/common/decorators/is-time-of-day.decorator.ts` — an `HH:mm` time of day, 24 hours (constraint `isTimeOfDay`).
 - **GeoPointDto** — `src/common/dto/geo-point.dto.ts` — a `{ latitude, longitude }` point in degrees, request and response, numbers only (vendors, customers' addresses).
 - **TimeWindowDto** — `src/common/dto/time-window.dto.ts` — a Riyadh `HH:mm` to `HH:mm` window, request and response (delivery window, store hours, checkout days).
 - **IdempotencyKey** — `src/common/decorators/idempotency-key.decorator.ts` — `@IdempotencyKey()` parameter: the required `Idempotency-Key` header as a lower-case UUID, VALIDATION_FAILED on `Idempotency-Key` otherwise; the use case keeps the key per user with `IdempotencyRunner` and `hashRequestBody` (IDEMPOTENCY_KEY_REUSED for another body).
