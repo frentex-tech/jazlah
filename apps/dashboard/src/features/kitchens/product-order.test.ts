@@ -5,9 +5,9 @@ import { ProductCookingSchema } from './schema.ts';
 const dish = 'd1000000-0000-4000-8000-000000000001';
 const other = 'd1000000-0000-4000-8000-000000000002';
 
-// Today's product (no orderType) reads as ready meat; the flag off sends nothing new; only a changed type or dish is sent.
+// A new product reads as ready meat; the flag off sends nothing new; only a changed type or dish is sent.
 assert.deepEqual(orderDraftOf(null), { orderType: 'ready_meat', dishId: '' });
-assert.deepEqual(orderDraftOf({ orderType: 'cooked', dish: { id: dish, name: { ar: 'مندي', en: 'Mandi' } }, dishId: null }), { orderType: 'cooked', dishId: dish });
+assert.deepEqual(orderDraftOf({ orderType: 'cooked', dishId: dish }), { orderType: 'cooked', dishId: dish });
 const ready = { orderType: 'ready_meat', dishId: '' } as const;
 const cooked = { orderType: 'cooked', dishId: dish } as const;
 assert.deepEqual(orderBody(cooked, null, false), {});

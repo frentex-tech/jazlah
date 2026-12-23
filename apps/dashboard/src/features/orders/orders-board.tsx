@@ -39,7 +39,7 @@ export function OrdersBoard({ panel, live }: { panel: OrdersPanel; live: boolean
   const tb = useTranslations('orders.board');
   const td = useTranslations('orderDetail');
   const ts = useTranslations('state');
-  const kitchens = useFeatures().kitchens; // KIT-DSH-1 §8: a cooked order goes ready when its kitchen marks it
+  const kitchens = useFeatures().kitchens; // KIT-DSH-1 §8: an order with a cooking job goes ready when its kitchen marks it
   const locale = useLocale();
   const router = useRouter();
   const [date, setDate] = useState(() => riyadhToday());
@@ -131,7 +131,7 @@ export function OrdersBoard({ panel, live }: { panel: OrdersPanel; live: boolean
     switch (o.status) {
       case 'new': return quick('accept', tb('accept'), td('toast.transitioned', { status: t('statuses.confirmed') }));
       case 'confirmed': return go(tb('setSlaughter'));
-      case 'preparing': return <>{go(tb('freshness'))}{!(kitchens && o.orderType === 'cooked') && quick('mark-ready', tb('markReady'), td('toast.transitioned', { status: t('statuses.ready') }), 'secondary')}</>;
+      case 'preparing': return <>{go(tb('freshness'))}{!(kitchens && o.hasCookingJob) && quick('mark-ready', tb('markReady'), td('toast.transitioned', { status: t('statuses.ready') }), 'secondary')}</>;
       case 'ready': return <>{go(td('printLabel'))}{o.fulfilment === 'pickup' ? quick('mark-collected', tb('markCollected'), td('toast.transitioned', { status: t('statuses.collected') }), 'secondary') : quick('request-courier', td('requestCourier'), td('toast.courierRequested'), 'secondary')}</>;
       default: return go(tb('track'));
     }

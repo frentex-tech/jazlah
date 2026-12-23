@@ -7,7 +7,7 @@ import { FormSection } from '@/components/ui/form-section';
 import { Select } from '@/components/ui/select';
 import { loadAll } from '@/features/catalog/client';
 import { nameOf } from '@/features/orders/format';
-import type { Dish, Ref } from './contract.tmp';
+import type { Dish, ProductDish } from './schema';
 import type { OrderDraft } from './product-order';
 
 /** The active dishes a product can be cooked as (contract §5.1), or 'error'; nothing is read while `on` is false. */
@@ -30,14 +30,14 @@ export function useActiveDishes(on = true) {
 export function ProductOrderType({ value, current, error, onChange }: {
   value: OrderDraft;
   /** The product's saved dish, listed even when it is no longer active. */
-  current: Ref | null;
+  current: ProductDish | null;
   error: { field: 'orderType' | 'dishId'; reason: string } | null;
   onChange: (v: OrderDraft) => void;
 }) {
   const t = useTranslations('kitchens.product');
   const locale = useLocale();
   const { dishes } = useActiveDishes();
-  const list: Ref[] = typeof dishes === 'object' ? dishes : [];
+  const list: ProductDish[] = typeof dishes === 'object' ? dishes : [];
   const options = current && !list.some((d) => d.id === current.id) ? [current, ...list] : list;
   const message = (field: 'orderType' | 'dishId') => (error?.field === field ? t(`errors.${error.reason}`) : undefined);
 

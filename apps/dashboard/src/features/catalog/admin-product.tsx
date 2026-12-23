@@ -7,7 +7,6 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { StateCard } from '@/components/ui/state-card';
 import { toast } from '@/components/ui/toast';
 import { useFeatures } from '@/features/flags/context';
-import type { Ref } from '@/features/kitchens/contract.tmp';
 import { ProductCooking } from '@/features/kitchens/product-cooking';
 import { orderBody, orderDraftOf, orderErrorOf, type OrderDraft } from '@/features/kitchens/product-order';
 import { ProductOrderType } from '@/features/kitchens/product-order-type';
@@ -149,7 +148,7 @@ export function AdminProduct({ id }: { id?: string }) {
         <>
         <ProductForm
           product={state.product}
-          extra={kitchens && <ProductOrderType value={order} current={(state.product as { dish?: Ref | null } | null)?.dish ?? null} error={orderError} onChange={(v) => (setOrder(v), setOrderError(null))} />}
+          extra={kitchens && <ProductOrderType value={order} current={state.product?.dish ?? null} error={orderError} onChange={(v) => (setOrder(v), setOrderError(null))} />}
           deliveryOnly={kitchens && order.orderType === 'cooked'}
           options={state.options}
           upload={(file) => uploadImage('admin', 'catalog.product-image', file)}

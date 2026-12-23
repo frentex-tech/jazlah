@@ -1,15 +1,14 @@
 // The admin product's order type and cook options (contract §5.4) without React: what the form sends, which refusals
 // land on its fields, and the cook option rows' checks. Relative imports with extensions: the unit test runs under plain node.
 import { halalasOf, sarInput } from '../../lib/money.ts';
-import type { CookOption, OrderType, ProductCookingBody, ProductCookingFields } from './contract.tmp.ts';
-import { COOK_EXTRA } from './schema.ts';
+import type { Product } from '../catalog/types.ts';
+import { COOK_EXTRA, type CookOption, type OrderType, type ProductCookingBody } from './schema.ts';
 
 export type OrderDraft = { orderType: OrderType; dishId: string };
 
-// KIT-DSH-1: generated client after #126/#127; today's product has no `orderType`/`dish`, so it reads as ready meat.
-export function orderDraftOf(product: object | null): OrderDraft {
-  const p = product as Partial<ProductCookingFields> | null;
-  return { orderType: p?.orderType ?? 'ready_meat', dishId: p?.dishId ?? p?.dish?.id ?? '' };
+/** The product's saved order type and dish; a new product is ready meat. */
+export function orderDraftOf(p: Pick<Product, 'orderType' | 'dishId'> | null): OrderDraft {
+  return { orderType: p?.orderType ?? 'ready_meat', dishId: p?.dishId ?? '' };
 }
 
 /**

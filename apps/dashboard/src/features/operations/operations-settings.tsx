@@ -22,7 +22,7 @@ import { ApiError, failedState, NOT_IMPLEMENTED, panelFetch, PERMISSION_DENIED }
 import { cn } from '@/lib/utils';
 import { ClosedDays } from './closed-days';
 import { PauseDialog, pauseErrors, usePause } from './pause';
-import { cookingLeadPatch, errorKey, fromDraft, PageSchema, PausedSchema, toDraft, zodErrors, type Draft, type FieldErrors, type WithCookingLead } from './schema';
+import { cookingLeadPatch, errorKey, fromDraft, PageSchema, PausedSchema, toDraft, zodErrors, type Draft, type FieldErrors } from './schema';
 import { SettingsTabs } from './settings-tabs';
 import { CUTOFF_KEY, ORDER_TYPES, type OperationsSettings, type Paused } from './types';
 
@@ -139,7 +139,7 @@ export function OperationsSettingsPage() {
   async function save() {
     const parsed = PageSchema.safeParse(fromDraft(d));
     // KIT-DSH-1: sent only with the flag on and when changed.
-    const lead = cookingLeadPatch(kitchens, d.cookingAssignLeadMinutes, (state as OperationsSettings & WithCookingLead).cookingAssignLeadMinutes);
+    const lead = cookingLeadPatch(kitchens, d.cookingAssignLeadMinutes, (state as OperationsSettings).cookingAssignLeadMinutes);
     if (!parsed.success || !lead) {
       setErrors({ ...(parsed.success ? {} : zodErrors(parsed.error)), ...(!lead && { cookingAssignLeadMinutes: 'invalid' }) });
       return toast('error', t('invalid'));

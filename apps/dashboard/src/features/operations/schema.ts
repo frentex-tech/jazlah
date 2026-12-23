@@ -52,19 +52,18 @@ export const PageSchema = z.object({
   support: z.object({ whatsapp: z.string().regex(/^\+9665\d{8}$/).nullable(), phone: z.string().regex(/^\+9665\d{8}$/).nullable() }),
 }) satisfies z.ZodType<OperationsPage, unknown>;
 
-/** KIT-DSH-1: generated client after #126/#127 (kitchens contract §7 `cookingAssignLeadMinutes`, minutes before the due time). */
-export type WithCookingLead = { cookingAssignLeadMinutes?: number };
-export const COOKING_LEAD = { min: 60, max: 2880, fallback: 420 } as const;
+/** KIT-DSH-1: kitchens contract §7 `cookingAssignLeadMinutes`, minutes before the due time (UpdateOperationsSettingsDto). */
+export const COOKING_LEAD = { min: 60, max: 2880 } as const;
 
 /** The page's PATCH body: only the keys sent change. The pause has its own route (PausedSchema). */
 export const OperationsPatchSchema = PageSchema.partial().extend({ cookingAssignLeadMinutes: int(COOKING_LEAD.min, COOKING_LEAD.max).optional() });
 
 /** The lead to add to the PATCH: nothing when the `kitchens` flag is off or it is unchanged, null when the typed value is refused. */
-export function cookingLeadPatch(on: boolean, typed: string | undefined, saved: number | undefined): { cookingAssignLeadMinutes?: number } | null {
+export function cookingLeadPatch(on: boolean, typed: string | undefined, saved: number): { cookingAssignLeadMinutes?: number } | null {
   if (!on || typed === undefined) return {};
   const v = intOf(typed);
   if (!(v >= COOKING_LEAD.min && v <= COOKING_LEAD.max)) return null;
-  return v === (saved ?? COOKING_LEAD.fallback) ? {} : { cookingAssignLeadMinutes: v };
+  return v === saved ? {} : { cookingAssignLeadMinutes: v };
 }
 
 export const VendorDefaultSchema = z.object({ ordersPerDay: int(1, 100000).nullable(), carcassesPerDay: int(1, 100000).nullable() }) satisfies z.ZodType<VendorDefault>;
@@ -99,10 +98,10 @@ const money = (s: string) => halalasOf(s) ?? NaN;
 const mapCutoffs = <T, U>(o: Record<keyof OperationsPage['cutoffs'], T>, f: (v: T) => U) =>
   Object.fromEntries(Object.entries(o).map(([k, v]) => [k, f(v as T)])) as Record<keyof OperationsPage['cutoffs'], U>;
 
-export function toDraft({ paused: _paused, updatedAt: _updatedAt, cookingAssignLeadMinutes: lead, ...s }: OperationsSettings & WithCookingLead): Draft {
+export function toDraft({ paused: _paused, updatedAt: _updatedAt, cookingAssignLeadMinutes: lead, ...s }: OperationsSettings): Draft {
   return {
     ...s,
-    cookingAssignLeadMinutes: String(lead ?? COOKING_LEAD.fallback),
+    cookingAssignLeadMinutes: String(lead),
     cutoffs: mapCutoffs(s.cutoffs, (c) => ({ time: c.time ?? '', leadDays: String(c.leadDays) })),
     bookingHorizonDays: String(s.bookingHorizonDays),
     defaultCapacity: { ordersPerDay: String(s.defaultCapacity.ordersPerDay), carcassesPerDay: String(s.defaultCapacity.carcassesPerDay) },

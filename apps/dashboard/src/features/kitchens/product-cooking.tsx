@@ -16,9 +16,9 @@ import { useCan } from '@/features/staff/me-context';
 import { sar } from '@/lib/money';
 import { ApiError, panelFetch } from '@/lib/panel-fetch';
 import { codeOf, failedOf } from './client';
-import type { OrderType, ProductCooking as Cooking, Ref } from './contract.tmp';
 import { useActiveDishes } from './product-order-type';
 import { cookBody, cookRow, cookRowsOf, type CookRow } from './product-order';
+import type { OrderType, ProductCooking as Cooking, ProductDish } from './schema';
 
 type RowErrors = Record<number, { dishId?: string; price?: string }>;
 
@@ -99,7 +99,7 @@ function CookOptions({ productId, readOnly }: { productId: string; readOnly: boo
     );
   }
 
-  const active: Ref[] = typeof dishes === 'object' ? dishes : [];
+  const active: ProductDish[] = typeof dishes === 'object' ? dishes : [];
   // A row's saved dish is always listed (while the dishes load, after they fail, or switched off since, as the API keeps it).
   const choices = (r: CookRow) => {
     const own = saved.find((o) => o.dishId === r.dishId);
