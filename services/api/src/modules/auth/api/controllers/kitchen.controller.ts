@@ -13,9 +13,9 @@ import { CurrentUser } from '@common/decorators/current-user.decorator';
 import { KITCHEN_AUTH_ERRORS } from '@common/decorators/kitchen-auth-errors.constants';
 import { ErrorCode } from '@common/errors/error-code.enum';
 import { API_TAGS } from '@infra/api-docs/api-tags.constants';
-import { GetCurrentUserUseCase } from '../../application/get-current-user.use-case';
+import { GetKitchenMeUseCase } from '../../application/get-kitchen-me.use-case';
 import { LogoutAllUseCase } from '../../application/logout-all.use-case';
-import { PrincipalResponseDto } from '../dto/principal-response.dto';
+import { KitchenMeResponseDto } from '../dto/kitchen-me-response.dto';
 import { toPrincipalResponse } from '../to-principal-response';
 
 /** The session endpoints of kitchen staff: who is signed in, and signing out everywhere. */
@@ -24,7 +24,7 @@ import { toPrincipalResponse } from '../to-principal-response';
 @Controller('kitchen')
 export class KitchenAuthController {
   constructor(
-    private readonly getCurrentUser: GetCurrentUserUseCase,
+    private readonly getKitchenMe: GetKitchenMeUseCase,
     private readonly logoutEverywhere: LogoutAllUseCase,
   ) {}
 
@@ -33,14 +33,14 @@ export class KitchenAuthController {
     operationId: 'kitchenGetMe',
     summary: 'Who is signed in',
     description:
-      'Kitchen dashboard, at start-up and in the account menu: the signed-in user of this session, with the phone number masked. `organisationId` is the kitchen the user works for.\n\n' +
+      'Kitchen dashboard, at start-up and in the account menu: the signed-in user of this session, with the phone number masked. `organisationId` is the kitchen the user works for, and `kitchen` names it (null while the kitchens feature is off). Works with the feature off, as does signing out everywhere.\n\n' +
       'Errors:\n' +
       '- UNAUTHORIZED (401): also when the user no longer exists; go to the sign-in screen.\n' +
       '- ACCOUNT_DISABLED (403): the account is disabled; show the support message.',
   })
   @ApiOkResponse({
-    type: PrincipalResponseDto,
-    description: 'The signed-in user of this session.',
+    type: KitchenMeResponseDto,
+    description: 'The signed-in user of this session, with their kitchen.',
   })
   @ApiErrorResponses(
     ErrorCode.ACCOUNT_DISABLED,
@@ -49,8 +49,9 @@ export class KitchenAuthController {
   )
   async me(
     @CurrentUser() user: AuthenticatedUser,
-  ): Promise<PrincipalResponseDto> {
-    return toPrincipalResponse(await this.getCurrentUser.execute(user));
+  ): Promise<KitchenMeResponseDto> {
+    const me = await this.getKitchenMe.execute(user);
+    return { ...toPrincipalResponse(me), kitchen: me.kitchen };
   }
 
   @Post('auth/logout-all')

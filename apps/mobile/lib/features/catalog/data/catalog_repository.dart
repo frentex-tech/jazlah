@@ -2,6 +2,7 @@ import 'package:jazla_api/jazla_api.dart';
 
 import 'package:jazlah/core/errors/api_error.dart';
 import 'package:jazlah/features/catalog/domain/catalog.dart';
+import 'package:jazlah/features/cooking/domain/cooking.dart';
 
 /// The public catalog: home, categories, stores and product lists. Shared by home, the category and
 /// store pages, product detail and search. Lists are cursor-paged.
@@ -54,7 +55,9 @@ class ApiCatalogRepository implements CatalogRepository {
     coverUrl: d.coverUrl,
     rating: (d.ratingCount ?? 0) > 0 ? d.ratingAvg?.toDouble() : null,
     pointsToEarn: d.pointsToEarn,
-    // shortcut: orderType/dishId/servesPeople/readyInMinutes/dish map once the client is regenerated from #126.
+    servesPeople: d.servesPeople,
+    readyInMinutes: d.readyInMinutes,
+    dish: d.dish == null ? null : Dish(id: d.dish!.id, name: _text(d.dish!.name)),
   );
 
   static Store _store(PublicVendorResponseDto d) => Store(
@@ -93,14 +96,13 @@ class ApiCatalogRepository implements CatalogRepository {
 
   @override
   Future<CatalogPage<ProductCard>> products(ProductQuery query, {String? cursor, int limit = 20}) => _call(() async {
-    // shortcut: orderType/dishId are not sent until the client is regenerated from #126; an empty page beats listing raw products as dishes.
-    if (query.orderType != null || query.dishId != null) return const CatalogPage<ProductCard>([], null);
     final res = (await _catalog.publicListProducts(
       cursor: cursor,
       limit: limit,
       categoryId: query.categoryId,
       vendorId: query.vendorId,
-      // shortcut: orderType/dishId/servesPeople/readyInMinutes/dish map once the client is regenerated from #126.
+      orderType: query.orderType,
+      dishId: query.dishId,
     )).data!;
     return CatalogPage([for (final d in res.items) card(d)], res.nextCursor);
   });

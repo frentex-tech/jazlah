@@ -55,6 +55,7 @@ What exists, by area. Before writing anything, read this index, then open the ar
 - **stories** — `.claude/registry/stories.md` — `StoriesModule`: pickup stories, their review and the public feed.
 - **loyalty** — `.claude/registry/loyalty.md` — `LoyaltyModule`: the points ledger, earning, expiry and the admin rules.
 - **charity** — `.claude/registry/charity.md` — `CharityModule`: Sahm Al-Khair sacrifices, shares and their payments.
+- **occasions** — `.claude/registry/occasions.md` — `OccasionsModule`: occasion requests, quotes and their rules.
 - **orders** — `.claude/registry/orders.md` — `OrdersModule`: orders, `CreateOrderUseCase`; `CheckoutModule`: placing an order; `OrderStatsModule`: the dashboard's aggregates.
 - **refunds** — `.claude/registry/refunds.md` — `RefundsModule`: refunds of orders, cancelling with a refund, `RefundOrderUseCase`, `SumRefundsUseCase`.
 - **finance** — `.claude/registry/finance.md` — `FinanceModule`: the vendor ledger, commissions, payouts and the finance reports.
@@ -71,3 +72,5 @@ What exists, by area. Before writing anything, read this index, then open the ar
 - **staff** — `.claude/registry/staff.md` — `StaffModule`: staff, roles, permissions, audit log query.
 - **notifications** — `.claude/registry/notifications.md` — durable customer notifications, devices and inbox.
 - **cms** — `.claude/registry/cms.md` — `CmsModule`: home banners, pop-ups and static pages.
+- **kitchens** — `.claude/registry/kitchens.md` — `KitchensModule`: contracted kitchens and their panel users.
+- **adha** — `.claude/registry/adha.md` — `AdhaModule`: the Eid al-Adha season, its days and slots.

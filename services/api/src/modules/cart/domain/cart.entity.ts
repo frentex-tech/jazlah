@@ -3,15 +3,23 @@ import { ErrorCode } from '@common/errors/error-code.enum';
 import type { LocalizedText } from '@common/i18n/localized-text.type';
 import type { Money } from '@common/money/money';
 import type { CartFulfilment } from './cart-fulfilment.type';
+import { assertCartIsolation } from './assert-cart-isolation';
 import { CART_LIMITS } from './cart-limits.constants';
 import type { CartLine } from './cart-line.type';
 import type { LineChoice } from './line-choice.type';
 import type { LineDisplay } from './line-display.type';
+import { lineOrderType } from './line-order-type';
+import { orderTypesOf } from './order-types-of';
 
 /**
  * A customer's cart (CRT-API-1, FR-CRT-01): lines of one store, each a choice with its
  * quantity and the unit price the customer accepted. The rules every write keeps:
  *
+ * - **One kind of order** (KIT-API-1, kitchens contract D-2): a cooking line (`cooked`)
+ *   and a non-cooking line never share a cart that is not Adha: COOKING_CART_ISOLATED
+ *   (`assertCartIsolation`, one kind per cart: the first line's), checked before the store.
+ *   With `replaceCart` a line of another kind empties the cart and its fulfilment first,
+ *   same store or not. Adha isolation is the Adha track's (#131).
  * - **One store.** A line of another store is CART_VENDOR_MISMATCH
  *   (`details.vendorId`, `details.vendorName`: the cart's store) unless the customer
  *   agreed to replace the cart.
@@ -55,7 +63,8 @@ export class Cart {
 
   /**
    * The key that names a choice: the same product, size, cutting style, packaging,
-   * "without" items (in any order) and note are one line.
+   * "without" items (in any order), note and cook dish are one line. The `cook:<dishId>`
+   * part is there only when cooked, so the keys of lines without one never changed.
    */
   static configurationKey(choice: LineChoice): string {
     return JSON.stringify([
@@ -65,6 +74,7 @@ export class Cart {
       choice.packaging,
       [...choice.exclusionItemIds].sort(),
       choice.notes,
+      ...(choice.cookDishId === null ? [] : [`cook:${choice.cookDishId}`]),
     ]);
   }
 
@@ -124,6 +134,19 @@ export class Cart {
       currentVendorName: LocalizedText | null;
     }>,
   ): void {
+    const cartTypes = orderTypesOf(this);
+    const type = lineOrderType(
+      item.display.productOrderType,
+      item.choice.cookDishId,
+    );
+    if (cartTypes.some((other) => other !== type)) {
+      if (!options.replaceCart) {
+        assertCartIsolation(cartTypes[0] ?? null, type);
+      } else {
+        this.items = [];
+        this.chosen = null;
+      }
+    }
     if (this.storeId !== null && this.storeId !== item.vendorId) {
       if (!options.replaceCart) {
         throw new AppError(ErrorCode.CART_VENDOR_MISMATCH, {
@@ -145,10 +168,11 @@ export class Cart {
 
   /**
    * Moves a guest cart in (CRT-API-1 merge): `lines` are the guest lines the catalog
-   * accepts now, in the guest's order, at today's prices. The first line's store is the
-   * guest cart's store; lines of another store are left out. An empty cart or one of that
-   * store keeps its lines and the same choice sums its quantity, capped at 99 (never
-   * refused); a cart of another store is replaced, its fulfilment dropped. Answers
+   * accepts now, in the guest's order, at today's prices. The first line's store and
+   * kind of order are the guest cart's; lines of another store or kind are left out. An
+   * empty cart or one of that store and kind keeps its lines and the same choice sums its
+   * quantity, capped at 99 (never refused); a cart of another store or kind is replaced,
+   * its fulfilment dropped. Answers
    * whether it was replaced and how many lines were left out; no line, no change.
    */
   merge(
@@ -160,12 +184,20 @@ export class Cart {
       display: LineDisplay;
     }>[],
   ): { replaced: boolean; leftOut: number } {
-    const vendorId = lines[0]?.vendorId;
-    if (vendorId === undefined) {
+    const first = lines[0];
+    if (first === undefined) {
       return { replaced: false, leftOut: 0 };
     }
-    const ofStore = lines.filter((line) => line.vendorId === vendorId);
-    const replaced = this.storeId !== null && this.storeId !== vendorId;
+    const vendorId = first.vendorId;
+    const typeOf = (line: (typeof lines)[number]) =>
+      lineOrderType(line.display.productOrderType, line.choice.cookDishId);
+    const type = typeOf(first);
+    const ofStore = lines.filter(
+      (line) => line.vendorId === vendorId && typeOf(line) === type,
+    );
+    const replaced =
+      (this.storeId !== null && this.storeId !== vendorId) ||
+      orderTypesOf(this).some((other) => other !== type);
     if (replaced) {
       this.items = [];
       this.chosen = null;
@@ -177,17 +209,46 @@ export class Cart {
     return { replaced, leftOut: lines.length - ofStore.length };
   }
 
-  /** Sets a line's quantity at today's price (accepting a changed price). NOT_FOUND for a line not in the cart. */
+  /**
+   * Sets a line's quantity at today's price (accepting a changed price), and its cook
+   * dish when `cookDishId` is given (undefined keeps it). NOT_FOUND for a line not in the
+   * cart; COOKING_CART_ISOLATED when the new cook dish would mix cooking and non-cooking
+   * lines. A cook dish that makes it the same choice as another line folds it into that
+   * line (quantities summed, past 99 VALIDATION_FAILED).
+   */
   changeQuantity(
     lineId: string,
     quantity: number,
     unitPrice: Money,
     display: LineDisplay,
+    cookDishId?: string | null,
   ): void {
     const line = this.lineOf(lineId);
     Cart.assertQuantity(quantity);
+    const choice =
+      cookDishId === undefined ? line.choice : { ...line.choice, cookDishId };
+    const others = this.items.filter((other) => other !== line);
+    const othersTypes = orderTypesOf({ lines: others });
+    const type = lineOrderType(display.productOrderType, choice.cookDishId);
+    assertCartIsolation(othersTypes[0] ?? null, type);
+    const key = Cart.configurationKey(choice);
+    const same = others.find(
+      (other) => Cart.configurationKey(other.choice) === key,
+    );
+    if (same !== undefined) {
+      const total = same.quantity + quantity;
+      Cart.assertQuantity(total);
+      this.items = others.map((other) =>
+        other === same
+          ? { ...same, quantity: total, unitPrice, display }
+          : other,
+      );
+      return;
+    }
     this.items = this.items.map((other) =>
-      other === line ? { ...line, quantity, unitPrice, display } : other,
+      other === line
+        ? { ...line, choice, quantity, unitPrice, display }
+        : other,
     );
   }
 

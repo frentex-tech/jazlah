@@ -5,6 +5,7 @@ import { AuditModule } from '@infra/audit/audit.module';
 import { SettingsModule } from '@modules/settings';
 import { OrdersModule } from '@modules/orders';
 import { VendorsModule } from '@modules/vendors';
+import { AdhaSlotBookingsService } from './adha-slot-bookings.service';
 import { CapacityService } from './capacity.service';
 import { AdminSchedulingController } from './controllers/admin.controller';
 import { SchedulingService } from './scheduling.service';
@@ -28,8 +29,9 @@ import { VendorCapacityService } from './vendor-capacity.service';
     SchedulingService,
     CapacityService,
     VendorCapacityService,
+    AdhaSlotBookingsService,
     { provide: CLOCK, useClass: SystemClock },
   ],
-  exports: [SchedulingService, CapacityService],
+  exports: [SchedulingService, CapacityService, AdhaSlotBookingsService],
 })
 export class SchedulingModule {}

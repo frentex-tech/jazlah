@@ -1,5 +1,7 @@
 import { Money } from '@common/money/money';
+import type { OrderType } from '@infra/database/generated/prisma/client';
 import type { ProductDetails } from '../domain/product-details.type';
+import type { ProductOrderType } from '../domain/product-order-type.type';
 import type { ProductSummary } from '../domain/product-summary.type';
 import type { ProductDetailsRow } from './product-details-row.type';
 import type { ProductSummaryRow } from './product-summary-row.type';
@@ -58,6 +60,22 @@ export function toProductDetails(row: ProductDetailsRow): ProductDetails {
         en: exclusion.exclusionItem.nameEn,
       },
     })),
+    orderType: toProductOrderType(row.orderType),
+    dishId: row.dishId,
+    dish:
+      row.dish === null
+        ? null
+        : {
+            id: row.dish.id,
+            name: { ar: row.dish.nameAr, en: row.dish.nameEn },
+            servesPeople: row.dish.servesPeople,
+          },
+    cookOptions: row.cookOptions.map((option) => ({
+      dishId: option.dishId,
+      name: { ar: option.dish.nameAr, en: option.dish.nameEn },
+      servesPeople: option.dish.servesPeople,
+      extraPrice: Money.of(option.extraPriceHalalas),
+    })),
     minPrice: moneyOrNull(row.minPriceHalalas),
     rejectionReason: row.rejectionReason,
     submittedAt: row.submittedAt,
@@ -66,6 +84,17 @@ export function toProductDetails(row: ProductDetailsRow): ProductDetails {
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
   };
+}
+
+/**
+ * A stored product order type. The check `products_order_type_check` allows only the
+ * three product types, so another value is a broken row: INTERNAL_ERROR.
+ */
+function toProductOrderType(value: OrderType): ProductOrderType {
+  if (value === 'ready_meat' || value === 'cooked' || value === 'adha') {
+    return value;
+  }
+  throw new Error(`Product order type outside its check: ${value}`);
 }
 
 /** A product list row as the domain's summary. */
@@ -83,6 +112,17 @@ export function toProductSummary(row: ProductSummaryRow): ProductSummary {
       row.cuttings[0]?.extraPriceHalalas ?? null,
     ),
     coverMediaId: row.images[0]?.mediaId ?? null,
+    orderType: toProductOrderType(row.orderType),
+    dishId: row.dishId,
+    dish:
+      row.dish === null
+        ? null
+        : {
+            id: row.dish.id,
+            name: { ar: row.dish.nameAr, en: row.dish.nameEn },
+            servesPeople: row.dish.servesPeople,
+          },
+    cookOptionDishIds: row.cookOptions.map((option) => option.dishId),
     createdAt: row.createdAt,
   };
 }

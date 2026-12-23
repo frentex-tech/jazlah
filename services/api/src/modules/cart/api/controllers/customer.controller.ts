@@ -110,7 +110,7 @@ export class CustomerCartController {
     operationId: 'customerAddCartItem',
     summary: 'Add to my cart',
     description:
-      'Customer app, product page "add to cart". Prices the selection with the catalog’s rules; the same configuration (size, options, note) adds to its line’s quantity (past 99: VALIDATION_FAILED on `quantity`). A product of another store: CART_VENDOR_MISMATCH (`details.vendorId`, `details.vendorName`: the cart’s store) unless `replaceCart` is true. Selection refusals, in this order: PRODUCT_UNAVAILABLE, OPTION_NOT_IN_PRODUCT, SIZE_UNAVAILABLE, INCOMPATIBLE_CUTTING_PACKAGING, OPTION_REQUIRED. ORDERING_PAUSED while orders are paused (`details.messageAr`, `details.messageEn`: the admin’s message).',
+      'Customer app, product page "add to cart". Prices the selection with the catalog’s rules; the same configuration (size, options, note) adds to its line’s quantity (past 99: VALIDATION_FAILED on `quantity`). A cooking line (a `cooked` product, or `cookDishId`) and a non-cooking line never share a cart that is not Adha: COOKING_CART_ISOLATED (`details.cartOrderType`, `details.productOrderType`), checked before the store. An Eid al-Adha product (with a cook option or not) and any other product never share a cart: ADHA_CART_ISOLATED (409, same details), checked first. A product of another store: CART_VENDOR_MISMATCH (`details.vendorId`, `details.vendorName`: the cart’s store). With `replaceCart` true any of these empties the cart (and its fulfilment) first, same store or not. `cookDishId` while kitchens are off: FEATURE_DISABLED. Selection refusals, in this order: PRODUCT_UNAVAILABLE, OPTION_NOT_IN_PRODUCT, SIZE_UNAVAILABLE, INCOMPATIBLE_CUTTING_PACKAGING, OPTION_REQUIRED. ORDERING_PAUSED while orders are paused (`details.messageAr`, `details.messageEn`: the admin’s message).',
   })
   @ApiOkResponse({
     type: CartResponseDto,
@@ -123,7 +123,10 @@ export class CustomerCartController {
     ErrorCode.OPTION_NOT_IN_PRODUCT,
     ErrorCode.INCOMPATIBLE_CUTTING_PACKAGING,
     ErrorCode.OPTION_REQUIRED,
+    ErrorCode.ADHA_CART_ISOLATED,
+    ErrorCode.COOKING_CART_ISOLATED,
     ErrorCode.CART_VENDOR_MISMATCH,
+    ErrorCode.FEATURE_DISABLED,
     ErrorCode.ORDERING_PAUSED,
     ErrorCode.TRANSACTION_CONFLICT,
     ErrorCode.SERVICE_UNAVAILABLE,
@@ -148,7 +151,7 @@ export class CustomerCartController {
     operationId: 'customerUpdateCartItem',
     summary: 'Change a line’s quantity',
     description:
-      'Customer app, cart stepper; also how the customer accepts a changed price (send the same quantity). NOT_FOUND for a line not in the cart. ORDERING_PAUSED while orders are paused (`details.messageAr`, `details.messageEn`: the admin’s message).',
+      'Customer app, cart stepper; also how the customer accepts a changed price (send the same quantity). `cookDishId` changes the line’s cook option (null: not cooked; left out: unchanged); FEATURE_DISABLED while kitchens are off, OPTION_NOT_IN_PRODUCT for a dish the product is not cooked as, COOKING_CART_ISOLATED when it would mix cooking and other lines; a line that becomes the same choice as another joins it. NOT_FOUND for a line not in the cart. ORDERING_PAUSED while orders are paused (`details.messageAr`, `details.messageEn`: the admin’s message).',
   })
   @ApiOkResponse({
     type: CartResponseDto,
@@ -159,6 +162,9 @@ export class CustomerCartController {
     ErrorCode.NOT_FOUND,
     ErrorCode.PRODUCT_UNAVAILABLE,
     ErrorCode.SIZE_UNAVAILABLE,
+    ErrorCode.OPTION_NOT_IN_PRODUCT,
+    ErrorCode.COOKING_CART_ISOLATED,
+    ErrorCode.FEATURE_DISABLED,
     ErrorCode.ORDERING_PAUSED,
     ErrorCode.TRANSACTION_CONFLICT,
     ErrorCode.SERVICE_UNAVAILABLE,
@@ -174,6 +180,7 @@ export class CustomerCartController {
         user.userId,
         params.id,
         body.quantity,
+        body.cookDishId,
       ),
     );
   }
@@ -313,7 +320,7 @@ export class CustomerCartController {
     operationId: 'customerSetCartFulfilment',
     summary: 'Choose delivery or pickup, and the day',
     description:
-      'Customer app, checkout first step. Refusals: CART_EMPTY; FULFILMENT_NOT_SUPPORTED (a product of the cart does not allow the method); NOT_FOUND (not one of the customer’s addresses); ADDRESS_NOT_COVERED (outside every active zone); DAY_FULL; DAY_NOT_AVAILABLE (`details.reason`: PAST_CUTOFF, CLOSED, OUTSIDE_HORIZON or VENDOR_CLOSED). The capacity is reserved when the order is placed, not here. ORDERING_PAUSED while orders are paused (`details.messageAr`, `details.messageEn`: the admin’s message).',
+      'Customer app, checkout first step. Refusals: CART_EMPTY; FULFILMENT_NOT_SUPPORTED (a product of the cart does not allow the method); NOT_FOUND (not one of the customer’s addresses); ADDRESS_NOT_COVERED (outside every active zone); DAY_FULL; DAY_NOT_AVAILABLE (`details.reason`: PAST_CUTOFF, CLOSED, OUTSIDE_HORIZON or VENDOR_CLOSED). An Eid al-Adha cart (#131) sends `slotId`, a slot of a season day: ADHA_SLOT_REQUIRED (`details.reason` `missing`, `notOnDate`; `notAdhaCart` for a slot on any other cart), DAY_NOT_AVAILABLE `NOT_SEASON_DAY` or `PAST_CUTOFF`, DAY_FULL (`details.slotId`, `details.remaining`: fewer carcasses left than the cart’s Adha quantities), ADHA_CUT_NOT_ALLOWED (`details.date`, `lineIds`, `allowedCutIds`), ADHA_COOKING_NOT_ALLOWED (`details.date`, `lineIds`), FULFILMENT_NOT_SUPPORTED (the day’s methods exclude the method); the fulfilment then shows the slot and its window, for pickup too. The capacity is reserved when the order is placed, not here. ORDERING_PAUSED while orders are paused (`details.messageAr`, `details.messageEn`: the admin’s message).',
   })
   @ApiOkResponse({
     type: CartResponseDto,
@@ -327,6 +334,9 @@ export class CustomerCartController {
     ErrorCode.ADDRESS_NOT_COVERED,
     ErrorCode.DAY_FULL,
     ErrorCode.DAY_NOT_AVAILABLE,
+    ErrorCode.ADHA_SLOT_REQUIRED,
+    ErrorCode.ADHA_CUT_NOT_ALLOWED,
+    ErrorCode.ADHA_COOKING_NOT_ALLOWED,
     ErrorCode.ORDERING_PAUSED,
     ErrorCode.TRANSACTION_CONFLICT,
     ErrorCode.SERVICE_UNAVAILABLE,
@@ -341,6 +351,7 @@ export class CustomerCartController {
         method: body.method,
         addressId: body.method === 'delivery' ? (body.addressId ?? null) : null,
         date: body.date,
+        slotId: body.slotId ?? null,
       }),
     );
   }

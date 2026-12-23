@@ -9,9 +9,12 @@ export const csvTime = (iso: string) =>
   new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Riyadh', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(iso));
 
 /** Saves rows as a CSV file in the browser. */
-export function downloadCsv(name: string, rows: (string | number | null)[][]) {
+export const downloadCsv = (name: string, rows: (string | number | null)[][]) => saveCsv(name, csvOf(rows));
+
+/** Saves CSV text (an API export's `content`) as a file, with the BOM Excel needs to read Arabic. */
+export function saveCsv(name: string, text: string) {
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([csvOf(rows)], { type: 'text/csv;charset=utf-8' }));
+  a.href = URL.createObjectURL(new Blob([text.startsWith('\uFEFF') ? text : `\uFEFF${text}`], { type: 'text/csv;charset=utf-8' }));
   a.download = name;
   a.click();
   URL.revokeObjectURL(a.href);

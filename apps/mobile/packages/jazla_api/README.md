@@ -71,6 +71,13 @@ Class | Method | HTTP request | Description
 ------------ | ------------- | ------------- | -------------
 [*AdminAccountApi*](doc/AdminAccountApi.md) | [**adminGetMe**](doc/AdminAccountApi.md#admingetme) | **GET** /v1/admin/me | Who is signed in
 [*AdminAccountApi*](doc/AdminAccountApi.md) | [**adminLogoutAll**](doc/AdminAccountApi.md#adminlogoutall) | **POST** /v1/admin/auth/logout-all | Sign out of every admin session of this user
+[*AdminAdhaApi*](doc/AdminAdhaApi.md) | [**adminActivateAdhaSeason**](doc/AdminAdhaApi.md#adminactivateadhaseason) | **POST** /v1/admin/adha-season/activate | Turn the season on
+[*AdminAdhaApi*](doc/AdminAdhaApi.md) | [**adminDeactivateAdhaSeason**](doc/AdminAdhaApi.md#admindeactivateadhaseason) | **POST** /v1/admin/adha-season/deactivate | Turn the season off
+[*AdminAdhaApi*](doc/AdminAdhaApi.md) | [**adminExportAdhaDay**](doc/AdminAdhaApi.md#adminexportadhaday) | **GET** /v1/admin/adha-season/days/{date}/export | Export a season day’s slaughter list
+[*AdminAdhaApi*](doc/AdminAdhaApi.md) | [**adminGetAdhaBoard**](doc/AdminAdhaApi.md#admingetadhaboard) | **GET** /v1/admin/adha-season/board | The season’s daily board
+[*AdminAdhaApi*](doc/AdminAdhaApi.md) | [**adminGetAdhaSeason**](doc/AdminAdhaApi.md#admingetadhaseason) | **GET** /v1/admin/adha-season | The Eid al-Adha season
+[*AdminAdhaApi*](doc/AdminAdhaApi.md) | [**adminListAdhaCuttingStyles**](doc/AdminAdhaApi.md#adminlistadhacuttingstyles) | **GET** /v1/admin/adha-season/cutting-styles | The cutting styles a season day can offer
+[*AdminAdhaApi*](doc/AdminAdhaApi.md) | [**adminReplaceAdhaSeason**](doc/AdminAdhaApi.md#adminreplaceadhaseason) | **PUT** /v1/admin/adha-season | Save the Eid al-Adha season
 [*AdminAuditLogApi*](doc/AdminAuditLogApi.md) | [**adminGetAuditLogEntry**](doc/AdminAuditLogApi.md#admingetauditlogentry) | **GET** /v1/admin/audit-log/{id} | An audit log entry
 [*AdminAuditLogApi*](doc/AdminAuditLogApi.md) | [**adminListAuditLog**](doc/AdminAuditLogApi.md#adminlistauditlog) | **GET** /v1/admin/audit-log | The audit log
 [*AdminCampaignsApi*](doc/AdminCampaignsApi.md) | [**adminCancelCampaign**](doc/AdminCampaignsApi.md#admincancelcampaign) | **POST** /v1/admin/campaigns/{id}/cancel | Cancel a scheduled campaign
@@ -137,6 +144,10 @@ Class | Method | HTTP request | Description
 [*AdminDeliveryApi*](doc/AdminDeliveryApi.md) | [**adminListShipments**](doc/AdminDeliveryApi.md#adminlistshipments) | **GET** /v1/admin/shipments | List shipments
 [*AdminDeliveryApi*](doc/AdminDeliveryApi.md) | [**adminRescheduleDelivery**](doc/AdminDeliveryApi.md#adminrescheduledelivery) | **POST** /v1/admin/orders/{id}/reschedule | Reschedule an open delivery
 [*AdminDeliveryApi*](doc/AdminDeliveryApi.md) | [**adminSettleCodSettlement**](doc/AdminDeliveryApi.md#adminsettlecodsettlement) | **POST** /v1/admin/cod/settlements/{id}/settle | Confirm received courier cash
+[*AdminDishesApi*](doc/AdminDishesApi.md) | [**adminCreateDish**](doc/AdminDishesApi.md#admincreatedish) | **POST** /v1/admin/dishes | Add a dish
+[*AdminDishesApi*](doc/AdminDishesApi.md) | [**adminGetDish**](doc/AdminDishesApi.md#admingetdish) | **GET** /v1/admin/dishes/{id} | One dish
+[*AdminDishesApi*](doc/AdminDishesApi.md) | [**adminListDishes**](doc/AdminDishesApi.md#adminlistdishes) | **GET** /v1/admin/dishes | The dishes, by name
+[*AdminDishesApi*](doc/AdminDishesApi.md) | [**adminUpdateDish**](doc/AdminDishesApi.md#adminupdatedish) | **PATCH** /v1/admin/dishes/{id} | Edit or switch off a dish
 [*AdminFinanceApi*](doc/AdminFinanceApi.md) | [**adminExportPayouts**](doc/AdminFinanceApi.md#adminexportpayouts) | **GET** /v1/admin/payouts/export | Export payouts as CSV
 [*AdminFinanceApi*](doc/AdminFinanceApi.md) | [**adminExportSalesReport**](doc/AdminFinanceApi.md#adminexportsalesreport) | **GET** /v1/admin/reports/sales/export | Export the sales report as CSV
 [*AdminFinanceApi*](doc/AdminFinanceApi.md) | [**adminExportVatReport**](doc/AdminFinanceApi.md#adminexportvatreport) | **GET** /v1/admin/reports/vat/export | Export the output VAT report as CSV
@@ -150,6 +161,13 @@ Class | Method | HTTP request | Description
 [*AdminFinanceApi*](doc/AdminFinanceApi.md) | [**adminListVendorLedgerEntries**](doc/AdminFinanceApi.md#adminlistvendorledgerentries) | **GET** /v1/admin/finance/vendors/{id}/entries | A store’s ledger
 [*AdminFinanceApi*](doc/AdminFinanceApi.md) | [**adminMarkPayoutPaid**](doc/AdminFinanceApi.md#adminmarkpayoutpaid) | **POST** /v1/admin/payouts/{id}/mark-paid | Record a payout’s bank transfer
 [*AdminFinanceApi*](doc/AdminFinanceApi.md) | [**adminUpdateFinanceSettings**](doc/AdminFinanceApi.md#adminupdatefinancesettings) | **PUT** /v1/admin/finance/settings | Change the finance settings
+[*AdminKitchensApi*](doc/AdminKitchensApi.md) | [**adminAddKitchenUser**](doc/AdminKitchensApi.md#adminaddkitchenuser) | **POST** /v1/admin/kitchens/{id}/users | Invite a user to a kitchen
+[*AdminKitchensApi*](doc/AdminKitchensApi.md) | [**adminCreateKitchen**](doc/AdminKitchensApi.md#admincreatekitchen) | **POST** /v1/admin/kitchens | Add a kitchen
+[*AdminKitchensApi*](doc/AdminKitchensApi.md) | [**adminGetKitchen**](doc/AdminKitchensApi.md#admingetkitchen) | **GET** /v1/admin/kitchens/{id} | One kitchen
+[*AdminKitchensApi*](doc/AdminKitchensApi.md) | [**adminListKitchenUsers**](doc/AdminKitchensApi.md#adminlistkitchenusers) | **GET** /v1/admin/kitchens/{id}/users | The users of a kitchen
+[*AdminKitchensApi*](doc/AdminKitchensApi.md) | [**adminListKitchens**](doc/AdminKitchensApi.md#adminlistkitchens) | **GET** /v1/admin/kitchens | The kitchens, by name
+[*AdminKitchensApi*](doc/AdminKitchensApi.md) | [**adminUpdateKitchen**](doc/AdminKitchensApi.md#adminupdatekitchen) | **PATCH** /v1/admin/kitchens/{id} | Edit, pause or resume a kitchen
+[*AdminKitchensApi*](doc/AdminKitchensApi.md) | [**adminUpdateKitchenUser**](doc/AdminKitchensApi.md#adminupdatekitchenuser) | **PATCH** /v1/admin/kitchens/{id}/users/{userId} | Turn a kitchen user off or back on
 [*AdminLoyaltyApi*](doc/AdminLoyaltyApi.md) | [**adminAdjustCustomerPoints**](doc/AdminLoyaltyApi.md#adminadjustcustomerpoints) | **POST** /v1/admin/customers/{id}/points/adjustments | Credit or debit a customer’s points
 [*AdminLoyaltyApi*](doc/AdminLoyaltyApi.md) | [**adminGetCustomerPoints**](doc/AdminLoyaltyApi.md#admingetcustomerpoints) | **GET** /v1/admin/customers/{id}/points | A customer’s points
 [*AdminLoyaltyApi*](doc/AdminLoyaltyApi.md) | [**adminGetLoyaltySettings**](doc/AdminLoyaltyApi.md#admingetloyaltysettings) | **GET** /v1/admin/loyalty/settings | Loyalty rules
@@ -160,6 +178,13 @@ Class | Method | HTTP request | Description
 [*AdminLoyaltyApi*](doc/AdminLoyaltyApi.md) | [**adminUpdateLoyaltyTiers**](doc/AdminLoyaltyApi.md#adminupdateloyaltytiers) | **PUT** /v1/admin/loyalty/tiers | Change the loyalty tier thresholds
 [*AdminMediaApi*](doc/AdminMediaApi.md) | [**adminConfirmMediaUpload**](doc/AdminMediaApi.md#adminconfirmmediaupload) | **POST** /v1/admin/media/{id}/confirm | Confirm an uploaded file
 [*AdminMediaApi*](doc/AdminMediaApi.md) | [**adminRequestMediaUpload**](doc/AdminMediaApi.md#adminrequestmediaupload) | **POST** /v1/admin/media/uploads | Get a ticket to upload one file
+[*AdminOccasionsApi*](doc/AdminOccasionsApi.md) | [**adminCountOccasions**](doc/AdminOccasionsApi.md#admincountoccasions) | **GET** /v1/admin/occasions/counts | Occasion requests per status
+[*AdminOccasionsApi*](doc/AdminOccasionsApi.md) | [**adminGetOccasion**](doc/AdminOccasionsApi.md#admingetoccasion) | **GET** /v1/admin/occasions/{id} | An occasion request
+[*AdminOccasionsApi*](doc/AdminOccasionsApi.md) | [**adminGetOccasionSettings**](doc/AdminOccasionsApi.md#admingetoccasionsettings) | **GET** /v1/admin/occasions/settings | The occasion rules
+[*AdminOccasionsApi*](doc/AdminOccasionsApi.md) | [**adminListOccasions**](doc/AdminOccasionsApi.md#adminlistoccasions) | **GET** /v1/admin/occasions | The occasions queue
+[*AdminOccasionsApi*](doc/AdminOccasionsApi.md) | [**adminQuoteOccasion**](doc/AdminOccasionsApi.md#adminquoteoccasion) | **POST** /v1/admin/occasions/{id}/quote | Quote an occasion request
+[*AdminOccasionsApi*](doc/AdminOccasionsApi.md) | [**adminRejectOccasion**](doc/AdminOccasionsApi.md#adminrejectoccasion) | **POST** /v1/admin/occasions/{id}/reject | Reject an occasion request
+[*AdminOccasionsApi*](doc/AdminOccasionsApi.md) | [**adminUpdateOccasionSettings**](doc/AdminOccasionsApi.md#adminupdateoccasionsettings) | **PUT** /v1/admin/occasions/settings | Replace the occasion rules
 [*AdminOperationsSettingsApi*](doc/AdminOperationsSettingsApi.md) | [**adminGetFeatureFlags**](doc/AdminOperationsSettingsApi.md#admingetfeatureflags) | **GET** /v1/admin/settings/features | The feature flags
 [*AdminOperationsSettingsApi*](doc/AdminOperationsSettingsApi.md) | [**adminGetOperationsSettings**](doc/AdminOperationsSettingsApi.md#admingetoperationssettings) | **GET** /v1/admin/settings/operations | The operations settings
 [*AdminOperationsSettingsApi*](doc/AdminOperationsSettingsApi.md) | [**adminSetOrderingPause**](doc/AdminOperationsSettingsApi.md#adminsetorderingpause) | **PUT** /v1/admin/settings/operations/pause | Pause or resume new orders
@@ -187,10 +212,12 @@ Class | Method | HTTP request | Description
 [*AdminProductsApi*](doc/AdminProductsApi.md) | [**adminChangePlatformProductPrices**](doc/AdminProductsApi.md#adminchangeplatformproductprices) | **PATCH** /v1/admin/products/{id}/prices | Change a JAZLA product’s prices, at once
 [*AdminProductsApi*](doc/AdminProductsApi.md) | [**adminCreatePlatformProduct**](doc/AdminProductsApi.md#admincreateplatformproduct) | **POST** /v1/admin/products | Create a JAZLA product (a draft of the platform vendor)
 [*AdminProductsApi*](doc/AdminProductsApi.md) | [**adminGetProduct**](doc/AdminProductsApi.md#admingetproduct) | **GET** /v1/admin/products/{id} | One product of any vendor, with its latest change request
+[*AdminProductsApi*](doc/AdminProductsApi.md) | [**adminGetProductCooking**](doc/AdminProductsApi.md#admingetproductcooking) | **GET** /v1/admin/products/{id}/cooking | A product’s cook options («اطبخها لي»)
 [*AdminProductsApi*](doc/AdminProductsApi.md) | [**adminListProducts**](doc/AdminProductsApi.md#adminlistproducts) | **GET** /v1/admin/products | Products of every vendor, by category
 [*AdminProductsApi*](doc/AdminProductsApi.md) | [**adminListReviewQueue**](doc/AdminProductsApi.md#adminlistreviewqueue) | **GET** /v1/admin/review-queue | The one review queue: new products and edits, newest first, with a count
 [*AdminProductsApi*](doc/AdminProductsApi.md) | [**adminPublishPlatformProduct**](doc/AdminProductsApi.md#adminpublishplatformproduct) | **POST** /v1/admin/products/{id}/publish | Publish a JAZLA draft directly
 [*AdminProductsApi*](doc/AdminProductsApi.md) | [**adminRejectProduct**](doc/AdminProductsApi.md#adminrejectproduct) | **POST** /v1/admin/products/{id}/reject | Reject a product under review with a reason
+[*AdminProductsApi*](doc/AdminProductsApi.md) | [**adminReplaceProductCooking**](doc/AdminProductsApi.md#adminreplaceproductcooking) | **PUT** /v1/admin/products/{id}/cooking | Replace a JAZLA product’s cook options
 [*AdminProductsApi*](doc/AdminProductsApi.md) | [**adminSetPlatformProductAvailability**](doc/AdminProductsApi.md#adminsetplatformproductavailability) | **PATCH** /v1/admin/products/{id}/availability | Switch a JAZLA product on or off, at once
 [*AdminProductsApi*](doc/AdminProductsApi.md) | [**adminSetPlatformProductFulfilment**](doc/AdminProductsApi.md#adminsetplatformproductfulfilment) | **PATCH** /v1/admin/products/{id}/fulfilment | Set delivery, pickup or both on a JAZLA product, at once
 [*AdminProductsApi*](doc/AdminProductsApi.md) | [**adminUpdatePlatformProductContent**](doc/AdminProductsApi.md#adminupdateplatformproductcontent) | **PUT** /v1/admin/products/{id} | Replace a JAZLA product’s content
@@ -268,6 +295,15 @@ Class | Method | HTTP request | Description
 [*CustomerNotificationsApi*](doc/CustomerNotificationsApi.md) | [**customerRegisterDevice**](doc/CustomerNotificationsApi.md#customerregisterdevice) | **POST** /v1/customer/devices | Register my push device
 [*CustomerNotificationsApi*](doc/CustomerNotificationsApi.md) | [**customerUnreadNotificationCount**](doc/CustomerNotificationsApi.md#customerunreadnotificationcount) | **GET** /v1/customer/notifications/unread-count | Count my unread notifications
 [*CustomerNotificationsApi*](doc/CustomerNotificationsApi.md) | [**customerUnregisterDevice**](doc/CustomerNotificationsApi.md#customerunregisterdevice) | **DELETE** /v1/customer/devices/{deviceId} | Remove my push device
+[*CustomerOccasionsApi*](doc/CustomerOccasionsApi.md) | [**customerAcceptOccasionQuote**](doc/CustomerOccasionsApi.md#customeracceptoccasionquote) | **POST** /v1/customer/occasions/{id}/accept-quote | Accept the quote
+[*CustomerOccasionsApi*](doc/CustomerOccasionsApi.md) | [**customerCancelOccasionRequest**](doc/CustomerOccasionsApi.md#customercanceloccasionrequest) | **POST** /v1/customer/occasions/{id}/cancel | Cancel an occasion request
+[*CustomerOccasionsApi*](doc/CustomerOccasionsApi.md) | [**customerCreateOccasionRequest**](doc/CustomerOccasionsApi.md#customercreateoccasionrequest) | **POST** /v1/customer/occasions | Send an occasion request
+[*CustomerOccasionsApi*](doc/CustomerOccasionsApi.md) | [**customerEstimateOccasion**](doc/CustomerOccasionsApi.md#customerestimateoccasion) | **POST** /v1/customer/occasions/estimate | Price an occasion request
+[*CustomerOccasionsApi*](doc/CustomerOccasionsApi.md) | [**customerGetOccasionAvailability**](doc/CustomerOccasionsApi.md#customergetoccasionavailability) | **GET** /v1/customer/occasions/availability | Occasion days and windows
+[*CustomerOccasionsApi*](doc/CustomerOccasionsApi.md) | [**customerGetOccasionRequest**](doc/CustomerOccasionsApi.md#customergetoccasionrequest) | **GET** /v1/customer/occasions/{id} | An occasion request
+[*CustomerOccasionsApi*](doc/CustomerOccasionsApi.md) | [**customerListOccasionProducts**](doc/CustomerOccasionsApi.md#customerlistoccasionproducts) | **GET** /v1/customer/occasions/products | Products for an occasion
+[*CustomerOccasionsApi*](doc/CustomerOccasionsApi.md) | [**customerListOccasionRequests**](doc/CustomerOccasionsApi.md#customerlistoccasionrequests) | **GET** /v1/customer/occasions | My occasion requests
+[*CustomerOccasionsApi*](doc/CustomerOccasionsApi.md) | [**customerRequestOccasionChange**](doc/CustomerOccasionsApi.md#customerrequestoccasionchange) | **POST** /v1/customer/occasions/{id}/request-change | Ask for another quote
 [*CustomerOrdersApi*](doc/CustomerOrdersApi.md) | [**customerCancelOrder**](doc/CustomerOrdersApi.md#customercancelorder) | **POST** /v1/customer/orders/{id}/cancel | Cancel my order
 [*CustomerOrdersApi*](doc/CustomerOrdersApi.md) | [**customerGetCancellationQuote**](doc/CustomerOrdersApi.md#customergetcancellationquote) | **GET** /v1/customer/orders/{id}/cancellation-quote | What cancelling my order gives back
 [*CustomerOrdersApi*](doc/CustomerOrdersApi.md) | [**customerGetOrder**](doc/CustomerOrdersApi.md#customergetorder) | **GET** /v1/customer/orders/{id} | One of my orders
@@ -287,12 +323,15 @@ Class | Method | HTTP request | Description
 [*HealthApi*](doc/HealthApi.md) | [**healthCheckReadiness**](doc/HealthApi.md#healthcheckreadiness) | **GET** /v1/health/ready | Readiness
 [*KitchenAccountApi*](doc/KitchenAccountApi.md) | [**kitchenGetMe**](doc/KitchenAccountApi.md#kitchengetme) | **GET** /v1/kitchen/me | Who is signed in
 [*KitchenAccountApi*](doc/KitchenAccountApi.md) | [**kitchenLogoutAll**](doc/KitchenAccountApi.md#kitchenlogoutall) | **POST** /v1/kitchen/auth/logout-all | Sign out of every kitchen session of this user
+[*PublicAdhaApi*](doc/PublicAdhaApi.md) | [**publicGetAdhaSeason**](doc/PublicAdhaApi.md#publicgetadhaseason) | **GET** /v1/public/adha-season | The Eid al-Adha season
+[*PublicAdhaApi*](doc/PublicAdhaApi.md) | [**publicListAdhaVendorDays**](doc/PublicAdhaApi.md#publiclistadhavendordays) | **GET** /v1/public/adha-season/days | A vendor’s Eid al-Adha days
 [*PublicAuthApi*](doc/PublicAuthApi.md) | [**publicLogout**](doc/PublicAuthApi.md#publiclogout) | **POST** /v1/public/auth/logout | Sign out of the session the refresh token belongs to
 [*PublicAuthApi*](doc/PublicAuthApi.md) | [**publicRefreshSession**](doc/PublicAuthApi.md#publicrefreshsession) | **POST** /v1/public/auth/refresh | Exchange the refresh token for a new pair
 [*PublicAuthApi*](doc/PublicAuthApi.md) | [**publicRequestOtp**](doc/PublicAuthApi.md#publicrequestotp) | **POST** /v1/public/auth/otp/request | Send a verification code to a phone number
 [*PublicAuthApi*](doc/PublicAuthApi.md) | [**publicVerifyOtp**](doc/PublicAuthApi.md#publicverifyotp) | **POST** /v1/public/auth/otp/verify | Sign in with the verification code
 [*PublicCatalogApi*](doc/PublicCatalogApi.md) | [**publicGetProduct**](doc/PublicCatalogApi.md#publicgetproduct) | **GET** /v1/public/products/{id} | One product with every option
 [*PublicCatalogApi*](doc/PublicCatalogApi.md) | [**publicListCategories**](doc/PublicCatalogApi.md#publiclistcategories) | **GET** /v1/public/categories | The active categories, in the order admins set
+[*PublicCatalogApi*](doc/PublicCatalogApi.md) | [**publicListDishes**](doc/PublicCatalogApi.md#publiclistdishes) | **GET** /v1/public/dishes | The cooked dishes on sale, by name
 [*PublicCatalogApi*](doc/PublicCatalogApi.md) | [**publicListProducts**](doc/PublicCatalogApi.md#publiclistproducts) | **GET** /v1/public/products | Products, newest first, with filters
 [*PublicCharityApi*](doc/PublicCharityApi.md) | [**publicGetCharitySacrifice**](doc/PublicCharityApi.md#publicgetcharitysacrifice) | **GET** /v1/public/charity/sacrifices/{id} | A charity sacrifice
 [*PublicCharityApi*](doc/PublicCharityApi.md) | [**publicGetCharityStats**](doc/PublicCharityApi.md#publicgetcharitystats) | **GET** /v1/public/charity/stats | Sahm Al-Khair this month
@@ -302,6 +341,7 @@ Class | Method | HTTP request | Description
 [*PublicContentApi*](doc/PublicContentApi.md) | [**publicListCmsPopups**](doc/PublicContentApi.md#publiclistcmspopups) | **GET** /v1/public/cms/popups | The pop-ups, for a guest
 [*PublicCoverageApi*](doc/PublicCoverageApi.md) | [**publicCheckCoverage**](doc/PublicCoverageApi.md#publiccheckcoverage) | **GET** /v1/public/coverage/check | Do we deliver to this point?
 [*PublicCoverageApi*](doc/PublicCoverageApi.md) | [**publicCoverageCities**](doc/PublicCoverageApi.md#publiccoveragecities) | **GET** /v1/public/coverage/cities | Which cities do we deliver to today?
+[*PublicOccasionsApi*](doc/PublicOccasionsApi.md) | [**publicListOccasionTypes**](doc/PublicOccasionsApi.md#publiclistoccasiontypes) | **GET** /v1/public/occasions/types | Occasion types
 [*PublicReviewsApi*](doc/PublicReviewsApi.md) | [**publicListProductReviews**](doc/PublicReviewsApi.md#publiclistproductreviews) | **GET** /v1/public/products/{id}/reviews | A product’s reviews
 [*PublicReviewsApi*](doc/PublicReviewsApi.md) | [**publicListVendorReviews**](doc/PublicReviewsApi.md#publiclistvendorreviews) | **GET** /v1/public/vendors/{id}/reviews | A store’s reviews
 [*PublicSettingsApi*](doc/PublicSettingsApi.md) | [**publicGetClientSettings**](doc/PublicSettingsApi.md#publicgetclientsettings) | **GET** /v1/public/settings/client | Settings for the apps
@@ -357,6 +397,24 @@ Class | Method | HTTP request | Description
 ## Documentation For Models
 
  - [AddCartItemDto](doc/AddCartItemDto.md)
+ - [AdhaBoardDayResponseDto](doc/AdhaBoardDayResponseDto.md)
+ - [AdhaBoardMeatTypeResponseDto](doc/AdhaBoardMeatTypeResponseDto.md)
+ - [AdhaBoardResponseDto](doc/AdhaBoardResponseDto.md)
+ - [AdhaBoardSlotResponseDto](doc/AdhaBoardSlotResponseDto.md)
+ - [AdhaBoardThresholdsResponseDto](doc/AdhaBoardThresholdsResponseDto.md)
+ - [AdhaBoardVendorResponseDto](doc/AdhaBoardVendorResponseDto.md)
+ - [AdhaCutResponseDto](doc/AdhaCutResponseDto.md)
+ - [AdhaCuttingStyleListResponseDto](doc/AdhaCuttingStyleListResponseDto.md)
+ - [AdhaDayCutResponseDto](doc/AdhaDayCutResponseDto.md)
+ - [AdhaDayDto](doc/AdhaDayDto.md)
+ - [AdhaDayResponseDto](doc/AdhaDayResponseDto.md)
+ - [AdhaExportResponseDto](doc/AdhaExportResponseDto.md)
+ - [AdhaPhase](doc/AdhaPhase.md)
+ - [AdhaSeasonResponseDto](doc/AdhaSeasonResponseDto.md)
+ - [AdhaSlotDto](doc/AdhaSlotDto.md)
+ - [AdhaSlotResponseDto](doc/AdhaSlotResponseDto.md)
+ - [AdhaUpdatedByResponseDto](doc/AdhaUpdatedByResponseDto.md)
+ - [AdhaVendorSlotResponseDto](doc/AdhaVendorSlotResponseDto.md)
  - [AdjustPointsDto](doc/AdjustPointsDto.md)
  - [AdjustWalletDto](doc/AdjustWalletDto.md)
  - [AdminArea](doc/AdminArea.md)
@@ -371,6 +429,13 @@ Class | Method | HTTP request | Description
  - [AdminDashboardKpisResponseDto](doc/AdminDashboardKpisResponseDto.md)
  - [AdminDashboardOverviewResponseDto](doc/AdminDashboardOverviewResponseDto.md)
  - [AdminMeResponseDto](doc/AdminMeResponseDto.md)
+ - [AdminOccasionCountsResponseDto](doc/AdminOccasionCountsResponseDto.md)
+ - [AdminOccasionCustomerResponseDto](doc/AdminOccasionCustomerResponseDto.md)
+ - [AdminOccasionPageResponseDto](doc/AdminOccasionPageResponseDto.md)
+ - [AdminOccasionQuoteResponseDto](doc/AdminOccasionQuoteResponseDto.md)
+ - [AdminOccasionResponseDto](doc/AdminOccasionResponseDto.md)
+ - [AdminOccasionStaffResponseDto](doc/AdminOccasionStaffResponseDto.md)
+ - [AdminOccasionSummaryResponseDto](doc/AdminOccasionSummaryResponseDto.md)
  - [AdminRatingPageResponseDto](doc/AdminRatingPageResponseDto.md)
  - [AdminRatingResponseDto](doc/AdminRatingResponseDto.md)
  - [AdminRefundReturnedOrderDto](doc/AdminRefundReturnedOrderDto.md)
@@ -396,6 +461,7 @@ Class | Method | HTTP request | Description
  - [CampaignSegmentResponseDto](doc/CampaignSegmentResponseDto.md)
  - [CampaignSkippedResponseDto](doc/CampaignSkippedResponseDto.md)
  - [CampaignStatsResponseDto](doc/CampaignStatsResponseDto.md)
+ - [CancelOccasionRequestDto](doc/CancelOccasionRequestDto.md)
  - [CancelOrderDto](doc/CancelOrderDto.md)
  - [CancellationQuoteResponseDto](doc/CancellationQuoteResponseDto.md)
  - [CardRefundToWalletResponseDto](doc/CardRefundToWalletResponseDto.md)
@@ -405,6 +471,7 @@ Class | Method | HTTP request | Description
  - [CartItemInputDto](doc/CartItemInputDto.md)
  - [CartLineResponseDto](doc/CartLineResponseDto.md)
  - [CartResponseDto](doc/CartResponseDto.md)
+ - [CartSlotResponseDto](doc/CartSlotResponseDto.md)
  - [CartVendorResponseDto](doc/CartVendorResponseDto.md)
  - [ChangeProductPricesDto](doc/ChangeProductPricesDto.md)
  - [ChangeShipmentStatusDto](doc/ChangeShipmentStatusDto.md)
@@ -423,6 +490,7 @@ Class | Method | HTTP request | Description
  - [CharityStatsResponseDto](doc/CharityStatsResponseDto.md)
  - [CheckoutDayListResponseDto](doc/CheckoutDayListResponseDto.md)
  - [CheckoutDayResponseDto](doc/CheckoutDayResponseDto.md)
+ - [CheckoutSlotResponseDto](doc/CheckoutSlotResponseDto.md)
  - [ClientSettingsResponseDto](doc/ClientSettingsResponseDto.md)
  - [ClosedDayDto](doc/ClosedDayDto.md)
  - [CmsLinkDto](doc/CmsLinkDto.md)
@@ -438,6 +506,8 @@ Class | Method | HTTP request | Description
  - [ComplaintOrderResponseDto](doc/ComplaintOrderResponseDto.md)
  - [ComplaintPageResponseDto](doc/ComplaintPageResponseDto.md)
  - [ComplaintResponseDto](doc/ComplaintResponseDto.md)
+ - [CookAvailabilityResponseDto](doc/CookAvailabilityResponseDto.md)
+ - [CookOptionDto](doc/CookOptionDto.md)
  - [CouponPageResponseDto](doc/CouponPageResponseDto.md)
  - [CouponResponseDto](doc/CouponResponseDto.md)
  - [CouponUsageResponseDto](doc/CouponUsageResponseDto.md)
@@ -456,6 +526,10 @@ Class | Method | HTTP request | Description
  - [CreateCoverageZoneDto](doc/CreateCoverageZoneDto.md)
  - [CreateCustomerAddressDto](doc/CreateCustomerAddressDto.md)
  - [CreateCuttingPackagingIncompatibilityDto](doc/CreateCuttingPackagingIncompatibilityDto.md)
+ - [CreateDishDto](doc/CreateDishDto.md)
+ - [CreateKitchenDto](doc/CreateKitchenDto.md)
+ - [CreateKitchenUserDto](doc/CreateKitchenUserDto.md)
+ - [CreateOccasionRequestDto](doc/CreateOccasionRequestDto.md)
  - [CreateOfferStoryDto](doc/CreateOfferStoryDto.md)
  - [CreatePaymentDto](doc/CreatePaymentDto.md)
  - [CreatePopupDto](doc/CreatePopupDto.md)
@@ -484,10 +558,14 @@ Class | Method | HTTP request | Description
  - [DashboardTopVendorResponseDto](doc/DashboardTopVendorResponseDto.md)
  - [DefaultCapacityDto](doc/DefaultCapacityDto.md)
  - [DeviceResponseDto](doc/DeviceResponseDto.md)
+ - [DishNameDto](doc/DishNameDto.md)
+ - [DishPageResponseDto](doc/DishPageResponseDto.md)
+ - [DishResponseDto](doc/DishResponseDto.md)
  - [EarningsTotalsResponseDto](doc/EarningsTotalsResponseDto.md)
  - [ErrorCode](doc/ErrorCode.md)
  - [ErrorResponseDto](doc/ErrorResponseDto.md)
  - [ErrorResponseDtoDetails](doc/ErrorResponseDtoDetails.md)
+ - [EstimateOccasionDto](doc/EstimateOccasionDto.md)
  - [ExecuteCharitySacrificeDto](doc/ExecuteCharitySacrificeDto.md)
  - [FeatureFlagsResponseDto](doc/FeatureFlagsResponseDto.md)
  - [FieldErrorDto](doc/FieldErrorDto.md)
@@ -501,6 +579,18 @@ Class | Method | HTTP request | Description
  - [GeoPointDto](doc/GeoPointDto.md)
  - [HideRatingDto](doc/HideRatingDto.md)
  - [IncompatiblePairResponseDto](doc/IncompatiblePairResponseDto.md)
+ - [KitchenDishResponseDto](doc/KitchenDishResponseDto.md)
+ - [KitchenLocationDto](doc/KitchenLocationDto.md)
+ - [KitchenMeResponseDto](doc/KitchenMeResponseDto.md)
+ - [KitchenNameDto](doc/KitchenNameDto.md)
+ - [KitchenPageResponseDto](doc/KitchenPageResponseDto.md)
+ - [KitchenResponseDto](doc/KitchenResponseDto.md)
+ - [KitchenStatus](doc/KitchenStatus.md)
+ - [KitchenSummaryResponseDto](doc/KitchenSummaryResponseDto.md)
+ - [KitchenSupervisorResponseDto](doc/KitchenSupervisorResponseDto.md)
+ - [KitchenUserListResponseDto](doc/KitchenUserListResponseDto.md)
+ - [KitchenUserResponseDto](doc/KitchenUserResponseDto.md)
+ - [KitchenZoneResponseDto](doc/KitchenZoneResponseDto.md)
  - [LedgerEntryPageResponseDto](doc/LedgerEntryPageResponseDto.md)
  - [LedgerEntryResponseDto](doc/LedgerEntryResponseDto.md)
  - [LinkTargetListResponseDto](doc/LinkTargetListResponseDto.md)
@@ -526,9 +616,51 @@ Class | Method | HTTP request | Description
  - [NotificationLinkDto](doc/NotificationLinkDto.md)
  - [NotificationPageDto](doc/NotificationPageDto.md)
  - [NotificationResponseDto](doc/NotificationResponseDto.md)
+ - [OccasionActorType](doc/OccasionActorType.md)
+ - [OccasionAddressResponseDto](doc/OccasionAddressResponseDto.md)
+ - [OccasionAdminAction](doc/OccasionAdminAction.md)
+ - [OccasionAvailabilityResponseDto](doc/OccasionAvailabilityResponseDto.md)
+ - [OccasionBalanceMethod](doc/OccasionBalanceMethod.md)
+ - [OccasionBreakdownEntryResponseDto](doc/OccasionBreakdownEntryResponseDto.md)
+ - [OccasionBreakdownKind](doc/OccasionBreakdownKind.md)
+ - [OccasionCookDishResponseDto](doc/OccasionCookDishResponseDto.md)
+ - [OccasionCustomerAction](doc/OccasionCustomerAction.md)
+ - [OccasionDayResponseDto](doc/OccasionDayResponseDto.md)
+ - [OccasionDayStatus](doc/OccasionDayStatus.md)
+ - [OccasionEstimateResponseDto](doc/OccasionEstimateResponseDto.md)
+ - [OccasionEstimateReviewReason](doc/OccasionEstimateReviewReason.md)
+ - [OccasionFulfilment](doc/OccasionFulfilment.md)
+ - [OccasionLineInputDto](doc/OccasionLineInputDto.md)
+ - [OccasionLineResponseDto](doc/OccasionLineResponseDto.md)
+ - [OccasionLineSizeResponseDto](doc/OccasionLineSizeResponseDto.md)
+ - [OccasionListItemResponseDto](doc/OccasionListItemResponseDto.md)
+ - [OccasionNamedResponseDto](doc/OccasionNamedResponseDto.md)
+ - [OccasionPageResponseDto](doc/OccasionPageResponseDto.md)
+ - [OccasionPaymentMethod](doc/OccasionPaymentMethod.md)
+ - [OccasionPaymentPartKind](doc/OccasionPaymentPartKind.md)
+ - [OccasionPaymentPartResponseDto](doc/OccasionPaymentPartResponseDto.md)
+ - [OccasionPaymentPartStatus](doc/OccasionPaymentPartStatus.md)
+ - [OccasionPickupPointResponseDto](doc/OccasionPickupPointResponseDto.md)
+ - [OccasionProductsResponseDto](doc/OccasionProductsResponseDto.md)
+ - [OccasionQuoteResponseDto](doc/OccasionQuoteResponseDto.md)
+ - [OccasionRefundDestination](doc/OccasionRefundDestination.md)
+ - [OccasionRefundResponseDto](doc/OccasionRefundResponseDto.md)
+ - [OccasionRefundStatus](doc/OccasionRefundStatus.md)
+ - [OccasionRefundTo](doc/OccasionRefundTo.md)
+ - [OccasionRequestStatus](doc/OccasionRequestStatus.md)
+ - [OccasionResponseDto](doc/OccasionResponseDto.md)
+ - [OccasionReviewReason](doc/OccasionReviewReason.md)
+ - [OccasionSettingsResponseDto](doc/OccasionSettingsResponseDto.md)
+ - [OccasionTimelineActorResponseDto](doc/OccasionTimelineActorResponseDto.md)
+ - [OccasionTimelineEntryResponseDto](doc/OccasionTimelineEntryResponseDto.md)
+ - [OccasionTimelineKind](doc/OccasionTimelineKind.md)
+ - [OccasionTypeRefResponseDto](doc/OccasionTypeRefResponseDto.md)
+ - [OccasionTypeResponseDto](doc/OccasionTypeResponseDto.md)
+ - [OccasionTypesResponseDto](doc/OccasionTypesResponseDto.md)
  - [OperationsSettingsResponseDto](doc/OperationsSettingsResponseDto.md)
  - [OptionalLocalizedTextResponseDto](doc/OptionalLocalizedTextResponseDto.md)
  - [OrderAddressResponseDto](doc/OrderAddressResponseDto.md)
+ - [OrderAdhaResponseDto](doc/OrderAdhaResponseDto.md)
  - [OrderBoardColumnResponseDto](doc/OrderBoardColumnResponseDto.md)
  - [OrderBoardResponseDto](doc/OrderBoardResponseDto.md)
  - [OrderCourierResponseDto](doc/OrderCourierResponseDto.md)
@@ -582,8 +714,11 @@ Class | Method | HTTP request | Description
  - [ProductChangeRequestResponseDto](doc/ProductChangeRequestResponseDto.md)
  - [ProductContentDto](doc/ProductContentDto.md)
  - [ProductContentResponseDto](doc/ProductContentResponseDto.md)
+ - [ProductCookOptionResponseDto](doc/ProductCookOptionResponseDto.md)
+ - [ProductCookingResponseDto](doc/ProductCookingResponseDto.md)
  - [ProductCuttingDto](doc/ProductCuttingDto.md)
  - [ProductCuttingResponseDto](doc/ProductCuttingResponseDto.md)
+ - [ProductDishResponseDto](doc/ProductDishResponseDto.md)
  - [ProductImageResponseDto](doc/ProductImageResponseDto.md)
  - [ProductPackagingDto](doc/ProductPackagingDto.md)
  - [ProductPackagingResponseDto](doc/ProductPackagingResponseDto.md)
@@ -591,9 +726,17 @@ Class | Method | HTTP request | Description
  - [ProductSizeDto](doc/ProductSizeDto.md)
  - [ProductSizeResponseDto](doc/ProductSizeResponseDto.md)
  - [ProductVendorResponseDto](doc/ProductVendorResponseDto.md)
+ - [PublicAdhaDayResponseDto](doc/PublicAdhaDayResponseDto.md)
+ - [PublicAdhaSeasonResponseDto](doc/PublicAdhaSeasonResponseDto.md)
+ - [PublicAdhaSlotResponseDto](doc/PublicAdhaSlotResponseDto.md)
+ - [PublicAdhaVendorDayResponseDto](doc/PublicAdhaVendorDayResponseDto.md)
+ - [PublicAdhaVendorDaysResponseDto](doc/PublicAdhaVendorDaysResponseDto.md)
  - [PublicBannerListResponseDto](doc/PublicBannerListResponseDto.md)
  - [PublicBannerResponseDto](doc/PublicBannerResponseDto.md)
  - [PublicCategoryListResponseDto](doc/PublicCategoryListResponseDto.md)
+ - [PublicCookOptionResponseDto](doc/PublicCookOptionResponseDto.md)
+ - [PublicDishListResponseDto](doc/PublicDishListResponseDto.md)
+ - [PublicDishResponseDto](doc/PublicDishResponseDto.md)
  - [PublicPopupListResponseDto](doc/PublicPopupListResponseDto.md)
  - [PublicPopupResponseDto](doc/PublicPopupResponseDto.md)
  - [PublicProductCuttingResponseDto](doc/PublicProductCuttingResponseDto.md)
@@ -604,6 +747,7 @@ Class | Method | HTTP request | Description
  - [PublicVendorPageResponseDto](doc/PublicVendorPageResponseDto.md)
  - [PublicVendorResponseDto](doc/PublicVendorResponseDto.md)
  - [PutFreshnessDto](doc/PutFreshnessDto.md)
+ - [QuoteOccasionDto](doc/QuoteOccasionDto.md)
  - [RatingResponseDto](doc/RatingResponseDto.md)
  - [RatingSummaryResponseDto](doc/RatingSummaryResponseDto.md)
  - [ReadinessChecksDto](doc/ReadinessChecksDto.md)
@@ -615,8 +759,11 @@ Class | Method | HTTP request | Description
  - [RegisterDeviceDto](doc/RegisterDeviceDto.md)
  - [RejectComplaintDto](doc/RejectComplaintDto.md)
  - [RejectProductDto](doc/RejectProductDto.md)
+ - [ReplaceAdhaSeasonDto](doc/ReplaceAdhaSeasonDto.md)
+ - [ReplaceProductCookingDto](doc/ReplaceProductCookingDto.md)
  - [RequestAdminUploadDto](doc/RequestAdminUploadDto.md)
  - [RequestCustomerUploadDto](doc/RequestCustomerUploadDto.md)
+ - [RequestOccasionChangeDto](doc/RequestOccasionChangeDto.md)
  - [RequestOtpDto](doc/RequestOtpDto.md)
  - [RequestVendorUploadDto](doc/RequestVendorUploadDto.md)
  - [RescheduleDayListResponseDto](doc/RescheduleDayListResponseDto.md)
@@ -678,10 +825,14 @@ Class | Method | HTTP request | Description
  - [UpdateCoverageZoneDto](doc/UpdateCoverageZoneDto.md)
  - [UpdateCustomerAddressDto](doc/UpdateCustomerAddressDto.md)
  - [UpdateCustomerProfileDto](doc/UpdateCustomerProfileDto.md)
+ - [UpdateDishDto](doc/UpdateDishDto.md)
  - [UpdateFeatureFlagsDto](doc/UpdateFeatureFlagsDto.md)
  - [UpdateFinanceSettingsDto](doc/UpdateFinanceSettingsDto.md)
+ - [UpdateKitchenDto](doc/UpdateKitchenDto.md)
+ - [UpdateKitchenUserDto](doc/UpdateKitchenUserDto.md)
  - [UpdateLoyaltySettingsDto](doc/UpdateLoyaltySettingsDto.md)
  - [UpdateLoyaltyTiersDto](doc/UpdateLoyaltyTiersDto.md)
+ - [UpdateOccasionSettingsDto](doc/UpdateOccasionSettingsDto.md)
  - [UpdateOperationsSettingsDto](doc/UpdateOperationsSettingsDto.md)
  - [UpdateOrderInternalNoteDto](doc/UpdateOrderInternalNoteDto.md)
  - [UpdatePageDto](doc/UpdatePageDto.md)

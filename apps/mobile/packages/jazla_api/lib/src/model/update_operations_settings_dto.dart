@@ -40,6 +40,8 @@ class UpdateOperationsSettingsDto {
 
      this.complaintWindowHours,
 
+     this.cookingAssignLeadMinutes,
+
      this.closedDays,
 
      this.support,
@@ -157,6 +159,21 @@ class UpdateOperationsSettingsDto {
 
 
 
+      /// Minutes before a cooking job is due by which it must have a kitchen (kitchens). 60 to 2880. Left out: unchanged; null: VALIDATION_FAILED.
+          // minimum: 60
+          // maximum: 2880
+  @JsonKey(
+    
+    name: r'cookingAssignLeadMinutes',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final int? cookingAssignLeadMinutes;
+
+
+
       /// The whole list of closed days, at most 366; replaces the saved list. A date twice: VALIDATION_FAILED `isNotRepeated` on `closedDays.<i>.date`. Left out: unchanged; null: VALIDATION_FAILED.
   @JsonKey(
     
@@ -195,6 +212,7 @@ class UpdateOperationsSettingsDto {
       other.minOrderHalalas == minOrderHalalas &&
       other.deliveryFeeHalalas == deliveryFeeHalalas &&
       other.complaintWindowHours == complaintWindowHours &&
+      other.cookingAssignLeadMinutes == cookingAssignLeadMinutes &&
       other.closedDays == closedDays &&
       other.support == support;
 
@@ -208,6 +226,7 @@ class UpdateOperationsSettingsDto {
         minOrderHalalas.hashCode +
         deliveryFeeHalalas.hashCode +
         complaintWindowHours.hashCode +
+        cookingAssignLeadMinutes.hashCode +
         closedDays.hashCode +
         support.hashCode;
 

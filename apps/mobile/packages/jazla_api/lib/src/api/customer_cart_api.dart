@@ -25,7 +25,7 @@ class CustomerCartApi {
   const CustomerCartApi(this._dio);
 
   /// Add to my cart
-  /// Customer app, product page \&quot;add to cart\&quot;. Prices the selection with the catalog’s rules; the same configuration (size, options, note) adds to its line’s quantity (past 99: VALIDATION_FAILED on &#x60;quantity&#x60;). A product of another store: CART_VENDOR_MISMATCH (&#x60;details.vendorId&#x60;, &#x60;details.vendorName&#x60;: the cart’s store) unless &#x60;replaceCart&#x60; is true. Selection refusals, in this order: PRODUCT_UNAVAILABLE, OPTION_NOT_IN_PRODUCT, SIZE_UNAVAILABLE, INCOMPATIBLE_CUTTING_PACKAGING, OPTION_REQUIRED. ORDERING_PAUSED while orders are paused (&#x60;details.messageAr&#x60;, &#x60;details.messageEn&#x60;: the admin’s message).
+  /// Customer app, product page \&quot;add to cart\&quot;. Prices the selection with the catalog’s rules; the same configuration (size, options, note) adds to its line’s quantity (past 99: VALIDATION_FAILED on &#x60;quantity&#x60;). A cooking line (a &#x60;cooked&#x60; product, or &#x60;cookDishId&#x60;) and a non-cooking line never share a cart that is not Adha: COOKING_CART_ISOLATED (&#x60;details.cartOrderType&#x60;, &#x60;details.productOrderType&#x60;), checked before the store. An Eid al-Adha product (with a cook option or not) and any other product never share a cart: ADHA_CART_ISOLATED (409, same details), checked first. A product of another store: CART_VENDOR_MISMATCH (&#x60;details.vendorId&#x60;, &#x60;details.vendorName&#x60;: the cart’s store). With &#x60;replaceCart&#x60; true any of these empties the cart (and its fulfilment) first, same store or not. &#x60;cookDishId&#x60; while kitchens are off: FEATURE_DISABLED. Selection refusals, in this order: PRODUCT_UNAVAILABLE, OPTION_NOT_IN_PRODUCT, SIZE_UNAVAILABLE, INCOMPATIBLE_CUTTING_PACKAGING, OPTION_REQUIRED. ORDERING_PAUSED while orders are paused (&#x60;details.messageAr&#x60;, &#x60;details.messageEn&#x60;: the admin’s message).
   ///
   /// Parameters:
   /// * [addCartItemDto] 
@@ -612,7 +612,7 @@ _responseData = rawData == null ? null : deserialize<CartResponseDto, CartRespon
   }
 
   /// Choose delivery or pickup, and the day
-  /// Customer app, checkout first step. Refusals: CART_EMPTY; FULFILMENT_NOT_SUPPORTED (a product of the cart does not allow the method); NOT_FOUND (not one of the customer’s addresses); ADDRESS_NOT_COVERED (outside every active zone); DAY_FULL; DAY_NOT_AVAILABLE (&#x60;details.reason&#x60;: PAST_CUTOFF, CLOSED, OUTSIDE_HORIZON or VENDOR_CLOSED). The capacity is reserved when the order is placed, not here. ORDERING_PAUSED while orders are paused (&#x60;details.messageAr&#x60;, &#x60;details.messageEn&#x60;: the admin’s message).
+  /// Customer app, checkout first step. Refusals: CART_EMPTY; FULFILMENT_NOT_SUPPORTED (a product of the cart does not allow the method); NOT_FOUND (not one of the customer’s addresses); ADDRESS_NOT_COVERED (outside every active zone); DAY_FULL; DAY_NOT_AVAILABLE (&#x60;details.reason&#x60;: PAST_CUTOFF, CLOSED, OUTSIDE_HORIZON or VENDOR_CLOSED). An Eid al-Adha cart (#131) sends &#x60;slotId&#x60;, a slot of a season day: ADHA_SLOT_REQUIRED (&#x60;details.reason&#x60; &#x60;missing&#x60;, &#x60;notOnDate&#x60;; &#x60;notAdhaCart&#x60; for a slot on any other cart), DAY_NOT_AVAILABLE &#x60;NOT_SEASON_DAY&#x60; or &#x60;PAST_CUTOFF&#x60;, DAY_FULL (&#x60;details.slotId&#x60;, &#x60;details.remaining&#x60;: fewer carcasses left than the cart’s Adha quantities), ADHA_CUT_NOT_ALLOWED (&#x60;details.date&#x60;, &#x60;lineIds&#x60;, &#x60;allowedCutIds&#x60;), ADHA_COOKING_NOT_ALLOWED (&#x60;details.date&#x60;, &#x60;lineIds&#x60;), FULFILMENT_NOT_SUPPORTED (the day’s methods exclude the method); the fulfilment then shows the slot and its window, for pickup too. The capacity is reserved when the order is placed, not here. ORDERING_PAUSED while orders are paused (&#x60;details.messageAr&#x60;, &#x60;details.messageEn&#x60;: the admin’s message).
   ///
   /// Parameters:
   /// * [setCartFulfilmentDto] 
@@ -707,7 +707,7 @@ _responseData = rawData == null ? null : deserialize<CartResponseDto, CartRespon
   }
 
   /// Change a line’s quantity
-  /// Customer app, cart stepper; also how the customer accepts a changed price (send the same quantity). NOT_FOUND for a line not in the cart. ORDERING_PAUSED while orders are paused (&#x60;details.messageAr&#x60;, &#x60;details.messageEn&#x60;: the admin’s message).
+  /// Customer app, cart stepper; also how the customer accepts a changed price (send the same quantity). &#x60;cookDishId&#x60; changes the line’s cook option (null: not cooked; left out: unchanged); FEATURE_DISABLED while kitchens are off, OPTION_NOT_IN_PRODUCT for a dish the product is not cooked as, COOKING_CART_ISOLATED when it would mix cooking and other lines; a line that becomes the same choice as another joins it. NOT_FOUND for a line not in the cart. ORDERING_PAUSED while orders are paused (&#x60;details.messageAr&#x60;, &#x60;details.messageEn&#x60;: the admin’s message).
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.

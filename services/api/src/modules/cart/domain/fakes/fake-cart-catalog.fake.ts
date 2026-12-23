@@ -1,8 +1,10 @@
 import { Money } from '@common/money/money';
+import { cookedLineFulfilment } from '../cooked-line-fulfilment';
 import type { LineChoice } from '../line-choice.type';
 import type { LineFulfilment } from '../line-fulfilment.type';
 import type { LineQuote } from '../line-quote.type';
 import type { LineRefusal } from '../line-refusal.type';
+import type { ProductOrderType } from '../product-order-type.type';
 import type { CartCatalog } from '../ports/cart-catalog.port';
 
 /** One product the fake catalog prices: its store, unit price and any refusals. */
@@ -12,9 +14,15 @@ type FakeProduct = {
   unitPriceHalalas: number;
   refusals: LineRefusal[];
   fulfilment: LineFulfilment;
+  orderType: ProductOrderType;
+  /** The cook extra per unit (halalas) by dish id; another dish is OPTION_NOT_IN_PRODUCT. */
+  cookOptions: Record<string, number>;
 };
 
-/** CartCatalog in memory: products a test sets by id; an unknown product is PRODUCT_UNAVAILABLE. */
+/**
+ * CartCatalog in memory: products a test sets by id; an unknown product is
+ * PRODUCT_UNAVAILABLE. As the catalog adapter, a cook line is delivered only.
+ */
 export class FakeCartCatalog implements CartCatalog {
   readonly products = new Map<string, FakeProduct>();
 
@@ -25,6 +33,8 @@ export class FakeCartCatalog implements CartCatalog {
       unitPriceHalalas: 10_000,
       refusals: [],
       fulfilment: 'both',
+      orderType: 'ready_meat',
+      cookOptions: {},
       ...this.products.get(productId),
       ...product,
     });
@@ -47,12 +57,18 @@ export class FakeCartCatalog implements CartCatalog {
             fulfilment: null,
           };
         }
+        const cookExtra =
+          item.cookDishId === null ? 0 : product.cookOptions[item.cookDishId];
+        const refusals: LineRefusal[] =
+          cookExtra === undefined
+            ? [...product.refusals, 'OPTION_NOT_IN_PRODUCT']
+            : product.refusals;
         return {
           unitPrice:
-            product.refusals.length === 0
-              ? Money.of(product.unitPriceHalalas)
+            refusals.length === 0
+              ? Money.of(product.unitPriceHalalas + (cookExtra ?? 0))
               : Money.zero(),
-          refusals: product.refusals,
+          refusals,
           vendorId: product.vendorId,
           categoryId: product.categoryId,
           display: {
@@ -61,9 +77,17 @@ export class FakeCartCatalog implements CartCatalog {
             size: { id: item.sizeId, approxWeightGrams: 1000, tag: null },
             cutting: null,
             exclusions: [],
+            cook:
+              item.cookDishId === null || cookExtra === undefined
+                ? null
+                : {
+                    id: item.cookDishId,
+                    name: { ar: item.cookDishId, en: item.cookDishId },
+                  },
+            productOrderType: product.orderType,
           },
           imageUrl: null,
-          fulfilment: product.fulfilment,
+          fulfilment: cookedLineFulfilment(product.fulfilment, item.cookDishId),
         };
       }),
     );

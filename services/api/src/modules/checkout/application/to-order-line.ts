@@ -12,12 +12,14 @@ export function toOrderLine(line: PricedCartLine): NewOrderLine {
     unitPrice: line.line.unitPrice,
     packaging: choice.packaging,
     notes: choice.notes,
+    cookDishId: choice.cookDishId,
     imageUrl: line.imageUrl,
     names: {
       name: line.display.name,
       size: line.display.size,
       cutting: line.display.cutting,
       exclusions: line.display.exclusions,
+      cook: line.display.cook,
     },
   };
 }

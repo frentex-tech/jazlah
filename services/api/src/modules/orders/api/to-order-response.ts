@@ -49,7 +49,10 @@ export function toOrderResponse(
     items: order.items.map(toItem),
     address: order.address,
     pickupPoint: order.pickupPoint,
+    // An Adha pickup order's window is its slot's: the responders set it with `adha` (orderWindowOf).
     window: order.window,
+    // Null here: OrderDetailResponder and checkout set it from the season (ReadOrderAdhaTermsUseCase).
+    adha: null,
     subtotalHalalas: order.subtotal.halalas,
     discountHalalas: order.discount.halalas,
     pointsDiscountHalalas: order.pointsDiscount.halalas,
@@ -115,6 +118,7 @@ function toItem(item: OrderItem): OrderItemResponseDto {
     cutting: item.names.cutting,
     packaging: toPackaging(item.packaging),
     exclusions: [...item.names.exclusions],
+    cook: item.names.cook,
     notes: item.notes,
     quantity: item.quantity,
     unitPriceHalalas: item.unitPrice.halalas,

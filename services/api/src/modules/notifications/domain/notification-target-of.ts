@@ -4,7 +4,7 @@ import type { CampaignLink } from './campaign-link.type';
 import type { NotificationTarget } from './notification-target.type';
 /**
  * The target of a stored notification. The `notifications_one_target_check` constraint keeps exactly
- * one of the three ids set, so the throw only fires if that constraint is ever dropped. `link` is
+ * one of the four ids set, so the throw only fires if that constraint is ever dropped. `link` is
  * the campaign's deep link, if any.
  */
 export function notificationTargetOf(
@@ -12,12 +12,15 @@ export function notificationTargetOf(
     orderId: string | null;
     charitySacrificeId: string | null;
     campaignId: string | null;
+    occasionRequestId: string | null;
   }>,
   link: CampaignLink | null = null,
 ): NotificationTarget {
   if (ids.orderId !== null) return { route: 'order', id: ids.orderId };
   if (ids.charitySacrificeId !== null)
     return { route: 'charity', id: ids.charitySacrificeId };
+  if (ids.occasionRequestId !== null)
+    return { route: 'occasion', id: ids.occasionRequestId };
   if (ids.campaignId !== null)
     return {
       route: 'campaign',

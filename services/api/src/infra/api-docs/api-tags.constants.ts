@@ -43,6 +43,11 @@ export const API_TAGS = {
     description:
       'Sahm Al-Khair charity sacrifices and the shares left in each. Public.',
   },
+  publicOccasions: {
+    name: 'Public occasions',
+    description:
+      'The occasion types (wedding, aqiqah…) an occasion request can be for. Public.',
+  },
   customerAccount: {
     name: 'Customer account',
     description:
@@ -126,6 +131,11 @@ export const API_TAGS = {
     description:
       'Every vendor product: review (approve, reject), direct edits, the platform vendor own products, prices, availability and fulfilment. Admin dashboard.',
   },
+  adminDishes: {
+    name: 'Admin dishes',
+    description:
+      'The dishes kitchens cook (KIT-API-1): list, read, add, edit, switch off. Cooked products and cook options name them. Admin dashboard, kitchens area.',
+  },
   adminProductChangeRequests: {
     name: 'Admin product change requests',
     description:
@@ -140,6 +150,11 @@ export const API_TAGS = {
     name: 'Admin coverage zones',
     description:
       'The delivery areas, drawn as polygons on the map: list, read, create, edit, switch on or off, delete. Admin dashboard.',
+  },
+  adminKitchens: {
+    name: 'Admin kitchens',
+    description:
+      'The contracted kitchens (zones served, dishes cooked, daily capacity, pause) and the users of their panel. Behind the kitchens feature. Admin dashboard.',
   },
   publicSettings: {
     name: 'Public settings',
@@ -178,6 +193,11 @@ export const API_TAGS = {
     name: 'Customer charity',
     description:
       'Buying Sahm Al-Khair shares with an intention, and the customer’s contributions with their proof. Customer app.',
+  },
+  customerOccasions: {
+    name: 'Customer occasions',
+    description:
+      'Occasion requests (ذبائح المناسبات): the products, days and windows, the estimate, sending a request, the customer’s requests, accepting a quote, asking for a change and cancelling. Customer app.',
   },
   customerLoyalty: {
     name: 'Customer loyalty',
@@ -228,6 +248,11 @@ export const API_TAGS = {
     name: 'Admin charity',
     description:
       'Sahm Al-Khair batches, executing them with proof, contributions, the report and the settings. Admin dashboard.',
+  },
+  adminOccasions: {
+    name: 'Admin occasions',
+    description:
+      'Occasion requests: the queue and counts, the detail, quoting and rejecting, and the occasion settings. Admin dashboard.',
   },
   adminLoyalty: {
     name: 'Admin loyalty',
@@ -325,6 +350,16 @@ export const API_TAGS = {
     name: 'Public content',
     description:
       'The banners and pop-ups showing now, and the static pages. Customer app.',
+  },
+  adminAdha: {
+    name: 'Admin adha',
+    description:
+      'The Eid al-Adha season: its days, slots and capacities, activating it, and the cutting styles its days offer. Admin dashboard.',
+  },
+  publicAdha: {
+    name: 'Public adha',
+    description:
+      'The active Eid al-Adha season and its booking phase, for the seasonal banner and theme. Customer app.',
   },
 } as const satisfies Record<
   string,

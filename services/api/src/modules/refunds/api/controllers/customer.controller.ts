@@ -48,7 +48,7 @@ export class CustomerRefundsController {
     operationId: 'customerGetCancellationQuote',
     summary: 'What cancelling my order gives back',
     description:
-      'Customer app, cancel sheet: the amounts and whether the refund can go back to the card, before the customer confirms. CANCEL_NOT_ALLOWED once the store has started preparing. FEATURE_DISABLED while `features.cancellation` is off.',
+      'Customer app, cancel sheet: the amounts and whether the refund can go back to the card, before the customer confirms. CANCEL_NOT_ALLOWED once the store has started preparing; ADHA_CANCEL_WINDOW_CLOSED for an Eid al-Adha order after its `adha.cancelUntil` (`details.cancelUntil`). FEATURE_DISABLED while `features.cancellation` is off.',
   })
   @ApiOkResponse({
     type: CancellationQuoteResponseDto,
@@ -58,6 +58,7 @@ export class CustomerRefundsController {
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.NOT_FOUND,
     ErrorCode.CANCEL_NOT_ALLOWED,
+    ErrorCode.ADHA_CANCEL_WINDOW_CLOSED,
     ErrorCode.FEATURE_DISABLED,
     ErrorCode.SERVICE_UNAVAILABLE,
     ...CUSTOMER_AUTH_ERRORS,
@@ -78,7 +79,7 @@ export class CustomerRefundsController {
     operationId: 'customerCancelOrder',
     summary: 'Cancel my order',
     description:
-      'Customer app, order screen «إلغاء الطلب»: free before the store starts preparing (status `pending_payment`, `new` or `confirmed`). Refunds what was paid (see GET …/cancellation-quote): with `refundTo: card`, back to the card that paid as far as it can take it and the rest (a wallet part, or everything for cash on delivery) to the wallet; with `wallet`, all to the wallet at once. A card refund shows `pending` in `refunds` until the provider confirms it. Frees the day’s capacity. CANCEL_NOT_ALLOWED after that: show the customer-service hint. FEATURE_DISABLED while `features.cancellation` is off.',
+      'Customer app, order screen «إلغاء الطلب»: free before the store starts preparing (status `pending_payment`, `new` or `confirmed`). Refunds what was paid (see GET …/cancellation-quote): with `refundTo: card`, back to the card that paid as far as it can take it and the rest (a wallet part, or everything for cash on delivery) to the wallet; with `wallet`, all to the wallet at once. A card refund shows `pending` in `refunds` until the provider confirms it. Frees the day’s capacity. CANCEL_NOT_ALLOWED after that: show the customer-service hint. An Eid al-Adha order also only until its `adha.cancelUntil` (the slot’s start minus the season’s `cancelUntilHoursBefore`): ADHA_CANCEL_WINDOW_CLOSED after it, nothing refunded. FEATURE_DISABLED while `features.cancellation` is off.',
   })
   @ApiHeader({
     name: 'Idempotency-Key',
@@ -96,6 +97,7 @@ export class CustomerRefundsController {
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.NOT_FOUND,
     ErrorCode.CANCEL_NOT_ALLOWED,
+    ErrorCode.ADHA_CANCEL_WINDOW_CLOSED,
     ErrorCode.IDEMPOTENCY_KEY_REUSED,
     ErrorCode.FEATURE_DISABLED,
     ErrorCode.TRANSACTION_CONFLICT,

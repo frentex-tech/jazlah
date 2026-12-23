@@ -335,6 +335,66 @@ enum ErrorCode {
       @JsonValue(r'RESCHEDULE_SAME_DAY')
       RESCHEDULE_SAME_DAY(r'RESCHEDULE_SAME_DAY'),
           /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'KITCHEN_NAME_TAKEN')
+      KITCHEN_NAME_TAKEN(r'KITCHEN_NAME_TAKEN'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'DISH_NAME_TAKEN')
+      DISH_NAME_TAKEN(r'DISH_NAME_TAKEN'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'KITCHEN_ACCESS_ALREADY_HELD')
+      KITCHEN_ACCESS_ALREADY_HELD(r'KITCHEN_ACCESS_ALREADY_HELD'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'COOKING_CART_ISOLATED')
+      COOKING_CART_ISOLATED(r'COOKING_CART_ISOLATED'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'COOKING_PLATFORM_ONLY')
+      COOKING_PLATFORM_ONLY(r'COOKING_PLATFORM_ONLY'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'OCCASION_ACTION_NOT_ALLOWED')
+      OCCASION_ACTION_NOT_ALLOWED(r'OCCASION_ACTION_NOT_ALLOWED'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'OCCASION_QUOTE_EXPIRED')
+      OCCASION_QUOTE_EXPIRED(r'OCCASION_QUOTE_EXPIRED'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'QUOTE_NOT_ALLOWED')
+      QUOTE_NOT_ALLOWED(r'QUOTE_NOT_ALLOWED'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'OCCASION_PRODUCT_NOT_OFFERED')
+      OCCASION_PRODUCT_NOT_OFFERED(r'OCCASION_PRODUCT_NOT_OFFERED'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'COOK_OPTION_INVALID')
+      COOK_OPTION_INVALID(r'COOK_OPTION_INVALID'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'ADHA_SLOT_HAS_BOOKINGS')
+      ADHA_SLOT_HAS_BOOKINGS(r'ADHA_SLOT_HAS_BOOKINGS'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'ADHA_CAPACITY_BELOW_BOOKED')
+      ADHA_CAPACITY_BELOW_BOOKED(r'ADHA_CAPACITY_BELOW_BOOKED'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'ADHA_SEASON_EMPTIED')
+      ADHA_SEASON_EMPTIED(r'ADHA_SEASON_EMPTIED'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'ADHA_SEASON_NO_DAYS')
+      ADHA_SEASON_NO_DAYS(r'ADHA_SEASON_NO_DAYS'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'ADHA_SEASON_ENDED')
+      ADHA_SEASON_ENDED(r'ADHA_SEASON_ENDED'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'ADHA_CANCEL_WINDOW_CLOSED')
+      ADHA_CANCEL_WINDOW_CLOSED(r'ADHA_CANCEL_WINDOW_CLOSED'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'ADHA_CART_ISOLATED')
+      ADHA_CART_ISOLATED(r'ADHA_CART_ISOLATED'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'ADHA_SLOT_REQUIRED')
+      ADHA_SLOT_REQUIRED(r'ADHA_SLOT_REQUIRED'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'ADHA_CUT_NOT_ALLOWED')
+      ADHA_CUT_NOT_ALLOWED(r'ADHA_CUT_NOT_ALLOWED'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'ADHA_COOKING_NOT_ALLOWED')
+      ADHA_COOKING_NOT_ALLOWED(r'ADHA_COOKING_NOT_ALLOWED'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
       @JsonValue(r'unknown_default_open_api')
       unknownDefaultOpenApi(r'unknown_default_open_api');
 

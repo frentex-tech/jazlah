@@ -41,7 +41,7 @@ class ApiCartRepository implements CartRepository {
         notes: item.notes.isEmpty ? null : item.notes,
         quantity: item.quantity,
         replaceCart: replace ? true : null,
-        // shortcut: cookDishId/cookOptions map once the client is regenerated from #126.
+        cookDishId: item.cookDishId,
       ),
     ),
   );
@@ -84,6 +84,7 @@ class ApiCartRepository implements CartRepository {
                 exclusionItemIds: i.exclusionIds,
                 notes: i.notes.isEmpty ? null : i.notes,
                 quantity: i.quantity,
+                cookDishId: i.cookDishId,
               ),
           ],
         ),
@@ -140,12 +141,13 @@ Cart cartFrom(CartResponseDto d) {
             exclusionIds: [for (final e in l.exclusions) e.id],
             notes: l.notes ?? '',
             quantity: l.quantity,
+            cookDishId: l.cook?.id,
           ),
           name: text(l.name),
           image: l.imageUrl,
           sizeGrams: l.size.approxWeightGrams,
           cutName: l.cutting == null ? null : text(l.cutting!.name),
-          // shortcut: cookDishId/cookOptions map once the client is regenerated from #126.
+          cook: l.cook == null ? null : text(l.cook!.name),
           unitPrice: l.unitPriceHalalas,
           lineTotal: l.totalHalalas,
           // The price when added is only known from a price-changed issue; otherwise it is today's.

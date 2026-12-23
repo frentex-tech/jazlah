@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { hashRequestBody } from '@common/crypto/hash-request-body';
+import { CLOCK, type Clock } from '@common/time/clock.port';
 import { AppError } from '@common/errors/app-error';
 import { ErrorCode } from '@common/errors/error-code.enum';
 import { IdempotencyRunner } from '@infra/database/idempotency-runner';
@@ -7,9 +8,11 @@ import { TransactionRunner } from '@infra/database/transaction-runner';
 import {
   canCancelWithRefund,
   LockOrderUseCase,
+  ReadOrderAdhaTermsUseCase,
   TransitionOrderUseCase,
   type Order,
 } from '@modules/orders';
+import { assertAdhaCancelOpen } from '../domain/assert-adha-cancel-open';
 import type { CancelOrderRequest } from '../domain/cancel-order-request.type';
 import type { RefundView } from '../domain/refund-view.type';
 import { ListOrderRefundsUseCase } from './list-order-refunds.use-case';
@@ -17,7 +20,8 @@ import { RefundOrderByChoiceUseCase } from './refund-order-by-choice.use-case';
 
 /**
  * Cancels an order with its refund (CAN-API-1): a customer their own before preparing
- * (else CANCEL_NOT_ALLOWED; another's is NOT_FOUND), an admin until delivery (else
+ * (else CANCEL_NOT_ALLOWED; another's is NOT_FOUND; an Eid al-Adha order only until its
+ * `cancelUntil`, else ADHA_CANCEL_WINDOW_CLOSED), an admin until delivery (else
  * ORDER_TRANSITION_NOT_ALLOWED). In one transaction under the order's lock: the refund
  * (all that is refundable, or an admin's `amount`; REFUND_EXCEEDS_PAID above it), with
  * `card` as far as the card takes it and the rest to the wallet, then the move to
@@ -44,6 +48,9 @@ export class CancelOrderUseCase {
     >,
     @Inject(ListOrderRefundsUseCase)
     private readonly refunds: Pick<ListOrderRefundsUseCase, 'execute'>,
+    @Inject(ReadOrderAdhaTermsUseCase)
+    private readonly adhaTerms: Pick<ReadOrderAdhaTermsUseCase, 'execute'>,
+    @Inject(CLOCK) private readonly clock: Clock,
   ) {}
 
   async execute(
@@ -88,6 +95,11 @@ export class CancelOrderUseCase {
             details: { from: order.status, to: 'cancelled' },
           });
     }
+    if (actor.type === 'customer')
+      assertAdhaCancelOpen(
+        await this.adhaTerms.execute(order),
+        this.clock.now(),
+      );
     await this.refundByChoice.execute({
       orderId: order.id,
       amount: request.amount,

@@ -122,7 +122,7 @@ _responseData = rawData == null ? null : deserialize<OrderWithPaymentResponseDto
   }
 
   /// How I can pay
-  /// Lists available methods for the cart, or for an unpaid order when orderId is supplied. Mada and card require a configured provider. While the wallet is on: its balance, and for the cart &#x60;wallet&#x60; (unavailable with INSUFFICIENT_BALANCE below the total); off: a balance of 0 and no &#x60;wallet&#x60;. NOT_FOUND for an unknown order and ORDER_NOT_PAYABLE for a closed order.
+  /// Lists available methods for the cart, or for an unpaid order when orderId is supplied. Mada and card require a configured provider. Never &#x60;cod&#x60; for an Eid al-Adha cart (#131). While the wallet is on: its balance, and for the cart &#x60;wallet&#x60; (unavailable with INSUFFICIENT_BALANCE below the total); off: a balance of 0 and no &#x60;wallet&#x60;. NOT_FOUND for an unknown order and ORDER_NOT_PAYABLE for a closed order.
   ///
   /// Parameters:
   /// * [orderId] - An unpaid order of the customer (UUID), to pay again; left out: the cart.
@@ -204,7 +204,7 @@ _responseData = rawData == null ? null : deserialize<PaymentMethodListResponseDt
   }
 
   /// Place my order
-  /// Checks the cart and reserves the day. Cash on delivery follows the configured confirmation rule. Mada and card create a pending order and return a hosted payment action when available. Unpaid orders expire after 15 minutes, and a wallet part comes back when the online part fails or the order expires. &#x60;wallet&#x60; pays the whole total and confirms the order at once; &#x60;walletAmountHalalas&#x60; pays part beside another method. While the wallet is off, a wallet part is FEATURE_DISABLED (&#x60;details.feature&#x60; &#x60;wallet&#x60;) and &#x60;wallet&#x60; is PAYMENT_METHOD_NOT_AVAILABLE. Coupon discounts are included in the order total.
+  /// Checks the cart and reserves the day. Cash on delivery follows the configured confirmation rule. Mada and card create a pending order and return a hosted payment action when available. Unpaid orders expire after 15 minutes, and a wallet part comes back when the online part fails or the order expires. &#x60;wallet&#x60; pays the whole total and confirms the order at once; &#x60;walletAmountHalalas&#x60; pays part beside another method. While the wallet is off, a wallet part is FEATURE_DISABLED (&#x60;details.feature&#x60; &#x60;wallet&#x60;) and &#x60;wallet&#x60; is PAYMENT_METHOD_NOT_AVAILABLE. Coupon discounts are included in the order total. An Eid al-Adha cart (#131) reserves its carcasses (the Adha quantities) in the cart’s slot instead of the day, after the same checks as PATCH /v1/customer/cart/fulfilment (ADHA_SLOT_REQUIRED, ADHA_CUT_NOT_ALLOWED, ADHA_COOKING_NOT_ALLOWED, DAY_NOT_AVAILABLE, DAY_FULL with &#x60;details.slotId&#x60; and &#x60;details.remaining&#x60;, also when another order took the last carcass); &#x60;cod&#x60; is never allowed for it (PAYMENT_METHOD_NOT_AVAILABLE).
   ///
   /// Parameters:
   /// * [idempotencyKey] - Reuse this UUID with the same body to resume an attempt. A different body gives IDEMPOTENCY_KEY_REUSED. Missing or invalid UUID gives VALIDATION_FAILED.

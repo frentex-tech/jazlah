@@ -12,6 +12,7 @@ import 'package:dio/dio.dart';
 import 'package:jazla_api/src/model/error_response_dto.dart';
 import 'package:jazla_api/src/model/product_card_page_response_dto.dart';
 import 'package:jazla_api/src/model/public_category_list_response_dto.dart';
+import 'package:jazla_api/src/model/public_dish_list_response_dto.dart';
 import 'package:jazla_api/src/model/public_product_response_dto.dart';
 
 class PublicCatalogApi {
@@ -160,8 +161,77 @@ _responseData = rawData == null ? null : deserialize<PublicCategoryListResponseD
     );
   }
 
+  /// The cooked dishes on sale, by name
+  /// Customer app and web, the cooked dishes chips (مندي، مظبي، كبسة…); public, no sign-in needed. Every active dish an active kitchen cooks that at least one buyable &#x60;cooked&#x60; product is, by Arabic name; the whole list, not paged. List a chip’s products with GET /v1/public/products?dishId&#x3D;…. FEATURE_DISABLED (404) while &#x60;features.kitchens&#x60; is off: hide the chips.
+  ///
+  /// Parameters:
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [PublicDishListResponseDto] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<PublicDishListResponseDto>> publicListDishes({ 
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/v1/public/dishes';
+    final _options = Options(
+      method: r'GET',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    PublicDishListResponseDto? _responseData;
+
+    try {
+final rawData = _response.data;
+_responseData = rawData == null ? null : deserialize<PublicDishListResponseDto, PublicDishListResponseDto>(rawData, 'PublicDishListResponseDto', growable: true);
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<PublicDishListResponseDto>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
   /// Products, newest first, with filters
-  /// Customer app and web, product lists (home, a category, a store, search by price); public, no sign-in needed. Only products customers can buy: published, switched on (available), of an active (not suspended) vendor, in an active category. Newest first; keyset paging: send &#x60;nextCursor&#x60; back as &#x60;cursor&#x60; until it is null; no total count. Optional filters, combined: &#x60;categoryId&#x60;, &#x60;vendorId&#x60;, &#x60;meatTypeId&#x60;, and a range on the product’s lowest size price in halalas, VAT included (&#x60;minPriceHalalas&#x60;, &#x60;maxPriceHalalas&#x60;, both ends included; a range with min above max simply finds nothing), and &#x60;q&#x60;, a text of 2 to 100 characters the Arabic or English name must contain (Arabic diacritics, tatweel, alef forms, alef maqsura, teh marbuta and English case ignored). An unknown id finds nothing rather than an error.
+  /// Customer app and web, product lists (home, a category, a store, search by price); public, no sign-in needed. Only products customers can buy: published, switched on (available), of an active (not suspended) vendor, in an active category. Newest first; keyset paging: send &#x60;nextCursor&#x60; back as &#x60;cursor&#x60; until it is null; no total count. Optional filters, combined: &#x60;categoryId&#x60;, &#x60;vendorId&#x60;, &#x60;meatTypeId&#x60;, &#x60;orderType&#x60; and &#x60;dishId&#x60; (KIT-API-1: cooked dishes; never listed while &#x60;features.kitchens&#x60; is off), and a range on the product’s lowest size price in halalas, VAT included (&#x60;minPriceHalalas&#x60;, &#x60;maxPriceHalalas&#x60;, both ends included; a range with min above max simply finds nothing), and &#x60;q&#x60;, a text of 2 to 100 characters the Arabic or English name must contain (Arabic diacritics, tatweel, alef forms, alef maqsura, teh marbuta and English case ignored). An unknown id finds nothing rather than an error.
   ///
   /// Parameters:
   /// * [cursor] - The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it.
@@ -172,6 +242,8 @@ _responseData = rawData == null ? null : deserialize<PublicCategoryListResponseD
   /// * [meatTypeId] - Only products of this meat type (its id, a UUID). Left out: every meat type.
   /// * [minPriceHalalas] - Only products whose lowest size price is at least this, in halalas, VAT included (`50000` is 500.00 SAR); included.
   /// * [maxPriceHalalas] - Only products whose lowest size price is at most this, in halalas, VAT included (`150000` is 1,500.00 SAR); included.
+  /// * [orderType] - Only products of this order type (KIT-API-1): `cooked` lists the cooked dishes («أطباق مطبوخة»). While `features.kitchens` is off `cooked` products are never listed, so `cooked` finds nothing. Another value is VALIDATION_FAILED. Left out: every type.
+  /// * [dishId] - Only the `cooked` products of this dish (its id, from GET /v1/public/dishes; KIT-API-1); finds nothing while `features.kitchens` is off. Left out: every dish.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -190,6 +262,8 @@ _responseData = rawData == null ? null : deserialize<PublicCategoryListResponseD
     String? meatTypeId,
     num? minPriceHalalas,
     num? maxPriceHalalas,
+    String? orderType,
+    String? dishId,
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
     Map<String, dynamic>? extra,
@@ -219,6 +293,8 @@ _responseData = rawData == null ? null : deserialize<PublicCategoryListResponseD
       if (meatTypeId != null) r'meatTypeId': meatTypeId,
       if (minPriceHalalas != null) r'minPriceHalalas': minPriceHalalas,
       if (maxPriceHalalas != null) r'maxPriceHalalas': maxPriceHalalas,
+      if (orderType != null) r'orderType': orderType,
+      if (dishId != null) r'dishId': dishId,
     };
 
     final _response = await _dio.request<Object>(

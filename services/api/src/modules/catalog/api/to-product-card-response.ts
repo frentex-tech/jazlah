@@ -1,5 +1,6 @@
 import type { ProductCard } from '../application/product-card.type';
 import type { ProductCardResponseDto } from './dto/product-card-response.dto';
+import { toProductDishResponse } from './to-product-dish-response';
 
 export function toProductCardResponse(
   card: ProductCard,
@@ -19,5 +20,9 @@ export function toProductCardResponse(
     ratingAvg: card.rating?.avg ?? null,
     ratingCount: card.rating?.count ?? null,
     pointsToEarn: card.pointsToEarn,
+    ...toProductDishResponse(summary),
+    servesPeople: summary.dish?.servesPeople ?? null,
+    cookReadyDate: card.cookReadiness?.date ?? null,
+    readyInMinutes: card.cookReadiness?.readyInMinutes ?? null,
   };
 }

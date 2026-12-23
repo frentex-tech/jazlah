@@ -84,6 +84,7 @@ OrderSummaryResponseDto _$OrderSummaryResponseDtoFromJson(
           )
           .toList(),
     ),
+    hasCookingJob: $checkedConvert('hasCookingJob', (v) => v as bool?),
     createdAt: $checkedConvert('createdAt', (v) => DateTime.parse(v as String)),
   );
   return val;
@@ -106,6 +107,7 @@ Map<String, dynamic> _$OrderSummaryResponseDtoToJson(
   'imageUrl': ?instance.imageUrl,
   'itemCount': ?instance.itemCount,
   'itemNames': ?instance.itemNames?.map((e) => e.toJson()).toList(),
+  'hasCookingJob': ?instance.hasCookingJob,
   'createdAt': instance.createdAt.toIso8601String(),
 };
 

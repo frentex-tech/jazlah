@@ -1,5 +1,8 @@
 import { escapeLikePattern } from '@common/text/escape-like-pattern';
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
+import { FEATURE_FLAG_READER } from '@common/features/feature-flag-reader.constants';
+import type { FeatureFlagReader } from '@common/features/feature-flag-reader.interface';
+import { Money } from '@common/money/money';
 import type { Page } from '@common/pagination/page.type';
 import type { PageRequest } from '@common/pagination/page-request.type';
 import { toPage } from '@common/pagination/to-page';
@@ -8,7 +11,19 @@ import type { Prisma } from '@infra/database/generated/prisma/client';
 import { keysetAfter } from '@infra/database/keyset-after';
 import { KEYSET_ORDER } from '@infra/database/keyset-order.constants';
 import { mapPrismaError } from '@infra/database/map-prisma-error';
+import type { AdminCookOption } from '../domain/admin-cook-option.type';
+import type { CookOptionInput } from '../domain/cook-option-input.type';
 import type { NewProduct } from '../domain/new-product.type';
+import {
+  ADHA_BOOKING,
+  type AdhaBooking,
+} from '../domain/ports/adha-booking.port';
+import { offeredCooking } from '../domain/offered-cooking';
+import { offeredSummaryCooking } from '../domain/offered-summary-cooking';
+import {
+  COOKABLE_DISHES,
+  type CookableDishes,
+} from '../domain/ports/cookable-dishes.port';
 import type { ProductRepository } from '../domain/ports/product.repository.port';
 import type { ProductContent } from '../domain/product-content.type';
 import type { ProductDetails } from '../domain/product-details.type';
@@ -21,7 +36,9 @@ import type { ProductTransition } from '../domain/product-transition.type';
 import type { PublicProductFilter } from '../domain/public-product-filter.type';
 import type { SizeAvailabilityChange } from '../domain/size-availability-change.type';
 import { PRODUCT_DETAILS_INCLUDE } from './product-details-include.constants';
+import type { ProductDetailsRow } from './product-details-row.type';
 import { PRODUCT_SUMMARY_SELECT } from './product-summary-select.constants';
+import type { ProductSummaryRow } from './product-summary-row.type';
 import { toProductDetails, toProductSummary } from './product.mapper';
 
 /** A position far above any real one: sizes move there first when reordered. */
@@ -34,7 +51,16 @@ const REORDER_OFFSET = 1_000_000;
  */
 @Injectable()
 export class PrismaProductRepository implements ProductRepository {
-  constructor(private readonly db: DbContext) {}
+  constructor(
+    private readonly db: DbContext,
+    @Inject(FEATURE_FLAG_READER) private readonly flags: FeatureFlagReader,
+    @Optional()
+    @Inject(COOKABLE_DISHES)
+    private readonly cookableDishes: CookableDishes | null = null,
+    @Optional()
+    @Inject(ADHA_BOOKING)
+    private readonly adhaBooking: AdhaBooking | null = null,
+  ) {}
 
   async create(product: NewProduct): Promise<ProductDetails> {
     const { content } = product;
@@ -131,6 +157,10 @@ export class PrismaProductRepository implements ProductRepository {
         where: { id },
         data: this.productFields(content),
       });
+      // A cooked product is a dish itself: it offers no cook option (KIT-API-1).
+      if (content.orderType === 'cooked') {
+        await client.productCookOption.deleteMany({ where: { productId: id } });
+      }
       await client.productImage.deleteMany({ where: { productId: id } });
       await client.productImage.createMany({
         data: this.imageRows(content).map((row) => ({ ...row, productId: id })),
@@ -320,10 +350,25 @@ export class PrismaProductRepository implements ProductRepository {
         : await this.searchWords(filter.text);
     // A query of only diacritics, tatweel or one-letter words leaves no word: it names no
     // product, so the answer is an empty page, never every product (`LIKE '%%'`).
-    if (words?.length === 0) {
+    const kitchensOn = await this.flags.isEnabled('kitchens');
+    const adhaOpen = await this.isAdhaOpen();
+    // While kitchens are off no cooked product is public (KIT-API-1, contract §1); while
+    // Adha booking is closed no Adha product is (#131, adha contract §1).
+    if (
+      words?.length === 0 ||
+      (!kitchensOn &&
+        (filter.orderType === 'cooked' || filter.dishId !== undefined)) ||
+      (!adhaOpen && filter.orderType === 'adha')
+    ) {
       return { items: [], nextCursor: null };
     }
-    return this.summaries(
+    const hidden = [
+      ...(kitchensOn ? [] : (['cooked'] as const)),
+      ...(adhaOpen ? [] : (['adha'] as const)),
+    ];
+    const orderType =
+      filter.orderType ?? (hidden.length === 0 ? undefined : { notIn: hidden });
+    return this.publicSummaries(
       {
         ...this.publicWhere(),
         ...this.searchWhere(words),
@@ -334,22 +379,89 @@ export class PrismaProductRepository implements ProductRepository {
         ...(filter.meatTypeId === undefined
           ? {}
           : { meatTypeId: filter.meatTypeId }),
+        ...(orderType === undefined ? {} : { orderType }),
+        ...(filter.dishId === undefined ? {} : { dishId: filter.dishId }),
         ...price,
       },
       page,
+      kitchensOn,
+    );
+  }
+
+  /** As `summaries`, each card's cooking as the public may buy it (offeredSummaryCooking). */
+  private async publicSummaries(
+    where: Prisma.ProductWhereInput,
+    page: PageRequest,
+    kitchensOn: boolean,
+  ): Promise<Page<ProductSummary>> {
+    let rows: ProductSummaryRow[];
+    try {
+      rows = await this.db.client.product.findMany({
+        where: { ...where, ...keysetAfter(page.cursor) },
+        orderBy: [...KEYSET_ORDER],
+        take: page.limit + 1,
+        select: PRODUCT_SUMMARY_SELECT,
+      });
+    } catch (error) {
+      mapPrismaError(error);
+    }
+    const activeDishIds = [
+      ...new Set(
+        rows.flatMap((row) => [
+          ...(row.dish?.isActive === true ? [row.dish.id] : []),
+          ...row.cookOptions
+            .filter((option) => option.dish.isActive)
+            .map((option) => option.dishId),
+        ]),
+      ),
+    ];
+    // No kitchens binding, or no active dish: nothing is cookable.
+    const cookable =
+      kitchensOn && activeDishIds.length > 0 && this.cookableDishes !== null
+        ? await this.cookableDishes.cookableAmong(activeDishIds)
+        : new Set<string>();
+    return toPage(
+      rows.map((row) =>
+        offeredSummaryCooking(toProductSummary(row), kitchensOn, cookable),
+      ),
+      page.limit,
     );
   }
 
   async findPublic(id: string): Promise<ProductDetails | null> {
+    let row: ProductDetailsRow | null;
     try {
-      const row = await this.db.client.product.findFirst({
+      row = await this.db.client.product.findFirst({
         where: { id, ...this.visibleWhere() },
         include: PRODUCT_DETAILS_INCLUDE,
       });
-      return row === null ? null : toProductDetails(row);
     } catch (error) {
       mapPrismaError(error);
     }
+    if (
+      row === null ||
+      (row.orderType === 'adha' && !(await this.isAdhaOpen()))
+    ) {
+      return null;
+    }
+    const kitchensOn = await this.flags.isEnabled('kitchens');
+    const activeDishIds = [
+      ...(row.dish?.isActive === true ? [row.dish.id] : []),
+      ...row.cookOptions
+        .filter((option) => option.dish.isActive)
+        .map((option) => option.dishId),
+    ];
+    // No kitchens binding, or no active dish: nothing is cookable.
+    const cookable =
+      kitchensOn && activeDishIds.length > 0 && this.cookableDishes !== null
+        ? await this.cookableDishes.cookableAmong(activeDishIds)
+        : new Set<string>();
+    return offeredCooking(toProductDetails(row), kitchensOn, cookable);
+  }
+
+  /** Whether Adha products are public now (AdhaBooking); hidden while it is not bound. */
+  private async isAdhaOpen(): Promise<boolean> {
+    return (await this.adhaBooking?.isOpen()) ?? false;
   }
 
   /**
@@ -526,6 +638,8 @@ export class PrismaProductRepository implements ProductRepository {
       nameEn: content.name.en,
       descriptionAr: content.description.ar,
       descriptionEn: content.description.en,
+      orderType: content.orderType,
+      dishId: content.dishId,
     };
   }
 
@@ -567,6 +681,44 @@ export class PrismaProductRepository implements ProductRepository {
         select: PRODUCT_SUMMARY_SELECT,
       });
       return rows.map(toProductSummary);
+    } catch (error) {
+      mapPrismaError(error);
+    }
+  }
+
+  async findCookOptions(id: string): Promise<AdminCookOption[]> {
+    try {
+      const rows = await this.db.client.productCookOption.findMany({
+        where: { productId: id },
+        include: { dish: true },
+        orderBy: [{ dish: { nameAr: 'asc' } }, { dishId: 'asc' }],
+      });
+      return rows.map((row) => ({
+        dishId: row.dishId,
+        name: { ar: row.dish.nameAr, en: row.dish.nameEn },
+        servesPeople: row.dish.servesPeople,
+        extraPrice: Money.of(row.extraPriceHalalas),
+        isActive: row.dish.isActive,
+      }));
+    } catch (error) {
+      mapPrismaError(error);
+    }
+  }
+
+  async replaceCookOptions(
+    id: string,
+    options: readonly CookOptionInput[],
+  ): Promise<void> {
+    try {
+      const client = this.db.client;
+      await client.productCookOption.deleteMany({ where: { productId: id } });
+      await client.productCookOption.createMany({
+        data: options.map((option) => ({
+          productId: id,
+          dishId: option.dishId,
+          extraPriceHalalas: option.extraPrice.halalas,
+        })),
+      });
     } catch (error) {
       mapPrismaError(error);
     }
