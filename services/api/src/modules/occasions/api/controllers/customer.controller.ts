@@ -471,6 +471,7 @@ export class CustomerOccasionsController {
     ErrorCode.OCCASION_ACTION_NOT_ALLOWED,
     ErrorCode.PAYMENT_METHOD_NOT_AVAILABLE,
     ErrorCode.TRANSACTION_CONFLICT,
+    ErrorCode.SERVICE_UNAVAILABLE,
     ...CUSTOMER_AUTH_ERRORS,
   )
   async chooseOccasionCodBalance(
