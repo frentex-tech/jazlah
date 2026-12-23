@@ -445,3 +445,18 @@ test('an orders-only admin (no vendors permission) gets JAZLA’s order actions 
   await expect(page.getByRole('button', { name: 'حفظ توثيق الطزاجة' })).toHaveCount(0);
   expect(api.callsTo('get', '/v1/admin/vendors')).toHaveLength(0);
 });
+
+test('an occasion order with its balance unpaid: start-preparing answers OCCASION_BALANCE_UNPAID, said plainly, and the order is read again', async ({ page, context, api }) => {
+  await signInAs(context, ['vendor']);
+  api.on('get', '/v1/vendor/orders', 200, page1(summary({ status: 'confirmed', paymentMethod: 'mada' })));
+  api.on('get', '/v1/vendor/orders/{id}', 200, order({ orderType: 'occasion', status: 'confirmed', paymentMethod: 'mada', allowedTransitions: ['preparing'] }));
+  api.on('post', '/v1/vendor/orders/{id}/start-preparing', 409, error('OCCASION_BALANCE_UNPAID'));
+  await page.goto(`/vendor/orders/${ORDER_ID}`);
+  const actions = page.getByRole('group', { name: 'تحديث حالة الطلب' });
+  const reads = () => api.callsTo('get', `/v1/vendor/orders/${ORDER_ID}`).length;
+  const before = reads();
+  await actions.getByRole('button', { name: 'بدء التجهيز' }).click();
+  await toast(page, 'لا يبدأ التجهيز قبل سداد المتبقي من طلب المناسبة، أو اختيار الدفع عند الاستلام.');
+  await expect.poll(reads).toBeGreaterThan(before);
+  await expect(actions.getByRole('button', { name: 'بدء التجهيز' })).toBeVisible(); // still confirmed
+});

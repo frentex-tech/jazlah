@@ -1964,7 +1964,8 @@
       "conflict": "The order changed, the page was refreshed",
       "dayGone": "That day is no longer available, choose another",
       "failed": "The action failed, try again",
-      "refunded": "Refunded {amount} of order {number}"
+      "refunded": "Refunded {amount} of order {number}",
+      "balanceUnpaid": "Preparation can't start until the occasion's balance is paid or set to cash on delivery."
     },
     "notFound": {
       "title": "Order not found",

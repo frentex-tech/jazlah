@@ -104,7 +104,7 @@ export function OrdersBoard({ panel, live }: { panel: OrdersPanel; live: boolean
       if (code === PERMISSION_DENIED) return setData('denied');
       toast('error', code === NOT_IMPLEMENTED ? ts('soon.toast') : td(
         code === 'ORDER_TRANSITION_NOT_ALLOWED' || code === 'TRANSACTION_CONFLICT' ? 'toast.conflict' : code === 'ORDER_SHIPMENT_REQUIRED' ? 'toast.shipmentRequired' :
-          code === 'NOT_FOUND' ? 'toast.missing' : 'toast.failed',
+          code === 'OCCASION_BALANCE_UNPAID' ? 'toast.balanceUnpaid' : code === 'NOT_FOUND' ? 'toast.missing' : 'toast.failed',
       ));
     } finally {
       setBusy(null);

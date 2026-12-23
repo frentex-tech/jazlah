@@ -210,10 +210,10 @@ export function OrderDetail({ panel, id }: { panel: OrdersPanel; id: string }) {
       const conflict = code === ORDER_TRANSITION_NOT_ALLOWED || code === 'TRANSACTION_CONFLICT' || code === 'ORDER_NOT_RETURNED';
       toast('error', code === NOT_IMPLEMENTED ? ts('soon.toast') : t(
         conflict ? 'toast.conflict' : code === 'ORDER_SHIPMENT_REQUIRED' ? 'toast.shipmentRequired' :
-          code === 'SERVICE_UNAVAILABLE' ? 'toast.unavailable' : code === 'NOT_FOUND' ? 'toast.missing' : 'toast.failed',
+          code === 'OCCASION_BALANCE_UNPAID' ? 'toast.balanceUnpaid' : code === 'SERVICE_UNAVAILABLE' ? 'toast.unavailable' : code === 'NOT_FOUND' ? 'toast.missing' : 'toast.failed',
       ));
       // The moves changed (another user, the customer, an expiry): reload for the new allowedTransitions.
-      if (conflict || code === 'NOT_FOUND') void fetchOrder(true);
+      if (conflict || code === 'NOT_FOUND' || code === 'OCCASION_BALANCE_UNPAID') void fetchOrder(true);
     } finally {
       setBusy(null);
     }
