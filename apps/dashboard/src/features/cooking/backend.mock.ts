@@ -7,7 +7,7 @@ import { addDays, riyadhToday } from '@/lib/date';
 import { mockFlags } from '@/features/flags/backend.mock';
 import type { Bilingual, Ref } from '@/features/kitchens/contract.tmp';
 import type { CookingBackend } from './backend';
-import { type AdminCookingJob, type Candidate, type CookingSummary, KPI_GROUP } from './types';
+import type { AdminCookingJob, Candidate, CookingSummary, JobStatus, KpiKey } from './types';
 
 const id = (prefix: string, n: number) => `c00c1700-${prefix}-4000-8000-${String(n).padStart(12, '0')}`;
 const LEAD_MINUTES = 420;
@@ -43,6 +43,12 @@ const KITCHENS: MockKitchen[] = [
   { id: id('0003', 4), name: { ar: 'مطبخ الدرعية', en: 'Diriyah Kitchen' }, status: 'paused', dailyCapacity: 40, zones: ['north', 'center'], dishes: ['mandi', 'kabsa'], km: { north: 12.4, center: 14 }, otherLoadToday: 0 },
 ];
 const ref = (k: MockKitchen): Ref => ({ id: k.id, name: k.name });
+
+/** The KPI group of each status (§3.2); picked-up and cancelled jobs count in none. */
+const KPI_GROUP: Record<JobStatus, KpiKey | null> = {
+  unassigned: 'unassigned', assigned: 'meatPreparing', meat_preparing: 'meatPreparing',
+  meat_sent: 'atKitchen', received: 'atKitchen', cooking: 'atKitchen', ready: 'readyForPickup', picked_up: null, cancelled: null,
+};
 
 type State = { jobs: AdminCookingJob[] };
 const g = globalThis as { __cooking?: State };

@@ -56,7 +56,7 @@ export function KitchensList() {
   useEffect(() => void load(), [load]);
   const loadToday = useCallback(() => {
     setToday('loading');
-    panelFetch<CookingSummary>('admin', '/api/admin/kitchens/today').then(setToday, (e) => setToday(failedOf(e) === 'soon' ? 'soon' : 'failed'));
+    panelFetch<CookingSummary>('admin', '/api/admin/cooking-jobs/summary').then(setToday, (e) => setToday(failedOf(e) === 'soon' ? 'soon' : 'failed'));
   }, []);
   useEffect(loadToday, [loadToday]);
 

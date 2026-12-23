@@ -13,16 +13,15 @@ import { Tabs } from '@/components/ui/tabs';
 import { toast } from '@/components/ui/toast';
 import { useAlarm } from '@/features/orders/use-alarm';
 import { csvTime, downloadCsv } from '@/lib/csv';
-import { addDays, riyadhToday } from '@/lib/date';
+import { riyadhToday } from '@/lib/date';
 import { ApiError, failedState, panelFetch, PERMISSION_DENIED } from '@/lib/panel-fetch';
 import { FinishedJobs } from './finished-jobs';
 import { JobSheet, ltr, PrepCard, useJobLines, useWhen } from './job-sheet';
-import { BOARD_COLUMNS, byColumn, COUNT_KEY, PILL, rangeOf, type KitchenAction, type KitchenJob, type KitchenJobList } from './types';
+import { ACTION_KEY, BOARD_COLUMNS, byColumn, COUNT_KEY, PILL, rangeOf, type KitchenAction, type KitchenJob, type KitchenJobList } from './types';
 
 type Tab = 'current' | 'finished';
 type Board = KitchenJobList | 'loading' | 'error' | 'denied' | 'soon';
 const POLL_MS = 30_000;
-const DONE_KEY: Record<KitchenAction, 'start' | 'cooking' | 'ready' | 'requestCourier' | null> = { start: 'start', cooking: 'cooking', ready: 'ready', 'request-courier': 'requestCourier', received: null };
 
 /**
  * KIT-DSH-1: «لوحة المطبخ» (131:79506; states 131:79598 loading, 131:79653 empty, 131:79720 error; task details sheet
@@ -37,18 +36,25 @@ export function KitchenBoard() {
   const lines = useJobLines();
   const [tab, setTab] = useState<Tab>('current');
   const [disabled, setDisabled] = useState(false);
-  const today = riyadhToday();
-  const [start, setStart] = useState(today);
+  // Always today: the range is today and the next six days, so it already holds tomorrow (rolled forward past midnight).
+  const [start, setStart] = useState(riyadhToday);
   const range = rangeOf(start);
   const [data, setData] = useState<Board>('loading');
   const [selected, setSelected] = useState<KitchenJob | null>(null);
+  const shownJob = useRef<KitchenJob | null>(null); // the sheet's job for `load`, set with the state (no stale toast)
+  const pick = useCallback((j: KitchenJob | null) => {
+    shownJob.current = j;
+    setSelected(j);
+  }, []);
   const [busy, setBusy] = useState(false);
   const [printing, setPrinting] = useState<KitchenJob[] | null>(null);
-  const { ring, ack } = useAlarm((o) => ({ title: t('notification.title'), body: t('notification.body', { number: ltr(o.number) }) }));
+  const { ringing, ring, ack } = useAlarm((o) => ({ title: t('notification.title'), body: t('notification.body', { number: ltr(o.number) }) }));
 
   // shortcut: polling every 30 s instead of the kitchen:{id} socket room (§7 `kitchen.job.assigned`), upgrade when the
   // orders socket relay (features/orders/socket-relay.ts) gains a kitchen audience and an SSE route for it.
   const seen = useRef<Set<string> | null>(null);
+  const rung = useRef(ringing);
+  rung.current = ringing;
   const latest = useRef(0);
   const load = useCallback(
     async (silent = false) => {
@@ -60,6 +66,13 @@ export function KitchenBoard() {
         const fresh = list.items.filter((j) => j.boardColumn === 'new');
         if (seen.current) for (const j of fresh) if (!seen.current.has(j.id)) ring({ id: j.id, number: j.orderNumber });
         seen.current = new Set([...(seen.current ?? []), ...fresh.map((j) => j.id)]);
+        // A ringing job that left «جديد» (cancelled, reassigned, moved on) stops ringing.
+        for (const r of rung.current) if (!fresh.some((j) => j.id === r.id)) ack(r.id);
+        const open = shownJob.current;
+        if (open && !list.items.some((j) => j.id === open.id)) {
+          pick(null);
+          toast('warning', t('details.moved'));
+        }
         setData(list);
       } catch (e) {
         if (req !== latest.current) return;
@@ -67,22 +80,36 @@ export function KitchenBoard() {
         else if (!silent) setData(failedState(e));
       }
     },
-    [start, ring],
+    [start, ring, ack, pick, t],
   );
   useEffect(() => {
     seen.current = null; // a new range rings nothing on its first read
+    ack();
     void load();
-  }, [load]);
+  }, [load, ack]);
   useEffect(() => {
     if (tab !== 'current') return;
-    const id = setInterval(() => void load(true), POLL_MS);
-    return () => clearInterval(id);
-  }, [tab, load]);
+    // No polling while the browser tab is hidden; one read on coming back (a job assigned meanwhile still rings).
+    // Past Riyadh midnight the range starts on the new day instead (its first read rings nothing).
+    const poll = () => {
+      if (document.hidden) return;
+      const now = riyadhToday();
+      if (now !== start) setStart(now);
+      else void load(true);
+    };
+    const id = setInterval(poll, POLL_MS);
+    document.addEventListener('visibilitychange', poll);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener('visibilitychange', poll);
+    };
+  }, [tab, load, start]);
 
   const items = typeof data === 'object' ? data.items : [];
+  const off = useCallback(() => setDisabled(true), []); // stable: FinishedJobs' load depends on it
   const open = (j: KitchenJob) => {
     ack(j.id);
-    setSelected(j);
+    pick(j);
   };
   const current = selected && (items.find((j) => j.id === selected.id) ?? selected);
 
@@ -91,17 +118,21 @@ export function KitchenBoard() {
     setBusy(true);
     try {
       const answer = await panelFetch<KitchenJob>('kitchen', `/api/kitchen/jobs/${j.id}/${action}`, { method: 'POST' });
-      setSelected(answer);
+      pick(answer);
       setData((d) => (typeof d === 'object' ? { ...d, items: d.items.map((x) => (x.id === answer.id ? answer : x)) } : d));
-      const done = DONE_KEY[action];
+      const done = ACTION_KEY[action];
       if (done) toast('success', t(`details.done.${done}`));
     } catch (e) {
       const code = e instanceof ApiError ? e.code : '';
       if (code === 'FEATURE_DISABLED') setDisabled(true);
-      else if (code === 'COOKING_JOB_TRANSITION_NOT_ALLOWED' || code === 'NOT_FOUND') {
+      else if (code === 'COOKING_JOB_TRANSITION_NOT_ALLOWED') toast('warning', t('details.changed'));
+      else if (code === 'NOT_FOUND') {
+        pick(null);
         toast('warning', t('details.moved'));
-        if (code === 'NOT_FOUND') setSelected(null);
-      } else if (code === PERMISSION_DENIED) setData('denied');
+      } else if (code === PERMISSION_DENIED) {
+        pick(null);
+        setData('denied');
+      }
       else toast('error', t('details.failed'));
     } finally {
       setBusy(false);
@@ -114,6 +145,8 @@ export function KitchenBoard() {
     window.print();
     setPrinting(null);
   };
+  // «طباعة بطاقات التحضير»: the jobs still to cook or hand over, not those handed over.
+  const printable = items.filter((j) => j.boardColumn && j.boardColumn !== 'handed_over');
   const exportCsv = () =>
     downloadCsv(`jazla-kitchen-${range.from}.csv`, [
       [t('csv.order'), t('csv.dish'), t('csv.quantity'), t('csv.people'), t('csv.due'), t('csv.status'), t('csv.occasion'), t('csv.notes')],
@@ -142,7 +175,7 @@ export function KitchenBoard() {
           actions={
             tab === 'current' && data !== 'denied' && data !== 'soon' && (
               <>
-                <Button disabled={!ready} onClick={() => print(items)}>{t('print')}</Button>
+                <Button disabled={printable.length === 0} onClick={() => print(printable)}>{t('print')}</Button>
                 <Button variant="secondary" disabled={!ready} onClick={exportCsv}>{t('export')}</Button>
               </>
             )
@@ -150,12 +183,10 @@ export function KitchenBoard() {
         />
         <div className="flex flex-wrap items-center gap-s12">
           <Tabs label={t('tabsLabel')} value={tab} onChange={setTab} controls="kitchen-panel" idPrefix="kitchen-tab"
-            tabs={(['current', 'finished'] as const).map((key) => ({ key, label: t(`tabs.${key}`) }))} />
-          {tab === 'current' && start !== today && <Button variant="ghost" size="S" onClick={() => setStart(today)}>{t('backToToday')}</Button>}
-        </div>
+            tabs={(['current', 'finished'] as const).map((key) => ({ key, label: t(`tabs.${key}`) }))} />        </div>
         <div id="kitchen-panel" role="tabpanel" aria-labelledby={`kitchen-tab-${tab}`} className="flex w-full flex-col gap-s16">
           {tab === 'finished' ? (
-            <FinishedJobs onDisabled={() => setDisabled(true)} />
+            <FinishedJobs onDisabled={off} />
           ) : data === 'denied' ? (
             <StateCard kind="denied" title={ts('denied.title')} body={ts('denied.body')} action={<BackButton label={ts('denied.action')} panel="kitchen" />} />
           ) : data === 'soon' ? (
@@ -163,7 +194,7 @@ export function KitchenBoard() {
           ) : data === 'error' ? (
             <StateCard kind="error" title={ts('error.title')} body={ts('error.body')} action={<Button onClick={() => void load()}>{ts('error.action')}</Button>} />
           ) : data !== 'loading' && items.length === 0 ? (
-            <StateCard kind="orders" title={t('empty.title')} body={t('empty.body')} action={<Button onClick={() => setStart(addDays(start, 1))}>{t('empty.action')}</Button>} />
+            <StateCard kind="orders" title={t('empty.title')} body={t('empty.body')} />
           ) : (
             <div className="grid w-full grid-cols-1 gap-s16 sm:grid-cols-2 xl:grid-cols-4">
               {BOARD_COLUMNS.map((c) => (
@@ -196,7 +227,7 @@ export function KitchenBoard() {
           )}
         </div>
       </div>
-      <JobSheet job={current} busy={busy} onClose={() => setSelected(null)} onAct={(j, a) => void act(j, a)} onPrint={(j) => print([j])} />
+      <JobSheet job={current} busy={busy} onClose={() => pick(null)} onAct={(j, a) => void act(j, a)} onPrint={(j) => print([j])} />
       {printing &&
         createPortal(
           <div className="hidden print:absolute print:inset-x-0 print:top-0 print:block print:visible print:[&_*]:visible">

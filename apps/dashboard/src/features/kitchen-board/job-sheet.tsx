@@ -9,7 +9,8 @@ import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/ui/notice';
 import { StatusTimeline } from '@/components/ui/status-timeline';
 import { riyadhToday } from '@/lib/date';
-import { ACTION_OF, clock, dayWord, dishOf, meatOf, STATUS_PILL, stepsOf, weekday, type KitchenAction, type KitchenJob } from './types';
+import { riyadhClock } from '@/features/kitchens/time';
+import { ACTION_KEY, ACTION_OF, dayWord, dishOf, meatOf, STATUS_TONE, stepsOf, weekday, type KitchenAction, type KitchenJob } from './types';
 
 /** An LTR run inside Arabic text (order numbers keep their order). */
 export const ltr = (s: string) => `\u2066${s}\u2069`;
@@ -21,7 +22,7 @@ export function useWhen() {
   return useCallback(
     (iso: string, { long = true, bareToday = false } = {}) => {
       const w = dayWord(iso, riyadhToday());
-      const time = clock(iso, locale, long);
+      const time = riyadhClock(iso, locale, long);
       return w === 'today' && bareToday ? time : t('when', { day: w === 'other' ? weekday(iso, locale) : t(`day.${w}`), time });
     },
     [t, locale],
@@ -44,8 +45,6 @@ export function useJobLines() {
     [t, locale],
   );
 }
-
-const ACTION_KEY: Record<KitchenAction, 'start' | 'cooking' | 'ready' | 'requestCourier' | null> = { start: 'start', cooking: 'cooking', ready: 'ready', 'request-courier': 'requestCourier', received: null };
 
 /**
  * «تفاصيل المهمة» (410:39291): a side sheet over the board. The kitchen never sees the customer's name, phone or address
@@ -87,7 +86,7 @@ function SheetBody({ job: j, busy, onAct, onPrint }: { job: KitchenJob; busy: bo
           </Button>
         </Dialog.Close>
       </div>
-      <Badge type={STATUS_PILL[j.status]} size="M" className="self-start">{t(`status.${j.status}`)}</Badge>
+      <Badge type={STATUS_TONE[j.status]} size="M" className="self-start">{t(`status.${j.status}`)}</Badge>
       <dl className="flex flex-col gap-s12">
         <Row label={t('details.people')} value={t('details.peopleCount', { count: j.servings })} />
         <Row label={t('details.due')} value={when(j.dueAt)} />
@@ -109,7 +108,7 @@ function SheetBody({ job: j, busy, onAct, onPrint }: { job: KitchenJob; busy: bo
         <h3 className="text-label-m text-ink">{t('details.timeline')}</h3>
         <StatusTimeline
           label={t('details.timeline')}
-          steps={stepsOf(j).map((s) => ({ key: s.key, label: t(`details.steps.${s.key}`), time: s.at ? clock(s.at, l, false) : '—', state: s.at ? 'done' : 'todo' }))}
+          steps={stepsOf(j).map((s) => ({ key: s.key, label: t(`details.steps.${s.key}`), time: s.at ? riyadhClock(s.at, l, false) : '—', state: s.at ? 'done' : 'todo' }))}
         />
       </section>
       {!action && (j.status === 'assigned' || j.status === 'meat_preparing') && <Notice tone="info" icon={Hourglass} text={t('details.waitingMeat')} />}

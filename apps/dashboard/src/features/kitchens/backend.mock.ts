@@ -4,7 +4,6 @@
 import { mockCoverage } from '@/features/coverage/backend.mock';
 import { mockFlags } from '@/features/flags/backend.mock';
 import type { ApiResult } from '@/lib/auth/panel-session';
-import { addDays, riyadhToday } from '@/lib/date';
 import type { KitchensBackend } from './backend';
 import type { Bilingual, Dish, DishBody, Kitchen, KitchenBody, KitchenUser } from './contract.tmp';
 import { maskPhone } from './schema';
@@ -185,18 +184,5 @@ export const mockKitchens: KitchensBackend = {
     if (field) return { ok: false, code: 'DISH_NAME_TAKEN', status: 409, details: { field } };
     Object.assign(d, patch);
     return { ok: true, data: dishView(d) };
-  },
-  async cookingSummary(token) {
-    const no = await refused(token);
-    if (no) return no;
-    const today = riyadhToday();
-    return {
-      ok: true,
-      data: {
-        days: [14, 9, 6, 11, 4, 0, 2].map((count, i) => ({ date: addDays(today, i), count })), date: today,
-        kpis: { unassigned: 3, meatPreparing: 5, atKitchen: 4, readyForPickup: 2 },
-        noKitchen: { count: 3, assignBy: new Date(Date.now() + 3 * 3_600_000).toISOString() },
-      },
-    };
   },
 };

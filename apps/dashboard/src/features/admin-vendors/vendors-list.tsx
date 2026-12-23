@@ -14,6 +14,7 @@ import { StateCard } from '@/components/ui/state-card';
 import { Tabs } from '@/components/ui/tabs';
 import { RowLink } from '@/components/ui/row-link';
 import { useFeatures } from '@/features/flags/context';
+import { useCan } from '@/features/staff/me-context';
 import { Link, useRouter } from '@/i18n/navigation';
 import { dayOf } from '@/lib/date';
 import { PERMISSION_DENIED, ApiError, panelFetch } from '@/lib/panel-fetch';
@@ -36,7 +37,8 @@ type Row = { id: string; name: string; logoUrl: string | null; city: string | nu
 export function VendorsList() {
   const t = useTranslations('vendors');
   const tk = useTranslations('kitchens');
-  const kitchens = useFeatures().kitchens;
+  const kitchensArea = useCan('kitchens');
+  const kitchens = useFeatures().kitchens && kitchensArea; // the button only for admins who may open the kitchens
   const router = useRouter();
   const locale = useLocale();
   const [tab, setTab] = useState<Tab>(DEFAULT_TAB);

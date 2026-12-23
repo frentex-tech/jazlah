@@ -1,10 +1,13 @@
 // The kitchen board's pure helpers (KIT-DSH-1, contract §5.8). Plain TS with relative imports: the unit test runs
 // under plain node. The shapes come from the contract mirror only (swapped for the generated client later).
-import { BOARD_COLUMNS, type BoardColumn, type JobStatus, type KitchenAction, type KitchenJob, type KitchenJobList } from '../kitchens/contract.tmp.ts';
-import { addDays } from '../../lib/date.ts';
-import { riyadhClock } from '../kitchens/time.ts';
+import type { BoardColumn, JobStatus, KitchenAction, KitchenJob, KitchenJobList } from '../kitchens/contract.tmp.ts';
+import { addDays, riyadhToday } from '../../lib/date.ts';
 
-export { BOARD_COLUMNS };
+// The contract's enums at runtime (§3, §5.8). After the client is generated each gets `satisfies readonly Schemas['…'][]`
+// (JobStatus, BoardColumn, KitchenAction) in place of the contract mirror's types.
+export const JOB_STATUSES = ['unassigned', 'assigned', 'meat_preparing', 'meat_sent', 'received', 'cooking', 'ready', 'picked_up', 'cancelled'] as const satisfies readonly JobStatus[];
+export const BOARD_COLUMNS = ['new', 'cooking', 'ready', 'handed_over'] as const satisfies readonly BoardColumn[];
+export const KITCHEN_ACTIONS = ['received', 'cooking', 'start', 'ready', 'request-courier'] as const satisfies readonly KitchenAction[];
 export type { BoardColumn, JobStatus, KitchenAction, KitchenJob, KitchenJobList };
 export type { KitchenJobPage, KitchenMe } from '../kitchens/contract.tmp.ts';
 
@@ -12,26 +15,27 @@ export type { KitchenJobPage, KitchenMe } from '../kitchens/contract.tmp.ts';
 export const COUNT_KEY: Record<BoardColumn, keyof KitchenJobList['counts']> = { new: 'new', cooking: 'cooking', ready: 'ready', handed_over: 'handedOver' };
 /** The delivery pill per column, as in 131:79506 (handed over is info too). */
 export const PILL: Record<BoardColumn, 'info' | 'warning' | 'success'> = { new: 'info', cooking: 'warning', ready: 'success', handed_over: 'info' };
-/** The status pill of the details sheet. */
-export const STATUS_PILL: Record<JobStatus, 'info' | 'warning' | 'success' | 'neutral' | 'danger'> = {
-  unassigned: 'neutral', assigned: 'warning', meat_preparing: 'warning', meat_sent: 'warning', received: 'info',
-  cooking: 'warning', ready: 'success', picked_up: 'info', cancelled: 'danger',
+/**
+ * The badge tone of each §3.2 status, one map for the admin's «مهام الطبخ» rows and the kitchen's details sheet: the
+ * admin frame's tones (253:97310), so a status reads the same colour on both panels; danger only for «بانتظار الإسناد»
+ * (a job no kitchen holds), never for cancelled.
+ */
+export const STATUS_TONE: Record<JobStatus, 'info' | 'warning' | 'success' | 'neutral' | 'danger'> = {
+  unassigned: 'danger', assigned: 'warning', meat_preparing: 'warning', meat_sent: 'info', received: 'info', cooking: 'info',
+  ready: 'success', picked_up: 'neutral', cancelled: 'neutral',
 };
+
+/** The toast after each action and the sheet's main button label (`details.<key>`); `received` has neither. */
+export const ACTION_KEY: Record<KitchenAction, 'start' | 'cooking' | 'ready' | 'requestCourier' | null> = { start: 'start', cooking: 'cooking', ready: 'ready', 'request-courier': 'requestCourier', received: null };
 
 /** The board's range: today and the next six Riyadh days (the API's 7-day maximum), from `start`. */
 export const rangeOf = (start: string) => ({ from: start, to: addDays(start, 6) });
 
-/** The Riyadh calendar day of an instant. */
-export const riyadhDay = (iso: string) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh' }).format(new Date(iso));
-
 /** How a day reads next to a time: «اليوم», «غدًا», «أمس», else the weekday. */
 export function dayWord(iso: string, today: string): 'today' | 'tomorrow' | 'yesterday' | 'other' {
-  const day = riyadhDay(iso);
+  const day = riyadhToday(new Date(iso));
   return day === today ? 'today' : day === addDays(today, 1) ? 'tomorrow' : day === addDays(today, -1) ? 'yesterday' : 'other';
 }
-
-/** A Riyadh clock time: «12:30 ظهرًا» on the board (`long`), «9:52 ص» in the finished table. */
-export const clock = (iso: string, locale: string, long: boolean) => riyadhClock(iso, locale, long);
 
 /** The weekday of an instant in Riyadh. */
 export const weekday = (iso: string, locale: string) =>

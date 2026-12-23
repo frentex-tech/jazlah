@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { JOB_STATUSES } from '@/features/kitchens/contract.tmp';
+import { JOB_STATUSES } from '@/features/kitchen-board/types';
 import { COURIER_NAME } from './types';
 
 // The queries and bodies the cooking-jobs routes accept (§5.7; route files may export only their handlers).

@@ -1,6 +1,7 @@
 'use client';
 
 import type { ColumnDef } from '@tanstack/react-table';
+import { notFound } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BackButton } from '@/components/shell/back-button';
@@ -19,12 +20,16 @@ import { toast } from '@/components/ui/toast';
 import { fmt, utc } from '@/lib/calendar';
 import { csvTime, downloadCsv } from '@/lib/csv';
 import { addDays, riyadhToday } from '@/lib/date';
-import { ApiError, failedState, NOT_IMPLEMENTED, panelFetch } from '@/lib/panel-fetch';
+import { ApiError, NOT_IMPLEMENTED, panelFetch, PERMISSION_DENIED } from '@/lib/panel-fetch';
 import { toE164 } from '@/lib/phone';
 import { cn } from '@/lib/utils';
+import { STATUS_TONE } from '@/features/kitchen-board/types';
+import { failedOf } from '@/features/kitchens/client';
+import { riyadhClock } from '@/features/kitchens/time';
+import { Link } from '@/i18n/navigation';
 import {
-  type AdminCookingJob, type AdminCookingJobPage, type Candidate, type CandidateList, clockOf, COURIER_NAME, type CookingSummary, dueDay, itemSummary,
-  KPI_ORDER, meatSentErrors, rowActions, STATUS_BADGE,
+  type AdminCookingJob, type AdminCookingJobPage, type Candidate, type CandidateList, COURIER_NAME, type CookingSummary, dueDay, itemSummary,
+  KPI_ORDER, meatSentErrors, rowActions,
 } from './types';
 
 /** Today and the next three days, as the frame's day tabs. */
@@ -35,7 +40,9 @@ const KPI_TEXT = { danger: 'text-danger', warning: 'text-warning', info: 'text-i
 const dayLabel = (date: string, locale: string, withMonth = true) =>
   fmt(locale, { weekday: 'long', day: 'numeric', ...(withMonth && { month: 'long' }) }).format(utc(date)).replace('،', '');
 
-type Load<T> = T | 'loading' | 'error' | 'denied' | 'soon';
+type Load<T> = T | 'loading' | 'error' | 'denied' | 'soon' | 'off';
+/** A dialog's call refused for the whole page: the role lost the area, or the `kitchens` flag went off. */
+type Blocked = (b: 'denied' | 'off') => void;
 
 /**
  * KIT-DSH-1: «مهام الطبخ» (253:97310; states 253:97631 loading, 253:97704 empty, 253:97780 error, 253:97857 denied), on
@@ -44,10 +51,11 @@ type Load<T> = T | 'loading' | 'error' | 'denied' | 'soon';
  */
 export function CookingJobs() {
   const t = useTranslations('kitchens.cooking');
+  const tk = useTranslations('kitchens');
   const ts = useTranslations('state');
   const locale = useLocale();
   const lang = locale === 'en' ? 'en' : 'ar';
-  const today = riyadhToday();
+  const [today, setToday] = useState(riyadhToday);
   const [day, setDay] = useState(today);
   const [summary, setSummary] = useState<Load<CookingSummary>>('loading');
   const [paging, setPaging] = useState<{ key: string; cursors: (string | undefined)[] }>({ key: '', cursors: [undefined] });
@@ -67,7 +75,7 @@ export function CookingJobs() {
       const p = await panelFetch<AdminCookingJobPage>('admin', `/api/admin/cooking-jobs?${new URLSearchParams({ date: day, ...(cursor && { cursor }) })}`);
       if (req === latest.current) setData({ rows: p.items, next: p.nextCursor });
     } catch (e) {
-      if (req === latest.current) setData(failedState(e));
+      if (req === latest.current) setData(failedOf(e));
     }
   }, [day, cursor]);
   useEffect(() => void load(), [load]);
@@ -77,15 +85,34 @@ export function CookingJobs() {
     const req = ++latestSummary.current;
     panelFetch<CookingSummary>('admin', `/api/admin/cooking-jobs/summary?${new URLSearchParams({ date: day })}`).then(
       (s) => req === latestSummary.current && setSummary(s),
-      (e) => req === latestSummary.current && setSummary(failedState(e)),
+      (e) => req === latestSummary.current && setSummary(failedOf(e)),
     );
   }, [day]);
   useEffect(loadSummary, [loadSummary]);
   const reload = () => { void load(); loadSummary(); };
+  const block: Blocked = (b) => setData(b);
+
+  // Past Riyadh midnight: back on the page, «اليوم» moves to the new day (and the list with it when it showed today).
+  const days = useRef({ day, today });
+  days.current = { day, today };
+  useEffect(() => {
+    const check = () => {
+      const now = riyadhToday();
+      if (document.hidden || now === days.current.today) return;
+      if (days.current.day === days.current.today) setDay(now);
+      setToday(now);
+    };
+    window.addEventListener('focus', check);
+    document.addEventListener('visibilitychange', check);
+    return () => {
+      window.removeEventListener('focus', check);
+      document.removeEventListener('visibilitychange', check);
+    };
+  }, []);
 
   const ln = useCallback((n: { ar: string; en: string }) => n[lang], [lang]);
   const due = useCallback((iso: string) => {
-    const time = clockOf(iso, locale);
+    const time = riyadhClock(iso, locale);
     const d = dueDay(iso, today);
     return d === 'other' ? t('due.other', { day: dayLabel(riyadhToday(new Date(iso)), locale, false), time }) : t(`due.${d}`, { time });
   }, [locale, today, t]);
@@ -125,7 +152,7 @@ export function CookingJobs() {
         id: 'status',
         header: t('cols.status'),
         meta: { width: 170, skeleton: 90 },
-        cell: ({ row: { original: j } }) => <Badge type={STATUS_BADGE[j.status]}>{t(`statuses.${j.status}`)}</Badge>,
+        cell: ({ row: { original: j } }) => <Badge type={STATUS_TONE[j.status]}>{t(`statuses.${j.status}`)}</Badge>,
       },
       {
         id: 'actions',
@@ -160,7 +187,9 @@ export function CookingJobs() {
       if (p.items[0]) setPicking(p.items[0]);
       else loadSummary();
     } catch (e) {
-      toast('error', e instanceof ApiError && e.code === NOT_IMPLEMENTED ? ts('soon.toast') : ts('error.body'));
+      const f = failedOf(e);
+      if (f === 'denied' || f === 'off') block(f);
+      else toast('error', e instanceof ApiError && e.code === NOT_IMPLEMENTED ? ts('soon.toast') : ts('error.body'));
     } finally {
       setOpening(false);
     }
@@ -169,7 +198,7 @@ export function CookingJobs() {
   function exportCsv() {
     if (typeof data !== 'object') return;
     const cols = ['order', 'dish', 'people', 'kitchen', 'due', 'status'] as const;
-    downloadCsv(t('csvFile', { date: day }), [
+    downloadCsv(`jazla-cooking-jobs-${day}.csv`, [
       cols.map((c) => t(`cols.${c}`)),
       ...data.rows.map((j) => [
         j.orderNumber, j.items.map((i) => `${ln(i.dish.name)} × ${i.quantity}`).join(' + '), j.servings,
@@ -180,24 +209,29 @@ export function CookingJobs() {
 
   const shown = typeof summary === 'object' ? summary : null;
   const kpis = shown?.date === day ? shown.kpis : null;
-  const tabs = shown ? shown.days.slice(0, DAYS) : Array.from({ length: DAYS }, (_, i) => ({ date: addDays(today, i), count: null }));
+  const tabs = Array.from({ length: DAYS }, (_, i) => addDays(today, i)).map((date) => ({ date, count: shown ? (shown.days.find((d) => d.date === date)?.count ?? 0) : null }));
   const tabLabel = (d: string) => (d === today ? t('today', { day: dayLabel(d, locale) }) : d === addDays(today, 1) ? t('tomorrow') : dayLabel(d, locale, false));
   const blocked = data === 'denied' || summary === 'denied' ? 'denied' : data === 'soon' || summary === 'soon' ? 'soon' : null;
   const empty = typeof data === 'object' && data.rows.length === 0 && cursors.length === 1 && !data.next;
   const noKitchen = shown?.date === day ? shown.noKitchen : null;
 
+  if (data === 'off' || summary === 'off') notFound();
   return (
     <>
       <PageHeader
         breadcrumb={t('breadcrumb')}
         title={t('title')}
         actions={
-          !blocked && (
-            <>
-              <Button loading={opening} disabled={!kpis?.unassigned} onClick={() => void openFirst()}>{t('assign')}</Button>
-              <Button variant="secondary" disabled={typeof data !== 'object' || data.rows.length === 0} onClick={exportCsv}>{t('export')}</Button>
-            </>
-          )
+          <>
+            {/* The way back to the kitchens list (the shell has no «المطابخ» item, as in Figma). */}
+            <Link href="/admin/kitchens" className="text-label-m text-ember">{tk('title')}</Link>
+            {!blocked && (
+              <>
+                <Button loading={opening} disabled={!kpis?.unassigned} onClick={() => void openFirst()}>{t('assign')}</Button>
+                <Button variant="secondary" disabled={typeof data !== 'object' || data.rows.length === 0} onClick={exportCsv}>{t('export')}</Button>
+              </>
+            )}
+          </>
         }
       />
       {blocked === 'denied' ? (
@@ -206,9 +240,9 @@ export function CookingJobs() {
         <StateCard kind="soon" title={ts('soon.title')} body={ts('soon.body')} />
       ) : (
         <>
-          <div role="tablist" aria-label={t('daysLabel')} className="flex flex-wrap gap-s8">
+          <div role="group" aria-label={t('daysLabel')} className="flex flex-wrap gap-s8">
             {tabs.map(({ date: d, count }) => (
-              <button key={d} type="button" role="tab" aria-selected={d === day} onClick={() => setDay(d)}
+              <button key={d} type="button" aria-pressed={d === day} onClick={() => setDay(d)}
                 className={cn('flex h-10 items-center gap-s8 rounded-pill border px-s16 text-label-m', d === day ? 'border-brand bg-brand font-bold text-paper' : 'border-line bg-paper text-ink')}>
                 {tabLabel(d)}
                 {count !== null && <span className={cn('min-w-5 rounded-pill px-s4 text-caption', d === day ? 'bg-gold text-ink' : 'bg-sand text-ink-2')}>{count}</span>}
@@ -224,7 +258,7 @@ export function CookingJobs() {
             ))}
           </div>
           {noKitchen && noKitchen.count > 0 && (
-            <Notice role="status" text={t('noKitchen', { count: noKitchen.count, time: noKitchen.assignBy ? clockOf(noKitchen.assignBy, locale) : '' })} />
+            <Notice role="status" text={t('noKitchen', { count: noKitchen.count, time: noKitchen.assignBy ? riyadhClock(noKitchen.assignBy, locale) : '' })} />
           )}
           {data === 'error' ? (
             <StateCard kind="error" title={ts('error.title')} body={ts('error.body')} action={<Button onClick={reload}>{ts('error.action')}</Button>} />
@@ -246,8 +280,8 @@ export function CookingJobs() {
           )}
         </>
       )}
-      {picking && <AssignDialog job={picking} onClose={() => setPicking(null)} onChanged={reload} />}
-      {sending && <MeatSentDialog job={sending} onClose={() => setSending(null)} onChanged={reload} />}
+      {picking && <AssignDialog job={picking} onClose={() => setPicking(null)} onChanged={reload} onBlocked={block} />}
+      {sending && <MeatSentDialog job={sending} onClose={() => setSending(null)} onChanged={reload} onBlocked={block} />}
     </>
   );
 }
@@ -255,7 +289,7 @@ export function CookingJobs() {
 const ASSIGN_ERRORS = ['KITCHEN_FULL', 'KITCHEN_PAUSED', 'KITCHEN_ZONE_NOT_SERVED', 'KITCHEN_DISH_NOT_COOKED', 'COOKING_JOB_TRANSITION_NOT_ALLOWED'] as const;
 
 /** «إسناد لمطبخ» / «إعادة إسناد»: the job's candidates; unavailable kitchens show why and cannot be chosen. */
-function AssignDialog({ job, onClose, onChanged }: { job: AdminCookingJob; onClose: () => void; onChanged: () => void }) {
+function AssignDialog({ job, onClose, onChanged, onBlocked }: { job: AdminCookingJob; onClose: () => void; onChanged: () => void; onBlocked: Blocked }) {
   const t = useTranslations('kitchens.cooking.picker');
   const ts = useTranslations('state');
   const lang = useLocale() === 'en' ? 'en' : 'ar';
@@ -283,7 +317,10 @@ function AssignDialog({ job, onClose, onChanged }: { job: AdminCookingJob; onClo
     } catch (e) {
       const code = e instanceof ApiError ? e.code : '';
       if (code === NOT_IMPLEMENTED) toast('error', ts('soon.toast'));
-      else if ((ASSIGN_ERRORS as readonly string[]).includes(code)) {
+      else if (code === PERMISSION_DENIED || code === 'FEATURE_DISABLED') {
+        onClose();
+        onBlocked(code === PERMISSION_DENIED ? 'denied' : 'off');
+      } else if ((ASSIGN_ERRORS as readonly string[]).includes(code)) {
         setError(t(`errors.${code as (typeof ASSIGN_ERRORS)[number]}`));
         setChosen(null);
         loadCandidates();
@@ -338,7 +375,7 @@ function AssignDialog({ job, onClose, onChanged }: { job: AdminCookingJob; onClo
 }
 
 /** «تم إرسال اللحم»: Jazlah's driver taking the meat to the kitchen (D-3). */
-function MeatSentDialog({ job, onClose, onChanged }: { job: AdminCookingJob; onClose: () => void; onChanged: () => void }) {
+function MeatSentDialog({ job, onClose, onChanged, onBlocked }: { job: AdminCookingJob; onClose: () => void; onChanged: () => void; onBlocked: Blocked }) {
   const t = useTranslations('kitchens.cooking.meatSent');
   const ts = useTranslations('state');
   const lang = useLocale() === 'en' ? 'en' : 'ar';
@@ -362,6 +399,10 @@ function MeatSentDialog({ job, onClose, onChanged }: { job: AdminCookingJob; onC
       onChanged();
     } catch (e) {
       const code = e instanceof ApiError ? e.code : '';
+      if (code === PERMISSION_DENIED || code === 'FEATURE_DISABLED') {
+        onClose();
+        return onBlocked(code === PERMISSION_DENIED ? 'denied' : 'off');
+      }
       toast('error', code === NOT_IMPLEMENTED ? ts('soon.toast') : t(code === 'COOKING_JOB_TRANSITION_NOT_ALLOWED' ? 'transition' : 'failed'));
       if (code === 'COOKING_JOB_TRANSITION_NOT_ALLOWED') {
         onClose();

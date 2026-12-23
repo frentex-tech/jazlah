@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import type { KitchenJob } from '../kitchens/contract.tmp.ts';
-import { ACTION_OF, byColumn, clock, dayWord, dishOf, lateOf, meatOf, rangeOf, stepsOf } from './types.ts';
+import { riyadhClock } from '../kitchens/time.ts';
+import { ACTION_OF, byColumn, dayWord, dishOf, lateOf, meatOf, rangeOf, stepsOf } from './types.ts';
 
 const none = { assignedAt: null, meatPreparingAt: null, meatSentAt: null, meatReceivedAt: null, cookingAt: null, readyAt: null, pickedUpAt: null, deliveredAt: null, cancelledAt: null };
 const job = (over: Partial<KitchenJob>): KitchenJob => ({
@@ -15,10 +16,10 @@ assert.equal(dayWord('2026-12-24T09:30:00Z', '2026-12-24'), 'today');
 assert.equal(dayWord('2026-12-24T22:30:00Z', '2026-12-24'), 'tomorrow');
 assert.equal(dayWord('2026-12-23T09:30:00Z', '2026-12-24'), 'yesterday');
 assert.equal(dayWord('2026-12-27T09:30:00Z', '2026-12-24'), 'other');
-assert.equal(clock('2026-12-24T09:30:00Z', 'ar', true), '12:30 ظهرًا');
-assert.equal(clock('2026-12-24T06:40:00Z', 'ar', true), '9:40 صباحًا');
-assert.equal(clock('2026-12-24T06:52:00Z', 'ar', false), '9:52 ص');
-assert.equal(clock('2026-12-24T09:30:00Z', 'en', true), '12:30 PM');
+assert.equal(riyadhClock('2026-12-24T09:30:00Z', 'ar', true), '12:30 ظهرًا');
+assert.equal(riyadhClock('2026-12-24T06:40:00Z', 'ar', true), '9:40 صباحًا');
+assert.equal(riyadhClock('2026-12-24T06:52:00Z', 'ar', false), '9:52 ص');
+assert.equal(riyadhClock('2026-12-24T09:30:00Z', 'en', true), '12:30 PM');
 
 // Columns come from boardColumn only, sorted by dueAt; null (cancelled) is left off.
 const cols = byColumn([job({ id: 'b', dueAt: '2026-12-24T10:00:00Z' }), job({ id: 'a' }), job({ id: 'c', boardColumn: 'handed_over' }), job({ id: 'x', boardColumn: null, status: 'cancelled' })]);

@@ -4,7 +4,10 @@
 import { z } from 'zod';
 import { halalasOf, sarInput } from '../../lib/money.ts';
 import { nationalDigits, toE164, toLatin } from '../../lib/phone.ts';
-import { KITCHEN_STATUSES, type CookingSummary, type Dish, type DishBody, type Kitchen, type KitchenBody, type KitchenStatus } from './contract.tmp.ts';
+import type { CookingSummary, Dish, DishBody, Kitchen, KitchenBody, KitchenStatus } from './contract.tmp.ts';
+
+// After the client is generated: `satisfies readonly Schemas['KitchenStatus'][]`.
+export const KITCHEN_STATUSES = ['active', 'paused'] as const satisfies readonly KitchenStatus[];
 
 /** §2.1 bounds. */
 export const KITCHEN = { name: [2, 80], city: [2, 60], address: [5, 200], capacity: [1, 500] } as const;
@@ -59,7 +62,8 @@ export const byField = (errors: FieldErrors): FieldErrors => {
 const latin = (s: string) => toLatin(s).trim().replace('٫', '.');
 /** A typed whole number, or NaN (refused by the schema). Arabic digits accepted. */
 const intOf = (s: string) => (/^\d{1,9}$/.test(latin(s)) ? Number(latin(s)) : NaN);
-const decimalOf = (s: string) => (/^-?\d{1,3}(\.\d{1,8})?$/.test(latin(s)) ? Number(latin(s)) : NaN);
+/** A typed coordinate, or NaN; any number of decimals, rounded to 6 places (about 10 cm). */
+const decimalOf = (s: string) => (/^-?\d{1,3}(\.\d+)?$/.test(latin(s)) ? Math.round(Number(latin(s)) * 1e6) / 1e6 : NaN);
 
 /** What the kitchen form edits: numbers as typed, the phone as its national digits. */
 export type KitchenDraft = {

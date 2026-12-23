@@ -21,6 +21,8 @@ assert.deepEqual(errors(KitchenSchema, body), {});
 // Arabic digits; an empty phone is null; a half-typed one is refused.
 const d = { ...emptyKitchen(), nameAr: 'مطبخ', nameEn: 'Kitchen', city: 'جدة', address: 'حي الروضة', lat: '٢١٫٥', lng: '39.17', dailyCapacity: '١٢٠' };
 assert.deepEqual(kitchenBody(d).location, { lat: 21.5, lng: 39.17 });
+// A pasted map pin with long decimals is rounded to 6 places, not refused.
+assert.deepEqual(kitchenBody({ ...d, lat: '24.71365432198765', lng: '-46.6753' }).location, { lat: 24.713654, lng: -46.6753 });
 assert.equal(kitchenBody(d).dailyCapacity, 120);
 assert.equal(kitchenBody(d).phone, null);
 assert.deepEqual(errors(KitchenSchema, kitchenBody(d)), {});

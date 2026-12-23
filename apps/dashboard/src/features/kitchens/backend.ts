@@ -1,9 +1,9 @@
 // Kitchens, dishes and kitchen users for the admin (KIT-DSH-1, #128) behind one interface: the API (KIT-API-1/2,
-// docs/contracts/v11-part3/kitchens.md §5.1–§5.3, §5.7) or the in-memory mock with the same shapes (DASHBOARD_API_MOCK=1).
+// docs/contracts/v11-part3/kitchens.md §5.1–§5.3) or the in-memory mock with the same shapes (DASHBOARD_API_MOCK=1).
 // The generated schema has no kitchen paths yet, so every API method answers NOT_IMPLEMENTED: the pages show «قريبًا».
 import type { ApiResult } from '@/lib/auth/panel-session';
 import { mockBackends } from '@/lib/mock-backends';
-import type { CookingSummary, Dish, DishBody, DishPage, Kitchen, KitchenBody, KitchenPage, KitchenStatus, KitchenUser, KitchenUserList } from './contract.tmp';
+import type { Dish, DishBody, DishPage, Kitchen, KitchenBody, KitchenPage, KitchenStatus, KitchenUser, KitchenUserList } from './contract.tmp';
 
 export interface KitchensBackend {
   /** Sorted by name. */
@@ -23,8 +23,6 @@ export interface KitchensBackend {
   /** DISH_NAME_TAKEN (409, details.field ar|en). */
   createDish(token: string, lang: string, body: DishBody): Promise<ApiResult<Dish>>;
   updateDish(token: string, lang: string, id: string, patch: Partial<DishBody>): Promise<ApiResult<Dish>>;
-  /** Today's cooking jobs for the «مهام الطبخ اليوم» card (§5.7 summary, its defaults). */
-  cookingSummary(token: string, lang: string): Promise<ApiResult<CookingSummary>>;
 }
 
 // KIT-DSH-1: generated client after #126/#127 openapi; each method then calls `apiCall(api.<VERB>(path, …))` as charity does.
@@ -43,7 +41,6 @@ function apiBackend(): KitchensBackend {
     dish: notYet, // GET /v1/admin/dishes/{id}
     createDish: notYet, // POST /v1/admin/dishes
     updateDish: notYet, // PATCH /v1/admin/dishes/{id}
-    cookingSummary: notYet, // GET /v1/admin/cooking-jobs/summary
   };
 }
 

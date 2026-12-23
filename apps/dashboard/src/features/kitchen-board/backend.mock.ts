@@ -8,7 +8,6 @@ import type { BoardColumn, JobStatus, JobTimestamps, KitchenJob } from '@/featur
 import type { ApiResult } from '@/lib/auth/panel-session';
 import { addDays, riyadhToday } from '@/lib/date';
 import type { KitchenBoardBackend } from './backend';
-import { riyadhDay } from './types';
 
 const PAGE = 10;
 const MIN = 60_000;
@@ -118,7 +117,7 @@ export const mockKitchenBoard: KitchenBoardBackend = {
   async jobs(token, _l, { from, to }) {
     const no = await refused(token);
     if (no) return no;
-    const items = jobs().filter((j) => j.status !== 'cancelled' && riyadhDay(j.dueAt) >= from && riyadhDay(j.dueAt) <= to).sort((a, b) => a.dueAt.localeCompare(b.dueAt));
+    const items = jobs().filter((j) => j.status !== 'cancelled' && riyadhToday(new Date(j.dueAt)) >= from && riyadhToday(new Date(j.dueAt)) <= to).sort((a, b) => a.dueAt.localeCompare(b.dueAt));
     const n = (c: BoardColumn) => items.filter((j) => j.boardColumn === c).length;
     return { ok: true, data: structuredClone({ items, counts: { new: n('new'), cooking: n('cooking'), ready: n('ready'), handedOver: n('handed_over') } }) };
   },
@@ -127,7 +126,7 @@ export const mockKitchenBoard: KitchenBoardBackend = {
     if (no) return no;
     const since = addDays(riyadhToday(), -29);
     const end = (j: KitchenJob) => j.timestamps.pickedUpAt ?? j.timestamps.cancelledAt ?? '';
-    const rows = jobs().filter((j) => (j.status === 'picked_up' || j.status === 'cancelled') && riyadhDay(end(j)) >= since).sort((a, b) => end(b).localeCompare(end(a)));
+    const rows = jobs().filter((j) => (j.status === 'picked_up' || j.status === 'cancelled') && riyadhToday(new Date(end(j))) >= since).sort((a, b) => end(b).localeCompare(end(a)));
     const start = cursor ? Number(cursor) : 0;
     return { ok: true, data: structuredClone({ items: rows.slice(start, start + PAGE), nextCursor: start + PAGE < rows.length ? String(start + PAGE) : null }) };
   },

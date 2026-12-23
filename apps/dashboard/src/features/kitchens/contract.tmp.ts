@@ -1,7 +1,7 @@
 // TEMP (KIT-DSH-1 #128): the kitchens contract's shapes (docs/contracts/v11-part3/kitchens.md, #830), copied 1:1 from its
 // JSON examples because #126/#127 have no openapi.json yet. Delete this file before the PR is ready: every import moves
 // to the generated `Schemas['…']` once the client is generated from the API branch, and the typecheck shows any drift.
-// Type-only: the unit tests run under plain node.
+// Types only (no runtime values): the status/column/action arrays live in kitchens/schema.ts and kitchen-board/types.ts.
 
 export type Bilingual = { ar: string; en: string };
 export type Ref = { id: string; name: Bilingual };
@@ -12,8 +12,7 @@ export type DishPage = { items: Dish[]; nextCursor: string | null };
 export type DishBody = { name: Bilingual; servesPeople: number; costHalalas: number; isActive?: boolean };
 
 // §5.2
-export const KITCHEN_STATUSES = ['active', 'paused'] as const;
-export type KitchenStatus = (typeof KITCHEN_STATUSES)[number];
+export type KitchenStatus = 'active' | 'paused';
 export type Kitchen = {
   id: string; name: Bilingual; city: string; address: string; location: { lat: number; lng: number }; phone: string | null;
   zones: Ref[]; dishes: { id: string; name: Bilingual; servesPeople: number; isActive: boolean }[];
@@ -31,10 +30,8 @@ export type KitchenUser = { id: string; name: string; phone: string; isActive: b
 export type KitchenUserList = { items: KitchenUser[] };
 
 // §3, §5.7
-export const JOB_STATUSES = ['unassigned', 'assigned', 'meat_preparing', 'meat_sent', 'received', 'cooking', 'ready', 'picked_up', 'cancelled'] as const;
-export type JobStatus = (typeof JOB_STATUSES)[number];
-export const BOARD_COLUMNS = ['new', 'cooking', 'ready', 'handed_over'] as const;
-export type BoardColumn = (typeof BOARD_COLUMNS)[number];
+export type JobStatus = 'unassigned' | 'assigned' | 'meat_preparing' | 'meat_sent' | 'received' | 'cooking' | 'ready' | 'picked_up' | 'cancelled';
+export type BoardColumn = 'new' | 'cooking' | 'ready' | 'handed_over';
 export type JobItem = { dish: Ref; quantity: number; servings: number; notes: string | null };
 export type JobTimestamps = {
   assignedAt: string | null; meatPreparingAt: string | null; meatSentAt: string | null; meatReceivedAt: string | null;
@@ -68,11 +65,5 @@ export type KitchenJob = {
 };
 export type KitchenJobList = { items: KitchenJob[]; counts: { new: number; cooking: number; ready: number; handedOver: number } };
 export type KitchenJobPage = { items: KitchenJob[]; nextCursor: string | null };
-export const KITCHEN_ACTIONS = ['received', 'cooking', 'start', 'ready', 'request-courier'] as const;
-export type KitchenAction = (typeof KITCHEN_ACTIONS)[number];
+export type KitchenAction = 'received' | 'cooking' | 'start' | 'ready' | 'request-courier';
 
-// §8: the new codes the screens branch on.
-export const KITCHEN_CODES = [
-  'COOKING_JOB_TRANSITION_NOT_ALLOWED', 'KITCHEN_FULL', 'KITCHEN_PAUSED', 'KITCHEN_ZONE_NOT_SERVED', 'KITCHEN_DISH_NOT_COOKED',
-  'KITCHEN_NAME_TAKEN', 'DISH_NAME_TAKEN', 'KITCHEN_ACCESS_ALREADY_HELD', 'STAFF_ALREADY_EXISTS', 'FEATURE_DISABLED',
-] as const;

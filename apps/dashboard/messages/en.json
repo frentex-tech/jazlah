@@ -3845,7 +3845,7 @@
     "today": {
       "title": "Today's cooking jobs",
       "tasks": "{count, plural, =0 {No jobs} one {# job} other {# jobs}}",
-      "unassigned": "{count} waiting for a kitchen",
+      "unassigned": "{count, plural, =0 {No jobs waiting for a kitchen} one {# job waiting for a kitchen} other {# jobs waiting for a kitchen}}",
       "open": "View jobs"
     },
     "cols": {
@@ -4003,7 +4003,7 @@
         "atKitchen": "At the kitchen",
         "readyForPickup": "Ready for pickup"
       },
-      "noKitchen": "{count, plural, one {# job has no kitchen available in its zone today. Assign it manually before {time}.} other {# jobs have no kitchen available in their zone today. Assign them manually before {time}.}}",
+      "noKitchen": "{count, plural, one {# job has no kitchen available in its zone. Assign it manually before {time}.} other {# jobs have no kitchen available in their zone. Assign them manually before {time}.}}",
       "cols": {
         "order": "Order no.",
         "dish": "Dish",
@@ -4042,7 +4042,6 @@
         "title": "No cooking jobs on this day",
         "body": "Cooking jobs show here as soon as their orders are confirmed."
       },
-      "csvFile": "cooking-jobs-{date}.csv",
       "picker": {
         "title": "Assign order {number} to a kitchen",
         "reassignTitle": "Reassign order {number}",
@@ -4157,7 +4156,6 @@
       "yesterday": "Yesterday"
     },
     "when": "{day} {time}",
-    "backToToday": "Back to today",
     "status": {
       "unassigned": "Awaiting a kitchen",
       "assigned": "Assigned",
@@ -4171,14 +4169,12 @@
     },
     "empty": {
       "title": "No cooking orders today",
-      "body": "Cooking orders arrive here as soon as they're confirmed.",
-      "action": "View tomorrow's schedule"
+      "body": "No cooking jobs in the next 7 days"
     },
     "disabled": {
       "title": "The cooking service is not enabled yet",
       "body": "Cooking orders will show here once the service is switched on."
     },
-    "privacy": "Customer details are never shown to the kitchen.",
     "details": {
       "close": "Close",
       "people": "People",
@@ -4214,7 +4210,8 @@
         "ready": "The job is ready and a courier was requested",
         "requestCourier": "A courier was requested again"
       },
-      "moved": "The job changed. The board is up to date.",
+      "changed": "The job changed. The board is up to date.",
+      "moved": "This job is no longer on your board",
       "failed": "The action failed. Try again."
     },
     "finished": {
