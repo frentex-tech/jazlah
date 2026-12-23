@@ -11,14 +11,7 @@ PublicBannerResponseDto _$PublicBannerResponseDtoFromJson(
 ) => $checkedCreate('PublicBannerResponseDto', json, ($checkedConvert) {
   $checkKeys(
     json,
-    requiredKeys: const [
-      'id',
-      'imageArUrl',
-      'imageEnUrl',
-      'phoneImageArUrl',
-      'phoneImageEnUrl',
-      'link',
-    ],
+    requiredKeys: const ['id', 'imageArUrl', 'imageEnUrl', 'link'],
   );
   final val = PublicBannerResponseDto(
     id: $checkedConvert('id', (v) => v as String),
@@ -42,7 +35,7 @@ Map<String, dynamic> _$PublicBannerResponseDtoToJson(
   'id': instance.id,
   'imageArUrl': instance.imageArUrl,
   'imageEnUrl': instance.imageEnUrl,
-  'phoneImageArUrl': instance.phoneImageArUrl,
-  'phoneImageEnUrl': instance.phoneImageEnUrl,
+  'phoneImageArUrl': ?instance.phoneImageArUrl,
+  'phoneImageEnUrl': ?instance.phoneImageEnUrl,
   'link': instance.link?.toJson(),
 };

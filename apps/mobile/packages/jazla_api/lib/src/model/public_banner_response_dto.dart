@@ -25,9 +25,9 @@ class PublicBannerResponseDto {
 
     required  this.imageEnUrl,
 
-    required  this.phoneImageArUrl,
+     this.phoneImageArUrl,
 
-    required  this.phoneImageEnUrl,
+     this.phoneImageEnUrl,
 
     required  this.link,
   });
@@ -75,8 +75,8 @@ class PublicBannerResponseDto {
   @JsonKey(
     
     name: r'phoneImageArUrl',
-    required: true,
-    includeIfNull: true,
+    required: false,
+    includeIfNull: false,
   )
 
 
@@ -88,8 +88,8 @@ class PublicBannerResponseDto {
   @JsonKey(
     
     name: r'phoneImageEnUrl',
-    required: true,
-    includeIfNull: true,
+    required: false,
+    includeIfNull: false,
   )
 
 
