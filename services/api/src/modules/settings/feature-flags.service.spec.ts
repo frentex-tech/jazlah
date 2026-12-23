@@ -49,6 +49,9 @@ describe('FeatureFlagsService', () => {
       ratings: false,
       finance: false,
       content: false,
+      occasions: false,
+      kitchens: false,
+      adha: false,
     });
   });
 

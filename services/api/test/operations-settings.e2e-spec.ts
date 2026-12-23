@@ -145,6 +145,9 @@ describe('Operations settings (e2e)', () => {
         ratings: false,
         finance: false,
         content: false,
+        occasions: false,
+        kitchens: false,
+        adha: false,
       },
       support: { whatsapp: null, phone: null },
     });
@@ -507,6 +510,24 @@ describe('Operations settings (e2e)', () => {
       after: { wallet: 'true' },
     });
     expect(audit?.ip).not.toBeNull();
+  });
+
+  it('turns the Part 3 flags (occasions, kitchens, adha) on and the apps see them', async () => {
+    const res = await http()
+      .patch('/v1/admin/settings/features')
+      .set(...token(admin))
+      .send({ occasions: true, kitchens: true, adha: true })
+      .expect(200);
+    const after = await http()
+      .get('/v1/admin/settings/features')
+      .set(...token(admin))
+      .expect(200);
+    const client = await http().get('/v1/public/settings/client').expect(200);
+
+    const on = { occasions: true, kitchens: true, adha: true, wallet: false };
+    expect(res.body).toEqual(after.body);
+    expect(res.body).toMatchObject(on);
+    expect(client.body).toMatchObject({ features: on });
   });
 
   it('refuses a flag that is not a boolean, an unknown flag, and non-admins', async () => {

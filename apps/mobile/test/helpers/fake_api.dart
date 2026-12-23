@@ -240,6 +240,9 @@ Map<String, Object?> clientSettingsJson({bool paused = false}) => {
     'ratings': false,
     'finance': false,
     'content': false,
+    'occasions': false,
+    'kitchens': false,
+    'adha': false,
   },
   'support': {'whatsapp': null, 'phone': null},
 };

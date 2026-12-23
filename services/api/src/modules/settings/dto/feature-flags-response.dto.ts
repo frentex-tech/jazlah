@@ -71,4 +71,25 @@ export class FeatureFlagsResponseDto {
       'Home banners, pop-ups and the static pages (terms, privacy, FAQ, about) managed from the dashboard (CMS-API-1).',
   })
   content!: boolean;
+
+  @ApiProperty({
+    example: false,
+    description:
+      'Occasion requests (weddings, aqiqah and gatherings): quote, deposit and balance (OCC-API-1, OCC-API-2).',
+  })
+  occasions!: boolean;
+
+  @ApiProperty({
+    example: false,
+    description:
+      'Cooked orders: partner kitchens, dishes and cooking jobs (KIT-API-1, KIT-API-2).',
+  })
+  kitchens!: boolean;
+
+  @ApiProperty({
+    example: false,
+    description:
+      'The Eid al-Adha season: sacrifice orders on the Adha days (ADH-API-1).',
+  })
+  adha!: boolean;
 }

@@ -7851,6 +7851,21 @@ export interface components {
              * @example false
              */
             content: boolean;
+            /**
+             * @description Occasion requests (weddings, aqiqah and gatherings): quote, deposit and balance (OCC-API-1, OCC-API-2).
+             * @example false
+             */
+            occasions: boolean;
+            /**
+             * @description Cooked orders: partner kitchens, dishes and cooking jobs (KIT-API-1, KIT-API-2).
+             * @example false
+             */
+            kitchens: boolean;
+            /**
+             * @description The Eid al-Adha season: sacrifice orders on the Adha days (ADH-API-1).
+             * @example false
+             */
+            adha: boolean;
         };
         UpdateFeatureFlagsDto: {
             /**
@@ -7908,6 +7923,21 @@ export interface components {
              * @example true
              */
             content?: boolean;
+            /**
+             * @description Occasion requests (weddings, aqiqah and gatherings): quote, deposit and balance (OCC-API-1, OCC-API-2).
+             * @example true
+             */
+            occasions?: boolean;
+            /**
+             * @description Cooked orders: partner kitchens, dishes and cooking jobs (KIT-API-1, KIT-API-2).
+             * @example true
+             */
+            kitchens?: boolean;
+            /**
+             * @description The Eid al-Adha season: sacrifice orders on the Adha days (ADH-API-1).
+             * @example true
+             */
+            adha?: boolean;
         };
         ClientSettingsResponseDto: {
             /** @description The delivery window, Riyadh time. */
