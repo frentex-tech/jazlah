@@ -21,7 +21,7 @@
       "customers": "Customers",
       "complaints": "Complaints",
       "delivery": "Delivery",
-      "cooking": "Cooking tasks",
+      "cooking": "Cooking jobs",
       "finance": "Finance",
       "stories": "Stories",
       "ratings": "Ratings",
@@ -65,12 +65,6 @@
     "vendor": {
       "breadcrumb": "Orders / Live board",
       "title": "Live orders"
-    },
-    "kitchen": {
-      "breadcrumb": "Kitchen / Current orders",
-      "title": "Kitchen board · Today",
-      "export": "Export",
-      "print": "Print prep cards"
     }
   },
   "select": {
@@ -3885,6 +3879,417 @@
     "rescheduleFor": "Reschedule shipment {ref}",
     "rescheduleTitle": "Reschedule order {number}",
     "rescheduleFailed": "Couldn't save the new day. Try again."
+  },
+  "kitchens": {
+    "breadcrumb": "Kitchens / All kitchens",
+    "title": "Kitchens",
+    "new": "Add kitchen",
+    "export": "Export",
+    "today": {
+      "title": "Today's cooking jobs",
+      "tasks": "{count, plural, =0 {No jobs} one {# job} other {# jobs}}",
+      "unassigned": "{count, plural, =0 {No jobs waiting for a kitchen} one {# job waiting for a kitchen} other {# jobs waiting for a kitchen}}",
+      "open": "View jobs"
+    },
+    "cols": {
+      "kitchen": "Kitchen",
+      "city": "City",
+      "capacity": "Daily capacity",
+      "load": "Today's load",
+      "supervisor": "Supervisor",
+      "status": "Status"
+    },
+    "dishes": "{count, plural, one {# dish} other {# dishes}}",
+    "statuses": {
+      "active": "Active",
+      "full": "Full today",
+      "paused": "Paused"
+    },
+    "empty": {
+      "title": "No kitchens yet",
+      "body": "Add a kitchen so it can take cooking orders.",
+      "action": "Add kitchen"
+    },
+    "form": {
+      "breadcrumb": "Kitchens / Kitchen",
+      "newTitle": "New kitchen",
+      "editTitle": "Edit kitchen",
+      "details": {
+        "title": "Kitchen details",
+        "body": "The name the team sees, and where the kitchen is."
+      },
+      "nameAr": "Kitchen name (Arabic)",
+      "nameEn": "Kitchen name (English)",
+      "city": "City",
+      "address": "Address",
+      "zones": {
+        "title": "Zones served",
+        "body": "Cooking orders in these zones go to this kitchen."
+      },
+      "capacity": {
+        "title": "Daily capacity",
+        "body": "The most dishes the kitchen prepares in a day."
+      },
+      "dailyDishes": "Dishes per day",
+      "users": {
+        "title": "Kitchen users",
+        "body": "Who signs in to the kitchen board and takes its jobs.",
+        "add": "Add user",
+        "addTitle": "Add a kitchen user",
+        "addBody": "They sign in to the kitchen board with a code sent to their mobile.",
+        "name": "Name",
+        "phone": "Mobile number",
+        "cols": {
+          "name": "Name",
+          "phone": "Mobile",
+          "status": "Status",
+          "lastSignIn": "Last sign-in",
+          "invitedAt": "Added on",
+          "actions": "Action"
+        },
+        "active": "Active",
+        "inactive": "Deactivated",
+        "never": "Not signed in yet",
+        "today": "Today {time}",
+        "deactivate": "Deactivate",
+        "activate": "Activate",
+        "deactivateTitle": "Deactivate {name}?",
+        "deactivateBody": "They are signed out of the kitchen board now and can't sign in until you activate them again.",
+        "activateTitle": "Activate {name}?",
+        "activateBody": "They can sign in to the kitchen board with a code sent to their mobile.",
+        "added": "{name} added.",
+        "deactivated": "{name} deactivated and signed out.",
+        "activated": "{name} activated.",
+        "empty": {
+          "title": "No users yet",
+          "body": "Add who signs in to this kitchen's board."
+        },
+        "errors": {
+          "name": "The name takes 2 to 80 characters.",
+          "phone": "Enter a valid Saudi mobile number starting with 5.",
+          "heldElsewhere": "This number is active in another kitchen. Deactivate it there first.",
+          "alreadyHere": "This number is already in this kitchen."
+        },
+        "failed": "Couldn't do that. Try again.",
+        "loadFailed": "Couldn't load the users."
+      },
+      "dishesSection": {
+        "title": "Dishes",
+        "body": "The dishes this kitchen prepares."
+      },
+      "status": {
+        "title": "Status",
+        "body": "A paused kitchen gets no new jobs."
+      },
+      "isActive": "Kitchen is active",
+      "create": "Add kitchen",
+      "save": "Save changes",
+      "cancel": "Cancel",
+      "summary": {
+        "title": "Today",
+        "body": "The kitchen's load today and who supervises it.",
+        "load": "Today's load",
+        "supervisor": "Supervisor",
+        "users": "Users"
+      },
+      "location": {
+        "title": "Pickup point",
+        "body": "The courier pickup point, inside Saudi Arabia, and the kitchen's mobile."
+      },
+      "lat": "Latitude",
+      "lng": "Longitude",
+      "latHint": "For example 24.7136",
+      "lngHint": "For example 46.6753",
+      "phone": "Kitchen mobile",
+      "phoneHint": "Optional; shown on the pickup point.",
+      "selected": "Selected: {count}",
+      "zonesNone": "No coverage zones yet.",
+      "zonesFailed": "Couldn't load the zones.",
+      "dishesNone": "No active dishes yet.",
+      "dishesFailed": "Couldn't load the dishes.",
+      "usersAfterSave": "Save the kitchen first, then add its users.",
+      "loading": "Loading the kitchen",
+      "missing": {
+        "title": "Kitchen not found",
+        "body": "Its link may have changed.",
+        "action": "Back to kitchens"
+      },
+      "errors": {
+        "name": "The name takes {min} to {max} characters.",
+        "nameTaken": "Another kitchen already uses this name.",
+        "city": "The city takes {min} to {max} characters.",
+        "address": "The address takes {min} to {max} characters.",
+        "location": "Enter a valid latitude and longitude inside Saudi Arabia.",
+        "phone": "Enter a valid Saudi mobile number starting with 5.",
+        "capacity": "Capacity between {min} and {max} dishes a day.",
+        "zoneNotFound": "A selected zone no longer exists. Reload the page.",
+        "dishNotFound": "A selected dish no longer exists. Reload the page.",
+        "invalid": "Invalid value."
+      },
+      "invalid": "Check the highlighted fields.",
+      "failed": "Couldn't save. Try again.",
+      "created": "{name} added.",
+      "saved": "{name} saved."
+    },
+    "cooking": {
+      "breadcrumb": "Kitchens / Cooking jobs",
+      "title": "Cooking jobs",
+      "assign": "Assign manually",
+      "export": "Export",
+      "daysLabel": "Job days",
+      "today": "Today · {day}",
+      "tomorrow": "Tomorrow",
+      "kpi": {
+        "label": "Selected day's jobs summary",
+        "unassigned": "Waiting for a kitchen",
+        "meatPreparing": "Meat being prepared",
+        "atKitchen": "At the kitchen",
+        "readyForPickup": "Ready for pickup"
+      },
+      "noKitchen": "{count, plural, one {# job has no kitchen available in its zone. Assign it manually before {time}.} other {# jobs have no kitchen available in their zone. Assign them manually before {time}.}}",
+      "cols": {
+        "order": "Order no.",
+        "dish": "Dish",
+        "people": "People",
+        "kitchen": "Kitchen",
+        "due": "Delivery time",
+        "status": "Status",
+        "actions": "Action"
+      },
+      "people": "{count, plural, one {# person} other {# people}}",
+      "unassignedKitchen": "Unassigned",
+      "more": "+{count}",
+      "due": {
+        "today": "Today {time}",
+        "tomorrow": "Tomorrow {time}",
+        "other": "{day} {time}"
+      },
+      "statuses": {
+        "unassigned": "Awaiting a kitchen",
+        "assigned": "Assigned",
+        "meat_preparing": "Meat being prepared",
+        "meat_sent": "Meat on its way",
+        "received": "Meat received",
+        "cooking": "Cooking",
+        "ready": "Ready for pickup",
+        "picked_up": "Picked up",
+        "cancelled": "Cancelled"
+      },
+      "actions": {
+        "assign": "Assign to kitchen",
+        "meatSent": "Meat sent",
+        "reassign": "Reassign",
+        "view": "View order"
+      },
+      "empty": {
+        "title": "No cooking jobs on this day",
+        "body": "Cooking jobs show here as soon as their orders are confirmed."
+      },
+      "picker": {
+        "title": "Assign order {number} to a kitchen",
+        "reassignTitle": "Reassign order {number}",
+        "body": "Pick a kitchen that serves the customer's zone, cooks the dish and has room.",
+        "kitchens": "Kitchens",
+        "confirm": "Assign",
+        "loadFailed": "Couldn't load the kitchens. Try again.",
+        "none": "No kitchens yet.",
+        "choose": "Pick a kitchen first.",
+        "remaining": "{count, plural, one {# dish left} other {# dishes left}}",
+        "distance": "{km} km",
+        "current": "Current kitchen",
+        "badges": {
+          "zone": "Doesn't serve the zone",
+          "dishes": "Doesn't cook the dish",
+          "paused": "Paused",
+          "full": "Full"
+        },
+        "assigned": "Order {number} assigned to {kitchen}",
+        "errors": {
+          "KITCHEN_FULL": "This kitchen is full on the order day. Pick another kitchen.",
+          "KITCHEN_PAUSED": "This kitchen is paused. Pick another kitchen.",
+          "KITCHEN_ZONE_NOT_SERVED": "This kitchen doesn't serve the customer's zone. Pick another kitchen.",
+          "KITCHEN_DISH_NOT_COOKED": "This kitchen doesn't cook the order's dishes. Pick another kitchen.",
+          "COOKING_JOB_TRANSITION_NOT_ALLOWED": "The job has moved on and can no longer be assigned.",
+          "failed": "Couldn't assign. Try again."
+        }
+      },
+      "meatSent": {
+        "title": "Meat sent · {number}",
+        "body": "Record Jazlah's driver taking the meat to {kitchen}.",
+        "name": "Driver's name",
+        "phone": "Driver's mobile",
+        "nameInvalid": "Enter a name of 2 to 80 characters",
+        "phoneInvalid": "Enter a valid Saudi mobile starting with 5",
+        "confirm": "Confirm",
+        "saved": "Meat sent recorded for order {number}",
+        "transition": "The job has moved on; the meat can no longer be marked as sent.",
+        "failed": "Couldn't save. Try again."
+      }
+    },
+    "tabsLabel": "Kitchens sections",
+    "tabs": {
+      "kitchens": "Kitchens",
+      "dishes": "Dishes"
+    },
+    "dish": {
+      "new": "Add dish",
+      "cols": {
+        "name": "Dish",
+        "serves": "Serves",
+        "cost": "Cost",
+        "kitchens": "Kitchens",
+        "status": "Status"
+      },
+      "serves": "{count, plural, one {# person} other {# people}}",
+      "kitchens": "{count, plural, =0 {No kitchens} one {# kitchen} other {# kitchens}}",
+      "active": "Active",
+      "inactive": "Inactive",
+      "empty": {
+        "title": "No dishes yet",
+        "body": "Add the dishes the kitchens cook."
+      },
+      "newTitle": "New dish",
+      "editTitle": "Edit dish",
+      "nameAr": "Dish name (Arabic)",
+      "nameEn": "Dish name (English)",
+      "servesPeople": "Serves (people)",
+      "cost": "Cost (SAR)",
+      "costHint": "For reports only; it does not change the product price.",
+      "isActive": "Dish is active",
+      "create": "Add dish",
+      "save": "Save",
+      "cancel": "Cancel",
+      "errors": {
+        "name": "The name takes {min} to {max} characters.",
+        "nameTaken": "Another dish already uses this name.",
+        "serves": "People between {min} and {max}.",
+        "cost": "Enter a cost from 0 to SAR {max}."
+      },
+      "created": "{name} added.",
+      "saved": "{name} saved.",
+      "failed": "Couldn't save. Try again."
+    }
+  },
+  "kitchen": {
+    "breadcrumb": "Kitchen / Current orders",
+    "title": "Kitchen board · Today",
+    "print": "Print prep cards",
+    "export": "Export",
+    "tabsLabel": "Kitchen jobs",
+    "tabs": {
+      "current": "Today and upcoming",
+      "finished": "Finished"
+    },
+    "columns": {
+      "new": "New",
+      "cooking": "Cooking",
+      "ready": "Ready",
+      "handed_over": "Handed over"
+    },
+    "card": {
+      "dish": "{dish} × {count}",
+      "order": "#{number}",
+      "orderOccasion": "#{number} · {occasion}",
+      "due": "Delivery {time}",
+      "more": "+{count}"
+    },
+    "day": {
+      "today": "Today",
+      "tomorrow": "Tomorrow",
+      "yesterday": "Yesterday"
+    },
+    "when": "{day} {time}",
+    "status": {
+      "unassigned": "Awaiting a kitchen",
+      "assigned": "Assigned",
+      "meat_preparing": "Meat being prepared",
+      "meat_sent": "Meat on its way",
+      "received": "Meat received",
+      "cooking": "Cooking",
+      "ready": "Ready for pickup",
+      "picked_up": "Picked up",
+      "cancelled": "Cancelled"
+    },
+    "empty": {
+      "title": "No cooking orders today",
+      "body": "No cooking jobs in the next 7 days"
+    },
+    "disabled": {
+      "title": "The cooking service is not enabled yet",
+      "body": "Cooking orders will show here once the service is switched on."
+    },
+    "details": {
+      "close": "Close",
+      "people": "People",
+      "peopleCount": "{count, plural, one {# person} other {# people}}",
+      "due": "Delivery time",
+      "meat": "Meat",
+      "meatArrived": "Arrived {time}",
+      "store": "Store",
+      "notes": "Customer notes",
+      "timeline": "Job progress",
+      "steps": {
+        "assigned": "Assigned to the kitchen",
+        "meatSent": "Meat sent",
+        "meatReceived": "Meat received by the kitchen",
+        "cooking": "Cooking",
+        "ready": "Ready (courier requested)",
+        "pickedUp": "Picked up"
+      },
+      "start": "Meat received — start cooking",
+      "printCard": "Print prep card",
+      "meatOnTheWay": "On the way with {name}",
+      "meatOnTheWayAnon": "On the way",
+      "meatPreparing": "Being prepared at Jazlah",
+      "courier": "Courier",
+      "itemNotes": "{dish}: {notes}",
+      "waitingMeat": "Waiting for the meat to arrive",
+      "cooking": "Start cooking",
+      "ready": "Ready — request a courier",
+      "requestCourier": "Request a courier again",
+      "done": {
+        "start": "Meat received, cooking started",
+        "cooking": "Cooking started",
+        "ready": "The job is ready and a courier was requested",
+        "requestCourier": "A courier was requested again"
+      },
+      "changed": "The job changed. The board is up to date.",
+      "moved": "This job is no longer on your board",
+      "failed": "The action failed. Try again."
+    },
+    "finished": {
+      "cols": {
+        "order": "Order no.",
+        "dish": "Dish",
+        "people": "People",
+        "due": "Delivery time",
+        "deliveredAt": "Delivered at",
+        "status": "Status"
+      },
+      "onTime": "On time",
+      "late": "{count, plural, one {# minute late} other {# minutes late}}",
+      "note": "Jobs finished in the last 30 days. View only.",
+      "cancelled": "Cancelled",
+      "empty": {
+        "title": "No finished jobs",
+        "body": "Jobs handed over or cancelled in the last 30 days show here."
+      }
+    },
+    "printTitle": "Prep card",
+    "csv": {
+      "order": "Order no.",
+      "dish": "Dish",
+      "quantity": "Quantity",
+      "people": "People",
+      "due": "Delivery time",
+      "status": "Status",
+      "occasion": "Occasion",
+      "notes": "Customer notes"
+    },
+    "notification": {
+      "title": "New cooking job",
+      "body": "Order {number}"
+    }
   },
   "adha": {
     "tabs": {

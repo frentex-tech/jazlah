@@ -13,6 +13,8 @@ import { Select } from '@/components/ui/select';
 import { StateCard } from '@/components/ui/state-card';
 import { Tabs } from '@/components/ui/tabs';
 import { RowLink } from '@/components/ui/row-link';
+import { useFeatures } from '@/features/flags/context';
+import { useCan } from '@/features/staff/me-context';
 import { Link, useRouter } from '@/i18n/navigation';
 import { dayOf } from '@/lib/date';
 import { PERMISSION_DENIED, ApiError, panelFetch } from '@/lib/panel-fetch';
@@ -34,6 +36,9 @@ type Row = { id: string; name: string; logoUrl: string | null; city: string | nu
  */
 export function VendorsList() {
   const t = useTranslations('vendors');
+  const tk = useTranslations('kitchens');
+  const kitchensArea = useCan('kitchens');
+  const kitchens = useFeatures().kitchens && kitchensArea; // the button only for admins who may open the kitchens
   const router = useRouter();
   const locale = useLocale();
   const [tab, setTab] = useState<Tab>(DEFAULT_TAB);
@@ -140,6 +145,8 @@ export function VendorsList() {
             {/* shortcut: no vendor invitation or export in the API, API gap: shown disabled (#46). */}
             <Button disabled>{t('invite')}</Button>
             <Button variant="secondary" disabled>{t('export')}</Button>
+            {/* KIT-DSH-1: the kitchens sit under «المتاجر» in the admin shell (131:77292). */}
+            {kitchens && <Link href="/admin/kitchens" className={buttonVariants({ variant: 'secondary' })}>{tk('title')}</Link>}
           </>
         }
       />
