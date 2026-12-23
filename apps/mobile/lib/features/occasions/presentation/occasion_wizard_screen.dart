@@ -136,11 +136,26 @@ class _OccasionWizardScreenState extends ConsumerState<OccasionWizardScreen> {
     return [OccasionLineInput(productId: p.id, sizeId: size, quantity: _quantity, cookDishId: _cook ? _dishId : null)];
   }
 
-  /// setState, then a new estimate if the lines changed (debounced; a stale answer is dropped).
+  /// The estimate body: the lines on step 2; on step 3 also the place, day and window chosen so far, so the card's
+  /// total is what the POST will charge.
+  OccasionEstimateInput? _estimateInput() {
+    final lines = _lines();
+    if (lines == null) return null;
+    if (_step < 3) return OccasionEstimateInput(lines: lines, fulfilment: _fulfilment);
+    final delivery = _fulfilment == OccasionFulfilment.delivery;
+    return OccasionEstimateInput(
+      lines: lines,
+      fulfilment: _fulfilment,
+      addressId: delivery ? _address(ref.read(addressesProvider).value) : null,
+      eventDate: _date,
+      window: _date == null ? null : _window,
+    );
+  }
+
+  /// setState, then a new estimate if the body changed (debounced; a stale answer is dropped).
   void _set(VoidCallback fn) {
     setState(fn);
-    final lines = _lines();
-    final input = lines == null ? null : OccasionEstimateInput(lines: lines, fulfilment: _fulfilment);
+    final input = _estimateInput();
     final body = input == null ? null : jsonEncode(input.toJson());
     if (body == _estimateBody) return;
     _estimateBody = body;
@@ -175,7 +190,7 @@ class _OccasionWizardScreenState extends ConsumerState<OccasionWizardScreen> {
 
   void _back() {
     if (_step > 1) {
-      setState(() => _step--);
+      _set(() => _step--);
     } else {
       popOrHome(context);
     }
@@ -240,6 +255,10 @@ class _OccasionWizardScreenState extends ConsumerState<OccasionWizardScreen> {
     // Watched on every step, so the lists stay while the customer goes back and forth.
     final types = ref.watch(occasionTypesProvider);
     final products = ref.watch(occasionProductsProvider);
+    // The default address arrives after step 3 opens: price with it once it does.
+    ref.listen(addressesProvider, (_, _) {
+      if (_step == 3) _set(() {});
+    });
     final (body, cta) = switch (_step) {
       1 => _typeStep(l10n, types),
       2 => _detailsStep(l10n, products),
@@ -632,6 +651,7 @@ class _OccasionWizardScreenState extends ConsumerState<OccasionWizardScreen> {
           inputFormatters: [LengthLimitingTextInputFormatter(300)],
           onChanged: (_) => _set(() {}),
         ),
+        if (_estimate != null || _estimating) OccasionEstimateCard(estimate: _estimate),
       ],
       submit,
     );

@@ -32,6 +32,17 @@ class _Repo extends MockOccasionsRepository {
   final bool earlyDay;
   int submits = 0;
   final keys = <String?>[];
+  final estimates = <OccasionEstimateInput>[];
+
+  /// Pickup estimates answer this late, so a stale answer could land after a newer one.
+  Duration pickupDelay = Duration.zero;
+
+  @override
+  Future<OccasionEstimate> estimate(OccasionEstimateInput input) async {
+    estimates.add(input);
+    if (input.fulfilment == OccasionFulfilment.pickup) await Future<void>.delayed(pickupDelay);
+    return super.estimate(input);
+  }
 
   @override
   Future<Availability> availability({required OccasionFulfilment fulfilment, String? addressId}) async {
@@ -71,6 +82,14 @@ bool _enabled(WidgetTester tester, String label) => tester.widget<JButton>(_butt
 
 Future<void> _scrollTo(WidgetTester tester, Finder f) =>
     tester.scrollUntilVisible(f, 200, scrollable: find.byType(Scrollable).first);
+
+/// Scrolls up to [f] and taps it whole (not on the viewport's edge).
+Future<void> _tapAbove(WidgetTester tester, Finder f) async {
+  await tester.scrollUntilVisible(f, -200, scrollable: find.byType(Scrollable).first);
+  await tester.ensureVisible(f);
+  await tester.pump();
+  await tester.tap(f);
+}
 
 /// Type, then the animal and quantity [qty] on step 2, with the debounced estimate answered.
 Future<void> _toLines(WidgetTester tester, {String animal = 'خروف نعيمي', int qty = 1}) async {
@@ -233,12 +252,74 @@ void main() {
     );
   });
 
-  testWidgets('the estimate stays on step 2: step 3 shows no card', (tester) async {
-    await _pump(tester, _Repo());
+  Finder total(String amount) =>
+      find.descendant(of: find.byType(OccasionEstimateCard), matching: find.text('$amount ${_ar.currency}'));
+
+  Future<void> settle(WidgetTester tester) async {
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('step 3 prices the address, day and window; pickup drops the delivery fee', (tester) async {
+    final repo = _Repo();
+    await _pump(tester, repo);
     await tester.pumpAndSettle();
     await _toDate(tester, qty: 2);
+    await settle(tester);
+    expect((repo.estimates.last.fulfilment, repo.estimates.last.addressId), (OccasionFulfilment.delivery, 'a1'));
     await _pickDay(tester, '13');
-    expect(find.byType(OccasionEstimateCard), findsNothing);
+    final sent = repo.estimates.last;
+    expect((sent.eventDate, sent.window), ('2027-01-13', (start: '08:00', end: '10:00')));
+    await _scrollTo(tester, find.byType(OccasionEstimateCard));
+    expect(total('3,025.00'), findsOneWidget); // 2 × 1,500 + delivery 25
+    await _tapAbove(tester, find.text(_ar.occPickup));
+    await settle(tester);
+    final pickup = repo.estimates.last;
+    expect((pickup.fulfilment, pickup.addressId, pickup.eventDate), (OccasionFulfilment.pickup, null, null));
+    await _scrollTo(tester, find.byType(OccasionEstimateCard));
+    expect(total('3,000.00'), findsNWidgets(2)); // the line and the total: no delivery line for pickup
+    expect(total('3,025.00'), findsNothing);
+  });
+
+  testWidgets('a changed address re-estimates with it; an uncovered one shows no card', (tester) async {
+    final repo = _Repo();
+    await _pump(tester, repo);
+    await tester.pumpAndSettle();
+    await _toDate(tester, qty: 2);
+    await settle(tester);
+    await _tapAbove(tester, find.text('المزرعة'));
+    await settle(tester);
+    expect(repo.estimates.last.addressId, 'a4');
+    expect(find.byType(OccasionEstimateCard), findsNothing); // ADDRESS_NOT_COVERED: the banner says why
+    await _tapAbove(tester, find.text('المنزل'));
+    await settle(tester);
+    expect(repo.estimates.last.addressId, 'a1');
+    await _scrollTo(tester, find.byType(OccasionEstimateCard));
+    expect(total('3,025.00'), findsOneWidget); // the fee is flat for every covered address
+  });
+
+  testWidgets('quick delivery → pickup → delivery: the late pickup answer never shows', (tester) async {
+    final repo = _Repo()..pickupDelay = const Duration(seconds: 1);
+    await _pump(tester, repo);
+    await tester.pumpAndSettle();
+    await _toDate(tester, qty: 2);
+    await settle(tester);
+    await _tapAbove(tester, find.text(_ar.occPickup));
+    await tester.pump(const Duration(milliseconds: 350)); // the pickup estimate is on its way
+    await _tapAbove(tester, find.text(_ar.occDelivery));
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pump(const Duration(seconds: 2)); // the pickup answer lands last
+    await tester.pumpAndSettle();
+    expect(
+      repo.estimates.map((e) => e.fulfilment),
+      containsAllInOrder([
+        OccasionFulfilment.pickup,
+        OccasionFulfilment.delivery,
+      ]),
+    );
+    await _scrollTo(tester, find.byType(OccasionEstimateCard));
+    expect(total('3,025.00'), findsOneWidget);
+    expect(total('3,000.00'), findsOneWidget); // only the line row, not a pickup total
   });
 
   testWidgets('6 carcasses: the review note instead of a final deposit and balance', (tester) async {
@@ -314,6 +395,7 @@ void main() {
     expect(tester.takeException(), isNull);
     await _toDateFromLines(tester);
     await _pickDay(tester, '13');
+    await _scrollTo(tester, find.byType(OccasionEstimateCard));
     expect(tester.takeException(), isNull);
   });
 }
