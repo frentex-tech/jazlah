@@ -39,6 +39,11 @@ String errorText(BuildContext context, Object error) {
         'PROFILE_INCOMPLETE' => l10n.errProfileIncomplete,
         'ORDER_NOT_PAYABLE' => l10n.errOrderNotPayable,
         'PAYMENT_IN_PROGRESS' => l10n.errPaymentInProgress,
+        'ADHA_CART_ISOLATED' => l10n.cartIsolatedAdha,
+        'ADHA_SLOT_REQUIRED' => l10n.adhaErrSlotRequired,
+        'ADHA_CUT_NOT_ALLOWED' => l10n.adhaErrCutNotAllowed,
+        'ADHA_COOKING_NOT_ALLOWED' => l10n.adhaErrCookingNotAllowed,
+        'ADHA_CANCEL_WINDOW_CLOSED' => l10n.adhaErrCancelWindowClosed,
         _ => l10n.errorGeneric,
       };
 }
