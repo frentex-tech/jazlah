@@ -168,7 +168,7 @@ async function daysFor(o: Stored): Promise<DayOption[]> {
     const date = addDays(today, i);
     const closed = s.closedDays.some((c) => c.date === date && (c.scope === 'both' || c.scope === o.fulfilment));
     const reason = i === 0 ? 'PAST_CUTOFF' : closed ? 'CLOSED' : null;
-    return { date, isAvailable: !reason, reason, window: reason ? null : s.deliveryWindow };
+    return { date, isAvailable: !reason, reason, window: reason ? null : s.deliveryWindow, slots: null };
   });
 }
 

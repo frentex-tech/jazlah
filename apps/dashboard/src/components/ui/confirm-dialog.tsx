@@ -20,6 +20,7 @@ export function ConfirmDialog({
   cancelLabel,
   destructive,
   loading,
+  disabled,
   onConfirm,
   children,
   wide,
@@ -32,6 +33,8 @@ export function ConfirmDialog({
   cancelLabel?: string;
   destructive?: boolean;
   loading?: boolean;
+  /** The confirm waits for a choice in `children` (a slot, say). */
+  disabled?: boolean;
   onConfirm: () => void;
   children?: React.ReactNode;
   wide?: boolean;
@@ -46,7 +49,7 @@ export function ConfirmDialog({
           {body && <Dialog.Description className="text-body-m text-ink-2">{body}</Dialog.Description>}
           {children}
           <div className="flex gap-s12">
-            <Button variant={destructive ? 'danger' : 'primary'} className="flex-1" loading={loading} onClick={onConfirm}>
+            <Button variant={destructive ? 'danger' : 'primary'} className="flex-1" loading={loading} disabled={disabled} onClick={onConfirm}>
               {confirmLabel ?? (destructive ? t('delete') : t('confirm'))}
             </Button>
             <Dialog.Close asChild>
