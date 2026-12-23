@@ -10,7 +10,6 @@ enum KitchenStatus {
   @@map("kitchen_status")
 }
 
-
 /// A contracted kitchen (FR-ADM-07): where cooked orders are cooked and picked up from.
 /// Names are unique in each language, case-insensitively (indexes `kitchens_name_ar_key`,
 /// `kitchens_name_en_key` on lower(name)). The location is the courier pickup point.
@@ -35,6 +34,8 @@ model Kitchen {
   dishes   KitchenDish[]
   dayLoads KitchenDayLoad[]
   access   UserAccess[]
+
+  cookingJobs CookingJob[]
 
   @@index([nameAr, id])
   @@index([status, nameAr, id])
@@ -65,7 +66,7 @@ model KitchenDish {
   @@map("kitchen_dishes")
 }
 
-/// Dishes booked at a kitchen on one Riyadh day. Changed only by a conditional update
+/// Dishes booked at a kitchen on one Riyadh day. Written only by the cooking module, by a conditional update
 /// against the kitchen's daily capacity (KIT-API-2), so it is never oversold; read for the
 /// admin list's today load (check constraint `kitchen_day_loads_booked_check`).
 model KitchenDayLoad {
