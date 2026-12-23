@@ -499,8 +499,8 @@ With the flag off it answers `FEATURE_DISABLED` (404).
 
 **Checkout days.**
 - A cooking cart uses `cutoffs.cooked` (§4.2) together with Jazlah's existing orders-per-day capacity (`day_capacities`), which is unchanged.
-- On top of that, a day is open only if at least one candidate kitchen (§3.1) fits the cart on that day. Otherwise the day is full.
-- `place-order` re-checks this and answers `DAY_FULL` (409).
+- **From #127:** on top of that, a day is open only if at least one candidate kitchen (§3.1) fits the cart on that day. Otherwise the day is full.
+- **From #127:** `place-order` re-checks this and answers `DAY_FULL` (409). Until then a cooking cart's days are those of `cutoffs.cooked` and `day_capacities` only.
 - It does not reserve kitchen load. Assignment on confirmation books it, and losing that race leaves the job `unassigned` with the admin alert.
 
 ### 5.6 Order detail: `cookingJob`
