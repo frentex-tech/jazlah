@@ -21,7 +21,9 @@ import { Guard } from "@/features/customer/session";
 import { BUTTON, BUTTON_QUIET } from "@/components/catalog/StatePanel";
 import { notificationsCopy } from "@/content/notifications";
 import { notificationsPollInterval } from "@/features/orders/status";
+import { useFeature } from "@/features/settings/useFeatures";
 import { url, type Locale } from "@/site";
+import { notificationTargetHref } from "./target";
 
 function useTabVisible() {
   const [visible, setVisible] = useState(true);
@@ -110,6 +112,7 @@ function InboxContent({ lang }: { lang: Locale }) {
   const request = useBff();
   const queryClient = useQueryClient();
   const t = notificationsCopy[lang];
+  const charityOn = useFeature("charity") === true;
 
   const query = useInfiniteQuery({
     queryKey: ["notifications", "list"],
@@ -208,10 +211,9 @@ function InboxContent({ lang }: { lang: Locale }) {
           const unread = !item.readAt;
           const title = lang === "ar" ? item.titleAr : item.titleEn;
           const body = lang === "ar" ? item.bodyAr : item.bodyEn;
-          const orderHref =
-            item.data.route === "order" && item.data.id
-              ? url(lang, `orders/${item.data.id}/`)
-              : null;
+          const targetHref = notificationTargetHref(lang, item.data, {
+            charity: charityOn,
+          });
 
           const inner = (
             <div className="flex items-start gap-s12 text-start">
@@ -242,9 +244,9 @@ function InboxContent({ lang }: { lang: Locale }) {
 
           return (
             <Card key={item.id}>
-              {orderHref ? (
+              {targetHref ? (
                 <Link
-                  href={orderHref}
+                  href={targetHref}
                   className="block"
                   onClick={() => {
                     if (unread) markRead.mutate(item.id);
