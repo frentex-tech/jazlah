@@ -41,6 +41,10 @@ class CreateProductDto {
 
     required  this.exclusionItemIds,
 
+     this.orderType,
+
+     this.dishId,
+
     required  this.fulfilment,
   });
 
@@ -161,6 +165,33 @@ class CreateProductDto {
 
 
 
+      /// The kind of order the product makes (KIT-API-1): `ready_meat`, `cooked` (a cooked dish: only on JAZLA's products, a vendor sending it gets COOKING_PLATFORM_ONLY; delivered only, so fulfilment `pickup` or `both` is VALIDATION_FAILED `isDeliveryForCooked` on `fulfilment`) or `adha`. Left out on a create: `ready_meat`; left out on an edit: unchanged (with its dish).
+  @JsonKey(
+    
+    name: r'orderType',
+    required: false,
+    includeIfNull: false,
+  unknownEnumValue: CreateProductDtoOrderTypeEnum.unknownDefaultOpenApi,
+  )
+
+
+  final CreateProductDtoOrderTypeEnum? orderType;
+
+
+
+      /// The dish (from GET /v1/admin/dishes) a `cooked` product is: required when the product is `cooked`, refused otherwise (VALIDATION_FAILED `isRequiredForCooked`, `isOnlyForCooked`; null is fine on another type); an unknown dish is NOT_FOUND with `details.field` `dishId`. Left out on an edit: unchanged while the product stays `cooked`, none otherwise.
+  @JsonKey(
+    
+    name: r'dishId',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final String? dishId;
+
+
+
       /// How the product reaches the customer: `delivery`, `pickup` or `both`. Change it later with PATCH …/{id}/fulfilment.
   @JsonKey(
     
@@ -188,6 +219,8 @@ class CreateProductDto {
       other.cuttings == cuttings &&
       other.packagings == packagings &&
       other.exclusionItemIds == exclusionItemIds &&
+      other.orderType == orderType &&
+      other.dishId == dishId &&
       other.fulfilment == fulfilment;
 
     @override
@@ -201,6 +234,8 @@ class CreateProductDto {
         cuttings.hashCode +
         packagings.hashCode +
         exclusionItemIds.hashCode +
+        orderType.hashCode +
+        (dishId == null ? 0 : dishId.hashCode) +
         fulfilment.hashCode;
 
   factory CreateProductDto.fromJson(Map<String, dynamic> json) => _$CreateProductDtoFromJson(json);
@@ -213,6 +248,30 @@ class CreateProductDto {
   }
 
 }
+
+/// The kind of order the product makes (KIT-API-1): `ready_meat`, `cooked` (a cooked dish: only on JAZLA's products, a vendor sending it gets COOKING_PLATFORM_ONLY; delivered only, so fulfilment `pickup` or `both` is VALIDATION_FAILED `isDeliveryForCooked` on `fulfilment`) or `adha`. Left out on a create: `ready_meat`; left out on an edit: unchanged (with its dish).
+enum CreateProductDtoOrderTypeEnum {
+    /// The kind of order the product makes (KIT-API-1): `ready_meat`, `cooked` (a cooked dish: only on JAZLA's products, a vendor sending it gets COOKING_PLATFORM_ONLY; delivered only, so fulfilment `pickup` or `both` is VALIDATION_FAILED `isDeliveryForCooked` on `fulfilment`) or `adha`. Left out on a create: `ready_meat`; left out on an edit: unchanged (with its dish).
+@JsonValue(r'ready_meat')
+readyMeat(r'ready_meat'),
+    /// The kind of order the product makes (KIT-API-1): `ready_meat`, `cooked` (a cooked dish: only on JAZLA's products, a vendor sending it gets COOKING_PLATFORM_ONLY; delivered only, so fulfilment `pickup` or `both` is VALIDATION_FAILED `isDeliveryForCooked` on `fulfilment`) or `adha`. Left out on a create: `ready_meat`; left out on an edit: unchanged (with its dish).
+@JsonValue(r'cooked')
+cooked(r'cooked'),
+    /// The kind of order the product makes (KIT-API-1): `ready_meat`, `cooked` (a cooked dish: only on JAZLA's products, a vendor sending it gets COOKING_PLATFORM_ONLY; delivered only, so fulfilment `pickup` or `both` is VALIDATION_FAILED `isDeliveryForCooked` on `fulfilment`) or `adha`. Left out on a create: `ready_meat`; left out on an edit: unchanged (with its dish).
+@JsonValue(r'adha')
+adha(r'adha'),
+    /// The kind of order the product makes (KIT-API-1): `ready_meat`, `cooked` (a cooked dish: only on JAZLA's products, a vendor sending it gets COOKING_PLATFORM_ONLY; delivered only, so fulfilment `pickup` or `both` is VALIDATION_FAILED `isDeliveryForCooked` on `fulfilment`) or `adha`. Left out on a create: `ready_meat`; left out on an edit: unchanged (with its dish).
+@JsonValue(r'unknown_default_open_api')
+unknownDefaultOpenApi(r'unknown_default_open_api');
+
+const CreateProductDtoOrderTypeEnum(this.value);
+
+final String value;
+
+@override
+String toString() => value;
+}
+
 
 /// How the product reaches the customer: `delivery`, `pickup` or `both`. Change it later with PATCH …/{id}/fulfilment.
 enum CreateProductDtoFulfilmentEnum {

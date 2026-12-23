@@ -2,6 +2,7 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   IsISO8601,
   IsIn,
+  IsOptional,
   IsString,
   IsUUID,
   Matches,
@@ -40,4 +41,14 @@ export class SetCartFulfilmentDto {
   @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: 'isCalendarDate' })
   @IsISO8601({ strict: true })
   date!: string;
+
+  @ApiPropertyOptional({
+    format: 'uuid',
+    example: 'a1b2c3d4-0000-4000-8000-000000000002',
+    description:
+      'An Eid al-Adha cart’s slot, one of `date`’s `slots` in GET /v1/customer/checkout/days (#131): required for it (ADHA_SLOT_REQUIRED `missing`, `notOnDate`), refused for any other cart (`notAdhaCart`).',
+  })
+  @IsOptional()
+  @IsUUID()
+  slotId?: string;
 }

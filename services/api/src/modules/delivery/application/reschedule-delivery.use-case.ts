@@ -38,10 +38,12 @@ export class RescheduleDeliveryUseCase {
     id: string,
     date: string,
     actor: Extract<OrderTransitionActor, { type: 'admin' }>,
+    /** An Adha order's new slot (#131); null for every other order. */
+    slotId: string | null = null,
   ): Promise<Shipment | null> {
     return this.transactions.run(async () => {
       const order = await this.lockOrder.execute(id);
-      const updated = await this.reschedule.execute(order, date);
+      const updated = await this.reschedule.execute(order, date, slotId);
       const previous = await this.shipments.activeOfOrder(id);
       if (previous !== null) {
         await this.shipments.change(previous.id, 'cancelled', actor.id);
@@ -59,7 +61,11 @@ export class RescheduleDeliveryUseCase {
         action: DELIVERY_AUDIT.rescheduled,
         entity: 'order',
         entityId: id,
-        metadata: { fromDate: order.fulfilmentDate, toDate: date },
+        metadata: {
+          fromDate: order.fulfilmentDate,
+          toDate: date,
+          ...(slotId === null ? {} : { toSlotId: slotId }),
+        },
       });
       await this.outbox.write(
         `order:${id}:rescheduled:${shipment?.id ?? date}`,

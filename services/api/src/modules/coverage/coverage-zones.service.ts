@@ -4,6 +4,7 @@ import { ErrorCode } from '@common/errors/error-code.enum';
 import type { Page } from '@common/pagination/page.type';
 import type { PageRequest } from '@common/pagination/page-request.type';
 import { toPage } from '@common/pagination/to-page';
+import type { LocalizedText } from '@common/i18n/localized-text.type';
 import { AuditLogWriter } from '@infra/audit/audit-log-writer';
 import { DbContext } from '@infra/database/db-context';
 import type { CoverageZone as CoverageZoneRow } from '@infra/database/generated/prisma/client';
@@ -68,6 +69,22 @@ export class CoverageZonesService {
       throw new AppError(ErrorCode.NOT_FOUND);
     }
     return zone;
+  }
+
+  /** The names of the zones with these ids, active or not; unknown ids are left out. */
+  async namesOf(
+    ids: readonly string[],
+  ): Promise<ReadonlyMap<string, LocalizedText>> {
+    if (ids.length === 0) return new Map();
+    const rows = await this.query(() =>
+      this.db.client.coverageZone.findMany({
+        where: { id: { in: [...ids] } },
+        select: { id: true, nameAr: true, nameEn: true },
+      }),
+    );
+    return new Map(
+      rows.map((row) => [row.id, { ar: row.nameAr, en: row.nameEn }]),
+    );
   }
 
   /** Every active zone with its polygon, oldest first: what the cache keeps. */

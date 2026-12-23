@@ -10,7 +10,8 @@ import { rescheduleDaysRequestOf } from './reschedule-days-request-of';
 
 /**
  * The days an order may be rescheduled to (QA6): the same days and reasons
- * `RescheduleOrderUseCase` accepts or refuses, without the order's current day.
+ * `RescheduleOrderUseCase` accepts or refuses, without the order's current day (an Adha
+ * order keeps it: another slot of the day is a move, #131).
  * NOT_FOUND for an unknown order, ORDER_NOT_RESCHEDULABLE as the reschedule.
  */
 @Injectable()
@@ -27,6 +28,8 @@ export class ListRescheduleDaysUseCase {
     const days = await this.scheduling.availableDays(
       rescheduleDaysRequestOf(order),
     );
-    return days.filter((day) => day.date !== order.fulfilmentDate);
+    return days.filter(
+      (day) => order.adhaSlotId !== null || day.date !== order.fulfilmentDate,
+    );
   }
 }

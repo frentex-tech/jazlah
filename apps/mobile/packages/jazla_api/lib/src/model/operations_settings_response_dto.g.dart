@@ -20,6 +20,7 @@ OperationsSettingsResponseDto _$OperationsSettingsResponseDtoFromJson(
       'minOrderHalalas',
       'deliveryFeeHalalas',
       'complaintWindowHours',
+      'cookingAssignLeadMinutes',
       'closedDays',
       'paused',
       'support',
@@ -59,6 +60,10 @@ OperationsSettingsResponseDto _$OperationsSettingsResponseDtoFromJson(
       'complaintWindowHours',
       (v) => (v as num).toInt(),
     ),
+    cookingAssignLeadMinutes: $checkedConvert(
+      'cookingAssignLeadMinutes',
+      (v) => (v as num).toInt(),
+    ),
     closedDays: $checkedConvert(
       'closedDays',
       (v) => (v as List<dynamic>)
@@ -89,6 +94,7 @@ Map<String, dynamic> _$OperationsSettingsResponseDtoToJson(
   'minOrderHalalas': instance.minOrderHalalas,
   'deliveryFeeHalalas': instance.deliveryFeeHalalas,
   'complaintWindowHours': instance.complaintWindowHours,
+  'cookingAssignLeadMinutes': instance.cookingAssignLeadMinutes,
   'closedDays': instance.closedDays.map((e) => e.toJson()).toList(),
   'paused': instance.paused.toJson(),
   'support': instance.support.toJson(),

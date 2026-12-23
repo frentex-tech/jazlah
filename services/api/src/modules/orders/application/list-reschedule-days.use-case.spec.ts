@@ -8,9 +8,33 @@ import { ListRescheduleDaysUseCase } from './list-reschedule-days.use-case';
 const CURRENT = '2026-12-08';
 const WINDOW = { start: '10:00', end: '14:00' };
 const DAYS: CheckoutDay[] = [
-  { date: '2026-12-07', isAvailable: true, reason: null, window: WINDOW },
-  { date: CURRENT, isAvailable: true, reason: null, window: WINDOW },
-  { date: '2026-12-09', isAvailable: false, reason: 'FULL', window: null },
+  {
+    date: '2026-12-07',
+    isAvailable: true,
+    reason: null,
+    window: WINDOW,
+    label: null,
+    hijriDay: null,
+    slots: null,
+  },
+  {
+    date: CURRENT,
+    isAvailable: true,
+    reason: null,
+    window: WINDOW,
+    label: null,
+    hijriDay: null,
+    slots: null,
+  },
+  {
+    date: '2026-12-09',
+    isAvailable: false,
+    reason: 'FULL',
+    window: null,
+    label: null,
+    hijriDay: null,
+    slots: null,
+  },
 ];
 
 async function build(change: Partial<Order> = {}) {
@@ -47,12 +71,27 @@ describe('ListRescheduleDaysUseCase', () => {
     });
   });
 
+  it('keeps an Adha order’s own day (another slot is a move) and asks for its carcasses as a reschedule (#131)', async () => {
+    const kit = await build({
+      orderType: 'adha',
+      adhaSlotId: 'slot-1',
+      carcasses: 2,
+    });
+    await expect(kit.useCase.execute(kit.order.id)).resolves.toEqual(DAYS);
+    expect(kit.scheduling.availableDays).toHaveBeenCalledWith({
+      vendorId: kit.order.vendorId,
+      method: 'delivery',
+      orderTypes: ['adha'],
+      adha: { carcasses: 2, lines: [], rescheduling: true },
+    });
+  });
+
   it('asks for the strictest rules of a mixed order', async () => {
     const kit = await build({ orderType: 'mixed' });
     await kit.useCase.execute(kit.order.id);
     expect(kit.scheduling.availableDays).toHaveBeenCalledWith(
       expect.objectContaining({
-        orderTypes: ['ready_meat', 'carcass', 'cooked', 'occasion', 'adha'],
+        orderTypes: ['ready_meat', 'carcass', 'cooked', 'occasion'],
       }),
     );
   });

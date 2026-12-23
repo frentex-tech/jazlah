@@ -30,6 +30,7 @@ function seed(): OperationsSettings & WithCookingLead {
     cod: { enabled: true, maxOrderHalalas: 100000, allowedOrderTypes: ['ready_meat', 'carcass'], confirmation: 'auto' },
     paused: { isPaused: false, messageAr: null, messageEn: null },
     complaintWindowHours: 48,
+    cookingAssignLeadMinutes: 420,
     support: { whatsapp: null, phone: null },
     cookingAssignLeadMinutes: COOKING_LEAD.fallback, // KIT-DSH-1: kitchens contract §7
     updatedAt: new Date().toISOString(),

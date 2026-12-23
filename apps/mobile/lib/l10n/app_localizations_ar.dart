@@ -3174,4 +3174,120 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get featureUnavailableBody => 'بتظهر لك هنا أول ما تتوفر من جديد.';
+
+  @override
+  String get cookItForMe => 'اطبخها لي';
+
+  @override
+  String get cookChooseStyle => 'اختر طريقة الطبخ';
+
+  @override
+  String get cookNone => 'بدون طبخ';
+
+  @override
+  String get cookNoneHint => 'تستلم اللحم نيئًا مقطّعًا';
+
+  @override
+  String cookExtraEach(String price) {
+    return '$price للوحدة';
+  }
+
+  @override
+  String cookEarliestDay(String day) {
+    return 'أقرب يوم للتوصيل: $day';
+  }
+
+  @override
+  String cookLine(String dish) {
+    return 'الطبخ ($dish)';
+  }
+
+  @override
+  String cookServes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'يكفي $count شخص',
+      many: 'يكفي $count شخصًا',
+      few: 'يكفي $count أشخاص',
+      two: 'يكفي شخصين',
+      one: 'يكفي شخصًا واحدًا',
+      zero: 'يكفي $count شخص',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cookReadyInMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'جاهز خلال $count دقيقة',
+      many: 'جاهز خلال $count دقيقة',
+      few: 'جاهز خلال $count دقائق',
+      two: 'جاهز خلال دقيقتين',
+      one: 'جاهز خلال دقيقة',
+      zero: 'جاهز خلال $count دقيقة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cookReadyInHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'جاهز خلال $count ساعة',
+      many: 'جاهز خلال $count ساعة',
+      few: 'جاهز خلال $count ساعات',
+      two: 'جاهز خلال ساعتين',
+      one: 'جاهز خلال ساعة',
+      zero: 'جاهز خلال $count ساعة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cookedDishes => 'الأطباق الجاهزة';
+
+  @override
+  String get cookedDishesAll => 'الكل';
+
+  @override
+  String get cookedDishesEmptyTitle => 'لا توجد أطباق الآن';
+
+  @override
+  String get cookedDishesEmptyBody => 'نضيف أطباقًا جديدة باستمرار، عُد إلينا لاحقًا.';
+
+  @override
+  String get cookedDishesError => 'تعذّر تحميل الأطباق';
+
+  @override
+  String get cartIsolatedCooking => 'الأطباق المطبوخة لازم تكون في سلة لحالها، فرّغ السلة عشان تكمل';
+
+  @override
+  String get cartIsolatedAdha => 'الأضحية لازم تكون في سلة لحالها، فرّغ السلة عشان تكمل';
+
+  @override
+  String get cartEmptyAndContinue => 'تفريغ السلة والمتابعة';
+
+  @override
+  String get cookStagePreparing => 'يتجهّز اللحم في جزلة';
+
+  @override
+  String get cookStageAtKitchen => 'في المطبخ';
+
+  @override
+  String get cookStageCooking => 'يُطبخ الآن';
+
+  @override
+  String get cookStageReady => 'جاهز';
+
+  @override
+  String get cookStageOnTheWay => 'في الطريق إليك';
+
+  @override
+  String cookKitchen(String name) {
+    return 'المطبخ: $name';
+  }
 }

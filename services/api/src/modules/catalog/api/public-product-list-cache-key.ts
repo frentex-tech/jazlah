@@ -20,6 +20,8 @@ export function publicProductListCacheKey(
     query.meatTypeId,
     query.minPriceHalalas,
     query.maxPriceHalalas,
+    query.orderType,
+    query.dishId,
   ].map((value) => value ?? null);
   const hash = createHash('sha256').update(JSON.stringify(fields));
   return `products:${hash.digest('base64url')}`;

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { PRODUCT_ORDER_TYPES } from '../domain/product-order-types.constants';
 import { PRODUCT_PACKAGINGS } from '../domain/product-packagings.constants';
 
 const localized = z.object({ ar: z.string(), en: z.string() });
@@ -46,4 +47,7 @@ export const STORED_PRODUCT_CONTENT = z.object({
   ),
   packagings: z.array(packaging),
   exclusionItemIds: z.array(z.string()),
+  // Requests stored before KIT-API-1 hold neither: read as a ready-meat product.
+  orderType: z.enum(PRODUCT_ORDER_TYPES).default('ready_meat'),
+  dishId: z.string().nullable().default(null),
 });

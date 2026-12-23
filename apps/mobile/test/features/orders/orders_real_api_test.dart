@@ -5,6 +5,7 @@ import 'package:jazlah/core/storage/token_storage.dart';
 import 'package:jazlah/features/auth/data/auth_repository.dart';
 import 'package:jazlah/features/auth/presentation/session_controller.dart';
 import 'package:jazlah/features/catalog/presentation/catalog_widgets.dart';
+import 'package:jazlah/features/checkout/data/api_order_repository.dart';
 import 'package:jazlah/features/orders/presentation/order_detail_screen.dart';
 import 'package:jazlah/features/orders/presentation/orders_providers.dart';
 import 'package:jazlah/features/orders/presentation/orders_screen.dart';
@@ -252,5 +253,12 @@ void main() {
     await t.scrollUntilVisible(find.text('الخصم (JAZLA10)'), 300, scrollable: find.byType(Scrollable).first);
     expect(find.text('-10.80 ر.س'), findsOneWidget);
     expect(find.text('112.20 ر.س'), findsWidgets);
+  });
+
+  test('a cooked line shows its dish (cook); cookingJob stays null until #127 adds it to the client', () async {
+    final http = FakeHttp((r) => orderJson('o1', status: 'confirmed', cook: dishJson('d1', 'كبسة')));
+    final d = await ApiOrderRepository(apiFor(http)).detail('o1');
+    expect(d.order.items.single.cook!.ar, 'كبسة');
+    expect(d.cookingJob, isNull);
   });
 }

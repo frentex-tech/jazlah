@@ -5557,6 +5557,150 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'بتظهر لك هنا أول ما تتوفر من جديد.'**
   String get featureUnavailableBody;
+
+  /// No description provided for @cookItForMe.
+  ///
+  /// In ar, this message translates to:
+  /// **'اطبخها لي'**
+  String get cookItForMe;
+
+  /// No description provided for @cookChooseStyle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر طريقة الطبخ'**
+  String get cookChooseStyle;
+
+  /// No description provided for @cookNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدون طبخ'**
+  String get cookNone;
+
+  /// No description provided for @cookNoneHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'تستلم اللحم نيئًا مقطّعًا'**
+  String get cookNoneHint;
+
+  /// No description provided for @cookExtraEach.
+  ///
+  /// In ar, this message translates to:
+  /// **'{price} للوحدة'**
+  String cookExtraEach(String price);
+
+  /// No description provided for @cookEarliestDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'أقرب يوم للتوصيل: {day}'**
+  String cookEarliestDay(String day);
+
+  /// No description provided for @cookLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطبخ ({dish})'**
+  String cookLine(String dish);
+
+  /// No description provided for @cookServes.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{يكفي {count} شخص} =1{يكفي شخصًا واحدًا} =2{يكفي شخصين} few{يكفي {count} أشخاص} many{يكفي {count} شخصًا} other{يكفي {count} شخص}}'**
+  String cookServes(int count);
+
+  /// No description provided for @cookReadyInMinutes.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{جاهز خلال {count} دقيقة} =1{جاهز خلال دقيقة} =2{جاهز خلال دقيقتين} few{جاهز خلال {count} دقائق} many{جاهز خلال {count} دقيقة} other{جاهز خلال {count} دقيقة}}'**
+  String cookReadyInMinutes(int count);
+
+  /// No description provided for @cookReadyInHours.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{جاهز خلال {count} ساعة} =1{جاهز خلال ساعة} =2{جاهز خلال ساعتين} few{جاهز خلال {count} ساعات} many{جاهز خلال {count} ساعة} other{جاهز خلال {count} ساعة}}'**
+  String cookReadyInHours(int count);
+
+  /// No description provided for @cookedDishes.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأطباق الجاهزة'**
+  String get cookedDishes;
+
+  /// No description provided for @cookedDishesAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل'**
+  String get cookedDishesAll;
+
+  /// No description provided for @cookedDishesEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد أطباق الآن'**
+  String get cookedDishesEmptyTitle;
+
+  /// No description provided for @cookedDishesEmptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'نضيف أطباقًا جديدة باستمرار، عُد إلينا لاحقًا.'**
+  String get cookedDishesEmptyBody;
+
+  /// No description provided for @cookedDishesError.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل الأطباق'**
+  String get cookedDishesError;
+
+  /// No description provided for @cartIsolatedCooking.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأطباق المطبوخة لازم تكون في سلة لحالها، فرّغ السلة عشان تكمل'**
+  String get cartIsolatedCooking;
+
+  /// No description provided for @cartIsolatedAdha.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأضحية لازم تكون في سلة لحالها، فرّغ السلة عشان تكمل'**
+  String get cartIsolatedAdha;
+
+  /// No description provided for @cartEmptyAndContinue.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفريغ السلة والمتابعة'**
+  String get cartEmptyAndContinue;
+
+  /// No description provided for @cookStagePreparing.
+  ///
+  /// In ar, this message translates to:
+  /// **'يتجهّز اللحم في جزلة'**
+  String get cookStagePreparing;
+
+  /// No description provided for @cookStageAtKitchen.
+  ///
+  /// In ar, this message translates to:
+  /// **'في المطبخ'**
+  String get cookStageAtKitchen;
+
+  /// No description provided for @cookStageCooking.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُطبخ الآن'**
+  String get cookStageCooking;
+
+  /// No description provided for @cookStageReady.
+  ///
+  /// In ar, this message translates to:
+  /// **'جاهز'**
+  String get cookStageReady;
+
+  /// No description provided for @cookStageOnTheWay.
+  ///
+  /// In ar, this message translates to:
+  /// **'في الطريق إليك'**
+  String get cookStageOnTheWay;
+
+  /// No description provided for @cookKitchen.
+  ///
+  /// In ar, this message translates to:
+  /// **'المطبخ: {name}'**
+  String cookKitchen(String name);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

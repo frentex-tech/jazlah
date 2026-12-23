@@ -112,7 +112,13 @@ export const mockKitchenBoard: KitchenBoardBackend = {
   async me(token) {
     if (token.endsWith('-limited')) return denied;
     const flags = await mockFlags.flags('');
-    return { ok: true, data: { kitchen: flags.ok && flags.data.kitchens ? KITCHEN : null } };
+    return {
+      ok: true,
+      data: {
+        userId: 'b1000000-0000-4000-8000-000000000001', phone: '+966*******67', audience: 'kitchen', organisationId: KITCHEN.id,
+        sessionId: '5e550000-0000-4000-8000-000000000001', kitchen: flags.ok && flags.data.kitchens ? KITCHEN : null,
+      },
+    };
   },
   async jobs(token, _l, { from, to }) {
     const no = await refused(token);

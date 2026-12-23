@@ -8,6 +8,7 @@ import { InMemoryCartRepository } from '../domain/fakes/in-memory-cart.repositor
 import { AddCartItemUseCase } from './add-cart-item.use-case';
 import { ApplyCartCouponUseCase } from './apply-cart-coupon.use-case';
 import { CartPricer } from './cart-pricer';
+import { FixedFeatureFlags } from './fixed-feature-flags.fake';
 import { ClearCartUseCase } from './clear-cart.use-case';
 import { GetCartUseCase } from './get-cart.use-case';
 import { LockCartForCheckoutUseCase } from './lock-cart-for-checkout.use-case';
@@ -22,6 +23,7 @@ const CHOICE = {
   packaging: null,
   exclusionItemIds: [],
   notes: null,
+  cookDishId: null,
 };
 
 function setUp() {
@@ -51,6 +53,7 @@ function setUp() {
         settings,
         transactions,
         pricer,
+        new FixedFeatureFlags(),
       ).execute(USER, { choice: CHOICE, quantity: 2 }, false),
     apply: new ApplyCartCouponUseCase(carts, settings, transactions, pricer),
     remove: new RemoveCartCouponUseCase(carts, settings, transactions, pricer),

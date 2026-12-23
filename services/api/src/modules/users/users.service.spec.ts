@@ -272,4 +272,92 @@ describe('UsersService', () => {
       ]);
     });
   });
+
+  describe('kitchen access', () => {
+    const KITCHEN_A = '00000000-0000-4000-8000-0000000000ca';
+    const KITCHEN_B = '00000000-0000-4000-8000-0000000000cb';
+    const AT = new Date('2026-12-23T09:00:00.000Z');
+
+    it('grants access to the kitchen, named; the kitchen is the principal organisation', async () => {
+      const { service, client } = build();
+      const user = await service.findOrCreateByPhone(PHONE);
+
+      await service.grantKitchenAccess(user.id, KITCHEN_A, 'سالم');
+
+      expect(client.accesses).toEqual([
+        expect.objectContaining({
+          audience: 'kitchen',
+          kitchenId: KITCHEN_A,
+          organisationId: null,
+          name: 'سالم',
+          deactivatedAt: null,
+        }),
+      ]);
+      await expect(
+        service.findActiveAccess(user.id, 'kitchen'),
+      ).resolves.toEqual({
+        userId: user.id,
+        audience: 'kitchen',
+        organisationId: KITCHEN_A,
+      });
+    });
+
+    it('refuses STAFF_ALREADY_EXISTS while active in this kitchen and KITCHEN_ACCESS_ALREADY_HELD in another, changing nothing', async () => {
+      const { service, client } = build();
+      const user = await service.findOrCreateByPhone(PHONE);
+      await service.grantKitchenAccess(user.id, KITCHEN_A, 'سالم');
+
+      await expect(
+        service.grantKitchenAccess(user.id, KITCHEN_A, 'غيره'),
+      ).rejects.toMatchObject({ code: ErrorCode.STAFF_ALREADY_EXISTS });
+      await expect(
+        service.grantKitchenAccess(user.id, KITCHEN_B, 'غيره'),
+      ).rejects.toMatchObject({ code: ErrorCode.KITCHEN_ACCESS_ALREADY_HELD });
+      expect(client.accesses).toEqual([
+        expect.objectContaining({ kitchenId: KITCHEN_A, name: 'سالم' }),
+      ]);
+    });
+
+    it('reactivates a deactivated access, also one with no kitchen (the backfill), and points it here', async () => {
+      const { service, client } = build();
+      const user = await service.findOrCreateByPhone(PHONE);
+      await service.grantKitchenAccess(user.id, KITCHEN_A, 'سالم');
+      const access = client.accesses[0];
+      if (access === undefined) throw new Error('expected an access row');
+      access.kitchenId = null;
+      access.deactivatedAt = AT;
+
+      await service.grantKitchenAccess(user.id, KITCHEN_B, 'فهد');
+
+      expect(client.accesses).toEqual([
+        expect.objectContaining({
+          kitchenId: KITCHEN_B,
+          name: 'فهد',
+          deactivatedAt: null,
+        }),
+      ]);
+    });
+
+    it('turns the access off and on only in its own kitchen', async () => {
+      const { service, client } = build();
+      const user = await service.findOrCreateByPhone(PHONE);
+      await service.grantKitchenAccess(user.id, KITCHEN_A, 'سالم');
+
+      await expect(
+        service.setKitchenAccessActive(user.id, KITCHEN_B, false, AT),
+      ).resolves.toBe(false);
+      expect(client.accesses[0]?.deactivatedAt).toBeNull();
+
+      await expect(
+        service.setKitchenAccessActive(user.id, KITCHEN_A, false, AT),
+      ).resolves.toBe(true);
+      expect(client.accesses[0]?.deactivatedAt).toEqual(AT);
+      await expect(
+        service.findActiveAccess(user.id, 'kitchen'),
+      ).resolves.toBeNull();
+
+      await service.setKitchenAccessActive(user.id, KITCHEN_A, true, AT);
+      expect(client.accesses[0]?.deactivatedAt).toBeNull();
+    });
+  });
 });

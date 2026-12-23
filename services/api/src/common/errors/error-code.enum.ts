@@ -260,4 +260,44 @@ export enum ErrorCode {
   ORDER_NOT_RESCHEDULABLE = 'ORDER_NOT_RESCHEDULABLE',
   /** The order is already on that delivery day: choose another day. */
   RESCHEDULE_SAME_DAY = 'RESCHEDULE_SAME_DAY',
+  /** Another kitchen already has this name. Details: `{ field }` (`ar` or `en`). */
+  KITCHEN_NAME_TAKEN = 'KITCHEN_NAME_TAKEN',
+  /** Another dish already has this name. Details: `{ field }` (`ar` or `en`). */
+  DISH_NAME_TAKEN = 'DISH_NAME_TAKEN',
+  /** The phone already works, active, for another kitchen: deactivate it there first. */
+  KITCHEN_ACCESS_ALREADY_HELD = 'KITCHEN_ACCESS_ALREADY_HELD',
+  /** Cooked dishes need their own cart (not on an Adha cart): resend with `replaceCart: true` to empty it. Details: `{ cartOrderType, productOrderType }`. */
+  COOKING_CART_ISOLATED = 'COOKING_CART_ISOLATED',
+  /** Cooking (a cooked product or cook options) is only for Jazlah’s own products of a type that allows it. */
+  COOKING_PLATFORM_ONLY = 'COOKING_PLATFORM_ONLY',
+  /** The occasion request can't take this action in its status now, or not from this caller. Details: `{ status, action }`. Reload the request. */
+  OCCASION_ACTION_NOT_ALLOWED = 'OCCASION_ACTION_NOT_ALLOWED',
+  /** The occasion quote passed `quoteExpiresAt` (exactly at it counts as expired). Ask for a new quote (request-change). */
+  OCCASION_QUOTE_EXPIRED = 'OCCASION_QUOTE_EXPIRED',
+  /** An admin quotes only a request that awaits a quote or whose quote expired. Details: `{ status }`. Reload the request. */
+  QUOTE_NOT_ALLOWED = 'QUOTE_NOT_ALLOWED',
+  /** A product of the request is not offered for occasions (`occasions.productIds`). Details: `{ productId }`. Reload the products. */
+  OCCASION_PRODUCT_NOT_OFFERED = 'OCCASION_PRODUCT_NOT_OFFERED',
+  /** The cook dish is not a cook option of the line's product. Details: `{ lineIndex }`. Reload the product. */
+  COOK_OPTION_INVALID = 'COOK_OPTION_INVALID',
+  /** The season change drops a slot or day that still has bookings. Details: `{ date, start, booked }`. */
+  ADHA_SLOT_HAS_BOOKINGS = 'ADHA_SLOT_HAS_BOOKINGS',
+  /** A slot's new capacity is below what one vendor has already booked in it. Details: `{ date, start, capacity, maxVendorBooked }`. */
+  ADHA_CAPACITY_BELOW_BOOKED = 'ADHA_CAPACITY_BELOW_BOOKED',
+  /** An active Eid al-Adha season cannot be left without days: deactivate it first. */
+  ADHA_SEASON_EMPTIED = 'ADHA_SEASON_EMPTIED',
+  /** The season cannot be activated without days, or with a day without slots. */
+  ADHA_SEASON_NO_DAYS = 'ADHA_SEASON_NO_DAYS',
+  /** The season's last day is before today in Riyadh: it cannot be activated. */
+  ADHA_SEASON_ENDED = 'ADHA_SEASON_ENDED',
+  /** A customer's Adha cancel after `cancelUntil` (slot start minus the season's `cancelUntilHoursBefore`). Details: `{ cancelUntil }`. */
+  ADHA_CANCEL_WINDOW_CLOSED = 'ADHA_CANCEL_WINDOW_CLOSED',
+  /** An Adha product and other products never share a cart: resend with `replaceCart: true` to empty it. Details: `{ cartOrderType, productOrderType }`. */
+  ADHA_CART_ISOLATED = 'ADHA_CART_ISOLATED',
+  /** An Adha cart or order needs one slot of its day; a slot is refused for an ordinary cart. Details: `{ reason }`: `missing`, `notOnDate` or `notAdhaCart`. */
+  ADHA_SLOT_REQUIRED = 'ADHA_SLOT_REQUIRED',
+  /** A line's cut is not allowed on that season day. Details: `{ date, lineIds, allowedCutIds }`. */
+  ADHA_CUT_NOT_ALLOWED = 'ADHA_CUT_NOT_ALLOWED',
+  /** A line with a cook option, on a season day without cooking. Details: `{ date, lineIds }`. */
+  ADHA_COOKING_NOT_ALLOWED = 'ADHA_COOKING_NOT_ALLOWED',
 }

@@ -3,9 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jazlah/app/router/router.dart';
 import 'package:jazlah/app/shell/main_shell.dart';
+import 'package:jazlah/core/errors/api_error.dart';
+import 'package:jazlah/features/catalog/data/catalog_repository.dart';
 import 'package:jazlah/features/catalog/domain/catalog.dart';
 import 'package:jazlah/features/catalog/presentation/catalog_providers.dart';
 import 'package:jazlah/features/catalog/presentation/catalog_widgets.dart';
+import 'package:jazlah/features/cooking/data/cooking_repository.dart';
 import 'package:jazlah/features/home/presentation/home_screen.dart';
 import 'package:jazlah/features/location/domain/location.dart';
 import 'package:jazlah/features/location/presentation/location_providers.dart';
@@ -121,7 +124,7 @@ void main() {
     }
     // The loaded list itself, not what was seen on screen: a page appended twice would show here.
     final container = ProviderScope.containerOf(t.element(find.byType(CategoryScreen)));
-    const query = (categoryId: 'c1', vendorId: null, sort: ProductSort.popular);
+    const query = (categoryId: 'c1', vendorId: null, sort: ProductSort.popular, orderType: null, dishId: null);
     final ids = [for (final p in container.read(productPagesProvider(query)).value!.items) p.id];
     expect(ids, hasLength(25));
     expect(ids.toSet(), hasLength(25)); // no repeats
@@ -129,5 +132,65 @@ void main() {
     final pages = http.to('/v1/public/products');
     expect([for (final r in pages) r.queryParameters['cursor']], [null, '20']);
     expect(pages.first.queryParameters['categoryId'], 'c1');
+  });
+
+  group('cooked dishes (KIT #126 §5.5)', () {
+    test('the list sends orderType and dishId; a cooked card maps dish, servesPeople, readyInMinutes', () async {
+      final http = FakeHttp(
+        (r) => {
+          'items': [
+            cardJson('p1', 'مندي لحم', dish: dishJson('d1', 'مندي'), servesPeople: 4, readyInMinutes: 180),
+            cardJson('p2', 'ريب آي'),
+          ],
+          'nextCursor': null,
+        },
+      );
+      final page = await ApiCatalogRepository(apiFor(http)).products(
+        (categoryId: null, vendorId: null, sort: ProductSort.popular, orderType: 'cooked', dishId: 'd1'),
+      );
+      expect(http.requests.single.path, '/v1/public/products');
+      expect(http.requests.single.queryParameters, containsPair('orderType', 'cooked'));
+      expect(http.requests.single.queryParameters, containsPair('dishId', 'd1'));
+      final cooked = page.items.first;
+      expect((cooked.dish!.id, cooked.dish!.name.ar), ('d1', 'مندي'));
+      expect((cooked.servesPeople, cooked.readyInMinutes), (4, 180));
+      final plain = page.items.last;
+      expect((plain.dish, plain.servesPeople, plain.readyInMinutes), (null, null, null));
+    });
+
+    test('the usual lists send neither filter', () async {
+      final http = FakeHttp((r) => {'items': <Object>[], 'nextCursor': null});
+      await ApiCatalogRepository(
+        apiFor(http),
+      ).products((categoryId: 'c1', vendorId: null, sort: ProductSort.popular, orderType: null, dishId: null));
+      expect(http.requests.single.queryParameters.keys, isNot(contains('orderType')));
+      expect(http.requests.single.queryParameters.keys, isNot(contains('dishId')));
+    });
+
+    test('the dish chips come from GET /v1/public/dishes', () async {
+      final http = FakeHttp(
+        (r) => r.path == '/v1/public/dishes'
+            ? {
+                'items': [
+                  {'id': 'd1', 'name': ar('مندي لحم', 'Lamb mandi'), 'servesPeople': 4},
+                  {'id': 'd2', 'name': ar('كبسة', 'Kabsa'), 'servesPeople': 6},
+                ],
+              }
+            : null,
+      );
+      final dishes = await ApiCookingRepository(apiFor(http)).dishes();
+      expect(
+        [for (final d in dishes) (d.id, d.name.ar, d.name.en)],
+        [
+          ('d1', 'مندي لحم', 'Lamb mandi'),
+          ('d2', 'كبسة', 'Kabsa'),
+        ],
+      );
+    });
+
+    test('flag off: FEATURE_DISABLED (404) is an ApiError the screen shows', () async {
+      final http = FakeHttp((r) => apiError(404, 'FEATURE_DISABLED'));
+      await expectLater(ApiCookingRepository(apiFor(http)).dishes(), throwsA(isA<ApiError>()));
+    });
   });
 }

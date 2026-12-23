@@ -86,6 +86,7 @@ function seed(): MockState {
       minPriceHalalas: price, rejectionReason: status === 'rejected' ? 'الصور غير واضحة، أعد رفعها بجودة أعلى.' : null,
       submittedAt: v.isPlatform || status === 'draft' ? null : day(d), reviewedAt: status === 'published' || status === 'rejected' ? day(d + 1) : null,
       publishedAt: status === 'published' ? day(d + 1) : null, createdAt: day(d), updatedAt: day(d + 1), changeRequest: null,
+      orderType: 'ready_meat', dishId: null, dish: null,
     };
     products.set(p.id, p);
   });
@@ -99,11 +100,12 @@ function seed(): MockState {
 }
 
 /** A product's content as a change request holds it (ProductContentResponseDto): no cutting names, no size availability. */
-export function contentResponse(p: Pick<Product, 'name' | 'description' | 'category' | 'meatType' | 'images' | 'sizes' | 'cuttings' | 'packagings' | 'exclusions'>): ChangeRequest['content'] {
+export function contentResponse(p: Pick<Product, 'orderType' | 'dishId' | 'name' | 'description' | 'category' | 'meatType' | 'images' | 'sizes' | 'cuttings' | 'packagings' | 'exclusions'>): ChangeRequest['content'] {
   return {
     name: p.name, description: p.description, categoryId: p.category.id, meatTypeId: p.meatType?.id ?? null, images: p.images,
     sizes: p.sizes.map((s) => ({ ...s, isAvailable: null })), // availability is the live size's (null inside a request)
     cuttings: p.cuttings.map((c) => ({ ...c, name: null })), packagings: p.packagings, exclusionItemIds: p.exclusions.map((x) => x.id),
+    orderType: p.orderType, dishId: p.dishId,
   };
 }
 
@@ -124,7 +126,7 @@ export function page<T extends { createdAt: string }>(items: T[], cursor?: strin
 export const card = (p: Product): ProductCard => ({
   id: p.id, vendor: { id: p.vendorId, name: mockVendors.get(p.vendorId)?.name ?? null }, name: p.name, categoryId: p.category.id,
   meatTypeId: p.meatType?.id ?? null, status: p.status, isAvailable: p.isAvailable, minPriceHalalas: p.minPriceHalalas, coverUrl: p.images[0]?.url ?? null,
-  createdAt: p.createdAt,
+  createdAt: p.createdAt, orderType: p.orderType, dishId: p.dishId, dish: p.dish, servesPeople: null, cookReadyDate: null, readyInMinutes: null,
 });
 const active = (list: ListName, id: string) => mock.items[list].find((x) => x.id === id && x.isActive);
 const ref = (x: RefItem) => ({ id: x.id, name: x.name });
@@ -184,6 +186,7 @@ export function contentOf(body: ProductContent, live: Product | null): ApiResult
       name: { ar: body.name.ar.trim(), en: body.name.en.trim() },
       description: { ar: body.description?.ar?.trim() || null, en: body.description?.en?.trim() || null },
       category: ref(category), meatType: meat ? ref(meat) : null, images, sizes, cuttings, packagings: body.packagings, exclusions,
+      orderType: live?.orderType ?? 'ready_meat', dishId: live?.dishId ?? null, dish: live?.dish ?? null,
       minPriceHalalas: sizes.length ? Math.min(...sizes.map((s) => s.priceHalalas)) : null,
     },
   };

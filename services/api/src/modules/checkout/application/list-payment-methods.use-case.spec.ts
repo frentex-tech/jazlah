@@ -12,6 +12,7 @@ function setUp(balance: Money | null = null) {
     vendorId: 'v1',
     lineFulfilments: ['both'],
     orderTypes: ['ready_meat'],
+    lines: [],
     total: Money.of(20_000),
   };
   return {
@@ -75,6 +76,17 @@ describe('ListPaymentMethodsUseCase', () => {
   it('leaves cash on delivery out when a kind of order of the cart does not allow it', async () => {
     const { carts, useCase } = setUp();
     carts.cart = { ...carts.cart, orderTypes: ['ready_meat', 'adha'] };
+
+    expect((await useCase.execute('user-1')).items).toEqual([]);
+  });
+
+  it('never lists cash on delivery for an Adha cart, even when the settings would allow it (#131)', async () => {
+    const { carts, settings, useCase } = setUp();
+    carts.cart = { ...carts.cart, orderTypes: ['adha'] };
+    settings.codRules = {
+      ...settings.codRules,
+      allowedOrderTypes: ['ready_meat', 'adha'],
+    };
 
     expect((await useCase.execute('user-1')).items).toEqual([]);
   });

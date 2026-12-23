@@ -21,6 +21,7 @@ SetCartFulfilmentDto _$SetCartFulfilmentDtoFromJson(
     ),
     addressId: $checkedConvert('addressId', (v) => v as String?),
     date: $checkedConvert('date', (v) => v as String),
+    slotId: $checkedConvert('slotId', (v) => v as String?),
   );
   return val;
 });
@@ -31,6 +32,7 @@ Map<String, dynamic> _$SetCartFulfilmentDtoToJson(
   'method': _$FulfilmentMethodEnumMap[instance.method]!,
   'addressId': ?instance.addressId,
   'date': instance.date,
+  'slotId': ?instance.slotId,
 };
 
 const _$FulfilmentMethodEnumMap = {

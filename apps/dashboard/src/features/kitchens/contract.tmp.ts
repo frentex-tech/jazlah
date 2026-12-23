@@ -1,7 +1,5 @@
-// TEMP (KIT-DSH-1 #128): the kitchens contract's shapes (docs/contracts/v11-part3/kitchens.md, #830), copied 1:1 from its
-// JSON examples because #126/#127 have no openapi.json yet. Delete this file before the PR is ready: every import moves
-// to the generated `Schemas['…']` once the client is generated from the API branch, and the typecheck shows any drift.
-// Types only (no runtime values): the status/column/action arrays live in kitchens/schema.ts and kitchen-board/types.ts.
+// shortcut: hand mirror of openapi 107b5cee (#851, KIT-API-2; same DTOs as 34a93362) until #851 merges; delete this file in the follow-up PR (Refs #128) right after #851 merges.
+// Types only: the status/column/action arrays live in kitchens/schema.ts and kitchen-board/types.ts.
 
 export type Bilingual = { ar: string; en: string };
 export type Ref = { id: string; name: Bilingual };
@@ -9,7 +7,7 @@ export type Ref = { id: string; name: Bilingual };
 // §5.1
 export type Dish = { id: string; name: Bilingual; servesPeople: number; costHalalas: number; isActive: boolean; kitchensCount: number; createdAt: string };
 export type DishPage = { items: Dish[]; nextCursor: string | null };
-export type DishBody = { name: Bilingual; servesPeople: number; costHalalas: number; isActive?: boolean };
+export type DishBody = { name: Bilingual; servesPeople: number; costHalalas: number; isActive: boolean };
 
 // §5.2
 export type KitchenStatus = 'active' | 'paused';
@@ -56,7 +54,10 @@ export type CandidateList = { items: Candidate[] };
 export type MeatSentBody = { courierName: string; courierPhone: string };
 
 // §5.8
-export type KitchenMe = { kitchen: { id: string; name: Bilingual; status: KitchenStatus } | null };
+export type KitchenMe = {
+  userId: string; phone: string; audience: 'customer' | 'vendor' | 'kitchen' | 'admin'; organisationId: string | null; sessionId: string;
+  kitchen: { id: string; name: Bilingual; status: KitchenStatus } | null;
+};
 export type KitchenJob = {
   id: string; orderNumber: string; status: JobStatus; boardColumn: BoardColumn | null; items: JobItem[]; quantity: number; servings: number;
   dueAt: string; customerNotes: string | null; vendorName: Bilingual; occasionTypeName: Bilingual | null;

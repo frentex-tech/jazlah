@@ -10,7 +10,7 @@ import { ALL_OFF, visible, type FeatureFlags } from '@/features/flags/types';
 import { useMe } from '@/features/staff/me-context';
 import { allowed, can } from '@/features/staff/types';
 import { cn } from '@/lib/utils';
-import { activeKey, NAV } from './nav';
+import { activeKey, NAV, reachable } from './nav';
 
 // Nav item (16:1140) has no hover variant, and the «signout» row has no radius.
 const itemClass = 'flex h-11 shrink-0 items-center gap-s12 px-s12 text-label-m';
@@ -50,7 +50,7 @@ export function SideNav({ panel, features = ALL_OFF, badges: given = {}, classNa
         )}
       </div>
 
-      {visible(NAV[panel], features).filter((i) => panel !== 'admin' || allowed(me, i.href)).map((item) => {
+      {reachable(visible(NAV[panel], features), (href) => panel !== 'admin' || allowed(me, href)).map((item) => {
         const active = item.key === current;
         const count = badges[item.key];
         return (

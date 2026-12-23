@@ -1,0 +1,57 @@
+import type { OccasionAdminQuote } from './occasion-admin-quote.type';
+import type { OccasionRequest } from './occasion-request.type';
+import { assertOccasionAction } from './occasion-request.state-machine';
+import type { OccasionRequestTransition } from './occasion-request-transition.type';
+import type { OccasionSettings } from './occasion-settings.type';
+import { priceOccasion } from './price-occasion';
+import { quoteExpiryFrom } from './quote-expiry-from';
+
+/**
+ * An admin prices the request (contract §4.2), from `needs_quote` or `expired` (else
+ * QUOTE_NOT_ALLOWED): every line's unit becomes `carcassUnit` (its `estimateUnit` stays),
+ * quoted = carcassUnit × carcasses + cook extras + services + delivery, the settings'
+ * deposit share is taken, and it expires `quoteValidityHours` from now. The review reason
+ * and change note stay as they were.
+ */
+export function quoteOccasionRequest(
+  request: OccasionRequest,
+  quote: OccasionAdminQuote,
+  settings: OccasionSettings,
+  adminId: string,
+  now: Date,
+): OccasionRequestTransition {
+  assertOccasionAction(request, 'quote', 'admin', now);
+  const lines = request.lines.map((line) => ({
+    ...line,
+    unit: quote.carcassUnit,
+  }));
+  const { total } = priceOccasion({
+    lines,
+    services: quote.services,
+    delivery: quote.delivery,
+  });
+  return {
+    request: {
+      ...request,
+      status: 'quoted',
+      lines,
+      quoted: total,
+      carcassUnit: quote.carcassUnit,
+      services: quote.services,
+      delivery: quote.delivery,
+      quoteNote: quote.note,
+      quotedAt: now,
+      quotedById: adminId,
+      quoteExpiresAt: quoteExpiryFrom(now, settings.quoteValidityHours),
+      depositPct: settings.depositPct,
+      updatedAt: now,
+    },
+    event: {
+      kind: 'quoted',
+      actorType: 'admin',
+      actorId: adminId,
+      note: quote.note,
+      at: now,
+    },
+  };
+}

@@ -10,9 +10,10 @@ import {
 import type { CatalogName } from './catalog-name.type';
 
 /**
- * The names of these products or categories, whatever their state now (unpublished,
- * unavailable, inactive, of a suspended vendor): what an existing link is called
- * (the CMS link picker, QA G-1). Unknown ids are left out.
+ * The names of these products, categories or cutting styles, whatever their state now
+ * (unpublished, unavailable, inactive, of a suspended vendor): what an existing link is
+ * called (the CMS link picker, QA G-1), the cuts a saved Eid al-Adha day offers.
+ * Unknown ids are left out.
  */
 @Injectable()
 export class ReadCatalogNamesUseCase {
@@ -23,11 +24,12 @@ export class ReadCatalogNamesUseCase {
   ) {}
 
   async execute(
-    kind: 'product' | 'category',
+    kind: 'product' | 'category' | 'cutting_style',
     ids: readonly string[],
   ): Promise<CatalogName[]> {
-    if (kind === 'category') {
-      return (await this.lists.findByIds('categories', ids)).map((item) => ({
+    if (kind !== 'product') {
+      const list = kind === 'category' ? 'categories' : 'cutting_styles';
+      return (await this.lists.findByIds(list, ids)).map((item) => ({
         id: item.id,
         name: item.name,
         vendorId: null,

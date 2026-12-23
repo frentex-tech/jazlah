@@ -26,9 +26,8 @@ function apiBackend(): ComplaintsBackend {
     list: (token, lang, query) => call(api.GET('/v1/admin/complaints', { params: { query }, headers: headers(token, lang) })),
     get: (token, lang, id) => call(api.GET('/v1/admin/complaints/{id}', { params: path(id), headers: headers(token, lang) })),
     setPriority: (token, lang, id, priority) => call(api.PATCH('/v1/admin/complaints/{id}', { params: path(id), body: { priority }, headers: headers(token, lang) })),
-    // The contract types a nullable uuid as an object; the value is the staff user's id or null.
     assign: (token, lang, id, staffUserId) =>
-      call(api.POST('/v1/admin/complaints/{id}/assign', { params: path(id), body: { staffUserId: staffUserId as unknown as Record<string, never> | null }, headers: headers(token, lang) })),
+      call(api.POST('/v1/admin/complaints/{id}/assign', { params: path(id), body: { staffUserId }, headers: headers(token, lang) })),
     resolve: (token, lang, id, body) => call(api.POST('/v1/admin/complaints/{id}/resolve', { params: path(id), body, headers: headers(token, lang) })),
     reject: (token, lang, id, body) => call(api.POST('/v1/admin/complaints/{id}/reject', { params: path(id), body, headers: headers(token, lang) })),
     assignees: (token, lang) => call(api.GET('/v1/admin/complaints/assignees', { headers: headers(token, lang) })),

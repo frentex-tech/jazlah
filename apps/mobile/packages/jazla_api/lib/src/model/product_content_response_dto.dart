@@ -41,6 +41,10 @@ class ProductContentResponseDto {
     required  this.packagings,
 
     required  this.exclusionItemIds,
+
+     this.orderType,
+
+     this.dishId,
   });
 
       /// The proposed name in Arabic and English.
@@ -160,6 +164,33 @@ class ProductContentResponseDto {
 
 
 
+      /// The proposed order type (KIT-API-1). Always sent by the API; optional in the schema only so clients built before it still compile.
+  @JsonKey(
+    
+    name: r'orderType',
+    required: false,
+    includeIfNull: false,
+  unknownEnumValue: ProductContentResponseDtoOrderTypeEnum.unknownDefaultOpenApi,
+  )
+
+
+  final ProductContentResponseDtoOrderTypeEnum? orderType;
+
+
+
+      /// The proposed dish of a `cooked` product; null for every other type. Always sent by the API; optional in the schema only so clients built before it still compile.
+  @JsonKey(
+    
+    name: r'dishId',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final String? dishId;
+
+
+
 
 
     @override
@@ -172,7 +203,9 @@ class ProductContentResponseDto {
       other.sizes == sizes &&
       other.cuttings == cuttings &&
       other.packagings == packagings &&
-      other.exclusionItemIds == exclusionItemIds;
+      other.exclusionItemIds == exclusionItemIds &&
+      other.orderType == orderType &&
+      other.dishId == dishId;
 
     @override
     int get hashCode =>
@@ -184,7 +217,9 @@ class ProductContentResponseDto {
         sizes.hashCode +
         cuttings.hashCode +
         packagings.hashCode +
-        exclusionItemIds.hashCode;
+        exclusionItemIds.hashCode +
+        orderType.hashCode +
+        (dishId == null ? 0 : dishId.hashCode);
 
   factory ProductContentResponseDto.fromJson(Map<String, dynamic> json) => _$ProductContentResponseDtoFromJson(json);
 
@@ -196,4 +231,28 @@ class ProductContentResponseDto {
   }
 
 }
+
+/// The proposed order type (KIT-API-1). Always sent by the API; optional in the schema only so clients built before it still compile.
+enum ProductContentResponseDtoOrderTypeEnum {
+    /// The proposed order type (KIT-API-1). Always sent by the API; optional in the schema only so clients built before it still compile.
+@JsonValue(r'ready_meat')
+readyMeat(r'ready_meat'),
+    /// The proposed order type (KIT-API-1). Always sent by the API; optional in the schema only so clients built before it still compile.
+@JsonValue(r'cooked')
+cooked(r'cooked'),
+    /// The proposed order type (KIT-API-1). Always sent by the API; optional in the schema only so clients built before it still compile.
+@JsonValue(r'adha')
+adha(r'adha'),
+    /// The proposed order type (KIT-API-1). Always sent by the API; optional in the schema only so clients built before it still compile.
+@JsonValue(r'unknown_default_open_api')
+unknownDefaultOpenApi(r'unknown_default_open_api');
+
+const ProductContentResponseDtoOrderTypeEnum(this.value);
+
+final String value;
+
+@override
+String toString() => value;
+}
+
 

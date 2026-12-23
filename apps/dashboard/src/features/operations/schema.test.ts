@@ -20,6 +20,7 @@ const settings: OperationsSettings = {
   cod: { enabled: true, maxOrderHalalas: null, allowedOrderTypes: ['carcass', 'adha'], confirmation: 'review' },
   paused: { isPaused: false, messageAr: null, messageEn: null },
   complaintWindowHours: 48,
+  cookingAssignLeadMinutes: 420,
   support: { whatsapp: null, phone: null },
   updatedAt: '2026-11-23T10:00:00.000Z',
 };
