@@ -265,7 +265,7 @@ test.describe("Task 3: Cancel, Complaints, Rating, Tracking", () => {
       "tel:+966500000099",
     );
     await expect(page.getByText("Paid from wallet")).toBeVisible();
-    await expect(page.getByText("300")).toBeVisible();
+    await expect(page.getByText("SAR 300.00")).toBeVisible();
     await expect(page.getByText("Paid by card or cash")).toBeVisible();
 
     await checkAxe(page);
@@ -273,9 +273,9 @@ test.describe("Task 3: Cancel, Complaints, Rating, Tracking", () => {
 
     // Open cancel dialog and verify quote numbers before confirming
     await page.getByRole("button", { name: "Cancel order" }).click();
-    await expect(page.getByText("1,465")).toBeVisible();
+    await expect(page.getByText("SAR 1,465.00")).toBeVisible();
     await expect(page.getByText("Cancellation fee")).toBeVisible();
-    await expect(page.getByText("10")).toBeVisible();
+    await expect(page.getByText("SAR 10.00")).toBeVisible();
 
     // First click fails (503), second click retries same body -> same idempotency key
     await page.getByRole("button", { name: "Confirm cancellation" }).click();
@@ -718,7 +718,7 @@ test.describe("Task 3: Cancel, Complaints, Rating, Tracking", () => {
     // Complaint detail page
     await expect(page.getByText("C-3021")).toBeVisible();
     await expect(page.getByText("We refunded the difference to your wallet.")).toBeVisible();
-    await expect(page.getByText("50")).toBeVisible();
+    await expect(page.getByText("SAR 50.00")).toBeVisible();
     await checkAxe(page);
 
     // Complaints list page
