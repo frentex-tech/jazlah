@@ -4,7 +4,6 @@ import { langOf } from "@/seo";
 import { storiesCopy } from "@/content/stories";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
-import { Guard } from "@/features/customer/session";
 import { NewStoryView } from "@/features/stories/NewStoryView";
 
 type Props = { params: Promise<{ lang: string }> };
@@ -23,13 +22,9 @@ export default async function Page({ params }: Props) {
     <>
       <Header lang={lang} path="stories/new/" />
       <main id="main">
-        <Guard lang={lang}>
-          {() => (
-            <Suspense fallback={<Skeleton />}>
-              <NewStoryView lang={lang} />
-            </Suspense>
-          )}
-        </Guard>
+        <Suspense fallback={<Skeleton />}>
+          <NewStoryView lang={lang} />
+        </Suspense>
       </main>
       <Footer lang={lang} />
     </>

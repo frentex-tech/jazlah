@@ -20,6 +20,7 @@ import { ReceiptIcon, WarningCircleIcon } from "@jazlah/icons";
 import { BffError, useBff } from "@/client";
 import { usePublicList } from "@/components/catalog/usePublicList";
 import { storiesCopy } from "@/content/stories";
+import { Guard } from "@/features/customer/session";
 import { loadErrorText } from "@/features/shared/display";
 import { useUpload } from "@/features/uploads/useUpload";
 import { url, type Locale } from "@/site";
@@ -91,6 +92,12 @@ function submitErrorMessage(
 }
 
 export function NewStoryView({ lang }: { lang: Locale }) {
+  return (
+    <Guard lang={lang}>{() => <NewStoryForm lang={lang} />}</Guard>
+  );
+}
+
+function NewStoryForm({ lang }: { lang: Locale }) {
   const t = storiesCopy[lang];
   const searchParams = useSearchParams();
   const orderId = searchParams.get("order")?.trim() ?? "";
