@@ -37,6 +37,8 @@ class OrderItemResponseDto {
 
     required  this.exclusions,
 
+    required  this.cook,
+
     required  this.notes,
 
     required  this.quantity,
@@ -151,6 +153,19 @@ class OrderItemResponseDto {
 
 
 
+      /// The cook option («اطبخها لي») as ordered: the dish’s id and name; null when not cooked (KIT-API-1). Kept while kitchens are off.
+  @JsonKey(
+    
+    name: r'cook',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final OrderOptionResponseDto? cook;
+
+
+
       /// The customer’s note on the line; null for none.
   @JsonKey(
     
@@ -215,6 +230,7 @@ class OrderItemResponseDto {
       other.cutting == cutting &&
       other.packaging == packaging &&
       other.exclusions == exclusions &&
+      other.cook == cook &&
       other.notes == notes &&
       other.quantity == quantity &&
       other.unitPriceHalalas == unitPriceHalalas &&
@@ -230,6 +246,7 @@ class OrderItemResponseDto {
         (cutting == null ? 0 : cutting.hashCode) +
         (packaging == null ? 0 : packaging.hashCode) +
         exclusions.hashCode +
+        (cook == null ? 0 : cook.hashCode) +
         (notes == null ? 0 : notes.hashCode) +
         quantity.hashCode +
         unitPriceHalalas.hashCode +

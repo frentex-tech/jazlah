@@ -56,7 +56,7 @@ class CodSettingsDto {
 
 
 
-      /// The kinds of order it is offered for; empty: none.
+      /// The kinds of order it is offered for; empty: none. Never `adha` (VALIDATION_FAILED `adhaNeverCod`).
   @JsonKey(
     
     name: r'allowedOrderTypes',

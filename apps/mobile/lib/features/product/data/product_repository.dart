@@ -2,6 +2,7 @@ import 'package:jazla_api/jazla_api.dart';
 
 import 'package:jazlah/core/errors/api_error.dart';
 import 'package:jazlah/features/catalog/domain/catalog.dart';
+import 'package:jazlah/features/cooking/domain/cooking.dart';
 import 'package:jazlah/features/product/domain/product.dart';
 
 /// A product's detail page data (GET /v1/public/products/{id}).
@@ -65,7 +66,25 @@ class ApiProductRepository implements ProductRepository {
       pointsToEarn: d.pointsToEarn,
       defaultSizeId: d.defaultSizeId,
       incompatible: incompatibleFrom([for (final i in d.incompatiblePairs) (i.cuttingStyleId, i.packaging.value)]),
-      // shortcut: cookDishId/cookOptions map once the client is regenerated from #126.
+      cookOptions: [
+        for (final c in d.cookOptions)
+          CookOption(
+            dishId: c.dishId,
+            name: _text(c.name),
+            servesPeople: c.servesPeople.toInt(),
+            extraHalalas: c.extraPriceHalalas.toInt(),
+          ),
+      ],
+      cookAvailability: d.cookAvailability == null
+          ? null
+          : CookAvailability(
+              // The client parses `yyyy-MM-dd` as local midnight: its first 10 characters are the same day.
+              earliestDate: d.cookAvailability!.earliestDate.toIso8601String().substring(0, 10),
+              sameDayCutoff: d.cookAvailability!.sameDayCutoff,
+            ),
+      dish: d.dish == null ? null : Dish(id: d.dish!.id, name: _text(d.dish!.name)),
+      servesPeople: d.servesPeople,
+      readyInMinutes: d.readyInMinutes,
       // shortcut: no store rating or freshness (slaughter time, chilled window) in the public detail yet, API gap
       // for CAT-API-5 #50 (not-built-yet.md); both are hidden.
     );

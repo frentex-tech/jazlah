@@ -21,6 +21,8 @@ ProductContentResponseDto _$ProductContentResponseDtoFromJson(
       'cuttings',
       'packagings',
       'exclusionItemIds',
+      'orderType',
+      'dishId',
     ],
   );
   final val = ProductContentResponseDto(
@@ -73,6 +75,16 @@ ProductContentResponseDto _$ProductContentResponseDtoFromJson(
       'exclusionItemIds',
       (v) => (v as List<dynamic>).map((e) => e as String).toList(),
     ),
+    orderType: $checkedConvert(
+      'orderType',
+      (v) => $enumDecode(
+        _$ProductContentResponseDtoOrderTypeEnumEnumMap,
+        v,
+        unknownValue:
+            ProductContentResponseDtoOrderTypeEnum.unknownDefaultOpenApi,
+      ),
+    ),
+    dishId: $checkedConvert('dishId', (v) => v as String?),
   );
   return val;
 });
@@ -89,4 +101,15 @@ Map<String, dynamic> _$ProductContentResponseDtoToJson(
   'cuttings': instance.cuttings.map((e) => e.toJson()).toList(),
   'packagings': instance.packagings.map((e) => e.toJson()).toList(),
   'exclusionItemIds': instance.exclusionItemIds,
+  'orderType':
+      _$ProductContentResponseDtoOrderTypeEnumEnumMap[instance.orderType]!,
+  'dishId': instance.dishId,
+};
+
+const _$ProductContentResponseDtoOrderTypeEnumEnumMap = {
+  ProductContentResponseDtoOrderTypeEnum.readyMeat: 'ready_meat',
+  ProductContentResponseDtoOrderTypeEnum.cooked: 'cooked',
+  ProductContentResponseDtoOrderTypeEnum.adha: 'adha',
+  ProductContentResponseDtoOrderTypeEnum.unknownDefaultOpenApi:
+      'unknown_default_open_api',
 };

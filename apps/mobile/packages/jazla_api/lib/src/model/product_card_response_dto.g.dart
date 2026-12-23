@@ -22,6 +22,12 @@ ProductCardResponseDto _$ProductCardResponseDtoFromJson(
       'minPriceHalalas',
       'coverUrl',
       'createdAt',
+      'orderType',
+      'dishId',
+      'dish',
+      'servesPeople',
+      'cookReadyDate',
+      'readyInMinutes',
     ],
   );
   final val = ProductCardResponseDto(
@@ -51,6 +57,30 @@ ProductCardResponseDto _$ProductCardResponseDtoFromJson(
     ratingAvg: $checkedConvert('ratingAvg', (v) => v as num?),
     ratingCount: $checkedConvert('ratingCount', (v) => (v as num?)?.toInt()),
     pointsToEarn: $checkedConvert('pointsToEarn', (v) => (v as num?)?.toInt()),
+    orderType: $checkedConvert(
+      'orderType',
+      (v) => $enumDecode(
+        _$ProductCardResponseDtoOrderTypeEnumEnumMap,
+        v,
+        unknownValue: ProductCardResponseDtoOrderTypeEnum.unknownDefaultOpenApi,
+      ),
+    ),
+    dishId: $checkedConvert('dishId', (v) => v as String?),
+    dish: $checkedConvert(
+      'dish',
+      (v) => v == null
+          ? null
+          : ProductDishResponseDto.fromJson(v as Map<String, dynamic>),
+    ),
+    servesPeople: $checkedConvert('servesPeople', (v) => (v as num?)?.toInt()),
+    cookReadyDate: $checkedConvert(
+      'cookReadyDate',
+      (v) => v == null ? null : DateTime.parse(v as String),
+    ),
+    readyInMinutes: $checkedConvert(
+      'readyInMinutes',
+      (v) => (v as num?)?.toInt(),
+    ),
   );
   return val;
 });
@@ -71,6 +101,13 @@ Map<String, dynamic> _$ProductCardResponseDtoToJson(
   'ratingAvg': ?instance.ratingAvg,
   'ratingCount': ?instance.ratingCount,
   'pointsToEarn': ?instance.pointsToEarn,
+  'orderType':
+      _$ProductCardResponseDtoOrderTypeEnumEnumMap[instance.orderType]!,
+  'dishId': instance.dishId,
+  'dish': instance.dish?.toJson(),
+  'servesPeople': instance.servesPeople,
+  'cookReadyDate': instance.cookReadyDate?.toIso8601String(),
+  'readyInMinutes': instance.readyInMinutes,
 };
 
 const _$ProductCardResponseDtoStatusEnumEnumMap = {
@@ -79,5 +116,13 @@ const _$ProductCardResponseDtoStatusEnumEnumMap = {
   ProductCardResponseDtoStatusEnum.published: 'published',
   ProductCardResponseDtoStatusEnum.rejected: 'rejected',
   ProductCardResponseDtoStatusEnum.unknownDefaultOpenApi:
+      'unknown_default_open_api',
+};
+
+const _$ProductCardResponseDtoOrderTypeEnumEnumMap = {
+  ProductCardResponseDtoOrderTypeEnum.readyMeat: 'ready_meat',
+  ProductCardResponseDtoOrderTypeEnum.cooked: 'cooked',
+  ProductCardResponseDtoOrderTypeEnum.adha: 'adha',
+  ProductCardResponseDtoOrderTypeEnum.unknownDefaultOpenApi:
       'unknown_default_open_api',
 };

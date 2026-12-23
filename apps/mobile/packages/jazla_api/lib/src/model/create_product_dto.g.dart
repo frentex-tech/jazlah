@@ -62,6 +62,15 @@ CreateProductDto _$CreateProductDtoFromJson(Map<String, dynamic> json) =>
           'exclusionItemIds',
           (v) => (v as List<dynamic>).map((e) => e as String).toList(),
         ),
+        orderType: $checkedConvert(
+          'orderType',
+          (v) => $enumDecodeNullable(
+            _$CreateProductDtoOrderTypeEnumEnumMap,
+            v,
+            unknownValue: CreateProductDtoOrderTypeEnum.unknownDefaultOpenApi,
+          ),
+        ),
+        dishId: $checkedConvert('dishId', (v) => v as String?),
         fulfilment: $checkedConvert(
           'fulfilment',
           (v) => $enumDecode(
@@ -86,7 +95,17 @@ Map<String, dynamic> _$CreateProductDtoToJson(
   'cuttings': instance.cuttings.map((e) => e.toJson()).toList(),
   'packagings': instance.packagings.map((e) => e.toJson()).toList(),
   'exclusionItemIds': instance.exclusionItemIds,
+  'orderType': ?_$CreateProductDtoOrderTypeEnumEnumMap[instance.orderType],
+  'dishId': ?instance.dishId,
   'fulfilment': _$CreateProductDtoFulfilmentEnumEnumMap[instance.fulfilment]!,
+};
+
+const _$CreateProductDtoOrderTypeEnumEnumMap = {
+  CreateProductDtoOrderTypeEnum.readyMeat: 'ready_meat',
+  CreateProductDtoOrderTypeEnum.cooked: 'cooked',
+  CreateProductDtoOrderTypeEnum.adha: 'adha',
+  CreateProductDtoOrderTypeEnum.unknownDefaultOpenApi:
+      'unknown_default_open_api',
 };
 
 const _$CreateProductDtoFulfilmentEnumEnumMap = {

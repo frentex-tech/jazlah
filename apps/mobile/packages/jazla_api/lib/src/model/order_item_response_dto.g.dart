@@ -20,6 +20,7 @@ OrderItemResponseDto _$OrderItemResponseDtoFromJson(
       'cutting',
       'packaging',
       'exclusions',
+      'cook',
       'notes',
       'quantity',
       'unitPriceHalalas',
@@ -60,6 +61,12 @@ OrderItemResponseDto _$OrderItemResponseDtoFromJson(
           )
           .toList(),
     ),
+    cook: $checkedConvert(
+      'cook',
+      (v) => v == null
+          ? null
+          : OrderOptionResponseDto.fromJson(v as Map<String, dynamic>),
+    ),
     notes: $checkedConvert('notes', (v) => v as String?),
     quantity: $checkedConvert('quantity', (v) => (v as num).toInt()),
     unitPriceHalalas: $checkedConvert(
@@ -82,6 +89,7 @@ Map<String, dynamic> _$OrderItemResponseDtoToJson(
   'cutting': instance.cutting?.toJson(),
   'packaging': _$OrderItemResponseDtoPackagingEnumEnumMap[instance.packaging],
   'exclusions': instance.exclusions.map((e) => e.toJson()).toList(),
+  'cook': instance.cook?.toJson(),
   'notes': instance.notes,
   'quantity': instance.quantity,
   'unitPriceHalalas': instance.unitPriceHalalas,

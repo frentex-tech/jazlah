@@ -20,6 +20,8 @@ CartLineResponseDto _$CartLineResponseDtoFromJson(
       'cutting',
       'packaging',
       'exclusions',
+      'cook',
+      'orderType',
       'notes',
       'quantity',
       'unitPriceHalalas',
@@ -61,6 +63,20 @@ CartLineResponseDto _$CartLineResponseDtoFromJson(
           )
           .toList(),
     ),
+    cook: $checkedConvert(
+      'cook',
+      (v) => v == null
+          ? null
+          : OrderOptionResponseDto.fromJson(v as Map<String, dynamic>),
+    ),
+    orderType: $checkedConvert(
+      'orderType',
+      (v) => $enumDecode(
+        _$OrderTypeEnumMap,
+        v,
+        unknownValue: OrderType.unknownDefaultOpenApi,
+      ),
+    ),
     notes: $checkedConvert('notes', (v) => v as String?),
     quantity: $checkedConvert('quantity', (v) => (v as num).toInt()),
     unitPriceHalalas: $checkedConvert(
@@ -84,6 +100,8 @@ Map<String, dynamic> _$CartLineResponseDtoToJson(
   'cutting': instance.cutting?.toJson(),
   'packaging': _$CartLineResponseDtoPackagingEnumEnumMap[instance.packaging],
   'exclusions': instance.exclusions.map((e) => e.toJson()).toList(),
+  'cook': instance.cook?.toJson(),
+  'orderType': _$OrderTypeEnumMap[instance.orderType]!,
   'notes': instance.notes,
   'quantity': instance.quantity,
   'unitPriceHalalas': instance.unitPriceHalalas,
@@ -98,4 +116,14 @@ const _$CartLineResponseDtoPackagingEnumEnumMap = {
   CartLineResponseDtoPackagingEnum.none: 'none',
   CartLineResponseDtoPackagingEnum.unknownDefaultOpenApi:
       'unknown_default_open_api',
+};
+
+const _$OrderTypeEnumMap = {
+  OrderType.readyMeat: 'ready_meat',
+  OrderType.carcass: 'carcass',
+  OrderType.cooked: 'cooked',
+  OrderType.occasion: 'occasion',
+  OrderType.adha: 'adha',
+  OrderType.mixed: 'mixed',
+  OrderType.unknownDefaultOpenApi: 'unknown_default_open_api',
 };
