@@ -14,6 +14,16 @@ function parseJson(text: string): unknown {
   }
 }
 
+/** A group's rank in a cursor: a small whole number. */
+function isRank(value: unknown): value is number {
+  return (
+    Number.isSafeInteger(value) &&
+    typeof value === 'number' &&
+    value >= 0 &&
+    value <= 99
+  );
+}
+
 /** The cursor encodePageCursor wrote, or null for anything else (tampered or foreign text). */
 export function decodePageCursor(text: string): PageCursor | null {
   if (!CURSOR_TEXT.test(text)) {
@@ -22,7 +32,8 @@ export function decodePageCursor(text: string): PageCursor | null {
   const parsed = parseJson(Buffer.from(text, 'base64url').toString('utf8'));
   if (
     !Array.isArray(parsed) ||
-    parsed.length !== 2 ||
+    (parsed.length !== 2 && parsed.length !== 3) ||
+    (parsed.length === 3 && !isRank(parsed[2])) ||
     typeof parsed[0] !== 'string' ||
     typeof parsed[1] !== 'string' ||
     !ISO_TIME.test(parsed[0]) ||
@@ -34,5 +45,9 @@ export function decodePageCursor(text: string): PageCursor | null {
   return Number.isNaN(createdAt.getTime()) ||
     createdAt.toISOString() !== parsed[0]
     ? null
-    : { createdAt, id: parsed[1].toLowerCase() };
+    : {
+        createdAt,
+        id: parsed[1].toLowerCase(),
+        ...(isRank(parsed[2]) ? { rank: parsed[2] } : {}),
+      };
 }

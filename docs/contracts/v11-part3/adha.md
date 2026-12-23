@@ -580,10 +580,10 @@ Cancelled in time with `refundTo: card`: 164500 goes to the card, and the 3000 p
 | Change | Detail |
 |---|---|
 | `adha_seasons` | One row (singleton, unique `singleton = true`). Columns: `id`, `hijri_year` int (1440 to 1600), `is_active` bool default false, `booking_opens_at` timestamptz, `early_booking_ends_at` timestamptz null, `last_booking_date` date, `eid_date` date, `cancel_until_hours_before` int default 48 (check 0 to 168), `updated_at`, `updated_by` uuid → users. Checks mirror the DTO (`early_booking_ends_at >= booking_opens_at`). No row is created: GET answers `NOT_FOUND` until the first PUT. |
-| `adha_days` | `id`, `season_id` → `adha_seasons` (cascade), `date` date (unique per season), `methods` product_fulfilment, `cooking_allowed` bool, `allowed_cut_ids` uuid[] (validated in code: cutting styles are a catalog list). |
+| `adha_days` | `id`, `season_id` → `adha_seasons` (cascade), `date` date (unique per season), `methods` product_fulfilment, `cooking_allowed` bool, `allowed_cut_ids` uuid[] (1 to 50, check constraint; validated in code: cutting styles are a catalog list). |
 | `adha_slots` | `id`, `day_id` → `adha_days`, `start_minute`, `end_minute` int (0 to 1440, end > start), `capacity` int (1 to 10000). Unique `(day_id, start_minute)`. Delete is RESTRICT while bookings exist. |
 | `adha_slot_bookings` | `slot_id` → `adha_slots`, `vendor_id` → `vendors`, `carcasses_booked` int ≥ 0. Unique `(slot_id, vendor_id)`. Reserved with the conditional UPDATE. |
-| `carts.adha_slot_id`, `orders.adha_slot_id` | uuid null → `adha_slots` (RESTRICT). Set only for Adha carts and orders. Orders keep `fulfilment_date` and `window_start`/`window_end` = the slot. |
+| `carts.adha_slot_id`, `orders.adha_slot_id` | uuid null → `adha_slots`: carts SET NULL (a removed slot clears the cart's choice; the customer picks again), orders RESTRICT (a slot an order refers to cannot be removed: ADHA_SLOT_HAS_BOOKINGS). Set only for Adha carts and orders. Orders keep `fulfilment_date` and `window_start`/`window_end` = the slot. |
 | `operations_settings.cod_allowed_order_types` | Remove `adha` if present (data fix only). |
 
 Adha tables only. `products.order_type` is not here: it is in #126's migration `20261223000100`. The `adha` flag needs no migration: a missing JSON key means off.

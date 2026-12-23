@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { useEffect } from 'react';
 import { BackButton } from '@/components/shell/back-button';
-import { NAV } from '@/components/shell/nav';
+import { NAV, reachable } from '@/components/shell/nav';
 import { StateCard } from '@/components/ui/state-card';
 import { useFeatures } from '@/features/flags/context';
 import { visible } from '@/features/flags/types';
@@ -23,7 +23,7 @@ export function PermissionGate({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const features = useFeatures();
   const ok = allowed(me, pathname);
-  const first = !ok && areaOf(pathname) === 'overview' ? visible(NAV.admin, features).find((i) => allowed(me, i.href))?.href : undefined;
+  const first = !ok && areaOf(pathname) === 'overview' ? reachable(visible(NAV.admin, features), (href) => allowed(me, href))[0]?.href : undefined;
   useEffect(() => {
     if (first) router.replace(first);
   }, [first, router]);

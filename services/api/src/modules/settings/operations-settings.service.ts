@@ -28,6 +28,8 @@ import { changedSettingsFields } from './settings-audit-snapshot';
  *
  * Rules beyond the request DTOs (VALIDATION_FAILED with the field path):
  * - the delivery window ends after it starts (`deliveryWindow.end`, `endBeforeStart`);
+ * - cash on delivery is never offered for Eid al-Adha orders (`cod.allowedOrderTypes`,
+ *   `adhaNeverCod`; ADH-API-1 #131);
  * - a closed day is named once (`closedDays.<i>.date`, `isNotRepeated`);
  * - a closed day before today in Riyadh is refused unless already saved
  *   (`closedDays.<i>.date`, `notPast`): past days saved are history, kept as sent.
@@ -64,6 +66,11 @@ export class OperationsSettingsService {
     ) {
       throw this.invalid([
         { field: 'deliveryWindow.end', constraints: ['endBeforeStart'] },
+      ]);
+    }
+    if (changes.cod?.allowedOrderTypes.includes('adha') === true) {
+      throw this.invalid([
+        { field: 'cod.allowedOrderTypes', constraints: ['adhaNeverCod'] },
       ]);
     }
     const row = await this.transactions.run(async () => {
