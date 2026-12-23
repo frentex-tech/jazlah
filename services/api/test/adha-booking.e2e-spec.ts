@@ -828,6 +828,36 @@ describe('Adha booking (e2e)', () => {
           code: 'FEATURE_DISABLED',
           details: { feature: 'adha' },
         });
+        // The admin creates the type too; an edit refuses it sent or kept (no orderType).
+        const adminImage = await catalog.image(admin, 'admin');
+        const adhaOnly = adhaBody([[quarters, 0]]);
+        // An edit carries no fulfilment (the product keeps its own).
+        const edit = {
+          ...catalog.body(options, [image], adhaOnly),
+          fulfilment: undefined,
+        };
+        for (const res of [
+          await catalog.http
+            .post('/v1/admin/products')
+            .set(...bearer(admin))
+            .send(catalog.body(options, [adminImage], adhaOnly)),
+          await catalog.http
+            .put(`/v1/vendor/products/${vendor.productId}`)
+            .set(...bearer(vendor.owner))
+            .send(edit),
+          await catalog.http
+            .put(`/v1/vendor/products/${vendor.productId}`)
+            .set(...bearer(vendor.owner))
+            .send({ ...edit, orderType: undefined }),
+        ]) {
+          expect({
+            status: res.status,
+            body: res.body as unknown,
+          }).toMatchObject({
+            status: 404,
+            body: { code: 'FEATURE_DISABLED', details: { feature: 'adha' } },
+          });
+        }
 
         const cart = await cartOf(user);
         expect(cart.lines).toEqual([
