@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { Link } from "@jazlah/ui";
-import { fetchPublicPage } from "@/catalog-server";
+import { fetchDashboardText } from "@/catalog-server";
 import { Markdown } from "@/components/Markdown";
 import { PageBanner } from "@/components/PageBanner";
 import { PartnerStores } from "@/components/PartnerStores";
@@ -25,11 +25,7 @@ export default async function About({ params }: LangParams) {
   const lang = await langOf(params),
     t = common[lang],
     a = home[lang].about;
-  const cms = await fetchPublicPage("about");
-  const cmsMarkdown =
-    cms.status === "ok"
-      ? (lang === "ar" ? cms.page.contentAr : cms.page.contentEn).trim()
-      : "";
+  const written = await fetchDashboardText("about", lang);
   const [first, ...rest] = a.body;
 
   return (
@@ -37,14 +33,12 @@ export default async function About({ params }: LangParams) {
       <Header lang={lang} path="about/" />
       <main id="main">
         <PageBanner lang={lang} title={t.nav.about} lead={t.footer.coverage} image="/images/herd.webp" />
-        {cms.status === "ok" && cmsMarkdown ? (
+        {written ? (
           <div className="wrap pb-s48 pt-s24">
             <p className="max-w-article text-web-sm text-ink-2 md:ms-s64">
-              {t.updated}: <time dateTime={cms.page.updatedAt}>{formatRiyadhDate(lang, cms.page.updatedAt)}</time>
+              {t.updated}: <time dateTime={written.updatedAt}>{formatRiyadhDate(lang, written.updatedAt, "long")}</time>
             </p>
-            <article className="prose-legal md:ms-s64">
-              <Markdown>{cmsMarkdown}</Markdown>
-            </article>
+            <Markdown className="md:ms-s64">{written.markdown}</Markdown>
           </div>
         ) : (
           <section className="wrap grid items-center gap-s32 py-section lg:grid-cols-2 lg:gap-s80">

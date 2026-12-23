@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { fetchInitialStoreData, fetchPublicVendor } from '@/catalog-server';
+import { JsonLd } from '@/components/JsonLd';
 import { Footer } from '@/components/Footer';
 import { Header } from '@/components/Header';
 import { storesCopy } from '@/content/stores';
@@ -46,10 +47,7 @@ export default async function StoreDetailPage({ params }: Props) {
   return (
     <>
       {ld && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }}
-        />
+        <JsonLd data={ld} />
       )}
       <Header lang={lang} path={`stores/${id}/`} />
       <main id="main" className="on-light min-h-page">

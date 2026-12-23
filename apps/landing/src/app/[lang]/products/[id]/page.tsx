@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { products } from '@/content/products';
 import { fetchPublicProduct } from '@/catalog-server';
 import { langOf, pageMetadata, productJsonLd, productMetadata, siteName } from '@/seo';
+import { JsonLd } from '@/components/JsonLd';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { ProductView } from '@/components/catalog/ProductView';
@@ -39,10 +40,7 @@ export default async function ProductDetailPage({ params }: Props) {
   return (
     <>
       {ld && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }}
-        />
+        <JsonLd data={ld} />
       )}
       <Header lang={lang} path={`products/${id}/`} />
       <main id="main" className="on-light min-h-page">

@@ -56,13 +56,9 @@ test.describe("Stores directory, banners, reviews and CMS pages", () => {
     await expect(firstStoreLink).toBeVisible();
     await expect(firstStoreLink).toHaveAttribute("href", `/ar/stores/${VENDOR_1}/`);
 
-    // Load next page
-    await page.getByRole("button", { name: "عرض المزيد من المتاجر" }).click();
-    await expect(page.getByRole("link", { name: /ملحمة الطائف/ })).toBeVisible();
-
-    // Search filters by name
+    // The store is on the second page, which nobody has opened yet, and is typed without exact spelling
     const searchInput = page.getByPlaceholder("ابحث باسم المتجر");
-    await searchInput.fill("الطائف");
+    await searchInput.fill("ملحمه الطائف");
     await expect(page.getByRole("link", { name: /ملحمة الطائف/ })).toBeVisible();
     await expect(page.getByRole("link", { name: /ملحمة النخبة/ })).toHaveCount(0);
 
@@ -128,6 +124,9 @@ test.describe("Stores directory, banners, reviews and CMS pages", () => {
 
     await page.goto("/ar/");
     await expect(page.locator(`a[href="/ar/stores/${VENDOR_1}/"]`).first()).toBeVisible();
+    const appOnly = page.locator('.slide img[src="/images/banners/cut.webp"]').first();
+    await expect(appOnly).toBeAttached();
+    expect(await appOnly.evaluate((img) => img.closest("a"))).toBeNull();
   });
 
   test("product reviews render when ratings flag is on and handle null comments", async ({ page }) => {

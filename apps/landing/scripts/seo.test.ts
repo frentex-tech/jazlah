@@ -14,6 +14,8 @@ import {
   truncateDescription,
 } from '../src/seo';
 import { buildRobots, buildSitemapEntries, isIndexingEnabled } from '../src/seo-builders';
+import { fetchAllPublicProducts, fetchAllPublicVendors } from '../src/catalog-server';
+import { jsonLdText } from '../src/components/JsonLd';
 import type { Card, Product, Vendor } from '../src/catalog';
 
 const SAMPLE_PRODUCT: Product = {
@@ -206,4 +208,38 @@ test('faqJsonLd and extractFaqItemsFromMarkdown match visible Q&A items', () => 
   const ld = faqJsonLd(items);
   assert.equal(ld['@type'], 'FAQPage');
   assert.equal(ld.mainEntity.length, 2);
+});
+
+test('faq answers read like the page: no list marks, addresses or emphasis', () => {
+  const [item] = extractFaqItemsFromMarkdown('## **كيف أدفع؟**\n\n- مدى أو [المحفظة](/ar/account/wallet/)\n- *نقدًا*');
+  assert.deepEqual(item, { q: 'كيف أدفع؟', a: 'مدى أو المحفظة نقدًا' });
+});
+
+test('structured data cannot close its script tag', () => {
+  const data = { name: '</script><script>alert(1)</script>' };
+  const out = jsonLdText(data);
+  assert.ok(!out.includes('<'));
+  assert.deepEqual(JSON.parse(out), data);
+});
+
+test('the sitemap reads every page of a list, 50 at a time', async () => {
+  const asked: string[] = [];
+  const realFetch = globalThis.fetch;
+  const realOrigin = process.env.API_ORIGIN;
+  process.env.API_ORIGIN = 'https://api.example.com';
+  globalThis.fetch = async (input) => {
+    const address = new URL(input instanceof Request ? input.url : String(input));
+    asked.push(address.search);
+    const last = address.searchParams.has('cursor');
+    return Response.json({ items: [{ id: last ? 'b' : 'a' }], nextCursor: last ? null : 'next' });
+  };
+  try {
+    assert.deepEqual((await fetchAllPublicVendors()).map((v) => v.id), ['a', 'b']);
+    assert.deepEqual((await fetchAllPublicProducts()).map((p) => p.id), ['a', 'b']);
+  } finally {
+    globalThis.fetch = realFetch;
+    if (realOrigin === undefined) delete process.env.API_ORIGIN;
+    else process.env.API_ORIGIN = realOrigin;
+  }
+  assert.deepEqual(asked, ['?limit=50', '?limit=50&cursor=next', '?limit=50', '?limit=50&cursor=next']);
 });

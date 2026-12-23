@@ -224,6 +224,15 @@ export function faqJsonLd(items: ReadonlyArray<{ q: string; a: string }>) {
   };
 }
 
+/** One line of markdown as the visitor reads it: no list marks, link addresses or emphasis. */
+function plainText(line: string): string {
+  return line
+    .replace(/^(?:[-*+]|\d+\.|>)\s+/, '')
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/[*_`]/g, '')
+    .trim();
+}
+
 export function extractFaqItemsFromMarkdown(markdown: string): Array<{ q: string; a: string }> {
   const lines = markdown.split(/\r?\n/);
   const items: Array<{ q: string; a: string }> = [];
@@ -244,9 +253,9 @@ export function extractFaqItemsFromMarkdown(markdown: string): Array<{ q: string
     const heading = /^#{2,3}\s+(.+)$/.exec(line);
     if (heading) {
       flush();
-      currentQ = heading[1].trim();
+      currentQ = plainText(heading[1]);
     } else if (currentQ && line && !line.startsWith('#')) {
-      currentA.push(line.replace(/[*_`[\]]/g, ''));
+      currentA.push(plainText(line));
     }
   }
   flush();

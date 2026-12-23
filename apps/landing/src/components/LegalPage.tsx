@@ -26,7 +26,7 @@ export function LegalPage({
 }) {
   const t = common[lang];
   const date = updated
-    ? formatRiyadhDate(lang, updated.includes("T") ? updated : `${updated}T12:00:00Z`)
+    ? formatRiyadhDate(lang, updated, "long")
     : null;
   return (
     <>

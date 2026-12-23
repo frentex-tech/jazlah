@@ -41,25 +41,10 @@ export class NotFoundError extends CatalogError {
 
 export async function catalog<T>(path: string, signal?: AbortSignal): Promise<T> {
   const res = await fetch(`/bff/catalog${path}`, { signal, headers: { accept: 'application/json' } });
-  if (res.status === 404 || res.status === 400) {
-    let code: string | undefined;
-    try {
-      const body = (await res.json()) as { code?: string };
-      code = body?.code;
-    } catch {
-      // Ignore non-JSON error body
-    }
-    throw new NotFoundError(res.status, code); // 400: an id that is not one
-  }
   if (!res.ok) {
-    let code: string | undefined;
-    try {
-      const body = (await res.json()) as { code?: string };
-      code = body?.code;
-    } catch {
-      // Ignore non-JSON error body
-    }
-    throw new CatalogError(res.status, code, res.headers.get('Retry-After'));
+    const body: { code?: string } | null = await res.json().catch(() => null); // a proxy may answer without JSON
+    if (res.status === 404 || res.status === 400) throw new NotFoundError(res.status, body?.code); // 400: an id that is not one
+    throw new CatalogError(res.status, body?.code, res.headers.get('Retry-After'));
   }
   return (await res.json()) as T;
 }

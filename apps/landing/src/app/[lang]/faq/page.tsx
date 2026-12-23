@@ -1,8 +1,9 @@
 import { Link } from "@jazlah/ui";
-import { fetchPublicPage } from "@/catalog-server";
+import { fetchDashboardText } from "@/catalog-server";
 import { FaqList } from "@/components/home/Faq";
 import { Markdown } from "@/components/Markdown";
 import { PageBanner } from "@/components/PageBanner";
+import { JsonLd } from "@/components/JsonLd";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { common } from "@/content/common";
@@ -22,38 +23,29 @@ export default async function FaqPage({ params }: LangParams) {
   const lang = await langOf(params),
     t = faq[lang],
     ct = common[lang];
-  const cms = await fetchPublicPage("faq");
-  const cmsMarkdown =
-    cms.status === "ok"
-      ? (lang === "ar" ? cms.page.contentAr : cms.page.contentEn).trim()
-      : "";
+  const written = await fetchDashboardText("faq", lang);
 
   const ldItems =
-    cms.status === "ok" && cmsMarkdown
-      ? extractFaqItemsFromMarkdown(cmsMarkdown)
+    written
+      ? extractFaqItemsFromMarkdown(written.markdown)
       : t.groups.flatMap((g) => g.items);
   const ld = ldItems.length > 0 ? faqJsonLd(ldItems) : null;
 
   return (
     <>
       {ld && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }}
-        />
+        <JsonLd data={ld} />
       )}
       <Header lang={lang} path="faq/" />
       <main id="main">
         <PageBanner lang={lang} title={ct.nav.faq} lead={t.lead} />
         <div className="wrap grid gap-s48 py-section">
-          {cms.status === "ok" && cmsMarkdown ? (
+          {written ? (
             <div>
               <p className="max-w-article text-web-sm text-ink-2 md:ms-s64">
-                {ct.updated}: <time dateTime={cms.page.updatedAt}>{formatRiyadhDate(lang, cms.page.updatedAt)}</time>
+                {ct.updated}: <time dateTime={written.updatedAt}>{formatRiyadhDate(lang, written.updatedAt, "long")}</time>
               </p>
-              <article className="prose-legal md:ms-s64">
-                <Markdown>{cmsMarkdown}</Markdown>
-              </article>
+              <Markdown className="md:ms-s64">{written.markdown}</Markdown>
             </div>
           ) : (
             t.groups.map((group) => (

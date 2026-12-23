@@ -29,6 +29,7 @@ try {
     "",
     "about/",
     "products/",
+    "stores/",
     "privacy/",
     "terms/",
     "delete-account/",

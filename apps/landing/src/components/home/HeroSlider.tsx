@@ -18,15 +18,13 @@ const MOVE = 750;
 const SWIPE = 48;
 
 function bannerHref(banner: Banner, lang: Locale): string | null {
-  if (!banner.link) return null;
-  const { kind, id, url: href } = banner.link;
+  const { kind, id, url: href } = banner.link ?? {};
   const all = url(lang, "products/");
   if (kind === "product" && id) return url(lang, `products/${id}/`);
   if (kind === "category" && id) return all + "?category=" + encodeURIComponent(id);
   if (kind === "store" && id) return url(lang, `stores/${id}/`);
   if (kind === "url" && href && /^https:\/\//.test(href)) return href;
-  if (kind === "occasions" || kind === "visits" || kind === "feed") return null;
-  return null;
+  return null; // no link, or a screen that only the app has
 }
 
 /** Finished 3:1 designs, shown whole on every screen. The dashboard's banners replace the built-in ones as soon as there are any. */
@@ -155,9 +153,7 @@ export function HeroSlider({ lang }: { lang: Locale }) {
                     <img src={src} alt="" draggable={false} fetchPriority={n ? "auto" : "high"} className="size-full object-cover" />
                   </Link>
                 ) : (
-                  <div className="block size-full">
-                    <img src={src} alt={label} draggable={false} fetchPriority={n ? "auto" : "high"} className="size-full object-cover" />
-                  </div>
+                  <img src={src} alt={label} draggable={false} fetchPriority={n ? "auto" : "high"} className="size-full object-cover" />
                 )}
               </div>
             );

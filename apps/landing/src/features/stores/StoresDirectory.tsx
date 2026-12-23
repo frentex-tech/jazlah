@@ -1,7 +1,6 @@
 'use client';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Button, Link, LoadMore, TextField } from '@jazlah/ui';
-import { CatalogError } from '@/catalog';
 import { useVendors } from '@/components/catalog/usePublicList';
 import { BUTTON, BUTTON_QUIET, StatePanel } from '@/components/catalog/StatePanel';
 import { storesCopy } from '@/content/stores';
@@ -9,14 +8,15 @@ import { loadErrorText } from '@/features/shared/display';
 import { url, type Locale } from '@/site';
 import { StoreCard } from './StoreCard';
 
-function errorMessage(
-  copy: { description: string; rateLimited: (seconds: string) => string },
-  error: unknown,
-): string {
-  if (error instanceof CatalogError && (error.status === 429 || error.code === 'RATE_LIMITED')) {
-    return copy.rateLimited(error.retryAfter || '60');
-  }
-  return loadErrorText(copy, error);
+/** Names compare the way people type them: without case, vowel marks, or the different forms of alef, ya and ta marbuta. */
+function searchable(value: string): string {
+  return value
+    .toLowerCase()
+    .replace(/[\u064B-\u0652\u0640]/g, '')
+    .replace(/[أإآ]/g, 'ا')
+    .replace(/ى/g, 'ي')
+    .replace(/ة/g, 'ه')
+    .trim();
 }
 
 export function StoresDirectory({ lang }: { lang: Locale }) {
@@ -24,16 +24,18 @@ export function StoresDirectory({ lang }: { lang: Locale }) {
   const { query, items } = useVendors();
   const [search, setSearch] = useState('');
 
-  const trimmed = search.trim().toLowerCase();
-  const filtered = useMemo(() => {
-    if (!items) return [];
-    if (!trimmed) return items;
-    return items.filter(
-      (v) =>
-        v.name.ar.toLowerCase().includes(trimmed) ||
-        v.name.en.toLowerCase().includes(trimmed),
-    );
-  }, [items, trimmed]);
+  const wanted = searchable(search);
+  const filtered = useMemo(
+    () => (items ?? []).filter((v) => searchable(`${v.name.ar} ${v.name.en}`).includes(wanted)),
+    [items, wanted],
+  );
+
+  // The API cannot search stores by name, so a search first reads the pages that are not loaded yet.
+  const { hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage } = query;
+  const readingRest = wanted !== '' && hasNextPage && !isFetchNextPageError;
+  useEffect(() => {
+    if (readingRest && !isFetchingNextPage) void fetchNextPage();
+  }, [readingRest, isFetchingNextPage, fetchNextPage]);
 
   return (
     <div className="wrap py-s32 md:py-s48">
@@ -82,7 +84,7 @@ export function StoresDirectory({ lang }: { lang: Locale }) {
           <StatePanel
             alert
             title={t.error.title}
-            body={errorMessage(t.error, query.error)}
+            body={loadErrorText(t.error, query.error)}
           >
             <Button type="button" className={BUTTON} onClick={() => void query.refetch()}>
               {t.retry}
@@ -94,7 +96,9 @@ export function StoresDirectory({ lang }: { lang: Locale }) {
               {t.empty.cta}
             </Link>
           </StatePanel>
-        ) : filtered.length === 0 ? (
+        ) : filtered.length === 0 && readingRest ? (
+          <p role="status" className="text-ink-2">{t.searchingMore}</p>
+        ) : filtered.length === 0 && !isFetchNextPageError ? (
           <StatePanel title={t.noMatch.title} body={t.noMatch.description}>
             <Button type="button" className={BUTTON_QUIET} onClick={() => setSearch('')}>
               {t.noMatch.clear}
@@ -111,7 +115,7 @@ export function StoresDirectory({ lang }: { lang: Locale }) {
               <LoadMore
                 hasMore={Boolean(query.hasNextPage)}
                 loading={query.isFetchingNextPage}
-                error={query.isFetchNextPageError ? errorMessage(t.error, query.error) : undefined}
+                error={query.isFetchNextPageError ? loadErrorText(t.error, query.error) : undefined}
                 label={t.loadMore}
                 loadingLabel={t.loadingMore}
                 retryLabel={t.retry}

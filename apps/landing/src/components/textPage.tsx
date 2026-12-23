@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { CmsPageSlug } from '@/catalog';
-import { fetchPublicPage } from '@/catalog-server';
+import { fetchDashboardText } from '@/catalog-server';
 import type { Locale, PagePath } from '@/site';
 import { langOf, pageMetadata, type LangParams } from '@/seo';
 import { LegalPage } from './LegalPage';
@@ -19,22 +19,10 @@ export function textPage(content: Content, path: PagePath, updated?: string, slu
     async Page({ params }: LangParams) {
       const lang = await langOf(params);
       const c = content[lang];
-      if (slug) {
-        const cms = await fetchPublicPage(slug);
-        if (cms.status === 'ok') {
-          const md = (lang === 'ar' ? cms.page.contentAr : cms.page.contentEn).trim();
-          if (md) {
-            return (
-              <LegalPage lang={lang} path={path} title={c.title} intro={c.intro} updated={cms.page.updatedAt}>
-                <Markdown>{md}</Markdown>
-              </LegalPage>
-            );
-          }
-        }
-      }
+      const written = slug ? await fetchDashboardText(slug, lang) : null;
       return (
-        <LegalPage lang={lang} path={path} title={c.title} intro={c.intro} updated={updated}>
-          {c.body}
+        <LegalPage lang={lang} path={path} title={c.title} intro={c.intro} updated={written?.updatedAt ?? updated}>
+          {written ? <Markdown>{written.markdown}</Markdown> : c.body}
         </LegalPage>
       );
     },

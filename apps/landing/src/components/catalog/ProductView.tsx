@@ -10,7 +10,6 @@ import {
   RadioCard,
   RadioGroup,
   RequiredMark,
-  StarRating,
   StickyActionBar,
   Switch,
   Textarea,
@@ -39,7 +38,7 @@ import { CartError } from '@/features/cart/guestCart';
 import { useCart } from '@/features/cart/useCart';
 import { ProhibitIcon, StorefrontIcon, TruckIcon, WarningCircleIcon } from '@jazlah/icons';
 import { ReviewsSection } from '@/features/reviews/ReviewsSection';
-import { storesCopy } from '@/content/stores';
+import { Rating } from '@/features/reviews/Rating';
 import { ProductImage } from './ProductImage';
 import { BUTTON, BUTTON_QUIET, StatePanel } from './StatePanel';
 
@@ -261,22 +260,7 @@ export function ProductView({
                     </span>
                   </span>
                 )}
-                {Boolean(product.ratingCount && product.ratingCount > 0 && product.ratingAvg != null) &&
-                  product.ratingAvg != null &&
-                  product.ratingCount != null && (
-                    <span className="inline-flex items-center gap-s6 text-web-sm">
-                      <StarRating
-                        value={product.ratingAvg}
-                        size="sm"
-                        label={storesCopy[lang].ratingLabel(
-                          product.ratingAvg.toFixed(1),
-                          formatNumber(product.ratingCount),
-                        )}
-                      />
-                      <span className="font-semibold text-ink">{product.ratingAvg.toFixed(1)}</span>
-                      <span>({formatNumber(product.ratingCount)})</span>
-                    </span>
-                  )}
+                <Rating lang={lang} avg={product.ratingAvg} count={product.ratingCount} />
                 {!available && <Badge>{t.unavailable}</Badge>}
               </div>
               {description && <p className="mt-s16 max-w-s62ch whitespace-pre-line text-web-lg text-ink-2">{description}</p>}
@@ -533,9 +517,7 @@ export function ProductView({
           </div>
         </div>
 
-        <div className="mt-s48">
-          <ReviewsSection lang={lang} target="product" targetId={product.id} />
-        </div>
+        <ReviewsSection lang={lang} target="product" targetId={product.id} className="mt-s48" />
       </div>
 
       {/* Mobile Sticky Action Bar — always visible at bottom of viewport, nothing may cover it */}
