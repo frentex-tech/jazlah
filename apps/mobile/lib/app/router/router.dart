@@ -34,6 +34,9 @@ import 'package:jazlah/features/location/presentation/map_picker_screen.dart';
 import 'package:jazlah/features/location/presentation/out_of_coverage_screen.dart';
 import 'package:jazlah/features/loyalty/presentation/points_screens.dart';
 import 'package:jazlah/features/notifications/presentation/notifications_screen.dart';
+import 'package:jazlah/features/occasions/presentation/occasion_detail_screen.dart';
+import 'package:jazlah/features/occasions/presentation/occasion_wizard_screen.dart';
+import 'package:jazlah/features/occasions/presentation/occasions_list_screen.dart';
 import 'package:jazlah/features/orders/presentation/cancel_order_screen.dart';
 import 'package:jazlah/features/orders/presentation/order_detail_screen.dart';
 import 'package:jazlah/features/orders/presentation/orders_screen.dart';
@@ -82,6 +85,11 @@ abstract final class Routes {
   static const orders = '/orders';
   static const services = '/services';
   static const cookedDishes = '/services/cooked-dishes';
+
+  /// Occasions (OCC-MOB-1 #124): the wizard, «مناسباتي» and one request.
+  static const occasionNew = '/services/occasions/new';
+  static const occasions = '/occasions';
+  static String occasion(String id) => '/occasions/$id';
   static const charity = '/charity';
   static const charityChoose = '/charity/choose';
   static const charityIntention = '/charity/intention';
@@ -203,6 +211,12 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: Routes.pointsHistory, builder: (_, _) => const PointsHistoryScreen()),
       // «الأطباق الجاهزة» (the `kitchens` flag): from the Services tab. Full screen.
       GoRoute(path: Routes.cookedDishes, builder: (_, _) => const CookedDishesScreen()),
+      GoRoute(path: Routes.occasionNew, builder: (_, _) => const OccasionWizardScreen()),
+      GoRoute(path: Routes.occasions, builder: (_, _) => const OccasionsListScreen()),
+      GoRoute(
+        path: '/occasions/:id',
+        builder: (_, state) => OccasionDetailScreen(id: state.pathParameters['id']!),
+      ),
       // Sahm Al-Khair (the `charity` flag): from the Services tab and the account menu. Full screen.
       GoRoute(path: Routes.charity, builder: (_, _) => const CharityScreen()),
       GoRoute(path: Routes.charityChoose, builder: (_, _) => const CharityChooseScreen()),

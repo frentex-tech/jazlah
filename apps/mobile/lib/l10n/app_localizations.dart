@@ -5701,6 +5701,936 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'المطبخ: {name}'**
   String cookKitchen(String name);
+
+  /// No description provided for @occServicesTileTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ذبائح المناسبات'**
+  String get occServicesTileTitle;
+
+  /// No description provided for @occServicesTileSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'عقيقة، زواج، عزائم… نجهّزها لك'**
+  String get occServicesTileSubtitle;
+
+  /// No description provided for @occTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلب مناسبة'**
+  String get occTitle;
+
+  /// No description provided for @occStep.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخطوة {i} من {n}: {label}'**
+  String occStep(int i, int n, String label);
+
+  /// No description provided for @occStepType.
+  ///
+  /// In ar, this message translates to:
+  /// **'نوع المناسبة'**
+  String get occStepType;
+
+  /// No description provided for @occStepDetails.
+  ///
+  /// In ar, this message translates to:
+  /// **'التفاصيل'**
+  String get occStepDetails;
+
+  /// No description provided for @occStepDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموعد والعنوان'**
+  String get occStepDate;
+
+  /// No description provided for @occWhatType.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما نوع مناسبتك؟'**
+  String get occWhatType;
+
+  /// No description provided for @occQuoteNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'نرسل لك عرض سعر خلال 24 ساعة، ولا يُخصم شيء قبل موافقتك.'**
+  String get occQuoteNote;
+
+  /// No description provided for @occTypesEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد مناسبات متاحة'**
+  String get occTypesEmptyTitle;
+
+  /// No description provided for @occTypesEmptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'نضيف أنواع المناسبات قريبًا، يمكنك التواصل معنا لطلب خاص.'**
+  String get occTypesEmptyBody;
+
+  /// No description provided for @occContactUs.
+  ///
+  /// In ar, this message translates to:
+  /// **'تواصل معنا'**
+  String get occContactUs;
+
+  /// No description provided for @occTypesError.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل أنواع المناسبات'**
+  String get occTypesError;
+
+  /// No description provided for @occCheckConnection.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحقق من الاتصال ثم أعد المحاولة.'**
+  String get occCheckConnection;
+
+  /// No description provided for @occRetry.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة المحاولة'**
+  String get occRetry;
+
+  /// No description provided for @occGuests.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد الضيوف'**
+  String get occGuests;
+
+  /// No description provided for @occGuestCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{بدون ضيوف} =1{ضيف واحد} =2{ضيفان} few{{count} ضيوف} many{{count} ضيفًا} other{{count} ضيف}}'**
+  String occGuestCount(int count);
+
+  /// No description provided for @occCarcassCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{بدون ذبائح} =1{ذبيحة واحدة} =2{ذبيحتان} few{{count} ذبائح} many{{count} ذبيحة} other{{count} ذبيحة}}'**
+  String occCarcassCount(int count);
+
+  /// No description provided for @occAnimalType.
+  ///
+  /// In ar, this message translates to:
+  /// **'نوع الذبيحة'**
+  String get occAnimalType;
+
+  /// No description provided for @occQuantity.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد الذبائح'**
+  String get occQuantity;
+
+  /// No description provided for @occCookSwitch.
+  ///
+  /// In ar, this message translates to:
+  /// **'نطبخ الذبيحة لك'**
+  String get occCookSwitch;
+
+  /// No description provided for @occCookSwitchDish.
+  ///
+  /// In ar, this message translates to:
+  /// **'نطبخ الذبيحة لك ({dish})'**
+  String occCookSwitchDish(String dish);
+
+  /// No description provided for @occHostName.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم صاحب المناسبة'**
+  String get occHostName;
+
+  /// No description provided for @occHostNamePlaceholder.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب هنا'**
+  String get occHostNamePlaceholder;
+
+  /// No description provided for @occHostNameHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'يظهر في عرض السعر والفاتورة'**
+  String get occHostNameHint;
+
+  /// No description provided for @occHostNameRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم صاحب المناسبة مطلوب'**
+  String get occHostNameRequired;
+
+  /// No description provided for @occNotes.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظات للمتجر'**
+  String get occNotes;
+
+  /// No description provided for @occNotesReviewHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'أي ملاحظة تُرسل طلبك للمراجعة قبل عرض السعر.'**
+  String get occNotesReviewHint;
+
+  /// No description provided for @occDetailsError.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر حفظ التفاصيل'**
+  String get occDetailsError;
+
+  /// No description provided for @occDetailsErrorBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يُفقد ما أدخلته، أعد المحاولة.'**
+  String get occDetailsErrorBody;
+
+  /// No description provided for @occFulfilment.
+  ///
+  /// In ar, this message translates to:
+  /// **'طريقة الاستلام'**
+  String get occFulfilment;
+
+  /// No description provided for @occDelivery.
+  ///
+  /// In ar, this message translates to:
+  /// **'توصيل'**
+  String get occDelivery;
+
+  /// No description provided for @occPickup.
+  ///
+  /// In ar, this message translates to:
+  /// **'استلام من المتجر'**
+  String get occPickup;
+
+  /// No description provided for @occPickupCookDisabled.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاستلام غير متاح مع الطبخ، نوصل الذبائح المطبوخة إليك.'**
+  String get occPickupCookDisabled;
+
+  /// No description provided for @occAddress.
+  ///
+  /// In ar, this message translates to:
+  /// **'العنوان'**
+  String get occAddress;
+
+  /// No description provided for @occChooseAddress.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر العنوان'**
+  String get occChooseAddress;
+
+  /// No description provided for @occPickupPoint.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقطة الاستلام'**
+  String get occPickupPoint;
+
+  /// No description provided for @occEventDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوم المناسبة'**
+  String get occEventDay;
+
+  /// No description provided for @occDayFull.
+  ///
+  /// In ar, this message translates to:
+  /// **'مكتمل'**
+  String get occDayFull;
+
+  /// No description provided for @occDayClosed.
+  ///
+  /// In ar, this message translates to:
+  /// **'مغلق'**
+  String get occDayClosed;
+
+  /// No description provided for @occArrivalTime.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقت الوصول'**
+  String get occArrivalTime;
+
+  /// No description provided for @occArrivalWindow.
+  ///
+  /// In ar, this message translates to:
+  /// **'نصل بين {start} و{end}'**
+  String occArrivalWindow(String start, String end);
+
+  /// No description provided for @occPickupWindow.
+  ///
+  /// In ar, this message translates to:
+  /// **'استلم بين {start} و{end}'**
+  String occPickupWindow(String start, String end);
+
+  /// No description provided for @occChooseDayFirst.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر يومًا لعرض وقت الوصول'**
+  String get occChooseDayFirst;
+
+  /// No description provided for @occRiyadhTime.
+  ///
+  /// In ar, this message translates to:
+  /// **'{date} · بتوقيت الرياض'**
+  String occRiyadhTime(String date);
+
+  /// No description provided for @occLocationNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصف موقع المناسبة'**
+  String get occLocationNote;
+
+  /// No description provided for @occOutOfCoverageTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا العنوان خارج التغطية حاليًا'**
+  String get occOutOfCoverageTitle;
+
+  /// No description provided for @occOutOfCoverageBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر عنوانًا آخر أو اطلب تواصل فريقنا لتنسيق خاص.'**
+  String get occOutOfCoverageBody;
+
+  /// No description provided for @occDaysEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد أيام متاحة'**
+  String get occDaysEmptyTitle;
+
+  /// No description provided for @occDaysEmptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتاجر مكتملة في هذه الفترة، جرّب عنوانًا آخر أو موعدًا لاحقًا.'**
+  String get occDaysEmptyBody;
+
+  /// No description provided for @occChooseOtherAddress.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيار عنوان آخر'**
+  String get occChooseOtherAddress;
+
+  /// No description provided for @occDaysError.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل الأيام المتاحة'**
+  String get occDaysError;
+
+  /// No description provided for @occNext.
+  ///
+  /// In ar, this message translates to:
+  /// **'التالي'**
+  String get occNext;
+
+  /// No description provided for @occBack.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجوع'**
+  String get occBack;
+
+  /// No description provided for @occSubmit.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال الطلب'**
+  String get occSubmit;
+
+  /// No description provided for @occSummaryTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملخص الطلب'**
+  String get occSummaryTitle;
+
+  /// No description provided for @occSummaryOccasion.
+  ///
+  /// In ar, this message translates to:
+  /// **'المناسبة'**
+  String get occSummaryOccasion;
+
+  /// No description provided for @occSummaryGuests.
+  ///
+  /// In ar, this message translates to:
+  /// **'الضيوف'**
+  String get occSummaryGuests;
+
+  /// No description provided for @occSummaryAnimal.
+  ///
+  /// In ar, this message translates to:
+  /// **'الذبيحة'**
+  String get occSummaryAnimal;
+
+  /// No description provided for @occSummaryCooking.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطبخ'**
+  String get occSummaryCooking;
+
+  /// No description provided for @occEstimate.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقدير مبدئي'**
+  String get occEstimate;
+
+  /// No description provided for @occTotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإجمالي'**
+  String get occTotal;
+
+  /// No description provided for @occVatIncluded.
+  ///
+  /// In ar, this message translates to:
+  /// **'شامل ضريبة القيمة المضافة 15%'**
+  String get occVatIncluded;
+
+  /// No description provided for @occSubmittedNeedsQuote.
+  ///
+  /// In ar, this message translates to:
+  /// **'استلمنا طلبك، ونرسل لك عرض السعر خلال 24 ساعة.'**
+  String get occSubmittedNeedsQuote;
+
+  /// No description provided for @occQuoteTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض السعر'**
+  String get occQuoteTitle;
+
+  /// No description provided for @occValidUntil.
+  ///
+  /// In ar, this message translates to:
+  /// **'ساري حتى {date}'**
+  String occValidUntil(String date);
+
+  /// No description provided for @occQuoteExpired.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهت صلاحية العرض'**
+  String get occQuoteExpired;
+
+  /// No description provided for @occExpiredBannerTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'العرض لم يعد ساريًا'**
+  String get occExpiredBannerTitle;
+
+  /// No description provided for @occExpiredBannerBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأسعار قد تتغير، اطلب عرضًا جديدًا لنفس التفاصيل.'**
+  String get occExpiredBannerBody;
+
+  /// No description provided for @occAccept.
+  ///
+  /// In ar, this message translates to:
+  /// **'قبول العرض'**
+  String get occAccept;
+
+  /// No description provided for @occAcceptAndPay.
+  ///
+  /// In ar, this message translates to:
+  /// **'قبول العرض ودفع العربون'**
+  String get occAcceptAndPay;
+
+  /// No description provided for @occRequestChange.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلب تعديل'**
+  String get occRequestChange;
+
+  /// No description provided for @occRequestChangeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماذا تريد أن نعدّل؟'**
+  String get occRequestChangeTitle;
+
+  /// No description provided for @occRequestChangeHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: نبيها 3 ذبائح بدل 2'**
+  String get occRequestChangeHint;
+
+  /// No description provided for @occRequestChangeSend.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال طلب التعديل'**
+  String get occRequestChangeSend;
+
+  /// No description provided for @occRequestNewQuote.
+  ///
+  /// In ar, this message translates to:
+  /// **'اطلب عرضًا جديدًا'**
+  String get occRequestNewQuote;
+
+  /// No description provided for @occAwaitingQuoteTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'بانتظار عرض السعر'**
+  String get occAwaitingQuoteTitle;
+
+  /// No description provided for @occAwaitingQuoteBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'يراجع فريقنا طلبك ويرسل لك العرض خلال 24 ساعة.'**
+  String get occAwaitingQuoteBody;
+
+  /// No description provided for @occEditRequest.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل الطلب'**
+  String get occEditRequest;
+
+  /// No description provided for @occQuoteError.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل العرض'**
+  String get occQuoteError;
+
+  /// No description provided for @occStoreNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة المتجر'**
+  String get occStoreNote;
+
+  /// No description provided for @occDepositAtAccept.
+  ///
+  /// In ar, this message translates to:
+  /// **'العربون عند القبول ({pct}%)'**
+  String occDepositAtAccept(int pct);
+
+  /// No description provided for @occBalance.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتبقي'**
+  String get occBalance;
+
+  /// No description provided for @occBalanceDueBy.
+  ///
+  /// In ar, this message translates to:
+  /// **'ادفع المتبقي قبل {date}'**
+  String occBalanceDueBy(String date);
+
+  /// No description provided for @occBalanceLockedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُفتح دفع المتبقي بعد دفع العربون'**
+  String get occBalanceLockedTitle;
+
+  /// No description provided for @occBalanceReminder.
+  ///
+  /// In ar, this message translates to:
+  /// **'سنذكّرك يوم {date}.'**
+  String occBalanceReminder(String date);
+
+  /// No description provided for @occPaymentTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفع'**
+  String get occPaymentTitle;
+
+  /// No description provided for @occDepositPart.
+  ///
+  /// In ar, this message translates to:
+  /// **'العربون ({pct}%)'**
+  String occDepositPart(int pct);
+
+  /// No description provided for @occBalancePart.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتبقي ({pct}%)'**
+  String occBalancePart(int pct);
+
+  /// No description provided for @occFullPart.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ كاملًا'**
+  String get occFullPart;
+
+  /// No description provided for @occPaymentMethod.
+  ///
+  /// In ar, this message translates to:
+  /// **'طريقة الدفع'**
+  String get occPaymentMethod;
+
+  /// No description provided for @occPayDeposit.
+  ///
+  /// In ar, this message translates to:
+  /// **'ادفع العربون {amount} ر.س'**
+  String occPayDeposit(String amount);
+
+  /// No description provided for @occPayBalance.
+  ///
+  /// In ar, this message translates to:
+  /// **'ادفع المتبقي {amount} ر.س'**
+  String occPayBalance(String amount);
+
+  /// No description provided for @occPayBalanceShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'ادفع المتبقي'**
+  String get occPayBalanceShort;
+
+  /// No description provided for @occPayFull.
+  ///
+  /// In ar, this message translates to:
+  /// **'ادفع المبلغ كاملًا {amount} ر.س'**
+  String occPayFull(String amount);
+
+  /// No description provided for @occCodBalance.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفع عند الاستلام للمتبقي'**
+  String get occCodBalance;
+
+  /// No description provided for @occPaymentFailedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'فشلت عملية الدفع'**
+  String get occPaymentFailedTitle;
+
+  /// No description provided for @occPaymentFailedBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يُخصم أي مبلغ من بطاقتك. جرّب طريقة أخرى.'**
+  String get occPaymentFailedBody;
+
+  /// No description provided for @occPartPaid.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدفوع'**
+  String get occPartPaid;
+
+  /// No description provided for @occPartDue.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستحق الآن'**
+  String get occPartDue;
+
+  /// No description provided for @occPartPending.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيد الدفع'**
+  String get occPartPending;
+
+  /// No description provided for @occPartCod.
+  ///
+  /// In ar, this message translates to:
+  /// **'عند الاستلام'**
+  String get occPartCod;
+
+  /// No description provided for @occPartRefunded.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسترد'**
+  String get occPartRefunded;
+
+  /// No description provided for @occPartLocked.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يُفتح بعد'**
+  String get occPartLocked;
+
+  /// No description provided for @occStatusNeedsQuote.
+  ///
+  /// In ar, this message translates to:
+  /// **'بانتظار التسعير'**
+  String get occStatusNeedsQuote;
+
+  /// No description provided for @occStatusQuoted.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُرسل العرض'**
+  String get occStatusQuoted;
+
+  /// No description provided for @occStatusAccepted.
+  ///
+  /// In ar, this message translates to:
+  /// **'قُبل العرض'**
+  String get occStatusAccepted;
+
+  /// No description provided for @occStatusDepositPaid.
+  ///
+  /// In ar, this message translates to:
+  /// **'دُفع العربون'**
+  String get occStatusDepositPaid;
+
+  /// No description provided for @occStatusScheduled.
+  ///
+  /// In ar, this message translates to:
+  /// **'مؤكد'**
+  String get occStatusScheduled;
+
+  /// No description provided for @occStatusFulfilled.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم التسليم'**
+  String get occStatusFulfilled;
+
+  /// No description provided for @occStatusCancelled.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملغي'**
+  String get occStatusCancelled;
+
+  /// No description provided for @occStatusExpired.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهى العرض'**
+  String get occStatusExpired;
+
+  /// No description provided for @occReviewCarcasses.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد الذبائح كبير، يراجعه فريقنا قبل التسعير.'**
+  String get occReviewCarcasses;
+
+  /// No description provided for @occReviewAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيمة الطلب كبيرة، يراجعها فريقنا قبل التسعير.'**
+  String get occReviewAmount;
+
+  /// No description provided for @occReviewNotes.
+  ///
+  /// In ar, this message translates to:
+  /// **'يراجع فريقنا ملاحظاتك قبل التسعير.'**
+  String get occReviewNotes;
+
+  /// No description provided for @occReviewChange.
+  ///
+  /// In ar, this message translates to:
+  /// **'يراجع فريقنا طلب التعديل.'**
+  String get occReviewChange;
+
+  /// No description provided for @occMine.
+  ///
+  /// In ar, this message translates to:
+  /// **'مناسباتي'**
+  String get occMine;
+
+  /// No description provided for @occListEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد مناسبات بعد'**
+  String get occListEmptyTitle;
+
+  /// No description provided for @occListEmptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلبات مناسباتك ستظهر هنا.'**
+  String get occListEmptyBody;
+
+  /// No description provided for @occNewRequest.
+  ///
+  /// In ar, this message translates to:
+  /// **'اطلب مناسبة'**
+  String get occNewRequest;
+
+  /// No description provided for @occListError.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل مناسباتك'**
+  String get occListError;
+
+  /// No description provided for @occNumber.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلب {number}'**
+  String occNumber(String number);
+
+  /// No description provided for @occHost.
+  ///
+  /// In ar, this message translates to:
+  /// **'صاحب المناسبة'**
+  String get occHost;
+
+  /// No description provided for @occChangeNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلب التعديل'**
+  String get occChangeNote;
+
+  /// No description provided for @occTimeline.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجل الطلب'**
+  String get occTimeline;
+
+  /// No description provided for @occCancel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء الطلب'**
+  String get occCancel;
+
+  /// No description provided for @occCancelConfirmTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء طلب المناسبة؟'**
+  String get occCancelConfirmTitle;
+
+  /// No description provided for @occCancelConfirmBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يمكن التراجع عن الإلغاء.'**
+  String get occCancelConfirmBody;
+
+  /// No description provided for @occCancelConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'نعم، ألغِ الطلب'**
+  String get occCancelConfirm;
+
+  /// No description provided for @occKeep.
+  ///
+  /// In ar, this message translates to:
+  /// **'تراجع'**
+  String get occKeep;
+
+  /// No description provided for @occRefundAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُسترد لك {amount} ر.س'**
+  String occRefundAmount(String amount);
+
+  /// No description provided for @occNoRefund.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد مبلغ للاسترداد'**
+  String get occNoRefund;
+
+  /// No description provided for @occRefundTo.
+  ///
+  /// In ar, this message translates to:
+  /// **'طريقة الاسترداد'**
+  String get occRefundTo;
+
+  /// No description provided for @occRefundCard.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلى البطاقة'**
+  String get occRefundCard;
+
+  /// No description provided for @occRefundWallet.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلى المحفظة'**
+  String get occRefundWallet;
+
+  /// No description provided for @occTrackOrder.
+  ///
+  /// In ar, this message translates to:
+  /// **'تتبّع الطلب'**
+  String get occTrackOrder;
+
+  /// No description provided for @occEventCreated.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُرسل الطلب'**
+  String get occEventCreated;
+
+  /// No description provided for @occEventQuoted.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصل عرض السعر'**
+  String get occEventQuoted;
+
+  /// No description provided for @occEventChangeRequested.
+  ///
+  /// In ar, this message translates to:
+  /// **'طُلب تعديل'**
+  String get occEventChangeRequested;
+
+  /// No description provided for @occEventAccepted.
+  ///
+  /// In ar, this message translates to:
+  /// **'قُبل العرض'**
+  String get occEventAccepted;
+
+  /// No description provided for @occEventExpired.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهى العرض'**
+  String get occEventExpired;
+
+  /// No description provided for @occEventDepositPaid.
+  ///
+  /// In ar, this message translates to:
+  /// **'دُفع العربون'**
+  String get occEventDepositPaid;
+
+  /// No description provided for @occEventBalancePaid.
+  ///
+  /// In ar, this message translates to:
+  /// **'دُفع المتبقي'**
+  String get occEventBalancePaid;
+
+  /// No description provided for @occEventPaidFull.
+  ///
+  /// In ar, this message translates to:
+  /// **'دُفع المبلغ كاملًا'**
+  String get occEventPaidFull;
+
+  /// No description provided for @occEventBalanceCod.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتبقي عند الاستلام'**
+  String get occEventBalanceCod;
+
+  /// No description provided for @occEventBalanceOverdue.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأخر دفع المتبقي'**
+  String get occEventBalanceOverdue;
+
+  /// No description provided for @occEventFulfilled.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم التسليم'**
+  String get occEventFulfilled;
+
+  /// No description provided for @occEventCancelled.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُلغي الطلب'**
+  String get occEventCancelled;
+
+  /// No description provided for @occEventRejected.
+  ///
+  /// In ar, this message translates to:
+  /// **'اعتذر المتجر عن الطلب'**
+  String get occEventRejected;
+
+  /// No description provided for @occErrDayFull.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتمل هذا اليوم، اختر يومًا آخر.'**
+  String get occErrDayFull;
+
+  /// No description provided for @occErrDayNotAvailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا اليوم غير متاح للحجز، اختر يومًا آخر.'**
+  String get occErrDayNotAvailable;
+
+  /// No description provided for @occErrAddressNotCovered.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا العنوان خارج التغطية حاليًا، اختر عنوانًا آخر.'**
+  String get occErrAddressNotCovered;
+
+  /// No description provided for @occErrQuoteExpired.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهت صلاحية العرض، اطلب عرضًا جديدًا.'**
+  String get occErrQuoteExpired;
+
+  /// No description provided for @occErrActionNotAllowed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيّرت حالة الطلب، حدّث الصفحة وحاول مرة أخرى.'**
+  String get occErrActionNotAllowed;
+
+  /// No description provided for @occErrFulfilmentNotSupported.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاستلام غير متاح مع طبخ الذبيحة، اختر التوصيل.'**
+  String get occErrFulfilmentNotSupported;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

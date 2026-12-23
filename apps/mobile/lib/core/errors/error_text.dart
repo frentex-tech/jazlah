@@ -39,6 +39,8 @@ String errorText(BuildContext context, Object error) {
         'PROFILE_INCOMPLETE' => l10n.errProfileIncomplete,
         'ORDER_NOT_PAYABLE' => l10n.errOrderNotPayable,
         'PAYMENT_IN_PROGRESS' => l10n.errPaymentInProgress,
+        'OCCASION_QUOTE_EXPIRED' => l10n.occErrQuoteExpired,
+        'OCCASION_ACTION_NOT_ALLOWED' => l10n.occErrActionNotAllowed,
         _ => l10n.errorGeneric,
       };
 }

@@ -3290,4 +3290,525 @@ class AppLocalizationsAr extends AppLocalizations {
   String cookKitchen(String name) {
     return 'المطبخ: $name';
   }
+
+  @override
+  String get occServicesTileTitle => 'ذبائح المناسبات';
+
+  @override
+  String get occServicesTileSubtitle => 'عقيقة، زواج، عزائم… نجهّزها لك';
+
+  @override
+  String get occTitle => 'طلب مناسبة';
+
+  @override
+  String occStep(int i, int n, String label) {
+    return 'الخطوة $i من $n: $label';
+  }
+
+  @override
+  String get occStepType => 'نوع المناسبة';
+
+  @override
+  String get occStepDetails => 'التفاصيل';
+
+  @override
+  String get occStepDate => 'الموعد والعنوان';
+
+  @override
+  String get occWhatType => 'ما نوع مناسبتك؟';
+
+  @override
+  String get occQuoteNote => 'نرسل لك عرض سعر خلال 24 ساعة، ولا يُخصم شيء قبل موافقتك.';
+
+  @override
+  String get occTypesEmptyTitle => 'لا توجد مناسبات متاحة';
+
+  @override
+  String get occTypesEmptyBody => 'نضيف أنواع المناسبات قريبًا، يمكنك التواصل معنا لطلب خاص.';
+
+  @override
+  String get occContactUs => 'تواصل معنا';
+
+  @override
+  String get occTypesError => 'تعذّر تحميل أنواع المناسبات';
+
+  @override
+  String get occCheckConnection => 'تحقق من الاتصال ثم أعد المحاولة.';
+
+  @override
+  String get occRetry => 'إعادة المحاولة';
+
+  @override
+  String get occGuests => 'عدد الضيوف';
+
+  @override
+  String occGuestCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ضيف',
+      many: '$count ضيفًا',
+      few: '$count ضيوف',
+      two: 'ضيفان',
+      one: 'ضيف واحد',
+      zero: 'بدون ضيوف',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String occCarcassCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ذبيحة',
+      many: '$count ذبيحة',
+      few: '$count ذبائح',
+      two: 'ذبيحتان',
+      one: 'ذبيحة واحدة',
+      zero: 'بدون ذبائح',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get occAnimalType => 'نوع الذبيحة';
+
+  @override
+  String get occQuantity => 'عدد الذبائح';
+
+  @override
+  String get occCookSwitch => 'نطبخ الذبيحة لك';
+
+  @override
+  String occCookSwitchDish(String dish) {
+    return 'نطبخ الذبيحة لك ($dish)';
+  }
+
+  @override
+  String get occHostName => 'اسم صاحب المناسبة';
+
+  @override
+  String get occHostNamePlaceholder => 'اكتب هنا';
+
+  @override
+  String get occHostNameHint => 'يظهر في عرض السعر والفاتورة';
+
+  @override
+  String get occHostNameRequired => 'اسم صاحب المناسبة مطلوب';
+
+  @override
+  String get occNotes => 'ملاحظات للمتجر';
+
+  @override
+  String get occNotesReviewHint => 'أي ملاحظة تُرسل طلبك للمراجعة قبل عرض السعر.';
+
+  @override
+  String get occDetailsError => 'تعذّر حفظ التفاصيل';
+
+  @override
+  String get occDetailsErrorBody => 'لم يُفقد ما أدخلته، أعد المحاولة.';
+
+  @override
+  String get occFulfilment => 'طريقة الاستلام';
+
+  @override
+  String get occDelivery => 'توصيل';
+
+  @override
+  String get occPickup => 'استلام من المتجر';
+
+  @override
+  String get occPickupCookDisabled => 'الاستلام غير متاح مع الطبخ، نوصل الذبائح المطبوخة إليك.';
+
+  @override
+  String get occAddress => 'العنوان';
+
+  @override
+  String get occChooseAddress => 'اختر العنوان';
+
+  @override
+  String get occPickupPoint => 'نقطة الاستلام';
+
+  @override
+  String get occEventDay => 'يوم المناسبة';
+
+  @override
+  String get occDayFull => 'مكتمل';
+
+  @override
+  String get occDayClosed => 'مغلق';
+
+  @override
+  String get occArrivalTime => 'وقت الوصول';
+
+  @override
+  String occArrivalWindow(String start, String end) {
+    return 'نصل بين $start و$end';
+  }
+
+  @override
+  String occPickupWindow(String start, String end) {
+    return 'استلم بين $start و$end';
+  }
+
+  @override
+  String get occChooseDayFirst => 'اختر يومًا لعرض وقت الوصول';
+
+  @override
+  String occRiyadhTime(String date) {
+    return '$date · بتوقيت الرياض';
+  }
+
+  @override
+  String get occLocationNote => 'وصف موقع المناسبة';
+
+  @override
+  String get occOutOfCoverageTitle => 'هذا العنوان خارج التغطية حاليًا';
+
+  @override
+  String get occOutOfCoverageBody => 'اختر عنوانًا آخر أو اطلب تواصل فريقنا لتنسيق خاص.';
+
+  @override
+  String get occDaysEmptyTitle => 'لا توجد أيام متاحة';
+
+  @override
+  String get occDaysEmptyBody => 'المتاجر مكتملة في هذه الفترة، جرّب عنوانًا آخر أو موعدًا لاحقًا.';
+
+  @override
+  String get occChooseOtherAddress => 'اختيار عنوان آخر';
+
+  @override
+  String get occDaysError => 'تعذّر تحميل الأيام المتاحة';
+
+  @override
+  String get occNext => 'التالي';
+
+  @override
+  String get occBack => 'رجوع';
+
+  @override
+  String get occSubmit => 'إرسال الطلب';
+
+  @override
+  String get occSummaryTitle => 'ملخص الطلب';
+
+  @override
+  String get occSummaryOccasion => 'المناسبة';
+
+  @override
+  String get occSummaryGuests => 'الضيوف';
+
+  @override
+  String get occSummaryAnimal => 'الذبيحة';
+
+  @override
+  String get occSummaryCooking => 'الطبخ';
+
+  @override
+  String get occEstimate => 'تقدير مبدئي';
+
+  @override
+  String get occTotal => 'الإجمالي';
+
+  @override
+  String get occVatIncluded => 'شامل ضريبة القيمة المضافة 15%';
+
+  @override
+  String get occSubmittedNeedsQuote => 'استلمنا طلبك، ونرسل لك عرض السعر خلال 24 ساعة.';
+
+  @override
+  String get occQuoteTitle => 'عرض السعر';
+
+  @override
+  String occValidUntil(String date) {
+    return 'ساري حتى $date';
+  }
+
+  @override
+  String get occQuoteExpired => 'انتهت صلاحية العرض';
+
+  @override
+  String get occExpiredBannerTitle => 'العرض لم يعد ساريًا';
+
+  @override
+  String get occExpiredBannerBody => 'الأسعار قد تتغير، اطلب عرضًا جديدًا لنفس التفاصيل.';
+
+  @override
+  String get occAccept => 'قبول العرض';
+
+  @override
+  String get occAcceptAndPay => 'قبول العرض ودفع العربون';
+
+  @override
+  String get occRequestChange => 'طلب تعديل';
+
+  @override
+  String get occRequestChangeTitle => 'ماذا تريد أن نعدّل؟';
+
+  @override
+  String get occRequestChangeHint => 'مثال: نبيها 3 ذبائح بدل 2';
+
+  @override
+  String get occRequestChangeSend => 'إرسال طلب التعديل';
+
+  @override
+  String get occRequestNewQuote => 'اطلب عرضًا جديدًا';
+
+  @override
+  String get occAwaitingQuoteTitle => 'بانتظار عرض السعر';
+
+  @override
+  String get occAwaitingQuoteBody => 'يراجع فريقنا طلبك ويرسل لك العرض خلال 24 ساعة.';
+
+  @override
+  String get occEditRequest => 'تعديل الطلب';
+
+  @override
+  String get occQuoteError => 'تعذّر تحميل العرض';
+
+  @override
+  String get occStoreNote => 'ملاحظة المتجر';
+
+  @override
+  String occDepositAtAccept(int pct) {
+    return 'العربون عند القبول ($pct%)';
+  }
+
+  @override
+  String get occBalance => 'المتبقي';
+
+  @override
+  String occBalanceDueBy(String date) {
+    return 'ادفع المتبقي قبل $date';
+  }
+
+  @override
+  String get occBalanceLockedTitle => 'يُفتح دفع المتبقي بعد دفع العربون';
+
+  @override
+  String occBalanceReminder(String date) {
+    return 'سنذكّرك يوم $date.';
+  }
+
+  @override
+  String get occPaymentTitle => 'الدفع';
+
+  @override
+  String occDepositPart(int pct) {
+    return 'العربون ($pct%)';
+  }
+
+  @override
+  String occBalancePart(int pct) {
+    return 'المتبقي ($pct%)';
+  }
+
+  @override
+  String get occFullPart => 'المبلغ كاملًا';
+
+  @override
+  String get occPaymentMethod => 'طريقة الدفع';
+
+  @override
+  String occPayDeposit(String amount) {
+    return 'ادفع العربون $amount ر.س';
+  }
+
+  @override
+  String occPayBalance(String amount) {
+    return 'ادفع المتبقي $amount ر.س';
+  }
+
+  @override
+  String get occPayBalanceShort => 'ادفع المتبقي';
+
+  @override
+  String occPayFull(String amount) {
+    return 'ادفع المبلغ كاملًا $amount ر.س';
+  }
+
+  @override
+  String get occCodBalance => 'الدفع عند الاستلام للمتبقي';
+
+  @override
+  String get occPaymentFailedTitle => 'فشلت عملية الدفع';
+
+  @override
+  String get occPaymentFailedBody => 'لم يُخصم أي مبلغ من بطاقتك. جرّب طريقة أخرى.';
+
+  @override
+  String get occPartPaid => 'مدفوع';
+
+  @override
+  String get occPartDue => 'مستحق الآن';
+
+  @override
+  String get occPartPending => 'قيد الدفع';
+
+  @override
+  String get occPartCod => 'عند الاستلام';
+
+  @override
+  String get occPartRefunded => 'مسترد';
+
+  @override
+  String get occPartLocked => 'لم يُفتح بعد';
+
+  @override
+  String get occStatusNeedsQuote => 'بانتظار التسعير';
+
+  @override
+  String get occStatusQuoted => 'أُرسل العرض';
+
+  @override
+  String get occStatusAccepted => 'قُبل العرض';
+
+  @override
+  String get occStatusDepositPaid => 'دُفع العربون';
+
+  @override
+  String get occStatusScheduled => 'مؤكد';
+
+  @override
+  String get occStatusFulfilled => 'تم التسليم';
+
+  @override
+  String get occStatusCancelled => 'ملغي';
+
+  @override
+  String get occStatusExpired => 'انتهى العرض';
+
+  @override
+  String get occReviewCarcasses => 'عدد الذبائح كبير، يراجعه فريقنا قبل التسعير.';
+
+  @override
+  String get occReviewAmount => 'قيمة الطلب كبيرة، يراجعها فريقنا قبل التسعير.';
+
+  @override
+  String get occReviewNotes => 'يراجع فريقنا ملاحظاتك قبل التسعير.';
+
+  @override
+  String get occReviewChange => 'يراجع فريقنا طلب التعديل.';
+
+  @override
+  String get occMine => 'مناسباتي';
+
+  @override
+  String get occListEmptyTitle => 'لا توجد مناسبات بعد';
+
+  @override
+  String get occListEmptyBody => 'طلبات مناسباتك ستظهر هنا.';
+
+  @override
+  String get occNewRequest => 'اطلب مناسبة';
+
+  @override
+  String get occListError => 'تعذّر تحميل مناسباتك';
+
+  @override
+  String occNumber(String number) {
+    return 'طلب $number';
+  }
+
+  @override
+  String get occHost => 'صاحب المناسبة';
+
+  @override
+  String get occChangeNote => 'طلب التعديل';
+
+  @override
+  String get occTimeline => 'سجل الطلب';
+
+  @override
+  String get occCancel => 'إلغاء الطلب';
+
+  @override
+  String get occCancelConfirmTitle => 'إلغاء طلب المناسبة؟';
+
+  @override
+  String get occCancelConfirmBody => 'لا يمكن التراجع عن الإلغاء.';
+
+  @override
+  String get occCancelConfirm => 'نعم، ألغِ الطلب';
+
+  @override
+  String get occKeep => 'تراجع';
+
+  @override
+  String occRefundAmount(String amount) {
+    return 'يُسترد لك $amount ر.س';
+  }
+
+  @override
+  String get occNoRefund => 'لا يوجد مبلغ للاسترداد';
+
+  @override
+  String get occRefundTo => 'طريقة الاسترداد';
+
+  @override
+  String get occRefundCard => 'إلى البطاقة';
+
+  @override
+  String get occRefundWallet => 'إلى المحفظة';
+
+  @override
+  String get occTrackOrder => 'تتبّع الطلب';
+
+  @override
+  String get occEventCreated => 'أُرسل الطلب';
+
+  @override
+  String get occEventQuoted => 'وصل عرض السعر';
+
+  @override
+  String get occEventChangeRequested => 'طُلب تعديل';
+
+  @override
+  String get occEventAccepted => 'قُبل العرض';
+
+  @override
+  String get occEventExpired => 'انتهى العرض';
+
+  @override
+  String get occEventDepositPaid => 'دُفع العربون';
+
+  @override
+  String get occEventBalancePaid => 'دُفع المتبقي';
+
+  @override
+  String get occEventPaidFull => 'دُفع المبلغ كاملًا';
+
+  @override
+  String get occEventBalanceCod => 'المتبقي عند الاستلام';
+
+  @override
+  String get occEventBalanceOverdue => 'تأخر دفع المتبقي';
+
+  @override
+  String get occEventFulfilled => 'تم التسليم';
+
+  @override
+  String get occEventCancelled => 'أُلغي الطلب';
+
+  @override
+  String get occEventRejected => 'اعتذر المتجر عن الطلب';
+
+  @override
+  String get occErrDayFull => 'اكتمل هذا اليوم، اختر يومًا آخر.';
+
+  @override
+  String get occErrDayNotAvailable => 'هذا اليوم غير متاح للحجز، اختر يومًا آخر.';
+
+  @override
+  String get occErrAddressNotCovered => 'هذا العنوان خارج التغطية حاليًا، اختر عنوانًا آخر.';
+
+  @override
+  String get occErrQuoteExpired => 'انتهت صلاحية العرض، اطلب عرضًا جديدًا.';
+
+  @override
+  String get occErrActionNotAllowed => 'تغيّرت حالة الطلب، حدّث الصفحة وحاول مرة أخرى.';
+
+  @override
+  String get occErrFulfilmentNotSupported => 'الاستلام غير متاح مع طبخ الذبيحة، اختر التوصيل.';
 }
