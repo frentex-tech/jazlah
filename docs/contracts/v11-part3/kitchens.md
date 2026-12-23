@@ -533,6 +533,8 @@ While the job is `unassigned` or `assigned`, the current stage is `preparing` an
 
 Admin and vendor (Jazlah): the `AdminCookingJob` of §5.7.
 
+The order list row (`OrderSummaryResponseDto`, used by the admin and vendor lists and the orders board) gains `hasCookingJob: boolean` (additive). It is `true` when the order has at least one line with a cook dish, whatever the order type and the flag. The board shows the cooking badge from it. Until #127 it is worked out from the order type and the first lines. From #127 on it reads the job.
+
 The admin timeline gains these kinds: `cooking_assigned`, `cooking_meat_sent`, `cooking_received`, `cooking_started`, `cooking_ready`. Labels are in AR/EN, the actor is the admin or `kitchen` as actor, and there are no money lines.
 
 ### 5.7 Admin: cooking jobs

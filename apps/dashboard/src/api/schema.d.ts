@@ -7234,6 +7234,11 @@ export interface components {
             /** @description The product names of the first lines as ordered, in order, at most 3 (e.g. "نعيمي، حري +2"). Always sent by the API; optional in the schema only so clients built before it still compile. */
             itemNames?: components["schemas"]["LocalizedTextResponseDto"][];
             /**
+             * @description Whether the order has a cooking job (at least one line with a cook dish, whatever the order type; KIT-API-1). The orders board shows the cooking badge from it. Always sent by the API; optional in the schema only so clients built before it still compile.
+             * @example false
+             */
+            hasCookingJob?: boolean;
+            /**
              * Format: date-time
              * @description When it was placed (UTC).
              * @example 2026-11-22T10:00:00.000Z

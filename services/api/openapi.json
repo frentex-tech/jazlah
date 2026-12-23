@@ -38446,6 +38446,11 @@
               "$ref": "#/components/schemas/LocalizedTextResponseDto"
             }
           },
+          "hasCookingJob": {
+            "type": "boolean",
+            "example": false,
+            "description": "Whether the order has a cooking job (at least one line with a cook dish, whatever the order type; KIT-API-1). The orders board shows the cooking badge from it. Always sent by the API; optional in the schema only so clients built before it still compile."
+          },
           "createdAt": {
             "format": "date-time",
             "type": "string",

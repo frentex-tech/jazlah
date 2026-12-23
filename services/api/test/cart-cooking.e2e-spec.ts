@@ -28,6 +28,7 @@ type CartBody = {
 };
 type OrderBody = {
   id: string;
+  number: string;
   orderType: string;
   items: { cook: Option | null }[];
 };
@@ -351,6 +352,13 @@ describe('Cart cooking (e2e)', () => {
       where: { orderId: order.id },
     });
     expect(savedItem.cookDishId).toBe(dishId);
+    const adminList = await catalog.http
+      .get(`/v1/admin/orders?q=${order.number}`)
+      .set(...bearer(admin))
+      .expect(200);
+    expect(adminList.body).toMatchObject({
+      items: [{ id: order.id, hasCookingJob: true }],
+    });
   });
 
   it('refuses a cook dish while kitchens are off (FEATURE_DISABLED), and a cook line turns unavailable', async () => {
