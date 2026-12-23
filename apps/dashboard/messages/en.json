@@ -31,7 +31,8 @@
       "staff": "Staff & roles",
       "audit": "Audit log",
       "adha": "Eid al-Adha",
-      "settings": "Settings"
+      "settings": "Settings",
+      "occasions": "Occasions"
     },
     "vendor": {
       "home": "Home",
@@ -1473,7 +1474,8 @@
       "operations": "Operations",
       "coverage": "Coverage zones",
       "features": "Features",
-      "charity": "Sahm Al-Khair"
+      "charity": "Sahm Al-Khair",
+      "occasions": "Occasions"
     },
     "pause": {
       "section": "Taking orders",
@@ -4037,6 +4039,243 @@
         "body": "Save the season settings first to see the day board.",
         "action": "Adha settings"
       }
+    }
+  },
+  "occasions": {
+    "title": "Occasion requests",
+    "breadcrumb": "Occasions / All requests",
+    "search": "Search by number, customer or mobile",
+    "clear": "Clear all",
+    "from": "From date",
+    "to": "To date",
+    "chip": {
+      "from": "From: {value}",
+      "to": "To: {value}"
+    },
+    "tabsLabel": "Request statuses",
+    "tabs": {
+      "all": "All",
+      "balanceOverdue": "Balance overdue"
+    },
+    "overdue": "Balance overdue",
+    "open": "Open request {number}",
+    "cols": {
+      "number": "Request no.",
+      "customer": "Customer",
+      "occasion": "Occasion",
+      "day": "Date",
+      "city": "City",
+      "total": "Total",
+      "status": "Status"
+    },
+    "statuses": {
+      "needs_quote": "Awaiting quote",
+      "quoted": "Quote sent",
+      "accepted": "Quote accepted",
+      "deposit_paid": "Deposit paid",
+      "scheduled": "Confirmed",
+      "fulfilled": "Delivered",
+      "cancelled": "Cancelled",
+      "expired": "Quote expired"
+    },
+    "fulfilment": {
+      "delivery": "Delivery",
+      "pickup": "Pickup from the store"
+    },
+    "empty": {
+      "title": "No occasion requests",
+      "body": "Requests customers send for a quote will appear here."
+    },
+    "detail": {
+      "breadcrumb": "Occasions / Review and pricing",
+      "title": "Review request {number}",
+      "reviewReason": {
+        "carcasses": "This request needs a manual quote: {count, plural, one {# carcass} other {# carcasses}} is over the review threshold.",
+        "amount": "This request needs a manual quote: its estimate is over the review threshold.",
+        "notes": "This request needs a manual quote: the customer wrote notes.",
+        "change_request": "The customer asked for a change: {note}"
+      },
+      "cancelled": "{by, select, admin {Rejected} customer {Cancelled by the customer} other {Cancelled}}: {reason}",
+      "cancelledNoReason": "{by, select, admin {Rejected} customer {Cancelled by the customer} other {Cancelled}}.",
+      "details": "Request details",
+      "customer": "Customer",
+      "host": "Host",
+      "occasion": "Occasion",
+      "occasionValue": "{type} · {guests, plural, one {# guest} other {# guests}}",
+      "day": "Date",
+      "dayValue": "{day} · {from} to {to}",
+      "fulfilment": "Fulfilment",
+      "address": "Address",
+      "locationNote": "Location note",
+      "notes": "Customer notes",
+      "lines": "Items",
+      "quantity": "× {count}",
+      "lineSize": "{tag} · about {kg} kg",
+      "unitPrice": "Carcass price: {price}",
+      "estimateUnit": "Estimate: {price}",
+      "pricing": "Pricing",
+      "carcassUnit": "Price per carcass (SAR)",
+      "carcasses": "Carcasses",
+      "services": "Services: slaughter, cutting and packing (SAR)",
+      "delivery": "Delivery (SAR)",
+      "note": "Note to the customer",
+      "noteHint": "Shown to the customer with the quote.",
+      "pricesHint": "Prices include 15% VAT.",
+      "quote": "Quote",
+      "quotedBy": "Quoted by",
+      "auto": "Automatic (the estimate)",
+      "quotedAt": "Sent",
+      "errors": {
+        "amount": "Enter a valid amount",
+        "unitMin": "The carcass price must be at least SAR 0.01",
+        "range": "SAR {min} to {max}",
+        "note": "500 characters at most",
+        "reason": "Write the reason (500 characters at most)"
+      },
+      "timeline": "Request progress",
+      "events": {
+        "created": "Request received",
+        "quoted": "Quote sent",
+        "change_requested": "Change requested",
+        "accepted": "Quote accepted",
+        "expired": "Quote expired",
+        "deposit_paid": "Deposit paid",
+        "balance_paid": "Balance paid",
+        "paid_full": "Paid in full",
+        "balance_cod": "Balance in cash on delivery",
+        "balance_overdue": "Balance overdue",
+        "fulfilled": "Delivered",
+        "cancelled": "Cancelled",
+        "rejected": "Rejected"
+      },
+      "actors": {
+        "customer": "Customer",
+        "admin": "Admin",
+        "system": "System"
+      },
+      "summary": "Quote summary",
+      "estimate": "Estimate",
+      "total": "Total",
+      "deposit": "Deposit {percent}%",
+      "balance": "Balance",
+      "expires": "The quote expires {date}",
+      "noQuote": "Not quoted yet. The total is the estimate.",
+      "send": "Send quote to customer",
+      "reject": "Reject request",
+      "sent": "Quote sent to the customer",
+      "rejected": "Request rejected; the customer was notified",
+      "notAllowed": "The request has changed, so the page was refreshed.",
+      "failed": "Couldn't save. Try again.",
+      "payment": {
+        "title": "Payment status",
+        "parts": {
+          "deposit": "Deposit",
+          "balance": "Balance",
+          "full": "Full amount"
+        },
+        "status": {
+          "locked": "Not open yet",
+          "due": "Due",
+          "pending": "Payment in progress",
+          "paid": "Paid",
+          "cod": "Cash on delivery",
+          "refunded": "Refunded"
+        },
+        "none": "No payments before the quote.",
+        "refunded": "{amount} refunded",
+        "balanceDue": "Balance due",
+        "balanceMethod": "Balance method",
+        "methods": {
+          "online": "Online",
+          "cod": "Cash on delivery"
+        },
+        "order": "Created order",
+        "viewOrder": "View order {number}",
+        "noOrder": "Not created yet",
+        "paid": "Paid so far",
+        "balanceStatus": "Balance status"
+      },
+      "pickupPoint": "Pickup point",
+      "city": "City",
+      "cookDish": "Cooking: {name} (+{price} per carcass)",
+      "exclusions": "Without: {items}",
+      "refunds": {
+        "title": "Refunds",
+        "destination": {
+          "original": "To the payment method",
+          "wallet": "To the Jazlah wallet"
+        },
+        "status": {
+          "pending": "In progress",
+          "succeeded": "Refunded",
+          "failed": "Failed"
+        }
+      }
+    },
+    "reject": {
+      "title": "Reject this request?",
+      "body": "The customer will be notified that the request was rejected, with the reason.",
+      "reason": "Reason for rejection",
+      "confirm": "Reject request",
+      "cancel": "Cancel"
+    },
+    "settings": {
+      "breadcrumb": "Settings / Occasions",
+      "pageTitle": "Occasion settings",
+      "title": "Occasions",
+      "body": "Deposit, manual review thresholds, payment and quote deadlines, and daily capacity.",
+      "depositPct": "Deposit (%)",
+      "depositHint": "100 means paid in full, no balance.",
+      "reviewThresholdCarcasses": "Review threshold: carcasses",
+      "reviewThresholdHalalas": "Review threshold: amount (SAR)",
+      "reviewHint": "Requests over this threshold are quoted manually.",
+      "balanceDueDaysBefore": "Balance due before the date (days)",
+      "quoteValidityHours": "Quote validity (hours)",
+      "carcassesPerDay": "Carcasses per day",
+      "carcassesHint": "Separate from the stores' capacity.",
+      "windows": {
+        "title": "Arrival windows",
+        "body": "The times a customer can choose, Riyadh time (1 to 6).",
+        "start": "From (window {n})",
+        "end": "To (window {n})",
+        "add": "Add a window",
+        "remove": "Remove window {n}",
+        "time": "Write the time as HH:MM",
+        "order": "The start must be before the end",
+        "overlap": "Overlaps another window",
+        "count": "1 to 6 windows",
+        "invalid": "Check the arrival windows"
+      },
+      "products": {
+        "title": "Offered products",
+        "body": "The Jazlah products a customer can ask for an occasion (20 at most).",
+        "add": "Add a product",
+        "pick": "Choose a product",
+        "remove": "Remove {name}",
+        "empty": "No products, so customers can't send a request.",
+        "current": "Saved product",
+        "invalid": "Choose Jazlah's published products only, 20 at most, no repeats."
+      },
+      "lead": {
+        "title": "Booking ahead",
+        "value": "{days, plural, =0 {Same day} one {# day before the date} other {# days before the date}}, {time, select, none {no cut-off time} other {last order at {time}}}",
+        "body": "The lead time and the cut-off time are saved in the operations settings.",
+        "link": "Change them in the operations settings"
+      },
+      "errors": {
+        "required": "Enter a whole number",
+        "range": "{min} to {max}",
+        "money": "SAR {min} to {max}"
+      },
+      "invalid": "Check the highlighted fields.",
+      "saved": "Occasion settings saved",
+      "failed": "Couldn't save. Try again.",
+      "save": "Save",
+      "cancel": "Cancel"
+    },
+    "disabled": {
+      "title": "The occasions feature is switched off in the settings.",
+      "body": "Switch it on in Settings → Features to see occasion requests."
     }
   }
 }
