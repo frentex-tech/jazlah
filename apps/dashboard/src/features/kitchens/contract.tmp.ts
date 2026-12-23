@@ -1,31 +1,9 @@
 // shortcut: hand mirror of openapi 107b5cee (#851, KIT-API-2; same DTOs as 34a93362) until #851 merges; delete this file in the follow-up PR (Refs #128) right after #851 merges.
 // Types only: the status/column/action arrays live in kitchens/schema.ts and kitchen-board/types.ts.
+import type { Schemas } from '../../api/client.ts';
 
-export type Bilingual = { ar: string; en: string };
+export type Bilingual = Schemas['LocalizedTextResponseDto'];
 export type Ref = { id: string; name: Bilingual };
-
-// §5.1
-export type Dish = { id: string; name: Bilingual; servesPeople: number; costHalalas: number; isActive: boolean; kitchensCount: number; createdAt: string };
-export type DishPage = { items: Dish[]; nextCursor: string | null };
-export type DishBody = { name: Bilingual; servesPeople: number; costHalalas: number; isActive: boolean };
-
-// §5.2
-export type KitchenStatus = 'active' | 'paused';
-export type Kitchen = {
-  id: string; name: Bilingual; city: string; address: string; location: { lat: number; lng: number }; phone: string | null;
-  zones: Ref[]; dishes: { id: string; name: Bilingual; servesPeople: number; isActive: boolean }[];
-  dailyCapacity: number; todayLoad: number; isFullToday: boolean; status: KitchenStatus;
-  supervisor: { name: string } | null; usersCount: number; createdAt: string; updatedAt: string;
-};
-export type KitchenPage = { items: Kitchen[]; nextCursor: string | null };
-export type KitchenBody = {
-  name: Bilingual; city: string; address: string; location: { lat: number; lng: number }; phone?: string | null;
-  zoneIds: string[]; dishIds: string[]; dailyCapacity: number; status?: KitchenStatus;
-};
-
-// §5.3
-export type KitchenUser = { id: string; name: string; phone: string; isActive: boolean; lastSignInAt: string | null; invitedAt: string };
-export type KitchenUserList = { items: KitchenUser[] };
 
 // §3, §5.7
 export type JobStatus = 'unassigned' | 'assigned' | 'meat_preparing' | 'meat_sent' | 'received' | 'cooking' | 'ready' | 'picked_up' | 'cancelled';
@@ -48,16 +26,12 @@ export type CookingSummary = {
   noKitchen: { count: number; assignBy: string | null };
 };
 export type Candidate = {
-  kitchenId: string; name: Bilingual; status: KitchenStatus; remaining: number; servesZone: boolean; cooksDishes: boolean; distanceKm: number | null; available: boolean;
+  kitchenId: string; name: Bilingual; status: Schemas['KitchenStatus']; remaining: number; servesZone: boolean; cooksDishes: boolean; distanceKm: number | null; available: boolean;
 };
 export type CandidateList = { items: Candidate[] };
 export type MeatSentBody = { courierName: string; courierPhone: string };
 
 // §5.8
-export type KitchenMe = {
-  userId: string; phone: string; audience: 'customer' | 'vendor' | 'kitchen' | 'admin'; organisationId: string | null; sessionId: string;
-  kitchen: { id: string; name: Bilingual; status: KitchenStatus } | null;
-};
 export type KitchenJob = {
   id: string; orderNumber: string; status: JobStatus; boardColumn: BoardColumn | null; items: JobItem[]; quantity: number; servings: number;
   dueAt: string; customerNotes: string | null; vendorName: Bilingual; occasionTypeName: Bilingual | null;
@@ -67,11 +41,3 @@ export type KitchenJob = {
 export type KitchenJobList = { items: KitchenJob[]; counts: { new: number; cooking: number; ready: number; handedOver: number } };
 export type KitchenJobPage = { items: KitchenJob[]; nextCursor: string | null };
 export type KitchenAction = 'received' | 'cooking' | 'start' | 'ready' | 'request-courier';
-
-
-// §5.4: `orderType`, `dish`, `dishId` join the existing product DTOs (extend them locally until generated).
-export type OrderType = 'ready_meat' | 'cooked' | 'adha';
-export type ProductCookingFields = { orderType: OrderType; dish: Ref | null; dishId: string | null };
-export type CookOption = { dishId: string; name: Bilingual; servesPeople: number; extraPriceHalalas: number; isActive: boolean };
-export type ProductCooking = { productId: string; cookOptions: CookOption[] };
-export type ProductCookingBody = { cookOptions: { dishId: string; extraPriceHalalas: number }[] };

@@ -4,9 +4,30 @@
 import { z } from 'zod';
 import { halalasOf, sarInput } from '../../lib/money.ts';
 import { nationalDigits, toE164, toLatin } from '../../lib/phone.ts';
-import type { CookingSummary, Dish, DishBody, Kitchen, KitchenBody, KitchenStatus, OrderType, ProductCookingBody } from './contract.tmp.ts';
+import type { Schemas } from '../../api/client.ts';
+import type { CookingSummary } from './contract.tmp.ts';
 
-// After the client is generated: `satisfies readonly Schemas['KitchenStatus'][]`.
+// The generated client's kitchens, dishes and product cooking DTOs (#126).
+export type KitchenStatus = Schemas['KitchenStatus'];
+export type Kitchen = Schemas['KitchenResponseDto'];
+export type KitchenPage = Schemas['KitchenPageResponseDto'];
+export type KitchenBody = Schemas['CreateKitchenDto'];
+export type KitchenPatch = Schemas['UpdateKitchenDto'];
+export type KitchenUser = Schemas['KitchenUserResponseDto'];
+export type KitchenUserList = Schemas['KitchenUserListResponseDto'];
+export type NewKitchenUser = Schemas['CreateKitchenUserDto'];
+export type KitchenUserPatch = Schemas['UpdateKitchenUserDto'];
+export type Dish = Schemas['DishResponseDto'];
+export type DishPage = Schemas['DishPageResponseDto'];
+export type DishBody = Schemas['CreateDishDto'];
+export type DishPatch = Schemas['UpdateDishDto'];
+export type ProductDish = Schemas['ProductDishResponseDto'];
+export type ProductCooking = Schemas['ProductCookingResponseDto'];
+export type CookOption = Schemas['ProductCookOptionResponseDto'];
+export type ProductCookingBody = Schemas['ReplaceProductCookingDto'];
+/** A product's order type (ProductResponseDto; narrower than the order's OrderType). */
+export type OrderType = Schemas['ProductResponseDto']['orderType'];
+
 export const KITCHEN_STATUSES = ['active', 'paused'] as const satisfies readonly KitchenStatus[];
 
 /** §2.1 bounds. */
@@ -33,7 +54,7 @@ export const KitchenSchema = z.object({
   dailyCapacity: z.int().min(KITCHEN.capacity[0]).max(KITCHEN.capacity[1]),
   status: z.enum(KITCHEN_STATUSES).optional(),
 }) satisfies z.ZodType<KitchenBody, unknown>;
-export const KitchenPatchSchema = KitchenSchema.partial();
+export const KitchenPatchSchema = KitchenSchema.partial() satisfies z.ZodType<KitchenPatch, unknown>;
 export const KitchenQuerySchema = z.object({ status: z.enum(KITCHEN_STATUSES).optional(), cursor, limit });
 
 export const DishSchema = z.object({
@@ -42,22 +63,24 @@ export const DishSchema = z.object({
   costHalalas: z.int().min(DISH.cost[0]).max(DISH.cost[1]),
   isActive: z.boolean(),
 }) satisfies z.ZodType<DishBody, unknown>;
-export const DishPatchSchema = DishSchema.partial();
+export const DishPatchSchema = DishSchema.partial() satisfies z.ZodType<DishPatch, unknown>;
 export const DishQuerySchema = z.object({ isActive: z.enum(['true', 'false']).transform((v) => v === 'true').optional(), cursor, limit });
 
 // §5.4: the admin product create/edit's extra fields (the API checks `cooked` ⇔ `dishId` and the platform rule).
 export const ORDER_TYPES = ['ready_meat', 'cooked', 'adha'] as const satisfies readonly OrderType[];
-export const OrderTypeShape = { orderType: z.enum(ORDER_TYPES).optional(), dishId: z.uuid().optional() };
+export const OrderTypeShape = { orderType: z.enum(ORDER_TYPES).optional(), dishId: z.uuid().nullable().optional() };
 export const COOK_EXTRA = [0, 10_000_000] as const;
+/** ReplaceProductCookingDto's `maxItems`. */
+export const COOK_OPTIONS_MAX = 30;
 export const ProductCookingSchema = z.object({
   cookOptions: z
     .array(z.object({ dishId: z.uuid(), extraPriceHalalas: z.int().min(COOK_EXTRA[0]).max(COOK_EXTRA[1]) }))
-    .max(200)
+    .max(COOK_OPTIONS_MAX)
     .superRefine((rows, ctx) => rows.forEach((r, i) => rows.findIndex((x) => x.dishId === r.dishId) < i && ctx.addIssue({ code: 'custom', path: [i, 'dishId'], message: 'duplicate' }))),
 }) satisfies z.ZodType<ProductCookingBody, unknown>;
 
-export const KitchenUserSchema = z.object({ name: text([2, 80]), phone: e164 });
-export const KitchenUserPatchSchema = z.object({ isActive: z.boolean() });
+export const KitchenUserSchema = z.object({ name: text([2, 80]), phone: e164 }) satisfies z.ZodType<NewKitchenUser, unknown>;
+export const KitchenUserPatchSchema = z.object({ isActive: z.boolean() }) satisfies z.ZodType<KitchenUserPatch, unknown>;
 
 /** Field → constraint name (the first issue of each field), as catalog/client.ts `fieldErrors` reads the API's. */
 export type FieldErrors = Record<string, string>;

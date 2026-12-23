@@ -7,8 +7,9 @@ import { mockFlags } from '@/features/flags/backend.mock';
 import type { ApiResult } from '@/lib/auth/panel-session';
 import { mockBackends } from '@/lib/mock-backends';
 import type { KitchensBackend } from './backend';
-import type { Bilingual, Dish, DishBody, Kitchen, KitchenBody, KitchenUser, OrderType, ProductCooking, ProductCookingFields } from './contract.tmp';
-import { maskPhone, SAUDI } from './schema';
+import type { Product, ProductContent } from '@/features/catalog/types';
+import type { Bilingual } from './contract.tmp';
+import { maskPhone, SAUDI, type Dish, type DishBody, type Kitchen, type KitchenPatch, type KitchenUser, type ProductCooking } from './schema';
 
 const PAGE = 20;
 type StoredKitchen = Omit<Kitchen, 'zones' | 'dishes' | 'supervisor' | 'usersCount' | 'isFullToday'> & { zoneIds: string[]; dishIds: string[] };
@@ -86,7 +87,7 @@ const dishView = (d: Omit<Dish, 'kitchensCount'>): Dish => ({ ...d, kitchensCoun
 const userView = ({ e164: _e, kitchenId: _k, ...u }: StoredUser): KitchenUser => u;
 
 /** A kitchen body's checks past the shape: names, zones (the coverage mock's), dishes, location. */
-async function checkKitchen(body: Partial<KitchenBody>, id?: string): Promise<ApiResult<never> | null> {
+async function checkKitchen(body: KitchenPatch, id?: string): Promise<ApiResult<never> | null> {
   const s = state();
   const field = takenField(s.kitchens, body.name, id);
   if (field) return { ok: false, code: 'KITCHEN_NAME_TAKEN', status: 409, details: { field } };
@@ -104,17 +105,16 @@ async function checkKitchen(body: Partial<KitchenBody>, id?: string): Promise<Ap
  * §5.4 for the catalog mock's product create and edit: the order-type fields the product takes (a `cooked` one is
  * delivery only), or the API's refusal. No `orderType` in the body keeps the product's (as the API, confirmed by the manager).
  */
-// KIT-DSH-1: generated client after #126/#127 (the generated product DTOs have no order type yet: read through a cast).
-export function mockOrderType(input: object, platform: boolean, product: object | null): ApiResult<never> | (ProductCookingFields & { fulfilment?: 'delivery' }) {
-  const body = input as { orderType?: OrderType; dishId?: string };
-  const live = product as Partial<ProductCookingFields> | null;
-  const keep = { orderType: live?.orderType ?? 'ready_meat', dish: live?.dish ?? null, dishId: live?.dishId ?? null };
+type OrderFields = Pick<Product, 'orderType' | 'dish' | 'dishId'>;
+export function mockOrderType(body: Pick<ProductContent, 'orderType' | 'dishId'>, platform: boolean, live: OrderFields | null): ApiResult<never> | (OrderFields & { fulfilment?: 'delivery' }) {
+  const keep: OrderFields = { orderType: live?.orderType ?? 'ready_meat', dish: live?.dish ?? null, dishId: live?.dishId ?? null };
+  const { dishId } = body;
   if (!body.orderType) return keep;
   const invalid = (constraint: string) => ({ ok: false, code: 'VALIDATION_FAILED', status: 400, details: [{ field: 'dishId', constraints: [constraint] }] }) as const;
-  if (body.orderType !== 'cooked') return body.dishId ? invalid('isEmpty') : { orderType: body.orderType, dish: null, dishId: null };
+  if (body.orderType !== 'cooked') return dishId ? invalid('isOnlyForCooked') : { orderType: body.orderType, dish: null, dishId: null };
   if (!platform) return { ok: false, code: 'COOKING_PLATFORM_ONLY', status: 422 };
-  if (!body.dishId) return invalid('isDefined');
-  const d = state().dishes.find((x) => x.id === body.dishId);
+  if (!dishId) return invalid('isRequiredForCooked');
+  const d = state().dishes.find((x) => x.id === dishId);
   return d ? { orderType: 'cooked', dish: { id: d.id, name: d.name }, dishId: d.id, fulfilment: 'delivery' } : notFound('dishId');
 }
 
@@ -122,8 +122,7 @@ export function mockOrderType(input: object, platform: boolean, product: object 
 async function cookable(token: string, id: string): Promise<ApiResult<never> | null> {
   const p = await mockBackends()!.adminCatalog.product(token, 'ar', id);
   if (!p.ok) return p;
-  const type = (p.data as Partial<ProductCookingFields>).orderType ?? 'ready_meat';
-  return p.data.vendorId !== MOCK_PLATFORM.id || type === 'cooked' ? { ok: false, code: 'COOKING_PLATFORM_ONLY', status: 422 } : null;
+  return p.data.vendorId !== MOCK_PLATFORM.id || p.data.orderType === 'cooked' ? { ok: false, code: 'COOKING_PLATFORM_ONLY', status: 422 } : null;
 }
 const cookingView = (productId: string): ProductCooking => ({
   productId,
@@ -141,7 +140,7 @@ export const mockKitchens: KitchensBackend = {
     const no = (await refused(token)) ?? (await cookable(token, id));
     if (no) return no;
     const twice = rows.findIndex((r, i) => rows.findIndex((x) => x.dishId === r.dishId) < i);
-    if (twice >= 0) return { ok: false, code: 'VALIDATION_FAILED', status: 400, details: [{ field: `cookOptions.${twice}.dishId`, constraints: ['isUnique'] }] };
+    if (twice >= 0) return { ok: false, code: 'VALIDATION_FAILED', status: 400, details: [{ field: `cookOptions.${twice}.dishId`, constraints: ['isNotRepeated'] }] };
     if (rows.some((r) => !state().dishes.some((d) => d.id === r.dishId))) return notFound('dishId');
     cookOptions().set(id, rows.map(({ dishId, extraPriceHalalas }) => ({ dishId, extraPriceHalalas })));
     return { ok: true, data: cookingView(id) };

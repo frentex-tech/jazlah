@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
-import type { Kitchen } from './contract.tmp.ts';
-import { byField, dishBody, DishSchema, emptyKitchen, fieldOf, kitchenBody, kitchenDraft, KitchenSchema, kitchenState, maskPhone, todayOf, zodErrors } from './schema.ts';
+import { byField, dishBody, DishSchema, emptyKitchen, fieldOf, kitchenBody, kitchenDraft, KitchenSchema, kitchenState, maskPhone, todayOf, zodErrors, type Kitchen } from './schema.ts';
 
 const zone = '6f1c2a3e-1d2b-4c5d-8e9f-0a1b2c3d4e5f';
 const kitchen: Kitchen = {
