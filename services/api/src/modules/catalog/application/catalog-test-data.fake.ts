@@ -73,6 +73,8 @@ export function content(
     cuttings: [{ cuttingStyleId: CUT, extraPrice: Money.of(1_500) }],
     packagings: [{ packaging: 'trays', extraPrice: Money.of(300) }],
     exclusionItemIds: [EXCLUSION],
+    orderType: 'ready_meat',
+    dishId: null,
     ...overrides,
   };
 }
@@ -104,4 +106,32 @@ export async function publishedVendorProduct(
     productId: draft.product.id,
     reviewedSubmittedAt: submitted.product.submittedAt as Date,
   });
+}
+
+/** A JAZLA draft (the platform vendor's), written by an admin, with the complete content. */
+export function platformDraft(
+  kit: CatalogKit,
+  overrides: Partial<ProductContent> = {},
+): Promise<ProductView> {
+  return kit.createProduct.execute({
+    scope: { kind: 'platform' },
+    actorId: ADMIN,
+    fulfilment: 'both',
+    content: content({ imageMediaIds: [ADMIN_IMAGE], ...overrides }),
+  });
+}
+
+/** A dish added directly to the fake (test setup), active unless said otherwise. */
+export async function seedDish(
+  kit: CatalogKit,
+  name: string,
+  isActive = true,
+): Promise<string> {
+  const dish = await kit.dishes.create({
+    name: { ar: name, en: name },
+    servesPeople: 4,
+    cost: Money.of(9_000),
+    isActive,
+  });
+  return dish.id;
 }

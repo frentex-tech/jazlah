@@ -259,7 +259,7 @@ export class StaffMembersService implements AdminAccessReader {
       if (active !== (before.deactivatedAt === null)) {
         await this.users.setAdminAccessActive(userId, active, now);
         // For good: reactivating them later does not bring these sessions back.
-        if (!active) await this.sessions.endAll(userId, now);
+        if (!active) await this.sessions.endAll(userId, now, 'admin');
       }
       const after = await this.findMember(userId);
       await this.audit.write({

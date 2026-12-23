@@ -90,6 +90,9 @@ model UserAccess {
   /// access deactivated before kitchens existed (one column cannot point at two tables;
   /// the API reads it as the principal's organisation).
   kitchenId      String?   @map("kitchen_id") @db.Uuid
+  /// Nullable: the name an admin gave a kitchen user when inviting them (POST
+  /// /v1/admin/kitchens/{id}/users); null for other audiences.
+  name           String?
   /// Nullable: null while the access is active.
   deactivatedAt  DateTime? @map("deactivated_at") @db.Timestamptz(3)
   /// Nullable: null until the user's first sign-in to this audience after sign-ins were

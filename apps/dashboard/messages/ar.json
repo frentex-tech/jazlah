@@ -2647,11 +2647,16 @@
           "rejected": "رفض منتج",
           "published": "نشر منتج",
           "updated": "تعديل منتج",
-          "price_changed": "تغيير سعر منتج"
+          "price_changed": "تغيير سعر منتج",
+          "cooking_updated": "تعديل خيارات الطبخ لمنتج"
         },
         "change_request": {
           "approved": "اعتماد طلب تعديل",
           "rejected": "رفض طلب تعديل"
+        },
+        "dish": {
+          "created": "إضافة طبق",
+          "updated": "تعديل طبق"
         }
       },
       "charity": {
@@ -2837,6 +2842,19 @@
         "coverage-zone": {
           "seeded": "إضافة مناطق التوصيل الأولية"
         }
+      },
+      "kitchens": {
+        "kitchen": {
+          "created": "إضافة مطبخ",
+          "updated": "تعديل مطبخ",
+          "paused": "إيقاف مطبخ مؤقتًا",
+          "resumed": "استئناف مطبخ"
+        },
+        "user": {
+          "added": "إضافة مستخدم لمطبخ",
+          "deactivated": "إيقاف مستخدم مطبخ",
+          "reactivated": "إعادة تفعيل مستخدم مطبخ"
+        }
       }
     },
     "system": "النظام",
@@ -2870,7 +2888,10 @@
       "rating": "تقييم",
       "cms_banner": "بانر",
       "cms_popup": "نافذة منبثقة",
-      "cms_page": "صفحة"
+      "cms_page": "صفحة",
+      "dish": "طبق",
+      "kitchen": "مطبخ",
+      "kitchen_user": "مستخدم مطبخ"
     },
     "flag": {
       "on": "مفعّلة",

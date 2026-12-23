@@ -26,6 +26,11 @@ import { Product } from '../domain/product.entity';
 import type { ProductContent } from '../domain/product-content.type';
 import { ProductChangeRequestReviewMachine } from '../domain/product-change-request-review.state-machine';
 import { ProductStatusMachine } from '../domain/product-status.state-machine';
+import {
+  DISH_REPOSITORY,
+  type DishRepository,
+} from '../domain/ports/dish.repository.port';
+import { assertDishesExist } from './assert-dishes-exist';
 import { assertProductContent } from './assert-product-content';
 import { lockWritableProduct } from './lock-writable-product';
 import type { ProductView } from './product-view.type';
@@ -44,6 +49,10 @@ import { toProductView } from './to-product-view';
  *   request (a pending one is closed as superseded: requests never change) while the
  *   live version stays; an admin's edit of a JAZLA product applies at once, audited.
  *
+ * The order type follows Product.assertOrderType (KIT-API-1): `cooked` only for JAZLA,
+ * with a dish that exists; it then sets fulfilment to delivery and drops the cook
+ * options. A vendor's type change goes through its change request like the rest.
+ *
  * One transaction, which first locks the product row (lockProduct), for the checks and
  * the save.
  */
@@ -61,6 +70,7 @@ export class UpdateProductContentUseCase {
     private readonly audit: Pick<AuditLogWriter, 'write'>,
     @Inject(TransactionRunner)
     private readonly transactions: Pick<TransactionRunner, 'run'>,
+    @Inject(DISH_REPOSITORY) private readonly dishes: DishRepository,
   ) {}
 
   async execute(
@@ -72,6 +82,11 @@ export class UpdateProductContentUseCase {
     }>,
   ): Promise<ProductView> {
     Product.assertNoRepeats(input.content);
+    Product.assertOrderType(input.content, input.scope.kind === 'platform');
+    await assertDishesExist(
+      input.content.dishId === null ? [] : [input.content.dishId],
+      this.dishes,
+    );
     const saved = await this.transactions.run(async () => {
       const live = await lockWritableProduct(
         input.scope,
@@ -89,6 +104,13 @@ export class UpdateProductContentUseCase {
         live.imageMediaIds,
       );
       Product.assertKeepsLivePrices(input.content, live);
+      // Only JAZLA's products become cooked (assertOrderType), and then delivered only.
+      if (
+        input.content.orderType === 'cooked' &&
+        live.fulfilment !== 'delivery'
+      ) {
+        await this.products.setFulfilment(live.id, 'delivery');
+      }
 
       if (!ProductStatusMachine.needsChangeRequest(live.status)) {
         return {

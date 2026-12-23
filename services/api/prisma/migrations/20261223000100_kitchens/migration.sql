@@ -15,7 +15,8 @@ ALTER TABLE "products" ADD COLUMN     "dish_id" UUID,
 ADD COLUMN     "order_type" "order_type" NOT NULL DEFAULT 'ready_meat';
 
 -- AlterTable
-ALTER TABLE "user_access" ADD COLUMN     "kitchen_id" UUID;
+ALTER TABLE "user_access" ADD COLUMN     "kitchen_id" UUID,
+ADD COLUMN     "name" TEXT;
 
 -- CreateTable
 CREATE TABLE "dishes" (

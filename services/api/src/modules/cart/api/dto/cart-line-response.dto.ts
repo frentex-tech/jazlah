@@ -2,6 +2,7 @@ import { ApiProperty } from '@nestjs/swagger';
 import { LocalizedTextResponseDto } from '@common/dto/localized-text-response.dto';
 import { PRODUCT_PACKAGINGS } from '@modules/catalog';
 import {
+  ORDER_TYPES,
   OrderItemSizeResponseDto,
   OrderOptionResponseDto,
 } from '@modules/orders';
@@ -62,6 +63,23 @@ export class CartLineResponseDto {
     description: 'The "without" items; empty for none.',
   })
   exclusions!: OrderOptionResponseDto[];
+
+  @ApiProperty({
+    type: OrderOptionResponseDto,
+    nullable: true,
+    description:
+      'The chosen cook option («اطبخها لي»): the dish’s id and name; null when not cooked (KIT-API-1).',
+  })
+  cook!: OrderOptionResponseDto | null;
+
+  @ApiProperty({
+    enum: ORDER_TYPES,
+    enumName: 'OrderType',
+    example: 'ready_meat',
+    description:
+      'The kind of order the line makes: `adha` for an Adha product (even cooked), else `cooked` for a cooked product or a line with a cook dish, else the product’s type.',
+  })
+  orderType!: (typeof ORDER_TYPES)[number];
 
   @ApiProperty({
     type: String,

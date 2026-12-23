@@ -28,6 +28,8 @@ export function toStoredProductContent(
       extraPriceHalalas: option.extraPrice.halalas,
     })),
     exclusionItemIds: [...content.exclusionItemIds],
+    orderType: content.orderType,
+    dishId: content.dishId,
   };
 }
 

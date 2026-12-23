@@ -10,5 +10,6 @@ export function toLineChoice(item: CartItemInputDto): LineChoice {
     packaging: item.packaging ?? null,
     exclusionItemIds: [...new Set(item.exclusionItemIds ?? [])].sort(),
     notes: item.notes ?? null,
+    cookDishId: item.cookDishId ?? null,
   };
 }

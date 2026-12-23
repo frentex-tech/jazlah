@@ -1,3 +1,4 @@
+import { platformDraft, seedDish } from './catalog-test-data.fake';
 import { ErrorCode } from '@common/errors/error-code.enum';
 import { Money } from '@common/money/money';
 import { Product } from '../domain/product.entity';
@@ -406,5 +407,63 @@ describe('UpdateProductContentUseCase', () => {
         },
       ]);
     });
+  });
+
+  it('turns a JAZLA draft into a cooked dish: delivered only, its cook options dropped (KIT-API-1)', async () => {
+    const kit = buildCatalogUseCases();
+    seedCatalog(kit);
+    kit.flags.on.add('kitchens');
+    const dishId = await seedDish(kit, 'مندي');
+    const draft = await platformDraft(kit);
+    await kit.replaceCooking.execute({
+      actorId: ADMIN,
+      productId: draft.product.id,
+      cookOptions: [{ dishId, extraPrice: Money.of(6_000) }],
+    });
+
+    const view = await kit.updateContent.execute({
+      scope: { kind: 'platform' },
+      actorId: ADMIN,
+      productId: draft.product.id,
+      content: content({
+        imageMediaIds: [ADMIN_IMAGE],
+        orderType: 'cooked',
+        dishId,
+      }),
+    });
+
+    expect(view.product).toMatchObject({
+      orderType: 'cooked',
+      dishId,
+      fulfilment: 'delivery',
+    });
+    expect(
+      (await kit.getCooking.execute(draft.product.id)).cookOptions,
+    ).toEqual([]);
+  });
+
+  it("carries a vendor's type change in its change request, and refuses cooked (COOKING_PLATFORM_ONLY)", async () => {
+    const kit = buildCatalogUseCases();
+    seedCatalog(kit);
+    const dishId = await seedDish(kit, 'مندي');
+    const live = await publishedVendorProduct(kit);
+
+    const edited = await kit.updateContent.execute({
+      scope: vendorScope,
+      actorId: VENDOR_USER,
+      productId: live.product.id,
+      content: content({ orderType: 'adha' }),
+    });
+    expect(edited.product.orderType).toBe('ready_meat');
+    expect(edited.changeRequest?.content.orderType).toBe('adha');
+
+    await expect(
+      kit.updateContent.execute({
+        scope: vendorScope,
+        actorId: VENDOR_USER,
+        productId: live.product.id,
+        content: content({ orderType: 'cooked', dishId }),
+      }),
+    ).rejects.toMatchObject({ code: ErrorCode.COOKING_PLATFORM_ONLY });
   });
 });

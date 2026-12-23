@@ -28,5 +28,7 @@ export function toProductContent(body: ProductContentDto): ProductContent {
       extraPrice: Money.of(option.extraPriceHalalas),
     })),
     exclusionItemIds: body.exclusionItemIds,
+    orderType: body.orderType ?? 'ready_meat',
+    dishId: body.dishId ?? null,
   };
 }

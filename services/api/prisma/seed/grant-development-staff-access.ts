@@ -2,18 +2,15 @@ import { pickId } from './pick-id';
 import type { SeedContext } from './seed-context.type';
 
 /**
- * Staff access of the admin and kitchen development accounts (the vendor account gets
- * its access with its vendor, seedVendors): admin as `pnpm admin:create` grants it
- * (UsersService.grantAdminAccess, which also reactivates it) plus a named staff row
- * with the owner role (an existing row is left as it is), kitchen for the platform
- * vendor, since a kitchen access points at a vendor until kitchens exist (DECISIONS.md,
- * Vendors). A kitchen access already there is left as it is, and named in the summary
- * when it is not the expected one.
+ * Staff access of the admin development account (the vendor account gets its access
+ * with its vendor, seedVendors; the kitchen account with the development kitchen,
+ * seedKitchens): admin as `pnpm admin:create` grants it (UsersService.grantAdminAccess,
+ * which also reactivates it) plus a named staff row with the owner role (an existing
+ * row is left as it is).
  */
 export async function grantDevelopmentStaffAccess(
   context: SeedContext,
   users: ReadonlyMap<string, string>,
-  platformVendorId: string,
 ): Promise<void> {
   const { db, tally } = context;
   const adminId = pickId(users, 'dev-admin', 'user');
@@ -40,31 +37,4 @@ export async function grantDevelopmentStaffAccess(
     skipDuplicates: true,
   });
   tally.one('staff member', owner.count === 1);
-
-  const kitchenId = pickId(users, 'dev-kitchen', 'user');
-  const { count } = await db.client.userAccess.createMany({
-    data: [
-      {
-        userId: kitchenId,
-        audience: 'kitchen',
-        organisationId: platformVendorId,
-      },
-    ],
-    skipDuplicates: true,
-  });
-  tally.one('staff access', count === 1);
-  if (count === 0) {
-    const kitchen = await db.client.userAccess.findUnique({
-      where: { userId_audience: { userId: kitchenId, audience: 'kitchen' } },
-    });
-    if (
-      kitchen !== null &&
-      (kitchen.organisationId !== platformVendorId ||
-        kitchen.deactivatedAt !== null)
-    ) {
-      tally.note(
-        'the kitchen development account already had a kitchen access that is deactivated or for another vendor; it was left as it is',
-      );
-    }
-  }
 }

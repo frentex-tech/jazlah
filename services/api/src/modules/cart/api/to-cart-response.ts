@@ -1,4 +1,5 @@
 import { PRODUCT_PACKAGINGS } from '@modules/catalog';
+import { orderTypeOf } from '@modules/orders';
 import type { CartIssue } from '../domain/cart-issue.type';
 import type { PricedCart } from '../domain/priced-cart.type';
 import type { PricedCartLine } from '../domain/priced-cart-line.type';
@@ -36,6 +37,8 @@ export function toCartResponse(cart: PricedCart): CartResponseDto {
     minOrderRemainingHalalas: cart.minOrderRemaining.halalas,
     issues: cart.issues.map(toIssue),
     canCheckout: cart.canCheckout,
+    orderType:
+      cart.orderTypes.length === 0 ? null : orderTypeOf(cart.orderTypes),
   };
 }
 
@@ -46,6 +49,7 @@ function toLine({
   imageUrl,
   isAvailable,
   total,
+  orderType,
 }: PricedCartLine): CartLineResponseDto {
   return {
     id,
@@ -67,6 +71,11 @@ function toLine({
       id: item.id,
       name: { ...item.name },
     })),
+    cook:
+      display.cook === null
+        ? null
+        : { id: display.cook.id, name: { ...display.cook.name } },
+    orderType,
     notes: line.choice.notes,
     quantity: line.quantity,
     unitPriceHalalas: line.unitPrice.halalas,

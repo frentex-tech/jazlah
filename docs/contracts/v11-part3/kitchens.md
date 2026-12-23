@@ -78,7 +78,7 @@ Admin permission: the existing `AdminArea` `kitchens` covers kitchens, dishes, c
 | `name_ar`, `name_en` | text | each 2–80 chars; UNIQUE (`lower(name_ar)`), UNIQUE (`lower(name_en)`) |
 | `city` | text | 2–60 chars |
 | `address` | text | 5–200 chars |
-| `latitude`, `longitude` | float8 | Required. This is the courier pickup point. CHECK that it is inside Saudi Arabia's bounding box, as for vendors. |
+| `latitude`, `longitude` | float8 | Required. This is the courier pickup point. The API accepts only Saudi Arabia's bounding box: latitude 16 to 33 and longitude 34 to 56, ends included. The DB CHECK `kitchens_location_check` holds only valid coordinates, as for vendors. |
 | `phone` | text | Saudi mobile, nullable. Goes on the pickup point. |
 | `daily_capacity` | int | Dishes (sum of item quantities) per Riyadh day. CHECK 1–500. |
 | `status` | enum `kitchen_status` (`active`, `paused`) | default `active` |
@@ -353,7 +353,7 @@ Errors:
 - `DISH_NAME_TAKEN` (409, `details.field`: `ar` | `en`)
 - `NOT_FOUND` (404)
 
-Audit actions: `kitchens.dish.created` and `kitchens.dish.updated`, on entity `dish`.
+Audit actions: `catalog.dish.created` and `catalog.dish.updated`, on entity `dish` (dishes are a catalog list).
 
 ### 5.2 Admin: kitchens
 
@@ -385,10 +385,12 @@ Computed fields:
 - `isFullToday` is `todayLoad >= dailyCapacity`. It is a boolean, never a status value.
 - `supervisor` is the earliest-invited active user, or `null`.
 
+The zone picker reads the existing `GET /v1/admin/coverage-zones`, and `zoneIds` are those zones' ids.
+
 Lowering `dailyCapacity` below the day's load is allowed: it only stops new assignments. The same goes for pausing: jobs already assigned stay. The «تصدير» CSV is built on the client from the rows.
 
 Errors:
-- `VALIDATION_FAILED` (400): includes a location outside Saudi Arabia, and `dailyCapacity` outside 1–500
+- `VALIDATION_FAILED` (400): includes `dailyCapacity` outside 1–500, and a location outside the box of §2.1. That case gives `details: [{ "field": "location", "constraints": ["isInSaudiArabia"] }]`, the existing validation body.
 - `KITCHEN_NAME_TAKEN` (409, `details.field`)
 - `NOT_FOUND` (404): also an unknown `zoneIds` or `dishIds`, with `details.field`
 
@@ -577,6 +579,7 @@ There is no bulk assignment. The «إسناد يدوي» header button opens the
   "noKitchen": { "count": 3, "assignBy": "2026-12-24T06:00:00.000Z" } }
 ```
 
+- `days` holds **every** day from `from` to `to`, in order, with `count: 0` on days without jobs.
 - `count` covers every job that is not cancelled.
 - `noKitchen` counts the `unassigned` jobs on `date` that have no candidate right now. Its `assignBy` is the earliest among them, or `null`.
 
@@ -664,7 +667,7 @@ Errors: `COOKING_JOB_TRANSITION_NOT_ALLOWED` (409) and `NOT_FOUND` (404).
 ## 7. Notifications, realtime, alerts, settings
 
 - **Realtime.** Room `kitchen:{kitchenId}` (already derived from the token in `realtime-rooms.ts`), with the existing gateway auth.
-  - `kitchen.job.assigned` `{jobId}`: on auto or admin assignment. The board plays its sound.
+  - `kitchen.job.assigned` `{jobId}`: on auto or admin assignment. The events are emitted as stated, but the kitchen board does not depend on them for now: it polls `GET /kitchen/jobs` every 30 s and plays its sound when a new job appears.
   - `kitchen.job.updated` `{jobId}`: on meat-sent, cancel, reassign away, picked-up or delivered.
   - The existing `order.updated` events are unchanged.
 - **Admin alert.** `GET /admin/dashboard/overview` gains `attention.cookingJobsWithoutKitchen`: the unassigned jobs due today or tomorrow that have no candidate, from the same rule as `noKitchen`. It is 0 when the flag is off. The cooking page shows the banner from `summary.noKitchen`.

@@ -1,4 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { PRODUCT_ORDER_TYPES } from '../../domain/product-order-types.constants';
+import type { ProductOrderType } from '../../domain/product-order-type.type';
 import { LocalizedTextResponseDto } from '@common/dto/localized-text-response.dto';
 import { OptionalLocalizedTextResponseDto } from '@common/dto/optional-localized-text-response.dto';
 
@@ -70,4 +72,21 @@ export class ProductContentResponseDto {
     description: 'The ids (UUIDs) of the proposed "without" items.',
   })
   exclusionItemIds!: string[];
+
+  @ApiProperty({
+    enum: PRODUCT_ORDER_TYPES,
+    example: 'ready_meat',
+    description: 'The proposed order type (KIT-API-1).',
+  })
+  orderType!: ProductOrderType;
+
+  @ApiProperty({
+    type: String,
+    format: 'uuid',
+    nullable: true,
+    example: null,
+    description:
+      'The proposed dish of a `cooked` product; null for every other type.',
+  })
+  dishId!: string | null;
 }

@@ -208,6 +208,7 @@ export const OrderMapper = {
       totalHalalas: BigInt(line.unitPrice.multiply(line.quantity).halalas),
       packaging: OrderMapper.toPackaging(line.packaging),
       notes: line.notes,
+      cookDishId: line.cookDishId,
       imageUrl: line.imageUrl,
       snapshot: line.names,
     };

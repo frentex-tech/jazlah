@@ -5,7 +5,7 @@ import {
   type AuthSessionRepository,
 } from '../domain/ports/auth-session.repository.port';
 
-/** StaffSessions for the staff module: a deactivation revokes the admin sessions (`access_lost`); sessions are kept, so they also tell who used the customer app. */
+/** StaffSessions for the staff module: a deactivation revokes the admin or kitchen sessions (`access_lost`); sessions are kept, so they also tell who used the customer app. */
 @Injectable()
 export class RevokingStaffSessions implements StaffSessions {
   constructor(
@@ -16,8 +16,12 @@ export class RevokingStaffSessions implements StaffSessions {
     >,
   ) {}
 
-  async endAll(userId: string, at: Date): Promise<void> {
-    await this.sessions.revokeAllOf(userId, 'admin', 'access_lost', at);
+  async endAll(
+    userId: string,
+    at: Date,
+    audience: 'admin' | 'kitchen',
+  ): Promise<void> {
+    await this.sessions.revokeAllOf(userId, audience, 'access_lost', at);
   }
 
   hasSignedInAsCustomer(userId: string): Promise<boolean> {

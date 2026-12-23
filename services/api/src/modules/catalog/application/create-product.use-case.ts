@@ -19,6 +19,11 @@ import {
 import { Product } from '../domain/product.entity';
 import type { ProductContent } from '../domain/product-content.type';
 import type { ProductFulfilment } from '../domain/product-fulfilment.type';
+import {
+  DISH_REPOSITORY,
+  type DishRepository,
+} from '../domain/ports/dish.repository.port';
+import { assertDishesExist } from './assert-dishes-exist';
 import { assertProductContent } from './assert-product-content';
 import type { ProductView } from './product-view.type';
 import type { ProductWriteScope } from './product-write-scope.type';
@@ -29,7 +34,9 @@ import { toProductView } from './to-product-view';
  * A vendor (or an admin, for JAZLA) creates a draft product (FR-VND-03, FR-ADM-02). A
  * draft may be incomplete: the submission rules apply when it is submitted or published.
  * What it refers to is checked (assertProductContent); sizes are new (no ids). One
- * transaction: the product, its options and its lowest price.
+ * transaction: the product, its options and its lowest price. Its order type follows
+ * Product.assertOrderType (`cooked` only for JAZLA, with a dish that exists, and then
+ * delivered only).
  */
 @Injectable()
 export class CreateProductUseCase {
@@ -41,6 +48,7 @@ export class CreateProductUseCase {
     @Inject(CATALOG_VENDORS) private readonly vendors: CatalogVendors,
     @Inject(TransactionRunner)
     private readonly transactions: Pick<TransactionRunner, 'run'>,
+    @Inject(DISH_REPOSITORY) private readonly dishes: DishRepository,
   ) {}
 
   async execute(
@@ -52,6 +60,7 @@ export class CreateProductUseCase {
     }>,
   ): Promise<ProductView> {
     Product.assertNoRepeats(input.content);
+    Product.assertOrderType(input.content, input.scope.kind === 'platform');
     const vendorId = await resolveVendorId(input.scope, this.vendors);
     Product.assertOwnSizes(input.content, null);
     await assertProductContent(
@@ -61,10 +70,16 @@ export class CreateProductUseCase {
       input.actorId,
       [],
     );
+    await assertDishesExist(
+      input.content.dishId === null ? [] : [input.content.dishId],
+      this.dishes,
+    );
     const product = await this.transactions.run(() =>
       this.products.create({
         vendorId,
-        fulfilment: input.fulfilment,
+        // A cooked dish is delivered only (KIT-API-1, contract §5.4).
+        fulfilment:
+          input.content.orderType === 'cooked' ? 'delivery' : input.fulfilment,
         content: input.content,
       }),
     );

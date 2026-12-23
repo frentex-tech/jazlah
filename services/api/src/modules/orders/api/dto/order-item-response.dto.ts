@@ -62,6 +62,14 @@ export class OrderItemResponseDto {
   exclusions!: OrderOptionResponseDto[];
 
   @ApiProperty({
+    type: OrderOptionResponseDto,
+    nullable: true,
+    description:
+      'The cook option («اطبخها لي») as ordered: the dish’s id and name; null when not cooked (KIT-API-1). Kept while kitchens are off.',
+  })
+  cook!: OrderOptionResponseDto | null;
+
+  @ApiProperty({
     type: String,
     nullable: true,
     example: 'بدون شحم',

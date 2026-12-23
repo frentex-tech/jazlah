@@ -25,7 +25,7 @@ export const DEVELOPMENT_ACCOUNTS: readonly DevelopmentAccount[] = [
     user: 'dev-kitchen',
     audience: 'kitchen',
     codeDigit: '3',
-    purpose: 'kitchen staff of the platform vendor (JAZLA)',
+    purpose: 'kitchen staff of the development kitchen (Jazlah Test Kitchen)',
   },
   {
     user: 'dev-admin',
@@ -44,6 +44,6 @@ export const DEVELOPMENT_ACCOUNTS: readonly DevelopmentAccount[] = [
     audience: 'admin',
     codeDigit: '6',
     purpose:
-      'every staff panel: admin, vendor of Al Nokhba Butchery, kitchen of the platform vendor',
+      'every staff panel: admin, vendor of Al Nokhba Butchery, kitchen of the development kitchen',
   },
 ];

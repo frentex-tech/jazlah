@@ -2647,11 +2647,16 @@
           "rejected": "Product rejected",
           "published": "Product published",
           "updated": "Product changed",
-          "price_changed": "Product price changed"
+          "price_changed": "Product price changed",
+          "cooking_updated": "Edit a product’s cooking options"
         },
         "change_request": {
           "approved": "Change request approved",
           "rejected": "Change request rejected"
+        },
+        "dish": {
+          "created": "Add a dish",
+          "updated": "Edit a dish"
         }
       },
       "charity": {
@@ -2837,6 +2842,19 @@
         "coverage-zone": {
           "seeded": "Starter delivery zones added"
         }
+      },
+      "kitchens": {
+        "kitchen": {
+          "created": "Add a kitchen",
+          "updated": "Edit a kitchen",
+          "paused": "Pause a kitchen",
+          "resumed": "Resume a kitchen"
+        },
+        "user": {
+          "added": "Add a kitchen user",
+          "deactivated": "Deactivate a kitchen user",
+          "reactivated": "Reactivate a kitchen user"
+        }
       }
     },
     "system": "System",
@@ -2870,7 +2888,10 @@
       "rating": "Rating",
       "cms_banner": "Banner",
       "cms_popup": "Pop-up",
-      "cms_page": "Page"
+      "cms_page": "Page",
+      "dish": "Dish",
+      "kitchen": "Kitchen",
+      "kitchen_user": "Kitchen user"
     },
     "flag": {
       "on": "On",

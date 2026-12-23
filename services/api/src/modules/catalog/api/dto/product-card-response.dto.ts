@@ -1,4 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { PRODUCT_ORDER_TYPES } from '../../domain/product-order-types.constants';
+import type { ProductOrderType } from '../../domain/product-order-type.type';
+import { ProductDishResponseDto } from './product-dish-response.dto';
 import { LocalizedTextResponseDto } from '@common/dto/localized-text-response.dto';
 import { PRODUCT_STATUSES } from '../../domain/product-statuses.constants';
 import type { ProductStatus } from '../../domain/product-status.type';
@@ -109,4 +112,57 @@ export class ProductCardResponseDto {
       'The loyalty points the cheapest order of one unit earns under today’s earn rule (LOY-API-1): `minPriceHalalas` plus the cheapest cutting style’s extra when the product offers cutting styles (one is required; packaging is optional), at `pointsPerRiyal` × the amount in halalas ÷ 100, rounded down once (57.60 SAR at 3 points per riyal earns 172), as earned once delivered or collected. Null while `features.loyalty` is off (hide it), and always in the admin and vendor product lists. A guide: an order earns on what it actually costs after discounts.',
   })
   pointsToEarn?: number | null;
+
+  @ApiProperty({
+    enum: PRODUCT_ORDER_TYPES,
+    example: 'ready_meat',
+    description:
+      'The kind of order it makes (KIT-API-1): `ready_meat`, `cooked` (a cooked dish of JAZLA, delivered only) or `adha`.',
+  })
+  orderType!: ProductOrderType;
+
+  @ApiProperty({
+    type: String,
+    format: 'uuid',
+    nullable: true,
+    example: null,
+    description:
+      'The dish a `cooked` product is (the id of `dish`, as product writes take it); null for every other type.',
+  })
+  dishId!: string | null;
+
+  @ApiProperty({
+    type: ProductDishResponseDto,
+    nullable: true,
+    description: 'The dish a `cooked` product is; null for every other type.',
+  })
+  dish!: ProductDishResponseDto | null;
+
+  @ApiProperty({
+    type: 'integer',
+    nullable: true,
+    example: null,
+    description:
+      'How many people one unit serves: a `cooked` product only (its dish); null otherwise.',
+  })
+  servesPeople!: number | null;
+
+  @ApiProperty({
+    type: String,
+    format: 'date',
+    nullable: true,
+    example: null,
+    description:
+      'The earliest Riyadh day (`yyyy-MM-dd`) it can arrive cooked if ordered now (`cutoffs.cooked`): set on `cooked` products and on products with a cook option; null otherwise, while `features.kitchens` is off, when no day is open, and in the admin and vendor lists.',
+  })
+  cookReadyDate!: string | null;
+
+  @ApiProperty({
+    type: 'integer',
+    nullable: true,
+    example: null,
+    description:
+      'Minutes from now until the delivery window opens on `cookReadyDate` (Riyadh): the soonest the cooked food can reach the customer; null exactly when `cookReadyDate` is. Answers may be cached up to 30 seconds.',
+  })
+  readyInMinutes!: number | null;
 }

@@ -40,6 +40,7 @@ import { ComplaintsModule } from '@modules/complaints';
 import { CmsModule } from '@modules/cms';
 import { RatingsModule } from '@modules/ratings';
 import { StaffModule } from '@modules/staff';
+import { KitchensModule } from '@modules/kitchens';
 
 @Module({
   imports: [
@@ -83,6 +84,7 @@ import { StaffModule } from '@modules/staff';
     CmsModule,
     RatingsModule,
     StaffModule,
+    KitchensModule,
   ],
   providers: [
     // The realtime gateway, registered here (not in RealtimeModule) because its
