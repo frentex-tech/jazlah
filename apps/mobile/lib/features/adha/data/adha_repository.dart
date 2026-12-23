@@ -1,6 +1,10 @@
+import 'package:jazla_api/jazla_api.dart';
+
 import 'package:jazlah/core/errors/api_error.dart';
 import 'package:jazlah/features/adha/domain/adha.dart';
+import 'package:jazlah/features/cart/data/api_cart_repository.dart' show text;
 import 'package:jazlah/features/catalog/data/mock_catalog_repository.dart';
+import 'package:jazlah/features/checkout/domain/fulfilment.dart';
 import 'package:jazlah/features/product/data/mock_product_repository.dart';
 
 /// The public Adha season reads (ADH-API-1 #131 §3); every entry point stays behind `adha`.
@@ -13,15 +17,92 @@ abstract interface class AdhaRepository {
   Future<AdhaVendorDays> days({required String vendorId, String? productId});
 }
 
+/// The season reads on the API (ADH-API-1 #131 §3.1, §3.2), through the generated client.
 class ApiAdhaRepository implements AdhaRepository {
-  // shortcut: adha endpoints map once the client is regenerated from #131.
-  @override
-  Future<AdhaSeason?> season() => throw UnimplementedError('GET /v1/public/adha-season (#131)');
+  ApiAdhaRepository(this._api);
 
-  // shortcut: adha endpoints map once the client is regenerated from #131.
+  final JazlaApi _api;
+
   @override
-  Future<AdhaVendorDays> days({required String vendorId, String? productId}) =>
-      throw UnimplementedError('GET /v1/public/adha-season/days (#131)');
+  Future<AdhaSeason?> season() async {
+    try {
+      final s = (await _api.getPublicAdhaApi().publicGetAdhaSeason()).data!;
+      return AdhaSeason(
+        hijriYear: s.hijriYear,
+        phase: adhaPhaseFrom(s.phase.value),
+        bookingOpensAt: s.bookingOpensAt.toUtc(),
+        earlyBookingEndsAt: s.earlyBookingEndsAt?.toUtc(),
+        lastBookingDate: s.lastBookingDate,
+        eidDate: s.eidDate,
+        cancelUntilHoursBefore: s.cancelUntilHoursBefore,
+        days: [
+          for (final d in s.days)
+            AdhaSeasonDay(
+              date: d.date,
+              label: text(d.label),
+              hijriDay: d.hijriDay,
+              methods: adhaMethodsFrom(d.methods.value),
+              cookingAllowed: d.cookingAllowed,
+              slots: [for (final w in d.slots) TimeWindow(w.start, w.end)],
+            ),
+        ],
+      );
+    } on Object catch (e) {
+      final error = ApiError.from(e);
+      // §1, §3.1: flag off or no active season; the seasonal UI hides.
+      if (error.code == 'NOT_FOUND' || error.code == 'FEATURE_DISABLED') return null;
+      throw error;
+    }
+  }
+
+  @override
+  Future<AdhaVendorDays> days({required String vendorId, String? productId}) async {
+    try {
+      final r = (await _api.getPublicAdhaApi().publicListAdhaVendorDays(
+        vendorId: vendorId,
+        productId: productId,
+      )).data!;
+      return AdhaVendorDays(
+        vendorId: r.vendorId,
+        phase: adhaPhaseFrom(r.phase.value),
+        days: [
+          for (final d in r.days)
+            AdhaDay(
+              date: d.date,
+              label: text(d.label),
+              hijriDay: d.hijriDay,
+              methods: adhaMethodsFrom(d.methods.value),
+              cookingAllowed: d.cookingAllowed,
+              capacity: d.capacity,
+              remaining: d.remaining,
+              isAvailable: d.isAvailable,
+              slots: [
+                for (final s in d.slots)
+                  AdhaSlot(
+                    id: s.id,
+                    start: s.start,
+                    end: s.end,
+                    capacity: s.capacity,
+                    remaining: s.remaining,
+                    isAvailable: s.isAvailable,
+                  ),
+              ],
+              cuts: [
+                for (final c in d.cuts)
+                  AdhaCut(
+                    cutId: c.cutId,
+                    name: text(c.name),
+                    available: c.available,
+                    unavailableReason: c.unavailableReason == null ? null : text(c.unavailableReason!),
+                  ),
+              ],
+            ),
+        ],
+      );
+    } catch (e) {
+      throw ApiError.from(e);
+    }
+  }
 }
 
 /// The contract's season 1448 in memory (USE_MOCKS and tests), its four days: 40 (Eid morning full, as §3.2), 12,

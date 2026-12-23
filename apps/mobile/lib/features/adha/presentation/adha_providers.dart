@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
+import 'package:jazlah/app/providers.dart';
 import 'package:jazlah/core/config/env.dart';
 import 'package:jazlah/core/features/feature_flags.dart';
 import 'package:jazlah/features/adha/data/adha_repository.dart';
@@ -14,7 +15,7 @@ final adhaMocksProvider = Provider<bool>((ref) => Env.useMocks);
 
 /// The mock in mock builds, the API's (ADH-API-1 #131) otherwise.
 final adhaRepositoryProvider = Provider<AdhaRepository>(
-  (ref) => ref.watch(adhaMocksProvider) ? MockAdhaRepository() : ApiAdhaRepository(),
+  (ref) => ref.watch(adhaMocksProvider) ? MockAdhaRepository() : ApiAdhaRepository(ref.watch(apiProvider)),
 );
 
 /// How often a watched season is read again; null: once (a seam for widget tests, which fail on a pending timer).

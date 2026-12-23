@@ -114,7 +114,7 @@ class ProductDetail {
   /// Minutes from now until the earliest delivery of the cooked dish, as the API computes it.
   final int? readyInMinutes;
 
-  /// `orderType` (#126): `ready_meat`, `cooked` or `adha`; null when the API does not send it yet.
+  /// `orderType` (#126): `ready_meat`, `cooked` or `adha`; null on an unknown value.
   final String? orderType;
 
   bool compatible(String? cutId, String? packagingId) =>

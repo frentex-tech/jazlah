@@ -73,7 +73,7 @@ abstract class EntriesCart implements CartRepository {
   static bool cooking(CartItemInput item, ProductDetail? p) => item.cookDishId != null || p?.dish != null;
 
   /// The line's order type: `adha`, `cooked` or `ready_meat`. An Adha line with a cook option stays Adha (adha §4.2).
-  // The mock ids too: a deleted product (null) or a detail without `orderType` (API until #126 maps) still counts.
+  // The mock ids too: a deleted product (null) or a mock detail without `orderType` still counts.
   static String orderType(CartItemInput item, ProductDetail? p) =>
       p?.orderType == 'adha' || MockCatalogRepository.isAdha(item.productId)
       ? 'adha'

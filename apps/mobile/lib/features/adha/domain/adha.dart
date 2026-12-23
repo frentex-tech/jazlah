@@ -1,6 +1,6 @@
 /// The Eid al-Adha season «موسم الأضاحي» (ADH, docs/contracts/v11-part3/adha.md). Days are Riyadh `yyyy-MM-dd`,
-/// times Riyadh `HH:mm`, instants UTC; capacity counts carcasses per vendor. Parsed from the contract JSON until the
-/// client is regenerated from #131.
+/// times Riyadh `HH:mm`, instants UTC; capacity counts carcasses per vendor. The mocks parse the contract JSON
+/// (fromJson); ApiAdhaRepository maps the generated client.
 library;
 
 import 'package:jazlah/features/catalog/domain/catalog.dart';
@@ -64,7 +64,8 @@ LocalizedText _text(Object? j) {
   return LocalizedText(m['ar'] as String, m['en'] as String);
 }
 
-Fulfilment _methods(Object? v) => switch (v) {
+/// `methods` (§2.1): the product fulfilment enum.
+Fulfilment adhaMethodsFrom(Object? v) => switch (v) {
   'delivery' => Fulfilment.delivery,
   'pickup' => Fulfilment.pickup,
   _ => Fulfilment.both,
@@ -89,7 +90,7 @@ class AdhaSeasonDay {
     date: j['date'] as String,
     label: _text(j['label']),
     hijriDay: j['hijriDay'] as int,
-    methods: _methods(j['methods']),
+    methods: adhaMethodsFrom(j['methods']),
     cookingAllowed: j['cookingAllowed'] as bool,
     slots: [for (final s in _list(j['slots'])) TimeWindow(s['start'] as String, s['end'] as String)],
   );
@@ -218,7 +219,7 @@ class AdhaDay {
     date: j['date'] as String,
     label: _text(j['label']),
     hijriDay: j['hijriDay'] as int,
-    methods: _methods(j['methods']),
+    methods: adhaMethodsFrom(j['methods']),
     cookingAllowed: j['cookingAllowed'] as bool,
     capacity: j['capacity'] as int,
     remaining: j['remaining'] as int,
