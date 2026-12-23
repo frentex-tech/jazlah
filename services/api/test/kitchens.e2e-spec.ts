@@ -322,6 +322,47 @@ describe('Kitchens (e2e)', () => {
     });
   });
 
+  it('refuses null on a field that cannot be cleared (VALIDATION_FAILED, nothing written)', async () => {
+    const created = await create();
+    for (const field of [
+      'name',
+      'city',
+      'location',
+      'zoneIds',
+      'dishIds',
+      'dailyCapacity',
+      'status',
+    ]) {
+      const response = await http()
+        .patch(`/v1/admin/kitchens/${created.id}`)
+        .set('Authorization', as(owner))
+        .send({ [field]: null })
+        .expect(400);
+      expect(response.body).toMatchObject({
+        code: 'VALIDATION_FAILED',
+        details: [{ field }],
+      });
+    }
+    const dish = await http()
+      .post('/v1/admin/dishes')
+      .set('Authorization', as(owner))
+      .send({
+        name: { ar: `طبق ${run}`, en: `Null dish ${run}` },
+        servesPeople: 4,
+        costHalalas: 9_000,
+      })
+      .expect(201);
+    const dishId = (dish.body as { id: string }).id;
+    for (const field of ['name', 'servesPeople', 'costHalalas', 'isActive']) {
+      await http()
+        .patch(`/v1/admin/dishes/${dishId}`)
+        .set('Authorization', as(owner))
+        .send({ [field]: null })
+        .expect(400);
+    }
+    await prisma.dish.delete({ where: { id: dishId } });
+  });
+
   it('refuses a name another kitchen has, whatever the case, naming the field', async () => {
     const first = await create();
     const sameAr = await http()

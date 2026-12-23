@@ -186,7 +186,7 @@ class ProductContentDto {
   )
 
 
-  final Object? dishId;
+  final String? dishId;
 
 
 

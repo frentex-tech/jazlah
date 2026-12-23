@@ -101,11 +101,11 @@ Admin permission: the existing `AdminArea` `kitchens` covers kitchens, dishes, c
 - Backfill: the column default fills every existing row with `ready_meat` and no dish. Nothing changes for them.
 
 **`cart_items`**
-- Add `cook_dish_id uuid NULL` FK dishes RESTRICT.
+- Add `cook_dish_id uuid NULL`, a plain id with no FK, like the size and cutting ids on the line (DECISIONS, KIT-API-1). Dishes are never deleted, only switched off.
 - `configuration_key` gains a `cook:<dishId>` part, **only when `cook_dish_id` is set**. Existing rows' keys stay byte-identical. The same product with and without cooking gives two lines.
 
 **`order_items`**
-- Add `cook_dish_id uuid NULL` (FK dishes RESTRICT).
+- Add `cook_dish_id uuid NULL`, a plain id as on the cart line; the snapshot carries the dish name.
 - The `snapshot` JSON gains `cook: {id, name:{ar,en}} | null`. Old rows read as `null`.
 
 **`user_access`**

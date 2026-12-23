@@ -188,7 +188,7 @@ class CreateProductDto {
   )
 
 
-  final Object? dishId;
+  final String? dishId;
 
 
 

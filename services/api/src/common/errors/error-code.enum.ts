@@ -270,6 +270,16 @@ export enum ErrorCode {
   COOKING_CART_ISOLATED = 'COOKING_CART_ISOLATED',
   /** Cooking (a cooked product or cook options) is only for Jazlah’s own products of a type that allows it. */
   COOKING_PLATFORM_ONLY = 'COOKING_PLATFORM_ONLY',
+  /** The occasion request can't take this action in its status now, or not from this caller. Details: `{ status, action }`. Reload the request. */
+  OCCASION_ACTION_NOT_ALLOWED = 'OCCASION_ACTION_NOT_ALLOWED',
+  /** The occasion quote passed `quoteExpiresAt` (exactly at it counts as expired). Ask for a new quote (request-change). */
+  OCCASION_QUOTE_EXPIRED = 'OCCASION_QUOTE_EXPIRED',
+  /** An admin quotes only a request that awaits a quote or whose quote expired. Details: `{ status }`. Reload the request. */
+  QUOTE_NOT_ALLOWED = 'QUOTE_NOT_ALLOWED',
+  /** A product of the request is not offered for occasions (`occasions.productIds`). Details: `{ productId }`. Reload the products. */
+  OCCASION_PRODUCT_NOT_OFFERED = 'OCCASION_PRODUCT_NOT_OFFERED',
+  /** The cook dish is not a cook option of the line's product. Details: `{ lineIndex }`. Reload the product. */
+  COOK_OPTION_INVALID = 'COOK_OPTION_INVALID',
   /** The season change drops a slot or day that still has bookings. Details: `{ date, start, booked }`. */
   ADHA_SLOT_HAS_BOOKINGS = 'ADHA_SLOT_HAS_BOOKINGS',
   /** A slot's new capacity is below what one vendor has already booked in it. Details: `{ date, start, capacity, maxVendorBooked }`. */

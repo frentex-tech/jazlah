@@ -350,6 +350,21 @@ enum ErrorCode {
       @JsonValue(r'COOKING_PLATFORM_ONLY')
       COOKING_PLATFORM_ONLY(r'COOKING_PLATFORM_ONLY'),
           /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'OCCASION_ACTION_NOT_ALLOWED')
+      OCCASION_ACTION_NOT_ALLOWED(r'OCCASION_ACTION_NOT_ALLOWED'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'OCCASION_QUOTE_EXPIRED')
+      OCCASION_QUOTE_EXPIRED(r'OCCASION_QUOTE_EXPIRED'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'QUOTE_NOT_ALLOWED')
+      QUOTE_NOT_ALLOWED(r'QUOTE_NOT_ALLOWED'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'OCCASION_PRODUCT_NOT_OFFERED')
+      OCCASION_PRODUCT_NOT_OFFERED(r'OCCASION_PRODUCT_NOT_OFFERED'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'COOK_OPTION_INVALID')
+      COOK_OPTION_INVALID(r'COOK_OPTION_INVALID'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
       @JsonValue(r'ADHA_SLOT_HAS_BOOKINGS')
       ADHA_SLOT_HAS_BOOKINGS(r'ADHA_SLOT_HAS_BOOKINGS'),
           /// Stable error code. Clients branch on it; it is never renamed or reused.

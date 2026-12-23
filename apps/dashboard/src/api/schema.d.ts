@@ -4647,6 +4647,314 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/public/occasions/types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Occasion types
+         * @description Customer app, «ذبائح المناسبات» → «نوع المناسبة»: every type in display order, guests included. An empty list is valid: show «لا توجد مناسبات متاحة». Refused with FEATURE_DISABLED while the `occasions` flag is off.
+         */
+        get: operations["publicListOccasionTypes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer/occasions/products": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Products for an occasion
+         * @description Customer app, «اختر الذبيحة»: the products a request can ask for, in the admin’s order, in the public product shape (sizes, cuts, packagings, exclusions): build the animal chips from it. Empty while none is offered. Refused with FEATURE_DISABLED while the `occasions` flag is off.
+         */
+        get: operations["customerListOccasionProducts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer/occasions/availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Occasion days and windows
+         * @description Customer app, «الموعد»: the event days from the earliest (today + the lead days, one more after today’s cut-off) to the booking horizon, each `available`, `full` or `closed` with the carcasses left, the arrival windows, and for pickup the pickup point. Outside every zone `covered` is false and there are no days. NOT_FOUND for another customer’s address. Refused with FEATURE_DISABLED while the `occasions` flag is off.
+         */
+        get: operations["customerGetOccasionAvailability"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer/occasions/estimate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Price an occasion request
+         * @description Customer app, «ملخص الطلب» before sending: the lines priced (a missing cut or packaging is the product’s first), delivery, the VAT inside, the deposit and balance, and whether sending it would wait for an admin quote. Nothing is stored. Only `lines` is required, so it can be priced before the day and place are picked; every other field is checked as sending checks it, only when sent. Refused with FEATURE_DISABLED while the `occasions` flag is off.
+         */
+        post: operations["customerEstimateOccasion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer/occasions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My occasion requests
+         * @description Customer app, «طلبات المناسبات»: newest first, each with its total and next action. A quote that ran out shows `expired`. Refused with FEATURE_DISABLED while the `occasions` flag is off.
+         */
+        get: operations["customerListOccasionRequests"];
+        put?: never;
+        /**
+         * Send an occasion request
+         * @description Customer app, «إرسال الطلب»: checked and priced as the estimate. Under the review thresholds and without notes it is `quoted` at once at the estimate (accept it before `quoteExpiresAt`); otherwise `needs_quote` until an admin prices it («سيتم مراجعة طلبك وتسعيره»). The day’s capacity is checked, not held (held at the first payment). A retry with the same `Idempotency-Key` answers the first request. Refused with FEATURE_DISABLED while the `occasions` flag is off.
+         */
+        post: operations["customerCreateOccasionRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer/occasions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * An occasion request
+         * @description Customer app, «تفاصيل طلب المناسبة»: the lines, price, quote, payments, what can be done now (`allowedActions`) and the timeline. A quote that ran out is expired on this read. NOT_FOUND for an unknown id or another customer’s. Refused with FEATURE_DISABLED while the `occasions` flag is off.
+         */
+        get: operations["customerGetOccasionRequest"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer/occasions/{id}/accept-quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Accept the quote
+         * @description Customer app, «قبول العرض»: `quoted` → `accepted`; then pay before `quoteExpiresAt`. OCCASION_QUOTE_EXPIRED once the quote ran out (exactly at `quoteExpiresAt` too; the request then reads `expired`); OCCASION_ACTION_NOT_ALLOWED from any other status. NOT_FOUND for another customer’s. Refused with FEATURE_DISABLED while the `occasions` flag is off.
+         */
+        post: operations["customerAcceptOccasionQuote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer/occasions/{id}/request-change": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask for another quote
+         * @description Customer app, «طلب تعديل»: from `quoted` or `expired` back to `needs_quote` with the note (`reviewReason: change_request`); the old quote is cleared and stays in the timeline. OCCASION_ACTION_NOT_ALLOWED from any other status. NOT_FOUND for another customer’s. Refused with FEATURE_DISABLED while the `occasions` flag is off.
+         */
+        post: operations["customerRequestOccasionChange"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer/occasions/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel an occasion request
+         * @description Customer app, «إلغاء الطلب»: from `needs_quote`, `quoted`, `accepted` or `expired`, before any payment, to `cancelled`; nothing to refund. Once paid: OCCASION_ACTION_NOT_ALLOWED until the paid cancel arrives (#122), as from any other status. A retry with the same `Idempotency-Key` and body answers the first result. NOT_FOUND for another customer’s. Refused with FEATURE_DISABLED while the `occasions` flag is off.
+         */
+        post: operations["customerCancelOccasionRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/occasions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The occasions queue
+         * @description Admin dashboard, «طلبات المناسبات»: without `status`, `needs_quote` first, then the rest, each newest first. `q` matches a request number or part of the customer’s name or mobile; `from`/`to` filter the event day. A quote that ran out shows `expired` at once.
+         */
+        get: operations["adminListOccasions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/occasions/counts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Occasion requests per status
+         * @description Admin dashboard, the queue’s tabs and the nav badge: requests per status, whatever the filters, and how many balances are past due.
+         */
+        get: operations["adminCountOccasions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/occasions/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The occasion rules
+         * @description Admin dashboard, occasions settings: deposit, review thresholds, quote validity, daily carcasses, arrival windows and the products on offer. Open while the `occasions` flag is off.
+         */
+        get: operations["adminGetOccasionSettings"];
+        /**
+         * Replace the occasion rules
+         * @description Admin dashboard, occasions settings: a full replace, applied to the next request and quote; recorded in the audit log. Open while the `occasions` flag is off.
+         */
+        put: operations["adminUpdateOccasionSettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/occasions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * An occasion request
+         * @description Admin dashboard, request detail: lines, price breakdown, quote, payment parts, timeline and the customer; `allowedActions` says whether it can be quoted or rejected now. NOT_FOUND for an unknown id.
+         */
+        get: operations["adminGetOccasion"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/occasions/{id}/quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Quote an occasion request
+         * @description Admin dashboard, «تسعير الطلب»: the price per carcass replaces every line’s unit price; total = carcass price × carcasses + cook extras + services + delivery. Only from `needs_quote` or `expired` (QUOTE_NOT_ALLOWED otherwise). The customer is notified; audited.
+         */
+        post: operations["adminQuoteOccasion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/occasions/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reject an occasion request
+         * @description Admin dashboard, «رفض الطلب»: cancels a request with no payment (`needs_quote`, `quoted`, `accepted`, `expired`; OCCASION_ACTION_NOT_ALLOWED otherwise) with a reason the customer sees in the notification. Once paid, cancel the order instead. Audited.
+         */
+        post: operations["adminRejectOccasion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/customer/orders/{id}/complaints": {
         parameters: {
             query?: never;
@@ -5460,7 +5768,7 @@ export interface components {
          * @description Stable error code. Clients branch on it; it is never renamed or reused.
          * @enum {string}
          */
-        ErrorCode: "SLAUGHTER_TIME_REQUIRED" | "SLAUGHTER_TIME_INVALID" | "VALIDATION_FAILED" | "BAD_REQUEST" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNAUTHORIZED" | "FORBIDDEN" | "PERMISSION_DENIED" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "UNSUPPORTED_MEDIA_TYPE" | "RATE_LIMITED" | "TRANSACTION_CONFLICT" | "SERVICE_UNAVAILABLE" | "INTERNAL_ERROR" | "MEDIA_CONTENT_TYPE_NOT_ALLOWED" | "MEDIA_NOT_FOUND" | "MEDIA_UPLOAD_EXPIRED" | "MEDIA_UPLOAD_REJECTED" | "MEDIA_NOT_READY" | "OTP_INVALID" | "OTP_EXPIRED" | "REFRESH_TOKEN_INVALID" | "ACCESS_TOKEN_EXPIRED" | "ACCOUNT_DISABLED" | "VENDOR_APPLICATION_ALREADY_PENDING" | "VENDOR_APPLICATION_NOT_PENDING" | "VENDOR_SUSPENDED" | "VENDOR_ACCESS_ALREADY_HELD" | "VENDOR_CR_EXISTS" | "PRODUCT_NOT_EDITABLE" | "PRODUCT_NOT_SUBMITTABLE" | "PRODUCT_CHANGE_REQUEST_SUPERSEDED" | "ADDRESS_LIMIT_REACHED" | "ADDRESS_IN_USE" | "ACCOUNT_HAS_STAFF_ACCESS" | "ACCOUNT_HAS_ACTIVE_ORDERS" | "RECENT_SIGN_IN_REQUIRED" | "INVALID_POLYGON" | "NOT_IMPLEMENTED" | "CART_EMPTY" | "CART_VENDOR_MISMATCH" | "PRODUCT_UNAVAILABLE" | "SIZE_UNAVAILABLE" | "OPTION_NOT_IN_PRODUCT" | "INCOMPATIBLE_CUTTING_PACKAGING" | "OPTION_REQUIRED" | "PRICE_CHANGED" | "ITEM_UNAVAILABLE" | "MIN_ORDER_NOT_MET" | "COUPON_NOT_FOUND" | "COUPON_EXPIRED" | "COUPON_NOT_APPLICABLE" | "COUPON_MIN_ORDER" | "COUPON_LIMIT_REACHED" | "COUPON_CODE_TAKEN" | "FULFILMENT_REQUIRED" | "FULFILMENT_NOT_SUPPORTED" | "ADDRESS_NOT_COVERED" | "DAY_FULL" | "DAY_NOT_AVAILABLE" | "ORDERING_PAUSED" | "PROFILE_INCOMPLETE" | "WALLET_INSUFFICIENT" | "PAYMENT_METHOD_NOT_AVAILABLE" | "ORDER_NOT_PAYABLE" | "PAYMENT_IN_PROGRESS" | "IDEMPOTENCY_KEY_REUSED" | "ORDER_TRANSITION_NOT_ALLOWED" | "ORDER_SHIPMENT_REQUIRED" | "STORY_ORDER_NOT_DELIVERED" | "STORY_ALREADY_EXISTS" | "STORY_ALREADY_REVIEWED" | "STORY_NOT_PUBLISHED" | "STORY_MEDIA_IN_USE" | "FEATURE_DISABLED" | "CHARITY_SHARES_UNAVAILABLE" | "CHARITY_SACRIFICE_NOT_FULL" | "CHARITY_SACRIFICE_ALREADY_EXECUTED" | "POINTS_INSUFFICIENT" | "CANCEL_NOT_ALLOWED" | "COMPLAINT_WINDOW_CLOSED" | "COMPLAINT_NOT_OPEN" | "COMPLAINT_ALREADY_OPEN" | "COMPLAINT_ASSIGNEE_NOT_ALLOWED" | "REFUND_EXCEEDS_PAID" | "PAYMENT_NOT_REFUNDABLE" | "REFUND_NOT_REDIRECTABLE" | "ORDER_NOT_RETURNED" | "STAFF_ALREADY_EXISTS" | "STAFF_PHONE_IS_CUSTOMER" | "ACCOUNT_IS_STAFF" | "STAFF_SELF_CHANGE" | "STAFF_SELF_ROLE_CHANGE" | "ROLE_LOCKED" | "ROLE_SELF_CHANGE" | "PERMISSION_NOT_HELD" | "TARGET_ABOVE_YOU" | "CAMPAIGN_NOT_CANCELLABLE" | "CAMPAIGN_CANCELLED" | "CAMPAIGN_ALREADY_SENT" | "CAMPAIGN_NOT_EDITABLE" | "POINTS_REDEMPTION_OUT_OF_RANGE" | "RATING_ORDER_NOT_RECEIVED" | "RATING_ALREADY_EXISTS" | "PAYOUT_NOT_PAYABLE" | "ORDER_NOT_RESCHEDULABLE" | "RESCHEDULE_SAME_DAY" | "KITCHEN_NAME_TAKEN" | "DISH_NAME_TAKEN" | "KITCHEN_ACCESS_ALREADY_HELD" | "COOKING_CART_ISOLATED" | "COOKING_PLATFORM_ONLY" | "ADHA_SLOT_HAS_BOOKINGS" | "ADHA_CAPACITY_BELOW_BOOKED" | "ADHA_SEASON_EMPTIED" | "ADHA_SEASON_NO_DAYS" | "ADHA_SEASON_ENDED";
+        ErrorCode: "SLAUGHTER_TIME_REQUIRED" | "SLAUGHTER_TIME_INVALID" | "VALIDATION_FAILED" | "BAD_REQUEST" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNAUTHORIZED" | "FORBIDDEN" | "PERMISSION_DENIED" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "UNSUPPORTED_MEDIA_TYPE" | "RATE_LIMITED" | "TRANSACTION_CONFLICT" | "SERVICE_UNAVAILABLE" | "INTERNAL_ERROR" | "MEDIA_CONTENT_TYPE_NOT_ALLOWED" | "MEDIA_NOT_FOUND" | "MEDIA_UPLOAD_EXPIRED" | "MEDIA_UPLOAD_REJECTED" | "MEDIA_NOT_READY" | "OTP_INVALID" | "OTP_EXPIRED" | "REFRESH_TOKEN_INVALID" | "ACCESS_TOKEN_EXPIRED" | "ACCOUNT_DISABLED" | "VENDOR_APPLICATION_ALREADY_PENDING" | "VENDOR_APPLICATION_NOT_PENDING" | "VENDOR_SUSPENDED" | "VENDOR_ACCESS_ALREADY_HELD" | "VENDOR_CR_EXISTS" | "PRODUCT_NOT_EDITABLE" | "PRODUCT_NOT_SUBMITTABLE" | "PRODUCT_CHANGE_REQUEST_SUPERSEDED" | "ADDRESS_LIMIT_REACHED" | "ADDRESS_IN_USE" | "ACCOUNT_HAS_STAFF_ACCESS" | "ACCOUNT_HAS_ACTIVE_ORDERS" | "RECENT_SIGN_IN_REQUIRED" | "INVALID_POLYGON" | "NOT_IMPLEMENTED" | "CART_EMPTY" | "CART_VENDOR_MISMATCH" | "PRODUCT_UNAVAILABLE" | "SIZE_UNAVAILABLE" | "OPTION_NOT_IN_PRODUCT" | "INCOMPATIBLE_CUTTING_PACKAGING" | "OPTION_REQUIRED" | "PRICE_CHANGED" | "ITEM_UNAVAILABLE" | "MIN_ORDER_NOT_MET" | "COUPON_NOT_FOUND" | "COUPON_EXPIRED" | "COUPON_NOT_APPLICABLE" | "COUPON_MIN_ORDER" | "COUPON_LIMIT_REACHED" | "COUPON_CODE_TAKEN" | "FULFILMENT_REQUIRED" | "FULFILMENT_NOT_SUPPORTED" | "ADDRESS_NOT_COVERED" | "DAY_FULL" | "DAY_NOT_AVAILABLE" | "ORDERING_PAUSED" | "PROFILE_INCOMPLETE" | "WALLET_INSUFFICIENT" | "PAYMENT_METHOD_NOT_AVAILABLE" | "ORDER_NOT_PAYABLE" | "PAYMENT_IN_PROGRESS" | "IDEMPOTENCY_KEY_REUSED" | "ORDER_TRANSITION_NOT_ALLOWED" | "ORDER_SHIPMENT_REQUIRED" | "STORY_ORDER_NOT_DELIVERED" | "STORY_ALREADY_EXISTS" | "STORY_ALREADY_REVIEWED" | "STORY_NOT_PUBLISHED" | "STORY_MEDIA_IN_USE" | "FEATURE_DISABLED" | "CHARITY_SHARES_UNAVAILABLE" | "CHARITY_SACRIFICE_NOT_FULL" | "CHARITY_SACRIFICE_ALREADY_EXECUTED" | "POINTS_INSUFFICIENT" | "CANCEL_NOT_ALLOWED" | "COMPLAINT_WINDOW_CLOSED" | "COMPLAINT_NOT_OPEN" | "COMPLAINT_ALREADY_OPEN" | "COMPLAINT_ASSIGNEE_NOT_ALLOWED" | "REFUND_EXCEEDS_PAID" | "PAYMENT_NOT_REFUNDABLE" | "REFUND_NOT_REDIRECTABLE" | "ORDER_NOT_RETURNED" | "STAFF_ALREADY_EXISTS" | "STAFF_PHONE_IS_CUSTOMER" | "ACCOUNT_IS_STAFF" | "STAFF_SELF_CHANGE" | "STAFF_SELF_ROLE_CHANGE" | "ROLE_LOCKED" | "ROLE_SELF_CHANGE" | "PERMISSION_NOT_HELD" | "TARGET_ABOVE_YOU" | "CAMPAIGN_NOT_CANCELLABLE" | "CAMPAIGN_CANCELLED" | "CAMPAIGN_ALREADY_SENT" | "CAMPAIGN_NOT_EDITABLE" | "POINTS_REDEMPTION_OUT_OF_RANGE" | "RATING_ORDER_NOT_RECEIVED" | "RATING_ALREADY_EXISTS" | "PAYOUT_NOT_PAYABLE" | "ORDER_NOT_RESCHEDULABLE" | "RESCHEDULE_SAME_DAY" | "KITCHEN_NAME_TAKEN" | "DISH_NAME_TAKEN" | "KITCHEN_ACCESS_ALREADY_HELD" | "COOKING_CART_ISOLATED" | "COOKING_PLATFORM_ONLY" | "OCCASION_ACTION_NOT_ALLOWED" | "OCCASION_QUOTE_EXPIRED" | "QUOTE_NOT_ALLOWED" | "OCCASION_PRODUCT_NOT_OFFERED" | "COOK_OPTION_INVALID" | "ADHA_SLOT_HAS_BOOKINGS" | "ADHA_CAPACITY_BELOW_BOOKED" | "ADHA_SEASON_EMPTIED" | "ADHA_SEASON_NO_DAYS" | "ADHA_SEASON_ENDED";
         ErrorResponseDto: {
             /**
              * @description Stable error code. Clients branch on it; it is never renamed or reused.
@@ -8660,14 +8968,14 @@ export interface components {
         };
         NotificationDataDto: {
             /**
-             * @description Allowlisted route key: `order` opens the authenticated order detail, `charity` one Sahm Al-Khair batch, `campaign` a marketing message (its `link`, if any). Show an unknown route as a plain message.
+             * @description Allowlisted route key: `order` opens the authenticated order detail, `charity` one Sahm Al-Khair batch, `campaign` a marketing message (its `link`, if any), `occasion` the customer’s occasion request detail. Show an unknown route as a plain message.
              * @example order
              * @enum {string}
              */
-            route: "order" | "charity" | "campaign";
+            route: "order" | "charity" | "campaign" | "occasion";
             /**
              * Format: uuid
-             * @description Order id for `order`, charity sacrifice id for `charity`, campaign id for `campaign`; never empty. The target endpoint still enforces ownership.
+             * @description Order id for `order`, charity sacrifice id for `charity`, campaign id for `campaign`, occasion request id for `occasion`; never empty. The target endpoint still enforces ownership.
              * @example bbbbbbbb-bbbb-4bbb-bbbb-bbbbbbbbbbbb
              */
             id: string;
@@ -9100,7 +9408,7 @@ export interface components {
              * @description The dish (from GET /v1/admin/dishes) a `cooked` product is: required when the product is `cooked`, refused otherwise (VALIDATION_FAILED `isRequiredForCooked`, `isOnlyForCooked`; null is fine on another type); an unknown dish is NOT_FOUND with `details.field` `dishId`. Left out on an edit: unchanged while the product stays `cooked`, none otherwise.
              * @example 7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b
              */
-            dishId?: Record<string, never> | null;
+            dishId?: string | null;
             /**
              * @description How the product reaches the customer: `delivery`, `pickup` or `both`. Change it later with PATCH …/{id}/fulfilment.
              * @example both
@@ -9542,7 +9850,7 @@ export interface components {
              * @description The dish (from GET /v1/admin/dishes) a `cooked` product is: required when the product is `cooked`, refused otherwise (VALIDATION_FAILED `isRequiredForCooked`, `isOnlyForCooked`; null is fine on another type); an unknown dish is NOT_FOUND with `details.field` `dishId`. Left out on an edit: unchanged while the product stays `cooked`, none otherwise.
              * @example 7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b
              */
-            dishId?: Record<string, never> | null;
+            dishId?: string | null;
         };
         SizeAvailabilityDto: {
             /**
@@ -13342,6 +13650,1435 @@ export interface components {
              * @example 7
              */
             maxSharesPerContribution: number;
+        };
+        OccasionTypeResponseDto: {
+            /**
+             * Format: uuid
+             * @description The type (UUID): `typeId` of a request.
+             * @example 5d0c9f2e-6a41-4c1b-9d43-0f6a2b1c8e10
+             */
+            id: string;
+            /**
+             * @description A stable code: `wedding`, `aqiqah`, `funeral`, `eid` or `other` (seeded; more may come).
+             * @example aqiqah
+             */
+            code: string;
+            /** @description The name the chip shows, e.g. «عقيقة». */
+            name: components["schemas"]["LocalizedTextResponseDto"];
+            /** @description A short line under the name, e.g. «ذبيحة المولود». */
+            description: components["schemas"]["LocalizedTextResponseDto"];
+            /**
+             * @description Its picture; null when it has none (the app shows its own icon).
+             * @example null
+             */
+            imageUrl: string | null;
+        };
+        OccasionTypesResponseDto: {
+            /** @description The types, in display order. */
+            items: components["schemas"]["OccasionTypeResponseDto"][];
+        };
+        OccasionProductsResponseDto: {
+            /** @description The products, as the public product page shows them; empty while none is offered. */
+            items: components["schemas"]["PublicProductResponseDto"][];
+        };
+        /** @enum {string} */
+        OccasionFulfilment: "delivery" | "pickup";
+        /**
+         * @description `available`, `full` (no carcasses left: «مكتمل») or `closed` («مغلق»).
+         * @enum {string}
+         */
+        OccasionDayStatus: "available" | "full" | "closed";
+        OccasionDayResponseDto: {
+            /**
+             * @description The Riyadh day, `yyyy-MM-dd`.
+             * @example 2027-01-11
+             */
+            date: string;
+            /**
+             * @description `available`, `full` (no carcasses left: «مكتمل») or `closed` («مغلق»).
+             * @example available
+             */
+            status: components["schemas"]["OccasionDayStatus"];
+            /**
+             * @description How many carcasses that day can still take; 0 when full or closed.
+             * @example 14
+             */
+            remaining: number;
+        };
+        OccasionPickupPointResponseDto: {
+            /** @description The store’s name, e.g. «جزلة». */
+            name: components["schemas"]["LocalizedTextResponseDto"];
+            /** @description The address text; null when the store has none. */
+            address: components["schemas"]["LocalizedTextResponseDto"] | null;
+            /**
+             * @description Latitude for the map; null when the store has no map point.
+             * @example 24.7
+             */
+            latitude: number | null;
+            /**
+             * @description Longitude for the map; null when the store has no map point.
+             * @example 46.68
+             */
+            longitude: number | null;
+        };
+        OccasionAvailabilityResponseDto: {
+            /**
+             * @description Whether we deliver to the address; false: «العنوان خارج نطاق التوصيل» and no days. Always true for pickup.
+             * @example true
+             */
+            covered: boolean;
+            /**
+             * @description The first day that can be chosen (today + the lead days, one more once today’s cut-off has passed); null when it falls past the booking horizon.
+             * @example 2027-01-11
+             */
+            earliestDate: string | null;
+            /** @description Each day from `earliestDate` to the end of the booking horizon; empty when not covered. */
+            days: components["schemas"]["OccasionDayResponseDto"][];
+            /** @description The arrival windows to choose from («وقت الوصول»). */
+            arrivalWindows: components["schemas"]["TimeWindowDto"][];
+            /** @description For pickup, where to collect; null for delivery. */
+            pickupPoint: components["schemas"]["OccasionPickupPointResponseDto"] | null;
+        };
+        OccasionLineInputDto: {
+            /**
+             * Format: uuid
+             * @description The product, one of `GET /v1/customer/occasions/products` (OCCASION_PRODUCT_NOT_OFFERED otherwise).
+             * @example a1f0c2d4-5b6e-4f70-8a91-b2c3d4e5f607
+             */
+            productId: string;
+            /**
+             * Format: uuid
+             * @description The size (`sizes[].id` of the product).
+             * @example 5e1f2a3b-4c5d-4e6f-8091-a2b3c4d5e6f7
+             */
+            sizeId: string;
+            /**
+             * @description How many carcasses, 1 to 100.
+             * @example 2
+             */
+            quantity: number;
+            /**
+             * Format: uuid
+             * @description The cut (`cuttings[].cuttingStyleId`); null or left out: the product’s first cut, or none when it has none.
+             * @example c7d8e9f0-1a2b-4c3d-8e4f-5a6b7c8d9e0f
+             */
+            cuttingStyleId?: string | null;
+            /**
+             * @description The packaging (`packagings[].packaging`); null or left out: the product’s first packaging, or none when it has none.
+             * @example vacuum
+             * @enum {string|null}
+             */
+            packaging?: "trays" | "bags" | "vacuum" | "none" | null;
+            /**
+             * @description The "without" items (`exclusions[].id`), each once, at most 20; left out: none.
+             * @example []
+             */
+            exclusionItemIds?: string[];
+            /**
+             * Format: uuid
+             * @description A cook dish of the product (#126; delivery only: FULFILMENT_NOT_SUPPORTED for pickup). Refused with COOK_OPTION_INVALID until cooking is offered.
+             * @example null
+             */
+            cookDishId?: string | null;
+        };
+        EstimateOccasionDto: {
+            /**
+             * Format: uuid
+             * @description The occasion type (`GET /v1/public/occasions/types`); optional; VALIDATION_FAILED `exists` for an unknown one.
+             * @example 5d0c9f2e-6a41-4c1b-9d43-0f6a2b1c8e10
+             */
+            typeId?: string;
+            /**
+             * @description The host’s name («اسم صاحب المناسبة»), 2 to 80 characters; trimmed; optional.
+             * @example أبو خالد
+             */
+            hostName?: string;
+            /**
+             * @description How many guests («عدد الضيوف»), 1 to 5000; optional.
+             * @example 60
+             */
+            guestCount?: number | null;
+            /**
+             * @description The event’s Riyadh day, `yyyy-MM-dd`; optional. When sent, checked as on `POST` (DAY_NOT_AVAILABLE or DAY_FULL); when left out, no day is checked.
+             * @example 2027-01-14
+             */
+            eventDate?: string;
+            /** @description The arrival window; optional. When sent, one of the availability’s `arrivalWindows` (VALIDATION_FAILED `isArrivalWindow` otherwise). */
+            window?: components["schemas"]["TimeWindowDto"];
+            /**
+             * @description `delivery` (the default) or `pickup`. Delivery is priced at the delivery fee with or without `addressId`, pickup at 0.
+             * @default delivery
+             * @example delivery
+             */
+            fulfilment: components["schemas"]["OccasionFulfilment"];
+            /**
+             * Format: uuid
+             * @description One of the customer’s saved addresses; optional. When sent for delivery: NOT_FOUND for another’s, ADDRESS_NOT_COVERED outside every zone; ignored for pickup.
+             * @example c3d1e2f3-0a4b-4c5d-9e6f-7a8b9c0d1e2f
+             */
+            addressId?: string;
+            /**
+             * @description A note on the place («وصف المكان»), up to 300 characters; trimmed; optional; it does not send the request for review.
+             * @example استراحة الياسمين، البوابة الشرقية
+             */
+            locationNote?: string | null;
+            /**
+             * @description Notes for us («ملاحظات»), up to 500 characters; trimmed; optional. Any notes mean `POST` waits for an admin quote (`needsQuote`, `reviewReason: notes`).
+             * @example null
+             */
+            notes?: string | null;
+            /** @description The lines, 1 to 10; the only required field. */
+            lines: components["schemas"]["OccasionLineInputDto"][];
+        };
+        OccasionLineSizeResponseDto: {
+            /**
+             * Format: uuid
+             * @description The size (`sizes[].id` of the product).
+             * @example 5e1f2a3b-4c5d-4e6f-8091-a2b3c4d5e6f7
+             */
+            id: string;
+            /**
+             * @description Its approximate weight in grams.
+             * @example 18000
+             */
+            approxWeightGrams: number;
+            /** @description Its tag, e.g. «وسط»; null when it has none. */
+            tag: components["schemas"]["LocalizedTextResponseDto"] | null;
+        };
+        OccasionNamedResponseDto: {
+            /**
+             * Format: uuid
+             * @description The option (UUID).
+             * @example c7d8e9f0-1a2b-4c3d-8e4f-5a6b7c8d9e0f
+             */
+            id: string;
+            /** @description Its name, e.g. «تقطيع ثلاجة». */
+            name: components["schemas"]["LocalizedTextResponseDto"];
+        };
+        OccasionCookDishResponseDto: {
+            /**
+             * Format: uuid
+             * @description The dish (UUID).
+             * @example d4e5f607-1829-4a3b-8c4d-5e6f708192a3
+             */
+            id: string;
+            /** @description Its name, e.g. «مندي». */
+            name: components["schemas"]["LocalizedTextResponseDto"];
+            /**
+             * @description The cooking extra per animal, halalas, VAT included.
+             * @example 25000
+             */
+            extraHalalas: number;
+        };
+        OccasionLineResponseDto: {
+            /**
+             * Format: uuid
+             * @description The line (UUID); null in an estimate, where nothing is stored.
+             * @example e1f20304-a5b6-4c7d-8e9f-0a1b2c3d4e5f
+             */
+            id: string | null;
+            /**
+             * Format: uuid
+             * @description The product (UUID).
+             * @example a1f0c2d4-5b6e-4f70-8a91-b2c3d4e5f607
+             */
+            productId: string;
+            /** @description The product’s name when the request was sent, e.g. «خروف نعيمي». */
+            name: components["schemas"]["LocalizedTextResponseDto"];
+            /**
+             * @description The product’s first image; null when it had none.
+             * @example https://cdn.jazla-sa.com/p/naemi.jpg
+             */
+            imageUrl: string | null;
+            /** @description The size asked for. */
+            size: components["schemas"]["OccasionLineSizeResponseDto"];
+            /** @description The cut: the one chosen, else the product’s first; null when the product has none. */
+            cutting: components["schemas"]["OccasionNamedResponseDto"] | null;
+            /**
+             * @description The packaging: the one chosen, else the product’s first; null when the product has none.
+             * @example vacuum
+             * @enum {string|null}
+             */
+            packaging: "trays" | "bags" | "vacuum" | "none" | null;
+            /** @description The "without" items chosen («بدون»). */
+            exclusions: components["schemas"]["OccasionNamedResponseDto"][];
+            /** @description The cook dish (#126) with its extra per animal; null without one (always null until #126). */
+            cookDish: components["schemas"]["OccasionCookDishResponseDto"] | null;
+            /**
+             * @description How many carcasses, 1 to 100.
+             * @example 2
+             */
+            quantity: number;
+            /**
+             * @description The unit price at the estimate, halalas, VAT included: size + cut extra + packaging extra. Never changes.
+             * @example 150000
+             */
+            estimateUnitPriceHalalas: number;
+            /**
+             * @description The unit price now, halalas: the estimate’s, or the admin quote’s carcass price.
+             * @example 150000
+             */
+            unitPriceHalalas: number;
+            /**
+             * @description The cook extra of the whole line, `cookDish.extraHalalas` × `quantity`, halalas; 0 without a dish.
+             * @example 0
+             */
+            cookExtraHalalas: number;
+            /**
+             * @description The line’s total, halalas: unit price × quantity + the cook extra.
+             * @example 300000
+             */
+            totalHalalas: number;
+        };
+        /**
+         * @description `line` (one per line), `cook` (one per line with a dish), `services`, `delivery`, `vat` (informational: included, never added).
+         * @enum {string}
+         */
+        OccasionBreakdownKind: "line" | "cook" | "services" | "delivery" | "vat";
+        OccasionBreakdownEntryResponseDto: {
+            /**
+             * @description `line` (one per line), `cook` (one per line with a dish), `services`, `delivery`, `vat` (informational: included, never added).
+             * @example line
+             */
+            kind: components["schemas"]["OccasionBreakdownKind"];
+            /** @description What the row shows, e.g. «2 × خروف نعيمي» or «التوصيل». */
+            label: components["schemas"]["LocalizedTextResponseDto"];
+            /**
+             * @description Its amount, halalas, VAT included.
+             * @example 300000
+             */
+            amountHalalas: number;
+        };
+        /**
+         * @description Why it would wait: `carcasses` or `amount` (notes are not part of an estimate); null when it would not.
+         * @enum {string}
+         */
+        OccasionEstimateReviewReason: "carcasses" | "amount" | "notes";
+        OccasionEstimateResponseDto: {
+            /** @description The lines priced, each with `id` null, the defaults filled in. */
+            lines: components["schemas"]["OccasionLineResponseDto"][];
+            /** @description The price breakdown («ملخص السعر»). */
+            breakdown: components["schemas"]["OccasionBreakdownEntryResponseDto"][];
+            /**
+             * @description The estimate, halalas, VAT included: the lines + delivery.
+             * @example 302500
+             */
+            totalHalalas: number;
+            /**
+             * @description The VAT inside it (15/115, half up); informational.
+             * @example 39457
+             */
+            vatHalalas: number;
+            /**
+             * @description The deposit’s share now, percent.
+             * @example 30
+             */
+            depositPct: number;
+            /**
+             * @description The deposit at this estimate, halalas.
+             * @example 90750
+             */
+            depositHalalas: number;
+            /**
+             * @description The balance at this estimate, halalas.
+             * @example 211750
+             */
+            balanceHalalas: number;
+            /**
+             * @description Whether sending it waits for an admin quote («سيتم مراجعة طلبك وتسعيره») instead of being quoted at once.
+             * @example false
+             */
+            needsQuote: boolean;
+            /**
+             * @description Why it would wait: `carcasses` or `amount` (notes are not part of an estimate); null when it would not.
+             * @example null
+             */
+            reviewReason: components["schemas"]["OccasionEstimateReviewReason"] | null;
+        };
+        CreateOccasionRequestDto: {
+            /**
+             * Format: uuid
+             * @description The occasion type (`GET /v1/public/occasions/types`); VALIDATION_FAILED `exists` for an unknown one.
+             * @example 5d0c9f2e-6a41-4c1b-9d43-0f6a2b1c8e10
+             */
+            typeId: string;
+            /**
+             * @description The host’s name («اسم صاحب المناسبة»), 2 to 80 characters; trimmed.
+             * @example أبو خالد
+             */
+            hostName: string;
+            /**
+             * @description How many guests («عدد الضيوف»), 1 to 5000; optional.
+             * @example 60
+             */
+            guestCount?: number | null;
+            /**
+             * @description The event’s Riyadh day, `yyyy-MM-dd`, one the availability offers (DAY_NOT_AVAILABLE or DAY_FULL otherwise).
+             * @example 2027-01-14
+             */
+            eventDate: string;
+            /** @description The arrival window, one of the availability’s `arrivalWindows` (VALIDATION_FAILED `isArrivalWindow` otherwise). */
+            window: components["schemas"]["TimeWindowDto"];
+            /**
+             * @description `delivery` or `pickup`.
+             * @example delivery
+             */
+            fulfilment: components["schemas"]["OccasionFulfilment"];
+            /**
+             * Format: uuid
+             * @description One of the customer’s saved addresses; required for delivery (NOT_FOUND for another’s, ADDRESS_NOT_COVERED outside every zone), ignored for pickup.
+             * @example c3d1e2f3-0a4b-4c5d-9e6f-7a8b9c0d1e2f
+             */
+            addressId?: string;
+            /**
+             * @description A note on the place («وصف المكان»), up to 300 characters; trimmed; it does not send the request for review.
+             * @example استراحة الياسمين، البوابة الشرقية
+             */
+            locationNote?: string | null;
+            /** @description The lines, 1 to 10. */
+            lines: components["schemas"]["OccasionLineInputDto"][];
+            /**
+             * @description Notes for us («ملاحظات»), up to 500 characters; trimmed. Any notes send the request for an admin quote (`reviewReason: notes`).
+             * @example null
+             */
+            notes?: string | null;
+        };
+        /**
+         * @description `needs_quote` «بانتظار التسعير», `quoted` «أُرسل العرض», `accepted` «قُبل العرض», `deposit_paid` «دُفع العربون», `scheduled` «مؤكد», `fulfilled` «تم التسليم», `cancelled` «ملغي», `expired` «انتهى العرض».
+         * @enum {string}
+         */
+        OccasionRequestStatus: "needs_quote" | "quoted" | "accepted" | "deposit_paid" | "scheduled" | "fulfilled" | "cancelled" | "expired";
+        OccasionTypeRefResponseDto: {
+            /**
+             * Format: uuid
+             * @description The type (UUID).
+             * @example 5d0c9f2e-6a41-4c1b-9d43-0f6a2b1c8e10
+             */
+            id: string;
+            /**
+             * @description Its stable code.
+             * @example aqiqah
+             */
+            code: string;
+            /** @description Its name, e.g. «عقيقة». */
+            name: components["schemas"]["LocalizedTextResponseDto"];
+        };
+        OccasionAddressResponseDto: {
+            /**
+             * Format: uuid
+             * @description The saved address it came from; null once that address is deleted.
+             * @example c3d1e2f3-0a4b-4c5d-9e6f-7a8b9c0d1e2f
+             */
+            savedAddressId: string | null;
+            /**
+             * @description The customer’s label for it.
+             * @example البيت
+             */
+            label: string;
+            /**
+             * @description The city; null when not given.
+             * @example الرياض
+             */
+            city: string | null;
+            /**
+             * @description The district; null when not given.
+             * @example الياسمين
+             */
+            district: string | null;
+            /**
+             * @description The address on one line, as «العنوان» shows it.
+             * @example الرياض، الياسمين، شارع 12
+             */
+            text: string;
+            /**
+             * @description Latitude of the map point.
+             * @example 24.82
+             */
+            latitude: number;
+            /**
+             * @description Longitude of the map point.
+             * @example 46.64
+             */
+            longitude: number;
+        };
+        /**
+         * @description Why it waits or waited for an admin quote: `carcasses`, `amount`, `notes`, `change_request`; null when quoted automatically.
+         * @enum {string}
+         */
+        OccasionReviewReason: "carcasses" | "amount" | "notes" | "change_request";
+        OccasionQuoteResponseDto: {
+            /**
+             * @description The admin’s price per carcass, halalas, VAT included; null on an automatic quote.
+             * @example null
+             */
+            carcassUnitHalalas: number | null;
+            /**
+             * @description Services (slaughter, cutting, packing), halalas; 0 on an automatic quote.
+             * @example 0
+             */
+            servicesHalalas: number;
+            /**
+             * @description Delivery, halalas; 0 for pickup.
+             * @example 2500
+             */
+            deliveryHalalas: number;
+            /**
+             * @description The admin’s note to the customer; null when none.
+             * @example null
+             */
+            note: string | null;
+            /**
+             * Format: date-time
+             * @description When it was quoted (UTC).
+             * @example 2027-01-04T09:00:00.000Z
+             */
+            quotedAt: string;
+            /**
+             * Format: date-time
+             * @description Until when it can be accepted and the first payment made (UTC); «العرض صالح حتى».
+             * @example 2027-01-06T09:00:00.000Z
+             */
+            expiresAt: string;
+        };
+        /**
+         * @description How the balance is paid: `online` or `cod` (cash); null until chosen.
+         * @enum {string}
+         */
+        OccasionBalanceMethod: "online" | "cod";
+        /**
+         * @description `deposit` and `balance`, or `full` once paid in one go.
+         * @enum {string}
+         */
+        OccasionPaymentPartKind: "deposit" | "balance" | "full";
+        /**
+         * @description `locked` (not payable yet), `due`, `pending` (a payment is under way), `paid`, `cod` (the balance in cash), `refunded` (whole).
+         * @enum {string}
+         */
+        OccasionPaymentPartStatus: "locked" | "due" | "pending" | "paid" | "cod" | "refunded";
+        /**
+         * @description How it was paid, or `cod`; null until then.
+         * @enum {string}
+         */
+        OccasionPaymentMethod: "mada" | "card" | "cod";
+        OccasionPaymentPartResponseDto: {
+            /**
+             * @description `deposit` and `balance`, or `full` once paid in one go.
+             * @example deposit
+             */
+            part: components["schemas"]["OccasionPaymentPartKind"];
+            /**
+             * @description `locked` (not payable yet), `due`, `pending` (a payment is under way), `paid`, `cod` (the balance in cash), `refunded` (whole).
+             * @example due
+             */
+            status: components["schemas"]["OccasionPaymentPartStatus"];
+            /**
+             * @description Its amount, halalas, VAT included.
+             * @example 90750
+             */
+            amountHalalas: number;
+            /**
+             * @description How much of it was refunded, halalas (a partial refund).
+             * @example 0
+             */
+            refundedHalalas: number;
+            /**
+             * @description How it was paid, or `cod`; null until then.
+             * @example null
+             */
+            method: components["schemas"]["OccasionPaymentMethod"] | null;
+            /**
+             * Format: date-time
+             * @description When it was paid (UTC); null until then.
+             * @example null
+             */
+            paidAt: string | null;
+            /**
+             * Format: date-time
+             * @description When the balance can first be paid (UTC); null for the deposit and before it is paid.
+             * @example null
+             */
+            opensAt: string | null;
+        };
+        /**
+         * @description `original`: back to the card; `wallet`: to the Jazlah wallet.
+         * @enum {string}
+         */
+        OccasionRefundDestination: "original" | "wallet";
+        /**
+         * @description Where it is.
+         * @enum {string}
+         */
+        OccasionRefundStatus: "pending" | "succeeded" | "failed";
+        OccasionRefundResponseDto: {
+            /**
+             * Format: uuid
+             * @description The refund (UUID).
+             * @example 6f5e4d3c-2b1a-4098-8765-43210fedcba9
+             */
+            id: string;
+            /**
+             * @description How much, halalas.
+             * @example 90750
+             */
+            amountHalalas: number;
+            /**
+             * @description `original`: back to the card; `wallet`: to the Jazlah wallet.
+             * @example original
+             */
+            destination: components["schemas"]["OccasionRefundDestination"];
+            /**
+             * @description Where it is.
+             * @example succeeded
+             */
+            status: components["schemas"]["OccasionRefundStatus"];
+            /**
+             * Format: date-time
+             * @description When it was made (UTC).
+             * @example 2027-01-05T10:00:00.000Z
+             */
+            createdAt: string;
+        };
+        /**
+         * @description What the customer can do now, in this order: `accept` «قبول العرض», `request_change` «طلب تعديل», `pay_deposit`, `pay_full`, `pay_balance`, `choose_cod_balance`, `cancel` «إلغاء الطلب». Show a button only for these.
+         * @enum {string}
+         */
+        OccasionCustomerAction: "accept" | "request_change" | "pay_deposit" | "pay_full" | "pay_balance" | "choose_cod_balance" | "cancel";
+        /**
+         * @description Who cancelled it: `customer`, `admin` (a rejection) or `system`; null unless cancelled.
+         * @enum {string}
+         */
+        OccasionActorType: "customer" | "admin" | "system";
+        /**
+         * @description What happened.
+         * @enum {string}
+         */
+        OccasionTimelineKind: "created" | "quoted" | "change_requested" | "accepted" | "expired" | "deposit_paid" | "balance_paid" | "paid_full" | "balance_cod" | "balance_overdue" | "fulfilled" | "cancelled" | "rejected";
+        OccasionTimelineActorResponseDto: {
+            /**
+             * @description `customer`, `admin` or `system`.
+             * @example customer
+             */
+            type: components["schemas"]["OccasionActorType"];
+            /**
+             * @description The customer’s or staff member’s name; null for the system or one without a name.
+             * @example أبو خالد
+             */
+            name: string | null;
+        };
+        OccasionTimelineEntryResponseDto: {
+            /**
+             * @description What happened.
+             * @example created
+             */
+            kind: components["schemas"]["OccasionTimelineKind"];
+            /**
+             * Format: date-time
+             * @description When (UTC).
+             * @example 2027-01-04T09:00:00.000Z
+             */
+            at: string;
+            /** @description Who did it. */
+            actor: components["schemas"]["OccasionTimelineActorResponseDto"];
+            /**
+             * @description The note given with it (a change request, a quote note, a reason); null when none.
+             * @example null
+             */
+            note: string | null;
+        };
+        OccasionResponseDto: {
+            /**
+             * Format: uuid
+             * @description The request (UUID).
+             * @example 0b6c5e1a-2f3d-4e5f-8a9b-1c2d3e4f5a6b
+             */
+            id: string;
+            /**
+             * @description The number the customer quotes, `OC-<n>`.
+             * @example OC-1042
+             */
+            number: string;
+            /**
+             * @description `needs_quote` «بانتظار التسعير», `quoted` «أُرسل العرض», `accepted` «قُبل العرض», `deposit_paid` «دُفع العربون», `scheduled` «مؤكد», `fulfilled` «تم التسليم», `cancelled` «ملغي», `expired` «انتهى العرض».
+             * @example quoted
+             */
+            status: components["schemas"]["OccasionRequestStatus"];
+            /** @description The occasion type. */
+            type: components["schemas"]["OccasionTypeRefResponseDto"];
+            /** @description The lines on one line, e.g. «2 × خروف نعيمي». */
+            summary: components["schemas"]["LocalizedTextResponseDto"];
+            /**
+             * @description The host’s name («اسم صاحب المناسبة»).
+             * @example أبو خالد
+             */
+            hostName: string;
+            /**
+             * @description How many guests; null when not given.
+             * @example 60
+             */
+            guestCount: number | null;
+            /**
+             * @description How many carcasses in all.
+             * @example 2
+             */
+            carcasses: number;
+            /**
+             * @description The event’s Riyadh day, `yyyy-MM-dd`.
+             * @example 2027-01-14
+             */
+            eventDate: string;
+            /** @description The arrival window, Riyadh time. */
+            window: components["schemas"]["TimeWindowDto"];
+            /**
+             * @description `delivery` («توصيل») or `pickup` («استلام»).
+             * @example delivery
+             */
+            fulfilment: components["schemas"]["OccasionFulfilment"];
+            /** @description The delivery address as sent; null for pickup. */
+            address: components["schemas"]["OccasionAddressResponseDto"] | null;
+            /** @description The delivery city, as the customer wrote it (the same text in both languages), as in the list rows; null for pickup or without a city. */
+            city: components["schemas"]["LocalizedTextResponseDto"] | null;
+            /** @description Where to collect, for pickup; null for delivery. */
+            pickupPoint: components["schemas"]["OccasionPickupPointResponseDto"] | null;
+            /**
+             * @description A note on the place («وصف المكان»); null when none.
+             * @example استراحة الياسمين، البوابة الشرقية
+             */
+            locationNote: string | null;
+            /**
+             * @description The customer’s notes («ملاحظات»); a request with notes waits for an admin quote. Null when none.
+             * @example null
+             */
+            notes: string | null;
+            /** @description The lines, in order. */
+            lines: components["schemas"]["OccasionLineResponseDto"][];
+            /** @description The price breakdown of `totalHalalas` («ملخص السعر»). */
+            breakdown: components["schemas"]["OccasionBreakdownEntryResponseDto"][];
+            /**
+             * @description The estimate, halalas, VAT included: what the request was priced at when sent. Never changes.
+             * @example 302500
+             */
+            estimateHalalas: number;
+            /**
+             * @description The quote, halalas; null while `needs_quote`.
+             * @example 302500
+             */
+            quotedHalalas: number | null;
+            /**
+             * @description What the customer pays: the quote, or the estimate while `needs_quote`.
+             * @example 302500
+             */
+            totalHalalas: number;
+            /**
+             * @description The VAT inside `totalHalalas` (15/115, half up); informational.
+             * @example 39457
+             */
+            vatHalalas: number;
+            /**
+             * @description Why it waits or waited for an admin quote: `carcasses`, `amount`, `notes`, `change_request`; null when quoted automatically.
+             * @example null
+             */
+            reviewReason: components["schemas"]["OccasionReviewReason"] | null;
+            /**
+             * @description The customer’s note asking for another quote; null when none.
+             * @example null
+             */
+            changeRequestNote: string | null;
+            /** @description The quote; null while `needs_quote`. */
+            quote: components["schemas"]["OccasionQuoteResponseDto"] | null;
+            /**
+             * Format: date-time
+             * @description Until when the quote can be accepted and the first payment made (UTC); null while `needs_quote`.
+             * @example 2027-01-06T09:00:00.000Z
+             */
+            quoteExpiresAt: string | null;
+            /**
+             * @description The deposit’s share of the quote, percent (100: no balance); null until quoted.
+             * @example 30
+             */
+            depositPct: number | null;
+            /**
+             * @description The deposit («العربون»), halalas (half up); null until quoted.
+             * @example 90750
+             */
+            depositHalalas: number | null;
+            /**
+             * @description The balance («الباقي»), halalas: the quote less the deposit; null until quoted.
+             * @example 211750
+             */
+            balanceHalalas: number | null;
+            /**
+             * Format: date-time
+             * @description When the balance can first be paid: the deposit’s capture (UTC); null before.
+             * @example null
+             */
+            balanceOpensAt: string | null;
+            /**
+             * Format: date-time
+             * @description When the balance is due (UTC); null before the deposit.
+             * @example null
+             */
+            balanceDueAt: string | null;
+            /**
+             * @description How the balance is paid: `online` or `cod` (cash); null until chosen.
+             * @example null
+             */
+            balanceMethod: components["schemas"]["OccasionBalanceMethod"] | null;
+            /** @description `[deposit, balance]`, or `[full]` once paid in full; empty until quoted. */
+            payments: components["schemas"]["OccasionPaymentPartResponseDto"][];
+            /**
+             * @description What has been paid, halalas: the `paid` parts of `payments` less what was refunded of them. 0 before the first payment.
+             * @example 0
+             */
+            paidHalalas: number;
+            /**
+             * @description The `balance` part’s `status` in `payments`; null without a balance part (paid in full, or not quoted yet).
+             * @example locked
+             */
+            balanceStatus: components["schemas"]["OccasionPaymentPartStatus"] | null;
+            /**
+             * @description The methods for the next payable part; empty when none is payable. Clients filter nothing.
+             * @example [
+             *       "mada",
+             *       "card"
+             *     ]
+             */
+            paymentMethods: components["schemas"]["OccasionPaymentMethod"][];
+            /** @description The order’s refunds; empty while nothing is paid. */
+            refunds: components["schemas"]["OccasionRefundResponseDto"][];
+            /**
+             * @description What cancelling now would refund, halalas: 0 before any payment; null when the customer can’t cancel.
+             * @example 0
+             */
+            refundOnCancelHalalas: number | null;
+            /**
+             * @description What the customer can do now, in this order: `accept` «قبول العرض», `request_change` «طلب تعديل», `pay_deposit`, `pay_full`, `pay_balance`, `choose_cod_balance`, `cancel` «إلغاء الطلب». Show a button only for these.
+             * @example [
+             *       "accept",
+             *       "request_change",
+             *       "cancel"
+             *     ]
+             */
+            allowedActions: components["schemas"]["OccasionCustomerAction"][];
+            /**
+             * Format: uuid
+             * @description The order made at the first payment; null before.
+             * @example null
+             */
+            orderId: string | null;
+            /**
+             * @description That order’s number; null before.
+             * @example null
+             */
+            orderNumber: string | null;
+            /**
+             * @description Who cancelled it: `customer`, `admin` (a rejection) or `system`; null unless cancelled.
+             * @example null
+             */
+            cancelledBy: components["schemas"]["OccasionActorType"] | null;
+            /**
+             * @description Why it was cancelled or rejected; null when not given.
+             * @example null
+             */
+            cancelReason: string | null;
+            /** @description What happened to it, oldest first («سجل الطلب»). */
+            timeline: components["schemas"]["OccasionTimelineEntryResponseDto"][];
+            /**
+             * Format: date-time
+             * @description When it was sent (UTC).
+             * @example 2027-01-04T09:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * Format: date-time
+             * @description When it last changed (UTC).
+             * @example 2027-01-04T09:00:00.000Z
+             */
+            updatedAt: string;
+        };
+        OccasionListItemResponseDto: {
+            /**
+             * Format: uuid
+             * @description The request (UUID).
+             * @example 0b6c5e1a-2f3d-4e5f-8a9b-1c2d3e4f5a6b
+             */
+            id: string;
+            /**
+             * @description Its number.
+             * @example OC-1042
+             */
+            number: string;
+            /**
+             * @description Its status (texts as in the detail).
+             * @example quoted
+             */
+            status: components["schemas"]["OccasionRequestStatus"];
+            /** @description The occasion type. */
+            type: components["schemas"]["OccasionTypeRefResponseDto"];
+            /** @description The lines on one line, e.g. «2 × خروف نعيمي». */
+            summary: components["schemas"]["LocalizedTextResponseDto"];
+            /**
+             * @description The event’s Riyadh day.
+             * @example 2027-01-14
+             */
+            eventDate: string;
+            /**
+             * @description The quote, or the estimate while `needs_quote`, halalas.
+             * @example 302500
+             */
+            totalHalalas: number;
+            /**
+             * Format: date-time
+             * @description Until when the quote runs (UTC); null while `needs_quote`.
+             * @example 2027-01-06T09:00:00.000Z
+             */
+            quoteExpiresAt: string | null;
+            /**
+             * @description The first of the detail’s `allowedActions` (the row’s button); null when none.
+             * @example accept
+             */
+            nextAction: components["schemas"]["OccasionCustomerAction"] | null;
+            /**
+             * Format: date-time
+             * @description When it was sent (UTC).
+             * @example 2027-01-04T09:00:00.000Z
+             */
+            createdAt: string;
+        };
+        OccasionPageResponseDto: {
+            /** @description The requests on this page. */
+            items: components["schemas"]["OccasionListItemResponseDto"][];
+            /**
+             * @description Send as `cursor` for the next page; null on the last.
+             * @example eyJjIjoiMjAyNy0wMS0wNFQwOTowMDowMC4wMDBaIn0
+             */
+            nextCursor: string | null;
+        };
+        RequestOccasionChangeDto: {
+            /**
+             * @description The change, in the customer’s words, 1 to 500 characters; trimmed. The admin reads it to quote again.
+             * @example نبيها 3 بدل 2
+             */
+            note: string;
+        };
+        /**
+         * @description Where a refund goes once something is paid (#122): `card` (default; any rest to the wallet) or `wallet`. Nothing is refunded before a payment.
+         * @enum {string}
+         */
+        OccasionRefundTo: "card" | "wallet";
+        CancelOccasionRequestDto: {
+            /**
+             * @description Why, 1 to 500 characters; trimmed; optional.
+             * @example تغيّر موعد المناسبة
+             */
+            reason?: string;
+            /**
+             * @description Where a refund goes once something is paid (#122): `card` (default; any rest to the wallet) or `wallet`. Nothing is refunded before a payment.
+             * @example card
+             */
+            refundTo?: components["schemas"]["OccasionRefundTo"];
+        };
+        AdminOccasionCustomerResponseDto: {
+            /**
+             * Format: uuid
+             * @description The customer (UUID).
+             * @example 2b3c4d5e-6f70-4812-9a3b-4c5d6e7f8091
+             */
+            id: string;
+            /**
+             * @description Their name; null if they gave none.
+             * @example خالد
+             */
+            name: string | null;
+            /**
+             * @description Their mobile (E.164); null once the account is deleted.
+             * @example +966500000001
+             */
+            phone: string | null;
+        };
+        AdminOccasionSummaryResponseDto: {
+            /**
+             * Format: uuid
+             * @description The request (UUID).
+             * @example 4e2a9c71-8b3d-4f60-a1e5-7c9d0b2f3a48
+             */
+            id: string;
+            /**
+             * @description The request number.
+             * @example OC-1043
+             */
+            number: string;
+            /**
+             * @description Where the request is.
+             * @example needs_quote
+             */
+            status: components["schemas"]["OccasionRequestStatus"];
+            /**
+             * @description Why it needed an admin quote; null when quoted automatically.
+             * @example carcasses
+             */
+            reviewReason: components["schemas"]["OccasionReviewReason"] | null;
+            /** @description The occasion. */
+            type: components["schemas"]["OccasionTypeRefResponseDto"];
+            /** @description Who made it. */
+            customer: components["schemas"]["AdminOccasionCustomerResponseDto"];
+            /** @description The lines in short (`8 × حري كبير`). */
+            summary: components["schemas"]["LocalizedTextResponseDto"];
+            /**
+             * @description Carcasses in all.
+             * @example 8
+             */
+            carcasses: number;
+            /**
+             * Format: date
+             * @description The event day (Riyadh).
+             * @example 2027-01-20
+             */
+            eventDate: string;
+            /**
+             * @description Delivered, or collected.
+             * @example delivery
+             */
+            fulfilment: components["schemas"]["OccasionFulfilment"];
+            /** @description The delivery city, as the customer wrote it (the same text in both languages); null for pickup or without a city. */
+            city: components["schemas"]["LocalizedTextResponseDto"] | null;
+            /**
+             * @description The quote, or the estimate while `needs_quote`, in halalas.
+             * @example 1104000
+             */
+            totalHalalas: number;
+            /**
+             * Format: date-time
+             * @description When the quote expires (UTC); null while `needs_quote`.
+             * @example null
+             */
+            quoteExpiresAt: string | null;
+            /**
+             * @description Whether the balance is past due (#122; always false before).
+             * @example false
+             */
+            balanceOverdue: boolean;
+            /**
+             * @description The order number; null before the first payment.
+             * @example null
+             */
+            orderNumber: string | null;
+            /**
+             * Format: date-time
+             * @description When it was made (UTC).
+             * @example 2027-01-04T10:00:00.000Z
+             */
+            createdAt: string;
+        };
+        AdminOccasionPageResponseDto: {
+            /** @description The requests on this page. */
+            items: components["schemas"]["AdminOccasionSummaryResponseDto"][];
+            /**
+             * @description Send as `cursor` for the next page; null on the last.
+             * @example eyJrIjoiMDAxIn0
+             */
+            nextCursor: string | null;
+        };
+        AdminOccasionCountsResponseDto: {
+            /**
+             * @description Requests awaiting a quote.
+             * @example 3
+             */
+            needs_quote: number;
+            /**
+             * @description Requests quoted.
+             * @example 5
+             */
+            quoted: number;
+            /**
+             * @description Requests accepted.
+             * @example 1
+             */
+            accepted: number;
+            /**
+             * @description Requests with the deposit paid.
+             * @example 4
+             */
+            deposit_paid: number;
+            /**
+             * @description Requests confirmed.
+             * @example 6
+             */
+            scheduled: number;
+            /**
+             * @description Requests delivered.
+             * @example 40
+             */
+            fulfilled: number;
+            /**
+             * @description Requests cancelled.
+             * @example 7
+             */
+            cancelled: number;
+            /**
+             * @description Requests whose quote expired.
+             * @example 2
+             */
+            expired: number;
+            /**
+             * @description Requests whose balance is past due (0 until #122).
+             * @example 1
+             */
+            balanceOverdue: number;
+        };
+        OccasionSettingsResponseDto: {
+            /**
+             * @description The deposit’s share of a quote in percent, 1 to 100 (100: no balance).
+             * @example 30
+             */
+            depositPct: number;
+            /**
+             * @description More carcasses than this in a request: an admin quotes it. 1 to 100.
+             * @example 5
+             */
+            reviewThresholdCarcasses: number;
+            /**
+             * @description An estimate above this, in halalas: an admin quotes it. 0 to 100000000.
+             * @example 1000000
+             */
+            reviewThresholdHalalas: number;
+            /**
+             * @description The balance is due at 00:00 Riyadh this many days before the event. 0 to 30.
+             * @example 1
+             */
+            balanceDueDaysBefore: number;
+            /**
+             * @description How long a quote lasts, in hours. 1 to 168.
+             * @example 48
+             */
+            quoteValidityHours: number;
+            /**
+             * @description Occasion carcasses per event day. 1 to 1000.
+             * @example 20
+             */
+            carcassesPerDay: number;
+            /** @description The arrival windows a request can choose (Riyadh), 1 to 6, none overlapping. */
+            arrivalWindows: components["schemas"]["TimeWindowDto"][];
+            /**
+             * @description The platform vendor’s products on offer, in display order.
+             * @example [
+             *       "a1f0c2d4-5b6e-4f70-8a91-b2c3d4e5f607"
+             *     ]
+             */
+            productIds: string[];
+        };
+        UpdateOccasionSettingsDto: {
+            /**
+             * @description The deposit’s share of a quote in percent, 1 to 100 (100: no balance).
+             * @example 30
+             */
+            depositPct: number;
+            /**
+             * @description More carcasses than this in a request: an admin quotes it. 1 to 100.
+             * @example 5
+             */
+            reviewThresholdCarcasses: number;
+            /**
+             * @description An estimate above this, in halalas: an admin quotes it. 0 to 100000000.
+             * @example 1000000
+             */
+            reviewThresholdHalalas: number;
+            /**
+             * @description The balance is due at 00:00 Riyadh this many days before the event. 0 to 30.
+             * @example 1
+             */
+            balanceDueDaysBefore: number;
+            /**
+             * @description How long a quote lasts, in hours. 1 to 168.
+             * @example 48
+             */
+            quoteValidityHours: number;
+            /**
+             * @description Occasion carcasses per event day. 1 to 1000.
+             * @example 20
+             */
+            carcassesPerDay: number;
+            /** @description The arrival windows (Riyadh), 1 to 6; each ends after it starts (`endBeforeStart`) and none overlap (`overlap`), else VALIDATION_FAILED. */
+            arrivalWindows: components["schemas"]["TimeWindowDto"][];
+            /**
+             * @description The products on offer, in display order, 0 to 20, no repeats; each must be the platform vendor’s (`platformVendorProduct`).
+             * @example [
+             *       "a1f0c2d4-5b6e-4f70-8a91-b2c3d4e5f607"
+             *     ]
+             */
+            productIds: string[];
+        };
+        AdminOccasionStaffResponseDto: {
+            /**
+             * Format: uuid
+             * @description The admin (UUID).
+             * @example 3c4d5e6f-7081-4923-a4b5-c6d7e8f90a1b
+             */
+            id: string;
+            /**
+             * @description Their staff name, else their mobile; null when neither is known.
+             * @example سارة
+             */
+            name: string | null;
+        };
+        AdminOccasionQuoteResponseDto: {
+            /**
+             * @description The admin’s price per carcass, halalas, VAT included; null on an automatic quote.
+             * @example null
+             */
+            carcassUnitHalalas: number | null;
+            /**
+             * @description Services (slaughter, cutting, packing), halalas; 0 on an automatic quote.
+             * @example 0
+             */
+            servicesHalalas: number;
+            /**
+             * @description Delivery, halalas; 0 for pickup.
+             * @example 2500
+             */
+            deliveryHalalas: number;
+            /**
+             * @description The admin’s note to the customer; null when none.
+             * @example null
+             */
+            note: string | null;
+            /**
+             * Format: date-time
+             * @description When it was quoted (UTC).
+             * @example 2027-01-04T09:00:00.000Z
+             */
+            quotedAt: string;
+            /**
+             * Format: date-time
+             * @description Until when it can be accepted and the first payment made (UTC); «العرض صالح حتى».
+             * @example 2027-01-06T09:00:00.000Z
+             */
+            expiresAt: string;
+            /** @description Who quoted it; null on an automatic quote. */
+            quotedBy: components["schemas"]["AdminOccasionStaffResponseDto"] | null;
+        };
+        /**
+         * @description What an admin can do now.
+         * @enum {string}
+         */
+        OccasionAdminAction: "quote" | "reject";
+        AdminOccasionResponseDto: {
+            /**
+             * Format: uuid
+             * @description The request (UUID).
+             * @example 0b6c5e1a-2f3d-4e5f-8a9b-1c2d3e4f5a6b
+             */
+            id: string;
+            /**
+             * @description The number the customer quotes, `OC-<n>`.
+             * @example OC-1042
+             */
+            number: string;
+            /**
+             * @description `needs_quote` «بانتظار التسعير», `quoted` «أُرسل العرض», `accepted` «قُبل العرض», `deposit_paid` «دُفع العربون», `scheduled` «مؤكد», `fulfilled` «تم التسليم», `cancelled` «ملغي», `expired` «انتهى العرض».
+             * @example quoted
+             */
+            status: components["schemas"]["OccasionRequestStatus"];
+            /** @description The occasion type. */
+            type: components["schemas"]["OccasionTypeRefResponseDto"];
+            /** @description The lines on one line, e.g. «2 × خروف نعيمي». */
+            summary: components["schemas"]["LocalizedTextResponseDto"];
+            /**
+             * @description The host’s name («اسم صاحب المناسبة»).
+             * @example أبو خالد
+             */
+            hostName: string;
+            /**
+             * @description How many guests; null when not given.
+             * @example 60
+             */
+            guestCount: number | null;
+            /**
+             * @description How many carcasses in all.
+             * @example 2
+             */
+            carcasses: number;
+            /**
+             * @description The event’s Riyadh day, `yyyy-MM-dd`.
+             * @example 2027-01-14
+             */
+            eventDate: string;
+            /** @description The arrival window, Riyadh time. */
+            window: components["schemas"]["TimeWindowDto"];
+            /**
+             * @description `delivery` («توصيل») or `pickup` («استلام»).
+             * @example delivery
+             */
+            fulfilment: components["schemas"]["OccasionFulfilment"];
+            /** @description The delivery address as sent; null for pickup. */
+            address: components["schemas"]["OccasionAddressResponseDto"] | null;
+            /** @description The delivery city, as the customer wrote it (the same text in both languages), as in the list rows; null for pickup or without a city. */
+            city: components["schemas"]["LocalizedTextResponseDto"] | null;
+            /** @description Where to collect, for pickup; null for delivery. */
+            pickupPoint: components["schemas"]["OccasionPickupPointResponseDto"] | null;
+            /**
+             * @description A note on the place («وصف المكان»); null when none.
+             * @example استراحة الياسمين، البوابة الشرقية
+             */
+            locationNote: string | null;
+            /**
+             * @description The customer’s notes («ملاحظات»); a request with notes waits for an admin quote. Null when none.
+             * @example null
+             */
+            notes: string | null;
+            /** @description The lines, in order. */
+            lines: components["schemas"]["OccasionLineResponseDto"][];
+            /** @description The price breakdown of `totalHalalas` («ملخص السعر»). */
+            breakdown: components["schemas"]["OccasionBreakdownEntryResponseDto"][];
+            /**
+             * @description The estimate, halalas, VAT included: what the request was priced at when sent. Never changes.
+             * @example 302500
+             */
+            estimateHalalas: number;
+            /**
+             * @description The quote, halalas; null while `needs_quote`.
+             * @example 302500
+             */
+            quotedHalalas: number | null;
+            /**
+             * @description What the customer pays: the quote, or the estimate while `needs_quote`.
+             * @example 302500
+             */
+            totalHalalas: number;
+            /**
+             * @description The VAT inside `totalHalalas` (15/115, half up); informational.
+             * @example 39457
+             */
+            vatHalalas: number;
+            /**
+             * @description Why it waits or waited for an admin quote: `carcasses`, `amount`, `notes`, `change_request`; null when quoted automatically.
+             * @example null
+             */
+            reviewReason: components["schemas"]["OccasionReviewReason"] | null;
+            /**
+             * @description The customer’s note asking for another quote; null when none.
+             * @example null
+             */
+            changeRequestNote: string | null;
+            /**
+             * Format: date-time
+             * @description Until when the quote can be accepted and the first payment made (UTC); null while `needs_quote`.
+             * @example 2027-01-06T09:00:00.000Z
+             */
+            quoteExpiresAt: string | null;
+            /**
+             * @description The deposit’s share of the quote, percent (100: no balance); null until quoted.
+             * @example 30
+             */
+            depositPct: number | null;
+            /**
+             * @description The deposit («العربون»), halalas (half up); null until quoted.
+             * @example 90750
+             */
+            depositHalalas: number | null;
+            /**
+             * @description The balance («الباقي»), halalas: the quote less the deposit; null until quoted.
+             * @example 211750
+             */
+            balanceHalalas: number | null;
+            /**
+             * Format: date-time
+             * @description When the balance can first be paid: the deposit’s capture (UTC); null before.
+             * @example null
+             */
+            balanceOpensAt: string | null;
+            /**
+             * Format: date-time
+             * @description When the balance is due (UTC); null before the deposit.
+             * @example null
+             */
+            balanceDueAt: string | null;
+            /**
+             * @description How the balance is paid: `online` or `cod` (cash); null until chosen.
+             * @example null
+             */
+            balanceMethod: components["schemas"]["OccasionBalanceMethod"] | null;
+            /** @description `[deposit, balance]`, or `[full]` once paid in full; empty until quoted. */
+            payments: components["schemas"]["OccasionPaymentPartResponseDto"][];
+            /**
+             * @description What has been paid, halalas: the `paid` parts of `payments` less what was refunded of them. 0 before the first payment.
+             * @example 0
+             */
+            paidHalalas: number;
+            /**
+             * @description The `balance` part’s `status` in `payments`; null without a balance part (paid in full, or not quoted yet).
+             * @example locked
+             */
+            balanceStatus: components["schemas"]["OccasionPaymentPartStatus"] | null;
+            /** @description The order’s refunds; empty while nothing is paid. */
+            refunds: components["schemas"]["OccasionRefundResponseDto"][];
+            /**
+             * Format: uuid
+             * @description The order made at the first payment; null before.
+             * @example null
+             */
+            orderId: string | null;
+            /**
+             * @description That order’s number; null before.
+             * @example null
+             */
+            orderNumber: string | null;
+            /**
+             * @description Who cancelled it: `customer`, `admin` (a rejection) or `system`; null unless cancelled.
+             * @example null
+             */
+            cancelledBy: components["schemas"]["OccasionActorType"] | null;
+            /**
+             * @description Why it was cancelled or rejected; null when not given.
+             * @example null
+             */
+            cancelReason: string | null;
+            /** @description What happened to it, oldest first («سجل الطلب»). */
+            timeline: components["schemas"]["OccasionTimelineEntryResponseDto"][];
+            /**
+             * Format: date-time
+             * @description When it was sent (UTC).
+             * @example 2027-01-04T09:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * Format: date-time
+             * @description When it last changed (UTC).
+             * @example 2027-01-04T09:00:00.000Z
+             */
+            updatedAt: string;
+            /** @description Who made it. */
+            customer: components["schemas"]["AdminOccasionCustomerResponseDto"];
+            /** @description The quote; null while `needs_quote`. */
+            quote: components["schemas"]["AdminOccasionQuoteResponseDto"] | null;
+            /**
+             * @description What an admin can do now.
+             * @example [
+             *       "reject"
+             *     ]
+             */
+            allowedActions: components["schemas"]["OccasionAdminAction"][];
+        };
+        QuoteOccasionDto: {
+            /**
+             * @description The price of one carcass in halalas, VAT included; replaces every line’s unit price. 1 to 100000000.
+             * @example 118000
+             */
+            carcassUnitHalalas: number;
+            /**
+             * @description Slaughter, cutting and packing, in halalas. 0 to 100000000.
+             * @example 49567
+             */
+            servicesHalalas: number;
+            /**
+             * @description Delivery, in halalas. 0 to 100000000.
+             * @example 5000
+             */
+            deliveryHalalas: number;
+            /**
+             * @description A note the customer sees, up to 500 characters; trimmed.
+             * @example شامل الذبح والتقطيع
+             */
+            note?: string;
         };
         CreateComplaintDto: {
             /**
@@ -37380,6 +39117,1560 @@ export interface operations {
             };
             /** @description Error. code: VALIDATION_FAILED. */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    publicListOccasionTypes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The types. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OccasionTypesResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerListOccasionProducts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The products. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OccasionProductsResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerGetOccasionAvailability: {
+        parameters: {
+            query: {
+                /** @description `delivery` or `pickup`. */
+                fulfilment: components["schemas"]["OccasionFulfilment"];
+                /** @description One of the customer’s saved addresses; required for delivery (NOT_FOUND for another’s), ignored for pickup. */
+                addressId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The days and windows. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OccasionAvailabilityResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED, NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerEstimateOccasion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EstimateOccasionDto"];
+            };
+        };
+        responses: {
+            /** @description The estimate. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OccasionEstimateResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED, NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: DAY_NOT_AVAILABLE, DAY_FULL, PRODUCT_UNAVAILABLE, SIZE_UNAVAILABLE, ORDERING_PAUSED. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: ADDRESS_NOT_COVERED, OCCASION_PRODUCT_NOT_OFFERED, OPTION_NOT_IN_PRODUCT, INCOMPATIBLE_CUTTING_PACKAGING, COOK_OPTION_INVALID, FULFILMENT_NOT_SUPPORTED. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerListOccasionRequests: {
+        parameters: {
+            query?: {
+                /** @description The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it. */
+                cursor?: string;
+                /** @description How many items to return, 1 to 50. */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of requests. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OccasionPageResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerCreateOccasionRequest: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID the app makes once per attempt and sends again on a retry of the same attempt: the same key and body answer the first request again, the same key with another body is IDEMPOTENCY_KEY_REUSED; a refusal is not kept. Missing or not a UUID: VALIDATION_FAILED on `Idempotency-Key`. */
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateOccasionRequestDto"];
+            };
+        };
+        responses: {
+            /** @description The request, `quoted` or `needs_quote`. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OccasionResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED, NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: DAY_NOT_AVAILABLE, DAY_FULL, PRODUCT_UNAVAILABLE, SIZE_UNAVAILABLE, ORDERING_PAUSED, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: ADDRESS_NOT_COVERED, OCCASION_PRODUCT_NOT_OFFERED, OPTION_NOT_IN_PRODUCT, INCOMPATIBLE_CUTTING_PACKAGING, COOK_OPTION_INVALID, FULFILMENT_NOT_SUPPORTED, IDEMPOTENCY_KEY_REUSED. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerGetOccasionRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The request. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OccasionResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED, NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerAcceptOccasionQuote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The request, `accepted`. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OccasionResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED, NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: OCCASION_QUOTE_EXPIRED, OCCASION_ACTION_NOT_ALLOWED, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerRequestOccasionChange: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequestOccasionChangeDto"];
+            };
+        };
+        responses: {
+            /** @description The request, `needs_quote`. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OccasionResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED, NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: OCCASION_ACTION_NOT_ALLOWED, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerCancelOccasionRequest: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID made once per attempt and sent again on a retry of it: the same key with the same body answers the first result and refunds once. A different body gives IDEMPOTENCY_KEY_REUSED. Missing or not a UUID: VALIDATION_FAILED on `Idempotency-Key`. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelOccasionRequestDto"];
+            };
+        };
+        responses: {
+            /** @description The request, `cancelled`. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OccasionResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED, NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: OCCASION_ACTION_NOT_ALLOWED, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: IDEMPOTENCY_KEY_REUSED. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminListOccasions: {
+        parameters: {
+            query?: {
+                /** @description The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it. */
+                cursor?: string;
+                /** @description How many items to return, 1 to 50. */
+                limit?: number;
+                /** @description Only this status, newest first; omit for all, `needs_quote` first. */
+                status?: components["schemas"]["OccasionRequestStatus"];
+                /** @description A request number, or part of the customer’s name or mobile; trimmed. */
+                q?: string;
+                /** @description Event days from this one (Riyadh, included). */
+                from?: string;
+                /** @description Event days up to this one (Riyadh, included). */
+                to?: string;
+                /** @description Only requests whose balance is past due (none before #122). */
+                balanceOverdue?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of requests. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminOccasionPageResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminCountOccasions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The counts. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminOccasionCountsResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminGetOccasionSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The rules. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OccasionSettingsResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminUpdateOccasionSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateOccasionSettingsDto"];
+            };
+        };
+        responses: {
+            /** @description The rules as saved. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OccasionSettingsResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminGetOccasion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The request. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminOccasionResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminQuoteOccasion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuoteOccasionDto"];
+            };
+        };
+        responses: {
+            /** @description The request, `quoted`. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminOccasionResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: QUOTE_NOT_ALLOWED, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminRejectOccasion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReasonDto"];
+            };
+        };
+        responses: {
+            /** @description The request, `cancelled` by admin. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminOccasionResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: OCCASION_ACTION_NOT_ALLOWED, TRANSACTION_CONFLICT. */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -9,6 +9,7 @@ import type { ProductDetails } from './product-details.type';
  *   product offers no cook option.
  * - Flag on: only the cook options of cookable dishes are offered, and a `cooked`
  *   product whose dish is not cookable is unavailable (shown, not buyable).
+ * - A pickup-only product offers no cook option: cooking is delivered only (D-2).
  */
 export function offeredCooking(
   product: ProductDetails,
@@ -25,8 +26,9 @@ export function offeredCooking(
     isAvailable:
       product.isAvailable &&
       (product.dishId === null || cookable.has(product.dishId)),
-    cookOptions: product.cookOptions.filter((option) =>
-      cookable.has(option.dishId),
-    ),
+    cookOptions:
+      product.fulfilment === 'pickup'
+        ? []
+        : product.cookOptions.filter((option) => cookable.has(option.dishId)),
   };
 }

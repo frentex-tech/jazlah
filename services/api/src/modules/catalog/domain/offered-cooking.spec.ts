@@ -13,6 +13,7 @@ const MANDI = { ...KABSA, dishId: 'mandi', name: { ar: 'مندي', en: 'Mandi' }
 const CARCASS = {
   isAvailable: true,
   orderType: 'ready_meat',
+  fulfilment: 'both',
   dishId: null,
   dish: null,
   cookOptions: [KABSA, MANDI],
@@ -40,6 +41,13 @@ describe('offeredCooking', () => {
     expect(
       offeredCooking(CARCASS, true, new Set(['kabsa']))?.cookOptions,
     ).toEqual([KABSA]);
+  });
+
+  it('offers no cook option on a pickup-only product (cooking is delivered only)', () => {
+    const pickupOnly = { ...CARCASS, fulfilment: 'pickup' } as ProductDetails;
+    expect(
+      offeredCooking(pickupOnly, true, new Set(['kabsa']))?.cookOptions,
+    ).toEqual([]);
   });
 
   it('keeps a cooked product of a cookable dish available', () => {

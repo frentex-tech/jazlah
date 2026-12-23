@@ -70,7 +70,7 @@ CreateProductDto _$CreateProductDtoFromJson(Map<String, dynamic> json) =>
             unknownValue: CreateProductDtoOrderTypeEnum.unknownDefaultOpenApi,
           ),
         ),
-        dishId: $checkedConvert('dishId', (v) => v),
+        dishId: $checkedConvert('dishId', (v) => v as String?),
         fulfilment: $checkedConvert(
           'fulfilment',
           (v) => $enumDecode(

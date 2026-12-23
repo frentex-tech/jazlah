@@ -201,6 +201,15 @@ describe('Cart cooking (e2e)', () => {
       .post('/v1/customer/cart/items')
       .set(...bearer(user))
       .send(body);
+  const patch = (
+    user: TestUser,
+    lineId: string,
+    body: Record<string, unknown>,
+  ) =>
+    catalog.http
+      .patch(`/v1/customer/cart/items/${lineId}`)
+      .set(...bearer(user))
+      .send(body);
   const cartOf = async (user: TestUser): Promise<CartBody> =>
     (
       await catalog.http
@@ -279,6 +288,166 @@ describe('Cart cooking (e2e)', () => {
     expect(
       (replaced.body as CartBody).lines.map((line) => line.orderType),
     ).toEqual(['cooked']);
+  });
+
+  describe('PATCH /v1/customer/cart/items/:id with cookDishId', () => {
+    it('cooks a plain line: the line gets its cook and the cart turns cooked', async () => {
+      const customer = await vendors.customer('cook-patch');
+      const plain = (await add(customer, await item()).expect(200))
+        .body as CartBody;
+      const lineId = plain.lines[0]?.id ?? '';
+      expect(plain.orderType).toBe('ready_meat');
+
+      const res = await patch(customer, lineId, {
+        quantity: 2,
+        cookDishId: dishId,
+      }).expect(200);
+
+      const cart = res.body as CartBody;
+      expect(cart.orderType).toBe('cooked');
+      expect(cart.lines).toEqual([
+        expect.objectContaining({
+          id: lineId,
+          unitPriceHalalas: 102_800,
+          totalHalalas: 205_600,
+          orderType: 'cooked',
+          cook: expect.objectContaining({ id: dishId }) as unknown,
+        }),
+      ]);
+      expect(await cartOf(customer)).toMatchObject({ orderType: 'cooked' });
+    });
+
+    it('refuses a dish the product is not cooked as with OPTION_NOT_IN_PRODUCT (422), the line unchanged', async () => {
+      const customer = await vendors.customer('cook-patch-unknown');
+      const plain = (await add(customer, await item()).expect(200))
+        .body as CartBody;
+      const lineId = plain.lines[0]?.id ?? '';
+
+      const res = await patch(customer, lineId, {
+        quantity: 2,
+        cookDishId: randomUUID(),
+      }).expect(422);
+
+      expect(codeOf(res.body)).toBe('OPTION_NOT_IN_PRODUCT');
+      expect((await cartOf(customer)).lines).toEqual([
+        expect.objectContaining({ id: lineId, cook: null }),
+      ]);
+    });
+
+    it('refuses to cook one line beside another plain line with COOKING_CART_ISOLATED (409)', async () => {
+      const customer = await vendors.customer('cook-patch-isolated');
+      await add(customer, await item()).expect(200);
+      const both = (
+        await add(customer, await item({ exclusionItemIds: [] })).expect(200)
+      ).body as CartBody;
+      expect(both.lines).toHaveLength(2);
+      const lineId = both.lines[0]?.id ?? '';
+
+      const res = await patch(customer, lineId, {
+        quantity: 2,
+        cookDishId: dishId,
+      }).expect(409);
+
+      expect(res.body).toMatchObject({
+        code: 'COOKING_CART_ISOLATED',
+        details: { cartOrderType: 'ready_meat', productOrderType: 'cooked' },
+      });
+      const cart = await cartOf(customer);
+      expect(cart.orderType).toBe('ready_meat');
+      expect(cart.lines.map((line) => line.cook)).toEqual([null, null]);
+    });
+
+    it('folds a line into another when its new cook makes them the same choice', async () => {
+      const suffix = randomUUID().slice(0, 8);
+      const otherDish = await prisma.dish.create({
+        data: {
+          nameAr: `مندي ${suffix}`,
+          nameEn: `Mandi ${suffix}`,
+          servesPeople: 6,
+          costHalalas: 3_000,
+        },
+      });
+      const otherKitchen = await prisma.kitchen.create({
+        data: {
+          nameAr: `مطبخ ${suffix}`,
+          nameEn: `Kitchen ${suffix}`,
+          city: 'الرياض',
+          address: 'حي الملقا، الرياض',
+          latitude: 24.8,
+          longitude: 46.6,
+          dailyCapacity: 50,
+          dishes: { create: { dishId: otherDish.id } },
+        },
+      });
+      const customer = await vendors.customer('cook-patch-fold');
+      try {
+        await prisma.productCookOption.create({
+          data: { productId, dishId: otherDish.id, extraPriceHalalas: 4_000 },
+        });
+        await add(
+          customer,
+          await item({ cookDishId: dishId, quantity: 2 }),
+        ).expect(200);
+        const both = (
+          await add(
+            customer,
+            await item({ cookDishId: otherDish.id, quantity: 3 }),
+          ).expect(200)
+        ).body as CartBody;
+        const moved = both.lines.find((line) => line.cook?.id === otherDish.id);
+        const kept = both.lines.find((line) => line.cook?.id === dishId);
+        expect(moved).toBeDefined();
+        expect(kept).toBeDefined();
+
+        const res = await patch(customer, moved?.id ?? '', {
+          quantity: 3,
+          cookDishId: dishId,
+        }).expect(200);
+
+        // 102800 a unit with the first dish, 2 + 3 of it.
+        expect((res.body as CartBody).lines).toEqual([
+          expect.objectContaining({
+            id: kept?.id,
+            unitPriceHalalas: 102_800,
+            totalHalalas: 514_000,
+            cook: expect.objectContaining({ id: dishId }) as unknown,
+          }),
+        ]);
+      } finally {
+        await prisma.cartItem.deleteMany({
+          where: { cart: { userId: customer.userId } },
+        });
+        await prisma.productCookOption.deleteMany({
+          where: { dishId: otherDish.id },
+        });
+        await prisma.kitchen.deleteMany({ where: { id: otherKitchen.id } });
+        await prisma.dish.deleteMany({ where: { id: otherDish.id } });
+      }
+    });
+
+    it('refuses a cook dish while kitchens are off with FEATURE_DISABLED (404)', async () => {
+      const customer = await vendors.customer('cook-patch-flag-off');
+      const plain = (await add(customer, await item()).expect(200))
+        .body as CartBody;
+      const lineId = plain.lines[0]?.id ?? '';
+      await setKitchens(false);
+      try {
+        const res = await patch(customer, lineId, {
+          quantity: 2,
+          cookDishId: dishId,
+        }).expect(404);
+
+        expect(res.body).toMatchObject({
+          code: 'FEATURE_DISABLED',
+          details: { feature: 'kitchens' },
+        });
+      } finally {
+        await setKitchens(true);
+      }
+      expect((await cartOf(customer)).lines).toEqual([
+        expect.objectContaining({ id: lineId, cook: null }),
+      ]);
+    });
   });
 
   it('delivers a cooking cart only, on the cooked cut-off days', async () => {
@@ -381,7 +550,12 @@ describe('Cart cooking (e2e)', () => {
         cook: { id: dishId },
       });
       expect(cart.issues).toEqual([
-        { code: 'ITEM_UNAVAILABLE', lineId: cart.lines[0]?.id },
+        {
+          code: 'ITEM_UNAVAILABLE',
+          lineId: cart.lines[0]?.id,
+          oldUnitPriceHalalas: null,
+          newUnitPriceHalalas: null,
+        },
       ]);
     } finally {
       await setKitchens(true);
