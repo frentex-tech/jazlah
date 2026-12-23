@@ -22,12 +22,6 @@ ProductCardResponseDto _$ProductCardResponseDtoFromJson(
       'minPriceHalalas',
       'coverUrl',
       'createdAt',
-      'orderType',
-      'dishId',
-      'dish',
-      'servesPeople',
-      'cookReadyDate',
-      'readyInMinutes',
     ],
   );
   final val = ProductCardResponseDto(
@@ -59,7 +53,7 @@ ProductCardResponseDto _$ProductCardResponseDtoFromJson(
     pointsToEarn: $checkedConvert('pointsToEarn', (v) => (v as num?)?.toInt()),
     orderType: $checkedConvert(
       'orderType',
-      (v) => $enumDecode(
+      (v) => $enumDecodeNullable(
         _$ProductCardResponseDtoOrderTypeEnumEnumMap,
         v,
         unknownValue: ProductCardResponseDtoOrderTypeEnum.unknownDefaultOpenApi,
@@ -102,12 +96,12 @@ Map<String, dynamic> _$ProductCardResponseDtoToJson(
   'ratingCount': ?instance.ratingCount,
   'pointsToEarn': ?instance.pointsToEarn,
   'orderType':
-      _$ProductCardResponseDtoOrderTypeEnumEnumMap[instance.orderType]!,
-  'dishId': instance.dishId,
-  'dish': instance.dish?.toJson(),
-  'servesPeople': instance.servesPeople,
-  'cookReadyDate': instance.cookReadyDate?.toIso8601String(),
-  'readyInMinutes': instance.readyInMinutes,
+      ?_$ProductCardResponseDtoOrderTypeEnumEnumMap[instance.orderType],
+  'dishId': ?instance.dishId,
+  'dish': ?instance.dish?.toJson(),
+  'servesPeople': ?instance.servesPeople,
+  'cookReadyDate': ?instance.cookReadyDate?.toIso8601String(),
+  'readyInMinutes': ?instance.readyInMinutes,
 };
 
 const _$ProductCardResponseDtoStatusEnumEnumMap = {

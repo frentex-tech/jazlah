@@ -25,7 +25,6 @@ CartResponseDto _$CartResponseDtoFromJson(
       'minOrderRemainingHalalas',
       'issues',
       'canCheckout',
-      'orderType',
     ],
   );
   final val = CartResponseDto(
@@ -109,7 +108,7 @@ Map<String, dynamic> _$CartResponseDtoToJson(CartResponseDto instance) =>
       'minOrderRemainingHalalas': instance.minOrderRemainingHalalas,
       'issues': instance.issues.map((e) => e.toJson()).toList(),
       'canCheckout': instance.canCheckout,
-      'orderType': _$OrderTypeEnumMap[instance.orderType],
+      'orderType': ?_$OrderTypeEnumMap[instance.orderType],
     };
 
 const _$OrderTypeEnumMap = {

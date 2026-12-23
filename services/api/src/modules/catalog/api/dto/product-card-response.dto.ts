@@ -113,56 +113,57 @@ export class ProductCardResponseDto {
   })
   pointsToEarn?: number | null;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     enum: PRODUCT_ORDER_TYPES,
     example: 'ready_meat',
     description:
-      'The kind of order it makes (KIT-API-1): `ready_meat`, `cooked` (a cooked dish of JAZLA, delivered only) or `adha`.',
+      'The kind of order it makes (KIT-API-1): `ready_meat`, `cooked` (a cooked dish of JAZLA, delivered only) or `adha`. Always sent by the API; optional in the schema only so clients built before it still compile.',
   })
   orderType!: ProductOrderType;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     type: String,
     format: 'uuid',
     nullable: true,
     example: null,
     description:
-      'The dish a `cooked` product is (the id of `dish`, as product writes take it); null for every other type.',
+      'The dish a `cooked` product is (the id of `dish`, as product writes take it); null for every other type. Always sent by the API; optional in the schema only so clients built before it still compile.',
   })
   dishId!: string | null;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     type: ProductDishResponseDto,
     nullable: true,
-    description: 'The dish a `cooked` product is; null for every other type.',
+    description:
+      'The dish a `cooked` product is; null for every other type. Always sent by the API; optional in the schema only so clients built before it still compile.',
   })
   dish!: ProductDishResponseDto | null;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     type: 'integer',
     nullable: true,
     example: null,
     description:
-      'How many people one unit serves: a `cooked` product only (its dish); null otherwise.',
+      'How many people one unit serves: a `cooked` product only (its dish); null otherwise. Always sent by the API; optional in the schema only so clients built before it still compile.',
   })
   servesPeople!: number | null;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     type: String,
     format: 'date',
     nullable: true,
     example: null,
     description:
-      'The earliest Riyadh day (`yyyy-MM-dd`) it can arrive cooked if ordered now (`cutoffs.cooked`): set on `cooked` products and on products with a cook option; null otherwise, while `features.kitchens` is off, when no day is open, and in the admin and vendor lists.',
+      'The earliest Riyadh day (`yyyy-MM-dd`) it can arrive cooked if ordered now (`cutoffs.cooked`): set on `cooked` products and on products with a cook option; null otherwise, while `features.kitchens` is off, when no day is open, and in the admin and vendor lists. Always sent by the API; optional in the schema only so clients built before it still compile.',
   })
   cookReadyDate!: string | null;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     type: 'integer',
     nullable: true,
     example: null,
     description:
-      'Minutes from now until the delivery window opens on `cookReadyDate` (Riyadh): the soonest the cooked food can reach the customer; null exactly when `cookReadyDate` is. Answers may be cached up to 30 seconds.',
+      'Minutes from now until the delivery window opens on `cookReadyDate` (Riyadh): the soonest the cooked food can reach the customer; null exactly when `cookReadyDate` is. Answers may be cached up to 30 seconds. Always sent by the API; optional in the schema only so clients built before it still compile.',
   })
   readyInMinutes!: number | null;
 }
