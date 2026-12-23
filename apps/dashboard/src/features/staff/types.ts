@@ -28,7 +28,7 @@ export type AuditQuery = { actorId?: string; action?: string; from?: string; to?
 /** The admin path's area (first segment after /admin), or null for pages every admin may open (the denied page). */
 const SEGMENT: Record<string, Area> = {
   '': 'overview', orders: 'orders', vendors: 'vendors', catalog: 'catalog', customers: 'customers', complaints: 'complaints',
-  delivery: 'delivery', kitchens: 'kitchens', finance: 'finance', stories: 'stories', ratings: 'ratings', loyalty: 'loyalty', charity: 'charity',
+  delivery: 'delivery', kitchens: 'kitchens', cooking: 'kitchens', finance: 'finance', stories: 'stories', ratings: 'ratings', loyalty: 'loyalty', charity: 'charity',
   marketing: 'marketing', content: 'marketing', staff: 'staff', 'audit-log': 'audit', settings: 'settings',
 };
 export function areaOf(pathname: string): Area | null {

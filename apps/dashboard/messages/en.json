@@ -21,7 +21,7 @@
       "customers": "Customers",
       "complaints": "Complaints",
       "delivery": "Delivery",
-      "cooking": "Cooking tasks",
+      "cooking": "Cooking jobs",
       "finance": "Finance",
       "stories": "Stories",
       "ratings": "Ratings",
@@ -63,12 +63,6 @@
     "vendor": {
       "breadcrumb": "Orders / Live board",
       "title": "Live orders"
-    },
-    "kitchen": {
-      "breadcrumb": "Kitchen / Current orders",
-      "title": "Kitchen board · Today",
-      "export": "Export",
-      "print": "Print prep cards"
     }
   },
   "select": {
@@ -3842,5 +3836,184 @@
     "rescheduleFor": "Reschedule shipment {ref}",
     "rescheduleTitle": "Reschedule order {number}",
     "rescheduleFailed": "Couldn't save the new day. Try again."
+  },
+  "kitchens": {
+    "breadcrumb": "Kitchens / All kitchens",
+    "title": "Kitchens",
+    "new": "Add kitchen",
+    "export": "Export",
+    "today": {
+      "title": "Today's cooking jobs",
+      "tasks": "{count, plural, =0 {No jobs} one {# job} other {# jobs}}",
+      "unassigned": "{count} waiting for a kitchen",
+      "open": "View jobs"
+    },
+    "cols": {
+      "kitchen": "Kitchen",
+      "city": "City",
+      "capacity": "Daily capacity",
+      "load": "Today's load",
+      "supervisor": "Supervisor",
+      "status": "Status"
+    },
+    "dishes": "{count, plural, one {# dish} other {# dishes}}",
+    "statuses": {
+      "active": "Active",
+      "full": "Full today",
+      "paused": "Paused"
+    },
+    "empty": {
+      "title": "No kitchens yet",
+      "body": "Add a kitchen so it can take cooking orders.",
+      "action": "Add kitchen"
+    },
+    "form": {
+      "breadcrumb": "Kitchens / Kitchen",
+      "newTitle": "New kitchen",
+      "editTitle": "Edit kitchen",
+      "details": {
+        "title": "Kitchen details",
+        "body": "The name the team sees, and where the kitchen is."
+      },
+      "nameAr": "Kitchen name (Arabic)",
+      "nameEn": "Kitchen name (English)",
+      "city": "City",
+      "address": "Address",
+      "zones": {
+        "title": "Zones served",
+        "body": "Cooking orders in these zones go to this kitchen."
+      },
+      "capacity": {
+        "title": "Daily capacity",
+        "body": "The most dishes the kitchen prepares in a day."
+      },
+      "dailyDishes": "Dishes per day",
+      "users": {
+        "title": "Kitchen users",
+        "body": "Who signs in to the kitchen board and takes its jobs."
+      },
+      "dishesSection": {
+        "title": "Dishes",
+        "body": "The dishes this kitchen prepares."
+      },
+      "status": {
+        "title": "Status",
+        "body": "A paused kitchen gets no new jobs."
+      },
+      "isActive": "Kitchen is active",
+      "create": "Add kitchen",
+      "save": "Save changes",
+      "cancel": "Cancel"
+    },
+    "cooking": {
+      "breadcrumb": "Kitchens / Cooking jobs",
+      "title": "Cooking jobs",
+      "assign": "Assign manually",
+      "export": "Export",
+      "daysLabel": "Job days",
+      "today": "Today · {day}",
+      "tomorrow": "Tomorrow",
+      "kpi": {
+        "label": "Today's jobs summary",
+        "unassigned": "Waiting for a kitchen",
+        "meatPreparing": "Meat being prepared",
+        "atKitchen": "At the kitchen",
+        "ready": "Ready for pickup"
+      },
+      "noKitchen": "{count, plural, one {# job has no kitchen available in its zone today. Assign it manually before {time}.} other {# jobs have no kitchen available in their zone today. Assign them manually before {time}.}}",
+      "cols": {
+        "order": "Order no.",
+        "dish": "Dish",
+        "people": "People",
+        "kitchen": "Kitchen",
+        "due": "Delivery time",
+        "status": "Status",
+        "actions": "Action"
+      },
+      "people": "{count, plural, one {# person} other {# people}}",
+      "unassignedKitchen": "Unassigned",
+      "statuses": {
+        "unassigned": "Waiting for a kitchen",
+        "meatPreparing": "Meat being prepared",
+        "meatReceived": "Kitchen received the meat",
+        "cooking": "Cooking",
+        "ready": "Ready · courier requested",
+        "pickedUp": "Picked up"
+      },
+      "actions": {
+        "assign": "Assign to kitchen",
+        "meatSent": "Meat sent",
+        "reassign": "Reassign",
+        "view": "View order"
+      }
+    }
+  },
+  "kitchen": {
+    "breadcrumb": "Kitchen / Current orders",
+    "title": "Kitchen board · Today",
+    "print": "Print prep cards",
+    "export": "Export",
+    "tabsLabel": "Kitchen jobs",
+    "tabs": {
+      "current": "Today and upcoming",
+      "finished": "Finished"
+    },
+    "columns": {
+      "new": "New",
+      "cooking": "Cooking",
+      "ready": "Ready",
+      "delivered": "Delivered"
+    },
+    "card": {
+      "dish": "{dish} × {count}",
+      "order": "#{number}",
+      "orderOccasion": "#{number} · {occasion}",
+      "due": "Delivery {time}"
+    },
+    "empty": {
+      "title": "No cooking orders today",
+      "body": "Cooking orders arrive here as soon as they're confirmed.",
+      "action": "View tomorrow's schedule"
+    },
+    "disabled": {
+      "title": "The cooking service is not enabled yet",
+      "body": "Cooking orders will show here once the service is switched on."
+    },
+    "privacy": "Customer details are never shown to the kitchen.",
+    "details": {
+      "close": "Close",
+      "statusNew": "New — waiting for pickup",
+      "people": "People",
+      "peopleCount": "{count, plural, one {# person} other {# people}}",
+      "due": "Delivery time",
+      "meat": "Meat",
+      "meatArrived": "Arrived {time}",
+      "store": "Store",
+      "notes": "Customer notes",
+      "timeline": "Job progress",
+      "steps": {
+        "assigned": "Assigned to the kitchen",
+        "meatSent": "Meat sent",
+        "cooking": "Cooking",
+        "ready": "Ready (courier requested)"
+      },
+      "start": "Meat received — start cooking",
+      "printCard": "Print prep card"
+    },
+    "finished": {
+      "cols": {
+        "order": "Order no.",
+        "dish": "Dish",
+        "people": "People",
+        "due": "Delivery time",
+        "deliveredAt": "Delivered at",
+        "status": "Status"
+      },
+      "onTime": "On time",
+      "late": "{count, plural, one {# minute late} other {# minutes late}}",
+      "today": "Today {time}",
+      "yesterday": "Yesterday {time}",
+      "note": "Jobs finished in the last 30 days. View only."
+    }
   }
 }
