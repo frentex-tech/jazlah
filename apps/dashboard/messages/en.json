@@ -1926,7 +1926,10 @@
         "CLOSED": "closed",
         "FULL": "full",
         "OUTSIDE_HORIZON": "outside the booking window",
-        "VENDOR_CLOSED": "store closed"
+        "VENDOR_CLOSED": "store closed",
+        "CUT_NOT_ALLOWED": "cut not offered",
+        "COOKING_NOT_ALLOWED": "cooking not offered",
+        "NOT_SEASON_DAY": "not a season day"
       }
     },
     "location": {
