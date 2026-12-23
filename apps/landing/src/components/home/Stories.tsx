@@ -12,10 +12,10 @@ import { Forward } from "../SectionHeader";
 export function Stories({ lang }: { lang: Locale }) {
   const t = landing[lang];
   const [open, setOpen] = useState<number | null>(null);
-  const groups =
-    usePublicList<StoryGroups>("/stories/").data?.items?.filter(
-      (g) => g.stories.length > 0,
-    ) ?? [];
+  const list = usePublicList<StoryGroups>("/stories/");
+  const groups = (list.data?.items ?? [])
+    .map((g) => ({ ...g, stories: (g.stories ?? []).filter((s) => s.mediaUrl) }))
+    .filter((g) => g.stories.length > 0);
   if (!groups.length) return null;
   return (
     <section className="wrap pt-s20 md:pt-s32" aria-labelledby="stories-title">

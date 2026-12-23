@@ -100,7 +100,7 @@ export function Footer({ lang }: { lang: Locale }) {
         <Palm aria-hidden className="palm palm-small" />
         <Dunes ridge="foot" />
         <p className="wrap relative pb-s8 text-web-sm max-md:pe-s72 md:text-center font-medium text-primary-night">
-          © {year} {t.siteName}. {f.rights}. {f.country}
+          © {year} {t.siteName}. {f.rights}.<span className="max-md:hidden"> {f.country}</span>
         </p>
       </div>
       <BackToTop label={l.top} />

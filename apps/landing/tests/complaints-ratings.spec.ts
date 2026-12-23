@@ -556,7 +556,7 @@ test.describe("Task 3: Cancel, Complaints, Rating, Tracking", () => {
     await expect(page.getByText("د. عبدالله")).toBeVisible();
     await expect(page.getByRole("link", { name: "Share your story" })).toHaveAttribute(
       "href",
-      `/en/stories/new/?order=${ORDER_DELIVERED}`,
+      "/en/stories/new/?order=JZ-261221-0042",
     );
     await expect(page.getByText("25 loyalty points")).toBeVisible();
 

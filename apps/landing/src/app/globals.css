@@ -326,7 +326,8 @@
   .store-drawer { width: min(100%, 25rem); }
   .toaster {
     @apply pointer-events-none fixed inset-x-0 z-40 mx-auto grid max-w-md gap-s8 px-s16;
-    top: calc(var(--jz-spacing-header) + var(--jz-spacing-s16));
+    /* Below the whole header: the message is maroon as well, and would be lost on it. */
+    top: calc(var(--jz-spacing-header) * 2 + var(--jz-spacing-s40));
   }
   .toaster > * { pointer-events: auto; }
   .toast-tick::before {
