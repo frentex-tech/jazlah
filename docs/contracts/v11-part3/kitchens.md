@@ -186,8 +186,8 @@ The order keeps its normal `OrderStatus` values: none are new. The job has its o
 | `picked_up` | order → `delivered` | `picked_up` | system | `deliveredAt` |
 | `picked_up` | order → `out_for_delivery`, `delivery_failed`, `returned`, or an admin cancel after pickup | `picked_up` | system | No change: the food has left the kitchen. The order's own status tells the rest. |
 | any but `picked_up` | order → `cancelled` | `cancelled` | system | Frees the day load. Emits `kitchen.job.updated`. |
-| `unassigned` … `meat_preparing` | order rescheduled (`/admin/orders/:id/reschedule`) | same status, or `unassigned` | system | `dueAt` and `dueDate` move, and so does the load. If the kitchen is full on the new day, the load is freed and the job goes back to `unassigned` with the alert (§7). |
-| `meat_sent` … `cooking` | order rescheduled | same status | system | `dueAt` moves. The kitchen keeps the job and the load is booked even over capacity, because the meat is already there. |
+| `unassigned` … `meat_preparing` | `POST /admin/cooking-jobs/:id/reschedule {date}` (§5.7) | same status, or `unassigned` | admin | `dueAt` and `dueDate` move, and so do the load and the order's delivery day. If the kitchen is full on the new day, the load is freed and the job goes back to `unassigned` with the alert (§7). |
+| `meat_sent` … `cooking` | `POST /admin/cooking-jobs/:id/reschedule {date}` | same status | admin | `dueAt` moves. The kitchen keeps the job and the load is booked even over capacity, because the meat is already there. |
 
 Any other action answers `COOKING_JOB_TRANSITION_NOT_ALLOWED` (409, `details: {status, action}`). Kitchen actions are idempotent on replay: repeating `received` on a `received` job answers 200 with the job, unchanged.
 
@@ -610,6 +610,13 @@ There is no bulk assignment. The «إسناد يدوي» header button opens the
 
 **`POST /admin/cooking-jobs/:id/meat-sent`** with `{courierName (2–80), courierPhone (Saudi mobile)}` answers 200 with an `AdminCookingJob`. Errors: `COOKING_JOB_TRANSITION_NOT_ALLOWED` (409) and `NOT_FOUND` (404).
 
+**`POST /admin/cooking-jobs/:id/reschedule`** with `{date}` (a Riyadh calendar day, `YYYY-MM-DD`) answers 200 with an `AdminCookingJob`, equal to the next GET (manager decision 2026-12-24). It accepts a job from `unassigned` to `cooking` (§3). The existing `/admin/orders/:id/reschedule` is unchanged: it still accepts only `ready` and `delivery_failed` orders, and a `ready` job stays `ready`.
+- The new day passes the same checks as checkout's days for a cooking order, through the same scheduling code: the `cooked` cut-off, closed days, the store's day capacity and a fitting kitchen (§5.5).
+- In one transaction: the job's `dueAt` and `dueDate`; the kitchen load (the old day goes down by `quantity`, the new day goes up; a full new day frees the load and the job goes back to `unassigned`, except from `meat_sent` on, §3); and the order's delivery day with its day capacity.
+- Audit action `kitchens.job.rescheduled` on entity `cooking_job`, plus an admin timeline line. Flag gate and permission as every admin cooking route.
+- Errors: `COOKING_JOB_TRANSITION_NOT_ALLOWED` (409: `picked_up`, `ready` or `cancelled`), `DAY_FULL` (409), `DAY_NOT_AVAILABLE` (a day the cut-off or a closed day refuses, as at checkout), `VALIDATION_FAILED` (400: a malformed date), `FEATURE_DISABLED` (404), `NOT_FOUND` (404).
+- e2e: an ordinary move; a full kitchen day sends the job back to `unassigned`; two parallel reschedules never book past capacity; flag off.
+
 Concurrency: every job action locks the job row. A double submit gets the second answer from the same state, or the transition error. Two parallel assigns of jobs to a kitchen with room for one: one succeeds and the other gets `KITCHEN_FULL`. This gets an e2e test.
 
 Audit actions: `kitchens.job.assigned`, `.reassigned` and `.meat_sent`, on entity `cooking_job`. Each of these changes has an admin timeline line.
@@ -619,7 +626,7 @@ Audit actions: `kitchens.job.assigned`, `.reassigned` and `.meat_sent`, on entit
 Scoping and privacy:
 - A job of another kitchen, or an unassigned job, answers `NOT_FOUND` (404).
 - The kitchen never gets the customer's name, phone or address.
-- A deactivated user gets the existing auth errors (`ACCOUNT_DISABLED` / sign-in refused).
+- A deactivated user can no longer refresh (401) or sign in. An access token issued before stays valid until it expires (15 minutes), as for every audience (manager decision 2026-12-24).
 - A paused kitchen keeps working on the jobs it already has.
 
 **`GET /kitchen/me`** (existing) gains `kitchen: {id, name:{ar,en}, status} | null`. It is `null` only for an access with no kitchen.
