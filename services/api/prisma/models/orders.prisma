@@ -81,6 +81,8 @@ model Order {
   windowStart            String?              @map("window_start")
   /// Null for pickup: the end of the delivery window.
   windowEnd              String?              @map("window_end")
+  /// Null unless the order is an Eid al-Adha order: its slot (the window is the slot's).
+  adhaSlotId             String?              @map("adha_slot_id") @db.Uuid
   paymentMethod          OrderPaymentMethod   @map("payment_method")
   subtotalHalalas        BigInt               @map("subtotal_halalas")
   discountHalalas        BigInt               @default(0) @map("discount_halalas")
@@ -127,6 +129,7 @@ model Order {
   user                   User                 @relation(fields: [userId], references: [id], onDelete: Restrict)
   vendor                 Vendor               @relation(fields: [vendorId], references: [id], onDelete: Restrict)
   savedAddress           CustomerAddress?     @relation("OrderSavedAddress", fields: [savedAddressId], references: [id], onDelete: SetNull)
+  adhaSlot               AdhaSlot?            @relation(fields: [adhaSlotId], references: [id], onDelete: Restrict)
   items                  OrderItem[]
   history                OrderStatusHistory[]
   complaints             Complaint[]
@@ -141,6 +144,7 @@ model Order {
   @@unique([number], map: "orders_number_key")
   @@index([vendorId, status])
   @@index([savedAddressId], map: "orders_saved_address_id_idx")
+  @@index([adhaSlotId], map: "orders_adha_slot_id_idx")
   /// The keyset order of the order lists (newest first, then id): the customer's, the vendor's and the admin's.
   @@index([userId, createdAt(sort: Desc), id(sort: Desc)], map: "orders_user_id_created_at_id_idx")
   @@index([vendorId, createdAt(sort: Desc), id(sort: Desc)], map: "orders_vendor_id_created_at_id_idx")

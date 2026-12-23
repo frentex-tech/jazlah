@@ -1,0 +1,70 @@
+// Domain: adha. Owned by the adha module (src/modules/adha/): the Eid al-Adha season, its
+// days and their slots (ADH-API-1, #131). What each vendor has booked in a slot is the
+// scheduling module's (`adha_slot_bookings`, scheduling.prisma).
+
+/// The Eid al-Adha season: one row (the unique `singleton` column), made by the first
+/// PUT /v1/admin/adha-season and replaced by each later one. Dates are Riyadh calendar
+/// days. The checks of `hijri_year`, `cancel_until_hours_before` and the order of the
+/// booking instants are in the migration.
+model AdhaSeason {
+  id                     String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  /// Always true (check constraint `adha_seasons_singleton_check`).
+  singleton              Boolean   @default(true)
+  hijriYear              Int       @map("hijri_year")
+  isActive               Boolean   @default(false) @map("is_active")
+  bookingOpensAt         DateTime  @map("booking_opens_at") @db.Timestamptz(3)
+  /// Null when the season has no early booking phase.
+  earlyBookingEndsAt     DateTime? @map("early_booking_ends_at") @db.Timestamptz(3)
+  lastBookingDate        DateTime  @map("last_booking_date") @db.Date
+  eidDate                DateTime  @map("eid_date") @db.Date
+  cancelUntilHoursBefore Int       @default(48) @map("cancel_until_hours_before")
+  /// The admin who last saved, activated or deactivated the season.
+  updatedById            String    @map("updated_by") @db.Uuid
+  createdAt              DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt              DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  updatedBy              User      @relation("AdhaSeasonUpdater", fields: [updatedById], references: [id], onDelete: Restrict)
+  days                   AdhaDay[]
+
+  @@unique([singleton], map: "adha_seasons_singleton_key")
+  @@index([updatedById], map: "adha_seasons_updated_by_idx")
+  @@map("adha_seasons")
+}
+
+/// One day of the season, from Eid day to the 3rd day of Tashreeq. `allowed_cut_ids` are
+/// catalog cutting styles (plain ids, checked by the adha module on each save: a list
+/// of another module cannot be a foreign key), 1 to 50 (check constraint).
+model AdhaDay {
+  id             String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  seasonId       String            @map("season_id") @db.Uuid
+  date           DateTime          @db.Date
+  methods        ProductFulfilment
+  cookingAllowed Boolean           @map("cooking_allowed")
+  allowedCutIds  String[]          @map("allowed_cut_ids") @db.Uuid
+  createdAt      DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  season         AdhaSeason        @relation(fields: [seasonId], references: [id], onDelete: Cascade)
+  slots          AdhaSlot[]
+
+  @@unique([seasonId, date], map: "adha_days_season_id_date_key")
+  @@map("adha_days")
+}
+
+/// A booking slot of a season day, identified by its day and start: a save that keeps the
+/// start keeps the row, its id and its bookings. Minutes are since Riyadh midnight
+/// (checks in the migration: 0 to 1440, end after start, capacity 1 to 10000). The
+/// capacity is in carcasses per vendor. Bookings and orders refer to it with RESTRICT,
+/// so a slot still referred to cannot be deleted; a cart's choice is set back to null.
+model AdhaSlot {
+  id          String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  dayId       String            @map("day_id") @db.Uuid
+  startMinute Int               @map("start_minute")
+  endMinute   Int               @map("end_minute")
+  capacity    Int
+  createdAt   DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  day         AdhaDay           @relation(fields: [dayId], references: [id], onDelete: Cascade)
+  bookings    AdhaSlotBooking[]
+  carts       Cart[]
+  orders      Order[]
+
+  @@unique([dayId, startMinute], map: "adha_slots_day_id_start_minute_key")
+  @@map("adha_slots")
+}

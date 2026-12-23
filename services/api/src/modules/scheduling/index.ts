@@ -1,6 +1,8 @@
 export { SchedulingModule } from './scheduling.module';
 export { SchedulingService } from './scheduling.service';
 export { CapacityService } from './capacity.service';
+export { AdhaSlotBookingsService } from './adha-slot-bookings.service';
+export type { AdhaSlotBooked } from './adha-slot-booked.type';
 export { DAY_UNAVAILABLE_REASONS } from './day-unavailable-reasons.constants';
 export type { AvailableDaysRequest } from './available-days-request.type';
 export type { CapacityRequest } from './capacity-request.type';

@@ -4,6 +4,7 @@ build.yaml
 lib/jazla_api.dart
 lib/src/api.dart
 lib/src/api/admin_account_api.dart
+lib/src/api/admin_adha_api.dart
 lib/src/api/admin_audit_log_api.dart
 lib/src/api/admin_campaigns_api.dart
 lib/src/api/admin_catalog_lists_api.dart
@@ -48,6 +49,7 @@ lib/src/api/customer_vendor_applications_api.dart
 lib/src/api/customer_wallet_api.dart
 lib/src/api/health_api.dart
 lib/src/api/kitchen_account_api.dart
+lib/src/api/public_adha_api.dart
 lib/src/api/public_auth_api.dart
 lib/src/api/public_catalog_api.dart
 lib/src/api/public_charity_api.dart
@@ -75,6 +77,15 @@ lib/src/auth/bearer_auth.dart
 lib/src/auth/oauth.dart
 lib/src/deserialize.dart
 lib/src/model/add_cart_item_dto.dart
+lib/src/model/adha_cut_response_dto.dart
+lib/src/model/adha_cutting_style_list_response_dto.dart
+lib/src/model/adha_day_dto.dart
+lib/src/model/adha_day_response_dto.dart
+lib/src/model/adha_phase.dart
+lib/src/model/adha_season_response_dto.dart
+lib/src/model/adha_slot_dto.dart
+lib/src/model/adha_slot_response_dto.dart
+lib/src/model/adha_updated_by_response_dto.dart
 lib/src/model/adjust_points_dto.dart
 lib/src/model/adjust_wallet_dto.dart
 lib/src/model/admin_area.dart
@@ -309,6 +320,9 @@ lib/src/model/product_response_dto.dart
 lib/src/model/product_size_dto.dart
 lib/src/model/product_size_response_dto.dart
 lib/src/model/product_vendor_response_dto.dart
+lib/src/model/public_adha_day_response_dto.dart
+lib/src/model/public_adha_season_response_dto.dart
+lib/src/model/public_adha_slot_response_dto.dart
 lib/src/model/public_banner_list_response_dto.dart
 lib/src/model/public_banner_response_dto.dart
 lib/src/model/public_category_list_response_dto.dart
@@ -333,6 +347,7 @@ lib/src/model/refresh_token_dto.dart
 lib/src/model/register_device_dto.dart
 lib/src/model/reject_complaint_dto.dart
 lib/src/model/reject_product_dto.dart
+lib/src/model/replace_adha_season_dto.dart
 lib/src/model/request_admin_upload_dto.dart
 lib/src/model/request_customer_upload_dto.dart
 lib/src/model/request_otp_dto.dart

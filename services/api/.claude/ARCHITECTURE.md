@@ -217,6 +217,9 @@ src/
     finance/                  four layers: what each store earns (vendor ledger, insert-only: sales and commission
                               on delivery, reversals on refunds after it), weekly payouts and the finance
                               reports; admin and vendor routes, flag `finance`, permission `finance`
+    adha/                     CRUD-shaped: the Eid al-Adha season (one row, its days and slots; admin save,
+                              activate and deactivate, the public season), flag `adha`, permission `settings`;
+                              slot bookings are scheduling's (AdhaSlotBookingsService)
 test/
   *.e2e-spec.ts               health, errors, request-id, database, queue, event-bus, api-docs, http-security,
                               rate-limit, startup, logging, redis-logging, shutdown, media (fake storage),

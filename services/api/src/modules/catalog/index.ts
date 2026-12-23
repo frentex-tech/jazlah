@@ -18,3 +18,7 @@ export type { PriceLineError } from './domain/price-line-error.type';
 export { PRODUCT_POINTS } from './domain/ports/product-points.port';
 export type { ProductPoints } from './domain/ports/product-points.port';
 export { PRODUCT_PACKAGINGS } from './domain/product-packagings.constants';
+export { ListVendorPickerItemsUseCase } from './application/list-vendor-picker-items.use-case';
+export { InvalidatePublicCatalogUseCase } from './application/invalidate-public-catalog.use-case';
+export type { NamedReference } from './domain/named-reference.type';
+export { PRODUCT_FULFILMENTS } from './domain/product-fulfilments.constants';
