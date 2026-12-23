@@ -22,12 +22,11 @@ function alternatesFor(path: PagePath) {
 }
 
 export function buildSitemapEntries(products: Card[], vendors: Vendor[] = []): MetadataRoute.Sitemap {
-  const staticPaths: readonly PagePath[] = [...PAGES, 'stores/'];
-  const staticEntries: MetadataRoute.Sitemap = staticPaths.flatMap((path) =>
+  const staticEntries: MetadataRoute.Sitemap = PAGES.flatMap((path) =>
     LOCALES.map((lang) => ({
       url: `${SITE_URL}${url(lang, path)}`,
-      changeFrequency: path === '' || path === 'products/' || path === 'stores/' ? ('daily' as const) : ('monthly' as const),
-      priority: path === '' ? 1 : path === 'products/' || path === 'stores/' ? 0.9 : 0.5,
+      changeFrequency: path === '' || path === 'products/' ? ('daily' as const) : ('monthly' as const),
+      priority: path === '' ? 1 : path === 'products/' ? 0.9 : 0.5,
       alternates: alternatesFor(path),
     })),
   );

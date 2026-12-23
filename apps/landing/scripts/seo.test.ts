@@ -192,8 +192,6 @@ test('storeMetadata, storeJsonLd, and sitemap include stores without invented fi
 
   const sitemapEntries = buildSitemapEntries([], [vendor]);
   const urls = sitemapEntries.map((e) => e.url);
-  assert.ok(urls.includes('https://jazla-sa.com/ar/stores/'));
-  assert.ok(urls.includes('https://jazla-sa.com/en/stores/'));
   assert.ok(urls.includes(`https://jazla-sa.com/ar/stores/${vendor.id}/`));
   assert.ok(urls.includes(`https://jazla-sa.com/en/stores/${vendor.id}/`));
 });
