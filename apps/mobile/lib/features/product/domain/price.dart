@@ -1,5 +1,5 @@
 /// The one place the app prices a product line, with the server's `priceLine` (CAT-API-1, #293): unit = size +
-/// cut extra + packaging extra, line = unit × quantity, VAT included, exclusions free. Same result shape and error
+/// cut extra + packaging extra + cook extra (KIT, per unit), line = unit × quantity, VAT included, exclusions free. Same result shape and error
 /// codes; the errors come in the order of the fixture and the server's price-line.ts (each once, in the order
 /// found: SIZE_UNAVAILABLE comes before an unknown cut, packaging or exclusion), proven by
 /// test/features/product/pricing_cases_test.dart on the shared docs/frontend/fixtures/pricing-cases.json. The server stays authoritative in the cart (CRT-API-1 #61).
@@ -18,7 +18,7 @@ abstract final class PriceError {
   static const optionRequired = 'OPTION_REQUIRED';
 }
 
-enum PriceKind { size, cut, packaging }
+enum PriceKind { size, cut, packaging, cook }
 
 /// One priced part of the unit price.
 class PriceComponent {
@@ -62,6 +62,7 @@ PriceLine priceLine(ProductDetail p, ProductSelection s) {
   if (size != null && !size.available) errors.add(PriceError.sizeUnavailable);
   final cut = find(p.cuts, s.cutId, (o) => o.id);
   final packaging = find(p.packagings, s.packagingId, (o) => o.id);
+  final cook = find(p.cookOptions, s.cookDishId, (o) => o.dishId);
   for (final id in s.exclusionIds) {
     find(p.exclusions, id, (o) => o.id);
   }
@@ -75,6 +76,7 @@ PriceLine priceLine(ProductDetail p, ProductSelection s) {
     PriceComponent(PriceKind.size, size!.id, size.priceHalalas),
     if (cut != null) PriceComponent(PriceKind.cut, cut.id, cut.extraHalalas),
     if (packaging != null) PriceComponent(PriceKind.packaging, packaging.id, packaging.extraHalalas),
+    if (cook != null) PriceComponent(PriceKind.cook, cook.dishId, cook.extraHalalas),
   ];
   final unit = breakdown.fold(0, (sum, c) => sum + c.halalas);
   return PriceLine(unitPrice: unit, lineTotal: unit * s.quantity, breakdown: breakdown, errors: errors.toList());
