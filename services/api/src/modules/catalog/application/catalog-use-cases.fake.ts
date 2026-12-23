@@ -141,6 +141,7 @@ export function buildCatalogUseCases() {
       vendors,
       transactions,
       dishes,
+      flags,
     ),
     updateContent: new UpdateProductContentUseCase(
       products,
@@ -151,6 +152,7 @@ export function buildCatalogUseCases() {
       audit,
       transactions,
       dishes,
+      flags,
     ),
     readDishes: new ReadDishesUseCase(dishes),
     createDish: new CreateDishUseCase(dishes, flags, audit, kitchenCounts),

@@ -1,6 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { TimeWindowDto } from '@common/dto/time-window.dto';
 import { FULFILMENT_METHODS, PickupPointResponseDto } from '@modules/orders';
+import { CartSlotResponseDto } from './cart-slot-response.dto';
 
 /** The fulfilment chosen for the cart. */
 export class CartFulfilmentResponseDto {
@@ -30,9 +31,18 @@ export class CartFulfilmentResponseDto {
   @ApiProperty({
     type: TimeWindowDto,
     nullable: true,
-    description: 'The delivery window, Riyadh time; null for pickup.',
+    description:
+      'The delivery window, Riyadh time; null for pickup. An Eid al-Adha cart: its slot’s window, for pickup too.',
   })
   window!: TimeWindowDto | null;
+
+  @ApiProperty({
+    type: CartSlotResponseDto,
+    nullable: true,
+    description:
+      'An Eid al-Adha cart’s slot (#131); null for every other cart, and when the slot was removed from the season (choose one again).',
+  })
+  slot!: CartSlotResponseDto | null;
 
   @ApiProperty({
     type: PickupPointResponseDto,

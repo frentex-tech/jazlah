@@ -91,6 +91,14 @@ function toFulfilment(fulfilment: PricedFulfilment): CartFulfilmentResponseDto {
     addressId: fulfilment.addressId,
     date: fulfilment.date,
     window: fulfilment.window === null ? null : { ...fulfilment.window },
+    slot:
+      fulfilment.slot === null
+        ? null
+        : {
+            id: fulfilment.slot.id,
+            start: fulfilment.slot.start,
+            end: fulfilment.slot.end,
+          },
     pickupPoint:
       point === null
         ? null

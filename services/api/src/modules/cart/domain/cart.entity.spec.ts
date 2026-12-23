@@ -66,19 +66,57 @@ describe('Cart', () => {
   });
 
   describe('add', () => {
-    it('lets an Adha line meet another kind (Adha isolation is #131)', () => {
+    it('keeps an Adha cart Adha: a cooked Adha line joins it, another kind is ADHA_CART_ISOLATED (#131)', () => {
       const cart = Cart.empty('u1');
       cart.add(item({}, 'adha'), {
         replaceCart: false,
         currentVendorName: null,
       });
+      cart.add(item({ cookDishId: 'd1' }, 'adha'), {
+        replaceCart: false,
+        currentVendorName: null,
+      });
 
-      expect(() =>
-        cart.add(item({ productId: 'p2', cookDishId: 'd1' }), {
+      let code: unknown;
+      try {
+        cart.add(item({ productId: 'p2' }), {
           replaceCart: false,
           currentVendorName: null,
-        }),
-      ).not.toThrow();
+        });
+      } catch (error) {
+        code = (error as { code?: unknown }).code;
+      }
+      expect(code).toBe('ADHA_CART_ISOLATED');
+      expect(cart.lines).toHaveLength(2);
+    });
+
+    it('with replaceCart empties a cart of the same store and another kind, its fulfilment too (#131)', () => {
+      const cart = Cart.restore('c', 'u1', 'v1', [{ id: 'l1', ...item() }], {
+        method: 'pickup',
+        addressId: null,
+        date: '2027-05-16',
+        slotId: null,
+      });
+
+      cart.add(item({ productId: 'p2' }, 'adha'), {
+        replaceCart: true,
+        currentVendorName: null,
+      });
+
+      expect(cart.lines.map((line) => line.choice.productId)).toEqual(['p2']);
+      expect(cart.fulfilment).toBeNull();
+    });
+  });
+
+  describe('merge across Adha', () => {
+    it('replaces an ordinary cart of the same store with a guest Adha cart (#131)', () => {
+      const cart = Cart.empty('u1');
+      cart.add(item(), { replaceCart: false, currentVendorName: null });
+
+      const outcome = cart.merge([item({ productId: 'p2' }, 'adha')]);
+
+      expect(outcome).toEqual({ replaced: true, leftOut: 0 });
+      expect(cart.lines.map((line) => line.choice.productId)).toEqual(['p2']);
     });
   });
 

@@ -1,5 +1,6 @@
 import { AppError } from '@common/errors/app-error';
 import { ErrorCode } from '@common/errors/error-code.enum';
+import type { CartSlot } from '../cart-slot.type';
 import type { PickupPoint } from '../pickup-point.type';
 import type { CartScheduling } from '../ports/cart-scheduling.port';
 
@@ -23,6 +24,13 @@ export class FakeCartScheduling implements CartScheduling {
       );
     }
     return Promise.resolve();
+  }
+
+  /** The Adha slots a test sets, by id. */
+  readonly slots = new Map<string, CartSlot>();
+
+  adhaSlot(slotId: string): Promise<CartSlot | null> {
+    return Promise.resolve(this.slots.get(slotId) ?? null);
   }
 
   pickupPoint(vendorId: string): Promise<PickupPoint> {
