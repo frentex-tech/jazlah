@@ -1855,7 +1855,12 @@
         "failed": "تعذّر"
       },
       "held": "محجوز بانتظار الاسترداد",
-      "walletGivenBack": "رجع إلى المحفظة"
+      "walletGivenBack": "رجع إلى المحفظة",
+      "serviceFee": "رسوم الخدمة",
+      "paid": "المدفوع",
+      "cashToCollect": "نقدًا عند الاستلام",
+      "occasion": "طلب المناسبة",
+      "openOccasion": "عرض طلب المناسبة"
     },
     "status": {
       "title": "حالة الطلب",

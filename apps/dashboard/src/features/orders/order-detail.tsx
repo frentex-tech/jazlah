@@ -371,7 +371,14 @@ export function OrderDetail({ panel, id }: { panel: OrdersPanel; id: string }) {
                 <Row label={t('payment.subtotal')} value={sar(o.subtotalHalalas, locale)} />
                 {o.discountHalalas > 0 && <Row label={t('payment.discount')} value={`- ${sar(o.discountHalalas, locale)}`} />}
                 {o.fulfilment === 'delivery' && <Row label={t('payment.delivery')} value={sar(o.deliveryFeeHalalas, locale)} />}
+                {o.serviceFeeHalalas > 0 && <Row label={t('payment.serviceFee')} value={sar(o.serviceFeeHalalas, locale)} />}
                 <Row label={t('payment.total')} value={sar(o.totalHalalas, locale)} />
+                {/* An occasion is paid in parts (deposit, balance): what is paid and what is left in cash, straight from the API. */}
+                {o.occasionRequestId && <Row label={t('payment.paid')} value={sar(o.paidHalalas, locale)} />}
+                {o.occasionRequestId && o.cashToCollectHalalas > 0 && <Row label={t('payment.cashToCollect')} value={sar(o.cashToCollectHalalas, locale)} />}
+                {admin && o.occasionRequestId && (
+                  <Row label={t('payment.occasion')} value={<Link href={`/admin/occasions/${o.occasionRequestId}`} className="text-ember underline-offset-2 hover:underline">{t('payment.openOccasion')}</Link>} />
+                )}
                 <Row label={t('payment.method')} value={methodName} />
                 {walletPaidOf(o) > 0 && o.paymentMethod !== 'wallet' && <Row label={t('payment.fromWallet')} value={sar(walletPaidOf(o), locale)} />}
                 {o.payment.walletGivenBackHalalas > 0 && <Row label={t('payment.walletGivenBack')} value={sar(o.payment.walletGivenBackHalalas, locale)} />}

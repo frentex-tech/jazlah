@@ -1855,7 +1855,12 @@
         "failed": "failed"
       },
       "held": "Held, awaiting refund",
-      "walletGivenBack": "Given back to the wallet"
+      "walletGivenBack": "Given back to the wallet",
+      "serviceFee": "Service fee",
+      "paid": "Paid",
+      "cashToCollect": "Cash on delivery",
+      "occasion": "Occasion request",
+      "openOccasion": "Open the occasion request"
     },
     "status": {
       "title": "Order status",

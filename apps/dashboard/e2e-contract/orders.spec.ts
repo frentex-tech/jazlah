@@ -460,3 +460,21 @@ test('an occasion order with its balance unpaid: start-preparing answers OCCASIO
   await expect.poll(reads).toBeGreaterThan(before);
   await expect(actions.getByRole('button', { name: 'بدء التجهيز' })).toBeVisible(); // still confirmed
 });
+
+test('an occasion order shows its service fee, what is paid, the cash still due and a link to its request; an ordinary order shows none of them', async ({ page, context, api }) => {
+  const REQUEST = '4e2a9c71-8b3d-4f60-a1e5-7c9d0b2f3a48';
+  await signInAs(context, ['admin']);
+  api.on('get', '/v1/admin/orders', 200, page1(summary()));
+  api.on('get', '/v1/admin/orders/{id}', 200, order({ orderType: 'occasion', occasionRequestId: REQUEST, serviceFeeHalalas: 49567, paidHalalas: 299570, cashToCollectHalalas: 698997, totalHalalas: 998567 }));
+  await page.goto(`/admin/orders/${ORDER_ID}`);
+  const pay = page.locator('dl').filter({ hasText: 'رسوم الخدمة' });
+  await expect(pay.getByText('495.67 ر.س')).toBeVisible();
+  await expect(pay.getByText('2,995.70 ر.س')).toBeVisible();
+  await expect(pay.getByText('6,989.97 ر.س')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'عرض طلب المناسبة' })).toHaveAttribute('href', `/admin/occasions/${REQUEST}`);
+
+  api.on('get', '/v1/admin/orders/{id}', 200, order());
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1, name: 'الطلب JZ-261123-0001' })).toBeVisible();
+  for (const label of ['رسوم الخدمة', 'المدفوع', 'نقدًا عند الاستلام', 'طلب المناسبة']) await expect(page.getByText(label, { exact: true })).toHaveCount(0);
+});
