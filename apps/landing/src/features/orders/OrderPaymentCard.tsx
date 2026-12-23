@@ -6,6 +6,7 @@ import { SupportContacts } from "@/features/settings/SupportContacts";
 import { ordersCopy } from "@/content/orders";
 import { CONTACT_EMAIL, type Locale } from "@/site";
 import {
+  paymentStatusLabel,
   refundDestinationLabel,
   refundStatusBadgeTone,
   refundStatusLabel,
@@ -25,10 +26,6 @@ export function OrderPaymentCard({
   onOpenCancel: () => void;
 }) {
   const t = ordersCopy[lang];
-  const paymentStatusText =
-    order.payment.status !== null
-      ? (t.paymentStatuses[order.payment.status] ?? order.payment.status)
-      : t.paymentStatuses.cod;
 
   return (
     <Card>
@@ -48,7 +45,9 @@ export function OrderPaymentCard({
         </div>
         <div className="flex justify-between gap-s8">
           <dt className="text-ink-2">{t.paymentStatusLabel}</dt>
-          <dd className="font-semibold text-ink">{paymentStatusText}</dd>
+          <dd className="font-semibold text-ink">
+            {paymentStatusLabel(lang, order.paymentMethod, order.payment.status)}
+          </dd>
         </div>
         {order.payment.walletPaidHalalas > 0 && (
           <div className="flex justify-between gap-s8">

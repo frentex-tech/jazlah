@@ -7,6 +7,7 @@ import {
   type RefundDestinationKey,
   type RefundStatusKey,
 } from "@/content/orders";
+import { formatRiyadhDateTime } from "@/features/shared/display";
 import type { Locale } from "@/site";
 
 type ApiTimelineEntry = components["schemas"]["OrderTimelineEntryResponseDto"];
@@ -105,14 +106,15 @@ export function refundDestinationLabel(
   return map[destination as RefundDestinationKey] ?? destination;
 }
 
-export function formatRiyadhTimestamp(lang: Locale, iso: string): string {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return iso;
-  return new Intl.DateTimeFormat(lang === "ar" ? "ar-SA-u-nu-latn" : "en-SA", {
-    timeZone: "Asia/Riyadh",
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(date);
+/** The payment's state. The API sends null when nothing is charged online: cash on delivery, or all from the wallet. */
+export function paymentStatusLabel(
+  lang: Locale,
+  method: string,
+  status: string | null,
+): string {
+  const map = ordersCopy[lang].paymentStatuses as Record<string, string>;
+  if (status !== null) return map[status] ?? status;
+  return method === "wallet" ? map.wallet : map.cod;
 }
 
 export function buildApiOrderTimeline(
@@ -142,7 +144,7 @@ export function buildApiOrderTimeline(
         : "done";
     return {
       title,
-      time: formatRiyadhTimestamp(lang, entry.at),
+      time: formatRiyadhDateTime(lang, entry.at),
       state,
     };
   });
@@ -169,7 +171,7 @@ export function buildOrderTimeline(
   );
   const steps: TimelineStep[] = sorted.map((h) => ({
     title: labelOf(h.to),
-    time: formatRiyadhTimestamp(lang, h.at),
+    time: formatRiyadhDateTime(lang, h.at),
     state: ERROR_ORDER_STATUSES.has(h.to as OrderStatusKey) ? "error" : "done",
   }));
 

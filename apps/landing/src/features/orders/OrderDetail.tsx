@@ -1,15 +1,16 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button, Card, ErrorState, Link, Skeleton } from "@jazlah/ui";
 import { WarningCircleIcon } from "@jazlah/icons";
-import { BffError, useBff } from "@/client";
+import { useBff } from "@/client";
 import { Guard } from "@/features/customer/session";
 import { BUTTON_QUIET } from "@/components/catalog/StatePanel";
 import { isNotFound, isUuid, type Order } from "@/features/checkout/helpers";
 import { OrderRatingCard } from "@/features/ratings/OrderRatingCard";
 import { useFeature } from "@/features/settings/useFeatures";
 import { SupportContacts } from "@/features/settings/SupportContacts";
+import { loadErrorText } from "@/features/shared/display";
 import { ordersCopy } from "@/content/orders";
 import { CONTACT_EMAIL, url, type Locale } from "@/site";
 import { orderPollInterval } from "./status";
@@ -49,7 +50,6 @@ function OrderDetailContent({ lang, id }: { lang: Locale; id: string }) {
   const t = ordersCopy[lang];
   const [cancelOpen, setCancelOpen] = useState(false);
   const [cancelNotAllowed, setCancelNotAllowed] = useState(false);
-  const lastMediaReloadAt = useRef(0);
 
   const cancellationOn = useFeature("cancellation") === true;
   const complaintsOn = useFeature("complaints") === true;
@@ -70,12 +70,6 @@ function OrderDetailContent({ lang, id }: { lang: Locale; id: string }) {
     void queryClient.invalidateQueries({ queryKey: ["order", id] });
   }, [queryClient, id]);
 
-  const handleFreshnessMediaError = useCallback(() => {
-    if (query.dataUpdatedAt === lastMediaReloadAt.current) return;
-    lastMediaReloadAt.current = query.dataUpdatedAt;
-    void query.refetch();
-  }, [query]);
-
   if (!isUuid(id) || isNotFound(query.error)) {
     return (
       <Card>
@@ -94,19 +88,15 @@ function OrderDetailContent({ lang, id }: { lang: Locale; id: string }) {
     );
   }
 
-  if (query.isError) {
-    const errDesc =
-      query.error instanceof BffError &&
-      (query.error.status === 429 || query.error.code === "RATE_LIMITED")
-        ? t.error.rateLimited(query.error.retryAfter || "60")
-        : t.error.description;
+  // A failed background refresh keeps the order on screen; the next poll tries again.
+  if (query.isError && !query.data) {
     return (
       <Card>
         <ErrorState
           heading="h2"
           icon={<WarningCircleIcon size={40} />}
           title={t.error.title}
-          description={errDesc}
+          description={loadErrorText(t.error, query.error)}
           action={
             <Button
               className={BUTTON_QUIET}
@@ -190,7 +180,8 @@ function OrderDetailContent({ lang, id }: { lang: Locale; id: string }) {
         <OrderFreshnessCard
           lang={lang}
           freshness={order.freshness}
-          onMediaError={handleFreshnessMediaError}
+          loadedAt={query.dataUpdatedAt}
+          reload={() => void query.refetch()}
         />
       )}
 

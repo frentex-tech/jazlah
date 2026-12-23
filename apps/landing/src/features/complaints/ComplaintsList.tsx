@@ -10,10 +10,9 @@ import {
   Skeleton,
 } from "@jazlah/ui";
 import { ChatCircleTextIcon, WarningCircleIcon } from "@jazlah/icons";
-import { BffError } from "@/client";
 import { BUTTON, BUTTON_QUIET } from "@/components/catalog/StatePanel";
 import { Guard } from "@/features/customer/session";
-import { formatRiyadhTimestamp } from "@/features/orders/status";
+import { formatRiyadhDateTime, loadErrorText } from "@/features/shared/display";
 import { useBffPages } from "@/features/shared/useBffPages";
 import { complaintsCopy } from "@/content/complaints";
 import { url, type Locale } from "@/site";
@@ -46,19 +45,15 @@ function ComplaintsListContent({ lang }: { lang: Locale }) {
     );
   }
 
-  if (query.isError) {
-    const errDesc =
-      query.error instanceof BffError &&
-      (query.error.status === 429 || query.error.code === "RATE_LIMITED")
-        ? t.error.rateLimited(query.error.retryAfter || "60")
-        : t.error.description;
+  // With complaints on screen, a failed next page shows its own retry under them.
+  if (query.isError && !query.data) {
     return (
       <Card>
         <ErrorState
           heading="h2"
           icon={<WarningCircleIcon size={40} />}
           title={t.error.title}
-          description={errDesc}
+          description={loadErrorText(t.error, query.error)}
           action={
             <Button
               className={BUTTON_QUIET}
@@ -111,7 +106,7 @@ function ComplaintsListContent({ lang }: { lang: Locale }) {
                 {complaintTypeLabel(lang, complaint.type)}
               </p>
               <p className="mt-s4 text-web-xs text-ink-2">
-                {formatRiyadhTimestamp(lang, complaint.createdAt)}
+                {formatRiyadhDateTime(lang, complaint.createdAt)}
               </p>
             </div>
             <Link
@@ -126,7 +121,9 @@ function ComplaintsListContent({ lang }: { lang: Locale }) {
       <LoadMore
         hasMore={query.hasNextPage}
         loading={query.isFetchingNextPage}
-        error={query.isFetchNextPageError ? t.error.description : null}
+        error={query.isFetchNextPageError
+            ? loadErrorText(t.error, query.error)
+            : null}
         label={t.loadMore}
         loadingLabel={t.loadingMore}
         retryLabel={t.error.retry}

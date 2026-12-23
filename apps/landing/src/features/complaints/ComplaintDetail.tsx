@@ -1,5 +1,4 @@
 "use client";
-import { useCallback, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   Badge,
@@ -12,11 +11,12 @@ import {
 } from "@jazlah/ui";
 import { WarningCircleIcon } from "@jazlah/icons";
 import type { components } from "@jazlah/api-client";
-import { BffError, useBff } from "@/client";
+import { useBff } from "@/client";
 import { BUTTON_QUIET } from "@/components/catalog/StatePanel";
 import { isNotFound, isUuid } from "@/features/checkout/helpers";
 import { Guard } from "@/features/customer/session";
-import { formatRiyadhTimestamp } from "@/features/orders/status";
+import { PrivatePhoto } from "@/features/shared/PrivatePhoto";
+import { formatRiyadhDateTime, loadErrorText } from "@/features/shared/display";
 import { complaintsCopy } from "@/content/complaints";
 import { url, type Locale } from "@/site";
 import {
@@ -39,7 +39,6 @@ export function ComplaintDetail({ lang, id }: { lang: Locale; id: string }) {
 function ComplaintDetailContent({ lang, id }: { lang: Locale; id: string }) {
   const request = useBff();
   const t = complaintsCopy[lang];
-  const lastPhotoReloadAt = useRef(0);
 
   const query = useQuery<Complaint>({
     queryKey: ["complaint", id],
@@ -49,12 +48,6 @@ function ComplaintDetailContent({ lang, id }: { lang: Locale; id: string }) {
     queryFn: ({ signal }) =>
       request("/v1/customer/complaints/{id}", "get", { id, signal }),
   });
-
-  const handlePhotoError = useCallback(() => {
-    if (query.dataUpdatedAt === lastPhotoReloadAt.current) return;
-    lastPhotoReloadAt.current = query.dataUpdatedAt;
-    void query.refetch();
-  }, [query]);
 
   if (!isUuid(id) || isNotFound(query.error)) {
     return (
@@ -74,19 +67,14 @@ function ComplaintDetailContent({ lang, id }: { lang: Locale; id: string }) {
     );
   }
 
-  if (query.isError) {
-    const errDesc =
-      query.error instanceof BffError &&
-      (query.error.status === 429 || query.error.code === "RATE_LIMITED")
-        ? t.error.rateLimited(query.error.retryAfter || "60")
-        : t.error.description;
+  if (query.isError && !query.data) {
     return (
       <Card>
         <ErrorState
           heading="h2"
           icon={<WarningCircleIcon size={40} />}
           title={t.error.detailTitle}
-          description={errDesc}
+          description={loadErrorText(t.error, query.error)}
           action={
             <Button
               className={BUTTON_QUIET}
@@ -143,14 +131,14 @@ function ComplaintDetailContent({ lang, id }: { lang: Locale; id: string }) {
           <div>
             <dt className="text-web-xs text-ink-2">{t.createdAtLabel}</dt>
             <dd className="mt-s4 font-semibold text-ink">
-              {formatRiyadhTimestamp(lang, complaint.createdAt)}
+              {formatRiyadhDateTime(lang, complaint.createdAt)}
             </dd>
           </div>
           {complaint.resolvedAt && (
             <div>
               <dt className="text-web-xs text-ink-2">{t.resolvedAtLabel}</dt>
               <dd className="mt-s4 font-semibold text-ink">
-                {formatRiyadhTimestamp(lang, complaint.resolvedAt)}
+                {formatRiyadhDateTime(lang, complaint.resolvedAt)}
               </dd>
             </div>
           )}
@@ -173,13 +161,14 @@ function ComplaintDetailContent({ lang, id }: { lang: Locale; id: string }) {
             <div className="grid grid-cols-2 gap-s8 sm:grid-cols-3">
               {complaint.photoUrls.map((photoUrl, idx) => (
                 <div
-                  key={`${query.dataUpdatedAt}-${idx}`}
+                  key={idx}
                   className="overflow-hidden rounded-control border border-border bg-surface-muted"
                 >
-                  <img
+                  <PrivatePhoto
                     src={photoUrl}
                     alt={t.photoAlt(idx + 1)}
-                    onError={handlePhotoError}
+                    loadedAt={query.dataUpdatedAt}
+                    reload={() => void query.refetch()}
                     className="aspect-square size-full object-cover"
                   />
                 </div>

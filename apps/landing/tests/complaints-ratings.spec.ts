@@ -277,6 +277,11 @@ test.describe("Task 3: Cancel, Complaints, Rating, Tracking", () => {
     await expect(page.getByText("Cancellation fee")).toBeVisible();
     await expect(page.getByText("SAR 10.00")).toBeVisible();
 
+    // Back to the card: the wallet part still goes to the wallet, and the dialog says so
+    await expect(page.getByText("goes back to it")).toHaveCount(0);
+    await page.getByLabel("Refund to").selectOption("card");
+    await expect(page.getByText("goes back to it")).toBeVisible();
+
     // First click fails (503), second click retries same body -> same idempotency key
     await page.getByRole("button", { name: "Confirm cancellation" }).click();
     await expect(page.getByRole("alert")).toBeVisible();
@@ -579,6 +584,7 @@ test.describe("Task 3: Cancel, Complaints, Rating, Tracking", () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     let failFirstStorage = true;
     let orderReloaded = false;
+    let detailReads = 0;
     const complaint = {
       id: COMPLAINT_1,
       number: "C-3021",
@@ -586,7 +592,10 @@ test.describe("Task 3: Cancel, Complaints, Rating, Tracking", () => {
       orderNumber: "JZ-261221-0042",
       type: "product_quality",
       description: "The packaging arrived torn and needs attention.",
-      photoUrls: [`data:image/png;base64,${TINY_PNG.toString("base64")}`],
+      photoUrls: [
+        `data:image/png;base64,${TINY_PNG.toString("base64")}`,
+        "https://storage.test/photo.heic",
+      ],
       status: "resolved",
       adminReply: "We refunded the difference to your wallet.",
       refundHalalas: 5000,
@@ -661,9 +670,12 @@ test.describe("Task 3: Cancel, Complaints, Rating, Tracking", () => {
         );
       }
       if (p === `/bff/complaints/${COMPLAINT_1}` && req.method() === "GET") {
+        detailReads++;
         return json(complaint);
       }
       if (p === "/bff/complaints" && req.method() === "GET") {
+        if (new URL(req.url()).searchParams.get("cursor"))
+          return json({ code: "SERVICE_UNAVAILABLE" }, 503);
         return json({
           items: [
             complaint,
@@ -679,7 +691,7 @@ test.describe("Task 3: Cancel, Complaints, Rating, Tracking", () => {
               resolvedAt: null,
             },
           ],
-          nextCursor: null,
+          nextCursor: "page2",
         });
       }
       return json({ code: "NOT_FOUND" }, 404);
@@ -721,12 +733,20 @@ test.describe("Task 3: Cancel, Complaints, Rating, Tracking", () => {
     await expect(page.getByText("SAR 50.00")).toBeVisible();
     await checkAxe(page);
 
+    // A fresh photo the browser cannot draw becomes a link, without reading the complaint again and again
+    await expect(page.getByRole("link", { name: "Attached photo 2" })).toBeVisible();
+    expect(detailReads).toBe(1);
+
     // Complaints list page
     await page.goto("/en/complaints/");
     await expect(page.getByText("C-3021")).toBeVisible();
     await expect(page.getByText("C-3022")).toBeVisible();
     await expect(page.getByText("Resolved")).toBeVisible();
     await expect(page.getByText("In review")).toBeVisible();
+    // A failed next page keeps the complaints already on screen
+    await page.getByRole("button", { name: "Load more" }).click();
+    await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
+    await expect(page.getByText("C-3022")).toBeVisible();
     await checkAxe(page);
   });
 });

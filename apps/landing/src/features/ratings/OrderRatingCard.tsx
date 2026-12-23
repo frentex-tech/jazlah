@@ -14,7 +14,7 @@ import { BffError, useBff } from "@/client";
 import { BUTTON, BUTTON_QUIET } from "@/components/catalog/StatePanel";
 import { toast } from "@/components/toast";
 import type { Order } from "@/features/checkout/helpers";
-import { formatRiyadhTimestamp } from "@/features/orders/status";
+import { formatRiyadhDate } from "@/features/shared/display";
 import { useFeature } from "@/features/settings/useFeatures";
 import { ratingsCopy } from "@/content/ratings";
 import type { Locale } from "@/site";
@@ -74,7 +74,7 @@ export function OrderRatingCard({
   const notRated = ratingQuery.isSuccess && ratingQuery.data === null;
 
   const pointsQuery = useQuery<PointsResponse>({
-    queryKey: ["customer-points"],
+    queryKey: ["points"],
     enabled: loyaltyOn && notRated,
     staleTime: 60_000,
     retry: false,
@@ -107,6 +107,7 @@ export function OrderRatingCard({
     },
     onSuccess: (created) => {
       queryClient.setQueryData(["order-rating", order.id], created);
+      void queryClient.invalidateQueries({ queryKey: ["points"] });
       setSubmitError(null);
       setFormOpen(false);
       toast({ text: t.success });
@@ -114,7 +115,8 @@ export function OrderRatingCard({
     onError: (err) => {
       if (err instanceof BffError) {
         if (err.code === "RATING_ALREADY_EXISTS") {
-          setSubmitError(t.errors.alreadyExists);
+          // The form goes away with the reload, so the reason is a toast.
+          toast({ text: t.errors.alreadyExists });
           setFormOpen(false);
           void queryClient.invalidateQueries({
             queryKey: ["order-rating", order.id],
@@ -122,7 +124,7 @@ export function OrderRatingCard({
           return;
         }
         if (err.code === "RATING_ORDER_NOT_RECEIVED") {
-          setSubmitError(t.errors.orderNotReceived);
+          toast({ text: t.errors.orderNotReceived });
           void queryClient.invalidateQueries({ queryKey: ["order", order.id] });
           return;
         }
@@ -172,7 +174,7 @@ export function OrderRatingCard({
     );
   }
 
-  if (ratingQuery.isError) {
+  if (ratingQuery.isError && ratingQuery.data === undefined) {
     const err = ratingQuery.error;
     if (err instanceof BffError && err.code === "FEATURE_DISABLED") {
       return null;
@@ -209,7 +211,7 @@ export function OrderRatingCard({
         <div className="flex flex-wrap items-center justify-between gap-s8">
           <h2 className="display text-web-xl text-ink">{t.ratedTitle}</h2>
           <p className="text-web-xs text-ink-2">
-            {t.ratedOn(formatRiyadhTimestamp(lang, existing.createdAt))}
+            {t.ratedOn(formatRiyadhDate(lang, existing.createdAt))}
           </p>
         </div>
         <dl className="mt-s12 grid gap-s8 text-web-sm">

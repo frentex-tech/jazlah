@@ -6,6 +6,7 @@ import {
   isFinalOrderStatus,
   notificationsPollInterval,
   orderPollInterval,
+  paymentStatusLabel,
   refundDestinationLabel,
   refundStatusBadgeTone,
   refundStatusLabel,
@@ -132,6 +133,13 @@ test("every ComplaintStatus, type and refund destination has a localized AR and 
     assert.notEqual(complaintRefundDestinationLabel("ar", dest), dest);
     assert.notEqual(complaintRefundDestinationLabel("en", dest), dest);
   }
+});
+
+test("an order with no online payment says how it is paid", () => {
+  assert.equal(paymentStatusLabel("ar", "cod", null), "الدفع عند الاستلام");
+  assert.equal(paymentStatusLabel("ar", "wallet", null), "من المحفظة بالكامل");
+  assert.equal(paymentStatusLabel("en", "wallet", null), "Paid in full from wallet");
+  assert.equal(paymentStatusLabel("en", "mada", "captured"), "Paid");
 });
 
 test("polling stops on final statuses or hidden tab", () => {

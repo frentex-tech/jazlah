@@ -3,18 +3,21 @@ import { Card } from "@jazlah/ui";
 import type { Order } from "@/features/checkout/helpers";
 import { ordersCopy } from "@/content/orders";
 import type { Locale } from "@/site";
-import { formatRiyadhTimestamp } from "./status";
+import { PrivatePhoto } from "@/features/shared/PrivatePhoto";
+import { formatRiyadhDateTime } from "@/features/shared/display";
 
 type Freshness = NonNullable<Order["freshness"]>;
 
 export function OrderFreshnessCard({
   lang,
   freshness,
-  onMediaError,
+  loadedAt,
+  reload,
 }: {
   lang: Locale;
   freshness: Freshness;
-  onMediaError: () => void;
+  loadedAt: number;
+  reload: () => void;
 }) {
   const t = ordersCopy[lang];
 
@@ -27,7 +30,7 @@ export function OrderFreshnessCard({
         <div>
           <dt className="text-web-xs text-ink-2">{t.freshness.slaughteredAt}</dt>
           <dd className="mt-s4 font-semibold text-ink">
-            {formatRiyadhTimestamp(lang, freshness.slaughteredAt)}
+            {formatRiyadhDateTime(lang, freshness.slaughteredAt)}
           </dd>
         </div>
         {freshness.vetName && (
@@ -43,10 +46,11 @@ export function OrderFreshnessCard({
       {freshness.vetStampUrl && (
         <div className="mt-s12 border-t border-border pt-s12">
           <p className="mb-s8 text-web-xs text-ink-2">{t.freshness.vetStamp}</p>
-          <img
+          <PrivatePhoto
             src={freshness.vetStampUrl}
             alt={t.freshness.vetStamp}
-            onError={onMediaError}
+            loadedAt={loadedAt}
+            reload={reload}
             className="h-s112 w-auto rounded-control border border-border bg-surface-muted object-contain"
           />
         </div>
@@ -61,10 +65,11 @@ export function OrderFreshnessCard({
                 key={item.id}
                 className="overflow-hidden rounded-control border border-border bg-surface-muted"
               >
-                <img
+                <PrivatePhoto
                   src={item.url}
                   alt={t.freshness.photoAlt(idx + 1)}
-                  onError={onMediaError}
+                  loadedAt={loadedAt}
+                  reload={reload}
                   className="aspect-square size-full object-cover"
                 />
               </div>

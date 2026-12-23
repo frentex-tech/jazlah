@@ -14,6 +14,7 @@ import { BffError, useBff } from "@/client";
 import { BUTTON, BUTTON_QUIET } from "@/components/catalog/StatePanel";
 import { toast } from "@/components/toast";
 import { attempt, type Order } from "@/features/checkout/helpers";
+import { loadErrorText } from "@/features/shared/display";
 import { ordersCopy, type CancelReasonKey } from "@/content/orders";
 import type { Locale } from "@/site";
 
@@ -102,6 +103,8 @@ export function CancelOrderDialog({
     onSuccess: (updated) => {
       queryClient.setQueryData(["order", order.id], updated);
       void queryClient.invalidateQueries({ queryKey: ["orders"] });
+      void queryClient.invalidateQueries({ queryKey: ["wallet"] });
+      void queryClient.invalidateQueries({ queryKey: ["points"] });
       setCancelError(null);
       toast({ text: t.cancel.success });
       onDismiss();
@@ -131,14 +134,13 @@ export function CancelOrderDialog({
   });
 
   const quoteErrorText =
-    quoteQuery.error instanceof BffError
-      ? quoteQuery.error.status === 429 ||
-        quoteQuery.error.code === "RATE_LIMITED"
-        ? t.error.rateLimited(quoteQuery.error.retryAfter || "60")
-        : quoteQuery.error.code === "FEATURE_DISABLED"
-          ? t.cancel.featureDisabled
-          : t.cancel.quoteError
-      : t.cancel.quoteError;
+    quoteQuery.error instanceof BffError &&
+    quoteQuery.error.code === "FEATURE_DISABLED"
+      ? t.cancel.featureDisabled
+      : loadErrorText(
+          { ...t.error, description: t.cancel.quoteError },
+          quoteQuery.error,
+        );
 
   const canRetryQuote =
     !(quoteQuery.error instanceof BffError) ||
@@ -257,6 +259,11 @@ export function CancelOrderDialog({
                   {t.cancel.walletOnlyNote}
                 </p>
               ))}
+
+            {effectiveRefundTo === "card" &&
+              order.payment.walletPaidHalalas > 0 && (
+                <p className="text-web-sm text-ink-2">{t.cancel.splitNote}</p>
+              )}
 
             <Textarea
               label={t.cancel.noteLabel}
