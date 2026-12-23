@@ -229,8 +229,11 @@ test("Help menu lists the information pages on desktop", async ({ page }) => {
     ).toEqual(["about", "faq", "contact", "privacy", "terms"].map((p) => `/${lang}/${p}/`));
     await expect(panel.locator('[aria-current="page"]')).toHaveAttribute("href", `/${lang}/faq/`);
 
-    await page.keyboard.press("Escape");
-    await expect(panel).toBeHidden();
+    // Enter opens the menu without scripts; Escape needs them, and they may still be loading.
+    await expect(async () => {
+      await page.keyboard.press("Escape");
+      await expect(panel).toBeHidden({ timeout: 250 });
+    }).toPass({ timeout: 10_000 });
     await expect(trigger).toBeFocused();
 
     await trigger.click();
@@ -238,4 +241,28 @@ test("Help menu lists the information pages on desktop", async ({ page }) => {
     await page.getByRole("heading", { level: 1 }).click();
     await expect(panel).toBeHidden();
   }
+});
+
+test("Help menu opened while the page is still loading closes normally afterwards", async ({ page }) => {
+  await page.route("**/bff/catalog/**", (r) =>
+    r.fulfill({ json: { items: [], nextCursor: null } }),
+  );
+  let release = () => {};
+  const loaded = new Promise<void>((resolve) => (release = resolve));
+  await page.route("**/_next/static/**/*.js*", async (r) => {
+    await loaded;
+    await r.continue();
+  });
+  await page.setViewportSize({ width: 1440, height: 800 });
+  await page.goto("/ar/faq/", { waitUntil: "commit" });
+  const panel = page.locator("header .help-panel");
+  await page.locator("header .help-menu > summary").click();
+  await expect(panel).toBeVisible();
+
+  release();
+  await expect(async () => {
+    await page.keyboard.press("Escape");
+    await expect(panel).toBeHidden({ timeout: 250 });
+  }).toPass({ timeout: 10_000 });
+  await expect(page.locator("header .help-menu > summary")).toBeFocused();
 });

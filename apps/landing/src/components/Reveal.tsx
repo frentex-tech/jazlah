@@ -32,5 +32,3 @@ export function RevealObserver() {
   }, []);
   return null;
 }
-
-export const REVEAL_BOOT = "document.documentElement.classList.add('js')";

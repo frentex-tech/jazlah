@@ -212,6 +212,31 @@ async function mockBff(
     if (p === "/bff/session") {
       return json({ csrf: "test-csrf", authenticated });
     }
+    if (p === "/bff/settings/client") {
+      return json({
+        deliveryWindow: { start: "10:00", end: "14:00" },
+        bookingHorizonDays: 14,
+        minOrderHalalas: 10000,
+        deliveryFeeHalalas: 2500,
+        codEnabled: true,
+        codMaxOrderHalalas: 150000,
+        paused: { isPaused: false, messageAr: null, messageEn: null },
+        features: {
+          wallet: false,
+          complaints: false,
+          charity: false,
+          loyalty: false,
+          campaigns: false,
+          staffRoles: false,
+          vendorStories: false,
+          cancellation: false,
+          ratings: false,
+          finance: false,
+          content: false,
+        },
+        support: { whatsapp: null, phone: null },
+      });
+    }
     if (p === "/bff/catalog/categories" || p === "/bff/catalog/stores" || p === "/bff/catalog/products") {
       return json({ items: [], nextCursor: null });
     }
