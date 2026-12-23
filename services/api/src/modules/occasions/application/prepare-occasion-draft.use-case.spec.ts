@@ -1,13 +1,41 @@
+import type { OccasionEstimateCommand } from './occasion-estimate-command.type';
 import { OCCASION_KIT, occasionTestKit } from './occasion-test-kit.fake';
+import { toOccasionRequestDraft } from './to-occasion-request-draft';
 
 const k = OCCASION_KIT;
 
+/** An `/estimate` body with lines only. */
+const LINES_ONLY = (
+  lines: OccasionEstimateCommand['lines'],
+): OccasionEstimateCommand => ({
+  userId: k.userId,
+  typeId: null,
+  eventDate: null,
+  window: null,
+  fulfilment: 'delivery',
+  addressId: null,
+  notes: null,
+  lines,
+});
+
 function setUp() {
   const kit = occasionTestKit();
-  const run = (changes: Partial<typeof kit.command> = {}) =>
-    kit.prepare.execute({ ...kit.command, ...changes }, kit.clock.now());
+  // A `POST` body: every field sent, then opened as `CreateOccasionRequestUseCase` does.
+  const run = async (changes: Partial<typeof kit.command> = {}) => {
+    const command = { ...kit.command, ...changes };
+    const prepared = await kit.prepare.execute(command, kit.clock.now());
+    return {
+      draft: toOccasionRequestDraft(command, prepared),
+      settings: prepared.settings,
+    };
+  };
+  const estimate = (changes: Partial<OccasionEstimateCommand> = {}) =>
+    kit.prepare.execute(
+      { ...LINES_ONLY(kit.command.lines), ...changes },
+      kit.clock.now(),
+    );
   const line = kit.command.lines[0];
-  return { ...kit, run, line };
+  return { ...kit, run, estimate, line };
 }
 
 describe('PrepareOccasionDraftUseCase', () => {
@@ -129,6 +157,50 @@ describe('PrepareOccasionDraftUseCase', () => {
     bookings.booked.set('2027-01-15', 19);
     await expect(run({ eventDate: '2027-01-15' })).rejects.toMatchObject({
       code: 'DAY_FULL',
+    });
+  });
+
+  it('prices an estimate with lines only: the delivery fee, no address, no day or window check', async () => {
+    const { estimate, operations, bookings } = setUp();
+    operations.operations = {
+      ...operations.operations,
+      closedDays: [{ date: '2027-01-14', scope: 'both' }],
+    };
+    bookings.booked.set('2027-01-14', 20);
+    const prepared = await estimate();
+    expect(prepared.address).toBeNull();
+    expect(prepared.delivery.halalas).toBe(2_500);
+    expect(prepared.lines[0]?.unit.halalas).toBe(150_000);
+  });
+
+  it('checks an estimate’s address, day and window when they are sent', async () => {
+    const { estimate } = setUp();
+    await expect(estimate({ addressId: k.otherHomeId })).rejects.toMatchObject({
+      code: 'NOT_FOUND',
+    });
+    await expect(estimate({ addressId: k.farId })).rejects.toMatchObject({
+      code: 'ADDRESS_NOT_COVERED',
+    });
+    await expect(estimate({ eventDate: '2027-01-06' })).rejects.toMatchObject({
+      code: 'DAY_NOT_AVAILABLE',
+      details: { reason: 'PAST_CUTOFF' },
+    });
+    await expect(
+      estimate({ window: { start: '13:00', end: '15:00' } }),
+    ).rejects.toMatchObject({
+      code: 'VALIDATION_FAILED',
+      details: [{ field: 'window', constraints: ['isArrivalWindow'] }],
+    });
+    expect((await estimate({ addressId: k.homeId })).address?.text).toBe(
+      'الرياض، الياسمين، شارع 12',
+    );
+  });
+
+  it('opens no delivery POST without an address', async () => {
+    const { run } = setUp();
+    await expect(run({ addressId: null })).rejects.toMatchObject({
+      code: 'VALIDATION_FAILED',
+      details: [{ field: 'addressId', constraints: ['isUuid'] }],
     });
   });
 });

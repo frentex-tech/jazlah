@@ -21,48 +21,50 @@ class EstimateOccasionDto {
   /// Returns a new [EstimateOccasionDto] instance.
   EstimateOccasionDto({
 
-    required  this.typeId,
+     this.typeId,
 
-    required  this.hostName,
+     this.hostName,
 
      this.guestCount,
 
-    required  this.eventDate,
+     this.eventDate,
 
-    required  this.window,
+     this.window,
 
-    required  this.fulfilment,
+     this.fulfilment = OccasionFulfilment.delivery,
 
      this.addressId,
 
      this.locationNote,
 
+     this.notes,
+
     required  this.lines,
   });
 
-      /// The occasion type (`GET /v1/public/occasions/types`); VALIDATION_FAILED `exists` for an unknown one.
+      /// The occasion type (`GET /v1/public/occasions/types`); optional; VALIDATION_FAILED `exists` for an unknown one.
   @JsonKey(
     
     name: r'typeId',
-    required: true,
+    required: false,
     includeIfNull: false,
   )
 
 
-  final String typeId;
+  final String? typeId;
 
 
 
-      /// The host’s name («اسم صاحب المناسبة»), 2 to 80 characters; trimmed.
+      /// The host’s name («اسم صاحب المناسبة»), 2 to 80 characters; trimmed; optional.
   @JsonKey(
     
     name: r'hostName',
-    required: true,
+    required: false,
     includeIfNull: false,
   )
 
 
-  final String hostName;
+  final String? hostName;
 
 
 
@@ -81,47 +83,47 @@ class EstimateOccasionDto {
 
 
 
-      /// The event’s Riyadh day, `yyyy-MM-dd`, one the availability offers (DAY_NOT_AVAILABLE or DAY_FULL otherwise).
+      /// The event’s Riyadh day, `yyyy-MM-dd`; optional. When sent, checked as on `POST` (DAY_NOT_AVAILABLE or DAY_FULL); when left out, no day is checked.
   @JsonKey(
     
     name: r'eventDate',
-    required: true,
+    required: false,
     includeIfNull: false,
   )
 
 
-  final String eventDate;
+  final String? eventDate;
 
 
 
-      /// The arrival window, one of the availability’s `arrivalWindows` (VALIDATION_FAILED `isArrivalWindow` otherwise).
+      /// The arrival window; optional. When sent, one of the availability’s `arrivalWindows` (VALIDATION_FAILED `isArrivalWindow` otherwise).
   @JsonKey(
     
     name: r'window',
-    required: true,
+    required: false,
     includeIfNull: false,
   )
 
 
-  final TimeWindowDto window;
+  final TimeWindowDto? window;
 
 
 
-      /// `delivery` or `pickup`.
+      /// `delivery` (the default) or `pickup`. Delivery is priced at the delivery fee with or without `addressId`, pickup at 0.
   @JsonKey(
-    
+    defaultValue: OccasionFulfilment.delivery,
     name: r'fulfilment',
-    required: true,
+    required: false,
     includeIfNull: false,
   unknownEnumValue: OccasionFulfilment.unknownDefaultOpenApi,
   )
 
 
-  final OccasionFulfilment fulfilment;
+  final OccasionFulfilment? fulfilment;
 
 
 
-      /// One of the customer’s saved addresses; required for delivery (NOT_FOUND for another’s, ADDRESS_NOT_COVERED outside every zone), ignored for pickup.
+      /// One of the customer’s saved addresses; optional. When sent for delivery: NOT_FOUND for another’s, ADDRESS_NOT_COVERED outside every zone; ignored for pickup.
   @JsonKey(
     
     name: r'addressId',
@@ -134,7 +136,7 @@ class EstimateOccasionDto {
 
 
 
-      /// A note on the place («وصف المكان»), up to 300 characters; trimmed; it does not send the request for review.
+      /// A note on the place («وصف المكان»), up to 300 characters; trimmed; optional; it does not send the request for review.
   @JsonKey(
     
     name: r'locationNote',
@@ -147,7 +149,20 @@ class EstimateOccasionDto {
 
 
 
-      /// The lines, 1 to 10.
+      /// Notes for us («ملاحظات»), up to 500 characters; trimmed; optional. Any notes mean `POST` waits for an admin quote (`needsQuote`, `reviewReason: notes`).
+  @JsonKey(
+    
+    name: r'notes',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final String? notes;
+
+
+
+      /// The lines, 1 to 10; the only required field.
   @JsonKey(
     
     name: r'lines',
@@ -172,6 +187,7 @@ class EstimateOccasionDto {
       other.fulfilment == fulfilment &&
       other.addressId == addressId &&
       other.locationNote == locationNote &&
+      other.notes == notes &&
       other.lines == lines;
 
     @override
@@ -184,6 +200,7 @@ class EstimateOccasionDto {
         fulfilment.hashCode +
         addressId.hashCode +
         (locationNote == null ? 0 : locationNote.hashCode) +
+        (notes == null ? 0 : notes.hashCode) +
         lines.hashCode;
 
   factory EstimateOccasionDto.fromJson(Map<String, dynamic> json) => _$EstimateOccasionDtoFromJson(json);

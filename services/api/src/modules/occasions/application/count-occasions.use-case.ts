@@ -3,9 +3,10 @@ import {
   OCCASION_REQUESTS,
   type OccasionRequestRepository,
 } from '../domain/ports/occasion-request.repository.port';
+import { countOverdueOccasionBalances } from '../domain/count-overdue-occasion-balances';
 import type { AdminOccasionCounts } from './admin-occasion-counts.type';
 
-/** The admin counts per status, whatever the filters (contract §5.2). `balanceOverdue` is 0 until #122. */
+/** The admin counts per status, whatever the filters (contract §5.2). `balanceOverdue` by `countOverdueOccasionBalances`. */
 @Injectable()
 export class CountOccasionsUseCase {
   constructor(
@@ -14,6 +15,7 @@ export class CountOccasionsUseCase {
   ) {}
 
   async execute(): Promise<AdminOccasionCounts> {
-    return { ...(await this.requests.countByStatus()), balanceOverdue: 0 };
+    const counts = await this.requests.countByStatus();
+    return { ...counts, balanceOverdue: countOverdueOccasionBalances(counts) };
   }
 }

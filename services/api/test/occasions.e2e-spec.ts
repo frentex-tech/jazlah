@@ -763,6 +763,17 @@ describe('Occasions (e2e)', () => {
       needsQuote: true,
       reviewReason: 'carcasses',
     });
+    // Lines only (the details step, before the day and place): delivery by default, its fee counted.
+    const linesOnly = await http()
+      .post('/v1/customer/occasions/estimate')
+      .set('Authorization', as(customer))
+      .send({ lines: exA().lines })
+      .expect(200);
+    expect(linesOnly.body).toMatchObject({
+      totalHalalas: 302_500,
+      needsQuote: false,
+      reviewReason: null,
+    });
     await http()
       .post('/v1/customer/occasions/estimate')
       .send(exA())

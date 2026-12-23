@@ -229,7 +229,14 @@ An empty list is valid: the client shows «لا توجد مناسبات متاح
   - `404 NOT_FOUND` when `addressId` is not the customer's own.
 - For pickup, `pickupPoint` is the platform vendor's pickup point `{ name, address, latitude, longitude }`, and `covered` is always true.
 
-**`POST /v1/customer/occasions/estimate`**: the request body below without `notes`; nothing is stored. → 200, an `OccasionEstimateResponseDto`:
+**`POST /v1/customer/occasions/estimate`**: the request body below; nothing is stored. → 200, an `OccasionEstimateResponseDto`.
+
+Only `lines` is required, so the app can show a live estimate on the details step before the day and place are picked. Every other field is optional here and checked only when sent:
+- `fulfilment` defaults to `delivery`. Delivery is priced at the operations `deliveryFeeHalalas` whether or not an `addressId` is sent, and pickup at 0. With `addressId`, the address must be the customer's own (404) and covered (`ADDRESS_NOT_COVERED`).
+- `eventDate` and `window`: when both are missing, no day check is made (no `DAY_NOT_AVAILABLE` or `DAY_FULL`). When `eventDate` is sent, the day is checked as for `POST`. When `window` is sent, it must be one of the `arrivalWindows`.
+- `typeId`, `hostName`, `guestCount`, `locationNote` and `notes` are optional. `notes` counts for `needsQuote` and `reviewReason` as on `POST`.
+
+`POST /v1/customer/occasions` (submit) is unchanged: everything its table marks required stays required.
 ```json
 { "lines": [ { "id": null, "productId": "a1f0c2d4-5b6e-4f70-8a91-b2c3d4e5f607", "name": { "ar": "خروف نعيمي", "en": "Naemi lamb" },
     "imageUrl": "https://cdn.jazla-sa.com/p/naemi.jpg",
@@ -249,7 +256,7 @@ An empty list is valid: the client shows «لا توجد مناسبات متاح
 - Breakdown `kind` values: `line` (one per line), `cook` (one per line with a dish), `services`, `delivery`, `vat`.
 - The `vat` line is informational: total = Σ of the other kinds.
 - A line has `id: null` in an estimate, since nothing is stored.
-- Errors are the same as `POST` below, except idempotency.
+- Errors are those of `POST` below for the fields that are sent, except idempotency. `ORDERING_PAUSED`, the product and line errors, `FULFILMENT_NOT_SUPPORTED` and `COOK_OPTION_INVALID` always apply.
 
 **`POST /v1/customer/occasions`**: header `Idempotency-Key: <uuid>` (required; the same key with a different body → `422 IDEMPOTENCY_KEY_REUSED`). → 201 the detail (5.3).
 ```json
@@ -677,12 +684,12 @@ Module boundaries:
   - order_id null unique FK → orders (null until the first payment)
   - cancelled_by null, cancel_reason null, timestamps
   - checks: quoted ≥ 1; deposit_pct 1–100; window_start < window_end; an address for delivery
-  - indexes: (status, created_at desc, id desc), (user_id, created_at desc), (event_date); #122's migration adds (created_at desc, id desc) for the unfiltered admin queue
+  - indexes: (status, created_at desc, id desc), (user_id, created_at desc), (event_date), (created_at desc, id desc) for the unfiltered admin queue
 - `occasion_request_lines`: request FK cascade, product_id, size_id, quantity > 0, cutting_style_id null, packaging null, exclusion ids, cook_dish_id null (FK added once #126 is in), estimate_unit_halalas, unit_halalas, cook_extra_halalas, the names snapshot jsonb.
 - `occasion_request_events`, the timeline: request FK, kind, actor_type, actor_id null, note null, created_at.
 - `occasion_day_bookings`: date PK, carcasses ≥ 0.
 - `orders`:
-  - add `service_fee_halalas integer not null default 0` (≥ 0, an integer like `delivery_fee_halalas`) and `occasion_request_id uuid null` (unique; the foreign key is `occasion_requests.order_id`, and #122 sets both in the same transaction)
+  - add `service_fee_halalas integer not null default 0` (≥ 0, an integer like `delivery_fee_halalas`) and `occasion_request_id uuid null` (unique, FK to `occasion_requests`; #122 sets it and `occasion_requests.order_id` in the same transaction)
   - **drop and re-create `orders_total_check`** as total = subtotal − discount − points + delivery + service fee
   - Every existing row has service fee 0, so it already satisfies the new check. The re-check is one validating scan of `orders`, under the manager's watch.
 - `notifications`: add `occasion_request_id uuid null`. The target check allows it.

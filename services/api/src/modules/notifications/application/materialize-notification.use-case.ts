@@ -42,7 +42,8 @@ export class MaterializeNotificationUseCase {
           date: z.iso.date().optional(),
           number: z.string().max(20).optional(),
           expiresAt: z.iso.datetime().optional(),
-          reason: z.string().max(500).optional(),
+          // Producers cap reasons in code points (500 emoji are 1000 UTF-16 units): never drop one.
+          reason: z.string().max(2000).optional(),
         })
         .and(
           z.union([

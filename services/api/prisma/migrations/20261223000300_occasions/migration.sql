@@ -137,6 +137,9 @@ CREATE UNIQUE INDEX "occasion_settings_singleton_key" ON "occasion_settings"("si
 CREATE INDEX "occasion_requests_status_created_at_id_idx" ON "occasion_requests"("status", "created_at" DESC, "id" DESC);
 
 -- CreateIndex
+CREATE INDEX "occasion_requests_created_at_id_idx" ON "occasion_requests"("created_at" DESC, "id" DESC);
+
+-- CreateIndex
 CREATE INDEX "occasion_requests_user_id_created_at_id_idx" ON "occasion_requests"("user_id", "created_at" DESC, "id" DESC);
 
 -- CreateIndex
@@ -177,6 +180,9 @@ ALTER TABLE "occasion_requests" ADD CONSTRAINT "occasion_requests_quoted_by_fkey
 
 -- AddForeignKey
 ALTER TABLE "occasion_requests" ADD CONSTRAINT "occasion_requests_order_id_fkey" FOREIGN KEY ("order_id") REFERENCES "orders"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "orders" ADD CONSTRAINT "orders_occasion_request_id_fkey" FOREIGN KEY ("occasion_request_id") REFERENCES "occasion_requests"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "occasion_request_lines" ADD CONSTRAINT "occasion_request_lines_request_id_fkey" FOREIGN KEY ("request_id") REFERENCES "occasion_requests"("id") ON DELETE CASCADE ON UPDATE CASCADE;

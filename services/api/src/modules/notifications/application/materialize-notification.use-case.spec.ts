@@ -107,6 +107,18 @@ it('fills the occasion texts and opens the request, without SMS (OCC-API-1)', as
     en: { body: 'The quote for OC-1043 expired. You can ask for a new one.' },
   });
 });
+it('keeps a 500-emoji reject reason (1000 UTF-16 units)', async () => {
+  const reason = '🐑'.repeat(500);
+  const kit = setup('occasion_rejected', {
+    occasionRequestId: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
+    number: 'OC-1043',
+    reason,
+  });
+  await kit.service.execute('event');
+  expect(kit.save.mock.calls[0]?.[0]).toMatchObject({
+    ar: { body: `اعتذرنا عن طلب المناسبة OC-1043: ${reason}` },
+  });
+});
 it('drops an event that names neither an order nor a sacrifice', async () => {
   const kit = setup('charity_executed', {});
   await kit.service.execute('event');

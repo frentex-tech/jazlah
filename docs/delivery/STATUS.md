@@ -54,6 +54,9 @@ Not in v1.1: #253 (the public page; the landing site is Kerolles') and the post-
 
 ## Log
 
+### 2026-12-23 (later) — OCC-API-1 in review (JAZ-API)
+- **#121 occasion requests (API) in review:** the `occasions` module on `feature/121-occasion-requests` (contract `docs/contracts/v11-part3/occasions.md`, migration `20261223000300_occasions`): public types, the customer flow up to accept, change and cancel, the admin queue, quote, reject and settings, the quote-expiry job and the three occasion notifications. Payments and the order are #122.
+
 ### 2026-12-23 — v1.1 Part 3 started (manager)
 - **Part 3 started:** occasions (#119 #121–#124), kitchens (#125–#129) and Eid al-Adha (#130–#133), with the service journeys (#134 #136). The working rules, owners, reserved migration timestamps (`20261223000100`–`0500`) and the Definition of Done are in `docs/delivery/v11-part3-playbook.md`.
 - **Contract first:** each API owner opens a docs-only contract PR under `docs/contracts/v11-part3/`; clients build against the merged contracts.

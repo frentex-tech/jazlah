@@ -125,12 +125,16 @@ model OccasionRequest {
   type               OccasionType           @relation(fields: [typeId], references: [id], onDelete: Restrict)
   quotedBy           User?                  @relation("OccasionQuoter", fields: [quotedById], references: [id], onDelete: SetNull)
   order              Order?                 @relation("OccasionRequestOrder", fields: [orderId], references: [id], onDelete: Restrict)
+  /// The order's own link back (orders.occasion_request_id); set in the same transaction as `order_id`.
+  linkedOrder        Order?                 @relation("OrderOccasionRequest")
   lines              OccasionRequestLine[]
   events             OccasionRequestEvent[]
 
   @@unique([number], map: "occasion_requests_number_key")
   @@unique([orderId], map: "occasion_requests_order_id_key")
   @@index([status, createdAt(sort: Desc), id(sort: Desc)])
+  /// The admin queue without a status filter (newest first after the needs_quote rows).
+  @@index([createdAt(sort: Desc), id(sort: Desc)])
   @@index([userId, createdAt(sort: Desc), id(sort: Desc)])
   @@index([eventDate])
   @@index([typeId])

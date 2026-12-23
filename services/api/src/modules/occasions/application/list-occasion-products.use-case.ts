@@ -1,10 +1,9 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { AppError } from '@common/errors/app-error';
-import { ErrorCode } from '@common/errors/error-code.enum';
+import type { PublicProductView } from '@modules/catalog';
 import {
-  GetPublicProductUseCase,
-  type PublicProductView,
-} from '@modules/catalog';
+  OCCASION_PUBLIC_PRODUCTS,
+  type OccasionPublicProducts,
+} from '../domain/ports/occasion-public-products.port';
 import {
   OCCASION_SETTINGS,
   type OccasionSettingsRepository,
@@ -20,26 +19,15 @@ export class ListOccasionProductsUseCase {
   constructor(
     @Inject(OCCASION_SETTINGS)
     private readonly settings: Pick<OccasionSettingsRepository, 'get'>,
-    @Inject(GetPublicProductUseCase)
-    private readonly products: Pick<GetPublicProductUseCase, 'execute'>,
+    @Inject(OCCASION_PUBLIC_PRODUCTS)
+    private readonly products: OccasionPublicProducts<PublicProductView>,
   ) {}
 
   async execute(): Promise<PublicProductView[]> {
     const { productIds } = await this.settings.get();
     const found = await Promise.all(
-      productIds.map((id) => this.findPublic(id)),
+      productIds.map((id) => this.products.visible(id)),
     );
     return found.filter((view): view is PublicProductView => view !== null);
-  }
-
-  private async findPublic(id: string): Promise<PublicProductView | null> {
-    try {
-      return await this.products.execute(id);
-    } catch (error) {
-      if (error instanceof AppError && error.code === ErrorCode.NOT_FOUND) {
-        return null;
-      }
-      throw error;
-    }
   }
 }

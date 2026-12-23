@@ -32,13 +32,14 @@ import {
   OCCASION_TYPES,
   type OccasionTypeRepository,
 } from '../domain/ports/occasion-type.repository.port';
-import type { OccasionDraftCommand } from './occasion-draft-command.type';
+import type { OccasionEstimateCommand } from './occasion-estimate-command.type';
 import type { PreparedOccasionDraft } from './prepared-occasion-draft.type';
 import { readOccasionDayRules } from './read-occasion-day-rules';
 
 /**
  * Checks and prices a request as `POST` and `/estimate` both do (contract §5.1), in this
- * order, the first failure answered:
+ * order, the first failure answered. A field an estimate leaves null is not checked
+ * (steps 2, 5 and 7); `POST` sends them all.
  * 1. ORDERING_PAUSED while ordering is paused.
  * 2. VALIDATION_FAILED on `typeId` (`exists`) for an unknown type, on `window`
  *    (`isArrivalWindow`) for a window not in the settings' `arrivalWindows`.
@@ -50,7 +51,7 @@ import { readOccasionDayRules } from './read-occasion-day-rules';
  * 7. DAY_NOT_AVAILABLE (`details.reason`) or DAY_FULL for the event day; capacity is
  *    only checked, the hold is at the first payment (#122).
  * The lines are priced at their estimate (`unit` = `estimateUnit`), the delivery is the
- * operations fee, 0 for pickup.
+ * operations fee (with or without an address), 0 for pickup.
  */
 @Injectable()
 export class PrepareOccasionDraftUseCase {
@@ -68,7 +69,7 @@ export class PrepareOccasionDraftUseCase {
   ) {}
 
   async execute(
-    command: OccasionDraftCommand,
+    command: OccasionEstimateCommand,
     now: Date,
   ): Promise<PreparedOccasionDraft> {
     const { rules, operations, settings } = await readOccasionDayRules(
@@ -82,12 +83,18 @@ export class PrepareOccasionDraftUseCase {
     );
     if (operations.isPaused) throw new AppError(ErrorCode.ORDERING_PAUSED);
     const invalid: FieldError[] = [];
-    if ((await this.types.find(command.typeId)) === null) {
+    if (
+      command.typeId !== null &&
+      (await this.types.find(command.typeId)) === null
+    ) {
       invalid.push({ field: 'typeId', constraints: ['exists'] });
     }
-    const { start, end } = command.window;
+    const { window } = command;
     if (
-      !settings.arrivalWindows.some((w) => w.start === start && w.end === end)
+      window !== null &&
+      !settings.arrivalWindows.some(
+        (w) => w.start === window.start && w.end === window.end,
+      )
     ) {
       invalid.push({ field: 'window', constraints: ['isArrivalWindow'] });
     }
@@ -117,11 +124,14 @@ export class PrepareOccasionDraftUseCase {
     }
     const address = await this.addressOf(command);
     const lines = await this.priceLines(command);
-    const problem = checkOccasionDay(
-      rules,
-      command.eventDate,
-      countOccasionCarcasses(lines),
-    );
+    const problem =
+      command.eventDate === null
+        ? null
+        : checkOccasionDay(
+            rules,
+            command.eventDate,
+            countOccasionCarcasses(lines),
+          );
     if (problem === 'FULL') throw new AppError(ErrorCode.DAY_FULL);
     if (problem !== null) {
       throw new AppError(ErrorCode.DAY_NOT_AVAILABLE, {
@@ -130,37 +140,21 @@ export class PrepareOccasionDraftUseCase {
     }
     return {
       settings,
-      draft: {
-        userId: command.userId,
-        typeId: command.typeId,
-        hostName: command.hostName,
-        guestCount: command.guestCount,
-        eventDate: command.eventDate,
-        window: { start, end },
-        fulfilment: command.fulfilment,
-        address,
-        savedAddressId: address === null ? null : command.addressId,
-        locationNote: command.locationNote,
-        notes: command.notes,
-        lines,
-        delivery:
-          command.fulfilment === 'delivery'
-            ? operations.deliveryFee
-            : Money.zero(),
-      },
+      lines,
+      address,
+      delivery:
+        command.fulfilment === 'delivery'
+          ? operations.deliveryFee
+          : Money.zero(),
     };
   }
 
-  /** The delivery address snapshot; null for pickup. */
+  /** The delivery address snapshot; null for pickup or without `addressId`. */
   private async addressOf(
-    command: OccasionDraftCommand,
+    command: OccasionEstimateCommand,
   ): Promise<OccasionAddressSnapshot | null> {
-    if (command.fulfilment === 'pickup') return null;
-    if (command.addressId === null) {
-      throw new AppError(ErrorCode.VALIDATION_FAILED, {
-        details: [{ field: 'addressId', constraints: ['isUuid'] }],
-      });
-    }
+    if (command.fulfilment === 'pickup' || command.addressId === null)
+      return null;
     const found = await this.addresses.addressOf(
       command.userId,
       command.addressId,
@@ -170,7 +164,7 @@ export class PrepareOccasionDraftUseCase {
   }
 
   private async priceLines(
-    command: OccasionDraftCommand,
+    command: OccasionEstimateCommand,
   ): Promise<NewOccasionRequestLine[]> {
     const quotes = await this.catalog.priceLines(command.lines);
     return command.lines.map((line, lineIndex) => {

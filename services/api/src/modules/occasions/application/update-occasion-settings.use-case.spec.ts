@@ -2,11 +2,11 @@ import { AppError } from '@common/errors/app-error';
 import { ErrorCode } from '@common/errors/error-code.enum';
 import { InMemoryAuditLog } from '@infra/audit/in-memory-audit-log.fake';
 import { DEFAULT_OCCASION_SETTINGS } from '../domain/default-occasion-settings.constants';
+import { FixedOccasionPlatformProducts } from '../domain/fakes/fixed-occasion-platform-products.fake';
 import { InMemoryOccasionSettings } from '../domain/fakes/in-memory-occasion-settings.fake';
 import type { OccasionSettings } from '../domain/occasion-settings.type';
 import { UpdateOccasionSettingsUseCase } from './update-occasion-settings.use-case';
 
-const PLATFORM = 'vendor-platform';
 const NEXT: OccasionSettings = {
   ...DEFAULT_OCCASION_SETTINGS,
   depositPct: 25,
@@ -17,29 +17,16 @@ const NEXT: OccasionSettings = {
   productIds: ['product-1'],
 };
 
-function setup(platformId: string | null = PLATFORM) {
+function setup(hasPlatformVendor = true) {
   const settings = new InMemoryOccasionSettings();
   const audit = new InMemoryAuditLog();
-  const catalog = {
-    execute: (_kind: 'product' | 'category', ids: readonly string[]) =>
-      Promise.resolve(
-        ids.flatMap((id) =>
-          id === 'unknown'
-            ? []
-            : [
-                {
-                  id,
-                  name: { ar: id, en: id },
-                  vendorId: id === 'product-other' ? 'vendor-2' : PLATFORM,
-                },
-              ],
-        ),
-      ),
-  };
+  // Only `product-1` is the platform vendor's; none is while there is no platform vendor.
+  const platformProducts = new FixedOccasionPlatformProducts(
+    new Set(hasPlatformVendor ? ['product-1'] : []),
+  );
   const useCase = new UpdateOccasionSettingsUseCase(
     settings,
-    catalog,
-    { platformVendorId: () => Promise.resolve(platformId) },
+    platformProducts,
     { run: <T>(work: () => Promise<T>) => work() },
     audit,
   );
@@ -118,10 +105,12 @@ it.each([
 });
 
 it('refuses products while there is no platform vendor, and takes no products without asking', async () => {
-  expect(await fieldsOf(setup(null).useCase.execute('admin-1', NEXT))).toEqual([
-    ErrorCode.VALIDATION_FAILED,
-    [{ field: 'productIds', constraints: ['platformVendorProduct'] }],
-  ]);
+  expect(await fieldsOf(setup(false).useCase.execute('admin-1', NEXT))).toEqual(
+    [
+      ErrorCode.VALIDATION_FAILED,
+      [{ field: 'productIds', constraints: ['platformVendorProduct'] }],
+    ],
+  );
   const none = { ...NEXT, productIds: [] };
-  expect(await setup(null).useCase.execute('admin-1', none)).toEqual(none);
+  expect(await setup(false).useCase.execute('admin-1', none)).toEqual(none);
 });

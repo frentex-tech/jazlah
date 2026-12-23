@@ -41,4 +41,29 @@ describe('EstimateOccasionUseCase', () => {
       useCase.execute({ ...command, eventDate: '2027-01-05' }),
     ).rejects.toMatchObject({ code: 'DAY_NOT_AVAILABLE' });
   });
+
+  it('prices Ex A from its lines only: 302,500 with delivery, no day or address needed', async () => {
+    const { useCase, command } = setUp();
+    const { estimate } = await useCase.execute({
+      userId: command.userId,
+      typeId: null,
+      eventDate: null,
+      window: null,
+      fulfilment: 'delivery',
+      addressId: null,
+      notes: null,
+      lines: command.lines,
+    });
+    expect(estimate.total.halalas).toBe(302_500);
+    expect(estimate.reviewReason).toBeNull();
+  });
+
+  it('counts notes for the review as POST does', async () => {
+    const { useCase, command } = setUp();
+    const { estimate } = await useCase.execute({
+      ...command,
+      notes: 'بدون رأس',
+    });
+    expect(estimate.reviewReason).toBe('notes');
+  });
 });

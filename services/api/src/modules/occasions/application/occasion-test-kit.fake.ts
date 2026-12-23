@@ -15,6 +15,7 @@ import { openOccasionRequest } from '../domain/open-occasion-request';
 import type { OccasionRequest } from '../domain/occasion-request.type';
 import type { OccasionDraftCommand } from './occasion-draft-command.type';
 import { PrepareOccasionDraftUseCase } from './prepare-occasion-draft.use-case';
+import { toOccasionRequestDraft } from './to-occasion-request-draft';
 
 /** The ids and names the kit's fakes know. */
 export const OCCASION_KIT = {
@@ -124,12 +125,14 @@ export function occasionTestKit(
     changes: Partial<OccasionRequest> = {},
     body: Partial<OccasionDraftCommand> = {},
   ): Promise<OccasionRequest> => {
-    const { draft, settings: rules } = await prepare.execute(
-      { ...command, ...body },
-      clock.now(),
-    );
+    const full = { ...command, ...body };
+    const prepared = await prepare.execute(full, clock.now());
     const created = await requests.create(
-      openOccasionRequest(draft, rules, clock.now()),
+      openOccasionRequest(
+        toOccasionRequestDraft(full, prepared),
+        prepared.settings,
+        clock.now(),
+      ),
     );
     const changed = { ...created, ...changes };
     requests.requests = requests.requests.map((r) =>

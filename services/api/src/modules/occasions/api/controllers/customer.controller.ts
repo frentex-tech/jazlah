@@ -39,9 +39,12 @@ import { GetOccasionAvailabilityUseCase } from '../../application/get-occasion-a
 import { ListMyOccasionsUseCase } from '../../application/list-my-occasions.use-case';
 import { ListOccasionProductsUseCase } from '../../application/list-occasion-products.use-case';
 import type { OccasionDraftCommand } from '../../application/occasion-draft-command.type';
+import type { OccasionDraftLineCommand } from '../../application/occasion-draft-line-command.type';
+import type { OccasionEstimateCommand } from '../../application/occasion-estimate-command.type';
 import { RequestOccasionChangeUseCase } from '../../application/request-occasion-change.use-case';
 import { CancelOccasionRequestDto } from '../dto/cancel-occasion-request.dto';
 import { CreateOccasionRequestDto } from '../dto/create-occasion-request.dto';
+import type { OccasionLineInputDto } from '../dto/occasion-line-input.dto';
 import { EstimateOccasionDto } from '../dto/estimate-occasion.dto';
 import { OccasionAvailabilityQueryDto } from '../dto/occasion-availability-query.dto';
 import { OccasionAvailabilityResponseDto } from '../dto/occasion-availability-response.dto';
@@ -163,7 +166,7 @@ export class CustomerOccasionsController {
     operationId: 'customerEstimateOccasion',
     summary: 'Price an occasion request',
     description:
-      'Customer app, «ملخص الطلب» before sending: the lines priced (a missing cut or packaging is the product’s first), delivery, the VAT inside, the deposit and balance, and whether sending it would wait for an admin quote. Nothing is stored. The same checks and errors as sending. Refused with FEATURE_DISABLED while the `occasions` flag is off.',
+      'Customer app, «ملخص الطلب» before sending: the lines priced (a missing cut or packaging is the product’s first), delivery, the VAT inside, the deposit and balance, and whether sending it would wait for an admin quote. Nothing is stored. Only `lines` is required, so it can be priced before the day and place are picked; every other field is checked as sending checks it, only when sent. Refused with FEATURE_DISABLED while the `occasions` flag is off.',
   })
   @ApiOkResponse({
     type: OccasionEstimateResponseDto,
@@ -175,7 +178,7 @@ export class CustomerOccasionsController {
     @Body() body: EstimateOccasionDto,
   ): Promise<OccasionEstimateResponseDto> {
     return toOccasionEstimateResponse(
-      await this.estimate.execute(toDraftCommand(user.userId, body, null)),
+      await this.estimate.execute(toEstimateCommand(user.userId, body)),
     );
   }
 
@@ -209,7 +212,7 @@ export class CustomerOccasionsController {
   ): Promise<OccasionResponseDto> {
     return toOccasionResponse(
       await this.create.execute({
-        ...toDraftCommand(user.userId, body, body.notes ?? null),
+        ...toDraftCommand(user.userId, body),
         idempotencyKey,
       }),
     );
@@ -383,11 +386,10 @@ export class CustomerOccasionsController {
   }
 }
 
-/** The command of an estimate or `POST` body; `addressId` only for delivery. */
+/** The command of a `POST` body; `addressId` only for delivery. */
 function toDraftCommand(
   userId: string,
-  body: EstimateOccasionDto,
-  notes: string | null,
+  body: CreateOccasionRequestDto,
 ): OccasionDraftCommand {
   return {
     userId,
@@ -399,15 +401,42 @@ function toDraftCommand(
     fulfilment: body.fulfilment,
     addressId: body.fulfilment === 'delivery' ? (body.addressId ?? null) : null,
     locationNote: body.locationNote ?? null,
-    notes,
-    lines: body.lines.map((line) => ({
-      productId: line.productId,
-      sizeId: line.sizeId,
-      quantity: line.quantity,
-      cuttingStyleId: line.cuttingStyleId ?? null,
-      packaging: line.packaging ?? null,
-      exclusionItemIds: line.exclusionItemIds ?? [],
-      cookDishId: line.cookDishId ?? null,
-    })),
+    notes: body.notes ?? null,
+    lines: toLineCommands(body.lines),
   };
+}
+
+/** The command of an `/estimate` body: what is left out is null and not checked; delivery by default. */
+function toEstimateCommand(
+  userId: string,
+  body: EstimateOccasionDto,
+): OccasionEstimateCommand {
+  const fulfilment = body.fulfilment ?? 'delivery';
+  return {
+    userId,
+    typeId: body.typeId ?? null,
+    eventDate: body.eventDate ?? null,
+    window:
+      body.window === undefined
+        ? null
+        : { start: body.window.start, end: body.window.end },
+    fulfilment,
+    addressId: fulfilment === 'delivery' ? (body.addressId ?? null) : null,
+    notes: body.notes ?? null,
+    lines: toLineCommands(body.lines),
+  };
+}
+
+function toLineCommands(
+  lines: readonly OccasionLineInputDto[],
+): OccasionDraftLineCommand[] {
+  return lines.map((line) => ({
+    productId: line.productId,
+    sizeId: line.sizeId,
+    quantity: line.quantity,
+    cuttingStyleId: line.cuttingStyleId ?? null,
+    packaging: line.packaging ?? null,
+    exclusionItemIds: line.exclusionItemIds ?? [],
+    cookDishId: line.cookDishId ?? null,
+  }));
 }

@@ -15,6 +15,7 @@ async function setup() {
   const useCase = new ListAdminOccasionsUseCase(
     kit.requests,
     kit.customers,
+    kit.pickupPoints,
     kit.notices,
     kit.transactions,
     kit.clock,
@@ -55,4 +56,34 @@ it('expires a quote that ran out on read, notifying once', async () => {
   expect(kit.notices.sent).toEqual([
     { kind: 'occasion_expired', requestId: quoted.id },
   ]);
+});
+
+it('drops a row that expired on read from a status filter it no longer matches', async () => {
+  const { kit, useCase, quoted } = await setup();
+  kit.clock.set(new Date('2027-01-06T10:00:00.000Z'));
+  const ids = async (status: 'quoted' | 'expired') =>
+    (await useCase.execute({ status }, FIRST)).page.items.map((r) => r.id);
+  expect(await ids('quoted')).toEqual([]);
+  expect(await ids('expired')).toEqual([quoted.id]);
+});
+
+it('reads the pickup point only for a page with a pickup row', async () => {
+  const { kit, useCase, quoted } = await setup();
+  expect((await useCase.execute({}, FIRST)).pickupPoint).toBeNull();
+  kit.requests.requests = kit.requests.requests.map((r) =>
+    r.id === quoted.id ? { ...r, fulfilment: 'pickup', address: null } : r,
+  );
+  expect((await useCase.execute({}, FIRST)).pickupPoint).toEqual(
+    kit.pickupPoints.point,
+  );
+});
+
+it('refuses the overdue filter once a request is deposit_paid (balances are #122)', async () => {
+  const { kit, useCase, quoted } = await setup();
+  kit.requests.requests = kit.requests.requests.map((r) =>
+    r.id === quoted.id ? { ...r, status: 'deposit_paid' } : r,
+  );
+  await expect(
+    useCase.execute({ balanceOverdue: true }, FIRST),
+  ).rejects.toMatchObject({ code: 'INTERNAL_ERROR' });
 });

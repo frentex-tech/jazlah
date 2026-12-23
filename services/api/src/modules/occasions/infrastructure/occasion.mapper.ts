@@ -4,17 +4,16 @@ import type {
   OccasionType as TypeRow,
 } from '@infra/database/generated/prisma/client';
 import type { OccasionRequest } from '../domain/occasion-request.type';
+import { OCCASION_TIMELINE_TIE_RANKS } from '../domain/occasion-timeline-tie-ranks.constants';
 import type { OccasionSettings } from '../domain/occasion-settings.type';
 import type { OccasionType } from '../domain/occasion-type.type';
 import type { OccasionRequestRow } from './occasion-request-row.type';
-import {
-  OCCASION_ACTOR_TYPE_SCHEMA,
-  OCCASION_ADDRESS_SNAPSHOT_SCHEMA,
-  OCCASION_ARRIVAL_WINDOWS_SCHEMA,
-  OCCASION_FULFILMENT_SCHEMA,
-  OCCASION_LINE_NAMES_SCHEMA,
-  OCCASION_TIMELINE_KIND_SCHEMA,
-} from './occasion-snapshots.schema';
+import { OCCASION_ACTOR_TYPE_SCHEMA } from './occasion-actor-type.schema';
+import { OCCASION_ADDRESS_SNAPSHOT_SCHEMA } from './occasion-address-snapshot.schema';
+import { OCCASION_ARRIVAL_WINDOWS_SCHEMA } from './occasion-arrival-windows.schema';
+import { OCCASION_FULFILMENT_SCHEMA } from './occasion-fulfilment.schema';
+import { OCCASION_LINE_NAMES_SCHEMA } from './occasion-line-names.schema';
+import { OCCASION_TIMELINE_KIND_SCHEMA } from './occasion-timeline-kind.schema';
 
 /** Rows of the occasion tables as domain values, and back for the dates. */
 export class OccasionMapper {
@@ -84,10 +83,8 @@ export class OccasionMapper {
       orderId: row.orderId,
       cancelledBy: row.cancelledBy,
       cancelReason: row.cancelReason,
-      // An auto-quoted POST writes `created` and `quoted` at one instant; the row ids
-      // (random uuids) can't order them, so `created` goes first on a tie.
-      events: [...row.events]
-        .sort((a, b) => OccasionMapper.byTimelineOrder(a, b))
+      // On one instant, the lifecycle order (OCCASION_TIMELINE_TIE_RANKS).
+      events: row.events
         .map((event) => ({
           id: event.id,
           kind: OCCASION_TIMELINE_KIND_SCHEMA.parse(event.kind),
@@ -95,7 +92,13 @@ export class OccasionMapper {
           actorId: event.actorId,
           note: event.note,
           createdAt: event.createdAt,
-        })),
+        }))
+        .sort(
+          (a, b) =>
+            a.createdAt.getTime() - b.createdAt.getTime() ||
+            OCCASION_TIMELINE_TIE_RANKS[a.kind] -
+              OCCASION_TIMELINE_TIE_RANKS[b.kind],
+        ),
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
     };
@@ -123,14 +126,5 @@ export class OccasionMapper {
       imageUrl: row.imageUrl,
       sortOrder: row.sortOrder,
     };
-  }
-
-  private static byTimelineOrder(
-    a: OccasionRequestRow['events'][number],
-    b: OccasionRequestRow['events'][number],
-  ): number {
-    const byTime = a.createdAt.getTime() - b.createdAt.getTime();
-    if (byTime !== 0) return byTime;
-    return Number(b.kind === 'created') - Number(a.kind === 'created');
   }
 }

@@ -142,6 +142,7 @@ model Order {
   refunds                OrderRefund[]
   ledgerEntries          VendorLedgerEntry[]
   occasionRequest        OccasionRequest?     @relation("OccasionRequestOrder")
+  occasionRequestLink    OccasionRequest?     @relation("OrderOccasionRequest", fields: [occasionRequestId], references: [id], onDelete: Restrict)
 
   @@unique([number], map: "orders_number_key")
   @@unique([occasionRequestId], map: "orders_occasion_request_id_key")

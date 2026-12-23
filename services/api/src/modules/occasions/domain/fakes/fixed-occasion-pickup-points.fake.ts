@@ -6,6 +6,7 @@ export class FixedOccasionPickupPoints implements OccasionPickupPoints {
   constructor(
     public point: OccasionPickupPoint | null = {
       name: { ar: 'جزلة', en: 'Jazlah' },
+      city: { ar: 'الرياض', en: 'الرياض' },
       address: { ar: 'الرياض، العليا', en: 'Riyadh, Olaya' },
       latitude: 24.7,
       longitude: 46.68,

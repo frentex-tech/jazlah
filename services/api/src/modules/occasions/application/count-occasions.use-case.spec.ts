@@ -18,3 +18,14 @@ it('counts every status and no overdue balance before #122', async () => {
     balanceOverdue: 0,
   });
 });
+
+it('refuses to count overdue balances once a request is deposit_paid (#122)', async () => {
+  const kit = adminOccasionTestKit();
+  const request = await kit.open(2);
+  kit.requests.requests = kit.requests.requests.map((r) =>
+    r.id === request.id ? { ...r, status: 'deposit_paid' } : r,
+  );
+  await expect(
+    new CountOccasionsUseCase(kit.requests).execute(),
+  ).rejects.toMatchObject({ code: 'INTERNAL_ERROR' });
+});

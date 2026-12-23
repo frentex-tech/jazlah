@@ -303,7 +303,7 @@ _responseData = rawData == null ? null : deserialize<OccasionResponseDto, Occasi
   }
 
   /// Price an occasion request
-  /// Customer app, «ملخص الطلب» before sending: the lines priced (a missing cut or packaging is the product’s first), delivery, the VAT inside, the deposit and balance, and whether sending it would wait for an admin quote. Nothing is stored. The same checks and errors as sending. Refused with FEATURE_DISABLED while the &#x60;occasions&#x60; flag is off.
+  /// Customer app, «ملخص الطلب» before sending: the lines priced (a missing cut or packaging is the product’s first), delivery, the VAT inside, the deposit and balance, and whether sending it would wait for an admin quote. Nothing is stored. Only &#x60;lines&#x60; is required, so it can be priced before the day and place are picked; every other field is checked as sending checks it, only when sent. Refused with FEATURE_DISABLED while the &#x60;occasions&#x60; flag is off.
   ///
   /// Parameters:
   /// * [estimateOccasionDto] 

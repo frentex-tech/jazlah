@@ -4,11 +4,13 @@ import { ErrorCode } from '@common/errors/error-code.enum';
 import type { FieldError } from '@common/errors/field-error.type';
 import { AuditLogWriter } from '@infra/audit/audit-log-writer';
 import { TransactionRunner } from '@infra/database/transaction-runner';
-import { ReadCatalogNamesUseCase } from '@modules/catalog';
-import { PlatformVendorIdentity } from '@modules/vendors';
 import { OCCASION_AUDIT_ACTIONS } from '../domain/occasion-audit-actions.constants';
 import type { OccasionSettings } from '../domain/occasion-settings.type';
 import { occasionWindowsProblem } from '../domain/occasion-windows-problem';
+import {
+  OCCASION_PLATFORM_PRODUCTS,
+  type OccasionPlatformProducts,
+} from '../domain/ports/occasion-platform-products.port';
 import {
   OCCASION_SETTINGS,
   type OccasionSettingsRepository,
@@ -25,10 +27,8 @@ export class UpdateOccasionSettingsUseCase {
   constructor(
     @Inject(OCCASION_SETTINGS)
     private readonly settings: OccasionSettingsRepository,
-    @Inject(ReadCatalogNamesUseCase)
-    private readonly catalog: Pick<ReadCatalogNamesUseCase, 'execute'>,
-    @Inject(PlatformVendorIdentity)
-    private readonly platform: Pick<PlatformVendorIdentity, 'platformVendorId'>,
+    @Inject(OCCASION_PLATFORM_PRODUCTS)
+    private readonly platformProducts: OccasionPlatformProducts,
     @Inject(TransactionRunner)
     private readonly transactions: Pick<TransactionRunner, 'run'>,
     @Inject(AuditLogWriter)
@@ -41,18 +41,11 @@ export class UpdateOccasionSettingsUseCase {
   ): Promise<OccasionSettings> {
     const windows = occasionWindowsProblem(next.arrivalWindows);
     if (windows !== null) refuse('arrivalWindows', windows);
-    if (next.productIds.length > 0) {
-      const [platformId, products] = await Promise.all([
-        this.platform.platformVendorId(),
-        this.catalog.execute('product', next.productIds),
-      ]);
-      const owners = new Map(products.map((p) => [p.id, p.vendorId]));
-      if (
-        platformId === null ||
-        next.productIds.some((id) => owners.get(id) !== platformId)
-      )
-        refuse('productIds', 'platformVendorProduct');
-    }
+    if (
+      next.productIds.length > 0 &&
+      !(await this.platformProducts.allPlatformProducts(next.productIds))
+    )
+      refuse('productIds', 'platformVendorProduct');
     return this.transactions.run(async () => {
       const before = await this.settings.get();
       const id = await this.settings.replace(next);

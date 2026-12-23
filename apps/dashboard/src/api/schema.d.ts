@@ -4626,7 +4626,7 @@ export interface paths {
         put?: never;
         /**
          * Price an occasion request
-         * @description Customer app, «ملخص الطلب» before sending: the lines priced (a missing cut or packaging is the product’s first), delivery, the VAT inside, the deposit and balance, and whether sending it would wait for an admin quote. Nothing is stored. The same checks and errors as sending. Refused with FEATURE_DISABLED while the `occasions` flag is off.
+         * @description Customer app, «ملخص الطلب» before sending: the lines priced (a missing cut or packaging is the product’s first), delivery, the VAT inside, the deposit and balance, and whether sending it would wait for an admin quote. Nothing is stored. Only `lines` is required, so it can be priced before the day and place are picked; every other field is checked as sending checks it, only when sent. Refused with FEATURE_DISABLED while the `occasions` flag is off.
          */
         post: operations["customerEstimateOccasion"];
         delete?: never;
@@ -13072,44 +13072,50 @@ export interface components {
         EstimateOccasionDto: {
             /**
              * Format: uuid
-             * @description The occasion type (`GET /v1/public/occasions/types`); VALIDATION_FAILED `exists` for an unknown one.
+             * @description The occasion type (`GET /v1/public/occasions/types`); optional; VALIDATION_FAILED `exists` for an unknown one.
              * @example 5d0c9f2e-6a41-4c1b-9d43-0f6a2b1c8e10
              */
-            typeId: string;
+            typeId?: string;
             /**
-             * @description The host’s name («اسم صاحب المناسبة»), 2 to 80 characters; trimmed.
+             * @description The host’s name («اسم صاحب المناسبة»), 2 to 80 characters; trimmed; optional.
              * @example أبو خالد
              */
-            hostName: string;
+            hostName?: string;
             /**
              * @description How many guests («عدد الضيوف»), 1 to 5000; optional.
              * @example 60
              */
             guestCount?: number | null;
             /**
-             * @description The event’s Riyadh day, `yyyy-MM-dd`, one the availability offers (DAY_NOT_AVAILABLE or DAY_FULL otherwise).
+             * @description The event’s Riyadh day, `yyyy-MM-dd`; optional. When sent, checked as on `POST` (DAY_NOT_AVAILABLE or DAY_FULL); when left out, no day is checked.
              * @example 2027-01-14
              */
-            eventDate: string;
-            /** @description The arrival window, one of the availability’s `arrivalWindows` (VALIDATION_FAILED `isArrivalWindow` otherwise). */
-            window: components["schemas"]["TimeWindowDto"];
+            eventDate?: string;
+            /** @description The arrival window; optional. When sent, one of the availability’s `arrivalWindows` (VALIDATION_FAILED `isArrivalWindow` otherwise). */
+            window?: components["schemas"]["TimeWindowDto"];
             /**
-             * @description `delivery` or `pickup`.
+             * @description `delivery` (the default) or `pickup`. Delivery is priced at the delivery fee with or without `addressId`, pickup at 0.
+             * @default delivery
              * @example delivery
              */
             fulfilment: components["schemas"]["OccasionFulfilment"];
             /**
              * Format: uuid
-             * @description One of the customer’s saved addresses; required for delivery (NOT_FOUND for another’s, ADDRESS_NOT_COVERED outside every zone), ignored for pickup.
+             * @description One of the customer’s saved addresses; optional. When sent for delivery: NOT_FOUND for another’s, ADDRESS_NOT_COVERED outside every zone; ignored for pickup.
              * @example c3d1e2f3-0a4b-4c5d-9e6f-7a8b9c0d1e2f
              */
             addressId?: string;
             /**
-             * @description A note on the place («وصف المكان»), up to 300 characters; trimmed; it does not send the request for review.
+             * @description A note on the place («وصف المكان»), up to 300 characters; trimmed; optional; it does not send the request for review.
              * @example استراحة الياسمين، البوابة الشرقية
              */
             locationNote?: string | null;
-            /** @description The lines, 1 to 10. */
+            /**
+             * @description Notes for us («ملاحظات»), up to 500 characters; trimmed; optional. Any notes mean `POST` waits for an admin quote (`needsQuote`, `reviewReason: notes`).
+             * @example null
+             */
+            notes?: string | null;
+            /** @description The lines, 1 to 10; the only required field. */
             lines: components["schemas"]["OccasionLineInputDto"][];
         };
         OccasionLineSizeResponseDto: {

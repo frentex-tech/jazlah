@@ -10,7 +10,7 @@ import { CustomersModule } from '@modules/customers';
 import { SchedulingModule } from '@modules/scheduling';
 import { SettingsModule } from '@modules/settings';
 import { UsersModule } from '@modules/users';
-import { PlatformVendorModule } from '@modules/vendors';
+import { PlatformVendorModule, VendorsModule } from '@modules/vendors';
 import { AdminOccasionsController } from './api/controllers/admin.controller';
 import { CustomerOccasionsController } from './api/controllers/customer.controller';
 import { PublicOccasionsController } from './api/controllers/public.controller';
@@ -41,9 +41,13 @@ import { OCCASION_DAY_BOOKINGS } from './domain/ports/occasion-day-bookings.port
 import { OCCASION_NOTICES } from './domain/ports/occasion-notices.port';
 import { OCCASION_OPERATIONS } from './domain/ports/occasion-operations.port';
 import { OCCASION_PICKUP_POINTS } from './domain/ports/occasion-pickup-points.port';
+import { OCCASION_PLATFORM_PRODUCTS } from './domain/ports/occasion-platform-products.port';
+import { OCCASION_PUBLIC_PRODUCTS } from './domain/ports/occasion-public-products.port';
 import { OCCASION_REQUESTS } from './domain/ports/occasion-request.repository.port';
 import { OCCASION_SETTINGS } from './domain/ports/occasion-settings.repository.port';
 import { OCCASION_TYPES } from './domain/ports/occasion-type.repository.port';
+import { CatalogOccasionPlatformProducts } from './infrastructure/catalog-occasion-platform-products';
+import { CatalogOccasionPublicProducts } from './infrastructure/catalog-occasion-public-products';
 import { CustomerAddressesOccasionAddresses } from './infrastructure/customer-addresses-occasion-addresses';
 import { OperationsSettingsOccasionOperations } from './infrastructure/operations-settings-occasion-operations';
 import { OutboxOccasionNotices } from './infrastructure/outbox-occasion-notices';
@@ -75,6 +79,7 @@ import { OccasionsScheduler } from './occasions.scheduler';
     CatalogModule,
     SchedulingModule,
     PlatformVendorModule,
+    VendorsModule,
     QueueRegistrationModule.register({ name: QUEUE_NAMES.occasionQuoteExpiry }),
   ],
   controllers: [
@@ -107,6 +112,14 @@ import { OccasionsScheduler } from './occasions.scheduler';
     { provide: OCCASION_DAY_BOOKINGS, useClass: PrismaOccasionDayBookings },
     { provide: OCCASION_TYPES, useClass: PrismaOccasionTypeRepository },
     { provide: OCCASION_CATALOG, useClass: PricingServiceOccasionCatalog },
+    {
+      provide: OCCASION_PLATFORM_PRODUCTS,
+      useClass: CatalogOccasionPlatformProducts,
+    },
+    {
+      provide: OCCASION_PUBLIC_PRODUCTS,
+      useClass: CatalogOccasionPublicProducts,
+    },
     {
       provide: OCCASION_ADDRESSES,
       useClass: CustomerAddressesOccasionAddresses,

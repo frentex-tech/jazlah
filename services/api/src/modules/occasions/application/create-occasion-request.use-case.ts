@@ -22,6 +22,7 @@ import type { CreateOccasionRequestCommand } from './create-occasion-request-com
 import { loadOccasionView } from './load-occasion-view';
 import type { OccasionView } from './occasion-view.type';
 import { PrepareOccasionDraftUseCase } from './prepare-occasion-draft.use-case';
+import { toOccasionRequestDraft } from './to-occasion-request-draft';
 
 const OPERATION = 'occasion-request';
 
@@ -61,9 +62,13 @@ export class CreateOccasionRequestUseCase {
         `${command.userId}:${idempotencyKey}`,
         async () => {
           const now = this.clock.now();
-          const { draft, settings } = await this.prepare.execute(body, now);
+          const prepared = await this.prepare.execute(body, now);
           const created = await this.requests.create(
-            openOccasionRequest(draft, settings, now),
+            openOccasionRequest(
+              toOccasionRequestDraft(body, prepared),
+              prepared.settings,
+              now,
+            ),
           );
           return { requestId: created.id };
         },

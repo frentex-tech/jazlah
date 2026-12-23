@@ -29139,7 +29139,7 @@
     },
     "/v1/customer/occasions/estimate": {
       "post": {
-        "description": "Customer app, «ملخص الطلب» before sending: the lines priced (a missing cut or packaging is the product’s first), delivery, the VAT inside, the deposit and balance, and whether sending it would wait for an admin quote. Nothing is stored. The same checks and errors as sending. Refused with FEATURE_DISABLED while the `occasions` flag is off.",
+        "description": "Customer app, «ملخص الطلب» before sending: the lines priced (a missing cut or packaging is the product’s first), delivery, the VAT inside, the deposit and balance, and whether sending it would wait for an admin quote. Nothing is stored. Only `lines` is required, so it can be priced before the day and place are picked; every other field is checked as sending checks it, only when sent. Refused with FEATURE_DISABLED while the `occasions` flag is off.",
         "operationId": "customerEstimateOccasion",
         "parameters": [],
         "requestBody": {
@@ -48698,14 +48698,14 @@
             "type": "string",
             "format": "uuid",
             "example": "5d0c9f2e-6a41-4c1b-9d43-0f6a2b1c8e10",
-            "description": "The occasion type (`GET /v1/public/occasions/types`); VALIDATION_FAILED `exists` for an unknown one."
+            "description": "The occasion type (`GET /v1/public/occasions/types`); optional; VALIDATION_FAILED `exists` for an unknown one."
           },
           "hostName": {
             "type": "string",
             "minLength": 2,
             "maxLength": 80,
             "example": "أبو خالد",
-            "description": "The host’s name («اسم صاحب المناسبة»), 2 to 80 characters; trimmed."
+            "description": "The host’s name («اسم صاحب المناسبة»), 2 to 80 characters; trimmed; optional."
           },
           "guestCount": {
             "type": "integer",
@@ -48718,10 +48718,10 @@
           "eventDate": {
             "type": "string",
             "example": "2027-01-14",
-            "description": "The event’s Riyadh day, `yyyy-MM-dd`, one the availability offers (DAY_NOT_AVAILABLE or DAY_FULL otherwise)."
+            "description": "The event’s Riyadh day, `yyyy-MM-dd`; optional. When sent, checked as on `POST` (DAY_NOT_AVAILABLE or DAY_FULL); when left out, no day is checked."
           },
           "window": {
-            "description": "The arrival window, one of the availability’s `arrivalWindows` (VALIDATION_FAILED `isArrivalWindow` otherwise).",
+            "description": "The arrival window; optional. When sent, one of the availability’s `arrivalWindows` (VALIDATION_FAILED `isArrivalWindow` otherwise).",
             "allOf": [
               {
                 "$ref": "#/components/schemas/TimeWindowDto"
@@ -48730,7 +48730,8 @@
           },
           "fulfilment": {
             "example": "delivery",
-            "description": "`delivery` or `pickup`.",
+            "default": "delivery",
+            "description": "`delivery` (the default) or `pickup`. Delivery is priced at the delivery fee with or without `addressId`, pickup at 0.",
             "allOf": [
               {
                 "$ref": "#/components/schemas/OccasionFulfilment"
@@ -48741,19 +48742,26 @@
             "type": "string",
             "format": "uuid",
             "example": "c3d1e2f3-0a4b-4c5d-9e6f-7a8b9c0d1e2f",
-            "description": "One of the customer’s saved addresses; required for delivery (NOT_FOUND for another’s, ADDRESS_NOT_COVERED outside every zone), ignored for pickup."
+            "description": "One of the customer’s saved addresses; optional. When sent for delivery: NOT_FOUND for another’s, ADDRESS_NOT_COVERED outside every zone; ignored for pickup."
           },
           "locationNote": {
             "type": "string",
             "nullable": true,
             "maxLength": 300,
             "example": "استراحة الياسمين، البوابة الشرقية",
-            "description": "A note on the place («وصف المكان»), up to 300 characters; trimmed; it does not send the request for review."
+            "description": "A note on the place («وصف المكان»), up to 300 characters; trimmed; optional; it does not send the request for review."
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 500,
+            "example": null,
+            "description": "Notes for us («ملاحظات»), up to 500 characters; trimmed; optional. Any notes mean `POST` waits for an admin quote (`needsQuote`, `reviewReason: notes`)."
           },
           "lines": {
             "minItems": 1,
             "maxItems": 10,
-            "description": "The lines, 1 to 10.",
+            "description": "The lines, 1 to 10; the only required field.",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/OccasionLineInputDto"
@@ -48761,11 +48769,6 @@
           }
         },
         "required": [
-          "typeId",
-          "hostName",
-          "eventDate",
-          "window",
-          "fulfilment",
           "lines"
         ]
       },
