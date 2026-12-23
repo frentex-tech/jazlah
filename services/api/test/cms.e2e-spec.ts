@@ -180,7 +180,8 @@ describe('Content (e2e)', () => {
     const unknown = '0b9e6a1d-0000-4000-8000-0000000000ff';
     const wrong = await send({ phoneImageEnId: unknown }).expect(404);
     expect(wrong.body).toMatchObject({
-      error: { code: 'MEDIA_NOT_FOUND', details: { mediaId: unknown } },
+      code: 'MEDIA_NOT_FOUND',
+      details: { mediaId: unknown },
     });
     await send({ phoneImageEnId: 'not-an-id' }).expect(400);
 
