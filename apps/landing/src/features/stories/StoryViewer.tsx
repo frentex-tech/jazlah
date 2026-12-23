@@ -121,8 +121,11 @@ export function StoryViewer({
   }, []);
 
   // Count a view once each time a story is opened; never delay playback and ignore failures on purpose.
+  const countedIdRef = useRef<string | null>(null);
   useEffect(() => {
     const id = story.id;
+    if (countedIdRef.current === id) return;
+    countedIdRef.current = id;
     void request("/v1/public/stories/{id}/views", "post", { id }).catch(() => {
       // View counting is best-effort telemetry and must never interrupt or alter the story viewer.
     });
