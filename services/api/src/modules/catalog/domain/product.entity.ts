@@ -215,8 +215,10 @@ export class Product {
    * A product's order type (KIT-API-1, kitchens contract §5.4, D-7): `cooked` only on
    * JAZLA's products (`byPlatform`), so a vendor sending it is COOKING_PLATFORM_ONLY;
    * then a `cooked` product names its dish and no other type does, VALIDATION_FAILED on
-   * `dishId` otherwise (`isRequiredForCooked`, `isOnlyForCooked`). `adha` is accepted
-   * as it is: its rules belong to the Adha contract.
+   * `dishId` otherwise (`isRequiredForCooked`, `isOnlyForCooked`). An `adha` product
+   * offers at least one cutting option (#131, adha contract §4.1): VALIDATION_FAILED on
+   * `cuttings` (`adhaNeedsCutting`) otherwise; its flag is the caller's
+   * (`assertAdhaEnabled`).
    */
   static assertOrderType(content: ProductContent, byPlatform: boolean): void {
     const cooked = content.orderType === 'cooked';
@@ -231,6 +233,11 @@ export class Product {
             constraints: [cooked ? 'isRequiredForCooked' : 'isOnlyForCooked'],
           },
         ],
+      });
+    }
+    if (content.orderType === 'adha' && content.cuttings.length === 0) {
+      throw new AppError(ErrorCode.VALIDATION_FAILED, {
+        details: [{ field: 'cuttings', constraints: ['adhaNeedsCutting'] }],
       });
     }
   }

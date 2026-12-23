@@ -1,4 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { FEATURE_FLAG_READER } from '@common/features/feature-flag-reader.constants';
+import type { FeatureFlagReader } from '@common/features/feature-flag-reader.interface';
 import { TransactionRunner } from '@infra/database/transaction-runner';
 import {
   CATALOG_MEDIA,
@@ -23,6 +25,7 @@ import {
   DISH_REPOSITORY,
   type DishRepository,
 } from '../domain/ports/dish.repository.port';
+import { assertAdhaEnabled } from './assert-adha-enabled';
 import { assertDishesExist } from './assert-dishes-exist';
 import { assertProductContent } from './assert-product-content';
 import type { ProductView } from './product-view.type';
@@ -37,7 +40,8 @@ import { toProductView } from './to-product-view';
  * transaction: the product, its options and its lowest price. Its order type, left out
  * `ready_meat` (Product.withOrderType), follows Product.assertOrderType (`cooked` only
  * for JAZLA, with a dish that exists) and a `cooked` one is delivered only
- * (Product.assertFulfilment: refused, never forced).
+ * (Product.assertFulfilment: refused, never forced). An `adha` one is FEATURE_DISABLED
+ * while the adha flag is off and needs a cutting option (#131).
  */
 @Injectable()
 export class CreateProductUseCase {
@@ -50,6 +54,7 @@ export class CreateProductUseCase {
     @Inject(TransactionRunner)
     private readonly transactions: Pick<TransactionRunner, 'run'>,
     @Inject(DISH_REPOSITORY) private readonly dishes: DishRepository,
+    @Inject(FEATURE_FLAG_READER) private readonly flags: FeatureFlagReader,
   ) {}
 
   async execute(
@@ -62,6 +67,7 @@ export class CreateProductUseCase {
   ): Promise<ProductView> {
     const content = Product.withOrderType(input.content, null);
     Product.assertNoRepeats(content);
+    await assertAdhaEnabled(content.orderType, this.flags);
     Product.assertOrderType(content, input.scope.kind === 'platform');
     Product.assertFulfilment(content.orderType, input.fulfilment);
     const vendorId = await resolveVendorId(input.scope, this.vendors);

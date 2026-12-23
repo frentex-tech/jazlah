@@ -16,6 +16,7 @@ CartFulfilmentResponseDto _$CartFulfilmentResponseDtoFromJson(
       'addressId',
       'date',
       'window',
+      'slot',
       'pickupPoint',
     ],
   );
@@ -35,6 +36,12 @@ CartFulfilmentResponseDto _$CartFulfilmentResponseDtoFromJson(
       (v) =>
           v == null ? null : TimeWindowDto.fromJson(v as Map<String, dynamic>),
     ),
+    slot: $checkedConvert(
+      'slot',
+      (v) => v == null
+          ? null
+          : CartSlotResponseDto.fromJson(v as Map<String, dynamic>),
+    ),
     pickupPoint: $checkedConvert(
       'pickupPoint',
       (v) => v == null
@@ -52,6 +59,7 @@ Map<String, dynamic> _$CartFulfilmentResponseDtoToJson(
   'addressId': instance.addressId,
   'date': instance.date,
   'window': instance.window?.toJson(),
+  'slot': instance.slot?.toJson(),
   'pickupPoint': instance.pickupPoint?.toJson(),
 };
 

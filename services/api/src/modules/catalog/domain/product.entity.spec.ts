@@ -343,6 +343,20 @@ describe('Product.assertOrderType', () => {
     ).toBeNull();
   });
 
+  it('refuses an Adha product without a cutting option: VALIDATION_FAILED adhaNeedsCutting on cuttings (#131)', () => {
+    expect(
+      errorOf(() =>
+        Product.assertOrderType(
+          { ...CONTENT, orderType: 'adha', cuttings: [] },
+          true,
+        ),
+      ),
+    ).toMatchObject({
+      code: 'VALIDATION_FAILED',
+      details: [{ field: 'cuttings', constraints: ['adhaNeedsCutting'] }],
+    });
+  });
+
   it('refuses cooked from a vendor: COOKING_PLATFORM_ONLY', () => {
     expect(errorOf(() => Product.assertOrderType(cooked, false))).toMatchObject(
       { code: 'COOKING_PLATFORM_ONLY' },

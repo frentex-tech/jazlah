@@ -2,7 +2,7 @@
   "moduleFileExtensions": ["js", "json", "ts"],
   "rootDir": ".",
   "testEnvironment": "node",
-  "testRegex": "(adha-season|campaigns|cancellation|cart|cart-cooking|catalog-kitchens|charity|cms|complaints|finance|kitchens|loyalty|occasions|operations-settings|place-order|ratings|scheduling|staff|stories|wallet|wallet-tender)\\.e2e-spec\\.ts$",
+  "testRegex": "(adha-booking|adha-season|campaigns|cancellation|cart|cart-cooking|catalog-kitchens|charity|cms|complaints|finance|kitchens|loyalty|occasions|operations-settings|place-order|ratings|scheduling|staff|stories|wallet|wallet-tender)\\.e2e-spec\\.ts$",
   "testTimeout": 30000,
   "transform": {
     "^.+\\.(t|j)s$": "ts-jest"

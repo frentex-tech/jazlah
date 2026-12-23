@@ -14,10 +14,12 @@ export const ORDER_REPOSITORY = Symbol('ORDER_REPOSITORY');
 
 /** Where orders are kept (tables `orders`, `order_items`, `order_status_history`, `order_number_counters`). */
 export interface OrderRepository {
+  /** Moves the order to `date` and `window`, and to `adhaSlotId` (null for every order but an Adha one). */
   reschedule(
     id: string,
     date: string,
     window: TimeWindow | null,
+    adhaSlotId: string | null,
   ): Promise<Order>;
   /**
    * The next order sequence of the Riyadh day, from 1: one atomic upsert, so two
@@ -70,6 +72,17 @@ export interface OrderRepository {
     to: string,
     now: Date,
   ): Promise<{ date: string; orders: number; carcasses: number }[]>;
+
+  /**
+   * The carcasses of the vendor's unpaid Adha orders past their `expiresAt` at `now`, by
+   * slot, among `slotIds` (#131): still counted in `adha_slot_bookings` until expired on
+   * read, so the slot's remaining leaves them out. Slots without one are left out.
+   */
+  expiredAdhaCarcasses(
+    vendorId: string,
+    slotIds: readonly string[],
+    now: Date,
+  ): Promise<Map<string, number>>;
 
   /** Updates the status and inserts its one history row at the same timestamp. */
   transition(change: OrderStatusChange): Promise<Order>;

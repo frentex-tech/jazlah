@@ -78,6 +78,11 @@ describe('Catalog kitchens (e2e)', () => {
     });
     savedFeatures = settings?.features ?? {};
     await setFlag(true);
+    // Saving an Adha product needs the `adha` flag (#131); restored in afterAll.
+    await prisma.$executeRaw`
+      UPDATE "operations_settings"
+      SET "features" = jsonb_set("features", '{adha}', 'true'::jsonb)
+      WHERE "singleton"`;
     await app.get(CreatePlatformVendorUseCase, { strict: false }).execute();
     const vendor = await vendors.approvedVendor('catalog-kitchens');
     admin = vendor.admin;

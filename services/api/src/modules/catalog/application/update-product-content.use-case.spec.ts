@@ -469,6 +469,7 @@ describe('UpdateProductContentUseCase', () => {
     seedCatalog(kit);
     const dishId = await seedDish(kit, 'مندي');
     const live = await publishedVendorProduct(kit);
+    kit.flags.on.add('adha');
 
     const edited = await kit.updateContent.execute({
       scope: vendorScope,
@@ -503,6 +504,7 @@ describe('UpdateProductContentUseCase', () => {
     });
     expect(kept.product).toMatchObject({ orderType: 'cooked', dishId });
 
+    kit.flags.on.add('adha');
     const adha = await vendorDraft(kit, { orderType: 'adha' });
     const vendorKept = await kit.updateContent.execute({
       scope: vendorScope,

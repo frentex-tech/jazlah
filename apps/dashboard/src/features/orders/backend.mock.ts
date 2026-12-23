@@ -110,6 +110,7 @@ function build(s: Seed): Stored {
     refundableHalalas: s.status === 'returned' && online ? s.total - (s.wallet ?? 0) : 0,
     refundableCardHalalas: s.status === 'returned' && online ? s.total - (s.wallet ?? 0) : 0,
     internalNote: null,
+    adha: null,
   };
 }
 

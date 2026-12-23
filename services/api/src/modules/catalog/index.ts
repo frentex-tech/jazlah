@@ -5,6 +5,8 @@ export { ListPublicCategoriesUseCase } from './application/list-public-categorie
 export { ListPublicProductsUseCase } from './application/list-public-products.use-case';
 export { ReadCatalogNamesUseCase } from './application/read-catalog-names.use-case';
 export type { CatalogName } from './application/catalog-name.type';
+export { ReadAdhaProductsUseCase } from './application/read-adha-products.use-case';
+export type { AdhaProduct } from './domain/adha-product.type';
 export { AddProductRatingUseCase } from './application/add-product-rating.use-case';
 export { PRICE_LINE_ERRORS } from './domain/price-line-errors.constants';
 export type { LineSelection } from './domain/line-selection.type';
@@ -25,6 +27,8 @@ export { ReadDishesUseCase } from './application/read-dishes.use-case';
 export { DISH_KITCHEN_COUNTS } from './domain/ports/dish-kitchen-counts.port';
 export type { DishKitchenCounts } from './domain/ports/dish-kitchen-counts.port';
 export { COOK_SCHEDULE } from './domain/ports/cook-schedule.port';
+export { ADHA_BOOKING } from './domain/ports/adha-booking.port';
+export type { AdhaBooking } from './domain/ports/adha-booking.port';
 export type { CookSchedule } from './domain/ports/cook-schedule.port';
 export type { CookingDay } from './domain/cooking-day.type';
 export type { PublicProductView } from './application/public-product-view.type';

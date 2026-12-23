@@ -186,6 +186,7 @@ describe('Customer notifications (CI only)', () => {
       fulfilment: 'delivery',
       fulfilmentDate: '2026-12-20',
       window: { start: '10:00', end: '12:00' },
+      adhaSlotId: null,
       savedAddressId: null,
       address: {
         label: 'test',

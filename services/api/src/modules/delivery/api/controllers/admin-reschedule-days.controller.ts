@@ -34,7 +34,7 @@ export class AdminRescheduleDaysController {
     operationId: 'adminListRescheduleDays',
     summary: 'Days an open delivery can move to',
     description:
-      'The days `adminRescheduleDelivery` accepts, by the same rules (the store’s capacity, cut-offs, closed days, the booking horizon), without the order’s current day; an unavailable day says why. Ready or failed delivery only (ORDER_NOT_RESCHEDULABLE otherwise). Needs `orders` or `delivery`.',
+      'The days `adminRescheduleDelivery` accepts, by the same rules (the store’s capacity, cut-offs, closed days, the booking horizon), without the order’s current day; an unavailable day says why. An Eid al-Adha order (#131): the season days, its own day kept (another slot of it is a move), each with its `slots` for the store. Ready or failed delivery only (ORDER_NOT_RESCHEDULABLE otherwise). Needs `orders` or `delivery`.',
   })
   @ApiOkResponse({
     description: 'The days, in date order.',
@@ -43,6 +43,13 @@ export class AdminRescheduleDaysController {
   async list(
     @Param() params: IdParamDto,
   ): Promise<RescheduleDayListResponseDto> {
-    return { items: await this.days.execute(params.id) };
+    const days = await this.days.execute(params.id);
+    return {
+      items: days.map((day) => ({
+        ...day,
+        slots:
+          day.slots === null ? null : day.slots.map((slot) => ({ ...slot })),
+      })),
+    };
   }
 }

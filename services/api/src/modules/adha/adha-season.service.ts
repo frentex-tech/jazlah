@@ -268,10 +268,11 @@ export class AdhaSeasonService {
   }
 
   /**
-   * The season with its days and slots, or null before the first save. `findFirst`, not
-   * `findUnique`, for the reason in OperationsSettingsService.readRow (#338).
+   * The season with its days and slots, or null before the first save (also for the
+   * module's reads of capacity and bookings). `findFirst`, not `findUnique`, for the
+   * reason in OperationsSettingsService.readRow (#338).
    */
-  private readRow(): Promise<AdhaSeasonRow | null> {
+  readRow(): Promise<AdhaSeasonRow | null> {
     return this.query(() =>
       this.db.client.adhaSeason.findFirst({
         where: { singleton: true },
