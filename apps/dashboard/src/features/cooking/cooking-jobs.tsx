@@ -7,6 +7,7 @@ import { PageHeader } from '@/components/shell/page-header';
 import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/ui/notice';
 import { StateCard } from '@/components/ui/state-card';
+import { fmt, utc } from '@/lib/calendar';
 import { addDays, riyadhToday } from '@/lib/date';
 import { cn } from '@/lib/utils';
 
@@ -14,9 +15,9 @@ const KPIS = ['unassigned', 'meatPreparing', 'atKitchen', 'ready'] as const;
 /** Today and the next three days, as the frame's day tabs. */
 const DAYS = 4;
 
-/** «الجمعة 13 نوفمبر» / «Friday 13 November»: a `YYYY-MM-DD` calendar day, no time zone involved. */
-const dayLabel = (date: string, locale: string, weekdayOnly = false) =>
-  new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'ar-SA-u-ca-gregory-nu-latn', { weekday: 'long', day: 'numeric', ...(!weekdayOnly && { month: 'long' }), timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`));
+/** «الجمعة 13 نوفمبر» / «Friday 13 November» (no comma, as the frame): a `YYYY-MM-DD` calendar day, no time zone involved. */
+const dayLabel = (date: string, locale: string, withMonth = true) =>
+  fmt(locale, { weekday: 'long', day: 'numeric', ...(withMonth && { month: 'long' }) }).format(utc(date)).replace('،', '');
 
 /**
  * KIT-DSH-1: «مهام الطبخ» (253:97310; states 253:97631, 253:97704, 253:97780, 253:97857). Scaffold: the day tabs are
@@ -29,7 +30,7 @@ export function CookingJobs() {
   const today = riyadhToday();
   const [day, setDay] = useState(today);
   const days = Array.from({ length: DAYS }, (_, i) => addDays(today, i));
-  const label = (d: string, i: number) => (i === 0 ? t('today', { day: dayLabel(d, locale) }) : i === 1 ? t('tomorrow') : dayLabel(d, locale, true));
+  const label = (d: string, i: number) => (i === 0 ? t('today', { day: dayLabel(d, locale) }) : i === 1 ? t('tomorrow') : dayLabel(d, locale, false));
 
   return (
     <>

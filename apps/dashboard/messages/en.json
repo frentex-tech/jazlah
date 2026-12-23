@@ -3914,7 +3914,7 @@
       "today": "Today · {day}",
       "tomorrow": "Tomorrow",
       "kpi": {
-        "label": "Today's jobs summary",
+        "label": "Selected day's jobs summary",
         "unassigned": "Waiting for a kitchen",
         "meatPreparing": "Meat being prepared",
         "atKitchen": "At the kitchen",

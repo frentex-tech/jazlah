@@ -40,7 +40,7 @@ export function KitchenBoard() {
         {tab === 'current' ? (
           <>
             <Notice tone="info" icon={Hourglass} text={ts('body')} />
-            {/* KIT-DSH-1: wire to the kitchens contract (cards per column: card.*, details sheet: details.*; empty: kitchen.empty) */}
+            {/* KIT-DSH-1: wire to the kitchens contract (cards per column with a count beside each header as in 131:79506: card.*, details sheet: details.*; empty: kitchen.empty) */}
             <div className="grid w-full grid-cols-1 gap-s16 sm:grid-cols-2 xl:grid-cols-4">
               {COLUMNS.map((c) => (
                 <section key={c} aria-label={t(`columns.${c}`)} className="flex min-h-[520px] flex-col gap-s12 rounded-md bg-sand p-s12">
