@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { Locale, PagePath } from "@/site";
 import { common } from "@/content/common";
+import { formatRiyadhDate } from "@/features/shared/display";
 import { PageBanner } from "./PageBanner";
 import { Header } from "./Header";
 import { Footer } from "./Footer";
@@ -25,15 +26,7 @@ export function LegalPage({
 }) {
   const t = common[lang];
   const date = updated
-    ? new Date(`${updated}T12:00:00Z`).toLocaleDateString(
-        lang === "ar" ? "ar-SA-u-ca-gregory-nu-latn" : "en-GB",
-        {
-          day: "numeric",
-          month: "long",
-          year: "numeric",
-          timeZone: "Asia/Riyadh",
-        },
-      )
+    ? formatRiyadhDate(lang, updated.includes("T") ? updated : `${updated}T12:00:00Z`)
     : null;
   return (
     <>

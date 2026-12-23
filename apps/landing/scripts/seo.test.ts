@@ -2,15 +2,19 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   breadcrumbJsonLd,
+  extractFaqItemsFromMarkdown,
+  faqJsonLd,
   formatTitle,
   jsonLd,
   pageMetadata,
   productJsonLd,
   productMetadata,
+  storeJsonLd,
+  storeMetadata,
   truncateDescription,
 } from '../src/seo';
 import { buildRobots, buildSitemapEntries, isIndexingEnabled } from '../src/seo-builders';
-import type { Card, Product } from '../src/catalog';
+import type { Card, Product, Vendor } from '../src/catalog';
 
 const SAMPLE_PRODUCT: Product = {
   id: '11111111-1111-4111-8111-111111111111',
@@ -129,4 +133,79 @@ test('buildRobots & isIndexingEnabled block non-prod and allow prod public pages
   assert.ok(rules.disallow.includes('/en/orders/'));
   assert.ok(rules.disallow.includes('/ar/notifications/'));
   assert.equal(prod.sitemap, 'https://jazla-sa.com/sitemap.xml');
+});
+
+test('productJsonLd includes aggregateRating only when ratingCount > 0 and ratingAvg is set', () => {
+  const noRatingLd = productJsonLd('en', SAMPLE_PRODUCT, 'Home', 'Products');
+  const noRatingNode = noRatingLd['@graph'].find((n) => n['@type'] === 'Product') as Record<string, unknown>;
+  assert.equal(noRatingNode.aggregateRating, undefined);
+
+  const ratedProduct: Product = {
+    ...SAMPLE_PRODUCT,
+    ratingAvg: 4.7,
+    ratingCount: 23,
+  } as unknown as Product;
+  const ratedLd = productJsonLd('en', ratedProduct, 'Home', 'Products');
+  const ratedNode = ratedLd['@graph'].find((n) => n['@type'] === 'Product') as {
+    aggregateRating?: { ratingValue: number; reviewCount: number };
+  };
+  assert.deepEqual(ratedNode.aggregateRating, {
+    '@type': 'AggregateRating',
+    ratingValue: 4.7,
+    reviewCount: 23,
+    bestRating: 5,
+    worstRating: 1,
+  });
+});
+
+test('storeMetadata, storeJsonLd, and sitemap include stores without invented fields', () => {
+  const vendor: Vendor = {
+    id: '22222222-2222-4222-8222-222222222222',
+    name: { ar: 'ملحمة النخبة', en: 'Al-Nokhba Butchery' },
+    description: { ar: 'لحوم بلدية طازجة', en: null },
+    logoUrl: null,
+    coverUrl: null,
+    city: 'مكة المكرمة',
+    ratingAvg: null,
+    ratingCount: 0,
+  };
+
+  const meta = storeMetadata('en', vendor, 'Fallback store description');
+  assert.equal(meta.title, 'Al-Nokhba Butchery | Jazla');
+  assert.equal(meta.alternates?.canonical, `/en/stores/${vendor.id}/`);
+  assert.equal(meta.alternates?.languages?.ar, `/ar/stores/${vendor.id}/`);
+  assert.equal(meta.alternates?.languages?.['x-default'], `/ar/stores/${vendor.id}/`);
+
+  const ld = storeJsonLd('ar', vendor, 'جزلة', 'المتاجر الشريكة');
+  const storeNode = ld['@graph'].find((n) => n['@type'] === 'Store') as Record<string, unknown>;
+  assert.equal(storeNode.name, 'ملحمة النخبة');
+  assert.equal(storeNode.aggregateRating, undefined);
+  assert.equal(storeNode.image, undefined);
+
+  const ratedVendor: Vendor = { ...vendor, ratingAvg: 4.5, ratingCount: 12 };
+  const ratedLd = storeJsonLd('ar', ratedVendor, 'جزلة', 'المتاجر الشريكة');
+  const ratedNode = ratedLd['@graph'].find((n) => n['@type'] === 'Store') as {
+    aggregateRating?: { ratingValue: number; reviewCount: number };
+  };
+  assert.equal(ratedNode.aggregateRating?.ratingValue, 4.5);
+  assert.equal(ratedNode.aggregateRating?.reviewCount, 12);
+
+  const sitemapEntries = buildSitemapEntries([], [vendor]);
+  const urls = sitemapEntries.map((e) => e.url);
+  assert.ok(urls.includes('https://jazla-sa.com/ar/stores/'));
+  assert.ok(urls.includes('https://jazla-sa.com/en/stores/'));
+  assert.ok(urls.includes(`https://jazla-sa.com/ar/stores/${vendor.id}/`));
+  assert.ok(urls.includes(`https://jazla-sa.com/en/stores/${vendor.id}/`));
+});
+
+test('faqJsonLd and extractFaqItemsFromMarkdown match visible Q&A items', () => {
+  const md = '## كيف أطلب؟\n\nاختر المنتج وأضفه للسلة.\n\n### هل يوجد توصيل؟\n\nنعم، توصيل مبرّد.';
+  const items = extractFaqItemsFromMarkdown(md);
+  assert.equal(items.length, 2);
+  assert.equal(items[0].q, 'كيف أطلب؟');
+  assert.equal(items[0].a, 'اختر المنتج وأضفه للسلة.');
+
+  const ld = faqJsonLd(items);
+  assert.equal(ld['@type'], 'FAQPage');
+  assert.equal(ld.mainEntity.length, 2);
 });

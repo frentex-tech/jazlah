@@ -10,6 +10,7 @@ import {
   RadioCard,
   RadioGroup,
   RequiredMark,
+  StarRating,
   StickyActionBar,
   Switch,
   Textarea,
@@ -37,6 +38,8 @@ import {
 import { CartError } from '@/features/cart/guestCart';
 import { useCart } from '@/features/cart/useCart';
 import { ProhibitIcon, StorefrontIcon, TruckIcon, WarningCircleIcon } from '@jazlah/icons';
+import { ReviewsSection } from '@/features/reviews/ReviewsSection';
+import { storesCopy } from '@/content/stores';
 import { ProductImage } from './ProductImage';
 import { BUTTON, BUTTON_QUIET, StatePanel } from './StatePanel';
 
@@ -248,10 +251,32 @@ export function ProductView({
                   <span className="inline-flex items-center gap-s6">
                     <StorefrontIcon aria-hidden />
                     <span>
-                      {t.soldBy} <strong className="font-medium text-ink">{vendor}</strong>
+                      {t.soldBy}{' '}
+                      <Link
+                        href={url(lang, `stores/${product.vendor.id}/`)}
+                        className="font-medium text-ink hover:text-primary hover:underline"
+                      >
+                        <bdi>{vendor}</bdi>
+                      </Link>
                     </span>
                   </span>
                 )}
+                {Boolean(product.ratingCount && product.ratingCount > 0 && product.ratingAvg != null) &&
+                  product.ratingAvg != null &&
+                  product.ratingCount != null && (
+                    <span className="inline-flex items-center gap-s6 text-web-sm">
+                      <StarRating
+                        value={product.ratingAvg}
+                        size="sm"
+                        label={storesCopy[lang].ratingLabel(
+                          product.ratingAvg.toFixed(1),
+                          formatNumber(product.ratingCount),
+                        )}
+                      />
+                      <span className="font-semibold text-ink">{product.ratingAvg.toFixed(1)}</span>
+                      <span>({formatNumber(product.ratingCount)})</span>
+                    </span>
+                  )}
                 {!available && <Badge>{t.unavailable}</Badge>}
               </div>
               {description && <p className="mt-s16 max-w-s62ch whitespace-pre-line text-web-lg text-ink-2">{description}</p>}
@@ -506,6 +531,10 @@ export function ProductView({
             </Card>
 
           </div>
+        </div>
+
+        <div className="mt-s48">
+          <ReviewsSection lang={lang} target="product" targetId={product.id} />
         </div>
       </div>
 
