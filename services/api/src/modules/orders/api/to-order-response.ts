@@ -102,6 +102,8 @@ export function toOrderResponse(
     // Null unless the caller passes it: OrderDetailResponder does for every order detail
     // and action answer; placing an order and retrying its payment have none yet.
     courier,
+    // shortcut: no cooking jobs yet; #127's logic fills it from the order's job.
+    cookingJob: null,
   };
 }
 

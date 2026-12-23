@@ -73,4 +73,5 @@ What exists, by area. Before writing anything, read this index, then open the ar
 - **notifications** — `.claude/registry/notifications.md` — durable customer notifications, devices and inbox.
 - **cms** — `.claude/registry/cms.md` — `CmsModule`: home banners, pop-ups and static pages.
 - **kitchens** — `.claude/registry/kitchens.md` — `KitchensModule`: contracted kitchens and their panel users.
+- **cooking** — `.claude/registry/cooking.md` — `CookingModule`: cooking jobs, their kitchen and day load, the kitchen board.
 - **adha** — `.claude/registry/adha.md` — `AdhaModule`: the Eid al-Adha season, its days and slots.

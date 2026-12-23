@@ -27,6 +27,10 @@ DashboardAttentionResponseDto _$DashboardAttentionResponseDtoFromJson(
       'payoutsAwaitingApproval',
       (v) => (v as num?)?.toInt(),
     ),
+    cookingJobsWithoutKitchen: $checkedConvert(
+      'cookingJobsWithoutKitchen',
+      (v) => (v as num?)?.toInt(),
+    ),
   );
   return val;
 });
@@ -37,4 +41,5 @@ Map<String, dynamic> _$DashboardAttentionResponseDtoToJson(
   'openComplaints': instance.openComplaints,
   'lateShipments': instance.lateShipments,
   'payoutsAwaitingApproval': instance.payoutsAwaitingApproval,
+  'cookingJobsWithoutKitchen': ?instance.cookingJobsWithoutKitchen,
 };

@@ -380,6 +380,24 @@ enum ErrorCode {
       @JsonValue(r'ADHA_SEASON_ENDED')
       ADHA_SEASON_ENDED(r'ADHA_SEASON_ENDED'),
           /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'COOKING_JOB_TRANSITION_NOT_ALLOWED')
+      COOKING_JOB_TRANSITION_NOT_ALLOWED(r'COOKING_JOB_TRANSITION_NOT_ALLOWED'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'KITCHEN_FULL')
+      KITCHEN_FULL(r'KITCHEN_FULL'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'KITCHEN_PAUSED')
+      KITCHEN_PAUSED(r'KITCHEN_PAUSED'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'KITCHEN_ZONE_NOT_SERVED')
+      KITCHEN_ZONE_NOT_SERVED(r'KITCHEN_ZONE_NOT_SERVED'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'KITCHEN_DISH_NOT_COOKED')
+      KITCHEN_DISH_NOT_COOKED(r'KITCHEN_DISH_NOT_COOKED'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'ORDER_READY_BY_KITCHEN')
+      ORDER_READY_BY_KITCHEN(r'ORDER_READY_BY_KITCHEN'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
       @JsonValue(r'unknown_default_open_api')
       unknownDefaultOpenApi(r'unknown_default_open_api');
 

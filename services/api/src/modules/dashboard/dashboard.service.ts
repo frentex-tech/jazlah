@@ -97,6 +97,8 @@ export class DashboardService {
         openComplaints,
         lateShipments: overview.lateOrders,
         payoutsAwaitingApproval,
+        // shortcut: no cooking jobs yet; #127's logic counts them.
+        cookingJobsWithoutKitchen: 0,
       },
     };
   }

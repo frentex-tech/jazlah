@@ -207,6 +207,12 @@ OrderResponseDto _$OrderResponseDtoFromJson(
           ? null
           : OrderCourierResponseDto.fromJson(v as Map<String, dynamic>),
     ),
+    cookingJob: $checkedConvert(
+      'cookingJob',
+      (v) => v == null
+          ? null
+          : OrderCookingJobResponseDto.fromJson(v as Map<String, dynamic>),
+    ),
   );
   return val;
 });
@@ -252,6 +258,7 @@ Map<String, dynamic> _$OrderResponseDtoToJson(OrderResponseDto instance) =>
       'canCancel': instance.canCancel,
       'canComplain': instance.canComplain,
       'courier': instance.courier?.toJson(),
+      'cookingJob': ?instance.cookingJob?.toJson(),
     };
 
 const _$OrderStatusEnumMap = {

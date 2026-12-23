@@ -1,4 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { OrderCookingJobResponseDto } from '@modules/cooking';
 import { FreshnessResponseDto } from '@modules/freshness';
 import { TimeWindowDto } from '@common/dto/time-window.dto';
 import { PAYMENT_METHOD_NAMES } from '@modules/payments';
@@ -293,4 +294,12 @@ export class OrderResponseDto {
       'The manual courier recorded on a delivery order’s shipment (by the admin or the store); null until one is recorded, and for pickup.',
   })
   courier!: OrderCourierResponseDto | null;
+
+  @ApiPropertyOptional({
+    type: OrderCookingJobResponseDto,
+    nullable: true,
+    description:
+      'The cooking job of a cooking order (KIT-API-2): the customer’s steps, and the whole job in `job` for admins and the store; null without a job or while `features.kitchens` is off. Always sent by the API; optional in the schema only so clients built before it still compile.',
+  })
+  cookingJob!: OrderCookingJobResponseDto | null;
 }

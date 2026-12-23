@@ -121,6 +121,7 @@ describe('DashboardService.adminOverview', () => {
       openComplaints: 2,
       lateShipments: 3,
       payoutsAwaitingApproval: 1,
+      cookingJobsWithoutKitchen: 0,
     });
   });
 });

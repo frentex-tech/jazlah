@@ -14,6 +14,8 @@ import 'package:jazla_api/src/model/admin_charity_contribution_page_response_dto
 import 'package:jazla_api/src/model/admin_charity_contribution_response_dto.dart';
 import 'package:jazla_api/src/model/admin_complaint_page_response_dto.dart';
 import 'package:jazla_api/src/model/admin_complaint_response_dto.dart';
+import 'package:jazla_api/src/model/admin_cooking_job_page_response_dto.dart';
+import 'package:jazla_api/src/model/admin_cooking_job_response_dto.dart';
 import 'package:jazla_api/src/model/admin_customer_page_response_dto.dart';
 import 'package:jazla_api/src/model/admin_customer_response_dto.dart';
 import 'package:jazla_api/src/model/admin_customer_summary_response_dto.dart';
@@ -34,6 +36,7 @@ import 'package:jazla_api/src/model/admin_vendor_page_response_dto.dart';
 import 'package:jazla_api/src/model/admin_vendor_response_dto.dart';
 import 'package:jazla_api/src/model/apply_coupon_dto.dart';
 import 'package:jazla_api/src/model/assign_complaint_dto.dart';
+import 'package:jazla_api/src/model/assign_cooking_job_dto.dart';
 import 'package:jazla_api/src/model/assign_shipment_dto.dart';
 import 'package:jazla_api/src/model/audit_actor_response_dto.dart';
 import 'package:jazla_api/src/model/audit_change_response_dto.dart';
@@ -93,6 +96,17 @@ import 'package:jazla_api/src/model/complaint_page_response_dto.dart';
 import 'package:jazla_api/src/model/complaint_response_dto.dart';
 import 'package:jazla_api/src/model/cook_availability_response_dto.dart';
 import 'package:jazla_api/src/model/cook_option_dto.dart';
+import 'package:jazla_api/src/model/cooking_courier_response_dto.dart';
+import 'package:jazla_api/src/model/cooking_job_candidate_list_response_dto.dart';
+import 'package:jazla_api/src/model/cooking_job_candidate_response_dto.dart';
+import 'package:jazla_api/src/model/cooking_job_day_count_response_dto.dart';
+import 'package:jazla_api/src/model/cooking_job_item_response_dto.dart';
+import 'package:jazla_api/src/model/cooking_job_kpis_response_dto.dart';
+import 'package:jazla_api/src/model/cooking_job_timestamps_response_dto.dart';
+import 'package:jazla_api/src/model/cooking_jobs_no_kitchen_response_dto.dart';
+import 'package:jazla_api/src/model/cooking_jobs_summary_response_dto.dart';
+import 'package:jazla_api/src/model/cooking_named_ref_response_dto.dart';
+import 'package:jazla_api/src/model/cooking_stage_entry_response_dto.dart';
 import 'package:jazla_api/src/model/coupon_page_response_dto.dart';
 import 'package:jazla_api/src/model/coupon_response_dto.dart';
 import 'package:jazla_api/src/model/coupon_usage_response_dto.dart';
@@ -163,6 +177,10 @@ import 'package:jazla_api/src/model/geo_point_dto.dart';
 import 'package:jazla_api/src/model/hide_rating_dto.dart';
 import 'package:jazla_api/src/model/incompatible_pair_response_dto.dart';
 import 'package:jazla_api/src/model/kitchen_dish_response_dto.dart';
+import 'package:jazla_api/src/model/kitchen_job_counts_response_dto.dart';
+import 'package:jazla_api/src/model/kitchen_job_list_response_dto.dart';
+import 'package:jazla_api/src/model/kitchen_job_page_response_dto.dart';
+import 'package:jazla_api/src/model/kitchen_job_response_dto.dart';
 import 'package:jazla_api/src/model/kitchen_location_dto.dart';
 import 'package:jazla_api/src/model/kitchen_me_response_dto.dart';
 import 'package:jazla_api/src/model/kitchen_name_dto.dart';
@@ -185,6 +203,7 @@ import 'package:jazla_api/src/model/loyalty_settings_response_dto.dart';
 import 'package:jazla_api/src/model/loyalty_summary_response_dto.dart';
 import 'package:jazla_api/src/model/loyalty_tier_response_dto.dart';
 import 'package:jazla_api/src/model/loyalty_tiers_response_dto.dart';
+import 'package:jazla_api/src/model/mark_meat_sent_dto.dart';
 import 'package:jazla_api/src/model/mark_payout_paid_dto.dart';
 import 'package:jazla_api/src/model/marketing_consent_response_dto.dart';
 import 'package:jazla_api/src/model/media_file_response_dto.dart';
@@ -226,6 +245,7 @@ import 'package:jazla_api/src/model/optional_localized_text_response_dto.dart';
 import 'package:jazla_api/src/model/order_address_response_dto.dart';
 import 'package:jazla_api/src/model/order_board_column_response_dto.dart';
 import 'package:jazla_api/src/model/order_board_response_dto.dart';
+import 'package:jazla_api/src/model/order_cooking_job_response_dto.dart';
 import 'package:jazla_api/src/model/order_courier_response_dto.dart';
 import 'package:jazla_api/src/model/order_customer_response_dto.dart';
 import 'package:jazla_api/src/model/order_export_response_dto.dart';
@@ -474,6 +494,10 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return AdminComplaintPageResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AdminComplaintResponseDto':
           return AdminComplaintResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'AdminCookingJobPageResponseDto':
+          return AdminCookingJobPageResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'AdminCookingJobResponseDto':
+          return AdminCookingJobResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AdminCustomerPageResponseDto':
           return AdminCustomerPageResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AdminCustomerResponseDto':
@@ -514,6 +538,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return ApplyCouponDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AssignComplaintDto':
           return AssignComplaintDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'AssignCookingJobDto':
+          return AssignCookingJobDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AssignShipmentDto':
           return AssignShipmentDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AuditActorResponseDto':
@@ -644,6 +670,37 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return CookAvailabilityResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CookOptionDto':
           return CookOptionDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'CookingAssignedBy':
+          
+          
+        case 'CookingCourierResponseDto':
+          return CookingCourierResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'CookingJobCandidateListResponseDto':
+          return CookingJobCandidateListResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'CookingJobCandidateResponseDto':
+          return CookingJobCandidateResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'CookingJobDayCountResponseDto':
+          return CookingJobDayCountResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'CookingJobItemResponseDto':
+          return CookingJobItemResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'CookingJobKpisResponseDto':
+          return CookingJobKpisResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'CookingJobStatus':
+          
+          
+        case 'CookingJobTimestampsResponseDto':
+          return CookingJobTimestampsResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'CookingJobsNoKitchenResponseDto':
+          return CookingJobsNoKitchenResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'CookingJobsSummaryResponseDto':
+          return CookingJobsSummaryResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'CookingNamedRefResponseDto':
+          return CookingNamedRefResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'CookingStage':
+          
+          
+        case 'CookingStageEntryResponseDto':
+          return CookingStageEntryResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CouponPageResponseDto':
           return CouponPageResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CouponResponseDto':
@@ -788,8 +845,19 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return HideRatingDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'IncompatiblePairResponseDto':
           return IncompatiblePairResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'KitchenBoardColumn':
+          
+          
         case 'KitchenDishResponseDto':
           return KitchenDishResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'KitchenJobCountsResponseDto':
+          return KitchenJobCountsResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'KitchenJobListResponseDto':
+          return KitchenJobListResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'KitchenJobPageResponseDto':
+          return KitchenJobPageResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'KitchenJobResponseDto':
+          return KitchenJobResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'KitchenLocationDto':
           return KitchenLocationDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'KitchenMeResponseDto':
@@ -840,6 +908,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return LoyaltyTierResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'LoyaltyTiersResponseDto':
           return LoyaltyTiersResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'MarkMeatSentDto':
+          return MarkMeatSentDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'MarkPayoutPaidDto':
           return MarkPayoutPaidDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'MarketingConsentResponseDto':
@@ -973,6 +1043,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return OrderBoardColumnResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'OrderBoardResponseDto':
           return OrderBoardResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'OrderCookingJobResponseDto':
+          return OrderCookingJobResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'OrderCourierResponseDto':
           return OrderCourierResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'OrderCustomerResponseDto':

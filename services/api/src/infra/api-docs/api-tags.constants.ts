@@ -106,6 +106,11 @@ export const API_TAGS = {
     description:
       'The signed-in kitchen user and signing out everywhere. Kitchen dashboard.',
   },
+  kitchenJobs: {
+    name: 'Kitchen jobs',
+    description:
+      'The kitchen board (KIT-API-2): the kitchen’s cooking jobs, the finished ones, and its steps (meat received, cooking, ready, request a courier). Behind the kitchens feature. Kitchen dashboard.',
+  },
   adminAccount: {
     name: 'Admin account',
     description:
@@ -155,6 +160,11 @@ export const API_TAGS = {
     name: 'Admin kitchens',
     description:
       'The contracted kitchens (zones served, dishes cooked, daily capacity, pause) and the users of their panel. Behind the kitchens feature. Admin dashboard.',
+  },
+  adminCookingJobs: {
+    name: 'Admin cooking jobs',
+    description:
+      'The cooking jobs of cooking orders (KIT-API-2): the day’s jobs and KPIs, the kitchens that can take one, assigning a kitchen and sending the meat. Behind the kitchens feature. Admin dashboard, kitchens area.',
   },
   publicSettings: {
     name: 'Public settings',
