@@ -53,8 +53,8 @@ function ShareProgress({
           key={index}
           className={
             index < filledCells
-              ? "h-s4 flex-1 rounded-full bg-primary"
-              : "h-s4 flex-1 rounded-full bg-border"
+              ? "h-s4 flex-1 bg-primary"
+              : "h-s4 flex-1 bg-border"
           }
         />
       ))}
@@ -75,7 +75,7 @@ function OpenSacrificeCard({
 
   return (
     <Card>
-      <article className="grid gap-s16">
+      <article className="grid grid-cols-1 gap-s16">
         <div className="flex flex-wrap items-start justify-between gap-s12">
           <div className="min-w-0">
             <h3 className="display text-web-xl text-ink break-words">
@@ -85,7 +85,7 @@ function OpenSacrificeCard({
               {t.hub.sharesLeftOf(sacrifice.remainingShares, sacrifice.totalShares)}
             </p>
           </div>
-          <div className="text-end">
+          <div className="sm:text-end">
             <p className="text-web-xs text-ink-2">{t.hub.pricePerShare}</p>
             <p className="text-web-lg font-bold text-ink">
               <PriceTag lang={lang} halalas={sacrifice.priceHalalasPerShare} />
@@ -100,7 +100,9 @@ function OpenSacrificeCard({
             href={url(lang, `charity/${sacrifice.id}/`)}
             className={BUTTON}
           >
-            {t.hub.contributeAction}
+            {sacrifice.remainingShares > 0
+              ? t.hub.contributeAction
+              : t.contributions.viewSacrifice}
           </Link>
         </div>
       </article>
@@ -120,7 +122,7 @@ function ExecutedSacrificeCard({
 
   return (
     <Card>
-      <article className="grid gap-s16">
+      <article className="grid grid-cols-1 gap-s16">
         <div className="flex flex-wrap items-baseline justify-between gap-s8">
           <h3 className="display text-web-xl text-ink break-words">{title}</h3>
           <Link
@@ -153,8 +155,8 @@ function CharityHubContent({ lang }: { lang: Locale }) {
   const showStats = hasMonthlyStats(statsQuery.data);
 
   return (
-    <div className="grid gap-s32">
-      <section className="grid gap-s16" aria-labelledby="charity-hub-title">
+    <div className="grid grid-cols-1 gap-s32">
+      <section className="grid grid-cols-1 gap-s16" aria-labelledby="charity-hub-title">
         <div className="flex flex-wrap items-start justify-between gap-s16">
           <div className="max-w-s70ch">
             <h1
@@ -174,12 +176,12 @@ function CharityHubContent({ lang }: { lang: Locale }) {
         </div>
 
         <Card>
-          <div className="grid gap-s16">
+          <div className="grid grid-cols-1 gap-s16">
             <div>
               <h2 className="display text-web-2xl text-ink">{t.how.title}</h2>
               <p className="mt-s8 text-web-sm text-ink-2">{t.how.intro}</p>
             </div>
-            <ol className="grid gap-s16 md:grid-cols-2">
+            <ol className="grid grid-cols-1 gap-s16 md:grid-cols-2">
               {t.how.steps.map((step, index) => (
                 <li key={step.title} className="flex items-start gap-s12">
                   <span
@@ -202,14 +204,14 @@ function CharityHubContent({ lang }: { lang: Locale }) {
       </section>
 
       {showStats && statsQuery.data && (
-        <section aria-labelledby="charity-stats-title" className="grid gap-s12">
+        <section aria-labelledby="charity-stats-title" className="grid grid-cols-1 gap-s12">
           <h2
             id="charity-stats-title"
             className="display text-web-2xl text-ink"
           >
             {t.stats.title}
           </h2>
-          <div className="grid gap-s12 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-s12 sm:grid-cols-3">
             <StatCard
               icon={<HandHeartIcon size={24} />}
               label={t.stats.shares}
@@ -229,13 +231,13 @@ function CharityHubContent({ lang }: { lang: Locale }) {
         </section>
       )}
 
-      <section aria-labelledby="charity-open-title" className="grid gap-s16">
+      <section aria-labelledby="charity-open-title" className="grid grid-cols-1 gap-s16">
         <h2 id="charity-open-title" className="display text-web-2xl text-ink">
           {t.hub.openTitle}
         </h2>
 
         {openQuery.isPending ? (
-          <div className="grid gap-s16 md:grid-cols-2" aria-busy="true">
+          <div className="grid grid-cols-1 gap-s16 md:grid-cols-2" aria-busy="true">
             <Skeleton />
             <Skeleton />
           </div>
@@ -266,7 +268,7 @@ function CharityHubContent({ lang }: { lang: Locale }) {
             />
           </Card>
         ) : (
-          <div className="grid gap-s16 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-s16 md:grid-cols-2">
             {openQuery.items.map((sacrifice) => (
               <OpenSacrificeCard
                 key={sacrifice.id}
@@ -292,7 +294,7 @@ function CharityHubContent({ lang }: { lang: Locale }) {
         />
       </section>
 
-      <section aria-labelledby="charity-executed-title" className="grid gap-s16">
+      <section aria-labelledby="charity-executed-title" className="grid grid-cols-1 gap-s16">
         <h2
           id="charity-executed-title"
           className="display text-web-2xl text-ink"
@@ -301,7 +303,7 @@ function CharityHubContent({ lang }: { lang: Locale }) {
         </h2>
 
         {executedQuery.isPending ? (
-          <div className="grid gap-s16" aria-busy="true">
+          <div className="grid grid-cols-1 gap-s16" aria-busy="true">
             <Skeleton />
             <Skeleton />
           </div>
@@ -332,7 +334,7 @@ function CharityHubContent({ lang }: { lang: Locale }) {
             />
           </Card>
         ) : (
-          <div className="grid gap-s16">
+          <div className="grid grid-cols-1 gap-s16">
             {executedQuery.items.map((sacrifice) => (
               <ExecutedSacrificeCard
                 key={sacrifice.id}

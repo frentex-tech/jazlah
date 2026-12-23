@@ -1,10 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { charityCopy } from "../src/content/charity";
 import { BffError } from "../src/client";
 import {
   buildContributionBody,
   charityErrorMessage,
-  formatSlaughterDate,
   hasMonthlyStats,
   isSafeHttpsUrl,
   isValidOnBehalfName,
@@ -118,11 +118,6 @@ test("isSafeHttpsUrl allows only https URLs", () => {
   assert.equal(isSafeHttpsUrl(null), false);
 });
 
-test("formatSlaughterDate formats yyyy-MM-dd in both languages", () => {
-  assert.match(formatSlaughterDate("en", "2026-12-20"), /2026/);
-  assert.match(formatSlaughterDate("ar", "2026-12-20"), /2026/);
-});
-
 test("charityErrorMessage maps charity-specific and rate-limit errors", () => {
   const sharesErr = new BffError("CHARITY_SHARES_UNAVAILABLE", 409, null, [], {
     remainingShares: 2,
@@ -137,7 +132,7 @@ test("charityErrorMessage maps charity-specific and rate-limit errors", () => {
     [],
     { remainingShares: 0 },
   );
-  assert.match(charityErrorMessage("en", zeroSharesErr), /just taken/);
+  assert.match(charityErrorMessage("en", zeroSharesErr), /No shares are available/);
 
   const rateErr = new BffError("RATE_LIMITED", 429, "45");
   assert.match(charityErrorMessage("en", rateErr), /45/);
@@ -173,4 +168,12 @@ test("notificationTargetHref routes order and charity (when enabled) and returns
     ),
     null,
   );
+});
+
+test("share counts follow Arabic number agreement", () => {
+  const { sharesHint } = charityCopy.ar.detail;
+  assert.match(sharesHint(1), /سهم واحد/);
+  assert.match(sharesHint(2), /سهمان/);
+  assert.match(sharesHint(5), /5 أسهم/);
+  assert.match(sharesHint(12), /12 سهمًا/);
 });

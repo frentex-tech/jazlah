@@ -106,7 +106,7 @@ function ContributionStatus({ lang, id }: { lang: Locale; id: string }) {
   if (!isUuid(id) || isNotFound(error)) {
     return (
       <Card>
-        <div className="grid gap-s16">
+        <div className="grid grid-cols-1 gap-s16">
           <h2 className="display text-web-xl text-ink">
             {t.result.notFoundTitle}
           </h2>
@@ -130,7 +130,7 @@ function ContributionStatus({ lang, id }: { lang: Locale; id: string }) {
   if (error) {
     return (
       <Card>
-        <div className="grid gap-s16">
+        <div className="grid grid-cols-1 gap-s16">
           <p role="alert">{charityErrorMessage(lang, error)}</p>
           <div>
             <Button className={BUTTON_QUIET} onClick={() => void refetch()}>
@@ -144,7 +144,7 @@ function ContributionStatus({ lang, id }: { lang: Locale; id: string }) {
 
   if (!contribution) {
     return (
-      <div className="grid gap-s16" aria-busy="true">
+      <div className="grid grid-cols-1 gap-s16" aria-busy="true">
         <Skeleton />
         <Skeleton />
       </div>
@@ -155,7 +155,7 @@ function ContributionStatus({ lang, id }: { lang: Locale; id: string }) {
     const batch = charityBatchTitle(lang, contribution.sacrifice);
     return (
       <Card>
-        <div className="grid gap-s20">
+        <div className="grid grid-cols-1 gap-s20">
           <div className="flex items-start gap-s12">
             <CheckCircleIcon
               aria-hidden
@@ -172,7 +172,7 @@ function ContributionStatus({ lang, id }: { lang: Locale; id: string }) {
             </div>
           </div>
 
-          <dl className="grid gap-s12 border-y border-border py-s16 text-web-sm">
+          <dl className="grid grid-cols-1 gap-s12 border-y border-border py-s16 text-web-sm">
             <div className="flex flex-wrap justify-between gap-s8">
               <dt className="text-ink-2">{t.result.summaryBatch}</dt>
               <dd className="font-semibold text-ink">{batch}</dd>
@@ -224,7 +224,7 @@ function ContributionStatus({ lang, id }: { lang: Locale; id: string }) {
   if (failed) {
     return (
       <Card>
-        <div className="grid gap-s16">
+        <div className="grid grid-cols-1 gap-s16">
           <div className="flex items-start gap-s12">
             <XCircleIcon
               aria-hidden
@@ -258,7 +258,7 @@ function ContributionStatus({ lang, id }: { lang: Locale; id: string }) {
 
   return (
     <Card>
-      <div className="grid gap-s16">
+      <div className="grid grid-cols-1 gap-s16">
         <div role="status" className="flex items-start gap-s12">
           <ClockIcon
             aria-hidden

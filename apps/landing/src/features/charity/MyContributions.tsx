@@ -49,7 +49,7 @@ function ContributionCard({
 
   return (
     <Card>
-      <article className="grid gap-s16">
+      <article className="grid grid-cols-1 gap-s16">
         <div className="flex flex-wrap items-start justify-between gap-s12">
           <div className="min-w-0">
             <h2 className="display text-web-xl text-ink break-words">
@@ -59,7 +59,7 @@ function ContributionCard({
               {t.contributionStatuses[contribution.status]}
             </p>
           </div>
-          <div className="text-end">
+          <div className="sm:text-end">
             <p className="text-web-lg font-bold text-ink">
               <PriceTag lang={lang} halalas={contribution.amountHalalas} />
             </p>
@@ -69,7 +69,7 @@ function ContributionCard({
           </div>
         </div>
 
-        <div className="grid gap-s4 text-web-sm text-ink-2">
+        <div className="grid grid-cols-1 gap-s4 text-web-sm text-ink-2">
           <p>
             {t.intentions[contribution.intention]}
             {contribution.onBehalfOf
@@ -119,7 +119,7 @@ function ContributionsList({ lang }: { lang: Locale }) {
 
   if (query.isPending) {
     return (
-      <div className="grid gap-s16" aria-busy="true">
+      <div className="grid grid-cols-1 gap-s16" aria-busy="true">
         <Skeleton />
         <Skeleton />
         <Skeleton />
@@ -127,7 +127,7 @@ function ContributionsList({ lang }: { lang: Locale }) {
     );
   }
 
-  if (query.isError && query.items.length === 0) {
+  if (query.isError && !query.data) {
     return (
       <Card>
         <ErrorState
@@ -167,7 +167,7 @@ function ContributionsList({ lang }: { lang: Locale }) {
   }
 
   return (
-    <div className="grid gap-s16">
+    <div className="grid grid-cols-1 gap-s16">
       {query.items.map((item) => (
         <ContributionCard key={item.id} lang={lang} contribution={item} />
       ))}

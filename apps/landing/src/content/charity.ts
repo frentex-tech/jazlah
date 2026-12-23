@@ -18,28 +18,15 @@ function enShares(count: number): string {
   return count === 1 ? "1 share" : `${formatNumber(count)} shares`;
 }
 
-function arFamilies(count: number): string {
-  if (count === 1) return "استفادت أسرة واحدة";
-  if (count === 2) return "استفادت أسرتان";
-  if (count >= 3 && count <= 10) return `استفادت ${formatNumber(count)} أسر`;
-  return `استفادت ${formatNumber(count)} أسرة`;
-}
-
-function enFamilies(count: number): string {
-  return count === 1
-    ? "1 family served"
-    : `${formatNumber(count)} families served`;
-}
-
 export const charityCopy = {
   ar: {
     meta: {
-      hubTitle: "سهم الخير — جزلة",
+      hubTitle: "سهم الخير | جزلة",
       hubDescription:
         "ساهم بسهم في ذبيحة صدقة عن نفسك أو عمّن تحب، وتتولى جزلة الذبح والتوزيع وتوثيق التنفيذ.",
-      detailTitle: "تفاصيل سهم الخير — جزلة",
-      resultTitle: "نتيجة المساهمة — سهم الخير — جزلة",
-      contributionsTitle: "مساهماتي في سهم الخير — جزلة",
+      detailTitle: "تفاصيل سهم الخير | جزلة",
+      resultTitle: "نتيجة المساهمة | سهم الخير | جزلة",
+      contributionsTitle: "مساهماتي في سهم الخير | جزلة",
     },
     title: "سهم الخير",
     subtitle: "ساهم بسهم في ذبيحة صدقة، وتتولى جزلة الذبح والتوزيع وتوثيق التنفيذ.",
@@ -100,7 +87,7 @@ export const charityCopy = {
       executedTitle: "دفعات تم تنفيذها وتوثيقها",
       pricePerShare: "سعر السهم",
       sharesLeftOf: (remaining: number, total: number) =>
-        `المتبقي ${formatNumber(remaining)} من ${formatNumber(total)}`,
+        `المتبقي ${formatNumber(remaining)} من أصل ${arShares(total)}`,
       sharesCount: arShares,
       contributeAction: "المساهمة في هذه الدفعة",
       viewProofAction: "عرض التفاصيل والتوثيق",
@@ -114,19 +101,22 @@ export const charityCopy = {
       loadingMore: "جاري التحميل...",
     },
     detail: {
-      sharesLabel: "الأسهم المتبقية",
       pricePerShareLabel: "سعر السهم الواحد",
-      statusLabel: "الحالة",
       fullNoticeTitle: "اكتملت أسهم هذه الدفعة",
       fullNoticeBody:
-        "تم حجز جميع أسهم هذه الدفعة، وبانتظار إتمام الذبح ورفع التوثيق.",
+        "بانتظار إتمام الذبح والتوزيع، وسيظهر التوثيق هنا بعد التنفيذ.",
+      heldNoticeTitle: "لا توجد أسهم متاحة الآن",
+      heldNoticeBody:
+        "الأسهم المتبقية محجوزة مؤقتًا لمساهمات قيد الدفع. إن لم يكتمل الدفع خلال 15 دقيقة تُتاح من جديد.",
       executedTitle: "تفاصيل التنفيذ والتوثيق",
       formTitle: "تفاصيل المساهمة",
       sharesFieldLabel: "عدد الأسهم",
       sharesFewer: "إنقاص سهم واحد",
       sharesMore: "زيادة سهم واحد",
       sharesHint: (max: number) =>
-        `يمكنك اختيار من 1 إلى ${formatNumber(max)} ${max === 1 ? "سهم" : "أسهم"} في هذه المساهمة.`,
+        max === 1
+          ? "المتاح في هذه المساهمة سهم واحد."
+          : `الحد الأعلى في هذه المساهمة ${arShares(max)}.`,
       intentionLegend: "النيّة",
       intentionSelfDetail: "تُسجّل الصدقة عن نفسك.",
       intentionBehalfDetail: "تُسجّل الصدقة عن شخص آخر بالاسم الذي تدخله.",
@@ -157,9 +147,9 @@ export const charityCopy = {
         "قد يكون الرابط غير صحيح أو لم تعد الدفعة متاحة.",
     },
     proof: {
-      slaughteredOn: (date: string) => `تاريخ الذبح: ${date}`,
-      distributedIn: (area: string) => `منطقة التوزيع: ${area}`,
-      familiesServed: arFamilies,
+      slaughteredOn: "تاريخ الذبح:",
+      distributedIn: "منطقة التوزيع:",
+      familiesServed: "الأسر المستفيدة:",
       photosHeading: "صور التوثيق",
       videosHeading: "مقاطع التوثيق",
       photoAlt: (batch: string, index: number) =>
@@ -167,7 +157,6 @@ export const charityCopy = {
       photoUnavailable: "تعذّر عرض الصورة حاليًا.",
       videoLabel: (batch: string, index: number) =>
         `مقطع توثيق تنفيذ ${batch} (${formatNumber(index)})`,
-      emptyProof: "لم تُرفع ملفات توثيق لهذه الدفعة بعد.",
     },
     result: {
       heading: "حالة المساهمة",
@@ -182,7 +171,7 @@ export const charityCopy = {
       paidBody: "تم تأكيد مساهمتك في سهم الخير بنجاح.",
       failedTitle: "لم يكتمل الدفع",
       failedBody:
-        "لم تُخصم المساهمة أو لم يكتمل الدفع. يمكنك العودة إلى الدفعة والمحاولة مرة أخرى.",
+        "لم يصلنا تأكيد الدفع، فلم تُسجَّل المساهمة. يمكنك العودة إلى الدفعة والمحاولة مرة أخرى.",
       retrySacrifice: "العودة إلى الدفعة",
       summaryBatch: "الدفعة",
       summaryShares: "عدد الأسهم",
@@ -210,7 +199,7 @@ export const charityCopy = {
       title: "سهم الخير",
       body: "ساهم بسهم في ذبيحة صدقة، وتتولى جزلة الذبح والتوزيع وتوثيق التنفيذ.",
       openSummary: (batch: string, remaining: number, total: number) =>
-        `${batch} · المتبقي ${formatNumber(remaining)} من ${formatNumber(total)}`,
+        `${batch} · المتبقي ${formatNumber(remaining)} من أصل ${arShares(total)}`,
       cta: "الاطلاع على سهم الخير",
     },
     errors: {
@@ -222,7 +211,7 @@ export const charityCopy = {
       sharesUnavailable: (remaining: number) =>
         remaining > 0
           ? `لم يتبقَّ سوى ${arShares(remaining)} في هذه الدفعة. يمكنك تعديل العدد والمحاولة مجددًا.`
-          : "اكتملت جميع أسهم هذه الدفعة للتو. يمكنك اختيار دفعة أخرى مفتوحة.",
+          : "لم تعد هناك أسهم متاحة في هذه الدفعة الآن. يمكنك اختيار دفعة أخرى مفتوحة.",
       walletInsufficient:
         "رصيد المحفظة غير كافٍ لإتمام هذه المساهمة. تم تحديث رصيدك، ويمكنك اختيار طريقة دفع أخرى.",
       methodUnavailable:
@@ -240,12 +229,12 @@ export const charityCopy = {
   },
   en: {
     meta: {
-      hubTitle: "Sahm Al-Khair — Jazla",
+      hubTitle: "Sahm Al-Khair | Jazla",
       hubDescription:
         "Contribute shares in a charity sacrifice for yourself or on behalf of someone; Jazla carries out the slaughter, distribution and proof.",
-      detailTitle: "Sahm Al-Khair Batch — Jazla",
-      resultTitle: "Contribution Status — Sahm Al-Khair — Jazla",
-      contributionsTitle: "My Charity Contributions — Jazla",
+      detailTitle: "Sahm Al-Khair Batch | Jazla",
+      resultTitle: "Contribution Status | Sahm Al-Khair | Jazla",
+      contributionsTitle: "My Charity Contributions | Jazla",
     },
     title: "Sahm Al-Khair",
     subtitle:
@@ -307,7 +296,7 @@ export const charityCopy = {
       executedTitle: "Executed batches and proof",
       pricePerShare: "Price per share",
       sharesLeftOf: (remaining: number, total: number) =>
-        `${formatNumber(remaining)} of ${formatNumber(total)} left`,
+        `${formatNumber(remaining)} of ${enShares(total)} left`,
       sharesCount: enShares,
       contributeAction: "Contribute to this batch",
       viewProofAction: "View details and proof",
@@ -321,19 +310,20 @@ export const charityCopy = {
       loadingMore: "Loading...",
     },
     detail: {
-      sharesLabel: "Shares remaining",
       pricePerShareLabel: "Price per share",
-      statusLabel: "Status",
       fullNoticeTitle: "This batch is full",
       fullNoticeBody:
-        "All shares in this batch have been taken. Proof will appear here once execution is complete.",
+        "Proof will appear here once the slaughter and distribution are complete.",
+      heldNoticeTitle: "No shares available right now",
+      heldNoticeBody:
+        "The remaining shares are held for contributions being paid. Any that are not paid within 15 minutes become available again.",
       executedTitle: "Execution details and proof",
       formTitle: "Contribution details",
       sharesFieldLabel: "Number of shares",
       sharesFewer: "Decrease shares by 1",
       sharesMore: "Increase shares by 1",
       sharesHint: (max: number) =>
-        `Choose between 1 and ${formatNumber(max)} ${max === 1 ? "share" : "shares"} for this contribution.`,
+        `Up to ${enShares(max)} in this contribution.`,
       intentionLegend: "Intention",
       intentionSelfDetail: "Recorded for yourself.",
       intentionBehalfDetail: "Recorded on behalf of the person you name.",
@@ -364,9 +354,9 @@ export const charityCopy = {
         "This link may be incorrect or the batch is no longer available.",
     },
     proof: {
-      slaughteredOn: (date: string) => `Slaughter date: ${date}`,
-      distributedIn: (area: string) => `Distribution area: ${area}`,
-      familiesServed: enFamilies,
+      slaughteredOn: "Slaughter date:",
+      distributedIn: "Distribution area:",
+      familiesServed: "Families served:",
       photosHeading: "Proof photos",
       videosHeading: "Proof videos",
       photoAlt: (batch: string, index: number) =>
@@ -374,7 +364,6 @@ export const charityCopy = {
       photoUnavailable: "This photo could not be displayed right now.",
       videoLabel: (batch: string, index: number) =>
         `Slaughter proof video for ${batch} (${formatNumber(index)})`,
-      emptyProof: "No proof files have been uploaded for this batch yet.",
     },
     result: {
       heading: "Contribution status",
@@ -389,7 +378,7 @@ export const charityCopy = {
       paidBody: "Your Sahm Al-Khair contribution is confirmed.",
       failedTitle: "Payment was not completed",
       failedBody:
-        "Your contribution was not completed. You can return to the batch and try again.",
+        "We did not receive a payment confirmation, so the contribution was not recorded. You can return to the batch and try again.",
       retrySacrifice: "Back to batch",
       summaryBatch: "Batch",
       summaryShares: "Shares",
@@ -417,7 +406,7 @@ export const charityCopy = {
       title: "Sahm Al-Khair",
       body: "Contribute a share in a charity sacrifice; Jazla handles the slaughter, distribution, and proof.",
       openSummary: (batch: string, remaining: number, total: number) =>
-        `${batch} · ${formatNumber(remaining)} of ${formatNumber(total)} left`,
+        `${batch} · ${formatNumber(remaining)} of ${enShares(total)} left`,
       cta: "Explore Sahm Al-Khair",
     },
     errors: {
@@ -429,7 +418,7 @@ export const charityCopy = {
       sharesUnavailable: (remaining: number) =>
         remaining > 0
           ? `Only ${enShares(remaining)} left in this batch. Adjust the quantity and try again.`
-          : "All shares in this batch were just taken. Please choose another open batch.",
+          : "No shares are available in this batch any more. Please choose another open batch.",
       walletInsufficient:
         "Your wallet balance is not enough for this contribution. Your balance has been refreshed; you can choose another payment method.",
       methodUnavailable:

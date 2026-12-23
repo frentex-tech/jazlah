@@ -29,7 +29,7 @@ import { FeatureGate } from "@/features/settings/FeatureGate";
 import { useFeature } from "@/features/settings/useFeatures";
 import { loadErrorText } from "@/features/shared/display";
 import { url, type Locale } from "@/site";
-import { useCharitySacrifice } from "./api";
+import { charitySacrificeKey, useCharitySacrifice } from "./api";
 import {
   buildContributionBody,
   charityBatchTitle,
@@ -73,7 +73,7 @@ function SacrificeDetailContent({
   if (!isUuid(id) || isNotFound(query.error)) {
     return (
       <Card>
-        <div className="grid gap-s16">
+        <div className="grid grid-cols-1 gap-s16">
           <h1 className="display text-web-2xl text-ink">
             {t.detail.notFoundTitle}
           </h1>
@@ -90,7 +90,7 @@ function SacrificeDetailContent({
 
   if (query.isPending) {
     return (
-      <div className="grid gap-s16" aria-busy="true">
+      <div className="grid grid-cols-1 gap-s16" aria-busy="true">
         <Skeleton />
         <Skeleton />
         <Skeleton />
@@ -120,22 +120,16 @@ function SacrificeDetailContent({
   }
 
   return (
-    <SacrificeView
-      lang={lang}
-      sacrifice={query.data}
-      onRefresh={() => void query.refetch()}
-    />
+    <SacrificeView lang={lang} sacrifice={query.data} />
   );
 }
 
 function SacrificeView({
   lang,
   sacrifice,
-  onRefresh,
 }: {
   lang: Locale;
   sacrifice: CharitySacrifice;
-  onRefresh: () => void;
 }) {
   const t = charityCopy[lang];
   const request = useBff();
@@ -144,22 +138,7 @@ function SacrificeView({
   const signedIn = !!me.data;
   const walletOn = useFeature("wallet") === true;
 
-  const [overrideRemaining, setOverrideRemaining] = useState<number | null>(
-    null,
-  );
-  const effectiveRemaining =
-    overrideRemaining !== null
-      ? Math.min(overrideRemaining, sacrifice.remainingShares)
-      : sacrifice.remainingShares;
-  const effectiveSacrifice: CharitySacrifice = {
-    ...sacrifice,
-    remainingShares: effectiveRemaining,
-    status:
-      sacrifice.status === "open" && effectiveRemaining === 0
-        ? "full"
-        : sacrifice.status,
-  };
-  const maxShares = maxBuyableShares(effectiveSacrifice);
+  const maxShares = maxBuyableShares(sacrifice);
 
   const [shares, setShares] = useState(1);
   const [intention, setIntention] = useState<CharityIntention>("self");
@@ -174,6 +153,17 @@ function SacrificeView({
   const [submitting, setSubmitting] = useState(false);
   const submittingRef = useRef(false);
   const draftLoadedRef = useRef(false);
+
+  // Paying leaves the page with the form still locked. Coming back with the browser's Back button unlocks it.
+  useEffect(() => {
+    const unlock = (event: PageTransitionEvent) => {
+      if (!event.persisted) return;
+      submittingRef.current = false;
+      setSubmitting(false);
+    };
+    window.addEventListener("pageshow", unlock);
+    return () => window.removeEventListener("pageshow", unlock);
+  }, []);
 
   useEffect(() => {
     if (draftLoadedRef.current) return;
@@ -200,14 +190,14 @@ function SacrificeView({
 
   const walletQuery = useQuery({
     queryKey: ["wallet"],
-    enabled: signedIn && walletOn && effectiveSacrifice.status === "open",
+    enabled: signedIn && walletOn && sacrifice.status === "open",
     retry: false,
     refetchOnWindowFocus: false,
     queryFn: ({ signal }) => request("/v1/customer/wallet", "get", { signal }),
   });
 
-  const title = charityBatchTitle(lang, effectiveSacrifice);
-  const totalHalalas = shares * effectiveSacrifice.priceHalalasPerShare;
+  const title = charityBatchTitle(lang, sacrifice);
+  const totalHalalas = shares * sacrifice.priceHalalasPerShare;
   const walletBalanceHalalas = walletQuery.data?.balanceHalalas;
   const walletShort =
     paymentMethod === "wallet" &&
@@ -258,10 +248,7 @@ function SacrificeView({
       version.complete();
       clearCharityDraft(sacrifice.id);
 
-      if (res.contribution.status === "paid" && res.payment === null) {
-        void queryClient.invalidateQueries({ queryKey: ["wallet"] });
-        void queryClient.invalidateQueries({ queryKey: ["points"] });
-        void queryClient.invalidateQueries({ queryKey: ["charity"] });
+      if (res.contribution.status !== "pending_payment") {
         location.replace(
           `${url(lang, "charity/result/")}?contributionId=${encodeURIComponent(res.contribution.id)}`,
         );
@@ -269,8 +256,8 @@ function SacrificeView({
       }
 
       const redirectUrl = res.payment?.nextAction?.redirectUrl;
-      if (isSafeHttpsUrl(redirectUrl)) {
-        location.assign(redirectUrl!);
+      if (redirectUrl && isSafeHttpsUrl(redirectUrl)) {
+        location.assign(redirectUrl);
         return;
       }
 
@@ -284,20 +271,14 @@ function SacrificeView({
             typeof error.details?.remainingShares === "number"
               ? Math.max(0, error.details.remainingShares)
               : 0;
-          setOverrideRemaining(left);
-          if (left > 0) {
-            setShares((current) =>
-              Math.min(
-                current,
-                Math.min(left, sacrifice.maxSharesPerContribution),
-              ),
-            );
-          }
-          onRefresh();
+          // The refusal is newer than the catalogue, which our server keeps for 30 seconds.
+          queryClient.setQueryData<CharitySacrifice>(
+            charitySacrificeKey(sacrifice.id),
+            (current) => current && { ...current, remainingShares: left },
+          );
         } else if (error.code === "WALLET_INSUFFICIENT") {
           version?.complete();
           void queryClient.invalidateQueries({ queryKey: ["wallet"] });
-          void walletQuery.refetch();
         } else if (
           error.code === "PAYMENT_METHOD_NOT_AVAILABLE" ||
           error.code === "VALIDATION_FAILED" ||
@@ -307,14 +288,13 @@ function SacrificeView({
         }
       }
       setSubmitError(charityErrorMessage(lang, error));
-    } finally {
-      submittingRef.current = false;
-      setSubmitting(false);
     }
+    submittingRef.current = false;
+    setSubmitting(false);
   }
 
   return (
-    <div className="grid gap-s24">
+    <div className="grid grid-cols-1 gap-s24">
       <div>
         <Link
           href={url(lang, "charity/")}
@@ -325,58 +305,45 @@ function SacrificeView({
       </div>
 
       <Card>
-        <div className="grid gap-s16">
+        <div className="grid grid-cols-1 gap-s16">
           <div className="flex flex-wrap items-start justify-between gap-s12">
             <div className="min-w-0">
               <h1 className="display text-web-3xl text-ink break-words">
                 {title}
               </h1>
               <p className="mt-s4 text-web-sm text-ink-2">
-                {t.sacrificeStatuses[effectiveSacrifice.status]}
+                {t.sacrificeStatuses[sacrifice.status]}
               </p>
             </div>
-            <div className="text-end">
+            <div className="sm:text-end">
               <p className="text-web-xs text-ink-2">
                 {t.detail.pricePerShareLabel}
               </p>
               <p className="text-web-xl font-bold text-ink">
                 <PriceTag
                   lang={lang}
-                  halalas={effectiveSacrifice.priceHalalasPerShare}
+                  halalas={sacrifice.priceHalalasPerShare}
                 />
               </p>
             </div>
           </div>
 
-          <dl className="grid gap-s12 border-t border-border pt-s16 sm:grid-cols-2">
-            <div>
-              <dt className="text-web-xs text-ink-2">
-                {t.detail.sharesLabel}
-              </dt>
-              <dd className="mt-s4 text-web-md font-semibold text-ink">
-                {t.hub.sharesLeftOf(
-                  effectiveSacrifice.remainingShares,
-                  effectiveSacrifice.totalShares,
-                )}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-web-xs text-ink-2">
-                {t.detail.statusLabel}
-              </dt>
-              <dd className="mt-s4 text-web-md font-semibold text-ink">
-                {t.sacrificeStatuses[effectiveSacrifice.status]}
-              </dd>
-            </div>
-          </dl>
+          {sacrifice.status === "open" && (
+            <p className="border-t border-border pt-s16 text-web-md font-semibold text-ink">
+              {t.hub.sharesLeftOf(
+                sacrifice.remainingShares,
+                sacrifice.totalShares,
+              )}
+            </p>
+          )}
         </div>
       </Card>
 
-      {effectiveSacrifice.status === "executed" && (
+      {sacrifice.status === "executed" && (
         <Card>
           <section
             aria-labelledby="charity-executed-detail-title"
-            className="grid gap-s16"
+            className="grid grid-cols-1 gap-s16"
           >
             <h2
               id="charity-executed-detail-title"
@@ -384,18 +351,25 @@ function SacrificeView({
             >
               {t.detail.executedTitle}
             </h2>
-            <ProofMedia lang={lang} sacrifice={effectiveSacrifice} />
+            <ProofMedia lang={lang} sacrifice={sacrifice} />
           </section>
         </Card>
       )}
 
-      {effectiveSacrifice.status === "full" && (
+      {(sacrifice.status === "full" ||
+        (sacrifice.status === "open" && maxShares === 0)) && (
         <Card>
-          <div className="grid gap-s12">
+          <div className="grid grid-cols-1 gap-s12">
             <h2 className="display text-web-2xl text-ink">
-              {t.detail.fullNoticeTitle}
+              {sacrifice.status === "full"
+                ? t.detail.fullNoticeTitle
+                : t.detail.heldNoticeTitle}
             </h2>
-            <p className="text-web-sm text-ink-2">{t.detail.fullNoticeBody}</p>
+            <p className="text-web-sm text-ink-2">
+              {sacrifice.status === "full"
+                ? t.detail.fullNoticeBody
+                : t.detail.heldNoticeBody}
+            </p>
             {submitError && (
               <p role="alert" className="text-web-sm text-danger">
                 {submitError}
@@ -410,10 +384,10 @@ function SacrificeView({
         </Card>
       )}
 
-      {effectiveSacrifice.status === "open" && maxShares > 0 && (
+      {sacrifice.status === "open" && maxShares > 0 && (
         <Card>
           <form
-            className="grid gap-s24"
+            className="grid grid-cols-1 gap-s24"
             onSubmit={(event) => {
               event.preventDefault();
               void handleSubmit();
@@ -440,7 +414,7 @@ function SacrificeView({
             />
 
             <RadioGroup label={t.detail.intentionLegend} disabled={submitting}>
-              <div className="grid gap-s12">
+              <div className="grid grid-cols-1 gap-s12">
                 <RadioCard
                   name="charity-intention"
                   value="self"
@@ -496,7 +470,7 @@ function SacrificeView({
                   : t.detail.cardHoldHint
               }
             >
-              <div className="grid gap-s12">
+              <div className="grid grid-cols-1 gap-s12">
                 <RadioCard
                   name="charity-payment-method"
                   value="mada"
@@ -563,7 +537,7 @@ function SacrificeView({
             )}
 
             {submitError && (
-              <div className="grid gap-s8" role="alert">
+              <div className="grid grid-cols-1 gap-s8" role="alert">
                 <p className="text-web-sm text-danger">{submitError}</p>
                 {pendingContributionId && (
                   <div>

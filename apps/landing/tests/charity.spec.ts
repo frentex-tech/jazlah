@@ -313,9 +313,9 @@ test.describe("Sahm Al-Khair (charity)", () => {
       await expect(page.getByRole("heading", { name: t.stats.title })).toBeVisible();
 
       // All three animals shown
-      await expect(page.getByText(t.animals.camel, { exact: false })).toBeVisible();
-      await expect(page.getByText(t.animals.cow, { exact: false })).toBeVisible();
-      await expect(page.getByText(t.animals.sheep, { exact: false })).toBeVisible();
+      await expect(page.getByText(t.animals.camel, { exact: false }).first()).toBeVisible();
+      await expect(page.getByText(t.animals.cow, { exact: false }).first()).toBeVisible();
+      await expect(page.getByText(t.animals.sheep, { exact: false }).first()).toBeVisible();
 
       // Executed proof: photo has descriptive alt, video has controls and no autoplay
       const proofImg = page.locator("main img").first();
@@ -528,14 +528,14 @@ test.describe("Sahm Al-Khair (charity)", () => {
     await page.getByLabel(charityCopy.en.detail.onBehalfLabel).fill("My late father");
     await page.getByRole("button", { name: charityCopy.en.detail.sharesMore }).click();
     await page.getByRole("button", { name: charityCopy.en.detail.submitAction }).click();
-    await expect(page.getByRole("alert")).toContainText("1 share");
+    await expect(page.locator("main").getByRole("alert")).toContainText("1 share");
 
     // Trigger WALLET_INSUFFICIENT -> form kept and wallet refetched
     const fetchesBefore = walletFetches;
     await page.getByRole("radio", { name: charityCopy.en.detail.walletLabel }).check();
     await page.getByRole("button", { name: charityCopy.en.detail.submitAction }).click();
     await expect(page.getByText(charityCopy.en.errors.walletInsufficient)).toBeVisible();
-    expect(walletFetches).toBeGreaterThan(fetchesBefore);
+    await expect.poll(() => walletFetches).toBeGreaterThan(fetchesBefore);
 
     // Trigger PAYMENT_METHOD_NOT_AVAILABLE on card
     await page.getByRole("radio", { name: /card|بطاقة/i }).check();
@@ -566,6 +566,78 @@ test.describe("Sahm Al-Khair (charity)", () => {
     // Returning to the same page restores the saved choice
     await page.goto(`/en/charity/${SAC_OPEN_CAMEL}/`);
     await expect(page.getByLabel(charityCopy.en.detail.onBehalfLabel)).toHaveValue("My mother");
+  });
+
+  test("a batch whose last shares are being paid for by others says so instead of offering them", async ({
+    page,
+  }) => {
+    await stubBase(page);
+    await page.route(`**/bff/catalog/charity/sacrifices/${SAC_OPEN_CAMEL}/**`, (route) =>
+      route.fulfill({ json: { ...openCamel, remainingShares: 0 } }),
+    );
+    for (const lang of ["ar", "en"] as const) {
+      const t = charityCopy[lang].detail;
+      await page.goto(`/${lang}/charity/${SAC_OPEN_CAMEL}/`);
+      await expect(page.getByRole("heading", { name: t.heldNoticeTitle })).toBeVisible();
+      await expect(page.getByRole("button", { name: t.submitAction })).toHaveCount(0);
+    }
+  });
+
+  test("the form stays locked while the payment page is opening", async ({ page }) => {
+    await stubBase(page);
+    let posts = 0;
+    await page.route("**/bff/charity/contributions/**", (route) => {
+      posts += 1;
+      return route.fulfill({
+        status: 201,
+        json: {
+          contribution: {
+            id: CONTRIB_PENDING,
+            sacrifice: openCamel,
+            shares: 1,
+            amountHalalas: 120000,
+            intention: "self",
+            onBehalfOf: null,
+            status: "pending_payment",
+            paidAt: null,
+            expiresAt: "2026-12-20T10:15:00.000Z",
+            createdAt: "2026-12-20T10:00:00.000Z",
+          },
+          payment: {
+            id: "9b8c7d6e-5f4a-4b3c-8d2e-1f0a9b8c7d6e",
+            method: "mada",
+            status: "initiated",
+            amountHalalas: 120000,
+            nextAction: {
+              type: "redirect",
+              redirectUrl: "https://pay.example.com/session",
+              returnUrl: "https://api.example.com/return",
+            },
+            createdAt: "2026-12-20T10:00:00.000Z",
+          },
+        },
+      });
+    });
+    // The payment provider answers slowly: the customer still sees our page and may click again.
+    let open = () => {};
+    const opened = new Promise<void>((resolve) => (open = resolve));
+    await page.route("https://pay.example.com/**", async (route) => {
+      await opened;
+      await route.fulfill({ contentType: "text/html", body: "<h1>Pay</h1>" });
+    });
+
+    await page.goto(`/en/charity/${SAC_OPEN_CAMEL}/`);
+    const asked = page.waitForRequest("https://pay.example.com/**");
+    await page
+      .getByRole("button", { name: charityCopy.en.detail.submitAction })
+      .click({ noWaitAfter: true });
+    await asked;
+    await expect(
+      page.getByRole("button", { name: charityCopy.en.detail.submittingAction }),
+    ).toBeDisabled();
+    open();
+    await expect(page.getByRole("heading", { name: "Pay" })).toBeVisible();
+    expect(posts).toBe(1);
   });
 
   test("result page polls pending_payment until paid and handles failed state", async ({
@@ -711,6 +783,16 @@ test.describe("Sahm Al-Khair (charity)", () => {
 
     const results = await new AxeBuilder({ page }).include("main").analyze();
     expect(results.violations).toEqual([]);
+
+    // Proof photos and videos have their own size: they must not widen the page on a phone.
+    await page.setViewportSize({ width: 360, height: 800 });
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        ),
+      )
+      .toBe(0);
   });
 
   test("notifications route charity target when flag is on, and only mark read when flag is off or campaign", async ({
@@ -787,7 +869,7 @@ test.describe("Sahm Al-Khair (charity)", () => {
     // Campaign only marks read, stays on /notifications/
     await page.getByRole("button", { name: /Seasonal campaign/ }).click();
     await expect(page).toHaveURL(/\/en\/notifications\//);
-    expect(readIds).toContain(NOTIF_CAMPAIGN);
+    await expect.poll(() => readIds).toContain(NOTIF_CAMPAIGN);
 
     // Charity link points to /en/charity/{id}/
     const charityLink = page.getByRole("link", { name: /Charity sacrifice executed/ });
@@ -808,7 +890,7 @@ test.describe("Sahm Al-Khair (charity)", () => {
     ).toHaveCount(0);
     await page.getByRole("button", { name: /Charity sacrifice executed/ }).click();
     await expect(page).toHaveURL(/\/en\/notifications\//);
-    expect(readIds).toContain(NOTIF_CHARITY);
+    await expect.poll(() => readIds).toContain(NOTIF_CHARITY);
   });
 
   test("hub has no horizontal overflow across 360, 390, 768, and 1440 px viewports", async ({

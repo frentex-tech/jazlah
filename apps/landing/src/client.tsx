@@ -61,6 +61,16 @@ export class BffError extends Error {
     super(code);
   }
 }
+/** Public data has no customer in it, so it outlives the session: removing a query that is on screen leaves it loading forever. */
+const isPublic = (key: readonly unknown[]) =>
+  key[0] === "public" || key[0] === CLIENT_SETTINGS_KEY[0];
+function dropPrivate(client: QueryClient, keepMe = false) {
+  client.removeQueries({
+    predicate: (q) =>
+      !isPublic(q.queryKey) && !(keepMe && q.queryKey[0] === "me"),
+  });
+  if (!keepMe) client.getMutationCache().clear();
+}
 const sessions = new WeakMap<QueryClient, Promise<string>>();
 export function useBff() {
   return bffClient(useQueryClient());
@@ -99,9 +109,7 @@ export function bffClient(client: QueryClient) {
                   );
                 const data = await r.json();
                 if (!data.authenticated) {
-                  client.removeQueries({
-                    predicate: (q) => q.queryKey[0] !== "me",
-                  });
+                  dropPrivate(client, true);
                   client.setQueryData(["me"], null);
                 }
                 return data.csrf;
@@ -134,8 +142,8 @@ export function bffClient(client: QueryClient) {
           data.code === "CSRF_REJECTED"
         ) {
           if (path === "/v1/customer/me" && method === "get")
-            client.removeQueries({ predicate: (q) => q.queryKey[0] !== "me" });
-          else client.clear();
+            dropPrivate(client, true);
+          else dropPrivate(client);
           sessions.delete(client);
         }
         if (data?.code === "FEATURE_DISABLED") {
@@ -154,20 +162,20 @@ export function bffClient(client: QueryClient) {
       }
       if (path === "/v1/public/auth/otp/verify") {
         sessions.set(client, Promise.resolve(data.csrf));
-        client.removeQueries({ predicate: (q) => q.queryKey[0] !== "me" });
+        dropPrivate(client, true);
         // The header stays mounted while the customer completes the profile.
         if (!data.profileComplete)
           void client.resetQueries({ queryKey: ["me"] });
         else client.removeQueries({ queryKey: ["me"] });
       }
       if (path === "/v1/customer/me" && method === "delete") {
-        client.clear();
+        dropPrivate(client);
         sessions.delete(client);
       }
       return data;
     } finally {
       if (logout) {
-        client.clear();
+        dropPrivate(client);
         sessions.delete(client);
       }
     }

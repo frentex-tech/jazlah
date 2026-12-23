@@ -2,15 +2,19 @@ import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { charityCopy } from "@/content/charity";
 import { SacrificeDetail } from "@/features/charity/SacrificeDetail";
-import { langOf } from "@/seo";
+import { langOf, pageMetadata } from "@/seo";
 
 type Props = { params: Promise<{ lang: string; id: string }> };
 
 export async function generateMetadata({ params }: Props) {
+  const { id } = await params;
   const lang = await langOf(params);
-  return {
-    title: charityCopy[lang].meta.detailTitle,
-  };
+  return pageMetadata(
+    lang,
+    `charity/${id}/`,
+    charityCopy[lang].meta.detailTitle,
+    charityCopy[lang].meta.hubDescription,
+  );
 }
 
 export default async function Page({ params }: Props) {

@@ -1,12 +1,13 @@
 "use client";
 import { useState } from "react";
+import { formatNumber } from "@jazlah/ui/format";
 import { CalendarCheckIcon, MapPinIcon, UserIcon } from "@jazlah/icons";
 import { text } from "@/catalog";
 import { charityCopy } from "@/content/charity";
+import { formatRiyadhDate } from "@/features/shared/display";
 import type { Locale } from "@/site";
 import {
   charityBatchTitle,
-  formatSlaughterDate,
   type CharitySacrifice,
 } from "./helpers";
 
@@ -61,47 +62,53 @@ export function ProofMedia({
     sacrifice.familiesServed !== null;
 
   return (
-    <div className="grid gap-s16">
+    <div className="grid grid-cols-1 gap-s16">
       {hasMeta && (
         <dl className="flex flex-wrap gap-x-s20 gap-y-s8 text-web-sm text-ink-2">
           {sacrifice.slaughteredAt !== null && (
             <div className="flex items-center gap-s8">
-              <dt className="sr-only">{t.proof.slaughteredOn("")}</dt>
-              <CalendarCheckIcon aria-hidden size={18} className="shrink-0 text-primary" />
-              <dd>
-                {t.proof.slaughteredOn(
-                  formatSlaughterDate(lang, sacrifice.slaughteredAt),
-                )}
+              <dt className="flex items-center gap-s8">
+                <CalendarCheckIcon aria-hidden size={18} className="shrink-0 text-primary" />
+                {t.proof.slaughteredOn}
+              </dt>
+              <dd className="font-semibold text-ink">
+                {formatRiyadhDate(lang, sacrifice.slaughteredAt)}
               </dd>
             </div>
           )}
           {area !== "" && (
             <div className="flex items-center gap-s8">
-              <dt className="sr-only">{t.proof.distributedIn("")}</dt>
-              <MapPinIcon aria-hidden size={18} className="shrink-0 text-primary" />
-              <dd>{t.proof.distributedIn(area)}</dd>
+              <dt className="flex items-center gap-s8">
+                <MapPinIcon aria-hidden size={18} className="shrink-0 text-primary" />
+                {t.proof.distributedIn}
+              </dt>
+              <dd className="font-semibold text-ink">{area}</dd>
             </div>
           )}
           {sacrifice.familiesServed !== null && (
             <div className="flex items-center gap-s8">
-              <dt className="sr-only">{t.stats.families}</dt>
-              <UserIcon aria-hidden size={18} className="shrink-0 text-primary" />
-              <dd>{t.proof.familiesServed(sacrifice.familiesServed)}</dd>
+              <dt className="flex items-center gap-s8">
+                <UserIcon aria-hidden size={18} className="shrink-0 text-primary" />
+                {t.proof.familiesServed}
+              </dt>
+              <dd className="font-semibold text-ink">
+                {formatNumber(sacrifice.familiesServed)}
+              </dd>
             </div>
           )}
         </dl>
       )}
 
       {photos.length > 0 && (
-        <div className="grid gap-s8">
+        <div className="grid grid-cols-1 gap-s8">
           <p className="text-web-sm font-semibold text-ink">
             {t.proof.photosHeading}
           </p>
           <div
             className={
               compact
-                ? "grid gap-s12 sm:grid-cols-2"
-                : "grid gap-s12 sm:grid-cols-2 lg:grid-cols-3"
+                ? "grid grid-cols-1 gap-s12 sm:grid-cols-2"
+                : "grid grid-cols-1 gap-s12 sm:grid-cols-2 lg:grid-cols-3"
             }
           >
             {photos.map((photo, index) => (
@@ -117,17 +124,11 @@ export function ProofMedia({
       )}
 
       {videos.length > 0 && (
-        <div className="grid gap-s8">
+        <div className="grid grid-cols-1 gap-s8">
           <p className="text-web-sm font-semibold text-ink">
             {t.proof.videosHeading}
           </p>
-          <div
-            className={
-              compact
-                ? "grid gap-s12 sm:grid-cols-2"
-                : "grid gap-s12 sm:grid-cols-2"
-            }
-          >
+          <div className="grid grid-cols-1 gap-s12 sm:grid-cols-2">
             {videos.map((video, index) => (
               <video
                 key={`${video.url}-${index}`}

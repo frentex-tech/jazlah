@@ -96,23 +96,6 @@ export function isSafeHttpsUrl(value: string | null | undefined): boolean {
   }
 }
 
-const DATE_LOCALE: Record<Locale, string> = {
-  ar: "ar-SA-u-ca-gregory-nu-latn",
-  en: "en-GB",
-};
-
-/** Formats a Riyadh calendar day (`yyyy-MM-dd`) without timezone shifting. */
-export function formatSlaughterDate(lang: Locale, ymd: string): string {
-  const [y, m, d] = ymd.split("-").map(Number);
-  if (!y || !m || !d) return ymd;
-  return new Intl.DateTimeFormat(DATE_LOCALE[lang], {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(Date.UTC(y, m - 1, d)));
-}
-
 export function charityBatchTitle(
   lang: Locale,
   sacrifice: Pick<CharitySacrifice, "animal" | "number">,

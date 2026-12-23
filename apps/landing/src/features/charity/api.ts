@@ -53,7 +53,7 @@ async function charityCatalog<T>(
 export function useCharityStats(enabled = true) {
   const client = useQueryClient();
   return useQuery({
-    queryKey: ["charity", "stats"],
+    queryKey: ["public", "charity", "stats"],
     enabled,
     retry: false,
     refetchOnWindowFocus: false,
@@ -70,7 +70,7 @@ export function useCharitySacrifices(
   const client = useQueryClient();
   const limit = options?.limit ?? 12;
   const query = useInfiniteQuery<CharitySacrificePage>({
-    queryKey: ["charity", "sacrifices", status, limit],
+    queryKey: ["public", "charity", "sacrifices", status, limit],
     enabled: options?.enabled ?? true,
     retry: false,
     refetchOnWindowFocus: false,
@@ -97,10 +97,13 @@ export function useCharitySacrifices(
   return { ...query, items };
 }
 
+export const charitySacrificeKey = (id: string) =>
+  ["public", "charity", "sacrifice", id] as const;
+
 export function useCharitySacrifice(id: string, enabled = true) {
   const client = useQueryClient();
   return useQuery({
-    queryKey: ["charity", "sacrifice", id],
+    queryKey: charitySacrificeKey(id),
     enabled: enabled && isUuid(id),
     retry: false,
     refetchOnWindowFocus: false,
