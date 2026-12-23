@@ -12,6 +12,7 @@
     "<rootDir>/cart-cooking\\.e2e-spec\\.ts$",
     "<rootDir>/catalog-kitchens\\.e2e-spec\\.ts$",
     "<rootDir>/finance\\.e2e-spec\\.ts$",
+    "<rootDir>/journeys/adha\\.e2e-spec\\.ts$",
     "<rootDir>/kitchens\\.e2e-spec\\.ts$",
     "<rootDir>/loyalty\\.e2e-spec\\.ts$",
     "<rootDir>/staff\\.e2e-spec\\.ts$",
