@@ -1,6 +1,6 @@
-import Image from "next/image";
 import { Link } from "@jazlah/ui";
-import { EnvelopeSimpleIcon, Logo, MapPinIcon } from "@jazlah/icons";
+import { Dunes } from "@jazlah/ui/dunes";
+import { EnvelopeSimpleIcon, Logo, MapPinIcon, Palm } from "@jazlah/icons";
 import { store } from "@/content/store";
 import { landing } from "@/content/landing";
 import { common } from "@/content/common";
@@ -51,10 +51,7 @@ export function Footer({ lang }: { lang: Locale }) {
   ];
   return (
     <footer className="site-footer inverse">
-      <div className="footer-photo">
-        <Image src="/images/dallah.webp" alt="" fill sizes="100vw" className="object-cover" />
-      </div>
-      <div className="wrap pb-s24 pt-s24">
+      <div className="wrap pb-s24 pt-s56">
         <div className="grid gap-s40 lg:grid-cols-footer lg:gap-s64">
           <div>
             <Logo aria-label={t.siteName} role="img" width={88} height={87} className="h-s88 w-auto" />
@@ -97,7 +94,12 @@ export function Footer({ lang }: { lang: Locale }) {
             <LanguageLink lang={lang} />
           </div>
         </div>
-        <p className="mt-s16 pe-s72 text-web-sm text-white/85">
+      </div>
+      <div className="footer-ground">
+        <Palm aria-hidden className="palm palm-tall" />
+        <Palm aria-hidden className="palm palm-small" />
+        <Dunes ridge="foot" />
+        <p className="wrap relative pb-s8 text-web-sm max-md:pe-s72 md:text-center font-medium text-primary-night">
           © {year} {t.siteName}. {f.rights}. {f.country}
         </p>
       </div>

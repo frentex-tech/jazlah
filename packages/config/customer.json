@@ -24,7 +24,7 @@
     "s10": "10px",
     "icon": "22px",
     "device": "15rem",
-    "section": "clamp(2rem, 3.5vw, 3.5rem)",
+    "section": "clamp(2.5rem, 5vw, 4.5rem)",
     "field": "52px",
     "s18": "18px",
     "s22": "22px",
@@ -38,7 +38,10 @@
     "s72": "72px",
     "s128": "128px",
     "anchor-lg": "12.5rem",
-    "stage": "max(4vw, calc((100% - 75rem) / 2))"
+    "stage": "max(4vw, calc((100% - 75rem) / 2))",
+    "dune": "clamp(2.125rem, 7vw, 6.5rem)",
+    "dune-foot": "clamp(5.625rem, 12vw, 10.5rem)",
+    "shore": "clamp(5.5rem, 11vw, 9.5rem)"
   },
   "fontSize": {
     "reading": "1rem",
@@ -55,7 +58,8 @@
     "web-3xl": "30px",
     "web-xs": "12px",
     "web-base": "16px",
-    "section": "clamp(1.75rem, 3vw, 2.75rem)"
+    "section": "clamp(1.875rem, 4vw, 3.25rem)",
+    "headline": "clamp(2.75rem, 6vw, 5.25rem)"
   },
   "borderRadius": {
     "control": "4px",
@@ -79,6 +83,7 @@
     "cutting": "1.6fr 1fr",
     "detail": "1fr 1.15fr",
     "footer": "1.3fr 2fr",
+    "app": "minmax(0,1fr) auto",
     "cart": "minmax(0,1fr) 22rem",
     "line": "clamp(5.5rem, 12vw, 8.5rem) minmax(0,1fr)"
   },

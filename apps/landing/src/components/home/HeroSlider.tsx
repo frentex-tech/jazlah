@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { Button, IconButton, Link } from "@jazlah/ui";
 import { CaretLeftIcon, CaretRightIcon, PauseIcon, PlayGlyphIcon } from "@jazlah/icons";
+import { Dunes } from "@jazlah/ui/dunes";
 import { formatNumber } from "@jazlah/ui/format";
 import type { Banner, Banners } from "@/catalog";
 import { landing } from "@/content/landing";
@@ -27,7 +28,7 @@ function bannerHref(banner: Banner, lang: Locale): string | null {
   return null; // no link, or a screen that only the app has
 }
 
-/** Finished 3:1 designs, shown whole on every screen. The dashboard's banners replace the built-in ones as soon as there are any. */
+/** Finished 3:1 designs across the whole page; phones show the half that carries the words. The dashboard's banners replace the built-in ones as soon as there are any. */
 export function HeroSlider({ lang }: { lang: Locale }) {
   const t = landing[lang];
   const track = useRef<HTMLDivElement>(null);
@@ -109,10 +110,10 @@ export function HeroSlider({ lang }: { lang: Locale }) {
     if (e.type === "pointerup" && Math.abs(by) > SWIPE) go(index + (by < 0 === (lang === "en") ? 1 : -1));
   };
 
-  const control = "grid size-touch place-items-center rounded-control text-ink hover:bg-primary-soft hover:text-primary";
+  const control = "grid size-touch place-items-center rounded-control text-ink hover:text-primary md:bg-primary-deep md:text-white md:hover:bg-primary md:hover:text-white";
   return (
     <section
-      className="pt-s16 md:pt-s24"
+      className="relative"
       aria-roledescription="carousel"
       aria-label={t.banners}
       onPointerEnter={(e) => e.pointerType === "mouse" && setHeld(true)}
@@ -121,7 +122,7 @@ export function HeroSlider({ lang }: { lang: Locale }) {
       onBlur={() => setHeld(false)}
     >
       <h1 className="sr-only">{store[lang].headline}</h1>
-      <div className="stage" role="group" aria-label={t.banners}>
+      <div className="stage meets-page inverse" role="group" aria-label={t.banners}>
         <div
           ref={track}
           className="stage-track"
@@ -159,10 +160,11 @@ export function HeroSlider({ lang }: { lang: Locale }) {
             );
           })}
         </div>
+        <Dunes ridge="page" />
       </div>
       {count > 1 && (
         <div
-          className="mt-s4 flex items-center justify-center"
+          className="stage-controls"
           data-auto={auto}
           style={{ "--stage-time": STAY + "ms" } as object}
         >
@@ -174,7 +176,7 @@ export function HeroSlider({ lang }: { lang: Locale }) {
               key={key}
               aria-label={t.slide(formatNumber(i + 1))}
               aria-current={i === index}
-              className="grid place-items-center"
+              className="grid place-items-center md:hidden"
               onClick={() => go(i)}
             >
               <span className="stage-dot block" data-on={i === index} />

@@ -11,18 +11,18 @@ export function StoreCard({ vendor, lang }: { vendor: Vendor; lang: Locale }) {
 
   return (
     <Link
-      className="profile lift group block min-w-0 overflow-hidden rounded-card border border-border bg-surface"
+      className="profile group block min-w-0"
       href={url(lang, `stores/${vendor.id}/`)}
     >
-      <span className="zoom-media relative block aspect-cover bg-primary-deep">
+      <span className="zoom-media relative block aspect-landscape rounded-card bg-primary-deep">
         <StoreCover src={vendor.coverUrl} lazy />
       </span>
-      <span className="block px-s16">
-        <StoreLogo src={vendor.logoUrl} lazy />
-      </span>
-      <span className="flex items-center justify-between gap-s12 p-s16 pt-s12">
-        <span className="grid min-w-0 gap-s4">
-          <bdi className="text-web-xl font-bold leading-heading">{name}</bdi>
+      <span className="flex items-start gap-s12">
+        <span className="relative ms-s12 shrink-0">
+          <StoreLogo src={vendor.logoUrl} lazy />
+        </span>
+        <span className="grid min-w-0 flex-1 gap-s4 pt-s10">
+          <bdi className="font-display text-web-xl font-bold leading-heading group-hover:text-primary">{name}</bdi>
           {vendor.city && (
             <span className="inline-flex items-center gap-s4 text-web-sm text-ink-2">
               <MapPinIcon aria-hidden size={16} className="shrink-0" />
@@ -31,7 +31,7 @@ export function StoreCard({ vendor, lang }: { vendor: Vendor; lang: Locale }) {
           )}
           <Rating lang={lang} avg={vendor.ratingAvg} count={vendor.ratingCount} />
         </span>
-        <span className="grid size-touch shrink-0 place-items-center rounded-control bg-primary-soft text-primary motion-safe:transition-colors group-hover:bg-primary group-hover:text-white">
+        <span className="step-arrow pt-s12 text-primary">
           <Forward />
         </span>
       </span>

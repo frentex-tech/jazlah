@@ -1,6 +1,7 @@
 "use client";
 import { useRef } from "react";
 import { IconButton, Link } from "@jazlah/ui";
+import { Dunes } from "@jazlah/ui/dunes";
 import { CaretRightIcon } from "@jazlah/icons";
 import { landing } from "@/content/landing";
 import { products } from "@/content/products";
@@ -40,11 +41,12 @@ export function FeaturedProducts({ lang }: { lang: Locale }) {
     });
   };
   return (
-    <section className="wrap pt-section" aria-labelledby="featured-title">
-      <div className="rounded-banner border border-border bg-surface p-s12 md:p-s24">
-        <div className="mb-s16 flex items-center justify-between gap-s12">
-          <h2 id="featured-title" className="display text-web-xl md:text-web-2xl">{t.featured.title}</h2>
-          <Link className="action-link shrink-0 text-web-sm" href={url(lang, "products/") + "?category=all"}>
+    <section className="shelf-land" aria-labelledby="featured-title">
+      <Dunes ridge="shelf" className="dunes-above" />
+      <div className="wrap">
+        <div className="mb-s20 flex items-end justify-between gap-s12 md:mb-s28">
+          <h2 id="featured-title" className="section-title">{t.featured.title}</h2>
+          <Link className="action-link shrink-0" href={url(lang, "products/") + "?category=all"}>
             {store[lang].viewAll}
             <Forward />
           </Link>
@@ -54,7 +56,7 @@ export function FeaturedProducts({ lang }: { lang: Locale }) {
         ) : items?.length === 0 ? (
           <p
             role="status"
-            className="rounded-card bg-surface-muted p-s24 text-center"
+            className="rounded-card bg-white p-s24 text-center"
           >
             {t.none.title}
           </p>
@@ -68,10 +70,10 @@ export function FeaturedProducts({ lang }: { lang: Locale }) {
                 </li>
               ))
             ) : (
-              <CardSkeletons count={5} />
+              <CardSkeletons count={4} />
             )}
           </ul>
-          {items && items.length > 5 && (
+          {items && items.length > 4 && (
             <div className="shelf-next">
               <IconButton label={landing[lang].next} className="grid size-touch place-items-center rounded-full border border-border bg-surface text-ink shadow-pop hover:bg-primary hover:text-white" onClick={next}>
                 <CaretRightIcon aria-hidden size={20} className="rtl:rotate-180" />
@@ -81,6 +83,7 @@ export function FeaturedProducts({ lang }: { lang: Locale }) {
           </div>
         )}
       </div>
+      <Dunes ridge="deep" />
     </section>
   );
 }
