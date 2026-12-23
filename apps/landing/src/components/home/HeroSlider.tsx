@@ -39,7 +39,8 @@ export function HeroSlider({ lang }: { lang: Locale }) {
     ? live.map((b, i) => ({
         key: b.id,
         src: (lang === "en" && b.imageEnUrl) || b.imageArUrl,
-        phone: undefined,
+        // The phone image in the same language as the wide one, so no visitor gets a mix.
+        phone: (lang === "en" && b.imageEnUrl ? b.phoneImageEnUrl : b.phoneImageArUrl) ?? undefined,
         href: contentLink(lang, b.link)?.href ?? null,
         label: t.slide(formatNumber(i + 1)),
       }))
@@ -50,6 +51,8 @@ export function HeroSlider({ lang }: { lang: Locale }) {
         href: key === "stores" ? "#stores" : all,
         label: t.slides[key],
       }));
+  // One phone image is enough for the taller size; a banner without one is shown whole inside it.
+  const tall = slides.some((s) => s.phone);
   const count = slides.length;
   const edge = count > 1 ? EDGE : 0;
   const index = ((at % count) + count) % count;
@@ -124,7 +127,7 @@ export function HeroSlider({ lang }: { lang: Locale }) {
       onBlur={() => setHeld(false)}
     >
       <h1 className="sr-only">{store[lang].headline}</h1>
-      <div className="stage meets-page inverse" data-phone={slides.every((s) => s.phone)} role="group" aria-label={t.banners}>
+      <div className="stage meets-page inverse" data-phone={tall} role="group" aria-label={t.banners}>
         <div
           ref={track}
           className="stage-track"
@@ -144,6 +147,7 @@ export function HeroSlider({ lang }: { lang: Locale }) {
             const { key, src, phone, href, label } = slides[n];
             const current = i === at + edge;
             const show = loaded || current;
+            const fit = "size-full object-cover" + (tall && !phone ? " max-md:object-contain" : "");
             return (
               <div
                 key={i - edge + key}
@@ -156,13 +160,13 @@ export function HeroSlider({ lang }: { lang: Locale }) {
                   <Link href={href} aria-label={label} tabIndex={current ? undefined : -1} draggable={false} className="block size-full">
                     <picture>
                       {phone && <source media="(width < 768px)" srcSet={show ? phone : undefined} />}
-                      <img src={show ? src : undefined} alt="" draggable={false} fetchPriority={n ? "auto" : "high"} className="size-full object-cover" />
+                      <img src={show ? src : undefined} alt="" draggable={false} fetchPriority={n ? "auto" : "high"} className={fit} />
                     </picture>
                   </Link>
                 ) : (
                   <picture>
                     {phone && <source media="(width < 768px)" srcSet={show ? phone : undefined} />}
-                    <img src={show ? src : undefined} alt={label} draggable={false} fetchPriority={n ? "auto" : "high"} className="size-full object-cover" />
+                    <img src={show ? src : undefined} alt={label} draggable={false} fetchPriority={n ? "auto" : "high"} className={fit} />
                   </picture>
                 )}
               </div>

@@ -109,6 +109,7 @@ test.describe("Stores directory, banners, reviews and CMS pages", () => {
               id: "b1",
               imageArUrl: "/images/banners/stores.webp",
               imageEnUrl: "/images/banners/stores.webp",
+              phoneImageArUrl: "/images/banners/stores-phone.webp",
               link: { kind: "store", id: VENDOR_1, url: null },
             },
             {
@@ -127,6 +128,10 @@ test.describe("Stores directory, banners, reviews and CMS pages", () => {
     const appOnly = page.locator('.slide img[src="/images/banners/cut.webp"]').first();
     await expect(appOnly).toBeAttached();
     expect(await appOnly.evaluate((img) => img.closest("a"))).toBeNull();
+    // Phones get the banner's own phone image; the banner without one has no phone source.
+    await expect(page.locator(`.slide source[srcset="/images/banners/stores-phone.webp"]`).first()).toBeAttached();
+    expect(await appOnly.evaluate((img) => img.closest("picture")!.querySelector("source"))).toBeNull();
+    await expect(page.locator(".stage")).toHaveAttribute("data-phone", "true");
   });
 
   test("product reviews render when ratings flag is on and handle null comments", async ({ page }) => {

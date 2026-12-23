@@ -31,8 +31,8 @@ ProviderContainer _container(FakeCatalog repo) {
 void main() {
   test('the mock seed: 52 products with stable unique ids, the Figma best sellers first', () {
     final ids = MockCatalogRepository.productList.map((p) => p.id).toList();
-    // The 52 products, then the 4 cooked dishes (only in cooked lists).
-    expect(ids.length, 56);
+    // The 52 products, then the 4 cooked dishes (only in cooked lists) and the 3 Adha offers (only in Adha lists).
+    expect(ids.length, 59);
     expect(MockCatalogRepository.productList.where((p) => p.dish != null).length, 4);
     expect(ids.toSet().length, ids.length);
     expect(ids.take(4), ['p-falah-ribeye', 'p-nukhba-lamb-liver', 'p-falah-naimi-mince', 'p-waha-chicken-breast']);

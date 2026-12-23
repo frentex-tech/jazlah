@@ -5,6 +5,7 @@ import 'package:jazlah/core/errors/api_error.dart';
 import 'package:jazlah/core/geo/geo_point.dart';
 import 'package:jazlah/features/addresses/data/address_repository.dart';
 import 'package:jazlah/features/addresses/domain/address.dart';
+import 'package:jazlah/features/adha/domain/adha.dart';
 import 'package:jazlah/features/cart/data/cart_repository.dart';
 import 'package:jazlah/features/cart/domain/cart.dart';
 import 'package:jazlah/features/catalog/data/mock_catalog_repository.dart';
@@ -62,10 +63,13 @@ class MockOrderRepository implements OrderRepository, OrdersRepository, OrderRea
     DateTime Function()? now,
     this.codAutoConfirm = false,
     bool seedPast = false,
+    bool seedAdha = true,
+    bool seedCooked = true,
     this.delay = const Duration(milliseconds: 600),
   }) : wallet = wallet ?? MockWallet(),
        now = now ?? DateTime.now {
-    if (seedPast) _seed();
+    // [seedAdha] / [seedCooked]: the open Adha and cooked orders, only while `adha` / `kitchens` are on.
+    if (seedPast) _seed(adha: seedAdha, cooked: seedCooked);
   }
 
   final MockCartRepository cart;
@@ -134,7 +138,11 @@ class MockOrderRepository implements OrderRepository, OrdersRepository, OrderRea
     }
     final day = (await checkout.days(f.method)).where((d) => d.date == f.date).firstOrNull;
     if (day == null || !day.available) {
-      throw dayRefusal(day);
+      throw dayRefusal(day, adha: MockCheckoutRepository.isAdha(c));
+    }
+    final slot = checkout.slotFor(f, day, c);
+    if (slot != null && paymentMethod == PaymentMethodCode.cod) {
+      throw const ApiError(code: PaymentError.methodNotAvailable, details: {'method': 'cod'}); // adha.md §4.5
     }
 
     // The mock's points are worth a halala each, at most half the items after the coupon (the API's defaults).
@@ -165,7 +173,7 @@ class MockOrderRepository implements OrderRepository, OrdersRepository, OrderRea
       addressSnapshot: address,
       pickupSnapshot: f.method == Fulfilment.pickup ? c.pickup : null,
       deliveryDate: f.date,
-      window: day.window,
+      window: slot?.window ?? day.window,
       subtotal: c.subtotal,
       discount: c.discount,
       pointsDiscount: pointsToRedeem,
@@ -196,6 +204,7 @@ class MockOrderRepository implements OrderRepository, OrdersRepository, OrderRea
       ],
     );
     orders.add(order);
+    if (slot != null) _adha[order.id] = adhaInfo(f.date, slot.id, slot.window);
     _history[order.id] = [OrderStatusChange(order.status, created)];
     wallet.balance -= fromWallet; // debited in the order transaction
     // The server clears the cart in the order transaction.
@@ -263,15 +272,42 @@ class MockOrderRepository implements OrderRepository, OrdersRepository, OrderRea
       order: o,
       history: List.unmodifiable(_history[id] ?? const <OrderStatusChange>[]),
       paymentStatus: s.paymentStatus,
-      canCancel: o.status == OrderStatus.created || o.status == OrderStatus.confirmed,
+      canCancel: _cancellable(o) && !_windowClosed(o),
       canComplain: o.status == OrderStatus.delivered || o.status == OrderStatus.collected,
       cancelReason: _cancelReasons[id],
       cookingJob: _cookingJobs[id],
+      adha: _adha[id],
     );
   }
 
   /// CAN-API-1 in memory: free before preparing; what was paid comes back (the wallet part always to the wallet).
   bool _cancellable(Order o) => o.status == OrderStatus.created || o.status == OrderStatus.confirmed;
+
+  /// The season's `cancelUntilHoursBefore` (the mock season's 48, adha.md §4.6).
+  static const adhaCancelHours = 48;
+
+  /// An Adha order's `adha` (§4.6): `cancelUntil` is the slot's start on [date] (Riyadh) less [adhaCancelHours].
+  static AdhaOrderInfo adhaInfo(String date, String slotId, TimeWindow slot) => AdhaOrderInfo(
+    slotId: slotId,
+    slotStart: slot.start,
+    slotEnd: slot.end,
+    cancelUntil: DateTime.parse('${date}T${slot.start}:00+03:00').subtract(const Duration(hours: adhaCancelHours)),
+  );
+
+  final _adha = <String, AdhaOrderInfo>{};
+
+  bool _windowClosed(Order o) => _adha[o.id] != null && now().isAfter(_adha[o.id]!.cancelUntil);
+
+  /// The customer cancel refusals: CANCEL_NOT_ALLOWED by status, else ADHA_CANCEL_WINDOW_CLOSED past the deadline.
+  void _assertCancellable(Order o) {
+    if (!_cancellable(o)) throw const ApiError(code: 'CANCEL_NOT_ALLOWED');
+    if (_windowClosed(o)) {
+      throw ApiError(
+        code: AdhaError.cancelWindowClosed,
+        details: {'cancelUntil': _adha[o.id]!.cancelUntil.toIso8601String()},
+      );
+    }
+  }
 
   /// What the customer paid: the wallet part, plus the rest unless it is cash on delivery.
   int _paid(Order o) => o.paymentMethod == PaymentMethodCode.cod ? o.walletAmount : o.total;
@@ -280,7 +316,7 @@ class MockOrderRepository implements OrderRepository, OrdersRepository, OrderRea
   Future<CancelQuote> quote(String orderId) async {
     if (delay > Duration.zero) await Future<void>.delayed(delay);
     final o = _order(orderId);
-    if (!_cancellable(o)) throw const ApiError(code: 'CANCEL_NOT_ALLOWED');
+    _assertCancellable(o);
     final delivery = o.fulfilment == Fulfilment.delivery ? o.deliveryFee : 0;
     return CancelQuote(
       items: o.total - delivery,
@@ -302,7 +338,7 @@ class MockOrderRepository implements OrderRepository, OrdersRepository, OrderRea
   }) async {
     if (delay > Duration.zero) await Future<void>.delayed(delay);
     final o = _order(orderId);
-    if (!_cancellable(o)) throw const ApiError(code: 'CANCEL_NOT_ALLOWED');
+    _assertCancellable(o);
     final toWallet = to == RefundDestination.wallet ? _paid(o) : o.walletAmount;
     wallet.balance += toWallet;
     if (note != null && note.isNotEmpty) _cancelReasons[orderId] = note; // the API gives the reason's text
@@ -312,17 +348,29 @@ class MockOrderRepository implements OrderRepository, OrdersRepository, OrderRea
   final _cancelReasons = <String, String>{};
 
   /// Two past orders of Al Falah (delivered a week ago, cancelled before that), for the order list.
-  void _seed() {
+  void _seed({required bool adha, required bool cooked}) {
     final created = now().toUtc();
-    Order past(int daysAgo, String status, String productId, int quantity, {LocalizedText? cook}) {
-      final card = MockCatalogRepository.productList.firstWhere((p) => p.id == productId);
+    Order past(
+      int daysAgo,
+      String status,
+      String productId,
+      int quantity, {
+      LocalizedText? cook,
+      String? id,
+      String? date,
+      TimeWindow window = MockCheckoutRepository.window,
+    }) {
+      final card = [
+        ...MockCatalogRepository.productList,
+        ...MockCatalogRepository.adhaList,
+      ].firstWhere((p) => p.id == productId);
       final at = created.subtract(Duration(days: daysAgo));
       final riyadh = at.add(const Duration(hours: 3));
-      final date = '${riyadh.year}-${riyadh.month.toString().padLeft(2, '0')}-${riyadh.day.toString().padLeft(2, '0')}';
+      date ??= '${riyadh.year}-${riyadh.month.toString().padLeft(2, '0')}-${riyadh.day.toString().padLeft(2, '0')}';
       final price = card.minPriceHalalas!;
-      final n = cook == null ? ++_count : 900;
+      final n = id != null ? 901 : (cook == null ? ++_count : 900);
       final o = Order(
-        id: cook == null ? 'o-$n' : 'o-cooked',
+        id: id ?? (cook == null ? 'o-$n' : 'o-cooked'),
         number: 'JZ-${date.substring(2).replaceAll('-', '')}-${n.toString().padLeft(4, '0')}',
         status: status,
         vendorId: card.vendorId,
@@ -330,7 +378,7 @@ class MockOrderRepository implements OrderRepository, OrdersRepository, OrderRea
         fulfilment: Fulfilment.delivery,
         addressSnapshot: _seedAddress,
         deliveryDate: date,
-        window: MockCheckoutRepository.window,
+        window: window,
         subtotal: price * quantity,
         discount: 0,
         deliveryFee: MockCartRepository.opsSettings.deliveryFee,
@@ -364,20 +412,30 @@ class MockOrderRepository implements OrderRepository, OrdersRepository, OrderRea
 
     // An open cooked order (orderType cooked) at the kitchen's `cooking` stage, KIT §5.6. Its own id keeps the
     // ids of the orders placed in tests.
-    final cooked = past(0, OrderStatus.preparing, 'p-falah-naimi-whole', 1, cook: const LocalizedText('كبسة', 'Kabsa'));
-    _cookingJobs[cooked.id] = CookingJob(
-      stage: CookingStage.cooking,
-      kitchenName: const LocalizedText('مطبخ الريان', 'Al Rayyan Kitchen'),
-      dueAt: DateTime.utc(2026, 12, 24, 13),
-      stages: [
-        CookingStep(CookingStage.preparing, DateTime.utc(2026, 12, 24, 6, 10)),
-        CookingStep(CookingStage.atKitchen, DateTime.utc(2026, 12, 24, 8, 5)),
-        CookingStep(CookingStage.cooking, DateTime.utc(2026, 12, 24, 9, 40)),
-        const CookingStep(CookingStage.ready, null),
-        const CookingStep(CookingStage.onTheWay, null),
-      ],
-    );
+    if (cooked) {
+      final o = past(0, OrderStatus.preparing, 'p-falah-naimi-whole', 1, cook: const LocalizedText('كبسة', 'Kabsa'));
+      _cookingJobs[o.id] = _cookingJob;
+    }
+    // An open Adha order (ADH #133) booked two weeks ago: Eid day's afternoon slot, cancellable until 48 h before it.
+    if (adha) {
+      const slot = TimeWindow('13:00', '17:00');
+      past(14, OrderStatus.confirmed, 'p-falah-adha-naimi', 1, id: 'o-adha', date: '2027-05-16', window: slot);
+      _adha['o-adha'] = adhaInfo('2027-05-16', 'a1b2c3d4-0000-4000-8000-000000000002', slot);
+    }
   }
+
+  static final _cookingJob = CookingJob(
+    stage: CookingStage.cooking,
+    kitchenName: const LocalizedText('مطبخ الريان', 'Al Rayyan Kitchen'),
+    dueAt: DateTime.utc(2026, 12, 24, 13),
+    stages: [
+      CookingStep(CookingStage.preparing, DateTime.utc(2026, 12, 24, 6, 10)),
+      CookingStep(CookingStage.atKitchen, DateTime.utc(2026, 12, 24, 8, 5)),
+      CookingStep(CookingStage.cooking, DateTime.utc(2026, 12, 24, 9, 40)),
+      const CookingStep(CookingStage.ready, null),
+      const CookingStep(CookingStage.onTheWay, null),
+    ],
+  );
 
   final _cookingJobs = <String, CookingJob>{};
 

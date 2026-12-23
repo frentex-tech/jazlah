@@ -17,6 +17,8 @@ PublicBannerResponseDto _$PublicBannerResponseDtoFromJson(
     id: $checkedConvert('id', (v) => v as String),
     imageArUrl: $checkedConvert('imageArUrl', (v) => v as String),
     imageEnUrl: $checkedConvert('imageEnUrl', (v) => v as String),
+    phoneImageArUrl: $checkedConvert('phoneImageArUrl', (v) => v as String?),
+    phoneImageEnUrl: $checkedConvert('phoneImageEnUrl', (v) => v as String?),
     link: $checkedConvert(
       'link',
       (v) => v == null
@@ -33,5 +35,7 @@ Map<String, dynamic> _$PublicBannerResponseDtoToJson(
   'id': instance.id,
   'imageArUrl': instance.imageArUrl,
   'imageEnUrl': instance.imageEnUrl,
+  'phoneImageArUrl': ?instance.phoneImageArUrl,
+  'phoneImageEnUrl': ?instance.phoneImageEnUrl,
   'link': instance.link?.toJson(),
 };

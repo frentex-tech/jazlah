@@ -63,6 +63,7 @@ class ProductDetail {
     this.dish,
     this.servesPeople,
     this.readyInMinutes,
+    this.orderType,
   });
 
   final String id;
@@ -112,6 +113,9 @@ class ProductDetail {
 
   /// Minutes from now until the earliest delivery of the cooked dish, as the API computes it.
   final int? readyInMinutes;
+
+  /// `orderType` (#126): `ready_meat`, `cooked` or `adha`; null on an unknown value.
+  final String? orderType;
 
   bool compatible(String? cutId, String? packagingId) =>
       cutId == null || packagingId == null || !(incompatible[packagingId]?.contains(cutId) ?? false);

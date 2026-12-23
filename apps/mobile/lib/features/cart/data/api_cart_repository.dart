@@ -6,6 +6,7 @@ import 'package:jazlah/core/geo/geo_point.dart';
 import 'package:jazlah/features/cart/data/cart_repository.dart';
 import 'package:jazlah/features/cart/domain/cart.dart';
 import 'package:jazlah/features/catalog/domain/catalog.dart';
+import 'package:jazlah/features/checkout/domain/fulfilment.dart';
 import 'package:jazlah/features/product/domain/product.dart';
 
 /// The account cart on the API (CRT-API-1 `/v1/customer/cart…`, CRT-API-3 coupon routes), through the generated
@@ -175,6 +176,9 @@ Cart cartFrom(CartResponseDto d) {
             method: fulfilmentFrom(d.fulfilment!.method),
             date: d.fulfilment!.date,
             addressId: d.fulfilment!.addressId,
+            // An Adha cart's slot (adha.md §4.4); null otherwise.
+            slotId: d.fulfilment!.slot?.id,
+            slot: d.fulfilment!.slot == null ? null : TimeWindow(d.fulfilment!.slot!.start, d.fulfilment!.slot!.end),
           ),
     pickup: pickupFrom(d.fulfilment?.pickupPoint),
   );

@@ -375,7 +375,36 @@ class MockCatalogRepository implements CatalogRepository {
       ),
   ];
 
-  /// 52 products, in "popular" order, then the cooked dishes (product pages and the cart find them by id).
+  /// The Adha products' vendor (ADH #133).
+  static const adhaVendorId = 'v-falah';
+
+  /// The Figma Adha offers (`orderType` adha, ADH #133): only in Adha lists, never in search.
+  static final List<ProductCard> adhaList = [
+    for (final (slug, ar, en, price, subAr, subEn, category, image) in const [
+      ('naimi', 'خروف نعيمي', 'Naeemi sheep', 125000, '45 إلى 55 كجم', '45 to 55 kg', 'c-sheep', 'lamb-raw'),
+      ('goat', 'ماعز بلدي', 'Local goat', 110000, '30 إلى 40 كجم', '30 to 40 kg', 'c-sheep', 'butchers'),
+      ('hashi', 'حاشي (ناقة صغيرة)', 'Hashi (young camel)', 950000, 'سبع حصص', 'Seven shares', 'c-camel', 'cuts'),
+    ])
+      ProductCard(
+        id: 'p-falah-adha-$slug',
+        vendorId: adhaVendorId,
+        vendorName: vendors.first.name,
+        name: LocalizedText(ar, en),
+        categoryId: category,
+        isAvailable: true,
+        minPriceHalalas: price,
+        coverUrl: '$_img/$image.jpg',
+        subtitle: LocalizedText(subAr, subEn),
+      ),
+  ];
+
+  static bool isAdha(String productId) => adhaList.any((p) => p.id == productId);
+
+  /// `orderType` of a mock product: `cooked`, `adha`, or null for ready meat.
+  static String? orderTypeOf(ProductCard p) => p.dish != null ? 'cooked' : (isAdha(p.id) ? 'adha' : null);
+
+  /// 52 products, in "popular" order, then the cooked dishes and the Adha offers (product pages and the cart find
+  /// them by id).
   static final List<ProductCard> productList = [
     for (var round = 0; round < 3; round++)
       for (final (slug, ar, en, category, meatType, price, subAr, subEn, image, sellers) in _items)
@@ -395,6 +424,7 @@ class MockCatalogRepository implements CatalogRepository {
             freshToday: category != 'c-feed' && category != 'c-grills',
           ),
     ...cookedList,
+    ...adhaList,
   ];
 
   Future<void> _wait() async {
@@ -437,8 +467,8 @@ class MockCatalogRepository implements CatalogRepository {
         for (final p in productList)
           if ((query.categoryId == null || p.categoryId == query.categoryId) &&
               (query.vendorId == null || p.vendorId == query.vendorId) &&
-              // Cooked dishes only in a cooked list, and nowhere else.
-              (p.dish != null) == (query.orderType == 'cooked') &&
+              // Cooked dishes only in a cooked list, Adha offers only in an Adha list, and nowhere else.
+              orderTypeOf(p) == query.orderType &&
               (query.dishId == null || p.dish?.id == query.dishId))
             p,
     ];

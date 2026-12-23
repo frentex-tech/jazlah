@@ -2,6 +2,7 @@ import 'package:jazla_api/jazla_api.dart';
 
 import 'package:jazlah/core/errors/api_error.dart';
 import 'package:jazlah/features/addresses/domain/address.dart';
+import 'package:jazlah/features/adha/domain/adha.dart';
 import 'package:jazlah/features/cart/data/api_cart_repository.dart';
 import 'package:jazlah/features/checkout/data/order_repository.dart';
 import 'package:jazlah/features/checkout/domain/fulfilment.dart';
@@ -75,6 +76,14 @@ class ApiOrderRepository implements OrderRepository, OrdersRepository, Cancellat
       canComplain: o.canComplain,
       tracking: o.courier == null ? null : OrderTracking(courierName: o.courier!.name, courierPhone: o.courier!.phone),
       // shortcut: no `cookingJob` on OrderResponseDto in the #126 client (it comes with KIT-API-2 #127); null until then.
+      adha: o.adha == null
+          ? null
+          : AdhaOrderInfo(
+              slotId: o.adha!.slotId,
+              slotStart: o.adha!.slotStart,
+              slotEnd: o.adha!.slotEnd,
+              cancelUntil: o.adha!.cancelUntil.toUtc(),
+            ),
     );
   });
 
