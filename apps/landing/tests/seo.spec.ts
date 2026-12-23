@@ -118,6 +118,12 @@ test.describe('Phase 8 SEO', () => {
     }
   });
 
+  // A reference here instead of the text makes React lose its place in <head> now and then (error #418).
+  test('the head script reaches the browser as plain text', async ({ request }) => {
+    const html = await (await request.get('/ar/')).text();
+    expect(html).toContain('\\"__html\\":\\"document.documentElement.classList');
+  });
+
   test('unknown product returns HTTP 404', async ({ request }) => {
     const res = await request.get(`/ar/products/${MISSING_ID}/`);
     expect(res.status()).toBe(404);
