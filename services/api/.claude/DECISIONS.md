@@ -850,3 +850,9 @@ The contract is `docs/contracts/v11-part3/kitchens.md` (#830, locked), and its �
 - **The admin kitchens list** (manager, 2026-12-23): sorted by `(name_ar, id)`, with the shared cursor holding the last id. A rename between two pages can skip or repeat a row; that is accepted, since kitchens are few. `usersCount` counts active users only; a user's `invitedAt` is the access row's `createdAt`; a customer's phone may be invited as a kitchen user.
 - **A pickup-only product offers no cook option** (cooking is delivered only, D-2): the cart answers `OPTION_NOT_IN_PRODUCT`.
 - Kitchen payables stay out (question 2). `dishes.cost_halalas` is recorded for reports only.
+
+## Occasions are four-layer (OCC-API-1 #121; v1.1 Part 3, 2026-12-23)
+
+- **Four layers**, approved by the v1.1 manager session on 2026-12-23: an occasion request has its own status machine (needs_quote → quoted → accepted → deposit_paid → scheduled → fulfilled, plus expiry and cancel) and money (quote, deposit and balance), as charity does. `occasions` joins `FOUR_LAYER_MODULES` and modules.md's list. The contract is `docs/contracts/v11-part3/occasions.md`.
+- **Occasion capacity is its own table** (`occasion_day_bookings` against `occasion_settings.carcasses_per_day`), not vendor capacity: FR-OCC-04 asks for a separate daily carcass count, and the seller is always the platform vendor.
+- **Settings are the module's own one-row table** (`occasion_settings`, seeded by the migration); the lead time and cut-off stay in the operations settings (`cutoffs.occasion`).

@@ -51,6 +51,8 @@ model User {
 
   carts                Cart[]
   orders               Order[]
+  occasionRequests     OccasionRequest[]     @relation("OccasionRequester")
+  quotedOccasions      OccasionRequest[]     @relation("OccasionQuoter")
   couponRedemptions    CouponRedemption[]
   wallet               Wallet?
   walletAdjustments    WalletTransaction[]   @relation("WalletTransactionActor")

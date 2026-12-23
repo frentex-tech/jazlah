@@ -63,6 +63,9 @@ Not in v1.1: #253 (the public page; the landing site is Kerolles') and the post-
 - **Adha slaughter list:** it is the admin export only. The vendor side is listed in `docs/frontend/not-built-yet.md`.
 - **Admin refund field:** the admin cancel amount is `refundHalalas`.
 
+### 2026-12-23 (later) — OCC-API-1 in review (JAZ-API)
+- **#121 occasion requests (API) in review:** the `occasions` module on `feature/121-occasion-requests` (contract `docs/contracts/v11-part3/occasions.md`, migration `20261223000300_occasions`): public types, the customer flow up to accept, change and cancel, the admin queue, quote, reject and settings, the quote-expiry job and the three occasion notifications. Payments and the order are #122.
+
 ### 2026-12-23 (later) — Part 3 contracts locked; building started (manager)
 - **Contracts merged and locked:** `docs/contracts/v11-part3/adha.md` (#828), `kitchens.md` (#830) and `occasions.md` (#831). From now on, a contract change needs the manager's OK and an edit to the same file in the API PR.
 - **Flags PR merged (#829):** it adds `occasions`, `kitchens` and `adha` to the feature flags; they stay off in production.

@@ -27,6 +27,9 @@ export type { DishKitchenCounts } from './domain/ports/dish-kitchen-counts.port'
 export { COOK_SCHEDULE } from './domain/ports/cook-schedule.port';
 export type { CookSchedule } from './domain/ports/cook-schedule.port';
 export type { CookingDay } from './domain/cooking-day.type';
+export type { PublicProductView } from './application/public-product-view.type';
+export { PublicProductResponseDto } from './api/dto/public-product-response.dto';
+export { toPublicProductResponse } from './api/to-public-product-response';
 export { ListVendorPickerItemsUseCase } from './application/list-vendor-picker-items.use-case';
 export { InvalidatePublicCatalogUseCase } from './application/invalidate-public-catalog.use-case';
 export type { NamedReference } from './domain/named-reference.type';

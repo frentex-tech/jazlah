@@ -22,3 +22,5 @@ export const shiftDay = (date: string, n: number) => new Date(utc(date).getTime(
 /** Weekday names from Saturday; `short` where full English names collide in narrow columns. */
 export const weekdays = (locale: string, width: 'long' | 'short' | 'narrow' = locale === 'en' ? 'short' : 'long') =>
   Array.from({ length: 7 }, (_, i) => fmt(locale, { weekday: width }).format(new Date(Date.UTC(2026, 0, 3 + i)))); // 3 Jan 2026 is a Saturday
+/** A day with its weekday: «الجمعة، 20 نوفمبر 2026» / "Friday, 20 November 2026" (occasion and Adha days). */
+export const longDay = (date: string, locale: string) => fmt(locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(utc(date));

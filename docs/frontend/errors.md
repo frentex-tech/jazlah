@@ -187,6 +187,11 @@ Business refusals have their own code, never VALIDATION_FAILED. Until a route's 
 | `CAMPAIGN_NOT_EDITABLE` | 409 | This campaign is scheduled and can no longer be changed. | Admin dashboard: **show**; cancel it first. |
 | `CAMPAIGN_ALREADY_SENT` | 409 | This campaign has been sent and can no longer be changed. | Admin dashboard: **reload** the campaign. |
 | `CAMPAIGN_CANCELLED` | 409 | This campaign was cancelled. | Admin dashboard: **reload** the campaign. |
+| `OCCASION_ACTION_NOT_ALLOWED` | 409 | This action is not available for the occasion request now. Reload it. | **Reload** the request; `details.status` is its status now and `details.action` the refused action. Show buttons only from `allowedActions`. |
+| `OCCASION_QUOTE_EXPIRED` | 409 | The quote has expired. You can ask for a new one. | Customer app: **reload** the request (now `expired`) and offer «طلب تعديل». |
+| `QUOTE_NOT_ALLOWED` | 409 | This request cannot be quoted in its status now. Reload it. | Admin dashboard: **toast** and reload the request: only `needs_quote` and `expired` can be quoted. |
+| `OCCASION_PRODUCT_NOT_OFFERED` | 422 | This product is not offered for occasions. Choose another one. | Customer app: **reload** the occasion products and drop the line with `details.productId`. |
+| `COOK_OPTION_INVALID` | 422 | This cooking option is not available for this product. Choose another one. | Customer app: **show** on the line; let the customer pick another dish or none. |
 
 ## Which codes an endpoint returns
 
