@@ -28,7 +28,7 @@ function bannerHref(banner: Banner, lang: Locale): string | null {
   return null; // no link, or a screen that only the app has
 }
 
-/** Finished 3:1 designs across the whole page; phones show the half that carries the words. The dashboard's banners replace the built-in ones as soon as there are any. */
+/** Finished 3:1 designs across the whole page; phones have their own 4:3 size. The dashboard's banners replace the built-in ones as soon as there are any. */
 export function HeroSlider({ lang }: { lang: Locale }) {
   const t = landing[lang];
   const track = useRef<HTMLDivElement>(null);
@@ -39,6 +39,8 @@ export function HeroSlider({ lang }: { lang: Locale }) {
   const [held, setHeld] = useState(false);
   const [paused, setPaused] = useState(false);
   const [still, setStill] = useState(true);
+  // Only the first banner loads with the page; the others wait until it has finished.
+  const [loaded, setLoaded] = useState(false);
   const live = usePublicList<Banners>("/banners/").data?.items?.filter((b) => b.imageArUrl) ?? [];
 
   const all = url(lang, "products/");
@@ -46,12 +48,14 @@ export function HeroSlider({ lang }: { lang: Locale }) {
     ? live.map((b, i) => ({
         key: b.id,
         src: (lang === "en" && b.imageEnUrl) || b.imageArUrl,
+        phone: undefined,
         href: bannerHref(b, lang),
         label: t.slide(formatNumber(i + 1)),
       }))
     : (["stores", "cut", "points"] as const).map((key) => ({
         key: key as string,
         src: `/images/banners/${key}.webp`,
+        phone: `/images/banners/${key}-phone.webp`,
         href: key === "stores" ? "#stores" : all,
         label: t.slides[key],
       }));
@@ -61,6 +65,13 @@ export function HeroSlider({ lang }: { lang: Locale }) {
   const shown = Array.from({ length: count + edge * 2 }, (_, i) => (((i - edge) % count) + count) % count);
 
   useEffect(() => setStill(matchMedia("(prefers-reduced-motion: reduce)").matches), []);
+
+  useEffect(() => {
+    const done = () => setLoaded(true);
+    if (document.readyState === "complete") return done();
+    addEventListener("load", done, { once: true });
+    return () => removeEventListener("load", done);
+  }, []);
 
   const go = (n: number) => {
     // Already on a copy: let it settle first.
@@ -122,7 +133,7 @@ export function HeroSlider({ lang }: { lang: Locale }) {
       onBlur={() => setHeld(false)}
     >
       <h1 className="sr-only">{store[lang].headline}</h1>
-      <div className="stage meets-page inverse" role="group" aria-label={t.banners}>
+      <div className="stage meets-page inverse" data-phone={slides.every((s) => s.phone)} role="group" aria-label={t.banners}>
         <div
           ref={track}
           className="stage-track"
@@ -139,8 +150,9 @@ export function HeroSlider({ lang }: { lang: Locale }) {
           }}
         >
           {shown.map((n, i) => {
-            const { key, src, href, label } = slides[n];
+            const { key, src, phone, href, label } = slides[n];
             const current = i === at + edge;
+            const show = loaded || current;
             return (
               <div
                 key={i - edge + key}
@@ -151,10 +163,16 @@ export function HeroSlider({ lang }: { lang: Locale }) {
               >
                 {href ? (
                   <Link href={href} aria-label={label} tabIndex={current ? undefined : -1} draggable={false} className="block size-full">
-                    <img src={src} alt="" draggable={false} fetchPriority={n ? "auto" : "high"} className="size-full object-cover" />
+                    <picture>
+                      {phone && <source media="(width < 768px)" srcSet={show ? phone : undefined} />}
+                      <img src={show ? src : undefined} alt="" draggable={false} fetchPriority={n ? "auto" : "high"} className="size-full object-cover" />
+                    </picture>
                   </Link>
                 ) : (
-                  <img src={src} alt={label} draggable={false} fetchPriority={n ? "auto" : "high"} className="size-full object-cover" />
+                  <picture>
+                    {phone && <source media="(width < 768px)" srcSet={show ? phone : undefined} />}
+                    <img src={show ? src : undefined} alt={label} draggable={false} fetchPriority={n ? "auto" : "high"} className="size-full object-cover" />
+                  </picture>
                 )}
               </div>
             );

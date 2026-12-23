@@ -369,9 +369,10 @@
   .stage-track[data-jump="false"]:not([style*="--drag"]) { @apply motion-safe:transition-transform motion-safe:duration-reveal; }
   .slide { @apply shrink-0 overflow-hidden bg-primary-deep; width: var(--slide); height: min(50cqw, 24rem); }
   .slide img { object-position: right 40%; }
+  @media (width < 768px) { .stage[data-phone="true"] .slide { height: 75cqw; } }
   .stage-controls { @apply flex items-center justify-center; }
   @media (width >= 768px) {
-    .slide { height: min(33.334cqw, 37.5rem); }
+    .slide { height: min(33.334cqw, 40rem); }
     .stage-track { margin-bottom: var(--jz-spacing-s40); }
     .stage-controls { @apply absolute inset-x-0 z-10 mx-auto w-fit gap-s8; bottom: calc(var(--jz-spacing-dune) + var(--jz-spacing-s20)); }
   }
