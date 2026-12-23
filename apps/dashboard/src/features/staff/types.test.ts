@@ -8,6 +8,8 @@ assert.equal(areaOf('/admin/customers/abc/wallet'), 'customers');
 assert.equal(areaOf('/admin/staff/roles'), 'staff');
 assert.equal(areaOf('/en/admin/delivery/cod'), 'finance');
 assert.equal(areaOf('/admin/delivery/codes'), 'delivery');
+assert.equal(areaOf('/admin/occasions/abc'), 'orders');
+assert.equal(areaOf('/en/admin/settings/occasions'), 'settings');
 assert.equal(areaOf('/admin/denied'), null);
 assert.equal(areaOf('/vendor/orders'), null);
 

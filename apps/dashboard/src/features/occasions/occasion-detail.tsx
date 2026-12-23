@@ -1,0 +1,318 @@
+'use client';
+
+import { useLocale, useTranslations } from 'next-intl';
+import { useCallback, useEffect, useState } from 'react';
+import { BackButton } from '@/components/shell/back-button';
+import { PageHeader } from '@/components/shell/page-header';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { FormField, InputField, fieldClass } from '@/components/ui/form-field';
+import { Notice } from '@/components/ui/notice';
+import { RowLink } from '@/components/ui/row-link';
+import { Skeleton } from '@/components/ui/skeleton';
+import { StateCard } from '@/components/ui/state-card';
+import { StatusTimeline } from '@/components/ui/status-timeline';
+import { toast } from '@/components/ui/toast';
+import { fieldErrors } from '@/features/catalog/client';
+import { hm, nameOf } from '@/features/orders/format';
+import { longDay } from '@/lib/calendar';
+import { dayOf, timeOf } from '@/lib/date';
+import { halalasOf, sar, sarInput } from '@/lib/money';
+import { ApiError, failedState, panelFetch, PERMISSION_DENIED } from '@/lib/panel-fetch';
+import { cn } from '@/lib/utils';
+import { badgeOf } from './occasions-list';
+import { type AdminOccasion, FEATURE_DISABLED, QUOTE, REASON } from './types';
+
+const box = 'flex w-full flex-col gap-s12 rounded-md border border-line bg-paper p-s24 max-md:p-s16';
+type Draft = { unit: string; services: string; delivery: string; note: string };
+type DraftKey = keyof Draft;
+const FIELD: Record<string, DraftKey> = { carcassUnitHalalas: 'unit', servicesHalalas: 'services', deliveryHalalas: 'delivery', note: 'note' };
+
+function Kv({ k, v, strong }: { k: string; v: React.ReactNode; strong?: boolean }) {
+  return (
+    <div className="flex items-center justify-between gap-s12">
+      <dt className="text-body-m text-ink-2">{k}</dt>
+      <dd className={cn('text-end text-ink', strong ? 'text-label-m' : 'text-body-m')}>{v}</dd>
+    </div>
+  );
+}
+
+/** The quote form's start: the last quote (re-quoting an expired one), else the estimate's unit price and delivery. */
+function draftOf(o: AdminOccasion): Draft {
+  const units = new Set(o.lines.map((l) => l.estimateUnitPriceHalalas));
+  const delivery = o.breakdown.find((b) => b.kind === 'delivery')?.amountHalalas ?? 0;
+  return {
+    unit: o.quote?.carcassUnitHalalas != null ? sarInput(o.quote.carcassUnitHalalas) : units.size === 1 ? sarInput([...units][0]!) : '',
+    services: sarInput(o.quote?.servicesHalalas ?? 0),
+    delivery: sarInput(o.quote?.deliveryHalalas ?? delivery),
+    note: o.quote?.note ?? '',
+  };
+}
+
+/** «مراجعة الطلب» (Occasions/Pricing of 63-OCC-DES-1) on the admin detail (§5.2). Actions only as `allowedActions` lists them. */
+export function OccasionDetail({ id }: { id: string }) {
+  const t = useTranslations('occasions');
+  const ts = useTranslations('state');
+  const tp = useTranslations('catalog.form.packaging');
+  const locale = useLocale();
+  const [o, setO] = useState<AdminOccasion | 'loading' | 'error' | 'denied' | 'soon' | 'missing' | 'disabled'>('loading');
+  const [draft, setDraft] = useState<Draft>({ unit: '', services: '', delivery: '', note: '' });
+  const [errors, setErrors] = useState<Partial<Record<DraftKey, string>>>({});
+  const [busy, setBusy] = useState<'quote' | 'reject' | null>(null);
+  const [rejecting, setRejecting] = useState(false);
+  const [reason, setReason] = useState('');
+  const [reasonError, setReasonError] = useState<string>();
+
+  const show = (d: AdminOccasion) => {
+    setO(d);
+    setDraft(draftOf(d));
+    setErrors({});
+  };
+  const load = useCallback(async () => {
+    setO('loading');
+    try {
+      show(await panelFetch<AdminOccasion>('admin', `/api/admin/occasions/${id}`));
+    } catch (e) {
+      const code = e instanceof ApiError ? e.code : '';
+      setO(code === 'NOT_FOUND' ? 'missing' : code === FEATURE_DISABLED ? 'disabled' : failedState(e));
+    }
+  }, [id]);
+  useEffect(() => void load(), [load]);
+
+  const at = (iso: string) => `${dayOf(iso, locale)} · ${timeOf(iso, locale)}`;
+  const range = { min: sarInput(QUOTE.min), max: (QUOTE.max / 100).toLocaleString('en') };
+
+  /** A failed action: field errors, not allowed now (the page re-reads), denied, or a toast. */
+  function failed(e: unknown) {
+    const fields = fieldErrors(e);
+    if (fields) {
+      setErrors(Object.fromEntries(Object.keys(fields).filter((k) => k in FIELD).map((k) => [FIELD[k]!, k === 'note' ? t('detail.errors.note') : t('detail.errors.range', range)])));
+      if (fields.reason) setReasonError(t('detail.errors.reason'));
+    } else if (e instanceof ApiError && (e.code === 'QUOTE_NOT_ALLOWED' || e.code === 'OCCASION_ACTION_NOT_ALLOWED')) {
+      toast('error', t('detail.notAllowed'));
+      setRejecting(false);
+      void load();
+    } else if (e instanceof ApiError && (e.code === PERMISSION_DENIED || e.code === FEATURE_DISABLED)) {
+      // The area or the flag was taken away mid-session: the page shows why, with nothing left open over it.
+      setRejecting(false);
+      if (e.code === FEATURE_DISABLED) toast('error', t('disabled.title'));
+      setO(e.code === PERMISSION_DENIED ? 'denied' : 'disabled');
+    } else toast('error', t('detail.failed'));
+  }
+
+  async function sendQuote() {
+    const amount = (k: 'unit' | 'services' | 'delivery') => halalasOf(draft[k]);
+    const next: Partial<Record<DraftKey, string>> = {};
+    for (const k of ['unit', 'services', 'delivery'] as const) {
+      const v = amount(k);
+      if (v === null) next[k] = t('detail.errors.amount');
+      else if (k === 'unit' && v < 1) next[k] = t('detail.errors.unitMin');
+      else if (v > QUOTE.max) next[k] = t('detail.errors.range', range);
+    }
+    if (draft.note.length > QUOTE.note) next.note = t('detail.errors.note');
+    setErrors(next);
+    if (Object.keys(next).length || busy) return;
+    setBusy('quote');
+    try {
+      const body = { carcassUnitHalalas: amount('unit'), servicesHalalas: amount('services'), deliveryHalalas: amount('delivery'), ...(draft.note.trim() && { note: draft.note.trim() }) };
+      // The answer is the next GET's body (K-2): shown as it comes, no re-read.
+      show(await panelFetch<AdminOccasion>('admin', `/api/admin/occasions/${id}/quote`, { method: 'POST', body: JSON.stringify(body) }));
+      toast('success', t('detail.sent'));
+    } catch (e) {
+      failed(e);
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function reject() {
+    const r = reason.trim();
+    if (r.length < REASON.min || r.length > REASON.max) return setReasonError(t('detail.errors.reason'));
+    if (busy) return;
+    setBusy('reject');
+    try {
+      show(await panelFetch<AdminOccasion>('admin', `/api/admin/occasions/${id}/reject`, { method: 'POST', body: JSON.stringify({ reason: r }) }));
+      setRejecting(false);
+      setReason('');
+      toast('success', t('detail.rejected'));
+    } catch (e) {
+      failed(e);
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  const title = typeof o === 'object' ? t('detail.title', { number: `\u2066${o.number}\u2069` } /* LTR isolate inside RTL */) : t('detail.breadcrumb');
+  return (
+    <>
+      <PageHeader breadcrumb={t('detail.breadcrumb')} title={title} />
+      {o === 'loading' ? (
+        <Skeleton className="h-[360px] w-full" />
+      ) : o === 'denied' ? (
+        <StateCard kind="denied" title={ts('denied.title')} body={ts('denied.body')} action={<BackButton label={ts('denied.action')} panel="admin" />} />
+      ) : o === 'soon' ? (
+        <StateCard kind="soon" title={ts('soon.title')} body={ts('soon.body')} />
+      ) : o === 'disabled' ? (
+        <StateCard kind="soon" title={t('disabled.title')} body={t('disabled.body')} action={<BackButton label={ts('denied.action')} panel="admin" />} />
+      ) : o === 'missing' ? (
+        <StateCard kind="search" title={ts('notFound.title')} body={ts('notFound.body')} action={<BackButton label={ts('denied.action')} panel="admin" />} />
+      ) : o === 'error' ? (
+        <StateCard kind="error" title={ts('error.title')} body={ts('error.body')} action={<Button onClick={() => void load()}>{ts('error.action')}</Button>} />
+      ) : (
+        body(o)
+      )}
+      <ConfirmDialog wide destructive open={rejecting} onOpenChange={(v) => !busy && setRejecting(v)} title={t('reject.title')} body={t('reject.body')} confirmLabel={t('reject.confirm')} cancelLabel={t('reject.cancel')}
+        loading={busy === 'reject'} onConfirm={() => void reject()}>
+        <FormField label={t('reject.reason')} error={reasonError}>
+          {({ id: fid, describedBy, invalid }) => (
+            <textarea id={fid} rows={3} maxLength={REASON.max} aria-describedby={describedBy} aria-invalid={invalid || undefined} value={reason}
+              onChange={(e) => { setReason(e.target.value); setReasonError(undefined); }} className={cn(fieldClass(invalid), 'h-auto py-s12')} />
+          )}
+        </FormField>
+      </ConfirmDialog>
+    </>
+  );
+
+  // A render helper, not a component: a component declared here would remount (and drop focus) on every keystroke.
+  function body(o: AdminOccasion) {
+    const can = (a: string) => o.allowedActions.includes(a);
+    const cancelled = o.status === 'cancelled';
+    const breakdown = o.breakdown.filter((b) => b.kind !== 'vat');
+    const vat = o.breakdown.find((b) => b.kind === 'vat');
+    const field = (k: 'unit' | 'services' | 'delivery', label: string) => (
+      <InputField label={label} inputMode="decimal" dir="ltr" className="rtl:text-end" value={draft[k]} error={errors[k]}
+        onChange={(e) => { setDraft({ ...draft, [k]: e.target.value }); setErrors(({ [k]: _, ...rest }) => rest); }} />
+    );
+    return (
+      <div className="flex w-full flex-col items-start gap-s24 lg:flex-row">
+        <div className="flex w-full min-w-0 flex-col gap-s16">
+          {cancelled && (
+            <Notice tone="sand" role="status" text={o.cancelReason ? t('detail.cancelled', { by: o.cancelledBy ?? 'system', reason: o.cancelReason }) : t('detail.cancelledNoReason', { by: o.cancelledBy ?? 'system' })} />
+          )}
+          {!cancelled && o.reviewReason && can('quote') && (
+            <Notice tone="warning" role="status" text={t(`detail.reviewReason.${o.reviewReason}`, { count: o.carcasses, note: o.changeRequestNote ?? '' })} />
+          )}
+          <section aria-labelledby="occ-details" className={box}>
+            <div className="flex items-center justify-between gap-s8">
+              <h2 id="occ-details" className="text-h3 text-ink">{t('detail.details')}</h2>
+              <Badge type={badgeOf(o.status)}>{t(`statuses.${o.status}`)}</Badge>
+            </div>
+            <dl className="flex flex-col gap-s12">
+              <Kv k={t('detail.customer')} v={<>{o.customer.name} · <bdi dir="ltr">{o.customer.phone}</bdi></>} />
+              <Kv k={t('detail.host')} v={o.hostName} />
+              <Kv k={t('detail.occasion')} v={o.guestCount ? t('detail.occasionValue', { type: nameOf(o.type.name, locale), guests: o.guestCount }) : nameOf(o.type.name, locale)} />
+              <Kv k={t('detail.day')} v={t('detail.dayValue', { day: longDay(o.eventDate, locale), from: hm(o.window.start, locale), to: hm(o.window.end, locale) })} />
+              <Kv k={t('detail.fulfilment')} v={t(`fulfilment.${o.fulfilment}`)} />
+              {o.address && <Kv k={t('detail.address')} v={o.address.label ? `${o.address.label} · ${o.address.text}` : o.address.text} />}
+              {o.locationNote && <Kv k={t('detail.locationNote')} v={o.locationNote} />}
+              {o.notes && <Kv k={t('detail.notes')} v={o.notes} />}
+            </dl>
+          </section>
+          <section aria-labelledby="occ-lines" className={box}>
+            <h2 id="occ-lines" className="text-h3 text-ink">{t('detail.lines')}</h2>
+            <ul className="flex flex-col gap-s12">
+              {o.lines.map((l) => (
+                <li key={l.id ?? l.productId} className="flex items-start justify-between gap-s12">
+                  <div className="flex min-w-0 flex-col gap-[2px]">
+                    <span className="text-label-m text-ink">{nameOf(l.name, locale)}</span>
+                    <span className="text-caption text-ink-2">
+                      {[t('detail.lineSize', { tag: nameOf(l.size.tag, locale), kg: Math.round(l.size.approxWeightGrams / 1000) }), l.cutting && nameOf(l.cutting.name, locale), l.packaging && tp(l.packaging)].filter(Boolean).join(' · ')}
+                    </span>
+                    <span className="text-caption text-ink-2">
+                      {[t('detail.unitPrice', { price: sar(l.unitPriceHalalas, locale) }), l.estimateUnitPriceHalalas !== l.unitPriceHalalas && t('detail.estimateUnit', { price: sar(l.estimateUnitPriceHalalas, locale) }), l.cookExtraHalalas > 0 && t('detail.cookExtra', { price: sar(l.cookExtraHalalas, locale) })].filter(Boolean).join(' · ')}
+                    </span>
+                  </div>
+                  <span className="shrink-0 text-body-m text-ink">{t('detail.quantity', { count: l.quantity })}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+          {can('quote') ? (
+            <section aria-labelledby="occ-pricing" className={box}>
+              <h2 id="occ-pricing" className="text-h3 text-ink">{t('detail.pricing')}</h2>
+              <p className="text-body-m text-ink-2">{t('detail.pricesHint')}</p>
+              <div className="grid grid-cols-2 gap-x-s24 gap-y-s16 max-md:grid-cols-1">
+                {field('unit', t('detail.carcassUnit'))}
+                <div className="flex flex-col gap-s8">
+                  <span className="text-label-m text-ink-2">{t('detail.carcasses')}</span>
+                  <span className="flex h-[52px] items-center text-body-l text-ink">{o.carcasses}</span>
+                </div>
+                {field('services', t('detail.services'))}
+                {field('delivery', t('detail.delivery'))}
+              </div>
+              <FormField label={t('detail.note')} hint={t('detail.noteHint')} error={errors.note}>
+                {({ id: fid, describedBy, invalid }) => (
+                  <textarea id={fid} rows={3} aria-describedby={describedBy} aria-invalid={invalid || undefined} value={draft.note}
+                    onChange={(e) => { setDraft({ ...draft, note: e.target.value }); setErrors(({ note: _, ...rest }) => rest); }} className={cn(fieldClass(invalid), 'h-auto py-s12')} />
+                )}
+              </FormField>
+            </section>
+          ) : (
+            o.quote && (
+              <section aria-labelledby="occ-quote" className={box}>
+                <h2 id="occ-quote" className="text-h3 text-ink">{t('detail.quote')}</h2>
+                <dl className="flex flex-col gap-s12">
+                  <Kv k={t('detail.carcassUnit')} v={o.quote.carcassUnitHalalas != null ? sar(o.quote.carcassUnitHalalas, locale) : t('detail.auto')} />
+                  <Kv k={t('detail.services')} v={sar(o.quote.servicesHalalas, locale)} />
+                  <Kv k={t('detail.delivery')} v={sar(o.quote.deliveryHalalas, locale)} />
+                  {o.quote.note && <Kv k={t('detail.note')} v={o.quote.note} />}
+                  <Kv k={t('detail.quotedBy')} v={o.quote.quotedBy?.name ?? t('detail.auto')} />
+                  <Kv k={t('detail.quotedAt')} v={at(o.quote.quotedAt)} />
+                </dl>
+              </section>
+            )
+          )}
+          {/* The request's own events, no money: payments and refunds are the order's timeline (§6.5). */}
+          <StatusTimeline label={t('detail.timeline')} steps={o.timeline.map((e, i) => {
+            const last = i === o.timeline.length - 1;
+            return {
+              key: `${e.kind}-${i}`,
+              label: e.note ? `${t(`detail.events.${e.kind}`)}: ${e.note}` : t(`detail.events.${e.kind}`),
+              time: `${at(e.at)} · ${e.actor.name ?? t(`detail.actors.${e.actor.type}`)}`,
+              state: last && !['fulfilled', 'scheduled'].includes(o.status) ? 'current' : 'done',
+              danger: last && ['cancelled', 'expired'].includes(o.status),
+            };
+          })} />
+        </div>
+        <div className="flex w-full flex-col gap-s16 lg:w-[388px] lg:shrink-0">
+          <section aria-labelledby="occ-summary" className={box}>
+            <h2 id="occ-summary" className="text-h3 text-ink">{t('detail.summary')}</h2>
+            <dl className="flex flex-col gap-s12">
+              {breakdown.map((b, i) => <Kv key={`${b.kind}-${i}`} k={nameOf(b.label, locale)} v={sar(b.amountHalalas, locale)} />)}
+              <Kv strong k={t('detail.total')} v={sar(o.totalHalalas, locale)} />
+              {/* VAT is inside the total (§4), never added on top. */}
+              {vat && <Kv k={nameOf(vat.label, locale)} v={sar(vat.amountHalalas, locale)} />}
+              {o.quotedHalalas != null && o.quotedHalalas !== o.estimateHalalas && <Kv k={t('detail.estimate')} v={sar(o.estimateHalalas, locale)} />}
+              {o.depositPct != null && o.depositHalalas != null && <Kv k={t('detail.deposit', { percent: o.depositPct })} v={sar(o.depositHalalas, locale)} />}
+              {o.balanceHalalas != null && o.balanceHalalas > 0 && <Kv k={t('detail.balance')} v={sar(o.balanceHalalas, locale)} />}
+            </dl>
+            {o.quotedHalalas == null && !cancelled && <Notice tone="info" role="status" text={t('detail.noQuote')} />}
+            {o.quoteExpiresAt && ['quoted', 'accepted', 'expired'].includes(o.status) && <Notice tone={o.status === 'expired' ? 'warning' : 'info'} role="status" text={t('detail.expires', { date: at(o.quoteExpiresAt) })} />}
+            {can('quote') && <Button loading={busy === 'quote'} onClick={() => void sendQuote()}>{t('detail.send')}</Button>}
+            {can('reject') && <Button variant="danger" disabled={busy !== null} onClick={() => { setReasonError(undefined); setRejecting(true); }}>{t('detail.reject')}</Button>}
+          </section>
+          <section aria-labelledby="occ-payment" className={box}>
+            <h2 id="occ-payment" className="text-h3 text-ink">{t('detail.payment.title')}</h2>
+            <dl className="flex flex-col gap-s12">
+              {o.payments.length === 0 && <p className="text-body-m text-ink-2">{t('detail.payment.none')}</p>}
+              {o.payments.map((p) => (
+                <Kv key={p.part} k={`${t(`detail.payment.parts.${p.part}`)} · ${sar(p.amountHalalas, locale)}`}
+                  v={<span className="flex flex-col items-end gap-[2px]">
+                    <Badge type={p.status === 'paid' ? 'success' : p.status === 'refunded' ? 'neutral' : p.status === 'locked' ? 'neutral' : 'warning'}>{t(`detail.payment.status.${p.status}`)}</Badge>
+                    {p.paidAt && <span className="text-caption text-ink-2">{at(p.paidAt)}</span>}
+                    {p.refundedHalalas > 0 && <span className="text-caption text-ink-2">{t('detail.payment.refunded', { amount: sar(p.refundedHalalas, locale) })}</span>}
+                  </span>} />
+              ))}
+              {o.balanceDueAt && <Kv k={t('detail.payment.balanceDue')} v={at(o.balanceDueAt)} />}
+              {o.balanceMethod && <Kv k={t('detail.payment.balanceMethod')} v={t(`detail.payment.methods.${o.balanceMethod}`)} />}
+              <Kv k={t('detail.payment.order')} v={o.orderId ? (
+                <RowLink href={`/admin/orders/${o.orderId}`} className="text-label-m text-ember">{t('detail.payment.viewOrder', { number: `\u2066${o.orderNumber ?? ''}\u2069` })}</RowLink>
+              ) : t('detail.payment.noOrder')} />
+            </dl>
+          </section>
+        </div>
+      </div>
+    );
+  }
+}

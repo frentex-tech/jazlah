@@ -133,6 +133,8 @@ What a built dashboard screen needs and the API does not give yet. Until it land
 | A date range on the store's payouts | Store payouts period chips (73) | Every payout is loaded and filtered by the week it ends (one a week) | none open yet |
 | XLSX exports | Finance and orders «تصدير» | CSV only (UTF-8 with a BOM, opens in Excel) | none open yet (left out of #584) |
 | A «has comment» filter and the store's name on admin ratings | Ratings moderation (RAT-DSH-1, no Figma frame) | No «has comment» filter (rows without a comment say «بدون تعليق» and cannot be hidden); the store name comes from the admin stores list by `vendorId` | none open yet |
+| Draft quotes, manual occasion requests, export and print | Occasion requests list and review (Occasions/List, Occasions/Pricing): «حفظ مسودة», «طلب جديد», «تصدير», «طباعة» | Not shown (manager decision, Part 3) | none open yet |
+| The pickup point, a line's cook dish and exclusions, and the refunds list on an occasion request | Occasion review (Occasions/Pricing) | Not shown: the contract's examples have them only as null or `[]`, so the inferred types can't name their fields; the order's timeline shows the refunds. Built once #121's generated client types them | #121 |
 
 The code length in the code request answer is asked for in the mobile section below; the dashboard needs it too (a dashboard setting today).
 
