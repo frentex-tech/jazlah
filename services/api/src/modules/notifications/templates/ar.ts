@@ -62,4 +62,16 @@ export const AR_TEMPLATES = {
     title: 'تغيّر موعد التوصيل',
     body: 'تغيّر موعد توصيل طلبك إلى {date}',
   },
+  occasion_quoted: {
+    title: 'عرض السعر جاهز',
+    body: 'عرض سعر طلبك {number} جاهز، راجعه قبل {expiresAt}',
+  },
+  occasion_rejected: {
+    title: 'نعتذر عن طلب المناسبة',
+    body: 'اعتذرنا عن طلب المناسبة {number}: {reason}',
+  },
+  occasion_expired: {
+    title: 'انتهى عرض السعر',
+    body: 'انتهت صلاحية عرض {number}، تقدر تطلب عرض جديد',
+  },
 } as const satisfies Record<NotificationKind, NotificationCopy>;

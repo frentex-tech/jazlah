@@ -101,6 +101,10 @@ model Order {
   walletGivenBackHalalas Int                  @default(0) @map("wallet_given_back_halalas")
   /// The vendor's commission when the order was placed, in basis points (1250 = 12.5%).
   commissionBasisPoints  Int                  @map("commission_basis_points")
+  /// The occasion quote's services (slaughter, cutting, packing), in the total; 0 for every other order.
+  serviceFeeHalalas      Int                  @default(0) @map("service_fee_halalas")
+  /// Null unless the order was made for an occasion request.
+  occasionRequestId      String?              @map("occasion_request_id") @db.Uuid
   /// Whole carcasses the order holds, as booked against the day's capacity (0 until products have an order type).
   carcasses              Int                  @default(0)
   /// Null when the customer left no note.
@@ -140,8 +144,11 @@ model Order {
   walletTransactions     WalletTransaction[]
   refunds                OrderRefund[]
   ledgerEntries          VendorLedgerEntry[]
+  occasionRequest        OccasionRequest?     @relation("OccasionRequestOrder")
+  occasionRequestLink    OccasionRequest?     @relation("OrderOccasionRequest", fields: [occasionRequestId], references: [id], onDelete: Restrict)
 
   @@unique([number], map: "orders_number_key")
+  @@unique([occasionRequestId], map: "orders_occasion_request_id_key")
   @@index([vendorId, status])
   @@index([savedAddressId], map: "orders_saved_address_id_idx")
   @@index([adhaSlotId], map: "orders_adha_slot_id_idx")

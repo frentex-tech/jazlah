@@ -448,6 +448,26 @@ export const ERROR_MESSAGES: Readonly<Record<ErrorCode, LocalizedText>> = {
     ar: 'الطلب أصلاً على هاليوم، اختر يوم ثاني',
     en: 'The order is already on that day. Choose another day.',
   },
+  [ErrorCode.OCCASION_ACTION_NOT_ALLOWED]: {
+    ar: 'ما يمديك تسوي هالخطوة على الطلب الحين، حدّث الصفحة وشيّك على حالته',
+    en: 'This action is not available for the occasion request now. Reload it.',
+  },
+  [ErrorCode.OCCASION_QUOTE_EXPIRED]: {
+    ar: 'عرض السعر انتهى، تقدر تطلب عرض جديد',
+    en: 'The quote has expired. You can ask for a new one.',
+  },
+  [ErrorCode.QUOTE_NOT_ALLOWED]: {
+    ar: 'هالطلب ما يحتاج تسعير الحين، حدّث الصفحة وشيّك على حالته',
+    en: 'This request cannot be quoted in its status now. Reload it.',
+  },
+  [ErrorCode.OCCASION_PRODUCT_NOT_OFFERED]: {
+    ar: 'هالمنتج غير متاح للمناسبات، اختر منتج ثاني',
+    en: 'This product is not offered for occasions. Choose another one.',
+  },
+  [ErrorCode.COOK_OPTION_INVALID]: {
+    ar: 'خيار الطبخ هذا غير متاح لهالمنتج، اختر خيار ثاني',
+    en: 'This cooking option is not available for this product. Choose another one.',
+  },
   [ErrorCode.ADHA_SLOT_HAS_BOOKINGS]: {
     ar: 'هالفترة فيها حجوزات، ما تقدر تحذفها',
     en: 'This slot has bookings and cannot be removed.',

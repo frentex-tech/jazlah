@@ -43,6 +43,11 @@ export const API_TAGS = {
     description:
       'Sahm Al-Khair charity sacrifices and the shares left in each. Public.',
   },
+  publicOccasions: {
+    name: 'Public occasions',
+    description:
+      'The occasion types (wedding, aqiqah…) an occasion request can be for. Public.',
+  },
   customerAccount: {
     name: 'Customer account',
     description:
@@ -179,6 +184,11 @@ export const API_TAGS = {
     description:
       'Buying Sahm Al-Khair shares with an intention, and the customer’s contributions with their proof. Customer app.',
   },
+  customerOccasions: {
+    name: 'Customer occasions',
+    description:
+      'Occasion requests (ذبائح المناسبات): the products, days and windows, the estimate, sending a request, the customer’s requests, accepting a quote, asking for a change and cancelling. Customer app.',
+  },
   customerLoyalty: {
     name: 'Customer loyalty',
     description:
@@ -228,6 +238,11 @@ export const API_TAGS = {
     name: 'Admin charity',
     description:
       'Sahm Al-Khair batches, executing them with proof, contributions, the report and the settings. Admin dashboard.',
+  },
+  adminOccasions: {
+    name: 'Admin occasions',
+    description:
+      'Occasion requests: the queue and counts, the detail, quoting and rejecting, and the occasion settings. Admin dashboard.',
   },
   adminLoyalty: {
     name: 'Admin loyalty',

@@ -21,6 +21,13 @@ export class RiyadhCalendar {
       .slice(0, 10);
   }
 
+  /** The Riyadh time of day at `instant`, `HH:mm`: 2026-11-29T21:00:00Z is `'00:00'`. */
+  static timeOfDayOf(instant: Date): string {
+    return new Date(instant.getTime() + RIYADH_UTC_OFFSET_MS)
+      .toISOString()
+      .slice(11, 16);
+  }
+
   /** Minutes since Riyadh midnight at `instant`, 0 to 1439. */
   static minuteOfDay(instant: Date): number {
     const shifted = instant.getTime() + RIYADH_UTC_OFFSET_MS;

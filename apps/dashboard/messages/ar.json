@@ -2741,6 +2741,15 @@
           "updated": "تعديل مستويات الولاء"
         }
       },
+      "occasions": {
+        "request": {
+          "quoted": "إرسال عرض سعر مناسبة",
+          "rejected": "رفض طلب مناسبة"
+        },
+        "settings": {
+          "updated": "تعديل إعدادات المناسبات"
+        }
+      },
       "orders": {
         "status": {
           "transitioned": "تغيير حالة طلب"
@@ -2872,6 +2881,8 @@
       "finance_settings": "الإعدادات المالية",
       "freshness-record": "سجل الطزاجة",
       "loyalty_settings": "إعدادات الولاء",
+      "occasion_request": "طلب مناسبة",
+      "occasion_settings": "إعدادات المناسبات",
       "operations_settings": "إعدادات التشغيل",
       "order": "طلب",
       "payment": "دفعة",

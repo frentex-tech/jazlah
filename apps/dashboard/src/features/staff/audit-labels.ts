@@ -19,6 +19,7 @@ export const AUDIT_ACTIONS = [
   'finance.payout.paid', 'finance.payout.capped', 'finance.settings.updated',
   'freshness.record.updated',
   'loyalty.points.adjusted', 'loyalty.settings.updated', 'loyalty.tiers.updated',
+  'occasions.request.quoted', 'occasions.request.rejected', 'occasions.settings.updated',
   'orders.status.transitioned', 'orders.order.courier-requested', 'orders.order.internal_note_changed',
   'payments.payment.late_captured',
   'ratings.rating.hidden', 'ratings.rating.unhidden',
@@ -35,7 +36,7 @@ export const AUDIT_ACTIONS = [
 
 export const AUDIT_ENTITIES = [
   'adha_season', 'campaign', 'charity_sacrifice', 'charity_settings', 'cms_banner', 'cms_page', 'cms_popup', 'cod-settlement', 'complaint', 'coupon', 'coverage_zone', 'customer',
-  'finance_settings', 'freshness-record', 'loyalty_settings', 'operations_settings', 'order', 'payment', 'points_transaction',
+  'finance_settings', 'freshness-record', 'loyalty_settings', 'occasion_request', 'occasion_settings', 'operations_settings', 'order', 'payment', 'points_transaction',
   'product', 'product_change_request', 'rating', 'shipment', 'staff_member', 'staff_role', 'story', 'story_settings', 'user', 'vendor', 'vendor_application',
   'vendor_payout',
 ] as const;
