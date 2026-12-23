@@ -43,7 +43,8 @@ function CookOptions({ productId, readOnly }: { productId: string; readOnly: boo
   const [rows, setRows] = useState<CookRow[]>([]);
   const [errors, setErrors] = useState<RowErrors>({});
   const [busy, setBusy] = useState(false);
-  const { dishes, reload } = useActiveDishes();
+  // The dishes only for the editable rows: not while the section loads, is hidden or is the Adha read-only list.
+  const { dishes, reload } = useActiveDishes(!readOnly && typeof data === 'object');
 
   const show = (c: Cooking) => {
     setData(c);
@@ -99,10 +100,10 @@ function CookOptions({ productId, readOnly }: { productId: string; readOnly: boo
   }
 
   const active: Ref[] = typeof dishes === 'object' ? dishes : [];
-  // A saved option whose dish was switched off since stays listed on its row, as the API keeps it.
+  // A row's saved dish is always listed (while the dishes load, after they fail, or switched off since, as the API keeps it).
   const choices = (r: CookRow) => {
-    const own = saved.find((o) => o.dishId === r.dishId && !active.some((d) => d.id === o.dishId));
-    return [...(own ? [{ id: own.dishId, name: own.name }] : []), ...active.filter((d) => d.id === r.dishId || !rows.some((x) => x.dishId === d.id))];
+    const own = saved.find((o) => o.dishId === r.dishId);
+    return [...(own ? [{ id: own.dishId, name: own.name }] : []), ...active.filter((d) => d.id !== own?.dishId && (d.id === r.dishId || !rows.some((x) => x.dishId === d.id)))];
   };
   const left = active.filter((d) => !rows.some((x) => x.dishId === d.id));
   const message = (code?: string) => (code ? t(`errors.${code}`) : undefined);
@@ -112,6 +113,7 @@ function CookOptions({ productId, readOnly }: { productId: string; readOnly: boo
   };
 
   async function save() {
+    if (busy) return;
     const out = cookBody(rows);
     if ('errors' in out) return setErrors(out.errors);
     setBusy(true);

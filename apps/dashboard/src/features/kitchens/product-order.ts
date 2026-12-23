@@ -12,20 +12,23 @@ export function orderDraftOf(product: object | null): OrderDraft {
   return { orderType: p?.orderType ?? 'ready_meat', dishId: p?.dishId ?? p?.dish?.id ?? '' };
 }
 
-/** The fields the product body gains: none with the flag off; an Adha product keeps its type (the Adha track owns it). */
-export const orderBody = (d: OrderDraft, on: boolean): { orderType?: OrderType; dishId?: string } =>
-  !on ? {} : d.orderType === 'cooked' ? { orderType: 'cooked', dishId: d.dishId } : { orderType: d.orderType };
+/**
+ * The fields the product body gains: none with the flag off, or when the type and dish are the saved ones (`saved`,
+ * null on create: ready meat). A PUT without `orderType` keeps the product's; an Adha product keeps its type.
+ */
+export function orderBody(d: OrderDraft, saved: OrderDraft | null, on: boolean): { orderType?: OrderType; dishId?: string } {
+  const was = saved ?? { orderType: 'ready_meat', dishId: '' };
+  if (!on || (d.orderType === was.orderType && (d.orderType !== 'cooked' || d.dishId === was.dishId))) return {};
+  return d.orderType === 'cooked' ? { orderType: 'cooked', dishId: d.dishId } : { orderType: d.orderType };
+}
 
 /**
  * The order-type field a refusal belongs to (and its reason), or null: COOKING_PLATFORM_ONLY on the type, a
- * VALIDATION_FAILED path `dishId`/`orderType`, and NOT_FOUND while a dish was sent (an unknown or deleted dish).
+ * VALIDATION_FAILED path `dishId`/`orderType`, and NOT_FOUND with `details.field` `dishId` (an unknown or deleted dish).
  */
-export function orderErrorOf(code: string, details: unknown, sentDish: boolean): { field: 'orderType' | 'dishId'; reason: string } | null {
+export function orderErrorOf(code: string, details: unknown): { field: 'orderType' | 'dishId'; reason: string } | null {
   if (code === 'COOKING_PLATFORM_ONLY') return { field: 'orderType', reason: 'platformOnly' };
-  if (code === 'NOT_FOUND' && sentDish) {
-    const field = (details as { field?: unknown } | undefined)?.field;
-    return field === undefined || field === 'dishId' ? { field: 'dishId', reason: 'notFound' } : null;
-  }
+  if (code === 'NOT_FOUND') return (details as { field?: unknown } | undefined)?.field === 'dishId' ? { field: 'dishId', reason: 'notFound' } : null;
   if (code === 'VALIDATION_FAILED' && Array.isArray(details)) {
     const hit = (details as { field?: string }[]).find((d) => d.field === 'dishId' || d.field === 'orderType');
     if (hit) return { field: hit.field as 'orderType' | 'dishId', reason: hit.field === 'dishId' ? 'dishRequired' : 'invalid' };

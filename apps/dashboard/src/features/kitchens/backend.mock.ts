@@ -102,8 +102,7 @@ async function checkKitchen(body: Partial<KitchenBody>, id?: string): Promise<Ap
 
 /**
  * §5.4 for the catalog mock's product create and edit: the order-type fields the product takes (a `cooked` one is
- * delivery only), or the API's refusal. No `orderType` in the body keeps the product's (shortcut: the contract does not
- * say whether an edit without it resets to ready meat; follow the generated API once #126 lands).
+ * delivery only), or the API's refusal. No `orderType` in the body keeps the product's (as the API, confirmed by the manager).
  */
 // KIT-DSH-1: generated client after #126/#127 (the generated product DTOs have no order type yet: read through a cast).
 export function mockOrderType(input: object, platform: boolean, product: object | null): ApiResult<never> | (ProductCookingFields & { fulfilment?: 'delivery' }) {

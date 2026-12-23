@@ -294,7 +294,7 @@ export function ProductForm({ product, options, upload, setRule, actions, delete
         <Switch label={t('fulfilment.delivery')} checked={deliveryOnly || s.delivery} disabled={deliveryOnly} onChange={(delivery) => set({ delivery }, ['fulfilment'])} />
         <Switch label={t('fulfilment.pickup')} checked={!deliveryOnly && s.pickup} disabled={deliveryOnly} onChange={(pickup) => set({ pickup }, ['fulfilment'])} />
         {message('fulfilment') && <p role="alert" className="text-body-m text-danger">{message('fulfilment')}</p>}
-        {/* shortcut: API gap, no order type (slaughtered on order), minimum quantity or preparation time on a product; shown disabled (#69). */}
+        {/* shortcut: API gap, no «slaughtered on order» option (not the kitchens order type, set above), minimum quantity or preparation time on a product; shown disabled (#69). */}
         <Switch label={t('fulfilment.onOrder')} checked={false} onChange={() => {}} disabled />
         <div className="grid grid-cols-2 gap-s24 max-md:grid-cols-1">
           <InputField label={t('fulfilment.prep')} hint={t('fulfilment.prepHint')} placeholder={t('placeholder')} disabled />

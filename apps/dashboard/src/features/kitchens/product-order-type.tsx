@@ -10,15 +10,16 @@ import { nameOf } from '@/features/orders/format';
 import type { Dish, Ref } from './contract.tmp';
 import type { OrderDraft } from './product-order';
 
-/** The active dishes a product can be cooked as (contract §5.1), or 'error'. */
-export function useActiveDishes() {
+/** The active dishes a product can be cooked as (contract §5.1), or 'error'; nothing is read while `on` is false. */
+export function useActiveDishes(on = true) {
   const [dishes, setDishes] = useState<Dish[] | 'loading' | 'error'>('loading');
   const [tick, setTick] = useState(0);
   useEffect(() => {
+    if (!on) return;
     let live = true;
     loadAll<Dish>('admin', '/api/admin/dishes?isActive=true').then((d) => live && setDishes(d), () => live && setDishes('error'));
     return () => void (live = false);
-  }, [tick]);
+  }, [tick, on]);
   return { dishes, reload: () => setTick((n) => n + 1) };
 }
 

@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
 import { STATUS_TONE } from '@/features/kitchen-board/types';
 import { riyadhClock } from '@/features/kitchens/time';
+import { useCan } from '@/features/staff/me-context';
 import { Link } from '@/i18n/navigation';
 import { dayOf, riyadhToday } from '@/lib/date';
 import type { AdminCookingJob } from './types';
@@ -18,6 +19,7 @@ export function OrderCookingCard({ job, className }: { job: AdminCookingJob; cla
   const tc = useTranslations('kitchens.cooking');
   const locale = useLocale();
   const lang = locale === 'en' ? 'en' : 'ar';
+  const canCook = useCan('kitchens'); // «مهام الطبخ» is the kitchens area's
   const row = 'flex items-start justify-between gap-s12 text-body-m';
   return (
     <section className={className} aria-labelledby="cooking-title">
@@ -33,8 +35,8 @@ export function OrderCookingCard({ job, className }: { job: AdminCookingJob; cla
         <div className={row}>
           <dt className="text-ink-2">{t('dishes')}</dt>
           <dd className="flex flex-col items-end text-ink">
-            {job.items.map((i) => (
-              <span key={i.dish.id}>{i.dish.name[lang]} <bdi dir="ltr">× {i.quantity}</bdi> · {tc('people', { count: i.servings })}</span>
+            {job.items.map((i, n) => (
+              <span key={`${i.dish.id}-${n}`}>{i.dish.name[lang]} <bdi dir="ltr">× {i.quantity}</bdi> · {tc('people', { count: i.servings })}</span>
             ))}
           </dd>
         </div>
@@ -52,7 +54,7 @@ export function OrderCookingCard({ job, className }: { job: AdminCookingJob; cla
           </div>
         )}
       </dl>
-      <Link href={`/admin/cooking?date=${riyadhToday(new Date(job.dueAt))}`} className={buttonVariants({ variant: 'secondary', size: 'S' })}>{t('open')}</Link>
+      {canCook && <Link href={`/admin/cooking?date=${riyadhToday(new Date(job.dueAt))}`} className={buttonVariants({ variant: 'secondary', size: 'S' })}>{t('open')}</Link>}
     </section>
   );
 }

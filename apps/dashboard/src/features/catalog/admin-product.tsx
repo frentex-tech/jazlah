@@ -84,7 +84,7 @@ export function AdminProduct({ id }: { id?: string }) {
       setState((s) => (typeof s === 'object' ? { ...s, product: next } : s));
       setOrder(orderDraftOf(next));
     };
-    const extra = orderBody(order, kitchens);
+    const extra = orderBody(order, product && orderDraftOf(product), kitchens);
     const fail = (e: unknown, live: Product | null) => {
       // Keep what the server returned, so a retry edits the live product (its prices, its new sizes).
       if (live) keep(live);
@@ -120,7 +120,7 @@ export function AdminProduct({ id }: { id?: string }) {
       if (intent === 'publish' && p.status === 'draft') p = await panelFetch<Product>('admin', `${BASE}/products/${p.id}/publish`, json('POST'));
     } catch (e) {
       // An order-type refusal shows on its field; as a VALIDATION_FAILED the form reads it as handled (no toast).
-      const own = e instanceof ApiError ? orderErrorOf(e.code, e.details, !!extra.dishId) : null;
+      const own = e instanceof ApiError ? orderErrorOf(e.code, e.details) : null;
       setOrderError(own);
       const shown = own && e instanceof ApiError && e.code !== 'VALIDATION_FAILED' ? new ApiError('VALIDATION_FAILED', [{ field: own.field, constraints: [own.reason] }]) : e;
       throw fail(shown, p === product ? null : p);
