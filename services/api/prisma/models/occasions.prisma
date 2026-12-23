@@ -1,0 +1,191 @@
+/// An occasion request's own status (docs/contracts/v11-part3/occasions.md §3); its order follows the normal order states.
+enum OccasionRequestStatus {
+  needs_quote
+  quoted
+  accepted
+  deposit_paid
+  scheduled
+  fulfilled
+  cancelled
+  expired
+
+  @@map("occasion_request_status")
+}
+
+/// Why a request waits for an admin quote.
+enum OccasionReviewReason {
+  carcasses
+  amount
+  notes
+  change_request
+
+  @@map("occasion_review_reason")
+}
+
+/// Who cancelled a request.
+enum OccasionCancelledBy {
+  customer
+  admin
+  system
+
+  @@map("occasion_cancelled_by")
+}
+
+/// An occasion kind (wedding, aqiqah…), seeded by the migration (OCC-API-1).
+model OccasionType {
+  id            String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code          String
+  nameAr        String            @map("name_ar")
+  nameEn        String            @map("name_en")
+  descriptionAr String            @map("description_ar")
+  descriptionEn String            @map("description_en")
+  /// Null when the type has no picture.
+  imageUrl      String?           @map("image_url")
+  sortOrder     Int               @map("sort_order")
+  requests      OccasionRequest[]
+
+  @@unique([code], map: "occasion_types_code_key")
+  @@map("occasion_types")
+}
+
+/// The occasion rules (one row, `singleton`); defaults in the migration (contract §9).
+model OccasionSettings {
+  id                       String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  singleton                Boolean  @default(true)
+  depositPct               Int      @map("deposit_pct")
+  reviewThresholdCarcasses Int      @map("review_threshold_carcasses")
+  reviewThresholdHalalas   BigInt   @map("review_threshold_halalas")
+  balanceDueDaysBefore     Int      @map("balance_due_days_before")
+  quoteValidityHours       Int      @map("quote_validity_hours")
+  carcassesPerDay          Int      @map("carcasses_per_day")
+  /// `[{ start: "HH:mm", end: "HH:mm" }]`, read through a zod schema.
+  arrivalWindows           Json     @map("arrival_windows")
+  productIds               String[] @map("product_ids") @db.Uuid
+  updatedAt                DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@unique([singleton], map: "occasion_settings_singleton_key")
+  @@map("occasion_settings")
+}
+
+/// A customer's request for carcasses on one event day (`OC-<number>`).
+model OccasionRequest {
+  id                 String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  /// Shown as `OC-<number>`; starts at 1001.
+  number             Int                    @default(autoincrement())
+  userId             String                 @map("user_id") @db.Uuid
+  typeId             String                 @map("type_id") @db.Uuid
+  status             OccasionRequestStatus
+  hostName           String                 @map("host_name")
+  /// Null when the customer left it out.
+  guestCount         Int?                   @map("guest_count")
+  /// The Riyadh day of the event.
+  eventDate          DateTime               @map("event_date") @db.Date
+  windowStart        String                 @map("window_start")
+  windowEnd          String                 @map("window_end")
+  /// `delivery` or `pickup`.
+  fulfilment         String
+  /// Null for pickup: the address as it was, read through a zod schema.
+  addressSnapshot    Json?                  @map("address_snapshot")
+  /// Null for pickup, or once the saved address is deleted.
+  savedAddressId     String?                @map("saved_address_id") @db.Uuid
+  /// Null when the customer left no description of the place.
+  locationNote       String?                @map("location_note")
+  /// Null when the customer left no note.
+  notes              String?
+  estimateHalalas    BigInt                 @map("estimate_halalas")
+  /// Null while needs_quote.
+  quotedHalalas      BigInt?                @map("quoted_halalas")
+  /// Null on an automatic quote, or while needs_quote.
+  carcassUnitHalalas Int?                   @map("carcass_unit_halalas")
+  servicesHalalas    Int                    @default(0) @map("services_halalas")
+  deliveryHalalas    Int                    @default(0) @map("delivery_halalas")
+  /// Null when the quote has no note, or while needs_quote.
+  quoteNote          String?                @map("quote_note")
+  /// Null while needs_quote.
+  quotedAt           DateTime?              @map("quoted_at") @db.Timestamptz(3)
+  /// Null on an automatic quote, or while needs_quote.
+  quotedById         String?                @map("quoted_by") @db.Uuid
+  /// Null while needs_quote.
+  quoteExpiresAt     DateTime?              @map("quote_expires_at") @db.Timestamptz(3)
+  /// Null until quoted: the settings' deposit share then.
+  depositPct         Int?                   @map("deposit_pct")
+  /// Null when the request was quoted automatically.
+  reviewReason       OccasionReviewReason?  @map("review_reason")
+  /// Null unless the customer asked for a change.
+  changeRequestNote  String?                @map("change_request_note")
+  /// Null until the first payment makes the order.
+  orderId            String?                @map("order_id") @db.Uuid
+  /// Null unless cancelled.
+  cancelledBy        OccasionCancelledBy?   @map("cancelled_by")
+  /// Null unless cancelled with a reason.
+  cancelReason       String?                @map("cancel_reason")
+  createdAt          DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime               @updatedAt @map("updated_at") @db.Timestamptz(3)
+  user               User                   @relation("OccasionRequester", fields: [userId], references: [id], onDelete: Restrict)
+  type               OccasionType           @relation(fields: [typeId], references: [id], onDelete: Restrict)
+  quotedBy           User?                  @relation("OccasionQuoter", fields: [quotedById], references: [id], onDelete: SetNull)
+  order              Order?                 @relation("OccasionRequestOrder", fields: [orderId], references: [id], onDelete: Restrict)
+  lines              OccasionRequestLine[]
+  events             OccasionRequestEvent[]
+
+  @@unique([number], map: "occasion_requests_number_key")
+  @@unique([orderId], map: "occasion_requests_order_id_key")
+  @@index([status, createdAt(sort: Desc), id(sort: Desc)])
+  @@index([userId, createdAt(sort: Desc), id(sort: Desc)])
+  @@index([eventDate])
+  @@index([typeId])
+  @@index([quotedById])
+  @@map("occasion_requests")
+}
+
+/// One product × size × quantity of a request, with its prices and names as they were.
+model OccasionRequestLine {
+  id                  String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  requestId           String          @map("request_id") @db.Uuid
+  position            Int
+  productId           String          @map("product_id") @db.Uuid
+  sizeId              String          @map("size_id") @db.Uuid
+  quantity            Int
+  /// Null when the product has no cutting options.
+  cuttingStyleId      String?         @map("cutting_style_id") @db.Uuid
+  /// Null when the product has no packaging options.
+  packaging           String?
+  exclusionItemIds    String[]        @map("exclusion_item_ids") @db.Uuid
+  /// Null without a cook option.
+  cookDishId          String?         @map("cook_dish_id") @db.Uuid
+  estimateUnitHalalas Int             @map("estimate_unit_halalas")
+  unitHalalas         Int             @map("unit_halalas")
+  cookExtraHalalas    Int             @default(0) @map("cook_extra_halalas")
+  /// The product, size, cutting, exclusion and dish names, read through a zod schema.
+  snapshot            Json
+  request             OccasionRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+
+  @@unique([requestId, position], map: "occasion_request_lines_request_id_position_key")
+  @@map("occasion_request_lines")
+}
+
+/// The request's timeline: status events with their actor, no money.
+model OccasionRequestEvent {
+  id        String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  requestId String          @map("request_id") @db.Uuid
+  kind      String
+  /// customer, admin or system.
+  actorType String          @map("actor_type")
+  /// Null for the system.
+  actorId   String?         @map("actor_id") @db.Uuid
+  /// Null when the event has no note.
+  note      String?
+  createdAt DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  request   OccasionRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+
+  @@index([requestId, createdAt])
+  @@map("occasion_request_events")
+}
+
+/// Occasion carcasses held per event day, against `carcasses_per_day` (not vendor capacity).
+model OccasionDayBooking {
+  date      DateTime @id @db.Date
+  carcasses Int      @default(0)
+
+  @@map("occasion_day_bookings")
+}
