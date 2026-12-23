@@ -77,12 +77,13 @@ void main() {
       await _pump(t, repo: _Repo(() async => carcass()));
       expect(find.text('اطبخها لي'), findsOneWidget);
       expect(find.text('يكفي 6 أشخاص · 60.00 ر.س للوحدة'), findsOneWidget);
-      expect(find.text('أقرب يوم للتوصيل: الخميس 24 ديسمبر'), findsOneWidget);
       expect(t.widget<JRadio>(find.widgetWithText(JRadio, 'بدون طبخ')).checked, isTrue);
+      expect(find.textContaining('أقرب يوم للتوصيل'), findsNothing); // «بدون طبخ»: not a cooking order
       expect(_total(t), '125.00');
 
       await _tap(t, 'كبسة');
       expect(_total(t), '185.00');
+      expect(find.text('أقرب يوم للتوصيل: الخميس 24 ديسمبر'), findsOneWidget);
       await t.scrollUntilVisible(find.byType(JStepper), 200, scrollable: _page);
       for (var i = 0; i < 3; i++) {
         await t.tap(find.bySemanticsLabel('زيادة الكمية'));
@@ -93,6 +94,12 @@ void main() {
       await _tap(t, 'بدون طبخ');
       expect(_total(t), '500.00');
     });
+  });
+
+  testWidgets('a cooked dish (mocks): servings and the earliest day', (t) async {
+    await _pump(t, id: 'p-jazlah-mandi');
+    expect(find.textContaining('يكفي 4 أشخاص'), findsWidgets);
+    expect(find.textContaining('أقرب يوم للتوصيل: '), findsOneWidget);
   });
 
   testWidgets('default: the Figma product with the default size and a live total', (t) async {

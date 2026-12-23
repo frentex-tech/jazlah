@@ -309,6 +309,25 @@ void main() {
     });
   }
 
+  testWidgets('mocks: a cooked dish on a raw-meat cart asks to empty it, not the store body of «استبدال السلة؟»', (
+    t,
+  ) async {
+    final server = _Server();
+    await server.add(kebab);
+    await t.pumpScreen(const ProductScreen(id: 'p-jazlah-mandi'), overrides: _overrides(server));
+    await t.pump();
+    await t.pump();
+    await t.tap(find.text('أضف إلى السلة'));
+    await _settle(t);
+    expect(find.text('الأطباق المطبوخة لازم تكون في سلة لحالها، فرّغ السلة عشان تكمل'), findsOneWidget);
+    expect(find.textContaining('السلة تجمع متجرًا واحدًا'), findsNothing);
+    await t.tap(find.text('تفريغ السلة والمتابعة'));
+    await t.pump();
+    await t.pump();
+    expect((await server.get()).lines.single.item.productId, 'p-jazlah-mandi');
+    await _settle(t);
+  });
+
   testWidgets('cart trash button removes the line', (t) async {
     final server = _Server();
     await server.add(kebab.withQuantity(2));

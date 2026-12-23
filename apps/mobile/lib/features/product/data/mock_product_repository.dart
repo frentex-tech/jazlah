@@ -166,9 +166,12 @@ class MockProductRepository implements ProductRepository {
       defaultSizeId: defaultSize,
       incompatible: rules,
       cookOptions: card.id == cookedCarcass ? _cookOptions : const [],
-      cookAvailability: card.id == cookedCarcass
+      cookAvailability: card.id == cookedCarcass || card.dish != null
           ? CookAvailability(earliestDate: _tomorrow(), sameDayCutoff: '18:00')
           : null,
+      dish: card.dish,
+      servesPeople: card.servesPeople,
+      readyInMinutes: card.readyInMinutes,
     );
   }
 

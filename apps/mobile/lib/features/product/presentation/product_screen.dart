@@ -288,7 +288,8 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
               ]),
             ),
           ],
-          if (p.cookAvailability != null)
+          // The earliest day matters only for a cooking order (a cooked dish or a chosen «اطبخها لي» dish).
+          if (p.cookAvailability != null && (p.dish != null || s.cookDishId != null))
             gap(
               Row(
                 children: [
@@ -296,7 +297,7 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
                   const SizedBox(width: JSpace.s8),
                   Expanded(
                     child: Text(
-                      '${l10n.cookEarliest}: ${dayText(context, calendarDate(p.cookAvailability!.earliestDate))}',
+                      l10n.cookEarliestDay(dayText(context, calendarDate(p.cookAvailability!.earliestDate))),
                       style: JText.bodyM.copyWith(color: JColors.ink2),
                     ),
                   ),

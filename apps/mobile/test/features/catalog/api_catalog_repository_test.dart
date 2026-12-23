@@ -124,4 +124,17 @@ void main() {
   });
 
   test('the API cannot sort yet', () => expect(_repo(_Api({})).canSort, isFalse));
+
+  test('cooked lists (orderType / dishId): an empty page, no request, until the client is regenerated', () async {
+    final a = _Api({});
+    for (final q in [
+      (categoryId: null, vendorId: null, sort: ProductSort.popular, orderType: 'cooked', dishId: null),
+      (categoryId: null, vendorId: null, sort: ProductSort.popular, orderType: null, dishId: 'dish-mandi'),
+    ]) {
+      final page = await _repo(a).products(q);
+      expect(page.items, isEmpty);
+      expect(page.nextCursor, isNull);
+    }
+    expect(a.requests, isEmpty);
+  });
 }

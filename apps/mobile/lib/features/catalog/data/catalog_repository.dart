@@ -93,6 +93,8 @@ class ApiCatalogRepository implements CatalogRepository {
 
   @override
   Future<CatalogPage<ProductCard>> products(ProductQuery query, {String? cursor, int limit = 20}) => _call(() async {
+    // shortcut: orderType/dishId are not sent until the client is regenerated from #126; an empty page beats listing raw products as dishes.
+    if (query.orderType != null || query.dishId != null) return const CatalogPage<ProductCard>([], null);
     final res = (await _catalog.publicListProducts(
       cursor: cursor,
       limit: limit,

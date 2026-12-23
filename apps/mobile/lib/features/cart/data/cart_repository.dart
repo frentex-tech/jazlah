@@ -17,6 +17,7 @@ abstract interface class CartRepository {
   Future<Cart> get();
 
   /// Throws [CartError.vendorMismatch] when the cart holds another store's products and not [replace].
+  /// Throws [CartError.cookingIsolated] (checked first) when cooking and other lines would meet and not [replace].
   Future<Cart> add(CartItemInput item, {bool replace = false});
   Future<Cart> update(String lineId, int quantity);
   Future<Cart> remove(String lineId);
@@ -67,6 +68,15 @@ abstract class EntriesCart implements CartRepository {
     return [...entries]..[i] = entries[i].copyWith(item: sum, unitPriceSnapshot: unitPrice);
   }
 
+  /// A cooking line: «اطبخها لي» or a cooked dish (kitchens §5.5).
+  static bool cooking(CartItemInput item, ProductDetail? p) => item.cookDishId != null || p?.dish != null;
+
+  /// Whether [entries] (one order type, never mixed) are cooking lines.
+  Future<bool> cookingEntries(List<CartEntry> entries) async {
+    final first = entries.first.item;
+    return cooking(first, await product(first.productId));
+  }
+
   @override
   Future<Cart> get() async => priced(await read());
 
@@ -77,6 +87,12 @@ abstract class EntriesCart implements CartRepository {
     final line = priceLine(p, item.selection);
     if (!line.ok) throw ApiError(code: line.errors.first);
     var entries = await read();
+    // kitchens §5.5: cooking lines and other lines never share a cart; checked before the store.
+    if (entries.isNotEmpty && await cookingEntries(entries) != cooking(item, p)) {
+      if (!replace) throw const ApiError(code: CartError.cookingIsolated);
+      entries = [];
+      onCleared();
+    }
     final current = entries.firstOrNull?.vendorId;
     if (current != null && current != p.vendorId) {
       if (!replace) throw const ApiError(code: CartError.vendorMismatch);
@@ -385,8 +401,8 @@ class MockCartRepository extends EntriesCart {
     return priced(_entries);
   }
 
-  /// Same store or an empty account cart: lines merge (same choices sum). Another store: the guest cart
-  /// wins and [CartMergeResult.replacedPreviousCart] is set. Lines that cannot be bought are skipped.
+  /// Same store and order type, or an empty account cart: lines merge (same choices sum). Another store or order
+  /// type: the guest cart wins and [CartMergeResult.replacedPreviousCart] is set. Lines that cannot be bought are skipped.
   @override
   Future<CartMergeResult> merge(List<CartItemInput> items, {String? mergeId}) async {
     await _wait();
@@ -402,19 +418,27 @@ class MockCartRepository extends EntriesCart {
   Future<CartMergeResult> _merge(List<CartItemInput> items) async {
     var skipped = 0;
     String? vendor;
+    bool? isCooking;
     final valid = <(CartItemInput, String, int)>[];
     for (final item in items) {
       final p = await product(item.productId);
       final line = p == null ? null : priceLine(p, item.selection);
-      if (p == null || !line!.ok || (vendor != null && vendor != p.vendorId)) {
+      if (p == null ||
+          !line!.ok ||
+          (vendor != null && vendor != p.vendorId) ||
+          (isCooking != null && isCooking != EntriesCart.cooking(item, p))) {
         skipped++;
         continue;
       }
       vendor = p.vendorId;
+      isCooking = EntriesCart.cooking(item, p);
       valid.add((item, p.vendorId, line.unitPrice));
     }
     var replaced = false;
-    if (vendor != null && _entries.isNotEmpty && _entries.first.vendorId != vendor) {
+    // Another order type (cooking or not) is treated like another store: the guest cart wins.
+    if (vendor != null &&
+        _entries.isNotEmpty &&
+        (_entries.first.vendorId != vendor || await cookingEntries(_entries) != isCooking)) {
       _entries = [];
       onCleared();
       replaced = true;

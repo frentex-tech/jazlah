@@ -121,6 +121,16 @@ void main() {
       expect(t.takeException(), isNull);
       expect(find.text('مندي لحم'), findsNothing);
       expect(find.byType(CookedDishesScreen), findsOneWidget);
+      expect(find.text('تعذّر تحميل الأطباق'), findsOneWidget);
+      expect(find.text('إعادة المحاولة'), findsOneWidget);
+    });
+
+    testWidgets('flag off (a deep link): the feature-unavailable state, no dishes list', (t) async {
+      await t.pumpScreen(const CookedDishesScreen(), overrides: catalogOverrides(FakeCatalog()));
+      await settle(t);
+      expect(find.text('الخدمة غير متاحة حاليًا'), findsOneWidget);
+      expect(find.text('مندي لحم'), findsNothing);
+      expect(find.text('الكل'), findsNothing);
     });
   });
 
