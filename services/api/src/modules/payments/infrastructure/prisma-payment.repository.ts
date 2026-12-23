@@ -20,7 +20,7 @@ export class PrismaPaymentRepository implements PaymentRepository {
       PaymentAttempt,
       'orderId' | 'provider' | 'method' | 'amount' | 'createdAt' | 'webLocale'
     > &
-      Partial<Pick<PaymentAttempt, 'charityContributionId'>>,
+      Partial<Pick<PaymentAttempt, 'charityContributionId' | 'occasionPart'>>,
     idempotencyKey: string,
   ): Promise<PaymentAttempt> {
     const row = await this.query(() =>
@@ -28,6 +28,7 @@ export class PrismaPaymentRepository implements PaymentRepository {
         data: {
           orderId: payment.orderId,
           charityContributionId: payment.charityContributionId ?? null,
+          occasionPart: payment.occasionPart ?? null,
           provider: payment.provider,
           webLocale: payment.webLocale ?? null,
           method: payment.method,
@@ -56,6 +57,26 @@ export class PrismaPaymentRepository implements PaymentRepository {
       }),
     );
     return row === null ? null : toPaymentAttempt(row);
+  }
+
+  async listOfOrder(orderId: string): Promise<PaymentAttempt[]> {
+    const rows = await this.query(() =>
+      this.db.client.payment.findMany({
+        where: { orderId },
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      }),
+    );
+    return rows.map(toPaymentAttempt);
+  }
+
+  async capturedOfOrder(orderId: string): Promise<PaymentAttempt[]> {
+    const rows = await this.query(() =>
+      this.db.client.payment.findMany({
+        where: { orderId, status: 'captured' },
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      }),
+    );
+    return rows.map(toPaymentAttempt);
   }
 
   async orderEvents(orderId: string): Promise<PaymentOrderEvent[]> {

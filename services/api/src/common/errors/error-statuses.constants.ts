@@ -121,6 +121,7 @@ export const ERROR_STATUSES: Readonly<Record<ErrorCode, number>> = {
   [ErrorCode.QUOTE_NOT_ALLOWED]: 409,
   [ErrorCode.OCCASION_PRODUCT_NOT_OFFERED]: 422,
   [ErrorCode.COOK_OPTION_INVALID]: 422,
+  [ErrorCode.OCCASION_BALANCE_UNPAID]: 409,
   [ErrorCode.ADHA_SLOT_HAS_BOOKINGS]: 409,
   [ErrorCode.ADHA_CAPACITY_BELOW_BOOKED]: 409,
   [ErrorCode.ADHA_SEASON_EMPTIED]: 409,

@@ -10,6 +10,12 @@ export {
   CHARITY_PAYMENT_STATUS,
   type CharityPaymentStatus,
 } from './domain/ports/charity-payment-status.port';
+export {
+  OCCASION_PAYMENT_STATUS,
+  type OccasionPaymentStatus,
+} from './domain/ports/occasion-payment-status.port';
+export { PAYMENT_OCCASION_PARTS } from './domain/payment-occasion-parts.constants';
+export type { PaymentOccasionPart } from './domain/payment-occasion-part.type';
 export type { PaymentAttempt } from './domain/payment-attempt.type';
 export type { PaymentEventRecord } from './domain/payment-event-record.type';
 export type { PaymentOrderEvent } from './domain/payment-order-event.type';

@@ -72,6 +72,7 @@ async function setUp() {
       discount: Money.zero(),
       pointsDiscount: Money.zero(),
       deliveryFee: Money.zero(),
+      serviceFee: Money.zero(),
       total: Money.of(97_000),
       vat: Money.of(12_652),
     },
