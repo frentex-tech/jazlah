@@ -1,5 +1,5 @@
 import {
-  Bank, ChatCircleText, ClipboardText, IdentificationBadge, Camera, ChartLineUp, CookingPot, Gear, ListChecks, Package, PawPrint, Receipt, Star, Storefront, Ticket, Truck, Users, Wallet,
+  Bank, CalendarStar, ChatCircleText, ClipboardText, IdentificationBadge, Camera, ChartLineUp, CookingPot, Gear, ListChecks, Package, PawPrint, Receipt, Star, Storefront, Ticket, Truck, Users, Wallet,
 } from '@phosphor-icons/react/dist/ssr';
 import type { Icon, IconWeight } from '@phosphor-icons/react';
 import type { FeatureName } from '@/features/flags/types';
@@ -14,6 +14,8 @@ export type NavItem = {
   activeWeight?: IconWeight;
   /** Shown only while this feature flag is on. */
   flag?: FeatureName;
+  /** Where the item goes for an admin role that can't open `href` but can open this (another area's page of the same section). */
+  orHref?: string;
 };
 
 // Items, order and icons from the shells: admin 135:46622, vendor 135:39184, kitchen 131:79506.
@@ -40,6 +42,9 @@ export const NAV: Record<Panel, NavItem[]> = {
     // No staff or audit items in the shell frame (135:46622; their pages 135:59822, 135:61502): added with ADM-DSH-1.
     { key: 'staff', href: '/admin/staff', icon: IdentificationBadge, flag: 'staffRoles' },
     { key: 'audit', href: '/admin/audit-log', icon: ClipboardText, flag: 'staffRoles' },
+    // No Adha item in the shell frame (135:46622): added with ADH-DSH-1 (#132). The season is under settings, its board
+    // under orders, so a role with orders only goes to the board.
+    { key: 'adha', href: '/admin/adha', orHref: '/admin/adha/board', icon: CalendarStar, flag: 'adha' },
     { key: 'settings', href: '/admin/settings', icon: Gear },
   ],
   vendor: [
@@ -54,6 +59,13 @@ export const NAV: Record<Panel, NavItem[]> = {
   ],
   kitchen: [{ key: 'orders', href: '/kitchen', icon: CookingPot }],
 };
+
+/** The items a role may open, each with the page it goes to (`href`, else `orHref`); `ok` says whether a path may open. */
+export const reachable = (items: NavItem[], ok: (href: string) => boolean) =>
+  items.flatMap((i) => {
+    const href = ok(i.href) ? i.href : i.orHref && ok(i.orHref) ? i.orHref : null;
+    return href ? [{ ...i, href }] : [];
+  });
 
 /** The item whose href is the longest prefix of the path. The panel root ("/admin") is active on itself only. */
 export function activeKey(panel: Panel, pathname: string): string | undefined {
