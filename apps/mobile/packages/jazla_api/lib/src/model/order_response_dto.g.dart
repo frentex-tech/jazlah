@@ -27,6 +27,7 @@ OrderResponseDto _$OrderResponseDtoFromJson(
       'address',
       'pickupPoint',
       'window',
+      'adha',
       'subtotalHalalas',
       'discountHalalas',
       'pointsDiscountHalalas',
@@ -127,6 +128,12 @@ OrderResponseDto _$OrderResponseDtoFromJson(
       'window',
       (v) =>
           v == null ? null : TimeWindowDto.fromJson(v as Map<String, dynamic>),
+    ),
+    adha: $checkedConvert(
+      'adha',
+      (v) => v == null
+          ? null
+          : OrderAdhaResponseDto.fromJson(v as Map<String, dynamic>),
     ),
     subtotalHalalas: $checkedConvert(
       'subtotalHalalas',
@@ -230,6 +237,7 @@ Map<String, dynamic> _$OrderResponseDtoToJson(OrderResponseDto instance) =>
       'address': instance.address?.toJson(),
       'pickupPoint': instance.pickupPoint?.toJson(),
       'window': instance.window?.toJson(),
+      'adha': instance.adha?.toJson(),
       'subtotalHalalas': instance.subtotalHalalas,
       'discountHalalas': instance.discountHalalas,
       'pointsDiscountHalalas': instance.pointsDiscountHalalas,
