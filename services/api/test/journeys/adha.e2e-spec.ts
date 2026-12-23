@@ -1343,11 +1343,8 @@ describe('Adha journeys (e2e)', () => {
       ]);
       const refused = await place(second).expect(409);
       expect(codeOf(refused.body)).toBe('ITEM_UNAVAILABLE');
-      const delivery = await checkoutDays(second, 'delivery');
-      expect(delivery.map((one) => [one.date, one.reason])).toContainEqual([
-        E4,
-        'PAST_CUTOFF',
-      ]);
+      // Manager decision (#136): the closed line leaves no days, as with the flag off (ADH-64).
+      expect(await checkoutDays(second, 'delivery')).toEqual([]);
       expect(
         await prisma.order.count({ where: { userId: second.userId } }),
       ).toBe(0);
@@ -2651,23 +2648,8 @@ describe('Adha journeys (e2e)', () => {
       expect(await bookedRaw(vendor, E1, '07:00')).toBe(0);
     });
 
-    // Plan vs code (reported, #136): admin routes do not read `disabled_at` per request
-    // (organisation-status.guard.ts checks customers and vendors only); the token still works.
-    it('ADH-61 deactivated users: a disabled admin account (users.disabled_at) gets ACCOUNT_DISABLED on the season PUT', async () => {
-      const disabledAdmin = await w.vendors.admin();
-      await prisma.user.update({
-        where: { id: disabledAdmin.userId },
-        data: { disabledAt: new Date() },
-      });
-      const res = await putSeason(seasonBody(), disabledAdmin);
-      expect({ status: res.status, code: codeOf(res.body) }).toEqual({
-        status: 403,
-        code: 'ACCOUNT_DISABLED',
-      });
-    });
-
-    // Plan vs code (reported, #136): a deactivated staff member is signed out: 401 UNAUTHORIZED.
-    it('ADH-61 deactivated users: a deactivated staff member (PATCH /admin/staff isActive false) gets ACCOUNT_DISABLED on the season PUT', async () => {
+    // Manager decision (#136): the admin path is staff deactivation; it signs the member out.
+    it('ADH-61 deactivated users: a deactivated staff member (PATCH /admin/staff isActive false) gets UNAUTHORIZED on the season PUT', async () => {
       const leaving = await member(['settings']);
       await putSeason(seasonBody(), leaving).expect(200);
       await w.catalog.http
@@ -2677,8 +2659,8 @@ describe('Adha journeys (e2e)', () => {
         .expect(200);
       const res = await putSeason(seasonBody(), leaving);
       expect({ status: res.status, code: codeOf(res.body) }).toEqual({
-        status: 403,
-        code: 'ACCOUNT_DISABLED',
+        status: 401,
+        code: 'UNAUTHORIZED',
       });
     });
 
@@ -2938,8 +2920,10 @@ describe('Adha journeys (e2e)', () => {
         code: 'ADHA_SLOT_REQUIRED',
         details: { reason: 'missing' },
       });
+      // Manager decision (#136): the COD step comes after a valid fulfilment, so the
+      // refusal proven is the COD one itself, not an earlier FULFILMENT_REQUIRED.
+      await choose(user, E1, '07:00', 'delivery');
       expect(methodsOf(await paymentMethods(user))).not.toContain('cod');
-      // Counted before the assertion, so a refusal of any kind is shown with its code.
       const cod = await place(user, { paymentMethod: 'cod' });
       const orders = await prisma.order.count({
         where: { userId: user.userId },
