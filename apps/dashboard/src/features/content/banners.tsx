@@ -139,14 +139,14 @@ export function Banners() {
   );
 }
 
-type Draft = { imageArId: string; imageEnId: string; link: LinkDraft; startsAt: string; endsAt: string; isActive: boolean };
+type Draft = { imageArId: string; imageEnId: string; phoneImageArId: string | null; phoneImageEnId: string | null; link: LinkDraft; startsAt: string; endsAt: string; isActive: boolean };
 
 /** «بانر جديد / تعديل البانر»: both images (Arabic and English), what it opens, when it shows, on or off. */
 function BannerDialog({ banner, names, nextOrder, onClose, onSaved }: { banner: Banner | null; names: Record<string, string>; nextOrder: number; onClose: () => void; onSaved: () => void }) {
   const t = useTranslations('content.banners');
   const tl = useTranslations('content');
   const [d, setD] = useState<Draft>(() => ({
-    imageArId: banner?.imageArId ?? '', imageEnId: banner?.imageEnId ?? '', link: linkDraftOf(banner?.link ?? null),
+    imageArId: banner?.imageArId ?? '', imageEnId: banner?.imageEnId ?? '', phoneImageArId: banner?.phoneImageArId ?? null, phoneImageEnId: banner?.phoneImageEnId ?? null, link: linkDraftOf(banner?.link ?? null),
     startsAt: localOrEmpty(banner?.startsAt ?? null), endsAt: localOrEmpty(banner?.endsAt ?? null), isActive: banner?.isActive ?? true,
   }));
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -163,7 +163,7 @@ function BannerDialog({ banner, names, nextOrder, onClose, onSaved }: { banner: 
     setErrors(e);
     if (Object.keys(e).length) return;
     setBusy(true);
-    const body = { imageArId: d.imageArId, imageEnId: d.imageEnId, link: linkOf(d.link), startsAt: instantOrNull(d.startsAt), endsAt: instantOrNull(d.endsAt), isActive: d.isActive, sortOrder: banner?.sortOrder ?? nextOrder };
+    const body = { imageArId: d.imageArId, imageEnId: d.imageEnId, phoneImageArId: d.phoneImageArId, phoneImageEnId: d.phoneImageEnId, link: linkOf(d.link), startsAt: instantOrNull(d.startsAt), endsAt: instantOrNull(d.endsAt), isActive: d.isActive, sortOrder: banner?.sortOrder ?? nextOrder };
     try {
       await panelFetch<Banner>('admin', banner ? `/api/admin/content/banners/${banner.id}` : '/api/admin/content/banners', { method: banner ? 'PATCH' : 'POST', body: JSON.stringify(body) });
       toast('success', t(banner ? 'saved' : 'created'));
@@ -174,7 +174,7 @@ function BannerDialog({ banner, names, nextOrder, onClose, onSaved }: { banner: 
       const media = err instanceof ApiError ? (err.details as { mediaId?: string } | undefined)?.mediaId : undefined;
       if (f?.['link.id'] || f?.['link.url'] || f?.link) setErrors({ link: tl(f['link.id'] === 'notFound' ? 'link.unavailable' : 'link.invalid') });
       else if (f?.endsAt) setErrors({ endsAt: tl('window.order') });
-      else if (code === 'MEDIA_NOT_FOUND' || code === 'MEDIA_NOT_READY') setErrors({ [media === d.imageEnId ? 'imageEnId' : 'imageArId']: t('imageFailed') });
+      else if (code === 'MEDIA_NOT_FOUND' || code === 'MEDIA_NOT_READY') setErrors({ [(['imageEnId', 'phoneImageArId', 'phoneImageEnId'] as const).find((k) => media && media === d[k]) ?? 'imageArId']: t('imageFailed') });
       else toast('error', t('failed'));
     } finally {
       setBusy(false);
@@ -187,7 +187,16 @@ function BannerDialog({ banner, names, nextOrder, onClose, onSaved }: { banner: 
         <ImageField label={t('imageAr')} url={banner && d.imageArId === banner.imageArId ? banner.imageArUrl : null} error={errors.imageArId} onUploaded={(id) => edit('imageArId', id)} onRemove={() => edit('imageArId', banner?.imageArId ?? '')} />
         <ImageField label={t('imageEn')} url={banner && d.imageEnId === banner.imageEnId ? banner.imageEnUrl : null} error={errors.imageEnId} onUploaded={(id) => edit('imageEnId', id)} onRemove={() => edit('imageEnId', banner?.imageEnId ?? '')} />
       </div>
-      <p className="text-caption text-ink-2">{tl('imageHint')}</p>
+      <p className="text-caption text-ink-2">{t('imageSize')} {tl('imageHint')}</p>
+      <div className="grid gap-s16 sm:grid-cols-2">
+        {(['phoneImageArId', 'phoneImageEnId'] as const).map((key) => (
+          <div key={key} className="flex flex-col gap-s8">
+            <ImageField label={t(key)} url={banner && d[key] && d[key] === banner[key] ? banner[key === 'phoneImageArId' ? 'phoneImageArUrl' : 'phoneImageEnUrl'] : null} error={errors[key]} onUploaded={(id) => edit(key, id)} onRemove={() => edit(key, banner?.[key] ?? null)} />
+            {banner?.[key] && d[key] === banner[key] && <Button variant="ghost" size="S" className="self-start" onClick={() => edit(key, null)}>{t('removePhoneImage')}</Button>}
+          </div>
+        ))}
+      </div>
+      <p className="text-caption text-ink-2">{t('phoneImageHint')}</p>
       <LinkField value={d.link} error={errors.link} names={names} onChange={(v) => edit('link', v)} />
       <WindowFields startsAt={d.startsAt} endsAt={d.endsAt} error={errors.endsAt} onChange={(k, v) => edit(k, v)} />
       <Switch label={t('active')} checked={d.isActive} onChange={(v) => edit('isActive', v)} />

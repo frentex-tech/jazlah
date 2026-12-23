@@ -25,6 +25,10 @@ class PublicBannerResponseDto {
 
     required  this.imageEnUrl,
 
+     this.phoneImageArUrl,
+
+     this.phoneImageEnUrl,
+
     required  this.link,
   });
 
@@ -67,6 +71,32 @@ class PublicBannerResponseDto {
 
 
 
+      /// The Arabic phone image’s public URL (4:3); null: show `imageArUrl` on phones too.
+  @JsonKey(
+    
+    name: r'phoneImageArUrl',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final String? phoneImageArUrl;
+
+
+
+      /// The English phone image’s public URL (4:3); null: show `imageEnUrl` on phones too.
+  @JsonKey(
+    
+    name: r'phoneImageEnUrl',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final String? phoneImageEnUrl;
+
+
+
       /// What a tap opens; null: nothing.
   @JsonKey(
     
@@ -87,6 +117,8 @@ class PublicBannerResponseDto {
       other.id == id &&
       other.imageArUrl == imageArUrl &&
       other.imageEnUrl == imageEnUrl &&
+      other.phoneImageArUrl == phoneImageArUrl &&
+      other.phoneImageEnUrl == phoneImageEnUrl &&
       other.link == link;
 
     @override
@@ -94,6 +126,8 @@ class PublicBannerResponseDto {
         id.hashCode +
         imageArUrl.hashCode +
         imageEnUrl.hashCode +
+        (phoneImageArUrl == null ? 0 : phoneImageArUrl.hashCode) +
+        (phoneImageEnUrl == null ? 0 : phoneImageEnUrl.hashCode) +
         (link == null ? 0 : link.hashCode);
 
   factory PublicBannerResponseDto.fromJson(Map<String, dynamic> json) => _$PublicBannerResponseDtoFromJson(json);

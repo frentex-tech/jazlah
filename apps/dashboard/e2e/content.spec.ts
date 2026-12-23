@@ -39,16 +39,29 @@ test('banners: add one with both images and a link, reorder it to the top, switc
   const files = dialog.locator('input[type=file]');
   await files.nth(0).setInputFiles({ name: 'eid-ar.png', mimeType: 'image/png', buffer: PNG });
   await files.nth(1).setInputFiles({ name: 'eid-en.png', mimeType: 'image/png', buffer: PNG });
+  await files.nth(2).setInputFiles({ name: 'eid-ar-phone.png', mimeType: 'image/png', buffer: PNG }); // optional
   await pick(dialog.getByRole('combobox', { name: 'يفتح عند الضغط' }), 'url');
   await dialog.getByLabel('رابط الصفحة').fill('http://jazla-sa.com');
   await dialog.getByRole('button', { name: 'إضافة البانر' }).click();
   await expect(dialog.getByText('اكتب رابطًا صحيحًا يبدأ بـ https://')).toBeVisible();
   await dialog.getByLabel('رابط الصفحة').fill('https://jazla-sa.com/ar/eid/');
   await expect(dialog.getByText('eid-en.png')).toBeVisible();
+  await expect(dialog.getByText('eid-ar-phone.png')).toBeVisible();
   await dialog.getByRole('button', { name: 'إضافة البانر' }).click();
   await toast(page, 'أُضيف البانر.');
   await expect(list.getByRole('listitem')).toHaveCount(3);
   await expect(list.getByRole('listitem', { name: 'البانر 3' })).toContainText('صفحة ويب: https://jazla-sa.com/ar/eid/');
+
+  // The phone image is kept when the banner is opened again, and can be taken off on its own.
+  await list.getByRole('listitem', { name: 'البانر 3' }).getByRole('button', { name: 'تعديل' }).click();
+  const edit = page.getByRole('dialog', { name: 'تعديل البانر' });
+  await edit.getByRole('button', { name: 'إزالة صورة الجوال' }).click();
+  await edit.getByRole('button', { name: 'حفظ' }).click();
+  await toast(page, 'حُفظ البانر.');
+  await list.getByRole('listitem', { name: 'البانر 3' }).getByRole('button', { name: 'تعديل' }).click();
+  await expect(edit.getByText('صورة الجوال العربية (اختيارية)')).toBeVisible();
+  await expect(edit.getByRole('button', { name: 'إزالة صورة الجوال' })).toHaveCount(0);
+  await edit.getByRole('button', { name: 'إلغاء' }).click();
 
   await page.getByRole('button', { name: 'رفع البانر 3' }).click();
   await toast(page, 'حُفظ الترتيب.');

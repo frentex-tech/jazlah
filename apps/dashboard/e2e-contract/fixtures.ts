@@ -243,6 +243,7 @@ export const BANNER_ID = 'c1000000-0000-4000-8000-000000000001';
 export const POPUP_ID = 'c4000000-0000-4000-8000-000000000001';
 export const banner = (over: Partial<S['BannerResponseDto']> = {}): S['BannerResponseDto'] => ({
   id: BANNER_ID, imageArId: 'c2000000-0000-4000-8000-000000000001', imageEnId: 'c3000000-0000-4000-8000-000000000001', imageArUrl: null, imageEnUrl: null,
+  phoneImageArId: null, phoneImageEnId: null, phoneImageArUrl: null, phoneImageEnUrl: null,
   link: { kind: 'occasions', id: null, url: null }, startsAt: null, endsAt: null, sortOrder: 0, isActive: true, isLive: true, createdAt: '2026-12-19T09:00:00.000Z', ...over,
 });
 export const popup = (over: Partial<S['PopupResponseDto']> = {}): S['PopupResponseDto'] => ({

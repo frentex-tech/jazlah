@@ -15618,6 +15618,28 @@ export interface components {
              * @example https://cdn.example.com/cms/image/2026/12/en.webp
              */
             imageEnUrl: string | null;
+            /**
+             * Format: uuid
+             * @description The Arabic phone image upload; null: phones show the wide Arabic image.
+             * @example 0b9e6a1d-0000-4000-8000-000000000003
+             */
+            phoneImageArId: string | null;
+            /**
+             * Format: uuid
+             * @description The English phone image upload; null: phones show the wide English image.
+             * @example 0b9e6a1d-0000-4000-8000-000000000004
+             */
+            phoneImageEnId: string | null;
+            /**
+             * @description The Arabic phone image’s public URL (4:3); null: show `imageArUrl` on phones too.
+             * @example https://cdn.example.com/cms/image/2026/12/ar-phone.webp
+             */
+            phoneImageArUrl: string | null;
+            /**
+             * @description The English phone image’s public URL (4:3); null: show `imageEnUrl` on phones too.
+             * @example https://cdn.example.com/cms/image/2026/12/en-phone.webp
+             */
+            phoneImageEnUrl: string | null;
             /** @description What it opens; null: nothing. */
             link: components["schemas"]["CmsLinkResponseDto"] | null;
             /**
@@ -15690,6 +15712,18 @@ export interface components {
              * @example 0b9e6a1d-0000-4000-8000-000000000002
              */
             imageEnId: string;
+            /**
+             * Format: uuid
+             * @description The Arabic image for phones, 1080×810 (4:3): a confirmed `cms.image` upload. Null or left out: phones show `imageArId`.
+             * @example 0b9e6a1d-0000-4000-8000-000000000003
+             */
+            phoneImageArId?: string | null;
+            /**
+             * Format: uuid
+             * @description The English image for phones, 1080×810 (4:3): a confirmed `cms.image` upload. Null or left out: phones show `imageEnId`.
+             * @example 0b9e6a1d-0000-4000-8000-000000000004
+             */
+            phoneImageEnId?: string | null;
             /** @description What it opens; left out or null: nothing. */
             link?: components["schemas"]["CmsLinkDto"] | null;
             /**
@@ -15730,6 +15764,18 @@ export interface components {
              * @example 0b9e6a1d-0000-4000-8000-000000000002
              */
             imageEnId?: string;
+            /**
+             * Format: uuid
+             * @description The Arabic image for phones, 1080×810 (4:3): a confirmed `cms.image` upload. Null or left out: phones show `imageArId`.
+             * @example 0b9e6a1d-0000-4000-8000-000000000003
+             */
+            phoneImageArId?: string | null;
+            /**
+             * Format: uuid
+             * @description The English image for phones, 1080×810 (4:3): a confirmed `cms.image` upload. Null or left out: phones show `imageEnId`.
+             * @example 0b9e6a1d-0000-4000-8000-000000000004
+             */
+            phoneImageEnId?: string | null;
             /** @description What it opens; left out or null: nothing. */
             link?: components["schemas"]["CmsLinkDto"] | null;
             /**
@@ -16032,6 +16078,16 @@ export interface components {
              * @example https://cdn.example.com/cms/image/2026/12/en.webp
              */
             imageEnUrl: string;
+            /**
+             * @description The Arabic phone image’s public URL (4:3); null: show `imageArUrl` on phones too.
+             * @example https://cdn.example.com/cms/image/2026/12/ar-phone.webp
+             */
+            phoneImageArUrl?: string | null;
+            /**
+             * @description The English phone image’s public URL (4:3); null: show `imageEnUrl` on phones too.
+             * @example https://cdn.example.com/cms/image/2026/12/en-phone.webp
+             */
+            phoneImageEnUrl?: string | null;
             /** @description What a tap opens; null: nothing. */
             link: components["schemas"]["CmsLinkResponseDto"] | null;
         };
