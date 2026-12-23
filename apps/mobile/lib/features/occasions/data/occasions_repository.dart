@@ -245,9 +245,11 @@ class MockOccasionsRepository implements OccasionsRepository {
     this.depositPct = 30,
     this.codEnabled = true,
     this.redirectPayments = false,
+    this.limit = 20,
     bool seed = true,
+    int seedCount = 1,
   }) : now = now ?? DateTime.now {
-    if (seed) {
+    for (var i = 0; seed && i < seedCount; i++) {
       final day = _riyadhDay(this.now(), leadDays + 3);
       _create(
         OccasionRequestInput(
@@ -278,6 +280,9 @@ class MockOccasionsRepository implements OccasionsRepository {
   final int depositPct;
   final bool codEnabled;
   final bool redirectPayments;
+
+  /// The page size of [list] (the contract's default).
+  final int limit;
 
   static const leadDays = 7;
   static const horizonDays = 21;
@@ -892,8 +897,13 @@ class MockOccasionsRepository implements OccasionsRepository {
   @override
   Future<OccasionPage> list({String? cursor}) async {
     await _wait();
+    final all = _reqs.reversed.toList();
+    // Keyset: the cursor is the last id shown, opaque to the app.
+    final after = cursor == null ? null : utf8.decode(base64Url.decode(cursor));
+    final start = after == null ? 0 : all.indexWhere((r) => r.id == after) + 1;
+    final page = all.skip(start).take(limit).toList();
     final items = <OccasionSummary>[];
-    for (final r in _reqs.reversed) {
+    for (final r in page) {
       _tick(r);
       final j = _json(r);
       items.add(
@@ -903,7 +913,8 @@ class MockOccasionsRepository implements OccasionsRepository {
         }),
       );
     }
-    return (items: items, nextCursor: null);
+    final more = start + page.length < all.length;
+    return (items: items, nextCursor: more ? base64Url.encode(utf8.encode(page.last.id)) : null);
   }
 
   @override

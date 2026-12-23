@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 import 'package:jazlah/app/providers.dart';
 import 'package:jazlah/core/config/env.dart';
+import 'package:jazlah/features/catalog/domain/catalog.dart';
+import 'package:jazlah/features/catalog/presentation/catalog_providers.dart';
 import 'package:jazlah/features/occasions/data/occasions_repository.dart';
 import 'package:jazlah/features/occasions/domain/occasion.dart';
 import 'package:jazlah/features/product/domain/product.dart';
@@ -27,11 +29,29 @@ final FutureProvider<List<ProductDetail>> occasionProductsProvider = FutureProvi
   retry: (_, _) => null,
 );
 
-/// «مناسباتي»: the first page, newest first.
-final FutureProvider<OccasionPage> occasionsListProvider = FutureProvider.autoDispose<OccasionPage>(
-  (ref) => ref.watch(occasionsRepositoryProvider).list(),
-  retry: (_, _) => null,
-);
+/// «مناسباتي», newest first, paged on scroll; invalidating it starts over at the first page.
+final AsyncNotifierProvider<OccasionPages, PagedList<OccasionSummary>> occasionsListProvider =
+    AsyncNotifierProvider.autoDispose<OccasionPages, PagedList<OccasionSummary>>(
+      OccasionPages.new,
+      retry: (_, _) => null,
+    );
+
+class OccasionPages extends PagedNotifier<OccasionSummary> {
+  @override
+  Future<PagedList<OccasionSummary>> build() {
+    ref.watch(occasionsRepositoryProvider); // a new repository (account cleared) starts over
+    return super.build();
+  }
+
+  @override
+  Future<CatalogPage<OccasionSummary>> fetch(String? cursor) async {
+    final page = await ref.read(occasionsRepositoryProvider).list(cursor: cursor);
+    return CatalogPage(page.items, page.nextCursor);
+  }
+
+  @override
+  String idOf(OccasionSummary item) => item.id;
+}
 
 final FutureProviderFamily<OccasionDetail, String> occasionDetailProvider = FutureProvider.autoDispose
     .family<OccasionDetail, String>(

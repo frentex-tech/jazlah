@@ -14,7 +14,6 @@ import 'package:jazlah/features/occasions/presentation/occasions_providers.dart'
 import 'package:jazlah/l10n/app_localizations.dart';
 
 /// OCC-MOB-1 (#124): «مناسباتي», the customer's requests, newest first.
-// shortcut: shows the first page only (the provider reads no cursor); page on scroll once lists pass 20.
 class OccasionsListScreen extends ConsumerWidget {
   const OccasionsListScreen({super.key});
 
@@ -22,6 +21,7 @@ class OccasionsListScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final page = ref.watch(occasionsListProvider);
+    final list = page.value;
     final body = switch (page) {
       AsyncValue(:final error?) when !page.hasValue => Center(
         child: CatalogErrorPanel(
@@ -48,13 +48,23 @@ class OccasionsListScreen extends ConsumerWidget {
           ),
         ),
       ),
-      _ => RefreshIndicator(
-        onRefresh: () => ref.refresh(occasionsListProvider.future),
-        child: ListView.separated(
-          padding: const EdgeInsets.all(JSpace.s16),
-          itemCount: page.value!.items.length,
-          separatorBuilder: (_, _) => const SizedBox(height: JSpace.s12),
-          itemBuilder: (_, i) => _OccasionCard(item: page.value!.items[i]),
+      _ => LoadMoreListener(
+        onEnd: () => ref.read(occasionsListProvider.notifier).loadMore(),
+        child: RefreshIndicator(
+          color: JColors.ember,
+          onRefresh: () => quietly(ref.refresh(occasionsListProvider.future)),
+          child: ListView.separated(
+            padding: const EdgeInsets.all(JSpace.s16),
+            physics: const AlwaysScrollableScrollPhysics(),
+            itemCount: list!.items.length + 1,
+            separatorBuilder: (_, _) => const SizedBox(height: JSpace.s12),
+            itemBuilder: (_, i) => i < list.items.length
+                ? _OccasionCard(item: list.items[i])
+                : PagedFooter(
+                    list: list,
+                    onRetry: () => ref.read(occasionsListProvider.notifier).loadMore(retry: true),
+                  ),
+          ),
         ),
       ),
     };
