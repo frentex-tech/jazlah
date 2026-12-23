@@ -4,7 +4,7 @@ The journeys for v1.1 Part 3 are occasions (#119 #121–#124), cooking and kitch
 
 ## How to read this plan
 
-- **Source of truth.** The merged contracts are `docs/contracts/v11-part3/occasions.md` (#831), `kitchens.md` (#830) and `adha.md` (#828). Their values, paths, statuses and error codes are used below; the worked examples match each contract's own examples. Where a contract leaves something undecided, the cell says `TBD-C(<epic>: …)` and the item is listed under "Still open after the contract" at the end of that section.
+- **Source of truth.** The merged contracts are `docs/contracts/v11-part3/occasions.md` (#831), `kitchens.md` (#830) and `adha.md` (#828). Their values, paths, statuses and error codes are used below; the worked examples match each contract's own examples. The points the contracts left open were decided by the manager on 2026-12-23 and are listed under "Decided by the manager" at the end of each section.
 - **Manager's decisions, which the contracts confirm:**
   - **Occasions:** the quote is `{carcassUnitHalalas, servicesHalalas, deliveryHalalas}`, and the total includes VAT. The order is created at the first `pay` (`pending_payment`, `expiresAt` null). Card refunds go newest payment first. Nothing is kept on cancel. `balanceDueDaysBefore` is 1.
   - **Cooking:** a cooking cart holds only cooking lines (`COOKING_CART_ISOLATED` 409). The meat leg to the kitchen is not a `shipments` row, and the only shipment leaves from the kitchen. A job is auto-assigned when the order is confirmed and stays `unassigned` (with the admin alert) only when no kitchen fits.
@@ -14,6 +14,7 @@ The journeys for v1.1 Part 3 are occasions (#119 #121–#124), cooking and kitch
   - VAT inside a total is the total × 15/115, rounded half up: `common/money/vat.constants.ts`, `common/money/money.ts:95-111`.
   - Percent splits use `Money.splitByBasisPoints`, rounded half up, and the parts always add back to the whole (`common/money/money.ts:158-204`).
   - Every worked example below was re-checked with that integer formula.
+- **Precondition for production (manager, 2026-12-23):** the `occasions`, `kitchens` and `adha` flags are turned on in production only after v1.1 is the forced minimum version. A 1.0 app would see Adha products with `adha` on, though it can't finish the purchase (`ADHA_SLOT_REQUIRED`). Staging runs with all three on.
 - **No new `OrderStatus` values.** Occasion requests and cooking jobs have their own status fields. The order moves through the normal states.
 - **Frozen time** works as in `docs/qa/scheduling-test-plan.md`. All times are in Riyadh time.
 
@@ -21,7 +22,7 @@ The journeys for v1.1 Part 3 are occasions (#119 #121–#124), cooking and kitch
 
 Occasion journeys from request to fulfilment: estimate, quote, deposit (عربون), balance (باقي), and cancellation at every stage. Proves #121 OCC-API-1, #122 OCC-API-2, #123 OCC-DSH-1, #124 OCC-MOB-1 and the occasion journey of #136 SVC-QA-1 (epic #119, SVC epic #134). Each row is one test in `services/api/test/journeys/occasions.e2e-spec.ts`, named by its id. Dashboard and mobile rows (OCC-8x) are UI checks on staging.
 
-Values come from the merged contract `docs/contracts/v11-part3/occasions.md` (cited as §n) and, for cook lines, `docs/contracts/v11-part3/kitchens.md` (cited as kit §n). A value still written `TBD-C(…)` is one the contract does not decide; each is listed at the end.
+Values come from the merged contract `docs/contracts/v11-part3/occasions.md` (cited as §n) and, for cook lines, `docs/contracts/v11-part3/kitchens.md` (cited as kit §n). Points the contract left open were decided by the manager; see the list at the end.
 
 ### How the cases run
 
@@ -30,7 +31,7 @@ Values come from the merged contract `docs/contracts/v11-part3/occasions.md` (ci
   - Every price and amount is in halalas with VAT included: `common/money/vat.constants.ts:2-7`, `catalog/domain/price-line.ts:9-10`, `prisma/models/orders.prisma`.
   - VAT inside a total = round half up of `total × 15 / 115`, in integers `floor((2·h·15 + 115) / 230)`: `common/money/money.ts:95-111`. It is computed once, on the order total (§4, conventions). Refunded VAT in the finance report is computed per `order_refunds` row (`finance/infrastructure/orders-delivery-finance-reports.ts:34-60`).
   - `[deposit, balance] = Money.splitByBasisPoints(quoted, [depositPct × 100, rest])`: half up on the deposit, the balance is the rest, so deposit + balance = quoted always (§4.3, `common/money/money.ts:158-204`). `depositPct` is snapshotted when the request is quoted.
-  - Points: occasion orders earn on delivery "on what was paid" (§4.3), and §4.4 Ex A says 3,025 points for 302,500. The code earns floor(items after discounts × `pointsPerRiyal` / 100) without delivery (`loyalty/domain/points-for-amount.ts:3-5`, `apply-order-points.use-case.ts:34-36`), which gives 3,000, and kit §4 examples follow the code. Points rows show `TBD-C(occ: points base)` as "§4.4 value (code value)".
+  - Points: occasion orders earn on delivery "on what was paid" (§4.3), and §4.4 Ex A says 3,025 points for 302,500. The code earns floor(items after discounts × `pointsPerRiyal` / 100) without delivery (`loyalty/domain/points-for-amount.ts:3-5`, `apply-order-points.use-case.ts:34-36`), which gives 3,000, and kit §4 examples follow the code. Manager's decision (2026-12-23): points are earned on items only, as the code does, so Ex A earns 3,000.
 - **Quote (§4.2):** auto quote = estimate (`carcassUnitHalalas` null, `servicesHalalas` 0, `quotedBy` null). Admin quote `quotedHalalas = carcassUnitHalalas × total carcasses + Σ cook extras + servicesHalalas + deliveryHalalas`. Cook extras are not part of `servicesHalalas` and the admin does not change them. `quoteExpiresAt` = quote time + `quoteValidityHours`.
 - **The order (§6.1, §13):** created at the **first `pay` call** (deposit or full) with status `pending_payment` and `expiresAt: null`; the carcasses are held in `occasion_day_bookings` in the same transaction. The deposit (or full) capture moves it to `confirmed`. Payments are ordinary `Payment` rows on the order, with `occasion_part` `deposit | balance | full`.
 - **Baseline settings** (written before each case and restored after the suite):
@@ -57,11 +58,11 @@ Values come from the merged contract `docs/contracts/v11-part3/occasions.md` (ci
 
 | Ex | Request | carcassUnitHalalas | carcass count | servicesHalalas | deliveryHalalas | quotedHalalas | vatHalalas | deposit | balance | deposit VAT / balance VAT | points on delivery |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| A (small, auto-quoted) | 2 × نعيمي وسط, cut, vacuum, delivery | null (line unit 150,000 = 140,000 + 5,000 + 5,000) | 2 | 0 | 2,500 | **302,500** | **39,457** | **90,750** (30%) | **211,750** | 11,837 / 27,620 (sum 39,457) | 3,025 (3,000) |
-| B (large, admin quote) | 8 × حري كبير → `needs_quote` (`carcasses`); estimate 1,104,000 | 118,000 | 8 | 49,567 | 5,000 | **998,567** | **130,248** | **299,570** (30%) | **698,997** | 39,074 / 91,174 (sum 130,248) | 9,985 (9,440) |
-| C (cook, pickup, COD balance) | 3 × ماعز + «مندي», pickup, `depositPct` 25 | null (line unit 90,000; cook 6,000 × 3 = 18,000 on top, §4.1) | 3 | 0 | 0 | **288,000** | **37,565** | **72,000** (25%) | **216,000** (cash) | 9,391 / 28,174 (sum 37,565) | 2,880 (2,880) |
+| A (small, auto-quoted) | 2 × نعيمي وسط, cut, vacuum, delivery | null (line unit 150,000 = 140,000 + 5,000 + 5,000) | 2 | 0 | 2,500 | **302,500** | **39,457** | **90,750** (30%) | **211,750** | 11,837 / 27,620 (sum 39,457) | 3,000 |
+| B (large, admin quote) | 8 × حري كبير → `needs_quote` (`carcasses`); estimate 1,104,000 | 118,000 | 8 | 49,567 | 5,000 | **998,567** | **130,248** | **299,570** (30%) | **698,997** | 39,074 / 91,174 (sum 130,248) | 9,440 |
+| C (cook, delivery, COD balance) | 3 × ماعز + «مندي», delivery (a cook dish is delivery only), `depositPct` 25 | null (line unit 90,000; cook 6,000 × 3 = 18,000 on top, §4.1) | 3 | 0 | 2,500 | **290,500** | **37,891** | **72,625** (25%) | **217,875** (cash) | 9,473 / 28,418 (sum 37,891) | 2,880 |
 
-Ex A: VAT 302,500 × 15 / 115 = 39,456.52 → 39,457. Ex B: 118,000 × 8 = 944,000; + 49,567 + 5,000 = 998,567; VAT 130,247.87 → 130,248; deposit 998,567 × 0.3 = 299,570.1 → 299,570, balance the rest 698,997. Ex C: 270,000 + 18,000 = 288,000; VAT 37,565.22 → 37,565; deposit 72,000. In every row deposit + balance = quoted exactly. The per-part VAT figures are what the finance report gives back for a card refund row of that size (OCC-58); the order's VAT is the total's.
+Ex A: VAT 302,500 × 15 / 115 = 39,456.52 → 39,457. Ex B: 118,000 × 8 = 944,000; + 49,567 + 5,000 = 998,567; VAT 130,247.87 → 130,248; deposit 998,567 × 0.3 = 299,570.1 → 299,570, balance the rest 698,997. Ex C: 270,000 + 18,000 + 2,500 delivery = 290,500; VAT 37,891.30 → 37,891; deposit 290,500 × 0.25 = 72,625, balance 217,875. In every row deposit + balance = quoted exactly. The per-part VAT figures are what the finance report gives back for a card refund row of that size (OCC-58); the order's VAT is the total's.
 
 ### Cases: happy paths and the request/order status at each step
 
@@ -78,14 +79,14 @@ The status column reads `request: <OccasionRequest.status>` / `order: <Order.sta
 | OCC-07 | deposit captured | webhook `captured` for OCC-06 | fake provider webhook | payment `captured` 90,750; 1 ledger `capture` 90,750; order `paidHalalas` 90,750 (not 302,500, §6.2) | request: `deposit_paid`, `balanceOpensAt` = capture time, `balanceDueAt` `2027-03-13T21:00:00.000Z`; order: `confirmed` | #121 AC 1; §6.1, §13 |
 | OCC-08 | balance | after OCC-07 | `pay {part: balance, method: mada}` + webhook | 2nd payment 211,750 captured (`occasion_part` `balance`); 2 ledger captures adding to 302,500 = `quotedHalalas` = order total; `paidHalalas` 302,500 | request: `scheduled`; order: `confirmed` (no transition, §6.1) | #122 AC "deposit + balance = quoted total" |
 | OCC-09 | full payment | Ex A accepted | `pay {part: full}` + webhook | 1 payment 302,500 (`occasion_part` `full`); 1 ledger capture; `payments[]` = `[full]` | request: `scheduled`; order: `pending_payment` → `confirmed` | #122 "or all at once"; §3 |
-| OCC-10 | fulfilment | after OCC-08 | V1: confirmed → preparing → ready → picked_up → out_for_delivery → delivered | money unchanged; points once (`earn:<orderId>`): `TBD-C(occ: points base)` 3,025 (3,000) | request: `fulfilled`; order: `delivered` | §3 `fulfilled` on order event |
+| OCC-10 | fulfilment | after OCC-08 | V1: confirmed → preparing → ready → picked_up → out_for_delivery → delivered | money unchanged; points once (`earn:<orderId>`): 3,000 (items only) | request: `fulfilled`; order: `delivered` | §3 `fulfilled` on order event |
 | OCC-11 | pickup | Ex A with pickup (delivery 0 → total 300,000, VAT 39,130, deposit 90,000, balance 210,000) | as OCC-06…08, then ready → collected | 300,000 captured over 2 payments; points 3,000 | request: `fulfilled`; order: `collected` | pickup path |
 | OCC-12 | large → quote | Ex B | submit | `estimateHalalas` 1,104,000 (8 × 138,000); `quotedHalalas` null; `quote` null | request: `needs_quote`, `reviewReason` `carcasses`; no order | #121 AC 2; §3 review rule |
 | OCC-13 | admin quote | after OCC-12 | `POST /v1/admin/occasions/:id/quote {carcassUnitHalalas: 118000, servicesHalalas: 49567, deliveryHalalas: 5000, note}` | `quotedHalalas` 998,567, `vatHalalas` 130,248, deposit 299,570, balance 698,997; lines `unitPriceHalalas` 118,000, `estimateUnitPriceHalalas` 138,000 | request: `quoted`; customer gets 1 `occasion_quoted`; audit `occasions.request.quoted` | #121 AC 2; #123 AC; §4.2 |
 | OCC-14 | large accept + pay | after OCC-13 | accept, deposit, balance | 299,570 + 698,997 = 998,567 = order total (items 944,000 + delivery 5,000 + service fee 49,567, §6.6) | request: `scheduled`; order: `confirmed` | #121 AC 2; #122 AC |
-| OCC-15 | quote expiry | OCC-04 at D0 09:00 | clock D+2 09:01: accept → then run `occasion-quote-expiry` → accept again | 0 | 1st accept: 409 `OCCASION_QUOTE_EXPIRED`; after the job: request `expired`, 1 `occasion_expired`; accept again: 409 `TBD-C(occ: accept on an expired request)`; `request-change` → `needs_quote` | #121 AC 3; §3, §5.1 |
+| OCC-15 | quote expiry | OCC-04 at D0 09:00 | clock D+2 09:01: accept → then run `occasion-quote-expiry` → accept again | 0 | 1st accept: 409 `OCCASION_QUOTE_EXPIRED`; after the job: request `expired`, 1 `occasion_expired`; accept again: 409 `OCCASION_QUOTE_EXPIRED`; `request-change` → `needs_quote` | #121 AC 3; §3, §5.1 |
 | OCC-16 | quote expiry boundary | as OCC-15 | accept at D+2 08:59:59.999, and (fresh request) at exactly D+2 09:00:00.000 | 0 | first: `accepted`; at `quoteExpiresAt`: 409 `OCCASION_QUOTE_EXPIRED` ("`now ≥ quoteExpiresAt`", §5.1) | #121 AC 3 edge |
-| OCC-17 | cook line | Ex C (`depositPct` 25, #126 merged) | submit → accept → deposit → `POST …/:id/balance-cod` → V1/kitchen flow → collected | 72,000 card + 216,000 cash = 288,000; VAT 37,565; order item unit 96,000 × 3 (§6.6), `codHalalas` 216,000 | order line carries `cookDishId`; 1 cooking job created when the order turns `confirmed` (kit D-5); request `scheduled` → `fulfilled`; pickup with a cook dish: `TBD-C(occ/kit: pickup of a cooked occasion)` | §4.1, §6.6; kit §4.2 |
+| OCC-17 | cook line | Ex C (`depositPct` 25, #126 merged) | submit (delivery) → accept → deposit → `POST …/:id/balance-cod` → kitchen flow → delivered; also submit Ex C with pickup | 72,625 card + 217,875 cash = 290,500; VAT 37,891; order item unit 96,000 × 3 (§6.6), `codHalalas` 217,875; pickup: 0 | order line carries `cookDishId`; 1 cooking job created when the order turns `confirmed` (kit D-5); the customer shipment leaves from the kitchen; request `scheduled` → `fulfilled`; order `delivered`. Pickup with a cook dish → 422 `FULFILMENT_NOT_SUPPORTED` (manager, 2026-12-23) | §4.1, §6.6; kit §4.2 |
 | OCC-18 | capacity | 19 carcasses already held on D+5 (`carcassesPerDay` 20) | first `pay {deposit}` for Ex A (2 carcasses) | nothing charged: no payment, no order | 409 `DAY_FULL`; request stays `accepted` | §5.1 pay errors; DoD "can't be oversold" |
 | OCC-19 | capacity race | 18 held; A and B each make a first `pay` for 2 carcasses in parallel | two parallel `pay` calls | exactly one order and one payment; the loser is charged nothing (no refund needed) | winner: order `pending_payment`, request `accepted`; loser: 409 `DAY_FULL`, request `accepted` | §13; DoD "two parallel e2e requests" |
 
@@ -132,7 +133,7 @@ There is no forfeit: before `preparing` everything paid is refunded (§3, §12).
 | OCC-52 | double pay, two keys | OCC-06 (initiated) and OCC-07 (captured) | `pay {deposit}` again with a new key | 0 new | while initiated (< 10 min): 409 `PAYMENT_IN_PROGRESS`; after capture: 409 `OCCASION_ACTION_NOT_ALLOWED` (`details.action` `pay_deposit`); 1 deposit payment only | §5.1 pay errors |
 | OCC-53 | webhook replay | OCC-07 | replay the same capture webhook (same `eventId`) | still 1 ledger capture 90,750; 1 order | unchanged | `payment_events_provider_event_id_key` |
 | OCC-54 | balance overpay | OCC-08 | `pay {balance}` again | 0 | 409 `OCCASION_ACTION_NOT_ALLOWED` (`pay_balance`); ledger captures still 302,500 | deposit + balance = total |
-| OCC-55 | double cancel | OCC-25 | the same order cancel twice (same key), then occasions cancel again | refunds stay 302,500 total | 1st result replayed; the occasions cancel → 409 `OCCASION_ACTION_NOT_ALLOWED`; key on the occasions cancel: `TBD-C(occ: Idempotency-Key on cancel)` | DoD |
+| OCC-55 | double cancel | OCC-25 | the same order cancel twice (same key), then occasions cancel again | refunds stay 302,500 total | 1st result replayed; the occasions cancel → 409 `OCCASION_ACTION_NOT_ALLOWED`; the occasions cancel follows the order cancel rule: `Idempotency-Key` required (UUID); the same key and body replay the first result, another body → 422 `IDEMPOTENCY_KEY_REUSED`, missing → 400 `VALIDATION_FAILED` | DoD |
 | OCC-56 | cancel vs balance webhook race | OCC-07 with the balance `initiated` | customer cancel and the balance capture in parallel | at the end: captured − refunded = 0 (capture first: one refund of both; cancel first: deposit refunded, the balance refunded whole as `late_capture`) | order `cancelled`; request `cancelled` | lock order then payment; §6.1 |
 | OCC-57 | admin money timeline | after OCC-25 | `GET /v1/admin/orders/:id` timeline + `GET /v1/admin/occasions/:id` | order timeline: 2 `payment_captured` (90,750 `occasionPart` deposit, 211,750 balance) and 2 `refund_created`, each **once**; sums equal the ledger and `order_refunds`; the request timeline has status events only, no amounts | — | §6.5 M-1 |
 | OCC-58 | finance reports | OCC-10 delivered on D+5, then returned and refunded whole to card | VAT report D+5 … refund day | output VAT 39,457 on D+5; refunded VAT per row 27,620 (211,750) + 11,837 (90,750) = 39,457; net 0. An order cancelled before delivery (OCC-25) is in neither column | — | `finance/application/get-vat-report.use-case.ts` |
@@ -174,12 +175,13 @@ There is no forfeit: before `preparing` everything paid is refunded (§3, §12).
 6. `EnsurePaymentSessionUseCase` refuses orders with `expiresAt: null` or past `pending_payment` (every balance payment); the contract opens the session in occasions (§6.1). OCC-08 fails if the balance goes through it.
 7. `settings/feature-flags.constants.ts:7-19` has no `occasions`/`kitchens`/`adha` yet (the day-1 flags PR).
 
-### Still open after the contract
+### Decided by the manager (2026-12-23)
 
-1. **Points base** (OCC-10, OCC-34, Ex table): §4.4 Ex A says 3,025 points for 302,500 ("on what was paid", with delivery); the code and kit §4 examples earn on items only (3,000). Does the service fee or delivery earn points? Ex B gives 9,985 vs 9,440.
-2. **Accept on an `expired` request** (OCC-15): §5.1 says `OCCASION_QUOTE_EXPIRED` once `now ≥ quoteExpiresAt`, but also `OCCASION_ACTION_NOT_ALLOWED` "in any other status". Which one after the job has set `expired`?
-3. **Idempotency-Key on `POST …/occasions/:id/cancel`** (OCC-55): required, optional, or none?
-4. **Pickup with a cook dish** (OCC-17, Ex C): kit D-2 says cooking orders are delivery only and the customer shipment leaves from the kitchen, but occasions Ex C is a pickup with «مندي». Where does the customer collect, and does the kitchen's `ready` create a shipment for a pickup order?
+1. **Points base** (OCC-10, OCC-34, Ex table): items only, as the code does. Ex A earns 3,000 and Ex B 9,440. The contract's 3,025 in §4.4 is superseded.
+2. **Accept on an `expired` request** (OCC-15): 409 `OCCASION_QUOTE_EXPIRED`.
+3. **`Idempotency-Key` on `POST …/occasions/:id/cancel`** (OCC-55): the same rule as the order cancel. It is required (UUID); the same key and body replay the first result; another body gets 422 `IDEMPOTENCY_KEY_REUSED`.
+4. **Cook dish on an occasion** (OCC-17, Ex C): delivery only; pickup gets 422 `FULFILMENT_NOT_SUPPORTED`. Ex C is now a delivery (290,500). API-1 updates the contract to match.
+
 ## Cooking and kitchens (KIT)
 
 Cooking through contracted kitchens: the cook option priced on the order line (#126), automatic assignment and kitchen capacity (#127), the cooking job's own status machine with "ready means a shipment from the kitchen" (#127), the kitchen board and admin screens (#128), the mobile flow (#129), and the end-to-end journey (#136, `services/api/test/journeys/`). Binding decisions: playbook §3 and contract `docs/contracts/v11-part3/kitchens.md` (cited as §n / D-n). All paths are under `/v1`.
@@ -288,7 +290,7 @@ Example M-A, customer at A1, delivery on D0, placed at D0 10:00.
 | KIT-J10 | listener skip | same order | inspect shipments after J09 | — | no shipment with `pickupPoint.kind=vendor`; `EnsureOrderShipment` found the job and used the kitchen | §6 |
 | KIT-J11 | courier | K1 user | `POST /v1/kitchen/jobs/:id/request-courier` | unchanged | job `ready`; ops request recorded, `admin:orders` alerted; no second shipment | §3, #128 |
 | KIT-J12 | delivery | admin | `POST /v1/admin/shipments/:id/assign`, then shipment `picked_up` → `in_transit` → `delivered` | cash collection 147,500; VAT handed over 19,239 | `picked_up` (`pickedUpAt`, then `deliveredAt`) / `picked_up` → `out_for_delivery` → `delivered` / `delivered`; KitchenJob `courier` set; `boardColumn: handed_over` | order follows shipment |
-| KIT-J13 | reports | admin | read the job's items | `cooking_job_items.dish_cost_halalas` 15,000 (Dm 15,000 × 1), reports only; no kitchen payable and no kitchen ledger line; vendor J's ledger is the same as for a non-cooked order of 147,500. Where reports show it: `TBD-C(kit: dish-cost report endpoint)` | — | §0, §2.2 |
+| KIT-J13 | reports | admin | read the job's items | `cooking_job_items.dish_cost_halalas` 15,000 (Dm 15,000 × 1), reports only; no kitchen payable and no kitchen ledger line; vendor J's ledger is the same as for a non-cooked order of 147,500. No report shows it in Part 3: it is recorded for finance later (out of scope, manager 2026-12-23) | — | §0, §2.2 |
 | KIT-J14 | timeline | admin | order money timeline | each line once: total 147,500, COD 147,500; kinds `cooking_assigned`, `cooking_meat_sent`, `cooking_received`, `cooking_started`, `cooking_ready` with no money lines | — | DoD M-1, §5.6 |
 
 ### Cases: pricing (`cookDishId` on the order line)
@@ -401,12 +403,13 @@ The customer may cancel only before `preparing`; an admin may cancel until deliv
 | KIT-F08 | 1.0 flag off | prod-like, flags off | the 1.0 app's endpoints | same prices and totals | equal to the v1.0 snapshot except the additive fields of §9: products `orderType: ready_meat`, `dish: null`, `dishId: null`, `cookOptions: []`, nulls; cart `orderType: ready_meat`, lines `cook: null`; orders `cookingJob: null`, items `cook: null`; `features.kitchens: false` | §9 |
 | KIT-F09 | sign out with flag off | off, K1 user signed in | `GET /v1/kitchen/me`; `POST /v1/kitchen/auth/logout-all` | — | 200 `kitchen: null`; 200, sessions ended | D-10 |
 
-### Still open after the contract
+### Decided by the manager (2026-12-23)
 
-1. Where reports show the dish cost (`cooking_job_items.dish_cost_halalas`): the contract records it but names no report endpoint (KIT-J13).
+1. **Dish cost** (KIT-J13): there is no report in Part 3. `cooking_job_items.dish_cost_halalas` is only recorded, for finance later (out of scope).
+
 ## Eid al-Adha (ADH)
 
-Covers #130 (epic), #131 ADH-API-1, #132 ADH-DSH-1, #133 ADH-MOB-1 and the Adha journey of #136 SVC-QA-1 ("Adha booking at capacity"). Binding rules: playbook §3: Adha carts never mix (`ADHA_CART_ISOLATED`, 409), never COD, no new `OrderStatus`. Also flag `adha` and migration `20261223000500_adha_season`. Source: `docs/contracts/v11-part3/adha.md` (merged; "§" below means its sections). `TBD-C` is left only where the contract doesn't decide (see the list at the end).
+Covers #130 (epic), #131 ADH-API-1, #132 ADH-DSH-1, #133 ADH-MOB-1 and the Adha journey of #136 SVC-QA-1 ("Adha booking at capacity"). Binding rules: playbook §3: Adha carts never mix (`ADHA_CART_ISOLATED`, 409), never COD, no new `OrderStatus`. Also flag `adha` and migration `20261223000500_adha_season`. Source: `docs/contracts/v11-part3/adha.md` (merged; "§" below means its sections). Points the contract left open were decided by the manager (see the list at the end).
 
 **Manager decision (fact, contract §2.1, §4.3):** Adha capacity is per **slot and per vendor**, in carcasses (`adha_slot_bookings`, unique `(slot_id, vendor_id)`). A booking takes places in one `(vendor, slot)`. Vendors never share places, and slots never share places.
 
@@ -529,11 +532,11 @@ Rule: the customer may cancel with a refund in `pending_payment`/`new`/`confirme
 | ADH-60 | wrong roles on the admin season | — | customer and V1 call `GET/PUT /v1/admin/adha-season`; admin O PUTs the season; admin S GETs the board and the export | — | other audiences 403 `FORBIDDEN`; staff without the area 403 `PERMISSION_DENIED` `details.permission` (`settings` / `orders`) | DoD roles, §2 |
 | ADH-61 | deactivated users | deactivated admin; deactivated customer with an Adha cart | admin PUT; customer `POST /orders` | 0 | 403 `ACCOUNT_DISABLED` (both) | DoD roles |
 | ADH-62 | another vendor's data | W1 (V1) | V2 GET/transition W1; V2 calls the admin export | — | 404 `NOT_FOUND`; export 403 `FORBIDDEN` | DoD other vendor |
-| ADH-63 | vendor's view and the slaughter list | W1, W2 on E1 | V1 orders list filtered E1; admin O `GET /v1/admin/adha-season/days/2027-05-16/export?vendorId=V1&lang=ar` | — | both orders, `orderType: "adha"`, date and window = the slot, cut shown; export JSON `{ fileName: "jazlah-adha-2027-05-16-<8 chars of V1 id>.csv", content }`, UTF-8 BOM, CRLF, one row per line of orders not cancelled (expired unpaid excluded), sorted by slot start then order number, columns of §5.2 (no «المتجر» with `vendorId`); a non-season date → 404. A vendor-side export: TBD-C(adh: vendor slaughter list) | #132 export, §5.2 |
+| ADH-63 | vendor's view and the slaughter list | W1, W2 on E1 | V1 orders list filtered E1; admin O `GET /v1/admin/adha-season/days/2027-05-16/export?vendorId=V1&lang=ar` | — | both orders, `orderType: "adha"`, date and window = the slot, cut shown; export JSON `{ fileName: "jazlah-adha-2027-05-16-<8 chars of V1 id>.csv", content }`, UTF-8 BOM, CRLF, one row per line of orders not cancelled (expired unpaid excluded), sorted by slot start then order number, columns of §5.2 (no «المتجر» with `vendorId`); a non-season date → 404. The slaughter list is the admin export only; a vendor-side list is not built (`docs/frontend/not-built-yet.md`) | #132 export, §5.2 |
 | ADH-64 | flag `adha` off | season active, carts exist | admin and public season GETs; catalog and search; product detail; add P-ADH-1; vendor creates a product `orderType: "adha"`; `GET /cart`; days; payment-methods; `POST /orders` with an existing Adha cart | 0 | every `/adha-season` route **404 `FEATURE_DISABLED`** `details.feature: "adha"`; P-ADH-1 absent from lists, search and counts, detail 404 `NOT_FOUND`, add → 409 `PRODUCT_UNAVAILABLE`; product create → `FEATURE_DISABLED`; the cart line `isAvailable:false`, issue `ITEM_UNAVAILABLE`, `canCheckout:false`; days `{ "items": [] }`; no `cod`; placing → 409 `ITEM_UNAVAILABLE`, no order | DoD flag off (L-7), §1 |
 | ADH-65 | flag back on | after ADH-64 | repeat ADH-03 | — | season days back; `carcasses_booked` unchanged | the flag hides, it doesn't delete |
 | ADH-66 | 1.0 compat, flags off | prod-like settings (all flags off) | 1.0 calls: catalog, cart, `checkout/days`, `payment-methods`, `orders`, `public/settings/client` | regular W-cart money unchanged | responses equal develop before #131 except additive fields: `orderType` (#126), `fulfilment.slot: null`, `label/hijriDay/slots: null`, `adha: null` on orders, `features.adha: false`; no new `reason` value appears | DoD 1.0 compat, §9 |
-| ADH-67 | 1.0 app, flag on | `adha` on, 1.0 client (no Adha UI) | 1.0 adds P-ADH-1, sets fulfilment without `slotId`, places COD | 0 | fulfilment → 422 `ADHA_SLOT_REQUIRED` `missing`; COD not listed, placing COD 422; whether 1.0 should see Adha products at all: TBD-C(adh: hide Adha products from 1.0 with the flag on) | 1.0 can't book an Adha order with cash |
+| ADH-67 | 1.0 app, flag on | `adha` on, 1.0 client (no Adha UI) | 1.0 adds P-ADH-1, sets fulfilment without `slotId`, places COD | 0 | fulfilment → 422 `ADHA_SLOT_REQUIRED` `missing`; COD not listed, placing COD 422; 1.0 does see Adha products with the flag on and cannot finish the purchase; that is why the three flags stay off in production until v1.1 is the forced version (precondition above) | 1.0 can't book an Adha order with cash |
 | ADH-68 | Sahm Al-Khair boundary | charity flag on, season active | `charity` share purchase during the season | the charity amounts as before | the charity contribution/sacrifice flow is unchanged: not a cart, no `ADHA_CART_ISOLATED`, does not count against Adha slots | season doesn't leak into charity sacrifices |
 
 58 rows. AR/EN and RTL for the season banner, day/slot picker and the isolation dialog are covered by the #133/#132 client QA. They are not listed here.
@@ -546,7 +549,7 @@ Rule: the customer may cancel with a refund in `pending_payment`/`new`/`confirme
 - Loyalty defaults: 1 point = 1 halala, minimum 500, at most 50% (`loyalty/domain/default-loyalty-settings*.ts`). Redeemed points come back once on cancel (`loyalty/application/apply-order-points.use-case.ts:37`).
 - Cancellation quote fee is always 0 (`refunds/application/quote-order-cancellation.use-case.ts:33-34`).
 
-### Still open after the contract
+### Decided by the manager (2026-12-23)
 
-1. Should a 1.0 client see Adha products when the flag is on? §9 covers flags off only; 1.0 is blocked anyway by `ADHA_SLOT_REQUIRED` (ADH-67).
-2. A vendor-side slaughter list: §5 gives the board and the export to admins (`orders`) only. Does #132 need a vendor export (ADH-63)?
+1. **1.0 with the flag on** (ADH-67): 1.0 sees Adha products and can't finish the purchase (`ADHA_SLOT_REQUIRED`). So `occasions`, `kitchens` and `adha` stay off in production until v1.1 is the forced minimum version (the precondition at the top).
+2. **Slaughter list** (ADH-63): the admin export only; the vendor-side list is not built yet.
