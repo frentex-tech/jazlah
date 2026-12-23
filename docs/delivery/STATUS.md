@@ -7,7 +7,7 @@
 | Item | Value |
 |---|---|
 | Phase | **v1.0.0 (build 4) in App Store review; production live on our server. Building update v1.1 in 6 parts (see "Update v1.1 — Parts 1–6")** |
-| Current work | **v1.1 Part 3 in progress** (occasions, kitchens, Eid al-Adha; started 2026-12-23, see `docs/delivery/v11-part3-playbook.md`). The three contracts are locked (#828 #830 #831) and building has started. Parts 1 and 2 are closed, and the Part 2 backend runs in production with every `features.*` flag off |
+| Current work | **v1.1 Part 3 in progress** (occasions, kitchens, Eid al-Adha; started 2026-12-23, see `docs/delivery/v11-part3-playbook.md`). The three contracts are locked (#828 #830 #831) and building has started; the first API and dashboard PRs are merged (Part 3 at 29% on the progress page). Parts 1 and 2 are closed, and the Part 2 backend runs in production with every `features.*` flag off |
 | Last release | v1.0.0 build 4 submitted to App Store review (2026-12-17). Production: `api.jazla-sa.com`, `dashboard.jazla-sa.com`, at develop `9532ba7d` since the second deploy on 2026-12-22 (v1.1 backend with the QA9/QA10 fixes and the card-refund ledger, flags off) |
 | Feature flags | Every v1.1 feature ships behind a `features.<name>` setting, **off by default**, so build 4 sees no change until the admin turns it on |
 | Scope baseline | SRS v1.0 (approved 2026-11-09), 44 client decisions (`docs/decisions/`) |
@@ -53,6 +53,20 @@ All remaining app and dashboard features ship in one update, v1.1, built in six 
 Not in v1.1: #253 (the public page; the landing site is Kerolles') and the post-launch epics (#184–#198, #202), unless the owner moves them in. The old sprint release issues (#36–#40) are replaced by the v1.1 release.
 
 ## Log
+
+### 2026-12-23 (night) — first Part 3 PRs merged (manager)
+- **Merged:**
+  - #829: flags API.
+  - #833: flags dashboard.
+  - #838: Adha season configuration API; closes #131.
+  - #843: Adha season settings and daily board in the dashboard; refs #132.
+  - #844: occasion requests, estimate, quote and expiry API; refs #121, which stays open for the conversion to orders.
+  - #840: occasions queue, quoting and settings in the dashboard; closes #123.
+- **Open (draft):**
+  - #835: kitchens API, #126.
+  - #839 and #842: kitchens dashboard, #128.
+  - #837, #841 and #845: mobile, #129 #124 #133.
+- **Progress:** v1.1 Part 3 is at 29% and the project ring at 69% (109 of 161 units). Every flag is still off in production.
 
 ### 2026-12-23 (evening) — Part 3 decisions (manager)
 - **Flags in production:** `occasions`, `kitchens` and `adha` are turned on in production only after v1.1 is the forced minimum version. With `adha` on, a 1.0 app would see Adha products but couldn't finish the purchase (`ADHA_SLOT_REQUIRED`). Staging runs with them on.
