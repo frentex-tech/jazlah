@@ -373,16 +373,16 @@ for (const lang of ["ar", "en"] as const) {
 
     await expect(page.getByText(sar(15000, lang)).first()).toBeVisible();
     await expect(page.getByText(t.balanceSource)).toBeVisible();
-    await expect(page.getByText(t.kinds.admin_credit)).toBeVisible();
-    await expect(page.getByText(t.kinds.admin_debit)).toBeVisible();
-    await expect(page.getByText(t.kinds.order_payment)).toBeVisible();
-    await expect(page.getByText(t.kinds.payment_restored)).toBeVisible();
-    await expect(page.getByText(t.kinds.order_refund)).toBeVisible();
+    await expect(page.getByText(t.kinds.admin_credit, { exact: true })).toBeVisible();
+    await expect(page.getByText(t.kinds.admin_debit, { exact: true })).toBeVisible();
+    await expect(page.getByText(t.kinds.order_payment, { exact: true })).toBeVisible();
+    await expect(page.getByText(t.kinds.payment_restored, { exact: true })).toBeVisible();
+    await expect(page.getByText(t.kinds.order_refund, { exact: true })).toBeVisible();
 
     const loadMore = page.getByRole("button", { name: t.loadMore });
     await expect(loadMore).toBeVisible();
     await loadMore.click();
-    await expect(page.getByText(t.kinds.charity_payment)).toBeVisible();
+    await expect(page.getByText(t.kinds.charity_payment, { exact: true })).toBeVisible();
 
     const orderLink = page.getByRole("link", { name: new RegExp(t.kinds.order_payment) });
     await expect(orderLink).toHaveAttribute("href", `/${lang}/orders/${ORDER_ID}/`);
@@ -407,18 +407,18 @@ for (const lang of ["ar", "en"] as const) {
     await expect(page.getByText(t.bonusActions.charity_contribution)).toBeVisible();
     await expect(page.getByText(t.bonusActions.referral)).toHaveCount(0);
 
-    await expect(page.getByText(t.txTypes.earn)).toBeVisible();
-    await expect(page.getByText(t.txTypes.bonus)).toBeVisible();
-    await expect(page.getByText(t.txTypes.redeem)).toBeVisible();
-    await expect(page.getByText(t.txTypes.expire)).toBeVisible();
-    await expect(page.getByText(t.txTypes.reversal)).toBeVisible();
+    await expect(page.getByText(t.txTypes.earn, { exact: true })).toBeVisible();
+    await expect(page.getByText(t.txTypes.bonus, { exact: true })).toBeVisible();
+    await expect(page.getByText(t.txTypes.redeem, { exact: true })).toBeVisible();
+    await expect(page.getByText(t.txTypes.expire, { exact: true })).toBeVisible();
+    await expect(page.getByText(t.txTypes.reversal, { exact: true })).toBeVisible();
     await expect(page.getByText("JZ-261220-0011")).toBeVisible();
 
     const loadMore = page.getByRole("button", { name: t.loadMore });
     await expect(loadMore).toBeVisible();
     await loadMore.click();
-    await expect(page.getByText(t.txTypes.admin_credit)).toBeVisible();
-    await expect(page.getByText(t.txTypes.admin_debit)).toBeVisible();
+    await expect(page.getByText(t.txTypes.admin_credit, { exact: true })).toBeVisible();
+    await expect(page.getByText(t.txTypes.admin_debit, { exact: true })).toBeVisible();
 
     const { violations } = await new AxeBuilder({ page }).analyze();
     expect(violations).toEqual([]);
