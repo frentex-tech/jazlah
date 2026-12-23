@@ -7,6 +7,7 @@ import { occasionPaymentParts } from './occasion-payment-parts';
 import type { OccasionRequest } from './occasion-request.type';
 import { openOccasionRequest } from './open-occasion-request';
 
+const WINDOW = 10 * 60_000;
 const NOW = new Date('2027-01-04T09:00:00Z');
 const DEPOSIT_AT = new Date('2027-01-04T09:06:10Z');
 
@@ -75,6 +76,7 @@ const pay = (
   method: 'mada',
   amount: Money.of(over.part === 'deposit' ? 90_750 : 211_750),
   createdAt: NOW,
+  late: false,
   ...over,
 });
 const order = (over: Partial<OccasionOrderState> = {}): OccasionOrderState => ({
@@ -92,9 +94,9 @@ describe('occasionPaymentParts', () => {
   it('has no parts until quoted, then locks both until accepted', async () => {
     const quoted = await seed();
     expect(
-      occasionPaymentParts({ ...quoted, quoted: null }, null, NOW),
+      occasionPaymentParts({ ...quoted, quoted: null }, null, NOW, WINDOW),
     ).toEqual([]);
-    expect(rows(occasionPaymentParts(quoted, null, NOW))).toEqual([
+    expect(rows(occasionPaymentParts(quoted, null, NOW, WINDOW))).toEqual([
       ['deposit', 'locked', 90_750, 0],
       ['balance', 'locked', 211_750, 0],
     ]);
@@ -102,25 +104,32 @@ describe('occasionPaymentParts', () => {
 
   it('makes the deposit due once accepted, until the quote runs out, and pending while an attempt runs', async () => {
     const accepted = await seed({ status: 'accepted' });
-    expect(occasionPaymentParts(accepted, null, NOW)[0]?.status).toBe('due');
+    expect(occasionPaymentParts(accepted, null, NOW, WINDOW)[0]?.status).toBe(
+      'due',
+    );
     expect(
-      occasionPaymentParts(accepted, null, new Date('2027-01-06T09:00:00Z'))[0]
-        ?.status,
+      occasionPaymentParts(
+        accepted,
+        null,
+        new Date('2027-01-06T09:00:00Z'),
+        WINDOW,
+      )[0]?.status,
     ).toBe('locked');
     const waiting = order({
       status: 'pending_payment',
       payments: [pay({ part: 'deposit', status: 'initiated' })],
     });
     const withOrder = { ...accepted, orderId: 'order-1' };
-    expect(occasionPaymentParts(withOrder, waiting, NOW)[0]?.status).toBe(
-      'pending',
-    );
+    expect(
+      occasionPaymentParts(withOrder, waiting, NOW, WINDOW)[0]?.status,
+    ).toBe('pending');
     // 10 minutes later the attempt no longer counts: the deposit is due again.
     expect(
       occasionPaymentParts(
         withOrder,
         waiting,
         new Date(NOW.getTime() + 10 * 60_000),
+        WINDOW,
       )[0]?.status,
     ).toBe('due');
   });
@@ -145,6 +154,7 @@ describe('occasionPaymentParts', () => {
       paid,
       order({ payments: [pay({ part: 'deposit' })] }),
       NOW,
+      WINDOW,
     );
     expect(parts[0]).toMatchObject({
       status: 'paid',
@@ -162,6 +172,7 @@ describe('occasionPaymentParts', () => {
         { ...paid, status: 'scheduled', balanceMethod: 'cod' },
         order({ payments: [pay({ part: 'deposit' })] }),
         NOW,
+        WINDOW,
       )[1],
     ).toMatchObject({ status: 'cod', method: 'cod' });
   });
@@ -187,6 +198,7 @@ describe('occasionPaymentParts', () => {
           both,
           order({ payments, refunds: [refund(302_500, null)] }),
           NOW,
+          WINDOW,
         ),
       ),
     ).toEqual([
@@ -199,6 +211,7 @@ describe('occasionPaymentParts', () => {
           both,
           order({ payments, refunds: [refund(100_000, 'pay-balance')] }),
           NOW,
+          WINDOW,
         ),
       ),
     ).toEqual([
@@ -217,8 +230,47 @@ describe('occasionPaymentParts', () => {
             payments: [pay({ part: 'full', amount: Money.of(302_500) })],
           }),
           NOW,
+          WINDOW,
         ),
       ),
     ).toEqual([['full', 'paid', 302_500, 0]]);
+  });
+
+  it('counts a full payment captured late as none: no [full], nothing paid (§6.1)', async () => {
+    const paid = await seed({ status: 'deposit_paid', orderId: 'order-1' });
+    expect(
+      rows(
+        occasionPaymentParts(
+          paid,
+          order({
+            payments: [
+              pay({
+                id: 'late',
+                part: 'full',
+                amount: Money.of(302_500),
+                status: 'refunded',
+                late: true,
+              }),
+              pay({ part: 'deposit' }),
+            ],
+            refunds: [
+              {
+                id: 'r-late',
+                amount: Money.of(302_500),
+                destination: 'original',
+                status: 'succeeded',
+                paymentId: 'late',
+                createdAt: NOW,
+              },
+            ],
+          }),
+          NOW,
+          WINDOW,
+        ),
+      ),
+    ).toEqual([
+      ['deposit', 'paid', 90_750, 0],
+      ['balance', 'due', 211_750, 0],
+    ]);
   });
 });

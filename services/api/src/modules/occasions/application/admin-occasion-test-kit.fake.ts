@@ -1,10 +1,12 @@
 import { Money } from '@common/money/money';
 import { FixedClock } from '@common/time/fixed-clock.fake';
+import type { IdempotencyRunner } from '@infra/database/idempotency-runner';
 import { InMemoryAuditLog } from '@infra/audit/in-memory-audit-log.fake';
 import { DEFAULT_OCCASION_SETTINGS } from '../domain/default-occasion-settings.constants';
 import { FixedOccasionActorNames } from '../domain/fakes/fixed-occasion-actor-names.fake';
 import { FixedOccasionCustomers } from '../domain/fakes/fixed-occasion-customers.fake';
 import { FixedOccasionOperations } from '../domain/fakes/fixed-occasion-operations.fake';
+import { InMemoryOccasionDayBookings } from '../domain/fakes/in-memory-occasion-day-bookings.fake';
 import { InMemoryOccasionOrders } from '../domain/fakes/in-memory-occasion-orders.fake';
 import { FixedOccasionPickupPoints } from '../domain/fakes/fixed-occasion-pickup-points.fake';
 import { InMemoryOccasionRequests } from '../domain/fakes/in-memory-occasion-requests.fake';
@@ -24,6 +26,11 @@ export const ADMIN_KIT_NOW = new Date('2027-01-04T09:00:00.000Z');
  * request as `POST` decides it (2 × 150,000 + 2,500 delivery is quoted automatically;
  * more than 5 carcasses waits for a quote).
  */
+/** Runs work every time (a spec that repeats a key passes a replaying one). */
+const idempotencyOnce: Pick<IdempotencyRunner, 'runOnce'> = {
+  runOnce: (_operation, _key, work) => work(),
+};
+
 export function adminOccasionTestKit() {
   const clock = new FixedClock(ADMIN_KIT_NOW);
   const requests = new InMemoryOccasionRequests();
@@ -98,7 +105,7 @@ export function adminOccasionTestKit() {
     desk: new RecordedOccasionOrderDesk(orders),
     operations: new FixedOccasionOperations(),
     transactions: { run: <T>(work: () => Promise<T>) => work() },
+    bookings: new InMemoryOccasionDayBookings(),
+    idempotency: idempotencyOnce,
   };
 }
-
-export type AdminOccasionTestKit = ReturnType<typeof adminOccasionTestKit>;

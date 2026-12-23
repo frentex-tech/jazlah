@@ -30765,7 +30765,7 @@
     },
     "/v1/customer/occasions/{id}/cancel": {
       "post": {
-        "description": "Customer app, «إلغاء الطلب»: to `cancelled`. Before any payment (`needs_quote`, `quoted`, `accepted`, `expired`) nothing is refunded. After a payment, while the order is `new` or `confirmed`, the order is cancelled and everything paid is refunded (`refundTo`: `card` by default, newest payment first, any rest to the wallet; `wallet`: all to the wallet); `refundOnCancelHalalas` in the detail says how much. Once the order is `preparing` or later: CANCEL_NOT_ALLOWED. Any other status: OCCASION_ACTION_NOT_ALLOWED. Needs only the `occasions` flag, not `cancellation`. A retry with the same `Idempotency-Key` and body answers the first result and refunds once. NOT_FOUND for another customer’s. Refused with FEATURE_DISABLED while the `occasions` flag is off.",
+        "description": "Customer app, «إلغاء الطلب»: to `cancelled`. Before any payment (`needs_quote`, `quoted`, `accepted`, `expired`) nothing is refunded, and an order still waiting for its first payment is cancelled with it. After a payment, while the order is `new` or `confirmed`, the order is cancelled and everything paid is refunded (`refundTo`: `card` by default, newest payment first, any rest to the wallet; `wallet`: all to the wallet); `refundOnCancelHalalas` in the detail says how much. Once the order is `preparing` or later: CANCEL_NOT_ALLOWED. Any other status: OCCASION_ACTION_NOT_ALLOWED. Needs only the `occasions` flag, not `cancellation`. A retry with the same `Idempotency-Key` and body answers the first result and refunds once. NOT_FOUND for another customer’s. Refused with FEATURE_DISABLED while the `occasions` flag is off.",
         "operationId": "customerCancelOccasionRequest",
         "parameters": [
           {
@@ -30916,7 +30916,7 @@
     },
     "/v1/customer/occasions/{id}/pay": {
       "post": {
-        "description": "Customer app, «ادفع العربون» / «ادفع كامل المبلغ» / «ادفع الباقي»: starts an online payment of the part (contract §5.1, §6.1). The first payment (`deposit` or `full`, from `accepted` before `quoteExpiresAt`) holds the carcasses on the event day (DAY_FULL when they no longer fit, nothing charged) and makes the order; `balance` is paid after the deposit (`deposit_paid`). Open `payment.nextAction.redirectUrl`; after the return, re-read GET …/:id. The part is not payable now: OCCASION_ACTION_NOT_ALLOWED (`details.action`); a first payment at or after `quoteExpiresAt`: OCCASION_QUOTE_EXPIRED; an attempt of the same part still running (under 10 minutes): PAYMENT_IN_PROGRESS; no online payments: PAYMENT_METHOD_NOT_AVAILABLE. A retry with the same `Idempotency-Key` and body answers the same payment. NOT_FOUND for another customer’s. Refused with FEATURE_DISABLED while the `occasions` flag is off.",
+        "description": "Customer app, «ادفع العربون» / «ادفع كامل المبلغ» / «ادفع الباقي»: starts an online payment of the part (contract §5.1, §6.1). The first payment (`deposit` or `full`, from `accepted` before `quoteExpiresAt`) holds the carcasses on the event day (DAY_FULL when they no longer fit, nothing charged) and makes the order; `balance` is paid after the deposit (`deposit_paid`). Open `payment.nextAction.redirectUrl`; after the return, re-read GET …/:id. The part is not payable now: OCCASION_ACTION_NOT_ALLOWED (`details.action`); a first payment at or after `quoteExpiresAt`: OCCASION_QUOTE_EXPIRED; another attempt of the deposit or full payment (or of the balance) under 10 minutes old: PAYMENT_IN_PROGRESS (`details.paymentId`), while the same part and method again answers that attempt; an attempt 10 minutes old, asked of the provider first, is cancelled and a new one starts; an order cancelled meanwhile: OCCASION_ACTION_NOT_ALLOWED; no online payments: PAYMENT_METHOD_NOT_AVAILABLE. A retry with the same `Idempotency-Key` and body answers the same payment. NOT_FOUND for another customer’s. Refused with FEATURE_DISABLED while the `occasions` flag is off.",
         "operationId": "customerPayOccasionRequest",
         "parameters": [
           {
@@ -31067,7 +31067,7 @@
     },
     "/v1/customer/occasions/{id}/balance-cod": {
       "post": {
-        "description": "Customer app, «ادفع الباقي كاش عند الاستلام»: from `deposit_paid`, the balance is collected in cash at delivery or pickup; the request becomes `scheduled` with `balanceMethod: cod`. Offered only while cash on delivery is on for occasions and the balance is within its cap (`paymentMethods` holds `cod`), else PAYMENT_METHOD_NOT_AVAILABLE. Another status: OCCASION_ACTION_NOT_ALLOWED. NOT_FOUND for another customer’s. Refused with FEATURE_DISABLED while the `occasions` flag is off.",
+        "description": "Customer app, «ادفع الباقي كاش عند الاستلام»: from `deposit_paid`, the balance is collected in cash at delivery or pickup; the request becomes `scheduled` with `balanceMethod: cod`. Offered only while cash on delivery is on for occasions and the balance is within its cap (`paymentMethods` holds `cod`), else PAYMENT_METHOD_NOT_AVAILABLE. A card attempt of the balance under 10 minutes old is PAYMENT_IN_PROGRESS (`details.paymentId`); an older one is cancelled first, and a capture of it that still arrives is refunded whole. Another status: OCCASION_ACTION_NOT_ALLOWED. NOT_FOUND for another customer’s. Refused with FEATURE_DISABLED while the `occasions` flag is off.",
         "operationId": "customerChooseOccasionCodBalance",
         "parameters": [
           {
@@ -31134,7 +31134,7 @@
             }
           },
           "409": {
-            "description": "Error. code: OCCASION_ACTION_NOT_ALLOWED, TRANSACTION_CONFLICT.",
+            "description": "Error. code: OCCASION_ACTION_NOT_ALLOWED, PAYMENT_IN_PROGRESS, TRANSACTION_CONFLICT.",
             "content": {
               "application/json": {
                 "schema": {
@@ -31909,7 +31909,7 @@
     },
     "/v1/admin/occasions/{id}/reject": {
       "post": {
-        "description": "Admin dashboard, «رفض الطلب»: cancels a request with no payment (`needs_quote`, `quoted`, `accepted`, `expired`; OCCASION_ACTION_NOT_ALLOWED otherwise) with a reason the customer sees in the notification. Once paid, cancel the order instead. Audited.",
+        "description": "Admin dashboard, «رفض الطلب»: cancels a request with no payment (`needs_quote`, `quoted`, `accepted`, `expired`; OCCASION_ACTION_NOT_ALLOWED otherwise) with a reason the customer sees in the notification; an order still waiting for its first payment is cancelled with it. Once paid, cancel the order instead. Audited.",
         "operationId": "adminRejectOccasion",
         "parameters": [
           {
@@ -52082,7 +52082,7 @@
             "format": "uuid",
             "nullable": true,
             "example": null,
-            "description": "A cook dish of the product (#126; delivery only: FULFILMENT_NOT_SUPPORTED for pickup). Refused with COOK_OPTION_INVALID until cooking is offered."
+            "description": "A cook option’s dish of the product («اطبخها لي»; delivery only: FULFILMENT_NOT_SUPPORTED for pickup). COOK_OPTION_INVALID (`details.lineIndex`) for a dish the product does not offer now (none while the `kitchens` flag is off)."
           }
         },
         "required": [
@@ -52324,7 +52324,7 @@
           },
           "cookDish": {
             "nullable": true,
-            "description": "The cook dish (#126) with its extra per animal; null without one (always null until #126).",
+            "description": "The cook dish with its extra per animal; null without one.",
             "type": "object",
             "allOf": [
               {

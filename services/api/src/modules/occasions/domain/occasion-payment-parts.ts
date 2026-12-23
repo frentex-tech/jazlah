@@ -1,6 +1,6 @@
 import { Money } from '@common/money/money';
+import { isPaidOccasionPayment } from './is-paid-occasion-payment';
 import { isPaymentUnderWay } from './is-payment-under-way';
-import { OCCASION_ATTEMPT_WINDOW_MS } from './occasion-attempt-window-ms.constants';
 import type { OccasionOrderPayment } from './occasion-order-payment.type';
 import type { OccasionOrderState } from './occasion-order-state.type';
 import type { OccasionPaymentPart } from './occasion-payment-part.type';
@@ -21,14 +21,15 @@ const PAID_KIND: Readonly<Record<Kind, OccasionTimelineKind>> = {
 /**
  * The detail's `payments[]` (contract §5.3): none until the request is quoted; then
  * `[deposit, balance]`, or `[full]` once paid in full. A part is `paid` (or `refunded`
- * when refunded whole) once its payment was captured, `pending` while an attempt of it is
- * under way, `cod` for a balance in cash, `due` while it can be paid now, else `locked`.
+ * when refunded whole) once its payment was captured (a payment captured late counts as
+ * none), `pending` while an attempt of it is under `attemptWindowMs` old, `cod` for a balance in cash, `due` while it can be paid now, else `locked`.
  * `paidAt` is the capture's timeline row; the balance `opensAt` the deposit's capture.
  */
 export function occasionPaymentParts(
   request: OccasionRequest,
   order: OccasionOrderState | null,
   now: Date,
+  attemptWindowMs: number,
 ): OccasionPaymentPart[] {
   if (request.quoted === null || request.depositPct === null) return [];
   const { deposit, balance } = splitOccasionDeposit(
@@ -39,10 +40,7 @@ export function occasionPaymentParts(
   const refunded =
     order === null ? new Map<string, Money>() : refundedPerPayment(order);
   const captured = (kind: Kind): OccasionOrderPayment | undefined =>
-    payments.find(
-      (p) =>
-        p.part === kind && (p.status === 'captured' || p.status === 'refunded'),
-    );
+    payments.find((p) => p.part === kind && isPaidOccasionPayment(p));
   const part = (
     kind: Kind,
     amount: Money,
@@ -76,9 +74,7 @@ export function occasionPaymentParts(
       return { ...base, status: 'cod', method: 'cod' };
     if (
       payments.some(
-        (p) =>
-          p.part === kind &&
-          isPaymentUnderWay(p, now, OCCASION_ATTEMPT_WINDOW_MS),
+        (p) => p.part === kind && isPaymentUnderWay(p, now, attemptWindowMs),
       )
     )
       return { ...base, status: 'pending' };

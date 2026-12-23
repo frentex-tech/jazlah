@@ -577,7 +577,11 @@ A retry of the same part reuses that order.
 **Payment parts.** Each payment records its part in `payments.occasion_part` (`deposit | balance | full`, null for every other payment).
 
 **Capture handling stays in `ApplyPaymentStatusUseCase`.** It is reached by the webhook and by `ReconcileOrderPaymentUseCase` alike, so idempotency, failure handling, wallet restore and the late-capture refund keep working unchanged. Two additions:
-- A capture of a `balance` payment on an order that is not `pending_payment` and not cancelled is a normal capture, not a late one. No order transition follows.
+- A capture of a `balance` payment on an order that is not `pending_payment` and not cancelled is a normal capture, not a late one, **only while the order is not yet covered** (wallet held + the other captured payments + `codPart` < total). No order transition follows.
+  - Otherwise (a stale attempt captured after another balance payment, or after `choose_cod_balance`) it is a late capture: refunded whole to the same card (`Refund` with reason `late_capture` and its ledger `refund` entry), so the order is paid once.
+  - A part's attempt is handled as an ordinary order's retry (`RetryOrderPaymentUseCase`): before a new `pay` of the same part, the other first part, or `balance-cod`, the API asks the provider for the status of the `initiated` attempt (reconcile). While it is still `initiated` and **younger than 10 minutes** (the attempt window, `ATTEMPT_WINDOW_MS`), a different call answers `409 PAYMENT_IN_PROGRESS` (`details.paymentId`); a repeat of the same part and method reuses it. Once it is **10 minutes or older**, it is moved to `cancelled` and the new `pay` or `balance-cod` goes ahead.
+  - If that cancelled attempt is captured later anyway, it is the late capture above: refunded whole to the same card.
+- **Lock order.** Every path locks the order, then the request, then the payment, as `ApplyPaymentStatusUseCase` does, so a capture and a pay or cancel can never deadlock.
 - After any capture of a payment with an `occasion_part`, the use case calls the port `OCCASION_PAYMENT_STATUS`. The port is declared in payments and provided by occasions, the same pattern as `CHARITY_PAYMENT_STATUS`. The request then moves:
   - deposit captured → `deposit_paid` (or `scheduled` when the balance is 0)
   - full captured → `scheduled`

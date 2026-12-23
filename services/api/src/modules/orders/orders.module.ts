@@ -146,6 +146,7 @@ import { ORDER_REPOSITORY } from './domain/ports/order.repository.port';
     TakeOrderWalletPartUseCase,
     ReadOrderCancellationUseCase,
     SyncRefundPendingUseCase,
+    ApplyPaymentStatusUseCase,
     OrderDetailResponder,
     ORDER_ADDRESS_USAGE,
     ACTIVE_ORDER_LOOKUP,

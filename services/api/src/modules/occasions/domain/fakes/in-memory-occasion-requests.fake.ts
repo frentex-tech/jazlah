@@ -218,6 +218,26 @@ export class InMemoryOccasionRequests implements OccasionRequestRepository {
     );
   }
 
+  listEndedWithOrder(
+    fromDate: string,
+    limit: number,
+  ): Promise<readonly Readonly<{ requestId: string; orderId: string }>[]> {
+    return Promise.resolve(
+      this.requests
+        .filter(
+          (r) =>
+            (r.status === 'cancelled' || r.status === 'expired') &&
+            r.orderId !== null &&
+            r.eventDate >= fromDate,
+        )
+        .sort((a, b) => a.eventDate.localeCompare(b.eventDate))
+        .slice(0, limit)
+        .flatMap((r) =>
+          r.orderId === null ? [] : [{ requestId: r.id, orderId: r.orderId }],
+        ),
+    );
+  }
+
   async expireWithOrderIfDue(
     id: string,
     now: Date,

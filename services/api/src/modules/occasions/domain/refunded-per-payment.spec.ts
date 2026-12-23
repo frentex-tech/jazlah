@@ -11,6 +11,7 @@ const payment = (id: string, amount: number): OccasionOrderPayment => ({
   method: 'mada',
   amount: Money.of(amount),
   createdAt: at,
+  late: false,
 });
 const refund = (
   amount: number,
@@ -55,5 +56,19 @@ describe('refundedPerPayment', () => {
         refundedPerPayment({ payments, refunds: [refund(302_500, null)] }),
       ),
     ).toEqual({ b: 211_750, d: 90_750 });
+  });
+
+  it('leaves out a payment captured late and its refund, never spreading it on the others', () => {
+    expect(
+      halalas(
+        refundedPerPayment({
+          payments: [
+            { ...payment('late', 211_750), part: 'balance', late: true },
+            ...payments,
+          ],
+          refunds: [refund(211_750, 'late')],
+        }),
+      ),
+    ).toEqual({ b: 0, d: 0 });
   });
 });

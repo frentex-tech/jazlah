@@ -67,6 +67,15 @@ export interface OccasionRequestRepository {
   lockForOrder(orderId: string): Promise<OccasionRequest | null>;
 
   /**
+   * Up to `limit` `cancelled` or `expired` requests with an order and an event day from
+   * `fromDate` on, the earliest day first (the expiry job's release safety net).
+   */
+  listEndedWithOrder(
+    fromDate: string,
+    limit: number,
+  ): Promise<readonly Readonly<{ requestId: string; orderId: string }>[]>;
+
+  /**
    * Up to `limit` `accepted` requests with an order whose quote ran out at `now`, the
    * earliest expiry first (the expiry job: the order is still waiting for its first
    * payment, since a capture moves the request on).

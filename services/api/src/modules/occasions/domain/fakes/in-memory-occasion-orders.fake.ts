@@ -3,10 +3,15 @@ import { ErrorCode } from '@common/errors/error-code.enum';
 import type { OccasionOrderState } from '../occasion-order-state.type';
 import type { OccasionOrders } from '../ports/occasion-orders.port';
 
-/** OccasionOrders in memory (unit tests only): set `states` by order id; `locks` lists the orders locked, in order. */
+/**
+ * OccasionOrders in memory (unit tests only): set `states` by order id, and `cancelledFroms`
+ * for what a cancelled one was cancelled from (default `new`); `locks` lists the orders
+ * locked, in order.
+ */
 export class InMemoryOccasionOrders implements OccasionOrders {
   states = new Map<string, OccasionOrderState>();
   locks: string[] = [];
+  cancelledFroms = new Map<string, string>();
 
   stateOf(orderId: string): Promise<OccasionOrderState> {
     const state = this.states.get(orderId);
@@ -17,6 +22,13 @@ export class InMemoryOccasionOrders implements OccasionOrders {
   lock(orderId: string): Promise<OccasionOrderState> {
     this.locks.push(orderId);
     return this.stateOf(orderId);
+  }
+
+  async cancelledFrom(orderId: string): Promise<string | null> {
+    const { status } = await this.stateOf(orderId);
+    return status === 'cancelled'
+      ? (this.cancelledFroms.get(orderId) ?? 'new')
+      : null;
   }
 
   numbersOf(orderIds: readonly string[]): Promise<ReadonlyMap<string, string>> {

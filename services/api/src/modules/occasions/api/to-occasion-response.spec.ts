@@ -111,6 +111,7 @@ describe('toOccasionResponse', () => {
           method: 'mada' as const,
           amount: Money.of(90_750),
           createdAt: kit.clock.now(),
+          late: false,
         },
       ],
       refunds: [],

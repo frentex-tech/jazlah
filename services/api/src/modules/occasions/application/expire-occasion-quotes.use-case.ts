@@ -1,7 +1,14 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { CLOCK, type Clock } from '@common/time/clock.port';
+import { RiyadhCalendar } from '@common/time/riyadh-calendar';
+import { IdempotencyRunner } from '@infra/database/idempotency-runner';
 import { TransactionRunner } from '@infra/database/transaction-runner';
 import { OCCASION_EXPIRY_BATCH } from '../domain/occasion-expiry-batch.constants';
+import { OCCASION_RELEASE_FROM } from '../domain/occasion-release-from.constants';
+import {
+  OCCASION_DAY_BOOKINGS,
+  type OccasionDayBookings,
+} from '../domain/ports/occasion-day-bookings.port';
 import {
   OCCASION_ORDER_DESK,
   type OccasionOrderDesk,
@@ -19,6 +26,7 @@ import {
   type OccasionRequestRepository,
 } from '../domain/ports/occasion-request.repository.port';
 import { expireWaitingOccasionOrder } from './expire-waiting-occasion-order';
+import { releaseOccasionCarcasses } from './release-occasion-carcasses';
 
 /**
  * The quote-expiry job's body (contract §10; runs whatever the flag): up to one batch of
@@ -27,8 +35,11 @@ import { expireWaitingOccasionOrder } from './expire-waiting-occasion-order';
  * notification. Then up to one batch of `accepted` requests whose order still waits for
  * the first payment (`expireWaitingOccasionOrder`: the order is cancelled, and left alone
  * while a payment of it is under way). The expiry is a conditional update, so a repeat, a
- * retry or a read that expired it first changes and sends nothing. Returns how many it
- * expired.
+ * retry or a read that expired it first changes and sends nothing. Last, a safety net
+ * for the order subscriber (whose events can be lost): the requests ended with an order
+ * cancelled before preparing, event day from today on, give their carcasses back under
+ * the subscriber's `runOnce` key, so each order releases once whoever runs first.
+ * Returns how many it expired.
  */
 @Injectable()
 export class ExpireOccasionQuotesUseCase {
@@ -40,15 +51,21 @@ export class ExpireOccasionQuotesUseCase {
       | 'expireIfDue'
       | 'listOrdersDueForExpiry'
       | 'expireWithOrderIfDue'
+      | 'listEndedWithOrder'
+      | 'lockForOrder'
     >,
     @Inject(OCCASION_NOTICES) private readonly notices: OccasionNotices,
     @Inject(TransactionRunner)
     private readonly transactions: Pick<TransactionRunner, 'run'>,
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(OCCASION_ORDERS)
-    private readonly orders: Pick<OccasionOrders, 'lock'>,
+    private readonly orders: Pick<OccasionOrders, 'lock' | 'cancelledFrom'>,
     @Inject(OCCASION_ORDER_DESK)
     private readonly desk: Pick<OccasionOrderDesk, 'cancelUnpaid'>,
+    @Inject(OCCASION_DAY_BOOKINGS)
+    private readonly bookings: Pick<OccasionDayBookings, 'release'>,
+    @Inject(IdempotencyRunner)
+    private readonly idempotency: Pick<IdempotencyRunner, 'runOnce'>,
   ) {}
 
   async execute(): Promise<number> {
@@ -84,6 +101,28 @@ export class ExpireOccasionQuotesUseCase {
       );
       if (done !== null) expired += 1;
     }
+    await this.releaseCancelled(now);
     return expired;
+  }
+
+  // shortcut: one batch from the earliest day, released ones included (runOnce makes them
+  // a no-op); a day with more ended requests than a batch needs a "released" column.
+  private async releaseCancelled(now: Date): Promise<void> {
+    for (const { requestId, orderId } of await this.requests.listEndedWithOrder(
+      RiyadhCalendar.dateOf(now),
+      OCCASION_EXPIRY_BATCH,
+    )) {
+      const from = await this.orders.cancelledFrom(orderId);
+      if (from === null || !OCCASION_RELEASE_FROM.includes(from)) continue;
+      await this.transactions.run(async () => {
+        const request = await this.requests.lockForOrder(orderId);
+        if (request?.id !== requestId) return;
+        await releaseOccasionCarcasses(
+          { idempotency: this.idempotency, bookings: this.bookings },
+          orderId,
+          request,
+        );
+      });
+    }
   }
 }

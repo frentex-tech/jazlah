@@ -2,9 +2,8 @@ import { Inject, Injectable } from '@nestjs/common';
 import { CLOCK, type Clock } from '@common/time/clock.port';
 import { IdempotencyRunner } from '@infra/database/idempotency-runner';
 import { TransactionRunner } from '@infra/database/transaction-runner';
-import { countOccasionCarcasses } from '../domain/count-occasion-carcasses';
 import { followOccasionOrder } from '../domain/follow-occasion-order';
-import type { OccasionActorType } from '../domain/occasion-actor-type.type';
+import { OCCASION_RELEASE_FROM } from '../domain/occasion-release-from.constants';
 import {
   OCCASION_DAY_BOOKINGS,
   type OccasionDayBookings,
@@ -14,9 +13,8 @@ import {
   type OccasionRequestRepository,
 } from '../domain/ports/occasion-request.repository.port';
 import type { OccasionOrderChange } from './occasion-order-change.type';
-
-/** The order statuses before preparing: a cancel from one gives the day's carcasses back (contract §6.4). */
-const BEFORE_PREPARING = ['pending_payment', 'new', 'confirmed'];
+import { releaseOccasionCarcasses } from './release-occasion-carcasses';
+import { toOccasionActorType } from './to-occasion-actor-type';
 
 /**
  * The request follows its order (contract §3, §6.4), in one transaction under the
@@ -51,29 +49,20 @@ export class FollowOccasionOrderUseCase {
       const moved = followOccasionOrder(
         request,
         change.to === 'cancelled' ? 'cancelled' : 'fulfilled',
-        actorOf(change.actorType),
+        toOccasionActorType(change.actorType),
         now,
       );
       if (moved !== null)
         await this.requests.save(moved.request, [moved.event]);
-      if (change.to === 'cancelled' && BEFORE_PREPARING.includes(change.from))
-        await this.idempotency.runOnce(
-          'occasion-release',
+      if (
+        change.to === 'cancelled' &&
+        OCCASION_RELEASE_FROM.includes(change.from)
+      )
+        await releaseOccasionCarcasses(
+          { idempotency: this.idempotency, bookings: this.bookings },
           change.orderId,
-          async () => {
-            await this.bookings.release(
-              request.eventDate,
-              countOccasionCarcasses(request.lines),
-            );
-            return { released: true };
-          },
+          request,
         );
     });
   }
-}
-
-function actorOf(type: string): OccasionActorType {
-  if (type === 'customer') return 'customer';
-  if (type === 'system') return 'system';
-  return 'admin';
 }

@@ -8,7 +8,11 @@ import { QUEUE_NAMES } from '@infra/queue/queue-names.constants';
 import { CatalogModule } from '@modules/catalog';
 import { CustomersModule } from '@modules/customers';
 import { OrderStatsModule, OrdersModule } from '@modules/orders';
-import { OCCASION_PAYMENT_STATUS, PaymentsModule } from '@modules/payments';
+import {
+  OCCASION_PAYMENT_STATUS,
+  OCCASION_REQUEST_LOCK,
+  PaymentsModule,
+} from '@modules/payments';
 import { SchedulingModule } from '@modules/scheduling';
 import { SettingsModule } from '@modules/settings';
 import { UsersModule } from '@modules/users';
@@ -64,6 +68,7 @@ import { OperationsSettingsOccasionOperations } from './infrastructure/operation
 import { OrdersOccasionOrderDesk } from './infrastructure/orders-occasion-order-desk';
 import { OrdersOccasionOrders } from './infrastructure/orders-occasion-orders';
 import { OutboxOccasionNotices } from './infrastructure/outbox-occasion-notices';
+import { RepositoryOccasionRequestLock } from './infrastructure/repository-occasion-request-lock';
 import { PaymentsOccasionPayments } from './infrastructure/payments-occasion-payments';
 import { PlatformVendorOccasionPickupPoints } from './infrastructure/platform-vendor-occasion-pickup-points';
 import { PricingServiceOccasionCatalog } from './infrastructure/pricing-service-occasion-catalog';
@@ -83,14 +88,15 @@ import { OccasionsScheduler } from './occasions.scheduler';
 /**
  * Occasion requests (OCC-API-1, contract `docs/contracts/v11-part3/occasions.md`): a
  * customer asks for carcasses on one event day, quoted automatically under the review
- * thresholds or by an admin, then accepted and paid (#122). Behind the `occasions` flag
+ * thresholds or by an admin, then accepted and paid. Behind the `occasions` flag
  * (the admin settings are not). Four layers; quotes that run out are expired every minute
  * (queue `occasion-quote-expiry`) and on read; the balance-due notices and overdue mark
  * (`occasion-balance-due`) and the event reminders (`occasion-reminders`) run every 5 minutes; the customer's notices go through the
  * notifications outbox. The first payment makes the order (orders module) and the
  * payments are the order's; occasion orders' cancels and deliveries are followed through
  * the `occasion-order-events` queue. Global so the payments webhook (orders) reaches
- * `OCCASION_PAYMENT_STATUS` without importing this module, as charity does.
+ * `OCCASION_PAYMENT_STATUS` and `OCCASION_REQUEST_LOCK` without importing this module, as
+ * charity does.
  */
 @Global()
 @Module({
@@ -150,6 +156,7 @@ import { OccasionsScheduler } from './occasions.scheduler';
     },
     NotifyOccasionBalanceDueUseCase,
     SendOccasionRemindersUseCase,
+    { provide: OCCASION_REQUEST_LOCK, useClass: RepositoryOccasionRequestLock },
     { provide: OCCASION_REQUESTS, useClass: PrismaOccasionRequestRepository },
     { provide: OCCASION_SETTINGS, useClass: PrismaOccasionSettingsRepository },
     { provide: OCCASION_DAY_BOOKINGS, useClass: PrismaOccasionDayBookings },
@@ -190,6 +197,6 @@ import { OccasionsScheduler } from './occasions.scheduler';
       OccasionsScheduler,
     ),
   ],
-  exports: [OCCASION_PAYMENT_STATUS],
+  exports: [OCCASION_PAYMENT_STATUS, OCCASION_REQUEST_LOCK],
 })
 export class OccasionsModule {}

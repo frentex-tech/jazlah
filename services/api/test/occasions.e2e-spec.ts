@@ -119,8 +119,14 @@ describe('Occasions (e2e)', () => {
   /** The day the payment tests book carcasses on, restored after the suite. */
   let payDay: string;
   let savedPayDayBooking: { date: Date; carcasses: number } | null = null;
+  /** The day the stale-attempt tests book on (the pay day has no room left), restored after the suite. */
+  let staleDay: string;
+  let savedStaleDayBooking: { date: Date; carcasses: number } | null = null;
   let productC: string;
   let sizeC: string;
+  /** Ex C's «مندي», cooked by a kitchen of the suite's own, removed after the orders. */
+  let mandiId: string | null = null;
+  let kitchenId: string | null = null;
   const fake = new FakePaymentProvider();
   let savedOperations: Awaited<
     ReturnType<PrismaService['operationsSettings']['findUniqueOrThrow']>
@@ -369,7 +375,7 @@ describe('Occasions (e2e)', () => {
       sizes: [
         {
           approxWeightGrams: 12_000,
-          priceHalalas: 91_000,
+          priceHalalas: 85_000,
           tag: { ar: 'وسط', en: 'Medium' },
         },
       ],
@@ -401,6 +407,7 @@ describe('Occasions (e2e)', () => {
     closedDay = RiyadhCalendar.addDays(earliest, 2);
     eventDay = RiyadhCalendar.addDays(earliest, 4);
     payDay = RiyadhCalendar.addDays(earliest, 5);
+    staleDay = RiyadhCalendar.addDays(earliest, 6);
     const cutoffs = savedOperations.cutoffs as Record<string, unknown>;
     await prisma.operationsSettings.update({
       where: { singleton: true },
@@ -431,6 +438,9 @@ describe('Occasions (e2e)', () => {
     });
     savedPayDayBooking = await prisma.occasionDayBooking.findUnique({
       where: { date: new Date(`${payDay}T00:00:00.000Z`) },
+    });
+    savedStaleDayBooking = await prisma.occasionDayBooking.findUnique({
+      where: { date: new Date(`${staleDay}T00:00:00.000Z`) },
     });
     await prisma.occasionDayBooking.upsert({
       where: { date: day },
@@ -537,6 +547,22 @@ describe('Occasions (e2e)', () => {
       await prisma.vendorLedgerEntry.deleteMany({ where: payment });
       await prisma.shipment.deleteMany({ where: payment });
       await prisma.order.deleteMany({ where: { id: { in: orderIds } } });
+      if (kitchenId !== null)
+        await prisma.kitchen.deleteMany({ where: { id: kitchenId } });
+      if (mandiId !== null) {
+        await prisma.productCookOption.deleteMany({
+          where: { dishId: mandiId },
+        });
+        await prisma.dish.deleteMany({ where: { id: mandiId } });
+      }
+      const stale = new Date(`${staleDay}T00:00:00.000Z`);
+      if (savedStaleDayBooking === null)
+        await prisma.occasionDayBooking.deleteMany({ where: { date: stale } });
+      else
+        await prisma.occasionDayBooking.update({
+          where: { date: stale },
+          data: { carcasses: savedStaleDayBooking.carcasses },
+        });
       const paid = new Date(`${payDay}T00:00:00.000Z`);
       if (savedPayDayBooking === null)
         await prisma.occasionDayBooking.deleteMany({ where: { date: paid } });
@@ -1564,9 +1590,9 @@ describe('Occasions (e2e)', () => {
           .set('Authorization', as(admin))
           .expect(200)
       ).body as AdminOrder;
-    /** Ex A on the pay day, accepted. */
-    const acceptedExA = async () => {
-      const detail = await created(exA({ notes: null, eventDate: payDay }));
+    /** Ex A on the pay day (or `day`), accepted. */
+    const acceptedExA = async (day: string = payDay) => {
+      const detail = await created(exA({ notes: null, eventDate: day }));
       await accept(detail.id).expect(200);
       return detail;
     };
@@ -1776,7 +1802,51 @@ describe('Occasions (e2e)', () => {
       expect(await payDayBooked()).toBe(before);
     });
 
-    it('takes Ex C’s balance of 217,875 in cash after a 25% deposit of 72,625', async () => {
+    it('takes Ex C, 3 goats cooked «مندي», at 290,500: a 25% deposit of 72,625 and its balance of 217,875 in cash', async () => {
+      const GOAT = 90_000; // 85,000 the size + 5,000 the cut, a carcass
+      const MANDI = 6_000; // the cook option's extra, a carcass
+      const CARCASSES = 3;
+      const SERVICES = 0;
+      const DELIVERY = 2_500;
+      // 3 × (90,000 + 6,000) + 0 + 2,500 = 290,500
+      const TOTAL = CARCASSES * (GOAT + MANDI) + SERVICES + DELIVERY;
+      const VAT = 37_891; // 290,500 × 15 / 115 = 37,891.3, half up
+      const DEPOSIT = 72_625; // 25% of 290,500
+      const BALANCE = 217_875; // 290,500 − 72,625
+      expect([TOTAL, DEPOSIT + BALANCE]).toEqual([290_500, 290_500]);
+      const suffix = randomUUID().slice(0, 8);
+      mandiId = (
+        await prisma.dish.create({
+          data: {
+            nameAr: 'مندي',
+            nameEn: 'Mandi',
+            servesPeople: 8,
+            costHalalas: 3_000,
+          },
+        })
+      ).id;
+      kitchenId = (
+        await prisma.kitchen.create({
+          data: {
+            nameAr: `مطبخ المناسبات ${suffix}`,
+            nameEn: `Occasions kitchen ${suffix}`,
+            city: 'الرياض',
+            address: 'حي الملقا، الرياض',
+            latitude: 24.8,
+            longitude: 46.6,
+            dailyCapacity: 50,
+            dishes: { create: { dishId: mandiId } },
+          },
+        })
+      ).id;
+      await prisma.productCookOption.create({
+        data: {
+          productId: productC,
+          dishId: mandiId,
+          extraPriceHalalas: MANDI,
+        },
+      });
+      await setFeature('kitchens', true);
       await http()
         .put('/v1/admin/occasions/settings')
         .set('Authorization', as(admin))
@@ -1788,25 +1858,50 @@ describe('Occasions (e2e)', () => {
         )
         .expect(200);
       try {
-        const detail = await created(
+        const line = {
+          productId: productC,
+          sizeId: sizeC,
+          quantity: CARCASSES,
+          cuttingStyleId: options.cuttingStyleId,
+        };
+        const unknownDish = await create(
           exA({
             notes: null,
             eventDate: payDay,
-            lines: [
-              {
-                productId: productC,
-                sizeId: sizeC,
-                quantity: 3,
-                cuttingStyleId: options.cuttingStyleId,
-              },
-            ],
+            lines: [line, { ...line, cookDishId: randomUUID() }],
           }),
-        );
+        ).expect(422);
+        expect(unknownDish.body).toMatchObject({
+          code: 'COOK_OPTION_INVALID',
+          details: { lineIndex: 1 },
+        });
+        const detail = (await created(
+          exA({
+            notes: null,
+            eventDate: payDay,
+            lines: [{ ...line, cookDishId: mandiId }],
+          }),
+        )) as Detail & {
+          lines: {
+            unitPriceHalalas: number;
+            cookExtraHalalas: number;
+            cookDish: {
+              id: string;
+              name: { ar: string };
+              extraHalalas: number;
+            } | null;
+          }[];
+        };
         expect(detail).toMatchObject({
-          quotedHalalas: 290_500,
-          vatHalalas: 37_891,
-          depositHalalas: 72_625,
-          balanceHalalas: 217_875,
+          quotedHalalas: TOTAL,
+          vatHalalas: VAT,
+          depositHalalas: DEPOSIT,
+          balanceHalalas: BALANCE,
+        });
+        expect(detail.lines[0]).toMatchObject({
+          unitPriceHalalas: GOAT,
+          cookExtraHalalas: CARCASSES * MANDI,
+          cookDish: { id: mandiId, name: { ar: 'مندي' }, extraHalalas: MANDI },
         });
         await accept(detail.id).expect(200);
         const early = await http()
@@ -1816,7 +1911,9 @@ describe('Occasions (e2e)', () => {
         expect(early.body).toMatchObject({
           code: 'OCCASION_ACTION_NOT_ALLOWED',
         });
-        await capture((await paid(detail.id, 'deposit')).payment.id);
+        const deposit = await paid(detail.id, 'deposit');
+        expect(deposit.payment.amountHalalas).toBe(DEPOSIT);
+        await capture(deposit.payment.id);
         const cod = await http()
           .post(`/v1/customer/occasions/${detail.id}/balance-cod`)
           .set('Authorization', as(customer))
@@ -1825,12 +1922,33 @@ describe('Occasions (e2e)', () => {
           status: 'scheduled',
           balanceMethod: 'cod',
         });
-        expect(await adminOrder(await orderOf(detail.id))).toMatchObject({
-          totalHalalas: 290_500,
-          paidHalalas: 72_625,
-          cashToCollectHalalas: 217_875,
+        const orderId = await orderOf(detail.id);
+        expect(await adminOrder(orderId)).toMatchObject({
+          totalHalalas: TOTAL,
+          paidHalalas: DEPOSIT,
+          cashToCollectHalalas: BALANCE,
         });
+        const items = await prisma.orderItem.findMany({
+          where: { orderId },
+          select: {
+            quantity: true,
+            unitPriceHalalas: true,
+            cookDishId: true,
+            snapshot: true,
+          },
+        });
+        expect(items).toEqual([
+          expect.objectContaining({
+            quantity: CARCASSES,
+            cookDishId: mandiId,
+            snapshot: expect.objectContaining({
+              cook: expect.objectContaining({ id: mandiId }) as unknown,
+            }) as unknown,
+          }),
+        ]);
+        expect(Number(items[0]?.unitPriceHalalas)).toBe(GOAT + MANDI);
       } finally {
+        await setFeature('kitchens', false);
         await http()
           .put('/v1/admin/occasions/settings')
           .set('Authorization', as(admin))
@@ -1838,6 +1956,121 @@ describe('Occasions (e2e)', () => {
           .expect(200);
       }
     });
+
+    it('cancels a balance attempt 10 minutes old for a new one, and refunds it whole when it is captured after the other was paid', async () => {
+      const detail = await acceptedExA(staleDay);
+      await capture((await paid(detail.id, 'deposit')).payment.id);
+      const stale = await paid(detail.id, 'balance');
+      const fresh = await pay(detail.id, {
+        part: 'balance',
+        method: 'card',
+      }).expect(409);
+      expect(fresh.body).toMatchObject({
+        code: 'PAYMENT_IN_PROGRESS',
+        details: { paymentId: stale.payment.id },
+      });
+      const again = await paid(detail.id, 'balance');
+      expect(again.payment.id).toBe(stale.payment.id);
+      await prisma.payment.update({
+        where: { id: stale.payment.id },
+        data: { createdAt: new Date(clock.now().getTime() - 11 * 60_000) },
+      });
+      const next = await paid(detail.id, 'balance');
+      expect(next.payment.id).not.toBe(stale.payment.id);
+      expect(
+        (await prisma.payment.findUnique({ where: { id: stale.payment.id } }))
+          ?.status,
+      ).toBe('cancelled');
+      await capture(next.payment.id);
+      await capture(stale.payment.id);
+      await expectPaidOnceWithLateRefund(detail.id, stale.payment.id, 211_750);
+      const orderId = await orderOf(detail.id);
+      expect(await adminOrder(orderId)).toMatchObject({
+        totalHalalas: 302_500,
+        paidHalalas: 302_500,
+        cashToCollectHalalas: 0,
+      });
+      expect(
+        (await prisma.order.findUnique({ where: { id: orderId } }))?.codHalalas,
+      ).toBe(0n);
+    });
+
+    it('cancels a stale balance attempt for balance-cod, and refunds it whole when it is captured after: the balance stays in cash', async () => {
+      const detail = await acceptedExA(staleDay);
+      await capture((await paid(detail.id, 'deposit')).payment.id);
+      const stale = await paid(detail.id, 'balance');
+      const inProgress = await http()
+        .post(`/v1/customer/occasions/${detail.id}/balance-cod`)
+        .set('Authorization', as(customer))
+        .expect(409);
+      expect(inProgress.body).toMatchObject({
+        code: 'PAYMENT_IN_PROGRESS',
+        details: { paymentId: stale.payment.id },
+      });
+      await prisma.payment.update({
+        where: { id: stale.payment.id },
+        data: { createdAt: new Date(clock.now().getTime() - 11 * 60_000) },
+      });
+      await http()
+        .post(`/v1/customer/occasions/${detail.id}/balance-cod`)
+        .set('Authorization', as(customer))
+        .expect(200);
+      expect(
+        (await prisma.payment.findUnique({ where: { id: stale.payment.id } }))
+          ?.status,
+      ).toBe('cancelled');
+      await capture(stale.payment.id);
+      await expectPaidOnceWithLateRefund(detail.id, stale.payment.id, 211_750);
+      const orderId = await orderOf(detail.id);
+      expect(await adminOrder(orderId)).toMatchObject({
+        totalHalalas: 302_500,
+        paidHalalas: 90_750,
+        cashToCollectHalalas: 211_750,
+      });
+      expect(
+        (await prisma.order.findUnique({ where: { id: orderId } }))?.codHalalas,
+      ).toBe(211_750n);
+      expect(await customerGet(detail.id)).toMatchObject({
+        status: 'scheduled',
+        balanceMethod: 'cod',
+        paidHalalas: 90_750,
+        balanceStatus: 'cod',
+      });
+    });
+
+    /** The request moved on once, and the late payment has its capture, its whole refund and both ledger rows. */
+    async function expectPaidOnceWithLateRefund(
+      requestId: string,
+      latePaymentId: string,
+      amount: number,
+    ): Promise<void> {
+      const stored = await prisma.occasionRequest.findUniqueOrThrow({
+        where: { id: requestId },
+        select: { status: true, events: { select: { kind: true } } },
+      });
+      expect(stored.status).toBe('scheduled');
+      expect(
+        stored.events.filter((e) =>
+          ['balance_paid', 'balance_cod', 'paid_full'].includes(e.kind),
+        ),
+      ).toHaveLength(1);
+      expect(
+        await prisma.refund.findUnique({ where: { paymentId: latePaymentId } }),
+      ).toMatchObject({
+        reason: 'late_capture',
+        status: 'refunded',
+        amountHalalas: BigInt(amount),
+      });
+      const ledger = await prisma.paymentLedgerEntry.findMany({
+        where: { paymentId: latePaymentId },
+        orderBy: { createdAt: 'asc' },
+        select: { kind: true, amountHalalas: true },
+      });
+      expect(ledger).toEqual([
+        { kind: 'capture', amountHalalas: BigInt(amount) },
+        { kind: 'refund', amountHalalas: BigInt(amount) },
+      ]);
+    }
 
     it('refuses DAY_FULL before any charge, PAYMENT_IN_PROGRESS on a second attempt, and another customer’s request', async () => {
       const full = await acceptedExA();
@@ -1866,12 +2099,16 @@ describe('Occasions (e2e)', () => {
         });
       }
       const detail = await acceptedExA();
-      await paid(detail.id, 'deposit');
+      const first = await paid(detail.id, 'deposit');
+      // The same part and method gets its attempt back; another method waits for it.
       const twice = await pay(detail.id, {
-        part: 'deposit',
-        method: 'mada',
+        part: 'full',
+        method: 'card',
       }).expect(409);
-      expect(twice.body).toMatchObject({ code: 'PAYMENT_IN_PROGRESS' });
+      expect(twice.body).toMatchObject({
+        code: 'PAYMENT_IN_PROGRESS',
+        details: { paymentId: first.payment.id },
+      });
       await pay(
         detail.id,
         { part: 'deposit', method: 'mada' },
