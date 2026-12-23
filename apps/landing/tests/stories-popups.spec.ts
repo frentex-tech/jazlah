@@ -97,7 +97,7 @@ async function mockBff(page: Page, opts: MockBffOptions = {}) {
       });
 
     if (p === "/bff/session") {
-      return json({ csrfToken: "test-csrf" });
+      return json({ csrf: "test-csrf", authenticated: signedIn });
     }
     if (p === "/bff/settings/client") {
       return json({
@@ -119,7 +119,13 @@ async function mockBff(page: Page, opts: MockBffOptions = {}) {
       return json({ count: 0 });
     }
     if (p === "/bff/cart") {
-      return json({ items: [], itemCount: 0 });
+      return json({
+        lines: [],
+        vendor: null,
+        fulfilment: null,
+        coupon: null,
+        totalHalalas: 0,
+      });
     }
     if (p === "/bff/catalog/stories/feed") {
       return json({
