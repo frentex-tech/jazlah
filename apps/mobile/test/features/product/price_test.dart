@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jazlah/features/catalog/data/mock_catalog_repository.dart';
+import 'package:jazlah/features/catalog/domain/catalog.dart';
+import 'package:jazlah/features/cooking/domain/cooking.dart';
 import 'package:jazlah/features/product/data/mock_product_repository.dart';
 import 'package:jazlah/features/product/domain/price.dart';
 import 'package:jazlah/features/product/domain/product.dart';
@@ -205,6 +207,48 @@ void main() {
       const s = ProductSelection(sizeId: 'sz-1kg');
       expect(s.withQuantity(0).quantity, 1);
       expect(s.withQuantity(150).quantity, 99);
+    });
+  });
+  group('«اطبخها لي» (kitchens contract §4)', () {
+    // Example B: size 12,500 + كبسة 6,000 per unit, × 4.
+    const kabsa = LocalizedText('كبسة', 'Kabsa');
+    const p = ProductDetail(
+      id: 'p',
+      vendorId: 'jazlah',
+      name: kabsa,
+      sizes: [ProductSize(id: 'sz', grams: 0, priceHalalas: 12500)],
+      cookOptions: [CookOption(dishId: 'kabsa', name: kabsa, extraHalalas: 6000)],
+    );
+
+    test('the cook extra is per unit, times the quantity', () {
+      final r = priceLine(p, const ProductSelection(sizeId: 'sz', quantity: 4, cookDishId: 'kabsa'));
+      expect(r.ok, isTrue);
+      expect(r.unitPrice, 18500);
+      expect(r.lineTotal, 74000);
+      expect(
+        [for (final c in r.breakdown) (c.kind, c.optionId, c.halalas)],
+        [
+          (PriceKind.size, 'sz', 12500),
+          (PriceKind.cook, 'kabsa', 6000),
+        ],
+      );
+    });
+
+    test('«بدون طبخ» adds nothing', () {
+      expect(priceLine(p, const ProductSelection(sizeId: 'sz', quantity: 4)).lineTotal, 50000);
+    });
+
+    test('a dish the product does not offer zeroes the line once', () {
+      final r = priceLine(p, const ProductSelection(sizeId: 'sz', cutId: 'x', cookDishId: 'mandi'));
+      expect(r.errors, [PriceError.optionNotInProduct]);
+      expect(r.lineTotal, 0);
+    });
+
+    test('withCook sets and clears the dish and keeps the rest', () {
+      final s = const ProductSelection(sizeId: 'sz', quantity: 3).withCook('kabsa');
+      expect((s.cookDishId, s.quantity, s.sizeId), ('kabsa', 3, 'sz'));
+      expect(s.withQuantity(5).cookDishId, 'kabsa');
+      expect(s.withCook(null).cookDishId, isNull);
     });
   });
 }

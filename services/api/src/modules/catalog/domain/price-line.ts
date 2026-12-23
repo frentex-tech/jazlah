@@ -6,13 +6,14 @@ import type { PriceableProduct } from './priceable-product.type';
 import type { PricedLine } from './priced-line.type';
 
 /**
- * The one price of a product line (FR-PRD-02 to 05, 07): unit = size price + the chosen
- * cutting style's extra + the chosen packaging's extra, VAT included; line = unit ×
- * quantity; "without" items are free. Pure: the caller loads the product and its rules.
+ * The one price of a product line (FR-PRD-02 to 05, 07, KIT-API-1): unit = size price +
+ * the chosen cutting style's extra + the chosen packaging's extra + the chosen cook
+ * option's extra, VAT included; line = unit × quantity (so the cook extra counts per
+ * unit); "without" items are free. Pure: the caller loads the product and its rules.
  *
  * Errors, each once, in the order found: PRODUCT_UNAVAILABLE; OPTION_NOT_IN_PRODUCT for a
  * size the product does not offer; SIZE_UNAVAILABLE; OPTION_NOT_IN_PRODUCT for a cutting
- * style, packaging or "without" item it does not offer (not repeated when the size
+ * style, packaging, "without" item or cook dish it does not offer (not repeated when the size
  * already added it); INCOMPATIBLE_CUTTING_PACKAGING; and, only when nothing else is
  * wrong, OPTION_REQUIRED for a product with cutting styles and none chosen. Any error
  * but OPTION_REQUIRED zeroes the line. The apps' price function follows the same
@@ -44,10 +45,17 @@ export function priceLine(
       : product.packagings.find(
           (option) => option.packaging === selection.packaging,
         );
+  const cook =
+    selection.cookDishId === null
+      ? null
+      : product.cookOptions.find(
+          (option) => option.dishId === selection.cookDishId,
+        );
   const exclusionIds = new Set(product.exclusions.map((item) => item.id));
   if (
     cutting === undefined ||
     packaging === undefined ||
+    cook === undefined ||
     selection.exclusionItemIds.some((id) => !exclusionIds.has(id))
   ) {
     errors.add('OPTION_NOT_IN_PRODUCT');
@@ -94,6 +102,15 @@ export function priceLine(
             kind: 'packaging' as const,
             optionId: packaging.packaging,
             amount: packaging.extraPrice,
+          },
+        ]
+      : []),
+    ...(cook
+      ? [
+          {
+            kind: 'cook' as const,
+            optionId: cook.dishId,
+            amount: cook.extraPrice,
           },
         ]
       : []),

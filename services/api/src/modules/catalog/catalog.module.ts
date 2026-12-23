@@ -1,4 +1,16 @@
 import { AddProductRatingUseCase } from './application/add-product-rating.use-case';
+import { ReadDishesUseCase } from './application/read-dishes.use-case';
+import { CreateDishUseCase } from './application/create-dish.use-case';
+import { GetDishUseCase } from './application/get-dish.use-case';
+import { GetProductCookingUseCase } from './application/get-product-cooking.use-case';
+import { ListDishesUseCase } from './application/list-dishes.use-case';
+import { ListPublicDishesUseCase } from './application/list-public-dishes.use-case';
+import { ReplaceProductCookingUseCase } from './application/replace-product-cooking.use-case';
+import { UpdateDishUseCase } from './application/update-dish.use-case';
+import { CLOCK } from '@common/time/clock.port';
+import { SystemClock } from '@common/time/system-clock';
+import { DISH_REPOSITORY } from './domain/ports/dish.repository.port';
+import { PrismaDishRepository } from './infrastructure/prisma-dish.repository';
 import { PRODUCT_RATINGS } from './domain/ports/product-ratings.port';
 import { PrismaProductRatings } from './infrastructure/prisma-product-ratings';
 import { Module } from '@nestjs/common';
@@ -8,6 +20,7 @@ import { VendorsModule } from '@modules/vendors';
 import { ListVendorIncompatibilitiesUseCase } from './application/list-vendor-incompatibilities.use-case';
 import { ListVendorPickerItemsUseCase } from './application/list-vendor-picker-items.use-case';
 import { AdminCatalogController } from './api/controllers/admin.controller';
+import { AdminCookingController } from './api/controllers/admin-cooking.controller';
 import { PublicCatalogController } from './api/controllers/public.controller';
 import { VendorCatalogController } from './api/controllers/vendor.controller';
 import { ApproveProductChangeRequestUseCase } from './application/approve-product-change-request.use-case';
@@ -69,6 +82,7 @@ import { VendorDirectoryCatalogVendors } from './infrastructure/vendor-directory
   controllers: [
     VendorCatalogController,
     AdminCatalogController,
+    AdminCookingController,
     PublicCatalogController,
   ],
   providers: [
@@ -120,6 +134,7 @@ import { VendorDirectoryCatalogVendors } from './infrastructure/vendor-directory
             'setAvailability',
             'setFulfilment',
             'setPrices',
+            'replaceCookOptions',
           ],
           cache,
         ),
@@ -154,6 +169,16 @@ import { VendorDirectoryCatalogVendors } from './infrastructure/vendor-directory
     { provide: CATALOG_VENDORS, useClass: VendorDirectoryCatalogVendors },
     { provide: PRODUCT_RATINGS, useClass: PrismaProductRatings },
     AddProductRatingUseCase,
+    { provide: DISH_REPOSITORY, useClass: PrismaDishRepository },
+    ReadDishesUseCase,
+    CreateDishUseCase,
+    UpdateDishUseCase,
+    GetDishUseCase,
+    ListDishesUseCase,
+    ListPublicDishesUseCase,
+    GetProductCookingUseCase,
+    ReplaceProductCookingUseCase,
+    { provide: CLOCK, useClass: SystemClock },
     InvalidatePublicCatalogUseCase,
   ],
   exports: [
@@ -163,6 +188,7 @@ import { VendorDirectoryCatalogVendors } from './infrastructure/vendor-directory
     ListPublicProductsUseCase,
     ReadCatalogNamesUseCase,
     AddProductRatingUseCase,
+    ReadDishesUseCase,
     ListVendorPickerItemsUseCase,
     InvalidatePublicCatalogUseCase,
   ],

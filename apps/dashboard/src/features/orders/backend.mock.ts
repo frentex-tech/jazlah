@@ -25,7 +25,7 @@ const size = (approxWeightGrams: number, tag: Name | null = null) => ({ id: cryp
 function item(name: Name, unit: number, quantity: number, i: number, opts: Partial<OrderItem> = {}): OrderItem {
   return {
     id: crypto.randomUUID(), productId: crypto.randomUUID(), name, imageUrl: IMG[i % 2]!, size: size(0), cutting: null, packaging: null, exclusions: [],
-    notes: null, quantity, unitPriceHalalas: unit, totalHalalas: unit * quantity, ...opts,
+    cook: null, notes: null, quantity, unitPriceHalalas: unit, totalHalalas: unit * quantity, ...opts,
   };
 }
 const ribeye = (q = 2) =>

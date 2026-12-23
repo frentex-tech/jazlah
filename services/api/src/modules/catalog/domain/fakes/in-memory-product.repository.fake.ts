@@ -20,6 +20,10 @@ import type { SizeAvailabilityChange } from '../size-availability-change.type';
 import type { InMemoryProductLocks } from './in-memory-product-locks.fake';
 import type { InMemoryReferenceLists } from './in-memory-reference-lists.fake';
 import { fakeIds } from './fake-ids.fake';
+import { InMemoryDishes } from './in-memory-dishes.fake';
+import type { AdminCookOption } from '../admin-cook-option.type';
+import type { CookOptionInput } from '../cook-option-input.type';
+import type { ProductDish } from '../product-dish.type';
 
 /** A product as the fake keeps it: its row fields and its live content, sizes with ids. */
 type StoredProduct = Readonly<{
@@ -52,9 +56,14 @@ export class InMemoryProductRepository implements ProductRepository {
   readonly suspendedVendors = new Set<string>();
   private clock = Date.UTC(2026, 10, 16, 9, 0, 0);
 
+  /** Each product's cook options as set (replaceCookOptions). */
+  cookOptions: ReadonlyMap<string, readonly CookOptionInput[]> = new Map();
+
   constructor(
     private readonly lists: InMemoryReferenceLists,
     private readonly locks: InMemoryProductLocks,
+    /** Where dishes are named from; none by default. */
+    private readonly dishes: InMemoryDishes = new InMemoryDishes(),
   ) {}
 
   lockForWrite(id: string, vendorId: string | null): Promise<boolean> {
@@ -146,6 +155,11 @@ export class InMemoryProductRepository implements ProductRepository {
 
   saveContent(id: string, content: ProductContent): Promise<ProductDetails> {
     this.locks.assertLocked(id);
+    if (content.orderType === 'cooked') {
+      this.cookOptions = new Map(
+        [...this.cookOptions].filter(([productId]) => productId !== id),
+      );
+    }
     const stored = this.get(id);
     const sizes = this.sizesOf(content, stored.sizes);
     const saved: StoredProduct = {
@@ -294,7 +308,11 @@ export class InMemoryProductRepository implements ProductRepository {
                   !row.minPrice.isLessThan(filter.minPrice))) &&
               (filter.maxPrice === undefined ||
                 (row.minPrice !== null &&
-                  !row.minPrice.isGreaterThan(filter.maxPrice))),
+                  !row.minPrice.isGreaterThan(filter.maxPrice))) &&
+              (filter.orderType === undefined ||
+                row.content.orderType === filter.orderType) &&
+              (filter.dishId === undefined ||
+                row.content.dishId === filter.dishId),
           )
           .map((row) => this.summaryOf(row)),
         page,
@@ -309,6 +327,19 @@ export class InMemoryProductRepository implements ProductRepository {
     return Promise.resolve(
       stored === undefined ? null : this.detailsOf(stored),
     );
+  }
+
+  findCookOptions(id: string): Promise<AdminCookOption[]> {
+    return Promise.resolve(this.cookOptionsOf(id));
+  }
+
+  replaceCookOptions(
+    id: string,
+    options: readonly CookOptionInput[],
+  ): Promise<void> {
+    this.locks.assertLocked(id);
+    this.cookOptions = new Map([...this.cookOptions, [id, options]]);
+    return Promise.resolve();
   }
 
   findSummaries(ids: readonly string[]): Promise<ProductSummary[]> {
@@ -384,6 +415,15 @@ export class InMemoryProductRepository implements ProductRepository {
       exclusions: row.content.exclusionItemIds.map((id) =>
         named('exclusion_items', id),
       ),
+      orderType: row.content.orderType,
+      dishId: row.content.dishId,
+      dish: this.dishOf(row),
+      cookOptions: this.cookOptionsOf(row.id).map((option) => ({
+        dishId: option.dishId,
+        name: option.name,
+        servesPeople: option.servesPeople,
+        extraPrice: option.extraPrice,
+      })),
       minPrice: row.minPrice,
       rejectionReason: row.rejectionReason,
       submittedAt: row.submittedAt,
@@ -417,13 +457,53 @@ export class InMemoryProductRepository implements ProductRepository {
         row.content.cuttings.map((cutting) => cutting.extraPrice),
       ),
       coverMediaId: row.content.imageMediaIds[0] ?? null,
+      orderType: row.content.orderType,
+      dishId: row.content.dishId,
+      dish: this.dishOf(row),
+      cookOptionDishIds: this.cookOptionsOf(row.id).map(
+        (option) => option.dishId,
+      ),
       createdAt: row.createdAt,
     };
+  }
+
+  private dishOf(row: StoredProduct): ProductDish | null {
+    const dish =
+      row.content.dishId === null
+        ? undefined
+        : this.dishes.rows.find((entry) => entry.id === row.content.dishId);
+    return dish === undefined
+      ? null
+      : { id: dish.id, name: dish.name, servesPeople: dish.servesPeople };
   }
 
   /** The lowest stored size price, null for none (the repository's aggregate). */
   private minPriceOf(sizes: readonly ProductSize[]): Money | null {
     return Money.min(sizes.map((size) => size.price));
+  }
+
+  /** The product's cook options with their dishes, by dish name (unknown dishes left out). */
+  private cookOptionsOf(id: string): AdminCookOption[] {
+    return (this.cookOptions.get(id) ?? [])
+      .flatMap((option) => {
+        const dish = this.dishes.rows.find(
+          (entry) => entry.id === option.dishId,
+        );
+        return dish === undefined
+          ? []
+          : [
+              {
+                dishId: dish.id,
+                name: dish.name,
+                servesPeople: dish.servesPeople,
+                extraPrice: option.extraPrice,
+                isActive: dish.isActive,
+              },
+            ];
+      })
+      .sort((a, b) =>
+        a.name.ar < b.name.ar ? -1 : a.name.ar > b.name.ar ? 1 : 0,
+      );
   }
 
   private get(id: string): StoredProduct {

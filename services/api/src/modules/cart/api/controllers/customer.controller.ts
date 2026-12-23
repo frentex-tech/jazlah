@@ -110,7 +110,7 @@ export class CustomerCartController {
     operationId: 'customerAddCartItem',
     summary: 'Add to my cart',
     description:
-      'Customer app, product page "add to cart". Prices the selection with the catalog’s rules; the same configuration (size, options, note) adds to its line’s quantity (past 99: VALIDATION_FAILED on `quantity`). A product of another store: CART_VENDOR_MISMATCH (`details.vendorId`, `details.vendorName`: the cart’s store) unless `replaceCart` is true. Selection refusals, in this order: PRODUCT_UNAVAILABLE, OPTION_NOT_IN_PRODUCT, SIZE_UNAVAILABLE, INCOMPATIBLE_CUTTING_PACKAGING, OPTION_REQUIRED. ORDERING_PAUSED while orders are paused (`details.messageAr`, `details.messageEn`: the admin’s message).',
+      'Customer app, product page "add to cart". Prices the selection with the catalog’s rules; the same configuration (size, options, note) adds to its line’s quantity (past 99: VALIDATION_FAILED on `quantity`). A cooking line (a `cooked` product, or `cookDishId`) and a non-cooking line never share a cart that is not Adha: COOKING_CART_ISOLATED (`details.cartOrderType`, `details.productOrderType`), checked before the store. A product of another store: CART_VENDOR_MISMATCH (`details.vendorId`, `details.vendorName`: the cart’s store). With `replaceCart` true either empties the cart (and its fulfilment) first. `cookDishId` while kitchens are off: FEATURE_DISABLED. Selection refusals, in this order: PRODUCT_UNAVAILABLE, OPTION_NOT_IN_PRODUCT, SIZE_UNAVAILABLE, INCOMPATIBLE_CUTTING_PACKAGING, OPTION_REQUIRED. ORDERING_PAUSED while orders are paused (`details.messageAr`, `details.messageEn`: the admin’s message).',
   })
   @ApiOkResponse({
     type: CartResponseDto,
@@ -123,7 +123,9 @@ export class CustomerCartController {
     ErrorCode.OPTION_NOT_IN_PRODUCT,
     ErrorCode.INCOMPATIBLE_CUTTING_PACKAGING,
     ErrorCode.OPTION_REQUIRED,
+    ErrorCode.COOKING_CART_ISOLATED,
     ErrorCode.CART_VENDOR_MISMATCH,
+    ErrorCode.FEATURE_DISABLED,
     ErrorCode.ORDERING_PAUSED,
     ErrorCode.TRANSACTION_CONFLICT,
     ErrorCode.SERVICE_UNAVAILABLE,
@@ -148,7 +150,7 @@ export class CustomerCartController {
     operationId: 'customerUpdateCartItem',
     summary: 'Change a line’s quantity',
     description:
-      'Customer app, cart stepper; also how the customer accepts a changed price (send the same quantity). NOT_FOUND for a line not in the cart. ORDERING_PAUSED while orders are paused (`details.messageAr`, `details.messageEn`: the admin’s message).',
+      'Customer app, cart stepper; also how the customer accepts a changed price (send the same quantity). `cookDishId` changes the line’s cook option (null: not cooked; left out: unchanged); FEATURE_DISABLED while kitchens are off, OPTION_NOT_IN_PRODUCT for a dish the product is not cooked as, COOKING_CART_ISOLATED when it would mix cooking and other lines; a line that becomes the same choice as another joins it. NOT_FOUND for a line not in the cart. ORDERING_PAUSED while orders are paused (`details.messageAr`, `details.messageEn`: the admin’s message).',
   })
   @ApiOkResponse({
     type: CartResponseDto,
@@ -159,6 +161,9 @@ export class CustomerCartController {
     ErrorCode.NOT_FOUND,
     ErrorCode.PRODUCT_UNAVAILABLE,
     ErrorCode.SIZE_UNAVAILABLE,
+    ErrorCode.OPTION_NOT_IN_PRODUCT,
+    ErrorCode.COOKING_CART_ISOLATED,
+    ErrorCode.FEATURE_DISABLED,
     ErrorCode.ORDERING_PAUSED,
     ErrorCode.TRANSACTION_CONFLICT,
     ErrorCode.SERVICE_UNAVAILABLE,
@@ -174,6 +179,7 @@ export class CustomerCartController {
         user.userId,
         params.id,
         body.quantity,
+        body.cookDishId,
       ),
     );
   }

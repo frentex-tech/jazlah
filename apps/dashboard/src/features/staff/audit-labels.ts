@@ -9,6 +9,7 @@ export const AUDIT_ACTIONS = [
   'campaign.created', 'campaign.updated', 'campaign.scheduled', 'campaign.cancelled', 'campaign.deleted',
   'catalog.product.approved', 'catalog.product.rejected', 'catalog.product.published', 'catalog.product.updated', 'catalog.product.price_changed',
   'catalog.change_request.approved', 'catalog.change_request.rejected',
+  'catalog.dish.created', 'catalog.dish.updated', 'catalog.product.cooking_updated',
   'charity.sacrifice.created', 'charity.sacrifice.executed', 'charity.settings.updated',
   'cms.banner.created', 'cms.banner.updated', 'cms.banner.deleted', 'cms.popup.created', 'cms.popup.updated', 'cms.popup.deleted', 'cms.page.updated',
   'complaints.complaint.assigned', 'complaints.complaint.prioritised', 'complaints.complaint.resolved', 'complaints.complaint.rejected',
@@ -18,6 +19,8 @@ export const AUDIT_ACTIONS = [
   'delivery.shipment.assigned', 'delivery.shipment.status-changed', 'delivery.order.rescheduled', 'delivery.cod-settlement.created', 'delivery.cod-settlement.settled',
   'finance.payout.paid', 'finance.payout.capped', 'finance.settings.updated',
   'freshness.record.updated',
+  'kitchens.kitchen.created', 'kitchens.kitchen.updated', 'kitchens.kitchen.paused', 'kitchens.kitchen.resumed',
+  'kitchens.user.added', 'kitchens.user.deactivated', 'kitchens.user.reactivated',
   'loyalty.points.adjusted', 'loyalty.settings.updated', 'loyalty.tiers.updated',
   'occasions.request.quoted', 'occasions.request.rejected', 'occasions.settings.updated',
   'orders.status.transitioned', 'orders.order.courier-requested', 'orders.order.internal_note_changed',
@@ -36,7 +39,7 @@ export const AUDIT_ACTIONS = [
 
 export const AUDIT_ENTITIES = [
   'adha_season', 'campaign', 'charity_sacrifice', 'charity_settings', 'cms_banner', 'cms_page', 'cms_popup', 'cod-settlement', 'complaint', 'coupon', 'coverage_zone', 'customer',
-  'finance_settings', 'freshness-record', 'loyalty_settings', 'occasion_request', 'occasion_settings', 'operations_settings', 'order', 'payment', 'points_transaction',
+  'dish', 'finance_settings', 'freshness-record', 'kitchen', 'kitchen_user', 'loyalty_settings', 'occasion_request', 'occasion_settings', 'operations_settings', 'order', 'payment', 'points_transaction',
   'product', 'product_change_request', 'rating', 'shipment', 'staff_member', 'staff_role', 'story', 'story_settings', 'user', 'vendor', 'vendor_application',
   'vendor_payout',
 ] as const;

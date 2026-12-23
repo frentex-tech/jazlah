@@ -9,6 +9,7 @@ import { FakeCartSettings } from '../domain/fakes/fake-cart-settings.fake';
 import { InMemoryCartRepository } from '../domain/fakes/in-memory-cart.repository.fake';
 import { AddCartItemUseCase } from './add-cart-item.use-case';
 import { CartPricer } from './cart-pricer';
+import { FixedFeatureFlags } from './fixed-feature-flags.fake';
 import { ClearCartUseCase } from './clear-cart.use-case';
 import { SetCartFulfilmentUseCase } from './set-cart-fulfilment.use-case';
 
@@ -36,12 +37,15 @@ function setUp() {
   catalog.set('naimi', { vendorId: 'v1', unitPriceHalalas: 10_000 });
   addresses.set(USER, 'home', true);
   addresses.set(USER, 'far', false);
+  const kitchensOn = new FixedFeatureFlags();
+  kitchensOn.on.add('kitchens');
   const add = new AddCartItemUseCase(
     carts,
     catalog,
     settings,
     transactions,
     pricer,
+    kitchensOn,
   );
   const useCase = new SetCartFulfilmentUseCase(
     carts,
@@ -67,6 +71,7 @@ const addNaimi = (add: AddCartItemUseCase, productId = 'naimi') =>
         packaging: null,
         exclusionItemIds: [],
         notes: null,
+        cookDishId: null,
       },
       quantity: 1,
     },
@@ -160,6 +165,39 @@ describe('SetCartFulfilmentUseCase', () => {
     expect(error?.code).toBe(ErrorCode.FULFILMENT_NOT_SUPPORTED);
   });
 
+  it('delivers a cooking cart only: pickup is FULFILMENT_NOT_SUPPORTED, delivery checks the day as cooked', async () => {
+    const { catalog, scheduling, add, useCase } = setUp();
+    catalog.set('naimi', { cookOptions: { kabsa: 6_000 } });
+    await add.execute(
+      USER,
+      {
+        choice: {
+          productId: 'naimi',
+          sizeId: 's',
+          cuttingStyleId: null,
+          packaging: null,
+          exclusionItemIds: [],
+          notes: null,
+          cookDishId: 'kabsa',
+        },
+        quantity: 1,
+      },
+      false,
+    );
+
+    const pickup = await failure(
+      useCase.execute(USER, { method: 'pickup', addressId: null, date: DAY }),
+    );
+    await useCase.execute(USER, {
+      method: 'delivery',
+      addressId: 'home',
+      date: DAY,
+    });
+
+    expect(pickup?.code).toBe(ErrorCode.FULFILMENT_NOT_SUPPORTED);
+    expect(scheduling.requests.at(-1)?.orderTypes).toEqual(['cooked']);
+  });
+
   it('is NOT_FOUND for an address not the customer’s, ADDRESS_NOT_COVERED outside every zone', async () => {
     const { add, useCase } = setUp();
     await addNaimi(add);
@@ -246,6 +284,7 @@ describe('SetCartFulfilmentUseCase', () => {
           packaging: null,
           exclusionItemIds: [],
           notes: null,
+          cookDishId: null,
         },
         quantity: 1,
       },

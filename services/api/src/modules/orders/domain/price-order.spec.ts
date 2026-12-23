@@ -10,12 +10,14 @@ function line(unitHalalas: number, quantity: number): NewOrderLine {
     unitPrice: Money.of(unitHalalas),
     packaging: null,
     notes: null,
+    cookDishId: null,
     imageUrl: null,
     names: {
       name: { ar: 'x', en: 'x' },
       size: { id: 's', approxWeightGrams: 1000, tag: null },
       cutting: null,
       exclusions: [],
+      cook: null,
     },
   };
 }

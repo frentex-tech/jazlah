@@ -23,3 +23,4 @@ export { mockRatings as ratings } from './ratings/backend.mock';
 export { mockContent as content } from './content/backend.mock';
 export { mockDelivery as delivery } from './delivery/backend.mock';
 export { mockAdha as adha } from './adha/backend.mock';
+export { mockOccasions as occasions } from './occasions/backend.mock';

@@ -5,6 +5,7 @@ import {
   ArrayUnique,
   IsArray,
   IsDefined,
+  IsIn,
   IsOptional,
   IsUUID,
   ValidateIf,
@@ -13,6 +14,8 @@ import {
 import { LocalizedDescriptionDto } from '@common/dto/localized-description.dto';
 import { LocalizedNameDto } from '@common/dto/localized-name.dto';
 import { PRODUCT_LIMITS } from '../../domain/product-limits.constants';
+import type { ProductOrderType } from '../../domain/product-order-type.type';
+import { PRODUCT_ORDER_TYPES } from '../../domain/product-order-types.constants';
 import { PRODUCT_PACKAGINGS } from '../../domain/product-packagings.constants';
 import { ProductCuttingDto } from './product-cutting.dto';
 import { ProductPackagingDto } from './product-packaging.dto';
@@ -131,4 +134,26 @@ export class ProductContentDto {
   @ArrayUnique()
   @IsUUID('all', { each: true })
   exclusionItemIds!: string[];
+
+  @ApiPropertyOptional({
+    enum: PRODUCT_ORDER_TYPES,
+    example: 'ready_meat',
+    description:
+      "The kind of order the product makes (KIT-API-1): `ready_meat`, `cooked` (a cooked dish: only on JAZLA's products, a vendor sending it gets COOKING_PLATFORM_ONLY; delivered only, so fulfilment `pickup` or `both` is VALIDATION_FAILED `isDeliveryForCooked` on `fulfilment`) or `adha`. Left out on a create: `ready_meat`; left out on an edit: unchanged (with its dish).",
+  })
+  @IsOptional()
+  @IsIn(PRODUCT_ORDER_TYPES)
+  orderType?: ProductOrderType;
+
+  @ApiPropertyOptional({
+    type: String,
+    format: 'uuid',
+    nullable: true,
+    example: UUID_EXAMPLE,
+    description:
+      'The dish (from GET /v1/admin/dishes) a `cooked` product is: required when the product is `cooked`, refused otherwise (VALIDATION_FAILED `isRequiredForCooked`, `isOnlyForCooked`; null is fine on another type); an unknown dish is NOT_FOUND with `details.field` `dishId`. Left out on an edit: unchanged while the product stays `cooked`, none otherwise.',
+  })
+  @IsOptional()
+  @IsUUID()
+  dishId?: string | null;
 }

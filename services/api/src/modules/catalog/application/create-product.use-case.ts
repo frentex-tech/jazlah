@@ -17,8 +17,13 @@ import {
   type ReferenceListRepository,
 } from '../domain/ports/reference-list.repository.port';
 import { Product } from '../domain/product.entity';
-import type { ProductContent } from '../domain/product-content.type';
+import type { ProductContentInput } from '../domain/product-content-input.type';
 import type { ProductFulfilment } from '../domain/product-fulfilment.type';
+import {
+  DISH_REPOSITORY,
+  type DishRepository,
+} from '../domain/ports/dish.repository.port';
+import { assertDishesExist } from './assert-dishes-exist';
 import { assertProductContent } from './assert-product-content';
 import type { ProductView } from './product-view.type';
 import type { ProductWriteScope } from './product-write-scope.type';
@@ -29,7 +34,10 @@ import { toProductView } from './to-product-view';
  * A vendor (or an admin, for JAZLA) creates a draft product (FR-VND-03, FR-ADM-02). A
  * draft may be incomplete: the submission rules apply when it is submitted or published.
  * What it refers to is checked (assertProductContent); sizes are new (no ids). One
- * transaction: the product, its options and its lowest price.
+ * transaction: the product, its options and its lowest price. Its order type, left out
+ * `ready_meat` (Product.withOrderType), follows Product.assertOrderType (`cooked` only
+ * for JAZLA, with a dish that exists) and a `cooked` one is delivered only
+ * (Product.assertFulfilment: refused, never forced).
  */
 @Injectable()
 export class CreateProductUseCase {
@@ -41,6 +49,7 @@ export class CreateProductUseCase {
     @Inject(CATALOG_VENDORS) private readonly vendors: CatalogVendors,
     @Inject(TransactionRunner)
     private readonly transactions: Pick<TransactionRunner, 'run'>,
+    @Inject(DISH_REPOSITORY) private readonly dishes: DishRepository,
   ) {}
 
   async execute(
@@ -48,24 +57,32 @@ export class CreateProductUseCase {
       scope: ProductWriteScope;
       actorId: string;
       fulfilment: ProductFulfilment;
-      content: ProductContent;
+      content: ProductContentInput;
     }>,
   ): Promise<ProductView> {
-    Product.assertNoRepeats(input.content);
+    const content = Product.withOrderType(input.content, null);
+    Product.assertNoRepeats(content);
+    Product.assertOrderType(content, input.scope.kind === 'platform');
+    Product.assertFulfilment(content.orderType, input.fulfilment);
     const vendorId = await resolveVendorId(input.scope, this.vendors);
-    Product.assertOwnSizes(input.content, null);
+    Product.assertOwnSizes(content, null);
     await assertProductContent(
-      input.content,
+      content,
       this.lists,
       this.media,
       input.actorId,
       [],
     );
+    await assertDishesExist(
+      content.dishId === null ? [] : [content.dishId],
+      this.dishes,
+      () => 'dishId',
+    );
     const product = await this.transactions.run(() =>
       this.products.create({
         vendorId,
         fulfilment: input.fulfilment,
-        content: input.content,
+        content,
       }),
     );
     return toProductView(product, null, this.media);

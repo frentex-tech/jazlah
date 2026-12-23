@@ -1,3 +1,4 @@
+import { platformDraft, seedDish } from './catalog-test-data.fake';
 import { ErrorCode } from '@common/errors/error-code.enum';
 import { Money } from '@common/money/money';
 import { buildCatalogUseCases } from './catalog-use-cases.fake';
@@ -193,5 +194,82 @@ describe('CreateProductUseCase', () => {
         ],
       }),
     ).rejects.toMatchObject({ details: [{ field: 'sizes.0.id' }] });
+  });
+
+  it('creates a cooked JAZLA dish, delivered only, with its dish (KIT-API-1)', async () => {
+    const kit = buildCatalogUseCases();
+    seedCatalog(kit);
+    const dishId = await seedDish(kit, 'مندي');
+
+    const view = await platformDraft(kit, { orderType: 'cooked', dishId });
+
+    expect(view.product).toMatchObject({
+      orderType: 'cooked',
+      dishId,
+      dish: { id: dishId, name: { ar: 'مندي', en: 'مندي' }, servesPeople: 4 },
+      fulfilment: 'delivery',
+    });
+  });
+
+  it('refuses a cooked dish sent with pickup or both: VALIDATION_FAILED on fulfilment, creating nothing', async () => {
+    const kit = buildCatalogUseCases();
+    seedCatalog(kit);
+    const dishId = await seedDish(kit, 'مندي');
+
+    for (const fulfilment of ['pickup', 'both'] as const) {
+      await expect(
+        kit.createProduct.execute({
+          scope: { kind: 'platform' },
+          actorId: ADMIN,
+          fulfilment,
+          content: content({
+            imageMediaIds: [ADMIN_IMAGE],
+            orderType: 'cooked',
+            dishId,
+          }),
+        }),
+      ).rejects.toMatchObject({
+        code: ErrorCode.VALIDATION_FAILED,
+        details: [
+          { field: 'fulfilment', constraints: ['isDeliveryForCooked'] },
+        ],
+      });
+    }
+    expect(kit.products.rows).toEqual([]);
+  });
+
+  it('keeps an Adha product as sent, and defaults to ready meat', async () => {
+    const kit = buildCatalogUseCases();
+    seedCatalog(kit);
+
+    expect(
+      (await vendorDraft(kit, { orderType: 'adha' })).product,
+    ).toMatchObject({
+      orderType: 'adha',
+      dishId: null,
+      dish: null,
+      fulfilment: 'both',
+    });
+    expect((await vendorDraft(kit)).product.orderType).toBe('ready_meat');
+  });
+
+  it('refuses cooked from a vendor (COOKING_PLATFORM_ONLY) and an unknown dish (NOT_FOUND), creating nothing', async () => {
+    const kit = buildCatalogUseCases();
+    seedCatalog(kit);
+    const dishId = await seedDish(kit, 'مندي');
+
+    await expect(
+      vendorDraft(kit, { orderType: 'cooked', dishId }),
+    ).rejects.toMatchObject({ code: ErrorCode.COOKING_PLATFORM_ONLY });
+    await expect(
+      platformDraft(kit, { orderType: 'cooked', dishId: UNKNOWN }),
+    ).rejects.toMatchObject({
+      code: ErrorCode.NOT_FOUND,
+      details: { field: 'dishId' },
+    });
+    await expect(platformDraft(kit, { dishId })).rejects.toMatchObject({
+      code: ErrorCode.VALIDATION_FAILED,
+    });
+    expect(kit.products.rows).toEqual([]);
   });
 });

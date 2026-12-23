@@ -15,6 +15,7 @@ One line per building block: name, path, purpose; the detail is in that file's d
 - **KITCHEN_AUTH_ERRORS** — `src/common/decorators/kitchen-auth-errors.constants.ts` — the authentication error codes every kitchen endpoint lists.
 - **CUSTOMER_AUTH_ERRORS** — `src/common/decorators/customer-auth-errors.constants.ts` — the authentication error codes every customer endpoint lists.
 - **MaxDayRange** — `src/common/decorators/max-day-range.decorator.ts` — the last day of a `yyyy-MM-dd` range: not before the first (`minRange`), at most N days after it (`maxRange`, only when N is given).
+- **IsInSaudiArabia** — `src/common/decorators/is-in-saudi-arabia.decorator.ts` — a `{ lat, lng }` property inside Saudi Arabia's box (`src/common/decorators/saudi-arabia-bounds.constants.ts`; constraint `isInSaudiArabia` on the property).
 - **CharLength** — `src/common/decorators/char-length.decorator.ts` — a string length in code points, as PostgreSQL's `char_length` counts it (constraint `charLength`): for every length a check constraint also limits.
 - **IsCalendarDate** — `src/common/decorators/is-calendar-date.decorator.ts` — a real `yyyy-MM-dd` day (constraint `isCalendarDate`; `@Matches` with that message reports `matches`).
 - **IsTimeOfDay** — `src/common/decorators/is-time-of-day.decorator.ts` — an `HH:mm` time of day, 24 hours (constraint `isTimeOfDay`).

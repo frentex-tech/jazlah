@@ -25,7 +25,7 @@ class CustomerCartApi {
   const CustomerCartApi(this._dio);
 
   /// Add to my cart
-  /// Customer app, product page \&quot;add to cart\&quot;. Prices the selection with the catalog’s rules; the same configuration (size, options, note) adds to its line’s quantity (past 99: VALIDATION_FAILED on &#x60;quantity&#x60;). A product of another store: CART_VENDOR_MISMATCH (&#x60;details.vendorId&#x60;, &#x60;details.vendorName&#x60;: the cart’s store) unless &#x60;replaceCart&#x60; is true. Selection refusals, in this order: PRODUCT_UNAVAILABLE, OPTION_NOT_IN_PRODUCT, SIZE_UNAVAILABLE, INCOMPATIBLE_CUTTING_PACKAGING, OPTION_REQUIRED. ORDERING_PAUSED while orders are paused (&#x60;details.messageAr&#x60;, &#x60;details.messageEn&#x60;: the admin’s message).
+  /// Customer app, product page \&quot;add to cart\&quot;. Prices the selection with the catalog’s rules; the same configuration (size, options, note) adds to its line’s quantity (past 99: VALIDATION_FAILED on &#x60;quantity&#x60;). A cooking line (a &#x60;cooked&#x60; product, or &#x60;cookDishId&#x60;) and a non-cooking line never share a cart that is not Adha: COOKING_CART_ISOLATED (&#x60;details.cartOrderType&#x60;, &#x60;details.productOrderType&#x60;), checked before the store. A product of another store: CART_VENDOR_MISMATCH (&#x60;details.vendorId&#x60;, &#x60;details.vendorName&#x60;: the cart’s store). With &#x60;replaceCart&#x60; true either empties the cart (and its fulfilment) first. &#x60;cookDishId&#x60; while kitchens are off: FEATURE_DISABLED. Selection refusals, in this order: PRODUCT_UNAVAILABLE, OPTION_NOT_IN_PRODUCT, SIZE_UNAVAILABLE, INCOMPATIBLE_CUTTING_PACKAGING, OPTION_REQUIRED. ORDERING_PAUSED while orders are paused (&#x60;details.messageAr&#x60;, &#x60;details.messageEn&#x60;: the admin’s message).
   ///
   /// Parameters:
   /// * [addCartItemDto] 
@@ -707,7 +707,7 @@ _responseData = rawData == null ? null : deserialize<CartResponseDto, CartRespon
   }
 
   /// Change a line’s quantity
-  /// Customer app, cart stepper; also how the customer accepts a changed price (send the same quantity). NOT_FOUND for a line not in the cart. ORDERING_PAUSED while orders are paused (&#x60;details.messageAr&#x60;, &#x60;details.messageEn&#x60;: the admin’s message).
+  /// Customer app, cart stepper; also how the customer accepts a changed price (send the same quantity). &#x60;cookDishId&#x60; changes the line’s cook option (null: not cooked; left out: unchanged); FEATURE_DISABLED while kitchens are off, OPTION_NOT_IN_PRODUCT for a dish the product is not cooked as, COOKING_CART_ISOLATED when it would mix cooking and other lines; a line that becomes the same choice as another joins it. NOT_FOUND for a line not in the cart. ORDERING_PAUSED while orders are paused (&#x60;details.messageAr&#x60;, &#x60;details.messageEn&#x60;: the admin’s message).
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.

@@ -4,6 +4,7 @@
 
 // ignore_for_file: unused_element
 import 'package:jazla_api/src/model/cart_coupon_response_dto.dart';
+import 'package:jazla_api/src/model/order_type.dart';
 import 'package:jazla_api/src/model/cart_issue_response_dto.dart';
 import 'package:jazla_api/src/model/cart_vendor_response_dto.dart';
 import 'package:jazla_api/src/model/cart_fulfilment_response_dto.dart';
@@ -48,6 +49,8 @@ class CartResponseDto {
     required  this.issues,
 
     required  this.canCheckout,
+
+     this.orderType,
   });
 
       /// The store; null while the cart is empty.
@@ -219,6 +222,20 @@ class CartResponseDto {
 
 
 
+      /// The kind of order the cart makes, from its lines (`ready_meat`, `cooked`, `adha`…); null for an empty cart. A cooking cart holds only cooking lines (COOKING_CART_ISOLATED). Always sent by the API; optional in the schema only so clients built before it still compile.
+  @JsonKey(
+    
+    name: r'orderType',
+    required: false,
+    includeIfNull: false,
+  unknownEnumValue: OrderType.unknownDefaultOpenApi,
+  )
+
+
+  final OrderType? orderType;
+
+
+
 
 
     @override
@@ -235,7 +252,8 @@ class CartResponseDto {
       other.minOrderHalalas == minOrderHalalas &&
       other.minOrderRemainingHalalas == minOrderRemainingHalalas &&
       other.issues == issues &&
-      other.canCheckout == canCheckout;
+      other.canCheckout == canCheckout &&
+      other.orderType == orderType;
 
     @override
     int get hashCode =>
@@ -251,7 +269,8 @@ class CartResponseDto {
         minOrderHalalas.hashCode +
         minOrderRemainingHalalas.hashCode +
         issues.hashCode +
-        canCheckout.hashCode;
+        canCheckout.hashCode +
+        (orderType == null ? 0 : orderType.hashCode);
 
   factory CartResponseDto.fromJson(Map<String, dynamic> json) => _$CartResponseDtoFromJson(json);
 

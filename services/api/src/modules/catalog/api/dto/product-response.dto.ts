@@ -1,4 +1,7 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { PRODUCT_ORDER_TYPES } from '../../domain/product-order-types.constants';
+import type { ProductOrderType } from '../../domain/product-order-type.type';
+import { ProductDishResponseDto } from './product-dish-response.dto';
 import { LocalizedTextResponseDto } from '@common/dto/localized-text-response.dto';
 import { OptionalLocalizedTextResponseDto } from '@common/dto/optional-localized-text-response.dto';
 import { PRODUCT_FULFILMENTS } from '../../domain/product-fulfilments.constants';
@@ -115,6 +118,32 @@ export class ProductResponseDto {
       'The "without" items a customer may ask to leave out, with their names.',
   })
   exclusions!: NamedReferenceResponseDto[];
+
+  @ApiPropertyOptional({
+    enum: PRODUCT_ORDER_TYPES,
+    example: 'ready_meat',
+    description:
+      'The kind of order it makes (KIT-API-1): `ready_meat`, `cooked` (a cooked dish of JAZLA, delivered only) or `adha`. Always sent by the API; optional in the schema only so clients built before it still compile.',
+  })
+  orderType!: ProductOrderType;
+
+  @ApiPropertyOptional({
+    type: String,
+    format: 'uuid',
+    nullable: true,
+    example: null,
+    description:
+      'The dish a `cooked` product is (the id of `dish`, as product writes take it); null for every other type. Always sent by the API; optional in the schema only so clients built before it still compile.',
+  })
+  dishId!: string | null;
+
+  @ApiPropertyOptional({
+    type: ProductDishResponseDto,
+    nullable: true,
+    description:
+      'The dish a `cooked` product is; null for every other type. Always sent by the API; optional in the schema only so clients built before it still compile.',
+  })
+  dish!: ProductDishResponseDto | null;
 
   @ApiProperty({
     type: Number,

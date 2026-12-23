@@ -31,6 +31,7 @@ const SEGMENT: Record<string, Area> = {
   delivery: 'delivery', kitchens: 'kitchens', finance: 'finance', stories: 'stories', ratings: 'ratings', loyalty: 'loyalty', charity: 'charity',
   marketing: 'marketing', content: 'marketing', staff: 'staff', 'audit-log': 'audit', settings: 'settings',
   adha: 'settings', // the season (adha contract §2); its board is under orders, below
+  occasions: 'orders', // the queue, detail, quoting and rejecting are under orders (occasions contract §2)
 };
 export function areaOf(pathname: string): Area | null {
   if (/^(?:\/en)?\/admin\/customers\/[^/]+\/points\/?$/.test(pathname)) return 'loyalty'; // a customer's points (QA U-13)

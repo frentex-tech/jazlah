@@ -126,7 +126,11 @@ export class OrdersOccasionOrderDesk implements OccasionOrderDesk {
   }
 }
 
-/** One order item per request line: the quoted unit price plus the cook extra per animal (contract §6.6). */
+/**
+ * One order item per request line (contract §6.6), the way #126 makes a cooked cart line:
+ * the unit price is the quoted price plus the cook extra per animal, and the dish is
+ * `cookDishId` with its name in the snapshot (`cook`).
+ */
 function toOrderLine(line: OccasionRequestLine): NewOrderLine {
   const { names } = line;
   return {
@@ -136,12 +140,14 @@ function toOrderLine(line: OccasionRequestLine): NewOrderLine {
     unitPrice: line.unit.add(line.cookExtraPerUnit),
     packaging: line.packaging,
     notes: null,
+    cookDishId: line.cookDishId,
     imageUrl: names.imageUrl,
     names: {
       name: names.name,
       size: names.size,
       cutting: names.cutting,
       exclusions: names.exclusions,
+      cook: names.cookDish,
     },
   };
 }

@@ -2,6 +2,7 @@ import { ErrorCode } from '@common/errors/error-code.enum';
 import { Money } from '@common/money/money';
 import { Product } from './product.entity';
 import type { ProductContent } from './product-content.type';
+import type { ProductContentInput } from './product-content-input.type';
 import type { ProductDetails } from './product-details.type';
 
 const CUT = '00000000-0000-4000-8000-0000000000c1';
@@ -23,6 +24,8 @@ const CONTENT: ProductContent = {
     { packaging: 'vacuum', extraPrice: Money.of(500) },
   ],
   exclusionItemIds: [],
+  orderType: 'ready_meat',
+  dishId: null,
 };
 
 const LIVE: ProductDetails = {
@@ -54,6 +57,10 @@ const LIVE: ProductDetails = {
   ],
   packagings: [{ packaging: 'trays', extraPrice: Money.of(300) }],
   exclusions: [],
+  orderType: 'ready_meat',
+  dishId: null,
+  dish: null,
+  cookOptions: [],
   minPrice: Money.of(95_000),
   rejectionReason: null,
   submittedAt: null,
@@ -319,5 +326,133 @@ describe('Product', () => {
         ],
       });
     });
+  });
+});
+
+describe('Product.assertOrderType', () => {
+  const DISH = '00000000-0000-4000-8000-0000000000aa';
+  const cooked = { ...CONTENT, orderType: 'cooked' as const, dishId: DISH };
+
+  it('accepts a cooked product of JAZLA with its dish, and every other type without one', () => {
+    expect(errorOf(() => Product.assertOrderType(cooked, true))).toBeNull();
+    expect(errorOf(() => Product.assertOrderType(CONTENT, false))).toBeNull();
+    expect(
+      errorOf(() =>
+        Product.assertOrderType({ ...CONTENT, orderType: 'adha' }, false),
+      ),
+    ).toBeNull();
+  });
+
+  it('refuses cooked from a vendor: COOKING_PLATFORM_ONLY', () => {
+    expect(errorOf(() => Product.assertOrderType(cooked, false))).toMatchObject(
+      { code: 'COOKING_PLATFORM_ONLY' },
+    );
+  });
+
+  it('needs the dish exactly on a cooked product: VALIDATION_FAILED on dishId', () => {
+    expect(
+      errorOf(() => Product.assertOrderType({ ...cooked, dishId: null }, true)),
+    ).toMatchObject({
+      code: 'VALIDATION_FAILED',
+      details: [{ field: 'dishId', constraints: ['isRequiredForCooked'] }],
+    });
+    expect(
+      errorOf(() =>
+        Product.assertOrderType({ ...CONTENT, dishId: DISH }, true),
+      ),
+    ).toMatchObject({
+      code: 'VALIDATION_FAILED',
+      details: [{ field: 'dishId', constraints: ['isOnlyForCooked'] }],
+    });
+  });
+});
+
+describe('Product.assertFulfilment', () => {
+  it('keeps a cooked product delivery only', () => {
+    expect(
+      errorOf(() => Product.assertFulfilment('cooked', 'delivery')),
+    ).toBeNull();
+    expect(
+      errorOf(() => Product.assertFulfilment('ready_meat', 'both')),
+    ).toBeNull();
+    expect(
+      errorOf(() => Product.assertFulfilment('cooked', 'both')),
+    ).toMatchObject({
+      code: 'VALIDATION_FAILED',
+      details: [{ field: 'fulfilment', constraints: ['isDeliveryForCooked'] }],
+    });
+  });
+});
+
+describe('Product.assertCookOptions', () => {
+  const option = (dishId: string) => ({ dishId, extraPrice: Money.of(6_000) });
+
+  it('accepts distinct dishes on a ready-meat or Adha product', () => {
+    expect(
+      errorOf(() =>
+        Product.assertCookOptions('ready_meat', [option('a'), option('b')]),
+      ),
+    ).toBeNull();
+    expect(errorOf(() => Product.assertCookOptions('adha', []))).toBeNull();
+  });
+
+  it('refuses cook options on a cooked product: COOKING_PLATFORM_ONLY', () => {
+    expect(
+      errorOf(() => Product.assertCookOptions('cooked', [])),
+    ).toMatchObject({ code: 'COOKING_PLATFORM_ONLY' });
+  });
+
+  it('refuses a dish named twice: VALIDATION_FAILED on the repeat', () => {
+    expect(
+      errorOf(() =>
+        Product.assertCookOptions('ready_meat', [
+          option('a'),
+          option('b'),
+          option('a'),
+        ]),
+      ),
+    ).toMatchObject({
+      code: 'VALIDATION_FAILED',
+      details: [
+        { field: 'cookOptions.2.dishId', constraints: ['isNotRepeated'] },
+      ],
+    });
+  });
+});
+
+describe('Product.withOrderType', () => {
+  const DISH = '00000000-0000-4000-8000-0000000000aa';
+  const OTHER_DISH = '00000000-0000-4000-8000-0000000000ab';
+  const legacy: ProductContentInput = {
+    ...CONTENT,
+    orderType: undefined,
+    dishId: undefined,
+  };
+  const cookedLive = { orderType: 'cooked', dishId: DISH } as const;
+
+  it('defaults a create to ready meat without a dish', () => {
+    expect(Product.withOrderType(legacy, null)).toEqual(CONTENT);
+  });
+
+  it('keeps the live type and dish when an edit leaves them out', () => {
+    expect(Product.withOrderType(legacy, cookedLive)).toMatchObject(cookedLive);
+    expect(
+      Product.withOrderType(legacy, { orderType: 'adha', dishId: null }),
+    ).toMatchObject({ orderType: 'adha', dishId: null });
+  });
+
+  it('lets sent values win: a new dish, or another type dropping the dish', () => {
+    expect(
+      Product.withOrderType({ ...legacy, dishId: OTHER_DISH }, cookedLive),
+    ).toMatchObject({ orderType: 'cooked', dishId: OTHER_DISH });
+    expect(
+      Product.withOrderType({ ...legacy, orderType: 'adha' }, cookedLive),
+    ).toMatchObject({ orderType: 'adha', dishId: null });
+    expect(
+      Product.withOrderType(
+        { ...legacy, orderType: 'ready_meat', dishId: null },
+        cookedLive,
+      ),
+    ).toMatchObject({ orderType: 'ready_meat', dishId: null });
   });
 });

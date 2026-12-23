@@ -8,6 +8,8 @@ export type LineSelection = Readonly<{
   /** Null when no packaging is chosen. */
   packaging: ProductPackaging | null;
   exclusionItemIds: readonly string[];
+  /** The dish of a chosen cook option («اطبخها لي», KIT-API-1); null when not cooked. */
+  cookDishId: string | null;
   /** A whole number, at least 1 (checked by the caller's DTO). */
   quantity: number;
 }>;

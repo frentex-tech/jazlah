@@ -83,6 +83,10 @@ export const AUDIT_FIELD_LABELS: Readonly<Record<string, LocalizedText>> = {
     ar: 'مهلة الشكوى (ساعات)',
     en: 'Complaint window (hours)',
   },
+  cookingAssignLeadMinutes: {
+    ar: 'مهلة إسناد الطبخ (دقائق)',
+    en: 'Cooking assignment lead (minutes)',
+  },
   closedDays: { ar: 'أيام الإغلاق', en: 'Closed days' },
   'support.phone': { ar: 'رقم الدعم', en: 'Support phone' },
   'support.whatsapp': { ar: 'واتساب الدعم', en: 'Support WhatsApp' },

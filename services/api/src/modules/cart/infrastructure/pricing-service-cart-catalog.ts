@@ -4,6 +4,7 @@ import {
   PricingService,
   type LineQuote as CatalogLineQuote,
 } from '@modules/catalog';
+import { cookedLineFulfilment } from '../domain/cooked-line-fulfilment';
 import type { LineChoice } from '../domain/line-choice.type';
 import type { LineQuote } from '../domain/line-quote.type';
 import type { CartCatalog } from '../domain/ports/cart-catalog.port';
@@ -12,7 +13,8 @@ type Packaging = (typeof PRODUCT_PACKAGINGS)[number];
 
 /**
  * `CartCatalog` on the catalog's `PricingService.quoteLines`: the catalog's line errors
- * are the cart's refusals by the same names (`PRICE_LINE_ERRORS`, `LINE_REFUSALS`).
+ * are the cart's refusals by the same names (`PRICE_LINE_ERRORS`, `LINE_REFUSALS`); a
+ * cooked line is delivered only (`cookedLineFulfilment`).
  */
 @Injectable()
 export class PricingServiceCartCatalog implements CartCatalog {
@@ -28,14 +30,20 @@ export class PricingServiceCartCatalog implements CartCatalog {
         cuttingStyleId: item.cuttingStyleId,
         packaging: toPackaging(item.packaging),
         exclusionItemIds: item.exclusionItemIds,
+        cookDishId: item.cookDishId,
         quantity: item.quantity,
       })),
     );
-    return quotes.map(toCartQuote);
+    return quotes.map((quote, index) =>
+      toCartQuote(quote, items[index]?.cookDishId ?? null),
+    );
   }
 }
 
-function toCartQuote({ priced, product }: CatalogLineQuote): LineQuote {
+function toCartQuote(
+  { priced, product }: CatalogLineQuote,
+  cookDishId: string | null,
+): LineQuote {
   const size = product?.size ?? null;
   return {
     unitPrice: priced.unitPrice,
@@ -51,9 +59,14 @@ function toCartQuote({ priced, product }: CatalogLineQuote): LineQuote {
             size,
             cutting: product.cutting,
             exclusions: product.exclusions,
+            cook: product.cook,
+            productOrderType: product.orderType,
           },
     imageUrl: product?.imageUrl ?? null,
-    fulfilment: product?.fulfilment ?? null,
+    fulfilment:
+      product === null
+        ? null
+        : cookedLineFulfilment(product.fulfilment, cookDishId),
   };
 }
 
