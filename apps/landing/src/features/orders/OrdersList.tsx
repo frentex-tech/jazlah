@@ -7,6 +7,7 @@ import {
   EmptyState,
   ErrorState,
   Link,
+  LoadMore,
   PriceTag,
   Skeleton,
   Tabs,
@@ -18,6 +19,7 @@ import { Guard } from "@/features/customer/session";
 import { ProductImage } from "@/components/catalog/ProductImage";
 import { BUTTON, BUTTON_QUIET } from "@/components/catalog/StatePanel";
 import { formatDay } from "@/features/checkout/helpers";
+import { loadErrorText } from "@/features/shared/display";
 import { ordersCopy } from "@/content/orders";
 import { url, type Locale } from "@/site";
 import { statusBadgeTone, statusLabel } from "./status";
@@ -75,7 +77,8 @@ function OrdersTab({
     );
   }
 
-  if (query.isError) {
+  // With orders on screen, a failed next page shows its own retry under them.
+  if (query.isError && !query.data) {
     return (
       <div className="mt-s20">
         <Card>
@@ -83,7 +86,7 @@ function OrdersTab({
             heading="h2"
             icon={<WarningCircleIcon size={40} />}
             title={t.error.title}
-            description={t.error.description}
+            description={loadErrorText(t.error, query.error)}
             action={
               <Button className={BUTTON_QUIET} onClick={() => void query.refetch()}>
                 {t.error.retry}
@@ -177,17 +180,19 @@ function OrdersTab({
           </Card>
         );
       })}
-      {query.hasNextPage && (
-        <div className="flex justify-center pt-s8">
-          <Button
-            className={BUTTON_QUIET}
-            loading={query.isFetchingNextPage}
-            onClick={() => void query.fetchNextPage()}
-          >
-            {query.isFetchingNextPage ? t.loadingMore : t.loadMore}
-          </Button>
-        </div>
-      )}
+      <LoadMore
+        hasMore={query.hasNextPage}
+        loading={query.isFetchingNextPage}
+        error={
+          query.isFetchNextPageError
+            ? loadErrorText(t.error, query.error)
+            : null
+        }
+        label={t.loadMore}
+        loadingLabel={t.loadingMore}
+        retryLabel={t.error.retry}
+        onLoadMore={() => void query.fetchNextPage()}
+      />
     </div>
   );
 }

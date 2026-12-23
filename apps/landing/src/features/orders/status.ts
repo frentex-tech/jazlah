@@ -1,6 +1,16 @@
 import type { BadgeTone, TimelineStep } from "@jazlah/ui";
-import { ordersCopy, type OrderStatusKey } from "@/content/orders";
+import { sar } from "@jazlah/ui/format";
+import type { components } from "@jazlah/api-client";
+import {
+  ordersCopy,
+  type OrderStatusKey,
+  type RefundDestinationKey,
+  type RefundStatusKey,
+} from "@/content/orders";
+import { formatRiyadhDateTime } from "@/features/shared/display";
 import type { Locale } from "@/site";
+
+type ApiTimelineEntry = components["schemas"]["OrderTimelineEntryResponseDto"];
 
 export const FINAL_ORDER_STATUSES: ReadonlySet<OrderStatusKey> = new Set([
   "delivered",
@@ -13,6 +23,11 @@ export const ERROR_ORDER_STATUSES: ReadonlySet<OrderStatusKey> = new Set([
   "cancelled",
   "delivery_failed",
   "returned",
+]);
+
+const ERROR_TIMELINE_KINDS: ReadonlySet<string> = new Set([
+  "payment_failed",
+  "complaint_rejected",
 ]);
 
 export function isFinalOrderStatus(status: string): boolean {
@@ -65,14 +80,75 @@ export function statusLabel(lang: Locale, status: string): string {
   return map[status] ?? status;
 }
 
-export function formatRiyadhTimestamp(lang: Locale, iso: string): string {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return iso;
-  return new Intl.DateTimeFormat(lang === "ar" ? "ar-SA-u-nu-latn" : "en-SA", {
-    timeZone: "Asia/Riyadh",
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(date);
+export function refundStatusBadgeTone(status: string): BadgeTone {
+  switch (status as RefundStatusKey) {
+    case "pending":
+      return "warning";
+    case "succeeded":
+      return "success";
+    case "failed":
+      return "danger";
+    default:
+      return "neutral";
+  }
+}
+
+export function refundStatusLabel(lang: Locale, status: string): string {
+  const map = ordersCopy[lang].refunds.statuses as Record<string, string>;
+  return map[status] ?? status;
+}
+
+export function refundDestinationLabel(
+  lang: Locale,
+  destination: string,
+): string {
+  const map = ordersCopy[lang].refunds.destinations as Record<string, string>;
+  return map[destination as RefundDestinationKey] ?? destination;
+}
+
+/** The payment's state. The API sends null when nothing is charged online: cash on delivery, or all from the wallet. */
+export function paymentStatusLabel(
+  lang: Locale,
+  method: string,
+  status: string | null,
+): string {
+  const map = ordersCopy[lang].paymentStatuses as Record<string, string>;
+  if (status !== null) return map[status] ?? status;
+  return method === "wallet" ? map.wallet : map.cod;
+}
+
+export function buildApiOrderTimeline(
+  lang: Locale,
+  entries: readonly ApiTimelineEntry[],
+  orderStatus: string,
+): { steps: TimelineStep[]; current: number } {
+  const sorted = [...entries].sort(
+    (a, b) => new Date(a.at).getTime() - new Date(b.at).getTime(),
+  );
+  const steps: TimelineStep[] = sorted.map((entry, idx) => {
+    const baseLabel = lang === "ar" ? entry.labelAr : entry.labelEn;
+    const title =
+      entry.amountHalalas !== null && entry.amountHalalas > 0
+        ? `${baseLabel} · ${sar(entry.amountHalalas, lang)}`
+        : baseLabel;
+    const isLast = idx === sorted.length - 1;
+    const isError =
+      ERROR_TIMELINE_KINDS.has(entry.kind) ||
+      (isLast &&
+        entry.kind === "status_changed" &&
+        ERROR_ORDER_STATUSES.has(orderStatus as OrderStatusKey));
+    const state: TimelineStep["state"] = isError
+      ? "error"
+      : isLast && !isFinalOrderStatus(orderStatus)
+        ? "current"
+        : "done";
+    return {
+      title,
+      time: formatRiyadhDateTime(lang, entry.at),
+      state,
+    };
+  });
+  return { steps, current: Math.max(0, steps.length - 1) };
 }
 
 export function buildOrderTimeline(
@@ -95,7 +171,7 @@ export function buildOrderTimeline(
   );
   const steps: TimelineStep[] = sorted.map((h) => ({
     title: labelOf(h.to),
-    time: formatRiyadhTimestamp(lang, h.at),
+    time: formatRiyadhDateTime(lang, h.at),
     state: ERROR_ORDER_STATUSES.has(h.to as OrderStatusKey) ? "error" : "done",
   }));
 
