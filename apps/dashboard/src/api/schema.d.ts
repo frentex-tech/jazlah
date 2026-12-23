@@ -13443,12 +13443,12 @@ export interface components {
              * @description The Arabic phone image’s public URL (4:3); null: show `imageArUrl` on phones too.
              * @example https://cdn.example.com/cms/image/2026/12/ar-phone.webp
              */
-            phoneImageArUrl: string | null;
+            phoneImageArUrl?: string | null;
             /**
              * @description The English phone image’s public URL (4:3); null: show `imageEnUrl` on phones too.
              * @example https://cdn.example.com/cms/image/2026/12/en-phone.webp
              */
-            phoneImageEnUrl: string | null;
+            phoneImageEnUrl?: string | null;
             /** @description What a tap opens; null: nothing. */
             link: components["schemas"]["CmsLinkResponseDto"] | null;
         };
