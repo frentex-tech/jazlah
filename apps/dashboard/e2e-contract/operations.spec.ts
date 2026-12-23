@@ -32,11 +32,12 @@ test('every section saves with the contract keys, and the API field errors land 
   await toast(page, 'تم حفظ الإعدادات التشغيلية');
   const sent = api.callsTo('patch', '/v1/admin/settings/operations')[0]!.body as Record<string, unknown>;
   // UpdateOperationsSettingsDto: no pause, no updatedAt; adha and the unshown order types kept as read.
-  expect(Object.keys(sent).sort()).toEqual(['bookingHorizonDays', 'closedDays', 'cod', 'complaintWindowHours', 'cutoffs', 'defaultCapacity', 'deliveryFeeHalalas', 'deliveryWindow', 'minOrderHalalas', 'support']);
+  expect(Object.keys(sent).sort()).toEqual(['bookingHorizonDays', 'closedDays', 'cod', 'complaintWindowHours', 'cookingAssignLeadMinutes', 'cutoffs', 'defaultCapacity', 'deliveryFeeHalalas', 'deliveryWindow', 'minOrderHalalas', 'support']);
   expect(sent).toMatchObject({
     defaultCapacity: { ordersPerDay: 55, carcassesPerDay: 10 },
     cutoffs: { readyMeat: { time: '13:30', leadDays: 0 }, occasion: { time: null, leadDays: 3 }, adha: { time: null, leadDays: 3 } },
     deliveryFeeHalalas: 2050,
+    cookingAssignLeadMinutes: 420, // not on this screen yet: sent as read
     cod: { allowedOrderTypes: ['ready_meat', 'adha', 'cooked'] },
     support: { whatsapp: '+966551234567', phone: null }, // both sent; empty hides the number
   });

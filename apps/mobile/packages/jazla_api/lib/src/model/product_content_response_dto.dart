@@ -42,9 +42,9 @@ class ProductContentResponseDto {
 
     required  this.exclusionItemIds,
 
-    required  this.orderType,
+     this.orderType,
 
-    required  this.dishId,
+     this.dishId,
   });
 
       /// The proposed name in Arabic and English.
@@ -164,26 +164,26 @@ class ProductContentResponseDto {
 
 
 
-      /// The proposed order type (KIT-API-1).
+      /// The proposed order type (KIT-API-1). Always sent by the API; optional in the schema only so clients built before it still compile.
   @JsonKey(
     
     name: r'orderType',
-    required: true,
+    required: false,
     includeIfNull: false,
   unknownEnumValue: ProductContentResponseDtoOrderTypeEnum.unknownDefaultOpenApi,
   )
 
 
-  final ProductContentResponseDtoOrderTypeEnum orderType;
+  final ProductContentResponseDtoOrderTypeEnum? orderType;
 
 
 
-      /// The proposed dish of a `cooked` product; null for every other type.
+      /// The proposed dish of a `cooked` product; null for every other type. Always sent by the API; optional in the schema only so clients built before it still compile.
   @JsonKey(
     
     name: r'dishId',
-    required: true,
-    includeIfNull: true,
+    required: false,
+    includeIfNull: false,
   )
 
 
@@ -232,18 +232,18 @@ class ProductContentResponseDto {
 
 }
 
-/// The proposed order type (KIT-API-1).
+/// The proposed order type (KIT-API-1). Always sent by the API; optional in the schema only so clients built before it still compile.
 enum ProductContentResponseDtoOrderTypeEnum {
-    /// The proposed order type (KIT-API-1).
+    /// The proposed order type (KIT-API-1). Always sent by the API; optional in the schema only so clients built before it still compile.
 @JsonValue(r'ready_meat')
 readyMeat(r'ready_meat'),
-    /// The proposed order type (KIT-API-1).
+    /// The proposed order type (KIT-API-1). Always sent by the API; optional in the schema only so clients built before it still compile.
 @JsonValue(r'cooked')
 cooked(r'cooked'),
-    /// The proposed order type (KIT-API-1).
+    /// The proposed order type (KIT-API-1). Always sent by the API; optional in the schema only so clients built before it still compile.
 @JsonValue(r'adha')
 adha(r'adha'),
-    /// The proposed order type (KIT-API-1).
+    /// The proposed order type (KIT-API-1). Always sent by the API; optional in the schema only so clients built before it still compile.
 @JsonValue(r'unknown_default_open_api')
 unknownDefaultOpenApi(r'unknown_default_open_api');
 

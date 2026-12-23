@@ -1,4 +1,4 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { LocalizedTextResponseDto } from '@common/dto/localized-text-response.dto';
 import { PRODUCT_PACKAGINGS } from '@modules/catalog';
 import { OrderItemSizeResponseDto } from './order-item-size-response.dto';
@@ -61,11 +61,11 @@ export class OrderItemResponseDto {
   })
   exclusions!: OrderOptionResponseDto[];
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     type: OrderOptionResponseDto,
     nullable: true,
     description:
-      'The cook option («اطبخها لي») as ordered: the dish’s id and name; null when not cooked (KIT-API-1). Kept while kitchens are off.',
+      'The cook option («اطبخها لي») as ordered: the dish’s id and name; null when not cooked (KIT-API-1). Kept while kitchens are off. Always sent by the API; optional in the schema only so clients built before it still compile.',
   })
   cook!: OrderOptionResponseDto | null;
 
