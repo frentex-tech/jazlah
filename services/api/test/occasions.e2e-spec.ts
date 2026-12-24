@@ -2575,5 +2575,344 @@ describe('Occasions (e2e)', () => {
         expect(await state()).toEqual(after);
       });
     });
+    describe('QA P-1 a cancelled attempt captured later', () => {
+      /** Posts one captured callback twice: the replay must change nothing. */
+      async function captureAndReplay(paymentId: string): Promise<void> {
+        const callback = fake.resolve(paymentId, 'captured');
+        if (callback === null) throw new Error('Missing fake session');
+        const post = () =>
+          http()
+            .post('/v1/webhooks/payments/fake')
+            .set('Content-Type', 'application/json')
+            .set(
+              'x-fake-payment-signature',
+              callback.headers['x-fake-payment-signature'],
+            )
+            .send(callback.rawBody.toString('utf8'))
+            .expect(200);
+        await post();
+        const once = await moneyOf(paymentId);
+        await post();
+        expect(await moneyOf(paymentId)).toEqual(once);
+      }
+      const moneyOf = async (paymentId: string) => {
+        const payment = await prisma.payment.findUniqueOrThrow({
+          where: { id: paymentId },
+          select: { status: true, orderId: true },
+        });
+        return {
+          status: payment.status,
+          refund: await prisma.refund.findUnique({
+            where: { paymentId },
+            select: { status: true, amountHalalas: true },
+          }),
+          ledger: await prisma.paymentLedgerEntry.count({
+            where: { payment: { orderId: payment.orderId } },
+          }),
+          order: await prisma.order.findUniqueOrThrow({
+            where: { id: payment.orderId ?? '' },
+            select: { status: true },
+          }),
+        };
+      };
+
+      it.each(['the stale deposit first', 'the full first'])(
+        'refunds whole a stale deposit captured after a full attempt replaced it (%s), keeping the full',
+        async (order) => {
+          const detail = await acceptedExA(staleDay);
+          const stale = await paid(detail.id, 'deposit');
+          expect(stale.payment.amountHalalas).toBe(90_750);
+          // 10m05s old: past the attempt window.
+          await prisma.payment.update({
+            where: { id: stale.payment.id },
+            data: { createdAt: new Date(clock.now().getTime() - 605_000) },
+          });
+          const full = (
+            await pay(detail.id, { part: 'full', method: 'card' }).expect(200)
+          ).body as Paid;
+          expect(full.payment).toMatchObject({
+            status: 'initiated',
+            amountHalalas: 302_500,
+          });
+          expect(
+            (
+              await prisma.payment.findUniqueOrThrow({
+                where: { id: stale.payment.id },
+              })
+            ).status,
+          ).toBe('cancelled');
+
+          const ids =
+            order === 'the full first'
+              ? [full.payment.id, stale.payment.id]
+              : [stale.payment.id, full.payment.id];
+          for (const id of ids) await captureAndReplay(id);
+
+          const orderId = await orderOf(detail.id);
+          const payments = await prisma.payment.findMany({
+            where: { orderId },
+            select: { id: true, status: true, method: true },
+          });
+          expect(payments).toEqual(
+            expect.arrayContaining([
+              { id: stale.payment.id, status: 'refunded', method: 'mada' },
+              { id: full.payment.id, status: 'captured', method: 'card' },
+            ]),
+          );
+          expect(payments).toHaveLength(2);
+          // Refunded to the same card: the late refund belongs to that payment.
+          expect(
+            await prisma.refund.findMany({
+              where: { payment: { orderId } },
+              select: {
+                paymentId: true,
+                reason: true,
+                status: true,
+                amountHalalas: true,
+              },
+            }),
+          ).toEqual([
+            {
+              paymentId: stale.payment.id,
+              reason: 'late_capture',
+              status: 'refunded',
+              amountHalalas: 90_750n,
+            },
+          ]);
+          const ledger = await prisma.paymentLedgerEntry.findMany({
+            where: { payment: { orderId } },
+            select: { paymentId: true, kind: true, amountHalalas: true },
+          });
+          expect(ledger).toEqual(
+            expect.arrayContaining([
+              {
+                paymentId: stale.payment.id,
+                kind: 'capture',
+                amountHalalas: 90_750n,
+              },
+              {
+                paymentId: stale.payment.id,
+                kind: 'refund',
+                amountHalalas: 90_750n,
+              },
+              {
+                paymentId: full.payment.id,
+                kind: 'capture',
+                amountHalalas: 302_500n,
+              },
+            ]),
+          );
+          expect(ledger).toHaveLength(3);
+          const net = ledger.reduce(
+            (sum, row) =>
+              row.kind === 'capture'
+                ? sum + row.amountHalalas
+                : sum - row.amountHalalas,
+            0n,
+          );
+          expect(net).toBe(302_500n);
+          expect(await customerGet(detail.id)).toMatchObject({
+            status: 'scheduled',
+            paidHalalas: 302_500,
+          });
+          expect(await adminOrder(orderId)).toMatchObject({
+            status: 'confirmed',
+            totalHalalas: 302_500,
+            paidHalalas: 302_500,
+          });
+        },
+      );
+    });
+    describe('QA P-2 P-3 P-4 P-8', () => {
+      /** The day these tests book on (the pay and stale days are near their limit), restored after. */
+      let qaDay: string;
+      let savedQaDayBooking: { date: Date; carcasses: number } | null = null;
+      const qaDate = () => new Date(`${qaDay}T00:00:00.000Z`);
+      type Money = Paid['occasion'] & {
+        balanceDueAt: string | null;
+        payments: { part: string; status: string; method: string | null }[];
+      };
+      const move = (orderId: string, to: string, note?: string) =>
+        http()
+          .post(`/v1/admin/orders/${orderId}/transition`)
+          .set('Authorization', as(admin))
+          .send(note === undefined ? { to } : { to, note })
+          .expect(200);
+      /** Prepares the order and takes it out for delivery. */
+      const outForDelivery = async (orderId: string) => {
+        await http()
+          .post(`/v1/admin/orders/${orderId}/start-preparing`)
+          .set('Authorization', as(admin))
+          .send({ slaughteredAt: new Date(clock.now().getTime() - 60_000) })
+          .expect(200);
+        for (const to of ['ready', 'picked_up', 'out_for_delivery'])
+          await move(orderId, to);
+      };
+      const queue = async (q: string) =>
+        (
+          (
+            await http()
+              .get('/v1/admin/occasions')
+              .query({ q, limit: 50 })
+              .set('Authorization', as(admin))
+              .expect(200)
+          ).body as { items: { id: string }[] }
+        ).items.map((row) => row.id);
+
+      beforeAll(async () => {
+        qaDay = RiyadhCalendar.addDays(earliest, 7);
+        savedQaDayBooking = await prisma.occasionDayBooking.findUnique({
+          where: { date: qaDate() },
+        });
+      });
+      afterAll(async () => {
+        if (savedQaDayBooking === null)
+          await prisma.occasionDayBooking.deleteMany({
+            where: { date: qaDate() },
+          });
+        else
+          await prisma.occasionDayBooking.update({
+            where: { date: qaDate() },
+            data: { carcasses: savedQaDayBooking.carcasses },
+          });
+      });
+
+      it('P-2 P-3: carries the admin’s cancel reason of Ex B in ready to the request, and finds it by its order number', async () => {
+        const large = await created(exB({ notes: null, eventDate: qaDay }));
+        await quote(large.id).expect(200);
+        await accept(large.id).expect(200);
+        await capture((await paid(large.id, 'deposit')).payment.id);
+        await capture((await paid(large.id, 'balance')).payment.id);
+        const orderId = await orderOf(large.id);
+        await http()
+          .post(`/v1/admin/orders/${orderId}/start-preparing`)
+          .set('Authorization', as(admin))
+          .send({ slaughteredAt: new Date(clock.now().getTime() - 60_000) })
+          .expect(200);
+        await move(orderId, 'ready');
+        const done = followed(orderId);
+        await http()
+          .post(`/v1/admin/orders/${orderId}/cancel`)
+          .set('Authorization', as(admin))
+          .send({
+            reason: 'تعذر التسليم',
+            refundTo: 'card',
+            refundHalalas: 500_000,
+          })
+          .expect(200);
+        await done;
+        const ended = {
+          status: 'cancelled',
+          cancelledBy: 'admin',
+          cancelReason: 'تعذر التسليم',
+        };
+        expect(await customerGet(large.id)).toMatchObject(ended);
+        const detail = await adminGet(large.id);
+        expect(detail).toMatchObject(ended);
+        expect(detail.timeline.at(-1)).toMatchObject({
+          kind: 'cancelled',
+          note: 'تعذر التسليم',
+        });
+        const { number } = await prisma.order.findUniqueOrThrow({
+          where: { id: orderId },
+          select: { number: true },
+        });
+        expect(await queue(number)).toContain(large.id);
+        expect(await queue(number.toLowerCase())).toContain(large.id);
+        expect(await queue(number.slice(-4))).toContain(large.id);
+        expect(await queue(`${number}9`)).not.toContain(large.id);
+      });
+
+      it('P-2: carries a returned order’s note to the request, as the admin’s', async () => {
+        const detail = await fullyPaidExA(qaDay);
+        const orderId = await orderOf(detail.id);
+        await outForDelivery(orderId);
+        await move(orderId, 'delivery_failed');
+        const done = followed(orderId);
+        await move(orderId, 'returned', 'رفض العميل الاستلام');
+        await done;
+        expect(await customerGet(detail.id)).toMatchObject({
+          status: 'cancelled',
+          cancelledBy: 'admin',
+          cancelReason: 'رفض العميل الاستلام',
+        });
+      });
+
+      it('P-4: counts Ex A’s balance in cash as paid once the order is delivered, not before', async () => {
+        const detail = await acceptedExA(qaDay);
+        await capture((await paid(detail.id, 'deposit')).payment.id);
+        await http()
+          .post(`/v1/customer/occasions/${detail.id}/balance-cod`)
+          .set('Authorization', as(customer))
+          .expect(200);
+        const orderId = await orderOf(detail.id);
+        await outForDelivery(orderId);
+        const before = (await customerGet(detail.id)) as Money;
+        expect(before).toMatchObject({
+          paidHalalas: 90_750,
+          balanceStatus: 'cod',
+        });
+        const done = followed(orderId);
+        await move(orderId, 'delivered');
+        await done;
+        expect((await adminOrder(orderId)).paidHalalas).toBe(302_500);
+        const balance = {
+          part: 'balance',
+          status: 'paid',
+          method: 'cod',
+          amountHalalas: 211_750,
+        };
+        for (const read of [customerGet, adminGet]) {
+          const after = (await read(detail.id)) as Money;
+          expect(after).toMatchObject({
+            status: 'fulfilled',
+            paidHalalas: 302_500,
+            balanceStatus: 'paid',
+            balanceMethod: 'cod',
+          });
+          expect(after.payments[1]).toMatchObject(balance);
+        }
+      });
+
+      it('P-8: shows no balance part, no balance status and no due time with a deposit of 100%', async () => {
+        await http()
+          .put('/v1/admin/occasions/settings')
+          .set('Authorization', as(admin))
+          .send(settingsBody({ depositPct: 100 }))
+          .expect(200);
+        try {
+          const detail = await acceptedExA(qaDay);
+          const before = (await customerGet(detail.id)) as Money;
+          expect(before).toMatchObject({
+            depositHalalas: 302_500,
+            balanceHalalas: 0,
+            balanceStatus: null,
+            balanceDueAt: null,
+          });
+          expect(before.payments.map((p) => [p.part, p.status])).toEqual([
+            ['deposit', 'due'],
+          ]);
+          await capture((await paid(detail.id, 'deposit')).payment.id);
+          for (const read of [customerGet, adminGet]) {
+            const after = (await read(detail.id)) as Money;
+            expect(after).toMatchObject({
+              status: 'scheduled',
+              paidHalalas: 302_500,
+              balanceStatus: null,
+              balanceDueAt: null,
+            });
+            expect(after.payments.map((p) => [p.part, p.status])).toEqual([
+              ['deposit', 'paid'],
+            ]);
+          }
+        } finally {
+          await http()
+            .put('/v1/admin/occasions/settings')
+            .set('Authorization', as(admin))
+            .send(settingsBody())
+            .expect(200);
+        }
+      });
+    });
   });
 });

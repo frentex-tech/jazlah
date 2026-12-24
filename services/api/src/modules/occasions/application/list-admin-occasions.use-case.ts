@@ -30,8 +30,8 @@ import { expireOccasionOnRead } from './expire-occasion-on-read';
 
 /**
  * The admin queue (contract §5.2): without `status`, `needs_quote` first, then the rest,
- * each newest first. `q` matches a request number or the customers whose name or mobile
- * contains it. A row due to expire is expired first (the expiry on read); it keeps its place,
+ * each newest first. `q` matches a request number, an order number (whole or its end, any
+ * case) or the customers whose name or mobile contains it. A row due to expire is expired first (the expiry on read); it keeps its place,
  * since `quoted`, `accepted` and `expired` share a group, or leaves the page when it no
  * longer matches `status` (the page may come out short; its cursor still holds).
  */
@@ -52,7 +52,7 @@ export class ListAdminOccasionsUseCase {
     private readonly transactions: Pick<TransactionRunner, 'run'>,
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(OCCASION_ORDERS)
-    private readonly orders: Pick<OccasionOrders, 'numbersOf'>,
+    private readonly orders: Pick<OccasionOrders, 'numbersOf' | 'numbered'>,
   ) {}
 
   async execute(
@@ -72,6 +72,7 @@ export class ListAdminOccasionsUseCase {
             ? undefined
             : {
                 number: parseOccasionNumber(toLatinDigits(q)),
+                orderIds: await this.orders.numbered(toLatinDigits(q)),
                 userIds: await this.customers.matching(q),
               },
       },

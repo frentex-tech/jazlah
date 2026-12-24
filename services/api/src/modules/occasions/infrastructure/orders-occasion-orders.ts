@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import {
+  FindOccasionOrdersNumberedUseCase,
   FindOrderUseCase,
   GetOrderReferencesUseCase,
   LockOrderUseCase,
@@ -14,6 +15,12 @@ import { ListOrderRefundsUseCase } from '@modules/refunds';
 import type { OccasionOrderPayment } from '../domain/occasion-order-payment.type';
 import type { OccasionOrderState } from '../domain/occasion-order-state.type';
 import type { OccasionOrders } from '../domain/ports/occasion-orders.port';
+
+/**
+ * shortcut: a search answers at most this many orders (the newest); bound the queue's
+ * search with a join if a number suffix ever matches more.
+ */
+const SEARCH_LIMIT = 200;
 
 /**
  * `OccasionOrders` on the orders module (the order), payments (its payments; one captured
@@ -32,6 +39,7 @@ export class OrdersOccasionOrders implements OccasionOrders {
       'listOfOrder' | 'hasPendingRefund'
     >,
     private readonly refunds: ListOrderRefundsUseCase,
+    private readonly numberedOrders: FindOccasionOrdersNumberedUseCase,
   ) {}
 
   async stateOf(orderId: string): Promise<OccasionOrderState> {
@@ -47,6 +55,17 @@ export class OrdersOccasionOrders implements OccasionOrders {
     return order.status === 'cancelled'
       ? (order.history.at(-1)?.from ?? null)
       : null;
+  }
+
+  async closeReasonOf(orderId: string): Promise<string | null> {
+    const order = await this.findOrder.execute(orderId);
+    return order.status === 'cancelled' || order.status === 'returned'
+      ? (order.cancelReason ?? order.history.at(-1)?.note ?? null)
+      : null;
+  }
+
+  numbered(text: string): Promise<readonly string[]> {
+    return this.numberedOrders.execute(text, SEARCH_LIMIT);
   }
 
   async numbersOf(

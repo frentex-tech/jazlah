@@ -1131,12 +1131,18 @@ describe('Occasion journeys (e2e)', () => {
   function ownStore(orderIds: string[]): OutboxStore {
     const store = app.get(OutboxStore);
     return {
-      pending: async (topic: string) =>
-        (await store.pending(topic)).filter((row) =>
-          orderIds.includes(
-            (row.payload as { orderId?: string }).orderId ?? '',
-          ),
-        ),
+      // Asked by order, not the store's oldest 100: a local database keeps other runs' rows.
+      pending: (topic: string) =>
+        prisma.outboxEvent.findMany({
+          where: {
+            topic,
+            processedAt: null,
+            OR: orderIds.map((orderId) => ({
+              payload: { path: ['orderId'], equals: orderId },
+            })),
+          },
+          orderBy: { createdAt: 'asc' },
+        }),
       complete: (id: string) => store.complete(id),
     } as unknown as OutboxStore;
   }

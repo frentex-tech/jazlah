@@ -32,6 +32,8 @@ export class InMemoryOrderStatsRepository implements OrderStatsRepository {
   references: OrderReference[] = [];
   vatDays: HandedOverDayVat[] = [];
   handedOver: string[] = [];
+  /** The occasion orders `occasionOrdersNumbered` searches, newest first. */
+  occasionOrders: { id: string; number: string }[] = [];
   readonly askedReferences: (readonly string[])[] = [];
   readonly askedCustomers: (readonly string[])[] = [];
   readonly askedRanges: { from: Date; to: Date; limit?: number }[] = [];
@@ -96,6 +98,16 @@ export class InMemoryOrderStatsRepository implements OrderStatsRepository {
     this.askedReferences.push(orderIds);
     return Promise.resolve(
       this.references.filter((row) => orderIds.includes(row.id)),
+    );
+  }
+
+  occasionOrdersNumbered(text: string, limit: number): Promise<string[]> {
+    const suffix = text.toLowerCase();
+    return Promise.resolve(
+      this.occasionOrders
+        .filter((order) => order.number.toLowerCase().endsWith(suffix))
+        .slice(0, limit)
+        .map((order) => order.id),
     );
   }
 
