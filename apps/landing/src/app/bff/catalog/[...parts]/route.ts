@@ -72,6 +72,13 @@ export async function GET(request: NextRequest, context: { params: Promise<{ par
       });
     } else if (parts.length === 1 && resource === 'stories') {
       result = await api.GET('/v1/public/stories/groups');
+    } else if (parts.length === 2 && resource === 'stories' && id === 'feed') {
+      const cursor = parseCursor(query);
+      const limit = parseLimit(query, 50);
+      if (cursor === INVALID || limit === INVALID) return failure(400, 'VALIDATION_FAILED');
+      result = await api.GET('/v1/public/stories', {
+        params: { query: { cursor, limit } },
+      });
     } else if (parts.length === 2 && resource === 'stories' && id === 'settings') {
       result = await api.GET('/v1/public/stories/settings');
     } else if (parts.length === 1 && resource === 'banners') {

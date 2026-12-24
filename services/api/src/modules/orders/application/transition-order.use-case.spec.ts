@@ -415,6 +415,44 @@ describe('TransitionOrderUseCase', () => {
     expect(updated.status).toBe('preparing');
     expect(updated.history).toHaveLength(historyBefore.length + 1);
   });
+  it('gives an Adha order’s carcasses back to its slot when cancelled before preparing, and keeps them after (#131)', async () => {
+    const kit = build();
+    await kit.place();
+    const adha = {
+      ...kit.orders.saved[0],
+      orderType: 'adha' as const,
+      adhaSlotId: 'slot-1',
+      carcasses: 2,
+    };
+    kit.orders.saved[0] = adha;
+
+    await kit.useCase.execute(
+      ORDER_ID,
+      'cancelled',
+      { type: 'vendor', id: 'vendor-user', vendorId: 'vendor-1' },
+      'المتجر لا يستطيع تنفيذ الطلب',
+    );
+    expect(kit.released).toEqual([
+      {
+        vendorId: 'vendor-1',
+        date: '2026-11-28',
+        carcasses: 2,
+        adhaSlotId: 'slot-1',
+      },
+    ]);
+
+    kit.released.length = 0;
+    kit.orders.saved[0] = { ...adha, status: 'preparing' };
+    await kit.useCase.execute(
+      ORDER_ID,
+      'cancelled',
+      { type: 'admin', id: 'admin-1' },
+      'الذبيحة مذبوحة',
+      undefined,
+      true,
+    );
+    expect(kit.released).toEqual([]);
+  });
   it('rolls back the slaughter time with status/history when a downstream transactional effect fails', async () => {
     const failure = new AppError(ErrorCode.INTERNAL_ERROR);
     const kit = build({ effectFailure: failure });

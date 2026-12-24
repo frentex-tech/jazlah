@@ -383,6 +383,21 @@ enum ErrorCode {
       @JsonValue(r'ADHA_SEASON_ENDED')
       ADHA_SEASON_ENDED(r'ADHA_SEASON_ENDED'),
           /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'ADHA_CANCEL_WINDOW_CLOSED')
+      ADHA_CANCEL_WINDOW_CLOSED(r'ADHA_CANCEL_WINDOW_CLOSED'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'ADHA_CART_ISOLATED')
+      ADHA_CART_ISOLATED(r'ADHA_CART_ISOLATED'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'ADHA_SLOT_REQUIRED')
+      ADHA_SLOT_REQUIRED(r'ADHA_SLOT_REQUIRED'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'ADHA_CUT_NOT_ALLOWED')
+      ADHA_CUT_NOT_ALLOWED(r'ADHA_CUT_NOT_ALLOWED'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'ADHA_COOKING_NOT_ALLOWED')
+      ADHA_COOKING_NOT_ALLOWED(r'ADHA_COOKING_NOT_ALLOWED'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
       @JsonValue(r'unknown_default_open_api')
       unknownDefaultOpenApi(r'unknown_default_open_api');
 

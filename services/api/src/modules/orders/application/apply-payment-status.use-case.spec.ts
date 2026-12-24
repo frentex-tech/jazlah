@@ -40,6 +40,7 @@ const provider: PaymentProvider = {
 async function setUp(
   orderStatus: OrderStatus,
   occasionPart?: PaymentOccasionPart,
+  covered: Readonly<{ cardPaid?: number; codPart?: number }> = {},
 ) {
   const orders = new InMemoryOrderRepository();
   const order = await placeTestOrder(orders, {
@@ -48,7 +49,13 @@ async function setUp(
     paymentMethod: 'card',
     at: new Date('2026-12-23T09:00:00Z'),
   });
-  orders.saved[0] = { ...order, orderType: 'occasion', expiresAt: null };
+  orders.saved[0] = {
+    ...order,
+    orderType: 'occasion',
+    expiresAt: null,
+    codPart: Money.of(covered.codPart ?? 0),
+  };
+  const locks: string[] = [];
   const payment: PaymentAttempt = {
     id: 'payment-1',
     orderId: order.id,
@@ -65,7 +72,10 @@ async function setUp(
   const stored = new Map([[payment.id, payment]]);
   const lateRefunds = new Map<string, 'pending' | 'refunded'>();
   const payments: Partial<PaymentRepository> = {
-    lockForWrite: (id) => Promise.resolve(stored.get(id) ?? null),
+    lockForWrite: (id) => {
+      locks.push(`payment:${id}`);
+      return Promise.resolve(stored.get(id) ?? null);
+    },
     recordEvent: () => Promise.resolve(),
     move: (moved, status) => {
       stored.set(moved.id, { ...moved, status });
@@ -112,7 +122,15 @@ async function setUp(
     undefined,
     {
       captured: (captured) => {
+        locks.push('told');
         told.push(captured);
+        return Promise.resolve();
+      },
+    },
+    { execute: () => Promise.resolve(Money.of(covered.cardPaid ?? 0)) },
+    {
+      lockOf: (orderId) => {
+        locks.push(`request:${orderId}`);
         return Promise.resolve();
       },
     },
@@ -124,7 +142,7 @@ async function setUp(
       amount: Money.of(90_750),
       redirectUrl: null,
     });
-  return { stored, lateRefunds, transitions, told, capture };
+  return { stored, lateRefunds, transitions, told, capture, locks, order };
 }
 
 describe('ApplyPaymentStatusUseCase', () => {
@@ -181,5 +199,41 @@ describe('ApplyPaymentStatusUseCase', () => {
 
     expect(kit.transitions).toEqual(['confirmed']);
     expect(kit.told).toEqual([]);
+  });
+
+  it('locks an occasion order’s request before its payment', async () => {
+    const kit = await setUp('confirmed', 'balance', { cardPaid: 90_750 });
+
+    await kit.capture();
+
+    expect(kit.locks.slice(0, 2)).toEqual([
+      `request:${kit.order.id}`,
+      'payment:payment-1',
+    ]);
+  });
+
+  it.each([
+    ['another balance already captured', { cardPaid: 97_000 }],
+    ['the balance chosen in cash', { cardPaid: 90_750, codPart: 6_250 }],
+  ])(
+    'refunds whole a balance captured once the order is covered (%s), telling occasions nothing',
+    async (_case, covered) => {
+      const kit = await setUp('confirmed', 'balance', covered);
+
+      await kit.capture();
+
+      expect(kit.lateRefunds.get('payment-1')).toBe('refunded');
+      expect(kit.stored.get('payment-1')?.status).toBe('refunded');
+      expect(kit.told).toEqual([]);
+    },
+  );
+
+  it('takes a balance as normal while the order lacks one halala of it', async () => {
+    const kit = await setUp('confirmed', 'balance', { cardPaid: 96_999 });
+
+    await kit.capture();
+
+    expect(kit.lateRefunds.size).toBe(0);
+    expect(kit.told.map((p) => p.occasionPart)).toEqual(['balance']);
   });
 });

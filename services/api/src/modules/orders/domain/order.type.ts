@@ -31,6 +31,8 @@ export type Order = Readonly<{
   fulfilment: FulfilmentMethod;
   fulfilmentDate: string;
   window: TimeWindow | null;
+  /** The Eid al-Adha slot the order holds (`window` is the slot's); null for every other order. */
+  adhaSlotId: string | null;
   address: OrderAddressSnapshot | null;
   pickupPoint: OrderPickupSnapshot | null;
   paymentMethod: OrderPaymentMethod;

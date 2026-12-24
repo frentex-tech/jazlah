@@ -2,7 +2,6 @@
 // types it (#131). Type-only imports: the unit tests run under plain node.
 import type { Schemas } from '../../api/client.ts';
 import { riyadhToday } from '../../lib/date.ts';
-import type { BoardJson, ExportJson } from './backend.mock.ts';
 
 export type Season = Schemas['AdhaSeasonResponseDto'];
 export type SeasonBody = Schemas['ReplaceAdhaSeasonDto'];
@@ -10,10 +9,9 @@ export type CuttingStyles = Schemas['AdhaCuttingStyleListResponseDto'];
 export type Methods = Schemas['AdhaDayDto']['methods'];
 export const METHODS = ['delivery', 'pickup', 'both'] as const satisfies readonly Methods[];
 
-// shortcut: board/export types inferred from the contract JSON until #131 adds them; then use Schemas[...] and regenerate.
-export type Board = BoardJson;
+export type Board = Schemas['AdhaBoardResponseDto'];
 export type BoardDay = Board['days'][number];
-export type DayExport = ExportJson;
+export type DayExport = Schemas['AdhaExportResponseDto'];
 
 /** §1: every season route answers this (404) while the `adha` flag is off, also when it goes off mid-session. */
 export const FEATURE_DISABLED = 'FEATURE_DISABLED';

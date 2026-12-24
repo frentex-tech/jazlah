@@ -82,15 +82,24 @@ lib/src/auth/bearer_auth.dart
 lib/src/auth/oauth.dart
 lib/src/deserialize.dart
 lib/src/model/add_cart_item_dto.dart
+lib/src/model/adha_board_day_response_dto.dart
+lib/src/model/adha_board_meat_type_response_dto.dart
+lib/src/model/adha_board_response_dto.dart
+lib/src/model/adha_board_slot_response_dto.dart
+lib/src/model/adha_board_thresholds_response_dto.dart
+lib/src/model/adha_board_vendor_response_dto.dart
 lib/src/model/adha_cut_response_dto.dart
 lib/src/model/adha_cutting_style_list_response_dto.dart
+lib/src/model/adha_day_cut_response_dto.dart
 lib/src/model/adha_day_dto.dart
 lib/src/model/adha_day_response_dto.dart
+lib/src/model/adha_export_response_dto.dart
 lib/src/model/adha_phase.dart
 lib/src/model/adha_season_response_dto.dart
 lib/src/model/adha_slot_dto.dart
 lib/src/model/adha_slot_response_dto.dart
 lib/src/model/adha_updated_by_response_dto.dart
+lib/src/model/adha_vendor_slot_response_dto.dart
 lib/src/model/adjust_points_dto.dart
 lib/src/model/adjust_wallet_dto.dart
 lib/src/model/admin_area.dart
@@ -147,6 +156,7 @@ lib/src/model/cart_issue_response_dto.dart
 lib/src/model/cart_item_input_dto.dart
 lib/src/model/cart_line_response_dto.dart
 lib/src/model/cart_response_dto.dart
+lib/src/model/cart_slot_response_dto.dart
 lib/src/model/cart_vendor_response_dto.dart
 lib/src/model/change_product_prices_dto.dart
 lib/src/model/change_shipment_status_dto.dart
@@ -165,6 +175,7 @@ lib/src/model/charity_settings_response_dto.dart
 lib/src/model/charity_stats_response_dto.dart
 lib/src/model/checkout_day_list_response_dto.dart
 lib/src/model/checkout_day_response_dto.dart
+lib/src/model/checkout_slot_response_dto.dart
 lib/src/model/client_settings_response_dto.dart
 lib/src/model/closed_day_dto.dart
 lib/src/model/cms_link_dto.dart
@@ -337,6 +348,7 @@ lib/src/model/occasion_with_payment_response_dto.dart
 lib/src/model/operations_settings_response_dto.dart
 lib/src/model/optional_localized_text_response_dto.dart
 lib/src/model/order_address_response_dto.dart
+lib/src/model/order_adha_response_dto.dart
 lib/src/model/order_board_column_response_dto.dart
 lib/src/model/order_board_response_dto.dart
 lib/src/model/order_courier_response_dto.dart
@@ -407,6 +419,8 @@ lib/src/model/product_vendor_response_dto.dart
 lib/src/model/public_adha_day_response_dto.dart
 lib/src/model/public_adha_season_response_dto.dart
 lib/src/model/public_adha_slot_response_dto.dart
+lib/src/model/public_adha_vendor_day_response_dto.dart
+lib/src/model/public_adha_vendor_days_response_dto.dart
 lib/src/model/public_banner_list_response_dto.dart
 lib/src/model/public_banner_response_dto.dart
 lib/src/model/public_category_list_response_dto.dart

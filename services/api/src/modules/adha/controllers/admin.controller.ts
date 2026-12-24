@@ -2,11 +2,14 @@ import {
   Body,
   Controller,
   Get,
+  Headers,
   HttpCode,
   HttpStatus,
   Ip,
+  Param,
   Post,
   Put,
+  Query,
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
@@ -21,21 +24,34 @@ import { BEARER_AUTH_SCHEME } from '@common/decorators/bearer-auth.constants';
 import { CurrentUser } from '@common/decorators/current-user.decorator';
 import { RequirePermission } from '@common/decorators/require-permission.decorator';
 import { ErrorCode } from '@common/errors/error-code.enum';
+import { resolveLanguage } from '@common/i18n/resolve-language';
 import { API_TAGS } from '@infra/api-docs/api-tags.constants';
 import { RequireFeature } from '@modules/settings';
+import { AdhaBoardService } from '../adha-board.service';
 import { AdhaSeasonService } from '../adha-season.service';
+import { AdhaBoardQueryDto } from '../dto/adha-board-query.dto';
+import { AdhaBoardResponseDto } from '../dto/adha-board-response.dto';
+import { AdhaDayDateParamDto } from '../dto/adha-day-date-param.dto';
+import { AdhaExportResponseDto } from '../dto/adha-export-response.dto';
+import { ExportAdhaDayQueryDto } from '../dto/export-adha-day-query.dto';
 import { AdhaCuttingStyleListResponseDto } from '../dto/adha-cutting-style-list-response.dto';
 import { AdhaSeasonResponseDto } from '../dto/adha-season-response.dto';
 import { ReplaceAdhaSeasonDto } from '../dto/replace-adha-season.dto';
 
-/** The Eid al-Adha season in the admin dashboard (ADH-API-1 #131), behind the `adha` flag; area `settings`. */
+/**
+ * The Eid al-Adha season in the admin dashboard (ADH-API-1 #131), behind the `adha` flag:
+ * area `settings`, except the daily board and the slaughter list (area `orders`).
+ */
 @ApiBearerAuth(BEARER_AUTH_SCHEME)
 @ApiTags(API_TAGS.adminAdha.name)
 @Controller('admin/adha-season')
 @RequirePermission('settings')
 @RequireFeature('adha')
 export class AdminAdhaController {
-  constructor(private readonly season: AdhaSeasonService) {}
+  constructor(
+    private readonly season: AdhaSeasonService,
+    private readonly boards: AdhaBoardService,
+  ) {}
 
   @Get()
   @ApiOperation({
@@ -150,5 +166,54 @@ export class AdminAdhaController {
   )
   cuttingStyles(): Promise<AdhaCuttingStyleListResponseDto> {
     return this.season.cuttingStyles();
+  }
+
+  @Get('board')
+  @RequirePermission('orders')
+  @ApiOperation({
+    operationId: 'adminGetAdhaBoard',
+    summary: 'The season’s daily board',
+    description:
+      'Admin dashboard, «لوحة الأضاحي» (area `orders`): per season day and slot, the carcasses booked (orders not cancelled; an unpaid order past its expiry left out) against the capacity of the vendors counted (active vendors with a published Adha product; × 1 with `vendorId`), the percent and status, the bookings by meat type and per vendor. Vendor names in the `Accept-Language` language. The client computes nothing. NOT_FOUND before the first save.',
+  })
+  @ApiOkResponse({ type: AdhaBoardResponseDto, description: 'The board.' })
+  @ApiErrorResponses(
+    ErrorCode.VALIDATION_FAILED,
+    ErrorCode.NOT_FOUND,
+    ErrorCode.FEATURE_DISABLED,
+    ErrorCode.SERVICE_UNAVAILABLE,
+    ...ADMIN_AUTH_ERRORS,
+  )
+  board(
+    @Query() query: AdhaBoardQueryDto,
+    @Headers('accept-language') language: string | undefined,
+  ): Promise<AdhaBoardResponseDto> {
+    return this.boards.board(query.vendorId, resolveLanguage(language));
+  }
+
+  @Get('days/:date/export')
+  @RequirePermission('orders')
+  @ApiOperation({
+    operationId: 'adminExportAdhaDay',
+    summary: 'Export a season day’s slaughter list',
+    description:
+      'Admin dashboard, «تصدير كشف الذبح» (area `orders`): the day’s orders not cancelled (an unpaid order past its expiry left out) as CSV, one row per order line, by slot start then order number, headers and values in `lang`; «حالة الدفع» tells paid from awaiting. The store column only without `vendorId`. Answers JSON, as GET /v1/admin/orders/export: save `content` under `fileName`. NOT_FOUND when `date` is not a season day or before the first save.',
+  })
+  @ApiOkResponse({
+    type: AdhaExportResponseDto,
+    description: 'The slaughter list.',
+  })
+  @ApiErrorResponses(
+    ErrorCode.VALIDATION_FAILED,
+    ErrorCode.NOT_FOUND,
+    ErrorCode.FEATURE_DISABLED,
+    ErrorCode.SERVICE_UNAVAILABLE,
+    ...ADMIN_AUTH_ERRORS,
+  )
+  exportDay(
+    @Param() params: AdhaDayDateParamDto,
+    @Query() query: ExportAdhaDayQueryDto,
+  ): Promise<AdhaExportResponseDto> {
+    return this.boards.export(params.date, query.vendorId, query.lang ?? 'ar');
   }
 }

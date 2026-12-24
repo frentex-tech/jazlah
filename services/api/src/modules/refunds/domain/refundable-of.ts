@@ -1,9 +1,8 @@
 import { Money } from '@common/money/money';
 import type { RefundCardPart } from './refund-card-part.type';
+import type { PaidPayment } from './paid-payment.type';
 import type { Refundable } from './refundable.type';
 import type { RefundRecord } from './refund-record.type';
-
-type PaidPayment = Readonly<{ id: string; amount: Money; captured: boolean }>;
 
 /**
  * What can still be refunded (`Refundable`) from what was paid and the refunds so far:

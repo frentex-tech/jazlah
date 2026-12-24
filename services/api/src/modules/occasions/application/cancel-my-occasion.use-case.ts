@@ -33,6 +33,7 @@ import {
 } from '../domain/ports/occasion-request.repository.port';
 import type { CancelMyOccasionCommand } from './cancel-my-occasion-command.type';
 import { loadOccasionView } from './load-occasion-view';
+import { lockRequestAndOrder } from './lock-request-and-order';
 import type { OccasionView } from './occasion-view.type';
 
 const OPERATION = 'occasion-cancel';
@@ -40,13 +41,15 @@ const OPERATION = 'occasion-cancel';
 const NO_REASON = 'occasion_cancelled';
 
 /**
- * The customer cancels a request (contract §5.1) → `cancelled` (`cancelledBy: customer`).
- * With no order (`needs_quote`, `quoted`, `accepted`, `expired`): nothing to refund. With
- * one, while the order is `pending_payment`, `new` or `confirmed`: the order is cancelled
- * through the refunds module with everything paid refunded (`refundTo`, `card` by
- * default); from `preparing` on CANCEL_NOT_ALLOWED. Any other status is
+ * The customer cancels a request (contract §3, §5.1) → `cancelled` (`cancelledBy:
+ * customer`). Unpaid (`needs_quote`, `quoted`, `accepted`, `expired`): nothing to refund;
+ * an order waiting for its first payment is cancelled with it (`cancelUnpaid`), an
+ * expired request's order already was. Paid (`deposit_paid`, `scheduled`), while the order
+ * is `new` or `confirmed`: the order is cancelled through the refunds module with
+ * everything paid refunded (`refundTo`, `card` by default); from `preparing` on
+ * CANCEL_NOT_ALLOWED. Any other status is
  * OCCASION_ACTION_NOT_ALLOWED; NOT_FOUND for none or another customer's. Under the
- * order's then the request's lock, in one transaction keyed by the customer and
+ * order's then the request's lock (`lockRequestAndOrder`), in one transaction keyed by the customer and
  * `Idempotency-Key`: a repeat with the same body answers the request as it is and
  * refunds once, another body is IDEMPOTENCY_KEY_REUSED, a refusal keeps nothing.
  */
@@ -68,7 +71,10 @@ export class CancelMyOccasionUseCase {
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(OCCASION_ORDERS) private readonly orders: OccasionOrders,
     @Inject(OCCASION_ORDER_DESK)
-    private readonly desk: Pick<OccasionOrderDesk, 'cancelForCustomer'>,
+    private readonly desk: Pick<
+      OccasionOrderDesk,
+      'cancelForCustomer' | 'cancelUnpaid'
+    >,
     @Inject(OCCASION_OPERATIONS)
     private readonly operations: OccasionOperationsSource,
   ) {}
@@ -84,20 +90,19 @@ export class CancelMyOccasionUseCase {
             command.requestId,
             command.userId,
           );
-          if (found === null) throw new AppError(ErrorCode.NOT_FOUND);
-          const order =
-            found.orderId === null
+          const held =
+            found === null
               ? null
-              : await this.orders.lock(found.orderId);
-          const locked = await this.requests.lockForWrite(command.requestId);
-          if (locked?.userId !== command.userId)
-            throw new AppError(ErrorCode.NOT_FOUND);
+              : await lockRequestAndOrder(
+                  { requests: this.requests, orders: this.orders },
+                  found,
+                );
+          if (held === null) throw new AppError(ErrorCode.NOT_FOUND);
+          const { request: locked, order } = held;
           const orderCancellable = isOccasionOrderCancellable(order);
-          if (
-            locked.orderId !== null &&
-            !orderCancellable &&
-            ['accepted', 'deposit_paid', 'scheduled'].includes(locked.status)
-          )
+          const paid =
+            locked.status === 'deposit_paid' || locked.status === 'scheduled';
+          if (paid && !orderCancellable)
             throw new AppError(ErrorCode.CANCEL_NOT_ALLOWED);
           const { request, event } = cancelOccasionRequest(
             locked,
@@ -105,9 +110,11 @@ export class CancelMyOccasionUseCase {
             this.clock.now(),
             { orderCancellable, codBalance: false },
           );
-          if (request.orderId !== null)
+          if (order?.status === 'pending_payment')
+            await this.desk.cancelUnpaid(order.id);
+          else if (paid && order !== null)
             await this.desk.cancelForCustomer({
-              orderId: request.orderId,
+              orderId: order.id,
               userId: command.userId,
               note: command.reason ?? NO_REASON,
               refundTo: command.refundTo ?? 'card',

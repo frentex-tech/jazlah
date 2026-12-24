@@ -16,6 +16,9 @@ function setup() {
     kit.audit,
     kit.notices,
     kit.clock,
+    kit.orders,
+    kit.desk,
+    kit.operations,
   );
   return { kit, useCase };
 }
@@ -70,4 +73,28 @@ it('refuses a cancelled request with OCCASION_ACTION_NOT_ALLOWED, and an unknown
     undefined,
   ]);
   expect(kit.notices.sent).toHaveLength(1);
+});
+
+it('rejects an accepted request whose order waits for its first payment, cancelling that order first', async () => {
+  const { kit, useCase } = setup();
+  const quoted = await kit.open(2);
+  kit.orders.states.set('order-1', {
+    id: 'order-1',
+    number: 'JZ-270104-0001',
+    status: 'pending_payment',
+    payments: [],
+    refunds: [],
+  });
+  await kit.requests.save(
+    { ...quoted, status: 'accepted', orderId: 'order-1' },
+    [],
+  );
+  const view = await useCase.execute('admin-1', quoted.id, REASON);
+  expect(view.request).toMatchObject({
+    status: 'cancelled',
+    cancelledBy: 'admin',
+  });
+  expect(kit.desk.unpaidCancels).toEqual(['order-1']);
+  expect(kit.orders.locks).toEqual(['order-1']);
+  expect(kit.requests.locks).toEqual([quoted.id]);
 });

@@ -40,7 +40,7 @@ describe('RetryOrderPaymentUseCase', () => {
       useCase.execute('user-1', order.id, 'key-1', { paymentMethod: 'card' }),
     ).rejects.toMatchObject({
       code: ErrorCode.OCCASION_ACTION_NOT_ALLOWED,
-      details: { action: 'retry_payment' },
+      details: { status: 'pending_payment', action: 'retry_payment' },
     });
   });
 });

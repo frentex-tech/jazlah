@@ -1,0 +1,68 @@
+import { Money } from '@common/money/money';
+import type {
+  CreateOrderUseCase,
+  NewOrder,
+  SetOrderCashPartUseCase,
+  TransitionOrderUseCase,
+} from '@modules/orders';
+import type { CancelOrderUseCase } from '@modules/refunds';
+import type { SchedulingService } from '@modules/scheduling';
+import type { PlatformVendorIdentity, VendorDirectory } from '@modules/vendors';
+import { occasionTestKit } from '../application/occasion-test-kit.fake';
+import { FixedOccasionCustomers } from '../domain/fakes/fixed-occasion-customers.fake';
+import { OrdersOccasionOrderDesk } from './orders-occasion-order-desk';
+
+/** The desk with its order created at `total` (partial doubles of the other modules). */
+function deskCreatingAt(total: number) {
+  const placed: NewOrder[] = [];
+  const createOrder = {
+    execute: (order: NewOrder) => {
+      placed.push(order);
+      return Promise.resolve({ id: 'order-1', total: Money.of(total) });
+    },
+  } as unknown as CreateOrderUseCase;
+  const desk = new OrdersOccasionOrderDesk(
+    createOrder,
+    {} as SetOrderCashPartUseCase,
+    {} as TransitionOrderUseCase,
+    {} as CancelOrderUseCase,
+    {
+      platformVendorId: () => Promise.resolve('vendor-1'),
+    } as unknown as PlatformVendorIdentity,
+    {
+      storeOf: () =>
+        Promise.resolve({
+          name: { ar: 'جزلة', en: 'Jazla' },
+          contactPhone: null,
+          location: null,
+          city: null,
+          logoUrl: null,
+        }),
+      commissionBasisPointsOf: () => Promise.resolve(0),
+    } as unknown as VendorDirectory,
+    {} as SchedulingService,
+    new FixedOccasionCustomers(),
+  );
+  return { desk, placed };
+}
+
+describe('OrdersOccasionOrderDesk.place', () => {
+  it('places Ex A’s order at its quote of 302,500, carrying the request', async () => {
+    const request = await occasionTestKit().seed();
+    const { desk, placed } = deskCreatingAt(302_500);
+    expect(await desk.place(request, 'mada')).toBe('order-1');
+    expect(placed[0]).toMatchObject({
+      orderType: 'occasion',
+      occasionRequestId: request.id,
+      paymentMethod: 'mada',
+      carcasses: 2,
+    });
+  });
+
+  it('refuses INTERNAL_ERROR when the order would total one halala off the quote', async () => {
+    const request = await occasionTestKit().seed();
+    await expect(
+      deskCreatingAt(302_501).desk.place(request, 'mada'),
+    ).rejects.toMatchObject({ code: 'INTERNAL_ERROR' });
+  });
+});

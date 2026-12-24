@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
 import 'package:jazlah/features/catalog/domain/catalog.dart';
 import 'package:jazlah/features/catalog/presentation/catalog_widgets.dart';
+import 'package:jazlah/features/product/data/product_repository.dart';
 import 'package:jazlah/features/product/presentation/product_screen.dart';
 
 import '../../helpers/fake_api.dart';
@@ -108,6 +109,50 @@ void main() {
       );
       expect(find.text('تكسب 178 نقطة'), findsOneWidget);
       expect(find.textContaining('تكسب'), findsOneWidget);
+    });
+  });
+
+  group('cooking on the detail (KIT #126 §5.4–§5.5)', () {
+    test('a carcass with cook options: cookOptions and cookAvailability as the API sends them', () async {
+      final http = FakeHttp(
+        (r) => productJson(
+          'p1',
+          cookOptions: [
+            {'dishId': 'd1', 'name': ar('كبسة', 'Kabsa'), 'servesPeople': 6, 'extraPriceHalalas': 6000},
+          ],
+          cookAvailability: {'earliestDate': '2026-12-24', 'sameDayCutoff': '18:00'},
+          readyInMinutes: 1500,
+        ),
+      );
+      final p = await ApiProductRepository(apiFor(http)).product('p1');
+      final o = p.cookOptions.single;
+      expect((o.dishId, o.name.ar, o.name.en, o.servesPeople, o.extraHalalas), ('d1', 'كبسة', 'Kabsa', 6, 6000));
+      expect((p.cookAvailability!.earliestDate, p.cookAvailability!.sameDayCutoff), ('2026-12-24', '18:00'));
+      expect(p.dish, isNull);
+      expect(p.readyInMinutes, 1500);
+    });
+
+    test('a cooked dish: dish, servesPeople and readyInMinutes; a null sameDayCutoff stays null', () async {
+      final http = FakeHttp(
+        (r) => productJson(
+          'p2',
+          dish: dishJson('d1', 'مندي لحم'),
+          servesPeople: 4,
+          readyInMinutes: 180,
+          cookAvailability: {'earliestDate': '2026-12-23', 'sameDayCutoff': null},
+        ),
+      );
+      final p = await ApiProductRepository(apiFor(http)).product('p2');
+      expect((p.dish!.id, p.dish!.name.ar), ('d1', 'مندي لحم'));
+      expect((p.servesPeople, p.readyInMinutes), (4, 180));
+      expect(p.cookOptions, isEmpty);
+      expect((p.cookAvailability!.earliestDate, p.cookAvailability!.sameDayCutoff), ('2026-12-23', null));
+    });
+
+    test('a plain product: no cooking at all', () async {
+      final p = await ApiProductRepository(apiFor(FakeHttp((r) => productJson('p3')))).product('p3');
+      expect(p.cookOptions, isEmpty);
+      expect((p.cookAvailability, p.dish, p.servesPeople), (null, null, null));
     });
   });
 }

@@ -113,6 +113,26 @@ describe('PrepareOccasionDraftUseCase', () => {
     });
   });
 
+  it('prices a cook dish of the product: its extra per animal and its name on the line (§4.1)', async () => {
+    const { run, line, catalog } = setUp();
+    const naemi = catalog.products[k.naemiId];
+    if (naemi === undefined) throw new Error('missing');
+    catalog.products[k.naemiId] = {
+      ...naemi,
+      cookOptions: {
+        'dish-1': { name: { ar: 'مندي', en: 'Mandi' }, extraHalalas: 6_000 },
+      },
+    };
+    const { draft } = await run({ lines: [{ ...line, cookDishId: 'dish-1' }] });
+    expect(draft.lines[0]?.cookDishId).toBe('dish-1');
+    expect(draft.lines[0]?.cookExtraPerUnit.halalas).toBe(6_000);
+    expect(draft.lines[0]?.names.cookDish).toEqual({
+      id: 'dish-1',
+      name: { ar: 'مندي', en: 'Mandi' },
+    });
+    expect(catalog.calls.at(-1)?.[0]?.cookDishId).toBe('dish-1');
+  });
+
   it('refuses another customer’s address and one outside every zone', async () => {
     const { run } = setUp();
     await expect(run({ addressId: k.otherHomeId })).rejects.toMatchObject({

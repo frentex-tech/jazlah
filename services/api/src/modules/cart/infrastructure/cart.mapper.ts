@@ -38,7 +38,10 @@ export const CartMapper = {
   toFulfilment(
     row: Pick<
       CartWithItemsRow,
-      'fulfilmentMethod' | 'fulfilmentAddressId' | 'fulfilmentDate'
+      | 'fulfilmentMethod'
+      | 'fulfilmentAddressId'
+      | 'fulfilmentDate'
+      | 'adhaSlotId'
     >,
   ): CartFulfilment | null {
     if (row.fulfilmentMethod === null || row.fulfilmentDate === null) {
@@ -49,6 +52,7 @@ export const CartMapper = {
       addressId: row.fulfilmentAddressId,
       // A DATE column comes back as UTC midnight of that calendar day.
       date: row.fulfilmentDate.toISOString().slice(0, 10),
+      slotId: row.adhaSlotId,
     };
   },
 
@@ -57,12 +61,14 @@ export const CartMapper = {
     fulfilmentMethod: CartFulfilment['method'] | null;
     fulfilmentAddressId: string | null;
     fulfilmentDate: Date | null;
+    adhaSlotId: string | null;
   } {
     return {
       fulfilmentMethod: fulfilment?.method ?? null,
       fulfilmentAddressId: fulfilment?.addressId ?? null,
       fulfilmentDate:
         fulfilment === null ? null : new Date(`${fulfilment.date}T00:00:00Z`),
+      adhaSlotId: fulfilment?.slotId ?? null,
     };
   },
 

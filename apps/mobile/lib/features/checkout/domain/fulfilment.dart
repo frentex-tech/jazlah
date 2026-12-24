@@ -5,6 +5,8 @@ library;
 import 'package:flutter/foundation.dart';
 
 import 'package:jazlah/core/errors/api_error.dart';
+import 'package:jazlah/features/adha/domain/adha.dart';
+import 'package:jazlah/features/catalog/domain/catalog.dart';
 
 abstract final class FulfilmentError {
   static const notSupported = 'FULFILMENT_NOT_SUPPORTED';
@@ -23,6 +25,11 @@ abstract final class DayReason {
   static const full = 'FULL';
   static const outsideHorizon = 'OUTSIDE_HORIZON';
   static const vendorClosed = 'VENDOR_CLOSED';
+
+  /// Adha carts only (adha.md §4.3); [notSeasonDay] only in a DAY_NOT_AVAILABLE refusal.
+  static const cutNotAllowed = 'CUT_NOT_ALLOWED';
+  static const cookingNotAllowed = 'COOKING_NOT_ALLOWED';
+  static const notSeasonDay = 'NOT_SEASON_DAY';
 }
 
 /// Delivery window or pickup slot, Riyadh `HH:mm`.
@@ -37,7 +44,15 @@ class TimeWindow {
 /// One day of `GET /v1/customer/checkout/days`.
 @immutable
 class CheckoutDay {
-  const CheckoutDay({required this.date, required this.available, this.window, this.reason});
+  const CheckoutDay({
+    required this.date,
+    required this.available,
+    this.window,
+    this.reason,
+    this.label,
+    this.hijriDay,
+    this.slots = const [],
+  });
 
   /// Riyadh `yyyy-MM-dd`.
   final String date;
@@ -48,6 +63,12 @@ class CheckoutDay {
 
   /// The day's delivery window or pickup hours; may be missing on a day that cannot be chosen.
   final TimeWindow? window;
+
+  /// A season day of an Adha cart (adha.md §4.3): its name, its Dhu al-Hijjah day and its slots; null and empty for
+  /// ordinary days.
+  final LocalizedText? label;
+  final int? hijriDay;
+  final List<AdhaSlot> slots;
 
   /// The calendar date to show, at UTC midnight so no device zone can move it to another day.
   DateTime get day => calendarDate(date);
@@ -71,8 +92,14 @@ class OrderingPause {
   String message(String language) => language == 'en' ? messageEn : messageAr;
 }
 
-/// The refusal for a day that cannot be chosen (or is not offered at all): DAY_FULL, else DAY_NOT_AVAILABLE with
-/// its reason, as the mocks answer it.
-Exception dayRefusal(CheckoutDay? day) => day?.reason == DayReason.full
-    ? const ApiError(code: FulfilmentError.dayFull)
-    : ApiError(code: FulfilmentError.dayNotAvailable, details: {'reason': day?.reason ?? DayReason.outsideHorizon});
+/// The refusal for a day that cannot be chosen (or is not offered at all): DAY_FULL, an Adha cut or cooking code,
+/// else DAY_NOT_AVAILABLE with its reason, as the mocks answer it. Not offered to an [adha] cart: NOT_SEASON_DAY.
+Exception dayRefusal(CheckoutDay? day, {bool adha = false}) => switch (day?.reason) {
+  DayReason.full => const ApiError(code: FulfilmentError.dayFull),
+  DayReason.cutNotAllowed => ApiError(code: AdhaError.cutNotAllowed, details: {'date': day!.date}),
+  DayReason.cookingNotAllowed => ApiError(code: AdhaError.cookingNotAllowed, details: {'date': day!.date}),
+  final reason => ApiError(
+    code: FulfilmentError.dayNotAvailable,
+    details: {'reason': reason ?? (adha ? DayReason.notSeasonDay : DayReason.outsideHorizon)},
+  ),
+};

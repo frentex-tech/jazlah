@@ -13,6 +13,9 @@ export interface OccasionOrders {
    */
   lock(orderId: string): Promise<OccasionOrderState>;
 
+  /** The status a cancelled order was cancelled from; null while it isn't cancelled. NOT_FOUND for none. */
+  cancelledFrom(orderId: string): Promise<string | null>;
+
   /** The number of each of these orders, by id (the admin queue); an unknown id is left out. */
   numbersOf(orderIds: readonly string[]): Promise<ReadonlyMap<string, string>>;
 }

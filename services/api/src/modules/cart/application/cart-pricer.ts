@@ -34,7 +34,8 @@ import {
  * Prices a cart as every cart answer shows it: today's quote of each line from the
  * catalog, the minimum order from the settings (`priceCart`), and the fulfilment once
  * chosen: delivery adds the delivery fee and shows the delivery window; pickup shows
- * where to collect (the scheduling engine's pickup point). Then the coupon saved on the
+ * where to collect (the scheduling engine's pickup point); an Adha cart shows its slot
+ * and the slot's window (#131). Then the coupon saved on the
  * cart, checked by the coupon engine (`withCoupon`): one that stopped applying is
  * dropped from the cart (one conditional update) and its refusal kept as
  * `couponRefusal`, for placing an order to throw.
@@ -118,13 +119,26 @@ export class CartPricer {
     if (chosen === null || cart.vendorId === null) {
       return null;
     }
+    // An Adha cart's window is its slot's, for pickup too (#131).
+    const slot =
+      chosen.slotId === null
+        ? null
+        : await this.scheduling.adhaSlot(chosen.slotId);
+    const slotWindow =
+      slot === null ? null : { start: slot.start, end: slot.end };
     if (chosen.method === 'delivery') {
-      return { ...chosen, window: settings.deliveryWindow, pickupPoint: null };
+      return {
+        ...chosen,
+        window: chosen.slotId === null ? settings.deliveryWindow : slotWindow,
+        pickupPoint: null,
+        slot,
+      };
     }
     return {
       ...chosen,
-      window: null,
+      window: slotWindow,
       pickupPoint: await this.scheduling.pickupPoint(cart.vendorId),
+      slot,
     };
   }
 }

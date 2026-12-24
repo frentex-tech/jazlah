@@ -62,6 +62,7 @@ export function placeTestOrder(
     fulfilment: 'pickup',
     fulfilmentDate: options.fulfilmentDate ?? '2026-11-28',
     window: null,
+    adhaSlotId: null,
     savedAddressId: null,
     address: null,
     pickupPoint: {

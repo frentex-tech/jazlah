@@ -90,8 +90,8 @@ class _StoreScreenState extends ConsumerState<StoreScreen> {
 
   Widget _content(Store s) {
     final l10n = AppLocalizations.of(context);
-    final all = (categoryId: null, vendorId: s.id, sort: ProductSort.popular);
-    final query = (categoryId: _categoryId, vendorId: s.id, sort: ProductSort.popular);
+    final all = (categoryId: null, vendorId: s.id, sort: ProductSort.popular, orderType: null, dishId: null);
+    final query = (categoryId: _categoryId, vendorId: s.id, sort: ProductSort.popular, orderType: null, dishId: null);
     // The "all" list stays watched while a chip is selected: it names the store's categories.
     final allItems = ref.watch(productPagesProvider(all)).value?.items;
     // shortcut: the chips list the categories of the products loaded so far (no per-store category

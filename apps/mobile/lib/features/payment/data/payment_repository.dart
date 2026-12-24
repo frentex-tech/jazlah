@@ -1,4 +1,5 @@
 import 'package:jazlah/features/cart/data/cart_repository.dart';
+import 'package:jazlah/features/checkout/data/checkout_repository.dart';
 import 'package:jazlah/features/checkout/data/order_repository.dart';
 import 'package:jazlah/features/checkout/domain/order.dart';
 import 'package:jazlah/features/payment/domain/payment_method.dart';
@@ -27,7 +28,7 @@ class MockWallet {
 /// PAY-API-1's method rules in memory, for USE_MOCKS and tests, on the mock cart and the mock order server: a
 /// saved mada card, Apple Pay, the wallet (disabled when it does not cover what is left to pay, with a tender plan
 /// for the cart when it covers part of it) and COD (left out when [codEnabled] is off or the total is above
-/// [codMax], as PAY-API-1 says).
+/// [codMax], as PAY-API-1 says, and always for an Adha cart).
 // USE_MOCKS only (demos and tests); real builds use ApiPaymentRepository.
 class MockPaymentRepository implements PaymentRepository {
   MockPaymentRepository(
@@ -52,7 +53,10 @@ class MockPaymentRepository implements PaymentRepository {
   Future<PaymentMethods> methods({String? orderId}) async {
     await _wait();
     final order = orderId == null ? null : (await orders.status(orderId)).order;
-    final total = order == null ? (await cart.get()).total : order.total - order.walletAmount;
+    final current = order == null ? await cart.get() : null;
+    final total = current?.total ?? order!.total - order.walletAmount;
+    // An Adha cart is paid online, whatever its total (adha.md §4.5).
+    final adha = current != null && MockCheckoutRepository.isAdha(current);
     final balance = wallet.balance;
     return PaymentMethods(
       options: [
@@ -63,7 +67,7 @@ class MockPaymentRepository implements PaymentRepository {
           available: balance >= total,
           reason: balance >= total ? null : PaymentMethodReason.walletInsufficient,
         ),
-        if (codEnabled && total <= codMax) const PaymentMethodOption(method: PaymentMethodCode.cod),
+        if (codEnabled && !adha && total <= codMax) const PaymentMethodOption(method: PaymentMethodCode.cod),
       ],
       // Part of the cart from the wallet; an order's tender is fixed at placement.
       tender: order == null && balance > 0 && balance < total ? TenderPlan(walletAmount: balance) : null,

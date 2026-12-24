@@ -117,6 +117,46 @@ describe('CancelMyOccasionUseCase', () => {
     ).rejects.toMatchObject({ code: 'OCCASION_ACTION_NOT_ALLOWED' });
   });
 
+  it('cancels an accepted or expired request whose order waits for its first payment, cancelling that order', async () => {
+    const { useCase, seed, command, orders, desk } = setUp();
+    for (const [n, status] of [
+      [1, 'accepted'],
+      [2, 'expired'],
+    ] as const) {
+      orders.states.set(`order-${n}`, {
+        id: `order-${n}`,
+        number: `JZ-270104-000${n}`,
+        status: 'pending_payment',
+        payments: [],
+        refunds: [],
+      });
+      const request = await seed({ status, orderId: `order-${n}` });
+      const view = await useCase.execute({
+        ...command(request.id),
+        idempotencyKey: `key-${n}`,
+      });
+      expect(view.request.status).toBe('cancelled');
+    }
+    expect(desk.unpaidCancels).toEqual(['order-1', 'order-2']);
+    expect(desk.cancels).toEqual([]);
+  });
+
+  it('cancels an expired request whose order was cancelled already, touching no order', async () => {
+    const { useCase, seed, command, orders, desk } = setUp();
+    orders.states.set('order-1', {
+      id: 'order-1',
+      number: 'JZ-270104-0001',
+      status: 'cancelled',
+      payments: [],
+      refunds: [],
+    });
+    const request = await seed({ status: 'expired', orderId: 'order-1' });
+    const view = await useCase.execute(command(request.id));
+    expect(view.request.status).toBe('cancelled');
+    expect(desk.unpaidCancels).toEqual([]);
+    expect(desk.cancels).toEqual([]);
+  });
+
   it('answers NOT_FOUND for another customer’s request', async () => {
     const { useCase, seed, command } = setUp();
     const request = await seed();

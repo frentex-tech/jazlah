@@ -14,6 +14,10 @@ import { mapPrismaError } from '@infra/database/map-prisma-error';
 import type { AdminCookOption } from '../domain/admin-cook-option.type';
 import type { CookOptionInput } from '../domain/cook-option-input.type';
 import type { NewProduct } from '../domain/new-product.type';
+import {
+  ADHA_BOOKING,
+  type AdhaBooking,
+} from '../domain/ports/adha-booking.port';
 import { offeredCooking } from '../domain/offered-cooking';
 import { offeredSummaryCooking } from '../domain/offered-summary-cooking';
 import {
@@ -53,6 +57,9 @@ export class PrismaProductRepository implements ProductRepository {
     @Optional()
     @Inject(COOKABLE_DISHES)
     private readonly cookableDishes: CookableDishes | null = null,
+    @Optional()
+    @Inject(ADHA_BOOKING)
+    private readonly adhaBooking: AdhaBooking | null = null,
   ) {}
 
   async create(product: NewProduct): Promise<ProductDetails> {
@@ -344,16 +351,23 @@ export class PrismaProductRepository implements ProductRepository {
     // A query of only diacritics, tatweel or one-letter words leaves no word: it names no
     // product, so the answer is an empty page, never every product (`LIKE '%%'`).
     const kitchensOn = await this.flags.isEnabled('kitchens');
-    // While kitchens are off no cooked product is public (KIT-API-1, contract §1).
+    const adhaOpen = await this.isAdhaOpen();
+    // While kitchens are off no cooked product is public (KIT-API-1, contract §1); while
+    // Adha booking is closed no Adha product is (#131, adha contract §1).
     if (
       words?.length === 0 ||
       (!kitchensOn &&
-        (filter.orderType === 'cooked' || filter.dishId !== undefined))
+        (filter.orderType === 'cooked' || filter.dishId !== undefined)) ||
+      (!adhaOpen && filter.orderType === 'adha')
     ) {
       return { items: [], nextCursor: null };
     }
+    const hidden = [
+      ...(kitchensOn ? [] : (['cooked'] as const)),
+      ...(adhaOpen ? [] : (['adha'] as const)),
+    ];
     const orderType =
-      filter.orderType ?? (kitchensOn ? undefined : { not: 'cooked' as const });
+      filter.orderType ?? (hidden.length === 0 ? undefined : { notIn: hidden });
     return this.publicSummaries(
       {
         ...this.publicWhere(),
@@ -424,7 +438,10 @@ export class PrismaProductRepository implements ProductRepository {
     } catch (error) {
       mapPrismaError(error);
     }
-    if (row === null) {
+    if (
+      row === null ||
+      (row.orderType === 'adha' && !(await this.isAdhaOpen()))
+    ) {
       return null;
     }
     const kitchensOn = await this.flags.isEnabled('kitchens');
@@ -440,6 +457,11 @@ export class PrismaProductRepository implements ProductRepository {
         ? await this.cookableDishes.cookableAmong(activeDishIds)
         : new Set<string>();
     return offeredCooking(toProductDetails(row), kitchensOn, cookable);
+  }
+
+  /** Whether Adha products are public now (AdhaBooking); hidden while it is not bound. */
+  private async isAdhaOpen(): Promise<boolean> {
+    return (await this.adhaBooking?.isOpen()) ?? false;
   }
 
   /**

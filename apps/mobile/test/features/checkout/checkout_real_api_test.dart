@@ -42,6 +42,7 @@ FakeHttp _server({Map<String, Object?>? fulfilment}) => FakeHttp((r) {
           'addressId': b['addressId'],
           'date': b['date'],
           'window': null,
+          'slot': null,
           'pickupPoint': null,
         },
       );
@@ -123,6 +124,7 @@ void main() {
         'addressId': null,
         'date': '2026-11-11',
         'window': null,
+        'slot': null,
         'pickupPoint': {
           'name': ar('ملحمة النخبة · الياسمين'),
           'address': ar('الرياض، حي الياسمين'),

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -5,6 +7,7 @@ import 'package:jazlah/app/router/router.dart';
 import 'package:jazlah/app/theme/theme.dart';
 import 'package:jazlah/core/errors/api_error.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
+import 'package:jazlah/features/adha/domain/adha.dart';
 import 'package:jazlah/features/cart/presentation/cart_screen.dart';
 import 'package:jazlah/features/catalog/presentation/catalog_widgets.dart';
 import 'package:jazlah/features/checkout/data/order_repository.dart';
@@ -13,6 +16,9 @@ import 'package:jazlah/features/orders/presentation/orders_providers.dart';
 import 'package:jazlah/l10n/app_localizations.dart';
 
 enum _Step { reason, refund, done }
+
+/// Refusals that end the flow (the not-allowed state) and re-read the order.
+const Set<String> _refusals = {'CANCEL_NOT_ALLOWED', AdhaError.cancelWindowClosed};
 
 /// «إلغاء الطلب» (CAN-MOB-1 #94): the reason (Figma 135-64828), where the money goes back (135-64871, its
 /// loading 135-65023, error 135-65116 and not-allowed 135-65212 states), then done (135-64992).
@@ -34,7 +40,9 @@ class _CancelOrderScreenState extends ConsumerState<CancelOrderScreen> {
 
   /// One key for this cancellation: a retry after a lost answer cancels once.
   final String _key = newIdempotencyKey();
-  var _notAllowed = false;
+
+  /// The refusal that ends the flow: CANCEL_NOT_ALLOWED, or ADHA_CANCEL_WINDOW_CLOSED past the Adha deadline.
+  String? _refusal;
   int _refunded = 0;
 
   @override
@@ -42,6 +50,11 @@ class _CancelOrderScreenState extends ConsumerState<CancelOrderScreen> {
     _note.dispose();
     super.dispose();
   }
+
+  /// The order changed under the screen (its `canCancel`): read it again.
+  void _reread() => ref
+    ..invalidate(orderDetailProvider(widget.id))
+    ..invalidate(ordersProvider);
 
   void _back() => _step == _Step.refund ? setState(() => _step = _Step.reason) : popOrHome(context);
 
@@ -67,8 +80,10 @@ class _CancelOrderScreenState extends ConsumerState<CancelOrderScreen> {
       });
     } on Object catch (e) {
       if (!mounted) return;
-      if (ApiError.from(e).code == 'CANCEL_NOT_ALLOWED') {
-        setState(() => _notAllowed = true);
+      final code = ApiError.from(e).code;
+      if (_refusals.contains(code)) {
+        _reread();
+        setState(() => _refusal = code);
       } else {
         showJToast(context, message: AppLocalizations.of(context).cancelFailed, kind: JToastKind.error);
       }
@@ -82,8 +97,19 @@ class _CancelOrderScreenState extends ConsumerState<CancelOrderScreen> {
     final l10n = AppLocalizations.of(context);
     final detail = ref.watch(orderDetailProvider(widget.id)).value;
     final quote = _step == _Step.reason ? null : ref.watch(cancelQuoteProvider(widget.id));
-    final notAllowed =
-        _notAllowed || (quote?.hasError ?? false) && ApiError.from(quote!.error!).code == 'CANCEL_NOT_ALLOWED';
+    if (_step != _Step.reason) {
+      ref.listen(cancelQuoteProvider(widget.id), (_, next) {
+        if (next.error case final e? when _refusals.contains(ApiError.from(e).code)) {
+          unawaited(Future.microtask(_reread));
+        }
+      });
+    }
+    final quoteRefusal = switch (quote) {
+      AsyncValue(:final error?) when _refusals.contains(ApiError.from(error).code) => ApiError.from(error).code,
+      _ => null,
+    };
+    final refusal = _refusal ?? quoteRefusal;
+    final notAllowed = refusal != null;
 
     final Widget body;
     Widget? footer;
@@ -92,7 +118,7 @@ class _CancelOrderScreenState extends ConsumerState<CancelOrderScreen> {
         child: JEmptyState(
           kind: JEmptyStateKind.denied,
           title: l10n.cancelNotAllowedTitle,
-          body: l10n.cancelNotAllowedBody,
+          body: refusal == AdhaError.cancelWindowClosed ? l10n.adhaErrCancelWindowClosed : l10n.cancelNotAllowedBody,
           actionLabel: l10n.cancelBackToOrder,
           onAction: () => popOrHome(context),
         ),

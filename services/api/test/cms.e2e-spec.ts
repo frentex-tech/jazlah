@@ -122,6 +122,75 @@ describe('Content (e2e)', () => {
     return id;
   }
 
+  it('keeps optional phone images beside the wide ones', async () => {
+    const send = (body: object) =>
+      http()
+        .post('/v1/admin/cms/banners')
+        .set('Authorization', as(admin))
+        .send({ imageArId: imageId, imageEnId: imageId, ...body });
+    const phoneOf = async (id: string) => {
+      const live = await http().get('/v1/public/cms/banners').expect(200);
+      return (live.body as { items: Item[] }).items.find(
+        (item) => item.id === id,
+      );
+    };
+
+    const plain = (await send({}).expect(201)).body as Item;
+    bannerIds.push(plain.id);
+    expect(plain).toMatchObject({
+      phoneImageArId: null,
+      phoneImageEnId: null,
+      phoneImageArUrl: null,
+      phoneImageEnUrl: null,
+    });
+    expect(await phoneOf(plain.id)).toMatchObject({
+      phoneImageArUrl: null,
+      phoneImageEnUrl: null,
+    });
+
+    // One language alone is allowed; the other falls back to its wide image.
+    await http()
+      .patch(`/v1/admin/cms/banners/${plain.id}`)
+      .set('Authorization', as(admin))
+      .send({ phoneImageArId: imageId })
+      .expect(200);
+    expect(await phoneOf(plain.id)).toMatchObject({
+      imageArUrl: expect.any(String) as string,
+      phoneImageArUrl: expect.any(String) as string,
+      phoneImageEnUrl: null,
+    });
+
+    // A change that does not name it keeps it; null takes it off.
+    const kept = await http()
+      .patch(`/v1/admin/cms/banners/${plain.id}`)
+      .set('Authorization', as(admin))
+      .send({ sortOrder: 4 })
+      .expect(200);
+    expect(kept.body).toMatchObject({ phoneImageArId: imageId });
+    const cleared = await http()
+      .patch(`/v1/admin/cms/banners/${plain.id}`)
+      .set('Authorization', as(admin))
+      .send({ phoneImageArId: null })
+      .expect(200);
+    expect(cleared.body).toMatchObject({
+      phoneImageArId: null,
+      phoneImageArUrl: null,
+    });
+
+    const unknown = '0b9e6a1d-0000-4000-8000-0000000000ff';
+    const wrong = await send({ phoneImageEnId: unknown }).expect(404);
+    expect(wrong.body).toMatchObject({
+      code: 'MEDIA_NOT_FOUND',
+      details: { mediaId: unknown },
+    });
+    await send({ phoneImageEnId: 'not-an-id' }).expect(400);
+
+    await http()
+      .delete(`/v1/admin/cms/banners/${plain.id}`)
+      .set('Authorization', as(admin))
+      .expect(204);
+  });
+
   it('shows a scheduled banner from its start to its end, and audits it', async () => {
     clock.set(LATE_EVENING);
     const created = await http()

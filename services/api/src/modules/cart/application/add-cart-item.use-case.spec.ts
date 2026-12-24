@@ -346,6 +346,7 @@ describe('AddCartItemUseCase', () => {
         method: 'pickup',
         addressId: null,
         date: '2026-12-24',
+        slotId: null,
       });
       if (saved) {
         await carts.save(saved);

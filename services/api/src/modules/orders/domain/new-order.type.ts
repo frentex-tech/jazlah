@@ -25,8 +25,10 @@ export type NewOrder = Readonly<{
   fulfilment: FulfilmentMethod;
   /** The Riyadh day. */
   fulfilmentDate: string;
-  /** The delivery window; null for pickup. */
+  /** The delivery window (an Adha order's slot window, for pickup too); null for pickup. */
   window: TimeWindow | null;
+  /** The Eid al-Adha slot reserved for the order (#131); null for every other order. */
+  adhaSlotId: string | null;
   /** The saved delivery address id; null for pickup. */
   savedAddressId: string | null;
   address: OrderAddressSnapshot | null;

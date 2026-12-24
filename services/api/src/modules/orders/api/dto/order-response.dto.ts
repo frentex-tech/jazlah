@@ -6,6 +6,7 @@ import { FULFILMENT_METHODS } from '../../domain/fulfilment-methods.constants';
 import { ORDER_STATUSES } from '../../domain/order-statuses.constants';
 import { ORDER_TYPES } from '../../domain/order-types.constants';
 import { OrderAddressResponseDto } from './order-address-response.dto';
+import { OrderAdhaResponseDto } from './order-adha-response.dto';
 import { OrderCustomerResponseDto } from './order-customer-response.dto';
 import { OrderHistoryEntryResponseDto } from './order-history-entry-response.dto';
 import { OrderItemResponseDto } from './order-item-response.dto';
@@ -136,9 +137,17 @@ export class OrderResponseDto {
     type: TimeWindowDto,
     nullable: true,
     description:
-      'The delivery window, Riyadh time; null for pickup (see pickupPoint.hours).',
+      'The delivery window, Riyadh time; null for pickup (see pickupPoint.hours), except an Eid al-Adha order, which answers its slot window.',
   })
   window!: TimeWindowDto | null;
+
+  @ApiProperty({
+    type: OrderAdhaResponseDto,
+    nullable: true,
+    description:
+      'An Eid al-Adha order’s slot and the customer’s cancel deadline (ADH-API-1 #131); null for every other order.',
+  })
+  adha!: OrderAdhaResponseDto | null;
 
   @ApiProperty({
     type: 'integer',
@@ -309,7 +318,7 @@ export class OrderResponseDto {
   @ApiProperty({
     example: false,
     description:
-      'Whether the caller’s cancel-with-refund route takes the order now, while `features.cancellation` is on. Customer app: show «إلغاء الطلب» (before the store starts preparing). Admin order detail: enable «إلغاء واسترداد» (POST /v1/admin/orders/{id}/cancel: any stage before delivery; not `allowedTransitions`). False in the store’s responses; the actions answer it as the detail does.',
+      'Whether the caller’s cancel-with-refund route takes the order now, while `features.cancellation` is on. Customer app: show «إلغاء الطلب» (before the store starts preparing; an Eid al-Adha order also only until `adha.cancelUntil`). Admin order detail: enable «إلغاء واسترداد» (POST /v1/admin/orders/{id}/cancel: any stage before delivery; not `allowedTransitions`). False in the store’s responses; the actions answer it as the detail does.',
   })
   canCancel!: boolean;
 

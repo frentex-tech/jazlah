@@ -7,8 +7,6 @@ import {
   SetOrderCashPartUseCase,
   TransitionOrderUseCase,
   type NewOrder,
-  type NewOrderLine,
-  type OrderAddressSnapshot,
 } from '@modules/orders';
 import { CancelOrderUseCase } from '@modules/refunds';
 import { SchedulingService } from '@modules/scheduling';
@@ -16,18 +14,20 @@ import { PlatformVendorIdentity, VendorDirectory } from '@modules/vendors';
 import { countOccasionCarcasses } from '../domain/count-occasion-carcasses';
 import type { OccasionOrderCancel } from '../domain/occasion-order-cancel.type';
 import type { OccasionRequest } from '../domain/occasion-request.type';
-import type { OccasionRequestLine } from '../domain/occasion-request-line.type';
 import {
   OCCASION_CUSTOMERS,
   type OccasionCustomers,
 } from '../domain/ports/occasion-customers.port';
 import type { OccasionOrderDesk } from '../domain/ports/occasion-order-desk.port';
+import { toOccasionOrderAddress } from './to-occasion-order-address';
+import { toOccasionOrderLine } from './to-occasion-order-line';
 
 /**
  * `OccasionOrderDesk` on the orders module's exports (`CreateOrderUseCase`,
  * `SetOrderCashPartUseCase`, `TransitionOrderUseCase`) and the refunds module's
  * `CancelOrderUseCase`; the snapshots from the vendors, scheduling and users modules as
- * checkout takes them.
+ * checkout takes them. The order placed must total the quote (INTERNAL_ERROR otherwise,
+ * rolling the payment back): the request and its order never disagree on the price.
  *
  * ASSUMPTION: the request's address snapshot holds one line of text, so it goes to the
  * order's `street` and the other address parts are null; a customer with no profile name
@@ -82,12 +82,12 @@ export class OrdersOccasionOrderDesk implements OccasionOrderDesk {
       },
       commissionBasisPoints: commission,
       orderType: 'occasion',
-      lines: request.lines.map(toOrderLine),
+      lines: request.lines.map(toOccasionOrderLine),
       fulfilment: request.fulfilment,
       fulfilmentDate: request.eventDate,
       window: request.window,
       savedAddressId: request.savedAddressId,
-      address: toAddress(request),
+      address: toOccasionOrderAddress(request),
       pickupPoint: pickup,
       deliveryFee: request.delivery,
       serviceFee: request.services,
@@ -97,9 +97,19 @@ export class OrdersOccasionOrderDesk implements OccasionOrderDesk {
       paymentMethod: method,
       notes: request.notes,
       carcasses: countOccasionCarcasses(request.lines),
+      adhaSlotId: null,
       occasionRequestId: request.id,
       paymentWindow: 'none',
     } satisfies NewOrder);
+    if (
+      request.quoted === null ||
+      order.total.halalas !== request.quoted.halalas
+    )
+      throw new AppError(ErrorCode.INTERNAL_ERROR, {
+        cause: new Error(
+          `Occasion order ${order.id} totals ${order.total.halalas}, not the quote`,
+        ),
+      });
     return order.id;
   }
 
@@ -124,45 +134,4 @@ export class OrdersOccasionOrderDesk implements OccasionOrderDesk {
       id: null,
     });
   }
-}
-
-/**
- * One order item per request line (contract §6.6), the way #126 makes a cooked cart line:
- * the unit price is the quoted price plus the cook extra per animal, and the dish is
- * `cookDishId` with its name in the snapshot (`cook`).
- */
-function toOrderLine(line: OccasionRequestLine): NewOrderLine {
-  const { names } = line;
-  return {
-    productId: line.productId,
-    sizeId: line.sizeId,
-    quantity: line.quantity,
-    unitPrice: line.unit.add(line.cookExtraPerUnit),
-    packaging: line.packaging,
-    notes: null,
-    cookDishId: line.cookDishId,
-    imageUrl: names.imageUrl,
-    names: {
-      name: names.name,
-      size: names.size,
-      cutting: names.cutting,
-      exclusions: names.exclusions,
-      cook: names.cookDish,
-    },
-  };
-}
-
-function toAddress(request: OccasionRequest): OrderAddressSnapshot | null {
-  const { address } = request;
-  if (address === null) return null;
-  return {
-    label: address.label,
-    location: { latitude: address.latitude, longitude: address.longitude },
-    city: address.city,
-    district: address.district,
-    street: address.text,
-    building: null,
-    shortNationalAddress: null,
-    driverInstructions: request.locationNote,
-  };
 }

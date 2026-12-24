@@ -20,6 +20,7 @@ const Map<String, Object?> _fulfilment = {
   'addressId': 'a1',
   'date': '2026-11-11',
   'window': null,
+  'slot': null,
   'pickupPoint': null,
 };
 

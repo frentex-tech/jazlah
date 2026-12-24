@@ -30,6 +30,7 @@ import type { PaymentsConfig } from '@config/payments-config.type';
 import { resolveLanguage } from '@common/i18n/resolve-language';
 import { API_TAGS } from '@infra/api-docs/api-tags.constants';
 import {
+  orderWindowOf,
   ReadOrderCancellationUseCase,
   RetryOrderPaymentUseCase,
   toOrderResponse,
@@ -71,7 +72,7 @@ export class CustomerCheckoutController {
     operationId: 'customerListCheckoutDays',
     summary: 'Days I can choose',
     description:
-      'Customer app, checkout day picker. Every day of the booking horizon from today (Riyadh), for the cart’s store and kinds of order: the cut-offs and lead days, closed days, the store’s capacity and, for pickup, its hours decide each day. Refetch after changing the method or the address. Unpaid orders past `expiresAt` no longer count against a day. CART_EMPTY for an empty cart; FULFILMENT_NOT_SUPPORTED when the cart’s products do not allow the method. ORDERING_PAUSED while orders are paused (`details.messageAr`, `details.messageEn`: the admin’s message).',
+      'Customer app, checkout day picker. Every day of the booking horizon from today (Riyadh), for the cart’s store and kinds of order: the cut-offs and lead days, closed days, the store’s capacity and, for pickup, its hours decide each day. Refetch after changing the method or the address. Unpaid orders past `expiresAt` no longer count against a day. An Eid al-Adha cart (#131) gets the season days only (no horizon, closed days or day capacity; `cutoffs.adha` and `lastBookingDate` apply), those whose methods include `method`, each with `label`, `hijriDay` and its `slots` for the store (full ones too); `reason` can then be `CUT_NOT_ALLOWED` or `COOKING_NOT_ALLOWED`; no season (or `features.adha` off): no day. CART_EMPTY for an empty cart; FULFILMENT_NOT_SUPPORTED when the cart’s products do not allow the method. ORDERING_PAUSED while orders are paused (`details.messageAr`, `details.messageEn`: the admin’s message).',
   })
   @ApiOkResponse({
     type: CheckoutDayListResponseDto,
@@ -100,7 +101,7 @@ export class CustomerCheckoutController {
     operationId: 'customerListPaymentMethods',
     summary: 'How I can pay',
     description:
-      'Lists available methods for the cart, or for an unpaid order when orderId is supplied. Mada and card require a configured provider. While the wallet is on: its balance, and for the cart `wallet` (unavailable with INSUFFICIENT_BALANCE below the total); off: a balance of 0 and no `wallet`. NOT_FOUND for an unknown order and ORDER_NOT_PAYABLE for a closed order.',
+      'Lists available methods for the cart, or for an unpaid order when orderId is supplied. Mada and card require a configured provider. Never `cod` for an Eid al-Adha cart (#131). While the wallet is on: its balance, and for the cart `wallet` (unavailable with INSUFFICIENT_BALANCE below the total); off: a balance of 0 and no `wallet`. NOT_FOUND for an unknown order and ORDER_NOT_PAYABLE for a closed order.',
   })
   @ApiOkResponse({
     type: PaymentMethodListResponseDto,
@@ -176,11 +177,16 @@ export class CustomerCheckoutController {
       );
     // `canComplain` stays false: an order is not received when its payment is first retried
     // (a replay of the same key later answers the first result; GET has the live value).
+    const { canCancel, adha } = await this.cancellation.execute(
+      order,
+      'customer',
+    );
     return {
       order: {
         ...toOrderResponse(order, 'customer', payment),
-        canCancel: (await this.cancellation.execute(order, 'customer'))
-          .canCancel,
+        canCancel,
+        adha,
+        window: orderWindowOf(order, adha),
       },
       payment: await this.paymentResponse.execute(
         order,
@@ -199,7 +205,7 @@ export class CustomerCheckoutController {
     operationId: 'customerPlaceOrder',
     summary: 'Place my order',
     description:
-      'Checks the cart and reserves the day. Cash on delivery follows the configured confirmation rule. Mada and card create a pending order and return a hosted payment action when available. Unpaid orders expire after 15 minutes, and a wallet part comes back when the online part fails or the order expires. `wallet` pays the whole total and confirms the order at once; `walletAmountHalalas` pays part beside another method. While the wallet is off, a wallet part is FEATURE_DISABLED (`details.feature` `wallet`) and `wallet` is PAYMENT_METHOD_NOT_AVAILABLE. Coupon discounts are included in the order total.',
+      'Checks the cart and reserves the day. Cash on delivery follows the configured confirmation rule. Mada and card create a pending order and return a hosted payment action when available. Unpaid orders expire after 15 minutes, and a wallet part comes back when the online part fails or the order expires. `wallet` pays the whole total and confirms the order at once; `walletAmountHalalas` pays part beside another method. While the wallet is off, a wallet part is FEATURE_DISABLED (`details.feature` `wallet`) and `wallet` is PAYMENT_METHOD_NOT_AVAILABLE. Coupon discounts are included in the order total. An Eid al-Adha cart (#131) reserves its carcasses (the Adha quantities) in the cart’s slot instead of the day, after the same checks as PATCH /v1/customer/cart/fulfilment (ADHA_SLOT_REQUIRED, ADHA_CUT_NOT_ALLOWED, ADHA_COOKING_NOT_ALLOWED, DAY_NOT_AVAILABLE, DAY_FULL with `details.slotId` and `details.remaining`, also when another order took the last carcass); `cod` is never allowed for it (PAYMENT_METHOD_NOT_AVAILABLE).',
   })
   @ApiHeader({
     name: 'Idempotency-Key',
@@ -232,6 +238,9 @@ export class CustomerCheckoutController {
     ErrorCode.ADDRESS_NOT_COVERED,
     ErrorCode.DAY_FULL,
     ErrorCode.DAY_NOT_AVAILABLE,
+    ErrorCode.ADHA_SLOT_REQUIRED,
+    ErrorCode.ADHA_CUT_NOT_ALLOWED,
+    ErrorCode.ADHA_COOKING_NOT_ALLOWED,
     ErrorCode.PAYMENT_METHOD_NOT_AVAILABLE,
     ErrorCode.WALLET_INSUFFICIENT,
     ErrorCode.POINTS_REDEMPTION_OUT_OF_RANGE,
@@ -266,9 +275,17 @@ export class CustomerCheckoutController {
       webLocale,
     );
     // The same `canCancel` as the order's detail (QA R-M-2); `canComplain` stays false: a just-placed order is not received.
-    const { canCancel } = await this.cancellation.execute(order, 'customer');
+    const { canCancel, adha } = await this.cancellation.execute(
+      order,
+      'customer',
+    );
     return {
-      order: { ...toOrderResponse(order, 'customer', payment), canCancel },
+      order: {
+        ...toOrderResponse(order, 'customer', payment),
+        canCancel,
+        adha,
+        window: orderWindowOf(order, adha),
+      },
       payment,
     };
   }

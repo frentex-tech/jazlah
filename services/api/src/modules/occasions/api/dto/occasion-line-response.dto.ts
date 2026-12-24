@@ -71,8 +71,7 @@ export class OccasionLineResponseDto {
   @ApiProperty({
     type: OccasionCookDishResponseDto,
     nullable: true,
-    description:
-      'The cook dish (#126) with its extra per animal; null without one (always null until #126).',
+    description: 'The cook dish with its extra per animal; null without one.',
   })
   cookDish!: OccasionCookDishResponseDto | null;
 

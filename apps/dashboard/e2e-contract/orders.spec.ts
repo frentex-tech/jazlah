@@ -239,7 +239,7 @@ test('an admin reschedules a ready delivery: the days from reschedule-days, a fu
   api.on('get', '/v1/admin/orders', 200, page1(summary()));
   api.on('get', '/v1/admin/orders/{id}', 200, () => current);
   // The API leaves the current day out and gives each unavailable day its reason.
-  const day = (n: number, full = false) => ({ date: riyadh(n), isAvailable: !full, reason: full ? ('FULL' as const) : null, window: full ? null : { start: '16:00', end: '22:00' } });
+  const day = (n: number, full = false) => ({ date: riyadh(n), isAvailable: !full, reason: full ? ('FULL' as const) : null, window: full ? null : { start: '16:00', end: '22:00' }, label: null, hijriDay: null, slots: null });
   api.on('get', '/v1/admin/orders/{id}/reschedule-days', 200, { items: [day(2, true), day(3)] });
   api.on('post', '/v1/admin/orders/{id}/reschedule', 200, ({ body }) => {
     const date = (body as { date: string }).date;

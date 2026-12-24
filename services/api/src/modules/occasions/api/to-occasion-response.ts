@@ -1,3 +1,4 @@
+import { PAYMENT_ATTEMPT_WINDOW_MS } from '@modules/orders';
 import { Money } from '@common/money/money';
 import { VAT_IN_GROSS } from '@common/money/vat.constants';
 import type { OccasionLinePrice } from '../domain/occasion-line-price.type';
@@ -46,7 +47,12 @@ export function toOccasionResponse(view: OccasionView): OccasionResponseDto {
     allowedActions.includes('pay_deposit') ||
     allowedActions.includes('pay_full') ||
     allowedActions.includes('pay_balance');
-  const parts = occasionPaymentParts(request, order, now);
+  const parts = occasionPaymentParts(
+    request,
+    order,
+    now,
+    PAYMENT_ATTEMPT_WINDOW_MS,
+  );
   const payments = parts.map((part) => ({
     part: part.part,
     status: part.status,
