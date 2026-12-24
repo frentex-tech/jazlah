@@ -121,7 +121,9 @@
       "finance": "Finance",
       "complaints": "{count, plural, =0 {No open complaints} one {# open complaint} other {# open complaints}}",
       "late": "{count, plural, =0 {No late shipments} one {# late shipment} other {# late shipments}}",
-      "payouts": "{count, plural, =0 {No vendor payouts awaiting approval} one {# vendor payout awaiting approval} other {# vendor payouts awaiting approval}}"
+      "payouts": "{count, plural, =0 {No vendor payouts awaiting approval} one {# vendor payout awaiting approval} other {# vendor payouts awaiting approval}}",
+      "kitchens": "Kitchens",
+      "cookingWithoutKitchen": "{count, plural, =0 {No cooking jobs without a kitchen} one {# cooking job without a kitchen} other {# cooking jobs without a kitchen}}"
     },
     "csv": {
       "today": "Today",
@@ -1505,7 +1507,9 @@
       "cutoff": "Order cutoff: {type}",
       "lead": "Days ahead: {type}",
       "leadHint": "0 = same-day orders allowed",
-      "timezone": "All times are Riyadh time (Asia/Riyadh, UTC+3) and computed on the server."
+      "timezone": "All times are Riyadh time (Asia/Riyadh, UTC+3) and computed on the server.",
+      "cookingLead": "Assign cooking jobs (minutes)",
+      "cookingLeadHint": "Assign cooking jobs this many minutes before the delivery time (420 = 7 hours)"
     },
     "types": {
       "ready_meat": "Ready meat",
@@ -1617,7 +1621,8 @@
       "notPast": "A past day cannot be chosen",
       "closedDay": "Choose a valid date",
       "invalid": "Invalid value",
-      "mobile": "Enter a valid Saudi mobile number"
+      "mobile": "Enter a valid Saudi mobile number",
+      "cookingLead": "Enter 60 to 2880 minutes"
     },
     "support": {
       "title": "Support numbers",
@@ -1966,7 +1971,8 @@
       "conflict": "The order changed, the page was refreshed",
       "dayGone": "That day is no longer available, choose another",
       "failed": "The action failed, try again",
-      "refunded": "Refunded {amount} of order {number}"
+      "refunded": "Refunded {amount} of order {number}",
+      "readyByKitchen": "The kitchen marks this order ready when the cooking is done."
     },
     "notFound": {
       "title": "Order not found",
@@ -4179,6 +4185,62 @@
       "created": "{name} added.",
       "saved": "{name} saved.",
       "failed": "Couldn't save. Try again."
+    },
+    "orderCard": {
+      "title": "Cooking",
+      "dishes": "Dishes",
+      "meatCourier": "Meat driver",
+      "open": "Open in cooking jobs"
+    },
+    "product": {
+      "sar": "SAR",
+      "type": {
+        "title": "Order type",
+        "body": "Ready meat ordered as it is, or a cooked dish one of the kitchens prepares.",
+        "label": "Type",
+        "ready_meat": "Ready meat",
+        "cooked": "Cooked dish",
+        "readyHint": "The meat is ordered as it is; cook options can be added after saving.",
+        "cookedHint": "A cooked dish is delivery only, never picked up from the store.",
+        "adha": "Adha sacrifice: its type and options are managed in Adha."
+      },
+      "dish": {
+        "label": "Dish",
+        "hint": "The dish a kitchen cooks for this product.",
+        "choose": "Choose the dish",
+        "loadFailed": "Couldn’t load the dishes. Reload the page."
+      },
+      "errors": {
+        "platformOnly": "Cooked dishes are for Jazlah products only.",
+        "notFound": "This dish no longer exists. Choose another.",
+        "dishRequired": "Choose the dish.",
+        "invalid": "This order type is not valid."
+      },
+      "cook": {
+        "title": "Cook options",
+        "body": "The dishes customers pick in “Cook it for me”, and the extra cooking price of each.",
+        "bodyAdha": "The sacrifice’s cook options, edited in Adha.",
+        "soon": "Cook options are coming soon.",
+        "loadFailed": "Couldn’t load the cook options.",
+        "retry": "Try again",
+        "extra": "Extra {amount}",
+        "inactive": "Inactive",
+        "none": "No cook options.",
+        "dish": "Option {n} dish",
+        "price": "Option {n} cooking price",
+        "remove": "Remove option {n}",
+        "free": "Free",
+        "add": "Add a dish",
+        "save": "Save cook options",
+        "saved": "Cook options saved.",
+        "saveFailed": "Couldn’t save the cook options. Try again.",
+        "errors": {
+          "required": "Choose the dish",
+          "duplicate": "Dish listed twice",
+          "invalid": "Not a valid price",
+          "notFound": "A dish no longer exists. Check the list."
+        }
+      }
     }
   },
   "kitchen": {
