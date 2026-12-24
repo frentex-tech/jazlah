@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { DbContext } from '@infra/database/db-context';
 import { Prisma } from '@infra/database/generated/prisma/client';
 import { mapPrismaError } from '@infra/database/map-prisma-error';
+import { escapeLikePattern } from '@common/text/escape-like-pattern';
 import type { OrderReference } from '../domain/order-reference.type';
 import type { CustomerOrderTotals } from '../domain/customer-order-totals.type';
 import type { HandedOverDayVat } from '../domain/handed-over-day-vat.type';
@@ -286,6 +287,21 @@ export class PrismaOrderStatsRepository implements OrderStatsRepository {
       number: row.number,
       totalHalalas: Number(row.totalHalalas),
     }));
+  }
+
+  async occasionOrdersNumbered(text: string, limit: number): Promise<string[]> {
+    const rows = await this.query(() =>
+      this.db.client.order.findMany({
+        where: {
+          occasionRequestId: { not: null },
+          number: { endsWith: escapeLikePattern(text), mode: 'insensitive' },
+        },
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        take: limit,
+        select: { id: true },
+      }),
+    );
+    return rows.map((row) => row.id);
   }
 
   private async query<T>(run: () => Promise<T>): Promise<T> {

@@ -19,7 +19,7 @@ import { Link, useRouter } from '@/i18n/navigation';
 import { downloadCsv } from '@/lib/csv';
 import { panelFetch } from '@/lib/panel-fetch';
 import { failedOf } from './client';
-import type { CookingSummary } from './contract.tmp';
+import type { CookingSummary } from '@/features/cooking/types';
 import { DishesTab } from './dishes-tab';
 import { kitchenState, todayOf, type Kitchen, type KitchenPage } from './schema';
 

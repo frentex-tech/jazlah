@@ -34,7 +34,7 @@ import { useOrderEvents } from './use-order-events';
 import type { DayOption, Order, OrderAction, OrderStatus } from './types';
 import { usePlatformVendorId } from '@/features/staff/me-context';
 import { OrderCookingCard } from '@/features/cooking/order-cooking-card';
-import type { AdminCookingJob } from '@/features/kitchens/contract.tmp';
+import { adminJobOf } from '@/features/cooking/types';
 
 const PinMap = dynamic(() => import('@/features/vendor-onboarding/pin-map').then((m) => m.PinMap), { ssr: false });
 
@@ -103,8 +103,7 @@ export function OrderDetail({ panel, id }: { panel: OrdersPanel; id: string }) {
   const o = typeof order === 'object' ? order : null;
   const admin = panel === 'admin';
   const { cancellation, kitchens } = useFeatures();
-  // KIT-DSH-1: generated client after #126/#127 (§5.6 `cookingJob`, null when none or the flag is off).
-  const job = (o as (Order & { cookingJob?: AdminCookingJob | null }) | null)?.cookingJob ?? null;
+  const job = adminJobOf(o);
   // Reschedule is not in the contract yet: on the API it shows disabled, as drawn. Cancel & refund is CAN-API-1.
   const cancellable = !!o && admin && o.canCancel;
   // A returned order, or a cancelled one with money still held (a partial cancel refund, QA G-2).

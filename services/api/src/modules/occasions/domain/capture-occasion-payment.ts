@@ -5,8 +5,8 @@ import { splitOccasionDeposit } from './split-occasion-deposit';
 
 /**
  * A payment of the request's order was captured (contract §6.1): the deposit →
- * `deposit_paid` (`scheduled` when there is no balance), the balance opening now and due
- * at `balanceDueAt` or now, whichever is later; the full amount or the balance →
+ * `deposit_paid` (`scheduled`, with no `balanceDueAt`, when there is no balance), the
+ * balance opening now and due at `balanceDueAt` or now, whichever is later; the full amount or the balance →
  * `scheduled`, the balance `online`. Null when the request already moved or ended (a
  * repeat, or a late capture the order refunds): nothing to change.
  */
@@ -35,8 +35,11 @@ export function captureOccasionPayment(
         ...request,
         status: noBalance ? 'scheduled' : rule.to,
         depositPaidAt: now,
-        balanceDueAt:
-          balanceDueAt.getTime() < now.getTime() ? now : balanceDueAt,
+        balanceDueAt: noBalance
+          ? null
+          : balanceDueAt.getTime() < now.getTime()
+            ? now
+            : balanceDueAt,
         updatedAt: now,
       },
       event: { ...event, kind: 'deposit_paid' },

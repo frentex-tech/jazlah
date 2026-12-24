@@ -491,6 +491,8 @@ function toAdminWhere(
   if (search !== undefined) {
     const any: Prisma.OccasionRequestWhereInput[] = [];
     if (search.number !== null) any.push({ number: search.number });
+    if (search.orderIds.length > 0)
+      any.push({ orderId: { in: [...search.orderIds] } });
     if (search.userIds.length > 0)
       any.push({ userId: { in: [...search.userIds] } });
     all.push(any.length === 0 ? { id: { in: [] } } : { OR: any });

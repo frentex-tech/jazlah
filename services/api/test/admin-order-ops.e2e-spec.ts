@@ -227,7 +227,8 @@ describe('Admin order operations (e2e)', () => {
       );
       // COD orders awaiting confirmation: no cash collected yet (QA R-M-1).
       const money = '250.00,0.00,0.00,0.00,250.00,0.00,0.00,0.00,0.00';
-      const rest = `'${customer.phone},لحوم جاهزة,استلام من المتجر,2025-05-20,عند الاستلام,0,${money}`;
+      // The phone is local, with no formula escape (QA P-9).
+      const rest = `0${customer.phone.slice('+966'.length)},لحوم جاهزة,استلام من المتجر,2025-05-20,عند الاستلام,0,${money}`;
       expect(lines.slice(1)).toEqual([
         `${number('1')},2025-05-19 08:00,بانتظار التأكيد,متجر,"'=HYPERLINK(""x"")",${rest}`,
         `${number('2')},2025-05-19 09:00,بانتظار التأكيد,متجر,"عبدالله, الحربي",${rest}`,
@@ -287,7 +288,7 @@ describe('Admin order operations (e2e)', () => {
           'Subtotal (SAR),Delivery fee (SAR),Coupon discount (SAR),Points discount (SAR),Total (SAR),VAT (SAR),Paid from wallet (SAR),Paid by card or cash (SAR),Refunded (SAR)',
       );
       expect(row).toBe(
-        `${number('5')},2025-05-21 10:00,Delivered,Store,"عبدالله, الحربي",'${customer.phone},Ready meat,Store pickup,2025-05-22,mada card,0,` +
+        `${number('5')},2025-05-21 10:00,Delivered,Store,"عبدالله, الحربي",0${customer.phone.slice('+966'.length)},Ready meat,Store pickup,2025-05-22,mada card,0,` +
           '970.00,25.00,50.00,15.00,930.00,121.30,250.00,680.00,120.00',
       );
     });

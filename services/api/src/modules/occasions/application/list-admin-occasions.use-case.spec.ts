@@ -46,6 +46,30 @@ it('finds by request number (Arabic digits too), customer name or mobile, and fi
   expect(await ids({ balanceOverdue: true })).toEqual([]);
 });
 
+it('finds by order number, whole in any case or its end, Arabic digits too (QA P-2 P-3)', async () => {
+  const { kit, useCase, quoted, waiting } = await setup();
+  kit.requests.requests = kit.requests.requests.map((r) =>
+    r.id === quoted.id
+      ? { ...r, status: 'deposit_paid', orderId: 'order-1' }
+      : r,
+  );
+  kit.orders.states.set('order-1', {
+    id: 'order-1',
+    number: 'JZ-270104-0019',
+    status: 'confirmed',
+    payments: [],
+    refunds: [],
+  });
+  const ids = async (q: string) =>
+    (await useCase.execute({ q }, FIRST)).page.items.map((r) => r.id);
+  expect(await ids('JZ-270104-0019')).toEqual([quoted.id]);
+  expect(await ids('jz-270104-0019')).toEqual([quoted.id]);
+  expect(await ids('0019')).toEqual([quoted.id]);
+  expect(await ids('٠٠١٩')).toEqual([quoted.id]);
+  expect(await ids('JZ-270104-0020')).toEqual([]);
+  expect(waiting.orderId).toBeNull();
+});
+
 it('expires a quote that ran out on read, notifying once', async () => {
   const { kit, useCase, quoted } = await setup();
   kit.clock.set(new Date('2027-01-06T10:00:00.000Z'));

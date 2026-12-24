@@ -197,12 +197,12 @@ function Bars({ days }: { days: { date: string; orders: number }[] }) {
 function Attention({ a }: { a: AdminOverview['attention'] }) {
   const t = useTranslations('home.attention');
   const features = useFeatures();
-  const cooking = (a as { cookingJobsWithoutKitchen?: number }).cookingJobsWithoutKitchen ?? 0;
+  const cooking = a.cookingJobsWithoutKitchen ?? 0; // optional in the schema only for older clients
   const rows = [
     features.complaints && { type: 'danger' as const, tag: t('urgent'), text: t('complaints', { count: a.openComplaints ?? 0 }) },
     { type: 'warning' as const, tag: t('delay'), text: t('late', { count: a.lateShipments }) },
     features.finance && { type: 'info' as const, tag: t('finance'), text: t('payouts', { count: a.payoutsAwaitingApproval ?? 0 }) },
-    // KIT-DSH-1: generated client after #126/#127 (kitchens contract §7); shown only while some job has no kitchen.
+    // KIT-DSH-1 (kitchens contract §7): shown only while some job has no kitchen.
     features.kitchens && cooking > 0 && { type: 'danger' as const, tag: t('kitchens'), text: t('cookingWithoutKitchen', { count: cooking }), href: '/admin/cooking' },
   ].filter(Boolean) as { type: 'danger' | 'warning' | 'info'; tag: string; text: string; href?: string }[];
   return (
