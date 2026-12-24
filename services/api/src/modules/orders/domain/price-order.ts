@@ -7,7 +7,8 @@ import type { PricedOrder } from './priced-order.type';
  * The money of an order (FR-CRT-03): subtotal = sum of unit price x quantity; the
  * coupon's discount as checked by the caller (never on the delivery fee, so at most the
  * subtotal); then the loyalty points discount, also checked by the caller (at most what
- * the coupon left); total = subtotal - discount - points discount + delivery fee;
+ * the coupon left); total = subtotal - discount - points discount + delivery fee +
+ * service fee (an occasion quote's services, zero for every other order);
  * VAT = round half up of total x 15 / 115. The same arithmetic as the priced cart, so
  * the order total equals the total the customer saw.
  */
@@ -16,6 +17,7 @@ export function priceOrder(
   deliveryFee: Money,
   discount: Money = Money.zero(),
   pointsDiscount: Money = Money.zero(),
+  serviceFee: Money = Money.zero(),
 ): PricedOrder {
   const subtotal = Money.sum(
     lines.map((line) => line.unitPrice.multiply(line.quantity)),
@@ -32,12 +34,16 @@ export function priceOrder(
       'A points discount is from zero to the subtotal after the discount',
     );
   }
-  const total = items.subtract(pointsDiscount).add(deliveryFee);
+  if (serviceFee.isLessThan(Money.zero())) {
+    throw new RangeError('A service fee is not negative');
+  }
+  const total = items.subtract(pointsDiscount).add(deliveryFee).add(serviceFee);
   return {
     subtotal,
     discount,
     pointsDiscount,
     deliveryFee,
+    serviceFee,
     total,
     vat: total.multiplyByFraction(
       VAT_IN_GROSS.numerator,

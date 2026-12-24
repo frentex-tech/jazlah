@@ -55,10 +55,11 @@ export class CreateOrderUseCase {
           request.deliveryFee,
           request.discount,
           request.pointsDiscount,
+          request.serviceFee,
         ),
         status,
         expiresAt:
-          status === 'pending_payment'
+          status === 'pending_payment' && request.paymentWindow !== 'none'
             ? new Date(placedAt.getTime() + PAYMENT_WINDOW_MS)
             : null,
         firstEntry: {

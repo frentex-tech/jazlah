@@ -46,6 +46,14 @@ PaymentResponseDto _$PaymentResponseDtoFromJson(
           : PaymentNextActionResponseDto.fromJson(v as Map<String, dynamic>),
     ),
     createdAt: $checkedConvert('createdAt', (v) => DateTime.parse(v as String)),
+    occasionPart: $checkedConvert(
+      'occasionPart',
+      (v) => $enumDecodeNullable(
+        _$PaymentOccasionPartEnumMap,
+        v,
+        unknownValue: PaymentOccasionPart.unknownDefaultOpenApi,
+      ),
+    ),
   );
   return val;
 });
@@ -58,6 +66,7 @@ Map<String, dynamic> _$PaymentResponseDtoToJson(PaymentResponseDto instance) =>
       'amountHalalas': instance.amountHalalas,
       'nextAction': instance.nextAction?.toJson(),
       'createdAt': instance.createdAt.toIso8601String(),
+      'occasionPart': ?_$PaymentOccasionPartEnumMap[instance.occasionPart],
     };
 
 const _$PaymentMethodEnumMap = {
@@ -78,4 +87,11 @@ const _$PaymentStatusEnumMap = {
   PaymentStatus.refunded: 'refunded',
   PaymentStatus.partiallyRefunded: 'partially_refunded',
   PaymentStatus.unknownDefaultOpenApi: 'unknown_default_open_api',
+};
+
+const _$PaymentOccasionPartEnumMap = {
+  PaymentOccasionPart.deposit: 'deposit',
+  PaymentOccasionPart.balance: 'balance',
+  PaymentOccasionPart.full: 'full',
+  PaymentOccasionPart.unknownDefaultOpenApi: 'unknown_default_open_api',
 };

@@ -5,6 +5,7 @@ import {
 } from '../domain/ports/order-transition-effect.port';
 import { AppError } from '@common/errors/app-error';
 import { ErrorCode } from '@common/errors/error-code.enum';
+import { Money } from '@common/money/money';
 import { CLOCK, type Clock } from '@common/time/clock.port';
 import { AuditLogWriter } from '@infra/audit/audit-log-writer';
 import { EventPublisher } from '@infra/event-bus/event-publisher';
@@ -17,6 +18,8 @@ import type { OrderTransitionActor } from '../domain/order-transition-actor.type
 import { slaughterTimeFor } from '../domain/slaughter-time-for';
 import { ORDER_AUDIT } from '../domain/order-audit-actions.constants';
 import { orderTransitionRuleFor } from '../domain/order-state-machine';
+import { isOrderCovered } from '../domain/is-order-covered';
+import { ReadCardPaidUseCase } from './read-card-paid.use-case';
 import { SyncRefundPendingUseCase } from './sync-refund-pending.use-case';
 import { RestoreOrderWalletPartUseCase } from './restore-order-wallet-part.use-case';
 import {
@@ -32,6 +35,11 @@ import {
  * order holds from the wallet, once (`RestoreOrderWalletPartUseCase`); cancelling with a
  * refund (`CancelOrderUseCase`) refunds the wallet part instead. A captured card payment
  * of a returned order is refunded by an admin (`RefundReturnedOrderUseCase`).
+ *
+ * An occasion order (contract §6.3, §6.4) holds no vendor capacity, so it releases none;
+ * and it enters `preparing` only once covered: wallet part held + its captured payments +
+ * its cash part (`codPart`, due at delivery) ≥ total, else OCCASION_BALANCE_UNPAID
+ * (`details.orderId`). Ordinary orders never meet either rule.
  */
 @Injectable()
 export class TransitionOrderUseCase {
@@ -64,6 +72,9 @@ export class TransitionOrderUseCase {
     @Optional()
     @Inject(SyncRefundPendingUseCase)
     private readonly refundPending?: Pick<SyncRefundPendingUseCase, 'execute'>,
+    @Optional()
+    @Inject(ReadCardPaidUseCase)
+    private readonly cardPaid?: Pick<ReadCardPaidUseCase, 'execute'>,
   ) {}
 
   execute(
@@ -112,6 +123,16 @@ export class TransitionOrderUseCase {
         });
       }
 
+      if (to === 'preparing' && order.orderType === 'occasion') {
+        const cardPaid =
+          (await this.cardPaid?.execute(order.id)) ?? Money.zero();
+        if (!isOrderCovered(order, cardPaid)) {
+          throw new AppError(ErrorCode.OCCASION_BALANCE_UNPAID, {
+            details: { orderId: order.id },
+          });
+        }
+      }
+
       const slaughterTime = slaughterTimeFor(
         order,
         to,
@@ -119,8 +140,8 @@ export class TransitionOrderUseCase {
         this.clock.now(),
       );
       const at = this.nextTimestamp(order);
-      if (rule.releaseCapacity) {
-        // An Adha order gives back its slot instead of the day (CapacityService, #131).
+      // An Adha order gives back its slot instead of the day (CapacityService, #131); an occasion order holds none.
+      if (rule.releaseCapacity && order.orderType !== 'occasion') {
         await this.capacity.release({
           vendorId: order.vendorId,
           date: order.fulfilmentDate,
@@ -166,6 +187,7 @@ export class TransitionOrderUseCase {
           updated.status,
           actor.type,
           at,
+          updated.orderType,
         ),
       );
       return updated;

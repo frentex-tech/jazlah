@@ -2,10 +2,12 @@ import type { Page } from '@common/pagination/page.type';
 import type { PageRequest } from '@common/pagination/page-request.type';
 import { isQuoteExpired } from '../is-quote-expired';
 import type { NewOccasionRequest } from '../new-occasion-request.type';
+import type { OccasionBalanceDue } from '../occasion-balance-due.type';
 import type { NewOccasionRequestEvent } from '../new-occasion-request-event.type';
 import { occasionAdminRank } from '../occasion-admin-rank';
 import type { OccasionAdminListFilter } from '../occasion-admin-list-filter.type';
 import type { OccasionRequest } from '../occasion-request.type';
+import { OCCASION_REMINDER_STATUSES } from '../occasion-reminder-statuses.constants';
 import type { OccasionRequestEvent } from '../occasion-request-event.type';
 import { OCCASION_REQUEST_STATUSES } from '../occasion-request-statuses.constants';
 import type { OccasionStatusCounts } from '../occasion-status-counts.type';
@@ -104,6 +106,8 @@ export class InMemoryOccasionRequests implements OccasionRequestRepository {
         (filter.status === undefined || r.status === filter.status) &&
         (filter.eventFrom === undefined || r.eventDate >= filter.eventFrom) &&
         (filter.eventTo === undefined || r.eventDate <= filter.eventTo) &&
+        (filter.balanceOverdue !== true ||
+          (r.status === 'deposit_paid' && r.balanceOverdueAt !== null)) &&
         (search === undefined ||
           r.number === search.number ||
           search.userIds.includes(r.userId)),
@@ -151,10 +155,138 @@ export class InMemoryOccasionRequests implements OccasionRequestRepository {
     ]);
   }
 
+  listBalanceDue(until: Date): Promise<readonly OccasionBalanceDue[]> {
+    return Promise.resolve(
+      this.requests
+        .flatMap((r) =>
+          r.balanceDueAt !== null && isBalanceDue(r, until)
+            ? [{ id: r.id, balanceDueAt: r.balanceDueAt }]
+            : [],
+        )
+        .sort((a, b) => a.balanceDueAt.getTime() - b.balanceDueAt.getTime()),
+    );
+  }
+
+  async markBalanceOverdueIfDue(
+    id: string,
+    now: Date,
+  ): Promise<OccasionRequest | null> {
+    const request = this.requests.find((r) => r.id === id);
+    if (request === undefined || !isBalanceDue(request, now)) return null;
+    return this.save({ ...request, balanceOverdueAt: now, updatedAt: now }, [
+      {
+        kind: 'balance_overdue',
+        actorType: 'system',
+        actorId: null,
+        note: null,
+        at: now,
+      },
+    ]);
+  }
+
+  listForReminder(eventDate: string): Promise<readonly string[]> {
+    return Promise.resolve(
+      this.requests
+        .filter(
+          (r) =>
+            r.eventDate === eventDate &&
+            (OCCASION_REMINDER_STATUSES as readonly string[]).includes(
+              r.status,
+            ),
+        )
+        .map((r) => r.id),
+    );
+  }
+
+  async lockForOrder(orderId: string): Promise<OccasionRequest | null> {
+    const request = this.requests.find((r) => r.orderId === orderId);
+    if (request === undefined) return null;
+    return this.lockForWrite(request.id);
+  }
+
+  listOrdersDueForExpiry(
+    now: Date,
+    limit: number,
+  ): Promise<readonly Readonly<{ requestId: string; orderId: string }>[]> {
+    return Promise.resolve(
+      this.requests
+        .filter((r) => this.orderDue(r, now))
+        .slice(0, limit)
+        .flatMap((r) =>
+          r.orderId === null ? [] : [{ requestId: r.id, orderId: r.orderId }],
+        ),
+    );
+  }
+
+  listEndedWithOrder(
+    fromDate: string,
+    limit: number,
+  ): Promise<readonly Readonly<{ requestId: string; orderId: string }>[]> {
+    return Promise.resolve(
+      this.requests
+        .filter(
+          (r) =>
+            (r.status === 'cancelled' || r.status === 'expired') &&
+            r.orderId !== null &&
+            r.eventDate >= fromDate,
+        )
+        .sort((a, b) => a.eventDate.localeCompare(b.eventDate))
+        .slice(0, limit)
+        .flatMap((r) =>
+          r.orderId === null ? [] : [{ requestId: r.id, orderId: r.orderId }],
+        ),
+    );
+  }
+
+  async expireWithOrderIfDue(
+    id: string,
+    now: Date,
+  ): Promise<OccasionRequest | null> {
+    const request = this.requests.find((r) => r.id === id);
+    if (request === undefined || !this.orderDue(request, now)) return null;
+    return this.save({ ...request, status: 'expired', updatedAt: now }, [
+      {
+        kind: 'expired',
+        actorType: 'system',
+        actorId: null,
+        note: null,
+        at: now,
+      },
+    ]);
+  }
+
+  countBalanceOverdue(): Promise<number> {
+    return Promise.resolve(
+      this.requests.filter(
+        (r) => r.status === 'deposit_paid' && r.balanceOverdueAt !== null,
+      ).length,
+    );
+  }
+
+  private orderDue(request: OccasionRequest, now: Date): boolean {
+    return (
+      request.status === 'accepted' &&
+      request.orderId !== null &&
+      request.quoteExpiresAt !== null &&
+      request.quoteExpiresAt.getTime() <= now.getTime()
+    );
+  }
+
   private toEvent(event: NewOccasionRequestEvent): OccasionRequestEvent {
     const { at, ...rest } = event;
     return { ...rest, id: `event-${this.nextId++}`, createdAt: at };
   }
+}
+
+/** What the Prisma repository's `balanceDueBy(until)` selects. */
+function isBalanceDue(request: OccasionRequest, until: Date): boolean {
+  return (
+    request.status === 'deposit_paid' &&
+    request.balanceMethod !== 'cod' &&
+    request.balanceOverdueAt === null &&
+    request.balanceDueAt !== null &&
+    request.balanceDueAt.getTime() <= until.getTime()
+  );
 }
 
 /** Ordered by rank, then newest first, then id; strictly after the cursor (a cursor without a rank is rank 0). */

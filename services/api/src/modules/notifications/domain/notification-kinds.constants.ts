@@ -20,4 +20,8 @@ export const NOTIFICATION_KINDS = [
   'occasion_quoted',
   'occasion_rejected',
   'occasion_expired',
+  'occasion_balance_due',
+  'occasion_balance_overdue',
+  'occasion_reminder_d3',
+  'occasion_reminder_d1',
 ] as const;

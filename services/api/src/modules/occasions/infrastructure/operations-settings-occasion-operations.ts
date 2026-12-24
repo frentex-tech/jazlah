@@ -18,6 +18,12 @@ export class OperationsSettingsOccasionOperations implements OccasionOperationsS
       bookingHorizonDays: saved.bookingHorizonDays,
       closedDays: saved.closedDays.map(({ date, scope }) => ({ date, scope })),
       isPaused: saved.paused.isPaused,
+      codForOccasions:
+        saved.cod.enabled && saved.cod.allowedOrderTypes.includes('occasion'),
+      codMax:
+        saved.cod.maxOrderHalalas === null
+          ? null
+          : Money.of(saved.cod.maxOrderHalalas),
     };
   }
 }

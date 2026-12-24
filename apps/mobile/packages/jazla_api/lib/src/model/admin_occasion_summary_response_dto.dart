@@ -229,7 +229,7 @@ class AdminOccasionSummaryResponseDto {
 
 
 
-      /// Whether the balance is past due (#122; always false before).
+      /// Whether the balance is past due: `deposit_paid`, marked overdue at `balanceDueAt`.
   @JsonKey(
     
     name: r'balanceOverdue',

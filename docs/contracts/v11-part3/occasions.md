@@ -65,7 +65,7 @@ The issue listed `draft` and `submitted`. Neither exists, by the manager's decis
 | `needs_quote`, `quoted`, `accepted`, `expired` | `cancel` | `cancelled` (`cancelledBy: customer`), nothing to refund | customer |
 | `deposit_paid`, `scheduled` | `cancel`, while the order is `new` or `confirmed` | `cancelled`, everything paid is refunded (§6.4) | customer |
 | `needs_quote`, `quoted`, `accepted`, `expired` | `reject {reason}` | `cancelled` (`cancelledBy: admin`) | admin (`orders`) |
-| any with an order | the order is cancelled (admin order cancel, or any other path) | `cancelled` (`cancelledBy` from the order's actor) | system (order event) |
+| any with an order | the order is cancelled (admin order cancel, or any other path), or returned after a failed delivery | `cancelled` (`cancelledBy` from the order's actor); a return keeps the carcasses counted (the day has passed) | system (order event) |
 
 An action not in the table → `409 OCCASION_ACTION_NOT_ALLOWED` with `details: { status, action }`. The one exception is an admin `quote` from a wrong status, which answers `409 QUOTE_NOT_ALLOWED` (the manager's code). `allowedActions[]` in the detail lists exactly the rows the caller can use now:
 - Customer actions: `accept`, `request_change`, `pay_deposit`, `pay_full`, `pay_balance`, `choose_cod_balance`, `cancel`.
@@ -166,7 +166,7 @@ Cancellation and refund at each stage:
 
 Cancellation and refund at each stage:
 - `choose_cod_balance` sets the order's `codHalalas` to 217,875 (§6.2). At delivery, the courier collects 217,875 in cash. The ledger shows 1 capture of 72,625, and the COD receivable is 217,875.
-- Cancel by the admin after delivery (a return): refundable = 72,625 card + 217,875 cash. The cash part goes to the wallet, as for any COD order.
+- A failed delivery: the order goes `delivery_failed` → `returned`, then the admin refunds through `POST /v1/admin/orders/:id/refund`: refundable = 72,625 card + 217,875 cash, and the cash part goes to the wallet, as for any COD order. A `delivered` order is not refunded here (`409 ORDER_NOT_RETURNED`; there is no `delivered` → `returned`): after delivery, the complaints path covers it, and Part 3 adds no refund after delivery.
 - Cancel after the deposit, before `preparing`: refund 72,625 to the card. Nothing is due in cash any more.
 - The kitchen side (cooking job, dish cost) follows the kitchens contract.
 
@@ -360,7 +360,7 @@ This uses the same redirect flow as order payments. After the return, the client
   "customer": { "id": "2b3c4d5e-6f70-4812-9a3b-4c5d6e7f8091", "name": "خالد", "phone": "+966500000001" },
   "summary": { "ar": "8 × حري كبير", "en": "8 × Harri large" }, "carcasses": 8,
   "eventDate": "2027-01-20", "fulfilment": "delivery", "city": { "ar": "الرياض", "en": "الرياض" },
-  "totalHalalas": 1104000, "quoteExpiresAt": null, "balanceOverdue": false,
+  "totalHalalas": 1106500, "quoteExpiresAt": null, "balanceOverdue": false,
   "orderNumber": null, "createdAt": "2027-01-04T10:00:00.000Z" } ],
   "nextCursor": "eyJrIjoiMDAxIn0" }
 ```
@@ -401,7 +401,7 @@ Ex B after the admin quote, written in full:
     { "kind": "services", "label": { "ar": "الذبح والتقطيع والتغليف", "en": "Slaughter, cutting and packing" }, "amountHalalas": 49567 },
     { "kind": "delivery", "label": { "ar": "التوصيل", "en": "Delivery" }, "amountHalalas": 5000 },
     { "kind": "vat", "label": { "ar": "شامل ضريبة القيمة المضافة 15%", "en": "Includes 15% VAT" }, "amountHalalas": 130248 } ],
-  "estimateHalalas": 1104000, "quotedHalalas": 998567, "totalHalalas": 998567, "vatHalalas": 130248,
+  "estimateHalalas": 1106500, "quotedHalalas": 998567, "totalHalalas": 998567, "vatHalalas": 130248,
   "reviewReason": "carcasses", "changeRequestNote": null,
   "quote": { "carcassUnitHalalas": 118000, "servicesHalalas": 49567, "deliveryHalalas": 5000, "note": "شامل الذبح والتقطيع",
              "quotedAt": "2027-01-04T11:00:00.000Z", "expiresAt": "2027-01-06T11:00:00.000Z",
@@ -421,7 +421,7 @@ Ex B after the admin quote, written in full:
     { "kind": "quoted", "at": "2027-01-04T11:00:00.000Z", "actor": { "type": "admin", "name": "سارة" }, "note": "شامل الذبح والتقطيع" } ],
   "createdAt": "2027-01-04T10:00:00.000Z", "updatedAt": "2027-01-04T11:00:00.000Z" }
 ```
-- The estimate here is 8 × 138,000 = 1,104,000: the size is 135,000, plus 3,000 for the cut, which is the product's first cutting option, a default.
+- The estimate here is 8 × 138,000 + 2,500 delivery = 1,106,500: the size is 135,000, plus 3,000 for the cut, which is the product's first cutting option, a default. The delivery fee is the operations `deliveryFeeHalalas`, set to 2,500 as in Ex A.
 - The quote replaces the unit price only. The lines (product, size, cut, quantity) are the customer's and are not edited by the admin. A change goes through `request-change`.
 
 **`POST /v1/admin/occasions/:id/quote`** (`orders`) `{ "carcassUnitHalalas": 118000, "servicesHalalas": 49567, "deliveryHalalas": 5000, "note": "شامل الذبح والتقطيع" }` → 200 admin detail.
@@ -431,7 +431,7 @@ Ex B after the admin quote, written in full:
 
 **`POST /v1/admin/occasions/:id/reject`** (`orders`) `{ "reason": "لا يتوفر العدد في هذا التاريخ" }` (1–500 characters) → 200 admin detail.
 - The request moves to `cancelled` with `cancelledBy: admin` and `cancelReason`.
-- Allowed from `needs_quote`, `quoted`, `accepted` and `expired` (no payment captured). Otherwise `409 OCCASION_ACTION_NOT_ALLOWED`. Once paid, the admin cancels the **order** (the existing admin cancel, with an amount).
+- Allowed from `needs_quote`, `quoted`, `accepted` and `expired` (no payment captured). An `accepted` request whose order still waits for its first payment (a deposit or full payment `initiated`, not captured) is rejected too: its order is cancelled first, under the lock order order → request → payment, and a capture that arrives later is a late capture refunded whole (§6.1). Otherwise `409 OCCASION_ACTION_NOT_ALLOWED`. Once paid, the admin cancels the **order** (the existing admin cancel, with an amount).
 - Audited as `occasions.request.rejected`. The customer gets `occasion_rejected`.
 
 **`GET /v1/admin/occasions/settings`**, **`PUT /v1/admin/occasions/settings`** (`settings`): `PUT` takes the full body below (a full replace) and answers 200 with the same body, which is also what `GET` returns. Audited as `occasions.settings.updated`. The ranges are in §9.
@@ -577,7 +577,11 @@ A retry of the same part reuses that order.
 **Payment parts.** Each payment records its part in `payments.occasion_part` (`deposit | balance | full`, null for every other payment).
 
 **Capture handling stays in `ApplyPaymentStatusUseCase`.** It is reached by the webhook and by `ReconcileOrderPaymentUseCase` alike, so idempotency, failure handling, wallet restore and the late-capture refund keep working unchanged. Two additions:
-- A capture of a `balance` payment on an order that is not `pending_payment` and not cancelled is a normal capture, not a late one. No order transition follows.
+- A capture of a `balance` payment on an order that is not `pending_payment` and not cancelled is a normal capture, not a late one, **only while the order is not yet covered** (wallet held + the other captured payments + `codPart` < total). No order transition follows.
+  - Otherwise (a stale attempt captured after another balance payment, or after `choose_cod_balance`) it is a late capture: refunded whole to the same card (`Refund` with reason `late_capture` and its ledger `refund` entry), so the order is paid once.
+  - A part's attempt is handled as an ordinary order's retry (`RetryOrderPaymentUseCase`): before a new `pay` of the same part, the other first part, or `balance-cod`, the API asks the provider for the status of the `initiated` attempt (reconcile). While it is still `initiated` and **younger than 10 minutes** (the attempt window, `ATTEMPT_WINDOW_MS`), a different call answers `409 PAYMENT_IN_PROGRESS` (`details.paymentId`); a repeat of the same part and method reuses it. Once it is **10 minutes or older**, it is moved to `cancelled` and the new `pay` or `balance-cod` goes ahead.
+  - If that cancelled attempt is captured later anyway, it is the late capture above: refunded whole to the same card.
+- **Lock order.** Every path locks the order, then the request, then the payment, as `ApplyPaymentStatusUseCase` does, so a capture and a pay or cancel can never deadlock.
 - After any capture of a payment with an `occasion_part`, the use case calls the port `OCCASION_PAYMENT_STATUS`. The port is declared in payments and provided by occasions, the same pattern as `CHARITY_PAYMENT_STATUS`. The request then moves:
   - deposit captured → `deposit_paid` (or `scheduled` when the balance is 0)
   - full captured → `scheduled`

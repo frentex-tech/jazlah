@@ -11,7 +11,7 @@ import type { TimeWindow } from './time-window.type';
 /**
  * What `CreateOrderUseCase` needs to place an order, whatever its source (a cart now,
  * an occasion or an animal later): everything already checked (prices, day, capacity).
- * The money of the order is worked out from the lines and the delivery fee (`priceOrder`).
+ * The money of the order is worked out from the lines, the delivery fee and the service fee (`priceOrder`).
  */
 export type NewOrder = Readonly<{
   userId: string;
@@ -44,4 +44,14 @@ export type NewOrder = Readonly<{
   notes: string | null;
   /** Whole carcasses the order holds, as reserved against the day. */
   carcasses: number;
+  /** The occasion quote's services, in the total (contract §6.1); zero (the default) for every other order. */
+  serviceFee?: Money;
+  /** The occasion request the order is made for; null (the default) for every other order. */
+  occasionRequestId?: string | null;
+  /**
+   * `standard` (the default): an unpaid order expires after `PAYMENT_WINDOW_MS`. `none`: it
+   * is stored with `expiresAt: null`, so no payment-timeout path cancels it (an occasion
+   * order, cancelled only by its request's quote expiry; contract §6.1).
+   */
+  paymentWindow?: 'standard' | 'none';
 }>;

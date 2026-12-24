@@ -280,6 +280,8 @@ export enum ErrorCode {
   OCCASION_PRODUCT_NOT_OFFERED = 'OCCASION_PRODUCT_NOT_OFFERED',
   /** The cook dish is not a cook option of the line's product. Details: `{ lineIndex }`. Reload the product. */
   COOK_OPTION_INVALID = 'COOK_OPTION_INVALID',
+  /** An occasion order is not fully paid yet (wallet + card + cash part below the total), so it cannot start preparing. Details: `{ orderId }`. Wait for the balance or collect it. */
+  OCCASION_BALANCE_UNPAID = 'OCCASION_BALANCE_UNPAID',
   /** The season change drops a slot or day that still has bookings. Details: `{ date, start, booked }`. */
   ADHA_SLOT_HAS_BOOKINGS = 'ADHA_SLOT_HAS_BOOKINGS',
   /** A slot's new capacity is below what one vendor has already booked in it. Details: `{ date, start, capacity, maxVendorBooked }`. */

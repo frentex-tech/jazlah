@@ -156,6 +156,16 @@ export class PrismaOrderRepository
     return this.foundUnderLock(id);
   }
 
+  async setCodPart(id: string, amount: Money): Promise<Order> {
+    await this.query(() =>
+      this.db.client.order.update({
+        where: { id },
+        data: { codHalalas: BigInt(amount.halalas) },
+      }),
+    );
+    return this.foundUnderLock(id);
+  }
+
   async setRefundPending(id: string, amount: Money): Promise<void> {
     await this.query(() =>
       this.db.client.order.update({

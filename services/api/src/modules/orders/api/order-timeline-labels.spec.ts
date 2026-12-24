@@ -59,4 +59,51 @@ describe('orderTimelineLabel', () => {
       both({ kind: 'complaint_rejected', detail: 'C-7', state: null }),
     ).toEqual(['رُفضت الشكوى C-7', 'Complaint C-7 rejected']);
   });
+
+  it('names an occasion payment’s part on its payment and card refund lines, and keeps ordinary lines', () => {
+    const both = (entry: Parameters<typeof orderTimelineLabel>[0]) => [
+      orderTimelineLabel(entry, 'ar'),
+      orderTimelineLabel(entry, 'en'),
+    ];
+    const paid = {
+      kind: 'payment_captured',
+      detail: 'mada',
+      state: null,
+    } as const;
+    expect(both(paid)).toEqual(['تم الدفع (بطاقة مدى)', 'Paid (mada card)']);
+    expect(both({ ...paid, occasionPart: 'deposit' })).toEqual([
+      'دفع العربون (بطاقة مدى)',
+      'Deposit paid (mada card)',
+    ]);
+    expect(both({ ...paid, occasionPart: 'balance' })).toEqual([
+      'دفع المتبقي (بطاقة مدى)',
+      'Balance paid (mada card)',
+    ]);
+    expect(both({ ...paid, occasionPart: 'full' })).toEqual([
+      'دفع كامل المبلغ (بطاقة مدى)',
+      'Paid in full (mada card)',
+    ]);
+    expect(
+      both({
+        kind: 'refund_created',
+        detail: 'original',
+        state: 'pending',
+        occasionPart: 'balance',
+      }),
+    ).toEqual([
+      'استرداد المتبقي إلى البطاقة (قيد التنفيذ)',
+      'Balance refund to the card (pending)',
+    ]);
+    expect(
+      both({
+        kind: 'refund_created',
+        detail: 'original',
+        state: 'succeeded',
+        occasionPart: 'deposit',
+      }),
+    ).toEqual([
+      'استرداد العربون إلى البطاقة (تم)',
+      'Deposit refund to the card (succeeded)',
+    ]);
+  });
 });

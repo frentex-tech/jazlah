@@ -236,7 +236,14 @@ const ORDER_KEYS_1_0 = [
   'vendor',
   'window',
 ];
-const ORDER_ADDITIVE = ['adha'];
+/** `adha` (#131), and the occasion money fields (#122): null or 0 for an order with no occasion, cash the order's own amount. */
+const ORDER_ADDITIVE = [
+  'adha',
+  'cashToCollectHalalas',
+  'occasionRequestId',
+  'paidHalalas',
+  'serviceFeeHalalas',
+];
 
 const SEASON_TABLES = [
   'adha_seasons',

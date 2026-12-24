@@ -32,6 +32,8 @@ class OccasionListItemResponseDto {
 
     required  this.summary,
 
+    required  this.city,
+
     required  this.eventDate,
 
     required  this.totalHalalas,
@@ -106,6 +108,19 @@ class OccasionListItemResponseDto {
 
 
   final LocalizedTextResponseDto summary;
+
+
+
+      /// The city, the same value as the detail’s: the delivery city as the customer wrote it (the same text in both languages), or the pickup point’s city; null without one.
+  @JsonKey(
+    
+    name: r'city',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final LocalizedTextResponseDto? city;
 
 
 
@@ -184,6 +199,7 @@ class OccasionListItemResponseDto {
       other.status == status &&
       other.type == type &&
       other.summary == summary &&
+      other.city == city &&
       other.eventDate == eventDate &&
       other.totalHalalas == totalHalalas &&
       other.quoteExpiresAt == quoteExpiresAt &&
@@ -197,6 +213,7 @@ class OccasionListItemResponseDto {
         status.hashCode +
         type.hashCode +
         summary.hashCode +
+        (city == null ? 0 : city.hashCode) +
         eventDate.hashCode +
         totalHalalas.hashCode +
         (quoteExpiresAt == null ? 0 : quoteExpiresAt.hashCode) +

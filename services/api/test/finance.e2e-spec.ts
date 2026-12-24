@@ -156,10 +156,16 @@ describe('Finance (e2e)', () => {
   const runPointsFeed = () => {
     const store = app.get(OutboxStore);
     const ours = {
-      pending: async () =>
-        (await store.pending('loyalty.order-points')).filter(
-          (row) => (row.payload as { orderId?: string }).orderId === orderId,
-        ),
+      // Asked by order, not the store's oldest 100: a local database keeps other runs' rows.
+      pending: () =>
+        prisma.outboxEvent.findMany({
+          where: {
+            topic: 'loyalty.order-points',
+            processedAt: null,
+            payload: { path: ['orderId'], equals: orderId },
+          },
+          orderBy: { createdAt: 'asc' },
+        }),
       complete: (id: string) => store.complete(id),
     } as unknown as OutboxStore;
     return new ProcessOrderPointsFeedUseCase(

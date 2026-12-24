@@ -1,4 +1,5 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { PAYMENT_OCCASION_PARTS } from '../../domain/payment-occasion-parts.constants';
 import { PAYMENT_METHOD_NAMES } from '../../domain/payment-method-names.constants';
 import { PAYMENT_STATUS_NAMES } from '../../domain/payment-status-names.constants';
 import { PaymentNextActionResponseDto } from './payment-next-action-response.dto';
@@ -49,4 +50,14 @@ export class PaymentResponseDto {
     description: 'When it was started (UTC).',
   })
   createdAt!: Date;
+
+  @ApiPropertyOptional({
+    enum: PAYMENT_OCCASION_PARTS,
+    enumName: 'PaymentOccasionPart',
+    nullable: true,
+    example: null,
+    description:
+      'The part of an occasion request it pays (`deposit`, `balance`, or `full`); null for every other payment.',
+  })
+  occasionPart?: (typeof PAYMENT_OCCASION_PARTS)[number] | null;
 }

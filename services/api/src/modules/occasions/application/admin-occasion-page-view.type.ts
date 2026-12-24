@@ -9,4 +9,6 @@ export type AdminOccasionPageView = Readonly<{
   customers: ReadonlyMap<string, OccasionCustomer>;
   /** The platform vendor's pickup point, for the pickup rows' city; null without a pickup row. */
   pickupPoint: OccasionPickupPoint | null;
+  /** The order number of each row with an order, by order id. */
+  orderNumbers: ReadonlyMap<string, string>;
 }>;

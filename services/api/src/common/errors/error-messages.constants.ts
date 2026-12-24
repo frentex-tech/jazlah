@@ -488,6 +488,10 @@ export const ERROR_MESSAGES: Readonly<Record<ErrorCode, LocalizedText>> = {
     ar: 'خيار الطبخ هذا غير متاح لهالمنتج، اختر خيار ثاني',
     en: 'This cooking option is not available for this product. Choose another one.',
   },
+  [ErrorCode.OCCASION_BALANCE_UNPAID]: {
+    ar: 'باقي مبلغ طلب المناسبة ما وصل، نبدأ التجهيز أول ما يكتمل الدفع',
+    en: 'The occasion balance is not paid yet. Preparing can start once it is paid.',
+  },
   [ErrorCode.ADHA_SLOT_HAS_BOOKINGS]: {
     ar: 'هالفترة فيها حجوزات، ما تقدر تحذفها',
     en: 'This slot has bookings and cannot be removed.',

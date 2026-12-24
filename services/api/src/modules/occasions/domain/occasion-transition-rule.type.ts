@@ -15,4 +15,10 @@ export type OccasionTransitionRule = Readonly<{
   afterQuoteExpiry?: true;
   /** Only while the request has no order. */
   withoutOrder?: true;
+  /** Only once the request has its order (#122). */
+  withOrder?: true;
+  /** Only while its order can still be cancelled by the customer (`OccasionActionContext`). */
+  orderCancellable?: true;
+  /** Only while the balance may be paid in cash (`OccasionActionContext`). */
+  codBalance?: true;
 }>;

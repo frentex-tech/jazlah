@@ -74,4 +74,20 @@ export const AR_TEMPLATES = {
     title: 'انتهى عرض السعر',
     body: 'انتهت صلاحية عرض {number}، تقدر تطلب عرض جديد',
   },
+  occasion_balance_due: {
+    title: 'باقي مبلغ طلبك',
+    body: 'باقي مبلغ طلب {number} مستحق قبل {dueAt}',
+  },
+  occasion_balance_overdue: {
+    title: 'ما وصلنا باقي المبلغ',
+    body: 'ما وصلنا باقي مبلغ {number}، ادفعه عشان نجهّز طلبك',
+  },
+  occasion_reminder_d3: {
+    title: 'مناسبتك قربت',
+    body: 'باقي 3 أيام على مناسبتك، طلبك {number} في الموعد',
+  },
+  occasion_reminder_d1: {
+    title: 'مناسبتك بكرة',
+    body: 'مناسبتك بكرة، نوصل بين {windowStart} و{windowEnd}',
+  },
 } as const satisfies Record<NotificationKind, NotificationCopy>;

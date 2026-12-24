@@ -2,12 +2,14 @@ import { SyncRefundPendingUseCase } from '@modules/orders';
 import { Inject, Injectable } from '@nestjs/common';
 import { AppError } from '@common/errors/app-error';
 import { ErrorCode } from '@common/errors/error-code.enum';
+import { Money } from '@common/money/money';
 import { AuditLogWriter } from '@infra/audit/audit-log-writer';
 import { IdempotencyRunner } from '@infra/database/idempotency-runner';
 import { OutboxWriter } from '@infra/database/outbox-writer';
 import { TransactionRunner } from '@infra/database/transaction-runner';
 import { LockOrderUseCase } from '@modules/orders';
 import { RecordWalletMovementUseCase } from '@modules/wallet';
+import { cardPartsOf } from '../domain/card-parts-of';
 import { REFUND_AUDIT } from '../domain/refund-audit-actions.constants';
 import type { RefundOrderRequest } from '../domain/refund-order-request.type';
 import type { RefundOrderResult } from '../domain/refund-order-result.type';
@@ -22,7 +24,8 @@ import { writeRefundSucceeded } from './write-refund-succeeded';
 /**
  * Refunds part or all of an order to one destination, once per `idempotencyKey` (a
  * repeat answers the first result). Under the order's lock: REFUND_EXCEEDS_PAID
- * (`details.refundableHalalas`) above what can still be refunded there. To the wallet:
+ * (`details.refundableHalalas`) above what can still be refunded there (to the card: what
+ * that one payment, `paymentId` or the newest with something left, can take). To the wallet:
  * credited now, in this transaction (`succeeded`). To the card: recorded `pending`, sent
  * by the card-refunds job (`SendCardRefundsUseCase`). Audited when an admin makes it.
  * A refund that succeeds is told to finance and loyalty through the outbox (`writeRefundSucceeded`).
@@ -67,7 +70,14 @@ export class RefundOrderUseCase {
     const order = await this.lockOrder.execute(request.orderId);
     const refundable = await this.readRefundable.execute(order);
     const toCard = request.destination === 'card';
-    const limit = toCard ? refundable.card : refundable.total;
+    const [newest] = cardPartsOf(refundable);
+    const part =
+      request.paymentId === undefined
+        ? newest
+        : cardPartsOf(refundable).find(
+            (candidate) => candidate.paymentId === request.paymentId,
+          );
+    const limit = toCard ? (part?.left ?? Money.zero()) : refundable.total;
     if (amount.isGreaterThan(limit)) {
       throw new AppError(ErrorCode.REFUND_EXCEEDS_PAID, {
         details: { refundableHalalas: limit.halalas },
@@ -79,7 +89,7 @@ export class RefundOrderUseCase {
       amount,
       destination: toCard ? 'original' : 'wallet',
       status: toCard ? 'pending' : 'succeeded',
-      paymentId: toCard ? refundable.cardPaymentId : null,
+      paymentId: toCard ? (part?.paymentId ?? null) : null,
       reason,
       actorId,
     });

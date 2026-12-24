@@ -141,7 +141,7 @@ class AdminOccasionCountsResponseDto {
 
 
 
-      /// Requests whose balance is past due (0 until #122).
+      /// Requests whose balance is past due: `deposit_paid`, marked overdue at `balanceDueAt`.
   @JsonKey(
     
     name: r'balanceOverdue',

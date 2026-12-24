@@ -27,6 +27,7 @@ const CHANGED = new OrderStatusChangedEvent(
   'confirmed',
   'admin',
   new Date('2026-11-30T12:00:00.000Z'),
+  'carcass',
 );
 
 describe('the order realtime notifications', () => {

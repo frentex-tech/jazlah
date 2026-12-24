@@ -137,3 +137,47 @@ describe('PrismaPaymentRepository.orderEvents (QA7 J-4)', () => {
     ]);
   });
 });
+
+describe('PrismaPaymentRepository refund order (#122)', () => {
+  it.each(['listOfOrder', 'capturedOfOrder'] as const)(
+    '%s lists newest first with the id breaking a createdAt tie',
+    async (read) => {
+      const createdAt = new Date('2026-12-08T09:00:00Z');
+      const row = (id: string) => ({
+        id,
+        orderId: 'o-1',
+        charityContributionId: null,
+        occasionPart: null,
+        provider: 'fake',
+        webLocale: null,
+        method: 'card',
+        amountHalalas: 100n,
+        status: 'captured',
+        providerRef: null,
+        redirectUrl: null,
+        createdAt,
+        updatedAt: createdAt,
+      });
+      // The database answers in the order asked for: the larger id first.
+      const findMany = jest
+        .fn()
+        .mockResolvedValue([
+          row('bbbbbbbb-0000-4000-8000-000000000000'),
+          row('aaaaaaaa-0000-4000-8000-000000000000'),
+        ]);
+      const db = { client: { payment: { findMany } } } as unknown as DbContext;
+
+      const listed = await new PrismaPaymentRepository(db)[read]('o-1');
+
+      expect(findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        }),
+      );
+      expect(listed.map((p) => p.id)).toEqual([
+        'bbbbbbbb-0000-4000-8000-000000000000',
+        'aaaaaaaa-0000-4000-8000-000000000000',
+      ]);
+    },
+  );
+});
