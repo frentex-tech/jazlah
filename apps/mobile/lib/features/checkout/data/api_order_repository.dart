@@ -7,6 +7,7 @@ import 'package:jazlah/features/cart/data/api_cart_repository.dart';
 import 'package:jazlah/features/checkout/data/order_repository.dart';
 import 'package:jazlah/features/checkout/domain/fulfilment.dart';
 import 'package:jazlah/features/checkout/domain/order.dart';
+import 'package:jazlah/features/cooking/domain/cooking.dart';
 import 'package:jazlah/features/orders/data/cancellation_repository.dart';
 import 'package:jazlah/features/orders/data/orders_repository.dart';
 import 'package:jazlah/features/payment/domain/payment_method.dart';
@@ -75,7 +76,7 @@ class ApiOrderRepository implements OrderRepository, OrdersRepository, Cancellat
       canCancel: o.canCancel,
       canComplain: o.canComplain,
       tracking: o.courier == null ? null : OrderTracking(courierName: o.courier!.name, courierPhone: o.courier!.phone),
-      // shortcut: no `cookingJob` on OrderResponseDto in the #126 client (it comes with KIT-API-2 #127); null until then.
+      cookingJob: _cookingJobFrom(o.cookingJob),
       adha: o.adha == null
           ? null
           : AdhaOrderInfo(
@@ -122,6 +123,22 @@ class ApiOrderRepository implements OrderRepository, OrdersRepository, Cancellat
         note: note == null || note.isEmpty ? null : note,
       ),
     ),
+  );
+}
+
+/// The customer's cooking steps; `job` (the admin/store view) is ignored. A stage this build doesn't know drops the
+/// timeline rather than showing a wrong step.
+CookingJob? _cookingJobFrom(OrderCookingJobResponseDto? c) {
+  final stage = cookingStageFrom(c?.stage.value);
+  if (c == null || stage == null) return null;
+  return CookingJob(
+    stage: stage,
+    stages: [
+      for (final s in c.stages)
+        if (cookingStageFrom(s.stage.value) case final st?) CookingStep(st, s.at?.toUtc()),
+    ],
+    kitchenName: c.kitchenName == null ? null : text(c.kitchenName!),
+    dueAt: c.dueAt.toUtc(),
   );
 }
 

@@ -115,7 +115,7 @@ Jazlah sells cooked dishes and a "cook it for me" option. Orders are assigned to
 
 **How:**
 - The DLV-API-1 `ready` listener **must skip** orders that have a cooking job. For those, the shipment to the customer is created when the kitchen marks `ready`, with the kitchen as pickup.
-- Meat transfer Jazlah → kitchen: an internal shipment through the same delivery port (pickup = Jazlah, drop-off = kitchen, no COD, not visible to the customer), created when Jazlah marks the meat `meat_sent`. With the manual adapter, Jazlah's own driver is recorded.
+- Meat transfer Jazlah → kitchen: **not a shipment** (kitchens contract D-3). It is recorded on the cooking job: `POST /admin/cooking-jobs/:id/meat-sent {courierName, courierPhone}` takes Jazlah's own driver, and nothing is visible to the customer. The only shipment of a cooked order is the customer shipment from the kitchen (one active shipment per order).
 
 **Where:** `services/api/src/modules/kitchens/`, `services/api/src/modules/orders/`
 
