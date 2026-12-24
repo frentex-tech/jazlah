@@ -23,7 +23,9 @@ export { ReadOrderAdhaTermsUseCase } from './application/read-order-adha-terms.u
 export { SumAdhaBookingsUseCase } from './application/sum-adha-bookings.use-case';
 export { ListAdhaOrdersUseCase } from './application/list-adha-orders.use-case';
 export { ORDER_ADHA_SLOTS } from './domain/ports/order-adha-slots.port';
+export { ORDER_OCCASION_WINDOWS } from './domain/ports/order-occasion-windows.port';
 export type { OrderAdhaSlots } from './domain/ports/order-adha-slots.port';
+export type { OrderOccasionWindows } from './domain/ports/order-occasion-windows.port';
 export type { OrderAdhaTerms } from './domain/order-adha-terms.type';
 export type { AdhaOrder } from './domain/adha-order.type';
 export type { AdhaSlotLineSum } from './domain/adha-slot-line-sum.type';
