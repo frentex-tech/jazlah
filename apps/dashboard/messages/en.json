@@ -4703,6 +4703,7 @@
           "pending": "Payment in progress",
           "paid": "Paid",
           "cod": "Cash on delivery",
+          "void": "Cancelled",
           "refunded": "Refunded"
         },
         "none": "No payments before the quote.",
