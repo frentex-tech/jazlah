@@ -4579,8 +4579,8 @@
         "notes": "This request needs a manual quote: the customer wrote notes.",
         "change_request": "The customer asked for a change: {note}"
       },
-      "cancelled": "{by, select, admin {Rejected} customer {Cancelled by the customer} other {Cancelled}}: {reason}",
-      "cancelledNoReason": "{by, select, admin {Rejected} customer {Cancelled by the customer} other {Cancelled}}.",
+      "cancelled": "{by, select, rejected {Rejected} admin {Cancelled by the admin} customer {Cancelled by the customer} other {Cancelled}}: {reason}",
+      "cancelledNoReason": "{by, select, rejected {Rejected} admin {Cancelled by the admin} customer {Cancelled by the customer} other {Cancelled}}.",
       "details": "Request details",
       "customer": "Customer",
       "host": "Host",

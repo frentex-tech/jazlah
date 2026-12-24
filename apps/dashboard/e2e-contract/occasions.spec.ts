@@ -120,7 +120,7 @@ test('a 409 QUOTE_NOT_ALLOWED re-reads the detail', async ({ page, api }) => {
 
 test('a rejection sends ReasonDto and shows the cancelled answer', async ({ page, api }) => {
   api.on('get', '/v1/admin/occasions/{id}', 200, EX_B);
-  api.on('post', '/v1/admin/occasions/{id}/reject', 200, { ...EX_B, status: 'cancelled', allowedActions: [], cancelledBy: 'admin', cancelReason: 'لا يتوفر العدد في هذا التاريخ' });
+  api.on('post', '/v1/admin/occasions/{id}/reject', 200, { ...EX_B, status: 'cancelled', allowedActions: [], cancelledBy: 'admin', cancelReason: 'لا يتوفر العدد في هذا التاريخ', timeline: [...EX_B.timeline, { kind: 'rejected', at: '2027-01-04T10:00:00.000Z', actor: { type: 'admin', name: 'سارة' }, note: 'لا يتوفر العدد في هذا التاريخ' }] });
   await page.goto(`/admin/occasions/${ID}`);
   await page.getByRole('button', { name: 'رفض الطلب' }).click();
   const dialog = page.getByRole('dialog');
@@ -130,6 +130,13 @@ test('a rejection sends ReasonDto and shows the cancelled answer', async ({ page
   await expect(page.getByRole('button', { name: 'رفض الطلب' })).toHaveCount(0);
   expect(api.callsTo('post', `${DETAIL}/reject`).map((c) => c.body)).toEqual([{ reason: 'لا يتوفر العدد في هذا التاريخ' }]);
   expect(api.callsTo('get', DETAIL)).toHaveLength(1);
+});
+
+test('a paid request whose order the admin cancelled says «ألغى المشرف الطلب», not rejected (QA P-7)', async ({ page, api }) => {
+  api.on('get', '/v1/admin/occasions/{id}', 200, { ...EX_B, status: 'cancelled', allowedActions: [], cancelledBy: 'admin', cancelReason: null, timeline: [...EX_B.timeline, { kind: 'cancelled', at: '2027-01-05T10:00:00.000Z', actor: { type: 'admin', name: 'سارة' }, note: null }] });
+  await page.goto(`/admin/occasions/${ID}`);
+  await expect(page.getByRole('main').getByRole('status').filter({ hasText: 'ألغى المشرف الطلب.' })).toBeVisible();
+  await expect(page.getByRole('main').getByText('رُفض الطلب', { exact: false })).toHaveCount(0);
 });
 
 test('the settings read OccasionSettingsResponseDto and a save sends UpdateOccasionSettingsDto', async ({ page, api }) => {

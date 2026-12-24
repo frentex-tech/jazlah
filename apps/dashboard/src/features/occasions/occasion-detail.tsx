@@ -188,7 +188,7 @@ export function OccasionDetail({ id }: { id: string }) {
       <div className="flex w-full flex-col items-start gap-s24 lg:flex-row">
         <div className="flex w-full min-w-0 flex-col gap-s16">
           {cancelled && (
-            <Notice tone="sand" role="status" text={o.cancelReason ? t('detail.cancelled', { by: o.cancelledBy ?? 'system', reason: o.cancelReason }) : t('detail.cancelledNoReason', { by: o.cancelledBy ?? 'system' })} />
+            <Notice tone="sand" role="status" text={o.cancelReason ? t('detail.cancelled', { by: cancelledBy(o), reason: o.cancelReason }) : t('detail.cancelledNoReason', { by: cancelledBy(o) })} />
           )}
           {!cancelled && o.reviewReason && can('quote') && (
             <Notice tone="warning" role="status" text={t(`detail.reviewReason.${o.reviewReason}`, { count: o.carcasses, note: o.changeRequestNote ?? '' })} />
@@ -336,3 +336,7 @@ export function OccasionDetail({ id }: { id: string }) {
     );
   }
 }
+
+/** Who ended the request: an admin either rejected it (a `rejected` event) or cancelled its order (QA P-7); both answer `cancelledBy: admin`. */
+const cancelledBy = (o: { cancelledBy?: string | null; timeline: { kind: string }[] }) =>
+  o.timeline.some((e) => e.kind === 'rejected') ? 'rejected' : (o.cancelledBy ?? 'system');
