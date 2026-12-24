@@ -53,7 +53,12 @@ type OrderBody = {
   id: string;
   status: string;
   history: { from: string | null; to: string; actorType: string }[];
-  timeline: { kind: string; amountHalalas: number | null }[];
+  timeline: {
+    kind: string;
+    labelEn: string;
+    amountHalalas: number | null;
+    actorName: string | null;
+  }[];
   cookingJob: OrderCookingJob | null;
 };
 
@@ -472,8 +477,9 @@ describe('Kitchen board (e2e)', () => {
     ).toEqual(await kitchenJob(jobId));
 
     // The admin timeline: each cooking step once, in order, without money (§5.6).
-    const timeline = (await order('admin', admin, orderId)).timeline.filter(
-      (entry) => entry.kind.startsWith('cooking_'),
+    const fullTimeline = (await order('admin', admin, orderId)).timeline;
+    const timeline = fullTimeline.filter((entry) =>
+      entry.kind.startsWith('cooking_'),
     );
     expect(timeline.map((entry) => entry.kind)).toEqual([
       'cooking_assigned',
@@ -483,6 +489,26 @@ describe('Kitchen board (e2e)', () => {
       'cooking_ready',
     ]);
     expect(timeline.every((entry) => entry.amountHalalas === null)).toBe(true);
+    // English lines name the kitchen in English; the driver as entered (QA K-4).
+    expect(timeline.map((entry) => entry.labelEn)).toEqual([
+      `Cooking assigned to ${kitchen.nameEn}`,
+      `Meat sent to the kitchen with ${DRIVER.courierName}`,
+      `Meat received by ${kitchen.nameEn}`,
+      `Cooking started at ${kitchen.nameEn}`,
+      `Cooking ready at ${kitchen.nameEn}`,
+    ]);
+    // The kitchen is the actor of its steps, and its user by the invited name (QA K-5).
+    expect(timeline.slice(2).map((entry) => entry.actorName)).toEqual([
+      kitchen.nameAr,
+      kitchen.nameAr,
+      kitchen.nameAr,
+    ]);
+    expect(
+      fullTimeline.find(
+        (entry) =>
+          entry.kind === 'status_changed' && entry.labelEn === 'Status: Ready',
+      )?.actorName,
+    ).toBe('سالم');
   });
 
   it('starts cooking straight from meat sent, received and cooking at the same instant', async () => {

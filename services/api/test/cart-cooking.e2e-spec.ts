@@ -25,6 +25,7 @@ type CartBody = {
     cook: Option | null;
   }[];
   issues: { code: string; lineId: string }[];
+  fulfilment?: { date: string } | null;
 };
 type OrderBody = {
   id: string;
@@ -487,6 +488,71 @@ describe('Cart cooking (e2e)', () => {
       (Date.parse(cookedFirst ?? '') - Date.parse(plainFirst ?? '')) /
       86_400_000;
     expect(gapDays).toBeGreaterThanOrEqual(3);
+  });
+
+  it('refuses a delivery day no kitchen fits for the address with DAY_FULL at once (QA K-3)', async () => {
+    // A covered zone no kitchen serves: the store delivers there, no kitchen cooks for it.
+    const bare = await catalog.http
+      .post('/v1/admin/coverage-zones')
+      .set(...bearer(admin))
+      .send({
+        name: { ar: 'منطقة بلا مطبخ', en: 'No kitchen zone' },
+        city: 'الرياض',
+        polygon: {
+          type: 'Polygon',
+          coordinates: [
+            [
+              [57.8, 21.5],
+              [58.0, 21.5],
+              [58.0, 21.7],
+              [57.8, 21.7],
+              [57.8, 21.5],
+            ],
+          ],
+        },
+      })
+      .expect(201);
+    const bareId = (bare.body as { id: string }).id;
+    try {
+      const user = await vendors.customer('cook-fulfil-k3');
+      await add(user, await item({ cookDishId: dishId, quantity: 1 })).expect(
+        200,
+      );
+      const addressAt = async (location: {
+        latitude: number;
+        longitude: number;
+      }) =>
+        (
+          (
+            await catalog.http
+              .post('/v1/customer/addresses')
+              .set(...bearer(user))
+              .send({ label: 'البيت', location, city: 'الرياض' })
+              .expect(201)
+          ).body as { id: string }
+        ).id;
+      const far = await addressAt({ latitude: 21.6, longitude: 57.9 });
+      const near = await addressAt(INSIDE);
+      const date = await firstDay(user);
+      expect(date).toBeDefined();
+
+      const refused = await catalog.http
+        .patch('/v1/customer/cart/fulfilment')
+        .set(...bearer(user))
+        .send({ method: 'delivery', addressId: far, date })
+        .expect(409);
+      expect(codeOf(refused.body)).toBe('DAY_FULL');
+      expect((await cartOf(user)).fulfilment ?? null).toBeNull();
+
+      await catalog.http
+        .patch('/v1/customer/cart/fulfilment')
+        .set(...bearer(user))
+        .send({ method: 'delivery', addressId: near, date })
+        .expect(200);
+    } finally {
+      await prisma.auditLog.deleteMany({ where: { entityId: bareId } });
+      await prisma.coverageZone.deleteMany({ where: { id: bareId } });
+    }
   });
 
   it('weighs a sent deliveryAddressId before any day is saved: own address only (#866)', async () => {

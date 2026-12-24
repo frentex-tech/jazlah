@@ -23,6 +23,16 @@ export const phoneCookie = (p: Session) => `jz_ph_${p}`;
 /** The applicant's user id (customer session only): the owner of the application drafts on this device. */
 export const OWNER_COOKIE = 'jz_uid_customer';
 
+/**
+ * Why the API ended a panel's session, for a minute: a request that loses the race to it (two calls on one page load) finds
+ * no session and would answer plain UNAUTHORIZED, so the sign-in page could not say why. Holds only the error code.
+ */
+export const signedOutCookie = (p: Session) => `jz_out_${p}`;
+export const SIGNED_OUT_SECONDS = 60;
+const SIGNED_OUT_CODES = ['ACCOUNT_DISABLED', 'VENDOR_SUSPENDED'] as const;
+/** The code the cookie may hold; anything else (a forged or stale value) is ignored. */
+export const signedOutCode = (raw: string | undefined) => SIGNED_OUT_CODES.find((c) => c === raw);
+
 export const cookieBase = {
   httpOnly: true,
   sameSite: 'lax' as const,

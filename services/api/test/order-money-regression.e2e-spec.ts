@@ -9,6 +9,7 @@ import {
   FAKE_PAYMENT_SESSIONS,
   FakePaymentProvider,
 } from '@integrations/payments/testing';
+import { ExpireOrderUseCase } from '@modules/orders';
 import { SMS_PORTS } from '@integrations/sms';
 import { FakeSmsProvider } from '@integrations/sms/testing';
 import { STORAGE_PORT } from '@integrations/storage';
@@ -319,6 +320,14 @@ describe('Order money regression (e2e)', () => {
     };
   }
 
+  async function balanceOf(customer: TestUser): Promise<number> {
+    const res = await catalog.http
+      .get('/v1/customer/wallet')
+      .set('Authorization', bearer(customer))
+      .expect(200);
+    return (res.body as { balanceHalalas: number }).balanceHalalas;
+  }
+
   async function cancelByAdmin(orderId: string): Promise<void> {
     await catalog.http
       .post(`/v1/admin/orders/${orderId}/cancel`)
@@ -478,6 +487,203 @@ describe('Order money regression (e2e)', () => {
     expect(
       after.refunds.find((one) => one.destination === 'wallet'),
     ).toMatchObject({ amountHalalas: 30_000, status: 'succeeded' });
+  });
+
+  describe('an attempt a retry cancelled, captured after all', () => {
+    /** What the customer paid on the order: card captures less card refunds, plus the wallet taken. */
+    const charged = async (
+      customer: TestUser,
+      orderId: string,
+      wallet: number,
+    ) => {
+      const ledger = await prisma.paymentLedgerEntry.findMany({
+        where: { payment: { orderId } },
+        select: { kind: true, amountHalalas: true },
+      });
+      const card = ledger.reduce(
+        (sum, e) =>
+          e.kind === 'capture'
+            ? sum + Number(e.amountHalalas)
+            : e.kind === 'refund'
+              ? sum - Number(e.amountHalalas)
+              : sum,
+        0,
+      );
+      return { card, wallet: wallet - (await balanceOf(customer)) };
+    };
+    /** A card order 10 minutes old, retried with `walletAmountHalalas`: its two attempts. */
+    const retried = async (label: string, wallet: number) => {
+      const customer = await ready(label, wallet);
+      const { order, payment: first } = await place(customer, {
+        paymentMethod: 'card',
+      });
+      if (first === null) throw new Error('Missing card payment');
+      clock.advanceSeconds(601);
+      const res = await catalog.http
+        .post(`/v1/customer/orders/${order.id}/payments`)
+        .set('Authorization', bearer(customer))
+        .set('Idempotency-Key', randomUUID())
+        .send({
+          paymentMethod: 'card',
+          ...(wallet > 0 ? { walletAmountHalalas: wallet } : {}),
+        })
+        .expect(201);
+      const second = (
+        res.body as { payment: { id: string; amountHalalas: number } }
+      ).payment;
+      expect(
+        (await prisma.payment.findUnique({ where: { id: first.id } }))?.status,
+      ).toBe('cancelled');
+      return { customer, order, first, second };
+    };
+
+    it('pays the order on the old attempt when it charges what the card owes, and refunds the new one whole', async () => {
+      // 96800 on both attempts: the old one, captured first, pays; the new one is late.
+      const { customer, order, first, second } = await retried('stale-same', 0);
+      expect(second.amountHalalas).toBe(UNIT);
+
+      await capture(first.id);
+      const paid = money({
+        total: UNIT,
+        wallet: 0,
+        cardOrCash: UNIT,
+        cashToCollect: 0,
+      });
+      expect(await adminDetail(order.id)).toMatchObject({
+        ...paid,
+        status: 'confirmed',
+      });
+      await capture(second.id);
+
+      expect(
+        await prisma.refund.findMany({
+          where: { payment: { orderId: order.id } },
+          select: { paymentId: true, amountHalalas: true, reason: true },
+        }),
+      ).toEqual([
+        {
+          paymentId: second.id,
+          amountHalalas: 96_800n,
+          reason: 'late_capture',
+        },
+      ]);
+      expect(await charged(customer, order.id, 0)).toEqual({
+        card: UNIT,
+        wallet: 0,
+      });
+      expect(await customerDetail(customer, order.id)).toMatchObject(paid);
+    });
+
+    it('refunds the old attempt whole when the retry added a wallet part, and pays the order on the new one: the total once', async () => {
+      // 96800: the retry takes 30000 from the wallet and opens 66800 on the card. The old
+      // attempt (96800) captured after it would charge 126800: it is refunded whole.
+      const { customer, order, first, second } = await retried(
+        'stale-wallet',
+        30_000,
+      );
+      expect(second.amountHalalas).toBe(66_800);
+
+      await capture(first.id);
+      expect(await adminDetail(order.id)).toMatchObject({
+        status: 'pending_payment',
+      });
+      expect(
+        await prisma.refund.findUnique({ where: { paymentId: first.id } }),
+      ).toMatchObject({ amountHalalas: 96_800n, reason: 'late_capture' });
+      expect(await charged(customer, order.id, 30_000)).toEqual({
+        card: 0,
+        wallet: 30_000,
+      });
+      await capture(first.id);
+
+      await capture(second.id);
+      const paid = money({
+        total: UNIT,
+        wallet: 30_000,
+        cardOrCash: 66_800,
+        cashToCollect: 0,
+      });
+      expect(await adminDetail(order.id)).toMatchObject({
+        ...paid,
+        status: 'confirmed',
+      });
+      expect(await customerDetail(customer, order.id)).toMatchObject(paid);
+      expect(await charged(customer, order.id, 30_000)).toEqual({
+        card: 66_800,
+        wallet: 30_000,
+      });
+      expect(
+        await prisma.refund.count({
+          where: { payment: { orderId: order.id } },
+        }),
+      ).toBe(1);
+    });
+    it('gives the 30000 back to the wallet when the old attempt is refunded and the new one is never paid: the order expires', async () => {
+      const { customer, order, first } = await retried(
+        'stale-wallet-expired',
+        30_000,
+      );
+
+      await capture(first.id);
+      expect(await adminDetail(order.id)).toMatchObject({
+        status: 'pending_payment',
+      });
+      clock.advanceSeconds(900);
+      await app.get(ExpireOrderUseCase).execute(order.id);
+
+      expect(await adminDetail(order.id)).toMatchObject({
+        ...money({ total: UNIT, wallet: 0, cardOrCash: 0, cashToCollect: 0 }),
+        status: 'cancelled',
+        refundableHalalas: 0,
+      });
+      expect(await balanceOf(customer)).toBe(30_000);
+      expect(await charged(customer, order.id, 30_000)).toEqual({
+        card: 0,
+        wallet: 0,
+      });
+      expect(
+        await prisma.refund.findUnique({ where: { paymentId: first.id } }),
+      ).toMatchObject({ amountHalalas: 96_800n, reason: 'late_capture' });
+    });
+
+    it('pays the order on the new attempt captured first and refunds the old one whole after: the total once', async () => {
+      const { customer, order, first, second } = await retried(
+        'stale-wallet-reverse',
+        30_000,
+      );
+
+      await capture(second.id);
+      const paid = money({
+        total: UNIT,
+        wallet: 30_000,
+        cardOrCash: 66_800,
+        cashToCollect: 0,
+      });
+      expect(await adminDetail(order.id)).toMatchObject({
+        ...paid,
+        status: 'confirmed',
+      });
+      await capture(first.id);
+      await capture(first.id);
+
+      expect(await adminDetail(order.id)).toMatchObject({
+        ...paid,
+        status: 'confirmed',
+      });
+      expect(await customerDetail(customer, order.id)).toMatchObject(paid);
+      expect(await charged(customer, order.id, 30_000)).toEqual({
+        card: 66_800,
+        wallet: 30_000,
+      });
+      expect(
+        await prisma.refund.findMany({
+          where: { payment: { orderId: order.id } },
+          select: { paymentId: true, amountHalalas: true, reason: true },
+        }),
+      ).toEqual([
+        { paymentId: first.id, amountHalalas: 96_800n, reason: 'late_capture' },
+      ]);
+    });
   });
 
   it('card payment captured after the order expired: refunded whole, nothing paid', async () => {

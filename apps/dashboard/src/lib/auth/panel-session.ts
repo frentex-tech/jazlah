@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { PANELS_COOKIE, accessCookie, parseSessions, refreshCookie, type Session } from '../session';
+import { PANELS_COOKIE, accessCookie, parseSessions, refreshCookie, signedOutCode, signedOutCookie, type Session } from '../session';
 import { REFRESH_ENDS_SESSION, authBackend, type Tokens } from './backend';
-import { clearPanel, writePanels, writeTokens } from './cookies';
+import { clearPanel, writePanels, writeSignedOut, writeTokens } from './cookies';
 import { clientIp, isSameOriginJson, sameOrigin, statusOf } from './request';
 
 /** What a panel route's API call returns: data (null → 204), or the API's error code with its HTTP status. */
@@ -46,12 +46,15 @@ export async function withPanelSession<T>(
   const panels = parseSessions(req.cookies.get(PANELS_COOKIE)?.value);
   const refreshToken = req.cookies.get(refreshCookie(panel))?.value;
   const signedOut = async (code: string, endApiSession = false) => {
-    const res = NextResponse.json({ code }, { status: 401 });
+    // Another request of this page already ended the session because of the account: answer its code, so the page says why.
+    const why = code === 'UNAUTHORIZED' && !refreshToken ? signedOutCode(req.cookies.get(signedOutCookie(panel))?.value) : undefined;
+    const res = NextResponse.json({ code: why ?? code }, { status: 401 });
     if (refreshToken) {
       // The API refused the access token, but the refresh token may still be live there: end that session too.
       if (endApiSession) await authBackend().logout(fresh?.refreshToken ?? refreshToken, clientIp(req)); // the newest token
       clearPanel(res, panel);
       writePanels(res, panels.filter((p) => p !== panel));
+      writeSignedOut(res, panel, code);
     }
     return res;
   };

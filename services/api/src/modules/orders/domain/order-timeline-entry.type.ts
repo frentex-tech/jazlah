@@ -11,6 +11,8 @@ export type OrderTimelineEntry = Readonly<{
   at: Date;
   kind: OrderTimelineKind;
   detail: string | null;
+  /** The detail in English when it has its own (a kitchen's English name); `detail` otherwise. */
+  detailEn?: string;
   /** A refund's status now (`pending`, `succeeded`, `failed`); null otherwise. */
   state: string | null;
   /** Payments, wallet moves and refunds; null otherwise. */

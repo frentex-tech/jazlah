@@ -2,9 +2,9 @@ import createIntlMiddleware from 'next-intl/middleware';
 import { NextResponse, type NextRequest } from 'next/server';
 import { routing } from './i18n/routing';
 import { REFRESH_ENDS_SESSION, authBackend } from './lib/auth/backend';
-import { clearPanel, writePanels, writeTokens } from './lib/auth/cookies';
+import { clearPanel, writePanels, writeSignedOut, writeTokens } from './lib/auth/cookies';
 import { clientIp } from './lib/auth/request';
-import { PANELS_COOKIE, accessCookie, isPanel, parseSessions, refreshCookie, type Panel } from './lib/session';
+import { PANELS_COOKIE, accessCookie, isPanel, parseSessions, refreshCookie, signedOutCode, signedOutCookie, type Panel } from './lib/session';
 
 const intl = createIntlMiddleware(routing);
 
@@ -73,7 +73,9 @@ export default async function middleware(req: NextRequest) {
 
   const refreshToken = req.cookies.get(refreshCookie(area))?.value;
   if (!sessions.includes(area) || !refreshToken) {
-    const out = redirectTo(req, `${prefix}/login`, { panel: area, next: req.nextUrl.pathname });
+    // An API call just ended this session because of the account (lib/session.ts signedOutCookie): say why here too.
+    const why = refreshToken ? undefined : signedOutCode(req.cookies.get(signedOutCookie(area))?.value);
+    const out = redirectTo(req, `${prefix}/login`, { panel: area, next: req.nextUrl.pathname, ...reasonOf(why ?? '') });
     // Idle timeout passed (jz_panels expired) while the refresh token is still here: end that API session too.
     if (refreshToken) {
       await authBackend().logout(refreshToken, clientIp(req));
@@ -100,6 +102,7 @@ export default async function middleware(req: NextRequest) {
       const out = redirectTo(req, `${prefix}/login`, { panel: area, next: req.nextUrl.pathname, ...reasonOf(r.code) });
       clearPanel(out, area);
       writePanels(out, sessions.filter((p) => p !== area));
+      writeSignedOut(out, area, r.code);
       return out;
     }
   }

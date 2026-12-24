@@ -868,6 +868,13 @@ The contract is `docs/contracts/v11-part3/kitchens.md` (#830, locked), and its Â
 - **Occasion capacity is its own table** (`occasion_day_bookings` against `occasion_settings.carcasses_per_day`), not vendor capacity: FR-OCC-04 asks for a separate daily carcass count, and the seller is always the platform vendor.
 - **Settings are the module's own one-row table** (`occasion_settings`, seeded by the migration); the lead time and cut-off stay in the operations settings (`cutoffs.occasion`).
 
+## Kitchens QA fixes (2026-12-24, QA K-3..K-7, issue #127)
+
+- **The cart checks the kitchen fit on its own port, `CART_KITCHENS`** (cart cannot import cooking), bound by the `@Global` cooking module to the same `FindKitchenDaysUseCase` as checkout's days and place-order, so the three answers agree.
+- **A cooking job is made at confirmation whatever the `kitchens` flag** (manager): the flag stops new selling only; an order placed while it was on is never shipped raw.
+- **Kitchen names in English are read when the timeline is read** (by the audit's `kitchenId`), not stored, so older audits are fixed too. A meat driver's name is free text, the same in both languages.
+- **Audit rows get their own `created_at`**, so a reschedule writes its row before the kitchen move it causes; `moveJob` returns that audit for the caller to write after.
+
 ## Checkout days take the chosen address (2026-12-24, issue #866)
 
 - **`deliveryAddressId` on `GET checkout/days` is a query, not a saved fulfilment** (manager, 2026-12-24): `PATCH cart/fulfilment` needs a day, so the address could not reach the days before one was picked. The query wins over the cart's saved address; another customer's address is read through the customer's own addresses, so it answers exactly like an unknown id (no zone weighed) and reveals nothing. Without it the answer is the 1.0 one.

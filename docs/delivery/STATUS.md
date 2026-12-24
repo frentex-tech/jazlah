@@ -54,6 +54,9 @@ Not in v1.1: #253 (the public page; the landing site is Kerolles') and the post-
 
 ## Log
 
+### 2026-12-24 — kitchens QA fixes in review (JAZ-API-2)
+- **Isolated kitchens QA (K-3..K-7) fixed on `feature/127-kitchens-qa-fixes`:** choosing a delivery day no kitchen fits for the address is `DAY_FULL` at once (K-3); English timeline lines name the kitchen in English and a reschedule comes before the kitchen it moved the job to (K-4); a kitchen user is named by the invited name and the kitchen's steps carry the kitchen as actor (K-5); a cooking order gets its job at confirmation whatever the flag (K-7). K-6 accepted (contract §5.8).
+
 ### 2026-12-24 — checkout days weigh the chosen address (JAZ-API-2)
 - **#866 in review:** `GET /v1/customer/checkout/days` takes an optional `deliveryAddressId`, so a cooking cart's days weigh the kitchens of the chosen address's zone before any day is saved (the first checkout showed days place-order then refused with `DAY_FULL`). Only the customer's own address counts; without it nothing changes (1.0). The app passes it (JAZ-MOB).
 
