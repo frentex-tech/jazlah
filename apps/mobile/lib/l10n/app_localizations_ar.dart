@@ -3612,6 +3612,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get occPartRefunded => 'مسترد';
 
   @override
+  String get occPartVoid => 'ملغي';
+
+  @override
   String get occPartLocked => 'لم يُفتح بعد';
 
   @override

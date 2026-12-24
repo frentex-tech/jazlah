@@ -1082,6 +1082,7 @@
   "occPartPending": "Processing",
   "occPartCod": "On delivery",
   "occPartRefunded": "Refunded",
+  "occPartVoid": "Cancelled",
   "occPartLocked": "Not open yet",
   "occStatusNeedsQuote": "Awaiting quote",
   "occStatusQuoted": "Quote sent",

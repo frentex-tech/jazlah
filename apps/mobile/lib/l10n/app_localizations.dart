@@ -6254,6 +6254,12 @@ abstract class AppLocalizations {
   /// **'مسترد'**
   String get occPartRefunded;
 
+  /// No description provided for @occPartVoid.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملغي'**
+  String get occPartVoid;
+
   /// No description provided for @occPartLocked.
   ///
   /// In ar, this message translates to:

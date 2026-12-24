@@ -3563,6 +3563,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get occPartRefunded => 'Refunded';
 
   @override
+  String get occPartVoid => 'Cancelled';
+
+  @override
   String get occPartLocked => 'Not open yet';
 
   @override

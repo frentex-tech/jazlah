@@ -150,6 +150,25 @@ void main() {
     expect(find.text('907.50 ر.س · تم الاسترداد'), findsOneWidget);
   });
 
+  testWidgets('cancel with the balance in cash: the balance reads «ملغي» like the request (OCC-F5)', (tester) async {
+    final repo = MockOccasionsRepository(delay: Duration.zero);
+    await repo.acceptQuote(_id);
+    await repo.pay(_id, part: OccasionPaymentPartKind.deposit);
+    await repo.balanceCod(_id);
+    await pump(tester, repo);
+    expect(find.text('عند الاستلام'), findsOneWidget);
+
+    await tapText(tester, 'إلغاء الطلب');
+    await tapText(tester, 'نعم، ألغِ الطلب');
+
+    expect(find.text('عند الاستلام'), findsNothing);
+    final voided = find.text('ملغي');
+    expect(voided, findsNWidgets(2)); // the request badge and the balance badge
+    for (final e in voided.evaluate()) {
+      expect(e.findAncestorWidgetOfExactType<JBadge>()?.type, JBadgeType.danger);
+    }
+  });
+
   testWidgets('redirect: the gateway opens the deposit session; the part shows pending, pay is disabled', (
     tester,
   ) async {
