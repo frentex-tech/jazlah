@@ -84,6 +84,7 @@ export const partners = {
     faq: [
       { q: "مين يوصّل الطلب للعميل؟", a: "لما يجهز الطلب تطلب المندوب من لوحتك، ويستلمه من موقع منشأتك. والعميل يقدر يستلم بنفسه في المنتجات اللي تسمح لها بالاستلام." },
       { q: "كيف يوصلني حق الطلبات المدفوعة أونلاين؟", a: "العميل يدفع لجزلة، والطلب ينضاف لكشفك بعد تسليمه، ونحوّل لك الصافي كل أسبوع على الآيبان المسجل." },
+      { q: "أقدر أحدد أيام شغلي؟", a: "نعم. من صفحة المواعيد في لوحتك تختار أيام الأسبوع، وأقصى عدد طلبات في اليوم، وتقفل أي يوم إجازة. والعميل ما يشوف إلا الأيام المفتوحة." },
       { q: "عندي حساب مشتري في جزلة، أقدر أسجل بنفس الرقم؟", a: "نعم. حسابك كمشتري يبقى مثل ما هو، ولوحة الشريك لها دخول مستقل بنفس الرقم بعد القبول." },
     ],
     endTitle: "ملحمتك جاهزة؟ مكانها محجوز.",
@@ -170,6 +171,7 @@ export const partners = {
     faq: [
       { q: "Who delivers to the customer?", a: "When the order is ready you request a courier from your dashboard, and they collect it from your shop. Customers can also collect products you allow for pickup." },
       { q: "How do I get paid for online orders?", a: "The customer pays Jazla. The order joins your statement once delivered, and we transfer your net every week to your registered IBAN." },
+      { q: "Can I choose my working days?", a: "Yes. On the schedule page of your dashboard you pick the days of the week and the most orders a day, and close any day off. Customers can only choose the days you are open." },
       { q: "I already shop on Jazla. Can I use the same number?", a: "Yes. Your shopping account stays as it is, and the partner dashboard has its own sign-in with the same number once you are accepted." },
     ],
     endTitle: "Is your shop ready? We have a place for it.",
