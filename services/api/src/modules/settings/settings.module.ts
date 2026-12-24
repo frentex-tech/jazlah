@@ -7,7 +7,7 @@ import { AdminSettingsController } from './controllers/admin.controller';
 import { PublicSettingsController } from './controllers/public.controller';
 import { FeatureFlagsService } from './feature-flags.service';
 import { OperationsSettingsService } from './operations-settings.service';
-import { FeatureGuard } from './feature.guard';
+import { FeatureGuard } from '@common/features/feature.guard';
 
 /**
  * The operations settings (SCH-API-1): delivery window, cut-offs, closed days, capacity

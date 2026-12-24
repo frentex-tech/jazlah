@@ -868,6 +868,10 @@ The contract is `docs/contracts/v11-part3/kitchens.md` (#830, locked), and its Â
 - **Occasion capacity is its own table** (`occasion_day_bookings` against `occasion_settings.carcasses_per_day`), not vendor capacity: FR-OCC-04 asks for a separate daily carcass count, and the seller is always the platform vendor.
 - **Settings are the module's own one-row table** (`occasion_settings`, seeded by the migration); the lead time and cut-off stay in the operations settings (`cutoffs.occasion`).
 
+## Feature flags before validation (2026-12-24, final QA F-1)
+
+- **`FeatureGuard` lives in `src/common/features`, on FEATURE_FLAG_READER**, so catalog (which cannot import settings) puts its kitchens routes behind `@RequireFeatureFlag('kitchens')`. A guard runs before the ValidationPipe, so a flagged route is FEATURE_DISABLED whatever its body or id. Settings keeps the typed `@RequireFeature`. Mixed routes (cart, product forms) still check the flag per field in their use cases.
+
 ## Kitchens QA fixes (2026-12-24, QA K-3..K-7, issue #127)
 
 - **The cart checks the kitchen fit on its own port, `CART_KITCHENS`** (cart cannot import cooking), bound by the `@Global` cooking module to the same `FindKitchenDaysUseCase` as checkout's days and place-order, so the three answers agree.

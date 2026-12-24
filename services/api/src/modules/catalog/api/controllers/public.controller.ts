@@ -28,6 +28,7 @@ import { toProductCardResponse } from '../to-product-card-response';
 import { toPublicProductResponse } from '../to-public-product-response';
 import { toPublicProductFilter } from '../to-public-product-filter';
 import { toReferenceItemResponse } from '../to-reference-item-response';
+import { RequireFeatureFlag } from '@common/features/require-feature-flag.decorator';
 
 /**
  * Browsing the catalog without signing in (FR-CAT-01, FR-CAT-03, FR-PRD-01 to 05, 07).
@@ -70,6 +71,7 @@ export class PublicCatalogController {
   }
 
   @Get('dishes')
+  @RequireFeatureFlag('kitchens')
   @ApiOperation({
     operationId: 'publicListDishes',
     summary: 'The cooked dishes on sale, by name',
