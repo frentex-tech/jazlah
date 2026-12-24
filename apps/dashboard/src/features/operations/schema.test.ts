@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { errorKey, fromDraft, intOf, isDate, PageSchema, PausedSchema, toDraft, zodErrors } from './schema.ts';
+import { cookingLeadPatch, errorKey, fromDraft, intOf, isDate, PageSchema, PausedSchema, toDraft, zodErrors } from './schema.ts';
 import type { OperationsSettings } from './types.ts';
 
 // An OperationsSettingsResponseDto (openapi.json).
@@ -31,7 +31,7 @@ const draft = toDraft(settings);
 assert.equal(draft.minOrderHalalas, '100.00');
 assert.equal(draft.cod.maxOrderHalalas, '');
 assert.equal(draft.cutoffs.occasion.time, '');
-const pageOf = ({ paused: _p, updatedAt: _u, ...rest }: OperationsSettings) => rest;
+const pageOf = ({ paused: _p, updatedAt: _u, cookingAssignLeadMinutes: _l, ...rest }: OperationsSettings) => rest; // the lead goes through cookingLeadPatch
 const page = pageOf(settings);
 assert.deepEqual(fromDraft(draft), page);
 assert.ok(!('paused' in draft) && !('updatedAt' in draft));
@@ -71,3 +71,14 @@ assert.ok(Number.isNaN(intOf('1.5')));
 assert.equal(errorKey('closedDays.0.date', 'notPast'), 'notPast');
 assert.equal(errorKey('closedDays.0.reasonAr', 'too_small'), 'reason');
 assert.equal(errorKey('cod.maxOrderHalalas', 'too_small'), 'amount');
+
+// KIT-DSH-1: the cooking lead goes in the PATCH only with the flag on and a changed value in 60–2880; never through fromDraft.
+assert.equal(draft.cookingAssignLeadMinutes, '420');
+assert.ok(!('cookingAssignLeadMinutes' in fromDraft(draft)));
+assert.deepEqual(cookingLeadPatch(false, '30', 420), {});
+assert.deepEqual(cookingLeadPatch(true, '420', 420), {});
+assert.deepEqual(cookingLeadPatch(true, '٤٨٠', 420), { cookingAssignLeadMinutes: 480 });
+assert.equal(cookingLeadPatch(true, '59', 420), null);
+assert.equal(cookingLeadPatch(true, '2881', 420), null);
+assert.equal(cookingLeadPatch(true, '', 420), null);
+assert.equal(errorKey('cookingAssignLeadMinutes', 'too_small'), 'cookingLead');

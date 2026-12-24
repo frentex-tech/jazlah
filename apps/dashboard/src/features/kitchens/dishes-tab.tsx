@@ -18,8 +18,7 @@ import { nameOf } from '@/features/orders/format';
 import { sar } from '@/lib/money';
 import { panelFetch, PERMISSION_DENIED } from '@/lib/panel-fetch';
 import { codeOf, detailField, failedOf } from './client';
-import type { Dish, DishPage } from './contract.tmp';
-import { byField, DISH, dishBody, dishDraft, DishSchema, emptyDish, zodErrors, type DishDraft, type FieldErrors } from './schema';
+import { byField, DISH, dishBody, dishDraft, DishSchema, emptyDish, zodErrors, type Dish, type DishDraft, type DishPage, type FieldErrors } from './schema';
 
 /**
  * KIT-DSH-1: «الأطباق», the dishes kitchens cook (contract §5.1). No Figma frame: built from the DS, a DataTable and a
