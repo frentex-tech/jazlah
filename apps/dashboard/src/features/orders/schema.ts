@@ -31,4 +31,4 @@ export const StartPreparingSchema = z.object({ slaughteredAt: z.iso.datetime({ o
 export const TransitionSchema = StartPreparingSchema.extend({ to: z.enum(STATUSES), note: z.string().trim().max(500).optional() });
 export const CancelSchema = z.object({ reason: z.string().trim().min(3).max(500), refundTo: z.enum(['card', 'wallet']), refundHalalas: z.number().int().min(0).max(100_000_000).optional() }) satisfies z.ZodType<CancelBody, unknown>;
 export const RefundSchema = CancelSchema.extend({ refundHalalas: z.number().int().min(1).max(100_000_000).optional() }) satisfies z.ZodType<RefundBody, unknown>;
-export const RescheduleSchema = z.object({ date: day });
+export const RescheduleSchema = z.object({ date: day, slotId: z.uuid().optional() });

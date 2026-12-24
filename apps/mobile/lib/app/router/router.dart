@@ -8,6 +8,9 @@ import 'package:jazlah/core/widgets/gallery/gallery_screen.dart';
 import 'package:jazlah/features/addresses/domain/address.dart';
 import 'package:jazlah/features/addresses/presentation/address_form_screen.dart';
 import 'package:jazlah/features/addresses/presentation/addresses_screen.dart';
+import 'package:jazlah/features/adha/presentation/adha_day_screen.dart';
+import 'package:jazlah/features/adha/presentation/adha_gate.dart';
+import 'package:jazlah/features/adha/presentation/adha_landing_screen.dart';
 import 'package:jazlah/features/auth/domain/otp_challenge.dart';
 import 'package:jazlah/features/auth/presentation/complete_profile_screen.dart';
 import 'package:jazlah/features/auth/presentation/onboarding_controller.dart';
@@ -91,6 +94,14 @@ abstract final class Routes {
   static const occasionNew = '/services/occasions/new';
   static const occasions = '/occasions';
   static String occasion(String id) => '/occasions/$id';
+  static const adha = '/services/adha';
+  static const adhaDays = '/services/adha/days';
+
+  /// The day picker of [vendorId]'s Adha offers, of [productId] when known, for [quantity] carcasses.
+  static String adhaDaysOf(String vendorId, {String? productId, int? quantity}) => Uri(
+    path: adhaDays,
+    queryParameters: {'vendorId': vendorId, 'productId': ?productId, 'quantity': ?quantity?.toString()},
+  ).toString();
   static const charity = '/charity';
   static const charityChoose = '/charity/choose';
   static const charityIntention = '/charity/intention';
@@ -225,6 +236,22 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/occasions/:id',
         builder: (_, state) => OccasionsGate(child: OccasionDetailScreen(id: state.pathParameters['id']!)),
+      ),
+      // The Adha season (the `adha` flag, ADH #133): from the Services tab and the home banner. Full screen.
+      GoRoute(
+        path: Routes.adha,
+        builder: (_, _) => const AdhaGate(child: AdhaLandingScreen()),
+      ),
+      GoRoute(
+        path: Routes.adhaDays,
+        redirect: (_, state) => state.uri.queryParameters['vendorId'] == null ? Routes.adha : null,
+        builder: (_, state) => AdhaGate(
+          child: AdhaDayScreen(
+            vendorId: state.uri.queryParameters['vendorId']!,
+            productId: state.uri.queryParameters['productId'],
+            quantity: int.tryParse(state.uri.queryParameters['quantity'] ?? '') ?? 1,
+          ),
+        ),
       ),
       // Sahm Al-Khair (the `charity` flag): from the Services tab and the account menu. Full screen.
       GoRoute(path: Routes.charity, builder: (_, _) => const CharityScreen()),

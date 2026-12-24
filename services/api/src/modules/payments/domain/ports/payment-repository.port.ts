@@ -12,11 +12,15 @@ export interface PaymentRepository {
       PaymentAttempt,
       'orderId' | 'provider' | 'method' | 'amount' | 'createdAt' | 'webLocale'
     > &
-      Partial<Pick<PaymentAttempt, 'charityContributionId'>>,
+      Partial<Pick<PaymentAttempt, 'charityContributionId' | 'occasionPart'>>,
     idempotencyKey: string,
   ): Promise<PaymentAttempt>;
   find(id: string): Promise<PaymentAttempt | null>;
   latest(orderId: string): Promise<PaymentAttempt | null>;
+  /** Every payment of the order, newest first (an occasion order has one per part and attempt). */
+  listOfOrder(orderId: string): Promise<PaymentAttempt[]>;
+  /** The order's captured payments, newest first: what a card refund is split over (contract §6.4). */
+  capturedOfOrder(orderId: string): Promise<PaymentAttempt[]>;
   /**
    * Every capture, failure and late-capture auto refund of the order's payments, oldest first:
    * its timeline. Order refunds' ledger entries are left out (they show from `order_refunds`).

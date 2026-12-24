@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { AppError } from '@common/errors/app-error';
 import { ErrorCode } from '@common/errors/error-code.enum';
+import { Money } from '@common/money/money';
 import {
   GetPublicProductUseCase,
   PRODUCT_PACKAGINGS,
@@ -22,8 +23,11 @@ type Defaults = Readonly<{
 /**
  * `OccasionCatalog` on the catalog: the product's first cutting and packaging options
  * fill what the line leaves out (`GetPublicProductUseCase`), then `PricingService.quoteLines`
- * prices it. The catalog's line errors are the refusals by the same names; OPTION_REQUIRED
- * can't happen once the first cut is taken, and keeps the price.
+ * prices it with the line's cook dish. The catalog's line errors are the refusals by the
+ * same names; OPTION_REQUIRED can't happen once the first cut is taken, and keeps the price.
+ * A dish the product does not offer now (none while the `kitchens` flag is off) is
+ * COOK_OPTION_INVALID rather than the catalog's OPTION_NOT_IN_PRODUCT. The cook option's
+ * extra (`priced.breakdown` `cook`) is kept apart from the unit, as the request stores it.
  */
 @Injectable()
 export class PricingServiceOccasionCatalog implements OccasionCatalog {
@@ -60,12 +64,17 @@ export class PricingServiceOccasionCatalog implements OccasionCatalog {
         exclusionItemIds: line.exclusionItemIds,
         cuttingStyleId,
         packaging: packaging ?? null,
-        // A cook dish is refused before pricing (COOK_OPTION_INVALID) until occasions take #126's cooking.
-        cookDishId: null,
+        cookDishId: line.cookDishId,
       })),
     );
     return quotes.map((quote, index) => {
       const packaging = chosen[index]?.packaging;
+      if (
+        lines[index]?.cookDishId != null &&
+        quote.product !== null &&
+        quote.product.cook === null
+      )
+        return refused('COOK_OPTION_INVALID', quote);
       return packaging === undefined
         ? refused('OPTION_NOT_IN_PRODUCT', quote)
         : toOccasionQuote(quote, packaging);
@@ -95,14 +104,20 @@ function toOccasionQuote(
 ): OccasionLineQuote {
   const { priced, product } = quote;
   const refusal = OCCASION_LINE_REFUSALS.find((name) =>
-    priced.errors.includes(name),
+    priced.errors.some((error) => error === name),
   );
   if (refusal !== undefined || product === null || product.size === null) {
     return refused(refusal ?? 'PRODUCT_UNAVAILABLE', quote);
   }
+  const cookExtra = Money.sum(
+    priced.breakdown
+      .filter((part) => part.kind === 'cook')
+      .map((part) => part.amount),
+  );
   return {
     refusal: null,
-    unit: priced.unitPrice,
+    unit: priced.unitPrice.subtract(cookExtra),
+    cookExtra,
     cuttingStyleId: product.cutting?.id ?? null,
     packaging,
     names: {
@@ -111,7 +126,7 @@ function toOccasionQuote(
       size: product.size,
       cutting: product.cutting,
       exclusions: product.exclusions,
-      cookDish: null,
+      cookDish: product.cook,
     },
   };
 }
@@ -123,6 +138,7 @@ function refused(
   return {
     refusal,
     unit: priced.unitPrice,
+    cookExtra: Money.zero(),
     cuttingStyleId: null,
     packaging: null,
     names: null,

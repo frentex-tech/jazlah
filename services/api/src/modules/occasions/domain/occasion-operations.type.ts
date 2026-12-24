@@ -13,4 +13,11 @@ export type OccasionOperations = Readonly<{
   closedDays: readonly OccasionClosedDay[];
   /** Ordering is paused: `POST` is ORDERING_PAUSED. */
   isPaused: boolean;
+  /**
+   * Cash on delivery for an occasion balance (contract §4.3): offered while `codEnabled`
+   * and `occasion` is in `codAllowedOrderTypes` (`codForOccasions`), up to `codMax`
+   * (`codMaxOrderHalalas`; null: no cap).
+   */
+  codForOccasions: boolean;
+  codMax: Money | null;
 }>;

@@ -38,6 +38,7 @@ import { ADMIN_AUTH_ERRORS } from '@common/decorators/admin-auth-errors.constant
   ErrorCode.NOT_FOUND,
   ErrorCode.VALIDATION_FAILED,
   ErrorCode.ORDER_TRANSITION_NOT_ALLOWED,
+  ErrorCode.OCCASION_BALANCE_UNPAID,
   ErrorCode.ORDER_SHIPMENT_REQUIRED,
   ErrorCode.SLAUGHTER_TIME_REQUIRED,
   ErrorCode.SLAUGHTER_TIME_INVALID,
@@ -85,7 +86,7 @@ export class AdminOrderActionsController {
     operationId: 'adminStartPreparingOrder',
     summary: 'Start preparation',
     description:
-      'Requires confirmed status; slaughteredAt is required when carcasses are present and must not be in the future. Platform vendor orders only; NOT_FOUND for partner orders. Admin audience represents orders.manage until granular permissions land.',
+      'Requires confirmed status; slaughteredAt is required when carcasses are present and must not be in the future. An occasion order not yet covered (wallet + captured payments + cash part < total) answers 409 OCCASION_BALANCE_UNPAID (`details.orderId`). Platform vendor orders only; NOT_FOUND for partner orders. Admin audience represents orders.manage until granular permissions land.',
   })
   @ApiOkResponse({
     type: OrderResponseDto,

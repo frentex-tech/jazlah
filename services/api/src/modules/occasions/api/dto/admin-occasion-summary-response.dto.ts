@@ -86,7 +86,7 @@ export class AdminOccasionSummaryResponseDto {
 
   @ApiProperty({
     type: 'integer',
-    example: 1104000,
+    example: 1106500,
     description: 'The quote, or the estimate while `needs_quote`, in halalas.',
   })
   totalHalalas!: number;
@@ -102,7 +102,8 @@ export class AdminOccasionSummaryResponseDto {
 
   @ApiProperty({
     example: false,
-    description: 'Whether the balance is past due (#122; always false before).',
+    description:
+      'Whether the balance is past due: `deposit_paid`, marked overdue at `balanceDueAt`.',
   })
   balanceOverdue!: boolean;
 

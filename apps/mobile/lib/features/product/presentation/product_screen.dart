@@ -9,12 +9,16 @@ import 'package:jazlah/app/router/router.dart';
 import 'package:jazlah/app/theme/theme.dart';
 import 'package:jazlah/core/errors/error_text.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
+import 'package:jazlah/features/adha/domain/adha.dart';
+import 'package:jazlah/features/adha/presentation/adha_providers.dart';
+import 'package:jazlah/features/adha/presentation/adha_selection.dart';
+import 'package:jazlah/features/adha/presentation/adha_widgets.dart';
 import 'package:jazlah/features/cart/domain/cart.dart';
 import 'package:jazlah/features/cart/presentation/cart_providers.dart';
 import 'package:jazlah/features/cart/presentation/cart_screen.dart';
 import 'package:jazlah/features/catalog/presentation/catalog_widgets.dart';
 import 'package:jazlah/features/checkout/domain/fulfilment.dart' show calendarDate;
-import 'package:jazlah/features/checkout/presentation/checkout_screen.dart' show dayText;
+import 'package:jazlah/features/checkout/presentation/checkout_screen.dart' show adhaSlotText, dayText;
 import 'package:jazlah/features/product/domain/price.dart';
 import 'package:jazlah/features/product/domain/product.dart';
 import 'package:jazlah/features/product/presentation/product_providers.dart';
@@ -49,6 +53,33 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
   void dispose() {
     _notes.dispose();
     super.dispose();
+  }
+
+  /// The «يوم الذبح» choice for an Adha product [p]; null for other products or before one is made.
+  AdhaSelection? _adhaPick(ProductDetail p) {
+    if (p.orderType != 'adha') return null;
+    final s = ref.watch(adhaSelectionProvider);
+    return s != null && s.fits(p.vendorId, p.id) ? s : null;
+  }
+
+  /// The chosen day's cuts (§3.2), to disable the ones it does not allow; null before a day is chosen.
+  List<AdhaCut>? _adhaCuts(ProductDetail p, AdhaSelection? pick) => pick == null
+      ? null
+      : ref
+            .watch(adhaDaysProvider((vendorId: p.vendorId, productId: p.id)))
+            .value
+            ?.days
+            .where((d) => d.date == pick.date)
+            .firstOrNull
+            ?.cuts;
+
+  Future<void> _pickDay(ProductDetail p) async {
+    final r = await context.push<AdhaSelection>(
+      Routes.adhaDaysOf(p.vendorId, productId: p.id, quantity: _selection?.quantity),
+    );
+    final cutId = r?.cutId;
+    // The cut chosen with the day becomes the page's cut.
+    if (mounted && cutId != null && p.cuts.any((c) => c.id == cutId)) _set(_selection!.withCut(p, cutId));
   }
 
   void _set(ProductSelection s) => setState(() {
@@ -136,6 +167,7 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
     final cut = p.cuts.where((c) => c.id == s.cutId).firstOrNull;
     // Out of stock: every choice is shown muted and cannot change (Figma 118-9350).
     final on = p.available;
+    final dayCuts = _adhaCuts(p, _adhaPick(p));
     Widget gap(Widget child) => Padding(
       padding: const EdgeInsets.only(top: JSpace.s16),
       child: child,
@@ -221,16 +253,25 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
             gap(
               _Options([
                 for (final c in p.cuts)
-                  _OptionRow(
-                    radio: JRadio(
-                      checked: c.id == s.cutId,
-                      label: c.name.of(lang),
+                  // An Adha cut the chosen day does not allow: disabled with the API's reason.
+                  if (dayCuts?.where((d) => d.cutId == c.id).firstOrNull case final d? when !d.available)
+                    _OptionRow(
+                      radio: JRadio(checked: c.id == s.cutId, label: c.name.of(lang), onTap: null),
+                      price: _extra(l10n, c.extraHalalas),
+                      subtitle: d.unavailableReason?.of(lang),
+                      enabled: false,
+                    )
+                  else
+                    _OptionRow(
+                      radio: JRadio(
+                        checked: c.id == s.cutId,
+                        label: c.name.of(lang),
+                        onTap: on ? () => _set(s.withCut(p, c.id)) : null,
+                      ),
+                      price: _extra(l10n, c.extraHalalas),
+                      enabled: on,
                       onTap: on ? () => _set(s.withCut(p, c.id)) : null,
                     ),
-                    price: _extra(l10n, c.extraHalalas),
-                    enabled: on,
-                    onTap: on ? () => _set(s.withCut(p, c.id)) : null,
-                  ),
               ]),
             ),
           ],
@@ -434,7 +475,10 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
     final l10n = AppLocalizations.of(context);
     final selection = _selection;
     final line = (p == null || selection == null) ? null : priceLine(p, selection);
-    final ok = (line?.ok ?? false) || (line?.onlyMissingChoice ?? false);
+    final adha = p != null && p.orderType == 'adha';
+    final pick = p == null ? null : _adhaPick(p);
+    // An Adha product is added once a day and slot are chosen.
+    final ok = ((line?.ok ?? false) || (line?.onlyMissingChoice ?? false)) && (!adha || pick != null);
     final unavailable = p != null && !p.available;
     return Container(
       padding: EdgeInsets.fromLTRB(
@@ -448,50 +492,71 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
         border: Border(top: BorderSide(color: JColors.line)),
         boxShadow: JShadows.card,
       ),
-      child: Row(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Semantics(
-            button: ok,
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: ok ? () => _showPrice(p!, line!) : null,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(l10n.productTotal, style: JText.bodyM.copyWith(color: JColors.ink2)),
-                      const SizedBox(width: JSpace.s4),
-                      const Icon(JIcons.caretUp, size: 16, color: JColors.ink2),
-                    ],
-                  ),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
+          if (p != null && adha) ...[
+            AdhaOption(
+              icon: JIcons.calendarBlank,
+              title: l10n.adhaDayTitle,
+              subtitle: pick == null
+                  ? l10n.adhaChooseDay
+                  : '${dayText(context, calendarDate(pick.date))} · ${adhaSlotText(l10n, pick.slotStart, pick.slotEnd)}',
+              selected: pick != null,
+              onTap: p.available ? () => _pickDay(p) : null,
+            ),
+            if (pick == null && p.available) ...[
+              const SizedBox(height: JSpace.s4),
+              Text(l10n.adhaErrSlotRequired, style: JText.bodyM.copyWith(color: JColors.ink2)),
+            ],
+            const SizedBox(height: JSpace.s12),
+          ],
+          Row(
+            children: [
+              Semantics(
+                button: ok,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: ok ? () => _showPrice(p!, line!) : null,
+                  child: Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      Text(
-                        formatHalalas(line?.lineTotal ?? 0),
-                        style: JText.h1.copyWith(color: ok ? JColors.ink : JColors.ink2),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(l10n.productTotal, style: JText.bodyM.copyWith(color: JColors.ink2)),
+                          const SizedBox(width: JSpace.s4),
+                          const Icon(JIcons.caretUp, size: 16, color: JColors.ink2),
+                        ],
                       ),
-                      const SizedBox(width: JSpace.s4),
-                      Text(l10n.currency, style: JText.bodyM.copyWith(color: JColors.ink2)),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Text(
+                            formatHalalas(line?.lineTotal ?? 0),
+                            style: JText.h1.copyWith(color: ok ? JColors.ink : JColors.ink2),
+                          ),
+                          const SizedBox(width: JSpace.s4),
+                          Text(l10n.currency, style: JText.bodyM.copyWith(color: JColors.ink2)),
+                        ],
+                      ),
+                      if (p?.pointsToEarn case final points? when points > 0)
+                        Text(l10n.productPointsToEarn(points), style: JText.caption.copyWith(color: JColors.goldText)),
                     ],
                   ),
-                  if (p?.pointsToEarn case final points? when points > 0)
-                    Text(l10n.productPointsToEarn(points), style: JText.caption.copyWith(color: JColors.goldText)),
-                ],
+                ),
               ),
-            ),
-          ),
-          const SizedBox(width: JSpace.s16),
-          Expanded(
-            child: JButton(
-              label: unavailable ? l10n.productUnavailable : l10n.addToCart,
-              expand: true,
-              loading: _adding,
-              onPressed: ok ? () => _add(p!) : null,
-            ),
+              const SizedBox(width: JSpace.s16),
+              Expanded(
+                child: JButton(
+                  label: unavailable ? l10n.productUnavailable : l10n.addToCart,
+                  expand: true,
+                  loading: _adding,
+                  onPressed: ok ? () => _add(p!) : null,
+                ),
+              ),
+            ],
           ),
         ],
       ),

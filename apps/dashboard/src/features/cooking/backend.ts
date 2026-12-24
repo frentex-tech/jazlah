@@ -1,0 +1,40 @@
+// «مهام الطبخ» for the admin (KIT-DSH-1 #128) behind one interface: the API (kitchens contract §5.7,
+// `/v1/admin/cooking-jobs*`), or the in-memory mock with the same shapes (DASHBOARD_API_MOCK=1).
+import type { ApiResult } from '@/lib/auth/panel-session';
+import { mockBackends } from '@/lib/mock-backends';
+import type { AdminCookingJob, AdminCookingJobPage, CandidateList, CookingSummary, JobStatus, MeatSentBody } from './types';
+
+export type JobQuery = { date?: string; status?: JobStatus; kitchenId?: string; cursor?: string; limit?: number };
+export type SummaryQuery = { from?: string; to?: string; date?: string };
+
+export interface CookingBackend {
+  /** A Riyadh day's jobs (default today), by `dueAt` then `id`. */
+  list(token: string, lang: string, query: JobQuery): Promise<ApiResult<AdminCookingJobPage>>;
+  get(token: string, lang: string, id: string): Promise<ApiResult<AdminCookingJob>>;
+  /** The day tabs' counts, the KPI groups of `date` and the jobs no kitchen can take. */
+  summary(token: string, lang: string, query: SummaryQuery): Promise<ApiResult<CookingSummary>>;
+  /** Every active or paused kitchen for the job, available first, then by distance. */
+  candidates(token: string, lang: string, id: string): Promise<ApiResult<CandidateList>>;
+  /** Assigns or reassigns (§3); KITCHEN_FULL, KITCHEN_PAUSED, KITCHEN_ZONE_NOT_SERVED, KITCHEN_DISH_NOT_COOKED, COOKING_JOB_TRANSITION_NOT_ALLOWED. */
+  assign(token: string, lang: string, id: string, body: { kitchenId: string }): Promise<ApiResult<AdminCookingJob>>;
+  /** `meat_preparing` → `meat_sent`, with Jazlah's driver (D-3). */
+  meatSent(token: string, lang: string, id: string, body: MeatSentBody): Promise<ApiResult<AdminCookingJob>>;
+}
+
+const notYet = async () => ({ ok: false, code: 'NOT_IMPLEMENTED', status: 501 }) as const;
+
+// KIT-DSH-1: generated client after #126/#127 openapi; then `call(api.GET(…))` as the other backends.
+function apiBackend(): CookingBackend {
+  return {
+    list: notYet, // GET /v1/admin/cooking-jobs?date&status&kitchenId&cursor&limit
+    get: notYet, // GET /v1/admin/cooking-jobs/{id}
+    summary: notYet, // GET /v1/admin/cooking-jobs/summary?from&to&date
+    candidates: notYet, // GET /v1/admin/cooking-jobs/{id}/candidates
+    assign: notYet, // POST /v1/admin/cooking-jobs/{id}/assign {kitchenId}
+    meatSent: notYet, // POST /v1/admin/cooking-jobs/{id}/meat-sent {courierName, courierPhone}
+  };
+}
+
+export function cookingBackend(): CookingBackend {
+  return mockBackends()?.cooking ?? apiBackend();
+}

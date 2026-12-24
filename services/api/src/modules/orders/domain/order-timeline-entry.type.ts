@@ -19,4 +19,6 @@ export type OrderTimelineEntry = Readonly<{
   actorId: string | null;
   /** Their name, when it is known without a lookup (the customer, the store). */
   actorName: string | null;
+  /** A payment line of an occasion order: the part it pays (the values of payments' `PAYMENT_OCCASION_PARTS`); absent otherwise. */
+  occasionPart?: 'deposit' | 'balance' | 'full';
 }>;

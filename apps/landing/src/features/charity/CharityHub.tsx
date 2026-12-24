@@ -97,7 +97,7 @@ function OpenSacrificeCard({
 
         <div>
           <Link
-            href={url(lang, `charity/${sacrifice.id}/`)}
+            href={url(lang, `charity/${sacrifice.number}/`)}
             className={BUTTON}
           >
             {sacrifice.remainingShares > 0
@@ -126,7 +126,7 @@ function ExecutedSacrificeCard({
         <div className="flex flex-wrap items-baseline justify-between gap-s8">
           <h3 className="display text-web-xl text-ink break-words">{title}</h3>
           <Link
-            href={url(lang, `charity/${sacrifice.id}/`)}
+            href={url(lang, `charity/${sacrifice.number}/`)}
             className="action-link text-web-sm"
           >
             {t.hub.viewProofAction}

@@ -65,7 +65,8 @@ export class ListAdminOccasionsQueryDto extends PageQueryDto {
 
   @ApiPropertyOptional({
     example: false,
-    description: 'Only requests whose balance is past due (none before #122).',
+    description:
+      'Only requests whose balance is past due: `deposit_paid`, marked overdue at `balanceDueAt`.',
   })
   @IsOptional()
   @Transform(({ value }: { value: unknown }) =>

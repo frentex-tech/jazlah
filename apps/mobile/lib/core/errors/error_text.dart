@@ -41,6 +41,11 @@ String errorText(BuildContext context, Object error) {
         'PAYMENT_IN_PROGRESS' => l10n.errPaymentInProgress,
         'OCCASION_QUOTE_EXPIRED' => l10n.occErrQuoteExpired,
         'OCCASION_ACTION_NOT_ALLOWED' => l10n.occErrActionNotAllowed,
+        'ADHA_CART_ISOLATED' => l10n.cartIsolatedAdha,
+        'ADHA_SLOT_REQUIRED' => l10n.adhaErrSlotRequired,
+        'ADHA_CUT_NOT_ALLOWED' => l10n.adhaErrCutNotAllowed,
+        'ADHA_COOKING_NOT_ALLOWED' => l10n.adhaErrCookingNotAllowed,
+        'ADHA_CANCEL_WINDOW_CLOSED' => l10n.adhaErrCancelWindowClosed,
         _ => l10n.errorGeneric,
       };
 }

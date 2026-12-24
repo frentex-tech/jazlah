@@ -1,7 +1,10 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { CmsLinkResponseDto } from './cms-link-response.dto';
 
-/** A banner showing now. */
+/**
+ * A banner showing now. The phone images are optional in the contract, though always sent:
+ * a generated client then still reads banners from an API that predates them.
+ */
 export class PublicBannerResponseDto {
   @ApiProperty({
     format: 'uuid',
@@ -21,6 +24,24 @@ export class PublicBannerResponseDto {
     description: 'The image for English; stable public URL.',
   })
   imageEnUrl!: string;
+
+  @ApiPropertyOptional({
+    type: String,
+    nullable: true,
+    example: 'https://cdn.example.com/cms/image/2026/12/ar-phone.webp',
+    description:
+      'The Arabic phone image’s public URL (4:3); null: show `imageArUrl` on phones too.',
+  })
+  phoneImageArUrl?: string | null;
+
+  @ApiPropertyOptional({
+    type: String,
+    nullable: true,
+    example: 'https://cdn.example.com/cms/image/2026/12/en-phone.webp',
+    description:
+      'The English phone image’s public URL (4:3); null: show `imageEnUrl` on phones too.',
+  })
+  phoneImageEnUrl?: string | null;
 
   @ApiProperty({
     type: CmsLinkResponseDto,

@@ -39,6 +39,14 @@ export class OccasionListItemResponseDto {
   summary!: LocalizedTextResponseDto;
 
   @ApiProperty({
+    type: LocalizedTextResponseDto,
+    nullable: true,
+    description:
+      'The city, the same value as the detail’s: the delivery city as the customer wrote it (the same text in both languages), or the pickup point’s city; null without one.',
+  })
+  city!: LocalizedTextResponseDto | null;
+
+  @ApiProperty({
     example: '2027-01-14',
     description: 'The event’s Riyadh day.',
   })

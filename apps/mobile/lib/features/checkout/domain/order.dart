@@ -5,6 +5,7 @@ library;
 import 'package:flutter/foundation.dart';
 import 'package:jazlah/core/geo/geo_point.dart';
 import 'package:jazlah/features/addresses/domain/address.dart';
+import 'package:jazlah/features/adha/domain/adha.dart';
 import 'package:jazlah/features/cart/domain/cart.dart';
 import 'package:jazlah/features/catalog/domain/catalog.dart';
 import 'package:jazlah/features/checkout/domain/fulfilment.dart';
@@ -286,6 +287,7 @@ class OrderDetail {
     this.freshness,
     this.cancelReason,
     this.cookingJob,
+    this.adha,
   });
 
   final Order order;
@@ -301,6 +303,9 @@ class OrderDetail {
 
   /// The kitchen's stages when the order has cooked lines (KIT §5.6); null otherwise.
   final CookingJob? cookingJob;
+
+  /// An Adha order's slot and cancel deadline (adha.md §4.6); null for other orders.
+  final AdhaOrderInfo? adha;
 }
 
 /// Statuses a customer sees as done (the «المكتملة» tab, ORD-API-3 scope past).

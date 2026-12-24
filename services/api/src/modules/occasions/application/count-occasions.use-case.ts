@@ -3,19 +3,24 @@ import {
   OCCASION_REQUESTS,
   type OccasionRequestRepository,
 } from '../domain/ports/occasion-request.repository.port';
-import { countOverdueOccasionBalances } from '../domain/count-overdue-occasion-balances';
 import type { AdminOccasionCounts } from './admin-occasion-counts.type';
 
-/** The admin counts per status, whatever the filters (contract §5.2). `balanceOverdue` by `countOverdueOccasionBalances`. */
+/** The admin counts per status, whatever the filters (contract §5.2). `balanceOverdue`: the balances still due that the balance-due job marked overdue. */
 @Injectable()
 export class CountOccasionsUseCase {
   constructor(
     @Inject(OCCASION_REQUESTS)
-    private readonly requests: Pick<OccasionRequestRepository, 'countByStatus'>,
+    private readonly requests: Pick<
+      OccasionRequestRepository,
+      'countByStatus' | 'countBalanceOverdue'
+    >,
   ) {}
 
   async execute(): Promise<AdminOccasionCounts> {
-    const counts = await this.requests.countByStatus();
-    return { ...counts, balanceOverdue: countOverdueOccasionBalances(counts) };
+    const [counts, balanceOverdue] = await Promise.all([
+      this.requests.countByStatus(),
+      this.requests.countBalanceOverdue(),
+    ]);
+    return { ...counts, balanceOverdue };
   }
 }

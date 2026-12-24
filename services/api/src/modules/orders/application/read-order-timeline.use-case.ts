@@ -59,6 +59,14 @@ export class ReadOrderTimelineUseCase {
       this.deliveries?.deliveryEventsOf(order.id) ?? [],
       this.complaints?.complaintEventsOf(order.id) ?? [],
     ]);
+    // The occasion part of each payment, for its card refunds' lines.
+    const parts = new Map(
+      payments.flatMap((payment) =>
+        payment.paymentId === undefined || payment.occasionPart === undefined
+          ? []
+          : [[payment.paymentId, payment.occasionPart] as const],
+      ),
+    );
     const statusNames = new Map<string, string | null>();
     const events: OrderTimelineEvent[] = [
       ...order.history.map((entry) => {
@@ -81,8 +89,12 @@ export class ReadOrderTimelineUseCase {
           actorId: entry.actorId,
         };
       }),
-      ...payments.map((payment) =>
-        payment.kind === 'refunded'
+      ...payments.map((payment) => {
+        const part =
+          payment.occasionPart === undefined
+            ? {}
+            : { occasionPart: payment.occasionPart };
+        return payment.kind === 'refunded'
           ? // The late-capture auto refund: back to the card, done, no admin behind it.
             {
               at: payment.at,
@@ -91,6 +103,7 @@ export class ReadOrderTimelineUseCase {
               state: 'succeeded',
               amount: payment.amount,
               actorId: null,
+              ...part,
             }
           : {
               at: payment.at,
@@ -102,16 +115,22 @@ export class ReadOrderTimelineUseCase {
               state: null,
               amount: payment.amount,
               actorId: null,
-            },
-      ),
-      ...refunds.map((refund) => ({
-        at: refund.createdAt,
-        kind: 'refund_created' as const,
-        detail: refund.destination,
-        state: refund.status,
-        amount: refund.amount,
-        actorId: refund.actorId,
-      })),
+              ...part,
+            };
+      }),
+      ...refunds.map((refund) => {
+        const part =
+          refund.paymentId == null ? undefined : parts.get(refund.paymentId);
+        return {
+          at: refund.createdAt,
+          kind: 'refund_created' as const,
+          detail: refund.destination,
+          state: refund.status,
+          amount: refund.amount,
+          actorId: refund.actorId,
+          ...(part === undefined ? {} : { occasionPart: part }),
+        };
+      }),
       ...wallet,
       ...deliveries,
       ...complaints,

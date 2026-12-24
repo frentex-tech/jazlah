@@ -16,8 +16,11 @@ export type Paused = Schemas['OrderingPauseResponseDto'];
 /** The pause as sent: the messages are required when pausing, ignored when resuming. */
 export type SetPause = Schemas['SetOrderingPauseDto'];
 export type OperationsSettings = Schemas['OperationsSettingsResponseDto'];
-/** What the page saves: every key but the pause (its own route) and `updatedAt`. */
-export type OperationsPage = Required<Schemas['UpdateOperationsSettingsDto']>;
+/**
+ * What the page saves: every key but the pause (its own route) and `updatedAt`. The cooking lead is added by
+ * `cookingLeadPatch` only, with the `kitchens` flag on and a changed value.
+ */
+export type OperationsPage = Required<Omit<Schemas['UpdateOperationsSettingsDto'], 'cookingAssignLeadMinutes'>>;
 export type OperationsPatch = Schemas['UpdateOperationsSettingsDto'];
 
 export type DayCapacity = Schemas['VendorCapacityDayResponseDto'];

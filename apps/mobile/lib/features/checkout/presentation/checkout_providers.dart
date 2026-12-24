@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:jazlah/app/providers.dart';
+import 'package:jazlah/core/features/feature_flags.dart';
 import 'package:jazlah/features/addresses/presentation/address_providers.dart';
+import 'package:jazlah/features/adha/presentation/adha_providers.dart';
 import 'package:jazlah/features/cart/data/cart_repository.dart';
 import 'package:jazlah/features/cart/presentation/cart_providers.dart';
 import 'package:jazlah/features/checkout/data/api_checkout_repository.dart';
@@ -15,7 +17,11 @@ import 'package:jazlah/features/product/domain/product.dart';
 final checkoutRepositoryProvider = Provider<CheckoutRepository>((ref) {
   final cart = ref.watch(cartRepositoryProvider);
   return cart is MockCartRepository
-      ? MockCheckoutRepository(cart, addresses: ref.watch(addressRepositoryProvider))
+      ? MockCheckoutRepository(
+          cart,
+          addresses: ref.watch(addressRepositoryProvider),
+          adha: ref.watch(adhaRepositoryProvider),
+        )
       : ApiCheckoutRepository(ref.watch(apiProvider));
 });
 
@@ -41,7 +47,15 @@ final orderRepositoryProvider = Provider<OrderRepository>((ref) {
   if (cart is! MockCartRepository || checkout is! MockCheckoutRepository) {
     return ApiOrderRepository(ref.watch(apiProvider));
   }
-  final mock = MockOrderRepository(cart, checkout, addresses: ref.watch(addressRepositoryProvider), seedPast: true);
+  final mock = MockOrderRepository(
+    cart,
+    checkout,
+    addresses: ref.watch(addressRepositoryProvider),
+    seedPast: true,
+    // Read, not watched: a flag change must not drop the orders placed. Mock builds have every flag on long before.
+    seedAdha: ref.read(featureOnProvider(Feature.adha)),
+    seedCooked: ref.read(featureOnProvider(Feature.kitchens)),
+  );
   ref.onDispose(mock.dispose); // a replaced mock (another account) closes its event stream
   return mock;
 });

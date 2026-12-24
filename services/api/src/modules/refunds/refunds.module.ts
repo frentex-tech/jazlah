@@ -82,6 +82,8 @@ import { RefundsOrderRefundTotals } from './infrastructure/refunds-order-refund-
     SumRefundsUseCase,
     ListRefundsBetweenUseCase,
     SumRefundsForOrdersUseCase,
+    CancelOrderUseCase,
+    ListOrderRefundsUseCase,
   ],
 })
 export class RefundsModule {}

@@ -8,11 +8,12 @@ import { Footer } from "@/components/Footer";
 
 import { HeroSlider } from "@/components/home/HeroSlider";
 import { Stories } from "@/components/home/Stories";
-import { PromoTiles } from "@/components/home/PromoTiles";
-import { QuickPick } from "@/components/home/QuickPick";
+import { CuttingSection } from "@/components/home/CuttingSection";
 import { HowItWorks } from "@/components/home/HowItWorks";
 import { Faq } from "@/components/home/Faq";
 import { AppDownload } from "@/components/home/AppDownload";
+import { CharityBanner } from "@/features/charity";
+import { PopupHost } from "@/features/popups";
 import { FeaturedProducts } from "@/components/catalog/FeaturedProducts";
 
 export async function generateMetadata({ params }: LangParams) {
@@ -35,20 +36,17 @@ export default async function HomePage({ params }: LangParams) {
       <main id="main">
         <HeroSlider lang={lang} />
         <Stories lang={lang} />
-        <div data-reveal>
-          <CategoriesNav lang={lang} mode="tiles" />
-        </div>
+        <CategoriesNav lang={lang} mode="tiles" />
         <FeaturedProducts lang={lang} />
-        <PromoTiles lang={lang} />
-        <QuickPick lang={lang} />
-        <div data-reveal>
-          <PartnerStores lang={lang} />
-        </div>
+        <CuttingSection lang={lang} />
+        <PartnerStores lang={lang} />
+        <CharityBanner lang={lang} />
         <HowItWorks lang={lang} />
-        <AppDownload lang={lang} />
         <Faq lang={lang} />
+        <AppDownload lang={lang} />
       </main>
       <Footer lang={lang} />
+      <PopupHost lang={lang} />
     </>
   );
 }

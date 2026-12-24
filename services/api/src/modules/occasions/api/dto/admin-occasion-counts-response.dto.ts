@@ -57,7 +57,8 @@ export class AdminOccasionCountsResponseDto {
   @ApiProperty({
     type: 'integer',
     example: 1,
-    description: 'Requests whose balance is past due (0 until #122).',
+    description:
+      'Requests whose balance is past due: `deposit_paid`, marked overdue at `balanceDueAt`.',
   })
   balanceOverdue!: number;
 }

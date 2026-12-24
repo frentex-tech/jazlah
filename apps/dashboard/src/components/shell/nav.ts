@@ -14,18 +14,20 @@ export type NavItem = {
   activeWeight?: IconWeight;
   /** Shown only while this feature flag is on. */
   flag?: FeatureName;
+  /** Other path prefixes that mark this item active (a page the shell frame places under it). */
+  also?: string[];
   /** Where the item goes for an admin role that can't open `href` but can open this (another area's page of the same section). */
   orHref?: string;
 };
 
 // Items, order and icons from the shells: admin 135:46622, vendor 135:39184, kitchen 131:79506.
-// shortcut: admin «مهام الطبخ» (/admin/kitchens, Package), vendor «الزيارات»
-// (/vendor/visits, PawPrint) and «الإعدادات» (/vendor/settings, Gear) are left out until their pages are built (QA U-5b).
+// shortcut: vendor «الزيارات» (/vendor/visits, PawPrint) and «الإعدادات» (/vendor/settings, Gear) are left out until their pages are built (QA U-5b).
 export const NAV: Record<Panel, NavItem[]> = {
   admin: [
     { key: 'overview', href: '/admin', icon: ChartLineUp, activeWeight: 'regular' },
     { key: 'orders', href: '/admin/orders', icon: Receipt, weight: 'fill' },
-    { key: 'stores', href: '/admin/vendors', icon: Storefront },
+    // The kitchens list (131:77292) marks «المتاجر».
+    { key: 'stores', href: '/admin/vendors', icon: Storefront, also: ['/admin/kitchens'] },
     { key: 'products', href: '/admin/catalog', icon: Package },
     { key: 'customers', href: '/admin/customers', icon: Users },
     { key: 'delivery', href: '/admin/delivery', icon: Truck },
@@ -37,6 +39,7 @@ export const NAV: Record<Panel, NavItem[]> = {
     { key: 'ratings', href: '/admin/ratings', icon: ChatCircleText, flag: 'ratings' },
     { key: 'loyalty', href: '/admin/loyalty', icon: Star, weight: 'fill', flag: 'loyalty' },
     { key: 'charity', href: '/admin/charity', icon: PawPrint, flag: 'charity' },
+    { key: 'cooking', href: '/admin/cooking', icon: Package, flag: 'kitchens' },
     // No marketing item in the shell frame (135:46622): added for the coupons (CRT-DSH-1), signoff.md.
     { key: 'marketing', href: '/admin/marketing', icon: Ticket },
     // No staff or audit items in the shell frame (135:46622; their pages 135:59822, 135:61502): added with ADM-DSH-1.
@@ -69,9 +72,11 @@ export const reachable = (items: NavItem[], ok: (href: string) => boolean) =>
     return href ? [{ ...i, href }] : [];
   });
 
-/** The item whose href is the longest prefix of the path. The panel root ("/admin") is active on itself only. */
+/** The item with the longest prefix (href or `also`) of the path. The panel root ("/admin") is active on itself only. */
 export function activeKey(panel: Panel, pathname: string): string | undefined {
+  const hit = (h: string) => pathname === h || (h !== `/${panel}` && pathname.startsWith(`${h}/`));
   return NAV[panel]
-    .filter((i) => pathname === i.href || (i.href !== `/${panel}` && pathname.startsWith(`${i.href}/`)))
-    .sort((a, b) => b.href.length - a.href.length)[0]?.key;
+    .map((i) => ({ key: i.key, len: Math.max(-1, ...[i.href, ...(i.also ?? [])].filter(hit).map((h) => h.length)) }))
+    .filter((m) => m.len >= 0)
+    .sort((a, b) => b.len - a.len)[0]?.key;
 }

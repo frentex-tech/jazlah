@@ -7,6 +7,7 @@ import 'package:jazlah/app/router/router.dart';
 import 'package:jazlah/app/theme/theme.dart';
 import 'package:jazlah/core/features/feature_flags.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
+import 'package:jazlah/features/adha/presentation/adha_providers.dart';
 import 'package:jazlah/features/auth/presentation/session_controller.dart';
 import 'package:jazlah/features/cart/presentation/cart_providers.dart';
 import 'package:jazlah/features/catalog/domain/catalog.dart';
@@ -59,7 +60,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       unawaited(ref.read(selectedLocationProvider.notifier).recheck());
-      ref.invalidate(unreadNotificationsProvider);
+      // adha §3.1: an admin change to the season shows within a minute.
+      ref
+        ..invalidate(unreadNotificationsProvider)
+        ..invalidate(adhaSeasonProvider);
       if (ref.read(sessionProvider) == SessionStatus.signedIn) {
         unawaited(ref.read(deviceRegistrationProvider).retry());
       }
@@ -111,6 +115,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
             : [
                 if (f.storesPaused) CatalogNotice(l10n.homeStoresPaused),
                 search,
+                // The Adha season (the `adha` flag and a season to show): one banner into the landing.
+                if (ref.watch(adhaVisibleProvider)) _adhaBanner(l10n),
                 // Only when there are stories: an empty slot would still take the list's 16 gap.
                 if (hasStories) const StoryRow(),
                 ..._sections(context, f),
@@ -136,7 +142,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
             child: RefreshIndicator(
               color: JColors.ember,
               onRefresh: () {
-                ref.invalidate(storiesProvider);
+                ref
+                  ..invalidate(storiesProvider)
+                  ..invalidate(adhaSeasonProvider);
                 return quietly(ref.refresh(homeFeedProvider.future));
               },
               child: ListView.separated(
@@ -161,6 +169,23 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
     TileRows(children: [for (var i = 0; i < 4; i++) const CategorySkeletonTile()]),
     const ProductSkeletonRow(),
   ];
+
+  Widget _adhaBanner(AppLocalizations l10n) {
+    final year = ref.watch(adhaSeasonProvider).value!.hijriYear;
+    return _Banners(
+      [
+        HomeBanner(
+          id: 'adha-season',
+          tag: LocalizedText(l10n.adhaBannerTag, l10n.adhaBannerTag),
+          title: LocalizedText(l10n.adhaBannerTitle(year), l10n.adhaBannerTitle(year)),
+          body: LocalizedText(l10n.adhaBannerBody, l10n.adhaBannerBody),
+          imageUrl: 'assets/images/lamb-raw.jpg',
+        ),
+      ],
+      onOpen: (_) {},
+      onTap: () => context.push(Routes.adha),
+    );
+  }
 
   /// The brand's own promos, on the bundled design photos.
   static List<HomeBanner> _promos(AppLocalizations l10n) => [
@@ -324,10 +349,13 @@ class _CategoryPhoto extends StatelessWidget {
 
 /// Banners carousel with page dots.
 class _Banners extends StatefulWidget {
-  const _Banners(this.banners, {required this.onOpen});
+  const _Banners(this.banners, {required this.onOpen, this.onTap});
 
   final List<HomeBanner> banners;
   final ValueChanged<CmsLink> onOpen;
+
+  /// Every banner opens this instead of its link (the Adha season banner).
+  final VoidCallback? onTap;
 
   @override
   State<_Banners> createState() => _BannersState();
@@ -368,11 +396,11 @@ class _BannersState extends State<_Banners> {
   }
 
   /// A managed banner opens its link; the brand's promos open nothing.
-  Widget _tappable(HomeBanner b, Widget page) => b.link == null
+  Widget _tappable(HomeBanner b, Widget page) => widget.onTap == null && b.link == null
       ? page
       : Semantics(
           button: true,
-          child: GestureDetector(onTap: () => widget.onOpen(b.link!), child: page),
+          child: GestureDetector(onTap: widget.onTap ?? () => widget.onOpen(b.link!), child: page),
         );
 
   @override

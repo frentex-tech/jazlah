@@ -389,6 +389,10 @@ Map<String, Object?> orderJson(
   'internalNote': null,
   'timeline': <Object>[],
   'adha': null,
+  'occasionRequestId': null,
+  'serviceFeeHalalas': 0,
+  'paidHalalas': 0,
+  'cashToCollectHalalas': 0,
 };
 
 /// openapi: PaymentResponseDto with a redirect next action.

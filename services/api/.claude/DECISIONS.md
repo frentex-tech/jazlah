@@ -867,3 +867,12 @@ The contract is `docs/contracts/v11-part3/kitchens.md` (#830, locked), and its �
 - **Four layers**, approved by the v1.1 manager session on 2026-12-23: an occasion request has its own status machine (needs_quote → quoted → accepted → deposit_paid → scheduled → fulfilled, plus expiry and cancel) and money (quote, deposit and balance), as charity does. `occasions` joins `FOUR_LAYER_MODULES` and modules.md's list. The contract is `docs/contracts/v11-part3/occasions.md`.
 - **Occasion capacity is its own table** (`occasion_day_bookings` against `occasion_settings.carcasses_per_day`), not vendor capacity: FR-OCC-04 asks for a separate daily carcass count, and the seller is always the platform vendor.
 - **Settings are the module's own one-row table** (`occasion_settings`, seeded by the migration); the lead time and cut-off stay in the operations settings (`cutoffs.occasion`).
+
+## Occasion payments ride one order (OCC-API-2 #122; v1.1 Part 3, 2026-12-24)
+
+- **One order per request**, created at the first payment with `orderType: occasion`, `paymentWindow: none` (no 15-minute expiry) and the request's `serviceFee`. Every part (deposit, balance, full) is a `payments` row on that order, tagged `occasion_part`. The occasions module learns of a capture through the `OCCASION_PAYMENT_STATUS` port, as charity does.
+- **Cash for the balance** sits in `orders.cod_halalas`. `cashToCollectOf` gives the shipment and the order response what to collect; ordinary COD orders keep the total (the `order-money-regression` e2e proves the numbers did not move).
+- **A capture after the order is covered** (a stale balance attempt, or a capture after cash was chosen) is a late capture, refunded whole to the same card. A balance attempt older than `ATTEMPT_WINDOW_MS` (10 minutes) is reconciled, then cancelled, so a new pay or balance-cod can go ahead (manager, 2026-12-23).
+- **Lock order is order → request → payment** in every path (manager, M3).
+- **A vendor cancel is recorded as `cancelledBy: admin`**: the vendor is the platform's staff, and no actor type was added.
+- **Refunds walk the card payments newest first**, one ledger row per payment (`<key>:card:<paymentId>`); a wallet refund is one movement.

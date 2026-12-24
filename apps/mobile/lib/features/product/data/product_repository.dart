@@ -86,6 +86,7 @@ class ApiProductRepository implements ProductRepository {
       dish: d.dish == null ? null : Dish(id: d.dish!.id, name: _text(d.dish!.name)),
       servesPeople: d.servesPeople,
       readyInMinutes: d.readyInMinutes,
+      orderType: d.orderType == PublicProductResponseDtoOrderTypeEnum.unknownDefaultOpenApi ? null : d.orderType?.value,
       // shortcut: no store rating or freshness (slaughter time, chilled window) in the public detail yet, API gap
       // for CAT-API-5 #50 (not-built-yet.md); both are hidden.
     );

@@ -5,6 +5,7 @@ import 'package:jazlah/app/router/router.dart';
 import 'package:jazlah/app/theme/theme.dart';
 import 'package:jazlah/core/features/feature_flags.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
+import 'package:jazlah/features/adha/presentation/adha_providers.dart';
 import 'package:jazlah/features/cart/presentation/cart_screen.dart' show CartCard;
 import 'package:jazlah/features/charity/presentation/charity_screens.dart';
 import 'package:jazlah/features/cms/presentation/cms_popup.dart';
@@ -13,8 +14,8 @@ import 'package:jazlah/l10n/app_localizations.dart';
 
 enum MainTab { home, services, orders, account }
 
-/// The tabs (Figma `Bottom tab bar`, home at the start). Services shows only with `kitchens` or `occasions` on (its
-/// services, «الأطباق الجاهزة» and «ذبائح المناسبات»), so with the flags off the bar is the 1.0 one.
+/// The tabs (Figma `Bottom tab bar`, home at the start). Services shows only with `kitchens` or `occasions` on, or an
+/// Adha season to show («موسم الأضحى»), so with the flags off the bar is the 1.0 one.
 class MainShell extends ConsumerWidget {
   const MainShell({required this.location, required this.child, super.key});
 
@@ -35,7 +36,8 @@ class MainShell extends ConsumerWidget {
       for (final t in MainTab.values)
         if (t != MainTab.services ||
             ref.watch(featureOnProvider(Feature.kitchens)) ||
-            ref.watch(featureOnProvider(Feature.occasions)))
+            ref.watch(featureOnProvider(Feature.occasions)) ||
+            ref.watch(adhaVisibleProvider))
           t,
     ];
     final active = tabs.lastIndexWhere((t) => location.startsWith(_path(t))).clamp(0, tabs.length - 1);
@@ -102,7 +104,8 @@ class PlaceholderTab extends StatelessWidget {
   }
 }
 
-/// The Services tab: build 4's "coming soon", with «ذبائح المناسبات» (and «مناسباتي») once `occasions` is on,
+/// The Services tab: build 4's "coming soon", with «موسم الأضحى» first while there is an Adha season to show, then
+/// «ذبائح المناسبات» (and «مناسباتي») once `occasions` is on,
 /// «الأطباق الجاهزة» once `kitchens` is on and the Sahm Al-Khair card once `charity` is on.
 class ServicesTab extends ConsumerWidget {
   const ServicesTab({super.key});
@@ -112,7 +115,9 @@ class ServicesTab extends ConsumerWidget {
     final charity = ref.watch(featureOnProvider(Feature.charity));
     final kitchens = ref.watch(featureOnProvider(Feature.kitchens));
     final occasions = ref.watch(featureOnProvider(Feature.occasions));
+    final adha = ref.watch(adhaVisibleProvider);
     final tiles = [
+      if (adha) const AdhaServiceCard(),
       if (occasions) ...const [OccasionsServiceCard(), MyOccasionsLink()],
       if (kitchens) const CookedDishesServiceCard(),
       if (charity) const CharityServiceCard(),
@@ -150,18 +155,49 @@ class ServicesTab extends ConsumerWidget {
   }
 }
 
+/// The «موسم الأضحى» row on the Services tab (Figma script 90's "adha banner"), into the season landing.
+class AdhaServiceCard extends StatelessWidget {
+  const AdhaServiceCard({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return _ServiceRow(
+      icon: JIcons.calendarBlank,
+      title: l10n.adhaServiceTitle,
+      subtitle: l10n.adhaServiceSubtitle,
+      route: Routes.adha,
+    );
+  }
+}
+
 /// The «الأطباق الجاهزة» row on the Services tab, like the Sahm Al-Khair one.
 class CookedDishesServiceCard extends StatelessWidget {
   const CookedDishesServiceCard({super.key});
 
   @override
+  Widget build(BuildContext context) => _ServiceRow(
+    icon: JIcons.cookingPot,
+    title: AppLocalizations.of(context).cookedDishes,
+    route: Routes.cookedDishes,
+  );
+}
+
+class _ServiceRow extends StatelessWidget {
+  const _ServiceRow({required this.icon, required this.title, required this.route, this.subtitle});
+
+  final IconData icon;
+  final String title;
+  final String? subtitle;
+  final String route;
+
+  @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     return Semantics(
       button: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: () => context.push(Routes.cookedDishes),
+        onTap: () => context.push(route),
         child: CartCard(
           gap: 0,
           padding: JSpace.s16,
@@ -172,10 +208,18 @@ class CookedDishesServiceCard extends StatelessWidget {
                   width: 44,
                   height: 44,
                   decoration: const BoxDecoration(color: JColors.sand, shape: BoxShape.circle),
-                  child: const Icon(JIcons.cookingPot, size: 22, color: JColors.brand),
+                  child: Icon(icon, size: 22, color: JColors.brand),
                 ),
                 const SizedBox(width: JSpace.s12),
-                Expanded(child: Text(l10n.cookedDishes, style: JText.h3)),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(title, style: JText.h3),
+                      if (subtitle != null) Text(subtitle!, style: JText.bodyM.copyWith(color: JColors.ink2)),
+                    ],
+                  ),
+                ),
                 Icon(
                   Directionality.of(context) == TextDirection.rtl ? JIcons.caretLeft : JIcons.caretRight,
                   size: 16,

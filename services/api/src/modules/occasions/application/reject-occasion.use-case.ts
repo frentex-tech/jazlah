@@ -19,6 +19,18 @@ import {
   type OccasionNotices,
 } from '../domain/ports/occasion-notices.port';
 import {
+  OCCASION_OPERATIONS,
+  type OccasionOperationsSource,
+} from '../domain/ports/occasion-operations.port';
+import {
+  OCCASION_ORDER_DESK,
+  type OccasionOrderDesk,
+} from '../domain/ports/occasion-order-desk.port';
+import {
+  OCCASION_ORDERS,
+  type OccasionOrders,
+} from '../domain/ports/occasion-orders.port';
+import {
   OCCASION_PICKUP_POINTS,
   type OccasionPickupPoints,
 } from '../domain/ports/occasion-pickup-points.port';
@@ -29,11 +41,14 @@ import {
 import { rejectOccasionRequest } from '../domain/reject-occasion-request';
 import type { AdminOccasionView } from './admin-occasion-view.type';
 import { loadAdminOccasionView } from './load-admin-occasion-view';
+import { lockRequestAndOrder } from './lock-request-and-order';
 
 /**
- * An admin rejects a request with no order (contract §5.2): → `cancelled`, `cancelledBy:
+ * An admin rejects an unpaid request (contract §3, §5.2): → `cancelled`, `cancelledBy:
  * admin`, with the reason; OCCASION_ACTION_NOT_ALLOWED from another status, NOT_FOUND for
- * none. Under the request's lock, audited (`occasions.request.rejected`), and the customer
+ * none. An order waiting for its first payment is cancelled with it (`cancelUnpaid`; the
+ * order-events job gives its carcasses back); an expired request's order already was.
+ * Under the order's lock, then the request's, audited (`occasions.request.rejected`), and the customer
  * gets `occasion_rejected` with the reason (`OccasionNotices`), in one transaction.
  */
 @Injectable()
@@ -42,7 +57,7 @@ export class RejectOccasionUseCase {
     @Inject(OCCASION_REQUESTS)
     private readonly requests: Pick<
       OccasionRequestRepository,
-      'lockForWrite' | 'save'
+      'findForAdmin' | 'lockForWrite' | 'save'
     >,
     @Inject(OCCASION_PICKUP_POINTS)
     private readonly pickupPoints: OccasionPickupPoints,
@@ -55,6 +70,11 @@ export class RejectOccasionUseCase {
     private readonly audit: Pick<AuditLogWriter, 'write'>,
     @Inject(OCCASION_NOTICES) private readonly notices: OccasionNotices,
     @Inject(CLOCK) private readonly clock: Clock,
+    @Inject(OCCASION_ORDERS) private readonly orders: OccasionOrders,
+    @Inject(OCCASION_ORDER_DESK)
+    private readonly desk: Pick<OccasionOrderDesk, 'cancelUnpaid'>,
+    @Inject(OCCASION_OPERATIONS)
+    private readonly operations: OccasionOperationsSource,
   ) {}
 
   async execute(
@@ -64,14 +84,24 @@ export class RejectOccasionUseCase {
   ): Promise<AdminOccasionView> {
     const now = this.clock.now();
     const saved = await this.transactions.run(async () => {
-      const locked = await this.requests.lockForWrite(id);
-      if (locked === null) throw new AppError(ErrorCode.NOT_FOUND);
+      const found = await this.requests.findForAdmin(id);
+      const held =
+        found === null
+          ? null
+          : await lockRequestAndOrder(
+              { requests: this.requests, orders: this.orders },
+              found,
+            );
+      if (held === null) throw new AppError(ErrorCode.NOT_FOUND);
+      const { request: locked, order } = held;
       const { request, event } = rejectOccasionRequest(
         locked,
         reason,
         adminId,
         now,
       );
+      if (order?.status === 'pending_payment')
+        await this.desk.cancelUnpaid(order.id);
       const stored = await this.requests.save(request, [event]);
       const number = formatOccasionNumber(stored.number);
       await this.notices.rejected(stored, reason);
@@ -90,6 +120,8 @@ export class RejectOccasionUseCase {
         pickupPoints: this.pickupPoints,
         names: this.names,
         customers: this.customers,
+        orders: this.orders,
+        operations: this.operations,
       },
       saved,
       now,
