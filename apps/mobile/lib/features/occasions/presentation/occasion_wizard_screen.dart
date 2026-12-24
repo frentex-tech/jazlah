@@ -17,8 +17,9 @@ import 'package:jazlah/features/addresses/presentation/addresses_screen.dart' sh
 import 'package:jazlah/features/catalog/presentation/catalog_widgets.dart';
 import 'package:jazlah/features/checkout/data/order_repository.dart' show newIdempotencyKey;
 import 'package:jazlah/features/checkout/domain/fulfilment.dart' show calendarDate;
-import 'package:jazlah/features/checkout/presentation/checkout_screen.dart' show CheckoutSteps, clockText, dayText;
+import 'package:jazlah/features/checkout/presentation/checkout_screen.dart' show CheckoutSteps, dayText;
 import 'package:jazlah/features/occasions/domain/occasion.dart';
+import 'package:jazlah/features/occasions/presentation/occasion_detail_widgets.dart' show occasionWindowText;
 import 'package:jazlah/features/occasions/presentation/occasion_wizard_widgets.dart';
 import 'package:jazlah/features/occasions/presentation/occasions_providers.dart';
 import 'package:jazlah/features/product/domain/product.dart';
@@ -520,12 +521,7 @@ class _OccasionWizardScreenState extends ConsumerState<OccasionWizardScreen> {
       _fulfilment = f;
       _resetDay();
     });
-    String window(ArrivalWindow w) {
-      bool pm(String t) => int.parse(t.split(':').first) >= 12;
-      final start = clockText(l10n, w.start, period: pm(w.start) != pm(w.end));
-      final end = clockText(l10n, w.end);
-      return delivery ? l10n.occArrivalWindow(start, end) : l10n.occPickupWindow(start, end);
-    }
+    String window(ArrivalWindow w) => occasionWindowText(l10n, w.start, w.end, delivery: delivery);
 
     void retry() => ref.invalidate(availabilityProvider);
     return (
