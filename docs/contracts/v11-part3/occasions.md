@@ -67,6 +67,8 @@ The issue listed `draft` and `submitted`. Neither exists, by the manager's decis
 | `needs_quote`, `quoted`, `accepted`, `expired` | `reject {reason}` | `cancelled` (`cancelledBy: admin`) | admin (`orders`) |
 | any with an order | the order is cancelled (admin order cancel, or any other path), or returned after a failed delivery | `cancelled` (`cancelledBy` from the order's actor); a return keeps the carcasses counted (the day has passed) | system (order event) |
 
+From `expired`, `quote` and `request-change` are allowed whether or not the request had an order: an order cancelled at expiry is unlinked then (`orderId: null`), and the next first payment makes a new one (OCC-F1).
+
 An action not in the table → `409 OCCASION_ACTION_NOT_ALLOWED` with `details: { status, action }`. The one exception is an admin `quote` from a wrong status, which answers `409 QUOTE_NOT_ALLOWED` (the manager's code). `allowedActions[]` in the detail lists exactly the rows the caller can use now:
 - Customer actions: `accept`, `request_change`, `pay_deposit`, `pay_full`, `pay_balance`, `choose_cod_balance`, `cancel`.
 - Admin actions: `quote`, `reject`.
@@ -312,7 +314,7 @@ Capacity is checked at `POST` but **held only at the first payment** (§6.1).
   "nextCursor": null }
 ```
 - `totalHalalas` is the quote, or the estimate while `needs_quote`.
-- `nextAction` is the first of `allowedActions`, or null.
+- `nextAction` is the first of the detail's `allowedActions` (judged with the same order context: a `scheduled` request whose order can still be cancelled shows `cancel`), or null.
 
 **`GET /v1/customer/occasions/:id`** → 200 the detail.
 
@@ -493,10 +495,10 @@ Ex A, after the deposit:
 Field rules:
 - `quote` is null while `needs_quote`. `carcassUnitHalalas` is null on an automatic quote.
 - `payments[]` holds `[deposit, balance]`, `[deposit]` when the balance is 0 (`depositPct` 100), or `[full]` once paid in full.
-  - A part's `status` is `locked` (not payable yet), `due`, `pending` (an attempt is `initiated`), `paid`, `cod` (balance in cash, until the order is `delivered` or `collected`; then `paid`, with `method: cod` and `paidAt` the `fulfilled` row), or `refunded` (refunded whole). `refundedHalalas` shows a partial refund: Ex B after the admin refund shows the balance `paid` with `refundedHalalas: 500000`.
+  - A part's `status` is `locked` (not payable yet), `due`, `pending` (an attempt is `initiated`), `paid`, `cod` (balance in cash, until the order is `delivered` or `collected`; then `paid`, with `method: cod` and `paidAt` the `fulfilled` row; `void` once the request is cancelled before the cash was collected: nothing is due, OCC-F5), or `refunded` (refunded whole; a part whose only capture came late, §6.1, shows `refunded` with `refundedHalalas` its amount, OCC-F2). `refundedHalalas` shows a partial refund: Ex B after the admin refund shows the balance `paid` with `refundedHalalas: 500000`.
   - `method` is the method that paid, or `cod`.
 - `paymentMethods` lists the methods for the next payable part: `mada` and `card` for the deposit or full, plus `cod` for the balance when §4.3 allows it. Clients filter nothing.
-- `refunds[]` has the order's refund rows: `{ id, amountHalalas, destination: "original" | "wallet", status: "pending" | "succeeded" | "failed", createdAt }`.
+- `refunds[]` has the order's refund rows, plus the whole refund of each payment captured late (§6.1, `destination: "original"`), oldest first: `{ id, amountHalalas, destination: "original" | "wallet", status: "pending" | "succeeded" | "failed", createdAt }`.
 - `timeline` kinds: `created`, `quoted`, `change_requested`, `accepted`, `expired`, `deposit_paid`, `balance_paid`, `paid_full`, `balance_cod`, `balance_overdue`, `fulfilled`, `cancelled`, `rejected`.
   - `actor.type` is `customer`, `admin` or `system`.
   - Money movements are **not** repeated here: they stay in the order's money timeline (§6.5).

@@ -22,6 +22,7 @@ export { PAYMENT_OCCASION_PARTS } from './domain/payment-occasion-parts.constant
 export type { PaymentOccasionPart } from './domain/payment-occasion-part.type';
 export type { PaymentAttempt } from './domain/payment-attempt.type';
 export type { PaymentEventRecord } from './domain/payment-event-record.type';
+export type { PaymentLateRefund } from './domain/payment-late-refund.type';
 export type { PaymentOrderEvent } from './domain/payment-order-event.type';
 export { PaymentProviderParamDto } from './api/dto/payment-provider-param.dto';
 export { PaymentWebhookAckResponseDto } from './api/dto/payment-webhook-ack-response.dto';

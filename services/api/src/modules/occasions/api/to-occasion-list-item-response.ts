@@ -1,3 +1,4 @@
+import type { OccasionActionContext } from '../domain/occasion-action-context.type';
 import { formatOccasionNumber } from '../domain/format-occasion-number';
 import { allowedOccasionActions } from '../domain/occasion-request.state-machine';
 import type { OccasionPickupPoint } from '../domain/occasion-pickup-point.type';
@@ -8,12 +9,13 @@ import { toOccasionSummary } from './to-occasion-summary';
 
 /**
  * A row of the customer's list; `nextAction` is the first of the detail's `allowedActions`
- * at `now`; `city` as the detail's (`toOccasionCity`, the pickup point's for pickup).
+ * at `now`, in the detail's action context; `city` as the detail's (`toOccasionCity`, the pickup point's for pickup).
  */
 export function toOccasionListItemResponse(
   request: OccasionRequest,
   now: Date,
   pickupPoint: OccasionPickupPoint | null,
+  context?: OccasionActionContext,
 ): OccasionListItemResponseDto {
   return {
     id: request.id,
@@ -25,7 +27,8 @@ export function toOccasionListItemResponse(
     eventDate: request.eventDate,
     totalHalalas: (request.quoted ?? request.estimate).halalas,
     quoteExpiresAt: request.quoteExpiresAt?.toISOString() ?? null,
-    nextAction: allowedOccasionActions(request, 'customer', now)[0] ?? null,
+    nextAction:
+      allowedOccasionActions(request, 'customer', now, context)[0] ?? null,
     createdAt: request.createdAt.toISOString(),
   };
 }

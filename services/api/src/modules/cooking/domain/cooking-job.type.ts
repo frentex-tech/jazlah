@@ -24,6 +24,8 @@ export type CookingJob = Readonly<{
     vendorName: LocalizedText;
     /** The delivery address's point; null without an address. */
     location: GeoPoint | null;
+    /** When the order first moved to `preparing`; null before. */
+    preparingAt: Date | null;
   }>;
   /** Null while unassigned; kept once cancelled. */
   kitchen: Readonly<{ id: string; name: LocalizedText }> | null;

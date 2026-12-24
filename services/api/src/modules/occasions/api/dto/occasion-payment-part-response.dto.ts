@@ -18,7 +18,7 @@ export class OccasionPaymentPartResponseDto {
     enumName: 'OccasionPaymentPartStatus',
     example: 'due',
     description:
-      '`locked` (not payable yet), `due`, `pending` (a payment is under way), `paid`, `cod` (the balance in cash), `refunded` (whole).',
+      '`locked` (not payable yet), `due`, `pending` (a payment is under way), `paid`, `cod` (the balance in cash), `void` (a cash balance of a request cancelled before it was collected: nothing is due), `refunded` (whole; also a payment captured late and refunded to its card).',
   })
   status!: (typeof OCCASION_PAYMENT_PART_STATUSES)[number];
 

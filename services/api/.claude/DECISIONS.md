@@ -872,6 +872,11 @@ The contract is `docs/contracts/v11-part3/kitchens.md` (#830, locked), and its Â
 
 - **`FeatureGuard` lives in `src/common/features`, on FEATURE_FLAG_READER**, so catalog (which cannot import settings) puts its kitchens routes behind `@RequireFeatureFlag('kitchens')`. A guard runs before the ValidationPipe, so a flagged route is FEATURE_DISABLED whatever its body or id. Settings keeps the typed `@RequireFeature`. Mixed routes (cart, product forms) still check the flag per field in their use cases.
 
+## Kitchens API QA (2026-12-24, QA KIT-1..KIT-3, issue #127)
+
+- **Dish and kitchen writes clear the public catalog cache** (KIT-1): the dish repository is wrapped by `invalidateAfterWrites` like the product repository, and `KitchensService` calls `InvalidatePublicCatalogUseCase` after its create and update commit, as the Adha season does. A cook option's availability depends on both.
+- **A late assignment stamps `meatPreparingAt` with the order's move to `preparing`** (manager, KIT-2), read from the order's status history with the job; the assignment time only when that is unknown.
+
 ## Kitchens QA fixes (2026-12-24, QA K-3..K-7, issue #127)
 
 - **The cart checks the kitchen fit on its own port, `CART_KITCHENS`** (cart cannot import cooking), bound by the `@Global` cooking module to the same `FindKitchenDaysUseCase` as checkout's days and place-order, so the three answers agree.

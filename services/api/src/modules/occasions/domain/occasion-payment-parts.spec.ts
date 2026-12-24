@@ -314,4 +314,38 @@ describe('occasionPaymentParts', () => {
       ['deposit', 'due', 302_500, 0],
     ]);
   });
+
+  it('shows a deposit captured late on a cancelled request as refunded to its card (OCC-F2)', async () => {
+    const cancelled = await seed({ status: 'cancelled', orderId: 'order-1' });
+    const parts = occasionPaymentParts(
+      cancelled,
+      order({
+        status: 'cancelled',
+        payments: [pay({ part: 'deposit', status: 'refunded', late: true })],
+      }),
+      NOW,
+      WINDOW,
+    );
+    expect(rows(parts)).toEqual([
+      ['deposit', 'refunded', 90_750, 90_750],
+      ['balance', 'locked', 211_750, 0],
+    ]);
+    expect(parts[0]).toMatchObject({ method: 'mada', paidAt: null });
+  });
+
+  it('voids a cash balance once the request is cancelled before collection (OCC-F5)', async () => {
+    const cancelled = await seed({
+      status: 'cancelled',
+      orderId: 'order-1',
+      balanceMethod: 'cod',
+    });
+    expect(
+      occasionPaymentParts(
+        cancelled,
+        order({ status: 'cancelled', payments: [pay({ part: 'deposit' })] }),
+        NOW,
+        WINDOW,
+      )[1],
+    ).toMatchObject({ status: 'void', method: 'cod', paidAt: null });
+  });
 });

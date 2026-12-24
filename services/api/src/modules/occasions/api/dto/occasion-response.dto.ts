@@ -317,7 +317,8 @@ export class OccasionResponseDto {
 
   @ApiProperty({
     type: [OccasionRefundResponseDto],
-    description: 'The order’s refunds; empty while nothing is paid.',
+    description:
+      'The order’s refunds, and the whole refund of a payment captured late (to its card), oldest first; empty while nothing is paid.',
   })
   refunds!: OccasionRefundResponseDto[];
 

@@ -140,8 +140,9 @@ model OccasionRequest {
   type               OccasionType           @relation(fields: [typeId], references: [id], onDelete: Restrict)
   quotedBy           User?                  @relation("OccasionQuoter", fields: [quotedById], references: [id], onDelete: SetNull)
   order              Order?                 @relation("OccasionRequestOrder", fields: [orderId], references: [id], onDelete: Restrict)
-  /// The order's own link back (orders.occasion_request_id); set in the same transaction as `order_id`.
-  linkedOrder        Order?                 @relation("OrderOccasionRequest")
+  /// The orders' own links back (orders.occasion_request_id), each set in the same transaction as
+  /// `order_id`: the current order and any cancelled at an earlier quote's expiry.
+  linkedOrders       Order[]                @relation("OrderOccasionRequest")
   lines              OccasionRequestLine[]
   events             OccasionRequestEvent[]
 
