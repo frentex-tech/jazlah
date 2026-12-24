@@ -6,7 +6,7 @@ Conventions, as in the rest of the API:
 - Money is integer halalas, and prices include 15% VAT.
 - `vatHalalas` = round half up of total × 15 / 115 (`VAT_IN_GROSS`). It is informational and never added on top.
 - Dates are Riyadh days (`yyyy-MM-dd`). Timestamps are UTC ISO strings. Clients format both in Riyadh time.
-- Errors are `{ code, message, details?, requestId }`. Validation is `400 VALIDATION_FAILED` with `details.fields` naming each bad field.
+- Errors are `{ code, message, details?, requestId }`. Validation is `400 VALIDATION_FAILED` with `details: [{ field, constraints }]`, one entry per bad field.
 - Every action answers the full detail, the same body as the next `GET` for that audience.
 
 ## 1. The pieces
@@ -268,7 +268,7 @@ Only `lines` is required, so the app can show a live estimate on the details ste
                "cuttingStyleId": "c7d8e9f0-1a2b-4c3d-8e4f-5a6b7c8d9e0f", "packaging": "vacuum", "exclusionItemIds": [], "cookDishId": null } ],
   "notes": null }
 ```
-Validation (`400 VALIDATION_FAILED`, field in `details.fields`):
+Validation (`400 VALIDATION_FAILED`, `details: [{ field, constraints }]`):
 
 | Field | Rule |
 |---|---|
@@ -721,7 +721,7 @@ Both migrations add tables and nullable or defaulted columns. The only constrain
 | `productIds` | `[]` | 0–20 uuids of the platform vendor's products | The products offered; while empty, `products` is `[]` and `POST` → `OCCASION_PRODUCT_NOT_OFFERED` |
 | `ops.cutoffs.occasion.leadDays` / `.time` | 3 / null | 0–30 / `HH:mm` or null | Already in the operations settings (`PATCH /v1/admin/settings/operations`); shown in the occasions settings tab and saved there |
 
-An out-of-range value → `400 VALIDATION_FAILED`, with the key in `details.fields`.
+An out-of-range value → `400 VALIDATION_FAILED`, with the key as `field` in `details: [{ field, constraints }]`.
 
 ## 10. Notifications and jobs
 
