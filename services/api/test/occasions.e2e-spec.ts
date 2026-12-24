@@ -2917,5 +2917,230 @@ describe('Occasions (e2e)', () => {
         }
       });
     });
+    describe('final QA OCC-F1 to OCC-F5', () => {
+      /** The day these tests book on, restored after. */
+      let fDay: string;
+      let savedBooking: { date: Date; carcasses: number } | null = null;
+      const fDate = () => new Date(`${fDay}T00:00:00.000Z`);
+      type Parts = Paid['occasion'] & {
+        payments: {
+          part: string;
+          status: string;
+          method: string | null;
+          refundedHalalas: number;
+        }[];
+        refunds: {
+          amountHalalas: number;
+          destination: string;
+          status: string;
+        }[];
+      };
+      /** Ex A accepted with a deposit attempt, expired by the job once the attempt is 16 minutes old. */
+      const expiredWithOrder = async () => {
+        const detail = await acceptedExA(fDay);
+        await paid(detail.id, 'deposit');
+        const orderId = await orderOf(detail.id);
+        await prisma.occasionRequest.update({
+          where: { id: detail.id },
+          data: { quoteExpiresAt: new Date(clock.now().getTime() - 1_000) },
+        });
+        await prisma.payment.updateMany({
+          where: { orderId },
+          data: { createdAt: new Date(clock.now().getTime() - 16 * 60_000) },
+        });
+        const done = followed(orderId);
+        await app.get(ExpireOccasionQuotesUseCase).execute();
+        await done;
+        expect(await customerGet(detail.id)).toMatchObject({
+          status: 'expired',
+          allowedActions: ['request_change', 'cancel'],
+        });
+        expect((await adminOrder(orderId)).status).toBe('cancelled');
+        return { detail, orderId };
+      };
+
+      beforeAll(async () => {
+        fDay = RiyadhCalendar.addDays(earliest, 8);
+        savedBooking = await prisma.occasionDayBooking.findUnique({
+          where: { date: fDate() },
+        });
+      });
+      afterAll(async () => {
+        if (savedBooking === null)
+          await prisma.occasionDayBooking.deleteMany({
+            where: { date: fDate() },
+          });
+        else
+          await prisma.occasionDayBooking.update({
+            where: { date: fDate() },
+            data: { carcasses: savedBooking.carcasses },
+          });
+      });
+
+      it('OCC-F1: changes or re-quotes an expired request whose order was cancelled at expiry, and pays it on a new order', async () => {
+        const changed = await expiredWithOrder();
+        const res = await http()
+          .post(`/v1/customer/occasions/${changed.detail.id}/request-change`)
+          .set('Authorization', as(customer))
+          .send({ note: 'نبيها بعد أسبوع' })
+          .expect(200);
+        expect(res.body).toMatchObject({
+          status: 'needs_quote',
+          reviewReason: 'change_request',
+        });
+        await quote(changed.detail.id).expect(200);
+        await accept(changed.detail.id).expect(200);
+        // Two first payments at once after the new quote: one new order only.
+        const answers = await Promise.all([
+          pay(changed.detail.id, { part: 'deposit', method: 'mada' }),
+          pay(changed.detail.id, { part: 'full', method: 'mada' }),
+        ]);
+        expect(answers.map((res) => res.status).sort()).toEqual([200, 409]);
+        expect(answers.find((res) => res.status === 409)?.body).toMatchObject({
+          code: 'PAYMENT_IN_PROGRESS',
+        });
+        const newOrder = await orderOf(changed.detail.id);
+        expect(newOrder).not.toBe(changed.orderId);
+        expect((await adminOrder(newOrder)).status).toBe('pending_payment');
+        expect(
+          await prisma.payment.count({ where: { orderId: newOrder } }),
+        ).toBe(1);
+        // The cancelled order keeps its link to the request.
+        expect(
+          await prisma.order.findMany({
+            where: { occasionRequestId: changed.detail.id },
+            orderBy: { createdAt: 'asc' },
+            select: { id: true, status: true },
+          }),
+        ).toEqual([
+          { id: changed.orderId, status: 'cancelled' },
+          { id: newOrder, status: 'pending_payment' },
+        ]);
+
+        const requoted = await expiredWithOrder();
+        expect((await adminGet(requoted.detail.id)).allowedActions).toEqual([
+          'quote',
+          'reject',
+        ]);
+        const quoted = await quote(requoted.detail.id).expect(200);
+        expect(quoted.body).toMatchObject({ status: 'quoted' });
+        expect(
+          (
+            await prisma.occasionRequest.findUniqueOrThrow({
+              where: { id: requoted.detail.id },
+              select: { orderId: true },
+            })
+          ).orderId,
+        ).toBeNull();
+      });
+
+      it('OCC-F2: shows a deposit captured after the customer cancelled as refunded to the card, in refunds[]', async () => {
+        const detail = await acceptedExA(fDay);
+        const deposit = await paid(detail.id, 'deposit');
+        const orderId = await orderOf(detail.id);
+        const done = followed(orderId);
+        await cancel(detail.id).expect(200);
+        await done;
+        await capture(deposit.payment.id);
+        expect(
+          await prisma.refund.findUnique({
+            where: { paymentId: deposit.payment.id },
+            select: { reason: true, status: true },
+          }),
+        ).toEqual({ reason: 'late_capture', status: 'refunded' });
+        const after = (await customerGet(detail.id)) as Parts;
+        expect(after).toMatchObject({ status: 'cancelled', paidHalalas: 0 });
+        expect(after.payments[0]).toMatchObject({
+          part: 'deposit',
+          status: 'refunded',
+          method: 'mada',
+          amountHalalas: 90_750,
+          refundedHalalas: 90_750,
+        });
+        expect(after.refunds).toEqual([
+          expect.objectContaining({
+            amountHalalas: 90_750,
+            destination: 'original',
+            status: 'succeeded',
+          }),
+        ]);
+      });
+
+      it('OCC-F3: answers the loser of two parallel first payments PAYMENT_IN_PROGRESS, with one order and one payment', async () => {
+        const detail = await acceptedExA(fDay);
+        const answers = await Promise.all([
+          pay(detail.id, { part: 'deposit', method: 'mada' }),
+          pay(detail.id, { part: 'full', method: 'mada' }),
+        ]);
+        const won = answers.find((res) => res.status === 200);
+        const lost = answers.find((res) => res.status !== 200);
+        expect(won).toBeDefined();
+        expect(lost?.status).toBe(409);
+        expect(lost?.body).toMatchObject({
+          code: 'PAYMENT_IN_PROGRESS',
+          details: { paymentId: (won?.body as Paid).payment.id },
+        });
+        const orderId = await orderOf(detail.id);
+        expect(
+          await prisma.order.count({ where: { occasionRequestId: detail.id } }),
+        ).toBe(1);
+        expect(await prisma.payment.count({ where: { orderId } })).toBe(1);
+      });
+
+      it('OCC-F4: gives a scheduled request the detail’s first action, cancel, in the list', async () => {
+        const detail = await fullyPaidExA(fDay);
+        const full = await customerGet(detail.id);
+        expect(full).toMatchObject({ status: 'scheduled' });
+        expect(full.allowedActions[0]).toBe('cancel');
+        const list = await http()
+          .get('/v1/customer/occasions')
+          .query({ limit: 50 })
+          .set('Authorization', as(customer))
+          .expect(200);
+        expect(
+          (
+            list.body as { items: { id: string; nextAction: string | null }[] }
+          ).items.find((row) => row.id === detail.id),
+        ).toMatchObject({ nextAction: 'cancel' });
+      });
+
+      it('OCC-F5: voids a cash balance once the request is cancelled, refunding the deposit', async () => {
+        const detail = await acceptedExA(fDay);
+        await capture((await paid(detail.id, 'deposit')).payment.id);
+        await http()
+          .post(`/v1/customer/occasions/${detail.id}/balance-cod`)
+          .set('Authorization', as(customer))
+          .expect(200);
+        expect(await customerGet(detail.id)).toMatchObject({
+          balanceStatus: 'cod',
+        });
+        const orderId = await orderOf(detail.id);
+        const done = followed(orderId);
+        await cancel(detail.id, randomUUID(), {
+          reason: 'تغيّر موعد المناسبة',
+          refundTo: 'card',
+        }).expect(200);
+        await done;
+        for (const read of [customerGet, adminGet]) {
+          const after = (await read(detail.id)) as Parts;
+          expect(after).toMatchObject({
+            status: 'cancelled',
+            balanceStatus: 'void',
+            balanceMethod: 'cod',
+          });
+          expect(after.payments[1]).toMatchObject({
+            part: 'balance',
+            status: 'void',
+            method: 'cod',
+          });
+        }
+        expect(
+          await prisma.orderRefund.findMany({
+            where: { orderId },
+            select: { amountHalalas: true, destination: true },
+          }),
+        ).toEqual([{ amountHalalas: 90_750n, destination: 'original' }]);
+      });
+    });
   });
 });

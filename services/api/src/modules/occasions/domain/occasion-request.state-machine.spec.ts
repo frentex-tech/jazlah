@@ -157,10 +157,15 @@ describe('allowedOccasionActions', () => {
     ]);
     expect(allowedOccasionActions(withOrder, 'admin', NOW)).toEqual(['reject']);
     const expired = { ...withOrder, status: 'expired' as const };
+    // Its order was cancelled at expiry: it can still be changed or quoted again (§3, OCC-F1).
     expect(allowedOccasionActions(expired, 'customer', NOW)).toEqual([
+      'request_change',
       'cancel',
     ]);
-    expect(allowedOccasionActions(expired, 'admin', NOW)).toEqual(['reject']);
+    expect(allowedOccasionActions(expired, 'admin', NOW)).toEqual([
+      'quote',
+      'reject',
+    ]);
   });
 });
 
@@ -283,6 +288,27 @@ describe('transitions', () => {
     });
     expect(request.lines.map((l) => l.unit.halalas)).toEqual([138_000]);
     expect(event.kind).toBe('change_requested');
+    // An expired request whose order was cancelled at expiry drops that order (OCC-F1).
+    const changed = requestOccasionChange(
+      { ...quoted, status: 'expired', orderId: 'order-1' },
+      'x',
+      NOW,
+    ).request;
+    expect(changed).toMatchObject({ status: 'needs_quote', orderId: null });
+    expect(
+      quoteOccasionRequest(
+        { ...quoted, status: 'expired', orderId: 'order-1' },
+        {
+          carcassUnit: Money.of(118_000),
+          services: Money.zero(),
+          delivery: Money.zero(),
+          note: null,
+        },
+        DEFAULT_OCCASION_SETTINGS,
+        ADMIN,
+        NOW,
+      ).request,
+    ).toMatchObject({ status: 'quoted', orderId: null });
     expect(codeOf(() => requestOccasionChange(queued, 'x', NOW))).toEqual([
       ErrorCode.OCCASION_ACTION_NOT_ALLOWED,
       { status: 'needs_quote', action: 'request_change' },

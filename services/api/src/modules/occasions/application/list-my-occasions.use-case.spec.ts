@@ -9,6 +9,8 @@ function setUp() {
     kit.transactions,
     kit.clock,
     kit.pickupPoints,
+    kit.orders,
+    kit.operations,
   );
   return { ...kit, useCase };
 }
@@ -40,5 +42,30 @@ describe('ListMyOccasionsUseCase', () => {
     expect(notices.sent).toEqual([
       { kind: 'occasion_expired', requestId: request.id },
     ]);
+  });
+
+  it('gives each row the detail’s action context: a scheduled request’s order still cancellable (OCC-F4)', async () => {
+    const { useCase, seed, orders } = setUp();
+    orders.states.set('order-1', {
+      id: 'order-1',
+      number: 'JZ-270104-0001',
+      status: 'new',
+      payments: [],
+      refunds: [],
+    });
+    const scheduled = await seed({ status: 'scheduled', orderId: 'order-1' });
+    const unpaid = await seed();
+    const { contexts } = await useCase.execute(OCCASION_KIT.userId, {
+      cursor: null,
+      limit: 20,
+    });
+    expect(contexts.get(scheduled.id)).toEqual({
+      orderCancellable: true,
+      codBalance: false,
+    });
+    expect(contexts.get(unpaid.id)).toEqual({
+      orderCancellable: false,
+      codBalance: false,
+    });
   });
 });

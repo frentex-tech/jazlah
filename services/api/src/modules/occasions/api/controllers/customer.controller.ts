@@ -247,13 +247,18 @@ export class CustomerOccasionsController {
     @CurrentUser() user: AuthenticatedUser,
     @Query() query: PageQueryDto,
   ): Promise<OccasionPageResponseDto> {
-    const { page, now, pickupPoint } = await this.listMine.execute(
+    const { page, now, pickupPoint, contexts } = await this.listMine.execute(
       user.userId,
       toPageRequest(query),
     );
     return {
       items: page.items.map((request) =>
-        toOccasionListItemResponse(request, now, pickupPoint),
+        toOccasionListItemResponse(
+          request,
+          now,
+          pickupPoint,
+          contexts.get(request.id),
+        ),
       ),
       nextCursor: toNextCursor(page),
     };

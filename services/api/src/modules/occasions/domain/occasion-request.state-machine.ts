@@ -29,7 +29,8 @@ const NO_CONTEXT: OccasionActionContext = {
  * order's own events (`fulfil` on delivery, `close` when it is cancelled). An unpaid
  * request is cancelled or rejected whether or not it links an order (a waiting order is
  * cancelled with it, an expired one's already was); a paid one's cancel needs its order
- * still cancellable (`OccasionActionContext`).
+ * still cancellable (`OccasionActionContext`). An expired request is quoted again or
+ * changed whether or not its order was cancelled at expiry; that order is unlinked then.
  */
 export const OCCASION_TRANSITION_RULES: readonly OccasionTransitionRule[] = [
   {
@@ -37,7 +38,6 @@ export const OCCASION_TRANSITION_RULES: readonly OccasionTransitionRule[] = [
     from: ['needs_quote', 'expired'],
     to: 'quoted',
     who: 'admin',
-    withoutOrder: true,
   },
   {
     action: 'accept',
@@ -51,7 +51,6 @@ export const OCCASION_TRANSITION_RULES: readonly OccasionTransitionRule[] = [
     from: ['quoted', 'expired'],
     to: 'needs_quote',
     who: 'customer',
-    withoutOrder: true,
   },
   {
     action: 'pay_deposit',
