@@ -1744,6 +1744,34 @@ describe('Adha booking (e2e)', () => {
     });
   });
 
+  it('refuses a reschedule to a day whose cuts exclude the order’s, as checkout (ADH-F3)', async () => {
+    const vendor = await adhaVendor('reschedule-cut');
+    // Fridge is cut on Eid only; TASHREEQ_1 (delivery) does not allow it.
+    const user = await booked('reschedule-cut', vendor, EID, '07:00', {
+      method: 'delivery',
+      cut: fridge,
+    });
+    const order = await paidOrder(user);
+    await moveOrder(vendor.owner, order.id, 'preparing');
+    await moveOrder(vendor.owner, order.id, 'ready');
+
+    const res = await catalog.http
+      .post(`/v1/admin/orders/${order.id}/reschedule`)
+      .set(...bearer(admin))
+      .send({ date: TASHREEQ_1, slotId: slotId(TASHREEQ_1, '08:00') })
+      .expect(422);
+
+    expect(res.body).toMatchObject({
+      code: 'ADHA_CUT_NOT_ALLOWED',
+      details: { date: TASHREEQ_1 },
+    });
+    expect(await bookedRaw(vendor, EID, '07:00')).toBe(1);
+    expect(await bookedRaw(vendor, TASHREEQ_1, '08:00')).toBe(0);
+    expect(await orderOf(user, order.id)).toMatchObject({
+      adha: { slotId: slotId(EID, '07:00') },
+    });
+  });
+
   it('refuses a slotId when rescheduling an ordinary delivery (ADHA_SLOT_REQUIRED notAdhaCart)', async () => {
     const vendor = await adhaVendor('reschedule-ordinary');
     const regular = await catalog.published(vendor.owner, admin, options);

@@ -147,7 +147,7 @@ export class AdminCookingJobsController {
     operationId: 'adminListCookingJobRescheduleDays',
     summary: 'Days a cooking job can move to',
     description:
-      'Admin dashboard, «إعادة جدولة» day picker: the days `adminRescheduleCookingJob` accepts, by the same checks and request (an available day passes it, a FULL day is DAY_FULL there): the order’s days for its cooked delivery (a non-Adha order without its current day), and before the meat is sent every open day without a kitchen that can take the job is FULL. An Eid al-Adha order: the season days, its own day kept, each with its `slots`; a day without cooking is COOKING_NOT_ALLOWED. COOKING_JOB_TRANSITION_NOT_ALLOWED (`action` `reschedule`) for a job the move refuses; NOT_FOUND for an unknown job.',
+      'Admin dashboard, «إعادة جدولة» day picker: the days `adminRescheduleCookingJob` accepts, by the same checks and request (an available day passes it, a FULL day is DAY_FULL there): the order’s days for its cooked delivery (a non-Adha order without its current day), and before the meat is sent every open day without a kitchen that can take the job is FULL. An Eid al-Adha order: the season days, its own day kept, each with its `slots`; a day that refuses its lines is CUT_NOT_ALLOWED or COOKING_NOT_ALLOWED, as at checkout. COOKING_JOB_TRANSITION_NOT_ALLOWED (`action` `reschedule`) for a job the move refuses; NOT_FOUND for an unknown job.',
   })
   @ApiOkResponse({
     type: RescheduleDayListResponseDto,
@@ -262,7 +262,7 @@ export class AdminCookingJobsController {
     operationId: 'adminRescheduleCookingJob',
     summary: 'Move a cooking job and its order to another day',
     description:
-      'Admin dashboard, «إعادة جدولة»: moves a job from `unassigned` up to `cooking`, and its order’s delivery day, to `date` in one transaction (the day capacity and the kitchen’s day load move with it). Before the meat is sent, a kitchen must be able to take the job that day: it stays at its own kitchen if that one still fits, else it moves to the nearest other fitting kitchen (`assignedBy` `auto`; an `unassigned` job gets a kitchen this way); if none fits, DAY_FULL and nothing changes. A reschedule never makes a job `unassigned`. From `meat_sent` on the meat is at the kitchen, so the job stays there even over its capacity. An Eid al-Adha order moves to `slotId` (required for it, refused for any other: ADHA_SLOT_REQUIRED `missing`, `notAdhaCart`, `notOnDate`), its own day allowed in another slot; its own slot again is RESCHEDULE_SAME_DAY. ADHA_COOKING_NOT_ALLOWED (`details: {date, lineIds}`): the season day does not allow cooking, as at checkout. DAY_NOT_AVAILABLE: the day is not open for the order (cutoff, a closed day, a non-Adha order’s current day). DAY_FULL: the day capacity, or every kitchen, is full. COOKING_JOB_TRANSITION_NOT_ALLOWED: the job is `ready`, `picked_up` or `cancelled` (`details: {status, action}`). NOT_FOUND for an unknown job. The order’s own reschedule route is unchanged.',
+      'Admin dashboard, «إعادة جدولة»: moves a job from `unassigned` up to `cooking`, and its order’s delivery day, to `date` in one transaction (the day capacity and the kitchen’s day load move with it). Before the meat is sent, a kitchen must be able to take the job that day: it stays at its own kitchen if that one still fits, else it moves to the nearest other fitting kitchen (`assignedBy` `auto`; an `unassigned` job gets a kitchen this way); if none fits, DAY_FULL and nothing changes. A reschedule never makes a job `unassigned`. From `meat_sent` on the meat is at the kitchen, so the job stays there even over its capacity. An Eid al-Adha order moves to `slotId` (required for it, refused for any other: ADHA_SLOT_REQUIRED `missing`, `notAdhaCart`, `notOnDate`), its own day allowed in another slot; its own slot again is RESCHEDULE_SAME_DAY. ADHA_CUT_NOT_ALLOWED (`details: {date, lineIds, allowedCutIds}`) or ADHA_COOKING_NOT_ALLOWED (`details: {date, lineIds}`): the season day refuses a line’s cut or cooking, as at checkout. DAY_NOT_AVAILABLE: the day is not open for the order (cutoff, a closed day, a non-Adha order’s current day). DAY_FULL: the day capacity, or every kitchen, is full. COOKING_JOB_TRANSITION_NOT_ALLOWED: the job is `ready`, `picked_up` or `cancelled` (`details: {status, action}`). NOT_FOUND for an unknown job. The order’s own reschedule route is unchanged.',
   })
   @ApiOkResponse({
     type: AdminCookingJobResponseDto,
@@ -274,6 +274,7 @@ export class AdminCookingJobsController {
     ErrorCode.DAY_NOT_AVAILABLE,
     ErrorCode.DAY_FULL,
     ErrorCode.ADHA_SLOT_REQUIRED,
+    ErrorCode.ADHA_CUT_NOT_ALLOWED,
     ErrorCode.ADHA_COOKING_NOT_ALLOWED,
     ErrorCode.RESCHEDULE_SAME_DAY,
     ErrorCode.COOKING_JOB_TRANSITION_NOT_ALLOWED,

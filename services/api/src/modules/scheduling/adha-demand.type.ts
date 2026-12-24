@@ -4,7 +4,7 @@ import type { AdhaDemandLine } from './adha-demand-line.type';
 export type AdhaDemand = Readonly<{
   /** Whole carcasses: the sum of the Adha lines' quantities. A slot needs at least this many left. */
   carcasses: number;
-  /** The lines whose cut and cooking the day must allow; none for a reschedule. */
+  /** The lines whose cut and cooking the day must allow, for a reschedule too (ADH-F3). */
   lines: readonly AdhaDemandLine[];
   /** An admin moving a placed order: `lastBookingDate` does not apply (cut-offs still do). */
   rescheduling: boolean;

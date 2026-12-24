@@ -130,7 +130,7 @@ export class RescheduleCookingJobUseCase {
         order,
         date,
         slotId,
-        cookingRescheduleRequestOf(order, job.items),
+        cookingRescheduleRequestOf(order),
       );
       const { updated, assignment } = await this.moveJob(
         job,
