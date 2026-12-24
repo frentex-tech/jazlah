@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { DispatchShipmentUseCase } from '@modules/delivery/application/dispatch-shipment.use-case';
 import type request from 'supertest';
 import { io, type Socket } from 'socket.io-client';
 import type { ErrorResponseBody } from '@common/filters/error-response-body.interface';
@@ -1109,12 +1110,25 @@ describe('Cooking journeys (e2e)', () => {
         where: { id: shipment?.id ?? '' },
         data: { dispatchStartedAt: null, dispatchedAt: null, externalId: null },
       });
+      // The re-dispatch runs after the commit, not awaited by the answer: wait for it.
+      const dispatch = journey.app.get(DispatchShipmentUseCase);
+      const original = dispatch.execute.bind(dispatch);
+      const spy = jest.spyOn(dispatch, 'execute');
+      const redispatched = new Promise<void>((resolve) =>
+        spy.mockImplementation((id: string) => {
+          const run = original(id);
+          resolve(run);
+          return run;
+        }),
+      );
       const res = await kitchenAction(job.id, 'request-courier', cook).expect(
         200,
       );
       expect(res.body).toEqual(before);
       expect(await shipments(placed.order.id)).toHaveLength(1);
       // Bug 1: §6, request-courier re-runs the dispatch while dispatchedAt is null.
+      await redispatched;
+      spy.mockRestore();
       const row = await journey.prisma.shipment.findUniqueOrThrow({
         where: { id: shipment?.id ?? '' },
       });
