@@ -26,7 +26,11 @@ import {
   type OrderPickupSnapshot,
 } from '@modules/orders';
 import { PAYMENT_REPOSITORY, type PaymentRepository } from '@modules/payments';
-import { CapacityService, SchedulingService } from '@modules/scheduling';
+import {
+  adhaDemandOf,
+  CapacityService,
+  SchedulingService,
+} from '@modules/scheduling';
 import { VendorDirectory } from '@modules/vendors';
 import { assertLinesOrderable } from '../domain/assert-lines-orderable';
 import { assertMethodSupported } from '../domain/assert-method-supported';
@@ -85,7 +89,11 @@ import { toOrderLine } from './to-order-line';
  *   engine, as the days route does (DAY_NOT_AVAILABLE, DAY_FULL; a cooking cart's day
  *   also needs a kitchen that fits it for the address, DAY_FULL), and its capacity
  *   taken by `CapacityService.reserve` (an atomic conditional update: of two orders for
- *   the last place, one wins).
+ *   the last place, one wins). An Adha cart (#131, adha contract §4.4) is checked on its
+ *   slot instead (ADHA_SLOT_REQUIRED, ADHA_CUT_NOT_ALLOWED, ADHA_COOKING_NOT_ALLOWED,
+ *   DAY_NOT_AVAILABLE `NOT_SEASON_DAY`, DAY_FULL) and reserves its carcasses (the
+ *   Adha quantities) in the slot, never on the day; the order keeps the slot and its
+ *   window, for pickup too.
  * - **Payment.** Cash on delivery when the cart may use it (`paymentMethodsFor`), an
  *   online method when a provider is active, or `wallet` while the wallet is on;
  *   otherwise PAYMENT_METHOD_NOT_AVAILABLE (`details.method`). The wallet pays the
@@ -215,9 +223,18 @@ export class PlaceOrderUseCase {
       fulfilment.method === 'delivery'
         ? await this.addressOf(userId, fulfilment.addressId)
         : null;
+    const adha = cart.orderTypes.includes('adha')
+      ? adhaDemandOf(checkoutCart.lines)
+      : null;
     const day = await this.scheduling.assertDayAvailable(
-      { vendorId, method: fulfilment.method, orderTypes: cart.orderTypes },
+      {
+        vendorId,
+        method: fulfilment.method,
+        orderTypes: cart.orderTypes,
+        ...(adha === null ? {} : { adha }),
+      },
       fulfilment.date,
+      fulfilment.slotId,
     );
     await this.assertKitchenFits(checkoutCart, address, fulfilment.date);
     const { paymentMethod } = request;
@@ -292,13 +309,15 @@ export class PlaceOrderUseCase {
         ? (await this.scheduling.pickupTerms(vendorId)).point
         : null;
     // ASSUMPTION (DECISIONS.md, "Every cart order is ready_meat in Sprint 3"): no
-    // carcasses are counted until products have an order type.
-    const carcasses = 0;
+    // carcasses are counted on ordinary days; an Adha cart's are its Adha quantities.
+    const carcasses = adha?.carcasses ?? 0;
+    const adhaSlotId = adha === null ? null : fulfilment.slotId;
     await this.expireOrders.execute(vendorId, fulfilment.date);
     await this.capacity.reserve({
       vendorId,
       date: fulfilment.date,
       carcasses,
+      ...(adhaSlotId === null ? {} : { adhaSlotId }),
     });
     const order = await this.createOrder.execute({
       userId,
@@ -316,7 +335,9 @@ export class PlaceOrderUseCase {
       lines: cart.lines.map(toOrderLine),
       fulfilment: fulfilment.method,
       fulfilmentDate: fulfilment.date,
+      // A pickup order stores no window (orders_fulfilment_check); an Adha one reads its slot's (orderWindowOf).
       window: fulfilment.method === 'delivery' ? day.window : null,
+      adhaSlotId,
       savedAddressId:
         fulfilment.method === 'delivery' ? fulfilment.addressId : null,
       address,

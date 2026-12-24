@@ -5996,7 +5996,7 @@
         ]
       },
       "post": {
-        "description": "Checks the cart and reserves the day. Cash on delivery follows the configured confirmation rule. Mada and card create a pending order and return a hosted payment action when available. Unpaid orders expire after 15 minutes, and a wallet part comes back when the online part fails or the order expires. `wallet` pays the whole total and confirms the order at once; `walletAmountHalalas` pays part beside another method. While the wallet is off, a wallet part is FEATURE_DISABLED (`details.feature` `wallet`) and `wallet` is PAYMENT_METHOD_NOT_AVAILABLE. Coupon discounts are included in the order total.",
+        "description": "Checks the cart and reserves the day. Cash on delivery follows the configured confirmation rule. Mada and card create a pending order and return a hosted payment action when available. Unpaid orders expire after 15 minutes, and a wallet part comes back when the online part fails or the order expires. `wallet` pays the whole total and confirms the order at once; `walletAmountHalalas` pays part beside another method. While the wallet is off, a wallet part is FEATURE_DISABLED (`details.feature` `wallet`) and `wallet` is PAYMENT_METHOD_NOT_AVAILABLE. Coupon discounts are included in the order total. An Eid al-Adha cart (#131) reserves its carcasses (the Adha quantities) in the cart’s slot instead of the day, after the same checks as PATCH /v1/customer/cart/fulfilment (ADHA_SLOT_REQUIRED, ADHA_CUT_NOT_ALLOWED, ADHA_COOKING_NOT_ALLOWED, DAY_NOT_AVAILABLE, DAY_FULL with `details.slotId` and `details.remaining`, also when another order took the last carcass); `cod` is never allowed for it (PAYMENT_METHOD_NOT_AVAILABLE).",
         "operationId": "customerPlaceOrder",
         "parameters": [
           {
@@ -6083,7 +6083,7 @@
             }
           },
           "422": {
-            "description": "Error. code: COUPON_NOT_FOUND, COUPON_EXPIRED, COUPON_NOT_APPLICABLE, COUPON_MIN_ORDER, COUPON_LIMIT_REACHED, FULFILMENT_NOT_SUPPORTED, ADDRESS_NOT_COVERED, PAYMENT_METHOD_NOT_AVAILABLE, POINTS_REDEMPTION_OUT_OF_RANGE, IDEMPOTENCY_KEY_REUSED.",
+            "description": "Error. code: COUPON_NOT_FOUND, COUPON_EXPIRED, COUPON_NOT_APPLICABLE, COUPON_MIN_ORDER, COUPON_LIMIT_REACHED, FULFILMENT_NOT_SUPPORTED, ADDRESS_NOT_COVERED, ADHA_SLOT_REQUIRED, ADHA_CUT_NOT_ALLOWED, ADHA_COOKING_NOT_ALLOWED, PAYMENT_METHOD_NOT_AVAILABLE, POINTS_REDEMPTION_OUT_OF_RANGE, IDEMPOTENCY_KEY_REUSED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -11623,7 +11623,7 @@
     },
     "/v1/vendor/products": {
       "post": {
-        "description": "Vendor dashboard, new product form. Creates a product of the signed-in vendor in status `draft`, available, with the content and fulfilment sent; nobody but the vendor and admins sees it until it is published. Upload each image first (POST /v1/vendor/media/uploads with purpose `catalog.product-image`, then POST /v1/vendor/media/{id}/confirm) and send the media ids in display order: the first is the cover. A draft may be incomplete (no size, no image): the submission rules apply only when it is submitted (POST …/{id}/submit). Prices are integer halalas, VAT included (`95000` is 950.00 SAR). Order type (KIT-API-1): `orderType` `ready_meat` (left out) or `adha`; `cooked` is JAZLA’s only: COOKING_PLATFORM_ONLY; `dishId` is refused (VALIDATION_FAILED `isOnlyForCooked`). Errors: VALIDATION_FAILED for an invalid body and also, with field details, for a category, meat type, cutting style or \"without\" item that is not an active entry (`isActiveCategory`, `isActiveMeatType`, `isActiveCuttingStyle`, `isActiveExclusionItem`) or a repeated cutting style (`isNotRepeated`); MEDIA_NOT_FOUND for an image id that is not a product image uploaded by this user; MEDIA_NOT_READY for an image whose upload was not confirmed (`details.mediaId` names it).",
+        "description": "Vendor dashboard, new product form. Creates a product of the signed-in vendor in status `draft`, available, with the content and fulfilment sent; nobody but the vendor and admins sees it until it is published. Upload each image first (POST /v1/vendor/media/uploads with purpose `catalog.product-image`, then POST /v1/vendor/media/{id}/confirm) and send the media ids in display order: the first is the cover. A draft may be incomplete (no size, no image): the submission rules apply only when it is submitted (POST …/{id}/submit). Prices are integer halalas, VAT included (`95000` is 950.00 SAR). Order type (KIT-API-1): `orderType` `ready_meat` (left out) or `adha`; `cooked` is JAZLA’s only: COOKING_PLATFORM_ONLY; `dishId` is refused (VALIDATION_FAILED `isOnlyForCooked`). `adha` needs the `adha` flag (FEATURE_DISABLED) and at least one cutting style (VALIDATION_FAILED `adhaNeedsCutting` on `cuttings`), #131. Errors: VALIDATION_FAILED for an invalid body and also, with field details, for a category, meat type, cutting style or \"without\" item that is not an active entry (`isActiveCategory`, `isActiveMeatType`, `isActiveCuttingStyle`, `isActiveExclusionItem`) or a repeated cutting style (`isNotRepeated`); MEDIA_NOT_FOUND for an image id that is not a product image uploaded by this user; MEDIA_NOT_READY for an image whose upload was not confirmed (`details.mediaId` names it).",
         "operationId": "vendorCreateProduct",
         "parameters": [],
         "requestBody": {
@@ -11678,7 +11678,7 @@
             }
           },
           "404": {
-            "description": "Error. code: MEDIA_NOT_FOUND, NOT_FOUND.",
+            "description": "Error. code: MEDIA_NOT_FOUND, FEATURE_DISABLED, NOT_FOUND.",
             "content": {
               "application/json": {
                 "schema": {
@@ -11985,7 +11985,7 @@
         ]
       },
       "put": {
-        "description": "Vendor dashboard, edit product form. Replaces the whole content (names, description, category, meat type, images, sizes, cutting styles, packagings, \"without\" items); send every field, lists in display order. Availability, fulfilment and prices have their own endpoints and are not changed here. By status: `draft` or `rejected`: saved at once (a rejected product stays rejected until submitted again). `published`: nothing changes on the live product; the edit becomes a new pending change request for admin review (any pending one is closed as `superseded`), returned in `changeRequest`, and it must meet the submission rules (at least one size and one image; a cutting style and packaging pair an admin rule forbids does not block it: customers cannot choose the pair, and the cart, CRT-API-1, will refuse it). `pending_review`: refused with PRODUCT_NOT_EDITABLE until an admin decides. Keep an existing size by sending its `id`; a size left out is removed; a size without `id` is new. Existing sizes, cutting styles and packagings must carry their current prices (VALIDATION_FAILED `isLivePrice`): change prices with PATCH …/{id}/prices, which applies at once. New sizes, cutting styles and packagings take the prices sent (halalas, VAT included). Order type (KIT-API-1): `orderType` `ready_meat` or `adha`, left out keeps the product’s; `cooked` is JAZLA’s only: COOKING_PLATFORM_ONLY; `dishId` is refused (VALIDATION_FAILED `isOnlyForCooked`). Errors: VALIDATION_FAILED also for an inactive reference, a size id not of this product (`isSizeOfProduct`) or a repeat (`isNotRepeated`); MEDIA_NOT_FOUND / MEDIA_NOT_READY for a new image not uploaded and confirmed by this user; PRODUCT_NOT_SUBMITTABLE (published only) with `details.reasons` (NO_SIZE, NO_IMAGE); NOT_FOUND for an unknown id or another vendor’s product.",
+        "description": "Vendor dashboard, edit product form. Replaces the whole content (names, description, category, meat type, images, sizes, cutting styles, packagings, \"without\" items); send every field, lists in display order. Availability, fulfilment and prices have their own endpoints and are not changed here. By status: `draft` or `rejected`: saved at once (a rejected product stays rejected until submitted again). `published`: nothing changes on the live product; the edit becomes a new pending change request for admin review (any pending one is closed as `superseded`), returned in `changeRequest`, and it must meet the submission rules (at least one size and one image; a cutting style and packaging pair an admin rule forbids does not block it: customers cannot choose the pair, and the cart, CRT-API-1, will refuse it). `pending_review`: refused with PRODUCT_NOT_EDITABLE until an admin decides. Keep an existing size by sending its `id`; a size left out is removed; a size without `id` is new. Existing sizes, cutting styles and packagings must carry their current prices (VALIDATION_FAILED `isLivePrice`): change prices with PATCH …/{id}/prices, which applies at once. New sizes, cutting styles and packagings take the prices sent (halalas, VAT included). Order type (KIT-API-1): `orderType` `ready_meat` or `adha`, left out keeps the product’s; `cooked` is JAZLA’s only: COOKING_PLATFORM_ONLY; `dishId` is refused (VALIDATION_FAILED `isOnlyForCooked`). `adha` needs the `adha` flag (FEATURE_DISABLED) and at least one cutting style (VALIDATION_FAILED `adhaNeedsCutting` on `cuttings`), #131. Errors: VALIDATION_FAILED also for an inactive reference, a size id not of this product (`isSizeOfProduct`) or a repeat (`isNotRepeated`); MEDIA_NOT_FOUND / MEDIA_NOT_READY for a new image not uploaded and confirmed by this user; PRODUCT_NOT_SUBMITTABLE (published only) with `details.reasons` (NO_SIZE, NO_IMAGE); NOT_FOUND for an unknown id or another vendor’s product.",
         "operationId": "vendorUpdateProductContent",
         "parameters": [
           {
@@ -12052,7 +12052,7 @@
             }
           },
           "404": {
-            "description": "Error. code: MEDIA_NOT_FOUND, NOT_FOUND.",
+            "description": "Error. code: MEDIA_NOT_FOUND, FEATURE_DISABLED, NOT_FOUND.",
             "content": {
               "application/json": {
                 "schema": {
@@ -13547,7 +13547,7 @@
         ]
       },
       "post": {
-        "description": "Admin dashboard, JAZLA products, new product form. JAZLA sells its own products through the platform vendor, and admins write them directly, with no review. Creates a `draft` of the platform vendor, available, with the content and fulfilment sent; publish it with POST …/{id}/publish. Upload each image first (POST /v1/admin/media/uploads with purpose `catalog.product-image`, then POST /v1/admin/media/{id}/confirm) and send the media ids in display order: the first is the cover. A draft may be incomplete. Prices are integer halalas, VAT included. Order type (KIT-API-1): `orderType` `ready_meat` (left out), `cooked` (needs `dishId`, an existing dish, and fulfilment `delivery`: `pickup` or `both` is VALIDATION_FAILED `isDeliveryForCooked` on `fulfilment`) or `adha`; `dishId` on another type is VALIDATION_FAILED `isOnlyForCooked`, `cooked` without it `isRequiredForCooked`; an unknown dish is NOT_FOUND (`details.field` `dishId`). Errors: VALIDATION_FAILED also for an inactive category, meat type, cutting style or \"without\" item, or a repeat; MEDIA_NOT_FOUND / MEDIA_NOT_READY for an image not uploaded and confirmed by this admin (`details.mediaId`); NOT_FOUND with `details.reason` PLATFORM_VENDOR_MISSING while JAZLA’s own vendor has not been set up.",
+        "description": "Admin dashboard, JAZLA products, new product form. JAZLA sells its own products through the platform vendor, and admins write them directly, with no review. Creates a `draft` of the platform vendor, available, with the content and fulfilment sent; publish it with POST …/{id}/publish. Upload each image first (POST /v1/admin/media/uploads with purpose `catalog.product-image`, then POST /v1/admin/media/{id}/confirm) and send the media ids in display order: the first is the cover. A draft may be incomplete. Prices are integer halalas, VAT included. Order type (KIT-API-1): `orderType` `ready_meat` (left out), `cooked` (needs `dishId`, an existing dish, and fulfilment `delivery`: `pickup` or `both` is VALIDATION_FAILED `isDeliveryForCooked` on `fulfilment`) or `adha`; `dishId` on another type is VALIDATION_FAILED `isOnlyForCooked`, `cooked` without it `isRequiredForCooked`; an unknown dish is NOT_FOUND (`details.field` `dishId`). `adha` needs the `adha` flag (FEATURE_DISABLED) and at least one cutting style (VALIDATION_FAILED `adhaNeedsCutting` on `cuttings`), #131. Errors: VALIDATION_FAILED also for an inactive category, meat type, cutting style or \"without\" item, or a repeat; MEDIA_NOT_FOUND / MEDIA_NOT_READY for an image not uploaded and confirmed by this admin (`details.mediaId`); NOT_FOUND with `details.reason` PLATFORM_VENDOR_MISSING while JAZLA’s own vendor has not been set up.",
         "operationId": "adminCreatePlatformProduct",
         "parameters": [],
         "requestBody": {
@@ -13602,7 +13602,7 @@
             }
           },
           "404": {
-            "description": "Error. code: MEDIA_NOT_FOUND, NOT_FOUND.",
+            "description": "Error. code: MEDIA_NOT_FOUND, FEATURE_DISABLED, NOT_FOUND.",
             "content": {
               "application/json": {
                 "schema": {
@@ -13773,7 +13773,7 @@
         ]
       },
       "put": {
-        "description": "Admin dashboard, JAZLA products, edit form. Replaces the whole content of a platform vendor product (send every field, lists in display order); availability, fulfilment and prices have their own endpoints. Applies at once, also when published: no change request. An edit of a published product is recorded in the audit log and must meet the submission rules (at least one size and one image). Keep an existing size by sending its `id`; a size left out is removed; a size without `id` is new. Existing sizes, cutting styles and packagings must carry their current prices (VALIDATION_FAILED `isLivePrice`): change them with PATCH …/{id}/prices. Order type (KIT-API-1): `orderType` left out keeps the product’s (and its dish); `ready_meat`, `cooked` (needs `dishId`, an existing dish, and the product’s fulfilment already `delivery`: otherwise VALIDATION_FAILED `isDeliveryForCooked` on `fulfilment`; its cook options are dropped) or `adha`; `dishId` on another type is VALIDATION_FAILED `isOnlyForCooked`, `cooked` without it `isRequiredForCooked`; an unknown dish is NOT_FOUND (`details.field` `dishId`). Errors: VALIDATION_FAILED also for an inactive reference, a size id not of this product or a repeat; MEDIA_NOT_FOUND / MEDIA_NOT_READY for a new image not uploaded and confirmed by this admin; PRODUCT_NOT_SUBMITTABLE (published only) with `details.reasons`; PRODUCT_NOT_EDITABLE for a product under review; NOT_FOUND for an unknown id or a product of another vendor (admins act on other vendors’ products only through review), and with `details.reason` PLATFORM_VENDOR_MISSING while JAZLA’s own vendor has not been set up.",
+        "description": "Admin dashboard, JAZLA products, edit form. Replaces the whole content of a platform vendor product (send every field, lists in display order); availability, fulfilment and prices have their own endpoints. Applies at once, also when published: no change request. An edit of a published product is recorded in the audit log and must meet the submission rules (at least one size and one image). Keep an existing size by sending its `id`; a size left out is removed; a size without `id` is new. Existing sizes, cutting styles and packagings must carry their current prices (VALIDATION_FAILED `isLivePrice`): change them with PATCH …/{id}/prices. Order type (KIT-API-1): `orderType` left out keeps the product’s (and its dish); `ready_meat`, `cooked` (needs `dishId`, an existing dish, and the product’s fulfilment already `delivery`: otherwise VALIDATION_FAILED `isDeliveryForCooked` on `fulfilment`; its cook options are dropped) or `adha`; `dishId` on another type is VALIDATION_FAILED `isOnlyForCooked`, `cooked` without it `isRequiredForCooked`; an unknown dish is NOT_FOUND (`details.field` `dishId`). `adha` needs the `adha` flag (FEATURE_DISABLED) and at least one cutting style (VALIDATION_FAILED `adhaNeedsCutting` on `cuttings`), #131. Errors: VALIDATION_FAILED also for an inactive reference, a size id not of this product or a repeat; MEDIA_NOT_FOUND / MEDIA_NOT_READY for a new image not uploaded and confirmed by this admin; PRODUCT_NOT_SUBMITTABLE (published only) with `details.reasons`; PRODUCT_NOT_EDITABLE for a product under review; NOT_FOUND for an unknown id or a product of another vendor (admins act on other vendors’ products only through review), and with `details.reason` PLATFORM_VENDOR_MISSING while JAZLA’s own vendor has not been set up.",
         "operationId": "adminUpdatePlatformProductContent",
         "parameters": [
           {
@@ -13840,7 +13840,7 @@
             }
           },
           "404": {
-            "description": "Error. code: MEDIA_NOT_FOUND, NOT_FOUND.",
+            "description": "Error. code: MEDIA_NOT_FOUND, FEATURE_DISABLED, NOT_FOUND.",
             "content": {
               "application/json": {
                 "schema": {
@@ -17613,7 +17613,7 @@
     },
     "/v1/customer/cart/items": {
       "post": {
-        "description": "Customer app, product page \"add to cart\". Prices the selection with the catalog’s rules; the same configuration (size, options, note) adds to its line’s quantity (past 99: VALIDATION_FAILED on `quantity`). A cooking line (a `cooked` product, or `cookDishId`) and a non-cooking line never share a cart that is not Adha: COOKING_CART_ISOLATED (`details.cartOrderType`, `details.productOrderType`), checked before the store. A product of another store: CART_VENDOR_MISMATCH (`details.vendorId`, `details.vendorName`: the cart’s store). With `replaceCart` true either empties the cart (and its fulfilment) first. `cookDishId` while kitchens are off: FEATURE_DISABLED. Selection refusals, in this order: PRODUCT_UNAVAILABLE, OPTION_NOT_IN_PRODUCT, SIZE_UNAVAILABLE, INCOMPATIBLE_CUTTING_PACKAGING, OPTION_REQUIRED. ORDERING_PAUSED while orders are paused (`details.messageAr`, `details.messageEn`: the admin’s message).",
+        "description": "Customer app, product page \"add to cart\". Prices the selection with the catalog’s rules; the same configuration (size, options, note) adds to its line’s quantity (past 99: VALIDATION_FAILED on `quantity`). A cooking line (a `cooked` product, or `cookDishId`) and a non-cooking line never share a cart that is not Adha: COOKING_CART_ISOLATED (`details.cartOrderType`, `details.productOrderType`), checked before the store. An Eid al-Adha product (with a cook option or not) and any other product never share a cart: ADHA_CART_ISOLATED (409, same details), checked first. A product of another store: CART_VENDOR_MISMATCH (`details.vendorId`, `details.vendorName`: the cart’s store). With `replaceCart` true any of these empties the cart (and its fulfilment) first, same store or not. `cookDishId` while kitchens are off: FEATURE_DISABLED. Selection refusals, in this order: PRODUCT_UNAVAILABLE, OPTION_NOT_IN_PRODUCT, SIZE_UNAVAILABLE, INCOMPATIBLE_CUTTING_PACKAGING, OPTION_REQUIRED. ORDERING_PAUSED while orders are paused (`details.messageAr`, `details.messageEn`: the admin’s message).",
         "operationId": "customerAddCartItem",
         "parameters": [],
         "requestBody": {
@@ -17678,7 +17678,7 @@
             }
           },
           "409": {
-            "description": "Error. code: PRODUCT_UNAVAILABLE, SIZE_UNAVAILABLE, COOKING_CART_ISOLATED, CART_VENDOR_MISMATCH, ORDERING_PAUSED, TRANSACTION_CONFLICT.",
+            "description": "Error. code: PRODUCT_UNAVAILABLE, SIZE_UNAVAILABLE, ADHA_CART_ISOLATED, COOKING_CART_ISOLATED, CART_VENDOR_MISMATCH, ORDERING_PAUSED, TRANSACTION_CONFLICT.",
             "content": {
               "application/json": {
                 "schema": {
@@ -18311,7 +18311,7 @@
     },
     "/v1/customer/cart/fulfilment": {
       "patch": {
-        "description": "Customer app, checkout first step. Refusals: CART_EMPTY; FULFILMENT_NOT_SUPPORTED (a product of the cart does not allow the method); NOT_FOUND (not one of the customer’s addresses); ADDRESS_NOT_COVERED (outside every active zone); DAY_FULL; DAY_NOT_AVAILABLE (`details.reason`: PAST_CUTOFF, CLOSED, OUTSIDE_HORIZON or VENDOR_CLOSED). The capacity is reserved when the order is placed, not here. ORDERING_PAUSED while orders are paused (`details.messageAr`, `details.messageEn`: the admin’s message).",
+        "description": "Customer app, checkout first step. Refusals: CART_EMPTY; FULFILMENT_NOT_SUPPORTED (a product of the cart does not allow the method); NOT_FOUND (not one of the customer’s addresses); ADDRESS_NOT_COVERED (outside every active zone); DAY_FULL; DAY_NOT_AVAILABLE (`details.reason`: PAST_CUTOFF, CLOSED, OUTSIDE_HORIZON or VENDOR_CLOSED). An Eid al-Adha cart (#131) sends `slotId`, a slot of a season day: ADHA_SLOT_REQUIRED (`details.reason` `missing`, `notOnDate`; `notAdhaCart` for a slot on any other cart), DAY_NOT_AVAILABLE `NOT_SEASON_DAY` or `PAST_CUTOFF`, DAY_FULL (`details.slotId`, `details.remaining`: fewer carcasses left than the cart’s Adha quantities), ADHA_CUT_NOT_ALLOWED (`details.date`, `lineIds`, `allowedCutIds`), ADHA_COOKING_NOT_ALLOWED (`details.date`, `lineIds`), FULFILMENT_NOT_SUPPORTED (the day’s methods exclude the method); the fulfilment then shows the slot and its window, for pickup too. The capacity is reserved when the order is placed, not here. ORDERING_PAUSED while orders are paused (`details.messageAr`, `details.messageEn`: the admin’s message).",
         "operationId": "customerSetCartFulfilment",
         "parameters": [],
         "requestBody": {
@@ -18386,7 +18386,7 @@
             }
           },
           "422": {
-            "description": "Error. code: FULFILMENT_NOT_SUPPORTED, ADDRESS_NOT_COVERED.",
+            "description": "Error. code: FULFILMENT_NOT_SUPPORTED, ADDRESS_NOT_COVERED, ADHA_SLOT_REQUIRED, ADHA_CUT_NOT_ALLOWED, ADHA_COOKING_NOT_ALLOWED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -19635,7 +19635,7 @@
     },
     "/v1/customer/checkout/days": {
       "get": {
-        "description": "Customer app, checkout day picker. Every day of the booking horizon from today (Riyadh), for the cart’s store and kinds of order: the cut-offs and lead days, closed days, the store’s capacity and, for pickup, its hours decide each day. Refetch after changing the method or the address. Unpaid orders past `expiresAt` no longer count against a day. CART_EMPTY for an empty cart; FULFILMENT_NOT_SUPPORTED when the cart’s products do not allow the method. ORDERING_PAUSED while orders are paused (`details.messageAr`, `details.messageEn`: the admin’s message).",
+        "description": "Customer app, checkout day picker. Every day of the booking horizon from today (Riyadh), for the cart’s store and kinds of order: the cut-offs and lead days, closed days, the store’s capacity and, for pickup, its hours decide each day. Refetch after changing the method or the address. Unpaid orders past `expiresAt` no longer count against a day. An Eid al-Adha cart (#131) gets the season days only (no horizon, closed days or day capacity; `cutoffs.adha` and `lastBookingDate` apply), those whose methods include `method`, each with `label`, `hijriDay` and its `slots` for the store (full ones too); `reason` can then be `CUT_NOT_ALLOWED` or `COOKING_NOT_ALLOWED`; no season (or `features.adha` off): no day. CART_EMPTY for an empty cart; FULFILMENT_NOT_SUPPORTED when the cart’s products do not allow the method. ORDERING_PAUSED while orders are paused (`details.messageAr`, `details.messageEn`: the admin’s message).",
         "operationId": "customerListCheckoutDays",
         "parameters": [
           {
@@ -19758,7 +19758,7 @@
     },
     "/v1/customer/checkout/payment-methods": {
       "get": {
-        "description": "Lists available methods for the cart, or for an unpaid order when orderId is supplied. Mada and card require a configured provider. While the wallet is on: its balance, and for the cart `wallet` (unavailable with INSUFFICIENT_BALANCE below the total); off: a balance of 0 and no `wallet`. NOT_FOUND for an unknown order and ORDER_NOT_PAYABLE for a closed order.",
+        "description": "Lists available methods for the cart, or for an unpaid order when orderId is supplied. Mada and card require a configured provider. Never `cod` for an Eid al-Adha cart (#131). While the wallet is on: its balance, and for the cart `wallet` (unavailable with INSUFFICIENT_BALANCE below the total); off: a balance of 0 and no `wallet`. NOT_FOUND for an unknown order and ORDER_NOT_PAYABLE for a closed order.",
         "operationId": "customerListPaymentMethods",
         "parameters": [
           {
@@ -23448,7 +23448,7 @@
     },
     "/v1/admin/orders/{id}/reschedule": {
       "post": {
-        "description": "Ready or failed delivery only (ORDER_NOT_RESCHEDULABLE otherwise, with `details.status` and `details.fulfilment`; RESCHEDULE_SAME_DAY for the order’s current day): atomically moves capacity, cancels the previous shipment, and creates its replacement. The order status is preserved. Provider work occurs after commit.",
+        "description": "Ready or failed delivery only (ORDER_NOT_RESCHEDULABLE otherwise, with `details.status` and `details.fulfilment`; RESCHEDULE_SAME_DAY for the order’s current day): atomically moves capacity (an Eid al-Adha order: from its slot to `slotId`, required, a slot of a season day; DAY_NOT_AVAILABLE `NOT_SEASON_DAY` for another day, DAY_FULL `details.slotId`, `details.remaining` when full, RESCHEDULE_SAME_DAY for its own slot), cancels the previous shipment, and creates its replacement. The order status is preserved. Provider work occurs after commit.",
         "operationId": "adminRescheduleDelivery",
         "parameters": [
           {
@@ -23534,6 +23534,16 @@
               }
             }
           },
+          "422": {
+            "description": "Error. code: ADHA_SLOT_REQUIRED, FULFILMENT_NOT_SUPPORTED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
           "429": {
             "description": "Error. code: RATE_LIMITED.",
             "content": {
@@ -23578,7 +23588,7 @@
     },
     "/v1/admin/orders/{id}/reschedule-days": {
       "get": {
-        "description": "The days `adminRescheduleDelivery` accepts, by the same rules (the store’s capacity, cut-offs, closed days, the booking horizon), without the order’s current day; an unavailable day says why. Ready or failed delivery only (ORDER_NOT_RESCHEDULABLE otherwise). Needs `orders` or `delivery`.",
+        "description": "The days `adminRescheduleDelivery` accepts, by the same rules (the store’s capacity, cut-offs, closed days, the booking horizon), without the order’s current day; an unavailable day says why. An Eid al-Adha order (#131): the season days, its own day kept (another slot of it is a move), each with its `slots` for the store. Ready or failed delivery only (ORDER_NOT_RESCHEDULABLE otherwise). Needs `orders` or `delivery`.",
         "operationId": "adminListRescheduleDays",
         "parameters": [
           {
@@ -23698,7 +23708,7 @@
     },
     "/v1/customer/orders/{id}/cancellation-quote": {
       "get": {
-        "description": "Customer app, cancel sheet: the amounts and whether the refund can go back to the card, before the customer confirms. CANCEL_NOT_ALLOWED once the store has started preparing. FEATURE_DISABLED while `features.cancellation` is off.",
+        "description": "Customer app, cancel sheet: the amounts and whether the refund can go back to the card, before the customer confirms. CANCEL_NOT_ALLOWED once the store has started preparing; ADHA_CANCEL_WINDOW_CLOSED for an Eid al-Adha order after its `adha.cancelUntil` (`details.cancelUntil`). FEATURE_DISABLED while `features.cancellation` is off.",
         "operationId": "customerGetCancellationQuote",
         "parameters": [
           {
@@ -23765,7 +23775,7 @@
             }
           },
           "409": {
-            "description": "Error. code: CANCEL_NOT_ALLOWED.",
+            "description": "Error. code: CANCEL_NOT_ALLOWED, ADHA_CANCEL_WINDOW_CLOSED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -23818,7 +23828,7 @@
     },
     "/v1/customer/orders/{id}/cancel": {
       "post": {
-        "description": "Customer app, order screen «إلغاء الطلب»: free before the store starts preparing (status `pending_payment`, `new` or `confirmed`). Refunds what was paid (see GET …/cancellation-quote): with `refundTo: card`, back to the card that paid as far as it can take it and the rest (a wallet part, or everything for cash on delivery) to the wallet; with `wallet`, all to the wallet at once. A card refund shows `pending` in `refunds` until the provider confirms it. Frees the day’s capacity. CANCEL_NOT_ALLOWED after that: show the customer-service hint. FEATURE_DISABLED while `features.cancellation` is off.",
+        "description": "Customer app, order screen «إلغاء الطلب»: free before the store starts preparing (status `pending_payment`, `new` or `confirmed`). Refunds what was paid (see GET …/cancellation-quote): with `refundTo: card`, back to the card that paid as far as it can take it and the rest (a wallet part, or everything for cash on delivery) to the wallet; with `wallet`, all to the wallet at once. A card refund shows `pending` in `refunds` until the provider confirms it. Frees the day’s capacity. CANCEL_NOT_ALLOWED after that: show the customer-service hint. An Eid al-Adha order also only until its `adha.cancelUntil` (the slot’s start minus the season’s `cancelUntilHoursBefore`): ADHA_CANCEL_WINDOW_CLOSED after it, nothing refunded. FEATURE_DISABLED while `features.cancellation` is off.",
         "operationId": "customerCancelOrder",
         "parameters": [
           {
@@ -23906,7 +23916,7 @@
             }
           },
           "409": {
-            "description": "Error. code: CANCEL_NOT_ALLOWED, TRANSACTION_CONFLICT.",
+            "description": "Error. code: CANCEL_NOT_ALLOWED, ADHA_CANCEL_WINDOW_CLOSED, TRANSACTION_CONFLICT.",
             "content": {
               "application/json": {
                 "schema": {
@@ -38818,6 +38828,265 @@
         ]
       }
     },
+    "/v1/admin/adha-season/board": {
+      "get": {
+        "description": "Admin dashboard, «لوحة الأضاحي» (area `orders`): per season day and slot, the carcasses booked (orders not cancelled; an unpaid order past its expiry left out) against the capacity of the vendors counted (active vendors with a published Adha product; × 1 with `vendorId`), the percent and status, the bookings by meat type and per vendor. Vendor names in the `Accept-Language` language. The client computes nothing. NOT_FOUND before the first save.",
+        "operationId": "adminGetAdhaBoard",
+        "parameters": [
+          {
+            "name": "vendorId",
+            "required": false,
+            "in": "query",
+            "description": "Only this vendor (UUID): capacities × 1 and only its bookings. Not a UUID: VALIDATION_FAILED.",
+            "schema": {
+              "format": "uuid",
+              "example": "7e1f2a3b-4c5d-4e6f-8a9b-0c1d2e3f4a5b",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The board.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdhaBoardResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: NOT_FOUND, FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The season’s daily board",
+        "tags": [
+          "Admin adha"
+        ]
+      }
+    },
+    "/v1/admin/adha-season/days/{date}/export": {
+      "get": {
+        "description": "Admin dashboard, «تصدير كشف الذبح» (area `orders`): the day’s orders not cancelled (an unpaid order past its expiry left out) as CSV, one row per order line, by slot start then order number, headers and values in `lang`; «حالة الدفع» tells paid from awaiting. The store column only without `vendorId`. Answers JSON, as GET /v1/admin/orders/export: save `content` under `fileName`. NOT_FOUND when `date` is not a season day or before the first save.",
+        "operationId": "adminExportAdhaDay",
+        "parameters": [
+          {
+            "name": "date",
+            "required": true,
+            "in": "path",
+            "description": "The day, Riyadh `yyyy-MM-dd`; not a real day: VALIDATION_FAILED `isCalendarDate`; not a season day: NOT_FOUND.",
+            "schema": {
+              "example": "2027-05-16",
+              "type": "string"
+            }
+          },
+          {
+            "name": "vendorId",
+            "required": false,
+            "in": "query",
+            "description": "Only this vendor’s orders (UUID): the store column is left out and the file name gains the id’s first 8 characters.",
+            "schema": {
+              "format": "uuid",
+              "example": "7e1f2a3b-4c5d-4e6f-8a9b-0c1d2e3f4a5b",
+              "type": "string"
+            }
+          },
+          {
+            "name": "format",
+            "required": false,
+            "in": "query",
+            "description": "Only `csv` (a PDF is not built).",
+            "schema": {
+              "default": "csv",
+              "example": "csv",
+              "type": "string",
+              "enum": [
+                "csv"
+              ]
+            }
+          },
+          {
+            "name": "lang",
+            "required": false,
+            "in": "query",
+            "description": "The language of the headers and values; `ar` when absent.",
+            "schema": {
+              "default": "ar",
+              "example": "en",
+              "type": "string",
+              "enum": [
+                "ar",
+                "en"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The slaughter list.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdhaExportResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: NOT_FOUND, FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Export a season day’s slaughter list",
+        "tags": [
+          "Admin adha"
+        ]
+      }
+    },
     "/v1/public/adha-season": {
       "get": {
         "description": "Customer app: the active season, its booking `phase` and days with their slots (no capacity: it is per vendor). Read from the database on each request (cache it at most 60 s). No sign-in needed. NOT_FOUND with no active season and FEATURE_DISABLED while `features.adha` is off: hide the seasonal UI.",
@@ -38876,6 +39145,113 @@
           }
         },
         "summary": "The Eid al-Adha season",
+        "tags": [
+          "Public adha"
+        ],
+        "security": []
+      }
+    },
+    "/v1/public/adha-season/days": {
+      "get": {
+        "description": "Customer app and website, the Adha product page’s day picker, before anything is in the cart: each season day for `vendorId` with its slots’ capacity and `remaining` carcasses (live, not cached; the reservation when placing has the final word), whether it can be booked (not when full, `phase` `closed` or past `cutoffs.adha`), and the cuts the vendor’s visible Adha products offer (only `productId`’s when sent) with whether the day allows each. No sign-in needed. NOT_FOUND with no active season, a vendor not active, or a `productId` not among its visible Adha products (none is while `phase` is `closed`: without `productId` the days then answer, all unavailable, with no cuts); FEATURE_DISABLED while `features.adha` is off.",
+        "operationId": "publicListAdhaVendorDays",
+        "parameters": [
+          {
+            "name": "vendorId",
+            "required": true,
+            "in": "query",
+            "description": "The vendor (UUID); required. Missing or not a UUID: VALIDATION_FAILED. Not an active vendor: NOT_FOUND.",
+            "schema": {
+              "format": "uuid",
+              "example": "7e1f2a3b-4c5d-4e6f-8a9b-0c1d2e3f4a5b",
+              "type": "string"
+            }
+          },
+          {
+            "name": "productId",
+            "required": false,
+            "in": "query",
+            "description": "One of the vendor’s visible Adha products (UUID): `cuts` are then its own. Not a UUID: VALIDATION_FAILED; not such a product (none is while the phase is closed): NOT_FOUND.",
+            "schema": {
+              "format": "uuid",
+              "example": "3f2e1d0c-9b8a-4c7d-8e6f-5a4b3c2d1e0f",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The vendor’s season days.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicAdhaVendorDaysResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: NOT_FOUND, FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: TRANSACTION_CONFLICT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "A vendor’s Eid al-Adha days",
         "tags": [
           "Public adha"
         ],
@@ -39408,7 +39784,12 @@
           "KITCHEN_PAUSED",
           "KITCHEN_ZONE_NOT_SERVED",
           "KITCHEN_DISH_NOT_COOKED",
-          "ORDER_READY_BY_KITCHEN"
+          "ORDER_READY_BY_KITCHEN",
+          "ADHA_CANCEL_WINDOW_CLOSED",
+          "ADHA_CART_ISOLATED",
+          "ADHA_SLOT_REQUIRED",
+          "ADHA_CUT_NOT_ALLOWED",
+          "ADHA_COOKING_NOT_ALLOWED"
         ],
         "description": "Stable error code. Clients branch on it; it is never renamed or reused."
       },
@@ -42821,6 +43202,39 @@
           "hours"
         ]
       },
+      "OrderAdhaResponseDto": {
+        "type": "object",
+        "properties": {
+          "slotId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "a1b2c3d4-0000-4000-8000-000000000002",
+            "description": "The season slot the order holds (UUID)."
+          },
+          "slotStart": {
+            "type": "string",
+            "example": "13:00",
+            "description": "The slot’s start, `HH:mm`, Riyadh time."
+          },
+          "slotEnd": {
+            "type": "string",
+            "example": "17:00",
+            "description": "The slot’s end, `HH:mm`, Riyadh time."
+          },
+          "cancelUntil": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2027-05-14T10:00:00.000Z",
+            "description": "Until when the customer may cancel (UTC): the slot’s start on the order’s day, Riyadh, minus the season’s `cancelUntilHoursBefore`. Customer app: show «يمكنك الإلغاء حتى {cancelUntil formatted}». After it, cancelling is ADHA_CANCEL_WINDOW_CLOSED and `canCancel` is false."
+          }
+        },
+        "required": [
+          "slotId",
+          "slotStart",
+          "slotEnd",
+          "cancelUntil"
+        ]
+      },
       "PaymentStatus": {
         "type": "string",
         "enum": [
@@ -43243,11 +43657,21 @@
           },
           "window": {
             "nullable": true,
-            "description": "The delivery window, Riyadh time; null for pickup (see pickupPoint.hours).",
+            "description": "The delivery window, Riyadh time; null for pickup (see pickupPoint.hours), except an Eid al-Adha order, which answers its slot window.",
             "type": "object",
             "allOf": [
               {
                 "$ref": "#/components/schemas/TimeWindowDto"
+              }
+            ]
+          },
+          "adha": {
+            "nullable": true,
+            "description": "An Eid al-Adha order’s slot and the customer’s cancel deadline (ADH-API-1 #131); null for every other order.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OrderAdhaResponseDto"
               }
             ]
           },
@@ -43360,7 +43784,7 @@
           "canCancel": {
             "type": "boolean",
             "example": false,
-            "description": "Whether the caller’s cancel-with-refund route takes the order now, while `features.cancellation` is on. Customer app: show «إلغاء الطلب» (before the store starts preparing). Admin order detail: enable «إلغاء واسترداد» (POST /v1/admin/orders/{id}/cancel: any stage before delivery; not `allowedTransitions`). False in the store’s responses; the actions answer it as the detail does."
+            "description": "Whether the caller’s cancel-with-refund route takes the order now, while `features.cancellation` is on. Customer app: show «إلغاء الطلب» (before the store starts preparing; an Eid al-Adha order also only until `adha.cancelUntil`). Admin order detail: enable «إلغاء واسترداد» (POST /v1/admin/orders/{id}/cancel: any stage before delivery; not `allowedTransitions`). False in the store’s responses; the actions answer it as the detail does."
           },
           "canComplain": {
             "type": "boolean",
@@ -43404,6 +43828,7 @@
           "address",
           "pickupPoint",
           "window",
+          "adha",
           "subtotalHalalas",
           "discountHalalas",
           "pointsDiscountHalalas",
@@ -48707,6 +49132,32 @@
           "discountHalalas"
         ]
       },
+      "CartSlotResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "a1b2c3d4-0000-4000-8000-000000000002",
+            "description": "The slot."
+          },
+          "start": {
+            "type": "string",
+            "example": "13:00",
+            "description": "Start, Riyadh `HH:mm`."
+          },
+          "end": {
+            "type": "string",
+            "example": "17:00",
+            "description": "End, Riyadh `HH:mm`."
+          }
+        },
+        "required": [
+          "id",
+          "start",
+          "end"
+        ]
+      },
       "CartFulfilmentResponseDto": {
         "type": "object",
         "properties": {
@@ -48733,11 +49184,21 @@
           },
           "window": {
             "nullable": true,
-            "description": "The delivery window, Riyadh time; null for pickup.",
+            "description": "The delivery window, Riyadh time; null for pickup. An Eid al-Adha cart: its slot’s window, for pickup too.",
             "type": "object",
             "allOf": [
               {
                 "$ref": "#/components/schemas/TimeWindowDto"
+              }
+            ]
+          },
+          "slot": {
+            "nullable": true,
+            "description": "An Eid al-Adha cart’s slot (#131); null for every other cart, and when the slot was removed from the season (choose one again).",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CartSlotResponseDto"
               }
             ]
           },
@@ -48757,6 +49218,7 @@
           "addressId",
           "date",
           "window",
+          "slot",
           "pickupPoint"
         ]
       },
@@ -49167,6 +49629,12 @@
             "type": "string",
             "example": "2026-11-24",
             "description": "The day, `yyyy-MM-dd`, one GET /v1/customer/checkout/days offers."
+          },
+          "slotId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "a1b2c3d4-0000-4000-8000-000000000002",
+            "description": "An Eid al-Adha cart’s slot, one of `date`’s `slots` in GET /v1/customer/checkout/days (#131): required for it (ADHA_SLOT_REQUIRED `missing`, `notOnDate`), refused for any other cart (`notAdhaCart`)."
           }
         },
         "required": [
@@ -49703,6 +50171,50 @@
           "reason"
         ]
       },
+      "CheckoutSlotResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "a1b2c3d4-0000-4000-8000-000000000002",
+            "description": "The slot; send it as `slotId` to PATCH /v1/customer/cart/fulfilment."
+          },
+          "start": {
+            "type": "string",
+            "example": "13:00",
+            "description": "Start, Riyadh `HH:mm`."
+          },
+          "end": {
+            "type": "string",
+            "example": "17:00",
+            "description": "End, Riyadh `HH:mm`."
+          },
+          "capacity": {
+            "type": "integer",
+            "example": 20,
+            "description": "Carcasses the store takes in the slot."
+          },
+          "remaining": {
+            "type": "integer",
+            "example": 12,
+            "description": "Carcasses still free for the store: capacity − booked, never below 0."
+          },
+          "isAvailable": {
+            "type": "boolean",
+            "example": true,
+            "description": "Whether `remaining` covers the cart’s carcasses (the sum of its Adha quantities); false: shown full."
+          }
+        },
+        "required": [
+          "id",
+          "start",
+          "end",
+          "capacity",
+          "remaining",
+          "isAvailable"
+        ]
+      },
       "CheckoutDayResponseDto": {
         "type": "object",
         "properties": {
@@ -49723,28 +50235,58 @@
               "CLOSED",
               "FULL",
               "OUTSIDE_HORIZON",
-              "VENDOR_CLOSED"
+              "VENDOR_CLOSED",
+              "CUT_NOT_ALLOWED",
+              "COOKING_NOT_ALLOWED",
+              "NOT_SEASON_DAY"
             ],
             "nullable": true,
             "example": "FULL",
-            "description": "Why not, when `isAvailable` is false; null otherwise."
+            "description": "Why not, when `isAvailable` is false; null otherwise. `CUT_NOT_ALLOWED` and `COOKING_NOT_ALLOWED` only for an Eid al-Adha cart (a line’s cut, or a cooked line, not allowed that day); `NOT_SEASON_DAY` only in DAY_NOT_AVAILABLE details."
           },
           "window": {
             "nullable": true,
-            "description": "The delivery window (delivery) or the store’s hours that day (pickup); null when unavailable.",
+            "description": "The delivery window (delivery) or the store’s hours that day (pickup); null when unavailable. An Eid al-Adha day: from its first slot’s start to its last slot’s end.",
             "type": "object",
             "allOf": [
               {
                 "$ref": "#/components/schemas/TimeWindowDto"
               }
             ]
+          },
+          "label": {
+            "nullable": true,
+            "description": "An Eid al-Adha season day’s name («يوم العيد»…); null for an ordinary day.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedTextResponseDto"
+              }
+            ]
+          },
+          "hijriDay": {
+            "type": "integer",
+            "nullable": true,
+            "example": 10,
+            "description": "An Eid al-Adha season day’s day of Dhu al-Hijjah (10 to 13); null for an ordinary day."
+          },
+          "slots": {
+            "nullable": true,
+            "description": "An Eid al-Adha season day’s slots for the cart’s store, in start order, full ones too (`remaining` 0, `isAvailable` false); null for an ordinary day. The customer picks one.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CheckoutSlotResponseDto"
+            }
           }
         },
         "required": [
           "date",
           "isAvailable",
           "reason",
-          "window"
+          "window",
+          "label",
+          "hijriDay",
+          "slots"
         ]
       },
       "CheckoutDayListResponseDto": {
@@ -51580,8 +52122,14 @@
           "date": {
             "type": "string",
             "format": "date",
-            "description": "New available Riyadh fulfilment day. Only ready or delivery_failed delivery orders.",
+            "description": "New available Riyadh fulfilment day. Only ready or delivery_failed delivery orders. An Eid al-Adha order: a season day.",
             "example": "2026-12-06"
+          },
+          "slotId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "An Eid al-Adha order’s new slot, one of `date`’s (`slots` of GET /v1/admin/orders/{id}/reschedule-days): required for it (ADHA_SLOT_REQUIRED `missing`, `notOnDate`), refused for any other order (`notAdhaCart`). Its own slot again is RESCHEDULE_SAME_DAY.",
+            "example": "a1b2c3d4-0000-4000-8000-000000000002"
           }
         },
         "required": [
@@ -56657,6 +57205,32 @@
             "example": "https://cdn.example.com/cms/image/2026/12/en.webp",
             "description": "The English image’s public URL; null if the file is gone."
           },
+          "phoneImageArId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "example": "0b9e6a1d-0000-4000-8000-000000000003",
+            "description": "The Arabic phone image upload; null: phones show the wide Arabic image."
+          },
+          "phoneImageEnId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "example": "0b9e6a1d-0000-4000-8000-000000000004",
+            "description": "The English phone image upload; null: phones show the wide English image."
+          },
+          "phoneImageArUrl": {
+            "type": "string",
+            "nullable": true,
+            "example": "https://cdn.example.com/cms/image/2026/12/ar-phone.webp",
+            "description": "The Arabic phone image’s public URL (4:3); null: show `imageArUrl` on phones too."
+          },
+          "phoneImageEnUrl": {
+            "type": "string",
+            "nullable": true,
+            "example": "https://cdn.example.com/cms/image/2026/12/en-phone.webp",
+            "description": "The English phone image’s public URL (4:3); null: show `imageEnUrl` on phones too."
+          },
           "link": {
             "nullable": true,
             "description": "What it opens; null: nothing.",
@@ -56709,6 +57283,10 @@
           "imageEnId",
           "imageArUrl",
           "imageEnUrl",
+          "phoneImageArId",
+          "phoneImageEnId",
+          "phoneImageArUrl",
+          "phoneImageEnUrl",
           "link",
           "startsAt",
           "endsAt",
@@ -56782,6 +57360,20 @@
             "example": "0b9e6a1d-0000-4000-8000-000000000002",
             "description": "The English image: a confirmed `cms.image` upload."
           },
+          "phoneImageArId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "example": "0b9e6a1d-0000-4000-8000-000000000003",
+            "description": "The Arabic image for phones, 1080×810 (4:3): a confirmed `cms.image` upload. Null or left out: phones show `imageArId`."
+          },
+          "phoneImageEnId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "example": "0b9e6a1d-0000-4000-8000-000000000004",
+            "description": "The English image for phones, 1080×810 (4:3): a confirmed `cms.image` upload. Null or left out: phones show `imageEnId`."
+          },
           "link": {
             "nullable": true,
             "description": "What it opens; left out or null: nothing.",
@@ -56840,6 +57432,20 @@
             "format": "uuid",
             "example": "0b9e6a1d-0000-4000-8000-000000000002",
             "description": "The English image: a confirmed `cms.image` upload."
+          },
+          "phoneImageArId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "example": "0b9e6a1d-0000-4000-8000-000000000003",
+            "description": "The Arabic image for phones, 1080×810 (4:3): a confirmed `cms.image` upload. Null or left out: phones show `imageArId`."
+          },
+          "phoneImageEnId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "example": "0b9e6a1d-0000-4000-8000-000000000004",
+            "description": "The English image for phones, 1080×810 (4:3): a confirmed `cms.image` upload. Null or left out: phones show `imageEnId`."
           },
           "link": {
             "nullable": true,
@@ -57300,6 +57906,18 @@
             "type": "string",
             "example": "https://cdn.example.com/cms/image/2026/12/en.webp",
             "description": "The image for English; stable public URL."
+          },
+          "phoneImageArUrl": {
+            "type": "string",
+            "nullable": true,
+            "example": "https://cdn.example.com/cms/image/2026/12/ar-phone.webp",
+            "description": "The Arabic phone image’s public URL (4:3); null: show `imageArUrl` on phones too."
+          },
+          "phoneImageEnUrl": {
+            "type": "string",
+            "nullable": true,
+            "example": "https://cdn.example.com/cms/image/2026/12/en-phone.webp",
+            "description": "The English phone image’s public URL (4:3); null: show `imageEnUrl` on phones too."
           },
           "link": {
             "nullable": true,
@@ -59568,6 +60186,300 @@
           "items"
         ]
       },
+      "AdhaBoardThresholdsResponseDto": {
+        "type": "object",
+        "properties": {
+          "almostFullPercent": {
+            "type": "integer",
+            "example": 80,
+            "description": "From this percent booked, `almost_full` (fixed in code)."
+          }
+        },
+        "required": [
+          "almostFullPercent"
+        ]
+      },
+      "AdhaBoardMeatTypeResponseDto": {
+        "type": "object",
+        "properties": {
+          "meatTypeId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "example": "11111111-1111-4111-8111-111111111111",
+            "description": "The catalog meat type (UUID); null for products that name none («غير محدد» / \"Unspecified\")."
+          },
+          "name": {
+            "description": "Its name in both languages.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedTextResponseDto"
+              }
+            ]
+          },
+          "count": {
+            "type": "integer",
+            "example": 52,
+            "description": "Carcasses booked."
+          }
+        },
+        "required": [
+          "meatTypeId",
+          "name",
+          "count"
+        ]
+      },
+      "AdhaBoardSlotResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "a1b2c3d4-0000-4000-8000-000000000001",
+            "description": "The slot (UUID)."
+          },
+          "start": {
+            "type": "string",
+            "example": "07:00",
+            "description": "Start, Riyadh `HH:mm`."
+          },
+          "end": {
+            "type": "string",
+            "example": "11:00",
+            "description": "End, Riyadh `HH:mm`."
+          },
+          "booked": {
+            "type": "integer",
+            "example": 60,
+            "description": "Carcasses booked in orders not cancelled (an unpaid order past its expiry left out)."
+          },
+          "capacity": {
+            "type": "integer",
+            "example": 60,
+            "description": "The slot’s capacity × the vendors counted (`vendorCount`; × 1 with `vendorId`)."
+          },
+          "percent": {
+            "type": "integer",
+            "example": 100,
+            "description": "floor(booked × 100 / capacity), not capped: bookings can pass a capacity once a vendor unpublishes its Adha products."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "available",
+              "almost_full",
+              "full"
+            ],
+            "example": "full",
+            "description": "`full` (مكتمل) when booked ≥ capacity, `almost_full` (قارب على الامتلاء) from `thresholds.almostFullPercent`, else `available` (متاح)."
+          },
+          "byMeatType": {
+            "description": "The carcasses booked by the product’s meat type, most first; products without one under `meatTypeId: null`.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdhaBoardMeatTypeResponseDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "start",
+          "end",
+          "booked",
+          "capacity",
+          "percent",
+          "status",
+          "byMeatType"
+        ]
+      },
+      "AdhaBoardVendorResponseDto": {
+        "type": "object",
+        "properties": {
+          "vendorId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "7e1f2a3b-4c5d-4e6f-8a9b-0c1d2e3f4a5b",
+            "description": "The vendor (UUID)."
+          },
+          "name": {
+            "type": "string",
+            "example": "ملحمة الريان",
+            "description": "The store’s name in the `Accept-Language` language (Arabic by default)."
+          },
+          "booked": {
+            "type": "integer",
+            "example": 60,
+            "description": "Carcasses booked in orders not cancelled (an unpaid order past its expiry left out)."
+          },
+          "capacity": {
+            "type": "integer",
+            "example": 60,
+            "description": "The day’s capacity per vendor (the sum of its slots’)."
+          },
+          "percent": {
+            "type": "integer",
+            "example": 100,
+            "description": "floor(booked × 100 / capacity), not capped: bookings can pass a capacity once a vendor unpublishes its Adha products."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "available",
+              "almost_full",
+              "full"
+            ],
+            "example": "full",
+            "description": "`full` (مكتمل) when booked ≥ capacity, `almost_full` (قارب على الامتلاء) from `thresholds.almostFullPercent`, else `available` (متاح)."
+          }
+        },
+        "required": [
+          "vendorId",
+          "name",
+          "booked",
+          "capacity",
+          "percent",
+          "status"
+        ]
+      },
+      "AdhaBoardDayResponseDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "example": "2027-05-16",
+            "description": "The day, Riyadh `yyyy-MM-dd`."
+          },
+          "label": {
+            "description": "Its name: «يوم العيد», then the days of Tashreeq.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedTextResponseDto"
+              }
+            ]
+          },
+          "hijriDay": {
+            "type": "integer",
+            "example": 10,
+            "description": "Its day of Dhu al-Hijjah, 10 to 13."
+          },
+          "booked": {
+            "type": "integer",
+            "example": 60,
+            "description": "Carcasses booked in orders not cancelled (an unpaid order past its expiry left out)."
+          },
+          "capacity": {
+            "type": "integer",
+            "example": 60,
+            "description": "The sum of the slots’ capacities."
+          },
+          "percent": {
+            "type": "integer",
+            "example": 100,
+            "description": "floor(booked × 100 / capacity), not capped: bookings can pass a capacity once a vendor unpublishes its Adha products."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "available",
+              "almost_full",
+              "full"
+            ],
+            "example": "full",
+            "description": "`full` (مكتمل) when booked ≥ capacity, `almost_full` (قارب على الامتلاء) from `thresholds.almostFullPercent`, else `available` (متاح)."
+          },
+          "slots": {
+            "description": "Its slots, by start time.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdhaBoardSlotResponseDto"
+            }
+          },
+          "vendors": {
+            "description": "Each vendor counted, and any other with bookings that day, by name; only `vendorId`’s when sent.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdhaBoardVendorResponseDto"
+            }
+          }
+        },
+        "required": [
+          "date",
+          "label",
+          "hijriDay",
+          "booked",
+          "capacity",
+          "percent",
+          "status",
+          "slots",
+          "vendors"
+        ]
+      },
+      "AdhaBoardResponseDto": {
+        "type": "object",
+        "properties": {
+          "hijriYear": {
+            "type": "integer",
+            "example": 1448,
+            "description": "The Hijri year of the season."
+          },
+          "phase": {
+            "type": "string",
+            "enum": [
+              "closed",
+              "early",
+              "direct"
+            ],
+            "example": "direct",
+            "description": "Where booking stands now: `closed`, `early` or `direct`."
+          },
+          "thresholds": {
+            "description": "The thresholds of `status`.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AdhaBoardThresholdsResponseDto"
+              }
+            ]
+          },
+          "vendorCount": {
+            "type": "integer",
+            "example": 2,
+            "description": "The vendors counted: active vendors with at least one published Adha product; 1 with `vendorId`."
+          },
+          "days": {
+            "description": "The season days, by date.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdhaBoardDayResponseDto"
+            }
+          }
+        },
+        "required": [
+          "hijriYear",
+          "phase",
+          "thresholds",
+          "vendorCount",
+          "days"
+        ]
+      },
+      "AdhaExportResponseDto": {
+        "type": "object",
+        "properties": {
+          "fileName": {
+            "type": "string",
+            "example": "jazlah-adha-2027-05-16.csv",
+            "description": "A file name to save it under: `jazlah-adha-<date>[-<first 8 characters of the vendor id>].csv`."
+          },
+          "content": {
+            "type": "string",
+            "example": "﻿رقم الطلب,المتجر,العميل,الجوال,المنتج,الحجم,الكمية,التقطيع,الطريقة,الفترة,العنوان,ملاحظات,حالة الدفع\r\n",
+            "description": "The CSV text: UTF-8 with a BOM, CRLF line ends, a header row, then one row per order line by slot start and order number (orders not cancelled; an unpaid order past its expiry left out)."
+          }
+        },
+        "required": [
+          "fileName",
+          "content"
+        ]
+      },
       "PublicAdhaSlotResponseDto": {
         "type": "object",
         "properties": {
@@ -59701,6 +60613,202 @@
           "lastBookingDate",
           "eidDate",
           "cancelUntilHoursBefore",
+          "days"
+        ]
+      },
+      "AdhaVendorSlotResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "a1b2c3d4-0000-4000-8000-000000000002",
+            "description": "The slot (UUID): send it as `slotId` when choosing the day."
+          },
+          "start": {
+            "type": "string",
+            "example": "13:00",
+            "description": "Start, Riyadh `HH:mm`."
+          },
+          "end": {
+            "type": "string",
+            "example": "17:00",
+            "description": "End, Riyadh `HH:mm`."
+          },
+          "capacity": {
+            "type": "integer",
+            "example": 20,
+            "description": "Carcasses the vendor takes in this slot."
+          },
+          "remaining": {
+            "type": "integer",
+            "example": 12,
+            "description": "Carcasses left for the vendor: capacity − booked (orders not cancelled; an unpaid order past its expiry released), never below 0."
+          },
+          "isAvailable": {
+            "type": "boolean",
+            "example": true,
+            "description": "False when `remaining` is 0."
+          }
+        },
+        "required": [
+          "id",
+          "start",
+          "end",
+          "capacity",
+          "remaining",
+          "isAvailable"
+        ]
+      },
+      "AdhaDayCutResponseDto": {
+        "type": "object",
+        "properties": {
+          "cutId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "0b8e1d52-7c41-4a3e-9f10-2a6b5c4d3e21",
+            "description": "The catalog cutting style (UUID)."
+          },
+          "name": {
+            "description": "Its name in both languages.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedTextResponseDto"
+              }
+            ]
+          },
+          "available": {
+            "type": "boolean",
+            "example": true,
+            "description": "Whether the day allows it (its `allowedCutIds` hold it)."
+          },
+          "unavailableReason": {
+            "nullable": true,
+            "description": "Why not, to show under the cut: «هذا التقطيع غير متاح في هذا اليوم» / \"This cut is not available on this day\"; null when available.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedTextResponseDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "cutId",
+          "name",
+          "available",
+          "unavailableReason"
+        ]
+      },
+      "PublicAdhaVendorDayResponseDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "example": "2027-05-16",
+            "description": "The day, Riyadh `yyyy-MM-dd`."
+          },
+          "label": {
+            "description": "Its name: «يوم العيد», then the days of Tashreeq.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedTextResponseDto"
+              }
+            ]
+          },
+          "hijriDay": {
+            "type": "integer",
+            "example": 10,
+            "description": "Its day of Dhu al-Hijjah, 10 to 13."
+          },
+          "methods": {
+            "type": "string",
+            "enum": [
+              "delivery",
+              "pickup",
+              "both"
+            ],
+            "example": "both",
+            "description": "`delivery`, `pickup` or `both`."
+          },
+          "cookingAllowed": {
+            "type": "boolean",
+            "example": false,
+            "description": "Whether a line with a cook option may book this day."
+          },
+          "capacity": {
+            "type": "integer",
+            "example": 50,
+            "description": "The sum of the slots’ capacities, in carcasses for the vendor."
+          },
+          "remaining": {
+            "type": "integer",
+            "example": 12,
+            "description": "The sum of the slots’ `remaining`."
+          },
+          "isAvailable": {
+            "type": "boolean",
+            "example": true,
+            "description": "False when `remaining` is 0, when `phase` is `closed`, or when the day is past its cut-off (`cutoffs.adha` of the operations settings, or after `lastBookingDate`)."
+          },
+          "slots": {
+            "description": "Its slots, by start time.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdhaVendorSlotResponseDto"
+            }
+          },
+          "cuts": {
+            "description": "The cutting styles the vendor’s visible Adha products offer (only `productId`’s when sent), each with whether this day allows it.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdhaDayCutResponseDto"
+            }
+          }
+        },
+        "required": [
+          "date",
+          "label",
+          "hijriDay",
+          "methods",
+          "cookingAllowed",
+          "capacity",
+          "remaining",
+          "isAvailable",
+          "slots",
+          "cuts"
+        ]
+      },
+      "PublicAdhaVendorDaysResponseDto": {
+        "type": "object",
+        "properties": {
+          "vendorId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "7e1f2a3b-4c5d-4e6f-8a9b-0c1d2e3f4a5b",
+            "description": "The vendor (UUID)."
+          },
+          "phase": {
+            "type": "string",
+            "enum": [
+              "closed",
+              "early",
+              "direct"
+            ],
+            "example": "direct",
+            "description": "Where booking stands now: `closed` (every day unavailable), `early` or `direct`."
+          },
+          "days": {
+            "description": "The season days, by date.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicAdhaVendorDayResponseDto"
+            }
+          }
+        },
+        "required": [
+          "vendorId",
+          "phase",
           "days"
         ]
       }

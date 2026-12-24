@@ -2,6 +2,7 @@ import { forwardRef, Inject, Injectable, Optional } from '@nestjs/common';
 import { FreshnessService } from '@modules/freshness';
 import { FindOrderCourierUseCase } from '../application/find-order-courier.use-case';
 import { ReadCanComplainUseCase } from '../application/read-can-complain.use-case';
+import { ReadOrderAdhaTermsUseCase } from '../application/read-order-adha-terms.use-case';
 import { ReadOrderCancellationUseCase } from '../application/read-order-cancellation.use-case';
 import { ReadOrderPaymentUseCase } from '../application/read-order-payment.use-case';
 import { ReadOrderTimelineUseCase } from '../application/read-order-timeline.use-case';
@@ -11,6 +12,7 @@ import {
   ORDER_COOKING_JOBS,
   type OrderCookingJobs,
 } from '../domain/ports/order-cooking-jobs.port';
+import { orderWindowOf } from '../domain/order-window-of';
 import { OrderResponseDto } from './dto/order-response.dto';
 import { toOrderRefundResponse } from './to-order-refund-response';
 import { toOrderResponse } from './to-order-response';
@@ -31,6 +33,7 @@ export class OrderDetailResponder {
     private readonly cancellation: ReadOrderCancellationUseCase,
     private readonly timeline: ReadOrderTimelineUseCase,
     private readonly canComplain: ReadCanComplainUseCase,
+    private readonly adhaTerms: ReadOrderAdhaTermsUseCase,
     @Inject(forwardRef(() => FreshnessService))
     private readonly freshness: FreshnessService,
     @Optional()
@@ -40,10 +43,8 @@ export class OrderDetailResponder {
 
   async admin(found: Order): Promise<OrderResponseDto> {
     const { order, payment } = await this.readPayment.execute(found);
-    const { canCancel, refunds, refundable } = await this.cancellation.execute(
-      order,
-      'admin',
-    );
+    const { canCancel, refunds, refundable, adha } =
+      await this.cancellation.execute(order, 'admin');
     const timeline = await this.timeline.execute(order, refunds);
     return {
       ...toOrderResponse(
@@ -54,6 +55,8 @@ export class OrderDetailResponder {
         await this.cookingJobOf(order.id, 'staff'),
       ),
       canCancel,
+      adha,
+      window: orderWindowOf(order, adha),
       timeline: timeline.map(toOrderTimelineResponse),
       refunds: refunds.map(toOrderRefundResponse),
       refundableHalalas: refundable.total.halalas,
@@ -64,18 +67,23 @@ export class OrderDetailResponder {
   /** What the store sees: payment and courier, no refunds, timeline or freshness (QA8 K-2). */
   async vendor(found: Order): Promise<OrderResponseDto> {
     const { order, payment } = await this.readPayment.execute(found);
-    return toOrderResponse(
-      order,
-      'vendor',
-      payment,
-      await this.findCourier.execute(order.id),
-      await this.cookingJobOf(order.id, 'staff'),
-    );
+    const adha = await this.adhaTerms.execute(order);
+    return {
+      ...toOrderResponse(
+        order,
+        'vendor',
+        payment,
+        await this.findCourier.execute(order.id),
+        await this.cookingJobOf(order.id, 'staff'),
+      ),
+      adha,
+      window: orderWindowOf(order, adha),
+    };
   }
 
   async customer(found: Order): Promise<OrderResponseDto> {
     const { order, payment } = await this.readPayment.execute(found);
-    const { canCancel, refunds } = await this.cancellation.execute(
+    const { canCancel, refunds, adha } = await this.cancellation.execute(
       order,
       'customer',
     );
@@ -89,6 +97,8 @@ export class OrderDetailResponder {
       ),
       freshness: await this.freshness.getForOrder(order.id),
       canCancel,
+      adha,
+      window: orderWindowOf(order, adha),
       canComplain: await this.canComplain.execute(order),
       refunds: refunds.map(toOrderRefundResponse),
     };

@@ -111,7 +111,7 @@ function ComplaintsListContent({ lang }: { lang: Locale }) {
             </div>
             <Link
               className={BUTTON_QUIET}
-              href={url(lang, `complaints/${complaint.id}/`)}
+              href={url(lang, `complaints/${complaint.number}/`)}
             >
               {t.details}
             </Link>

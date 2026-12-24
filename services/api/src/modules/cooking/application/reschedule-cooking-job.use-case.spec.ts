@@ -30,7 +30,12 @@ function setUp(options: { kitchenDay?: boolean; orderDay?: ErrorCode } = {}) {
       },
     },
     {
-      execute: (order: Order, date: string, request: unknown) => {
+      execute: (
+        order: Order,
+        date: string,
+        _slotId: string | null,
+        request: unknown,
+      ) => {
         steps.push(`move ${order.id} to ${date} ${JSON.stringify(request)}`);
         if (options.orderDay !== undefined) {
           return Promise.reject(new AppError(options.orderDay));

@@ -302,4 +302,14 @@ export enum ErrorCode {
   KITCHEN_DISH_NOT_COOKED = 'KITCHEN_DISH_NOT_COOKED',
   /** A cooking order becomes ready only from its kitchen (the kitchen's `ready`): a vendor or admin mark-ready is refused. */
   ORDER_READY_BY_KITCHEN = 'ORDER_READY_BY_KITCHEN',
+  /** A customer's Adha cancel after `cancelUntil` (slot start minus the season's `cancelUntilHoursBefore`). Details: `{ cancelUntil }`. */
+  ADHA_CANCEL_WINDOW_CLOSED = 'ADHA_CANCEL_WINDOW_CLOSED',
+  /** An Adha product and other products never share a cart: resend with `replaceCart: true` to empty it. Details: `{ cartOrderType, productOrderType }`. */
+  ADHA_CART_ISOLATED = 'ADHA_CART_ISOLATED',
+  /** An Adha cart or order needs one slot of its day; a slot is refused for an ordinary cart. Details: `{ reason }`: `missing`, `notOnDate` or `notAdhaCart`. */
+  ADHA_SLOT_REQUIRED = 'ADHA_SLOT_REQUIRED',
+  /** A line's cut is not allowed on that season day. Details: `{ date, lineIds, allowedCutIds }`. */
+  ADHA_CUT_NOT_ALLOWED = 'ADHA_CUT_NOT_ALLOWED',
+  /** A line with a cook option, on a season day without cooking. Details: `{ date, lineIds }`. */
+  ADHA_COOKING_NOT_ALLOWED = 'ADHA_COOKING_NOT_ALLOWED',
 }

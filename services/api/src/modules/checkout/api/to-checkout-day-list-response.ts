@@ -11,6 +11,9 @@ export function toCheckoutDayListResponse(
       isAvailable: day.isAvailable,
       reason: day.reason,
       window: day.window === null ? null : { ...day.window },
+      label: day.label === null ? null : { ...day.label },
+      hijriDay: day.hijriDay,
+      slots: day.slots === null ? null : day.slots.map((slot) => ({ ...slot })),
     })),
   };
 }

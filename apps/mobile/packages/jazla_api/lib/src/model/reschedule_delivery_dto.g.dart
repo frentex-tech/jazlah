@@ -12,10 +12,14 @@ RescheduleDeliveryDto _$RescheduleDeliveryDtoFromJson(
   $checkKeys(json, requiredKeys: const ['date']);
   final val = RescheduleDeliveryDto(
     date: $checkedConvert('date', (v) => DateTime.parse(v as String)),
+    slotId: $checkedConvert('slotId', (v) => v as String?),
   );
   return val;
 });
 
 Map<String, dynamic> _$RescheduleDeliveryDtoToJson(
   RescheduleDeliveryDto instance,
-) => <String, dynamic>{'date': instance.date.toIso8601String()};
+) => <String, dynamic>{
+  'date': instance.date.toIso8601String(),
+  'slotId': ?instance.slotId,
+};

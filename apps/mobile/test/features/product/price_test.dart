@@ -244,6 +244,37 @@ void main() {
       expect(r.lineTotal, 0);
     });
 
+    test('cook + cut + packaging: every extra per unit, times the quantity', () {
+      const full = ProductDetail(
+        id: 'p',
+        vendorId: 'jazlah',
+        name: kabsa,
+        sizes: [ProductSize(id: 'sz', grams: 0, priceHalalas: 12500)],
+        cuts: [ProductOption(id: 'cut', name: kabsa, extraHalalas: 1000)],
+        packagings: [ProductOption(id: 'pack', name: kabsa, extraHalalas: 500)],
+        cookOptions: [CookOption(dishId: 'kabsa', name: kabsa, extraHalalas: 6000)],
+      );
+      final r = priceLine(
+        full,
+        const ProductSelection(sizeId: 'sz', cutId: 'cut', packagingId: 'pack', quantity: 3, cookDishId: 'kabsa'),
+      );
+      expect(r.unitPrice, 12500 + 1000 + 500 + 6000);
+      expect(r.lineTotal, 3 * 20000);
+    });
+
+    test('a valid dish on an unavailable size: SIZE_UNAVAILABLE only, as the server', () {
+      const soldOut = ProductDetail(
+        id: 'p',
+        vendorId: 'jazlah',
+        name: kabsa,
+        sizes: [ProductSize(id: 'sz', grams: 0, priceHalalas: 12500, available: false)],
+        cookOptions: [CookOption(dishId: 'kabsa', name: kabsa, extraHalalas: 6000)],
+      );
+      final r = priceLine(soldOut, const ProductSelection(sizeId: 'sz', cookDishId: 'kabsa'));
+      expect(r.errors, [PriceError.sizeUnavailable]);
+      expect(r.lineTotal, 0);
+    });
+
     test('withCook sets and clears the dish and keeps the rest', () {
       final s = const ProductSelection(sizeId: 'sz', quantity: 3).withCook('kabsa');
       expect((s.cookDishId, s.quantity, s.sizeId), ('kabsa', 3, 'sz'));

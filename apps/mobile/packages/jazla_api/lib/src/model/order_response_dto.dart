@@ -11,6 +11,7 @@ import 'package:jazla_api/src/model/order_cooking_job_response_dto.dart';
 import 'package:jazla_api/src/model/freshness_response_dto.dart';
 import 'package:jazla_api/src/model/order_payment_summary_response_dto.dart';
 import 'package:jazla_api/src/model/payment_method.dart';
+import 'package:jazla_api/src/model/order_adha_response_dto.dart';
 import 'package:jazla_api/src/model/time_window_dto.dart';
 import 'package:jazla_api/src/model/order_vendor_response_dto.dart';
 import 'package:jazla_api/src/model/order_customer_response_dto.dart';
@@ -68,6 +69,8 @@ class OrderResponseDto {
     required  this.pickupPoint,
 
     required  this.window,
+
+    required  this.adha,
 
     required  this.subtotalHalalas,
 
@@ -324,7 +327,7 @@ class OrderResponseDto {
 
 
 
-      /// The delivery window, Riyadh time; null for pickup (see pickupPoint.hours).
+      /// The delivery window, Riyadh time; null for pickup (see pickupPoint.hours), except an Eid al-Adha order, which answers its slot window.
   @JsonKey(
     
     name: r'window',
@@ -334,6 +337,19 @@ class OrderResponseDto {
 
 
   final TimeWindowDto? window;
+
+
+
+      /// An Eid al-Adha order’s slot and the customer’s cancel deadline (ADH-API-1 #131); null for every other order.
+  @JsonKey(
+    
+    name: r'adha',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final OrderAdhaResponseDto? adha;
 
 
 
@@ -558,7 +574,7 @@ class OrderResponseDto {
 
 
 
-      /// Whether the caller’s cancel-with-refund route takes the order now, while `features.cancellation` is on. Customer app: show «إلغاء الطلب» (before the store starts preparing). Admin order detail: enable «إلغاء واسترداد» (POST /v1/admin/orders/{id}/cancel: any stage before delivery; not `allowedTransitions`). False in the store’s responses; the actions answer it as the detail does.
+      /// Whether the caller’s cancel-with-refund route takes the order now, while `features.cancellation` is on. Customer app: show «إلغاء الطلب» (before the store starts preparing; an Eid al-Adha order also only until `adha.cancelUntil`). Admin order detail: enable «إلغاء واسترداد» (POST /v1/admin/orders/{id}/cancel: any stage before delivery; not `allowedTransitions`). False in the store’s responses; the actions answer it as the detail does.
   @JsonKey(
     
     name: r'canCancel',
@@ -631,6 +647,7 @@ class OrderResponseDto {
       other.address == address &&
       other.pickupPoint == pickupPoint &&
       other.window == window &&
+      other.adha == adha &&
       other.subtotalHalalas == subtotalHalalas &&
       other.discountHalalas == discountHalalas &&
       other.pointsDiscountHalalas == pointsDiscountHalalas &&
@@ -672,6 +689,7 @@ class OrderResponseDto {
         (address == null ? 0 : address.hashCode) +
         (pickupPoint == null ? 0 : pickupPoint.hashCode) +
         (window == null ? 0 : window.hashCode) +
+        (adha == null ? 0 : adha.hashCode) +
         subtotalHalalas.hashCode +
         discountHalalas.hashCode +
         pointsDiscountHalalas.hashCode +

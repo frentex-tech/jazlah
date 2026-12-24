@@ -27,7 +27,7 @@ function Destination({ lang, icon }: Props) {
   const query = new URLSearchParams();
   const keys = pathname.endsWith("/products/item/")
     ? ["id"]
-    : pathname.endsWith("/products/")
+    : pathname.endsWith("/products/") || pathname.includes("/categories/")
       ? ["category", "vendor", "q"]
       : pathname.endsWith("/checkout/result/")
         ? ["orderId"]

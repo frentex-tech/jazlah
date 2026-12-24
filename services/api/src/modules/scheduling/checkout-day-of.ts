@@ -20,5 +20,8 @@ export function checkoutDayOf(
     isAvailable: false,
     reason: date < rules.today ? 'PAST_CUTOFF' : 'OUTSIDE_HORIZON',
     window: null,
+    label: null,
+    hijriDay: null,
+    slots: null,
   };
 }

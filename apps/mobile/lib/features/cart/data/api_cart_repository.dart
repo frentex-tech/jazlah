@@ -6,6 +6,7 @@ import 'package:jazlah/core/geo/geo_point.dart';
 import 'package:jazlah/features/cart/data/cart_repository.dart';
 import 'package:jazlah/features/cart/domain/cart.dart';
 import 'package:jazlah/features/catalog/domain/catalog.dart';
+import 'package:jazlah/features/checkout/domain/fulfilment.dart';
 import 'package:jazlah/features/product/domain/product.dart';
 
 /// The account cart on the API (CRT-API-1 `/v1/customer/cart…`, CRT-API-3 coupon routes), through the generated
@@ -41,6 +42,7 @@ class ApiCartRepository implements CartRepository {
         notes: item.notes.isEmpty ? null : item.notes,
         quantity: item.quantity,
         replaceCart: replace ? true : null,
+        cookDishId: item.cookDishId,
       ),
     ),
   );
@@ -83,6 +85,7 @@ class ApiCartRepository implements CartRepository {
                 exclusionItemIds: i.exclusionIds,
                 notes: i.notes.isEmpty ? null : i.notes,
                 quantity: i.quantity,
+                cookDishId: i.cookDishId,
               ),
           ],
         ),
@@ -139,11 +142,13 @@ Cart cartFrom(CartResponseDto d) {
             exclusionIds: [for (final e in l.exclusions) e.id],
             notes: l.notes ?? '',
             quantity: l.quantity,
+            cookDishId: l.cook?.id,
           ),
           name: text(l.name),
           image: l.imageUrl,
           sizeGrams: l.size.approxWeightGrams,
           cutName: l.cutting == null ? null : text(l.cutting!.name),
+          cook: l.cook == null ? null : text(l.cook!.name),
           unitPrice: l.unitPriceHalalas,
           lineTotal: l.totalHalalas,
           // The price when added is only known from a price-changed issue; otherwise it is today's.
@@ -171,6 +176,9 @@ Cart cartFrom(CartResponseDto d) {
             method: fulfilmentFrom(d.fulfilment!.method),
             date: d.fulfilment!.date,
             addressId: d.fulfilment!.addressId,
+            // An Adha cart's slot (adha.md §4.4); null otherwise.
+            slotId: d.fulfilment!.slot?.id,
+            slot: d.fulfilment!.slot == null ? null : TimeWindow(d.fulfilment!.slot!.start, d.fulfilment!.slot!.end),
           ),
     pickup: pickupFrom(d.fulfilment?.pickupPoint),
   );

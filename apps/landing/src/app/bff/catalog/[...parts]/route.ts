@@ -2,6 +2,7 @@ import { isIP } from 'node:net';
 import createClient from 'openapi-fetch';
 import type { paths } from '@jazlah/api-client';
 import type { NextRequest } from 'next/server';
+import { findId } from '@/catalog-server';
 
 const noStore = { 'Cache-Control': 'no-store' };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -39,7 +40,8 @@ function failure(status: number, code: string, retry?: string | null) {
 
 export async function GET(request: NextRequest, context: { params: Promise<{ parts: string[] }> }) {
   const { parts } = await context.params;
-  const [resource, id, sub] = parts;
+  const [resource, , sub] = parts;
+  let id = parts[1];
   const query = request.nextUrl.searchParams;
   const ip = request.headers.get('x-jazla-ip') ?? '';
   const api = createClient<paths>({
@@ -49,6 +51,13 @@ export async function GET(request: NextRequest, context: { params: Promise<{ par
   });
 
   try {
+    // A page that could not look its address up on the server asks here by the same readable name.
+    if ((resource === 'products' || resource === 'vendors') && id && !UUID.test(id)) {
+      const found = await findId(resource, id);
+      if (found.status === 'not_found') return failure(404, 'NOT_FOUND');
+      if (found.status === 'error') return failure(502, 'UPSTREAM_UNAVAILABLE');
+      id = found.id;
+    }
     let result;
     if (parts.length === 1 && resource === 'categories') {
       result = await api.GET('/v1/public/categories');
@@ -72,6 +81,13 @@ export async function GET(request: NextRequest, context: { params: Promise<{ par
       });
     } else if (parts.length === 1 && resource === 'stories') {
       result = await api.GET('/v1/public/stories/groups');
+    } else if (parts.length === 2 && resource === 'stories' && id === 'feed') {
+      const cursor = parseCursor(query);
+      const limit = parseLimit(query, 50);
+      if (cursor === INVALID || limit === INVALID) return failure(400, 'VALIDATION_FAILED');
+      result = await api.GET('/v1/public/stories', {
+        params: { query: { cursor, limit } },
+      });
     } else if (parts.length === 2 && resource === 'stories' && id === 'settings') {
       result = await api.GET('/v1/public/stories/settings');
     } else if (parts.length === 1 && resource === 'banners') {

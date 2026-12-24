@@ -24,6 +24,8 @@ class SetCartFulfilmentDto {
      this.addressId,
 
     required  this.date,
+
+     this.slotId,
   });
 
       /// `delivery` or `pickup`; one the cart’s products allow (FULFILMENT_NOT_SUPPORTED otherwise).
@@ -66,19 +68,34 @@ class SetCartFulfilmentDto {
 
 
 
+      /// An Eid al-Adha cart’s slot, one of `date`’s `slots` in GET /v1/customer/checkout/days (#131): required for it (ADHA_SLOT_REQUIRED `missing`, `notOnDate`), refused for any other cart (`notAdhaCart`).
+  @JsonKey(
+    
+    name: r'slotId',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final String? slotId;
+
+
+
 
 
     @override
     bool operator ==(Object other) => identical(this, other) || other is SetCartFulfilmentDto &&
       other.method == method &&
       other.addressId == addressId &&
-      other.date == date;
+      other.date == date &&
+      other.slotId == slotId;
 
     @override
     int get hashCode =>
         method.hashCode +
         addressId.hashCode +
-        date.hashCode;
+        date.hashCode +
+        slotId.hashCode;
 
   factory SetCartFulfilmentDto.fromJson(Map<String, dynamic> json) => _$SetCartFulfilmentDtoFromJson(json);
 

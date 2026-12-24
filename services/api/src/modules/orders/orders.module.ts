@@ -18,6 +18,11 @@ import { CustomerOrdersController } from './api/controllers/customer.controller'
 import { VendorOrdersController } from './api/controllers/vendor.controller';
 import { CreateOrderUseCase } from './application/create-order.use-case';
 import { ExportOrdersUseCase } from './application/export-orders.use-case';
+import { ListAdhaOrdersUseCase } from './application/list-adha-orders.use-case';
+import { ReadOrderAdhaTermsUseCase } from './application/read-order-adha-terms.use-case';
+import { SumAdhaBookingsUseCase } from './application/sum-adha-bookings.use-case';
+import { PrismaAdhaOrderRepository } from './infrastructure/prisma-adha-order.repository';
+import { ADHA_ORDER_REPOSITORY } from './domain/ports/adha-order.repository.port';
 import { GetOrderBoardUseCase } from './application/get-order-board.use-case';
 import { FindOrderCourierUseCase } from './application/find-order-courier.use-case';
 import { ReadOrderCancellationUseCase } from './application/read-order-cancellation.use-case';
@@ -33,10 +38,10 @@ import { ReadOrderTimelineUseCase } from './application/read-order-timeline.use-
 import { UpdateOrderInternalNoteUseCase } from './application/update-order-internal-note.use-case';
 import { TransitionOrderUseCase } from './application/transition-order.use-case';
 import { LockOrderUseCase } from './application/lock-order.use-case';
-import { MoveOrderDayUseCase } from './application/move-order-day.use-case';
 import { RescheduleOrderUseCase } from './application/reschedule-order.use-case';
 import { ListRescheduleDaysUseCase } from './application/list-reschedule-days.use-case';
 import { ReadExpiredCapacityUseCase } from './application/read-expired-capacity.use-case';
+import { ReadExpiredAdhaCarcassesUseCase } from './application/read-expired-adha-carcasses.use-case';
 import { ExpireOrderUseCase } from './application/expire-order.use-case';
 import { ExpireOrdersForDayUseCase } from './application/expire-orders-for-day.use-case';
 import { EnsurePaymentSessionUseCase } from './application/ensure-payment-session.use-case';
@@ -62,7 +67,8 @@ import { ORDER_REPOSITORY } from './domain/ports/order.repository.port';
  * their expiry, and the wallet part of a payment (PAY-API-1): taken at placement or a new
  * attempt, given back when the online part fails or the unpaid order expires (the wallet
  * module binds `ORDER_WALLET`). Cancelling with a refund is the refunds module's, which
- * binds `ORDER_CANCELLATIONS` (the detail's `canCancel` and `refunds`).
+ * binds `ORDER_CANCELLATIONS` (the detail's `canCancel` and `refunds`); the adha module
+ * binds `ORDER_ADHA_SLOTS` (an Eid al-Adha order's slot and cancel deadline).
  */
 @Module({
   // Through forwardRef: the file imports are circular (scheduling imports settings,
@@ -92,6 +98,11 @@ import { ORDER_REPOSITORY } from './domain/ports/order.repository.port';
     ReadOrderCancellationUseCase,
     GetOrderBoardUseCase,
     ExportOrdersUseCase,
+    SumAdhaBookingsUseCase,
+    ListAdhaOrdersUseCase,
+    ReadOrderAdhaTermsUseCase,
+    PrismaAdhaOrderRepository,
+    { provide: ADHA_ORDER_REPOSITORY, useExisting: PrismaAdhaOrderRepository },
     ListCustomerOrdersUseCase,
     ListVendorOrdersUseCase,
     ListAdminOrdersUseCase,
@@ -102,9 +113,9 @@ import { ORDER_REPOSITORY } from './domain/ports/order.repository.port';
     ReadCanComplainUseCase,
     LockOrderUseCase,
     RescheduleOrderUseCase,
-    MoveOrderDayUseCase,
     ListRescheduleDaysUseCase,
     ReadExpiredCapacityUseCase,
+    ReadExpiredAdhaCarcassesUseCase,
     ExpireOrderUseCase,
     ExpireOrdersForDayUseCase,
     EnsurePaymentSessionUseCase,
@@ -128,7 +139,6 @@ import { ORDER_REPOSITORY } from './domain/ports/order.repository.port';
   ],
   exports: [
     RescheduleOrderUseCase,
-    MoveOrderDayUseCase,
     ListRescheduleDaysUseCase,
     LockOrderUseCase,
     CreateOrderUseCase,
@@ -136,6 +146,7 @@ import { ORDER_REPOSITORY } from './domain/ports/order.repository.port';
     FindOrderUseCase,
     TransitionOrderUseCase,
     ReadExpiredCapacityUseCase,
+    ReadExpiredAdhaCarcassesUseCase,
     ExpireOrderUseCase,
     ExpireOrdersForDayUseCase,
     EnsurePaymentSessionUseCase,
@@ -145,6 +156,9 @@ import { ORDER_REPOSITORY } from './domain/ports/order.repository.port';
     ReadOrderCancellationUseCase,
     SyncRefundPendingUseCase,
     OrderDetailResponder,
+    SumAdhaBookingsUseCase,
+    ListAdhaOrdersUseCase,
+    ReadOrderAdhaTermsUseCase,
     ORDER_ADDRESS_USAGE,
     ACTIVE_ORDER_LOOKUP,
   ],

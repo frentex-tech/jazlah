@@ -502,7 +502,8 @@ for (const lang of ["ar", "en"] as const)
       await shot("placed");
       await expect(
         page.getByRole("link", { name: t.placed.track, exact: true }),
-      ).toHaveAttribute("href", `/${lang}/orders/${id}/`);
+      ).toHaveAttribute("href", `/${lang}/orders/JZ-270111-0012/`);
+      await expect(page).toHaveURL(/\/orders\/JZ-270111-0012\/placed\//);
       f.status = "initiated";
       await page.goto(base + result);
       await expect(page.getByText(t.result.pending.title)).toBeVisible();

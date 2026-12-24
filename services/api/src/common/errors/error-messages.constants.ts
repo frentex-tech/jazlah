@@ -532,4 +532,24 @@ export const ERROR_MESSAGES: Readonly<Record<ErrorCode, LocalizedText>> = {
     ar: 'هالطلب يجهّزه المطبخ، وهو اللي يحوّله لجاهز',
     en: 'A cooking order is marked ready by its kitchen.',
   },
+  [ErrorCode.ADHA_CANCEL_WINDOW_CLOSED]: {
+    ar: 'انتهت مدة إلغاء الأضحية، تواصل مع خدمة العملاء',
+    en: 'The time to cancel this Adha order has passed. Please contact customer service.',
+  },
+  [ErrorCode.ADHA_CART_ISOLATED]: {
+    ar: 'الأضحية لازم تكون في سلة لحالها، فرّغ السلة عشان تكمل',
+    en: 'An Adha order needs its own cart. Empty your cart to continue.',
+  },
+  [ErrorCode.ADHA_SLOT_REQUIRED]: {
+    ar: 'الوقت المختار ما يناسب هالطلب، اختر وقتًا من أوقات الأضحية المتاحة',
+    en: "This time doesn't fit this order. Choose one of the available Adha times.",
+  },
+  [ErrorCode.ADHA_CUT_NOT_ALLOWED]: {
+    ar: 'هالتقطيع غير متاح في هاليوم، اختر تقطيع ثاني أو يوم ثاني',
+    en: 'This cut is not available on this day. Choose another cut or day.',
+  },
+  [ErrorCode.ADHA_COOKING_NOT_ALLOWED]: {
+    ar: 'الطبخ غير متاح في هاليوم، اختر يوم ثاني أو شيل الطبخ',
+    en: 'Cooking is not available on this day. Choose another day or remove the cooking.',
+  },
 };

@@ -2,10 +2,12 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { Button, IconButton, Link } from "@jazlah/ui";
 import { CaretLeftIcon, CaretRightIcon, PauseIcon, PlayGlyphIcon } from "@jazlah/icons";
+import { Dunes } from "@jazlah/ui/dunes";
 import { formatNumber } from "@jazlah/ui/format";
-import type { Banner, Banners } from "@/catalog";
+import type { Banners } from "@/catalog";
 import { landing } from "@/content/landing";
 import { store } from "@/content/store";
+import { contentLink } from "@/features/shared/contentLink";
 import { url, type Locale } from "@/site";
 import { usePublicList } from "../catalog/usePublicList";
 
@@ -17,17 +19,7 @@ const MOVE = 750;
 /** A finger has to travel this far to change the slide. */
 const SWIPE = 48;
 
-function bannerHref(banner: Banner, lang: Locale): string | null {
-  const { kind, id, url: href } = banner.link ?? {};
-  const all = url(lang, "products/");
-  if (kind === "product" && id) return url(lang, `products/${id}/`);
-  if (kind === "category" && id) return all + "?category=" + encodeURIComponent(id);
-  if (kind === "store" && id) return url(lang, `stores/${id}/`);
-  if (kind === "url" && href && /^https:\/\//.test(href)) return href;
-  return null; // no link, or a screen that only the app has
-}
-
-/** Finished 3:1 designs, shown whole on every screen. The dashboard's banners replace the built-in ones as soon as there are any. */
+/** Finished 3:1 designs across the whole page; phones have their own 4:3 size. The dashboard's banners replace the built-in ones as soon as there are any. */
 export function HeroSlider({ lang }: { lang: Locale }) {
   const t = landing[lang];
   const track = useRef<HTMLDivElement>(null);
@@ -38,28 +30,42 @@ export function HeroSlider({ lang }: { lang: Locale }) {
   const [held, setHeld] = useState(false);
   const [paused, setPaused] = useState(false);
   const [still, setStill] = useState(true);
+  // Only the first banner loads with the page; the others wait until it has finished.
+  const [loaded, setLoaded] = useState(false);
   const live = usePublicList<Banners>("/banners/").data?.items?.filter((b) => b.imageArUrl) ?? [];
 
-  const all = url(lang, "products/") + "?category=all";
+  const all = url(lang, "products/");
   const slides = live.length
     ? live.map((b, i) => ({
         key: b.id,
         src: (lang === "en" && b.imageEnUrl) || b.imageArUrl,
-        href: bannerHref(b, lang),
+        // The phone image in the same language as the wide one, so no visitor gets a mix.
+        phone: (lang === "en" && b.imageEnUrl ? b.phoneImageEnUrl : b.phoneImageArUrl) ?? undefined,
+        href: contentLink(lang, b.link)?.href ?? null,
         label: t.slide(formatNumber(i + 1)),
       }))
     : (["stores", "cut", "points"] as const).map((key) => ({
         key: key as string,
         src: `/images/banners/${key}.webp`,
+        phone: `/images/banners/${key}-phone.webp`,
         href: key === "stores" ? "#stores" : all,
         label: t.slides[key],
       }));
+  // One phone image is enough for the taller size; a banner without one is shown whole inside it.
+  const tall = slides.some((s) => s.phone);
   const count = slides.length;
   const edge = count > 1 ? EDGE : 0;
   const index = ((at % count) + count) % count;
   const shown = Array.from({ length: count + edge * 2 }, (_, i) => (((i - edge) % count) + count) % count);
 
   useEffect(() => setStill(matchMedia("(prefers-reduced-motion: reduce)").matches), []);
+
+  useEffect(() => {
+    const done = () => setLoaded(true);
+    if (document.readyState === "complete") return done();
+    addEventListener("load", done, { once: true });
+    return () => removeEventListener("load", done);
+  }, []);
 
   const go = (n: number) => {
     // Already on a copy: let it settle first.
@@ -109,10 +115,10 @@ export function HeroSlider({ lang }: { lang: Locale }) {
     if (e.type === "pointerup" && Math.abs(by) > SWIPE) go(index + (by < 0 === (lang === "en") ? 1 : -1));
   };
 
-  const control = "grid size-touch place-items-center rounded-control text-ink hover:bg-primary-soft hover:text-primary";
+  const control = "grid size-touch place-items-center rounded-control text-ink hover:text-primary md:bg-primary-deep md:text-white md:hover:bg-primary md:hover:text-white";
   return (
     <section
-      className="pt-s16 md:pt-s24"
+      className="relative"
       aria-roledescription="carousel"
       aria-label={t.banners}
       onPointerEnter={(e) => e.pointerType === "mouse" && setHeld(true)}
@@ -121,7 +127,7 @@ export function HeroSlider({ lang }: { lang: Locale }) {
       onBlur={() => setHeld(false)}
     >
       <h1 className="sr-only">{store[lang].headline}</h1>
-      <div className="stage" role="group" aria-label={t.banners}>
+      <div className="stage meets-page inverse" data-phone={tall} role="group" aria-label={t.banners}>
         <div
           ref={track}
           className="stage-track"
@@ -138,8 +144,10 @@ export function HeroSlider({ lang }: { lang: Locale }) {
           }}
         >
           {shown.map((n, i) => {
-            const { key, src, href, label } = slides[n];
+            const { key, src, phone, href, label } = slides[n];
             const current = i === at + edge;
+            const show = loaded || current;
+            const fit = "size-full object-cover" + (tall && !phone ? " max-md:object-contain" : "");
             return (
               <div
                 key={i - edge + key}
@@ -150,19 +158,26 @@ export function HeroSlider({ lang }: { lang: Locale }) {
               >
                 {href ? (
                   <Link href={href} aria-label={label} tabIndex={current ? undefined : -1} draggable={false} className="block size-full">
-                    <img src={src} alt="" draggable={false} fetchPriority={n ? "auto" : "high"} className="size-full object-cover" />
+                    <picture>
+                      {phone && <source media="(width < 768px)" srcSet={show ? phone : undefined} />}
+                      <img src={show ? src : undefined} alt="" draggable={false} fetchPriority={n ? "auto" : "high"} className={fit} />
+                    </picture>
                   </Link>
                 ) : (
-                  <img src={src} alt={label} draggable={false} fetchPriority={n ? "auto" : "high"} className="size-full object-cover" />
+                  <picture>
+                    {phone && <source media="(width < 768px)" srcSet={show ? phone : undefined} />}
+                    <img src={show ? src : undefined} alt={label} draggable={false} fetchPriority={n ? "auto" : "high"} className={fit} />
+                  </picture>
                 )}
               </div>
             );
           })}
         </div>
+        <Dunes ridge="page" />
       </div>
       {count > 1 && (
         <div
-          className="mt-s4 flex items-center justify-center"
+          className="stage-controls"
           data-auto={auto}
           style={{ "--stage-time": STAY + "ms" } as object}
         >
@@ -174,7 +189,7 @@ export function HeroSlider({ lang }: { lang: Locale }) {
               key={key}
               aria-label={t.slide(formatNumber(i + 1))}
               aria-current={i === index}
-              className="grid place-items-center"
+              className="grid place-items-center md:hidden"
               onClick={() => go(i)}
             >
               <span className="stage-dot block" data-on={i === index} />

@@ -22,7 +22,8 @@ import {
 /**
  * The days the customer's cart can be fulfilled on by `method` (GET
  * /v1/customer/checkout/days). Refused: ORDERING_PAUSED; CART_EMPTY;
- * FULFILMENT_NOT_SUPPORTED. Reads only. A cooking cart's open day is FULL when no kitchen
+ * FULFILMENT_NOT_SUPPORTED. An Adha cart gets the season days (#131), none while one of
+ * its lines is hidden. Reads only. A cooking cart's open day is FULL when no kitchen
  * fits it that day (contract kitchens.md §5.5). ASSUMPTION: the route has no address, so
  * the kitchens' zone is not weighed here; place-order re-checks it with the address.
  */
@@ -44,11 +45,20 @@ export class ListCheckoutDaysUseCase {
   ): Promise<CheckoutDay[]> {
     assertOrderingOpen(await this.settings.pause());
     const cart = await this.carts.cartOf(userId);
+    // Contract §1: an Adha line the public no longer sees (flag or season off: no
+    // fulfilment) makes no days, not FULFILMENT_NOT_SUPPORTED.
+    if (
+      cart.orderTypes.includes('adha') &&
+      cart.lineFulfilments.includes(null)
+    ) {
+      return [];
+    }
     const vendorId = assertMethodSupported(cart, method);
     const days = await this.scheduling.availableDays({
       vendorId,
       method,
       orderTypes: cart.orderTypes,
+      lines: cart.lines,
     });
     if (this.kitchens === undefined || cart.cookedDishes.length === 0)
       return days;

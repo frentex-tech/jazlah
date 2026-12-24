@@ -2,6 +2,7 @@ export const store = {
   ar: {
     browse: "تصفّح فئات المتجر",
     choose: "اختر موقع التوصيل",
+    placesFailed: "ما قدرنا نحمّل أماكن التوصيل. تأكد من الإنترنت وحاول مرة ثانية.",
     to: "التوصيل إلى",
     start: "ابدأ التسوق",
     moreStores: "عرض المزيد من المتاجر",
@@ -33,6 +34,7 @@ export const store = {
   en: {
     browse: "Browse store categories",
     choose: "Choose delivery location",
+    placesFailed: "We could not load the delivery areas. Check your connection and try again.",
     to: "Deliver to",
     start: "Start shopping",
     moreStores: "Load more stores",

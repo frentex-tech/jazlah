@@ -4,6 +4,7 @@
 
 // ignore_for_file: unused_element
 import 'package:jazla_api/src/model/pickup_point_response_dto.dart';
+import 'package:jazla_api/src/model/cart_slot_response_dto.dart';
 import 'package:jazla_api/src/model/fulfilment_method.dart';
 import 'package:jazla_api/src/model/time_window_dto.dart';
 import 'package:json_annotation/json_annotation.dart';
@@ -28,6 +29,8 @@ class CartFulfilmentResponseDto {
     required  this.date,
 
     required  this.window,
+
+    required  this.slot,
 
     required  this.pickupPoint,
   });
@@ -72,7 +75,7 @@ class CartFulfilmentResponseDto {
 
 
 
-      /// The delivery window, Riyadh time; null for pickup.
+      /// The delivery window, Riyadh time; null for pickup. An Eid al-Adha cart: its slot’s window, for pickup too.
   @JsonKey(
     
     name: r'window',
@@ -82,6 +85,19 @@ class CartFulfilmentResponseDto {
 
 
   final TimeWindowDto? window;
+
+
+
+      /// An Eid al-Adha cart’s slot (#131); null for every other cart, and when the slot was removed from the season (choose one again).
+  @JsonKey(
+    
+    name: r'slot',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final CartSlotResponseDto? slot;
 
 
 
@@ -106,6 +122,7 @@ class CartFulfilmentResponseDto {
       other.addressId == addressId &&
       other.date == date &&
       other.window == window &&
+      other.slot == slot &&
       other.pickupPoint == pickupPoint;
 
     @override
@@ -114,6 +131,7 @@ class CartFulfilmentResponseDto {
         (addressId == null ? 0 : addressId.hashCode) +
         date.hashCode +
         (window == null ? 0 : window.hashCode) +
+        (slot == null ? 0 : slot.hashCode) +
         (pickupPoint == null ? 0 : pickupPoint.hashCode);
 
   factory CartFulfilmentResponseDto.fromJson(Map<String, dynamic> json) => _$CartFulfilmentResponseDtoFromJson(json);

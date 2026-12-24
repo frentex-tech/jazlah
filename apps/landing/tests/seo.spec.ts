@@ -3,6 +3,8 @@ import AxeBuilder from '@axe-core/playwright';
 import http from 'node:http';
 
 const PRODUCT_ID = '11111111-1111-4111-8111-111111111111';
+const PRODUCT_SLUG = 'whole-harri-lamb-111111';
+const STORE_SLUG = 'valley-script-butchery-222222';
 const MISSING_ID = '99999999-9999-4999-8999-999999999999';
 
 const MOCK_PRODUCT = {
@@ -122,14 +124,17 @@ test.describe('Phase 8 SEO', () => {
     request,
   }) => {
     for (const lang of ['ar', 'en'] as const) {
-      const res = await request.get(`/${lang}/products/${PRODUCT_ID}/`);
+      const old = await request.get(`/${lang}/products/${PRODUCT_ID}/`, { maxRedirects: 0 });
+      expect(old.status()).toBe(308);
+      expect(old.headers()['location']).toBe(`/${lang}/products/${PRODUCT_SLUG}/`);
+      const res = await request.get(`/${lang}/products/${PRODUCT_SLUG}/`);
       expect(res.status()).toBe(200);
       const html = await res.text();
       expect(html).toContain(MOCK_PRODUCT.name[lang]);
       expect(html).toContain('1250.00');
       expect(html).toContain('"@type":"Product"');
       expect(html).toContain('"priceCurrency":"SAR"');
-      expect(html).toContain(`https://jazla-sa.com/${lang}/products/${PRODUCT_ID}/`);
+      expect(html).toContain(`https://jazla-sa.com/${lang}/products/${PRODUCT_SLUG}/`);
       expect(html).toContain('hrefLang="ar"');
       expect(html).toContain('hrefLang="en"');
       expect(html).toContain('hrefLang="x-default"');
@@ -149,17 +154,18 @@ test.describe('Phase 8 SEO', () => {
 
   test('store page holds its content in the server HTML, and an unknown store is a 404', async ({ request }) => {
     for (const lang of ['ar', 'en'] as const) {
-      const res = await request.get(`/${lang}/stores/${STORE_ID}/`);
+      const res = await request.get(`/${lang}/stores/${STORE_SLUG}/`);
       expect(res.status()).toBe(200);
       const html = await res.text();
       expect(html).toContain(MOCK_PRODUCT.name[lang]);
-      expect(html).toContain(`https://jazla-sa.com/${lang}/stores/${STORE_ID}/`);
+      expect(html).toContain(`https://jazla-sa.com/${lang}/stores/${STORE_SLUG}/`);
       const ld = html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)?.[1] ?? '';
       const store = JSON.parse(ld)['@graph'][0];
       expect(store.name).toBe(MOCK_STORE.name[lang]);
       expect(store.aggregateRating).toBeUndefined();
     }
     expect((await request.get(`/ar/stores/${MISSING_ID}/`)).status()).toBe(404);
+    expect((await request.get('/ar/stores/nobody-here-999999/')).status()).toBe(404);
   });
 
   test('private pages emit noindex,nofollow', async ({ request }) => {
@@ -200,9 +206,9 @@ test.describe('Phase 8 SEO', () => {
     const sm = await request.get('/sitemap.xml');
     expect(sm.status()).toBe(200);
     const xml = await sm.text();
-    expect(xml).toContain(`https://jazla-sa.com/ar/products/${PRODUCT_ID}/`);
-    expect(xml).toContain(`https://jazla-sa.com/en/products/${PRODUCT_ID}/`);
-    expect(xml).toContain(`https://jazla-sa.com/ar/stores/${STORE_ID}/`);
+    expect(xml).toContain(`https://jazla-sa.com/ar/products/${PRODUCT_SLUG}/`);
+    expect(xml).toContain(`https://jazla-sa.com/en/products/${PRODUCT_SLUG}/`);
+    expect(xml).toContain(`https://jazla-sa.com/ar/stores/${STORE_SLUG}/`);
     expect(xml).toContain('https://jazla-sa.com/ar/stores/<');
     expect(xml).not.toContain('/cart/');
     expect(xml).not.toContain('/orders/');

@@ -4,6 +4,7 @@
   "type": "module",
   "exports": {
     ".": "./index.tsx",
-    "./format": "./format.ts"
+    "./format": "./format.ts",
+    "./dunes": "./Dunes.tsx"
   }
 }

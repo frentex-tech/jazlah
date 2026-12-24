@@ -1,12 +1,21 @@
 import 'package:jazla_api/src/model/add_cart_item_dto.dart';
+import 'package:jazla_api/src/model/adha_board_day_response_dto.dart';
+import 'package:jazla_api/src/model/adha_board_meat_type_response_dto.dart';
+import 'package:jazla_api/src/model/adha_board_response_dto.dart';
+import 'package:jazla_api/src/model/adha_board_slot_response_dto.dart';
+import 'package:jazla_api/src/model/adha_board_thresholds_response_dto.dart';
+import 'package:jazla_api/src/model/adha_board_vendor_response_dto.dart';
 import 'package:jazla_api/src/model/adha_cut_response_dto.dart';
 import 'package:jazla_api/src/model/adha_cutting_style_list_response_dto.dart';
+import 'package:jazla_api/src/model/adha_day_cut_response_dto.dart';
 import 'package:jazla_api/src/model/adha_day_dto.dart';
 import 'package:jazla_api/src/model/adha_day_response_dto.dart';
+import 'package:jazla_api/src/model/adha_export_response_dto.dart';
 import 'package:jazla_api/src/model/adha_season_response_dto.dart';
 import 'package:jazla_api/src/model/adha_slot_dto.dart';
 import 'package:jazla_api/src/model/adha_slot_response_dto.dart';
 import 'package:jazla_api/src/model/adha_updated_by_response_dto.dart';
+import 'package:jazla_api/src/model/adha_vendor_slot_response_dto.dart';
 import 'package:jazla_api/src/model/adjust_points_dto.dart';
 import 'package:jazla_api/src/model/adjust_wallet_dto.dart';
 import 'package:jazla_api/src/model/admin_cancel_order_dto.dart';
@@ -65,6 +74,7 @@ import 'package:jazla_api/src/model/cart_issue_response_dto.dart';
 import 'package:jazla_api/src/model/cart_item_input_dto.dart';
 import 'package:jazla_api/src/model/cart_line_response_dto.dart';
 import 'package:jazla_api/src/model/cart_response_dto.dart';
+import 'package:jazla_api/src/model/cart_slot_response_dto.dart';
 import 'package:jazla_api/src/model/cart_vendor_response_dto.dart';
 import 'package:jazla_api/src/model/change_product_prices_dto.dart';
 import 'package:jazla_api/src/model/change_shipment_status_dto.dart';
@@ -79,6 +89,7 @@ import 'package:jazla_api/src/model/charity_settings_response_dto.dart';
 import 'package:jazla_api/src/model/charity_stats_response_dto.dart';
 import 'package:jazla_api/src/model/checkout_day_list_response_dto.dart';
 import 'package:jazla_api/src/model/checkout_day_response_dto.dart';
+import 'package:jazla_api/src/model/checkout_slot_response_dto.dart';
 import 'package:jazla_api/src/model/client_settings_response_dto.dart';
 import 'package:jazla_api/src/model/closed_day_dto.dart';
 import 'package:jazla_api/src/model/cms_link_dto.dart';
@@ -243,6 +254,7 @@ import 'package:jazla_api/src/model/occasion_types_response_dto.dart';
 import 'package:jazla_api/src/model/operations_settings_response_dto.dart';
 import 'package:jazla_api/src/model/optional_localized_text_response_dto.dart';
 import 'package:jazla_api/src/model/order_address_response_dto.dart';
+import 'package:jazla_api/src/model/order_adha_response_dto.dart';
 import 'package:jazla_api/src/model/order_board_column_response_dto.dart';
 import 'package:jazla_api/src/model/order_board_response_dto.dart';
 import 'package:jazla_api/src/model/order_cooking_job_response_dto.dart';
@@ -306,6 +318,8 @@ import 'package:jazla_api/src/model/product_vendor_response_dto.dart';
 import 'package:jazla_api/src/model/public_adha_day_response_dto.dart';
 import 'package:jazla_api/src/model/public_adha_season_response_dto.dart';
 import 'package:jazla_api/src/model/public_adha_slot_response_dto.dart';
+import 'package:jazla_api/src/model/public_adha_vendor_day_response_dto.dart';
+import 'package:jazla_api/src/model/public_adha_vendor_days_response_dto.dart';
 import 'package:jazla_api/src/model/public_banner_list_response_dto.dart';
 import 'package:jazla_api/src/model/public_banner_response_dto.dart';
 import 'package:jazla_api/src/model/public_category_list_response_dto.dart';
@@ -459,14 +473,30 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return (value is double ? value : double.parse('$value')) as ReturnType;
         case 'AddCartItemDto':
           return AddCartItemDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'AdhaBoardDayResponseDto':
+          return AdhaBoardDayResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'AdhaBoardMeatTypeResponseDto':
+          return AdhaBoardMeatTypeResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'AdhaBoardResponseDto':
+          return AdhaBoardResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'AdhaBoardSlotResponseDto':
+          return AdhaBoardSlotResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'AdhaBoardThresholdsResponseDto':
+          return AdhaBoardThresholdsResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'AdhaBoardVendorResponseDto':
+          return AdhaBoardVendorResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AdhaCutResponseDto':
           return AdhaCutResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AdhaCuttingStyleListResponseDto':
           return AdhaCuttingStyleListResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'AdhaDayCutResponseDto':
+          return AdhaDayCutResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AdhaDayDto':
           return AdhaDayDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AdhaDayResponseDto':
           return AdhaDayResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'AdhaExportResponseDto':
+          return AdhaExportResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AdhaPhase':
           
           
@@ -478,6 +508,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return AdhaSlotResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AdhaUpdatedByResponseDto':
           return AdhaUpdatedByResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'AdhaVendorSlotResponseDto':
+          return AdhaVendorSlotResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AdjustPointsDto':
           return AdjustPointsDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AdjustWalletDto':
@@ -597,6 +629,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return CartLineResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CartResponseDto':
           return CartResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'CartSlotResponseDto':
+          return CartSlotResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CartVendorResponseDto':
           return CartVendorResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ChangeProductPricesDto':
@@ -637,6 +671,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return CheckoutDayListResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CheckoutDayResponseDto':
           return CheckoutDayResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'CheckoutSlotResponseDto':
+          return CheckoutSlotResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ClientSettingsResponseDto':
           return ClientSettingsResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ClosedDayDto':
@@ -1040,6 +1076,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return OptionalLocalizedTextResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'OrderAddressResponseDto':
           return OrderAddressResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'OrderAdhaResponseDto':
+          return OrderAdhaResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'OrderBoardColumnResponseDto':
           return OrderBoardColumnResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'OrderBoardResponseDto':
@@ -1184,6 +1222,10 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return PublicAdhaSeasonResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'PublicAdhaSlotResponseDto':
           return PublicAdhaSlotResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'PublicAdhaVendorDayResponseDto':
+          return PublicAdhaVendorDayResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'PublicAdhaVendorDaysResponseDto':
+          return PublicAdhaVendorDaysResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'PublicBannerListResponseDto':
           return PublicBannerListResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'PublicBannerResponseDto':

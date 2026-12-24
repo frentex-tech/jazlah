@@ -15,10 +15,19 @@ function setUp() {
     lineFulfilments: ['both', 'delivery'],
     cookedDishes: [],
     orderTypes: ['ready_meat'],
+    lines: [],
     total: Money.of(10_000),
   };
   scheduling.days = [
-    { date: '2026-11-26', isAvailable: true, reason: null, window: null },
+    {
+      date: '2026-11-26',
+      isAvailable: true,
+      reason: null,
+      window: null,
+      label: null,
+      hijriDay: null,
+      slots: null,
+    },
   ];
   return {
     carts,
@@ -47,7 +56,12 @@ describe('ListCheckoutDaysUseCase', () => {
 
     expect(days).toEqual(scheduling.days);
     expect(scheduling.requests).toEqual([
-      { vendorId: 'v1', method: 'delivery', orderTypes: ['ready_meat'] },
+      {
+        vendorId: 'v1',
+        method: 'delivery',
+        orderTypes: ['ready_meat'],
+        lines: [],
+      },
     ]);
   });
 
@@ -64,6 +78,31 @@ describe('ListCheckoutDaysUseCase', () => {
     carts.cart = { ...carts.cart, lineFulfilments: ['both', null] };
 
     expect((await failure(useCase.execute('user-1', 'delivery')))?.code).toBe(
+      ErrorCode.FULFILMENT_NOT_SUPPORTED,
+    );
+  });
+
+  it('answers no days for an Adha cart whose line the public no longer sees (contract §1, #131)', async () => {
+    const { carts, scheduling, useCase } = setUp();
+    carts.cart = {
+      ...carts.cart,
+      orderTypes: ['adha'],
+      lineFulfilments: [null],
+    };
+
+    expect(await useCase.execute('user-1', 'delivery')).toEqual([]);
+    expect(scheduling.requests).toEqual([]);
+  });
+
+  it('is FULFILMENT_NOT_SUPPORTED for a visible delivery-only Adha line asked for pickup (#131)', async () => {
+    const { carts, useCase } = setUp();
+    carts.cart = {
+      ...carts.cart,
+      orderTypes: ['adha'],
+      lineFulfilments: ['delivery'],
+    };
+
+    expect((await failure(useCase.execute('user-1', 'pickup')))?.code).toBe(
       ErrorCode.FULFILMENT_NOT_SUPPORTED,
     );
   });

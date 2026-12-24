@@ -7,6 +7,8 @@ import { BUTTON, BUTTON_QUIET } from "@/components/catalog/StatePanel";
 import { url, CONTACT_EMAIL, type Locale } from "@/site";
 import { checkoutCopy } from "@/content/checkout";
 import { text } from "@/catalog";
+import { OrderId } from "@/features/orders/OrderId";
+import { useNumberInAddress } from "@/features/shared/RecordId";
 import { accepted, Missing, useOrder } from "./Result";
 import {
   formatDay,
@@ -20,12 +22,17 @@ import {
 
 type Props = { lang: Locale; id: string };
 export function Placed(props: Props) {
-  return <Guard lang={props.lang}>{() => <Receipt {...props} />}</Guard>;
+  return <Guard lang={props.lang}>{() => (
+        <OrderId lang={props.lang} value={props.id}>
+          {(id) => <Receipt lang={props.lang} id={id} />}
+        </OrderId>
+      )}</Guard>;
 }
 function Receipt({ lang, id }: Props) {
   const t = checkoutCopy[lang].placed;
   const queryClient = useQueryClient();
   const { data: o, error, refetch } = useOrder(id);
+  useNumberInAddress(id, o && accepted(o) ? o.number : undefined);
   useEffect(() => {
     if (!o) return;
     if (!accepted(o)) {
@@ -106,7 +113,7 @@ function Receipt({ lang, id }: Props) {
         </Link>
       </p>
       <div className="flex flex-wrap gap-s12">
-        <Link className={BUTTON} href={url(lang, `orders/${id}/`)}>
+        <Link className={BUTTON} href={url(lang, `orders/${o.number}/`)}>
           {t.track}
         </Link>
         <Link className={BUTTON_QUIET} href={url(lang, "products/")}>

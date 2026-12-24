@@ -10,15 +10,15 @@ import { landing } from "@/content/landing";
 import { VENDOR_APPLY_URL, url, type Locale } from "@/site";
 import { SectionHeader, Forward } from "./SectionHeader";
 /** The last card on the shelf: an invitation for the next butcher. */
-function JoinCard({ lang }: { lang: Locale }) {
+function JoinCard({ lang, after }: { lang: Locale; after: number }) {
   const t = landing[lang].join;
   return (
-    <div className="inverse col-span-full flex flex-wrap items-center justify-between gap-s20 rounded-card bg-primary p-s24 text-white md:px-s40">
+    <div className={"join-card inverse " + (after % 2 ? "" : "md:col-span-2 ") + ["lg:col-span-3", "lg:col-span-2", "lg:col-span-1"][after % 3]}>
       <div>
         <h3 className="text-web-2xl leading-heading">{t.title}</h3>
         <p className="mt-s4 max-w-s62ch text-white/90">{t.text}</p>
       </div>
-      <Link className="action-inverse" href={VENDOR_APPLY_URL}>
+      <Link className="action-gold" href={VENDOR_APPLY_URL}>
         {t.cta}
         <Forward />
       </Link>
@@ -67,11 +67,11 @@ export function PartnerStores({ lang }: { lang: Locale }) {
           </SectionHeader>
           {items ? (
             <>
-              <div className="grid gap-s16 md:grid-cols-2 md:gap-s20 lg:grid-cols-3">
+              <div className="grid gap-x-s20 gap-y-s28 md:grid-cols-2 lg:grid-cols-3">
                 {items.slice(0, expanded ? items.length : 6).map((v) => (
                   <StoreCard key={v.id} vendor={v} lang={lang} />
                 ))}
-                <JoinCard lang={lang} />
+                <JoinCard lang={lang} after={expanded ? items.length : Math.min(items.length, 6)} />
               </div>
               {expanded && list.hasNextPage && (
                 <div className="mt-s16 text-center">

@@ -4,6 +4,7 @@
   "testEnvironment": "node",
   "testRegex": ".e2e-spec.ts$",
   "testPathIgnorePatterns": [
+    "<rootDir>/adha-booking\\.e2e-spec\\.ts$",
     "<rootDir>/adha-season\\.e2e-spec\\.ts$",
     "<rootDir>/campaigns\\.e2e-spec\\.ts$",
     "<rootDir>/cancellation\\.e2e-spec\\.ts$",
@@ -14,6 +15,7 @@
     "<rootDir>/cooking-kitchen\\.e2e-spec\\.ts$",
     "<rootDir>/cooking-money\\.e2e-spec\\.ts$",
     "<rootDir>/finance\\.e2e-spec\\.ts$",
+    "<rootDir>/journeys/adha\\.e2e-spec\\.ts$",
     "<rootDir>/kitchens\\.e2e-spec\\.ts$",
     "<rootDir>/loyalty\\.e2e-spec\\.ts$",
     "<rootDir>/staff\\.e2e-spec\\.ts$",

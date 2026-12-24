@@ -2,6 +2,7 @@ import 'package:jazla_api/jazla_api.dart';
 
 import 'package:jazlah/core/errors/api_error.dart';
 import 'package:jazlah/features/catalog/domain/catalog.dart';
+import 'package:jazlah/features/cooking/domain/cooking.dart';
 
 /// The public catalog: home, categories, stores and product lists. Shared by home, the category and
 /// store pages, product detail and search. Lists are cursor-paged.
@@ -54,6 +55,9 @@ class ApiCatalogRepository implements CatalogRepository {
     coverUrl: d.coverUrl,
     rating: (d.ratingCount ?? 0) > 0 ? d.ratingAvg?.toDouble() : null,
     pointsToEarn: d.pointsToEarn,
+    servesPeople: d.servesPeople,
+    readyInMinutes: d.readyInMinutes,
+    dish: d.dish == null ? null : Dish(id: d.dish!.id, name: _text(d.dish!.name)),
   );
 
   static Store _store(PublicVendorResponseDto d) => Store(
@@ -97,6 +101,8 @@ class ApiCatalogRepository implements CatalogRepository {
       limit: limit,
       categoryId: query.categoryId,
       vendorId: query.vendorId,
+      orderType: query.orderType,
+      dishId: query.dishId,
     )).data!;
     return CatalogPage([for (final d in res.items) card(d)], res.nextCursor);
   });
