@@ -42,7 +42,8 @@
       "store": "Store profile",
       "visits": "Visits & livestock",
       "settings": "Settings",
-      "stories": "My stories"
+      "stories": "My stories",
+      "schedule": "Schedule"
     },
     "kitchen": {
       "orders": "Current orders"
@@ -686,7 +687,7 @@
     },
     "approved": {
       "title": "Your store is approved on JAZLA",
-      "body": "Your vendor dashboard is ready. Sign in with {phone}, then add your products and working hours so customers can see your store.",
+      "body": "Your vendor dashboard is ready. Sign in with {phone}, then add your products and working days so customers can see your store.",
       "payout": "Payouts",
       "payoutValue": "Weekly to {iban}",
       "enter": "Go to the vendor dashboard"
@@ -758,11 +759,9 @@
       "addressHint": "Street, district and city"
     },
     "hours": {
-      "title": "Working hours",
-      "body": "When you receive and prepare orders.",
-      "weekdays": "Saturday to Thursday · 8:00 AM to 11:00 PM",
-      "friday": "Friday · 1:00 PM to 11:00 PM",
-      "holidays": "Public holidays"
+      "title": "Working days",
+      "body": "The days you take orders, and how many a day.",
+      "action": "Open the schedule"
     },
     "bank": {
       "title": "Bank account",
@@ -1680,7 +1679,9 @@
       "title": "You are not allowed to edit the store capacity",
       "body": "Contact the account manager for access.",
       "action": "Back"
-    }
+    },
+    "vendorClosed": "Closed by the store",
+    "vendorLimit": "The store set itself {n} orders a day; the lower limit applies."
   },
   "orders": {
     "breadcrumb": "Orders / All orders",
@@ -2800,6 +2801,12 @@
         "day_capacity": {
           "updated": "Day capacity changed",
           "cleared": "Day capacity cleared"
+        },
+        "vendor_schedule": {
+          "updated": "Store schedule changed"
+        },
+        "vendor_schedule_day": {
+          "updated": "Store opened or closed a day"
         }
       },
       "settings": {
@@ -4789,6 +4796,47 @@
     "disabled": {
       "title": "The occasions feature is switched off in the settings.",
       "body": "Switch it on in Settings → Features to see occasion requests."
+    }
+  },
+  "schedule": {
+    "breadcrumb": "Schedule",
+    "title": "Schedule",
+    "loading": "Loading the schedule",
+    "failed": "Could not save. Try again.",
+    "week": {
+      "title": "Working week",
+      "body": "Customers can choose the open days for delivery or pickup.",
+      "orders": "Most orders a day",
+      "ordersHint": "Leave empty to take the agreed limit ({max})",
+      "ordersError": "Enter a number from 1 to {max}",
+      "none": "Every day is closed: no customer can order from your store.",
+      "save": "Save the week",
+      "saved": "Saved. Customers see the new days now"
+    },
+    "days": {
+      "title": "Coming days",
+      "body": "Close one day for a holiday or maintenance, or open a day your week closes. It applies at once.",
+      "booked": "{n} of {limit} orders",
+      "exception": "Different from your week",
+      "switch": "Take orders for {date}",
+      "opened": "{date}: open for orders",
+      "closed": "{date}: closed",
+      "status": {
+        "open": "Open",
+        "full": "Fully booked",
+        "closed": "Closed",
+        "platform": "Closed by Jazla"
+      },
+      "ask": {
+        "title": "Close {date}?",
+        "body": "This day has {n, plural, one {# order} other {# orders}}, which stay as they are. Closing only stops new orders.",
+        "confirm": "Close the day"
+      }
+    },
+    "error": {
+      "title": "Could not load the schedule",
+      "body": "Check your connection and try again.",
+      "action": "Try again"
     }
   }
 }

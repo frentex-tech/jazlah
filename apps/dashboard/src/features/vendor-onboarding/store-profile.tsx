@@ -12,7 +12,7 @@ import { PhoneInput } from '@/components/ui/phone-input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Spinner } from '@/components/ui/spinner';
 import { StatePanel } from '@/components/ui/state-panel';
-import { Switch } from '@/components/ui/switch';
+import { Link } from '@/i18n/navigation';
 import { ApiError, panelFetch } from '@/lib/panel-fetch';
 import { nationalDigits } from '@/lib/phone';
 import { cn } from '@/lib/utils';
@@ -229,11 +229,8 @@ export function StoreProfile() {
           </FormField>
         </Section>
 
-        {/* shortcut: API gap, no working hours in the vendor profile; the switches are shown disabled (#69). */}
         <Section title={t('hours.title')} body={t('hours.body')}>
-          {(['weekdays', 'friday', 'holidays'] as const).map((k) => (
-            <Switch key={k} label={t(`hours.${k}`)} checked={false} onChange={() => {}} disabled />
-          ))}
+          <Link href="/vendor/schedule" className="self-start text-label-m text-ember">{t('hours.action')}</Link>
         </Section>
 
         <Section title={t('bank.title')} body={t('bank.body')}>

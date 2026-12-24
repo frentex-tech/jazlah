@@ -86,7 +86,7 @@ export function VendorCapacityTab({ vendorId }: { vendorId: string }) {
     const limit = (n: number | null) => (n === null ? t('useDefault') : String(n));
     return [
       { id: 'date', header: t('date'), cell: (c) => dayOf(`${c.row.original.date}T12:00:00+03:00`, locale) },
-      { id: 'orders', header: t('ordersLimit'), meta: { width: 180 }, cell: (c) => limit(c.row.original.ordersLimit) },
+      { id: 'orders', header: t('ordersLimit'), meta: { width: 180 }, cell: (c) => (c.row.original.isVendorClosed ? t('vendorClosed') : limit(c.row.original.ordersLimit)) },
       { id: 'carcasses', header: t('carcassesLimit'), meta: { width: 180 }, cell: (c) => limit(c.row.original.carcassesLimit) },
       { id: 'booked', header: t('booked'), meta: { width: 180 }, cell: (c) => t('bookedValue', { orders: c.row.original.ordersBooked, carcasses: c.row.original.carcassesBooked }) },
     ];
@@ -143,13 +143,14 @@ export function VendorCapacityTab({ vendorId }: { vendorId: string }) {
             />
           ))}
         </div>
+        {cap.vendorOrdersPerDay !== null && <p className="text-body-m text-ink-2">{t('vendorLimit', { n: cap.vendorOrdersPerDay })}</p>}
         <Button className="self-start" loading={saving} onClick={() => void saveDefault()}>{t('default.save')}</Button>
       </FormSection>
 
       <FormSection hug title={t('days.title')} body={t('days.body')}>
         <DataTable
           columns={columns}
-          data={cap.days.filter((x) => x.ordersLimit !== null || x.carcassesLimit !== null)} // the API answers every day of the horizon
+          data={cap.days.filter((x) => x.ordersLimit !== null || x.carcassesLimit !== null || x.isVendorClosed)} // the API answers every day of the horizon
           status="ready"
           label={t('days.title')}
           hasPrev={false}
@@ -157,11 +158,11 @@ export function VendorCapacityTab({ vendorId }: { vendorId: string }) {
           onPrev={() => {}}
           onNext={() => {}}
           empty={<StatePanel kind="orders" title={t('days.emptyTitle')} body={t('days.emptyBody')} />}
-          rowActions={(d) => (
+          rowActions={(d) => (d.ordersLimit === null && d.carcassesLimit === null ? null : (
             <button type="button" aria-label={t('days.remove', { date: dayOf(`${d.date}T12:00:00+03:00`, locale) })} onClick={() => void removeDay(d.date)} className="-m-s8 flex size-10 shrink-0 items-center justify-center rounded-sm text-ink-2">
               <X size={20} aria-hidden />
             </button>
-          )}
+          ))}
         />
         <Button variant="secondary" size="S" className="self-start" onClick={() => setAdding(true)}>{t('days.add')}</Button>
       </FormSection>

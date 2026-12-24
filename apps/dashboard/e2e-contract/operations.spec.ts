@@ -104,8 +104,8 @@ test('per-vendor capacity: the default and one day on the contract routes', asyn
       ordersPerDay: 30,
       // Every day of the horizon comes back; only the one with its own limits is a «specific date».
       days: [
-        { date: riyadh(4), ordersLimit: null, carcassesLimit: null, ordersBooked: 5, carcassesBooked: 1 },
-        { date: day, ...c.body, ordersBooked: 2, carcassesBooked: 0 },
+        { date: riyadh(4), ordersLimit: null, carcassesLimit: null, ordersBooked: 5, carcassesBooked: 1, isVendorClosed: false },
+        { date: day, ...c.body, ordersBooked: 2, carcassesBooked: 0, isVendorClosed: false },
       ],
     }),
   );
@@ -155,7 +155,7 @@ test('per-vendor capacity: removing a day that has no limits of its own any more
   const day = riyadh(5);
   api.on('get', '/v1/admin/vendors/{id}', 200, vendor());
   api.on('get', '/v1/admin/settings/operations', 200, settings());
-  api.on('get', '/v1/admin/vendors/{id}/capacity', 200, capacity({ days: [{ date: day, ordersLimit: 8, carcassesLimit: null, ordersBooked: 0, carcassesBooked: 0 }] }));
+  api.on('get', '/v1/admin/vendors/{id}/capacity', 200, capacity({ days: [{ date: day, ordersLimit: 8, carcassesLimit: null, ordersBooked: 0, carcassesBooked: 0, isVendorClosed: false }] }));
   api.on('delete', '/v1/admin/vendors/{id}/capacity/{date}', 404, error('NOT_FOUND'));
   await page.goto(`/admin/vendors/${VENDOR_ID}`);
   await page.getByRole('tab', { name: 'السعة' }).click();

@@ -4,7 +4,7 @@ import { signInAs } from './helpers';
 // Every panel page, with one detail page per list (the first row's link), at phone, tablet and desktop widths.
 const LISTS: Record<string, string[]> = {
   admin: ['/admin', '/admin/orders', '/admin/vendors', '/admin/vendors?tab=applications', '/admin/catalog/products', '/admin/catalog/products/new', '/admin/catalog/review', '/admin/catalog/categories', '/admin/marketing/coupons', '/admin/marketing/coupons/new', '/admin/settings/operations', '/admin/settings/coverage', '/admin/denied'],
-  vendor: ['/vendor', '/vendor/orders', '/vendor/products', '/vendor/products/new', '/vendor/store', '/vendor/denied'],
+  vendor: ['/vendor', '/vendor/orders', '/vendor/products', '/vendor/products/new', '/vendor/schedule', '/vendor/store', '/vendor/denied'],
   kitchen: ['/kitchen'],
 };
 const DETAIL = /\/(admin\/orders|admin\/vendors|admin\/catalog\/products|admin\/marketing\/coupons|vendor\/orders|vendor\/products)\/[^/?]+$/;

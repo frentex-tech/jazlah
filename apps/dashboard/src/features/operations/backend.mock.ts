@@ -47,7 +47,7 @@ const ok = <T>(data: T): ApiResult<T> => ({ ok: true, data: structuredClone(data
 
 function capacityOf(vendorId: string) {
   let c = state.vendors.get(vendorId);
-  if (!c) state.vendors.set(vendorId, (c = { ordersPerDay: null, carcassesPerDay: null, days: [] }));
+  if (!c) state.vendors.set(vendorId, (c = { ordersPerDay: null, carcassesPerDay: null, vendorOrdersPerDay: null, days: [] }));
   return c;
 }
 const capacity = (vendorId: string): ApiResult<VendorCapacity> => ok({ vendorId, ...capacityOf(vendorId) });
@@ -92,7 +92,7 @@ export const mockOperations: OperationsBackend = {
     if (date < riyadhToday()) return invalid('date', 'notPast');
     const c = capacityOf(vendorId);
     const old = c.days.find((d) => d.date === date);
-    c.days = [...c.days.filter((d) => d.date !== date), { date, ...body, ordersBooked: old?.ordersBooked ?? 0, carcassesBooked: old?.carcassesBooked ?? 0 }].sort((a, b) =>
+    c.days = [...c.days.filter((d) => d.date !== date), { date, ...body, ordersBooked: old?.ordersBooked ?? 0, carcassesBooked: old?.carcassesBooked ?? 0, isVendorClosed: old?.isVendorClosed ?? false }].sort((a, b) =>
       a.date.localeCompare(b.date),
     );
     return capacity(vendorId);

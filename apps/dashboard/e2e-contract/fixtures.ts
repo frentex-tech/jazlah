@@ -45,7 +45,7 @@ export const VENDOR_ID = '6f1c1b1e-1111-4111-8111-000000000001';
 export const capacity = (over: Partial<S['VendorCapacityResponseDto']> = {}): S['VendorCapacityResponseDto'] => ({
   vendorId: VENDOR_ID,
   ordersPerDay: null,
-  carcassesPerDay: null,
+  carcassesPerDay: null, vendorOrdersPerDay: null,
   days: [],
   ...over,
 });
