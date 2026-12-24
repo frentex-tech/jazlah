@@ -132,6 +132,10 @@ describe('AppValidationPipe', () => {
       expect((await refusal('name', deferred))?.code).toBe(
         ErrorCode.VALIDATION_FAILED,
       );
+      for (const array of [[], [{ name: 'سارة' }]])
+        expect((await refusal(array, deferred))?.code).toBe(
+          ErrorCode.VALIDATION_FAILED,
+        );
     });
   });
 });

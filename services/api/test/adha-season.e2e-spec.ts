@@ -597,6 +597,13 @@ describe('Adha season (e2e)', () => {
     );
   });
 
+  it('refuses an array body at once (VALIDATION_FAILED, not a 500)', async () => {
+    for (const sent of [[], [body()]])
+      expect((await put(sent).expect(400)).body).toMatchObject({
+        code: 'VALIDATION_FAILED',
+      });
+  });
+
   it('refuses an early booking end before booking opens (beforeBookingOpens)', async () => {
     await expectInvalid(
       body({ earlyBookingEndsAt: '2027-04-25T20:59:59.000Z' }),

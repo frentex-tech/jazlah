@@ -1,4 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { AppError } from '@common/errors/app-error';
+import { ErrorCode } from '@common/errors/error-code.enum';
 import { CLOCK, type Clock } from '@common/time/clock.port';
 import { RiyadhCalendar } from '@common/time/riyadh-calendar';
 import { TransactionRunner } from '@infra/database/transaction-runner';
@@ -59,6 +61,11 @@ export class CreateOrderUseCase {
         request.adhaSlotId === null
           ? null
           : await this.adhaSlots.termsOf(request.adhaSlotId, null);
+      // The caller reserved the slot in this transaction, so it exists; never save an Adha order without its hours.
+      if (request.adhaSlotId !== null && adhaTerms === null)
+        throw new AppError(ErrorCode.ADHA_SLOT_REQUIRED, {
+          details: { reason: 'notOnDate' },
+        });
       const order = await this.orders.create({
         number: formatOrderNumber(day, sequence),
         request: {

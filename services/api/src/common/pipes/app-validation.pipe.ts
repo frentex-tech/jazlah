@@ -74,7 +74,9 @@ export class AppValidationPipe extends ValidationPipe {
       metatype !== undefined &&
       DEFERRING_DTOS.has(metatype) &&
       typeof value === 'object' &&
-      value !== null
+      value !== null &&
+      // A top-level array has no field to name: refused at once, as any DTO.
+      !Array.isArray(value)
     ) {
       const instance = plainToInstance<object, object>(
         metatype as new () => object,

@@ -70,13 +70,17 @@ function build(now: string) {
     { publish: (_class, event) => void published.push(event) },
     {
       termsOf: (slotId: string, hours: number | null) =>
-        Promise.resolve({
-          slotId,
-          slotStart: '07:00',
-          slotEnd: '11:00',
-          cancelUntil: new Date('2027-05-14T04:00:00Z'),
-          cancelHoursBefore: hours ?? 48,
-        }),
+        Promise.resolve(
+          slotId === 'gone'
+            ? null
+            : {
+                slotId,
+                slotStart: '07:00',
+                slotEnd: '11:00',
+                cancelUntil: new Date('2027-05-14T04:00:00Z'),
+                cancelHoursBefore: hours ?? 48,
+              },
+        ),
     },
   );
   return { orders, published, useCase };
@@ -166,5 +170,8 @@ describe('CreateOrderUseCase', () => {
 
     expect(adha.adhaCancelHoursBefore).toBe(48);
     expect(plain.adhaCancelHoursBefore).toBeNull();
+    await expect(
+      useCase.execute({ ...REQUEST, adhaSlotId: 'gone' }),
+    ).rejects.toMatchObject({ code: 'ADHA_SLOT_REQUIRED' });
   });
 });
