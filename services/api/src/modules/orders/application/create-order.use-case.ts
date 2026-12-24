@@ -14,12 +14,17 @@ import {
 } from '../domain/ports/order.repository.port';
 import { priceOrder } from '../domain/price-order';
 import { PAYMENT_WINDOW_MS } from '../domain/payment-window.constants';
+import {
+  ORDER_ADHA_SLOTS,
+  type OrderAdhaSlots,
+} from '../domain/ports/order-adha-slots.port';
 
 /**
  * The core that makes an order, whatever its source (ORD-API-1; a cart now, occasions
  * and animals later): numbers it (`JZ-YYMMDD-NNNN`, one atomic counter per Riyadh day),
  * works out its money from the lines with `Money` (`priceOrder`), gives it its first
- * status and its first history row, saves it, and publishes `orders.order.placed`
+ * status and its first history row (an Adha order also the season's cancel hours now),
+ * saves it, and publishes `orders.order.placed`
  * (delivered after the commit, dropped on a rollback).
  *
  * It trusts its caller for everything already checked (prices, day, capacity) and
@@ -36,6 +41,8 @@ export class CreateOrderUseCase {
     private readonly transactions: Pick<TransactionRunner, 'run'>,
     @Inject(EventPublisher)
     private readonly events: Pick<EventPublisher, 'publish'>,
+    @Inject(ORDER_ADHA_SLOTS)
+    private readonly adhaSlots: Pick<OrderAdhaSlots, 'termsOf'>,
   ) {}
 
   async execute(request: NewOrder): Promise<Order> {
@@ -47,9 +54,17 @@ export class CreateOrderUseCase {
       const day = RiyadhCalendar.dateOf(placedAt);
       const status = initialStatusFor(request.paymentMethod);
       const sequence = await this.orders.nextSequence(day);
+      // An Adha order fixes the season's cancel hours now: a later save never moves its deadline (QA ADH-F4).
+      const adhaTerms =
+        request.adhaSlotId === null
+          ? null
+          : await this.adhaSlots.termsOf(request.adhaSlotId, null);
       const order = await this.orders.create({
         number: formatOrderNumber(day, sequence),
-        request,
+        request: {
+          ...request,
+          adhaCancelHoursBefore: adhaTerms?.cancelHoursBefore ?? null,
+        },
         pricing: priceOrder(
           request.lines,
           request.deliveryFee,

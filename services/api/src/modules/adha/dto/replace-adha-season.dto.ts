@@ -5,7 +5,6 @@ import {
   IsArray,
   IsDefined,
   IsInt,
-  IsISO8601,
   IsOptional,
   Max,
   Min,
@@ -13,9 +12,12 @@ import {
   ValidateNested,
 } from 'class-validator';
 import { IsCalendarDate } from '@common/decorators/is-calendar-date.decorator';
+import { IsInstant } from '@common/decorators/is-instant.decorator';
+import { DeferFieldErrors } from '@common/pipes/defer-field-errors.decorator';
 import { AdhaDayDto } from './adha-day.dto';
 
 /** The whole Eid al-Adha season, replacing what is saved (`isActive` is not here: activate or deactivate). */
+@DeferFieldErrors()
 export class ReplaceAdhaSeasonDto {
   @ApiProperty({
     type: 'integer',
@@ -35,7 +37,7 @@ export class ReplaceAdhaSeasonDto {
     description:
       'When booking opens, UTC; not after the end of `lastBookingDate` in Riyadh (`afterLastBookingDate`).',
   })
-  @IsISO8601({ strict: true })
+  @IsInstant()
   bookingOpensAt!: string;
 
   @ApiProperty({
@@ -46,7 +48,7 @@ export class ReplaceAdhaSeasonDto {
       'When early booking ends, UTC, from `bookingOpensAt` (`beforeBookingOpens`) to the end of `lastBookingDate` in Riyadh (`afterLastBookingDate`); null: no early phase.',
   })
   @ValidateIf((_dto, value) => value !== null)
-  @IsISO8601({ strict: true })
+  @IsInstant()
   earlyBookingEndsAt!: string | null;
 
   @ApiProperty({

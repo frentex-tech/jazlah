@@ -1,3 +1,4 @@
+import type { ReleaseCancelledAdhaOrdersUseCase } from '@modules/orders';
 import { AppError } from '@common/errors/app-error';
 import { ErrorCode } from '@common/errors/error-code.enum';
 import { FixedClock } from '@common/time/fixed-clock.fake';
@@ -81,6 +82,9 @@ describe('AdhaSeasonService', () => {
         bookedOf: () => Promise.resolve(new Map()),
         removeEmpty: () => Promise.resolve(),
       } as unknown as AdhaSlotBookingsService,
+      {
+        execute: () => Promise.resolve(0),
+      } as unknown as ReleaseCancelledAdhaOrdersUseCase,
       {
         execute: () =>
           Promise.resolve(

@@ -22,6 +22,7 @@ import { ListAdhaOrdersUseCase } from './application/list-adha-orders.use-case';
 import { ReadOrderAdhaTermsUseCase } from './application/read-order-adha-terms.use-case';
 import { ReadOrderOccasionWindowUseCase } from './application/read-order-occasion-window.use-case';
 import { SumAdhaBookingsUseCase } from './application/sum-adha-bookings.use-case';
+import { ReleaseCancelledAdhaOrdersUseCase } from './application/release-cancelled-adha-orders.use-case';
 import { PrismaAdhaOrderRepository } from './infrastructure/prisma-adha-order.repository';
 import { ADHA_ORDER_REPOSITORY } from './domain/ports/adha-order.repository.port';
 import { GetOrderBoardUseCase } from './application/get-order-board.use-case';
@@ -103,6 +104,7 @@ import { ORDER_REPOSITORY } from './domain/ports/order.repository.port';
     GetOrderBoardUseCase,
     ExportOrdersUseCase,
     SumAdhaBookingsUseCase,
+    ReleaseCancelledAdhaOrdersUseCase,
     ListAdhaOrdersUseCase,
     ReadOrderAdhaTermsUseCase,
     ReadOrderOccasionWindowUseCase,
@@ -166,6 +168,7 @@ import { ORDER_REPOSITORY } from './domain/ports/order.repository.port';
     ApplyPaymentStatusUseCase,
     OrderDetailResponder,
     SumAdhaBookingsUseCase,
+    ReleaseCancelledAdhaOrdersUseCase,
     ListAdhaOrdersUseCase,
     ReadOrderAdhaTermsUseCase,
     ORDER_ADDRESS_USAGE,

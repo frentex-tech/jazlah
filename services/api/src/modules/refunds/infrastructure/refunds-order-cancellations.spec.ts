@@ -10,6 +10,7 @@ describe('RefundsOrderCancellations.canCancel', () => {
     slotId: 'slot-1',
     slotStart: '07:00',
     slotEnd: '11:00',
+    cancelHoursBefore: 48,
     cancelUntil: now,
   };
   function cancellations(cancelUntil: Date, enabled = true) {

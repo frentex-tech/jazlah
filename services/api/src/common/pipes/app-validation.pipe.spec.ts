@@ -3,8 +3,17 @@ import { IsString, MaxLength } from 'class-validator';
 import { AppError } from '../errors/app-error';
 import { ErrorCode } from '../errors/error-code.enum';
 import { AppValidationPipe } from './app-validation.pipe';
+import { DeferFieldErrors } from './defer-field-errors.decorator';
+import { deferredFieldErrorsOf } from './deferred-field-errors-of';
 
 class NameDto {
+  @IsString()
+  @MaxLength(5)
+  name!: string;
+}
+
+@DeferFieldErrors()
+class DeferredNameDto {
   @IsString()
   @MaxLength(5)
   name!: string;
@@ -82,5 +91,47 @@ describe('AppValidationPipe', () => {
     await expect(
       new AppValidationPipe().transform(user, { type: 'custom' }),
     ).resolves.toBe(user);
+  });
+
+  describe('a DeferFieldErrors DTO', () => {
+    const deferred: ArgumentMetadata = {
+      type: 'body',
+      metatype: DeferredNameDto,
+    };
+
+    it('passes the instance on with its field errors instead of throwing', async () => {
+      const dto = (await new AppValidationPipe().transform(
+        { name: 'سارة القحطاني', extra: 1 },
+        deferred,
+      )) as object;
+
+      expect(dto).toBeInstanceOf(DeferredNameDto);
+      expect(deferredFieldErrorsOf(dto)).toEqual(
+        expect.arrayContaining([
+          { field: 'name', constraints: ['maxLength'] },
+          { field: 'extra', constraints: ['whitelistValidation'] },
+        ]),
+      );
+      expect(deferredFieldErrorsOf(dto)).toHaveLength(2);
+    });
+
+    it('answers a valid body as any DTO, with no field errors', async () => {
+      const dto = (await new AppValidationPipe().transform(
+        { name: 'سارة' },
+        deferred,
+      )) as object;
+
+      expect(dto).toEqual({ name: 'سارة' });
+      expect(deferredFieldErrorsOf(dto)).toEqual([]);
+    });
+
+    it('still refuses a NUL character and a body that is not an object at once', async () => {
+      expect((await refusal({ name: 'a\u0000' }, deferred))?.code).toBe(
+        ErrorCode.VALIDATION_FAILED,
+      );
+      expect((await refusal('name', deferred))?.code).toBe(
+        ErrorCode.VALIDATION_FAILED,
+      );
+    });
   });
 });

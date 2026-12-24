@@ -68,6 +68,16 @@ function build(now: string) {
     new FixedClock(new Date(now)),
     { run: <T>(work: () => Promise<T>) => work() },
     { publish: (_class, event) => void published.push(event) },
+    {
+      termsOf: (slotId: string, hours: number | null) =>
+        Promise.resolve({
+          slotId,
+          slotStart: '07:00',
+          slotEnd: '11:00',
+          cancelUntil: new Date('2027-05-14T04:00:00Z'),
+          cancelHoursBefore: hours ?? 48,
+        }),
+    },
   );
   return { orders, published, useCase };
 }
@@ -146,5 +156,15 @@ describe('CreateOrderUseCase', () => {
     expect(order.total.halalas).toBe(198_000);
     expect(order.serviceFee.halalas).toBe(4_000);
     expect(order.occasionRequestId).toBe('occasion-1');
+  });
+
+  it('fixes the season’s cancel hours on an Adha order, and none on any other (QA ADH-F4)', async () => {
+    const { useCase } = build('2026-11-26T10:00:00Z');
+
+    const adha = await useCase.execute({ ...REQUEST, adhaSlotId: 'slot-1' });
+    const plain = await useCase.execute(REQUEST);
+
+    expect(adha.adhaCancelHoursBefore).toBe(48);
+    expect(plain.adhaCancelHoursBefore).toBeNull();
   });
 });

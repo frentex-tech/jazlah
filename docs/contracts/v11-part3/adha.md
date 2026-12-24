@@ -139,13 +139,13 @@ Replaces the whole season. `isActive` is not part of the body. It answers exactl
 
 **Slot identity:** a slot is identified by `(date, start)`. A slot kept with the same date and start keeps its `id` and its bookings. Its `end` and `capacity` can change.
 
-**Validation:** `VALIDATION_FAILED` (400), with `details: [{ field, constraints }]`.
+**Validation:** `VALIDATION_FAILED` (400), with `details: [{ field, constraints }]`. Field and rule errors answer in one pass: every failing row below at once, a rule that reads a field already refused skipped.
 
 | Field | Rule | Constraint name |
 |---|---|---|
 | `hijriYear` | integer, 1440 to 1600 | `min`, `max` |
-| `bookingOpensAt` | ISO instant | `isISO8601` |
-| `earlyBookingEndsAt` | ISO instant or null (null: no early phase), from `bookingOpensAt` to the end of `lastBookingDate` in Riyadh | `beforeBookingOpens`, `afterLastBookingDate` |
+| `bookingOpensAt` | ISO instant with its time and zone; a date alone (`2027-04-26`) is refused | `isISO8601` |
+| `earlyBookingEndsAt` | ISO instant (as `bookingOpensAt`) or null (null: no early phase), from `bookingOpensAt` to the end of `lastBookingDate` in Riyadh | `beforeBookingOpens`, `afterLastBookingDate` |
 | `bookingOpensAt` | not after the end of `lastBookingDate` | `afterLastBookingDate` |
 | `lastBookingDate`, `eidDate` | `yyyy-MM-dd` | `isCalendarDate` |
 | `lastBookingDate` | not after the last day in `days` | `afterLastDay` |
@@ -166,7 +166,7 @@ Replaces the whole season. `isActive` is not part of the body. It answers exactl
 
 | Code | When | `details` |
 |---|---|---|
-| `ADHA_SLOT_HAS_BOOKINGS` | The body drops a slot or day that has a live booking (any vendor) | `{ date, start, booked }` |
+| `ADHA_SLOT_HAS_BOOKINGS` | The body drops a slot or day that has a live booking (any vendor): carcasses still counted in it (a carcass kept by an order cancelled after preparing counts), or an order not cancelled referring to it (`booked` may then be 0). A slot whose orders are all cancelled is removed (§7). | `{ date, start, booked }` |
 | `ADHA_CAPACITY_BELOW_BOOKED` | A slot's new capacity is below the bookings of one vendor in it | `{ date, start, capacity, maxVendorBooked }` |
 | `ADHA_SEASON_EMPTIED` | The season is active and `days` is empty | – |
 
@@ -275,6 +275,7 @@ This is the day picker of the product page, before anything is in the cart.
 
 - **Remaining:** `remaining = capacity − booked` for **this vendor**, never below 0. A booking counts while its order is not cancelled. An unpaid order past `expiresAt` counts as released, the same rule as today's day capacity.
 - **Availability:** a slot or day is `isAvailable: false` when `remaining` is 0. Every day is `isAvailable: false` when `phase` is `closed`. Days that `cutoffs.adha` puts past their cut-off (lead days and time, from the operations settings) are `isAvailable: false` too.
+- **No Adha product:** an active vendor with no visible Adha product (without `productId`) answers `days: []`, so no capacity shows for a vendor that sells nothing for Eid.
 - **Cuts:** `cuts` lists the cutting styles the vendor's visible Adha products offer (only `productId`'s when it is sent). `available` is whether the day's `allowedCutIds` holds the cut.
 - **Freshness:** not cached, so `remaining` is live. The final word is still the reservation at place-order (§4.4).
 
@@ -401,7 +402,7 @@ The cart's `fulfilment` gains `slot: { id, start, end } | null`. For Adha, `wind
 
 ### 4.6 Cancellation: `cancelUntilHoursBefore`
 
-The deadline is `cancelUntil = (order date + slot start, Riyadh) − cancelUntilHoursBefore hours`. The setting comes from the season (default 48, range 0 to 168).
+The deadline is `cancelUntil = (order date + slot start, Riyadh) − cancelUntilHoursBefore hours`. The setting comes from the season (default 48, range 0 to 168). The hours are fixed on the order when it is placed (`orders.adha_cancel_hours_before`): a later season save never moves the deadline of an order already placed, and an admin reschedule to another slot keeps the same hours before the new slot's start. Orders placed before this column took the season's hours at migration time.
 
 | Route | Adha rule |
 |---|---|
@@ -583,7 +584,7 @@ Cancelled in time with `refundTo: card`: 164500 goes to the card, and the 3000 p
 | `adha_days` | `id`, `season_id` → `adha_seasons` (cascade), `date` date (unique per season), `methods` product_fulfilment, `cooking_allowed` bool, `allowed_cut_ids` uuid[] (1 to 50, check constraint; validated in code: cutting styles are a catalog list). |
 | `adha_slots` | `id`, `day_id` → `adha_days`, `start_minute`, `end_minute` int (0 to 1440, end > start), `capacity` int (1 to 10000). Unique `(day_id, start_minute)`. Delete is RESTRICT while bookings exist. |
 | `adha_slot_bookings` | `slot_id` → `adha_slots`, `vendor_id` → `vendors`, `carcasses_booked` int ≥ 0. Unique `(slot_id, vendor_id)`. Reserved with the conditional UPDATE. |
-| `carts.adha_slot_id`, `orders.adha_slot_id` | uuid null → `adha_slots`: carts SET NULL (a removed slot clears the cart's choice; the customer picks again), orders RESTRICT (a slot an order refers to cannot be removed: ADHA_SLOT_HAS_BOOKINGS). Set only for Adha carts and orders. Orders keep `fulfilment_date`; `window_start`/`window_end` = the slot for delivery; a pickup order stores no window (`orders_fulfilment_check`) and reads it from `adha_slot_id` through `orderWindowOf`. |
+| `carts.adha_slot_id`, `orders.adha_slot_id` | uuid null → `adha_slots`: carts SET NULL (a removed slot clears the cart's choice; the customer picks again), orders RESTRICT (a slot a live order refers to cannot be removed: ADHA_SLOT_HAS_BOOKINGS; the season save first clears the slot of its cancelled orders, which then answer `adha: null` and keep `fulfilment_date`, §2.2). Set only for Adha carts and orders. Orders keep `fulfilment_date`; `window_start`/`window_end` = the slot for delivery; a pickup order stores no window (`orders_fulfilment_check`) and reads it from `adha_slot_id` through `orderWindowOf`. |
 | `operations_settings.cod_allowed_order_types` | Remove `adha` if present (data fix only). |
 
 Adha tables only. `products.order_type` is not here: it is in #126's migration `20261223000100`. The `adha` flag needs no migration: a missing JSON key means off.

@@ -133,6 +133,7 @@ export class InMemoryOrderRepository
       fulfilmentDate: request.fulfilmentDate,
       window: request.window,
       adhaSlotId: request.adhaSlotId,
+      adhaCancelHoursBefore: request.adhaCancelHoursBefore ?? null,
       address: request.address,
       pickupPoint: request.pickupPoint,
       paymentMethod: request.paymentMethod,

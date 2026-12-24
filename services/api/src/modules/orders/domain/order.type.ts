@@ -33,6 +33,8 @@ export type Order = Readonly<{
   window: TimeWindow | null;
   /** The Eid al-Adha slot the order holds (`window` is the slot's); null for every other order. */
   adhaSlotId: string | null;
+  /** The hours before its slot until which an Adha order may be cancelled, fixed when placed (QA ADH-F4); null for every other order, and for none saved. */
+  adhaCancelHoursBefore?: number | null;
   address: OrderAddressSnapshot | null;
   pickupPoint: OrderPickupSnapshot | null;
   paymentMethod: OrderPaymentMethod;

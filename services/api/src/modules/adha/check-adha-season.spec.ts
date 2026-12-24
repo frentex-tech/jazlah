@@ -155,4 +155,38 @@ describe('checkAdhaSeason', () => {
       { field: 'days.0.date', constraints: ['outsideEidDays', 'notPast'] },
     ]);
   });
+
+  it('checks the rules beside the fields the DTO refused, skipping only the rules reading them (QA ADH-F5)', () => {
+    const body = seasonInput({
+      lastBookingDate: 'soon',
+      days: [
+        dayInput('2027-05-21', {
+          slots: [
+            { start: '07:00', end: '11:00', capacity: 5 },
+            { start: '10:00', end: '12:00', capacity: 0 },
+            { start: 'x', end: '09:00', capacity: 5 },
+          ],
+        }),
+      ],
+    });
+
+    expect(
+      check(body, {
+        invalidFields: [
+          'lastBookingDate',
+          'days.0.slots.1.capacity',
+          'days.0.slots.2.start',
+        ],
+      }),
+    ).toEqual([
+      { field: 'days.0.date', constraints: ['outsideEidDays'] },
+      { field: 'days.0.slots.1', constraints: ['overlaps'] },
+    ]);
+  });
+
+  it('skips every day rule when days itself was refused', () => {
+    expect(
+      check({ days: 'none' as unknown as [] }, { invalidFields: ['days'] }),
+    ).toEqual([]);
+  });
 });

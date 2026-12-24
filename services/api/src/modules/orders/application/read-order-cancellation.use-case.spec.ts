@@ -18,6 +18,7 @@ it('reads canCancel, the refunds and what is refundable of the order through the
     slotId: 'slot-1',
     slotStart: '07:00',
     slotEnd: '11:00',
+    cancelHoursBefore: 48,
     cancelUntil: new Date('2027-05-14T04:00:00.000Z'),
   };
   const useCase = new ReadOrderCancellationUseCase(

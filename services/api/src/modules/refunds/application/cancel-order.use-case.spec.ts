@@ -121,6 +121,7 @@ describe('CancelOrderUseCase', () => {
         slotId: 'slot-1',
         slotStart: '07:00',
         slotEnd: '11:00',
+        cancelHoursBefore: 48,
         cancelUntil: new Date(cancelUntil),
       });
       return kit;
@@ -162,6 +163,7 @@ describe('CancelOrderUseCase', () => {
         slotId: 'slot-1',
         slotStart: '07:00',
         slotEnd: '11:00',
+        cancelHoursBefore: 48,
         cancelUntil: new Date('2026-12-19T09:00:00.000Z'),
       });
       await expect(

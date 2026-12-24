@@ -16,7 +16,8 @@ import { toAdhaVendorDaysResponse } from './to-adha-vendor-days-response';
  * checkout decides them (`SchedulingService.availableDays` for an Adha booking, once per
  * method the days need), so the picker and checkout never disagree. NOT_FOUND with no
  * active season, a vendor not active, or a `productId` not among its visible Adha products
- * (none is visible while the phase is closed: the days then answer no cuts).
+ * (none is visible while the phase is closed: the days then answer no cuts). A vendor
+ * with no visible Adha product at all answers no day (`days: []`).
  */
 @Injectable()
 export class AdhaAvailabilityService {
@@ -51,6 +52,18 @@ export class AdhaAvailabilityService {
     );
     if (productId !== undefined && offered.length === 0)
       throw new AppError(ErrorCode.NOT_FOUND);
+    // A vendor with no visible Adha product offers no day at all (QA ADH-F6).
+    if (!products.some((product) => product.isVisible))
+      return {
+        ...toAdhaVendorDaysResponse({
+          season,
+          now,
+          vendorId,
+          scheduled: new Map(),
+          cuts: [],
+        }),
+        days: [],
+      };
     const cuts = new Map<string, NamedReference>();
     for (const cut of offered.flatMap((product) => product.cuts))
       if (!cuts.has(cut.id)) cuts.set(cut.id, cut);
