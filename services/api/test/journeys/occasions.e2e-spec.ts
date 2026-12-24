@@ -1734,7 +1734,7 @@ describe('Occasion journeys (e2e)', () => {
     });
 
     it.todo(
-      'OCC-17b cook line, kitchen side: 1 cooking job when the order turns confirmed, the shipment leaves from the kitchen, scheduled → fulfilled on delivery (waits for #127: cooking jobs and the kitchen shipment)',
+      'OCC-17b cook line, kitchen side: 1 cooking job when the order turns confirmed with its occasionTypeName set, the shipment leaves from the kitchen, scheduled → fulfilled on delivery (waits for #127: cooking jobs and the kitchen shipment)',
     );
 
     it('OCC-18 capacity: 19 of 20 held on D+5, the first deposit for 2 is DAY_FULL; no payment, no order; still accepted', async () => {
