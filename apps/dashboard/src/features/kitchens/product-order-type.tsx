@@ -28,7 +28,7 @@ export function useActiveDishes(on = true) {
  * `kitchens` flag, an Adha sacrifice with the `adha` flag). A saved type the flags no longer offer stays listed, with a
  * hint: the API refuses to keep an Adha one with the flag off. No Figma frame: built from the DS as the form's sections.
  */
-export function ProductOrderType({ types, saved, value, current, error, onChange }: {
+export function ProductOrderType({ types, saved, value, current, error, onChange, vendor, disabled }: {
   types: OrderDraft['orderType'][];
   /** The product's saved type (ready meat on create). */
   saved: OrderDraft['orderType'];
@@ -37,6 +37,10 @@ export function ProductOrderType({ types, saved, value, current, error, onChange
   current: ProductDish | null;
   error: { field: 'orderType' | 'dishId'; reason: string } | null;
   onChange: (v: OrderDraft) => void;
+  /** The vendor's form: no cook options to mention. */
+  vendor?: boolean;
+  /** Under review: read-only, as the rest of the form. */
+  disabled?: boolean;
 }) {
   const t = useTranslations('kitchens.product');
   const locale = useLocale();
@@ -49,9 +53,9 @@ export function ProductOrderType({ types, saved, value, current, error, onChange
   return (
     <FormSection title={t('type.title')} body={t(kinds.includes('adha') ? (kinds.includes('cooked') ? 'type.bodyAll' : 'type.bodyAdha') : 'type.body')} invalid={!!error}>
       <div className="grid grid-cols-2 gap-s24 max-md:grid-cols-1">
-        <FormField label={t('type.label')} hint={t(types.includes(value.orderType) ? `type.${value.orderType}Hint` : `type.${value.orderType}Off`)} error={message('orderType')}>
+        <FormField label={t('type.label')} hint={t(!types.includes(value.orderType) ? `type.${value.orderType}Off` : vendor && value.orderType === 'ready_meat' ? 'type.ready_meatVendorHint' : `type.${value.orderType}Hint`)} error={message('orderType')}>
           {({ id, describedBy, invalid }) => (
-            <Select id={id} field aria-describedby={describedBy} invalid={invalid} value={value.orderType} onChange={(e) => onChange({ ...value, orderType: e.target.value as OrderDraft['orderType'] })}>
+            <Select id={id} field aria-describedby={describedBy} invalid={invalid} disabled={disabled} value={value.orderType} onChange={(e) => onChange({ ...value, orderType: e.target.value as OrderDraft['orderType'] })}>
               {kinds.map((k) => <option key={k} value={k}>{t(`type.${k}`)}</option>)}
             </Select>
           )}

@@ -69,6 +69,8 @@ export const DishQuerySchema = z.object({ isActive: z.enum(['true', 'false']).tr
 // §5.4: the admin product create/edit's extra fields (the API checks `cooked` ⇔ `dishId` and the platform rule).
 export const ORDER_TYPES = ['ready_meat', 'cooked', 'adha'] as const satisfies readonly OrderType[];
 export const OrderTypeShape = { orderType: z.enum(ORDER_TYPES).optional(), dishId: z.uuid().nullable().optional() };
+/** adha §4.1: a vendor's product type; `cooked` goes on for the API's COOKING_PLATFORM_ONLY. No dish: a vendor sends none. */
+export const VendorOrderTypeShape = { orderType: z.enum(ORDER_TYPES).optional() };
 export const COOK_EXTRA = [0, 10_000_000] as const;
 /** ReplaceProductCookingDto's `maxItems`. */
 export const COOK_OPTIONS_MAX = 30;

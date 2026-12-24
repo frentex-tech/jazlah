@@ -11,6 +11,9 @@ import { toast } from '@/components/ui/toast';
 import { Link } from '@/i18n/navigation';
 import { dayOf } from '@/lib/date';
 import { ApiError, panelFetch } from '@/lib/panel-fetch';
+import { useFeatures } from '@/features/flags/context';
+import { orderErrorOf, type OrderDraft } from '@/features/kitchens/product-order';
+import { ProductOrderType } from '@/features/kitchens/product-order-type';
 import { uploadImage } from './client';
 import { ProductForm, ProductFormSkeleton, SubmitError, type FormOptions, type ProductFormValues } from './product-form/product-form';
 import { availabilityChange, bodyOf, differsForReview, editedContent, priceChanges, priceField } from './product-form/values';
@@ -45,12 +48,18 @@ export function VendorProduct({ id }: { id?: string }) {
   const [state, setState] = useState<{ product: Product | null; options: FormOptions } | 'loading' | 'error' | 'missing' | 'blocked'>('loading');
   const [reReview, setReReview] = useState(false);
   const nameOf = (p: Product) => (locale === 'en' ? p.name.en : p.name.ar);
+  // adha §4.1: a vendor's product is ready meat or, with the `adha` flag, an Adha sacrifice (`cooked` is JAZLA's only).
+  // The type shown is the proposed one on a pending edit. Flag off and not Adha: nothing new is shown or sent.
+  const adha = useFeatures().adha;
+  const [type, setType] = useState<OrderDraft['orderType']>('ready_meat');
+  const [typeError, setTypeError] = useState<ReturnType<typeof orderErrorOf>>(null);
 
   const load = useCallback(async () => {
     setState('loading');
     try {
       const [product, options] = await Promise.all([id ? vendorFetch<Product>(`${BASE}/${id}`) : null, vendorFetch<FormOptions>('/api/vendor/catalog/options')]);
       setState({ product, options });
+      setType(typeOf(product));
     } catch (e) {
       const code = e instanceof ApiError ? e.code : '';
       setState(code === 'VENDOR_SUSPENDED' ? 'blocked' : code === 'NOT_FOUND' ? 'missing' : 'error');
@@ -59,7 +68,15 @@ export function VendorProduct({ id }: { id?: string }) {
   useEffect(() => void load(), [load]);
 
   const product = typeof state === 'object' ? state.product : null;
-  const keep = (next: Product) => setState((s) => (typeof s === 'object' ? { ...s, product: next } : s));
+  // `retype` false after a failed save: the type picked stays for the retry.
+  const keep = (next: Product, retype = true) => {
+    setState((s) => (typeof s === 'object' ? { ...s, product: next } : s));
+    if (retype) setType(typeOf(next));
+  };
+  const saved = typeOf(product);
+  const typed = adha || saved === 'adha';
+  // Sent whole with the content while the section shows (a PUT replaces the content, the pending proposal included).
+  const extra = typed ? { orderType: type } : {};
 
   async function submit(values: ProductFormValues, intent: string): Promise<Product> {
     let p = product;
@@ -69,7 +86,7 @@ export function VendorProduct({ id }: { id?: string }) {
     let contentSaved = false;
     try {
       if (!p) {
-        p = await vendorFetch<Product>(BASE, json('POST', { ...values.content, fulfilment: values.fulfilment }));
+        p = await vendorFetch<Product>(BASE, json('POST', { ...values.content, ...extra, fulfilment: values.fulfilment }));
         contentSaved = true;
         window.history.replaceState(null, '', window.location.pathname.replace(/\/new$/, `/${p.id}`));
       } else {
@@ -86,8 +103,8 @@ export function VendorProduct({ id }: { id?: string }) {
           }
         }
         // A published product: PUT only for a review-sensitive change (it opens a change request); price-only saves skip it.
-        if (base.status !== 'published' || differsForReview(base, bodyOf(editedContent(base)), values.content)) {
-          p = await vendorFetch<Product>(`${BASE}/${base.id}`, json('PUT', values.content));
+        if (base.status !== 'published' || type !== saved || differsForReview(base, bodyOf(editedContent(base)), values.content)) {
+          p = await vendorFetch<Product>(`${BASE}/${base.id}`, json('PUT', { ...values.content, ...extra }));
           request = p.changeRequest;
           contentSaved = true;
         }
@@ -98,10 +115,15 @@ export function VendorProduct({ id }: { id?: string }) {
       if (intent === 'submit' && (p.status === 'draft' || p.status === 'rejected')) p = await vendorFetch<Product>(`${BASE}/${p.id}/submit`, json('POST'));
     } catch (e) {
       if (e instanceof ApiError && e.code === 'VENDOR_SUSPENDED') setState('blocked');
+      const own = e instanceof ApiError ? orderErrorOf(e.code, e.details) : null;
+      setTypeError(own);
       const live = p === product ? null : p && { ...p, changeRequest: request };
-      if (live) keep(live);
-      throw new SubmitError(e, contentSaved && live ? live : undefined);
+      if (live) keep(live, false);
+      // A type refusal shows on its field; as a VALIDATION_FAILED the form reads it as handled (no toast).
+      const shown = own && e instanceof ApiError && e.code !== 'VALIDATION_FAILED' ? new ApiError('VALIDATION_FAILED', [{ field: own.field, constraints: [own.reason] }]) : e;
+      throw new SubmitError(shown, contentSaved && live ? live : undefined);
     }
+    setTypeError(null);
     p = { ...p, changeRequest: request };
     keep(p);
     setReReview(false);
@@ -141,6 +163,10 @@ export function VendorProduct({ id }: { id?: string }) {
           )}
           <ProductForm
             product={state.product}
+            extra={typed && (
+              <ProductOrderType vendor types={adha ? ['ready_meat', 'adha'] : ['ready_meat']} saved={saved} value={{ orderType: type, dishId: '' }} current={null} error={typeError}
+                onChange={(v) => (setType(v.orderType), setTypeError(null))} disabled={product?.status === 'pending_review'} />
+            )}
             options={state.options}
             upload={(file) => uploadImage('vendor', 'catalog.product-image', file)}
             readOnly={product?.status === 'pending_review'}
@@ -155,7 +181,7 @@ export function VendorProduct({ id }: { id?: string }) {
             }
             deleteLabel={product ? t('delete') : undefined}
             onChange={(v) => product?.status === 'published' && setReReview(differsForReview(product, bodyOf(editedContent(product)), v.content))}
-            notice={reReview && <Notice text={t('reReview')} />}
+            notice={(reReview || (product?.status === 'published' && type !== saved)) && <Notice text={t('reReview')} />}
             onSubmit={submit}
           />
         </>
@@ -163,3 +189,6 @@ export function VendorProduct({ id }: { id?: string }) {
     </>
   );
 }
+
+/** The product's order type as the vendor last proposed it: a pending edit's, else the live one (ready meat when new). */
+const typeOf = (p: Product | null): OrderDraft['orderType'] => (p ? editedContent(p).orderType ?? p.orderType ?? 'ready_meat' : 'ready_meat');

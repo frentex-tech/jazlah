@@ -55,6 +55,7 @@ function changedParts(live: ProductContentResponse, next: ProductContentResponse
   const parts: [string, unknown, unknown][] = [
     ['details', [live.name, live.description], [next.name, next.description]],
     ['category', [live.categoryId, live.meatTypeId], [next.categoryId, next.meatTypeId]],
+    ['orderType', live.orderType ?? 'ready_meat', next.orderType ?? 'ready_meat'],
     ['images', live.images.map((i) => i.mediaId), next.images.map((i) => i.mediaId)],
     ['sizes', live.sizes.map((s) => [s.id, s.approxWeightGrams, s.tag]), next.sizes.map((s) => [s.id, s.approxWeightGrams, s.tag])],
     ['cuts', live.cuttings.map((c) => c.cuttingStyleId), next.cuttings.map((c) => c.cuttingStyleId)],
@@ -260,6 +261,7 @@ function ReviewDialog({ item, pending, lists, onClose, onDecided, onStale, onDen
 }) {
   const t = useTranslations('reviewQueue.dialog');
   const tf = useTranslations('catalog.form');
+  const tk = useTranslations('kitchens.product.type');
   const locale = useLocale();
   const [product, setProduct] = useState<Product | null>(null);
   const [reason, setReason] = useState('');
@@ -323,6 +325,7 @@ function ReviewDialog({ item, pending, lists, onClose, onDecided, onStale, onDen
               <Row label={t('vendor')} value={nameOf(item?.vendor)} />
               <Row label={t('category')} value={nameOf(category)} />
               <Row label={t('price')} value={min === null ? '—' : sar(min, locale)} />
+              {content?.orderType && content.orderType !== 'ready_meat' && <Row label={t('orderType')} value={tk(content.orderType)} />}
               <Row label={t('sizes')} value={list(content?.sizes.map((s) => (s.tag ? nameOf(s.tag) : weight(s.approxWeightGrams, locale))) ?? [])} />
               <Row label={t('cuts')} value={list(content?.cuttings.map((c) => nameOf(c.name ?? cutName(c.cuttingStyleId))) ?? [])} />
               <Row label={t('packs')} value={list(content?.packagings.map((k) => tf(`packaging.${k.packaging}`)) ?? [])} />

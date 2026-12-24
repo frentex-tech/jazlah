@@ -1424,6 +1424,7 @@
       "vendor": "Store",
       "category": "Category",
       "price": "Price from",
+      "orderType": "Order type",
       "sizes": "Sizes",
       "cuts": "Cuts",
       "packs": "Packaging",
@@ -1436,7 +1437,8 @@
         "sizes": "Sizes",
         "cuts": "Cuts",
         "packs": "Packaging",
-        "exclusions": "“Without” options"
+        "exclusions": "“Without” options",
+        "orderType": "Order type"
       },
       "presets": "Ready reasons",
       "preset": {
@@ -4240,6 +4242,7 @@
         "cooked": "Cooked dish",
         "adha": "Adha sacrifice",
         "ready_meatHint": "The meat is ordered as it is; cook options can be added after saving.",
+        "ready_meatVendorHint": "The meat is ordered as it is.",
         "cookedHint": "A cooked dish is delivery only, never picked up from the store.",
         "adhaHint": "Shown in the Adha season only and booked on its days and slots. It needs at least one cutting style.",
         "cookedOff": "The cooking service is off right now.",
