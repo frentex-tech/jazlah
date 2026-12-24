@@ -997,6 +997,13 @@ describe('Occasion journeys (e2e)', () => {
       .set(...bearer(await admin()))
       .send({ reason: 'طلب العميل بالهاتف', refundTo: 'card', ...extra })
       .expect(status);
+  /** The admin «استرداد» of the whole order to the card (manager, 2026-12-24: also a delivered one). */
+  const refundOrder = async (orderId: string) =>
+    http()
+      .post(`/v1/admin/orders/${orderId}/refund`)
+      .set(...bearer(await admin()))
+      .set('Idempotency-Key', randomUUID())
+      .send({ reason: 'رجعت الذبائح بعد التسليم', refundTo: 'card' });
   const cancellationQuote = (user: TestUser, orderId: string) =>
     http()
       .get(`/v1/customer/orders/${orderId}/cancellation-quote`)
@@ -1188,6 +1195,21 @@ describe('Occasion journeys (e2e)', () => {
     await capture(balance.payment.id);
     return { ...done, balance };
   }
+  /** OCC-10: OCC-08, then delivered by V1 and its order-events job done. */
+  async function deliveredA(user?: Customer) {
+    const paidA = await fullyPaid(user);
+    const done = followed(paidA.orderId);
+    await vendorMove(
+      paidA.orderId,
+      'preparing',
+      'ready',
+      'picked_up',
+      'out_for_delivery',
+      'delivered',
+    );
+    await done;
+    return paidA;
+  }
   /** OCC-09: paid in full at once. */
   async function paidInFull() {
     const user = await a();
@@ -1210,6 +1232,7 @@ describe('Occasion journeys (e2e)', () => {
     await accept(user, large.id).expect(200);
     const deposit = await paid(user, large.id, 'deposit');
     await capture(deposit.payment.id);
+    // shortcut: same-instant payments have no tie-breaker yet (manager asked API-1); go back to one instant after the fix.
     const balance = await paidLater(user, large.id, 'balance');
     await capture(balance.payment.id);
     return { large, deposit, balance, orderId: await orderOf(large.id) };
@@ -1511,13 +1534,13 @@ describe('Occasion journeys (e2e)', () => {
       expect(await earned(orderId)).toEqual([{ points: 3_000 }]);
     });
 
-    it('OCC-12 large → quote: Ex B estimate 1,104,000 (8 × 138,000), no quote; needs_quote for carcasses; no order', async () => {
+    it('OCC-12 large → quote: Ex B estimate 1,106,500 (8 × 138,000 + delivery 2,500), no quote; needs_quote for carcasses; no order', async () => {
       const user = await a();
       const large = await created(user, exB(user));
       expect(large).toMatchObject({
         status: 'needs_quote',
         reviewReason: 'carcasses',
-        estimateHalalas: 1_104_000,
+        estimateHalalas: 1_106_500,
         quotedHalalas: null,
         quote: null,
         orderId: null,
@@ -1590,7 +1613,7 @@ describe('Occasion journeys (e2e)', () => {
       expect(codeOf(refused.body)).toBe('OCCASION_QUOTE_EXPIRED');
     });
 
-    it('OCC-17 cook line (money and pickup): Ex C 72,625 card + 217,875 cash = 290,500, VAT 37,891, items 96,000 × 3, codHalalas 217,875; pickup FULFILMENT_NOT_SUPPORTED', async () => {
+    it('OCC-17a cook line (money and pickup): Ex C 72,625 card + 217,875 cash = 290,500, VAT 37,891, items 96,000 × 3, codHalalas 217,875; pickup FULFILMENT_NOT_SUPPORTED', async () => {
       const user = await a();
       await prisma.occasionSettings.update({
         where: { singleton: true },
@@ -1651,7 +1674,7 @@ describe('Occasion journeys (e2e)', () => {
     });
 
     it.todo(
-      'OCC-17 cook line, kitchen side: 1 cooking job when the order turns confirmed, the shipment leaves from the kitchen, scheduled → fulfilled on delivery (waits for manager decision: #127 cooking-job and kitchen-shipment design)',
+      'OCC-17b cook line, kitchen side: 1 cooking job when the order turns confirmed, the shipment leaves from the kitchen, scheduled → fulfilled on delivery (waits for #127: cooking jobs and the kitchen shipment)',
     );
 
     it('OCC-18 capacity: 19 of 20 held on D+5, the first deposit for 2 is DAY_FULL; no payment, no order; still accepted', async () => {
@@ -1961,15 +1984,72 @@ describe('Occasion journeys (e2e)', () => {
       expect((await adminOrder(orderId)).status).toBe('out_for_delivery');
     });
 
-    it.todo(
-      'OCC-32 admin cancel before deposit: reject from quoted, then 409 after a capture (waits for manager decision: which reject rows and refusal code apply once a payment is captured)',
-    );
-    it.todo(
-      'OCC-33 after delivery: customer and admin cancel both 409 (waits for manager decision: the expected code for a delivered occasion order)',
-    );
-    it.todo(
-      'OCC-34 return → points: reversal of the earned points once (waits for manager decision: the return and refund path for a delivered occasion order)',
-    );
+    it('OCC-32 admin cancel before deposit: reject from quoted cancels with one occasion_rejected; with the deposit initiated (an order exists) and after its capture 409 OCCASION_ACTION_NOT_ALLOWED', async () => {
+      const user = await a();
+      const request = await quotedA(user);
+      const res = await reject(request.id);
+      expect(res.body).toMatchObject({
+        status: 'cancelled',
+        cancelledBy: 'admin',
+        cancelReason: 'لا يتوفر العدد في هذا التاريخ',
+      });
+      expect(await notices(request.id, 'occasion_rejected')).toBe(1);
+      // The reject rule needs no order; the first pay makes one.
+      const started = await depositStarted(user);
+      const initiated = await reject(started.request.id, 409);
+      expect(initiated.body).toMatchObject({
+        code: 'OCCASION_ACTION_NOT_ALLOWED',
+        details: { status: 'accepted', action: 'reject' },
+      });
+      await capture(started.deposit.payment.id);
+      const captured = await reject(started.request.id, 409);
+      expect(captured.body).toMatchObject({
+        code: 'OCCASION_ACTION_NOT_ALLOWED',
+        details: { status: 'deposit_paid', action: 'reject' },
+      });
+      expect((await detail(user, started.request.id)).status).toBe(
+        'deposit_paid',
+      );
+    });
+
+    it('OCC-33 after delivery: occasions cancel OCCASION_ACTION_NOT_ALLOWED, customer order cancel CANCEL_NOT_ALLOWED, admin order cancel ORDER_TRANSITION_NOT_ALLOWED, all 409; nothing refunded', async () => {
+      const user = await a();
+      const { request, orderId } = await deliveredA(user);
+      const viaOccasion = await cancel(user, request.id, {
+        refundTo: 'card',
+      }).expect(409);
+      expect(codeOf(viaOccasion.body)).toBe('OCCASION_ACTION_NOT_ALLOWED');
+      const viaOrder = await orderCancel(user, orderId).expect(409);
+      expect(codeOf(viaOrder.body)).toBe('CANCEL_NOT_ALLOWED');
+      const viaAdmin = await adminCancel(orderId, {}, 409);
+      expect(codeOf(viaAdmin.body)).toBe('ORDER_TRANSITION_NOT_ALLOWED');
+      expect(await orderRefunds(orderId)).toEqual([]);
+      expect((await adminOrder(orderId)).status).toBe('delivered');
+      expect((await detail(user, request.id)).status).toBe('fulfilled');
+    });
+
+    it('OCC-34 refund after delivery → points: 3,000 earned, the admin refund of the whole order leaves it delivered and takes the 3,000 back once', async () => {
+      const user = await a();
+      const { orderId } = await deliveredA(user);
+      await runPointsFeed([orderId]);
+      expect(await earned(orderId)).toEqual([{ points: 3_000 }]);
+      const res = await refundOrder(orderId);
+      expect({ status: res.status, code: codeOf(res.body) }).toEqual({
+        status: 200,
+        code: undefined,
+      });
+      expect((res.body as Order).status).toBe('delivered');
+      await sendCardRefunds();
+      await runPointsFeed([orderId]);
+      await runPointsFeed([orderId]);
+      const reversals = await prisma.pointsTransaction.findMany({
+        where: { orderId, type: 'reversal' },
+        select: { points: true },
+      });
+      expect(reversals.reduce((sum, row) => sum + row.points, 0)).toBe(-3_000);
+      expect(await earned(orderId)).toEqual([{ points: 3_000 }]);
+      expect((await adminOrder(orderId)).status).toBe('delivered');
+    });
   });
 
   // ====================================== balance options, unpaid balance, timeout
@@ -2214,9 +2294,35 @@ describe('Occasion journeys (e2e)', () => {
   // ============================================== idempotency and concurrency
 
   describe('idempotency and concurrency', () => {
-    it.todo(
-      'OCC-50 double pay, same key: one payment and one order, the same response twice (waits for manager decision: replay answer of a pay whose session changed)',
-    );
+    it('OCC-50 double pay, same key: the same response twice, exactly one payment row and one order, one provider session (the same id)', async () => {
+      const user = await a();
+      const request = await acceptedA(user);
+      const key = randomUUID();
+      const first = await pay(user, request.id, 'deposit', key).expect(200);
+      const orderId = await orderOf(request.id);
+      const sessionOf = () =>
+        prisma.payment.findMany({
+          where: { orderId },
+          select: { id: true, providerRef: true },
+        });
+      const before = await sessionOf();
+      const second = await pay(user, request.id, 'deposit', key).expect(200);
+      expect(second.body).toEqual(first.body);
+      const after = await sessionOf();
+      expect(after).toHaveLength(1);
+      expect(after).toEqual(before);
+      expect(after[0]?.providerRef).not.toBeNull();
+      expect(
+        fake.calls.filter(
+          (call) =>
+            call.operation === 'create' && call.paymentId === after[0]?.id,
+        ),
+      ).toHaveLength(1);
+      expect(
+        await prisma.order.count({ where: { occasionRequestId: request.id } }),
+      ).toBe(1);
+      expect((await detail(user, request.id)).status).toBe('accepted');
+    });
 
     it('OCC-51 same key, other body: deposit then full under one key is IDEMPOTENCY_KEY_REUSED; one payment', async () => {
       const user = await a();
@@ -2270,9 +2376,53 @@ describe('Occasion journeys (e2e)', () => {
       expect(captures.reduce((sum, row) => sum + row.amount, 0)).toBe(302_500);
     });
 
-    it.todo(
-      'OCC-55 double cancel: replayed order cancel, occasions cancel 409 and its Idempotency-Key rules (waits for manager decision: the replay and key rules of a cancel after the order was cancelled)',
-    );
+    it('OCC-55 double cancel: the order cancel replayed with its key (302,500 refunded once); after the order-events job the occasions cancel is OCCASION_ACTION_NOT_ALLOWED; its Idempotency-Key rules', async () => {
+      const user = await a();
+      const { request, orderId } = await fullyPaid(user);
+      const key = randomUUID();
+      const send = () =>
+        http()
+          .post(`/v1/customer/orders/${orderId}/cancel`)
+          .set(...bearer(user))
+          .set('Idempotency-Key', key)
+          .send({ reason: 'changed_mind', refundTo: 'card' });
+      const done = followed(orderId);
+      const first = await send().expect(200);
+      await done;
+      const again = await send().expect(200);
+      expect(again.body).toEqual(first.body);
+      const refunds = await orderRefunds(orderId);
+      expect(refunds.reduce((sum, row) => sum + row.amountHalalas, 0)).toBe(
+        302_500,
+      );
+      expect(refunds).toHaveLength(2);
+      const late = await cancel(user, request.id, { refundTo: 'card' }).expect(
+        409,
+      );
+      expect(codeOf(late.body)).toBe('OCCASION_ACTION_NOT_ALLOWED');
+      // The occasions cancel's key rules, as the order cancel's, on a request without an order.
+      const other = await quotedA(user);
+      const body = { reason: 'تغيّر موعد المناسبة' };
+      const otherKey = randomUUID();
+      const cancelled = await cancel(user, other.id, body, otherKey).expect(
+        200,
+      );
+      const replayed = await cancel(user, other.id, body, otherKey).expect(200);
+      expect(replayed.body).toEqual(cancelled.body);
+      const reused = await cancel(
+        user,
+        other.id,
+        { reason: 'سبب ثاني' },
+        otherKey,
+      ).expect(422);
+      expect(codeOf(reused.body)).toBe('IDEMPOTENCY_KEY_REUSED');
+      const missing = await http()
+        .post(`/v1/customer/occasions/${other.id}/cancel`)
+        .set(...bearer(user))
+        .send(body)
+        .expect(400);
+      expect(codeOf(missing.body)).toBe('VALIDATION_FAILED');
+    });
 
     it('OCC-56 cancel vs balance webhook race: in parallel, captured − refunded = 0 at the end; order and request cancelled', async () => {
       const user = await a();
@@ -2344,9 +2494,64 @@ describe('Occasion journeys (e2e)', () => {
         expect(entry).not.toHaveProperty('amountHalalas');
     });
 
-    it.todo(
-      'OCC-58 finance reports: output VAT 39,457 on D+5, refunded VAT 27,620 + 11,837 (waits for manager decision: the return and refund path for a delivered occasion order)',
-    );
+    it('OCC-58 finance reports: output VAT 39,457 on D+5, the whole refund on D+6 gives back 39,457 (27,620 + 11,837), net 0; an order cancelled before delivery in neither column', async () => {
+      const other = await b();
+      const gone = await fullyPaid(other);
+      const cancelled = followed(gone.orderId);
+      await cancel(other, gone.request.id, { refundTo: 'card' }).expect(200);
+      await cancelled;
+      const user = await a();
+      const { orderId } = await fullyPaid(user);
+      clock.set(riyadh(EVENT, '12:30'));
+      const done = followed(orderId);
+      await vendorMove(
+        orderId,
+        'preparing',
+        'ready',
+        'picked_up',
+        'out_for_delivery',
+        'delivered',
+      );
+      await done;
+      clock.set(riyadh(day(6), '10:00'));
+      const res = await refundOrder(orderId);
+      expect({ status: res.status, code: codeOf(res.body) }).toEqual({
+        status: 200,
+        code: undefined,
+      });
+      await sendCardRefunds();
+      await setFlag('finance', true);
+      type VatRow = {
+        date: string;
+        vatHalalas: number;
+        refundedHalalas: number;
+        refundedVatHalalas: number;
+        netVatHalalas: number;
+      };
+      const report = (
+        await http()
+          .get('/v1/admin/reports/vat')
+          .query({ from: D0, to: day(6) })
+          .set(...bearer(await admin()))
+          .expect(200)
+      ).body as Omit<VatRow, 'date'> & { rows: VatRow[] };
+      const on = (date: string) => report.rows.find((row) => row.date === date);
+      expect(on(EVENT)).toMatchObject({
+        vatHalalas: 39_457,
+        refundedVatHalalas: 0,
+      });
+      expect(on(day(6))).toMatchObject({
+        vatHalalas: 0,
+        refundedHalalas: 302_500,
+        refundedVatHalalas: 27_620 + 11_837,
+      });
+      expect(report).toMatchObject({
+        vatHalalas: 39_457,
+        refundedHalalas: 302_500,
+        refundedVatHalalas: 39_457,
+        netVatHalalas: 0,
+      });
+    });
   });
 
   // ==================================================== roles, flag, 1.0 compat
@@ -2436,7 +2641,7 @@ describe('Occasion journeys (e2e)', () => {
         .expect(404);
     });
 
-    it('OCC-64 deactivated: D with a quoted request, deactivated, gets 401 on every occasion route', async () => {
+    it('OCC-64 deactivated: D with a quoted request, deactivated, gets 403 ACCOUNT_DISABLED on every occasion route', async () => {
       const d = await customer('occ-d');
       const request = await quotedA(d);
       // No HTTP route deactivates a customer's account this way: set it directly.
@@ -2457,7 +2662,10 @@ describe('Occasion journeys (e2e)', () => {
         cancel(d, request.id),
       ]) {
         const res = await call;
-        expect({ status: res.status }).toEqual({ status: 401 });
+        expect({ status: res.status, code: codeOf(res.body) }).toEqual({
+          status: 403,
+          code: 'ACCOUNT_DISABLED',
+        });
       }
     });
 
@@ -2660,7 +2868,7 @@ describe('Occasion journeys (e2e)', () => {
   // ======================================= the API side of the staging UI checks
 
   describe('UI checks (API side)', () => {
-    it('OCC-80 dashboard queue: needs_quote first; Ex B shows the estimate 1,104,000', async () => {
+    it('OCC-80 dashboard queue: needs_quote first; Ex B shows the estimate 1,106,500', async () => {
       const user = await a();
       await quotedA(user);
       const large = await created(user, exB(user));
@@ -2675,7 +2883,7 @@ describe('Occasion journeys (e2e)', () => {
       ).items;
       expect(items[0]?.status).toBe('needs_quote');
       expect(items.find((item) => item.id === large.id)?.totalHalalas).toBe(
-        1_104_000,
+        1_106_500,
       );
     });
 
