@@ -48,6 +48,7 @@ export async function toProductCards(
           ? null
           : (stars.get(summary.id) ?? { avg: null, count: 0 }),
       pointsToEarn: pointsOf.get(summary.id) ?? null,
+      cookReadiness: null,
     })),
     nextCursor: page.nextCursor,
   };

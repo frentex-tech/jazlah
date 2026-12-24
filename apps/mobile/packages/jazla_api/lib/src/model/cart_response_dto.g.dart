@@ -81,6 +81,14 @@ CartResponseDto _$CartResponseDtoFromJson(
           .toList(),
     ),
     canCheckout: $checkedConvert('canCheckout', (v) => v as bool),
+    orderType: $checkedConvert(
+      'orderType',
+      (v) => $enumDecodeNullable(
+        _$OrderTypeEnumMap,
+        v,
+        unknownValue: OrderType.unknownDefaultOpenApi,
+      ),
+    ),
   );
   return val;
 });
@@ -100,4 +108,15 @@ Map<String, dynamic> _$CartResponseDtoToJson(CartResponseDto instance) =>
       'minOrderRemainingHalalas': instance.minOrderRemainingHalalas,
       'issues': instance.issues.map((e) => e.toJson()).toList(),
       'canCheckout': instance.canCheckout,
+      'orderType': ?_$OrderTypeEnumMap[instance.orderType],
     };
+
+const _$OrderTypeEnumMap = {
+  OrderType.readyMeat: 'ready_meat',
+  OrderType.carcass: 'carcass',
+  OrderType.cooked: 'cooked',
+  OrderType.occasion: 'occasion',
+  OrderType.adha: 'adha',
+  OrderType.mixed: 'mixed',
+  OrderType.unknownDefaultOpenApi: 'unknown_default_open_api',
+};

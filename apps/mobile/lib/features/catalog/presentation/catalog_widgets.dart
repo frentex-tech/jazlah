@@ -83,6 +83,17 @@ class StoreLogo extends StatelessWidget {
   }
 }
 
+/// The card's line under the name: the size line, or a cooked dish's servings, then when it can be ready
+/// («يكفي 4 أشخاص · جاهز خلال 3 ساعات»).
+String? productSubtitle(AppLocalizations l10n, ProductCard p, String lang) {
+  final m = p.readyInMinutes;
+  final parts = [
+    if (p.servesPeople != null) l10n.cookServes(p.servesPeople!) else if (p.subtitle != null) p.subtitle!.of(lang),
+    if (m != null) m < 60 ? l10n.cookReadyInMinutes(m) : l10n.cookReadyInHours((m / 60).ceil()),
+  ];
+  return parts.isEmpty ? null : parts.join(' · ');
+}
+
 /// A product in a grid: vendor, size line, fresh/unavailable badge, from-price. Tapping the card or
 /// its add button opens the product (a size must be chosen there).
 class ProductTile extends StatelessWidget {
@@ -111,7 +122,7 @@ class ProductTile extends StatelessWidget {
       image: CatalogImage(p.coverUrl),
       vendor: p.vendorName?.of(context.lang) ?? '',
       title: p.name.of(context.lang),
-      subtitle: p.subtitle?.of(context.lang),
+      subtitle: productSubtitle(l10n, p, context.lang),
       rating: p.rating?.toStringAsFixed(1),
       points: (p.pointsToEarn ?? 0) > 0 ? l10n.productPointsToEarn(p.pointsToEarn!) : null,
       badge: !available
@@ -524,6 +535,7 @@ List<Widget> productSlivers(
   ProductQuery query, {
   required Widget empty,
   bool storeClosed = false,
+  String? errorTitle,
 }) {
   final l10n = AppLocalizations.of(context);
   final pages = ref.watch(productPagesProvider(query));
@@ -537,7 +549,7 @@ List<Widget> productSlivers(
       SliverToBoxAdapter(
         child: CatalogErrorPanel(
           error: e,
-          title: l10n.productsErrorTitle,
+          title: errorTitle ?? l10n.productsErrorTitle,
           body: l10n.productsErrorBody,
           onRetry: () => ref.invalidate(productPagesProvider(query)),
         ),

@@ -254,7 +254,7 @@ export class AdminOccasionsController {
     operationId: 'adminRejectOccasion',
     summary: 'Reject an occasion request',
     description:
-      'Admin dashboard, «رفض الطلب»: cancels a request with no payment (`needs_quote`, `quoted`, `accepted`, `expired`; OCCASION_ACTION_NOT_ALLOWED otherwise) with a reason the customer sees in the notification. Once paid, cancel the order instead. Audited.',
+      'Admin dashboard, «رفض الطلب»: cancels a request with no payment (`needs_quote`, `quoted`, `accepted`, `expired`; OCCASION_ACTION_NOT_ALLOWED otherwise) with a reason the customer sees in the notification; an order still waiting for its first payment is cancelled with it. Once paid, cancel the order instead. Audited.',
   })
   @ApiOkResponse({
     type: AdminOccasionResponseDto,

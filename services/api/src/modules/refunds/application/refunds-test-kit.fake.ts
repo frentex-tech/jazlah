@@ -9,7 +9,11 @@ import {
   PaymentProviderService,
   type PaymentProvider,
 } from '@integrations/payments';
-import type { Order, OrderTransitionActor } from '@modules/orders';
+import type {
+  Order,
+  OrderAdhaTerms,
+  OrderTransitionActor,
+} from '@modules/orders';
 import type { PaymentAttempt } from '@modules/payments';
 import type { WalletMovement } from '@modules/wallet';
 import { InMemoryRefundRepository } from '../domain/fakes/in-memory-refund.repository.fake';
@@ -40,6 +44,7 @@ export function testOrder(overrides: Partial<Order> = {}): Order {
     walletRestored: Money.zero(),
     walletGivenBack: Money.zero(),
     refundPending: Money.zero(),
+    adhaSlotId: null,
     ...overrides,
   } as Order;
 }
@@ -144,7 +149,12 @@ export function refundsTestKit(
       Promise.resolve(
         [...payments.values()]
           .filter((p) => p.orderId === orderId && p.status === 'captured')
-          .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime()),
+          // As the repository: newest first, the larger id first on a tie.
+          .sort(
+            (a, b) =>
+              b.createdAt.getTime() - a.createdAt.getTime() ||
+              b.id.localeCompare(a.id),
+          ),
       ),
     find: (id: string) => Promise.resolve(payments.get(id) ?? null),
     hasPendingRefund: (id: string) => Promise.resolve(lateRefunding.has(id)),
@@ -183,6 +193,16 @@ export function refundsTestKit(
     [provider],
   );
   const clock = new FixedClock(new Date('2026-12-20T09:00:00Z'));
+  /** Each Adha slot's terms by id (the adha module's ORDER_ADHA_SLOTS). */
+  const adhaTerms = new Map<string, OrderAdhaTerms>();
+  const readAdhaTerms = {
+    execute: (order: Pick<Order, 'adhaSlotId'>) =>
+      Promise.resolve(
+        order.adhaSlotId === null
+          ? null
+          : (adhaTerms.get(order.adhaSlotId) ?? null),
+      ),
+  };
   /** Cash collected on delivery, per order id (COD). */
   const collected = new Map<string, number>();
   const readRefundable = new ReadRefundableUseCase(paymentReads, refunds, {
@@ -230,6 +250,7 @@ export function refundsTestKit(
     paymentLedger,
     transitions,
     clock,
+    adhaTerms,
     readRefundable,
     refundOrder,
     refundByChoice,
@@ -251,6 +272,8 @@ export function refundsTestKit(
       transition,
       refundByChoice,
       new ListOrderRefundsUseCase(refunds, clock),
+      readAdhaTerms,
+      clock,
     ),
     refundReturned: new RefundReturnedOrderUseCase(
       transactions,
@@ -260,7 +283,12 @@ export function refundsTestKit(
       new ListOrderRefundsUseCase(refunds, clock),
       readRefundable,
     ),
-    quote: new QuoteOrderCancellationUseCase(findOrder, readRefundable),
+    quote: new QuoteOrderCancellationUseCase(
+      findOrder,
+      readRefundable,
+      readAdhaTerms,
+      clock,
+    ),
     send: new SendCardRefundsUseCase(
       refunds,
       paymentReads,

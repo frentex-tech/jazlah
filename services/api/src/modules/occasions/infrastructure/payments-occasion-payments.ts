@@ -4,6 +4,7 @@ import { ErrorCode } from '@common/errors/error-code.enum';
 import type { PaymentsConfig } from '@config/payments-config.type';
 import { paymentsConfig } from '@config/payments.config';
 import { PaymentProviderService } from '@integrations/payments';
+import { ApplyPaymentStatusUseCase } from '@modules/orders';
 import {
   PAYMENT_REPOSITORY,
   type PaymentAttempt,
@@ -21,6 +22,8 @@ import type { OccasionPayments } from '../domain/ports/occasion-payments.port';
  * asked for our payment id first, so a retry reuses its page, then `createIntent`. The
  * return URL is the order's, as `EnsurePaymentSessionUseCase` makes it:
  * `/v1/webhooks/payments/<provider>/return/<orderId>`, plus `/web/<locale>` for the web.
+ * A stale attempt is settled as an ordinary order's retry does (`ReconcileOrderPaymentUseCase`):
+ * the provider's status applied through `ApplyPaymentStatusUseCase`.
  */
 @Injectable()
 export class PaymentsOccasionPayments implements OccasionPayments {
@@ -28,9 +31,10 @@ export class PaymentsOccasionPayments implements OccasionPayments {
     @Inject(PAYMENT_REPOSITORY)
     private readonly payments: Pick<
       PaymentRepository,
-      'create' | 'find' | 'lockForWrite' | 'storeIntent'
+      'create' | 'find' | 'lockForWrite' | 'move' | 'storeIntent'
     >,
     private readonly providers: PaymentProviderService,
+    private readonly apply: ApplyPaymentStatusUseCase,
     @Inject(paymentsConfig.KEY) private readonly config: PaymentsConfig,
   ) {}
 
@@ -64,6 +68,35 @@ export class PaymentsOccasionPayments implements OccasionPayments {
     return found?.occasionPart === undefined
       ? null
       : toOccasionPayment(found, found.occasionPart);
+  }
+
+  async settle(paymentId: string): Promise<boolean> {
+    const payment = await this.payments.find(paymentId);
+    if (payment?.status !== 'initiated') return true;
+    try {
+      const status = await this.providers
+        .forProvider(payment.provider)
+        .getStatus(
+          payment.providerRef === null
+            ? { merchantReferenceId: payment.id }
+            : { providerRef: payment.providerRef },
+        );
+      if (status !== null) await this.apply.execute(payment, status);
+      return true;
+    } catch (error) {
+      if (
+        error instanceof AppError &&
+        error.code === ErrorCode.SERVICE_UNAVAILABLE
+      )
+        return false;
+      throw error;
+    }
+  }
+
+  async cancelStale(paymentId: string): Promise<void> {
+    const payment = await this.payments.lockForWrite(paymentId);
+    if (payment?.status === 'initiated')
+      await this.payments.move(payment, 'cancelled');
   }
 
   async openIntent(
@@ -146,5 +179,6 @@ function toOccasionPayment(
     method: payment.method,
     amount: payment.amount,
     createdAt: payment.createdAt,
+    late: payment.status === 'refunded',
   };
 }

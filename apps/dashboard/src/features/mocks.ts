@@ -22,4 +22,8 @@ export { mockFinance as finance } from './finance/backend.mock';
 export { mockRatings as ratings } from './ratings/backend.mock';
 export { mockContent as content } from './content/backend.mock';
 export { mockDelivery as delivery } from './delivery/backend.mock';
+export { mockCooking as cooking } from './cooking/backend.mock';
+export { mockKitchens as kitchens } from './kitchens/backend.mock';
+export { mockKitchenBoard as kitchenBoard } from './kitchen-board/backend.mock';
 export { mockAdha as adha } from './adha/backend.mock';
+export { mockOccasions as occasions } from './occasions/backend.mock';

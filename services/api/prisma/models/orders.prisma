@@ -173,6 +173,8 @@ model OrderItem {
   position         Int
   productId        String            @map("product_id") @db.Uuid
   sizeId           String            @map("size_id") @db.Uuid
+  /// Null unless the line was ordered cooked: the dish (a plain id, its name is in the snapshot).
+  cookDishId       String?           @map("cook_dish_id") @db.Uuid
   quantity         Int
   unitPriceHalalas Int               @map("unit_price_halalas")
   totalHalalas     BigInt            @map("total_halalas")
@@ -182,7 +184,7 @@ model OrderItem {
   notes            String?
   /// Null when the product had no image.
   imageUrl         String?           @map("image_url")
-  /// The names as ordered: `{ name, size, cutting, exclusions }`, read through a zod schema.
+  /// The names as ordered: `{ name, size, cutting, exclusions, cook }`, read through a zod schema.
   snapshot         Json
   order            Order             @relation(fields: [orderId], references: [id], onDelete: Cascade)
 

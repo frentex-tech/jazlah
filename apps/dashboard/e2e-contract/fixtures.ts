@@ -21,6 +21,7 @@ export const settings = (over: Partial<S['OperationsSettingsResponseDto']> = {})
   minOrderHalalas: 10000,
   deliveryFeeHalalas: 1500,
   complaintWindowHours: 48,
+  cookingAssignLeadMinutes: 420,
   closedDays: [{ date: riyadh(0), scope: 'both', reasonAr: 'إجازة اليوم الوطني', reasonEn: 'National Day holiday' }],
   paused: { isPaused: false, messageAr: null, messageEn: null },
   support: { whatsapp: null, phone: null },
@@ -103,6 +104,7 @@ export const order = (over: Partial<S['OrderResponseDto']> = {}): S['OrderRespon
       cutting: { id: '0f0f0f0f-7777-4777-8777-000000000001', name: { ar: 'ستيك', en: 'Steak' } },
       packaging: 'vacuum',
       exclusions: [{ id: '10101010-8888-4888-8888-000000000001', name: { ar: 'الدهن', en: 'Fat' } }],
+      cook: null,
       notes: null,
       quantity: 2,
       unitPriceHalalas: 8900,
@@ -146,6 +148,7 @@ export const order = (over: Partial<S['OrderResponseDto']> = {}): S['OrderRespon
   serviceFeeHalalas: 0,
   paidHalalas: 0,
   cashToCollectHalalas: 19300,
+  adha: null,
   ...over,
 });
 
@@ -244,6 +247,7 @@ export const BANNER_ID = 'c1000000-0000-4000-8000-000000000001';
 export const POPUP_ID = 'c4000000-0000-4000-8000-000000000001';
 export const banner = (over: Partial<S['BannerResponseDto']> = {}): S['BannerResponseDto'] => ({
   id: BANNER_ID, imageArId: 'c2000000-0000-4000-8000-000000000001', imageEnId: 'c3000000-0000-4000-8000-000000000001', imageArUrl: null, imageEnUrl: null,
+  phoneImageArId: null, phoneImageEnId: null, phoneImageArUrl: null, phoneImageEnUrl: null,
   link: { kind: 'occasions', id: null, url: null }, startsAt: null, endsAt: null, sortOrder: 0, isActive: true, isLive: true, createdAt: '2026-12-19T09:00:00.000Z', ...over,
 });
 export const popup = (over: Partial<S['PopupResponseDto']> = {}): S['PopupResponseDto'] => ({

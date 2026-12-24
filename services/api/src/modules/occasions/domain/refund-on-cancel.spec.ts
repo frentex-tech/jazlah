@@ -15,6 +15,7 @@ const payment = (
   method: 'mada',
   amount: Money.of(amount),
   createdAt: at,
+  late: false,
 });
 const refund = (
   amount: number,
@@ -54,5 +55,18 @@ describe('refundOnCancel', () => {
       refundOnCancel({ payments: [payment('d', 1)], refunds: [refund(2)] })
         .halalas,
     ).toBe(0);
+  });
+
+  it('leaves out a payment captured late and its own refund (§6.1)', () => {
+    expect(
+      refundOnCancel({
+        payments: [
+          { ...payment('late', 211_750), late: true },
+          payment('b', 211_750),
+          payment('d', 90_750),
+        ],
+        refunds: [{ ...refund(211_750), paymentId: 'late' }],
+      }).halalas,
+    ).toBe(302_500);
   });
 });

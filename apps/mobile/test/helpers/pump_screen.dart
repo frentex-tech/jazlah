@@ -9,6 +9,7 @@ import 'package:jazlah/app/theme/theme.dart';
 import 'package:jazlah/core/config/env.dart';
 import 'package:jazlah/core/features/feature_flags.dart';
 import 'package:jazlah/core/storage/prefs.dart';
+import 'package:jazlah/features/adha/presentation/adha_providers.dart';
 import 'package:jazlah/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -65,6 +66,8 @@ extension PumpScreen on WidgetTester {
         featureFlagsProvider.overrideWith((_) async => flags),
         // The raw client settings (`support` …): none unless the test gives some.
         clientSettingsJsonProvider.overrideWith((_) async => clientSettings),
+        // The season's minute re-read would leave a timer pending (adha_domain_test covers it).
+        adhaSeasonEveryProvider.overrideWithValue(null),
         ...overrides.cast(),
       ],
     );

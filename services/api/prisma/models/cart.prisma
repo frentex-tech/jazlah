@@ -49,6 +49,9 @@ model CartItem {
   /// Null when no packaging is chosen.
   packaging        ProductPackaging?
   exclusionItemIds String[]          @map("exclusion_item_ids") @db.Uuid
+  /// Null unless the line is cooked («اطبخها لي»): the dish of one of the product's cook
+  /// options (a plain id, like the other options).
+  cookDishId       String?           @map("cook_dish_id") @db.Uuid
   /// Null when the line has no note.
   notes            String?
   quantity         Int

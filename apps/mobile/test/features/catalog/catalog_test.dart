@@ -8,7 +8,7 @@ import 'package:jazlah/l10n/app_localizations_ar.dart';
 
 import '../../helpers/catalog_fakes.dart';
 
-const ProductQuery _all = (categoryId: null, vendorId: null, sort: ProductSort.popular);
+const ProductQuery _all = (categoryId: null, vendorId: null, sort: ProductSort.popular, orderType: null, dishId: null);
 
 /// A list that changed between two pages: page two starts with the last item of page one.
 class _Shifting extends FakeCatalog {
@@ -31,7 +31,9 @@ ProviderContainer _container(FakeCatalog repo) {
 void main() {
   test('the mock seed: 52 products with stable unique ids, the Figma best sellers first', () {
     final ids = MockCatalogRepository.productList.map((p) => p.id).toList();
-    expect(ids.length, 52);
+    // The 52 products, then the 4 cooked dishes (only in cooked lists) and the 3 Adha offers (only in Adha lists).
+    expect(ids.length, 59);
+    expect(MockCatalogRepository.productList.where((p) => p.dish != null).length, 4);
     expect(ids.toSet().length, ids.length);
     expect(ids.take(4), ['p-falah-ribeye', 'p-nukhba-lamb-liver', 'p-falah-naimi-mince', 'p-waha-chicken-breast']);
     expect(MockCatalogRepository.productList.first.minPriceHalalas, 4950);
@@ -86,9 +88,21 @@ void main() {
 
   test('mock filters by category and store, and sorts by price', () async {
     final repo = FakeCatalog();
-    final store = await repo.products((categoryId: null, vendorId: 'v-waha', sort: ProductSort.popular));
+    final store = await repo.products((
+      categoryId: null,
+      vendorId: 'v-waha',
+      sort: ProductSort.popular,
+      orderType: null,
+      dishId: null,
+    ));
     expect(store.items.every((p) => p.vendorId == 'v-waha'), isTrue);
-    final cheap = await repo.products((categoryId: 'c-sheep', vendorId: null, sort: ProductSort.priceAsc), limit: 50);
+    final cheap = await repo.products((
+      categoryId: 'c-sheep',
+      vendorId: null,
+      sort: ProductSort.priceAsc,
+      orderType: null,
+      dishId: null,
+    ), limit: 50);
     final prices = cheap.items.map((p) => p.minPriceHalalas!).toList();
     expect(cheap.items.every((p) => p.categoryId == 'c-sheep'), isTrue);
     expect(prices, [...prices]..sort());

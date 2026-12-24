@@ -1,5 +1,7 @@
 import type { Page } from '@common/pagination/page.type';
 import type { PageRequest } from '@common/pagination/page-request.type';
+import type { AdminCookOption } from '../admin-cook-option.type';
+import type { CookOptionInput } from '../cook-option-input.type';
 import type { NewProduct } from '../new-product.type';
 import type { ProductContent } from '../product-content.type';
 import type { ProductDetails } from '../product-details.type';
@@ -86,7 +88,8 @@ export interface ProductRepository {
   /**
    * The public list (FR-CAT-03): published, available products of active vendors in
    * active categories, newest first, in one query served by an index (status and
-   * availability as index conditions).
+   * availability as index conditions). No Adha product while Adha booking is closed
+   * (AdhaBooking, #131).
    */
   listPublic(
     filter: PublicProductFilter,
@@ -96,9 +99,20 @@ export interface ProductRepository {
   /**
    * The product if the public may see its page: published, of an active vendor, in an
    * active category, available or not (the page shows it out of stock, where listPublic
-   * leaves it out); null otherwise.
+   * leaves it out); null otherwise, and for an Adha product while Adha booking is closed
+   * (#131). Cooking as `offeredCooking` decides with the
+   * `kitchens` flag and the cookable dishes (KIT-API-1).
    */
   findPublic(id: string): Promise<ProductDetails | null>;
+
+  /** Every cook option of the product (KIT-API-1), active dish or not, by dish name. */
+  findCookOptions(id: string): Promise<AdminCookOption[]>;
+
+  /** Replaces the product's cook options, in the caller's transaction, after lockForWrite. */
+  replaceCookOptions(
+    id: string,
+    options: readonly CookOptionInput[],
+  ): Promise<void>;
 
   /** The products with these ids, whatever their status, vendor or category; unknown ids are left out. */
   findSummaries(ids: readonly string[]): Promise<ProductSummary[]>;

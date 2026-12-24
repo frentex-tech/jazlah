@@ -3,6 +3,8 @@ export type BannerRow = Readonly<{
   id: string;
   imageArId: string;
   imageEnId: string;
+  phoneImageArId: string | null;
+  phoneImageEnId: string | null;
   linkKind: string | null;
   linkId: string | null;
   linkUrl: string | null;

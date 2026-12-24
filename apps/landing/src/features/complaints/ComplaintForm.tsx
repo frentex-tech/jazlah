@@ -22,6 +22,7 @@ import { attempt, isUuid } from "@/features/checkout/helpers";
 import { Guard } from "@/features/customer/session";
 import { UPLOAD_LIMITS, useUpload } from "@/features/uploads/useUpload";
 import { complaintsCopy, type ComplaintTypeKey } from "@/content/complaints";
+import { OrderId } from "@/features/orders/OrderId";
 import { url, type Locale } from "@/site";
 
 const MAX_PHOTOS = 5;
@@ -56,7 +57,11 @@ export function ComplaintForm({
 }) {
   return (
     <Guard lang={lang}>
-      {() => <ComplaintFormContent lang={lang} orderId={orderId} />}
+      {() => (
+        <OrderId lang={lang} value={orderId}>
+          {(id) => <ComplaintFormContent lang={lang} orderId={id} />}
+        </OrderId>
+      )}
     </Guard>
   );
 }
@@ -275,7 +280,7 @@ function ComplaintFormContent({
       }
       void queryClient.invalidateQueries({ queryKey: ["complaints"] });
       toast({ text: t.form.success });
-      router.push(url(lang, `complaints/${created.id}/`));
+      router.push(url(lang, `complaints/${created.number}/`));
     },
     onError: (err) => {
       if (err instanceof BffError) {

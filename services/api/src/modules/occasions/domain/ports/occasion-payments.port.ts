@@ -16,6 +16,21 @@ export interface OccasionPayments {
   find(paymentId: string): Promise<OccasionOrderPayment | null>;
 
   /**
+   * Asks the provider for an `initiated` payment's status and applies it as the payments
+   * webhook would (`ApplyPaymentStatusUseCase`), as an ordinary order's retry reconciles.
+   * Outside any transaction. True when the provider answered (a status, or that it knows
+   * none) or the payment already moved on; false while the provider is unavailable.
+   */
+  settle(paymentId: string): Promise<boolean>;
+
+  /**
+   * Cancels an attempt still `initiated` (under its row lock, in the caller's transaction,
+   * after the order's and the request's locks); nothing once it moved on. A capture that
+   * comes after is late and refunded whole.
+   */
+  cancelStale(paymentId: string): Promise<void>;
+
+  /**
    * The provider's page for an `initiated` payment: the one it already made for our
    * payment id, or a new one. Outside any transaction. Null when it can't be opened now
    * (no public base URL, the provider is unavailable, or the payment moved on).

@@ -148,12 +148,19 @@ describe('allowedOccasionActions', () => {
     ]);
     expect(allowedOccasionActions(queued, 'customer', NOW)).toEqual(['cancel']);
 
+    // An order waiting for its first payment doesn't stop a cancel or a reject (§3).
     const withOrder = { ...accepted, orderId: 'order-1' };
     expect(allowedOccasionActions(withOrder, 'customer', NOW)).toEqual([
       'pay_deposit',
       'pay_full',
+      'cancel',
     ]);
-    expect(allowedOccasionActions(withOrder, 'admin', NOW)).toEqual([]);
+    expect(allowedOccasionActions(withOrder, 'admin', NOW)).toEqual(['reject']);
+    const expired = { ...withOrder, status: 'expired' as const };
+    expect(allowedOccasionActions(expired, 'customer', NOW)).toEqual([
+      'cancel',
+    ]);
+    expect(allowedOccasionActions(expired, 'admin', NOW)).toEqual(['reject']);
   });
 });
 

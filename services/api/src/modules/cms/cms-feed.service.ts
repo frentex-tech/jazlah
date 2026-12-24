@@ -9,6 +9,7 @@ import { GetCustomerOrderSummariesUseCase } from '@modules/orders';
 import type { PageResponseDto } from './dto/page-response.dto';
 import type { PublicBannerListResponseDto } from './dto/public-banner-list-response.dto';
 import type { PublicPopupListResponseDto } from './dto/public-popup-list-response.dto';
+import { imageIdsOf } from './image-ids-of';
 import type { PAGE_SLUGS } from './page-slugs.constants';
 import type { PopupRow } from './popup-row.type';
 import { toLinkResponse } from './to-link-response';
@@ -34,7 +35,7 @@ export class CmsFeedService {
       orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
     });
     const urls = await this.media.getPublicUrls(
-      rows.flatMap((row) => [row.imageArId, row.imageEnId]),
+      rows.flatMap((row) => imageIdsOf(row)),
     );
     return {
       // A banner whose image is gone is left out rather than shown blank.
@@ -43,7 +44,16 @@ export class CmsFeedService {
         const imageEnUrl = urls.get(row.imageEnId);
         return imageArUrl === undefined || imageEnUrl === undefined
           ? []
-          : [{ id: row.id, imageArUrl, imageEnUrl, link: toLinkResponse(row) }];
+          : [
+              {
+                id: row.id,
+                imageArUrl,
+                imageEnUrl,
+                phoneImageArUrl: urls.get(row.phoneImageArId ?? '') ?? null,
+                phoneImageEnUrl: urls.get(row.phoneImageEnId ?? '') ?? null,
+                link: toLinkResponse(row),
+              },
+            ];
       }),
     };
   }

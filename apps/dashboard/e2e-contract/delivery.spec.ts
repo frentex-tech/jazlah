@@ -123,7 +123,7 @@ test('delivery-only staff reschedule a failed delivery from the shipments row: t
   let current = shipment({ status: 'failed' });
   api.on('get', '/v1/admin/me', 200, adminMe({ isOwner: false, permissions: ['delivery'] }));
   api.on('get', '/v1/admin/shipments', 200, () => ({ items: [current], nextCursor: null }));
-  const day = (n: number, reason: S['CheckoutDayResponseDto']['reason'] = null) => ({ date: riyadh(n), isAvailable: !reason, reason, window: reason ? null : { start: '16:00', end: '22:00' } });
+  const day = (n: number, reason: S['CheckoutDayResponseDto']['reason'] = null) => ({ date: riyadh(n), isAvailable: !reason, reason, window: reason ? null : { start: '16:00', end: '22:00' }, label: null, hijriDay: null, slots: null });
   api.on('get', '/v1/admin/orders/{id}/reschedule-days', 200, { items: [day(1, 'FULL'), day(2), day(3)] });
   api.on('post', '/v1/admin/orders/{id}/reschedule', 200, (c) => (current = shipment({ status: 'created', attempts: 2, deliveryDate: c.body.date, courierName: null, courierPhone: null })));
   await page.goto('/admin/delivery');

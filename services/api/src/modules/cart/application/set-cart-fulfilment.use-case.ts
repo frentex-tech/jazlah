@@ -6,6 +6,7 @@ import { assertOrderingOpen } from '../domain/assert-ordering-open';
 import type { CartFulfilment } from '../domain/cart-fulfilment.type';
 import type { FulfilmentMethod } from '../domain/fulfilment-method.type';
 import type { LineFulfilment } from '../domain/line-fulfilment.type';
+import { lineOrderType } from '../domain/line-order-type';
 import { orderTypesOf } from '../domain/order-types-of';
 import type { PricedCart } from '../domain/priced-cart.type';
 import {
@@ -35,8 +36,12 @@ import { CartPricer } from './cart-pricer';
  * nothing changed, in this order: ORDERING_PAUSED; CART_EMPTY; FULFILMENT_NOT_SUPPORTED
  * (a line's product does not allow the method); for delivery, NOT_FOUND (not one of the
  * customer's addresses) and ADDRESS_NOT_COVERED; DAY_FULL or DAY_NOT_AVAILABLE
- * (`details.reason`) from the scheduling engine. The cart row is locked and read under
- * the lock; no capacity is taken here (placing the order takes it).
+ * (`details.reason`) from the scheduling engine. An Adha cart (#131, adha contract §4.4)
+ * names a slot of a season day: the engine's Adha refusals (ADHA_SLOT_REQUIRED,
+ * ADHA_CUT_NOT_ALLOWED, ADHA_COOKING_NOT_ALLOWED, DAY_NOT_AVAILABLE `NOT_SEASON_DAY`,
+ * DAY_FULL, FULFILMENT_NOT_SUPPORTED); any other cart sending one is
+ * ADHA_SLOT_REQUIRED (`notAdhaCart`). The cart row is locked and read under the lock;
+ * no capacity is taken here (placing the order takes it).
  */
 @Injectable()
 export class SetCartFulfilmentUseCase {
@@ -57,6 +62,7 @@ export class SetCartFulfilmentUseCase {
       method: FulfilmentMethod;
       addressId: string | null;
       date: string;
+      slotId: string | null;
     }>,
   ): Promise<PricedCart> {
     assertOrderingOpen(await this.settings.current());
@@ -73,13 +79,34 @@ export class SetCartFulfilmentUseCase {
       }
       const fulfilment: CartFulfilment =
         request.method === 'delivery'
-          ? await this.delivery(userId, request.addressId, request.date)
-          : { method: 'pickup', addressId: null, date: request.date };
+          ? await this.delivery(
+              userId,
+              request.addressId,
+              request.date,
+              request.slotId,
+            )
+          : {
+              method: 'pickup',
+              addressId: null,
+              date: request.date,
+              slotId: request.slotId,
+            };
       await this.scheduling.assertDayAvailable({
         vendorId: cart.vendorId,
         method: request.method,
         orderTypes: orderTypesOf(cart),
         date: request.date,
+        slotId: request.slotId,
+        lines: cart.lines.map((line) => ({
+          id: line.id ?? '',
+          orderType: lineOrderType(
+            line.display.productOrderType,
+            line.choice.cookDishId,
+          ),
+          cuttingStyleId: line.choice.cuttingStyleId,
+          cookDishId: line.choice.cookDishId,
+          quantity: line.quantity,
+        })),
       });
       cart.setFulfilment(fulfilment);
       await this.carts.save(cart);
@@ -91,6 +118,7 @@ export class SetCartFulfilmentUseCase {
     userId: string,
     addressId: string | null,
     date: string,
+    slotId: string | null,
   ): Promise<CartFulfilment> {
     if (addressId === null) {
       throw new AppError(ErrorCode.VALIDATION_FAILED, {
@@ -101,7 +129,7 @@ export class SetCartFulfilmentUseCase {
     if (!coverage.isCovered) {
       throw new AppError(ErrorCode.ADDRESS_NOT_COVERED);
     }
-    return { method: 'delivery', addressId, date };
+    return { method: 'delivery', addressId, date, slotId };
   }
 }
 

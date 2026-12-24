@@ -16,6 +16,7 @@ type FixtureProduct = {
   cuttings: { cuttingStyleId: string; extraPriceHalalas: number }[];
   packagings: { packaging: ProductPackaging; extraPriceHalalas: number }[];
   exclusions: { id: string }[];
+  cookOptions: { dishId: string; extraPriceHalalas: number }[];
   incompatiblePairs: { cuttingStyleId: string; packaging: ProductPackaging }[];
 };
 type Fixture = {
@@ -28,6 +29,8 @@ type Fixture = {
       cuttingStyleId: string | null;
       packaging: ProductPackaging | null;
       exclusionItemIds: string[];
+      /** Left out: not cooked. */
+      cookDishId?: string | null;
       quantity: number;
     };
     expected: {
@@ -83,6 +86,15 @@ function details(id: string, product: FixtureProduct): ProductDetails {
       id: item.id,
       name: { ar: item.id, en: item.id },
     })),
+    orderType: 'ready_meat',
+    dishId: null,
+    dish: null,
+    cookOptions: product.cookOptions.map((option) => ({
+      dishId: option.dishId,
+      name: { ar: option.dishId, en: option.dishId },
+      servesPeople: 4,
+      extraPrice: Money.of(option.extraPriceHalalas),
+    })),
     minPrice: Money.min(product.sizes.map((s) => Money.of(s.priceHalalas))),
     rejectionReason: null,
     submittedAt: null,
@@ -133,6 +145,7 @@ describe('PricingService', () => {
         const line = await service.priceLine({
           productId: fixtureCase.product,
           ...fixtureCase.selection,
+          cookDishId: fixtureCase.selection.cookDishId ?? null,
         });
 
         expect({
@@ -163,6 +176,7 @@ describe('PricingService', () => {
       cuttingStyleId: null,
       packaging: null,
       exclusionItemIds: [],
+      cookDishId: null,
       quantity: 1,
     });
 
@@ -179,6 +193,7 @@ describe('PricingService', () => {
       cuttings: [{ cuttingStyleId: 'cut', extraPriceHalalas: 500 }],
       packagings: [{ packaging: 'vacuum', extraPriceHalalas: 300 }],
       exclusions: [{ id: 'fat' }],
+      cookOptions: [{ dishId: 'kabsa', extraPriceHalalas: 6_000 }],
       incompatiblePairs: [],
     };
     const selection = {
@@ -187,6 +202,7 @@ describe('PricingService', () => {
       cuttingStyleId: 'cut',
       packaging: 'vacuum' as const,
       exclusionItemIds: ['fat'],
+      cookDishId: null as string | null,
       quantity: 2,
     };
 
@@ -223,9 +239,38 @@ describe('PricingService', () => {
         size: { id: 'sz', approxWeightGrams: 1000 },
         cutting: { id: 'cut' },
         exclusions: [{ id: 'fat' }],
+        orderType: 'ready_meat',
+        cook: null,
       });
       expect(gone.priced.errors).toEqual(['PRODUCT_UNAVAILABLE']);
       expect(gone.product).toBeNull();
+    });
+
+    it('prices and names the chosen cook option: (size + extras + cook) x quantity', async () => {
+      const service = await quoting([]);
+
+      const [quote] = await service.quoteLines([
+        { ...selection, cookDishId: 'kabsa', quantity: 4 },
+      ]);
+
+      expect(quote.priced.unitPrice.halalas).toBe(16_800);
+      expect(quote.priced.lineTotal.halalas).toBe(67_200);
+      expect(quote.priced.breakdown.at(-1)?.kind).toBe('cook');
+      expect(quote.product?.cook).toEqual({
+        id: 'kabsa',
+        name: { ar: 'kabsa', en: 'kabsa' },
+      });
+    });
+
+    it('refuses a dish the product is not cooked as, and names no cook', async () => {
+      const service = await quoting([]);
+
+      const [quote] = await service.quoteLines([
+        { ...selection, cookDishId: 'mandi' },
+      ]);
+
+      expect(quote.priced.errors).toEqual(['OPTION_NOT_IN_PRODUCT']);
+      expect(quote.product?.cook).toBeNull();
     });
 
     it('refuses a cutting style and packaging an admin rule forbids together', async () => {

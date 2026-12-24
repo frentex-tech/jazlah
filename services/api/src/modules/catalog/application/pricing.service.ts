@@ -38,7 +38,9 @@ const UNAVAILABLE: PricedLine = {
  * PRODUCT_UNAVAILABLE, zero. Reads only; never throws for a line that cannot be bought.
  *
  * `quoteLines` prices several lines at once (each product and the rules loaded once)
- * with what each line shows: names, first image, store, the chosen options' names.
+ * with what each line shows: names, first image, store, order type, the chosen options'
+ * names (the cook option's dish too). Cook options are those `findPublic` offers: none
+ * while the `kitchens` flag is off (KIT-API-1).
  */
 @Injectable()
 export class PricingService {
@@ -107,6 +109,9 @@ export class PricingService {
       const cutting = product.cuttings.find(
         (option) => option.cuttingStyleId === line.cuttingStyleId,
       );
+      const cook = product.cookOptions.find(
+        (option) => option.dishId === line.cookDishId,
+      );
       const firstImage = product.imageMediaIds[0];
       return {
         priced,
@@ -121,6 +126,7 @@ export class PricingService {
               ? null
               : (imageUrls.get(firstImage) ?? null),
           fulfilment: product.fulfilment,
+          orderType: product.orderType,
           size:
             size === undefined
               ? null
@@ -136,6 +142,8 @@ export class PricingService {
           exclusions: product.exclusions.filter((item) =>
             line.exclusionItemIds.includes(item.id),
           ),
+          cook:
+            cook === undefined ? null : { id: cook.dishId, name: cook.name },
         },
       };
     });

@@ -331,6 +331,27 @@ export class PrismaOccasionRequestRepository implements OccasionRequestRepositor
     );
   }
 
+  async listEndedWithOrder(
+    fromDate: string,
+    limit: number,
+  ): Promise<readonly Readonly<{ requestId: string; orderId: string }>[]> {
+    const rows = await this.query(() =>
+      this.db.client.occasionRequest.findMany({
+        where: {
+          status: { in: ['cancelled', 'expired'] },
+          orderId: { not: null },
+          eventDate: { gte: OccasionMapper.fromCalendarDate(fromDate) },
+        },
+        orderBy: [{ eventDate: 'asc' }, { id: 'asc' }],
+        take: limit,
+        select: { id: true, orderId: true },
+      }),
+    );
+    return rows.flatMap(({ id, orderId }) =>
+      orderId === null ? [] : [{ requestId: id, orderId }],
+    );
+  }
+
   async expireWithOrderIfDue(
     id: string,
     now: Date,

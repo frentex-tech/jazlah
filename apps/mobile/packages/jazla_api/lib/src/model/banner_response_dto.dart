@@ -29,6 +29,14 @@ class BannerResponseDto {
 
     required  this.imageEnUrl,
 
+    required  this.phoneImageArId,
+
+    required  this.phoneImageEnId,
+
+    required  this.phoneImageArUrl,
+
+    required  this.phoneImageEnUrl,
+
     required  this.link,
 
     required  this.startsAt,
@@ -106,6 +114,58 @@ class BannerResponseDto {
 
 
   final String? imageEnUrl;
+
+
+
+      /// The Arabic phone image upload; null: phones show the wide Arabic image.
+  @JsonKey(
+    
+    name: r'phoneImageArId',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final String? phoneImageArId;
+
+
+
+      /// The English phone image upload; null: phones show the wide English image.
+  @JsonKey(
+    
+    name: r'phoneImageEnId',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final String? phoneImageEnId;
+
+
+
+      /// The Arabic phone image’s public URL (4:3); null: show `imageArUrl` on phones too.
+  @JsonKey(
+    
+    name: r'phoneImageArUrl',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final String? phoneImageArUrl;
+
+
+
+      /// The English phone image’s public URL (4:3); null: show `imageEnUrl` on phones too.
+  @JsonKey(
+    
+    name: r'phoneImageEnUrl',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final String? phoneImageEnUrl;
 
 
 
@@ -209,6 +269,10 @@ class BannerResponseDto {
       other.imageEnId == imageEnId &&
       other.imageArUrl == imageArUrl &&
       other.imageEnUrl == imageEnUrl &&
+      other.phoneImageArId == phoneImageArId &&
+      other.phoneImageEnId == phoneImageEnId &&
+      other.phoneImageArUrl == phoneImageArUrl &&
+      other.phoneImageEnUrl == phoneImageEnUrl &&
       other.link == link &&
       other.startsAt == startsAt &&
       other.endsAt == endsAt &&
@@ -224,6 +288,10 @@ class BannerResponseDto {
         imageEnId.hashCode +
         (imageArUrl == null ? 0 : imageArUrl.hashCode) +
         (imageEnUrl == null ? 0 : imageEnUrl.hashCode) +
+        (phoneImageArId == null ? 0 : phoneImageArId.hashCode) +
+        (phoneImageEnId == null ? 0 : phoneImageEnId.hashCode) +
+        (phoneImageArUrl == null ? 0 : phoneImageArUrl.hashCode) +
+        (phoneImageEnUrl == null ? 0 : phoneImageEnUrl.hashCode) +
         (link == null ? 0 : link.hashCode) +
         (startsAt == null ? 0 : startsAt.hashCode) +
         (endsAt == null ? 0 : endsAt.hashCode) +

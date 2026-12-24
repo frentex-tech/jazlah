@@ -10,7 +10,7 @@ export function TabBar({ lang, path }: { lang: Locale; path?: PagePath }) {
   const t = common[lang];
   const tabs = [
     { href: url(lang), label: t.home, Icon: HouseIcon, on: path === "" },
-    { href: url(lang, "products/") + "?category=all", label: landing[lang].tabs.products, Icon: PackageIcon, on: !!path?.startsWith("products/") },
+    { href: url(lang, "products/"), label: landing[lang].tabs.products, Icon: PackageIcon, on: !!path && /^(products|categories)\//.test(path) },
     { href: url(lang, "stores/"), label: landing[lang].tabs.stores, Icon: StorefrontIcon, on: !!path?.startsWith("stores/") },
     { href: url(lang, "orders/"), label: store[lang].orders, Icon: ReceiptIcon, on: !!path?.startsWith("orders/") },
   ];
@@ -19,7 +19,7 @@ export function TabBar({ lang, path }: { lang: Locale; path?: PagePath }) {
       {tabs.map(({ href, label, Icon, on }) => (
         <Link key={href} href={href} aria-current={on ? "page" : undefined} className="tab">
           <Icon aria-hidden size={24} weight={on ? "fill" : "regular"} />
-          <span className="max-w-full truncate">{label}</span>
+          <span className="max-w-full truncate leading-loose">{label}</span>
         </Link>
       ))}
     </nav>

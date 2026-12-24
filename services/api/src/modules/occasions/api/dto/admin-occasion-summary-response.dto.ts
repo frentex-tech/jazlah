@@ -86,7 +86,7 @@ export class AdminOccasionSummaryResponseDto {
 
   @ApiProperty({
     type: 'integer',
-    example: 1104000,
+    example: 1106500,
     description: 'The quote, or the estimate while `needs_quote`, in halalas.',
   })
   totalHalalas!: number;

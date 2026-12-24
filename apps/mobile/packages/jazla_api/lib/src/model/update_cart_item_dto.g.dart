@@ -11,9 +11,13 @@ UpdateCartItemDto _$UpdateCartItemDtoFromJson(Map<String, dynamic> json) =>
       $checkKeys(json, requiredKeys: const ['quantity']);
       final val = UpdateCartItemDto(
         quantity: $checkedConvert('quantity', (v) => (v as num).toInt()),
+        cookDishId: $checkedConvert('cookDishId', (v) => v as String?),
       );
       return val;
     });
 
 Map<String, dynamic> _$UpdateCartItemDtoToJson(UpdateCartItemDto instance) =>
-    <String, dynamic>{'quantity': instance.quantity};
+    <String, dynamic>{
+      'quantity': instance.quantity,
+      'cookDishId': ?instance.cookDishId,
+    };

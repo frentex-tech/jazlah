@@ -3,6 +3,7 @@ import { AppError } from '@common/errors/app-error';
 import { ErrorCode } from '@common/errors/error-code.enum';
 import { CLOCK, type Clock } from '@common/time/clock.port';
 import { TransactionRunner } from '@infra/database/transaction-runner';
+import { PAYMENT_ATTEMPT_WINDOW_MS } from '@modules/orders';
 import { chooseOccasionCodBalance } from '../domain/choose-occasion-cod-balance';
 import { isCodBalanceAllowed } from '../domain/is-cod-balance-allowed';
 import { isOccasionOrderCancellable } from '../domain/is-occasion-order-cancellable';
@@ -30,9 +31,16 @@ import {
   OCCASION_REQUESTS,
   type OccasionRequestRepository,
 } from '../domain/ports/occasion-request.repository.port';
+import {
+  OCCASION_PAYMENTS,
+  type OccasionPayments,
+} from '../domain/ports/occasion-payments.port';
 import { splitOccasionDeposit } from '../domain/split-occasion-deposit';
+import { clearOccasionAttempts } from './clear-occasion-attempts';
 import { loadOccasionView } from './load-occasion-view';
+import { lockRequestAndOrder } from './lock-request-and-order';
 import type { OccasionView } from './occasion-view.type';
+import { settleOccasionAttempts } from './settle-occasion-attempts';
 
 /**
  * The customer pays the balance in cash (contract §5.1, `choose_cod_balance`): from
@@ -40,7 +48,10 @@ import type { OccasionView } from './occasion-view.type';
  * offered for occasions up to its cap (else PAYMENT_METHOD_NOT_AVAILABLE,
  * `details.method: cod`). Under the order's then the request's lock: the order's cash
  * part becomes the balance (`setCashPart`), the request `scheduled` with `balanceMethod:
- * cod` and a `balance_cod` row. NOT_FOUND for none or another customer's.
+ * cod` and a `balance_cod` row. NOT_FOUND for none or another customer's. An `initiated`
+ * balance attempt is settled with its provider first, then is PAYMENT_IN_PROGRESS
+ * (`details.paymentId`) under 10 minutes old, cancelled when older (a capture of it after
+ * is late: the cash part already covers the order, so it is refunded whole).
  */
 @Injectable()
 export class ChooseOccasionCodBalanceUseCase {
@@ -61,17 +72,29 @@ export class ChooseOccasionCodBalanceUseCase {
     @Inject(TransactionRunner)
     private readonly transactions: Pick<TransactionRunner, 'run'>,
     @Inject(CLOCK) private readonly clock: Clock,
+    @Inject(OCCASION_PAYMENTS)
+    private readonly payments: Pick<OccasionPayments, 'settle' | 'cancelStale'>,
   ) {}
 
   async execute(userId: string, requestId: string): Promise<OccasionView> {
+    const before = await this.requests.findForUser(requestId, userId);
+    const checked = await settleOccasionAttempts(
+      { orders: this.orders, payments: this.payments },
+      before?.orderId ?? null,
+      ['balance'],
+    );
     const saved = await this.transactions.run(async () => {
       const now = this.clock.now();
       const found = await this.requests.findForUser(requestId, userId);
-      if (found === null) throw new AppError(ErrorCode.NOT_FOUND);
-      const order =
-        found.orderId === null ? null : await this.orders.lock(found.orderId);
-      const locked = await this.requests.lockForWrite(requestId);
-      if (locked?.userId !== userId) throw new AppError(ErrorCode.NOT_FOUND);
+      const held =
+        found === null
+          ? null
+          : await lockRequestAndOrder(
+              { requests: this.requests, orders: this.orders },
+              found,
+            );
+      if (held === null) throw new AppError(ErrorCode.NOT_FOUND);
+      const { request: locked, order } = held;
       const balance =
         locked.quoted === null || locked.depositPct === null
           ? null
@@ -91,6 +114,16 @@ export class ChooseOccasionCodBalanceUseCase {
         orderCancellable: isOccasionOrderCancellable(order),
         codBalance,
       });
+      if (order !== null)
+        await clearOccasionAttempts(
+          this.payments,
+          order,
+          ['balance'],
+          checked,
+          now,
+          PAYMENT_ATTEMPT_WINDOW_MS,
+          null,
+        );
       if (request.orderId === null || balance === null)
         throw new RangeError('A balance in cash has an order');
       await this.desk.setCashPart(request.orderId, balance);

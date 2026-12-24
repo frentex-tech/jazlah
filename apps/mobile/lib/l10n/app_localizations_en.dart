@@ -3140,4 +3140,292 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get featureUnavailableBody => 'It\'ll show up here again once it\'s back on.';
+
+  @override
+  String get cookItForMe => 'Cook it for me';
+
+  @override
+  String get cookChooseStyle => 'Choose how to cook it';
+
+  @override
+  String get cookNone => 'No cooking';
+
+  @override
+  String get cookNoneHint => 'You receive the meat raw and cut';
+
+  @override
+  String cookExtraEach(String price) {
+    return '$price each';
+  }
+
+  @override
+  String cookEarliestDay(String day) {
+    return 'Earliest delivery: $day';
+  }
+
+  @override
+  String cookLine(String dish) {
+    return 'Cooking ($dish)';
+  }
+
+  @override
+  String cookServes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Serves $count',
+      one: 'Serves 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cookReadyInMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ready in $count minutes',
+      one: 'Ready in 1 minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cookReadyInHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ready in $count hours',
+      one: 'Ready in 1 hour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cookedDishes => 'Ready dishes';
+
+  @override
+  String get cookedDishesAll => 'All';
+
+  @override
+  String get cookedDishesEmptyTitle => 'No dishes right now';
+
+  @override
+  String get cookedDishesEmptyBody => 'We add new dishes all the time. Check back later.';
+
+  @override
+  String get cookedDishesError => 'Couldn\'t load the dishes';
+
+  @override
+  String get cartIsolatedCooking => 'Cooked dishes need their own cart. Empty your cart to continue.';
+
+  @override
+  String get cartIsolatedAdha => 'An Adha order needs its own cart. Empty your cart to continue.';
+
+  @override
+  String get cartEmptyAndContinue => 'Empty cart and continue';
+
+  @override
+  String get cookStagePreparing => 'Preparing the meat at Jazlah';
+
+  @override
+  String get cookStageAtKitchen => 'At the kitchen';
+
+  @override
+  String get cookStageCooking => 'Cooking';
+
+  @override
+  String get cookStageReady => 'Ready';
+
+  @override
+  String get cookStageOnTheWay => 'On the way';
+
+  @override
+  String cookKitchen(String name) {
+    return 'Kitchen: $name';
+  }
+
+  @override
+  String get adhaTitle => 'Adha';
+
+  @override
+  String adhaHeroTitle(int year) {
+    return 'Eid al-Adha $year';
+  }
+
+  @override
+  String adhaHeroExpected(String date) {
+    return 'Expected $date, subject to the moon sighting';
+  }
+
+  @override
+  String get adhaPhaseClosed => 'Booking closed';
+
+  @override
+  String adhaPhaseOpensAt(String date) {
+    return 'Booking opens $date';
+  }
+
+  @override
+  String get adhaPhaseEarly => 'Early booking open';
+
+  @override
+  String get adhaPhaseDirect => 'Booking open';
+
+  @override
+  String get adhaPhaseEnded => 'Booking ended';
+
+  @override
+  String get adhaEarlyOpen => 'Early booking is open';
+
+  @override
+  String adhaEarlyUntil(String date) {
+    return 'Until $date';
+  }
+
+  @override
+  String get adhaEarlyClosed => 'Early booking has closed';
+
+  @override
+  String get adhaEarlyClosedBody => 'Direct booking remains on the Eid days, subject to availability.';
+
+  @override
+  String get adhaBook => 'Book your Adha';
+
+  @override
+  String adhaFromPrice(String price) {
+    return 'From $price';
+  }
+
+  @override
+  String get adhaEmptyTitle => 'The season hasn\'t started yet';
+
+  @override
+  String adhaEmptyBody(int year) {
+    return 'Early booking for Eid al-Adha $year opens soon. We\'ll tell you as soon as it opens.';
+  }
+
+  @override
+  String get adhaRemindMe => 'Remind me';
+
+  @override
+  String get adhaError => 'Couldn\'t load the season';
+
+  @override
+  String get adhaErrorBody => 'Check your connection and try again.';
+
+  @override
+  String get adhaDayTitle => 'Slaughter day';
+
+  @override
+  String get adhaDayQuestion => 'When should your Adha be slaughtered?';
+
+  @override
+  String adhaHijriDay(int day) {
+    return '$day Dhu al-Hijjah';
+  }
+
+  @override
+  String adhaRemaining(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count slots left',
+      one: '1 slot left',
+      zero: 'Full',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get adhaFull => 'Full';
+
+  @override
+  String adhaSlot(String start, String end) {
+    return '$start to $end';
+  }
+
+  @override
+  String get adhaDaysNoteTitle => 'Days are confirmed after the moon sighting';
+
+  @override
+  String get adhaDaysNoteBody => 'We move your booking automatically if the date changes.';
+
+  @override
+  String get adhaDaysEmptyTitle => 'The days aren\'t announced yet';
+
+  @override
+  String get adhaDaysEmptyBody =>
+      'Slaughter days are confirmed once the moon sighting is announced. We\'ll send you a notification.';
+
+  @override
+  String get adhaDaysError => 'Couldn\'t load the days';
+
+  @override
+  String get adhaCutsTitle => 'Cutting style';
+
+  @override
+  String get adhaCutsError => 'Couldn\'t load the cutting options';
+
+  @override
+  String get adhaEidRulesTitle => 'Eid day restrictions';
+
+  @override
+  String adhaEidRulesBody(String date) {
+    return 'The small cuts are available from $date.';
+  }
+
+  @override
+  String get adhaHashiQuartersOnly => 'Hashi is cut in quarters only.';
+
+  @override
+  String get adhaNext => 'Next';
+
+  @override
+  String get adhaChooseDay => 'Choose the slaughter day';
+
+  @override
+  String get adhaContinue => 'Continue';
+
+  @override
+  String adhaCancelUntil(String date) {
+    return 'You can cancel until $date';
+  }
+
+  @override
+  String get adhaErrCancelWindowClosed =>
+      'The time to cancel this Adha order has passed. Please contact customer service.';
+
+  @override
+  String get adhaErrSlotRequired => 'Choose a slaughter slot to continue.';
+
+  @override
+  String get adhaErrCutNotAllowed => 'This cut isn\'t available on the chosen day. Change the cut or the day.';
+
+  @override
+  String get adhaErrCookingNotAllowed =>
+      'Cooking isn\'t available on this day. Choose another day or remove the cooking.';
+
+  @override
+  String get adhaErrSlotFull => 'This slot is full. Choose another one.';
+
+  @override
+  String get adhaNoCod => 'Cash on delivery isn\'t available for Adha orders';
+
+  @override
+  String get adhaServiceTitle => 'Eid al-Adha season';
+
+  @override
+  String get adhaServiceSubtitle => 'Book your Adha and pick the slaughter day';
+
+  @override
+  String get adhaBannerTag => 'Eid al-Adha season';
+
+  @override
+  String adhaBannerTitle(int year) {
+    return 'Book your Adha for Eid al-Adha $year';
+  }
+
+  @override
+  String get adhaBannerBody => 'Pick the slaughter day and the cut, and we deliver it';
 }

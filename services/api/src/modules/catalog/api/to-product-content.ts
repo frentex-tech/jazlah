@@ -1,9 +1,12 @@
 import { Money } from '@common/money/money';
-import type { ProductContent } from '../domain/product-content.type';
+import type { ProductContentInput } from '../domain/product-content-input.type';
 import type { ProductContentDto } from './dto/product-content.dto';
 
-/** A validated content body as the domain's content, amounts as Money. */
-export function toProductContent(body: ProductContentDto): ProductContent {
+/**
+ * A validated content body as the domain's content, amounts as Money; `orderType` and
+ * `dishId` left out stay out (Product.withOrderType resolves them).
+ */
+export function toProductContent(body: ProductContentDto): ProductContentInput {
   return {
     name: { ar: body.name.ar, en: body.name.en },
     description: {
@@ -28,5 +31,7 @@ export function toProductContent(body: ProductContentDto): ProductContent {
       extraPrice: Money.of(option.extraPriceHalalas),
     })),
     exclusionItemIds: body.exclusionItemIds,
+    ...(body.orderType === undefined ? {} : { orderType: body.orderType }),
+    ...(body.dishId === undefined ? {} : { dishId: body.dishId }),
   };
 }

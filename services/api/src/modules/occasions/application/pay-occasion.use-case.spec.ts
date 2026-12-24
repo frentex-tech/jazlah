@@ -6,6 +6,8 @@ import type { PayOccasionCommand } from './pay-occasion-command.type';
 function replaying() {
   const outcomes = new Map<string, unknown>();
   return {
+    stored: <T>(op: string, key: string) =>
+      Promise.resolve((outcomes.get(`${op}:${key}`) as T | undefined) ?? null),
     runOnce: async <T>(op: string, key: string, work: () => Promise<T>) => {
       const id = `${op}:${key}`;
       if (outcomes.has(id)) return outcomes.get(id) as T;
@@ -17,7 +19,8 @@ function replaying() {
 }
 
 function setUp() {
-  const kit = occasionTestKit(replaying());
+  const idempotency = replaying();
+  const kit = occasionTestKit(idempotency);
   const useCase = new PayOccasionUseCase(
     kit.requests,
     kit.settings,
@@ -29,7 +32,7 @@ function setUp() {
     kit.pickupPoints,
     kit.names,
     kit.transactions,
-    kit.idempotency,
+    idempotency,
     kit.clock,
   );
   const command = (
@@ -73,8 +76,11 @@ describe('PayOccasionUseCase', () => {
     const first = await useCase.execute(command(request.id));
     const again = await useCase.execute(command(request.id));
     expect(again.payment.id).toBe(first.payment.id);
+    expect(again.nextAction).toEqual(first.nextAction);
     expect(payments.started).toHaveLength(1);
     expect(desk.placed).toHaveLength(1);
+    // The repeat asks the provider nothing before answering (OCC-50).
+    expect(payments.settled).toEqual([]);
   });
 
   it('pays the full 302,500 in one go', async () => {
@@ -115,16 +121,108 @@ describe('PayOccasionUseCase', () => {
     expect(orders.locks).toContain('order-1');
   });
 
-  it('refuses PAYMENT_IN_PROGRESS while an attempt of the part is under 10 minutes old, and allows it after', async () => {
+  it('reuses an attempt under 10 minutes old for the same part and method, and refuses another method with PAYMENT_IN_PROGRESS', async () => {
+    const { useCase, seed, command, payments } = setUp();
+    const request = await seed({ status: 'accepted' });
+    const first = await useCase.execute(command(request.id));
+    const again = await useCase.execute(
+      command(request.id, { idempotencyKey: 'key-2' }),
+    );
+    expect(again.payment.id).toBe(first.payment.id);
+    await expect(
+      useCase.execute(
+        command(request.id, { idempotencyKey: 'key-3', method: 'card' }),
+      ),
+    ).rejects.toMatchObject({
+      code: 'PAYMENT_IN_PROGRESS',
+      details: { paymentId: first.payment.id },
+    });
+    await expect(
+      useCase.execute(
+        command(request.id, { idempotencyKey: 'key-4', part: 'full' }),
+      ),
+    ).rejects.toMatchObject({
+      code: 'PAYMENT_IN_PROGRESS',
+      details: { paymentId: first.payment.id },
+    });
+    expect(payments.started).toHaveLength(1);
+    expect(payments.settled).toEqual([
+      first.payment.id,
+      first.payment.id,
+      first.payment.id,
+    ]);
+  });
+
+  it('cancels an attempt 10 minutes old once its provider was asked, and starts the new one', async () => {
+    const { useCase, seed, command, clock, payments, orders } = setUp();
+    const request = await seed({ status: 'accepted' });
+    const first = await useCase.execute(command(request.id));
+    clock.set(new Date('2027-01-04T09:10:00Z'));
+    const full = await useCase.execute(
+      command(request.id, { idempotencyKey: 'key-2', part: 'full' }),
+    );
+    expect(full.payment).toMatchObject({ part: 'full', status: 'initiated' });
+    expect(payments.started.map((p) => p.amount.halalas)).toEqual([
+      90_750, 302_500,
+    ]);
+    const state = await orders.stateOf('order-1');
+    expect(state.payments.find((p) => p.id === first.payment.id)?.status).toBe(
+      'cancelled',
+    );
+  });
+
+  it('keeps a stale attempt the provider could not be asked about: PAYMENT_IN_PROGRESS', async () => {
     const { useCase, seed, command, clock, payments } = setUp();
     const request = await seed({ status: 'accepted' });
-    await useCase.execute(command(request.id));
+    const first = await useCase.execute(command(request.id));
+    clock.set(new Date('2027-01-04T09:30:00Z'));
+    payments.providerDown = true;
     await expect(
       useCase.execute(command(request.id, { idempotencyKey: 'key-2' })),
-    ).rejects.toMatchObject({ code: 'PAYMENT_IN_PROGRESS' });
-    clock.set(new Date('2027-01-04T09:10:00Z'));
-    await useCase.execute(command(request.id, { idempotencyKey: 'key-3' }));
-    expect(payments.started).toHaveLength(2);
+    ).rejects.toMatchObject({
+      code: 'PAYMENT_IN_PROGRESS',
+      details: { paymentId: first.payment.id },
+    });
+  });
+
+  it('asks the provider first: a balance it says failed lets a new one start at once', async () => {
+    const { useCase, seed, command, clock, payments, requests } = setUp();
+    const request = await seed({ status: 'accepted' });
+    const deposit = await useCase.execute(command(request.id));
+    payments.capture(deposit.payment.id);
+    const paid = await requests.findForAdmin(request.id);
+    if (paid === null) throw new Error('missing');
+    await requests.save({ ...paid, status: 'deposit_paid' }, []);
+    const balance = await useCase.execute(
+      command(request.id, { idempotencyKey: 'key-2', part: 'balance' }),
+    );
+    clock.set(new Date('2027-01-04T09:20:00Z'));
+    payments.providerSays.set(balance.payment.id, 'failed');
+    await useCase.execute(
+      command(request.id, { idempotencyKey: 'key-3', part: 'balance' }),
+    );
+    expect(payments.settled).toContain(balance.payment.id);
+    expect(payments.started.map((p) => p.part)).toEqual([
+      'deposit',
+      'balance',
+      'balance',
+    ]);
+  });
+
+  it('refuses a payment on an order cancelled meanwhile with OCCASION_ACTION_NOT_ALLOWED', async () => {
+    const { useCase, seed, command, orders } = setUp();
+    const request = await seed({ status: 'accepted', orderId: 'order-9' });
+    orders.states.set('order-9', {
+      id: 'order-9',
+      number: 'JZ-270104-0009',
+      status: 'cancelled',
+      payments: [],
+      refunds: [],
+    });
+    await expect(useCase.execute(command(request.id))).rejects.toMatchObject({
+      code: 'OCCASION_ACTION_NOT_ALLOWED',
+      details: { status: 'accepted', action: 'pay_deposit' },
+    });
   });
 
   it('refuses DAY_FULL when the day has no room for its carcasses, charging nothing', async () => {

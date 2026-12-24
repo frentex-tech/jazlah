@@ -1,4 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { FEATURE_FLAG_READER } from '@common/features/feature-flag-reader.constants';
+import type { FeatureFlagReader } from '@common/features/feature-flag-reader.interface';
 import { AuditLogWriter } from '@infra/audit/audit-log-writer';
 import { TransactionRunner } from '@infra/database/transaction-runner';
 import { CATALOG_AUDIT } from '../domain/catalog-audit-actions.constants';
@@ -23,9 +25,15 @@ import {
   type ReferenceListRepository,
 } from '../domain/ports/reference-list.repository.port';
 import { Product } from '../domain/product.entity';
-import type { ProductContent } from '../domain/product-content.type';
+import type { ProductContentInput } from '../domain/product-content-input.type';
 import { ProductChangeRequestReviewMachine } from '../domain/product-change-request-review.state-machine';
 import { ProductStatusMachine } from '../domain/product-status.state-machine';
+import {
+  DISH_REPOSITORY,
+  type DishRepository,
+} from '../domain/ports/dish.repository.port';
+import { assertAdhaEnabled } from './assert-adha-enabled';
+import { assertDishesExist } from './assert-dishes-exist';
 import { assertProductContent } from './assert-product-content';
 import { lockWritableProduct } from './lock-writable-product';
 import type { ProductView } from './product-view.type';
@@ -44,6 +52,14 @@ import { toProductView } from './to-product-view';
  *   request (a pending one is closed as superseded: requests never change) while the
  *   live version stays; an admin's edit of a JAZLA product applies at once, audited.
  *
+ * The order type (KIT-API-1): left out, the product keeps its own and its dish
+ * (Product.withOrderType: older clients do not send it); otherwise it follows
+ * Product.assertOrderType (`cooked` only for JAZLA, with a dish that exists). A
+ * `cooked` product must already be delivered only (Product.assertFulfilment: refused,
+ * never forced); it drops the cook options. An `adha` product (sent or kept) is
+ * FEATURE_DISABLED while the adha flag is off and needs a cutting option (#131). A
+ * vendor's type change goes through its change request like the rest.
+ *
  * One transaction, which first locks the product row (lockProduct), for the checks and
  * the save.
  */
@@ -61,6 +77,8 @@ export class UpdateProductContentUseCase {
     private readonly audit: Pick<AuditLogWriter, 'write'>,
     @Inject(TransactionRunner)
     private readonly transactions: Pick<TransactionRunner, 'run'>,
+    @Inject(DISH_REPOSITORY) private readonly dishes: DishRepository,
+    @Inject(FEATURE_FLAG_READER) private readonly flags: FeatureFlagReader,
   ) {}
 
   async execute(
@@ -68,7 +86,7 @@ export class UpdateProductContentUseCase {
       scope: ProductWriteScope;
       actorId: string;
       productId: string;
-      content: ProductContent;
+      content: ProductContentInput;
     }>,
   ): Promise<ProductView> {
     Product.assertNoRepeats(input.content);
@@ -80,23 +98,32 @@ export class UpdateProductContentUseCase {
         this.vendors,
       );
       ProductStatusMachine.assertEditable(live.status);
-      Product.assertOwnSizes(input.content, live);
+      const content = Product.withOrderType(input.content, live);
+      await assertAdhaEnabled(content.orderType, this.flags);
+      Product.assertOrderType(content, input.scope.kind === 'platform');
+      Product.assertFulfilment(content.orderType, live.fulfilment);
+      await assertDishesExist(
+        content.dishId === null ? [] : [content.dishId],
+        this.dishes,
+        () => 'dishId',
+      );
+      Product.assertOwnSizes(content, live);
       await assertProductContent(
-        input.content,
+        content,
         this.lists,
         this.media,
         input.actorId,
         live.imageMediaIds,
       );
-      Product.assertKeepsLivePrices(input.content, live);
+      Product.assertKeepsLivePrices(content, live);
 
       if (!ProductStatusMachine.needsChangeRequest(live.status)) {
         return {
-          product: await this.products.saveContent(live.id, input.content),
+          product: await this.products.saveContent(live.id, content),
           changeRequest: await this.changeRequests.findLatestOf(live.id),
         };
       }
-      Product.assertSubmittable(input.content);
+      Product.assertSubmittable(content);
       if (input.scope.kind === 'vendor') {
         const pending = await this.changeRequests.findPendingOf(live.id);
         if (pending !== null) {
@@ -110,11 +137,11 @@ export class UpdateProductContentUseCase {
           changeRequest: await this.changeRequests.openPending(
             live.id,
             input.actorId,
-            input.content,
+            content,
           ),
         };
       }
-      const product = await this.products.saveContent(live.id, input.content);
+      const product = await this.products.saveContent(live.id, content);
       await this.audit.write({
         actorId: input.actorId,
         ...CATALOG_AUDIT.productUpdated,

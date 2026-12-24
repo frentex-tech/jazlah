@@ -131,6 +131,11 @@ export const API_TAGS = {
     description:
       'Every vendor product: review (approve, reject), direct edits, the platform vendor own products, prices, availability and fulfilment. Admin dashboard.',
   },
+  adminDishes: {
+    name: 'Admin dishes',
+    description:
+      'The dishes kitchens cook (KIT-API-1): list, read, add, edit, switch off. Cooked products and cook options name them. Admin dashboard, kitchens area.',
+  },
   adminProductChangeRequests: {
     name: 'Admin product change requests',
     description:
@@ -145,6 +150,11 @@ export const API_TAGS = {
     name: 'Admin coverage zones',
     description:
       'The delivery areas, drawn as polygons on the map: list, read, create, edit, switch on or off, delete. Admin dashboard.',
+  },
+  adminKitchens: {
+    name: 'Admin kitchens',
+    description:
+      'The contracted kitchens (zones served, dishes cooked, daily capacity, pause) and the users of their panel. Behind the kitchens feature. Admin dashboard.',
   },
   publicSettings: {
     name: 'Public settings',

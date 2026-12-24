@@ -38,6 +38,27 @@ import { transactionScopeStorage } from './transaction-scope.storage';
 export class IdempotencyRunner {
   constructor(private readonly db: DbContext) {}
 
+  /**
+   * The result a committed run of `(operation, key)` stored, or null while none did; a
+   * fingerprint that differs is IDEMPOTENCY_KEY_REUSED, as in `runOnce`. Read only, inside
+   * or outside a transaction: a repeat can skip what comes before `runOnce` (a provider
+   * call). A run still uncommitted reads as null: `runOnce` then decides.
+   */
+  async stored<T extends Prisma.InputJsonValue>(
+    operation: string,
+    key: string,
+    fingerprint?: string,
+  ): Promise<T | null> {
+    const existing = await this.db.client.idempotencyKey.findUnique({
+      where: { operation_key: { operation, key } },
+      select: { outcome: true },
+    });
+    const outcome = existing?.outcome as StoredOutcome | null | undefined;
+    return outcome === null || outcome === undefined
+      ? null
+      : this.valueOf<T>(outcome, fingerprint);
+  }
+
   async runOnce<T extends Prisma.InputJsonValue>(
     operation: string,
     key: string,
@@ -64,15 +85,7 @@ export class IdempotencyRunner {
       if (outcome === null || outcome === undefined) {
         throw new MissingOutcomeError(operation);
       }
-      // A key stored without one (before fingerprints) answers as it always did.
-      if (
-        fingerprint !== undefined &&
-        outcome.fingerprint !== undefined &&
-        outcome.fingerprint !== fingerprint
-      ) {
-        throw new AppError(ErrorCode.IDEMPOTENCY_KEY_REUSED);
-      }
-      return outcome.value as T;
+      return this.valueOf<T>(outcome, fingerprint);
     }
 
     let result: T;
@@ -94,5 +107,17 @@ export class IdempotencyRunner {
       data: { outcome: stored },
     });
     return result;
+  }
+
+  private valueOf<T>(outcome: StoredOutcome, fingerprint?: string): T {
+    // A key stored without one (before fingerprints) answers as it always did.
+    if (
+      fingerprint !== undefined &&
+      outcome.fingerprint !== undefined &&
+      outcome.fingerprint !== fingerprint
+    ) {
+      throw new AppError(ErrorCode.IDEMPOTENCY_KEY_REUSED);
+    }
+    return outcome.value as T;
   }
 }

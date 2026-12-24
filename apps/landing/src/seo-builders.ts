@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { LOCALES, PAGES, SITE_URL, url, type PagePath } from '@/site';
-import type { Card, Vendor } from '@/catalog';
+import type { Card, Category, Vendor } from '@/catalog';
+import { categoryPath, productPath, storePath } from '@/links';
 
 const PRIVATE_PREFIXES = [
   'cart/',
@@ -21,7 +22,7 @@ function alternatesFor(path: PagePath) {
   };
 }
 
-export function buildSitemapEntries(products: Card[], vendors: Vendor[] = []): MetadataRoute.Sitemap {
+export function buildSitemapEntries(products: Card[], vendors: Vendor[] = [], categories: Category[] = []): MetadataRoute.Sitemap {
   const staticEntries: MetadataRoute.Sitemap = PAGES.flatMap((path) =>
     LOCALES.map((lang) => ({
       url: `${SITE_URL}${url(lang, path)}`,
@@ -32,7 +33,17 @@ export function buildSitemapEntries(products: Card[], vendors: Vendor[] = []): M
   );
 
   const vendorEntries: MetadataRoute.Sitemap = vendors.flatMap((v) => {
-    const path: PagePath = `stores/${v.id}/`;
+    const path = storePath(v);
+    return LOCALES.map((lang) => ({
+      url: `${SITE_URL}${url(lang, path)}`,
+      changeFrequency: 'daily' as const,
+      priority: 0.8,
+      alternates: alternatesFor(path),
+    }));
+  });
+
+  const categoryEntries: MetadataRoute.Sitemap = categories.flatMap((c) => {
+    const path = categoryPath(c, categories);
     return LOCALES.map((lang) => ({
       url: `${SITE_URL}${url(lang, path)}`,
       changeFrequency: 'daily' as const,
@@ -44,7 +55,7 @@ export function buildSitemapEntries(products: Card[], vendors: Vendor[] = []): M
   const productEntries: MetadataRoute.Sitemap = products
     .filter((p) => p.isAvailable)
     .flatMap((p) => {
-      const path: PagePath = `products/${p.id}/`;
+      const path = productPath(p);
       return LOCALES.map((lang) => ({
         url: `${SITE_URL}${url(lang, path)}`,
         changeFrequency: 'daily' as const,
@@ -53,7 +64,7 @@ export function buildSitemapEntries(products: Card[], vendors: Vendor[] = []): M
       }));
     });
 
-  return [...staticEntries, ...vendorEntries, ...productEntries];
+  return [...staticEntries, ...categoryEntries, ...vendorEntries, ...productEntries];
 }
 
 export function isIndexingEnabled(env: Record<string, string | undefined> = process.env): boolean {

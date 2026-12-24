@@ -83,6 +83,10 @@ export const AUDIT_FIELD_LABELS: Readonly<Record<string, LocalizedText>> = {
     ar: 'مهلة الشكوى (ساعات)',
     en: 'Complaint window (hours)',
   },
+  cookingAssignLeadMinutes: {
+    ar: 'مهلة إسناد الطبخ (دقائق)',
+    en: 'Cooking assignment lead (minutes)',
+  },
   closedDays: { ar: 'أيام الإغلاق', en: 'Closed days' },
   'support.phone': { ar: 'رقم الدعم', en: 'Support phone' },
   'support.whatsapp': { ar: 'واتساب الدعم', en: 'Support WhatsApp' },
@@ -104,6 +108,11 @@ export const AUDIT_FIELD_LABELS: Readonly<Record<string, LocalizedText>> = {
   endsAt: { ar: 'ينتهي في', en: 'Ends at' },
   imageArId: { ar: 'الصورة العربية', en: 'Arabic image' },
   imageEnId: { ar: 'الصورة الإنجليزية', en: 'English image' },
+  phoneImageArId: { ar: 'صورة الجوال العربية', en: 'Arabic phone image' },
+  phoneImageEnId: {
+    ar: 'صورة الجوال الإنجليزية',
+    en: 'English phone image',
+  },
   imageId: { ar: 'الصورة', en: 'Image' },
   sortOrder: { ar: 'الترتيب', en: 'Order' },
   titleAr: { ar: 'العنوان بالعربي', en: 'Arabic title' },

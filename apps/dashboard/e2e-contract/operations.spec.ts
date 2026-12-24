@@ -32,6 +32,7 @@ test('every section saves with the contract keys, and the API field errors land 
   await toast(page, 'تم حفظ الإعدادات التشغيلية');
   const sent = api.callsTo('patch', '/v1/admin/settings/operations')[0]!.body as Record<string, unknown>;
   // UpdateOperationsSettingsDto: no pause, no updatedAt; adha and the unshown order types kept as read.
+  // cookingAssignLeadMinutes is sent only with the kitchens flag on and when changed (KIT-DSH-1, e2e/kitchens-wiring.spec.ts).
   expect(Object.keys(sent).sort()).toEqual(['bookingHorizonDays', 'closedDays', 'cod', 'complaintWindowHours', 'cutoffs', 'defaultCapacity', 'deliveryFeeHalalas', 'deliveryWindow', 'minOrderHalalas', 'support']);
   expect(sent).toMatchObject({
     defaultCapacity: { ordersPerDay: 55, carcassesPerDay: 10 },

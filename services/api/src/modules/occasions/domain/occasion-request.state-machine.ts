@@ -12,7 +12,9 @@ import type { OccasionTransitionRule } from './occasion-transition-rule.type';
 
 type Subject = Pick<OccasionRequest, 'status' | 'quoteExpiresAt' | 'orderId'>;
 
+/** Nothing is paid in these: an order they link waits for its first payment or was cancelled unpaid. */
 const UNPAID = ['needs_quote', 'quoted', 'accepted', 'expired'] as const;
+const PAID = ['deposit_paid', 'scheduled'] as const;
 /** The statuses a request with an order can be in before it ends. */
 const WITH_ORDER = ['accepted', 'deposit_paid', 'scheduled'] as const;
 const NO_CONTEXT: OccasionActionContext = {
@@ -24,8 +26,10 @@ const NO_CONTEXT: OccasionActionContext = {
  * The request's transitions (contract §3), one table for both the action endpoints and
  * `allowedActions`. The first payment (`pay_deposit`, `pay_full`) makes the order and
  * leaves the status; the captures move it (`capture_*`, by the payment webhook), as do the
- * order's own events (`fulfil` on delivery, `close` when it is cancelled). The customer's
- * cancel with an order needs the order still cancellable (`OccasionActionContext`).
+ * order's own events (`fulfil` on delivery, `close` when it is cancelled). An unpaid
+ * request is cancelled or rejected whether or not it links an order (a waiting order is
+ * cancelled with it, an expired one's already was); a paid one's cancel needs its order
+ * still cancellable (`OccasionActionContext`).
  */
 export const OCCASION_TRANSITION_RULES: readonly OccasionTransitionRule[] = [
   {
@@ -83,11 +87,10 @@ export const OCCASION_TRANSITION_RULES: readonly OccasionTransitionRule[] = [
     from: UNPAID,
     to: 'cancelled',
     who: 'customer',
-    withoutOrder: true,
   },
   {
     action: 'cancel',
-    from: WITH_ORDER,
+    from: PAID,
     to: 'cancelled',
     who: 'customer',
     withOrder: true,
@@ -98,7 +101,6 @@ export const OCCASION_TRANSITION_RULES: readonly OccasionTransitionRule[] = [
     from: UNPAID,
     to: 'cancelled',
     who: 'admin',
-    withoutOrder: true,
   },
   {
     action: 'expire',

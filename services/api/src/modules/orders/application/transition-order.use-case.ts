@@ -18,7 +18,7 @@ import type { OrderTransitionActor } from '../domain/order-transition-actor.type
 import { slaughterTimeFor } from '../domain/slaughter-time-for';
 import { ORDER_AUDIT } from '../domain/order-audit-actions.constants';
 import { orderTransitionRuleFor } from '../domain/order-state-machine';
-import { walletHeldOf } from '../domain/wallet-held-of';
+import { isOrderCovered } from '../domain/is-order-covered';
 import { ReadCardPaidUseCase } from './read-card-paid.use-case';
 import { SyncRefundPendingUseCase } from './sync-refund-pending.use-case';
 import { RestoreOrderWalletPartUseCase } from './restore-order-wallet-part.use-case';
@@ -124,10 +124,9 @@ export class TransitionOrderUseCase {
       }
 
       if (to === 'preparing' && order.orderType === 'occasion') {
-        const covered = walletHeldOf(order)
-          .add((await this.cardPaid?.execute(order.id)) ?? Money.zero())
-          .add(order.codPart);
-        if (covered.isLessThan(order.total)) {
+        const cardPaid =
+          (await this.cardPaid?.execute(order.id)) ?? Money.zero();
+        if (!isOrderCovered(order, cardPaid)) {
           throw new AppError(ErrorCode.OCCASION_BALANCE_UNPAID, {
             details: { orderId: order.id },
           });
@@ -141,11 +140,15 @@ export class TransitionOrderUseCase {
         this.clock.now(),
       );
       const at = this.nextTimestamp(order);
+      // An Adha order gives back its slot instead of the day (CapacityService, #131); an occasion order holds none.
       if (rule.releaseCapacity && order.orderType !== 'occasion') {
         await this.capacity.release({
           vendorId: order.vendorId,
           date: order.fulfilmentDate,
           carcasses: order.carcasses,
+          ...(order.adhaSlotId === null
+            ? {}
+            : { adhaSlotId: order.adhaSlotId }),
         });
       }
       if ((to === 'cancelled' && !refunding) || to === 'returned') {

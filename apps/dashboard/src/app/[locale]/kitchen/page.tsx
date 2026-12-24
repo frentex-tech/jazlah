@@ -1,27 +1,20 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { PageHeader } from '@/components/shell/page-header';
 import { StateCard } from '@/components/ui/state-card';
-import { Button } from '@/components/ui/button';
+import { serverFlags } from '@/features/flags/backend';
+import { KitchenBoard } from '@/features/kitchen-board/kitchen-board';
 
-// Frame of «لوحة المطبخ» (131:79506). The board and its tabs are KIT-DSH-1.
+// «لوحة المطبخ» (131:79506), KIT-DSH-1. The kitchen panel is the board itself, so with the `kitchens` flag off it shows
+// the service as not enabled (inside the shell) instead of «not found».
 export default async function KitchenOrders({ params }: { params: Promise<{ locale: string }> }) {
-  setRequestLocale((await params).locale);
-  const t = await getTranslations('pages');
-  const ts = await getTranslations('state.empty');
+  const { locale } = await params;
+  setRequestLocale(locale);
+  if ((await serverFlags(locale)).kitchens) return <KitchenBoard />;
+  const t = await getTranslations('kitchen');
   return (
     <>
-      <PageHeader
-        breadcrumb={t('kitchen.breadcrumb')}
-        title={t('kitchen.title')}
-        actions={
-          <>
-            <Button>{t('kitchen.print')}</Button>
-            <Button variant="secondary">{t('kitchen.export')}</Button>
-          </>
-        }
-      />
-      {/* Empty frame (135:46966) until the page's own task fills it; its «start first order» action has no target yet. */}
-      <StateCard kind="orders" title={ts('title')} body={ts('body')} />
+      <PageHeader breadcrumb={t('breadcrumb')} title={t('title')} />
+      <StateCard kind="soon" title={t('disabled.title')} body={t('disabled.body')} />
     </>
   );
 }

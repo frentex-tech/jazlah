@@ -5,6 +5,7 @@ import 'package:jazlah/core/widgets/widgets.dart';
 import 'package:jazlah/features/catalog/presentation/catalog_widgets.dart';
 import 'package:jazlah/features/checkout/domain/fulfilment.dart';
 import 'package:jazlah/features/checkout/domain/order.dart';
+import 'package:jazlah/features/cooking/domain/cooking.dart';
 import 'package:jazlah/features/product/domain/product.dart';
 import 'package:jazlah/l10n/app_localizations.dart';
 
@@ -84,6 +85,34 @@ String orderItemsText(BuildContext context, Order o) {
     _ => status,
   };
   final history = [...d.history]..sort((a, b) => a.at.compareTo(b.at));
+  final job = d.cookingJob;
+  const exceptions = {OrderStatus.cancelled, OrderStatus.deliveryFailed, OrderStatus.returned};
+  if (job != null && job.stage != CookingStage.cancelled && !exceptions.contains(d.order.status)) {
+    // Cooking orders are delivery only: the kitchen's five stages stand for preparing..out_for_delivery.
+    const before = {OrderStatus.pendingPayment, OrderStatus.created, OrderStatus.confirmed};
+    final steps = [
+      for (final h in history)
+        if (before.contains(h.to)) JTimelineStep(title: label(h.to), time: orderTimestamp(l10n, h.at)),
+    ];
+    if (before.contains(d.order.status) && (history.isEmpty || history.last.to != d.order.status)) {
+      steps.add(JTimelineStep(title: label(d.order.status)));
+    }
+    final current = steps.length + job.stage.index + 1;
+    for (final stage in CookingStage.values.take(5)) {
+      final at = job.stages.where((s) => s.stage == stage).firstOrNull?.at;
+      steps.add(
+        JTimelineStep(title: cookingStageLabel(l10n, stage), time: at == null ? null : orderTimestamp(l10n, at)),
+      );
+    }
+    final delivered = history.where((h) => h.to == OrderStatus.delivered).lastOrNull;
+    steps.add(
+      JTimelineStep(
+        title: label(OrderStatus.delivered),
+        time: delivered == null ? null : orderTimestamp(l10n, delivered.at),
+      ),
+    );
+    return (steps, d.order.status == OrderStatus.delivered ? steps.length : current);
+  }
   final steps = [
     for (final h in history) JTimelineStep(title: label(h.to), time: orderTimestamp(l10n, h.at)),
   ];
@@ -112,6 +141,15 @@ String orderItemsText(BuildContext context, Order o) {
   }
   return (steps, current);
 }
+
+String cookingStageLabel(AppLocalizations l10n, CookingStage stage) => switch (stage) {
+  CookingStage.preparing => l10n.cookStagePreparing,
+  CookingStage.atKitchen => l10n.cookStageAtKitchen,
+  CookingStage.cooking => l10n.cookStageCooking,
+  CookingStage.ready => l10n.cookStageReady,
+  CookingStage.onTheWay => l10n.cookStageOnTheWay,
+  CookingStage.cancelled => l10n.statusCancelled,
+};
 
 /// Display conversion only; business time decisions stay on the server.
 String orderTimestamp(AppLocalizations l10n, DateTime at) {

@@ -1,6 +1,6 @@
 import type { Prisma } from '@infra/database/generated/prisma/client';
 
-/** What a product list reads per row: the card's fields and the first image. */
+/** What a product list reads per row: the card's fields, the first image, its dish and cook options' dishes. */
 export const PRODUCT_SUMMARY_SELECT = {
   id: true,
   vendorId: true,
@@ -17,5 +17,19 @@ export const PRODUCT_SUMMARY_SELECT = {
     orderBy: { extraPriceHalalas: 'asc' },
     take: 1,
     select: { extraPriceHalalas: true },
+  },
+  orderType: true,
+  dishId: true,
+  dish: {
+    select: {
+      id: true,
+      nameAr: true,
+      nameEn: true,
+      servesPeople: true,
+      isActive: true,
+    },
+  },
+  cookOptions: {
+    select: { dishId: true, dish: { select: { isActive: true } } },
   },
 } satisfies Prisma.ProductSelect;

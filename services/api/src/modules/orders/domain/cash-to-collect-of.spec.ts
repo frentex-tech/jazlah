@@ -45,4 +45,24 @@ describe('cashToCollectOf', () => {
       }),
     ).toEqual(Money.zero());
   });
+
+  it('is nothing for a cancelled order, cash part or not', () => {
+    expect(
+      cashToCollectOf({
+        ...base,
+        paymentMethod: 'card',
+        orderType: 'occasion',
+        codPart: Money.of(217_875),
+        status: 'cancelled',
+      }),
+    ).toEqual(Money.zero());
+    expect(
+      cashToCollectOf({
+        ...base,
+        paymentMethod: 'cod',
+        orderType: 'ready_meat',
+        status: 'cancelled',
+      }),
+    ).toEqual(Money.zero());
+  });
 });

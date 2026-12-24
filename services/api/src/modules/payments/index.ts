@@ -14,6 +14,10 @@ export {
   OCCASION_PAYMENT_STATUS,
   type OccasionPaymentStatus,
 } from './domain/ports/occasion-payment-status.port';
+export {
+  OCCASION_REQUEST_LOCK,
+  type OccasionRequestLock,
+} from './domain/ports/occasion-request-lock.port';
 export { PAYMENT_OCCASION_PARTS } from './domain/payment-occasion-parts.constants';
 export type { PaymentOccasionPart } from './domain/payment-occasion-part.type';
 export type { PaymentAttempt } from './domain/payment-attempt.type';

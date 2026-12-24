@@ -9,6 +9,7 @@ import { FakeCartSettings } from '../domain/fakes/fake-cart-settings.fake';
 import { InMemoryCartRepository } from '../domain/fakes/in-memory-cart.repository.fake';
 import { AddCartItemUseCase } from './add-cart-item.use-case';
 import { CartPricer } from './cart-pricer';
+import { FixedFeatureFlags } from './fixed-feature-flags.fake';
 import { ClearCartUseCase } from './clear-cart.use-case';
 import { SetCartFulfilmentUseCase } from './set-cart-fulfilment.use-case';
 
@@ -36,12 +37,15 @@ function setUp() {
   catalog.set('naimi', { vendorId: 'v1', unitPriceHalalas: 10_000 });
   addresses.set(USER, 'home', true);
   addresses.set(USER, 'far', false);
+  const kitchensOn = new FixedFeatureFlags();
+  kitchensOn.on.add('kitchens');
   const add = new AddCartItemUseCase(
     carts,
     catalog,
     settings,
     transactions,
     pricer,
+    kitchensOn,
   );
   const useCase = new SetCartFulfilmentUseCase(
     carts,
@@ -67,6 +71,7 @@ const addNaimi = (add: AddCartItemUseCase, productId = 'naimi') =>
         packaging: null,
         exclusionItemIds: [],
         notes: null,
+        cookDishId: null,
       },
       quantity: 1,
     },
@@ -93,6 +98,7 @@ describe('SetCartFulfilmentUseCase', () => {
       method: 'delivery',
       addressId: 'home',
       date: DAY,
+      slotId: null,
     });
 
     expect(carts.locks).toBe(2);
@@ -100,18 +106,64 @@ describe('SetCartFulfilmentUseCase', () => {
       method: 'delivery',
       addressId: 'home',
       date: DAY,
+      slotId: null,
       window: { start: '16:00', end: '22:00' },
       pickupPoint: null,
+      slot: null,
     });
     expect(cart.deliveryFee.halalas).toBe(2_500);
     expect(cart.total.halalas).toBe(12_500);
     expect(scheduling.requests).toEqual([
-      {
+      expect.objectContaining({
         vendorId: 'v1',
         method: 'delivery',
         orderTypes: ['ready_meat'],
         date: DAY,
-      },
+        slotId: null,
+      }),
+    ]);
+  });
+
+  it('keeps an Adha cart’s slot: the engine checks it with the lines, and the cart shows the slot’s window, for pickup too (#131)', async () => {
+    const { catalog, scheduling, add, useCase } = setUp();
+    catalog.set('naimi', {
+      vendorId: 'v1',
+      unitPriceHalalas: 10_000,
+      orderType: 'adha',
+    });
+    scheduling.slots.set('slot-2', {
+      id: 'slot-2',
+      start: '13:00',
+      end: '17:00',
+    });
+    await addNaimi(add);
+
+    const cart = await useCase.execute(USER, {
+      method: 'pickup',
+      addressId: null,
+      date: DAY,
+      slotId: 'slot-2',
+    });
+
+    expect(cart.fulfilment).toMatchObject({
+      method: 'pickup',
+      slotId: 'slot-2',
+      slot: { id: 'slot-2', start: '13:00', end: '17:00' },
+      window: { start: '13:00', end: '17:00' },
+    });
+    expect(scheduling.requests).toEqual([
+      expect.objectContaining({
+        orderTypes: ['adha'],
+        slotId: 'slot-2',
+        lines: [
+          expect.objectContaining({
+            orderType: 'adha',
+            cuttingStyleId: null,
+            cookDishId: null,
+            quantity: 1,
+          }),
+        ],
+      }),
     ]);
   });
 
@@ -123,6 +175,7 @@ describe('SetCartFulfilmentUseCase', () => {
       method: 'pickup',
       addressId: null,
       date: DAY,
+      slotId: null,
     });
 
     expect(cart.fulfilment).toMatchObject({
@@ -138,7 +191,12 @@ describe('SetCartFulfilmentUseCase', () => {
     const { useCase } = setUp();
 
     const error = await failure(
-      useCase.execute(USER, { method: 'pickup', addressId: null, date: DAY }),
+      useCase.execute(USER, {
+        method: 'pickup',
+        addressId: null,
+        date: DAY,
+        slotId: null,
+      }),
     );
 
     expect(error?.code).toBe(ErrorCode.CART_EMPTY);
@@ -154,10 +212,50 @@ describe('SetCartFulfilmentUseCase', () => {
         method: 'delivery',
         addressId: 'home',
         date: DAY,
+        slotId: null,
       }),
     );
 
     expect(error?.code).toBe(ErrorCode.FULFILMENT_NOT_SUPPORTED);
+  });
+
+  it('delivers a cooking cart only: pickup is FULFILMENT_NOT_SUPPORTED, delivery checks the day as cooked', async () => {
+    const { catalog, scheduling, add, useCase } = setUp();
+    catalog.set('naimi', { cookOptions: { kabsa: 6_000 } });
+    await add.execute(
+      USER,
+      {
+        choice: {
+          productId: 'naimi',
+          sizeId: 's',
+          cuttingStyleId: null,
+          packaging: null,
+          exclusionItemIds: [],
+          notes: null,
+          cookDishId: 'kabsa',
+        },
+        quantity: 1,
+      },
+      false,
+    );
+
+    const pickup = await failure(
+      useCase.execute(USER, {
+        method: 'pickup',
+        addressId: null,
+        date: DAY,
+        slotId: null,
+      }),
+    );
+    await useCase.execute(USER, {
+      method: 'delivery',
+      addressId: 'home',
+      date: DAY,
+      slotId: null,
+    });
+
+    expect(pickup?.code).toBe(ErrorCode.FULFILMENT_NOT_SUPPORTED);
+    expect(scheduling.requests.at(-1)?.orderTypes).toEqual(['cooked']);
   });
 
   it('is NOT_FOUND for an address not the customer’s, ADDRESS_NOT_COVERED outside every zone', async () => {
@@ -169,6 +267,7 @@ describe('SetCartFulfilmentUseCase', () => {
         method: 'delivery',
         addressId: 'other',
         date: DAY,
+        slotId: null,
       }),
     );
     const far = await failure(
@@ -176,6 +275,7 @@ describe('SetCartFulfilmentUseCase', () => {
         method: 'delivery',
         addressId: 'far',
         date: DAY,
+        slotId: null,
       }),
     );
 
@@ -190,13 +290,19 @@ describe('SetCartFulfilmentUseCase', () => {
     scheduling.unavailable.set('2026-11-27', 'PAST_CUTOFF');
 
     const full = await failure(
-      useCase.execute(USER, { method: 'pickup', addressId: null, date: DAY }),
+      useCase.execute(USER, {
+        method: 'pickup',
+        addressId: null,
+        date: DAY,
+        slotId: null,
+      }),
     );
     const late = await failure(
       useCase.execute(USER, {
         method: 'pickup',
         addressId: null,
         date: '2026-11-27',
+        slotId: null,
       }),
     );
 
@@ -212,7 +318,12 @@ describe('SetCartFulfilmentUseCase', () => {
     settings.pause();
 
     const error = await failure(
-      useCase.execute(USER, { method: 'pickup', addressId: null, date: DAY }),
+      useCase.execute(USER, {
+        method: 'pickup',
+        addressId: null,
+        date: DAY,
+        slotId: null,
+      }),
     );
 
     expect(error?.code).toBe(ErrorCode.ORDERING_PAUSED);
@@ -225,6 +336,7 @@ describe('SetCartFulfilmentUseCase', () => {
       method: 'pickup',
       addressId: null,
       date: DAY,
+      slotId: null,
     });
     await clear.execute(USER);
     expect((await carts.findByUser(USER))?.fulfilment).toBeNull();
@@ -234,6 +346,7 @@ describe('SetCartFulfilmentUseCase', () => {
       method: 'pickup',
       addressId: null,
       date: DAY,
+      slotId: null,
     });
     catalog.set('harri', { vendorId: 'v2' });
     await add.execute(
@@ -246,6 +359,7 @@ describe('SetCartFulfilmentUseCase', () => {
           packaging: null,
           exclusionItemIds: [],
           notes: null,
+          cookDishId: null,
         },
         quantity: 1,
       },

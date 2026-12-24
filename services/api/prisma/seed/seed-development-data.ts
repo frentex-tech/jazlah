@@ -11,6 +11,7 @@ import { seedCoverageZones } from './seed-coverage-zones';
 import { seedCustomers } from './seed-customers';
 import { seedDemoLedger } from './seed-demo-ledger';
 import { seedDemoOrders } from './seed-demo-orders';
+import { seedKitchens } from './seed-kitchens';
 import { seedPlatformVendorImages } from './seed-platform-vendor-images';
 import { seedProducts } from './seed-products';
 import { seedReferenceLists } from './seed-reference-lists';
@@ -20,8 +21,9 @@ import { seedVendors } from './seed-vendors';
 /**
  * The whole development seed, in dependency order: the platform vendor (exactly as
  * `pnpm vendor:create-platform` creates it, through its use case), the users, the
- * admin and kitchen access, the admin lists, the applications and partner vendors, the
- * products, the customers, the sample coverage zones, the demo coupons, the demo pickup stories,
+ * admin access, the admin lists, the applications and partner vendors, the
+ * products, the customers, the sample coverage zones, the development kitchen with the kitchen
+ * accounts' access (seedKitchens), the demo coupons, the demo pickup stories,
  * the demo order history of the last 14 days (seedDemoOrders, relative to the run's now) and the
  * ledger sales of those delivered or collected (seedDemoLedger). Every step creates only what is missing,
  * so running it again changes nothing (the coverage zones are created once and never touched again: seedCoverageZones). The updates: re-granting the development
@@ -41,7 +43,7 @@ export async function seedDevelopmentData(
 
   const users = await ensureUsers(context);
   const adminId = pickId(users, 'dev-admin', 'user');
-  await grantDevelopmentStaffAccess(context, users, platform.vendor.id);
+  await grantDevelopmentStaffAccess(context, users);
   await seedPlatformVendorImages(context, platform.vendor.id, adminId);
   await seedReferenceLists(context, adminId);
 
@@ -64,6 +66,7 @@ export async function seedDevelopmentData(
   await seedProducts(context, vendorIds, ownerIds, adminId);
   await seedCustomers(context, users);
   await seedCoverageZones(context);
+  await seedKitchens(context, users);
   await seedCoupons(context);
   await seedStories(
     context,

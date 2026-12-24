@@ -113,6 +113,13 @@ export class OrderSummaryResponseDto {
   })
   itemNames!: LocalizedTextResponseDto[];
 
+  @ApiPropertyOptional({
+    example: false,
+    description:
+      'Whether the order has a cooking job (at least one line with a cook dish, whatever the order type; KIT-API-1). The orders board shows the cooking badge from it. Always sent by the API; optional in the schema only so clients built before it still compile.',
+  })
+  hasCookingJob!: boolean;
+
   @ApiProperty({
     example: '2026-11-22T10:00:00.000Z',
     description: 'When it was placed (UTC).',

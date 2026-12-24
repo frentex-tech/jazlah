@@ -62,6 +62,26 @@ describe('FollowOccasionOrderUseCase', () => {
     expect(bookings.booked.get('2027-01-14')).toBe(2);
   });
 
+  it('ends the request as cancelled once when its order is returned, keeping the carcasses held', async () => {
+    const { useCase, seed, requests, bookings } = followKit();
+    const request = await seed({ status: 'scheduled', orderId: 'order-1' });
+    bookings.booked.set('2027-01-14', 2);
+    const change = {
+      orderId: 'order-1',
+      from: 'delivery_failed',
+      to: 'returned',
+      actorType: 'admin',
+    } as const;
+    await useCase.execute(change);
+    await useCase.execute(change);
+    const stored = await requests.findForAdmin(request.id);
+    expect(stored).toMatchObject({ status: 'cancelled', cancelledBy: 'admin' });
+    expect(stored?.events.filter((e) => e.kind === 'cancelled')).toHaveLength(
+      1,
+    );
+    expect(bookings.booked.get('2027-01-14')).toBe(2);
+  });
+
   it('fulfils on delivery or collection, and leaves a request that already ended', async () => {
     const { useCase, seed, requests, bookings } = followKit();
     const request = await seed({ status: 'scheduled', orderId: 'order-1' });

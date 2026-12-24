@@ -1,5 +1,5 @@
 {
-  "about": "Shared cases of the one product line price (unit = size price + cutting extra + packaging extra, VAT included; line = unit x quantity; \"without\" items free). The API (services/api/src/modules/catalog/application/pricing.service.spec.ts, through priceLine) and the apps' price function run every case and must give exactly `expected`. Products use the public product's field names; amounts are integer halalas. `errors` are compared in order: PRODUCT_UNAVAILABLE, then OPTION_NOT_IN_PRODUCT (size), SIZE_UNAVAILABLE, OPTION_NOT_IN_PRODUCT (cutting, packaging, without items; each code once), INCOMPATIBLE_CUTTING_PACKAGING, and OPTION_REQUIRED only when nothing else is wrong. Any error but OPTION_REQUIRED zeroes the line and empties the breakdown. Add a case here, never in one client only.",
+  "about": "Shared cases of the one product line price (unit = size price + cutting extra + packaging extra + cook extra, VAT included; line = unit x quantity, so the cook extra counts per unit; \"without\" items free). The API (services/api/src/modules/catalog/application/pricing.service.spec.ts, through priceLine) and the apps' price function run every case and must give exactly `expected`. Products use the public product's field names (`cookOptions` keeps only `dishId` and `extraPriceHalalas`); a selection without `cookDishId` means null (not cooked); amounts are integer halalas. The breakdown lists size, cutting, packaging, then cook (`optionId` = the dish id). `errors` are compared in order: PRODUCT_UNAVAILABLE, then OPTION_NOT_IN_PRODUCT (size), SIZE_UNAVAILABLE, OPTION_NOT_IN_PRODUCT (cutting, packaging, without items, cook dish; each code once), INCOMPATIBLE_CUTTING_PACKAGING, and OPTION_REQUIRED only when nothing else is wrong. Any error but OPTION_REQUIRED zeroes the line and empties the breakdown. Add a case here, never in one client only.",
   "products": {
     "ribeye": {
       "isAvailable": true,
@@ -64,6 +64,12 @@
           "cuttingStyleId": "cut-mince",
           "packaging": "trays"
         }
+      ],
+      "cookOptions": [
+        {
+          "dishId": "dish-kabsa",
+          "extraPriceHalalas": 6000
+        }
       ]
     },
     "carcass": {
@@ -108,7 +114,17 @@
           "id": "ex-trotters"
         }
       ],
-      "incompatiblePairs": []
+      "incompatiblePairs": [],
+      "cookOptions": [
+        {
+          "dishId": "dish-mufatah",
+          "extraPriceHalalas": 15000
+        },
+        {
+          "dishId": "dish-kabsa",
+          "extraPriceHalalas": 6000
+        }
+      ]
     },
     "feed": {
       "isAvailable": true,
@@ -127,7 +143,8 @@
         }
       ],
       "exclusions": [],
-      "incompatiblePairs": []
+      "incompatiblePairs": [],
+      "cookOptions": []
     },
     "soldOut": {
       "isAvailable": false,
@@ -156,7 +173,8 @@
           "cuttingStyleId": "cut-slices",
           "packaging": "trays"
         }
-      ]
+      ],
+      "cookOptions": []
     },
     "pausedRibeye": {
       "isAvailable": false,
@@ -221,7 +239,8 @@
           "cuttingStyleId": "cut-mince",
           "packaging": "trays"
         }
-      ]
+      ],
+      "cookOptions": []
     }
   },
   "cases": [
@@ -824,6 +843,149 @@
         "lineTotalHalalas": 0,
         "breakdown": [],
         "errors": ["OPTION_NOT_IN_PRODUCT"]
+      }
+    },
+    {
+      "name": "a cook extra is per unit: (size + cook extra) x quantity",
+      "product": "ribeye",
+      "selection": {
+        "sizeId": "sz-1kg",
+        "cuttingStyleId": "cut-slices",
+        "packaging": null,
+        "exclusionItemIds": [],
+        "cookDishId": "dish-kabsa",
+        "quantity": 4
+      },
+      "expected": {
+        "unitPriceHalalas": 14900,
+        "lineTotalHalalas": 59600,
+        "breakdown": [
+          {
+            "kind": "size",
+            "optionId": "sz-1kg",
+            "halalas": 8900
+          },
+          {
+            "kind": "cutting",
+            "optionId": "cut-slices",
+            "halalas": 0
+          },
+          {
+            "kind": "cook",
+            "optionId": "dish-kabsa",
+            "halalas": 6000
+          }
+        ],
+        "errors": []
+      }
+    },
+    {
+      "name": "cook with cutting and packaging: every extra in the unit",
+      "product": "carcass",
+      "selection": {
+        "sizeId": "sz-medium",
+        "cuttingStyleId": "cut-hadrami",
+        "packaging": "trays",
+        "exclusionItemIds": [],
+        "cookDishId": "dish-mufatah",
+        "quantity": 2
+      },
+      "expected": {
+        "unitPriceHalalas": 177000,
+        "lineTotalHalalas": 354000,
+        "breakdown": [
+          {
+            "kind": "size",
+            "optionId": "sz-medium",
+            "halalas": 145000
+          },
+          {
+            "kind": "cutting",
+            "optionId": "cut-hadrami",
+            "halalas": 15000
+          },
+          {
+            "kind": "packaging",
+            "optionId": "trays",
+            "halalas": 2000
+          },
+          {
+            "kind": "cook",
+            "optionId": "dish-mufatah",
+            "halalas": 15000
+          }
+        ],
+        "errors": []
+      }
+    },
+    {
+      "name": "a dish the product is not cooked as: OPTION_NOT_IN_PRODUCT, zeroed",
+      "product": "ribeye",
+      "selection": {
+        "sizeId": "sz-1kg",
+        "cuttingStyleId": "cut-slices",
+        "packaging": null,
+        "exclusionItemIds": [],
+        "cookDishId": "dish-mufatah",
+        "quantity": 1
+      },
+      "expected": {
+        "unitPriceHalalas": 0,
+        "lineTotalHalalas": 0,
+        "breakdown": [],
+        "errors": ["OPTION_NOT_IN_PRODUCT"]
+      }
+    },
+    {
+      "name": "cook with an unavailable size: SIZE_UNAVAILABLE first",
+      "product": "ribeye",
+      "selection": {
+        "sizeId": "sz-2kg",
+        "cuttingStyleId": "cut-slices",
+        "packaging": null,
+        "exclusionItemIds": [],
+        "cookDishId": "dish-unknown",
+        "quantity": 1
+      },
+      "expected": {
+        "unitPriceHalalas": 0,
+        "lineTotalHalalas": 0,
+        "breakdown": [],
+        "errors": ["SIZE_UNAVAILABLE", "OPTION_NOT_IN_PRODUCT"]
+      }
+    },
+    {
+      "name": "no cook dish on a product with cook options: priced without cooking",
+      "product": "carcass",
+      "selection": {
+        "sizeId": "sz-large",
+        "cuttingStyleId": "cut-quarters",
+        "packaging": "none",
+        "exclusionItemIds": [],
+        "cookDishId": null,
+        "quantity": 1
+      },
+      "expected": {
+        "unitPriceHalalas": 165000,
+        "lineTotalHalalas": 165000,
+        "breakdown": [
+          {
+            "kind": "size",
+            "optionId": "sz-large",
+            "halalas": 165000
+          },
+          {
+            "kind": "cutting",
+            "optionId": "cut-quarters",
+            "halalas": 0
+          },
+          {
+            "kind": "packaging",
+            "optionId": "none",
+            "halalas": 0
+          }
+        ],
+        "errors": []
       }
     }
   ]

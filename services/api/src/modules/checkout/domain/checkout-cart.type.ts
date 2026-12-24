@@ -1,4 +1,5 @@
 import type { Money } from '@common/money/money';
+import type { CheckoutCartLine } from './checkout-cart-line.type';
 
 /** The customer's cart as checkout reads it. */
 export type CheckoutCart = Readonly<{
@@ -10,6 +11,8 @@ export type CheckoutCart = Readonly<{
   orderTypes: readonly (
     'ready_meat' | 'carcass' | 'cooked' | 'occasion' | 'adha'
   )[];
+  /** Each line's kind of order, cut, cook dish and quantity: what an Eid al-Adha day checks (#131). */
+  lines: readonly CheckoutCartLine[];
   /** subtotal − discount + delivery fee, VAT included. */
   total: Money;
 }>;

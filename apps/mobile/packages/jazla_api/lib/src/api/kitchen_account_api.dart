@@ -10,7 +10,7 @@ import 'package:jazla_api/src/deserialize.dart';
 import 'package:dio/dio.dart';
 
 import 'package:jazla_api/src/model/error_response_dto.dart';
-import 'package:jazla_api/src/model/principal_response_dto.dart';
+import 'package:jazla_api/src/model/kitchen_me_response_dto.dart';
 
 class KitchenAccountApi {
 
@@ -19,7 +19,7 @@ class KitchenAccountApi {
   const KitchenAccountApi(this._dio);
 
   /// Who is signed in
-  /// Kitchen dashboard, at start-up and in the account menu: the signed-in user of this session, with the phone number masked. &#x60;organisationId&#x60; is the kitchen the user works for.  Errors: - UNAUTHORIZED (401): also when the user no longer exists; go to the sign-in screen. - ACCOUNT_DISABLED (403): the account is disabled; show the support message.
+  /// Kitchen dashboard, at start-up and in the account menu: the signed-in user of this session, with the phone number masked. &#x60;organisationId&#x60; is the kitchen the user works for, and &#x60;kitchen&#x60; names it (null while the kitchens feature is off). Works with the feature off, as does signing out everywhere.  Errors: - UNAUTHORIZED (401): also when the user no longer exists; go to the sign-in screen. - ACCOUNT_DISABLED (403): the account is disabled; show the support message.
   ///
   /// Parameters:
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
@@ -29,9 +29,9 @@ class KitchenAccountApi {
   /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
   /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
   ///
-  /// Returns a [Future] containing a [Response] with a [PrincipalResponseDto] as data
+  /// Returns a [Future] containing a [Response] with a [KitchenMeResponseDto] as data
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<PrincipalResponseDto>> kitchenGetMe({ 
+  Future<Response<KitchenMeResponseDto>> kitchenGetMe({ 
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
     Map<String, dynamic>? extra,
@@ -66,11 +66,11 @@ class KitchenAccountApi {
       onReceiveProgress: onReceiveProgress,
     );
 
-    PrincipalResponseDto? _responseData;
+    KitchenMeResponseDto? _responseData;
 
     try {
 final rawData = _response.data;
-_responseData = rawData == null ? null : deserialize<PrincipalResponseDto, PrincipalResponseDto>(rawData, 'PrincipalResponseDto', growable: true);
+_responseData = rawData == null ? null : deserialize<KitchenMeResponseDto, KitchenMeResponseDto>(rawData, 'KitchenMeResponseDto', growable: true);
     } catch (error, stackTrace) {
       throw DioException(
         requestOptions: _response.requestOptions,
@@ -81,7 +81,7 @@ _responseData = rawData == null ? null : deserialize<PrincipalResponseDto, Princ
       );
     }
 
-    return Response<PrincipalResponseDto>(
+    return Response<KitchenMeResponseDto>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,

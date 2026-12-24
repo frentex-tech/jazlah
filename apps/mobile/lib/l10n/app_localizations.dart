@@ -5557,6 +5557,450 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'بتظهر لك هنا أول ما تتوفر من جديد.'**
   String get featureUnavailableBody;
+
+  /// No description provided for @cookItForMe.
+  ///
+  /// In ar, this message translates to:
+  /// **'اطبخها لي'**
+  String get cookItForMe;
+
+  /// No description provided for @cookChooseStyle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر طريقة الطبخ'**
+  String get cookChooseStyle;
+
+  /// No description provided for @cookNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدون طبخ'**
+  String get cookNone;
+
+  /// No description provided for @cookNoneHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'تستلم اللحم نيئًا مقطّعًا'**
+  String get cookNoneHint;
+
+  /// No description provided for @cookExtraEach.
+  ///
+  /// In ar, this message translates to:
+  /// **'{price} للوحدة'**
+  String cookExtraEach(String price);
+
+  /// No description provided for @cookEarliestDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'أقرب يوم للتوصيل: {day}'**
+  String cookEarliestDay(String day);
+
+  /// No description provided for @cookLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطبخ ({dish})'**
+  String cookLine(String dish);
+
+  /// No description provided for @cookServes.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{يكفي {count} شخص} =1{يكفي شخصًا واحدًا} =2{يكفي شخصين} few{يكفي {count} أشخاص} many{يكفي {count} شخصًا} other{يكفي {count} شخص}}'**
+  String cookServes(int count);
+
+  /// No description provided for @cookReadyInMinutes.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{جاهز خلال {count} دقيقة} =1{جاهز خلال دقيقة} =2{جاهز خلال دقيقتين} few{جاهز خلال {count} دقائق} many{جاهز خلال {count} دقيقة} other{جاهز خلال {count} دقيقة}}'**
+  String cookReadyInMinutes(int count);
+
+  /// No description provided for @cookReadyInHours.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{جاهز خلال {count} ساعة} =1{جاهز خلال ساعة} =2{جاهز خلال ساعتين} few{جاهز خلال {count} ساعات} many{جاهز خلال {count} ساعة} other{جاهز خلال {count} ساعة}}'**
+  String cookReadyInHours(int count);
+
+  /// No description provided for @cookedDishes.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأطباق الجاهزة'**
+  String get cookedDishes;
+
+  /// No description provided for @cookedDishesAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل'**
+  String get cookedDishesAll;
+
+  /// No description provided for @cookedDishesEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد أطباق الآن'**
+  String get cookedDishesEmptyTitle;
+
+  /// No description provided for @cookedDishesEmptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'نضيف أطباقًا جديدة باستمرار، عُد إلينا لاحقًا.'**
+  String get cookedDishesEmptyBody;
+
+  /// No description provided for @cookedDishesError.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل الأطباق'**
+  String get cookedDishesError;
+
+  /// No description provided for @cartIsolatedCooking.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأطباق المطبوخة لازم تكون في سلة لحالها، فرّغ السلة عشان تكمل'**
+  String get cartIsolatedCooking;
+
+  /// No description provided for @cartIsolatedAdha.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأضحية لازم تكون في سلة لحالها، فرّغ السلة عشان تكمل'**
+  String get cartIsolatedAdha;
+
+  /// No description provided for @cartEmptyAndContinue.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفريغ السلة والمتابعة'**
+  String get cartEmptyAndContinue;
+
+  /// No description provided for @cookStagePreparing.
+  ///
+  /// In ar, this message translates to:
+  /// **'يتجهّز اللحم في جزلة'**
+  String get cookStagePreparing;
+
+  /// No description provided for @cookStageAtKitchen.
+  ///
+  /// In ar, this message translates to:
+  /// **'في المطبخ'**
+  String get cookStageAtKitchen;
+
+  /// No description provided for @cookStageCooking.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُطبخ الآن'**
+  String get cookStageCooking;
+
+  /// No description provided for @cookStageReady.
+  ///
+  /// In ar, this message translates to:
+  /// **'جاهز'**
+  String get cookStageReady;
+
+  /// No description provided for @cookStageOnTheWay.
+  ///
+  /// In ar, this message translates to:
+  /// **'في الطريق إليك'**
+  String get cookStageOnTheWay;
+
+  /// No description provided for @cookKitchen.
+  ///
+  /// In ar, this message translates to:
+  /// **'المطبخ: {name}'**
+  String cookKitchen(String name);
+
+  /// No description provided for @adhaTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأضاحي'**
+  String get adhaTitle;
+
+  /// No description provided for @adhaHeroTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'عيد الأضحى {year}'**
+  String adhaHeroTitle(int year);
+
+  /// No description provided for @adhaHeroExpected.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتوقع {date} بحسب الرؤية'**
+  String adhaHeroExpected(String date);
+
+  /// No description provided for @adhaPhaseClosed.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحجز مغلق'**
+  String get adhaPhaseClosed;
+
+  /// No description provided for @adhaPhaseOpensAt.
+  ///
+  /// In ar, this message translates to:
+  /// **'يبدأ الحجز {date}'**
+  String adhaPhaseOpensAt(String date);
+
+  /// No description provided for @adhaPhaseEarly.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحجز المبكر متاح'**
+  String get adhaPhaseEarly;
+
+  /// No description provided for @adhaPhaseDirect.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحجز متاح'**
+  String get adhaPhaseDirect;
+
+  /// No description provided for @adhaPhaseEnded.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهى الحجز'**
+  String get adhaPhaseEnded;
+
+  /// No description provided for @adhaEarlyOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحجز المبكر مفتوح'**
+  String get adhaEarlyOpen;
+
+  /// No description provided for @adhaEarlyUntil.
+  ///
+  /// In ar, this message translates to:
+  /// **'حتى {date}'**
+  String adhaEarlyUntil(String date);
+
+  /// No description provided for @adhaEarlyClosed.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُغلق الحجز المبكر'**
+  String get adhaEarlyClosed;
+
+  /// No description provided for @adhaEarlyClosedBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تبقّى الحجز المباشر في أيام العيد حسب التوفر.'**
+  String get adhaEarlyClosedBody;
+
+  /// No description provided for @adhaBook.
+  ///
+  /// In ar, this message translates to:
+  /// **'احجز أضحيتك'**
+  String get adhaBook;
+
+  /// No description provided for @adhaFromPrice.
+  ///
+  /// In ar, this message translates to:
+  /// **'من {price}'**
+  String adhaFromPrice(String price);
+
+  /// No description provided for @adhaEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموسم لم يبدأ بعد'**
+  String get adhaEmptyTitle;
+
+  /// No description provided for @adhaEmptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'يفتح الحجز المبكر لعيد الأضحى {year} قريبًا، سنخبرك فور فتحه.'**
+  String adhaEmptyBody(int year);
+
+  /// No description provided for @adhaRemindMe.
+  ///
+  /// In ar, this message translates to:
+  /// **'ذكّرني'**
+  String get adhaRemindMe;
+
+  /// No description provided for @adhaError.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل الموسم'**
+  String get adhaError;
+
+  /// No description provided for @adhaErrorBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحقق من الاتصال ثم أعد المحاولة.'**
+  String get adhaErrorBody;
+
+  /// No description provided for @adhaDayTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوم الذبح'**
+  String get adhaDayTitle;
+
+  /// No description provided for @adhaDayQuestion.
+  ///
+  /// In ar, this message translates to:
+  /// **'متى تريد ذبح أضحيتك؟'**
+  String get adhaDayQuestion;
+
+  /// No description provided for @adhaHijriDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'{day} ذو الحجة'**
+  String adhaHijriDay(int day);
+
+  /// No description provided for @adhaRemaining.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{مكتمل} =1{موعد واحد متبقٍ} =2{موعدان متبقيان} few{{count} مواعيد متبقية} many{{count} موعدًا متبقيًا} other{{count} موعد متبقٍ}}'**
+  String adhaRemaining(int count);
+
+  /// No description provided for @adhaFull.
+  ///
+  /// In ar, this message translates to:
+  /// **'مكتمل'**
+  String get adhaFull;
+
+  /// No description provided for @adhaSlot.
+  ///
+  /// In ar, this message translates to:
+  /// **'من {start} إلى {end}'**
+  String adhaSlot(String start, String end);
+
+  /// No description provided for @adhaDaysNoteTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تتأكد الأيام بعد رؤية الهلال'**
+  String get adhaDaysNoteTitle;
+
+  /// No description provided for @adhaDaysNoteBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'ننقل حجزك تلقائيًا إذا تغيّر التاريخ.'**
+  String get adhaDaysNoteBody;
+
+  /// No description provided for @adhaDaysEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تُعلن الأيام بعد'**
+  String get adhaDaysEmptyTitle;
+
+  /// No description provided for @adhaDaysEmptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُؤكَّد أيام الذبح بعد إعلان رؤية الهلال، وسنرسل لك إشعارًا.'**
+  String get adhaDaysEmptyBody;
+
+  /// No description provided for @adhaDaysError.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل الأيام'**
+  String get adhaDaysError;
+
+  /// No description provided for @adhaCutsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'طريقة التقطيع'**
+  String get adhaCutsTitle;
+
+  /// No description provided for @adhaCutsError.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل خيارات التقطيع'**
+  String get adhaCutsError;
+
+  /// No description provided for @adhaEidRulesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيود يوم العيد'**
+  String get adhaEidRulesTitle;
+
+  /// No description provided for @adhaEidRulesBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخيارات الصغيرة متاحة من {date}.'**
+  String adhaEidRulesBody(String date);
+
+  /// No description provided for @adhaHashiQuartersOnly.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحاشي يُقطّع أرباعًا فقط.'**
+  String get adhaHashiQuartersOnly;
+
+  /// No description provided for @adhaNext.
+  ///
+  /// In ar, this message translates to:
+  /// **'التالي'**
+  String get adhaNext;
+
+  /// No description provided for @adhaChooseDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر يوم الذبح'**
+  String get adhaChooseDay;
+
+  /// No description provided for @adhaContinue.
+  ///
+  /// In ar, this message translates to:
+  /// **'متابعة'**
+  String get adhaContinue;
+
+  /// No description provided for @adhaCancelUntil.
+  ///
+  /// In ar, this message translates to:
+  /// **'يمكنك الإلغاء حتى {date}'**
+  String adhaCancelUntil(String date);
+
+  /// No description provided for @adhaErrCancelWindowClosed.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهت مدة إلغاء الأضحية، تواصل مع خدمة العملاء'**
+  String get adhaErrCancelWindowClosed;
+
+  /// No description provided for @adhaErrSlotRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر فترة الذبح للمتابعة.'**
+  String get adhaErrSlotRequired;
+
+  /// No description provided for @adhaErrCutNotAllowed.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا التقطيع غير متاح في اليوم المختار، غيّر التقطيع أو اليوم.'**
+  String get adhaErrCutNotAllowed;
+
+  /// No description provided for @adhaErrCookingNotAllowed.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطبخ غير متاح في هذا اليوم، اختر يومًا آخر أو أزل الطبخ.'**
+  String get adhaErrCookingNotAllowed;
+
+  /// No description provided for @adhaErrSlotFull.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتملت هذه الفترة، اختر فترة أخرى.'**
+  String get adhaErrSlotFull;
+
+  /// No description provided for @adhaNoCod.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يتوفر الدفع عند الاستلام للأضاحي'**
+  String get adhaNoCod;
+
+  /// No description provided for @adhaServiceTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'موسم الأضحى'**
+  String get adhaServiceTitle;
+
+  /// No description provided for @adhaServiceSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'احجز أضحيتك واختر يوم الذبح'**
+  String get adhaServiceSubtitle;
+
+  /// No description provided for @adhaBannerTag.
+  ///
+  /// In ar, this message translates to:
+  /// **'موسم الأضحى'**
+  String get adhaBannerTag;
+
+  /// No description provided for @adhaBannerTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'احجز أضحيتك لعيد الأضحى {year}'**
+  String adhaBannerTitle(int year);
+
+  /// No description provided for @adhaBannerBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر يوم الذبح وطريقة التقطيع ونوصلها لك'**
+  String get adhaBannerBody;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

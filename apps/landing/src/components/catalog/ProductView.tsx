@@ -21,6 +21,7 @@ import { url, type Locale } from '@/site';
 import { products } from '@/content/products';
 import { cartCopy } from '@/content/cart';
 import { NotFoundError, catalog, text, type Product } from '@/catalog';
+import { categoryPath, storePath } from '@/links';
 import {
   initialSelection,
   isCompatible,
@@ -130,7 +131,7 @@ export function ProductView({
         <p className="sr-only" role="status">
           {t.loading}
         </p>
-        <div className="overflow-hidden rounded-image aspect-landscape w-full bg-surface-muted" />
+        <div className="overflow-hidden rounded-image aspect-square w-full bg-surface-muted" />
         <div aria-hidden="true">
           <div className="h-s16 w-1/4 rounded-control bg-surface-muted" />
           <div className="mt-s20 h-s40 w-3/4 rounded-control bg-surface-muted" />
@@ -206,7 +207,7 @@ export function ProductView({
             {t.title}
           </Link>
           <span aria-hidden="true" className="mx-s8">/</span>
-          <Link href={`${url(lang, 'products/')}?category=${product.category.id}`} className="inline-flex items-center hover:text-primary hover:underline">
+          <Link href={url(lang, categoryPath(product.category))} className="inline-flex items-center hover:text-primary hover:underline">
             {text(product.category.name, lang)}
           </Link>
         </nav>
@@ -220,7 +221,7 @@ export function ProductView({
 
         <div className="mt-s16 grid items-start gap-s28 md:mt-s24 md:grid-cols-detail md:gap-s40 lg:gap-s64">
           <div className="w-full md:sticky md:top-anchor-lg">
-            <div className="overflow-hidden rounded-image aspect-landscape bg-surface-muted">
+            <div className="overflow-hidden rounded-image aspect-square bg-surface-muted">
               <ProductImage src={image} alt={name} eager className={available ? '' : 'opacity-60 grayscale'} />
             </div>
             {product.images.length > 1 && (
@@ -252,7 +253,7 @@ export function ProductView({
                     <span>
                       {t.soldBy}{' '}
                       <Link
-                        href={url(lang, `stores/${product.vendor.id}/`)}
+                        href={url(lang, storePath(product.vendor))}
                         className="font-medium text-ink hover:text-primary hover:underline"
                       >
                         <bdi>{vendor}</bdi>

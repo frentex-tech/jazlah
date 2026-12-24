@@ -30,6 +30,7 @@ export function toOrderSummaryResponse(
     imageUrl: order.firstItemImageUrl ?? order.vendor.logoUrl,
     itemCount: order.itemCount,
     itemNames: [...order.itemNames],
+    hasCookingJob: order.hasCookingJob,
     createdAt: order.createdAt,
   };
 }

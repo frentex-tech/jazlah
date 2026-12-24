@@ -18,7 +18,6 @@ OrderTimelineEntryResponseDto _$OrderTimelineEntryResponseDtoFromJson(
       'labelEn',
       'amountHalalas',
       'actorName',
-      'occasionPart',
     ],
   );
   final val = OrderTimelineEntryResponseDto(
@@ -59,7 +58,7 @@ Map<String, dynamic> _$OrderTimelineEntryResponseDtoToJson(
   'labelEn': instance.labelEn,
   'amountHalalas': instance.amountHalalas,
   'actorName': instance.actorName,
-  'occasionPart': _$PaymentOccasionPartEnumMap[instance.occasionPart],
+  'occasionPart': ?_$PaymentOccasionPartEnumMap[instance.occasionPart],
 };
 
 const _$OrderTimelineKindEnumMap = {

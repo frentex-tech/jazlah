@@ -23,6 +23,10 @@ class CreateBannerDto {
 
     required  this.imageEnId,
 
+     this.phoneImageArId,
+
+     this.phoneImageEnId,
+
      this.link,
 
      this.startsAt,
@@ -57,6 +61,32 @@ class CreateBannerDto {
 
 
   final String imageEnId;
+
+
+
+      /// The Arabic image for phones, 1080×810 (4:3): a confirmed `cms.image` upload. Null or left out: phones show `imageArId`.
+  @JsonKey(
+    
+    name: r'phoneImageArId',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final String? phoneImageArId;
+
+
+
+      /// The English image for phones, 1080×810 (4:3): a confirmed `cms.image` upload. Null or left out: phones show `imageEnId`.
+  @JsonKey(
+    
+    name: r'phoneImageEnId',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final String? phoneImageEnId;
 
 
 
@@ -133,6 +163,8 @@ class CreateBannerDto {
     bool operator ==(Object other) => identical(this, other) || other is CreateBannerDto &&
       other.imageArId == imageArId &&
       other.imageEnId == imageEnId &&
+      other.phoneImageArId == phoneImageArId &&
+      other.phoneImageEnId == phoneImageEnId &&
       other.link == link &&
       other.startsAt == startsAt &&
       other.endsAt == endsAt &&
@@ -143,6 +175,8 @@ class CreateBannerDto {
     int get hashCode =>
         imageArId.hashCode +
         imageEnId.hashCode +
+        (phoneImageArId == null ? 0 : phoneImageArId.hashCode) +
+        (phoneImageEnId == null ? 0 : phoneImageEnId.hashCode) +
         (link == null ? 0 : link.hashCode) +
         (startsAt == null ? 0 : startsAt.hashCode) +
         (endsAt == null ? 0 : endsAt.hashCode) +

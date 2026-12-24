@@ -3,7 +3,7 @@ export type OccasionOrderChange = Readonly<{
   orderId: string;
   /** The order's status before (`OrderStatus`). */
   from: string;
-  to: 'cancelled' | 'delivered' | 'collected';
+  to: 'cancelled' | 'returned' | 'delivered' | 'collected';
   /** Who moved it: `customer`, `admin`, `vendor` or `system`. */
   actorType: string;
 }>;

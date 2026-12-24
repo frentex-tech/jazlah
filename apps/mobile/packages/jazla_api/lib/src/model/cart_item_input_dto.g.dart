@@ -25,6 +25,7 @@ CartItemInputDto _$CartItemInputDtoFromJson(Map<String, dynamic> json) =>
           'exclusionItemIds',
           (v) => (v as List<dynamic>?)?.map((e) => e as String).toList(),
         ),
+        cookDishId: $checkedConvert('cookDishId', (v) => v as String?),
         notes: $checkedConvert('notes', (v) => v as String?),
         quantity: $checkedConvert('quantity', (v) => (v as num).toInt()),
       );
@@ -38,6 +39,7 @@ Map<String, dynamic> _$CartItemInputDtoToJson(CartItemInputDto instance) =>
       'cuttingStyleId': ?instance.cuttingStyleId,
       'packaging': ?_$CartItemInputDtoPackagingEnumEnumMap[instance.packaging],
       'exclusionItemIds': ?instance.exclusionItemIds,
+      'cookDishId': ?instance.cookDishId,
       'notes': ?instance.notes,
       'quantity': instance.quantity,
     };
