@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   buildApiOrderTimeline,
   buildOrderTimeline,
+  cancelReasonText,
   isFinalOrderStatus,
   notificationsPollInterval,
   orderPollInterval,
@@ -232,4 +233,12 @@ test("an order moves along five stops, and a stopped order has no place on them"
   assert.equal(trackStage("ready"), 3);
   assert.equal(trackStage("ready", true), 4);
   for (const status of ["cancelled", "delivery_failed", "returned"]) assert.equal(trackStage(status), undefined);
+});
+
+test("a cancelled order says why in words, never as a code", () => {
+  assert.equal(cancelReasonText("ar", "changed_mind"), "غيّرت رأيي");
+  assert.equal(cancelReasonText("en", "payment_expired"), "The payment window ended");
+  assert.equal(cancelReasonText("ar", "المتجر لا يستطيع تنفيذ الطلب"), "المتجر لا يستطيع تنفيذ الطلب");
+  assert.equal(cancelReasonText("ar", "some_new_code"), null);
+  assert.equal(cancelReasonText("ar", null), null);
 });

@@ -231,3 +231,12 @@ export function buildOrderTimeline(
 
   return { steps, current };
 }
+
+/** Why an order was cancelled, in words: a store writes its own, everyone else sends a code. */
+export function cancelReasonText(lang: Locale, reason: string | null): string | null {
+  if (!reason) return null;
+  const t = ordersCopy[lang];
+  if (reason === "payment_expired") return t.paymentExpired;
+  if (reason in t.cancel.reasons) return t.cancel.reasons[reason as keyof typeof t.cancel.reasons];
+  return /^[a-z_]+$/.test(reason) ? null : reason;
+}

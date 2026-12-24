@@ -112,6 +112,7 @@ export const ordersCopy = {
     slotLabel: "الفترة",
     notesLabel: "ملاحظات الطلب",
     cancelReasonLabel: "سبب الإلغاء",
+    paymentExpired: "انتهت مهلة الدفع",
     itemOptions: {
       size: "الحجم",
       cutting: "التقطيع",
@@ -324,6 +325,7 @@ export const ordersCopy = {
     slotLabel: "Time slot",
     notesLabel: "Order notes",
     cancelReasonLabel: "Cancellation reason",
+    paymentExpired: "The payment window ended",
     itemOptions: {
       size: "Size",
       cutting: "Cutting",
