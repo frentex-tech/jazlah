@@ -156,11 +156,12 @@ export class ReadOrderTimelineUseCase {
       .map((event) => ({
         ...event,
         actorName:
-          event.actorId === null
+          event.actorName ??
+          (event.actorId === null
             ? null
             : (statusNames.get(event.actorId) ??
               staff.get(event.actorId) ??
-              null),
+              null)),
       }))
       .sort((a, b) => a.at.getTime() - b.at.getTime());
   }

@@ -53,6 +53,8 @@ When the flag is off, clients hide every entry point, count and badge: «الم�
 
 Turning the flag off while jobs are live freezes them. Ops must not do that; admin can still cancel the orders.
 
+The flag only stops new selling. An order with a cooking line still gets its job (auto-assigned) at confirmation whatever the flag, e.g. a card order placed with the flag on and captured while it is off (QA K-7).
+
 Admin permission: the existing `AdminArea` `kitchens` covers kitchens, dishes, cooking jobs and product cooking. Without it, the answer is `PERMISSION_DENIED` (403). Reading dishes (`GET /admin/dishes`, `GET /admin/dishes/:id`) also accepts the `catalog` area, so the product form can pick a dish. Writing dishes stays `kitchens` only.
 
 ## 2. Migrations
@@ -500,6 +502,7 @@ With the flag off it answers `FEATURE_DISABLED` (404).
 **Checkout days.**
 - A cooking cart uses `cutoffs.cooked` (§4.2) together with Jazlah's existing orders-per-day capacity (`day_capacities`), which is unchanged.
 - **From #127:** on top of that, a day is open only if at least one candidate kitchen (§3.1) fits the cart on that day. Otherwise the day is full.
+- **From QA K-3:** `PATCH /customer/cart/fulfilment` checks the chosen day the same way, for the chosen address, and answers `DAY_FULL` (409) with nothing saved.
 - **From #127:** `place-order` re-checks this and answers `DAY_FULL` (409). Until then a cooking cart's days are those of `cutoffs.cooked` and `day_capacities` only.
 - It does not reserve kitchen load. Assignment on confirmation books it, and losing that race leaves the job `unassigned` with the admin alert.
 
@@ -632,6 +635,7 @@ Scoping and privacy:
 - A job of another kitchen, or an unassigned job, answers `NOT_FOUND` (404).
 - The kitchen never gets the customer's name, phone or address.
 - A deactivated user gets `ACCOUNT_DISABLED` (403) on the very next request, even with an access token issued before: the organisation status guard checks the kitchen access on every `kitchen` route, as it checks customers (manager decision 2026-12-24, replacing the 15-minute rule). Refresh and sign-in are refused too.
+- Accepted (QA K-6, manager 2026-12-24): once the user is reactivated, an access token issued before the deactivation works again until it expires (at most 15 minutes), because the user is active again. The ended sessions' refresh tokens stay refused.
 - A paused kitchen keeps working on the jobs it already has.
 
 **`GET /kitchen/me`** (existing) gains `kitchen: {id, name:{ar,en}, status} | null`. It is `null` only for an access with no kitchen.

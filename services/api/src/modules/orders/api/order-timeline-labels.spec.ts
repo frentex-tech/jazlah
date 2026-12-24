@@ -76,6 +76,27 @@ describe('orderTimelineLabel', () => {
       ),
     ).toBe('Meat received by Al Reem');
   });
+
+  it('names a kitchen in English on the English line when it has an English name (QA K-4)', () => {
+    const assigned = {
+      kind: 'cooking_assigned',
+      detail: 'مطبخ الريم',
+      detailEn: 'Al Reem Kitchen',
+      state: null,
+    } as const;
+    expect(orderTimelineLabel(assigned, 'ar')).toBe(
+      'إسناد الطبخ إلى مطبخ الريم',
+    );
+    expect(orderTimelineLabel(assigned, 'en')).toBe(
+      'Cooking assigned to Al Reem Kitchen',
+    );
+    expect(
+      orderTimelineLabel(
+        { kind: 'cooking_meat_sent', detail: 'فهد', state: null },
+        'en',
+      ),
+    ).toBe('Meat sent to the kitchen with فهد');
+  });
   it('names an occasion payment’s part on its payment and card refund lines, and keeps ordinary lines', () => {
     const both = (entry: Parameters<typeof orderTimelineLabel>[0]) => [
       orderTimelineLabel(entry, 'ar'),

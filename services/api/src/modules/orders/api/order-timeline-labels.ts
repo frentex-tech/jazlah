@@ -73,13 +73,17 @@ function withDetail(
  * occasion payment names its part (deposit, balance, full; contract §6.5).
  */
 export function orderTimelineLabel(
-  entry: Pick<OrderTimelineEntry, 'kind' | 'detail' | 'state' | 'occasionPart'>,
+  entry: Pick<
+    OrderTimelineEntry,
+    'kind' | 'detail' | 'detailEn' | 'state' | 'occasionPart'
+  >,
   language: Language,
 ): string {
   const csv = ORDERS_CSV_LABELS[language];
   const words = WORDS[language];
   const ar = language === 'ar';
-  const detail = entry.detail ?? '';
+  const shown = ar ? entry.detail : (entry.detailEn ?? entry.detail);
+  const detail = shown ?? '';
   switch (entry.kind) {
     case 'status_changed':
       return `${ar ? 'الحالة' : 'Status'}: ${csv.status[detail as OrderStatus]}`;
@@ -103,13 +107,13 @@ export function orderTimelineLabel(
       return `${refund} ${to} (${state})`;
     }
     case 'courier_assigned':
-      return entry.detail === null
+      return shown === null
         ? ar
           ? 'تعيين مندوب'
           : 'Courier assigned'
         : `${ar ? 'تعيين مندوب' : 'Courier assigned'}: ${detail}`;
     case 'delivery_rescheduled':
-      return entry.detail === null
+      return shown === null
         ? ar
           ? 'إعادة جدولة التوصيل'
           : 'Delivery rescheduled'
@@ -124,16 +128,16 @@ export function orderTimelineLabel(
       return withDetail(
         ar ? 'إسناد الطبخ لمطبخ' : 'Cooking assigned to a kitchen',
         ar ? 'إسناد الطبخ إلى' : 'Cooking assigned to',
-        entry.detail,
+        shown,
       );
     case 'cooking_meat_sent':
       return withDetail(
         ar ? 'إرسال اللحم للمطبخ' : 'Meat sent to the kitchen',
         ar ? 'إرسال اللحم للمطبخ مع' : 'Meat sent to the kitchen with',
-        entry.detail,
+        shown,
       );
     case 'cooking_received':
-      if (entry.detail === null) {
+      if (shown === null) {
         return ar ? 'استلم المطبخ اللحم' : 'The kitchen received the meat';
       }
       if (!ar) {
@@ -147,10 +151,10 @@ export function orderTimelineLabel(
       return withDetail(
         ar ? 'بدأ الطبخ' : 'Cooking started',
         ar ? 'بدأ الطبخ في' : 'Cooking started at',
-        entry.detail,
+        shown,
       );
     case 'cooking_rescheduled':
-      return entry.detail === null
+      return shown === null
         ? ar
           ? 'إعادة جدولة الطبخ'
           : 'Cooking rescheduled'
@@ -159,7 +163,7 @@ export function orderTimelineLabel(
       return withDetail(
         ar ? 'الطبخ جاهز' : 'Cooking ready',
         ar ? 'الطبخ جاهز في' : 'Cooking ready at',
-        entry.detail,
+        shown,
       );
   }
 }
