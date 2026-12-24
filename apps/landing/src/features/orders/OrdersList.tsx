@@ -22,6 +22,7 @@ import { formatDay } from "@/features/checkout/helpers";
 import { loadErrorText } from "@/features/shared/display";
 import { ordersCopy } from "@/content/orders";
 import { url, type Locale } from "@/site";
+import { OrderProgress } from "./OrderProgress";
 import { statusBadgeTone, statusLabel } from "./status";
 
 export function OrdersList({ lang }: { lang: Locale }) {
@@ -132,42 +133,32 @@ function OrdersTab({
               : names.join(sep)
             : null;
         return (
-          <Card key={order.id}>
-            <div className="flex flex-wrap items-start justify-between gap-s12 border-b border-border pb-s12">
-              <div className="min-w-0">
-                <p className="font-bold text-ink">{order.number}</p>
-                <p className="mt-s4 text-web-sm text-ink-2">
-                  {formatDay(lang, order.fulfilmentDate)}
-                </p>
-              </div>
-              <Badge tone={statusBadgeTone(order.status)}>
-                {statusLabel(lang, order.status)}
-              </Badge>
+          <article key={order.id} className="order-card">
+            <div className="size-s80 shrink-0 overflow-hidden rounded-control border border-border bg-surface-muted md:size-s112">
+              <ProductImage
+                src={order.imageUrl ?? null}
+                alt={text(order.vendor.name, lang)}
+                className="size-full object-cover"
+              />
             </div>
-            <div className="mt-s12 flex items-center gap-s12">
-              <div className="size-s56 shrink-0 overflow-hidden rounded-control border border-border bg-surface-muted">
-                <ProductImage
-                  src={order.imageUrl ?? null}
-                  alt={text(order.vendor.name, lang)}
-                  className="size-full object-cover"
-                />
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-start justify-between gap-x-s12 gap-y-s8">
+                <h2 className="display min-w-0 text-web-xl text-ink">{text(order.vendor.name, lang)}</h2>
+                <Badge tone={statusBadgeTone(order.status)}>
+                  {statusLabel(lang, order.status)}
+                </Badge>
               </div>
-              <div className="min-w-0 flex-1">
-                <p className="truncate font-semibold text-ink">
-                  {text(order.vendor.name, lang)}
-                </p>
-                <p className="mt-s4 text-web-sm text-ink-2">
-                  {t.itemsCount(order.itemCount ?? 0)}
-                </p>
-                {itemsLine && (
-                  <p className="mt-s4 truncate text-web-xs text-ink-2">
-                    {itemsLine}
-                  </p>
-                )}
-              </div>
+              <p className="mt-s4 text-web-sm text-ink-2">
+                {itemsLine ?? t.itemsCount(order.itemCount ?? 0)}
+              </p>
+              <p className="mt-s4 flex flex-wrap gap-x-s12 text-web-sm text-ink-2">
+                <span className="font-semibold text-ink">{order.number}</span>
+                <span>{formatDay(lang, order.fulfilmentDate)}</span>
+              </p>
             </div>
-            <div className="mt-s16 flex flex-wrap items-center justify-between gap-s12 border-t border-border pt-s12">
-              <span className="font-bold text-ink">
+            <div className="order-card-foot">
+              {scope === "current" && <OrderProgress status={order.status} />}
+              <span className="display text-web-xl text-ink">
                 <PriceTag lang={lang} halalas={order.totalHalalas} />
               </span>
               <Link
@@ -177,7 +168,7 @@ function OrdersTab({
                 {t.details}
               </Link>
             </div>
-          </Card>
+          </article>
         );
       })}
       <LoadMore

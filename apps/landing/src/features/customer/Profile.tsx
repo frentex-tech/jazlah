@@ -86,10 +86,14 @@ export function Profile({
         onSubmit={submit}
       >
         {me && (
-          <bdi dir="ltr" className="text-start text-ink">
-            {me.phone}
-          </bdi>
+          <p className="flex flex-wrap items-baseline justify-between gap-s8 border-b border-border pb-s16">
+            <span className="text-ink-2">{t.phone}</span>
+            <bdi dir="ltr" className="font-bold text-ink">
+              {me.phone}
+            </bdi>
+          </p>
         )}
+        <div className={me ? "grid items-start gap-s16 md:grid-cols-2" : "grid gap-s16"}>
         <TextField
           {...register("fullName")}
           autoComplete="name"
@@ -109,13 +113,14 @@ export function Profile({
           placeholder="name@example.com"
           error={errors.email?.message}
         />
+        </div>
         <Switch
           {...register("granted")}
           label={t.offers}
           error={errors.granted?.message}
         />
         {errors.root && <p role="alert">{errors.root.message}</p>}
-        <Button type="submit" loading={isSubmitting}>
+        <Button type="submit" className={me ? "action-primary md:w-fit md:px-s48" : "action-primary"} loading={isSubmitting}>
           {t.save}
         </Button>
       </form>
@@ -163,9 +168,9 @@ function AccountActions({ me, lang }: { me: Me; lang: Locale }) {
     }
   }
   return (
-    <div className="mt-s24 flex flex-wrap justify-end border-t border-border/40 pt-s20">
+    <div className="mt-s24 border-t border-border pt-s12">
       <Button
-        className="text-danger underline"
+        className="text-web-sm text-ink-2 underline underline-offset-4 hover:text-danger"
         onClick={() => setAction("deleteAccount")}
       >
         {t.deleteAccount}

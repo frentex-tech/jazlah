@@ -9,6 +9,7 @@ import { customer, type Copy } from "@/content/customer";
 import type { Locale } from "@/site";
 import {
   Button,
+  Card,
   EmptyState,
   Dialog,
   Skeleton,
@@ -17,6 +18,7 @@ import {
   TextField,
   Textarea,
 } from "@jazlah/ui";
+import { MapPinIcon, PlusIcon } from "@jazlah/icons";
 import { MapPicker, type Point } from "./MapPicker";
 import { message } from "./session";
 
@@ -52,14 +54,16 @@ export function Addresses({ lang }: { lang: Locale }) {
   }
   if (editor !== undefined)
     return (
-      <AddressForm
-        address={editor}
-        t={t}
-        close={(saved) => {
-          edit(undefined);
-          if (saved) void list.refetch();
-        }}
-      />
+      <Card>
+        <AddressForm
+          address={editor}
+          t={t}
+          close={(saved) => {
+            edit(undefined);
+            if (saved) void list.refetch();
+          }}
+        />
+      </Card>
     );
   if (list.isPending) return <Skeleton />;
   if (list.error)
@@ -69,36 +73,44 @@ export function Addresses({ lang }: { lang: Locale }) {
         <Button onClick={() => list.refetch()}>{t.retry}</Button>
       </>
     );
+  const none = !list.data.items.length;
   const add = (
     <Button
+      className={none ? "action-primary" : "add-tile"}
       onClick={() => {
         setError("");
         edit(null);
       }}
     >
-      {t.add}
+      <span className="flex items-center gap-s8">
+        {!none && <PlusIcon aria-hidden size={20} weight="bold" />}
+        {t.add}
+      </span>
     </Button>
   );
   return (
     <div className="grid gap-s20">
       {error && <p role="alert">{error}</p>}
-      {!list.data.items.length ? (
-        <EmptyState
-          icon={null}
-          heading="h2"
-          title={t.empty}
-          description={t.emptyHint}
-          action={add}
-        />
+      {none ? (
+        <Card>
+          <EmptyState
+            icon={<MapPinIcon size={40} />}
+            heading="h2"
+            title={t.empty}
+            description={t.emptyHint}
+            action={add}
+          />
+        </Card>
       ) : (
-        <>
+        <div className="grid gap-s16 md:grid-cols-2">
           {list.data.items.map((a) => (
             <section
               key={a.id}
-              className="grid gap-s8 border-b border-border/40 pb-s12"
+              className="flex flex-col gap-s8 rounded-card border border-border bg-surface p-s16 md:p-s20"
             >
               <div className="flex flex-wrap justify-between gap-s8">
-                <h2 className="display break-words text-web-xl text-ink">
+                <h2 className="display flex min-w-0 items-center gap-s8 break-words text-web-xl text-ink">
+                  <MapPinIcon aria-hidden size={24} className="shrink-0 text-primary" />
                   {a.label}
                 </h2>
                 {a.isDefault && <Badge>{t.default}</Badge>}
@@ -108,25 +120,25 @@ export function Addresses({ lang }: { lang: Locale }) {
                   .filter(Boolean)
                   .join(" · ")}
               </p>
-              <p className="text-web-sm">
+              <p className={`text-web-sm font-medium ${a.isCovered ? "text-success" : "text-danger"}`}>
                 {a.isCovered ? t.inside : t.outside}
               </p>
               {a.isLocked && <p>{t.locked}</p>}
-              <div className="flex flex-wrap gap-s12 text-web-sm">
+              <div className="mt-auto flex flex-wrap items-center gap-x-s16 border-t border-border pt-s8 text-web-sm">
                 {!a.isDefault && (
-                  <Button disabled={busy} onClick={() => update(a.id)}>
+                  <Button className="font-semibold text-primary hover:underline" disabled={busy} onClick={() => update(a.id)}>
                     {t.set}
                   </Button>
                 )}
                 <Button
-                  className="text-ink underline"
+                  className="text-ink hover:underline"
                   disabled={busy || a.isLocked}
                   onClick={() => edit(a)}
                 >
                   {t.edit}
                 </Button>
                 <Button
-                  className="text-danger underline"
+                  className="text-ink-2 hover:text-danger hover:underline"
                   disabled={busy || a.isLocked}
                   onClick={() => confirm(a)}
                 >
@@ -136,7 +148,7 @@ export function Addresses({ lang }: { lang: Locale }) {
             </section>
           ))}
           {add}
-        </>
+        </div>
       )}
       {remove && (
         <Dialog

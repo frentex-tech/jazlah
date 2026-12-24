@@ -146,8 +146,11 @@ function OrderDetailContent({ lang, id }: { lang: Locale; id: string }) {
   const showCancel = cancellationOn && order.canCancel;
 
   return (
-    <div className="grid gap-s16">
-      <OrderHeaderCard lang={lang} order={order} />
+    <div className="grid gap-s16 lg:grid-cols-cart lg:items-start lg:gap-x-s32">
+      <div className="lg:col-span-2">
+        <OrderHeaderCard lang={lang} order={order} />
+      </div>
+      <div className="grid min-w-0 gap-s16">
 
       {canRetryPayment && <OrderRetryPaymentCard lang={lang} order={order} />}
 
@@ -195,7 +198,8 @@ function OrderDetailContent({ lang, id }: { lang: Locale; id: string }) {
 
       <OrderItemsCard lang={lang} order={order} />
 
-      <div className="grid gap-s16 sm:grid-cols-2">
+      </div>
+      <aside className="grid gap-s16 lg:sticky lg:top-anchor-lg">
         <OrderSummaryCard lang={lang} order={order} />
         <OrderPaymentCard
           lang={lang}
@@ -204,8 +208,6 @@ function OrderDetailContent({ lang, id }: { lang: Locale; id: string }) {
           cancelNotAllowed={cancelNotAllowed}
           onOpenCancel={() => setCancelOpen(true)}
         />
-      </div>
-
       <p className="text-web-sm text-ink-2">
         {t.sections.support}{" "}
         <Link className="text-ink underline" href={"mailto:" + CONTACT_EMAIL}>
@@ -213,6 +215,7 @@ function OrderDetailContent({ lang, id }: { lang: Locale; id: string }) {
         </Link>
         <SupportContacts lang={lang} variant="inline" />
       </p>
+      </aside>
 
       {cancelOpen && cancellationOn && (
         <CancelOrderDialog

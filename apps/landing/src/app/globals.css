@@ -510,6 +510,35 @@
   .catalog-frame .photo-missing { @apply bg-dune; }
 }
 
+/* ── Account and orders ───────────────────────────────────────── */
+@layer components {
+  .account-side { @apply overflow-hidden lg:rounded-card lg:border lg:border-border lg:bg-surface; }
+  .account-name { @apply hidden items-center gap-s12 bg-primary-deep p-s20 text-web-lg font-bold text-white lg:flex; }
+  .account-nav { @apply -mx-s4 flex gap-s8 overflow-x-auto p-s4 lg:mx-0 lg:grid lg:gap-s4 lg:p-s12; scrollbar-width: none; }
+  .account-nav::-webkit-scrollbar { display: none; }
+  /* The account page itself shows every section at once. */
+  @media (width < 1024px) {
+    .account-nav[data-home="true"] { @apply grid grid-cols-2 md:grid-cols-3; }
+    .account-nav[data-home="true"] > .account-link { @apply min-w-0 whitespace-normal px-s12; }
+  }
+  .account-link { @apply flex min-h-touch shrink-0 items-center justify-start gap-s8 whitespace-nowrap rounded-control border border-border bg-surface px-s14 font-semibold text-ink hover:bg-primary-soft lg:gap-s12 lg:whitespace-normal lg:border-transparent lg:px-s12; }
+  .account-link > span[aria-hidden] { @apply text-ink-2; }
+  .account-link[aria-current="page"] { @apply border-primary bg-primary-soft text-primary lg:border-transparent; }
+  .account-link[aria-current="page"] > span[aria-hidden] { @apply text-primary; }
+  .add-tile { @apply flex min-h-s160 w-full flex-col items-center justify-center gap-s8 rounded-card border border-dashed border-border-strong bg-surface p-s16 font-semibold text-primary hover:border-primary hover:bg-primary-soft; }
+  .balance-card { @apply flex flex-wrap items-center gap-s20 rounded-card bg-primary-deep p-s20 text-white md:p-s32; }
+  .balance-side { @apply w-full border-t border-white/20 pt-s16 md:ms-auto md:w-auto md:border-s md:border-t-0 md:ps-s32 md:pt-0; }
+  .order-card { @apply flex flex-wrap gap-s16 rounded-card border border-border bg-surface p-s16 md:p-s20; }
+  .order-card-foot { @apply flex w-full flex-wrap items-center justify-between gap-x-s24 gap-y-s16 border-t border-border pt-s16; }
+  .order-card-foot > .order-progress { @apply w-full md:w-auto md:flex-1; }
+  .order-progress { @apply flex gap-s4; }
+  .order-progress > span { @apply h-s6 flex-1 rounded-control bg-border; }
+  .order-progress > [data-on="true"] { @apply bg-primary; }
+  .order-head { @apply grid gap-s20 rounded-card bg-primary-deep p-s20 text-white md:p-s32; }
+  .order-head .order-progress > span { @apply bg-white/20; }
+  .order-head .order-progress > [data-on="true"] { @apply bg-gold-bright; }
+}
+
 /* ── From the basket to the placed order ──────────────────────── */
 @layer components {
   .buy-steps { @apply flex items-center text-web-sm text-ink-2; }
