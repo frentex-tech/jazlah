@@ -137,6 +137,20 @@ test('a rejection sends ReasonDto and shows the cancelled answer', async ({ page
   expect(api.callsTo('get', DETAIL)).toHaveLength(1);
 });
 
+test('a cancelled request with its cash balance never collected shows the balance «ملغي» (OCC-F5 `void`)', async ({ page, api }) => {
+  const paid = adminOf(EX_A);
+  const voided: Detail = {
+    ...paid, status: 'cancelled', cancelledBy: 'admin', cancelReason: null, balanceStatus: 'void',
+    payments: paid.payments.map((p) => (p.part === 'balance' ? { ...p, status: 'void', method: 'cod' } : p)),
+  };
+  api.on('get', '/v1/admin/occasions/{id}', 200, voided);
+  await page.goto(`/admin/occasions/${voided.id}`);
+  const payment = page.getByRole('region', { name: 'حالة الدفع' });
+  await expect(payment).toContainText('المتبقي · 2,117.50 ر.سملغي');
+  await expect(payment).toContainText('حالة المتبقيملغي');
+  await expect(payment).not.toContainText('مستحق');
+});
+
 test('a paid request whose order the admin cancelled says «ألغى المشرف الطلب», not rejected (QA P-7)', async ({ page, api }) => {
   api.on('get', '/v1/admin/occasions/{id}', 200, { ...EX_B, status: 'cancelled', allowedActions: [], cancelledBy: 'admin', cancelReason: null, timeline: [...EX_B.timeline, { kind: 'cancelled', at: '2027-01-05T10:00:00.000Z', actor: { type: 'admin', name: 'سارة' }, note: null }] });
   await page.goto(`/admin/occasions/${ID}`);

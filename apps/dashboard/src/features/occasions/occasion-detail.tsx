@@ -304,7 +304,7 @@ export function OccasionDetail({ id }: { id: string }) {
               {o.payments.map((p) => (
                 <Kv key={p.part} k={`${t(`detail.payment.parts.${p.part}`)} · ${sar(p.amountHalalas, locale)}`}
                   v={<span className="flex flex-col items-end gap-[2px]">
-                    <Badge type={p.status === 'paid' ? 'success' : p.status === 'refunded' ? 'neutral' : p.status === 'locked' ? 'neutral' : 'warning'}>{t(`detail.payment.status.${p.status}`)}</Badge>
+                    <Badge type={p.status === 'paid' ? 'success' : p.status === 'refunded' || p.status === 'locked' || p.status === 'void' ? 'neutral' : 'warning'}>{t(`detail.payment.status.${p.status}`)}</Badge>
                     {p.paidAt && <span className="text-caption text-ink-2">{at(p.paidAt)}</span>}
                     {p.refundedHalalas > 0 && <span className="text-caption text-ink-2">{t('detail.payment.refunded', { amount: sar(p.refundedHalalas, locale) })}</span>}
                   </span>} />
