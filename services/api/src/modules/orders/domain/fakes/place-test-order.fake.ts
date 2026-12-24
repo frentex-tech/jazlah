@@ -56,6 +56,7 @@ export function placeTestOrder(
           cutting: null,
           exclusions: [],
           cook: null,
+          dish: null,
         },
       },
     ],

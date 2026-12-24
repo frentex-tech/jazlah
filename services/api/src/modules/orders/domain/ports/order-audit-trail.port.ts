@@ -14,4 +14,10 @@ export type OrderAuditEntry = Readonly<{
  */
 export interface OrderAuditTrail {
   entriesOf(orderId: string, action: string): Promise<OrderAuditEntry[]>;
+  /** The same for another entity of the order's (a cooking job, `cooking_job`), by its id. */
+  entriesOfEntity(
+    entity: string,
+    entityId: string,
+    action: string,
+  ): Promise<OrderAuditEntry[]>;
 }

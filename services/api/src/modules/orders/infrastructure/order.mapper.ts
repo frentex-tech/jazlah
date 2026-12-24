@@ -118,8 +118,11 @@ export const OrderMapper = {
       total: Money.of(Number(row.totalHalalas)),
       itemCount: row._count.items,
       itemNames: names.map((line) => line.name),
+      // A job, or before confirmation and with the flag off a cooking line (§5.6).
       hasCookingJob:
-        row.orderType === 'cooked' || names.some((line) => line.cook !== null),
+        row.cookingJob !== null ||
+        row.orderType === 'cooked' ||
+        names.some((line) => line.cook !== null || line.dish !== null),
       firstItemImageUrl: row.items[0]?.imageUrl ?? null,
       refundPending: Money.of(row.refundPendingHalalas),
       createdAt: row.createdAt,

@@ -186,8 +186,8 @@ The order keeps its normal `OrderStatus` values: none are new. The job has its o
 | `picked_up` | order → `delivered` | `picked_up` | system | `deliveredAt` |
 | `picked_up` | order → `out_for_delivery`, `delivery_failed`, `returned`, or an admin cancel after pickup | `picked_up` | system | No change: the food has left the kitchen. The order's own status tells the rest. |
 | any but `picked_up` | order → `cancelled` | `cancelled` | system | Frees the day load. Emits `kitchen.job.updated`. |
-| `unassigned` … `meat_preparing` | order rescheduled (`/admin/orders/:id/reschedule`) | same status, or `unassigned` | system | `dueAt` and `dueDate` move, and so does the load. If the kitchen is full on the new day, the load is freed and the job goes back to `unassigned` with the alert (§7). |
-| `meat_sent` … `cooking` | order rescheduled | same status | system | `dueAt` moves. The kitchen keeps the job and the load is booked even over capacity, because the meat is already there. |
+| `unassigned` … `meat_preparing` | `POST /admin/cooking-jobs/:id/reschedule {date}` (§5.7) | same status; `unassigned` → `assigned` (or `meat_preparing` if the order is already `preparing`) | admin | `dueAt` and `dueDate` move, and so do the load and the order's delivery day (manager decision D10, 2026-12-24). The job stays at its kitchen if that kitchen still fits the new day (active, serves the zone, cooks the dishes, has room). Otherwise it moves to the first other fitting kitchen in auto-assignment's order (§3.1), with `assignedBy: auto`, audited `kitchens.job.reassigned` (`kitchens.job.assigned` for an `unassigned` job). The old kitchen gets `kitchen.job.updated` and the new one `kitchen.job.assigned`. If no kitchen fits: `DAY_FULL` and nothing changes. A reschedule never makes a job `unassigned`. |
+| `meat_sent` … `cooking` | `POST /admin/cooking-jobs/:id/reschedule {date}` | same status | admin | `dueAt` moves. The kitchen keeps the job and the load is booked even over capacity, because the meat is already there. |
 
 Any other action answers `COOKING_JOB_TRANSITION_NOT_ALLOWED` (409, `details: {status, action}`). Kitchen actions are idempotent on replay: repeating `received` on a `received` job answers 200 with the job, unchanged.
 
@@ -531,7 +531,11 @@ The customer `stages` take their times from these fields:
 
 While the job is `unassigned` or `assigned`, the current stage is `preparing` and its `at` is `null`. That is expected: `meatPreparingAt` is set when the order moves to `preparing`.
 
-Admin and vendor (Jazlah): the `AdminCookingJob` of §5.7.
+Admin and vendor (Jazlah): the same fields, plus `job`, the `AdminCookingJob` of §5.7.
+
+**One shape for every audience (manager, 2026-12-23).** `OrderResponseDto` is one DTO shared by the customer, vendor and admin, and the Dart client cannot take a `oneOf`. So `cookingJob` is `OrderCookingJobResponseDto | null` everywhere:
+- `stage`, `kitchenName`, `dueAt` and `stages[]`, as above, for every audience;
+- `job: AdminCookingJob | null`, filled for the admin and the vendor and always `null` for the customer, in every customer route (the order detail, the order list and the action answers).
 
 The order list row (`OrderSummaryResponseDto`, used by the admin and vendor lists and the orders board) gains `hasCookingJob: boolean` (additive). It is `true` when the order has at least one line with a cook dish, whatever the order type and the flag. The board shows the cooking badge from it. Until #127 it is worked out from the order type and the first lines. From #127 on it reads the job.
 
@@ -545,7 +549,7 @@ The admin timeline gains these kinds: `cooking_assigned`, `cooking_meat_sent`, `
 - Answers `{items: AdminCookingJob[], nextCursor}`.
 
 ```json
-{ "id": "…", "orderId": "…", "orderNumber": "JZ-261224-0042", "status": "meat_preparing",
+{ "id": "…", "orderId": "…", "orderNumber": "JZ-261224-0042", "orderType": "cooked", "status": "meat_preparing",
   "items": [{ "dish": { "id": "…", "name": { "ar": "مندي لحم", "en": "Lamb mandi" } },
               "quantity": 4, "servings": 16, "notes": null }],
   "quantity": 4, "servings": 16,
@@ -564,6 +568,7 @@ The admin timeline gains these kinds: `cooking_assigned`, `cooking_meat_sent`, `
 - `zone` is `null` when the address is outside every zone.
 - `occasionTypeName` is `{ar,en} | null`. It is filled through a port from the occasions module (#121) for occasion orders, and stays `null` for others.
 - `meatCourier` is `{name, phone} | null`.
+- `orderType` (required, the order's `OrderType`, manager decision 2026-12-24): the order's kind, `adha` for an Eid al-Adha order.
 
 **`GET /admin/cooking-jobs/:id`** answers an `AdminCookingJob`.
 
@@ -606,6 +611,17 @@ There is no bulk assignment. The «إسناد يدوي» header button opens the
 
 **`POST /admin/cooking-jobs/:id/meat-sent`** with `{courierName (2–80), courierPhone (Saudi mobile)}` answers 200 with an `AdminCookingJob`. Errors: `COOKING_JOB_TRANSITION_NOT_ALLOWED` (409) and `NOT_FOUND` (404).
 
+**`POST /admin/cooking-jobs/:id/reschedule`** with `{date, slotId?}` (a Riyadh calendar day, `YYYY-MM-DD`; `slotId` a uuid) answers 200 with an `AdminCookingJob`, equal to the next GET (manager decision 2026-12-24). It accepts a job from `unassigned` to `cooking` (§3). The existing `/admin/orders/:id/reschedule` is unchanged: it still accepts only `ready` and `delivery_failed` orders, and a `ready` job stays `ready`.
+- The new day passes the same checks as checkout's days for a cooking order, through the same scheduling code: the `cooked` cut-off, closed days, the store's day capacity and a fitting kitchen (§5.5).
+- In one transaction: the job's `dueAt` and `dueDate`; the kitchen load (the old day goes down by `quantity`, the new day goes up); and the order's delivery day with its day capacity.
+- Which kitchen, before `meat_sent` (manager decision D10, 2026-12-24): the job's own kitchen if it still fits the new day; otherwise the first other fitting kitchen, nearest first as auto-assignment (§3.1). The job moves to it in the same transaction and keeps its status; an `unassigned` job gets a kitchen as `assign` does (`assignedBy: auto`). The move is audited (`kitchens.job.reassigned`, or `kitchens.job.assigned` for an `unassigned` job) and gets a timeline line. If a parallel booking takes the room after the check, the next candidate is tried. If no kitchen fits: `DAY_FULL`, and the status, the loads, the order's day and its slot are all unchanged. A reschedule never makes a job `unassigned`. From `meat_sent` on (`meat_sent`, `received`, `cooking`; manager, final) the kitchen keeps the job, booked even over capacity: 200, never `DAY_FULL` because of the kitchen (§3), and the days list marks no day `FULL` because of the kitchen.
+- Audit action `kitchens.job.rescheduled` on entity `cooking_job`, plus an admin timeline line. Flag gate and permission as every admin cooking route.
+- An Adha order (an Adha slot or `orderType` `adha`, manager decision 2026-12-24) needs `slotId`: `ADHA_SLOT_REQUIRED` (`reason` `missing`) without one; any other order with a `slotId` gets `ADHA_SLOT_REQUIRED` (`notAdhaCart`), both before any write. The order moves through the order reschedule's own slot code with the season's request (its carcasses), from its old slot to `slotId`. The old slot, the new slot, the day capacity and the kitchen load move in the one transaction. Its own day in another slot is allowed; its own slot again is `RESCHEDULE_SAME_DAY`. A non-Adha order's own day stays `DAY_NOT_AVAILABLE`.
+- The old `/admin/orders/:id/reschedule` accepts only `ready` and `delivery_failed` orders. At that point the cooking job is `ready` or `picked_up` and stays as it is: the slot and the delivery move, the job and its load do not.
+- Errors: `COOKING_JOB_TRANSITION_NOT_ALLOWED` (409: `picked_up`, `ready` or `cancelled`), `ADHA_SLOT_REQUIRED` (422: `missing`, `notAdhaCart`, `notOnDate`), `RESCHEDULE_SAME_DAY` (409: an Adha order's own slot), `DAY_FULL` (409), `DAY_NOT_AVAILABLE` (409: a day the cut-off or a closed day refuses, as at checkout), `VALIDATION_FAILED` (400: a malformed date), `FEATURE_DISABLED` (404), `NOT_FOUND` (404).
+- **`GET /admin/cooking-jobs/:id/reschedule-days`** (manager decision 2026-12-24) answers the same `RescheduleDayListResponseDto` as `/admin/orders/:id/reschedule-days` (each Adha day with its `slots`), by the same request and checks as this POST: before `meat_sent`, an open day with no fitting kitchen is `FULL`. A day it answers available passes the POST; a `FULL` day is `DAY_FULL` there. Same flag gate and permission; `NOT_FOUND`; `COOKING_JOB_TRANSITION_NOT_ALLOWED` (`action` `reschedule`) for a status the POST refuses.
+- e2e: an ordinary move; a full kitchen day moves the job to another fitting kitchen; with no other kitchen it is `DAY_FULL` and nothing changes; two parallel reschedules never book past capacity; flag off.
+
 Concurrency: every job action locks the job row. A double submit gets the second answer from the same state, or the transition error. Two parallel assigns of jobs to a kitchen with room for one: one succeeds and the other gets `KITCHEN_FULL`. This gets an e2e test.
 
 Audit actions: `kitchens.job.assigned`, `.reassigned` and `.meat_sent`, on entity `cooking_job`. Each of these changes has an admin timeline line.
@@ -615,7 +631,7 @@ Audit actions: `kitchens.job.assigned`, `.reassigned` and `.meat_sent`, on entit
 Scoping and privacy:
 - A job of another kitchen, or an unassigned job, answers `NOT_FOUND` (404).
 - The kitchen never gets the customer's name, phone or address.
-- A deactivated user gets the existing auth errors (`ACCOUNT_DISABLED` / sign-in refused).
+- A deactivated user gets `ACCOUNT_DISABLED` (403) on the very next request, even with an access token issued before: the organisation status guard checks the kitchen access on every `kitchen` route, as it checks customers (manager decision 2026-12-24, replacing the 15-minute rule). Refresh and sign-in are refused too.
 - A paused kitchen keeps working on the jobs it already has.
 
 **`GET /kitchen/me`** (existing) gains `kitchen: {id, name:{ar,en}, status} | null`. It is `null` only for an access with no kitchen.

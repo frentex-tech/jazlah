@@ -11,6 +11,8 @@ function setUp(balance: Money | null = null) {
   carts.cart = {
     vendorId: 'v1',
     lineFulfilments: ['both'],
+    cookedDishes: [],
+    deliveryAddressId: null,
     orderTypes: ['ready_meat'],
     lines: [],
     total: Money.of(20_000),

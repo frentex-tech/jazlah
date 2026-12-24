@@ -1,4 +1,7 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
+import { AppError } from '@common/errors/app-error';
+import { ErrorCode } from '@common/errors/error-code.enum';
+import { CustomerAddressesService } from '@modules/customers';
 import { assertMethodSupported } from '../domain/assert-method-supported';
 import { assertOrderingOpen } from '../domain/assert-ordering-open';
 import type { CheckoutDay } from '../domain/checkout-day.type';
@@ -6,6 +9,10 @@ import {
   CHECKOUT_CART_SOURCE,
   type CheckoutCartSource,
 } from '../domain/ports/checkout-cart-source.port';
+import {
+  CHECKOUT_KITCHENS,
+  type CheckoutKitchens,
+} from '../domain/ports/checkout-kitchens.port';
 import {
   CHECKOUT_SCHEDULING,
   type CheckoutScheduling,
@@ -19,7 +26,10 @@ import {
  * The days the customer's cart can be fulfilled on by `method` (GET
  * /v1/customer/checkout/days). Refused: ORDERING_PAUSED; CART_EMPTY;
  * FULFILMENT_NOT_SUPPORTED. An Adha cart gets the season days (#131), none while one of
- * its lines is hidden. Reads only.
+ * its lines is hidden. Reads only. A cooking cart's open day is FULL when no kitchen
+ * fits it that day (contract kitchens.md §5.5), for the delivery address the cart chose
+ * (its zone, as place-order weighs it). ASSUMPTION: without one (none chosen yet, or
+ * deleted) the zone is not weighed; place-order then refuses (FULFILMENT_REQUIRED, DAY_FULL).
  */
 @Injectable()
 export class ListCheckoutDaysUseCase {
@@ -28,6 +38,11 @@ export class ListCheckoutDaysUseCase {
     @Inject(CHECKOUT_SCHEDULING)
     private readonly scheduling: CheckoutScheduling,
     @Inject(CHECKOUT_SETTINGS) private readonly settings: CheckoutSettings,
+    @Inject(CustomerAddressesService)
+    private readonly addresses: Pick<CustomerAddressesService, 'get'>,
+    @Optional()
+    @Inject(CHECKOUT_KITCHENS)
+    private readonly kitchens?: CheckoutKitchens,
   ) {}
 
   async execute(
@@ -45,11 +60,38 @@ export class ListCheckoutDaysUseCase {
       return [];
     }
     const vendorId = assertMethodSupported(cart, method);
-    return this.scheduling.availableDays({
+    const days = await this.scheduling.availableDays({
       vendorId,
       method,
       orderTypes: cart.orderTypes,
       lines: cart.lines,
     });
+    if (this.kitchens === undefined || cart.cookedDishes.length === 0)
+      return days;
+    const open = await this.kitchens.daysWithKitchen({
+      dishes: cart.cookedDishes,
+      point:
+        method === 'delivery'
+          ? await this.pointOf(userId, cart.deliveryAddressId)
+          : null,
+      dates: days.filter((day) => day.isAvailable).map((day) => day.date),
+    });
+    return days.map((day) =>
+      !day.isAvailable || open.has(day.date)
+        ? day
+        : { ...day, isAvailable: false, reason: 'FULL' },
+    );
+  }
+
+  /** The chosen address's point; null without one, or once it was deleted. */
+  private async pointOf(userId: string, addressId: string | null) {
+    if (addressId === null) return null;
+    try {
+      return (await this.addresses.get(userId, addressId)).location;
+    } catch (error) {
+      if (error instanceof AppError && error.code === ErrorCode.NOT_FOUND)
+        return null;
+      throw error;
+    }
   }
 }

@@ -43,6 +43,7 @@ import { AdhaModule } from '@modules/adha';
 import { RatingsModule } from '@modules/ratings';
 import { StaffModule } from '@modules/staff';
 import { KitchensModule } from '@modules/kitchens';
+import { CookingModule } from '@modules/cooking';
 
 @Module({
   imports: [
@@ -88,6 +89,7 @@ import { KitchensModule } from '@modules/kitchens';
     RatingsModule,
     StaffModule,
     KitchensModule,
+    CookingModule,
     AdhaModule,
   ],
   providers: [

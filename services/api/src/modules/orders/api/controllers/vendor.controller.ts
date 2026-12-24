@@ -136,6 +136,7 @@ export class VendorOrdersController {
     ErrorCode.NOT_FOUND,
     ErrorCode.ORDER_TRANSITION_NOT_ALLOWED,
     ErrorCode.OCCASION_BALANCE_UNPAID,
+    ErrorCode.ORDER_READY_BY_KITCHEN,
     ErrorCode.SLAUGHTER_TIME_REQUIRED,
     ErrorCode.SLAUGHTER_TIME_INVALID,
     ErrorCode.ORDER_SHIPMENT_REQUIRED,

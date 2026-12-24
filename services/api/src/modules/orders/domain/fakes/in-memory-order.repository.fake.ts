@@ -398,11 +398,8 @@ export class InMemoryOrderRepository
       itemNames: order.items
         .slice(0, ORDER_SUMMARY_ITEM_NAMES)
         .map((item) => item.names.name),
-      hasCookingJob:
-        order.orderType === 'cooked' ||
-        order.items
-          .slice(0, ORDER_SUMMARY_ITEM_NAMES)
-          .some((item) => item.names.cook !== null),
+      // No cooking module here: an order with a cooked line stands for one with a job.
+      hasCookingJob: order.items.some((item) => item.names.cook !== null),
       firstItemImageUrl: order.items[0]?.imageUrl ?? null,
       refundPending: order.refundPending,
       createdAt: order.createdAt,

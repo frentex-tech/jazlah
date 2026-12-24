@@ -30,4 +30,6 @@ export type QuotedProduct = Readonly<{
   exclusions: readonly NamedReference[];
   /** The chosen cook option's dish (id and name); null when none is chosen or the product no longer offers it. */
   cook: NamedReference | null;
+  /** A `cooked` product's own dish (D-7, `products.dish_id`); null for other products. */
+  dish: NamedReference | null;
 }>;

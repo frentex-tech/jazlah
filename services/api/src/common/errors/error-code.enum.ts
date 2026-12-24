@@ -292,6 +292,18 @@ export enum ErrorCode {
   ADHA_SEASON_NO_DAYS = 'ADHA_SEASON_NO_DAYS',
   /** The season's last day is before today in Riyadh: it cannot be activated. */
   ADHA_SEASON_ENDED = 'ADHA_SEASON_ENDED',
+  /** The cooking job's status does not allow this action (an assign past `meat_preparing`, a kitchen step out of order, a cancelled job). Details: `{ status, action }`. Reload the job. */
+  COOKING_JOB_TRANSITION_NOT_ALLOWED = 'COOKING_JOB_TRANSITION_NOT_ALLOWED',
+  /** The kitchen has no capacity left on the job's day. Details: `{ date, remaining }`. Pick another kitchen. */
+  KITCHEN_FULL = 'KITCHEN_FULL',
+  /** The kitchen is paused: it takes no new cooking job. Pick another kitchen or resume it. */
+  KITCHEN_PAUSED = 'KITCHEN_PAUSED',
+  /** The kitchen does not serve the zone of the order's delivery address. Pick another kitchen. */
+  KITCHEN_ZONE_NOT_SERVED = 'KITCHEN_ZONE_NOT_SERVED',
+  /** The kitchen does not cook a dish of the job. Details: `{ dishIds }`, the dishes it does not cook. Pick another kitchen. */
+  KITCHEN_DISH_NOT_COOKED = 'KITCHEN_DISH_NOT_COOKED',
+  /** A cooking order becomes ready only from its kitchen (the kitchen's `ready`): a vendor or admin mark-ready is refused. */
+  ORDER_READY_BY_KITCHEN = 'ORDER_READY_BY_KITCHEN',
   /** A customer's Adha cancel after `cancelUntil` (slot start minus the season's `cancelUntilHoursBefore`). Details: `{ cancelUntil }`. */
   ADHA_CANCEL_WINDOW_CLOSED = 'ADHA_CANCEL_WINDOW_CLOSED',
   /** An Adha product and other products never share a cart: resend with `replaceCart: true` to empty it. Details: `{ cartOrderType, productOrderType }`. */

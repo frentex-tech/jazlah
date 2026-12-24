@@ -20,6 +20,7 @@ function line(
     cutting: null,
     exclusions: [],
     cook: null,
+    dish: null,
     productOrderType: 'ready_meat' as const,
   };
   return {

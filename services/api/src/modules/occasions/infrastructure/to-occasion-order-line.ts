@@ -23,6 +23,8 @@ export function toOccasionOrderLine(line: OccasionRequestLine): NewOrderLine {
       cutting: names.cutting,
       exclusions: names.exclusions,
       cook: names.cookDish,
+      // An occasion line's dish is its cook option's (`cook`); no `cooked` product's own dish.
+      dish: null,
     },
   };
 }

@@ -58,6 +58,15 @@ function longDate(date: string, language: Language): string {
   return `${part('weekday')}${ar ? '' : ','} ${part('day')} ${part('month')} ${part('year')}`;
 }
 
+/** `plain` without a detail, else `lead` and the detail (a kitchen or a driver's name). */
+function withDetail(
+  plain: string,
+  lead: string,
+  detail: string | null,
+): string {
+  return detail === null ? plain : `${lead} ${detail}`;
+}
+
 /**
  * The admin timeline's label of an entry in `language` (ADM-DSH-2): statuses and methods
  * in the dashboard's own words (`ORDERS_CSV_LABELS`). A payment line or card refund of an
@@ -111,5 +120,46 @@ export function orderTimelineLabel(
       return ar ? `حُلّت الشكوى ${detail}` : `Complaint ${detail} resolved`;
     case 'complaint_rejected':
       return ar ? `رُفضت الشكوى ${detail}` : `Complaint ${detail} rejected`;
+    case 'cooking_assigned':
+      return withDetail(
+        ar ? 'إسناد الطبخ لمطبخ' : 'Cooking assigned to a kitchen',
+        ar ? 'إسناد الطبخ إلى' : 'Cooking assigned to',
+        entry.detail,
+      );
+    case 'cooking_meat_sent':
+      return withDetail(
+        ar ? 'إرسال اللحم للمطبخ' : 'Meat sent to the kitchen',
+        ar ? 'إرسال اللحم للمطبخ مع' : 'Meat sent to the kitchen with',
+        entry.detail,
+      );
+    case 'cooking_received':
+      if (entry.detail === null) {
+        return ar ? 'استلم المطبخ اللحم' : 'The kitchen received the meat';
+      }
+      if (!ar) {
+        return `Meat received by ${detail}`;
+      }
+      // A name that already says «مطبخ» would read «مطبخ مطبخ …».
+      return detail.includes('مطبخ')
+        ? `${detail} استلم اللحم`
+        : `استلم مطبخ ${detail} اللحم`;
+    case 'cooking_started':
+      return withDetail(
+        ar ? 'بدأ الطبخ' : 'Cooking started',
+        ar ? 'بدأ الطبخ في' : 'Cooking started at',
+        entry.detail,
+      );
+    case 'cooking_rescheduled':
+      return entry.detail === null
+        ? ar
+          ? 'إعادة جدولة الطبخ'
+          : 'Cooking rescheduled'
+        : `${ar ? 'إعادة جدولة الطبخ إلى' : 'Cooking rescheduled to'} ${longDate(detail, language)}`;
+    case 'cooking_ready':
+      return withDetail(
+        ar ? 'الطبخ جاهز' : 'Cooking ready',
+        ar ? 'الطبخ جاهز في' : 'Cooking ready at',
+        entry.detail,
+      );
   }
 }

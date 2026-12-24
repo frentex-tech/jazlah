@@ -8,6 +8,7 @@ import type {
 export type OrderSummaryRow = OrderRow & {
   items: Pick<OrderItemRow, 'imageUrl' | 'snapshot'>[];
   _count: { items: number };
+  cookingJob: { id: string } | null;
 };
 
 /** An `orders` row with its lines (in order) and its history (oldest first). */

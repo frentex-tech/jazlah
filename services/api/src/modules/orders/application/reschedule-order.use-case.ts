@@ -1,7 +1,11 @@
 import { Inject, Injectable, forwardRef } from '@nestjs/common';
 import { AppError } from '@common/errors/app-error';
 import { ErrorCode } from '@common/errors/error-code.enum';
-import { CapacityService, SchedulingService } from '@modules/scheduling';
+import {
+  CapacityService,
+  SchedulingService,
+  type AvailableDaysRequest,
+} from '@modules/scheduling';
 import type { TimeWindow } from '../domain/time-window.type';
 import type { Order } from '../domain/order.type';
 import {
@@ -18,7 +22,8 @@ import { rescheduleDaysRequestOf } from './reschedule-days-request-of';
  * DAY_NOT_AVAILABLE `NOT_SEASON_DAY` for another day, DAY_FULL when it is full), its
  * window the slot's; its own slot again is RESCHEDULE_SAME_DAY. A slot for any other
  * order is ADHA_SLOT_REQUIRED (`notAdhaCart`), checked first. The target day's expired
- * unpaid orders are cancelled before reserving (`ExpireOrdersForDayUseCase`).
+ * unpaid orders are cancelled before reserving (`ExpireOrdersForDayUseCase`). `request`
+ * defaults to a ready or failed delivery's (ORDER_NOT_RESCHEDULABLE otherwise).
  */
 @Injectable()
 export class RescheduleOrderUseCase {
@@ -35,8 +40,9 @@ export class RescheduleOrderUseCase {
     order: Order,
     date: string,
     slotId: string | null = null,
+    // A cooking job's reschedule (KIT-API-2) passes checkout's request for its order.
+    request: AvailableDaysRequest = rescheduleDaysRequestOf(order),
   ): Promise<Order> {
-    const request = rescheduleDaysRequestOf(order);
     if (order.adhaSlotId === null && slotId !== null)
       throw new AppError(ErrorCode.ADHA_SLOT_REQUIRED, {
         details: { reason: 'notAdhaCart' },

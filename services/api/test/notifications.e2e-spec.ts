@@ -180,6 +180,7 @@ describe('Customer notifications (CI only)', () => {
             cutting: null,
             exclusions: [],
             cook: null,
+            dish: null,
           },
         },
       ],

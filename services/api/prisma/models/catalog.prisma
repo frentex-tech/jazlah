@@ -375,6 +375,8 @@ model Dish {
   cookOptions ProductCookOption[]
   products    Product[]
 
+  cookingJobItems CookingJobItem[]
+
   @@index([isActive, nameAr, id])
   @@index([nameAr, id])
   @@map("dishes")

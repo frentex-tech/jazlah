@@ -15,7 +15,7 @@ import type { DayOption, Name, Order, OrderItem, OrderStatus, OrderSummary, Paym
 import { STATUSES } from './types';
 
 /** An order as stored: `allowedTransitions` is worked out for each caller when answered. */
-type Stored = Omit<Order, 'allowedTransitions' | 'canCancel' | 'canComplain' | 'courier' | 'timeline'> & { courier?: Order['courier']; cookingJob?: AdminCookingJob };
+type Stored = Omit<Order, 'allowedTransitions' | 'canCancel' | 'canComplain' | 'courier' | 'timeline' | 'cookingJob'> & { courier?: Order['courier']; cookingJob?: AdminCookingJob };
 
 const vendorByEn = (en: string) => [...mockVendors.values()].find((v) => v.name.en === en)!;
 const myVendor = () => vendorByEn('Al Falah Butchery');

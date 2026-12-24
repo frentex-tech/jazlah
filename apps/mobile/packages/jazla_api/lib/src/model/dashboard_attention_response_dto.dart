@@ -23,6 +23,8 @@ class DashboardAttentionResponseDto {
     required  this.lateShipments,
 
     required  this.payoutsAwaitingApproval,
+
+     this.cookingJobsWithoutKitchen,
   });
 
       /// Open customer complaints: every store’s complaints still pending (neither resolved nor rejected). Never null now; nullable kept for older clients.
@@ -64,19 +66,34 @@ class DashboardAttentionResponseDto {
 
 
 
+      /// Cooking jobs without a kitchen (KIT-API-2): the unassigned jobs due today or tomorrow that no kitchen can take now; 0 while `features.kitchens` is off. Always sent by the API; optional in the schema only so clients built before it still compile.
+  @JsonKey(
+    
+    name: r'cookingJobsWithoutKitchen',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final int? cookingJobsWithoutKitchen;
+
+
+
 
 
     @override
     bool operator ==(Object other) => identical(this, other) || other is DashboardAttentionResponseDto &&
       other.openComplaints == openComplaints &&
       other.lateShipments == lateShipments &&
-      other.payoutsAwaitingApproval == payoutsAwaitingApproval;
+      other.payoutsAwaitingApproval == payoutsAwaitingApproval &&
+      other.cookingJobsWithoutKitchen == cookingJobsWithoutKitchen;
 
     @override
     int get hashCode =>
         (openComplaints == null ? 0 : openComplaints.hashCode) +
         lateShipments.hashCode +
-        (payoutsAwaitingApproval == null ? 0 : payoutsAwaitingApproval.hashCode);
+        (payoutsAwaitingApproval == null ? 0 : payoutsAwaitingApproval.hashCode) +
+        cookingJobsWithoutKitchen.hashCode;
 
   factory DashboardAttentionResponseDto.fromJson(Map<String, dynamic> json) => _$DashboardAttentionResponseDtoFromJson(json);
 

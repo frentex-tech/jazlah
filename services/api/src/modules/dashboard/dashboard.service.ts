@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type { CalendarDate } from '@common/time/calendar-date.type';
 import { RiyadhCalendar } from '@common/time/riyadh-calendar';
 import { ComplaintCountsService } from '@modules/complaints';
+import { CountCookingJobsWithoutKitchenUseCase } from '@modules/cooking';
 import { CountPayoutsAwaitingApprovalUseCase } from '@modules/finance';
 import {
   GetOrderKpisUseCase,
@@ -21,7 +22,7 @@ import type { VendorDashboardOverviewResponseDto } from './dto/vendor-dashboard-
  * The dashboard home (issue #365). Owns no table: it puts together what other modules
  * export, the orders' overview (orders module), the stores' names (vendors module) and,
  * in the admin's `attention`, the open complaints (complaints module) and the payouts
- * awaiting approval (finance module).
+ * awaiting approval (finance module) and the cooking jobs without a kitchen (cooking module).
  */
 @Injectable()
 export class DashboardService {
@@ -32,6 +33,7 @@ export class DashboardService {
     private readonly users: UsersService,
     private readonly complaints: ComplaintCountsService,
     private readonly payouts: CountPayoutsAwaitingApprovalUseCase,
+    private readonly cookingJobs: CountCookingJobsWithoutKitchenUseCase,
   ) {}
 
   /**
@@ -77,12 +79,17 @@ export class DashboardService {
   async adminOverview(
     range: DashboardRange,
   ): Promise<AdminDashboardOverviewResponseDto> {
-    const [overview, openComplaints, payoutsAwaitingApproval] =
-      await Promise.all([
-        this.orderOverview.execute({}, DASHBOARD_RANGES[range]),
-        this.complaints.countOpen(),
-        this.payouts.execute(),
-      ]);
+    const [
+      overview,
+      openComplaints,
+      payoutsAwaitingApproval,
+      cookingJobsWithoutKitchen,
+    ] = await Promise.all([
+      this.orderOverview.execute({}, DASHBOARD_RANGES[range]),
+      this.complaints.countOpen(),
+      this.payouts.execute(),
+      this.cookingJobs.execute(),
+    ]);
     const names = await this.vendors.namesOf(
       overview.topVendors.map((vendor) => vendor.vendorId),
     );
@@ -97,6 +104,7 @@ export class DashboardService {
         openComplaints,
         lateShipments: overview.lateOrders,
         payoutsAwaitingApproval,
+        cookingJobsWithoutKitchen,
       },
     };
   }

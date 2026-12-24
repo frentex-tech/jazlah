@@ -2,6 +2,7 @@ import { Controller, Get, Logger, type ExecutionContext } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import type { AuthenticatedUser } from '../auth/authenticated-user.type';
 import type { CustomerStatusChecker } from '../auth/customer-status-checker.interface';
+import type { KitchenAccessChecker } from '../auth/kitchen-access-checker.interface';
 import type { VendorStatusChecker } from '../auth/vendor-status-checker.interface';
 import { Public } from '../decorators/public.decorator';
 import { ErrorCode } from '../errors/error-code.enum';
@@ -25,6 +26,20 @@ class CustomerController {
   @Get()
   list(): void {}
 }
+
+@Controller('kitchen/jobs')
+class KitchenController {
+  @Get()
+  list(): void {}
+}
+
+const KITCHEN_ID = '00000000-0000-4000-8000-00000000000c';
+const kitchenUser = (organisationId: string | null): AuthenticatedUser => ({
+  userId: 'user-3',
+  sessionId: 'session-3',
+  audience: 'kitchen',
+  organisationId,
+});
 
 const vendorUser = (organisationId: string | null): AuthenticatedUser => ({
   userId: 'user-1',
@@ -58,6 +73,7 @@ async function run(
   user: AuthenticatedUser | undefined,
   vendors: VendorStatusChecker | undefined,
   customers?: CustomerStatusChecker,
+  kitchens?: KitchenAccessChecker,
 ): Promise<{ allowed: boolean } | { code: unknown }> {
   const context = {
     getHandler: () => (controller.prototype as Record<string, unknown>)[method],
@@ -68,6 +84,7 @@ async function run(
     new Reflector(),
     vendors,
     customers,
+    kitchens,
   );
   return guard.canActivate(context).then(
     (allowed) => ({ allowed }),
@@ -156,6 +173,56 @@ describe('OrganisationStatusGuard', () => {
     ).toEqual({ allowed: true });
     expect(
       await run(CustomerController, 'list', undefined, checker(), blocked),
+    ).toEqual({ allowed: true });
+  });
+
+  it('refuses a deactivated kitchen user on a kitchen route at once, and lets an active one through', async () => {
+    const access = (active: boolean): KitchenAccessChecker => ({
+      isActive: (userId, kitchenId) =>
+        Promise.resolve(
+          active && userId === 'user-3' && kitchenId === KITCHEN_ID,
+        ),
+    });
+
+    expect(
+      await run(
+        KitchenController,
+        'list',
+        kitchenUser(KITCHEN_ID),
+        checker(),
+        undefined,
+        access(false),
+      ),
+    ).toEqual({ code: ErrorCode.ACCOUNT_DISABLED });
+    expect(
+      await run(
+        KitchenController,
+        'list',
+        kitchenUser(null),
+        checker(),
+        undefined,
+        access(true),
+      ),
+    ).toEqual({ code: ErrorCode.ACCOUNT_DISABLED });
+    expect(
+      await run(
+        KitchenController,
+        'list',
+        kitchenUser(KITCHEN_ID),
+        checker(),
+        undefined,
+        access(true),
+      ),
+    ).toEqual({ allowed: true });
+    expect(
+      await run(
+        KitchenController,
+        'list',
+        undefined,
+        checker(),
+        undefined,
+        access(false),
+      ),
     ).toEqual({ allowed: true });
   });
 });

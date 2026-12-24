@@ -149,6 +149,8 @@ model Order {
   occasionRequest        OccasionRequest?     @relation("OccasionRequestOrder")
   occasionRequestLink    OccasionRequest?     @relation("OrderOccasionRequest", fields: [occasionRequestId], references: [id], onDelete: Restrict)
 
+  cookingJob CookingJob?
+
   @@unique([number], map: "orders_number_key")
   @@unique([occasionRequestId], map: "orders_occasion_request_id_key")
   @@index([vendorId, status])
@@ -187,6 +189,8 @@ model OrderItem {
   /// The names as ordered: `{ name, size, cutting, exclusions, cook }`, read through a zod schema.
   snapshot         Json
   order            Order             @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  cookingJobItem CookingJobItem?
 
   @@index([orderId])
   @@map("order_items")

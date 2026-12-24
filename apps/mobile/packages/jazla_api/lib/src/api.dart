@@ -15,6 +15,7 @@ import 'package:jazla_api/src/api/admin_catalog_lists_api.dart';
 import 'package:jazla_api/src/api/admin_charity_api.dart';
 import 'package:jazla_api/src/api/admin_complaints_api.dart';
 import 'package:jazla_api/src/api/admin_content_api.dart';
+import 'package:jazla_api/src/api/admin_cooking_jobs_api.dart';
 import 'package:jazla_api/src/api/admin_coupons_api.dart';
 import 'package:jazla_api/src/api/admin_coverage_zones_api.dart';
 import 'package:jazla_api/src/api/admin_customers_api.dart';
@@ -57,6 +58,7 @@ import 'package:jazla_api/src/api/customer_vendor_applications_api.dart';
 import 'package:jazla_api/src/api/customer_wallet_api.dart';
 import 'package:jazla_api/src/api/health_api.dart';
 import 'package:jazla_api/src/api/kitchen_account_api.dart';
+import 'package:jazla_api/src/api/kitchen_jobs_api.dart';
 import 'package:jazla_api/src/api/public_adha_api.dart';
 import 'package:jazla_api/src/api/public_auth_api.dart';
 import 'package:jazla_api/src/api/public_catalog_api.dart';
@@ -177,6 +179,12 @@ class JazlaApi {
   /// by doing that all interceptors will not be executed
   AdminContentApi getAdminContentApi() {
     return AdminContentApi(dio);
+  }
+
+  /// Get AdminCookingJobsApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  AdminCookingJobsApi getAdminCookingJobsApi() {
+    return AdminCookingJobsApi(dio);
   }
 
   /// Get AdminCouponsApi instance, base route and serializer can be overridden by a given but be careful,
@@ -429,6 +437,12 @@ class JazlaApi {
   /// by doing that all interceptors will not be executed
   KitchenAccountApi getKitchenAccountApi() {
     return KitchenAccountApi(dio);
+  }
+
+  /// Get KitchenJobsApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  KitchenJobsApi getKitchenJobsApi() {
+    return KitchenJobsApi(dio);
   }
 
   /// Get PublicAdhaApi instance, base route and serializer can be overridden by a given but be careful,

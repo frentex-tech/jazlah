@@ -7,6 +7,7 @@ import 'package:jazla_api/src/model/order_refund_response_dto.dart';
 import 'package:jazla_api/src/model/order_status.dart';
 import 'package:jazla_api/src/model/order_type.dart';
 import 'package:jazla_api/src/model/pickup_point_response_dto.dart';
+import 'package:jazla_api/src/model/order_cooking_job_response_dto.dart';
 import 'package:jazla_api/src/model/freshness_response_dto.dart';
 import 'package:jazla_api/src/model/order_payment_summary_response_dto.dart';
 import 'package:jazla_api/src/model/payment_method.dart';
@@ -118,6 +119,8 @@ class OrderResponseDto {
     required  this.canComplain,
 
     required  this.courier,
+
+     this.cookingJob,
   });
 
       /// Optional freshness proof with private media links; included on authorized customer detail. Null without a record.
@@ -670,6 +673,19 @@ class OrderResponseDto {
 
 
 
+      /// The cooking job of a cooking order (KIT-API-2): the customer’s steps, and the whole job in `job` for admins and the store; null without a job or while `features.kitchens` is off. Always sent by the API; optional in the schema only so clients built before it still compile.
+  @JsonKey(
+    
+    name: r'cookingJob',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final OrderCookingJobResponseDto? cookingJob;
+
+
+
 
 
     @override
@@ -715,7 +731,8 @@ class OrderResponseDto {
       other.allowedTransitions == allowedTransitions &&
       other.canCancel == canCancel &&
       other.canComplain == canComplain &&
-      other.courier == courier;
+      other.courier == courier &&
+      other.cookingJob == cookingJob;
 
     @override
     int get hashCode =>
@@ -760,7 +777,8 @@ class OrderResponseDto {
         allowedTransitions.hashCode +
         canCancel.hashCode +
         canComplain.hashCode +
-        (courier == null ? 0 : courier.hashCode);
+        (courier == null ? 0 : courier.hashCode) +
+        (cookingJob == null ? 0 : cookingJob.hashCode);
 
   factory OrderResponseDto.fromJson(Map<String, dynamic> json) => _$OrderResponseDtoFromJson(json);
 

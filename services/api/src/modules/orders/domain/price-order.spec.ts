@@ -18,6 +18,7 @@ function line(unitHalalas: number, quantity: number): NewOrderLine {
       cutting: null,
       exclusions: [],
       cook: null,
+      dish: null,
     },
   };
 }

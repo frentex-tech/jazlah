@@ -1,12 +1,14 @@
 import { shipmentStatusForOrder } from '../domain/shipment-status-for-order';
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
 import { AppError } from '@common/errors/app-error';
 import { ErrorCode } from '@common/errors/error-code.enum';
 import { runAfterCommit } from '@infra/database/run-after-commit';
 import { DeliveryProviderService } from '@integrations/delivery';
 import {
+  ORDER_KITCHEN_PICKUP,
   cashToCollectOf,
   type Order,
+  type OrderKitchenPickupReader,
   type OrderTransitionEffect,
 } from '@modules/orders';
 import {
@@ -15,13 +17,20 @@ import {
 } from '../domain/ports/shipment.repository.port';
 import { DispatchShipmentUseCase } from './dispatch-shipment.use-case';
 
-/** Transactional ready listener: database work only under the caller's order lock. */
+/**
+ * Transactional ready listener: database work only under the caller's order lock. A
+ * cooking order's shipment leaves from its job's kitchen (`ORDER_KITCHEN_PICKUP`,
+ * contract kitchens.md §6), any other from the store.
+ */
 @Injectable()
 export class EnsureOrderShipmentUseCase implements OrderTransitionEffect {
   constructor(
     @Inject(SHIPMENT_REPOSITORY) private readonly shipments: ShipmentRepository,
     private readonly providers: DeliveryProviderService,
     private readonly dispatch: DispatchShipmentUseCase,
+    @Optional()
+    @Inject(ORDER_KITCHEN_PICKUP)
+    private readonly kitchens?: OrderKitchenPickupReader,
   ) {}
   async apply(order: Order): Promise<void> {
     if (order.fulfilment !== 'delivery') return;
@@ -53,6 +62,7 @@ export class EnsureOrderShipmentUseCase implements OrderTransitionEffect {
     }
     if (order.status !== 'ready' || existing !== null) return;
     if (order.address === null) throw new AppError(ErrorCode.CONFLICT);
+    const kitchen = (await this.kitchens?.kitchenPickupOf(order.id)) ?? null;
     const shipment = await this.shipments.create({
       orderId: order.id,
       vendorId: order.vendorId,
@@ -62,15 +72,18 @@ export class EnsureOrderShipmentUseCase implements OrderTransitionEffect {
       attempts: (await this.shipments.countOfOrder(order.id)) + 1,
       deliveryDate: order.fulfilmentDate,
       window: order.window,
-      pickupPoint: {
-        kind: 'vendor',
-        id: order.vendorId,
-        name: order.vendor.name.ar,
-        phone: order.vendor.phone,
-        latitude: order.vendor.location?.latitude ?? null,
-        longitude: order.vendor.location?.longitude ?? null,
-        address: order.vendor.city,
-      },
+      pickupPoint:
+        kitchen === null
+          ? {
+              kind: 'vendor',
+              id: order.vendorId,
+              name: order.vendor.name.ar,
+              phone: order.vendor.phone,
+              latitude: order.vendor.location?.latitude ?? null,
+              longitude: order.vendor.location?.longitude ?? null,
+              address: order.vendor.city,
+            }
+          : { kind: 'kitchen', ...kitchen },
       deliveryAddress: {
         name: order.customer.name,
         phone: order.customer.phone,
