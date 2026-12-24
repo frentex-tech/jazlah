@@ -63,8 +63,21 @@ test('payouts: a scheduled payout is recorded as transferred with its bank refer
   await dialog.getByRole('button', { name: 'تسجيل التحويل' }).click();
   await expect(dialog.getByText('اكتب مرجع التحويل من 3 إلى 100 حرف.')).toBeVisible();
   await dialog.getByLabel('مرجع التحويل').fill('TRF-778812');
-  await dialog.getByRole('button', { name: 'تسجيل التحويل' }).click();
+  // #908: a slow answer and the confirm pressed twice from the keyboard record one transfer (loading is disabled).
+  let posts = 0;
+  await page.route('**/api/admin/finance/payouts/*/mark-paid', async (route) => {
+    posts++;
+    await new Promise((r) => setTimeout(r, 800));
+    await route.continue();
+  });
+  const confirm = dialog.getByRole('button', { name: 'تسجيل التحويل' });
+  await confirm.focus();
+  await page.keyboard.press('Enter');
+  await expect(confirm).toBeDisabled();
+  await page.keyboard.press('Enter');
   await expect(page.getByRole('status').getByText('سُجّل تحويل الدفعة P-0411.').last()).toBeVisible();
+  expect(posts).toBe(1);
+  await page.unroute('**/api/admin/finance/payouts/*/mark-paid');
   await expect(row).toContainText('تم التحويل');
   await expect(row.getByRole('button')).toHaveCount(0);
 
