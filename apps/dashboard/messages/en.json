@@ -1940,7 +1940,10 @@
         "CUT_NOT_ALLOWED": "cut not offered",
         "COOKING_NOT_ALLOWED": "cooking not offered",
         "NOT_SEASON_DAY": "not a season day"
-      }
+      },
+      "slot": "Slot",
+      "pickSlot": "Choose a slot",
+      "slotOption": "{start} to {end} · {remaining} left"
     },
     "location": {
       "delivery": "Delivery location",
