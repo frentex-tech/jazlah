@@ -40,7 +40,10 @@ function deskCreatingAt(total: number) {
         }),
       commissionBasisPointsOf: () => Promise.resolve(0),
     } as unknown as VendorDirectory,
-    {} as SchedulingService,
+    {
+      pickupTerms: () =>
+        Promise.resolve({ point: { name: { ar: 'جزلة', en: 'Jazla' } } }),
+    } as unknown as SchedulingService,
     new FixedOccasionCustomers(),
   );
   return { desk, placed };
@@ -56,6 +59,24 @@ describe('OrdersOccasionOrderDesk.place', () => {
       occasionRequestId: request.id,
       paymentMethod: 'mada',
       carcasses: 2,
+      fulfilment: 'delivery',
+      window: { start: '12:00', end: '14:00' },
+    });
+  });
+
+  it('places a pickup order with no window and no address, as orders_fulfilment_check wants', async () => {
+    const request = await occasionTestKit().seed({
+      fulfilment: 'pickup',
+      address: null,
+      savedAddressId: null,
+    });
+    const { desk, placed } = deskCreatingAt(302_500);
+    await desk.place(request, 'mada');
+    expect(placed[0]).toMatchObject({
+      fulfilment: 'pickup',
+      window: null,
+      address: null,
+      pickupPoint: { name: { ar: 'جزلة', en: 'Jazla' } },
     });
   });
 

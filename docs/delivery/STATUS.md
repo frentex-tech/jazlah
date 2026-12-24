@@ -54,6 +54,9 @@ Not in v1.1: #253 (the public page; the landing site is Kerolles') and the post-
 
 ## Log
 
+### 2026-12-24 — OCC-API-2 in review (JAZ-API)
+- **#122 occasion payments (API) in review:** on `feature/122-occasion-payments` (migration `20261223000400_occasion_payments`): `pay` (deposit, balance, full) and `balance-cod`, one order per request holding the carcasses, preparing held until the balance is paid or set to cash (`OCCASION_BALANCE_UNPAID`), refunds across both payments newest first, the balance-due, overdue and D-3/D-1 reminder jobs. Ordinary orders keep the same numbers (`order-money-regression` e2e).
+
 ### 2026-12-24 — kitchens and Adha merged (manager)
 - **Merged:**
   - #835: kitchens, dishes and the cooking option API; closes #126 and adds `products.order_type`.
@@ -71,9 +74,6 @@ Not in v1.1: #253 (the public page; the landing site is Kerolles') and the post-
 - **Test plan:** new rows for the cooking-job reschedule (KIT-A14 to A19) and for the slot choice when an Adha order is rescheduled (ADH-69 to ADH-72).
 - **Progress:** v1.1 Part 3 is at 42% and the project ring at 71% (112 of 161 units). Every flag is still off in production.
 - **For the final QA:** the per-request guard does not read an admin's `disabled_at`, and no route sets it. A staff member is cut off by deactivation through `PATCH /v1/admin/staff/:userId` (ADH-61). This predates Part 3.
-
-### 2026-12-24 — OCC-API-2 in review (JAZ-API)
-- **#122 occasion payments (API) in review:** on `feature/122-occasion-payments` (migration `20261223000400_occasion_payments`): `pay` (deposit, balance, full) and `balance-cod`, one order per request holding the carcasses, preparing held until the balance is paid or set to cash (`OCCASION_BALANCE_UNPAID`), refunds across both payments newest first, the balance-due, overdue and D-3/D-1 reminder jobs. Ordinary orders keep the same numbers (`order-money-regression` e2e).
 
 ### 2026-12-23 (night) — first Part 3 PRs merged (manager)
 - **Merged:**

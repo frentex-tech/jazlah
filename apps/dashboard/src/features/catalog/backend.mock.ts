@@ -2,6 +2,7 @@
 // build leaves it out.
 import type { ApiResult } from '@/lib/auth/panel-session';
 import { MOCK_PLATFORM as PLATFORM, mockVendors } from '@/features/admin-vendors/backend.mock';
+import { mockOrderType } from '@/features/kitchens/backend.mock';
 import { mockMedia } from '@/features/vendor-onboarding/backend.mock';
 import type { Availability, ChangeRequest, ListName, Page, Prices, Product, ProductCard, ProductContent, RefItem, ReviewItem, Rule } from './types';
 import type { AdminCatalogBackend } from './backend';
@@ -281,9 +282,11 @@ export const mockAdminCatalog: AdminCatalogBackend = {
     if (limited(token)) return forbidden;
     const c = contentOf(body, null);
     if (!c.ok) return c;
+    const order = mockOrderType(body, true, null); // KIT-DSH-1 §5.4
+    if ('ok' in order) return order;
     const now = new Date().toISOString();
     const p: Product = {
-      id: crypto.randomUUID(), vendorId: PLATFORM.id, status: 'draft', isAvailable: true, fulfilment: body.fulfilment, ...c.data, rejectionReason: null,
+      id: crypto.randomUUID(), vendorId: PLATFORM.id, status: 'draft', isAvailable: true, fulfilment: body.fulfilment, ...c.data, ...order, rejectionReason: null,
       submittedAt: null, reviewedAt: null, publishedAt: null, createdAt: now, updatedAt: now, changeRequest: null,
     };
     mock.products.set(p.id, p);
@@ -293,11 +296,13 @@ export const mockAdminCatalog: AdminCatalogBackend = {
     return patchOwn(token, id, (p) => {
       const c = contentOf(body, p);
       if (!c.ok) return c;
+      const order = mockOrderType(body, p.vendorId === PLATFORM.id, p); // KIT-DSH-1 §5.4
+      if ('ok' in order) return order;
       if (p.status === 'published') {
         const blocked = unsubmittable(c.data);
         if (blocked) return blocked;
       }
-      return c.data;
+      return { ...c.data, ...order };
     });
   },
   async publish(token, _l, id) {

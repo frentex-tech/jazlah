@@ -14921,7 +14921,7 @@ export interface components {
             city: components["schemas"]["LocalizedTextResponseDto"] | null;
             /**
              * @description The quote, or the estimate while `needs_quote`, in halalas.
-             * @example 1104000
+             * @example 1106500
              */
             totalHalalas: number;
             /**

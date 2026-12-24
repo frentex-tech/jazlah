@@ -32,6 +32,8 @@ import { awaitsCodReview, canReschedule } from './state-machine';
 import { useOrderEvents } from './use-order-events';
 import type { DayOption, Order, OrderAction, OrderStatus } from './types';
 import { usePlatformVendorId } from '@/features/staff/me-context';
+import { OrderCookingCard } from '@/features/cooking/order-cooking-card';
+import type { AdminCookingJob } from '@/features/kitchens/contract.tmp';
 
 const PinMap = dynamic(() => import('@/features/vendor-onboarding/pin-map').then((m) => m.PinMap), { ssr: false });
 
@@ -98,7 +100,9 @@ export function OrderDetail({ panel, id }: { panel: OrdersPanel; id: string }) {
 
   const o = typeof order === 'object' ? order : null;
   const admin = panel === 'admin';
-  const { cancellation } = useFeatures();
+  const { cancellation, kitchens } = useFeatures();
+  // KIT-DSH-1: generated client after #126/#127 (§5.6 `cookingJob`, null when none or the flag is off).
+  const job = (o as (Order & { cookingJob?: AdminCookingJob | null }) | null)?.cookingJob ?? null;
   // Reschedule is not in the contract yet: on the API it shows disabled, as drawn. Cancel & refund is CAN-API-1.
   const cancellable = !!o && admin && o.canCancel;
   // A returned order, or a cancelled one with money still held (a partial cancel refund, QA G-2).
@@ -209,11 +213,11 @@ export function OrderDetail({ panel, id }: { panel: OrdersPanel; id: string }) {
       if (code === 'FEATURE_DISABLED') return toast('error', t('cancel.disabled'));
       const conflict = code === ORDER_TRANSITION_NOT_ALLOWED || code === 'TRANSACTION_CONFLICT' || code === 'ORDER_NOT_RETURNED';
       toast('error', code === NOT_IMPLEMENTED ? ts('soon.toast') : t(
-        conflict ? 'toast.conflict' : code === 'ORDER_SHIPMENT_REQUIRED' ? 'toast.shipmentRequired' :
+        conflict ? 'toast.conflict' : code === 'ORDER_SHIPMENT_REQUIRED' ? 'toast.shipmentRequired' : code === 'ORDER_READY_BY_KITCHEN' ? 'toast.readyByKitchen' :
           code === 'SERVICE_UNAVAILABLE' ? 'toast.unavailable' : code === 'NOT_FOUND' ? 'toast.missing' : 'toast.failed',
       ));
       // The moves changed (another user, the customer, an expiry): reload for the new allowedTransitions.
-      if (conflict || code === 'NOT_FOUND') void fetchOrder(true);
+      if (conflict || code === 'NOT_FOUND' || code === 'ORDER_READY_BY_KITCHEN') void fetchOrder(true);
     } finally {
       setBusy(null);
     }
@@ -288,7 +292,7 @@ export function OrderDetail({ panel, id }: { panel: OrdersPanel; id: string }) {
   const codReview = awaitsCodReview(o);
   const canConfirm = codReview && o.allowedTransitions.includes('confirmed');
   const canReject = codReview && o.allowedTransitions.includes('cancelled');
-  const transitions = o.allowedTransitions.filter((s) => s !== 'cancelled' && !(s === 'confirmed' && codReview));
+  const transitions = o.allowedTransitions.filter((s) => s !== 'cancelled' && !(s === 'confirmed' && codReview) && !(s === 'ready' && job)); // D-4: the kitchen marks a cooking order ready
   const canRequestCourier = (!admin || o.vendor.id === platformVendorId) && o.status === 'ready' && o.fulfilment === 'delivery';
   const place = o.fulfilment === 'pickup' ? o.pickupPoint : o.address;
   const placeText = o.address
@@ -429,6 +433,7 @@ export function OrderDetail({ panel, id }: { panel: OrdersPanel; id: string }) {
               )}
             </section>
 
+            {admin && kitchens && job && <OrderCookingCard job={job} className={card} />}
             {admin && o.fulfilment === 'delivery' && <CourierCard order={o} className={card} onAssigned={() => void fetchOrder(true)} />}
 
             {admin && <InternalNoteCard key={o.id} order={o} className={card} onSaved={setOrder} />}

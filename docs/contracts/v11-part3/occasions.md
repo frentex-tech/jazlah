@@ -166,7 +166,7 @@ Cancellation and refund at each stage:
 
 Cancellation and refund at each stage:
 - `choose_cod_balance` sets the order's `codHalalas` to 217,875 (§6.2). At delivery, the courier collects 217,875 in cash. The ledger shows 1 capture of 72,625, and the COD receivable is 217,875.
-- Cancel by the admin after delivery (a return): refundable = 72,625 card + 217,875 cash. The cash part goes to the wallet, as for any COD order.
+- A failed delivery: the order goes `delivery_failed` → `returned`, then the admin refunds through `POST /v1/admin/orders/:id/refund`: refundable = 72,625 card + 217,875 cash, and the cash part goes to the wallet, as for any COD order. A `delivered` order is not refunded here (`409 ORDER_NOT_RETURNED`; there is no `delivered` → `returned`): after delivery, the complaints path covers it, and Part 3 adds no refund after delivery.
 - Cancel after the deposit, before `preparing`: refund 72,625 to the card. Nothing is due in cash any more.
 - The kitchen side (cooking job, dish cost) follows the kitchens contract.
 
@@ -360,7 +360,7 @@ This uses the same redirect flow as order payments. After the return, the client
   "customer": { "id": "2b3c4d5e-6f70-4812-9a3b-4c5d6e7f8091", "name": "خالد", "phone": "+966500000001" },
   "summary": { "ar": "8 × حري كبير", "en": "8 × Harri large" }, "carcasses": 8,
   "eventDate": "2027-01-20", "fulfilment": "delivery", "city": { "ar": "الرياض", "en": "الرياض" },
-  "totalHalalas": 1104000, "quoteExpiresAt": null, "balanceOverdue": false,
+  "totalHalalas": 1106500, "quoteExpiresAt": null, "balanceOverdue": false,
   "orderNumber": null, "createdAt": "2027-01-04T10:00:00.000Z" } ],
   "nextCursor": "eyJrIjoiMDAxIn0" }
 ```
@@ -401,7 +401,7 @@ Ex B after the admin quote, written in full:
     { "kind": "services", "label": { "ar": "الذبح والتقطيع والتغليف", "en": "Slaughter, cutting and packing" }, "amountHalalas": 49567 },
     { "kind": "delivery", "label": { "ar": "التوصيل", "en": "Delivery" }, "amountHalalas": 5000 },
     { "kind": "vat", "label": { "ar": "شامل ضريبة القيمة المضافة 15%", "en": "Includes 15% VAT" }, "amountHalalas": 130248 } ],
-  "estimateHalalas": 1104000, "quotedHalalas": 998567, "totalHalalas": 998567, "vatHalalas": 130248,
+  "estimateHalalas": 1106500, "quotedHalalas": 998567, "totalHalalas": 998567, "vatHalalas": 130248,
   "reviewReason": "carcasses", "changeRequestNote": null,
   "quote": { "carcassUnitHalalas": 118000, "servicesHalalas": 49567, "deliveryHalalas": 5000, "note": "شامل الذبح والتقطيع",
              "quotedAt": "2027-01-04T11:00:00.000Z", "expiresAt": "2027-01-06T11:00:00.000Z",
@@ -421,7 +421,7 @@ Ex B after the admin quote, written in full:
     { "kind": "quoted", "at": "2027-01-04T11:00:00.000Z", "actor": { "type": "admin", "name": "سارة" }, "note": "شامل الذبح والتقطيع" } ],
   "createdAt": "2027-01-04T10:00:00.000Z", "updatedAt": "2027-01-04T11:00:00.000Z" }
 ```
-- The estimate here is 8 × 138,000 = 1,104,000: the size is 135,000, plus 3,000 for the cut, which is the product's first cutting option, a default.
+- The estimate here is 8 × 138,000 + 2,500 delivery = 1,106,500: the size is 135,000, plus 3,000 for the cut, which is the product's first cutting option, a default. The delivery fee is the operations `deliveryFeeHalalas`, set to 2,500 as in Ex A.
 - The quote replaces the unit price only. The lines (product, size, cut, quantity) are the customer's and are not edited by the admin. A change goes through `request-change`.
 
 **`POST /v1/admin/occasions/:id/quote`** (`orders`) `{ "carcassUnitHalalas": 118000, "servicesHalalas": 49567, "deliveryHalalas": 5000, "note": "شامل الذبح والتقطيع" }` → 200 admin detail.
@@ -431,7 +431,7 @@ Ex B after the admin quote, written in full:
 
 **`POST /v1/admin/occasions/:id/reject`** (`orders`) `{ "reason": "لا يتوفر العدد في هذا التاريخ" }` (1–500 characters) → 200 admin detail.
 - The request moves to `cancelled` with `cancelledBy: admin` and `cancelReason`.
-- Allowed from `needs_quote`, `quoted`, `accepted` and `expired` (no payment captured). Otherwise `409 OCCASION_ACTION_NOT_ALLOWED`. Once paid, the admin cancels the **order** (the existing admin cancel, with an amount).
+- Allowed from `needs_quote`, `quoted`, `accepted` and `expired` (no payment captured). An `accepted` request whose order still waits for its first payment (a deposit or full payment `initiated`, not captured) is rejected too: its order is cancelled first, under the lock order order → request → payment, and a capture that arrives later is a late capture refunded whole (§6.1). Otherwise `409 OCCASION_ACTION_NOT_ALLOWED`. Once paid, the admin cancels the **order** (the existing admin cancel, with an amount).
 - Audited as `occasions.request.rejected`. The customer gets `occasion_rejected`.
 
 **`GET /v1/admin/occasions/settings`**, **`PUT /v1/admin/occasions/settings`** (`settings`): `PUT` takes the full body below (a full replace) and answers 200 with the same body, which is also what `GET` returns. Audited as `occasions.settings.updated`. The ranges are in §9.
