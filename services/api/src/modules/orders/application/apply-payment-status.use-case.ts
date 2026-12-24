@@ -28,6 +28,7 @@ import {
   type OrderRepository,
 } from '../domain/ports/order.repository.port';
 import { isOrderCovered } from '../domain/is-order-covered';
+import { walletHeldOf } from '../domain/wallet-held-of';
 import { ExpireOrderUseCase } from './expire-order.use-case';
 import { RestoreOrderWalletPartUseCase } from './restore-order-wallet-part.use-case';
 import { ReadCardPaidUseCase } from './read-card-paid.use-case';
@@ -154,10 +155,14 @@ export class ApplyPaymentStatusUseCase {
           order,
           (await this.cardPaid?.execute(order.id)) ?? Money.zero(),
         );
-      // An occasion attempt cancelled for a new one (stale, contract §6.1) never pays: its
-      // capture is late whatever the order's status. Ordinary orders still take it (P-1).
+      // A cancelled attempt (a retry replaced it) captured after all is late: always for an
+      // occasion (contract §6.1); for an ordinary order only when it charges another amount
+      // than the card owes now (the retry added a wallet part), else it still pays the order.
       const lateAttempt =
-        payment.status === 'cancelled' && payment.occasionPart !== undefined;
+        payment.status === 'cancelled' &&
+        (payment.occasionPart !== undefined ||
+          (order.status === 'pending_payment' &&
+            !payment.amount.equals(order.total.subtract(walletHeldOf(order)))));
       await this.payments.move(payment, 'captured');
       if (order.status === 'pending_payment' && !lateAttempt) {
         await this.transition.execute(order.id, 'confirmed', {
