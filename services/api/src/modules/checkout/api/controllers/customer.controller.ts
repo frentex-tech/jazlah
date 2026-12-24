@@ -94,7 +94,11 @@ export class CustomerCheckoutController {
     @Query() query: ListCheckoutDaysQueryDto,
   ): Promise<CheckoutDayListResponseDto> {
     return toCheckoutDayListResponse(
-      await this.listCheckoutDaysUseCase.execute(user.userId, query.method),
+      await this.listCheckoutDaysUseCase.execute(
+        user.userId,
+        query.method,
+        query.deliveryAddressId,
+      ),
     );
   }
 

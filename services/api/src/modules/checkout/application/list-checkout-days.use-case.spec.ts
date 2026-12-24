@@ -55,8 +55,8 @@ function cookingSetUp(address: 'kept' | 'deleted' | 'none') {
     scheduling,
     settings,
     {
-      get: () =>
-        address === 'kept'
+      get: (_userId: string, id: string) =>
+        address !== 'deleted' && id === 'address-1'
           ? Promise.resolve({ location: point } as never)
           : Promise.reject(new AppError(ErrorCode.NOT_FOUND)),
     },
@@ -92,6 +92,19 @@ describe('ListCheckoutDaysUseCase, a cooking cart', () => {
       expect(asked).toEqual([null]);
       expect(day).toMatchObject({ isAvailable: false, reason: 'FULL' });
     }
+  });
+
+  it("weighs the sent deliveryAddressId over the cart's, and no point for one not the customer's", async () => {
+    const sent = cookingSetUp('none');
+    expect(await sent.useCase.execute('u1', 'delivery', 'address-1')).toEqual([
+      expect.objectContaining({ isAvailable: true }),
+    ]);
+    expect(sent.asked).toEqual([sent.point]);
+
+    const foreign = cookingSetUp('kept');
+    const [day] = await foreign.useCase.execute('u1', 'delivery', 'address-2');
+    expect(foreign.asked).toEqual([null]);
+    expect(day).toMatchObject({ isAvailable: false, reason: 'FULL' });
   });
 });
 
