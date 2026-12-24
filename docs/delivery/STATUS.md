@@ -54,6 +54,9 @@ Not in v1.1: #253 (the public page; the landing site is Kerolles') and the post-
 
 ## Log
 
+### 2026-12-24 — final QA F-1: Adha cooking reschedule (JAZ-API-2)
+- **An Adha cooking job can no longer be rescheduled onto a season day without cooking** (`feature/127-adha-cooking-reschedule`): the days list shows it `COOKING_NOT_ALLOWED` and the move is `ADHA_COOKING_NOT_ALLOWED`, through checkout's own check (contract kitchens §5.7).
+
 ### 2026-12-24 — kitchens QA fixes in review (JAZ-API-2)
 - **Isolated kitchens QA (K-3..K-7) fixed on `feature/127-kitchens-qa-fixes`:** choosing a delivery day no kitchen fits for the address is `DAY_FULL` at once (K-3); English timeline lines name the kitchen in English and a reschedule comes before the kitchen it moved the job to (K-4); a kitchen user is named by the invited name and the kitchen's steps carry the kitchen as actor (K-5); a cooking order gets its job at confirmation whatever the flag (K-7). K-6 accepted (contract §5.8).
 

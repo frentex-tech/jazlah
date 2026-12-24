@@ -872,6 +872,10 @@ The contract is `docs/contracts/v11-part3/kitchens.md` (#830, locked), and its ย
 
 - **`FeatureGuard` lives in `src/common/features`, on FEATURE_FLAG_READER**, so catalog (which cannot import settings) puts its kitchens routes behind `@RequireFeatureFlag('kitchens')`. A guard runs before the ValidationPipe, so a flagged route is FEATURE_DISABLED whatever its body or id. Settings keeps the typed `@RequireFeature`. Mixed routes (cart, product forms) still check the flag per field in their use cases.
 
+## An Adha cooking reschedule checks cooking (2026-12-24, final QA F-1, issue #127)
+
+- **`cookingRescheduleRequestOf` gives the season the job's cooked lines** (cut `null`), so the shared scheduling code (`adhaCheckoutDayOf`, `assertAdhaSlotAvailable`) refuses a day without cooking exactly as checkout does: COOKING_NOT_ALLOWED on the days list, ADHA_COOKING_NOT_ALLOWED on the move. No second copy of the rule. Cuts stay unchecked, as the order's own reschedule (`deliveryRescheduleRequestOf`, adha ยง4.4), which is unchanged.
+
 ## Kitchens QA fixes (2026-12-24, QA K-3..K-7, issue #127)
 
 - **The cart checks the kitchen fit on its own port, `CART_KITCHENS`** (cart cannot import cooking), bound by the `@Global` cooking module to the same `FindKitchenDaysUseCase` as checkout's days and place-order, so the three answers agree.
