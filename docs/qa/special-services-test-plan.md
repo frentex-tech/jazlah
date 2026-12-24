@@ -402,7 +402,7 @@ The customer may cancel only before `preparing`; an admin may cancel until deliv
 | KIT-R05 | customer | customer token | `/v1/kitchen/*`, `/v1/admin/kitchens` | — | 403 | roles |
 | KIT-R06 | kitchen on admin | K1 token | `POST /v1/admin/cooking-jobs/:id/assign` | — | 403 | roles |
 | KIT-R07 | admin permission | admin without `AdminArea` `kitchens` | kitchens, dishes, cooking jobs, `/admin/products/:id/cooking` | — | 403 `PERMISSION_DENIED`, `details.permission` (`common/guards/admin-permission.guard.ts:78`) | §1 |
-| KIT-R08 | deactivated user | `PATCH /v1/admin/kitchens/K1/users/:userId {isActive: false}` | new OTP; then a call with the old token | — | sessions ended; the old access token works until it expires (15 minutes); refresh → 401 `REFRESH_TOKEN_INVALID`; OTP sign-in refused → 422 `OTP_INVALID` (no active kitchen access, `verify-otp.use-case.ts` `resolveUser`) | §5.3, §5.8 |
+| KIT-R08 | deactivated user | `PATCH /v1/admin/kitchens/K1/users/:userId {isActive: false}` | new OTP; then a call with the old token | — | sessions ended; the next `/v1/kitchen/*` call with the old, unexpired access token → 403 `ACCOUNT_DISABLED` (the guard checks kitchen access on every request, as for the customer); refresh → 401 `REFRESH_TOKEN_INVALID`; OTP sign-in refused → 422 `OTP_INVALID` (no active kitchen access, `verify-otp.use-case.ts` `resolveUser`) | §5.3, §5.8 |
 | KIT-R09 | kitchen paused | K1 `status: paused` with an assigned job | new order; K1 user acts on its job; admin assign another job to K1 | — | K1 skipped (like K4); its users keep working on the jobs it has; the job stays at K1; assign → 409 `KITCHEN_PAUSED` | §5.2, §5.8 |
 | KIT-R10 | second kitchen | K1 user's phone invited to K2 | `POST /v1/admin/kitchens/K2/users`; same phone to K1 again | — | 409 `KITCHEN_ACCESS_ALREADY_HELD`; 409 `STAFF_ALREADY_EXISTS` | §5.3 |
 
@@ -425,7 +425,7 @@ The customer may cancel only before `preparing`; an admin may cancel until deliv
 1. **Dish cost** (KIT-J13): there is no report in Part 3. `cooking_job_items.dish_cost_halalas` is only recorded, for finance later (out of scope).
 2. **2026-12-24.**
    - Reschedule: see the status machine and KIT-A14 to A19 (#857).
-   - KIT-R08: the old access token lives out its 15 minutes; refresh 401 `REFRESH_TOKEN_INVALID`; OTP 422 `OTP_INVALID`.
+   - KIT-R08 (manager, 2026-12-24, contract §5.8): the old access token is refused at once, 403 `ACCOUNT_DISABLED`; refresh 401 `REFRESH_TOKEN_INVALID`; OTP 422 `OTP_INVALID`.
    - KIT-C14: 409 `ORDER_TRANSITION_NOT_ALLOWED`. KIT-S07: the customer's `cookingJob.job` is always `null`.
 
 ## Eid al-Adha (ADH)
