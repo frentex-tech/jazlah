@@ -270,17 +270,26 @@ class _Loading extends StatelessWidget {
         Expanded(flex: 62, child: Container(color: JColors.sand)),
         const Expanded(
           flex: 38,
-          child: Padding(
-            padding: EdgeInsets.all(JSpace.s24),
-            child: Column(
-              children: [
-                JSkeletonRow(),
-                SizedBox(height: JSpace.s12),
-                JSkeletonRow(),
-              ],
-            ),
-          ),
+          // A list, not a Column: at 320×568 the two rows need more than 38% of the screen (QA O-1); the rest clips.
+          child: _LoadingRows(),
         ),
+      ],
+    );
+  }
+}
+
+class _LoadingRows extends StatelessWidget {
+  const _LoadingRows();
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      physics: const NeverScrollableScrollPhysics(),
+      padding: const EdgeInsets.all(JSpace.s24),
+      children: const [
+        JSkeletonRow(),
+        SizedBox(height: JSpace.s12),
+        JSkeletonRow(),
       ],
     );
   }
