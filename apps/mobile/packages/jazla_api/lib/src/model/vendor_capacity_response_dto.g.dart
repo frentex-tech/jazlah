@@ -11,13 +11,23 @@ VendorCapacityResponseDto _$VendorCapacityResponseDtoFromJson(
 ) => $checkedCreate('VendorCapacityResponseDto', json, ($checkedConvert) {
   $checkKeys(
     json,
-    requiredKeys: const ['vendorId', 'ordersPerDay', 'carcassesPerDay', 'days'],
+    requiredKeys: const [
+      'vendorId',
+      'ordersPerDay',
+      'carcassesPerDay',
+      'vendorOrdersPerDay',
+      'days',
+    ],
   );
   final val = VendorCapacityResponseDto(
     vendorId: $checkedConvert('vendorId', (v) => v as String),
     ordersPerDay: $checkedConvert('ordersPerDay', (v) => (v as num?)?.toInt()),
     carcassesPerDay: $checkedConvert(
       'carcassesPerDay',
+      (v) => (v as num?)?.toInt(),
+    ),
+    vendorOrdersPerDay: $checkedConvert(
+      'vendorOrdersPerDay',
       (v) => (v as num?)?.toInt(),
     ),
     days: $checkedConvert(
@@ -40,5 +50,6 @@ Map<String, dynamic> _$VendorCapacityResponseDtoToJson(
   'vendorId': instance.vendorId,
   'ordersPerDay': instance.ordersPerDay,
   'carcassesPerDay': instance.carcassesPerDay,
+  'vendorOrdersPerDay': instance.vendorOrdersPerDay,
   'days': instance.days.map((e) => e.toJson()).toList(),
 };

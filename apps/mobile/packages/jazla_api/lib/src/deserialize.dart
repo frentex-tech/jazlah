@@ -378,6 +378,8 @@ import 'package:jazla_api/src/model/set_product_availability_dto.dart';
 import 'package:jazla_api/src/model/set_product_fulfilment_dto.dart';
 import 'package:jazla_api/src/model/set_vendor_capacity_dto.dart';
 import 'package:jazla_api/src/model/set_vendor_day_capacity_dto.dart';
+import 'package:jazla_api/src/model/set_vendor_schedule_day_dto.dart';
+import 'package:jazla_api/src/model/set_vendor_schedule_dto.dart';
 import 'package:jazla_api/src/model/shipment_history_response_dto.dart';
 import 'package:jazla_api/src/model/shipment_page_response_dto.dart';
 import 'package:jazla_api/src/model/shipment_response_dto.dart';
@@ -450,6 +452,8 @@ import 'package:jazla_api/src/model/vendor_earnings_response_dto.dart';
 import 'package:jazla_api/src/model/vendor_incompatibility_list_response_dto.dart';
 import 'package:jazla_api/src/model/vendor_incompatibility_response_dto.dart';
 import 'package:jazla_api/src/model/vendor_profile_response_dto.dart';
+import 'package:jazla_api/src/model/vendor_schedule_day_response_dto.dart';
+import 'package:jazla_api/src/model/vendor_schedule_response_dto.dart';
 import 'package:jazla_api/src/model/verify_otp_dto.dart';
 import 'package:jazla_api/src/model/wallet_response_dto.dart';
 import 'package:jazla_api/src/model/wallet_transaction_page_response_dto.dart';
@@ -1356,6 +1360,10 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return SetVendorCapacityDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'SetVendorDayCapacityDto':
           return SetVendorDayCapacityDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'SetVendorScheduleDayDto':
+          return SetVendorScheduleDayDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'SetVendorScheduleDto':
+          return SetVendorScheduleDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ShipmentHistoryResponseDto':
           return ShipmentHistoryResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ShipmentPageResponseDto':
@@ -1512,6 +1520,10 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return VendorIncompatibilityResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'VendorProfileResponseDto':
           return VendorProfileResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'VendorScheduleDayResponseDto':
+          return VendorScheduleDayResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'VendorScheduleResponseDto':
+          return VendorScheduleResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'VerifyOtpDto':
           return VerifyOtpDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'WalletResponseDto':

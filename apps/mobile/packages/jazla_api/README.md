@@ -403,6 +403,9 @@ Class | Method | HTTP request | Description
 [*VendorProductsApi*](doc/VendorProductsApi.md) | [**vendorUpdateProductContent**](doc/VendorProductsApi.md#vendorupdateproductcontent) | **PUT** /v1/vendor/products/{id} | Replace a product’s content
 [*VendorProfileApi*](doc/VendorProfileApi.md) | [**vendorGetProfile**](doc/VendorProfileApi.md#vendorgetprofile) | **GET** /v1/vendor/profile | My store profile
 [*VendorProfileApi*](doc/VendorProfileApi.md) | [**vendorUpdateProfile**](doc/VendorProfileApi.md#vendorupdateprofile) | **PATCH** /v1/vendor/profile | Change my store profile
+[*VendorScheduleApi*](doc/VendorScheduleApi.md) | [**vendorGetSchedule**](doc/VendorScheduleApi.md#vendorgetschedule) | **GET** /v1/vendor/schedule | The store’s schedule
+[*VendorScheduleApi*](doc/VendorScheduleApi.md) | [**vendorSetSchedule**](doc/VendorScheduleApi.md#vendorsetschedule) | **PUT** /v1/vendor/schedule | Set the store’s week
+[*VendorScheduleApi*](doc/VendorScheduleApi.md) | [**vendorSetScheduleDay**](doc/VendorScheduleApi.md#vendorsetscheduleday) | **PUT** /v1/vendor/schedule/days/{date} | Open or close one day
 [*VendorStoriesApi*](doc/VendorStoriesApi.md) | [**vendorCreateStory**](doc/VendorStoriesApi.md#vendorcreatestory) | **POST** /v1/vendor/stories | Post a story
 [*VendorStoriesApi*](doc/VendorStoriesApi.md) | [**vendorListStories**](doc/VendorStoriesApi.md#vendorliststories) | **GET** /v1/vendor/stories | The store’s stories
 [*WebhooksPaymentsApi*](doc/WebhooksPaymentsApi.md) | [**webhooksGetCharityPaymentReturn**](doc/WebhooksPaymentsApi.md#webhooksgetcharitypaymentreturn) | **GET** /v1/webhooks/payments/{provider}/return/charity/{contributionId}/web/{locale} | Return the browser to charity result
@@ -835,6 +838,8 @@ Class | Method | HTTP request | Description
  - [SetProductFulfilmentDto](doc/SetProductFulfilmentDto.md)
  - [SetVendorCapacityDto](doc/SetVendorCapacityDto.md)
  - [SetVendorDayCapacityDto](doc/SetVendorDayCapacityDto.md)
+ - [SetVendorScheduleDayDto](doc/SetVendorScheduleDayDto.md)
+ - [SetVendorScheduleDto](doc/SetVendorScheduleDto.md)
  - [ShipmentHistoryResponseDto](doc/ShipmentHistoryResponseDto.md)
  - [ShipmentPageResponseDto](doc/ShipmentPageResponseDto.md)
  - [ShipmentResponseDto](doc/ShipmentResponseDto.md)
@@ -911,6 +916,8 @@ Class | Method | HTTP request | Description
  - [VendorIncompatibilityListResponseDto](doc/VendorIncompatibilityListResponseDto.md)
  - [VendorIncompatibilityResponseDto](doc/VendorIncompatibilityResponseDto.md)
  - [VendorProfileResponseDto](doc/VendorProfileResponseDto.md)
+ - [VendorScheduleDayResponseDto](doc/VendorScheduleDayResponseDto.md)
+ - [VendorScheduleResponseDto](doc/VendorScheduleResponseDto.md)
  - [VerifyOtpDto](doc/VerifyOtpDto.md)
  - [WalletResponseDto](doc/WalletResponseDto.md)
  - [WalletTransactionPageResponseDto](doc/WalletTransactionPageResponseDto.md)

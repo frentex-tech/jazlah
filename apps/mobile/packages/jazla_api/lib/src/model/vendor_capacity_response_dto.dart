@@ -25,6 +25,8 @@ class VendorCapacityResponseDto {
 
     required  this.carcassesPerDay,
 
+    required  this.vendorOrdersPerDay,
+
     required  this.days,
   });
 
@@ -67,6 +69,19 @@ class VendorCapacityResponseDto {
 
 
 
+      /// The orders a day the vendor set for itself (`vendorSetSchedule`); the lower of this and the admin’s limit applies. Null: it set none.
+  @JsonKey(
+    
+    name: r'vendorOrdersPerDay',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final int? vendorOrdersPerDay;
+
+
+
       /// Every day of the booking horizon from today, with its own limits and bookings.
   @JsonKey(
     
@@ -87,6 +102,7 @@ class VendorCapacityResponseDto {
       other.vendorId == vendorId &&
       other.ordersPerDay == ordersPerDay &&
       other.carcassesPerDay == carcassesPerDay &&
+      other.vendorOrdersPerDay == vendorOrdersPerDay &&
       other.days == days;
 
     @override
@@ -94,6 +110,7 @@ class VendorCapacityResponseDto {
         vendorId.hashCode +
         (ordersPerDay == null ? 0 : ordersPerDay.hashCode) +
         (carcassesPerDay == null ? 0 : carcassesPerDay.hashCode) +
+        (vendorOrdersPerDay == null ? 0 : vendorOrdersPerDay.hashCode) +
         days.hashCode;
 
   factory VendorCapacityResponseDto.fromJson(Map<String, dynamic> json) => _$VendorCapacityResponseDtoFromJson(json);

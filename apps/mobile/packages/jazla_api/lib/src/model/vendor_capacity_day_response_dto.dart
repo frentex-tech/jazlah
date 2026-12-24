@@ -27,6 +27,8 @@ class VendorCapacityDayResponseDto {
     required  this.ordersBooked,
 
     required  this.carcassesBooked,
+
+    required  this.isVendorClosed,
   });
 
       /// The day, Riyadh calendar `yyyy-MM-dd`.
@@ -94,6 +96,19 @@ class VendorCapacityDayResponseDto {
 
 
 
+      /// Whether the vendor closed this day itself, from its own schedule: customers cannot choose it.
+  @JsonKey(
+    
+    name: r'isVendorClosed',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final bool isVendorClosed;
+
+
+
 
 
     @override
@@ -102,7 +117,8 @@ class VendorCapacityDayResponseDto {
       other.ordersLimit == ordersLimit &&
       other.carcassesLimit == carcassesLimit &&
       other.ordersBooked == ordersBooked &&
-      other.carcassesBooked == carcassesBooked;
+      other.carcassesBooked == carcassesBooked &&
+      other.isVendorClosed == isVendorClosed;
 
     @override
     int get hashCode =>
@@ -110,7 +126,8 @@ class VendorCapacityDayResponseDto {
         (ordersLimit == null ? 0 : ordersLimit.hashCode) +
         (carcassesLimit == null ? 0 : carcassesLimit.hashCode) +
         ordersBooked.hashCode +
-        carcassesBooked.hashCode;
+        carcassesBooked.hashCode +
+        isVendorClosed.hashCode;
 
   factory VendorCapacityDayResponseDto.fromJson(Map<String, dynamic> json) => _$VendorCapacityDayResponseDtoFromJson(json);
 

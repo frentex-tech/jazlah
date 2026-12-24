@@ -75,6 +75,7 @@ lib/src/api/vendor_media_api.dart
 lib/src/api/vendor_orders_api.dart
 lib/src/api/vendor_products_api.dart
 lib/src/api/vendor_profile_api.dart
+lib/src/api/vendor_schedule_api.dart
 lib/src/api/vendor_stories_api.dart
 lib/src/api/webhooks_payments_api.dart
 lib/src/auth/api_key_auth.dart
@@ -504,6 +505,8 @@ lib/src/model/set_product_availability_dto.dart
 lib/src/model/set_product_fulfilment_dto.dart
 lib/src/model/set_vendor_capacity_dto.dart
 lib/src/model/set_vendor_day_capacity_dto.dart
+lib/src/model/set_vendor_schedule_day_dto.dart
+lib/src/model/set_vendor_schedule_dto.dart
 lib/src/model/shipment_history_response_dto.dart
 lib/src/model/shipment_page_response_dto.dart
 lib/src/model/shipment_response_dto.dart
@@ -580,6 +583,8 @@ lib/src/model/vendor_earnings_response_dto.dart
 lib/src/model/vendor_incompatibility_list_response_dto.dart
 lib/src/model/vendor_incompatibility_response_dto.dart
 lib/src/model/vendor_profile_response_dto.dart
+lib/src/model/vendor_schedule_day_response_dto.dart
+lib/src/model/vendor_schedule_response_dto.dart
 lib/src/model/verify_otp_dto.dart
 lib/src/model/wallet_response_dto.dart
 lib/src/model/wallet_transaction_page_response_dto.dart
