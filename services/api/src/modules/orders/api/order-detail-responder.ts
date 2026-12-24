@@ -4,6 +4,7 @@ import { FindOrderCourierUseCase } from '../application/find-order-courier.use-c
 import { ReadCanComplainUseCase } from '../application/read-can-complain.use-case';
 import { ReadOrderAdhaTermsUseCase } from '../application/read-order-adha-terms.use-case';
 import { ReadOrderCancellationUseCase } from '../application/read-order-cancellation.use-case';
+import { ReadOrderOccasionWindowUseCase } from '../application/read-order-occasion-window.use-case';
 import { ReadOrderPaymentUseCase } from '../application/read-order-payment.use-case';
 import { ReadOrderTimelineUseCase } from '../application/read-order-timeline.use-case';
 import type { Order } from '../domain/order.type';
@@ -34,6 +35,7 @@ export class OrderDetailResponder {
     private readonly timeline: ReadOrderTimelineUseCase,
     private readonly canComplain: ReadCanComplainUseCase,
     private readonly adhaTerms: ReadOrderAdhaTermsUseCase,
+    private readonly occasionWindow: ReadOrderOccasionWindowUseCase,
     @Inject(forwardRef(() => FreshnessService))
     private readonly freshness: FreshnessService,
     @Optional()
@@ -58,7 +60,11 @@ export class OrderDetailResponder {
       ),
       canCancel,
       adha,
-      window: orderWindowOf(order, adha),
+      window: orderWindowOf(
+        order,
+        adha,
+        await this.occasionWindow.execute(order),
+      ),
       timeline: timeline.map(toOrderTimelineResponse),
       refunds: refunds.map(toOrderRefundResponse),
       refundableHalalas: refundable.total.halalas,
@@ -81,7 +87,11 @@ export class OrderDetailResponder {
         occasionCardPaid,
       ),
       adha,
-      window: orderWindowOf(order, adha),
+      window: orderWindowOf(
+        order,
+        adha,
+        await this.occasionWindow.execute(order),
+      ),
     };
   }
 
@@ -104,7 +114,11 @@ export class OrderDetailResponder {
       freshness: await this.freshness.getForOrder(order.id),
       canCancel,
       adha,
-      window: orderWindowOf(order, adha),
+      window: orderWindowOf(
+        order,
+        adha,
+        await this.occasionWindow.execute(order),
+      ),
       canComplain: await this.canComplain.execute(order),
       refunds: refunds.map(toOrderRefundResponse),
     };

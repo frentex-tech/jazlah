@@ -7,7 +7,11 @@ import { QueueRegistrationModule } from '@infra/queue/queue-registration.module'
 import { QUEUE_NAMES } from '@infra/queue/queue-names.constants';
 import { CatalogModule } from '@modules/catalog';
 import { CustomersModule } from '@modules/customers';
-import { OrderStatsModule, OrdersModule } from '@modules/orders';
+import {
+  ORDER_OCCASION_WINDOWS,
+  OrderStatsModule,
+  OrdersModule,
+} from '@modules/orders';
 import {
   OCCASION_PAYMENT_STATUS,
   OCCASION_REQUEST_LOCK,
@@ -69,6 +73,7 @@ import { OrdersOccasionOrderDesk } from './infrastructure/orders-occasion-order-
 import { OrdersOccasionOrders } from './infrastructure/orders-occasion-orders';
 import { OutboxOccasionNotices } from './infrastructure/outbox-occasion-notices';
 import { RepositoryOccasionRequestLock } from './infrastructure/repository-occasion-request-lock';
+import { RepositoryOrderOccasionWindows } from './infrastructure/repository-order-occasion-windows';
 import { PaymentsOccasionPayments } from './infrastructure/payments-occasion-payments';
 import { PlatformVendorOccasionPickupPoints } from './infrastructure/platform-vendor-occasion-pickup-points';
 import { PricingServiceOccasionCatalog } from './infrastructure/pricing-service-occasion-catalog';
@@ -96,8 +101,9 @@ import { OccasionsScheduler } from './occasions.scheduler';
  * notifications outbox. The first payment makes the order (orders module) and the
  * payments are the order's; occasion orders' cancels and deliveries are followed through
  * the `occasion-order-events` queue. Global so the payments webhook (orders) reaches
- * `OCCASION_PAYMENT_STATUS` and `OCCASION_REQUEST_LOCK` without importing this module, as
- * charity does.
+ * `OCCASION_PAYMENT_STATUS` and `OCCASION_REQUEST_LOCK`, and an order answer reaches
+ * `ORDER_OCCASION_WINDOWS` (a pickup occasion order's window), without importing this
+ * module, as charity does.
  */
 @Global()
 @Module({
@@ -159,6 +165,10 @@ import { OccasionsScheduler } from './occasions.scheduler';
     NotifyOccasionBalanceDueUseCase,
     SendOccasionRemindersUseCase,
     { provide: OCCASION_REQUEST_LOCK, useClass: RepositoryOccasionRequestLock },
+    {
+      provide: ORDER_OCCASION_WINDOWS,
+      useClass: RepositoryOrderOccasionWindows,
+    },
     { provide: OCCASION_REQUESTS, useClass: PrismaOccasionRequestRepository },
     { provide: OCCASION_SETTINGS, useClass: PrismaOccasionSettingsRepository },
     { provide: OCCASION_DAY_BOOKINGS, useClass: PrismaOccasionDayBookings },
@@ -203,6 +213,7 @@ import { OccasionsScheduler } from './occasions.scheduler';
   exports: [
     OCCASION_PAYMENT_STATUS,
     OCCASION_REQUEST_LOCK,
+    ORDER_OCCASION_WINDOWS,
     ReadOrderOccasionTypeNamesUseCase,
   ],
 })

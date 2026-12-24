@@ -16,6 +16,12 @@ describe('orderWindowOf', () => {
     });
   });
 
+  it('answers the request’s window for an occasion pickup order, which stores none, and the stored one otherwise', () => {
+    const request = { start: '12:00', end: '14:00' };
+    expect(orderWindowOf({ window: null }, null, request)).toEqual(request);
+    expect(orderWindowOf({ window: stored }, null, request)).toEqual(stored);
+  });
+
   it('answers the slot’s window for an Adha delivery order, as the season now has it', () => {
     expect(orderWindowOf({ window: stored }, slot)).toEqual({
       start: '13:00',

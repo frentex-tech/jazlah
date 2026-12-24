@@ -20,6 +20,7 @@ import { CreateOrderUseCase } from './application/create-order.use-case';
 import { ExportOrdersUseCase } from './application/export-orders.use-case';
 import { ListAdhaOrdersUseCase } from './application/list-adha-orders.use-case';
 import { ReadOrderAdhaTermsUseCase } from './application/read-order-adha-terms.use-case';
+import { ReadOrderOccasionWindowUseCase } from './application/read-order-occasion-window.use-case';
 import { SumAdhaBookingsUseCase } from './application/sum-adha-bookings.use-case';
 import { PrismaAdhaOrderRepository } from './infrastructure/prisma-adha-order.repository';
 import { ADHA_ORDER_REPOSITORY } from './domain/ports/adha-order.repository.port';
@@ -70,7 +71,8 @@ import { ORDER_REPOSITORY } from './domain/ports/order.repository.port';
  * attempt, given back when the online part fails or the unpaid order expires (the wallet
  * module binds `ORDER_WALLET`). Cancelling with a refund is the refunds module's, which
  * binds `ORDER_CANCELLATIONS` (the detail's `canCancel` and `refunds`); the adha module
- * binds `ORDER_ADHA_SLOTS` (an Eid al-Adha order's slot and cancel deadline).
+ * binds `ORDER_ADHA_SLOTS` (an Eid al-Adha order's slot and cancel deadline); the
+ * occasions module binds `ORDER_OCCASION_WINDOWS` (a pickup occasion order's window).
  */
 @Module({
   // Through forwardRef: the file imports are circular (scheduling imports settings,
@@ -103,6 +105,7 @@ import { ORDER_REPOSITORY } from './domain/ports/order.repository.port';
     SumAdhaBookingsUseCase,
     ListAdhaOrdersUseCase,
     ReadOrderAdhaTermsUseCase,
+    ReadOrderOccasionWindowUseCase,
     PrismaAdhaOrderRepository,
     { provide: ADHA_ORDER_REPOSITORY, useExisting: PrismaAdhaOrderRepository },
     ListCustomerOrdersUseCase,
