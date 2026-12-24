@@ -170,7 +170,7 @@ export function OrderDetail({ panel, id }: { panel: OrdersPanel; id: string }) {
       panelFetch<DayOption[]>('admin', `/api/admin/orders/${id}/reschedule`).then(
         (list) => {
           setDays(list);
-          setDay(list.find((x) => x.isAvailable && x.date !== o!.fulfilmentDate)?.date ?? '');
+          setDay(list.find((x) => x.isAvailable && (!!o!.adha || x.date !== o!.fulfilmentDate))?.date ?? '');
         },
         () => setDays('error'),
       );
@@ -288,7 +288,7 @@ export function OrderDetail({ panel, id }: { panel: OrdersPanel; id: string }) {
   const chosen = typeof days === 'object' ? days.find((x) => x.date === day) : undefined;
   // An Eid al-Adha order moves to a slot of the new day (#131); any other order to the day alone.
   const slots = o?.adha ? chosen?.slots : null;
-  const slotWindow = (slots && slots.find((s) => s.id === slotId)) || chosen?.window;
+  const slotWindow = slots ? slots.find((s) => s.id === slotId) : chosen?.window;
   // The moves come from the order (`allowedTransitions` for this caller); cancel has its own dialogs. COD review
   // (confirm / reject) is shown for both admin and vendor when `allowedTransitions` includes those moves.
   const codReview = awaitsCodReview(o);
@@ -513,7 +513,7 @@ export function OrderDetail({ panel, id }: { panel: OrdersPanel; id: string }) {
                 <Select id={fid} value={day} onChange={(e) => (setDay(e.target.value), setSlotId(''))} className="w-full">
                   <option value="" disabled>{t('rescheduleDialog.pick')}</option>
                   {days.map((x) => (
-                    <option key={x.date} value={x.date} disabled={!x.isAvailable || x.date === o.fulfilmentDate}>
+                    <option key={x.date} value={x.date} disabled={!x.isAvailable || (!o.adha && x.date === o.fulfilmentDate)}>
                       {dateOf(x.date, locale)}
                       {x.date === o.fulfilmentDate ? ` (${t('rescheduleDialog.current')})` : x.reason ? ` (${t(`rescheduleDialog.reasons.${x.reason}`)})` : ''}
                     </option>
@@ -522,7 +522,7 @@ export function OrderDetail({ panel, id }: { panel: OrdersPanel; id: string }) {
               )}
             </FormField>
           ))}
-        {dialog === 'reschedule' && slots && <SlotField slots={slots} value={slotId} onChange={setSlotId} />}
+        {dialog === 'reschedule' && slots && <SlotField slots={slots} value={slotId} onChange={setSlotId} current={chosen?.date === o.fulfilmentDate ? o.adha?.slotId : undefined} />}
         {(dialog === 'cancel' || dialog === 'refund') && full > 0 && (
           <InputField
             label={t('cancel.amount')}

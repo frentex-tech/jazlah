@@ -1933,7 +1933,7 @@
       },
       "slot": "الفترة",
       "pickSlot": "اختر الفترة",
-      "slotOption": "{start}–{end} · متبقي {remaining}"
+      "slotOption": "من {start} إلى {end} · متبقي {remaining}"
     },
     "location": {
       "delivery": "موقع التسليم",

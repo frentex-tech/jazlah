@@ -1933,7 +1933,7 @@
       },
       "slot": "Slot",
       "pickSlot": "Choose a slot",
-      "slotOption": "{start}–{end} · {remaining} left"
+      "slotOption": "{start} to {end} · {remaining} left"
     },
     "location": {
       "delivery": "Delivery location",

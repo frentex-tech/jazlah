@@ -282,7 +282,7 @@ function RescheduleDialog({ shipment, onClose, onDone }: { shipment: Shipment; o
   const read = useCallback(() => {
     setDays('loading');
     panelFetch<DayOption[]>('admin', `/api/admin/orders/${shipment.orderId}/reschedule`).then(
-      (list) => (setDays(list), setDay(list.find((x) => x.isAvailable)?.date ?? '')),
+      (list) => (setDays(list), setDay(list.find((x) => x.isAvailable)?.date ?? ''), setSlotId('')),
       () => setDays('error'),
     );
   }, [shipment.orderId]);
@@ -290,7 +290,7 @@ function RescheduleDialog({ shipment, onClose, onDone }: { shipment: Shipment; o
   const chosen = typeof days === 'object' ? days.find((x) => x.date === day) : undefined;
   // The row has no order: an Eid al-Adha order's days are the ones that come with slots (#131).
   const slots = chosen?.slots;
-  const slotWindow = (slots && slots.find((s) => s.id === slotId)) || chosen?.window;
+  const slotWindow = slots ? slots.find((s) => s.id === slotId) : chosen?.window;
 
   async function save() {
     if (!day || (slots && !slotId)) return;

@@ -264,17 +264,21 @@ test('an admin reschedules a ready delivery: the days from reschedule-days, a fu
   await expect(line).toContainText('بواسطة سارة');
 });
 
-test('an Eid al-Adha order reschedules to a slot of the new day: a full slot is not offered, save waits for a slot, the body names it, ADHA_SLOT_REQUIRED says the API message', async ({ page, context, api }) => {
+test('an Eid al-Adha order reschedules to a slot of the new day: its own slot is not offered, another day drops the pick, save waits for a slot, the body names it, ADHA_SLOT_REQUIRED says the API message', async ({ page, context, api }) => {
   const OLD = 'a1b2c3d4-0000-4000-8000-000000000001';
   const FULL = 'b2c3d4e5-0000-4000-8000-000000000002';
   const OPEN = 'c3d4e5f6-0000-4000-8000-000000000003';
   await signInAs(context, ['admin']);
-  const adha = order({ orderType: 'adha', status: 'ready', allowedTransitions: ['out_for_delivery', 'cancelled'], window: { start: '07:00', end: '11:00' }, adha: { slotId: OLD, slotStart: '07:00', slotEnd: '11:00', cancelUntil: '2027-05-14T04:00:00.000Z' } });
+  const adha = order({ orderType: 'adha', status: 'ready', fulfilmentDate: riyadh(3), allowedTransitions: ['out_for_delivery', 'cancelled'], window: { start: '07:00', end: '11:00' }, adha: { slotId: OLD, slotStart: '07:00', slotEnd: '11:00', cancelUntil: '2027-05-14T04:00:00.000Z' } });
   api.on('get', '/v1/admin/orders', 200, page1(summary()));
   api.on('get', '/v1/admin/orders/{id}', 200, adha);
   const slot = (id: string, start: string, end: string, remaining: number) => ({ id, start, end, capacity: 40, remaining, isAvailable: remaining > 0 });
   api.on('get', '/v1/admin/orders/{id}/reschedule-days', 200, {
-    items: [{ date: riyadh(3), isAvailable: true, reason: null, window: null, label: { ar: 'ثاني أيام العيد', en: 'Second day of Eid' }, hijriDay: 11, slots: [slot(FULL, '07:00', '11:00', 0), slot(OPEN, '13:00', '17:00', 12)] }],
+    // Its own day is kept: another slot of it is a move (#131); its own slot is not.
+    items: [
+      { date: riyadh(3), isAvailable: true, reason: null, window: null, label: { ar: 'ثاني أيام العيد', en: 'Second day of Eid' }, hijriDay: 11, slots: [slot(OLD, '07:00', '11:00', 5), slot(OPEN, '13:00', '17:00', 12)] },
+      { date: riyadh(4), isAvailable: true, reason: null, window: null, label: { ar: 'ثالث أيام العيد', en: 'Third day of Eid' }, hijriDay: 12, slots: [slot(FULL, '07:00', '11:00', 0)] },
+    ],
   });
   api.on('post', '/v1/admin/orders/{id}/reschedule', 409, { ...error('ADHA_SLOT_REQUIRED', { reason: 'notOnDate' }), message: 'الفترة المختارة ليست من فترات هذا اليوم.' });
   await page.goto(`/admin/orders/${ORDER_ID}`);
@@ -286,10 +290,16 @@ test('an Eid al-Adha order reschedules to a slot of the new day: a full slot is 
     return dialog;
   };
   let dialog = await open();
-  await dialog.getByLabel('الفترة').click();
   const list = page.getByRole('listbox');
-  await expect(list.getByRole('option').filter({ hasText: 'متبقي 0' })).toHaveAttribute('aria-disabled', 'true');
+  await dialog.getByLabel('الفترة').click();
+  await expect(list.locator(`[role=option][data-value="${OLD}"]`)).toHaveAttribute('aria-disabled', 'true'); // its own slot
   await list.locator(`[role=option][data-value="${OPEN}"]`).click();
+  await expect(dialog.getByRole('button', { name: 'حفظ الموعد' })).toBeEnabled();
+  // Another day drops the picked slot; that day's only slot is full.
+  await pick(dialog.getByLabel('اليوم الجديد'), riyadh(4));
+  await expect(dialog.getByRole('button', { name: 'حفظ الموعد' })).toBeDisabled();
+  await pick(dialog.getByLabel('اليوم الجديد'), riyadh(3));
+  await pick(dialog.getByLabel('الفترة'), OPEN);
   await dialog.getByRole('button', { name: 'حفظ الموعد' }).click();
   await toast(page, 'الفترة المختارة ليست من فترات هذا اليوم.');
   expect(api.callsTo('post', `/v1/admin/orders/${ORDER_ID}/reschedule`)[0]!.body).toEqual({ date: riyadh(3), slotId: OPEN });
