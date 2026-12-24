@@ -245,6 +245,60 @@ describe('ReadOrderTimelineUseCase', () => {
     ]);
   });
 
+  it('keeps the name a module gives its own line: a kitchen step has the kitchen as actor (QA K-5)', async () => {
+    const order = await anOrder();
+    const useCase = new ReadOrderTimelineUseCase(
+      { orderEvents: () => Promise.resolve([]) },
+      undefined,
+      undefined,
+      {
+        namesOf: (ids) =>
+          Promise.resolve(new Map(ids.map((id) => [id, `staff ${id}`]))),
+      },
+      undefined,
+      {
+        cookingEventsOf: () =>
+          Promise.resolve([
+            {
+              at: at(4),
+              kind: 'cooking_ready',
+              detail: 'مطبخ الريم',
+              detailEn: 'Al Reem Kitchen',
+              state: null,
+              amount: null,
+              actorId: null,
+              actorName: 'مطبخ الريم',
+            },
+            {
+              at: at(3),
+              kind: 'cooking_assigned',
+              detail: 'مطبخ الريم',
+              state: null,
+              amount: null,
+              actorId: 'admin-2',
+            },
+          ]),
+      },
+    );
+
+    const timeline = await useCase.execute(
+      { ...order, history: order.history.slice(1, 2) },
+      [],
+    );
+
+    expect(
+      timeline.map(({ kind, detailEn, actorName }) => [
+        kind,
+        detailEn,
+        actorName,
+      ]),
+    ).toEqual([
+      ['status_changed', undefined, null],
+      ['cooking_assigned', undefined, 'staff admin-2'],
+      ['cooking_ready', 'Al Reem Kitchen', 'مطبخ الريم'],
+    ]);
+  });
+
   it('adds nothing for a module not bound, and looks up no names without actors', async () => {
     const order = await anOrder();
     const useCase = new ReadOrderTimelineUseCase({

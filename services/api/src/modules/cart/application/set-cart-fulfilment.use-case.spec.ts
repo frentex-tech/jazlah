@@ -1,7 +1,11 @@
 import { AppError } from '@common/errors/app-error';
 import { ErrorCode } from '@common/errors/error-code.enum';
 import { Money } from '@common/money/money';
-import { FakeCartAddresses } from '../domain/fakes/fake-cart-addresses.fake';
+import {
+  FAKE_ADDRESS_POINT,
+  FakeCartAddresses,
+} from '../domain/fakes/fake-cart-addresses.fake';
+import type { CartKitchens } from '../domain/ports/cart-kitchens.port';
 import { FakeCartCatalog } from '../domain/fakes/fake-cart-catalog.fake';
 import { FakeCartCoupons } from '../domain/fakes/fake-cart-coupons.fake';
 import { FakeCartScheduling } from '../domain/fakes/fake-cart-scheduling.fake';
@@ -16,7 +20,7 @@ import { SetCartFulfilmentUseCase } from './set-cart-fulfilment.use-case';
 const USER = 'user-1';
 const DAY = '2026-11-28';
 
-function setUp() {
+function setUp(kitchens?: CartKitchens) {
   const carts = new InMemoryCartRepository();
   const catalog = new FakeCartCatalog();
   const settings = new FakeCartSettings();
@@ -55,6 +59,7 @@ function setUp() {
     addresses,
     transactions,
     pricer,
+    kitchens,
   );
   const clear = new ClearCartUseCase(carts, settings, transactions, pricer);
   return { carts, catalog, settings, scheduling, add, useCase, clear };
@@ -366,5 +371,76 @@ describe('SetCartFulfilmentUseCase', () => {
       true,
     );
     expect((await carts.findByUser(USER))?.fulfilment).toBeNull();
+  });
+
+  describe('a cooking cart (QA K-3)', () => {
+    function cooking(fits: boolean) {
+      const asked: unknown[] = [];
+      const set = setUp({
+        daysWithKitchen: (request) => {
+          asked.push(request);
+          return Promise.resolve(new Set(fits ? request.dates : []));
+        },
+      });
+      set.catalog.set('naimi', {
+        vendorId: 'v1',
+        unitPriceHalalas: 12_500,
+        cookOptions: { kabsa: 6_000 },
+      });
+      return { ...set, asked };
+    }
+    const addCooked = (add: AddCartItemUseCase) =>
+      add.execute(
+        USER,
+        {
+          choice: {
+            productId: 'naimi',
+            sizeId: 's',
+            cuttingStyleId: null,
+            packaging: null,
+            exclusionItemIds: [],
+            notes: null,
+            cookDishId: 'kabsa',
+          },
+          quantity: 4,
+        },
+        false,
+      );
+    const deliver = {
+      method: 'delivery',
+      addressId: 'home',
+      date: DAY,
+      slotId: null,
+    } as const;
+
+    it('is DAY_FULL when no kitchen fits the dishes at the address that day, nothing saved', async () => {
+      const { add, useCase, carts, asked } = cooking(false);
+      await addCooked(add);
+
+      expect((await failure(useCase.execute(USER, deliver)))?.code).toBe(
+        ErrorCode.DAY_FULL,
+      );
+      expect(asked).toEqual([
+        {
+          dishes: [{ dishId: 'kabsa', quantity: 4 }],
+          point: FAKE_ADDRESS_POINT,
+          dates: [DAY],
+        },
+      ]);
+      expect((await carts.findByUser(USER))?.fulfilment ?? null).toBeNull();
+    });
+
+    it('saves the day a kitchen fits; a cart with no cook line never asks', async () => {
+      const fitting = cooking(true);
+      await addCooked(fitting.add);
+      expect(
+        (await fitting.useCase.execute(USER, deliver)).fulfilment,
+      ).toMatchObject({ date: DAY });
+
+      const plain = cooking(false);
+      await addNaimi(plain.add);
+      await plain.useCase.execute(USER, deliver);
+      expect(plain.asked).toEqual([]);
+    });
   });
 });

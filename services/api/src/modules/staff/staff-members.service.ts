@@ -80,8 +80,9 @@ export class StaffMembersService implements AdminAccessReader {
 
   /**
    * The name to show for each of these users (complaints' assignee, the audit log's actor):
-   * their staff name, else their phone (an admin from `pnpm admin:create` or the seeds has
-   * no staff row). A user who is neither, or deleted, is left out.
+   * their staff name, else the name a kitchen user was invited with (the order timeline's
+   * kitchen actor, QA K-5), else their phone (an admin from `pnpm admin:create` or the
+   * seeds has no staff row). A user who is neither, or deleted, is left out.
    */
   async namesOf(
     userIds: readonly string[],
@@ -96,6 +97,10 @@ export class StaffMembersService implements AdminAccessReader {
         row.name.trim() === '' ? [] : [[row.userId, row.name] as const],
       ),
     );
+    const kitchen = await this.users.kitchenUserNamesOf(
+      ids.filter((id) => !names.has(id)),
+    );
+    for (const [id, name] of kitchen) names.set(id, name);
     const unnamed = ids.filter((id) => !names.has(id));
     const users = await Promise.all(
       unnamed.map((id) => this.users.findById(id)),

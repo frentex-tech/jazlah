@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
 import { AppError } from '@common/errors/app-error';
 import { ErrorCode } from '@common/errors/error-code.enum';
 import { TransactionRunner } from '@infra/database/transaction-runner';
@@ -8,6 +8,7 @@ import type { FulfilmentMethod } from '../domain/fulfilment-method.type';
 import type { LineFulfilment } from '../domain/line-fulfilment.type';
 import { lineOrderType } from '../domain/line-order-type';
 import { orderTypesOf } from '../domain/order-types-of';
+import type { Cart } from '../domain/cart.entity';
 import type { PricedCart } from '../domain/priced-cart.type';
 import {
   CART_ADDRESSES,
@@ -26,6 +27,10 @@ import {
   type CartSettingsSource,
 } from '../domain/ports/cart-settings.port';
 import {
+  CART_KITCHENS,
+  type CartKitchens,
+} from '../domain/ports/cart-kitchens.port';
+import {
   CART_REPOSITORY,
   type CartRepository,
 } from '../domain/ports/cart.repository.port';
@@ -40,7 +45,9 @@ import { CartPricer } from './cart-pricer';
  * names a slot of a season day: the engine's Adha refusals (ADHA_SLOT_REQUIRED,
  * ADHA_CUT_NOT_ALLOWED, ADHA_COOKING_NOT_ALLOWED, DAY_NOT_AVAILABLE `NOT_SEASON_DAY`,
  * DAY_FULL, FULFILMENT_NOT_SUPPORTED); any other cart sending one is
- * ADHA_SLOT_REQUIRED (`notAdhaCart`). The cart row is locked and read under the lock;
+ * ADHA_SLOT_REQUIRED (`notAdhaCart`). A cooking cart's delivery day also needs a
+ * kitchen that fits it for the address (kitchens.md §5.5, QA K-3): DAY_FULL, as
+ * place-order weighs it. The cart row is locked and read under the lock;
  * no capacity is taken here (placing the order takes it).
  */
 @Injectable()
@@ -54,6 +61,9 @@ export class SetCartFulfilmentUseCase {
     @Inject(TransactionRunner)
     private readonly transactions: Pick<TransactionRunner, 'run'>,
     private readonly pricer: CartPricer,
+    @Optional()
+    @Inject(CART_KITCHENS)
+    private readonly kitchens?: CartKitchens,
   ) {}
 
   async execute(
@@ -77,7 +87,7 @@ export class SetCartFulfilmentUseCase {
       if (quotes.some((quote) => !allows(quote.fulfilment, request.method))) {
         throw new AppError(ErrorCode.FULFILMENT_NOT_SUPPORTED);
       }
-      const fulfilment: CartFulfilment =
+      const { fulfilment, point } =
         request.method === 'delivery'
           ? await this.delivery(
               userId,
@@ -86,10 +96,13 @@ export class SetCartFulfilmentUseCase {
               request.slotId,
             )
           : {
-              method: 'pickup',
-              addressId: null,
-              date: request.date,
-              slotId: request.slotId,
+              fulfilment: {
+                method: 'pickup',
+                addressId: null,
+                date: request.date,
+                slotId: request.slotId,
+              } satisfies CartFulfilment,
+              point: null,
             };
       await this.scheduling.assertDayAvailable({
         vendorId: cart.vendorId,
@@ -108,6 +121,7 @@ export class SetCartFulfilmentUseCase {
           quantity: line.quantity,
         })),
       });
+      await this.assertKitchenFits(cart.lines, point, request.date);
       cart.setFulfilment(fulfilment);
       await this.carts.save(cart);
     });
@@ -119,7 +133,10 @@ export class SetCartFulfilmentUseCase {
     addressId: string | null,
     date: string,
     slotId: string | null,
-  ): Promise<CartFulfilment> {
+  ): Promise<{
+    fulfilment: CartFulfilment;
+    point: Readonly<{ latitude: number; longitude: number }>;
+  }> {
     if (addressId === null) {
       throw new AppError(ErrorCode.VALIDATION_FAILED, {
         details: [{ field: 'addressId', constraints: ['isDefined'] }],
@@ -129,7 +146,29 @@ export class SetCartFulfilmentUseCase {
     if (!coverage.isCovered) {
       throw new AppError(ErrorCode.ADDRESS_NOT_COVERED);
     }
-    return { method: 'delivery', addressId, date, slotId };
+    return {
+      fulfilment: { method: 'delivery', addressId, date, slotId },
+      point: coverage.location,
+    };
+  }
+
+  /** A cooking cart's day needs a kitchen that fits it at the point (§5.5): DAY_FULL. */
+  private async assertKitchenFits(
+    lines: Cart['lines'],
+    point: Readonly<{ latitude: number; longitude: number }> | null,
+    date: string,
+  ): Promise<void> {
+    const dishes = lines.flatMap((line) => {
+      const dishId = line.choice.cookDishId ?? line.display.dish?.id ?? null;
+      return dishId === null ? [] : [{ dishId, quantity: line.quantity }];
+    });
+    if (this.kitchens === undefined || dishes.length === 0) return;
+    const open = await this.kitchens.daysWithKitchen({
+      dishes,
+      point,
+      dates: [date],
+    });
+    if (!open.has(date)) throw new AppError(ErrorCode.DAY_FULL);
   }
 }
 

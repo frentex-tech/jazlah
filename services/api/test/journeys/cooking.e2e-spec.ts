@@ -461,11 +461,13 @@ describe('Cooking journeys (e2e)', () => {
         .set(...as(customer))
         .expect(200)
     ).body as CartBody;
-  const days = async (customer: TestUser): Promise<Day[]> =>
+  const days = async (customer: TestUser, addressId?: string): Promise<Day[]> =>
     (
       (
         await http()
-          .get('/v1/customer/checkout/days?method=delivery')
+          .get(
+            `/v1/customer/checkout/days?method=delivery${addressId === undefined ? '' : `&deliveryAddressId=${addressId}`}`,
+          )
           .set(...as(customer))
           .expect(200)
       ).body as { items: Day[] }
@@ -482,9 +484,14 @@ describe('Cooking journeys (e2e)', () => {
     return (res.body as { id: string }).id;
   }
 
-  /** Delivery to `point` on `date`. */
-  async function deliver(customer: TestUser, date: string, point = a1()) {
-    await http()
+  /** Delivery to `point` on `date`; a day no kitchen fits there is DAY_FULL at once (QA K-3). */
+  async function deliver(
+    customer: TestUser,
+    date: string,
+    point = a1(),
+    status = 200,
+  ): Promise<unknown> {
+    const res = await http()
       .patch('/v1/customer/cart/fulfilment')
       .set(...as(customer))
       .send({
@@ -492,7 +499,8 @@ describe('Cooking journeys (e2e)', () => {
         addressId: await address(customer, point),
         date,
       })
-      .expect(200);
+      .expect(status);
+    return res.body;
   }
 
   /** A named customer whose cart holds `lines`, delivered to `point` on `date`. */
@@ -1554,7 +1562,7 @@ describe('Cooking journeys (e2e)', () => {
       });
     });
 
-    it('KIT-A03 every kitchen full, with the address (D1): D+1 full in the days, placing DAY_FULL, no order', async () => {
+    it('KIT-A03 every kitchen full, with the address (D1): D+1 full in the days, choosing it DAY_FULL (K-3), no order', async () => {
       const s = await scene();
       await journey.book(s.k1.id, D1, 2);
       await journey.book(s.k2.id, D1, 2);
@@ -1563,26 +1571,24 @@ describe('Cooking journeys (e2e)', () => {
         isAvailable: false,
         reason: 'FULL',
       });
-      await deliver(customer, D1);
-      const res = await placeCall(customer, { paymentMethod: 'mada' }).expect(
-        409,
-      );
-      expect(codeOf(res.body)).toBe('DAY_FULL');
+      expect(codeOf(await deliver(customer, D1, a1(), 409))).toBe('DAY_FULL');
+      // The cart keeps its D+2 day, so nothing is placed on D+1.
       expect(await journey.load(s.k1.id, D1)).toBe(2);
     });
 
-    it('KIT-A20 every kitchen full, no address yet (D1): D+1 still open in the days; placing with A1 is DAY_FULL', async () => {
+    it('KIT-A20 every kitchen full, no address yet (D1): D+1 still open in the days; with A1 it is FULL and choosing it DAY_FULL (K-3)', async () => {
       const s = await scene();
       await journey.book(s.k1.id, D1, 2);
       await journey.book(s.k2.id, D1, 2);
       const customer = await cartWith('kit-a20', [mBLine()], null);
       // The zone is not weighed without an address: K3 (Z2) has room.
       expect(await dayOf(customer, D1)).toMatchObject({ isAvailable: true });
-      await deliver(customer, D1);
-      const res = await placeCall(customer, { paymentMethod: 'mada' }).expect(
-        409,
-      );
-      expect(codeOf(res.body)).toBe('DAY_FULL');
+      // The app sends the chosen address (#866): then the zone is weighed.
+      const home = await address(customer, a1());
+      expect(
+        (await days(customer, home)).find((item) => item.date === D1),
+      ).toMatchObject({ isAvailable: false, reason: 'FULL' });
+      expect(codeOf(await deliver(customer, D1, a1(), 409))).toBe('DAY_FULL');
     });
 
     it('KIT-A04 other day: with D+1 full everywhere, M-B for D+2 goes to K1', async () => {
@@ -1693,15 +1699,17 @@ describe('Cooking journeys (e2e)', () => {
       expect((await jobOf(third.order.id)).kitchen?.id).toBe(s.k1.id);
     });
 
-    it('KIT-A11 address in Z3, no kitchen (D1): every day full; placing DAY_FULL', async () => {
+    it('KIT-A11 address in Z3, no kitchen (D1): every day full; choosing one DAY_FULL (K-3)', async () => {
       await scene();
-      const customer = await cartWith('kit-a11', [mBLine()], D0, z3.inside);
-      const open = (await days(customer)).filter((day) => day.isAvailable);
-      expect(open).toEqual([]);
-      const res = await placeCall(customer, { paymentMethod: 'mada' }).expect(
-        409,
+      const customer = await cartWith('kit-a11', [mBLine()], null);
+      const home = await address(customer, z3.inside);
+      const open = (await days(customer, home)).filter(
+        (day) => day.isAvailable,
       );
-      expect(codeOf(res.body)).toBe('DAY_FULL');
+      expect(open).toEqual([]);
+      expect(codeOf(await deliver(customer, D0, z3.inside, 409))).toBe(
+        'DAY_FULL',
+      );
     });
 
     it('KIT-A12 cut-off: at 13:59 the first day is D0, at 14:01 it is D+1', async () => {

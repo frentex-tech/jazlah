@@ -1,8 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { AppError } from '@common/errors/app-error';
 import { ErrorCode } from '@common/errors/error-code.enum';
-import { FEATURE_FLAG_READER } from '@common/features/feature-flag-reader.constants';
-import type { FeatureFlagReader } from '@common/features/feature-flag-reader.interface';
 import { CLOCK, type Clock } from '@common/time/clock.port';
 import { AuditLogWriter } from '@infra/audit/audit-log-writer';
 import { REALTIME } from '@infra/realtime/realtime.token';
@@ -24,7 +22,8 @@ import { notifyKitchen } from './notify-kitchen';
 
 /**
  * Makes the cooking job of an order being confirmed (D-5), in the confirming transaction
- * under the order lock: only while the `kitchens` flag is on, for an order with at least
+ * under the order lock, whatever the `kitchens` flag (QA K-7: the flag only stops new
+ * selling, an order placed while it was on still gets its job), for an order with at least
  * one cooked line (a cook option or a `cooked` product, D-7; whatever its type, Adha
  * included); the items are those lines, with the
  * dish's servings and cost × quantity. Then auto-assigns it (§3.1): `assigned` (audited
@@ -36,7 +35,6 @@ export class CreateCookingJobUseCase {
   constructor(
     @Inject(COOKING_JOB_REPOSITORY)
     private readonly jobs: Pick<CookingJobRepository, 'create' | 'findOfOrder'>,
-    @Inject(FEATURE_FLAG_READER) private readonly flags: FeatureFlagReader,
     @Inject(ReadDishesUseCase)
     private readonly dishes: Pick<ReadDishesUseCase, 'execute'>,
     @Inject(CoverageService)
@@ -55,10 +53,10 @@ export class CreateCookingJobUseCase {
       const cook = item.names.cook ?? item.names.dish;
       return cook === null ? [] : [{ item, cook }];
     });
-    if (cooked.length === 0 || !(await this.flags.isEnabled('kitchens'))) {
-      return null;
-    }
-    if ((await this.jobs.findOfOrder(order.id)) !== null) {
+    if (
+      cooked.length === 0 ||
+      (await this.jobs.findOfOrder(order.id)) !== null
+    ) {
       return null;
     }
     const dishes = new Map(

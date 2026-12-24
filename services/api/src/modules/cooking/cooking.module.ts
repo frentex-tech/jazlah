@@ -3,6 +3,7 @@ import { CLOCK } from '@common/time/clock.port';
 import { SystemClock } from '@common/time/system-clock';
 import { AuditModule } from '@infra/audit/audit.module';
 import { CatalogModule } from '@modules/catalog';
+import { CART_KITCHENS } from '@modules/cart';
 import { CHECKOUT_KITCHENS } from '@modules/checkout';
 import { CoverageModule } from '@modules/coverage';
 import { OccasionsModule } from '@modules/occasions';
@@ -53,7 +54,8 @@ import { PrismaCookingKitchens } from './infrastructure/prisma-cooking-kitchens'
  * the ports of modules it imports, without a circular import: the orders'
  * ORDER_COOKING_EFFECT (job on confirmation, cancel), ORDER_COOKING_JOBS (the order
  * detail's `cookingJob`), ORDER_COOKING_EVENTS (timeline), ORDER_KITCHEN_PICKUP (the
- * shipment's pickup point, read by delivery) and checkout's CHECKOUT_KITCHENS (§5.5 days).
+ * shipment's pickup point, read by delivery), checkout's CHECKOUT_KITCHENS (§5.5 days)
+ * and the cart's CART_KITCHENS (the chosen day, QA K-3).
  */
 @Global()
 @Module({
@@ -107,6 +109,7 @@ import { PrismaCookingKitchens } from './infrastructure/prisma-cooking-kitchens'
     },
     { provide: ORDER_KITCHEN_PICKUP, useExisting: ReadKitchenPickupUseCase },
     { provide: CHECKOUT_KITCHENS, useExisting: FindKitchenDaysUseCase },
+    { provide: CART_KITCHENS, useExisting: FindKitchenDaysUseCase },
     { provide: CLOCK, useClass: SystemClock },
   ],
   exports: [
@@ -115,6 +118,7 @@ import { PrismaCookingKitchens } from './infrastructure/prisma-cooking-kitchens'
     ORDER_COOKING_EVENTS,
     ORDER_KITCHEN_PICKUP,
     CHECKOUT_KITCHENS,
+    CART_KITCHENS,
     CountCookingJobsWithoutKitchenUseCase,
   ],
 })

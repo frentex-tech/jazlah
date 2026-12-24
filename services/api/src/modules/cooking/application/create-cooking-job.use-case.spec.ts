@@ -4,7 +4,7 @@ import { buildCookingKit } from './cooking-test-kit.fake';
 import { cookingTestOrder } from './cooking-test-order.fake';
 import { CreateCookingJobUseCase } from './create-cooking-job.use-case';
 
-function setUp(enabled = true) {
+function setUp() {
   const kit = buildCookingKit();
   const dishes = {
     execute: (ids: readonly string[]) =>
@@ -20,10 +20,6 @@ function setUp(enabled = true) {
   };
   const useCase = new CreateCookingJobUseCase(
     kit.jobs,
-    {
-      isEnabled: (flag: string) =>
-        Promise.resolve(enabled && flag === 'kitchens'),
-    },
     dishes,
     kit.coverage,
     new AssignBestKitchenUseCase(kit.kitchens),
@@ -107,10 +103,7 @@ describe('CreateCookingJobUseCase', () => {
     expect(audit.rows).toEqual([]);
   });
 
-  it('makes no job without a cooked line, with the flag off, or a second time', async () => {
-    const off = setUp(false);
-    expect(await off.useCase.execute(cookingTestOrder())).toBeNull();
-
+  it('makes no job without a cooked line, or a second time', async () => {
     const { useCase, jobs } = setUp();
     expect(
       await useCase.execute(cookingTestOrder({ cooked: false })),

@@ -132,7 +132,7 @@ export class RescheduleCookingJobUseCase {
         slotId,
         cookingRescheduleRequestOf(order),
       );
-      const updated = await this.moveJob(
+      const { updated, assignment } = await this.moveJob(
         job,
         moved.fulfilmentDate,
         dueAtOf(moved.fulfilmentDate, moved.window),
@@ -150,23 +150,31 @@ export class RescheduleCookingJobUseCase {
           toDate: moved.fulfilmentDate,
         },
       });
+      // After the reschedule it comes from: the timeline reads them in this order (QA K-4).
+      if (assignment !== null) await this.audit.write(assignment);
       const [view] = await this.present.admin([updated]);
       if (view === undefined) throw new AppError(ErrorCode.NOT_FOUND);
       return view;
     });
   }
 
-  /** The job's day, due time, load and kitchen (§3, D10). */
+  /** The job's day, due time, load and kitchen (§3, D10), and the audit of a new kitchen to write. */
   private async moveJob(
     job: CookingJob,
     dueDate: string,
     dueAt: Date,
     meatAtKitchen: boolean,
     adminId: string,
-  ): Promise<CookingJob> {
+  ): Promise<{
+    updated: CookingJob;
+    assignment: Parameters<AuditLogWriter['write']>[0] | null;
+  }> {
     const previous = job.kitchen;
     if (meatAtKitchen || (previous !== null && dueDate === job.dueDate)) {
-      return this.keepKitchen(job, dueDate, dueAt, meatAtKitchen);
+      return {
+        updated: await this.keepKitchen(job, dueDate, dueAt, meatAtKitchen),
+        assignment: null,
+      };
     }
     const free = async () => {
       if (previous !== null) {
@@ -186,7 +194,10 @@ export class RescheduleCookingJobUseCase {
     if (!freeFirst) await free();
     if (kitchen.id === previous?.id) {
       notifyKitchen(this.realtime, kitchen.id, 'updated', job.id);
-      return this.jobs.update(job.id, { dueAt, dueDate });
+      return {
+        updated: await this.jobs.update(job.id, { dueAt, dueDate }),
+        assignment: null,
+      };
     }
     const now = this.clock.now();
     const updated = await this.jobs.update(job.id, {
@@ -197,7 +208,7 @@ export class RescheduleCookingJobUseCase {
       assignedBy: 'auto',
       assignedAt: now,
     });
-    await this.audit.write({
+    const assignment = {
       actorId: adminId,
       ...(previous === null
         ? COOKING_AUDIT.jobAssigned
@@ -211,12 +222,12 @@ export class RescheduleCookingJobUseCase {
         assignedBy: 'auto',
         ...(previous === null ? {} : { fromKitchenId: previous.id }),
       },
-    });
+    };
     notifyKitchen(this.realtime, kitchen.id, 'assigned', job.id);
     if (previous !== null) {
       notifyKitchen(this.realtime, previous.id, 'updated', job.id);
     }
-    return updated;
+    return { updated, assignment };
   }
 
   /**

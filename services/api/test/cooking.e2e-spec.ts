@@ -726,6 +726,22 @@ describe('Cooking jobs (e2e)', () => {
           }) as unknown,
         },
       ]);
+      // The timeline: the reschedule, then the kitchen it moved the job to, in English (QA K-4).
+      const order = await http()
+        .get(`/v1/admin/orders/${placed.order.id}`)
+        .set(...as(admin))
+        .expect(200);
+      const lines = (
+        order.body as { timeline: { kind: string; labelEn: string }[] }
+      ).timeline.filter((entry) => entry.kind.startsWith('cooking_'));
+      expect(lines.map((entry) => [entry.kind, entry.labelEn])).toEqual([
+        ['cooking_assigned', `Cooking assigned to ${kitchen.nameEn}`],
+        [
+          'cooking_rescheduled',
+          expect.stringMatching(/^Cooking rescheduled to /),
+        ],
+        ['cooking_assigned', `Cooking assigned to ${far.nameEn}`],
+      ]);
     });
 
     it('answers DAY_FULL and changes nothing when no kitchen fits the new day (D10)', async () => {
@@ -1144,7 +1160,7 @@ describe('Cooking jobs (e2e)', () => {
   });
 
   describe('flag off (§1)', () => {
-    it('answers FEATURE_DISABLED on every cooking route, creates no job at confirmation and counts no alert', async () => {
+    it('answers FEATURE_DISABLED on every cooking route, still makes the job at confirmation (K-7) but hides it and counts no alert', async () => {
       const zone = await scene();
       const kitchen = await journey.kitchen({
         at: zone.inside,
@@ -1222,10 +1238,13 @@ describe('Cooking jobs (e2e)', () => {
           status: 'confirmed',
           cookingJob: null,
         });
-        expect(await journey.job(placed.order.id)).toBeNull();
+        expect(await journey.job(placed.order.id)).toMatchObject({
+          status: 'assigned',
+          kitchenId: kitchen.id,
+        });
         expect(
           await journey.load(kitchen.id, placed.order.fulfilmentDate),
-        ).toBe(0);
+        ).toBe(1);
         expect(await attention()).toBe(0);
         const detail = await http()
           .get(`/v1/customer/orders/${placed.order.id}`)
@@ -1235,6 +1254,52 @@ describe('Cooking jobs (e2e)', () => {
       } finally {
         await journey.setFlags({ kitchens: true });
       }
+    });
+
+    it('makes the job of a card order placed with the flag on and captured while it is off (QA K-7)', async () => {
+      const zone = await scene();
+      const kitchen = await journey.kitchen({
+        at: zone.inside,
+        capacity: 5,
+        zoneIds: [zone.id],
+        dishIds: [dishId],
+      });
+      const placed = await journey.place({
+        label: 'flag-off-card',
+        productId,
+        quantity: 1,
+        at: zone.inside,
+        body: { paymentMethod: 'card' },
+      });
+      expect(placed.order).toMatchObject({ status: 'pending_payment' });
+      expect(await journey.job(placed.order.id)).toBeNull();
+      await journey.setFlags({ kitchens: false });
+      try {
+        await journey.capture(placed.payment?.id ?? '');
+        expect(
+          await journey.prisma.order.findUniqueOrThrow({
+            where: { id: placed.order.id },
+            select: { status: true },
+          }),
+        ).toEqual({ status: 'confirmed' });
+        expect(await journey.job(placed.order.id)).toMatchObject({
+          status: 'assigned',
+          kitchenId: kitchen.id,
+          assignedBy: 'auto',
+        });
+        expect(
+          await journey.load(kitchen.id, placed.order.fulfilmentDate),
+        ).toBe(1);
+      } finally {
+        await journey.setFlags({ kitchens: true });
+      }
+      const detail = await http()
+        .get(`/v1/admin/orders/${placed.order.id}`)
+        .set(...as(admin))
+        .expect(200);
+      expect(detail.body).toMatchObject({
+        cookingJob: { stage: 'preparing' },
+      });
     });
   });
 });
