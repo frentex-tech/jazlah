@@ -641,6 +641,15 @@ describe('Cooking journeys (e2e)', () => {
       .post(`/v1/admin/cooking-jobs/${jobId}/assign`)
       .set(...as(user))
       .send({ kitchenId });
+  /** §5.7 (D10): a reschedule's audit rows for a job, oldest first (no route reads them). */
+  const jobAudit = async (jobId: string) =>
+    (
+      await journey.prisma.auditLog.findMany({
+        where: { entityId: jobId, entity: 'cooking_job' },
+        orderBy: { createdAt: 'asc' },
+        select: { action: true, metadata: true },
+      })
+    ).filter((row) => row.action.startsWith('kitchens.job.re'));
   const reschedule = (jobId: string, date: string) =>
     http()
       .post(`/v1/admin/cooking-jobs/${jobId}/reschedule`)
@@ -1750,6 +1759,18 @@ describe('Cooking journeys (e2e)', () => {
       expect(await journey.load(s.k1.id, D1)).toBe(0);
       expect(await journey.load(s.k2.id, D3)).toBe(2);
       expect((await adminOrder(placed.order.id)).fulfilmentDate).toBe(D3);
+      const audit = await jobAudit(job.id);
+      expect(audit.map((row) => row.action).sort()).toEqual([
+        'kitchens.job.reassigned',
+        'kitchens.job.rescheduled',
+      ]);
+      expect(
+        audit.find((row) => row.action === 'kitchens.job.reassigned')?.metadata,
+      ).toMatchObject({
+        kitchenId: s.k2.id,
+        fromKitchenId: s.k1.id,
+        assignedBy: 'auto',
+      });
     });
 
     it('KIT-A21 reschedule when every kitchen is full on the new day (D2): DAY_FULL, the job unchanged', async () => {
@@ -1776,6 +1797,7 @@ describe('Cooking journeys (e2e)', () => {
       expect(codeOf(full.body)).toBe('DAY_FULL');
       expect(await adminJob(job.id)).toEqual(job);
       expect(await journey.load(s.k1.id, D0)).toBe(2);
+      expect(await jobAudit(job.id)).toEqual([]);
       await journey.book(s.k1.id, D2, 2);
       const moved = await reschedule(job.id, D2).expect(200);
       expect(moved.body).toMatchObject({
@@ -1784,6 +1806,18 @@ describe('Cooking journeys (e2e)', () => {
       });
       expect(await journey.load(s.k1.id, D0)).toBe(0);
       expect(await journey.load(s.k2.id, D2)).toBe(2);
+      const audit = await jobAudit(job.id);
+      expect(audit.map((row) => row.action).sort()).toEqual([
+        'kitchens.job.reassigned',
+        'kitchens.job.rescheduled',
+      ]);
+      expect(
+        audit.find((row) => row.action === 'kitchens.job.reassigned')?.metadata,
+      ).toMatchObject({
+        kitchenId: s.k2.id,
+        fromKitchenId: s.k1.id,
+        assignedBy: 'auto',
+      });
     });
 
     it('KIT-A15 reschedule, ordinary move: same kitchen and status, dueAt D+2 16:00, loads and the store day move; audited, one timeline line', async () => {
