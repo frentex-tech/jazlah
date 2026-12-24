@@ -33,7 +33,7 @@ export const mockHome: HomeBackend & { __home: true } = {
     // KIT-DSH-1: §7 `cookingJobsWithoutKitchen` from the cooking mock (today and tomorrow's `noKitchen`); 0 when the flag is off.
     const noKitchen = async (date: string) => { const r = await mockCooking.summary(token, 'ar', { date }); return r.ok ? r.data.noKitchen.count : 0; };
     const cookingJobsWithoutKitchen = (await noKitchen(riyadhToday())) + (await noKitchen(addDays(riyadhToday(), 1)));
-    const data: AdminOverview = { ...vendorOverview(range), topVendors, attention: { openComplaints: 1, lateShipments: 3, payoutsAwaitingApproval: 2, cookingJobsWithoutKitchen } as AdminOverview['attention'] };
+    const data: AdminOverview = { ...vendorOverview(range), topVendors, attention: { openComplaints: 1, lateShipments: 3, payoutsAwaitingApproval: 2, cookingJobsWithoutKitchen } };
     return { ok: true, data };
   },
   async vendor(_t, _l, range) {

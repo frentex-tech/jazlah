@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { halalasOf, sarInput } from '../../lib/money.ts';
 import { nationalDigits, toE164, toLatin } from '../../lib/phone.ts';
 import type { Schemas } from '../../api/client.ts';
-import type { CookingSummary } from './contract.tmp.ts';
+import type { CookingSummary } from '../cooking/types.ts';
 
 // The generated client's kitchens, dishes and product cooking DTOs (#126).
 export type KitchenStatus = Schemas['KitchenStatus'];

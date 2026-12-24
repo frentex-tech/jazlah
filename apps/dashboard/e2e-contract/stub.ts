@@ -81,10 +81,10 @@ export class Stub {
   }
 }
 
-export const TOKEN = { admin: 'stub-at-admin', vendor: 'stub-at-vendor' } as const;
+export const TOKEN = { admin: 'stub-at-admin', vendor: 'stub-at-vendor', kitchen: 'stub-at-kitchen' } as const;
 
 /** A staff session as the dashboard's sign-in leaves it (cookies only); the stub sees `Bearer stub-at-<panel>`. */
-export async function signInAs(context: BrowserContext, panels: ('admin' | 'vendor')[]) {
+export async function signInAs(context: BrowserContext, panels: (keyof typeof TOKEN)[]) {
   const base = { url: `http://localhost:${process.env.PORT ?? 3003}`, httpOnly: true };
   await context.addCookies([
     { ...base, name: 'jz_panels', value: panels.join(',') },

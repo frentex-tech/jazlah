@@ -1,10 +1,25 @@
-// «مهام الطبخ» for the admin (KIT-DSH-1 #128): the kitchens contract's cooking jobs (§3, §5.7). Type-only imports: the
-// unit tests run under plain node.
-import type { CookingSummary, JobItem, JobStatus } from '../kitchens/contract.tmp.ts';
+// «مهام الطبخ» for the admin (KIT-DSH-1 #128): the kitchens contract's cooking jobs (§3, §5.7), from the generated
+// client (#127). Type-only imports: the unit tests run under plain node.
+import type { Schemas } from '../../api/client.ts';
 import { addDays, riyadhToday } from '../../lib/date.ts';
 import { toE164 } from '../../lib/phone.ts';
 
-export type { AdminCookingJob, AdminCookingJobPage, Candidate, CandidateList, CookingSummary, JobStatus, MeatSentBody } from '../kitchens/contract.tmp.ts';
+export type JobStatus = Schemas['CookingJobStatus'];
+export type JobItem = Schemas['CookingJobItemResponseDto'];
+export type AdminCookingJob = Schemas['AdminCookingJobResponseDto'];
+export type AdminCookingJobPage = Schemas['AdminCookingJobPageResponseDto'];
+export type CookingSummary = Schemas['CookingJobsSummaryResponseDto'];
+export type Candidate = Schemas['CookingJobCandidateResponseDto'];
+export type CandidateList = Schemas['CookingJobCandidateListResponseDto'];
+export type MeatSentBody = Schemas['MarkMeatSentDto'];
+export type OrderCookingJob = Schemas['OrderCookingJobResponseDto'];
+/** «إعادة جدولة»: `{date}`, and an Adha job's `slotId` (§5.7). */
+export type RescheduleBody = Schemas['RescheduleCookingJobDto'];
+/** The days a job may move to (GET /v1/admin/cooking-jobs/{id}/reschedule-days): Adha days carry `slots`; a day no kitchen can take is FULL. */
+export type RescheduleDayList = Schemas['RescheduleDayListResponseDto'];
+
+/** The admin/vendor job of an order (§5.6 `cookingJob.job`); null without a job or with the flag off. The one place that reads it. */
+export const adminJobOf = (o: { cookingJob?: OrderCookingJob | null } | null): AdminCookingJob | null => o?.cookingJob?.job ?? null;
 
 export type KpiKey = keyof CookingSummary['kpis'];
 type Tone = 'neutral' | 'info' | 'warning' | 'success' | 'danger' | 'brand';
@@ -17,12 +32,19 @@ export const KPI_ORDER: readonly { key: KpiKey; tone: Tone }[] = [
   { key: 'readyForPickup', tone: 'success' },
 ];
 
-/** The row's actions: assign while unassigned; reassign (and «تم إرسال اللحم» once the meat is being prepared) until the meat leaves; then the order. */
-export function rowActions(status: JobStatus): ('assign' | 'reassign' | 'meatSent' | 'view')[] {
-  if (status === 'unassigned') return ['assign'];
-  if (status === 'assigned') return ['reassign'];
-  if (status === 'meat_preparing') return ['reassign', 'meatSent'];
-  return ['view'];
+/** §3, §5.7: «إعادة جدولة» from `unassigned` up to `cooking`; `ready`, `picked_up` and `cancelled` refuse it. */
+/** §3: the meat is at (or on its way to) the kitchen; a reschedule keeps the kitchen, over capacity if need be. */
+export const MEAT_AT_KITCHEN: readonly JobStatus[] = ['meat_sent', 'received', 'cooking'];
+export const RESCHEDULABLE = ['unassigned', 'assigned', 'meat_preparing', 'meat_sent', 'received', 'cooking'] as const satisfies readonly JobStatus[];
+const canReschedule = (status: JobStatus) => (RESCHEDULABLE as readonly JobStatus[]).includes(status);
+/**
+ * The row's actions: assign while unassigned; reassign (and «تم إرسال اللحم» once the meat is being prepared) until the
+ * meat leaves; then the order. «إعادة جدولة» last, while the job may still move (§5.7).
+ */
+export function rowActions(status: JobStatus): ('assign' | 'reassign' | 'meatSent' | 'view' | 'reschedule')[] {
+  const main: ('assign' | 'reassign' | 'meatSent' | 'view')[] =
+    status === 'unassigned' ? ['assign'] : status === 'assigned' ? ['reassign'] : status === 'meat_preparing' ? ['reassign', 'meatSent'] : ['view'];
+  return canReschedule(status) ? [...main, 'reschedule'] : main;
 }
 
 /** The dish cell: the first dish, and how many more dishes the job holds. */
