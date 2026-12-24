@@ -1,6 +1,5 @@
 // The kitchen panel's board (KIT-DSH-1, contract §5.8) behind one interface: the API through the generated client
 // (`/v1/kitchen/*`, audience kitchen, token-scoped), or the in-memory mock with the same shapes (DASHBOARD_API_MOCK=1).
-// While the job routes answer NOT_IMPLEMENTED (501) the board shows «قريبًا» from that answer.
 import { apiCall as call, apiClient, apiHeaders as headers } from '@/api/client';
 import type { ApiResult } from '@/lib/auth/panel-session';
 import { mockBackends } from '@/lib/mock-backends';
