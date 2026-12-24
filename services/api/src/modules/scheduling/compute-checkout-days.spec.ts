@@ -34,6 +34,7 @@ function rules(over: Partial<DayRules> = {}): DayRules {
     closedDays: [],
     window: WINDOW,
     bookings: new Map<string, DayBooking>(),
+    vendorWeek: { closedWeekdays: [], ordersPerDay: null },
     defaultOrdersLimit: 40,
     ...over,
   };
@@ -217,6 +218,7 @@ describe('computeCheckoutDays', () => {
             ordersLimit,
             carcassesBooked: 0,
             carcassesLimit: null,
+            isClosedByVendor: null,
           },
         ],
       ]);
@@ -244,6 +246,71 @@ describe('computeCheckoutDays', () => {
       expect(
         reasons(
           rules({ bookings: booked(40), closedDays: [closed(day(1), 'both')] }),
+        )[1],
+      ).toBe('CLOSED');
+    });
+
+    it('takes the lower of the admin’s limit and the vendor’s own', () => {
+      const own = (ordersPerDay: number) => ({
+        vendorWeek: { closedWeekdays: [], ordersPerDay },
+      });
+      expect(reasons(rules({ bookings: booked(5), ...own(5) }))[1]).toBe(
+        'FULL',
+      );
+      expect(reasons(rules({ bookings: booked(5, 60), ...own(5) }))[1]).toBe(
+        'FULL',
+      );
+      expect(reasons(rules({ bookings: booked(5, 5), ...own(9) }))[1]).toBe(
+        'FULL',
+      );
+      expect(reasons(rules({ bookings: booked(4), ...own(5) }))[1]).toBeNull();
+    });
+  });
+
+  describe('the vendor’s own days', () => {
+    /** TODAY is a Thursday, so day 1 and day 8 are Fridays. */
+    const FRIDAY = { closedWeekdays: [5], ordersPerDay: null };
+    const word = (offset: number, isClosedByVendor: boolean) =>
+      new Map([
+        [
+          day(offset),
+          {
+            ordersBooked: 0,
+            ordersLimit: null,
+            carcassesBooked: 0,
+            carcassesLimit: null,
+            isClosedByVendor,
+          },
+        ],
+      ]);
+    const closedOffsets = (over: Partial<DayRules>) =>
+      reasons(rules(over)).flatMap((reason, offset) =>
+        reason === 'VENDOR_CLOSED' ? [offset] : [],
+      );
+
+    it('closes its weekdays off, for delivery and pickup', () => {
+      expect(closedOffsets({ vendorWeek: FRIDAY })).toEqual([1, 8]);
+      expect(closedOffsets({ vendorWeek: FRIDAY, method: 'pickup' })).toEqual([
+        1, 8,
+      ]);
+    });
+
+    it('lets one day open or close against the week', () => {
+      expect(
+        closedOffsets({ vendorWeek: FRIDAY, bookings: word(1, false) }),
+      ).toEqual([8]);
+      expect(
+        closedOffsets({ vendorWeek: FRIDAY, bookings: word(3, true) }),
+      ).toEqual([1, 3, 8]);
+    });
+
+    it('cannot open a day the platform closed', () => {
+      expect(
+        reasons(
+          rules({
+            bookings: word(1, false),
+            closedDays: [closed(day(1), 'both')],
+          }),
         )[1],
       ).toBe('CLOSED');
     });

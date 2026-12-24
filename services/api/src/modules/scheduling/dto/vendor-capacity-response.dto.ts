@@ -29,6 +29,15 @@ export class VendorCapacityResponseDto {
   carcassesPerDay!: number | null;
 
   @ApiProperty({
+    type: 'integer',
+    nullable: true,
+    example: 20,
+    description:
+      'The orders a day the vendor set for itself (`vendorSetSchedule`); the lower of this and the admin’s limit applies. Null: it set none.',
+  })
+  vendorOrdersPerDay!: number | null;
+
+  @ApiProperty({
     type: [VendorCapacityDayResponseDto],
     description:
       'Every day of the booking horizon from today, with its own limits and bookings.',

@@ -4,4 +4,6 @@ export type DayBooking = Readonly<{
   carcassesBooked: number;
   ordersLimit: number | null;
   carcassesLimit: number | null;
+  /** The vendor's own word on the day: true closed, false open; null: its week decides. */
+  isClosedByVendor: boolean | null;
 }>;

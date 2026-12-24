@@ -9,8 +9,8 @@ import type { PickupTerms } from './pickup-terms.type';
  * working hours and no pickup switch yet, so until they do:
  * - every store offers pickup;
  * - a pickup day is open or closed exactly as a delivery day (closed days with scope
- *   `pickup` or `both` close it), with the operations delivery window, so the days
- *   never answer VENDOR_CLOSED;
+ *   `pickup` or `both` close it, a day the vendor closed itself closes both), with the
+ *   operations delivery window;
  * - the pickup point is the store's name and map point, its contact phone (#244), its
  *   city as the address text (the same in both languages), and no hours.
  * Vendor hours and a per-store pickup switch come after November 30: they change only

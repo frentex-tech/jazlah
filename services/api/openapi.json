@@ -8274,6 +8274,309 @@
         ]
       }
     },
+    "/v1/vendor/schedule": {
+      "get": {
+        "description": "Vendor dashboard, schedule: the weekdays the store does not work, the orders it takes a day, and every day of the booking horizon with whether it is open and what is booked. The store comes from the token.",
+        "operationId": "vendorGetSchedule",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The schedule.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VendorScheduleResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, VENDOR_SUSPENDED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The store’s schedule",
+        "tags": [
+          "Vendor schedule"
+        ]
+      },
+      "put": {
+        "description": "Vendor dashboard, schedule: replaces the weekdays off and the orders a day. Customers see it at once; orders already booked and days set by themselves stay. `ordersPerDay` above `maxOrdersPerDay`: VALIDATION_FAILED `max`. Audited.",
+        "operationId": "vendorSetSchedule",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetVendorScheduleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The schedule after the change.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VendorScheduleResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, VENDOR_SUSPENDED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: TRANSACTION_CONFLICT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Set the store’s week",
+        "tags": [
+          "Vendor schedule"
+        ]
+      }
+    },
+    "/v1/vendor/schedule/days/{date}": {
+      "put": {
+        "description": "Vendor dashboard, schedule: one day against the week, such as a holiday; set back to what the week says, it follows the week again. Orders already booked stay. A day before today or past the booking horizon: VALIDATION_FAILED `withinHorizon` on `date`. Audited.",
+        "operationId": "vendorSetScheduleDay",
+        "parameters": [
+          {
+            "name": "date",
+            "required": true,
+            "in": "path",
+            "description": "The day, Riyadh calendar `yyyy-MM-dd`; a past day is VALIDATION_FAILED `notPast` when setting it.",
+            "schema": {
+              "example": "2026-11-24",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetVendorScheduleDayDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The schedule after the change.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VendorScheduleResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, VENDOR_SUSPENDED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: TRANSACTION_CONFLICT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Open or close one day",
+        "tags": [
+          "Vendor schedule"
+        ]
+      }
+    },
     "/v1/admin/settings/operations": {
       "get": {
         "description": "Admin dashboard, operations page.",
@@ -39877,6 +40180,10 @@
       "description": "Delivery window, cut-offs, closed days, capacity, minimum order, fees, cash on delivery and the pause. Admin dashboard."
     },
     {
+      "name": "Vendor schedule",
+      "description": "The store’s own working days and orders a day, and one day closed or opened. Vendor dashboard."
+    },
+    {
       "name": "Admin vendor capacity",
       "description": "Each vendor’s daily capacity and one day’s limits. Admin dashboard."
     },
@@ -44479,6 +44786,11 @@
             "type": "integer",
             "example": 3,
             "description": "Carcasses already booked for the day (unpaid orders past their `expiresAt` no longer count)."
+          },
+          "isVendorClosed": {
+            "type": "boolean",
+            "example": false,
+            "description": "Whether the vendor closed this day itself, from its own schedule: customers cannot choose it."
           }
         },
         "required": [
@@ -44486,7 +44798,8 @@
           "ordersLimit",
           "carcassesLimit",
           "ordersBooked",
-          "carcassesBooked"
+          "carcassesBooked",
+          "isVendorClosed"
         ]
       },
       "VendorCapacityResponseDto": {
@@ -44510,6 +44823,12 @@
             "example": null,
             "description": "The vendor’s own daily carcass limit; null: the platform default."
           },
+          "vendorOrdersPerDay": {
+            "type": "integer",
+            "nullable": true,
+            "example": 20,
+            "description": "The orders a day the vendor set for itself (`vendorSetSchedule`); the lower of this and the admin’s limit applies. Null: it set none."
+          },
           "days": {
             "description": "Every day of the booking horizon from today, with its own limits and bookings.",
             "type": "array",
@@ -44522,6 +44841,7 @@
           "vendorId",
           "ordersPerDay",
           "carcassesPerDay",
+          "vendorOrdersPerDay",
           "days"
         ]
       },
@@ -44573,6 +44893,136 @@
         "required": [
           "ordersLimit",
           "carcassesLimit"
+        ]
+      },
+      "VendorScheduleDayResponseDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "example": "2026-12-25",
+            "description": "The day, Riyadh calendar `yyyy-MM-dd`."
+          },
+          "isOpen": {
+            "type": "boolean",
+            "example": true,
+            "description": "Whether the store works that day, as the store set it."
+          },
+          "isException": {
+            "type": "boolean",
+            "example": false,
+            "description": "Whether the day was set by itself, against the week."
+          },
+          "platformClosed": {
+            "type": "string",
+            "enum": [
+              "delivery",
+              "pickup",
+              "both"
+            ],
+            "nullable": true,
+            "example": null,
+            "description": "What the platform itself closed that day, whatever the store set; null: nothing."
+          },
+          "ordersBooked": {
+            "type": "integer",
+            "example": 3,
+            "description": "Orders already booked for the day."
+          },
+          "ordersLimit": {
+            "type": "integer",
+            "example": 20,
+            "description": "The most orders the day takes: the lower of the store’s own limit and the admin’s."
+          }
+        },
+        "required": [
+          "date",
+          "isOpen",
+          "isException",
+          "platformClosed",
+          "ordersBooked",
+          "ordersLimit"
+        ]
+      },
+      "VendorScheduleResponseDto": {
+        "type": "object",
+        "properties": {
+          "closedWeekdays": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "example": [
+              5
+            ],
+            "description": "The weekdays the store does not work, 0 Sunday to 6 Saturday."
+          },
+          "ordersPerDay": {
+            "type": "integer",
+            "nullable": true,
+            "example": 20,
+            "description": "The orders a day the store set for itself; null: up to `maxOrdersPerDay`."
+          },
+          "maxOrdersPerDay": {
+            "type": "integer",
+            "example": 50,
+            "description": "The most `ordersPerDay` can be: the limit the admin set."
+          },
+          "days": {
+            "description": "Every day of the booking horizon from today.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VendorScheduleDayResponseDto"
+            }
+          }
+        },
+        "required": [
+          "closedWeekdays",
+          "ordersPerDay",
+          "maxOrdersPerDay",
+          "days"
+        ]
+      },
+      "SetVendorScheduleDto": {
+        "type": "object",
+        "properties": {
+          "closedWeekdays": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 6
+            },
+            "example": [
+              5
+            ],
+            "description": "The weekdays the store does not work, 0 Sunday to 6 Saturday, each once; empty: it works every day."
+          },
+          "ordersPerDay": {
+            "type": "integer",
+            "nullable": true,
+            "minimum": 1,
+            "maximum": 100000,
+            "example": 20,
+            "description": "The most orders the store takes a day, from 1 to `maxOrdersPerDay`; null: up to `maxOrdersPerDay`."
+          }
+        },
+        "required": [
+          "closedWeekdays",
+          "ordersPerDay"
+        ]
+      },
+      "SetVendorScheduleDayDto": {
+        "type": "object",
+        "properties": {
+          "isOpen": {
+            "type": "boolean",
+            "example": false,
+            "description": "Whether the store takes orders for that day."
+          }
+        },
+        "required": [
+          "isOpen"
         ]
       },
       "CutoffRuleDto": {
