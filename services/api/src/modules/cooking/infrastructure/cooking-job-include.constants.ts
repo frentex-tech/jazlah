@@ -13,6 +13,7 @@ export const COOKING_JOB_INCLUDE = {
     select: {
       number: true,
       status: true,
+      orderType: true,
       notes: true,
       vendorSnapshot: true,
       addressSnapshot: true,

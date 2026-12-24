@@ -13,6 +13,7 @@ import { ReadCollectedCashUseCase } from './application/read-collected-cash.use-
 import { PrismaShipmentRepository } from './infrastructure/prisma-shipment.repository';
 import { EnsureOrderShipmentUseCase } from './application/ensure-order-shipment.use-case';
 import { DispatchShipmentUseCase } from './application/dispatch-shipment.use-case';
+import { RedispatchOrderShipmentUseCase } from './application/redispatch-order-shipment.use-case';
 import { AssignShipmentUseCase } from './application/assign-shipment.use-case';
 import { ChangeShipmentStatusUseCase } from './application/change-shipment-status.use-case';
 import { ReadOrderDeliveryEventsUseCase } from './application/read-order-delivery-events.use-case';
@@ -29,7 +30,7 @@ import { AdminCodController } from './api/controllers/admin-cod.controller';
 import { AdminRescheduleController } from './api/controllers/admin-reschedule.controller';
 import { AdminRescheduleDaysController } from './api/controllers/admin-reschedule-days.controller';
 
-/** Global only to bind the orders' ports (transition effect, courier reader) without a circular module import. */
+/** Global only to bind the orders' ports (transition effect, courier reader) without a circular module import; cooking injects `RedispatchOrderShipmentUseCase` through it. */
 @Global()
 @Module({
   imports: [AuditModule, DeliveryIntegrationModule, OrdersModule],
@@ -50,6 +51,7 @@ import { AdminRescheduleDaysController } from './api/controllers/admin-reschedul
       useExisting: EnsureOrderShipmentUseCase,
     },
     DispatchShipmentUseCase,
+    RedispatchOrderShipmentUseCase,
     AssignShipmentUseCase,
     ChangeShipmentStatusUseCase,
     FindShipmentUseCase,
@@ -72,6 +74,7 @@ import { AdminRescheduleDaysController } from './api/controllers/admin-reschedul
     ORDER_COURIER_READER,
     ORDER_DELIVERY_EVENTS,
     EnsureOrderShipmentUseCase,
+    RedispatchOrderShipmentUseCase,
     ReadCodTotalsUseCase,
     ReadCollectedCashUseCase,
   ],

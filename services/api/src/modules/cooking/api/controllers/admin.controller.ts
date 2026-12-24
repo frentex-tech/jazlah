@@ -26,6 +26,10 @@ import { ErrorCode } from '@common/errors/error-code.enum';
 import { toNextCursor } from '@common/pagination/to-next-cursor';
 import { toPageRequest } from '@common/pagination/to-page-request';
 import { API_TAGS } from '@infra/api-docs/api-tags.constants';
+import {
+  RescheduleDayListResponseDto,
+  toRescheduleDayListResponse,
+} from '@modules/delivery';
 import { RequireFeature } from '@modules/settings';
 import type { AdminCookingJobView } from '../../application/admin-cooking-job-view.type';
 import { AssignCookingJobUseCase } from '../../application/assign-cooking-job.use-case';
@@ -35,6 +39,7 @@ import { GetAdminCookingJobUseCase } from '../../application/get-admin-cooking-j
 import { GetCookingJobsSummaryUseCase } from '../../application/get-cooking-jobs-summary.use-case';
 import { ListAdminCookingJobsUseCase } from '../../application/list-admin-cooking-jobs.use-case';
 import { ListCookingJobCandidatesUseCase } from '../../application/list-cooking-job-candidates.use-case';
+import { ListCookingJobRescheduleDaysUseCase } from '../../application/list-cooking-job-reschedule-days.use-case';
 import { MarkCookingJobMeatSentUseCase } from '../../application/mark-cooking-job-meat-sent.use-case';
 import { RescheduleCookingJobUseCase } from '../../application/reschedule-cooking-job.use-case';
 import { AdminCookingJobPageResponseDto } from '../dto/admin-cooking-job-page-response.dto';
@@ -68,6 +73,7 @@ export class AdminCookingJobsController {
     private readonly assignJob: AssignCookingJobUseCase,
     private readonly markSent: MarkCookingJobMeatSentUseCase,
     private readonly rescheduleJob: RescheduleCookingJobUseCase,
+    private readonly rescheduleDays: ListCookingJobRescheduleDaysUseCase,
   ) {}
 
   @Get()
@@ -134,6 +140,33 @@ export class AdminCookingJobsController {
   )
   read(@Param() params: IdParamDto): Promise<AdminCookingJobView> {
     return this.getJob.execute(params.id);
+  }
+
+  @Get(':id/reschedule-days')
+  @ApiOperation({
+    operationId: 'adminListCookingJobRescheduleDays',
+    summary: 'Days a cooking job can move to',
+    description:
+      'Admin dashboard, «إعادة جدولة» day picker: the days `adminRescheduleCookingJob` accepts, by the same checks and request (an available day passes it, a FULL day is DAY_FULL there): the order’s days for its cooked delivery (a non-Adha order without its current day), and before the meat is sent every open day without a kitchen that can take the job is FULL. An Eid al-Adha order: the season days, its own day kept, each with its `slots`. COOKING_JOB_TRANSITION_NOT_ALLOWED (`action` `reschedule`) for a job the move refuses; NOT_FOUND for an unknown job.',
+  })
+  @ApiOkResponse({
+    type: RescheduleDayListResponseDto,
+    description: 'The days, in date order.',
+  })
+  @ApiErrorResponses(
+    ErrorCode.VALIDATION_FAILED,
+    ErrorCode.NOT_FOUND,
+    ErrorCode.COOKING_JOB_TRANSITION_NOT_ALLOWED,
+    ErrorCode.FEATURE_DISABLED,
+    ErrorCode.SERVICE_UNAVAILABLE,
+    ...ADMIN_AUTH_ERRORS,
+  )
+  async listRescheduleDays(
+    @Param() params: IdParamDto,
+  ): Promise<RescheduleDayListResponseDto> {
+    return toRescheduleDayListResponse(
+      await this.rescheduleDays.execute(params.id),
+    );
   }
 
   @Get(':id/candidates')
@@ -229,7 +262,7 @@ export class AdminCookingJobsController {
     operationId: 'adminRescheduleCookingJob',
     summary: 'Move a cooking job and its order to another day',
     description:
-      'Admin dashboard, «إعادة جدولة»: moves a job from `unassigned` up to `cooking`, and its order’s delivery day, to `date` in one transaction (the day capacity and the kitchen’s day load move with it). Before the meat is sent, a kitchen must be able to take the job that day; if its own kitchen is full then, the job goes back to `unassigned`. From `meat_sent` on the meat is at the kitchen, so the job stays there even over its capacity. DAY_NOT_AVAILABLE: the day is not open for the order (cutoff, a closed day, the order’s current day). DAY_FULL: the day capacity, or every kitchen, is full. COOKING_JOB_TRANSITION_NOT_ALLOWED: the job is `ready`, `picked_up` or `cancelled` (`details: {status, action}`). NOT_FOUND for an unknown job. The order’s own reschedule route is unchanged.',
+      'Admin dashboard, «إعادة جدولة»: moves a job from `unassigned` up to `cooking`, and its order’s delivery day, to `date` in one transaction (the day capacity and the kitchen’s day load move with it). Before the meat is sent, a kitchen must be able to take the job that day; if its own kitchen is full then, the job goes back to `unassigned`. From `meat_sent` on the meat is at the kitchen, so the job stays there even over its capacity. An Eid al-Adha order moves to `slotId` (required for it, refused for any other: ADHA_SLOT_REQUIRED `missing`, `notAdhaCart`, `notOnDate`), its own day allowed in another slot; its own slot again is RESCHEDULE_SAME_DAY. DAY_NOT_AVAILABLE: the day is not open for the order (cutoff, a closed day, a non-Adha order’s current day). DAY_FULL: the day capacity, or every kitchen, is full. COOKING_JOB_TRANSITION_NOT_ALLOWED: the job is `ready`, `picked_up` or `cancelled` (`details: {status, action}`). NOT_FOUND for an unknown job. The order’s own reschedule route is unchanged.',
   })
   @ApiOkResponse({
     type: AdminCookingJobResponseDto,
@@ -240,6 +273,8 @@ export class AdminCookingJobsController {
     ErrorCode.NOT_FOUND,
     ErrorCode.DAY_NOT_AVAILABLE,
     ErrorCode.DAY_FULL,
+    ErrorCode.ADHA_SLOT_REQUIRED,
+    ErrorCode.RESCHEDULE_SAME_DAY,
     ErrorCode.COOKING_JOB_TRANSITION_NOT_ALLOWED,
     ErrorCode.FEATURE_DISABLED,
     ErrorCode.TRANSACTION_CONFLICT,
@@ -251,6 +286,11 @@ export class AdminCookingJobsController {
     @Param() params: IdParamDto,
     @Body() body: RescheduleCookingJobDto,
   ): Promise<AdminCookingJobView> {
-    return this.rescheduleJob.execute(params.id, body.date, user.userId);
+    return this.rescheduleJob.execute(
+      params.id,
+      body.date,
+      user.userId,
+      body.slotId ?? null,
+    );
   }
 }

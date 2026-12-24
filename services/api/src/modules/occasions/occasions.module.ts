@@ -59,6 +59,7 @@ import { PrismaOccasionSettingsRepository } from './infrastructure/prisma-occasi
 import { PrismaOccasionTypeRepository } from './infrastructure/prisma-occasion-type.repository';
 import { ProfilesAndStaffOccasionActorNames } from './infrastructure/profiles-and-staff-occasion-actor-names';
 import { UsersOccasionCustomers } from './infrastructure/users-occasion-customers';
+import { ReadOrderOccasionTypeNamesUseCase } from './application/read-order-occasion-type-names.use-case';
 import { OccasionQuoteExpiryProcessor } from './occasion-quote-expiry.processor';
 import { OccasionsScheduler } from './occasions.scheduler';
 
@@ -106,6 +107,7 @@ import { OccasionsScheduler } from './occasions.scheduler';
     RejectOccasionUseCase,
     GetOccasionSettingsUseCase,
     UpdateOccasionSettingsUseCase,
+    ReadOrderOccasionTypeNamesUseCase,
     ExpireOccasionQuotesUseCase,
     { provide: OCCASION_REQUESTS, useClass: PrismaOccasionRequestRepository },
     { provide: OCCASION_SETTINGS, useClass: PrismaOccasionSettingsRepository },
@@ -141,5 +143,7 @@ import { OccasionsScheduler } from './occasions.scheduler';
     { provide: CLOCK, useClass: SystemClock },
     ...provideWorkers(OccasionQuoteExpiryProcessor, OccasionsScheduler),
   ],
+  // Cooking reads an order's occasion type name (kitchens.md §5.7).
+  exports: [ReadOrderOccasionTypeNamesUseCase],
 })
 export class OccasionsModule {}

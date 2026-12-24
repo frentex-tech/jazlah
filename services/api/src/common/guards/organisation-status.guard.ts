@@ -11,6 +11,8 @@ import { Reflector } from '@nestjs/core';
 import type { AuthenticatedUser } from '../auth/authenticated-user.type';
 import { CUSTOMER_STATUS_CHECKER } from '../auth/customer-status-checker.constants';
 import type { CustomerStatusChecker } from '../auth/customer-status-checker.interface';
+import { KITCHEN_ACCESS_CHECKER } from '../auth/kitchen-access-checker.constants';
+import type { KitchenAccessChecker } from '../auth/kitchen-access-checker.interface';
 import { resolveRouteAudience } from '../auth/resolve-route-audience';
 import { VENDOR_STATUS_CHECKER } from '../auth/vendor-status-checker.constants';
 import type { VendorStatusChecker } from '../auth/vendor-status-checker.interface';
@@ -25,7 +27,8 @@ import { ErrorCode } from '../errors/error-code.enum';
  * binds, on each request, so a suspension takes effect at once. Other audiences pass
  * untouched, but customers: on every `customer` route a signed-in customer an admin
  * blocked gets 403 ACCOUNT_DISABLED, read on each request so a block takes effect at once
- * (QA2 A-24).
+ * (QA2 A-24). The same for kitchens: on every `kitchen` route a signed-in kitchen user whose
+ * access was deactivated gets 403 ACCOUNT_DISABLED at once (contract kitchens.md §5.8).
  *
  * Nothing skips it: there is no decorator to turn it off. It denies (FORBIDDEN, with an
  * error log) a vendor route that reaches it without a signed-in vendor (a route marked
@@ -47,6 +50,9 @@ export class OrganisationStatusGuard implements CanActivate {
     @Optional()
     @Inject(CUSTOMER_STATUS_CHECKER)
     private readonly customers?: CustomerStatusChecker,
+    @Optional()
+    @Inject(KITCHEN_ACCESS_CHECKER)
+    private readonly kitchens?: KitchenAccessChecker,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -56,6 +62,10 @@ export class OrganisationStatusGuard implements CanActivate {
     );
     if (audience === 'customer') {
       await this.assertCustomerActive(context);
+      return true;
+    }
+    if (audience === 'kitchen') {
+      await this.assertKitchenActive(context);
       return true;
     }
     if (audience !== 'vendor') {
@@ -92,6 +102,21 @@ export class OrganisationStatusGuard implements CanActivate {
       this.customers !== undefined &&
       user?.audience === 'customer' &&
       (await this.customers.isBlocked(user.userId))
+    ) {
+      throw new AppError(ErrorCode.ACCOUNT_DISABLED);
+    }
+  }
+
+  /** ACCOUNT_DISABLED for a signed-in kitchen user whose access to the token's kitchen is off. */
+  private async assertKitchenActive(context: ExecutionContext): Promise<void> {
+    const user = context
+      .switchToHttp()
+      .getRequest<{ user?: AuthenticatedUser }>().user;
+    if (
+      this.kitchens !== undefined &&
+      user?.audience === 'kitchen' &&
+      (user.organisationId === null ||
+        !(await this.kitchens.isActive(user.userId, user.organisationId)))
     ) {
       throw new AppError(ErrorCode.ACCOUNT_DISABLED);
     }

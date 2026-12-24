@@ -34,6 +34,7 @@ const REQUEST: NewOrder = {
         cutting: null,
         exclusions: [],
         cook: null,
+        dish: null,
       },
     },
   ],

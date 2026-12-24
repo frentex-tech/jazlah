@@ -236,7 +236,7 @@ const ORDER_KEYS_1_0 = [
   'vendor',
   'window',
 ];
-const ORDER_ADDITIVE = ['adha'];
+const ORDER_ADDITIVE = ['adha', 'cookingJob'];
 
 const SEASON_TABLES = [
   'adha_seasons',

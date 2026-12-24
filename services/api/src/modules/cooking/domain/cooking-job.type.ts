@@ -3,6 +3,7 @@ import type { CookingAssignedBy } from './cooking-assigned-by.type';
 import type { CookingJobItem } from './cooking-job-item.type';
 import type { CookingJobStatus } from './cooking-job-status.type';
 import type { CookingJobTimestamps } from './cooking-job-timestamps.type';
+import type { CookingOrderType } from './cooking-order-type.type';
 import type { GeoPoint } from './geo-point.type';
 
 /**
@@ -17,6 +18,7 @@ export type CookingJob = Readonly<{
     number: string;
     /** The order's status now: an assignment to an order already preparing starts at `meat_preparing`. */
     status: string;
+    orderType: CookingOrderType;
     /** The customer's note on the order; null for none. */
     notes: string | null;
     vendorName: LocalizedText;

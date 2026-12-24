@@ -14,6 +14,7 @@ function setUp() {
     vendorId: 'v1',
     lineFulfilments: ['both', 'delivery'],
     cookedDishes: [],
+    deliveryAddressId: null,
     orderTypes: ['ready_meat'],
     lines: [],
     total: Money.of(10_000),
@@ -33,9 +34,66 @@ function setUp() {
     carts,
     scheduling,
     settings,
-    useCase: new ListCheckoutDaysUseCase(carts, scheduling, settings),
+    useCase: new ListCheckoutDaysUseCase(carts, scheduling, settings, {
+      get: () => Promise.reject(new AppError(ErrorCode.NOT_FOUND)),
+    }),
   };
 }
+
+/** A cooking cart's days with a kitchen fake recording the point it was asked for. */
+function cookingSetUp(address: 'kept' | 'deleted' | 'none') {
+  const { carts, scheduling, settings } = setUp();
+  carts.cart = {
+    ...carts.cart,
+    cookedDishes: [{ dishId: 'dish-1', quantity: 2 }],
+    deliveryAddressId: address === 'none' ? null : 'address-1',
+  };
+  const point = { latitude: 24.7, longitude: 46.7 };
+  const asked: unknown[] = [];
+  const useCase = new ListCheckoutDaysUseCase(
+    carts,
+    scheduling,
+    settings,
+    {
+      get: () =>
+        address === 'kept'
+          ? Promise.resolve({ location: point } as never)
+          : Promise.reject(new AppError(ErrorCode.NOT_FOUND)),
+    },
+    {
+      daysWithKitchen: (request) => {
+        asked.push(request.point);
+        // Only a kitchen serving the chosen point cooks that day.
+        return Promise.resolve(
+          new Set(request.point === null ? [] : request.dates),
+        );
+      },
+    },
+  );
+  return { useCase, asked, point };
+}
+
+describe('ListCheckoutDaysUseCase, a cooking cart', () => {
+  it('weighs the kitchens for the chosen delivery address', async () => {
+    const { useCase, asked, point } = cookingSetUp('kept');
+
+    const [day] = await useCase.execute('u1', 'delivery');
+
+    expect(asked).toEqual([point]);
+    expect(day).toMatchObject({ isAvailable: true });
+  });
+
+  it('weighs no point without an address or once it was deleted, and marks the day FULL', async () => {
+    for (const address of ['none', 'deleted'] as const) {
+      const { useCase, asked } = cookingSetUp(address);
+
+      const [day] = await useCase.execute('u1', 'delivery');
+
+      expect(asked).toEqual([null]);
+      expect(day).toMatchObject({ isAvailable: false, reason: 'FULL' });
+    }
+  });
+});
 
 const failure = (promise: Promise<unknown>): Promise<AppError | null> =>
   promise.then(

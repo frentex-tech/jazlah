@@ -7,9 +7,9 @@ import { REALTIME } from '@infra/realtime/realtime.token';
 import type { Realtime } from '@infra/realtime/realtime.port';
 import { LockOrderUseCase, RescheduleOrderUseCase } from '@modules/orders';
 import { COOKING_AUDIT } from '../domain/cooking-audit-actions.constants';
+import { MEAT_AT_KITCHEN_STATUSES } from '../domain/meat-at-kitchen-statuses.constants';
 import { assertCookingJobAction } from '../domain/cooking-job.state-machine';
 import type { CookingJob } from '../domain/cooking-job.type';
-import type { CookingJobStatus } from '../domain/cooking-job-status.type';
 import {
   COOKING_JOB_REPOSITORY,
   type CookingJobRepository,
@@ -20,16 +20,11 @@ import {
 } from '../domain/ports/cooking-kitchens.port';
 import type { AdminCookingJobView } from './admin-cooking-job-view.type';
 import { CookingJobPresenter } from './cooking-job-presenter';
+import { cookingRescheduleRequestOf } from './cooking-reschedule-request-of';
 import { dueAtOf } from './due-at-of';
+import { isAdhaOrder } from './is-adha-order';
 import { FindKitchenDaysUseCase } from './find-kitchen-days.use-case';
 import { notifyKitchen } from './notify-kitchen';
-
-/** The meat is at (or on its way to) the kitchen: it keeps the job, over capacity if need be. */
-const MEAT_AT_KITCHEN: readonly CookingJobStatus[] = [
-  'meat_sent',
-  'received',
-  'cooking',
-];
 
 /**
  * An admin moves a cooking job, and its order, to another Riyadh day (contract
@@ -43,7 +38,11 @@ const MEAT_AT_KITCHEN: readonly CookingJobStatus[] = [
  * prepared) books its kitchen's new day and frees the old one; a full new day frees the
  * load and sends the job back to `unassigned` (the alert counts it). From `meat_sent` the kitchen keeps it, booked even over
  * capacity. The kitchen hears `kitchen.job.updated`. Audited (`kitchens.job.rescheduled`). ASSUMPTION: a job back to `unassigned`
- * is not auto-assigned again (§7: no retry, assigned by hand).
+ * is not auto-assigned again (§7: no retry, assigned by hand). An Adha order (an Adha slot
+ * or `orderType` `adha`) needs `slotId` (ADHA_SLOT_REQUIRED `missing`), any other refuses
+ * one (`notAdhaCart`), before any write; the order moves with the season's request
+ * (`cookingRescheduleRequestOf`) from its slot to `slotId`, its own day allowed in
+ * another slot (its own slot: RESCHEDULE_SAME_DAY), all in this transaction.
  */
 @Injectable()
 export class RescheduleCookingJobUseCase {
@@ -80,6 +79,7 @@ export class RescheduleCookingJobUseCase {
     id: string,
     date: string,
     adminId: string,
+    slotId: string | null = null,
   ): Promise<AdminCookingJobView> {
     return this.transactions.run(async () => {
       const seen = await this.jobs.findById(id);
@@ -88,10 +88,17 @@ export class RescheduleCookingJobUseCase {
       const job = await this.jobs.lockForWrite(id);
       if (job === null) throw new AppError(ErrorCode.NOT_FOUND);
       assertCookingJobAction(job.status, 'reschedule');
+      const adha = isAdhaOrder(order);
+      if (adha !== (slotId !== null)) {
+        throw new AppError(ErrorCode.ADHA_SLOT_REQUIRED, {
+          details: { reason: adha ? 'missing' : 'notAdhaCart' },
+        });
+      }
       // ASSUMPTION: the contract lists no RESCHEDULE_SAME_DAY here; its own day is not open.
-      if (date === order.fulfilmentDate)
+      // An Adha order may keep its day in another slot (RescheduleOrderUseCase decides).
+      if (!adha && date === order.fulfilmentDate)
         throw new AppError(ErrorCode.DAY_NOT_AVAILABLE);
-      const meatAtKitchen = MEAT_AT_KITCHEN.includes(job.status);
+      const meatAtKitchen = MEAT_AT_KITCHEN_STATUSES.includes(job.status);
       if (!meatAtKitchen) {
         const open = await this.kitchenDays.daysWithKitchen({
           dishes: job.items,
@@ -100,13 +107,12 @@ export class RescheduleCookingJobUseCase {
         });
         if (!open.has(date)) throw new AppError(ErrorCode.DAY_FULL);
       }
-      const moved = await this.moveOrder.execute(order, date, null, {
-        vendorId: order.vendorId,
-        method: 'delivery',
-        // A cooking order has one type (D-2); `mixed` is not reachable from kitchens.
-        orderTypes:
-          order.orderType === 'mixed' ? ['cooked'] : [order.orderType],
-      });
+      const moved = await this.moveOrder.execute(
+        order,
+        date,
+        slotId,
+        cookingRescheduleRequestOf(order),
+      );
       const updated = await this.moveJob(
         job,
         moved.fulfilmentDate,

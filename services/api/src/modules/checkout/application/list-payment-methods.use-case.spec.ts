@@ -12,6 +12,7 @@ function setUp(balance: Money | null = null) {
     vendorId: 'v1',
     lineFulfilments: ['both'],
     cookedDishes: [],
+    deliveryAddressId: null,
     orderTypes: ['ready_meat'],
     lines: [],
     total: Money.of(20_000),

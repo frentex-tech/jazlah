@@ -20,6 +20,8 @@ export const LINE_DISPLAY_SCHEMA = z.object({
   cutting: named.nullable(),
   exclusions: z.array(named),
   cook: named.nullable().default(null),
+  // Rows saved before #127 have no dish: a cooked product's line reads null.
+  dish: named.nullable().default(null),
   productOrderType: z
     .enum(['ready_meat', 'cooked', 'adha'])
     .default('ready_meat'),

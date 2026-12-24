@@ -2,7 +2,6 @@ import { randomUUID } from 'node:crypto';
 import type request from 'supertest';
 import { io, type Socket } from 'socket.io-client';
 import type { ErrorResponseBody } from '@common/filters/error-response-body.interface';
-import { CLOCK } from '@common/time/clock.port';
 import { FixedClock } from '@common/time/fixed-clock.fake';
 import type { Prisma } from '@infra/database/generated/prisma/client';
 import { OutboxStore } from '@infra/database/outbox-store';
@@ -241,9 +240,7 @@ describe('Cooking journeys (e2e)', () => {
   let memo = new Map<string, Promise<unknown>>();
 
   beforeAll(async () => {
-    journey = await CookingJourney.start(22, [
-      { provide: CLOCK, useValue: clock },
-    ]);
+    journey = await CookingJourney.start(22, clock);
     admin = journey.admin;
     url = await journey.app.getUrl();
     const row = await journey.prisma.operationsSettings.findUniqueOrThrow({

@@ -15,6 +15,7 @@ AdminCookingJobResponseDto _$AdminCookingJobResponseDtoFromJson(
       'id',
       'orderId',
       'orderNumber',
+      'orderType',
       'status',
       'items',
       'quantity',
@@ -36,6 +37,14 @@ AdminCookingJobResponseDto _$AdminCookingJobResponseDtoFromJson(
     id: $checkedConvert('id', (v) => v as String),
     orderId: $checkedConvert('orderId', (v) => v as String),
     orderNumber: $checkedConvert('orderNumber', (v) => v as String),
+    orderType: $checkedConvert(
+      'orderType',
+      (v) => $enumDecode(
+        _$OrderTypeEnumMap,
+        v,
+        unknownValue: OrderType.unknownDefaultOpenApi,
+      ),
+    ),
     status: $checkedConvert(
       'status',
       (v) => $enumDecode(
@@ -110,6 +119,7 @@ Map<String, dynamic> _$AdminCookingJobResponseDtoToJson(
   'id': instance.id,
   'orderId': instance.orderId,
   'orderNumber': instance.orderNumber,
+  'orderType': _$OrderTypeEnumMap[instance.orderType]!,
   'status': _$CookingJobStatusEnumMap[instance.status]!,
   'items': instance.items.map((e) => e.toJson()).toList(),
   'quantity': instance.quantity,
@@ -125,6 +135,16 @@ Map<String, dynamic> _$AdminCookingJobResponseDtoToJson(
   'meatCourier': instance.meatCourier?.toJson(),
   'timestamps': instance.timestamps.toJson(),
   'lateMinutes': instance.lateMinutes,
+};
+
+const _$OrderTypeEnumMap = {
+  OrderType.readyMeat: 'ready_meat',
+  OrderType.carcass: 'carcass',
+  OrderType.cooked: 'cooked',
+  OrderType.occasion: 'occasion',
+  OrderType.adha: 'adha',
+  OrderType.mixed: 'mixed',
+  OrderType.unknownDefaultOpenApi: 'unknown_default_open_api',
 };
 
 const _$CookingJobStatusEnumMap = {

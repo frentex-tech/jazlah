@@ -77,6 +77,9 @@ Not in v1.1: #253 (the public page; the landing site is Kerolles') and the post-
 - **Adha slaughter list:** it is the admin export only. The vendor side is listed in `docs/frontend/not-built-yet.md`.
 - **Admin refund field:** the admin cancel amount is `refundHalalas`.
 
+### 2026-12-24 — KIT-API-2 in review (JAZ-API-2)
+- **#127 cooking jobs, assignment and the kitchen board (API) in review:** PR #851 on `feature/127-cooking-jobs-kitchen-board` (contract `docs/contracts/v11-part3/kitchens.md`, migration `20261223000200_cooking_jobs`). A cooking job per cooking order at confirmation, auto-assigned to the nearest fitting kitchen with its day load; the admin jobs routes (assign, meat sent, reschedule with an Adha slot, reschedule days); the kitchen board; the kitchen's ready moving the order to ready and the kitchen as the shipment's pickup; the kitchen fit on checkout days and place-order; the cooking timeline and the dashboard alert. A deactivated kitchen user is refused at once (403 `ACCOUNT_DISABLED`, manager).
+
 ### 2026-12-23 (later) — KIT-API-1 in review (JAZ-API-2)
 - **#126 kitchens, dishes and the cook option (API) in review:** PR #835 on `feature/126-kitchens-dishes-cooking-option` (contract `docs/contracts/v11-part3/kitchens.md`, migration `20261223000100_kitchens`). It covers the admin kitchens and their users, dishes, product `orderType` and cook options, the cook line in pricing, cart and orders (cooking carts are isolated), `/kitchen/me`, `cookingAssignLeadMinutes` and `hasCookingJob` on the order list. Cooking jobs, assignment, the kitchen board and the kitchen fit on checkout days are #127.
 

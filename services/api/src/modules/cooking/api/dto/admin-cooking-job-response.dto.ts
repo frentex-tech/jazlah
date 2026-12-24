@@ -1,5 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { LocalizedTextResponseDto } from '@common/dto/localized-text-response.dto';
+import { ORDER_TYPES } from '@modules/orders';
 import {
   COOKING_ASSIGNED_BY,
   COOKING_JOB_STATUSES,
@@ -31,6 +32,15 @@ export class AdminCookingJobResponseDto {
       'The order number (`JZ-yymmdd-nnnn`), the one number on admin and kitchen screens.',
   })
   orderNumber!: string;
+
+  @ApiProperty({
+    enum: ORDER_TYPES,
+    enumName: 'OrderType',
+    example: 'cooked',
+    description:
+      'The order’s kind, as the order answers it (`adha` for an Eid al-Adha order).',
+  })
+  orderType!: (typeof ORDER_TYPES)[number];
 
   @ApiProperty({
     enum: COOKING_JOB_STATUSES,

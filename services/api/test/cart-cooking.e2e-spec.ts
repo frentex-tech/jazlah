@@ -133,6 +133,8 @@ describe('Cart cooking (e2e)', () => {
       })
       .expect(201);
     zoneId = (zone.body as { id: string }).id;
+    // The kitchen serves the zone, so a cook line's day has a fitting kitchen (§5.5).
+    await prisma.kitchenZone.create({ data: { kitchenId, zoneId } });
     const row = await prisma.operationsSettings.findFirstOrThrow({
       where: { singleton: true },
     });
@@ -169,6 +171,7 @@ describe('Cart cooking (e2e)', () => {
     // Orders restrict their customer and vendor; carts go with their users.
     await prisma.order.deleteMany({ where: { vendorId } });
     await prisma.auditLog.deleteMany({ where: { entityId: zoneId } });
+    await prisma.kitchenZone.deleteMany({ where: { zoneId } });
     await prisma.coverageZone.deleteMany({ where: { id: zoneId } });
     await catalog.cleanUp();
     await vendors.cleanUp();

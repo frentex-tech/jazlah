@@ -31,7 +31,8 @@ import { notifyKitchen } from './notify-kitchen';
  * NOT_FOUND (job or kitchen), KITCHEN_PAUSED, KITCHEN_ZONE_NOT_SERVED,
  * KITCHEN_DISH_NOT_COOKED (`details.dishIds`), KITCHEN_FULL (`details: {date,
  * remaining}`: the conditional load update found no room, so two parallel assigns cannot
- * oversell). The new kitchen's day is booked, the old one's freed; audited
+ * oversell). The new kitchen's day is booked, the old one's freed, the two load rows in
+ * ascending kitchenId order (no deadlock between crossed reassigns); audited
  * (`kitchens.job.assigned` / `.reassigned`); `kitchen.job.assigned` to the new kitchen
  * and `kitchen.job.updated` to the old one. ASSUMPTION: assigning the kitchen the job
  * already has answers it unchanged.
@@ -88,17 +89,27 @@ export class AssignCookingJobUseCase {
           details: { dishIds: missing },
         });
       }
+      const free = async () => {
+        if (previous !== null) {
+          await this.kitchens.free(previous.id, job.dueDate, job.quantity);
+        }
+      };
+      // Load rows in ascending kitchenId order, so two crossed reassigns on one day cannot
+      // deadlock; a failed booking throws and the rollback undoes an earlier free.
+      const freeFirst = previous !== null && previous.id < kitchenId;
+      if (freeFirst) await free();
       if (!(await this.kitchens.book(kitchenId, job.dueDate, job.quantity))) {
+        // Read after the failed booking: a parallel one may have taken the room meanwhile.
+        const latest =
+          (await this.kitchens.findOn(kitchenId, job.dueDate)) ?? kitchen;
         throw new AppError(ErrorCode.KITCHEN_FULL, {
           details: {
             date: job.dueDate,
-            remaining: Math.max(0, kitchen.dailyCapacity - kitchen.booked),
+            remaining: Math.max(0, latest.dailyCapacity - latest.booked),
           },
         });
       }
-      if (previous !== null) {
-        await this.kitchens.free(previous.id, job.dueDate, job.quantity);
-      }
+      if (!freeFirst) await free();
       const now = this.clock.now();
       const status: CookingJobStatus =
         job.status !== 'unassigned'

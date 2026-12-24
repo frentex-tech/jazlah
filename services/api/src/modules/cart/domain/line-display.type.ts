@@ -20,6 +20,8 @@ export type LineDisplay = Readonly<{
   exclusions: readonly NamedOption[];
   /** The chosen cook option's dish; null when not cooked (KIT-API-1). */
   cook: NamedOption | null;
+  /** A `cooked` product's own dish when last priced (D-7); null for other products. */
+  dish: NamedOption | null;
   /** The product's order type when last priced (KIT-API-1); the line's own type is `lineOrderType`. */
   productOrderType: ProductOrderType;
 }>;

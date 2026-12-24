@@ -106,11 +106,16 @@ export function orderTimelineLabel(
         entry.detail,
       );
     case 'cooking_received':
-      return withDetail(
-        ar ? 'استلم المطبخ اللحم' : 'The kitchen received the meat',
-        ar ? 'استلم اللحم' : 'Meat received by',
-        entry.detail,
-      );
+      if (entry.detail === null) {
+        return ar ? 'استلم المطبخ اللحم' : 'The kitchen received the meat';
+      }
+      if (!ar) {
+        return `Meat received by ${detail}`;
+      }
+      // A name that already says «مطبخ» would read «مطبخ مطبخ …».
+      return detail.includes('مطبخ')
+        ? `${detail} استلم اللحم`
+        : `استلم مطبخ ${detail} اللحم`;
     case 'cooking_started':
       return withDetail(
         ar ? 'بدأ الطبخ' : 'Cooking started',

@@ -6,6 +6,7 @@ import { ACCESS_TOKEN_VERIFIER } from '@common/auth/access-token-verifier.consta
 import { AuthenticationGuard } from '@common/guards/authentication.guard';
 import { AdminPermissionGuard } from '@common/guards/admin-permission.guard';
 import { CUSTOMER_STATUS_CHECKER } from '@common/auth/customer-status-checker.constants';
+import { KITCHEN_ACCESS_CHECKER } from '@common/auth/kitchen-access-checker.constants';
 import { OrganisationStatusGuard } from '@common/guards/organisation-status.guard';
 import { StaffSessionsModule } from './infrastructure/staff-sessions.module';
 import { RouteAudienceCheck } from '@common/guards/route-audience.check';
@@ -18,6 +19,7 @@ import { StaffModule } from '@modules/staff';
 import { OrdersModule } from '@modules/orders';
 import { UsersModule } from '@modules/users';
 import { UsersServiceCustomerStatusChecker } from './infrastructure/users-service-customer-status-checker';
+import { UsersServiceKitchenAccessChecker } from './infrastructure/users-service-kitchen-access-checker';
 import { VendorsModule } from '@modules/vendors';
 import { AdminAuthController } from './api/controllers/admin.controller';
 import { CustomerAuthController } from './api/controllers/customer.controller';
@@ -117,6 +119,10 @@ import { VendorsPlatformVendor } from './infrastructure/vendors-platform-vendor'
     {
       provide: CUSTOMER_STATUS_CHECKER,
       useClass: UsersServiceCustomerStatusChecker,
+    },
+    {
+      provide: KITCHEN_ACCESS_CHECKER,
+      useClass: UsersServiceKitchenAccessChecker,
     },
     RequestOtpUseCase,
     VerifyOtpUseCase,

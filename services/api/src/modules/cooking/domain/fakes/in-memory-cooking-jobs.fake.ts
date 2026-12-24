@@ -36,6 +36,7 @@ export class InMemoryCookingJobs implements CookingJobRepository {
     return {
       number: 'JZ-261224-0001',
       status: 'confirmed',
+      orderType: 'cooked',
       notes: null,
       vendorName: { ar: 'جزلة', en: 'Jazlah' },
       location: { latitude: 24.7, longitude: 46.7 },

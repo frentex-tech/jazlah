@@ -432,7 +432,7 @@ describe('Kitchen board (e2e)', () => {
     await http()
       .post(`/v1/admin/shipments/${shipmentId}/assign`)
       .set(...as(admin))
-      .send({ courierName: 'أبو فهد', courierPhone: '0500000003' })
+      .send({ courierName: 'أبو فهد', courierPhone: '+966500000003' })
       .expect(200);
     await http()
       .post(`/v1/admin/shipments/${shipmentId}/status`)
@@ -683,14 +683,27 @@ describe('Kitchen board (e2e)', () => {
     );
   });
 
-  it('refuses a deactivated kitchen user', async () => {
+  it('refuses a deactivated kitchen user on the next request, its token still unexpired (§5.8)', async () => {
     const user = await journey.kitchenUser(kitchen.id);
+    await http()
+      .get('/v1/kitchen/jobs')
+      .set(...as(user))
+      .expect(200);
     await http()
       .patch(`/v1/admin/kitchens/${kitchen.id}/users/${user.userId}`)
       .set(...as(admin))
       .send({ isActive: false })
       .expect(200);
 
+    const refused = await http()
+      .get('/v1/kitchen/jobs')
+      .set(...as(user))
+      .expect(403);
+    expect(refused.body).toMatchObject({ code: 'ACCOUNT_DISABLED' });
+    await http()
+      .get('/v1/kitchen/me')
+      .set(...as(user))
+      .expect(403);
     await journey.vendors.refresh(user.refreshToken).expect(401);
     await expect(
       journey.vendors.signIn(user.phone, 'kitchen'),

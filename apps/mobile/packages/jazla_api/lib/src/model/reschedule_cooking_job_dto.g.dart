@@ -12,10 +12,14 @@ RescheduleCookingJobDto _$RescheduleCookingJobDtoFromJson(
   $checkKeys(json, requiredKeys: const ['date']);
   final val = RescheduleCookingJobDto(
     date: $checkedConvert('date', (v) => DateTime.parse(v as String)),
+    slotId: $checkedConvert('slotId', (v) => v as String?),
   );
   return val;
 });
 
 Map<String, dynamic> _$RescheduleCookingJobDtoToJson(
   RescheduleCookingJobDto instance,
-) => <String, dynamic>{'date': instance.date.toIso8601String()};
+) => <String, dynamic>{
+  'date': instance.date.toIso8601String(),
+  'slotId': ?instance.slotId,
+};

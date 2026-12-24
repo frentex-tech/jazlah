@@ -40,7 +40,19 @@ export function buildCookingKit() {
   const settings = {
     current: () => Promise.resolve({ cookingAssignLeadMinutes: 120 }),
   };
-  const present = new CookingJobPresenter(settings, coverage);
+  /** The occasion type name of an order placed from an occasion request, by order id. */
+  const occasionTypes = new Map<string, { ar: string; en: string }>();
+  const present = new CookingJobPresenter(settings, coverage, {
+    execute: (orderIds: readonly string[]) =>
+      Promise.resolve(
+        new Map(
+          orderIds.flatMap((id) => {
+            const name = occasionTypes.get(id);
+            return name === undefined ? [] : [[id, name] as const];
+          }),
+        ),
+      ),
+  });
   const item = (overrides: Partial<CookingJobItem> = {}): CookingJobItem => ({
     orderItemId: 'item-1',
     dishId: 'dish-1',
@@ -61,6 +73,7 @@ export function buildCookingKit() {
     transactions,
     coverage,
     present,
+    occasionTypes,
     item,
   };
 }

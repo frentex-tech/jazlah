@@ -18,7 +18,11 @@ function setUp(enabled = true) {
 
 describe('ReadOrderCookingJobUseCase', () => {
   it('answers the customer the stages only', async () => {
-    const job = await setUp().jobOf('order-1', 'customer');
+    const { cookingJob: job, hasJob } = await setUp().jobOf(
+      'order-1',
+      'customer',
+    );
+    expect(hasJob).toBe(true);
     expect(job).toMatchObject({
       stage: 'cooking',
       kitchenName: { ar: 'مطبخ', en: 'K' },
@@ -34,13 +38,21 @@ describe('ReadOrderCookingJobUseCase', () => {
   });
 
   it('answers staff the whole job', async () => {
-    expect((await setUp().jobOf('order-1', 'staff'))?.job).toMatchObject({
+    expect(
+      (await setUp().jobOf('order-1', 'staff')).cookingJob?.job,
+    ).toMatchObject({
       id: 'job-1',
     });
   });
 
-  it('is null without a job or with the flag off', async () => {
-    expect(await setUp().jobOf('order-2', 'staff')).toBeNull();
-    expect(await setUp(false).jobOf('order-1', 'staff')).toBeNull();
+  it('is null without a job or with the flag off, and says whether a job exists whatever the flag', async () => {
+    expect(await setUp().jobOf('order-2', 'staff')).toEqual({
+      cookingJob: null,
+      hasJob: false,
+    });
+    expect(await setUp(false).jobOf('order-1', 'staff')).toEqual({
+      cookingJob: null,
+      hasJob: true,
+    });
   });
 });

@@ -1,5 +1,6 @@
 import { Inject, Injectable, Optional } from '@nestjs/common';
 import { CoverageService } from '@modules/coverage';
+import { ReadOrderOccasionTypeNamesUseCase } from '@modules/occasions';
 import { ORDER_COURIER_READER, type OrderCourierReader } from '@modules/orders';
 import { OperationsSettingsService } from '@modules/settings';
 import { KITCHEN_BOARD_COLUMN_OF } from '../domain/cooking-job-board.constants';
@@ -16,8 +17,8 @@ const MINUTE_MS = 60_000;
  * the admin's adds the delivery zone (`CoverageService.findZone`, cached) and `assignBy`
  * (`dueAt` less `cookingAssignLeadMinutes`); the kitchen's adds its board column and,
  * once the food is ready, the customer shipment's courier (`ORDER_COURIER_READER`).
- * ASSUMPTION: `occasionTypeName` is null: the occasions module has no port for an
- * order's occasion type yet (§5.7 names one from #121).
+ * Both add `occasionTypeName`, the occasion type of an order placed from an occasion
+ * request (`ReadOrderOccasionTypeNamesUseCase`, one read per list), else null.
  */
 @Injectable()
 export class CookingJobPresenter {
@@ -28,6 +29,11 @@ export class CookingJobPresenter {
     }>,
     @Inject(CoverageService)
     private readonly coverage: Pick<CoverageService, 'findZone'>,
+    @Inject(ReadOrderOccasionTypeNamesUseCase)
+    private readonly occasionTypes: Pick<
+      ReadOrderOccasionTypeNamesUseCase,
+      'execute'
+    >,
     @Optional()
     @Inject(ORDER_COURIER_READER)
     private readonly couriers?: OrderCourierReader,
@@ -35,22 +41,25 @@ export class CookingJobPresenter {
 
   async admin(jobs: readonly CookingJob[]): Promise<AdminCookingJobView[]> {
     if (jobs.length === 0) return [];
-    const [{ cookingAssignLeadMinutes }, zones] = await Promise.all([
-      this.settings.current(),
-      Promise.all(
-        jobs.map((job) =>
-          job.order.location === null
-            ? Promise.resolve(null)
-            : this.coverage.findZone(job.order.location),
+    const [{ cookingAssignLeadMinutes }, zones, occasionTypes] =
+      await Promise.all([
+        this.settings.current(),
+        Promise.all(
+          jobs.map((job) =>
+            job.order.location === null
+              ? Promise.resolve(null)
+              : this.coverage.findZone(job.order.location),
+          ),
         ),
-      ),
-    ]);
+        this.occasionTypes.execute(jobs.map((job) => job.orderId)),
+      ]);
     return jobs.map((job, index) => {
       const zone = zones[index] ?? null;
       return {
         id: job.id,
         orderId: job.orderId,
         orderNumber: job.order.number,
+        orderType: job.order.orderType,
         status: job.status,
         items: job.items.map(toItemView),
         quantity: job.quantity,
@@ -63,7 +72,7 @@ export class CookingJobPresenter {
         ),
         assignedBy: job.assignedBy,
         customerNotes: job.order.notes,
-        occasionTypeName: null,
+        occasionTypeName: occasionTypes.get(job.orderId) ?? null,
         vendorName: job.order.vendorName,
         meatCourier: job.meatCourier,
         timestamps: job.timestamps,
@@ -73,6 +82,9 @@ export class CookingJobPresenter {
   }
 
   async kitchen(jobs: readonly CookingJob[]): Promise<KitchenJobView[]> {
+    const occasionTypes = await this.occasionTypes.execute(
+      jobs.map((job) => job.orderId),
+    );
     const couriers = await Promise.all(
       jobs.map((job) =>
         // The customer shipment exists from `ready` on.
@@ -92,7 +104,7 @@ export class CookingJobPresenter {
       dueAt: job.dueAt,
       customerNotes: job.order.notes,
       vendorName: job.order.vendorName,
-      occasionTypeName: null,
+      occasionTypeName: occasionTypes.get(job.orderId) ?? null,
       meatCourier: job.meatCourier,
       courier: couriers[index] ?? null,
       timestamps: job.timestamps,
