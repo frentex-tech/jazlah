@@ -15,6 +15,7 @@ export function toPaymentAttempt(row: Payment): PaymentAttempt {
     ...(row.webLocale === 'ar' || row.webLocale === 'en'
       ? { webLocale: row.webLocale }
       : {}),
+    ...(row.occasionPart === null ? {} : { occasionPart: row.occasionPart }),
     redirectUrl: row.redirectUrl,
     createdAt: row.createdAt,
   };

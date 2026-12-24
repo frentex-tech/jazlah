@@ -258,4 +258,71 @@ describe('ReadOrderTimelineUseCase', () => {
 
     expect(timeline.map(({ kind }) => kind)).toEqual(['status_changed']);
   });
+
+  it('shows each captured occasion payment as its own line with its part, and a card refund with its payment’s part (contract §6.5)', async () => {
+    const order = await anOrder();
+    const useCase = new ReadOrderTimelineUseCase({
+      orderEvents: () =>
+        Promise.resolve([
+          {
+            kind: 'captured',
+            at: at(3),
+            amount: Money.of(90_750),
+            method: 'mada',
+            paymentId: 'deposit',
+            occasionPart: 'deposit',
+          },
+          {
+            kind: 'captured',
+            at: at(4),
+            amount: Money.of(211_750),
+            method: 'mada',
+            paymentId: 'balance',
+            occasionPart: 'balance',
+          },
+        ]),
+    });
+
+    const timeline = await useCase.execute(
+      { ...order, history: order.history.slice(0, 1) },
+      [
+        {
+          id: 'r1',
+          amount: Money.of(211_750),
+          destination: 'original',
+          status: 'pending',
+          reason: 'x',
+          createdAt: at(8),
+          actorId: null,
+          overdue: false,
+          paymentId: 'balance',
+        },
+        {
+          id: 'r2',
+          amount: Money.of(1_000),
+          destination: 'wallet',
+          status: 'succeeded',
+          reason: 'x',
+          createdAt: at(9),
+          actorId: null,
+          overdue: false,
+          paymentId: null,
+        },
+      ],
+    );
+
+    expect(
+      timeline.map(({ kind, amount, occasionPart }) => [
+        kind,
+        amount?.halalas ?? null,
+        occasionPart ?? null,
+      ]),
+    ).toEqual([
+      ['status_changed', null, null],
+      ['payment_captured', 90_750, 'deposit'],
+      ['payment_captured', 211_750, 'balance'],
+      ['refund_created', 211_750, 'balance'],
+      ['refund_created', 1_000, null],
+    ]);
+  });
 });

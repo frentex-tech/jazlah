@@ -19,6 +19,8 @@ export class ApiError extends Error {
   constructor(
     readonly code: string,
     readonly details?: unknown,
+    /** The API's message for a person, in the page's language (Accept-Language): shown for a code the page has no text of its own for. */
+    readonly serverMessage?: string,
   ) {
     super(code);
   }
@@ -56,8 +58,8 @@ export async function panelFetch<T>(
   }
   const body = res.status === 204 ? null : await res.json().catch(() => null);
   if (!res.ok) {
-    const err = body as { code?: string; details?: unknown } | null;
-    throw new ApiError(err?.code ?? 'NETWORK', err?.details);
+    const err = body as { code?: string; details?: unknown; message?: string } | null;
+    throw new ApiError(err?.code ?? 'NETWORK', err?.details, err?.message);
   }
   return body as T;
 }

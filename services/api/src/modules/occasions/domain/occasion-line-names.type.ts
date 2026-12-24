@@ -13,6 +13,6 @@ export type OccasionLineNames = Readonly<{
   }>;
   cutting: Named | null;
   exclusions: readonly Named[];
-  /** Null without a cook option (#126). */
+  /** Null without a cook option. */
   cookDish: Named | null;
 }>;

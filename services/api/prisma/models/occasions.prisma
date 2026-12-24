@@ -23,6 +23,13 @@ enum OccasionReviewReason {
 }
 
 /// Who cancelled a request.
+enum OccasionBalanceMethod {
+  online
+  cod
+
+  @@map("occasion_balance_method")
+}
+
 enum OccasionCancelledBy {
   customer
   admin
@@ -115,6 +122,14 @@ model OccasionRequest {
   changeRequestNote  String?                @map("change_request_note")
   /// Null until the first payment makes the order.
   orderId            String?                @map("order_id") @db.Uuid
+  /// Null until the customer chooses how to pay the balance (online or cash on delivery).
+  balanceMethod      OccasionBalanceMethod? @map("balance_method")
+  /// Null until the deposit is captured: 00:00 Riyadh on the event day less `balanceDueDaysBefore`, or the capture time when that is past.
+  balanceDueAt       DateTime?              @map("balance_due_at") @db.Timestamptz(3)
+  /// Null until the deposit is captured (also when the request was paid in full).
+  depositPaidAt      DateTime?              @map("deposit_paid_at") @db.Timestamptz(3)
+  /// Null unless the balance was still due at `balanceDueAt` (set once by the balance-due job).
+  balanceOverdueAt   DateTime?              @map("balance_overdue_at") @db.Timestamptz(3)
   /// Null unless cancelled.
   cancelledBy        OccasionCancelledBy?   @map("cancelled_by")
   /// Null unless cancelled with a reason.

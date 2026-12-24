@@ -43,6 +43,16 @@ export class InMemoryCharityPayments implements PaymentRepository {
     );
   }
 
+  /** Charity payments have no order. */
+  listOfOrder(): Promise<PaymentAttempt[]> {
+    return Promise.resolve([]);
+  }
+
+  /** Charity payments have no order. */
+  capturedOfOrder(): Promise<PaymentAttempt[]> {
+    return Promise.resolve([]);
+  }
+
   latestOfCharityContribution(
     contributionId: string,
   ): Promise<PaymentAttempt | null> {

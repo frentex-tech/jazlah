@@ -82,4 +82,20 @@ export const EN_TEMPLATES = {
     title: 'Quote expired',
     body: 'The quote for {number} expired. You can ask for a new one.',
   },
+  occasion_balance_due: {
+    title: 'Balance due',
+    body: 'The balance for {number} is due before {dueAt}.',
+  },
+  occasion_balance_overdue: {
+    title: 'Balance not received',
+    body: 'We haven’t received the balance for {number}. Pay it so we can prepare your order.',
+  },
+  occasion_reminder_d3: {
+    title: 'Your occasion is coming up',
+    body: '3 days to your occasion. Order {number} is on schedule.',
+  },
+  occasion_reminder_d1: {
+    title: 'Your occasion is tomorrow',
+    body: 'Your occasion is tomorrow. We arrive between {windowStart} and {windowEnd}.',
+  },
 } as const satisfies Record<NotificationKind, NotificationCopy>;

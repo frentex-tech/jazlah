@@ -8,6 +8,7 @@ function setUp() {
     kit.notices,
     kit.transactions,
     kit.clock,
+    kit.pickupPoints,
   );
   return { ...kit, useCase };
 }

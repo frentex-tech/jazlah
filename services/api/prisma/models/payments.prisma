@@ -12,6 +12,14 @@ enum PaymentProviderName {
   @@map("payment_provider_name")
 }
 
+enum PaymentOccasionPart {
+  deposit
+  balance
+  full
+
+  @@map("payment_occasion_part")
+}
+
 enum PaymentStatus {
   initiated
   captured
@@ -49,6 +57,8 @@ model Payment {
   /// Null until the provider's session reference is known.
   providerRef           String?              @map("provider_ref")
   idempotencyKey        String               @map("idempotency_key")
+  /// Null for every payment that is not an occasion order's: which part of the occasion it pays.
+  occasionPart          PaymentOccasionPart? @map("occasion_part")
   /// Null until the provider returns a hosted session URL.
   webLocale             String?              @map("web_locale") @db.VarChar(2)
   redirectUrl           String?              @map("redirect_url")

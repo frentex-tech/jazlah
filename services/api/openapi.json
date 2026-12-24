@@ -6593,7 +6593,7 @@
             }
           },
           "409": {
-            "description": "Error. code: ORDER_TRANSITION_NOT_ALLOWED, ORDER_READY_BY_KITCHEN, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT.",
+            "description": "Error. code: ORDER_TRANSITION_NOT_ALLOWED, OCCASION_BALANCE_UNPAID, ORDER_READY_BY_KITCHEN, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7395,7 +7395,7 @@
             }
           },
           "409": {
-            "description": "Error. code: ORDER_TRANSITION_NOT_ALLOWED, ORDER_READY_BY_KITCHEN, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT.",
+            "description": "Error. code: ORDER_TRANSITION_NOT_ALLOWED, OCCASION_BALANCE_UNPAID, ORDER_READY_BY_KITCHEN, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT.",
             "content": {
               "application/json": {
                 "schema": {
@@ -19966,7 +19966,7 @@
             }
           },
           "409": {
-            "description": "Error. code: ORDER_NOT_PAYABLE, PAYMENT_IN_PROGRESS, WALLET_INSUFFICIENT, TRANSACTION_CONFLICT.",
+            "description": "Error. code: ORDER_NOT_PAYABLE, OCCASION_ACTION_NOT_ALLOWED, PAYMENT_IN_PROGRESS, WALLET_INSUFFICIENT, TRANSACTION_CONFLICT.",
             "content": {
               "application/json": {
                 "schema": {
@@ -26680,7 +26680,7 @@
             }
           },
           "409": {
-            "description": "Error. code: ORDER_TRANSITION_NOT_ALLOWED, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT.",
+            "description": "Error. code: ORDER_TRANSITION_NOT_ALLOWED, OCCASION_BALANCE_UNPAID, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT.",
             "content": {
               "application/json": {
                 "schema": {
@@ -26733,7 +26733,7 @@
     },
     "/v1/vendor/orders/{id}/start-preparing": {
       "post": {
-        "description": "Requires confirmed status; slaughteredAt is required when carcasses are present and must not be in the future. Own vendor only; NOT_FOUND for another vendor.",
+        "description": "Requires confirmed status; slaughteredAt is required when carcasses are present and must not be in the future. An occasion order not yet covered (wallet + captured payments + cash part < total) answers 409 OCCASION_BALANCE_UNPAID (`details.orderId`). Own vendor only; NOT_FOUND for another vendor.",
         "operationId": "vendorStartPreparingOrder",
         "parameters": [
           {
@@ -26810,7 +26810,7 @@
             }
           },
           "409": {
-            "description": "Error. code: ORDER_TRANSITION_NOT_ALLOWED, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT.",
+            "description": "Error. code: ORDER_TRANSITION_NOT_ALLOWED, OCCASION_BALANCE_UNPAID, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT.",
             "content": {
               "application/json": {
                 "schema": {
@@ -26930,7 +26930,7 @@
             }
           },
           "409": {
-            "description": "Error. code: ORDER_TRANSITION_NOT_ALLOWED, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT, ORDER_READY_BY_KITCHEN.",
+            "description": "Error. code: ORDER_TRANSITION_NOT_ALLOWED, OCCASION_BALANCE_UNPAID, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT, ORDER_READY_BY_KITCHEN.",
             "content": {
               "application/json": {
                 "schema": {
@@ -27050,7 +27050,7 @@
             }
           },
           "409": {
-            "description": "Error. code: ORDER_TRANSITION_NOT_ALLOWED, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT.",
+            "description": "Error. code: ORDER_TRANSITION_NOT_ALLOWED, OCCASION_BALANCE_UNPAID, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT.",
             "content": {
               "application/json": {
                 "schema": {
@@ -27170,7 +27170,7 @@
             }
           },
           "409": {
-            "description": "Error. code: ORDER_TRANSITION_NOT_ALLOWED, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT.",
+            "description": "Error. code: ORDER_TRANSITION_NOT_ALLOWED, OCCASION_BALANCE_UNPAID, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT.",
             "content": {
               "application/json": {
                 "schema": {
@@ -27290,7 +27290,7 @@
             }
           },
           "409": {
-            "description": "Error. code: ORDER_TRANSITION_NOT_ALLOWED, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT.",
+            "description": "Error. code: ORDER_TRANSITION_NOT_ALLOWED, OCCASION_BALANCE_UNPAID, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT.",
             "content": {
               "application/json": {
                 "schema": {
@@ -27343,7 +27343,7 @@
     },
     "/v1/admin/orders/{id}/start-preparing": {
       "post": {
-        "description": "Requires confirmed status; slaughteredAt is required when carcasses are present and must not be in the future. Platform vendor orders only; NOT_FOUND for partner orders. Admin audience represents orders.manage until granular permissions land.",
+        "description": "Requires confirmed status; slaughteredAt is required when carcasses are present and must not be in the future. An occasion order not yet covered (wallet + captured payments + cash part < total) answers 409 OCCASION_BALANCE_UNPAID (`details.orderId`). Platform vendor orders only; NOT_FOUND for partner orders. Admin audience represents orders.manage until granular permissions land.",
         "operationId": "adminStartPreparingOrder",
         "parameters": [
           {
@@ -27420,7 +27420,7 @@
             }
           },
           "409": {
-            "description": "Error. code: ORDER_TRANSITION_NOT_ALLOWED, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT.",
+            "description": "Error. code: ORDER_TRANSITION_NOT_ALLOWED, OCCASION_BALANCE_UNPAID, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT.",
             "content": {
               "application/json": {
                 "schema": {
@@ -27540,7 +27540,7 @@
             }
           },
           "409": {
-            "description": "Error. code: ORDER_TRANSITION_NOT_ALLOWED, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT, ORDER_READY_BY_KITCHEN.",
+            "description": "Error. code: ORDER_TRANSITION_NOT_ALLOWED, OCCASION_BALANCE_UNPAID, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT, ORDER_READY_BY_KITCHEN.",
             "content": {
               "application/json": {
                 "schema": {
@@ -27660,7 +27660,7 @@
             }
           },
           "409": {
-            "description": "Error. code: ORDER_TRANSITION_NOT_ALLOWED, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT.",
+            "description": "Error. code: ORDER_TRANSITION_NOT_ALLOWED, OCCASION_BALANCE_UNPAID, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT.",
             "content": {
               "application/json": {
                 "schema": {
@@ -27780,7 +27780,7 @@
             }
           },
           "409": {
-            "description": "Error. code: ORDER_TRANSITION_NOT_ALLOWED, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT.",
+            "description": "Error. code: ORDER_TRANSITION_NOT_ALLOWED, OCCASION_BALANCE_UNPAID, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT.",
             "content": {
               "application/json": {
                 "schema": {
@@ -30775,7 +30775,7 @@
     },
     "/v1/customer/occasions/{id}/cancel": {
       "post": {
-        "description": "Customer app, «إلغاء الطلب»: from `needs_quote`, `quoted`, `accepted` or `expired`, before any payment, to `cancelled`; nothing to refund. Once paid: OCCASION_ACTION_NOT_ALLOWED until the paid cancel arrives (#122), as from any other status. A retry with the same `Idempotency-Key` and body answers the first result. NOT_FOUND for another customer’s. Refused with FEATURE_DISABLED while the `occasions` flag is off.",
+        "description": "Customer app, «إلغاء الطلب»: to `cancelled`. Before any payment (`needs_quote`, `quoted`, `accepted`, `expired`) nothing is refunded, and an order still waiting for its first payment is cancelled with it. After a payment, while the order is `new` or `confirmed`, the order is cancelled and everything paid is refunded (`refundTo`: `card` by default, newest payment first, any rest to the wallet; `wallet`: all to the wallet); `refundOnCancelHalalas` in the detail says how much. Once the order is `preparing` or later: CANCEL_NOT_ALLOWED. Any other status: OCCASION_ACTION_NOT_ALLOWED. Needs only the `occasions` flag, not `cancellation`. A retry with the same `Idempotency-Key` and body answers the first result and refunds once. NOT_FOUND for another customer’s. Refused with FEATURE_DISABLED while the `occasions` flag is off.",
         "operationId": "customerCancelOccasionRequest",
         "parameters": [
           {
@@ -30863,7 +30863,7 @@
             }
           },
           "409": {
-            "description": "Error. code: OCCASION_ACTION_NOT_ALLOWED, TRANSACTION_CONFLICT.",
+            "description": "Error. code: OCCASION_ACTION_NOT_ALLOWED, CANCEL_NOT_ALLOWED, TRANSACTION_CONFLICT.",
             "content": {
               "application/json": {
                 "schema": {
@@ -30919,6 +30919,287 @@
           }
         ],
         "summary": "Cancel an occasion request",
+        "tags": [
+          "Customer occasions"
+        ]
+      }
+    },
+    "/v1/customer/occasions/{id}/pay": {
+      "post": {
+        "description": "Customer app, «ادفع العربون» / «ادفع كامل المبلغ» / «ادفع الباقي»: starts an online payment of the part (contract §5.1, §6.1). The first payment (`deposit` or `full`, from `accepted` before `quoteExpiresAt`) holds the carcasses on the event day (DAY_FULL when they no longer fit, nothing charged) and makes the order; `balance` is paid after the deposit (`deposit_paid`). Open `payment.nextAction.redirectUrl`; after the return, re-read GET …/:id. The part is not payable now: OCCASION_ACTION_NOT_ALLOWED (`details.action`); a first payment at or after `quoteExpiresAt`: OCCASION_QUOTE_EXPIRED; another attempt of the deposit or full payment (or of the balance) under 10 minutes old: PAYMENT_IN_PROGRESS (`details.paymentId`), while the same part and method again answers that attempt; an attempt 10 minutes old, asked of the provider first, is cancelled and a new one starts; an order cancelled meanwhile: OCCASION_ACTION_NOT_ALLOWED; no online payments: PAYMENT_METHOD_NOT_AVAILABLE. A retry with the same `Idempotency-Key` and body answers the same payment. NOT_FOUND for another customer’s. Refused with FEATURE_DISABLED while the `occasions` flag is off.",
+        "operationId": "customerPayOccasionRequest",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
+            "schema": {
+              "format": "uuid",
+              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "A UUID made once per attempt and sent again on a retry of it: the same key with the same body answers the same payment. A different body gives IDEMPOTENCY_KEY_REUSED. Missing or not a UUID: VALIDATION_FAILED on `Idempotency-Key`.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "3c1f8e2a-5b7d-4c9e-a1f0-6d2b8c4e7a90"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PayOccasionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The request and its payment attempt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OccasionWithPaymentResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, ACCOUNT_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: FEATURE_DISABLED, NOT_FOUND.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: OCCASION_ACTION_NOT_ALLOWED, OCCASION_QUOTE_EXPIRED, DAY_FULL, PAYMENT_IN_PROGRESS, TRANSACTION_CONFLICT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error. code: PAYMENT_METHOD_NOT_AVAILABLE, IDEMPOTENCY_KEY_REUSED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Pay a part of an occasion request",
+        "tags": [
+          "Customer occasions"
+        ]
+      }
+    },
+    "/v1/customer/occasions/{id}/balance-cod": {
+      "post": {
+        "description": "Customer app, «ادفع الباقي كاش عند الاستلام»: from `deposit_paid`, the balance is collected in cash at delivery or pickup; the request becomes `scheduled` with `balanceMethod: cod`. Offered only while cash on delivery is on for occasions and the balance is within its cap (`paymentMethods` holds `cod`), else PAYMENT_METHOD_NOT_AVAILABLE. A card attempt of the balance under 10 minutes old is PAYMENT_IN_PROGRESS (`details.paymentId`); an older one is cancelled first, and a capture of it that still arrives is refunded whole. Another status: OCCASION_ACTION_NOT_ALLOWED. NOT_FOUND for another customer’s. Refused with FEATURE_DISABLED while the `occasions` flag is off.",
+        "operationId": "customerChooseOccasionCodBalance",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
+            "schema": {
+              "format": "uuid",
+              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request, `scheduled`, the balance `cod`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OccasionResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, ACCOUNT_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: FEATURE_DISABLED, NOT_FOUND.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: OCCASION_ACTION_NOT_ALLOWED, PAYMENT_IN_PROGRESS, TRANSACTION_CONFLICT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error. code: PAYMENT_METHOD_NOT_AVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Pay the balance of an occasion request in cash",
         "tags": [
           "Customer occasions"
         ]
@@ -31004,7 +31285,7 @@
             "name": "balanceOverdue",
             "required": false,
             "in": "query",
-            "description": "Only requests whose balance is past due (none before #122).",
+            "description": "Only requests whose balance is past due: `deposit_paid`, marked overdue at `balanceDueAt`.",
             "schema": {
               "example": false,
               "type": "boolean"
@@ -31638,7 +31919,7 @@
     },
     "/v1/admin/occasions/{id}/reject": {
       "post": {
-        "description": "Admin dashboard, «رفض الطلب»: cancels a request with no payment (`needs_quote`, `quoted`, `accepted`, `expired`; OCCASION_ACTION_NOT_ALLOWED otherwise) with a reason the customer sees in the notification. Once paid, cancel the order instead. Audited.",
+        "description": "Admin dashboard, «رفض الطلب»: cancels a request with no payment (`needs_quote`, `quoted`, `accepted`, `expired`; OCCASION_ACTION_NOT_ALLOWED otherwise) with a reason the customer sees in the notification; an order still waiting for its first payment is cancelled with it. Once paid, cancel the order instead. Audited.",
         "operationId": "adminRejectOccasion",
         "parameters": [
           {
@@ -39904,6 +40185,7 @@
           "QUOTE_NOT_ALLOWED",
           "OCCASION_PRODUCT_NOT_OFFERED",
           "COOK_OPTION_INVALID",
+          "OCCASION_BALANCE_UNPAID",
           "ADHA_SLOT_HAS_BOOKINGS",
           "ADHA_CAPACITY_BELOW_BOOKED",
           "ADHA_SEASON_EMPTIED",
@@ -43590,6 +43872,15 @@
         ],
         "description": "What happened: a status move, a card payment captured or failed, the wallet part paid or given back, a refund (its status now in the label), a courier assigned, a delivery rescheduled (to the date in the label), a complaint opened, resolved or rejected, a cooking job given to a kitchen, its meat sent, received by the kitchen, cooking started, ready, its day moved (to the date in the label) (KIT-API-2)."
       },
+      "PaymentOccasionPart": {
+        "type": "string",
+        "enum": [
+          "deposit",
+          "balance",
+          "full"
+        ],
+        "description": "A payment line of an occasion order: the part it paid (`deposit`, `balance`, `full`; each captured payment is its own line). Null for every other line."
+      },
       "OrderTimelineEntryResponseDto": {
         "type": "object",
         "properties": {
@@ -43629,6 +43920,16 @@
             "nullable": true,
             "example": "سارة",
             "description": "Who did it, when known: a staff member’s name (or phone, for an admin without a staff profile), the customer, or the store; the admin who made a refund; null for the system, payments and wallet moves."
+          },
+          "occasionPart": {
+            "nullable": true,
+            "example": null,
+            "description": "A payment line of an occasion order: the part it paid (`deposit`, `balance`, `full`; each captured payment is its own line). Null for every other line.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PaymentOccasionPart"
+              }
+            ]
           }
         },
         "required": [
@@ -43825,6 +44126,28 @@
             "example": 2500,
             "description": "The delivery fee, in halalas; 0 for pickup."
           },
+          "serviceFeeHalalas": {
+            "type": "integer",
+            "example": 0,
+            "description": "An occasion quote’s services (slaughter, cutting, packing), in halalas, inside totalHalalas; 0 for every other order. total = subtotal - discount - pointsDiscount + deliveryFee + serviceFee."
+          },
+          "occasionRequestId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "example": null,
+            "description": "The occasion request the order was made for (GET …/occasions/{id}); null for every other order."
+          },
+          "paidHalalas": {
+            "type": "integer",
+            "example": 196500,
+            "description": "What was paid so far, in halalas: the wallet part, the card part and the cash collected (payment.walletPaidHalalas + payment.cardOrCashPaidHalalas). An occasion order with only its deposit captured shows the deposit."
+          },
+          "cashToCollectHalalas": {
+            "type": "integer",
+            "example": 0,
+            "description": "The cash to collect at delivery or pickup, in halalas: a COD order its total less the wallet part held; an occasion order with its balance in cash, that balance; 0 for every other order."
+          },
           "vatHalalas": {
             "type": "integer",
             "example": 25630,
@@ -43963,6 +44286,10 @@
           "discountHalalas",
           "pointsDiscountHalalas",
           "deliveryFeeHalalas",
+          "serviceFeeHalalas",
+          "occasionRequestId",
+          "paidHalalas",
+          "cashToCollectHalalas",
           "vatHalalas",
           "couponCode",
           "notes",
@@ -50610,6 +50937,16 @@
             "type": "string",
             "example": "2026-11-22T10:00:00.000Z",
             "description": "When it was started (UTC)."
+          },
+          "occasionPart": {
+            "nullable": true,
+            "example": null,
+            "description": "The part of an occasion request it pays (`deposit`, `balance`, or `full`); null for every other payment.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PaymentOccasionPart"
+              }
+            ]
           }
         },
         "required": [
@@ -54320,7 +54657,7 @@
             "format": "uuid",
             "nullable": true,
             "example": null,
-            "description": "A cook dish of the product (#126; delivery only: FULFILMENT_NOT_SUPPORTED for pickup). Refused with COOK_OPTION_INVALID until cooking is offered."
+            "description": "A cook option’s dish of the product («اطبخها لي»; delivery only: FULFILMENT_NOT_SUPPORTED for pickup). COOK_OPTION_INVALID (`details.lineIndex`) for a dish the product does not offer now (none while the `kitchens` flag is off)."
           }
         },
         "required": [
@@ -54562,7 +54899,7 @@
           },
           "cookDish": {
             "nullable": true,
-            "description": "The cook dish (#126) with its extra per animal; null without one (always null until #126).",
+            "description": "The cook dish with its extra per animal; null without one.",
             "type": "object",
             "allOf": [
               {
@@ -55670,6 +56007,16 @@
               }
             ]
           },
+          "city": {
+            "nullable": true,
+            "description": "The city, the same value as the detail’s: the delivery city as the customer wrote it (the same text in both languages), or the pickup point’s city; null without one.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedTextResponseDto"
+              }
+            ]
+          },
           "eventDate": {
             "type": "string",
             "example": "2027-01-14",
@@ -55710,6 +56057,7 @@
           "status",
           "type",
           "summary",
+          "city",
           "eventDate",
           "totalHalalas",
           "quoteExpiresAt",
@@ -55760,7 +56108,7 @@
           "card",
           "wallet"
         ],
-        "description": "Where a refund goes once something is paid (#122): `card` (default; any rest to the wallet) or `wallet`. Nothing is refunded before a payment."
+        "description": "Where a refund goes once something is paid: `card` (default; any rest to the wallet) or `wallet`. Nothing is refunded before a payment."
       },
       "CancelOccasionRequestDto": {
         "type": "object",
@@ -55774,7 +56122,7 @@
           },
           "refundTo": {
             "example": "card",
-            "description": "Where a refund goes once something is paid (#122): `card` (default; any rest to the wallet) or `wallet`. Nothing is refunded before a payment.",
+            "description": "Where a refund goes once something is paid: `card` (default; any rest to the wallet) or `wallet`. Nothing is refunded before a payment.",
             "allOf": [
               {
                 "$ref": "#/components/schemas/OccasionRefundTo"
@@ -55782,6 +56130,93 @@
             ]
           }
         }
+      },
+      "OccasionPayPart": {
+        "type": "string",
+        "enum": [
+          "deposit",
+          "full",
+          "balance"
+        ],
+        "description": "`deposit` or `full` for the first payment (from `accepted`, before `quoteExpiresAt`); `balance` after the deposit."
+      },
+      "OccasionOnlineMethod": {
+        "type": "string",
+        "enum": [
+          "mada",
+          "card"
+        ],
+        "description": "How it is paid online."
+      },
+      "PayOccasionDto": {
+        "type": "object",
+        "properties": {
+          "part": {
+            "example": "deposit",
+            "description": "`deposit` or `full` for the first payment (from `accepted`, before `quoteExpiresAt`); `balance` after the deposit.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OccasionPayPart"
+              }
+            ]
+          },
+          "method": {
+            "example": "mada",
+            "description": "How it is paid online.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OccasionOnlineMethod"
+              }
+            ]
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "app",
+              "web"
+            ],
+            "example": "app",
+            "description": "Hosted payment return channel. Omit for the app WebView."
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "ar",
+              "en"
+            ],
+            "example": "ar",
+            "description": "Payment page language. Defaults to Arabic."
+          }
+        },
+        "required": [
+          "part",
+          "method"
+        ]
+      },
+      "OccasionWithPaymentResponseDto": {
+        "type": "object",
+        "properties": {
+          "occasion": {
+            "description": "The request after this call: the part `pending` while its payment runs. Re-read GET …/:id after the return.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OccasionResponseDto"
+              }
+            ]
+          },
+          "payment": {
+            "description": "The payment attempt: open `nextAction.redirectUrl`, then watch for `nextAction.returnUrl`.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PaymentResponseDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "occasion",
+          "payment"
+        ]
       },
       "AdminOccasionCustomerResponseDto": {
         "type": "object",
@@ -55900,7 +56335,7 @@
           },
           "totalHalalas": {
             "type": "integer",
-            "example": 1104000,
+            "example": 1106500,
             "description": "The quote, or the estimate while `needs_quote`, in halalas."
           },
           "quoteExpiresAt": {
@@ -55913,7 +56348,7 @@
           "balanceOverdue": {
             "type": "boolean",
             "example": false,
-            "description": "Whether the balance is past due (#122; always false before)."
+            "description": "Whether the balance is past due: `deposit_paid`, marked overdue at `balanceDueAt`."
           },
           "orderNumber": {
             "type": "string",
@@ -56015,7 +56450,7 @@
           "balanceOverdue": {
             "type": "integer",
             "example": 1,
-            "description": "Requests whose balance is past due (0 until #122)."
+            "description": "Requests whose balance is past due: `deposit_paid`, marked overdue at `balanceDueAt`."
           }
         },
         "required": [

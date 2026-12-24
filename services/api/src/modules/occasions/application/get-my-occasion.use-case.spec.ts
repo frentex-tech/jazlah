@@ -10,6 +10,9 @@ function setUp() {
     kit.pickupPoints,
     kit.names,
     kit.clock,
+    kit.orders,
+    kit.desk,
+    kit.operations,
   );
   return { ...kit, useCase };
 }

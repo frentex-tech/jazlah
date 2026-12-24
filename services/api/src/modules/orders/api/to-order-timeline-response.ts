@@ -13,5 +13,6 @@ export function toOrderTimelineResponse(
     labelEn: orderTimelineLabel(entry, 'en'),
     amountHalalas: entry.amount?.halalas ?? null,
     actorName: entry.actorName,
+    occasionPart: entry.occasionPart ?? null,
   };
 }

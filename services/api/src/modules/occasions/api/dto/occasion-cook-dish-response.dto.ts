@@ -1,7 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { LocalizedTextResponseDto } from '@common/dto/localized-text-response.dto';
 
-/** A line's cook dish (#126) with its extra per animal; the line's `cookExtraHalalas` is it × quantity. */
+/** A line's cook dish with its extra per animal; the line's `cookExtraHalalas` is it × quantity. */
 export class OccasionCookDishResponseDto {
   @ApiProperty({
     format: 'uuid',

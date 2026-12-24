@@ -17,6 +17,7 @@ OccasionListItemResponseDto _$OccasionListItemResponseDtoFromJson(
       'status',
       'type',
       'summary',
+      'city',
       'eventDate',
       'totalHalalas',
       'quoteExpiresAt',
@@ -42,6 +43,12 @@ OccasionListItemResponseDto _$OccasionListItemResponseDtoFromJson(
     summary: $checkedConvert(
       'summary',
       (v) => LocalizedTextResponseDto.fromJson(v as Map<String, dynamic>),
+    ),
+    city: $checkedConvert(
+      'city',
+      (v) => v == null
+          ? null
+          : LocalizedTextResponseDto.fromJson(v as Map<String, dynamic>),
     ),
     eventDate: $checkedConvert('eventDate', (v) => v as String),
     totalHalalas: $checkedConvert('totalHalalas', (v) => (v as num).toInt()),
@@ -70,6 +77,7 @@ Map<String, dynamic> _$OccasionListItemResponseDtoToJson(
   'status': _$OccasionRequestStatusEnumMap[instance.status]!,
   'type': instance.type.toJson(),
   'summary': instance.summary.toJson(),
+  'city': instance.city?.toJson(),
   'eventDate': instance.eventDate,
   'totalHalalas': instance.totalHalalas,
   'quoteExpiresAt': instance.quoteExpiresAt?.toIso8601String(),

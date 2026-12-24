@@ -67,8 +67,8 @@ export const mockDelivery: DeliveryBackend = {
     x.o.courier = { name: courierName, phone: courierPhone };
     return ok(shipmentOf(x.o)!);
   },
-  async reschedule(token, l, orderId, date) {
-    const r = await mockOrders.reschedule(token, l, orderId, date); // the orders mock's rules, then the order's shipment
+  async reschedule(token, l, orderId, date, slotId) {
+    const r = await mockOrders.reschedule(token, l, orderId, date, slotId); // the orders mock's rules, then the order's shipment
     if (!r.ok) return r;
     if (r.data.status === 'delivery_failed') state.retries.set(orderId, null);
     const x = shipments().find(({ o }) => o.id === orderId);

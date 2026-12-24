@@ -44,13 +44,15 @@ import { readOccasionDayRules } from './read-occasion-day-rules';
  * 2. VALIDATION_FAILED on `typeId` (`exists`) for an unknown type, on `window`
  *    (`isArrivalWindow`) for a window not in the settings' `arrivalWindows`.
  * 3. OCCASION_PRODUCT_NOT_OFFERED (`details.productId`) for a product not in `productIds`.
- * 4. FULFILMENT_NOT_SUPPORTED (`details.lineIndex`) for a cook dish on a pickup, then
- *    COOK_OPTION_INVALID (`details.lineIndex`) for any cook dish (until #126 merges).
+ * 4. FULFILMENT_NOT_SUPPORTED (`details.lineIndex`) for a cook dish on a pickup (cooking
+ *    is delivery only).
  * 5. Delivery: NOT_FOUND for another customer's address, ADDRESS_NOT_COVERED outside every zone.
- * 6. The catalog's refusal of a line by its own code (`details.lineIndex`).
+ * 6. The catalog's refusal of a line by its own code (`details.lineIndex`), COOK_OPTION_INVALID
+ *    for a dish that is not a cook option of the product.
  * 7. DAY_NOT_AVAILABLE (`details.reason`) or DAY_FULL for the event day; capacity is
- *    only checked, the hold is at the first payment (#122).
- * The lines are priced at their estimate (`unit` = `estimateUnit`), the delivery is the
+ *    only checked, the hold is at the first payment.
+ * The lines are priced at their estimate (`unit` = `estimateUnit`), a cook dish at its
+ * extra per animal (`cookExtraPerUnit`, kept by an admin quote), the delivery is the
  * operations fee (with or without an address), 0 for pickup.
  */
 @Injectable()
@@ -113,13 +115,6 @@ export class PrepareOccasionDraftUseCase {
     if (pickupCook !== null) {
       throw new AppError(ErrorCode.FULFILMENT_NOT_SUPPORTED, {
         details: { lineIndex: pickupCook },
-      });
-    }
-    // Until #126 (kitchens) merges, no product has a cook option.
-    const cooked = command.lines.findIndex((line) => line.cookDishId !== null);
-    if (cooked !== -1) {
-      throw new AppError(ErrorCode.COOK_OPTION_INVALID, {
-        details: { lineIndex: cooked },
       });
     }
     const address = await this.addressOf(command);
@@ -185,10 +180,10 @@ export class PrepareOccasionDraftUseCase {
         cuttingStyleId: quote.cuttingStyleId,
         packaging: quote.packaging,
         exclusionItemIds: [...line.exclusionItemIds],
-        cookDishId: null,
+        cookDishId: line.cookDishId,
         estimateUnit: quote.unit,
         unit: quote.unit,
-        cookExtraPerUnit: Money.zero(),
+        cookExtraPerUnit: quote.cookExtra,
         names: quote.names,
       };
     });

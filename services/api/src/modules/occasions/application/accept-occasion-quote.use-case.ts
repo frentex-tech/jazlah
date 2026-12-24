@@ -37,7 +37,12 @@ export class AcceptOccasionQuoteUseCase {
     @Inject(OCCASION_REQUESTS)
     private readonly requests: Pick<
       OccasionRequestRepository,
-      'findForUser' | 'findForAdmin' | 'expireIfDue' | 'lockForWrite' | 'save'
+      | 'findForUser'
+      | 'findForAdmin'
+      | 'expireIfDue'
+      | 'expireWithOrderIfDue'
+      | 'lockForWrite'
+      | 'save'
     >,
     @Inject(OCCASION_NOTICES) private readonly notices: OccasionNotices,
     @Inject(TransactionRunner)

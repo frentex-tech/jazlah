@@ -12,6 +12,18 @@ import {
   type OccasionNotices,
 } from '../domain/ports/occasion-notices.port';
 import {
+  OCCASION_OPERATIONS,
+  type OccasionOperationsSource,
+} from '../domain/ports/occasion-operations.port';
+import {
+  OCCASION_ORDER_DESK,
+  type OccasionOrderDesk,
+} from '../domain/ports/occasion-order-desk.port';
+import {
+  OCCASION_ORDERS,
+  type OccasionOrders,
+} from '../domain/ports/occasion-orders.port';
+import {
   OCCASION_PICKUP_POINTS,
   type OccasionPickupPoints,
 } from '../domain/ports/occasion-pickup-points.port';
@@ -30,7 +42,7 @@ export class GetMyOccasionUseCase {
     @Inject(OCCASION_REQUESTS)
     private readonly requests: Pick<
       OccasionRequestRepository,
-      'findForUser' | 'expireIfDue' | 'findForAdmin'
+      'findForUser' | 'expireIfDue' | 'expireWithOrderIfDue' | 'findForAdmin'
     >,
     @Inject(OCCASION_NOTICES) private readonly notices: OccasionNotices,
     @Inject(TransactionRunner)
@@ -39,6 +51,11 @@ export class GetMyOccasionUseCase {
     private readonly pickupPoints: OccasionPickupPoints,
     @Inject(OCCASION_ACTOR_NAMES) private readonly names: OccasionActorNames,
     @Inject(CLOCK) private readonly clock: Clock,
+    @Inject(OCCASION_ORDERS) private readonly orders: OccasionOrders,
+    @Inject(OCCASION_ORDER_DESK)
+    private readonly desk: Pick<OccasionOrderDesk, 'cancelUnpaid'>,
+    @Inject(OCCASION_OPERATIONS)
+    private readonly operations: OccasionOperationsSource,
   ) {}
 
   async execute(userId: string, id: string): Promise<OccasionView> {
@@ -47,7 +64,12 @@ export class GetMyOccasionUseCase {
     const now = this.clock.now();
     const request = await expireOccasionOnRead(this.expiry(), found, now);
     return loadOccasionView(
-      { pickupPoints: this.pickupPoints, names: this.names },
+      {
+        pickupPoints: this.pickupPoints,
+        names: this.names,
+        orders: this.orders,
+        operations: this.operations,
+      },
       request,
       now,
     );
@@ -58,6 +80,8 @@ export class GetMyOccasionUseCase {
       requests: this.requests,
       notices: this.notices,
       transactions: this.transactions,
+      orders: this.orders,
+      desk: this.desk,
     };
   }
 }

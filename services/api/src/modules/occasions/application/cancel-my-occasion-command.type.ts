@@ -4,9 +4,6 @@ export type CancelMyOccasionCommand = Readonly<{
   requestId: string;
   idempotencyKey: string;
   reason: string | null;
-  /**
-   * Where a refund goes (`card` by default). Kept in the idempotency fingerprint; #121
-   * cancels only requests with nothing paid, so nothing is refunded yet (#122).
-   */
+  /** Where a refund goes once something is paid (`card` by default); kept in the idempotency fingerprint. */
   refundTo: 'card' | 'wallet' | null;
 }>;

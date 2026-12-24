@@ -2,6 +2,7 @@ import { EventPublisher } from '@infra/event-bus/event-publisher';
 import { RefundCompletedEvent } from '@modules/payments';
 import { OutboxWriter } from '@infra/database/outbox-writer';
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
+import { Money } from '@common/money/money';
 import { AppError } from '@common/errors/app-error';
 import { ErrorCode } from '@common/errors/error-code.enum';
 import { CLOCK, type Clock } from '@common/time/clock.port';
@@ -13,7 +14,11 @@ import {
   type ProviderStatus,
 } from '@integrations/payments';
 import {
+  OCCASION_PAYMENT_STATUS,
+  OCCASION_REQUEST_LOCK,
   PAYMENT_REPOSITORY,
+  type OccasionPaymentStatus,
+  type OccasionRequestLock,
   type PaymentAttempt,
   type PaymentEventRecord,
   type PaymentRepository,
@@ -22,8 +27,10 @@ import {
   ORDER_REPOSITORY,
   type OrderRepository,
 } from '../domain/ports/order.repository.port';
+import { isOrderCovered } from '../domain/is-order-covered';
 import { ExpireOrderUseCase } from './expire-order.use-case';
 import { RestoreOrderWalletPartUseCase } from './restore-order-wallet-part.use-case';
+import { ReadCardPaidUseCase } from './read-card-paid.use-case';
 import { SyncRefundPendingUseCase } from './sync-refund-pending.use-case';
 import { TransitionOrderUseCase } from './transition-order.use-case';
 
@@ -48,6 +55,16 @@ export class ApplyPaymentStatusUseCase {
     @Optional()
     @Inject(SyncRefundPendingUseCase)
     private readonly refundPending?: Pick<SyncRefundPendingUseCase, 'execute'>,
+    // Provided by occasions (global); absent where it is not loaded.
+    @Optional()
+    @Inject(OCCASION_PAYMENT_STATUS)
+    private readonly occasions?: OccasionPaymentStatus,
+    @Optional()
+    @Inject(ReadCardPaidUseCase)
+    private readonly cardPaid?: Pick<ReadCardPaidUseCase, 'execute'>,
+    @Optional()
+    @Inject(OCCASION_REQUEST_LOCK)
+    private readonly occasionLock?: OccasionRequestLock,
   ) {}
 
   /** Applies verified status, then resumes any pending late refund after commit. */
@@ -92,6 +109,9 @@ export class ApplyPaymentStatusUseCase {
     if (attempt.orderId === null) throw new AppError(ErrorCode.NOT_FOUND);
     let order = await this.orders.lockForWrite(attempt.orderId);
     if (order === null) throw new AppError(ErrorCode.NOT_FOUND);
+    // Order, then its occasion request, then the payment: the lock order of every occasion write.
+    if (order.orderType === 'occasion')
+      await this.occasionLock?.lockOf(order.id);
     let payment = await this.payments.lockForWrite(attempt.id);
     if (
       payment === null ||
@@ -125,13 +145,29 @@ export class ApplyPaymentStatusUseCase {
         order = (await this.expiry.execute(order.id)) ?? order;
         payment = (await this.payments.lockForWrite(payment.id)) ?? payment;
       }
+      // A balance is normal only while the order still lacks it (contract §6.1): once the
+      // order is covered (another balance captured, or the balance chosen in cash) it is late.
+      const lateBalance =
+        payment.occasionPart === 'balance' &&
+        order.status !== 'pending_payment' &&
+        isOrderCovered(
+          order,
+          (await this.cardPaid?.execute(order.id)) ?? Money.zero(),
+        );
       await this.payments.move(payment, 'captured');
       if (order.status === 'pending_payment') {
         await this.transition.execute(order.id, 'confirmed', {
           type: 'system',
           id: null,
         });
-      } else {
+      } else if (
+        // An occasion's balance after its deposit confirmed the order is a normal capture
+        // and the order does not move (contract §6.1) while the order is not yet covered;
+        // anything else is late.
+        payment.occasionPart !== 'balance' ||
+        order.status === 'cancelled' ||
+        lateBalance
+      ) {
         await this.payments.startRefund(payment);
         await this.audit.write({
           actorId: null,
@@ -143,6 +179,9 @@ export class ApplyPaymentStatusUseCase {
         // Captured late on a cancelled order: held until the provider refunds it.
         await this.refundPending?.execute(order.id);
         return { lateCaptured: true, newlyCaptured: true };
+      }
+      if (payment.occasionPart !== undefined) {
+        await this.occasions?.captured({ ...payment, status: 'captured' });
       }
     } else if (status.status === 'failed' && payment.status === 'initiated') {
       await this.payments.move(payment, 'failed');

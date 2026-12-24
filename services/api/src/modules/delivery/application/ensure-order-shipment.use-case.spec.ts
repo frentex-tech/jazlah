@@ -125,6 +125,28 @@ describe('EnsureOrderShipmentUseCase', () => {
     expect(shipments.saved[0].codAmountHalalas).toBe(0);
   });
 
+  it('collects an occasion order’s cash part (Ex C: the balance in cash), nothing without one', async () => {
+    const { shipments, useCase } = build();
+    await useCase.apply(
+      order({
+        paymentMethod: 'card',
+        orderType: 'occasion',
+        total: Money.of(290_500),
+        codPart: Money.of(217_875),
+      }),
+    );
+    expect(shipments.saved[0].codAmountHalalas).toBe(217_875);
+    const other = build();
+    await other.useCase.apply(
+      order({
+        paymentMethod: 'card',
+        orderType: 'occasion',
+        codPart: Money.zero(),
+      }),
+    );
+    expect(other.shipments.saved[0].codAmountHalalas).toBe(0);
+  });
+
   it('refuses a ready delivery without a delivery snapshot', async () => {
     const { shipments, useCase } = build();
     await expect(useCase.apply(order({ address: null }))).rejects.toMatchObject(
