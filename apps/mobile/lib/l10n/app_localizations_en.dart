@@ -3740,7 +3740,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get occEventCancelled => 'Request cancelled';
 
   @override
-  String get occEventRejected => 'The store declined the request';
+  String get occEventRejected => 'The Jazlah team declined the request';
 
   @override
   String get occErrDayFull => 'This day is fully booked. Choose another day.';
