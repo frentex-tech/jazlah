@@ -218,6 +218,7 @@ const ORDER_KEYS_1_0 = [
   'window',
 ];
 const ORDER_ADDITIVE = [
+  'adha',
   'cashToCollectHalalas',
   'occasionRequestId',
   'paidHalalas',
@@ -677,6 +678,7 @@ describe('Occasion journeys (e2e)', () => {
       where: { entityId: { in: shipments.map(({ id }) => id) } },
     });
     await prisma.shipment.deleteMany({ where: payment });
+    await prisma.complaint.deleteMany({ where: payment });
     await prisma.order.deleteMany({ where: { id: { in: orderIds } } });
     await restoreDays();
     await world.vendors.cleanUp();
@@ -1209,6 +1211,61 @@ describe('Occasion journeys (e2e)', () => {
     );
     await done;
     return paidA;
+  }
+  /** OCC-34/58 (option B, manager 2026-12-24): OCC-08, out for delivery, then failed and returned by the admin. */
+  async function returnedA(user?: Customer) {
+    const paidA = await fullyPaid(user);
+    await vendorMove(
+      paidA.orderId,
+      'preparing',
+      'ready',
+      'picked_up',
+      'out_for_delivery',
+    );
+    for (const to of ['delivery_failed', 'returned'])
+      await http()
+        .post(`/v1/admin/orders/${paidA.orderId}/transition`)
+        .set(...bearer(await admin()))
+        .send({ to })
+        .expect(200);
+    return paidA;
+  }
+  /** The order's refund rows, largest first (the balance before the deposit for Ex A). */
+  const refundRows = async (orderId: string) =>
+    (await orderRefunds(orderId)).sort(
+      (x, y) => y.amountHalalas - x.amountHalalas,
+    );
+  /** The order's points reversals, summed. */
+  const reversed = async (orderId: string) =>
+    (
+      await prisma.pointsTransaction.findMany({
+        where: { orderId, type: 'reversal' },
+        select: { points: true },
+      })
+    ).reduce((sum, row) => sum + row.points, 0);
+  type VatRow = {
+    date: string;
+    vatHalalas: number;
+    refundedHalalas: number;
+    refundedVatHalalas: number;
+    netVatHalalas: number;
+  };
+  /** `order_refunds.created_at` is the database's now(), not the app Clock: put the order's refunds on the test clock's day. */
+  const refundsAtClock = (orderId: string) =>
+    prisma.orderRefund.updateMany({
+      where: { orderId },
+      data: { createdAt: clock.now() },
+    });
+  /** The admin VAT report from D0 to D+6, with the `finance` flag on. */
+  async function vatReport() {
+    await setFlag('finance', true);
+    return (
+      await http()
+        .get('/v1/admin/reports/vat')
+        .query({ from: D0, to: day(6) })
+        .set(...bearer(await admin()))
+        .expect(200)
+    ).body as Omit<VatRow, 'date'> & { rows: VatRow[] };
   }
   /** OCC-09: paid in full at once. */
   async function paidInFull() {
@@ -1984,7 +2041,7 @@ describe('Occasion journeys (e2e)', () => {
       expect((await adminOrder(orderId)).status).toBe('out_for_delivery');
     });
 
-    it('OCC-32 admin cancel before deposit: reject from quoted cancels with one occasion_rejected; with the deposit initiated (an order exists) and after its capture 409 OCCASION_ACTION_NOT_ALLOWED', async () => {
+    it('OCC-32 admin cancel before deposit: reject from quoted cancels with one occasion_rejected; with the deposit initiated it cancels the order too and a late capture of 90,750 is refunded whole to the same card; after the capture 409 OCCASION_ACTION_NOT_ALLOWED', async () => {
       const user = await a();
       const request = await quotedA(user);
       const res = await reject(request.id);
@@ -1994,20 +2051,33 @@ describe('Occasion journeys (e2e)', () => {
         cancelReason: 'لا يتوفر العدد في هذا التاريخ',
       });
       expect(await notices(request.id, 'occasion_rejected')).toBe(1);
-      // The reject rule needs no order; the first pay makes one.
+      // #858 (manager 2026-12-24): reject cancels the waiting order first.
       const started = await depositStarted(user);
-      const initiated = await reject(started.request.id, 409);
+      const done = followed(started.orderId);
+      const initiated = await reject(started.request.id);
       expect(initiated.body).toMatchObject({
-        code: 'OCCASION_ACTION_NOT_ALLOWED',
-        details: { status: 'accepted', action: 'reject' },
+        status: 'cancelled',
+        cancelledBy: 'admin',
       });
+      await done;
+      expect((await adminOrder(started.orderId)).status).toBe('cancelled');
       await capture(started.deposit.payment.id);
-      const captured = await reject(started.request.id, 409);
+      expect(
+        await prisma.refund.findMany({
+          where: { paymentId: started.deposit.payment.id },
+          select: { amountHalalas: true, reason: true },
+        }),
+      ).toEqual([{ amountHalalas: 90_750n, reason: 'late_capture' }]);
+      expect(await ledger(started.orderId, 'refund')).toEqual([
+        { amount: 90_750, paymentId: started.deposit.payment.id },
+      ]);
+      const paidUp = await depositPaid(user);
+      const captured = await reject(paidUp.request.id, 409);
       expect(captured.body).toMatchObject({
         code: 'OCCASION_ACTION_NOT_ALLOWED',
         details: { status: 'deposit_paid', action: 'reject' },
       });
-      expect((await detail(user, started.request.id)).status).toBe(
+      expect((await detail(user, paidUp.request.id)).status).toBe(
         'deposit_paid',
       );
     });
@@ -2028,27 +2098,34 @@ describe('Occasion journeys (e2e)', () => {
       expect((await detail(user, request.id)).status).toBe('fulfilled');
     });
 
-    it('OCC-34 refund after delivery → points: 3,000 earned, the admin refund of the whole order leaves it delivered and takes the 3,000 back once', async () => {
+    it('OCC-34 refund after a return → points: delivery_failed → returned by the admin, then the whole 302,500 to the card (211,750 balance + 90,750 deposit); the order stays returned, no points earned and none taken back', async () => {
       const user = await a();
-      const { orderId } = await deliveredA(user);
+      const { orderId, deposit, balance } = await returnedA(user);
       await runPointsFeed([orderId]);
-      expect(await earned(orderId)).toEqual([{ points: 3_000 }]);
       const res = await refundOrder(orderId);
       expect({ status: res.status, code: codeOf(res.body) }).toEqual({
         status: 200,
         code: undefined,
       });
-      expect((res.body as Order).status).toBe('delivered');
+      expect((res.body as Order).status).toBe('returned');
+      expect(await refundRows(orderId)).toEqual([
+        {
+          amountHalalas: 211_750,
+          destination: 'original',
+          paymentId: balance.payment.id,
+        },
+        {
+          amountHalalas: 90_750,
+          destination: 'original',
+          paymentId: deposit.payment.id,
+        },
+      ]);
       await sendCardRefunds();
       await runPointsFeed([orderId]);
       await runPointsFeed([orderId]);
-      const reversals = await prisma.pointsTransaction.findMany({
-        where: { orderId, type: 'reversal' },
-        select: { points: true },
-      });
-      expect(reversals.reduce((sum, row) => sum + row.points, 0)).toBe(-3_000);
-      expect(await earned(orderId)).toEqual([{ points: 3_000 }]);
-      expect((await adminOrder(orderId)).status).toBe('delivered');
+      expect(await earned(orderId)).toEqual([]);
+      expect(await reversed(orderId)).toBe(0);
+      expect((await adminOrder(orderId)).status).toBe('returned');
     });
   });
 
@@ -2494,16 +2571,40 @@ describe('Occasion journeys (e2e)', () => {
         expect(entry).not.toHaveProperty('amountHalalas');
     });
 
-    it('OCC-58 finance reports: output VAT 39,457 on D+5, the whole refund on D+6 gives back 39,457 (27,620 + 11,837), net 0; an order cancelled before delivery in neither column', async () => {
+    it('OCC-58 finance reports: a returned order refunded in full on D+6 is in neither VAT column (output 0, given back 0); the payment ledger captures 302,500 and refunds 302,500, net 0; an order cancelled before delivery in neither column', async () => {
       const other = await b();
       const gone = await fullyPaid(other);
       const cancelled = followed(gone.orderId);
       await cancel(other, gone.request.id, { refundTo: 'card' }).expect(200);
       await cancelled;
       const user = await a();
-      const { orderId } = await fullyPaid(user);
+      const { orderId } = await returnedA(user);
+      clock.set(riyadh(day(6), '10:00'));
+      const res = await refundOrder(orderId);
+      expect({ status: res.status, code: codeOf(res.body) }).toEqual({
+        status: 200,
+        code: undefined,
+      });
+      await sendCardRefunds();
+      await refundsAtClock(orderId);
+      const sum = (rows: { amount: number }[]) =>
+        rows.reduce((total, row) => total + row.amount, 0);
+      expect(sum(await ledger(orderId, 'capture'))).toBe(302_500);
+      expect(sum(await ledger(orderId, 'refund'))).toBe(302_500);
+      expect(await vatReport()).toMatchObject({
+        vatHalalas: 0,
+        refundedHalalas: 0,
+        refundedVatHalalas: 0,
+        netVatHalalas: 0,
+      });
+    });
+
+    it('OCC-86 complaint after delivery → refund: delivered on D+5 (3,000 points), a complaint resolved on D+6 with 302,500 to the card (211,750 balance + 90,750 deposit); the order stays delivered, the 3,000 taken back once, VAT 39,457 then given back 27,620 + 11,837, net 0', async () => {
+      await setFlag('complaints', true);
+      const user = await a();
+      const { orderId, deposit, balance } = await fullyPaid(user);
       clock.set(riyadh(EVENT, '12:30'));
-      const done = followed(orderId);
+      const delivered = followed(orderId);
       await vendorMove(
         orderId,
         'preparing',
@@ -2512,29 +2613,53 @@ describe('Occasion journeys (e2e)', () => {
         'out_for_delivery',
         'delivered',
       );
-      await done;
+      await delivered;
+      await runPointsFeed([orderId]);
+      expect(await earned(orderId)).toEqual([{ points: 3_000 }]);
+      const complaint = await http()
+        .post(`/v1/customer/orders/${orderId}/complaints`)
+        .set(...bearer(user))
+        .set('Idempotency-Key', randomUUID())
+        .send({
+          type: 'product_quality',
+          description: 'الذبائح وصلت وفيها ريحة غير طبيعية',
+        })
+        .expect(201);
       clock.set(riyadh(day(6), '10:00'));
-      const res = await refundOrder(orderId);
-      expect({ status: res.status, code: codeOf(res.body) }).toEqual({
-        status: 200,
-        code: undefined,
-      });
+      const resolved = await http()
+        .post(
+          `/v1/admin/complaints/${(complaint.body as { id: string }).id}/resolve`,
+        )
+        .set(...bearer(await admin()))
+        .send({
+          refundHalalas: 302_500,
+          destination: 'card',
+          replyToCustomer: 'نعتذر منك، رجعنا لك المبلغ كاملا',
+        });
+      expect({
+        status: resolved.status,
+        code: codeOf(resolved.body),
+      }).toEqual({ status: 200, code: undefined });
+      expect(await refundRows(orderId)).toEqual([
+        {
+          amountHalalas: 211_750,
+          destination: 'original',
+          paymentId: balance.payment.id,
+        },
+        {
+          amountHalalas: 90_750,
+          destination: 'original',
+          paymentId: deposit.payment.id,
+        },
+      ]);
+      expect((await adminOrder(orderId)).status).toBe('delivered');
       await sendCardRefunds();
-      await setFlag('finance', true);
-      type VatRow = {
-        date: string;
-        vatHalalas: number;
-        refundedHalalas: number;
-        refundedVatHalalas: number;
-        netVatHalalas: number;
-      };
-      const report = (
-        await http()
-          .get('/v1/admin/reports/vat')
-          .query({ from: D0, to: day(6) })
-          .set(...bearer(await admin()))
-          .expect(200)
-      ).body as Omit<VatRow, 'date'> & { rows: VatRow[] };
+      await runPointsFeed([orderId]);
+      await runPointsFeed([orderId]);
+      expect(await reversed(orderId)).toBe(-3_000);
+      expect(await earned(orderId)).toEqual([{ points: 3_000 }]);
+      await refundsAtClock(orderId);
+      const report = await vatReport();
       const on = (date: string) => report.rows.find((row) => row.date === date);
       expect(on(EVENT)).toMatchObject({
         vatHalalas: 39_457,
@@ -2825,6 +2950,7 @@ describe('Occasion journeys (e2e)', () => {
       const orderId = (placed.body as { order: { id: string } }).order.id;
       const order = await customerOrder(user, orderId);
       expect(order).toMatchObject({
+        adha: null,
         occasionRequestId: null,
         serviceFeeHalalas: 0,
         cashToCollectHalalas: order.totalHalalas,

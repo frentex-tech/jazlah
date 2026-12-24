@@ -62,7 +62,7 @@ Values come from the merged contract `docs/contracts/v11-part3/occasions.md` (ci
 | B (large, admin quote) | 8 × حري كبير → `needs_quote` (`carcasses`); estimate 1,106,500 (with the 2,500 delivery fee) | 118,000 | 8 | 49,567 | 5,000 | **998,567** | **130,248** | **299,570** (30%) | **698,997** | 39,074 / 91,174 (sum 130,248) | 9,440 |
 | C (cook, delivery, COD balance) | 3 × ماعز + «مندي», delivery (a cook dish is delivery only), `depositPct` 25 | null (line unit 90,000; cook 6,000 × 3 = 18,000 on top, §4.1) | 3 | 0 | 2,500 | **290,500** | **37,891** | **72,625** (25%) | **217,875** (cash) | 9,473 / 28,418 (sum 37,891) | 2,880 |
 
-Ex A: VAT 302,500 × 15 / 115 = 39,456.52 → 39,457. Ex B: 118,000 × 8 = 944,000; + 49,567 + 5,000 = 998,567; VAT 130,247.87 → 130,248; deposit 998,567 × 0.3 = 299,570.1 → 299,570, balance the rest 698,997. Ex C: 270,000 + 18,000 + 2,500 delivery = 290,500; VAT 37,891.30 → 37,891; deposit 290,500 × 0.25 = 72,625, balance 217,875. In every row deposit + balance = quoted exactly. The per-part VAT figures are what the finance report gives back for a card refund row of that size (OCC-58); the order's VAT is the total's.
+Ex A: VAT 302,500 × 15 / 115 = 39,456.52 → 39,457. Ex B: 118,000 × 8 = 944,000; + 49,567 + 5,000 = 998,567; VAT 130,247.87 → 130,248; deposit 998,567 × 0.3 = 299,570.1 → 299,570, balance the rest 698,997. Ex C: 270,000 + 18,000 + 2,500 delivery = 290,500; VAT 37,891.30 → 37,891; deposit 290,500 × 0.25 = 72,625, balance 217,875. In every row deposit + balance = quoted exactly. The per-part VAT figures are what the finance report gives back for a card refund row of that size (OCC-86); the order's VAT is the total's.
 
 ### Cases: happy paths and the request/order status at each step
 
@@ -108,9 +108,9 @@ There is no forfeit: before `preparing` everything paid is refunded (§3, §12).
 | OCC-29 | after preparing (admin, full) | as OCC-28 | admin order cancel `{refundTo: card}`, no `refundHalalas` | 302,500: 211,750 balance + 90,750 deposit; carcasses **not** released | request: `cancelled` (`cancelledBy` admin); order: `cancelled` | §3 order event; §6.4 capacity |
 | OCC-30 | after dispatch (admin, partial) | Ex B after OCC-14, order `out_for_delivery` | admin cancel `{refundTo: card, refundHalalas: 500000}` | 500,000 on the balance payment (698,997 captured), 0 on the deposit; `refundableHalalas` left 498,567; balance part `refundedHalalas` 500,000 | request: `cancelled`; order: `cancelled`; carcasses not released | §4.4 Ex B; newest payment first |
 | OCC-31 | admin over-refund | Ex B as OCC-30, before its cancel | admin cancel `{refundTo: card, refundHalalas: 998568}` | 0 | 422 `REFUND_EXCEEDS_PAID`; nothing moves | §4.4 Ex B |
-| OCC-32 | admin cancel before deposit | OCC-13 (`quoted`); then OCC-06 (deposit `initiated`) and OCC-07 | `POST /v1/admin/occasions/:id/reject {reason}` | 0 | request: `cancelled`, `cancelledBy` admin, `cancelReason`; 1 `occasion_rejected`. With the deposit `initiated` (the order exists; reject needs none) and after its capture → 409 `OCCASION_ACTION_NOT_ALLOWED` `details {status: accepted / deposit_paid, action: reject}` | §5.2 reject |
+| OCC-32 | admin cancel before deposit | OCC-13 (`quoted`); then OCC-06 (deposit `initiated`); then OCC-07 (another request, deposit captured) | `POST /v1/admin/occasions/:id/reject {reason}` | 0 kept: with the deposit `initiated`, a late capture of 90,750 is refunded in full to the same card (`late_capture`, one ledger refund) | from `quoted`: request `cancelled`, `cancelledBy` admin, `cancelReason`; 1 `occasion_rejected`. With the deposit `initiated` (#858): reject succeeds, request `cancelled`, the order `cancelled` first. After the capture (`deposit_paid`) → 409 `OCCASION_ACTION_NOT_ALLOWED` `details {status: deposit_paid, action: reject}` | §5.2 reject |
 | OCC-33 | after delivery | OCC-10 | occasions cancel; customer order cancel; admin order cancel | 0 | 409 each: occasions cancel `OCCASION_ACTION_NOT_ALLOWED`, `POST /v1/customer/orders/:id/cancel` `CANCEL_NOT_ALLOWED`, `POST /v1/admin/orders/:id/cancel` `ORDER_TRANSITION_NOT_ALLOWED` (no `delivered → cancelled` row) | state machine |
-| OCC-34 | refund after delivery → points | OCC-10 delivered, then `POST /v1/admin/orders/:id/refund {refundTo: card}` (whole) | — | points earned (OCC-10), then reversal of the same 3,000 once (`reversal:refund:<refundId>`) | order stays `delivered` | loyalty reversal |
+| OCC-34 | refund after a return → points | OCC-08 (paid in full), `out_for_delivery` → `delivery_failed` → `returned` (admin), then `POST /v1/admin/orders/:id/refund {refundTo: card}` (whole) | — | 302,500 to the card: 211,750 on the balance, then 90,750 on the deposit; no points earned (never delivered), so none taken back | order stays `returned` | loyalty: points only on delivery |
 
 ### Cases: balance options, unpaid balance, timeout
 
@@ -137,7 +137,7 @@ There is no forfeit: before `preparing` everything paid is refunded (§3, §12).
 | OCC-55 | double cancel | OCC-25 | the same order cancel twice (same key), then, after the order-events job finishes, occasions cancel again | refunds stay 302,500 total | 1st result replayed; the occasions cancel → 409 `OCCASION_ACTION_NOT_ALLOWED`; the occasions cancel follows the order cancel rule: `Idempotency-Key` required (UUID); the same key and body replay the first result, another body → 422 `IDEMPOTENCY_KEY_REUSED`, missing → 400 `VALIDATION_FAILED` | DoD |
 | OCC-56 | cancel vs balance webhook race | OCC-07 with the balance `initiated` | customer cancel and the balance capture in parallel | at the end: captured − refunded = 0 (capture first: one refund of both; cancel first: deposit refunded, the balance refunded whole as `late_capture`) | order `cancelled`; request `cancelled` | lock order then payment; §6.1 |
 | OCC-57 | admin money timeline | after OCC-25 | `GET /v1/admin/orders/:id` timeline + `GET /v1/admin/occasions/:id` | order timeline: 2 `payment_captured` (90,750 `occasionPart` deposit, 211,750 balance) and 2 `refund_created`, each **once**; sums equal the ledger and `order_refunds`; the request timeline has status events only, no amounts | — | §6.5 M-1 |
-| OCC-58 | finance reports | OCC-10 delivered on D+5, then `POST /v1/admin/orders/:id/refund {refundTo: card}` whole (the order stays `delivered`) | VAT report D+5 … refund day | output VAT 39,457 on D+5; refunded VAT per row 27,620 (211,750) + 11,837 (90,750) = 39,457; net 0. An order cancelled before delivery (OCC-25) is in neither column | — | `finance/application/get-vat-report.use-case.ts` |
+| OCC-58 | finance reports, returned order | OCC-34's returned order, refunded in full on D+6; another order cancelled before delivery (OCC-25) | VAT report D0 … D+6 | the returned order is in neither column: output VAT 0, refunded 0, refunded VAT 0, net 0 (finance counts only delivered or collected orders); payment ledger: captures 302,500, refunds 302,500, net 0. The cancelled order is in neither column either | — | `finance/application/get-vat-report.use-case.ts` |
 
 ### Cases: roles, flag, 1.0 compat
 
@@ -165,6 +165,7 @@ There is no forfeit: before `preparing` everything paid is refunded (§3, §12).
 | OCC-83 | mobile wizard | D0 16:01 | date picker | D+2 disabled, D+3 enabled (`earliestDate`) | — | #124 AC 1 |
 | OCC-84 | mobile full flow | staging | wizard → submit Ex B → admin quote → accept → deposit → balance → tracking | 2,995.70 + 6,989.97 = 9,985.67 SAR | statuses as OCC-12…14 | #124 AC 2 |
 | OCC-85 | clients, flag off | `occasions` off | home, Services tab, CMS link `occasions`, dashboard nav | — | no entry point, count or badge | §2; DoD L-7 |
+| OCC-86 | complaint after delivery → refund | OCC-10 delivered on D+5 (3,000 points); flag `complaints` on; the customer `POST /v1/customer/orders/:id/complaints {type: product_quality, description}` | D+6: `POST /v1/admin/complaints/:id/resolve {refundHalalas: 302500, destination: card, replyToCustomer}` | 302,500 to the card: 211,750 on the balance, then 90,750 on the deposit; the 3,000 points taken back once (`reversal:refund:<refundId>`); VAT report: output VAT 39,457 on D+5, given back on D+6 per row 27,620 (211,750) + 11,837 (90,750) = 39,457; net 0 | order stays `delivered`; complaint resolved | the Part 2 complaints path (no new route); loyalty reversal; `get-vat-report.use-case.ts` |
 
 ### Risks the current code already shows (each needs a test above to fail first)
 
@@ -178,14 +179,15 @@ There is no forfeit: before `preparing` everything paid is refunded (§3, §12).
 
 ### Decided by the manager (2026-12-23)
 
-1. **Points base** (OCC-10, OCC-34, Ex table): items only, as the code does. Ex A earns 3,000 and Ex B 9,440.
+1. **Points base** (OCC-10, OCC-86, Ex table): items only, as the code does. Ex A earns 3,000 and Ex B 9,440.
 2. **Accept on an `expired` request** (OCC-15): 409 `OCCASION_QUOTE_EXPIRED`.
 3. **`Idempotency-Key` on `POST …/occasions/:id/cancel`** (OCC-55): the same rule as the order cancel. It is required (UUID); the same key and body replay the first result; another body gets 422 `IDEMPOTENCY_KEY_REUSED`.
 4. **Cook dish on an occasion** (OCC-17, Ex C): delivery only; pickup gets 422 `FULFILMENT_NOT_SUPPORTED`. Ex C is now a delivery (290,500). API-1 updates the contract to match.
 5. **2026-12-24.**
-   - OCC-34, OCC-58: the setup is a delivered order, then `POST /v1/admin/orders/:id/refund`; the order stays `delivered`.
+   - OCC-34, OCC-58 (option B): the setup is `out_for_delivery` → `delivery_failed` → `returned` (admin), then `POST /v1/admin/orders/:id/refund {refundTo: card}` in full. A returned order earned no points and is in no VAT column.
+   - OCC-86 (new): a refund after delivery goes through the Part 2 complaints path (a complaint, then the admin resolves it with a refund), with no new route; it carries the 3,000 points reversal and the VAT given back.
    - OCC-17: split; OCC-17a (money, pickup refusal) is tested now, OCC-17b (cooking job, kitchen shipment) after #127.
-   - OCC-32: reject needs no order, so it is refused (409 `OCCASION_ACTION_NOT_ALLOWED`) once the deposit is `initiated`.
+   - OCC-32 (#858): reject is accepted on an `accepted` request whose deposit is still `initiated`: it cancels the order first, and a capture that arrives later is refunded in full to the same card (late capture). Once the deposit is captured it is refused (409 `OCCASION_ACTION_NOT_ALLOWED`).
    - OCC-50: a replay with the same key returns the stored response (API-1 fixes `pay`); one payment row, one provider session.
    - OCC-55: the occasions cancel is checked after the order-events job finishes.
    - OCC-33: three codes, one per route (`OCCASION_ACTION_NOT_ALLOWED`, `CANCEL_NOT_ALLOWED`, `ORDER_TRANSITION_NOT_ALLOWED`), all 409.
