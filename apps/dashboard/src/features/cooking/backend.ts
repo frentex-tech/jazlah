@@ -3,7 +3,7 @@
 import { apiCall as call, apiClient, apiHeaders as headers } from '@/api/client';
 import type { ApiResult } from '@/lib/auth/panel-session';
 import { mockBackends } from '@/lib/mock-backends';
-import type { AdminCookingJob, AdminCookingJobPage, CandidateList, CookingSummary, JobStatus, MeatSentBody, RescheduleBody } from './types';
+import type { AdminCookingJob, AdminCookingJobPage, CandidateList, CookingSummary, JobStatus, MeatSentBody, RescheduleBody, RescheduleDayList } from './types';
 
 export type JobQuery = { date?: string; status?: JobStatus; kitchenId?: string; cursor?: string; limit?: number };
 export type SummaryQuery = { from?: string; to?: string; date?: string };
@@ -22,7 +22,13 @@ export interface CookingBackend {
   meatSent(token: string, lang: string, id: string, body: MeatSentBody): Promise<ApiResult<AdminCookingJob>>;
   /** «إعادة جدولة» from `unassigned` to `cooking`, with its order; may answer the job back `unassigned`. DAY_FULL, DAY_NOT_AVAILABLE, COOKING_JOB_TRANSITION_NOT_ALLOWED. */
   reschedule(token: string, lang: string, id: string, body: RescheduleBody): Promise<ApiResult<AdminCookingJob>>;
+  /** The days (and an Adha job's slots) the job may move to, unavailable ones with their reason. */
+  rescheduleDays(token: string, lang: string, id: string): Promise<ApiResult<RescheduleDayList>>;
 }
+
+// shortcut: GET /v1/admin/cooking-jobs/{id}/reschedule-days is the API team's proposal, not in the openapi yet; call it
+// as `call(api.GET('/v1/admin/cooking-jobs/{id}/reschedule-days', …))` once it is.
+const notYet = async () => ({ ok: false, code: 'NOT_IMPLEMENTED', status: 501 }) as const;
 
 function apiBackend(): CookingBackend {
   const api = apiClient();
@@ -34,6 +40,7 @@ function apiBackend(): CookingBackend {
     candidates: (token, lang, id) => call(api.GET('/v1/admin/cooking-jobs/{id}/candidates', { params: path(id), headers: headers(token, lang) })),
     assign: (token, lang, id, body) => call(api.POST('/v1/admin/cooking-jobs/{id}/assign', { params: path(id), body, headers: headers(token, lang) })),
     meatSent: (token, lang, id, body) => call(api.POST('/v1/admin/cooking-jobs/{id}/meat-sent', { params: path(id), body, headers: headers(token, lang) })),
+    rescheduleDays: notYet,
     reschedule: (token, lang, id, body) => call(api.POST('/v1/admin/cooking-jobs/{id}/reschedule', { params: path(id), body, headers: headers(token, lang) })),
   };
 }

@@ -4160,6 +4160,7 @@
         "title": "Reschedule order {number}",
         "body": "Currently due {day}. The order’s delivery day moves with it; if its kitchen is full on the new day, the job goes back to awaiting a kitchen.",
         "bodyAtKitchen": "Currently due {day}. The meat is at the kitchen, so the kitchen keeps the job and only the delivery day moves.",
+        "bodyAdha": "Currently due {day}. An Eid al-Adha order: pick a season day and one of its slots; the order’s delivery moves with it.",
         "day": "New day",
         "pick": "Pick a day",
         "confirm": "Save the day",
@@ -4168,8 +4169,6 @@
         "transition": "The job has moved on; it can no longer be rescheduled.",
         "failed": "Couldn't save. Try again.",
         "errors": {
-          "required": "Pick the new day first.",
-          "sameDay": "The job is already on this day. Pick another day.",
           "DAY_FULL": "This day is full: no kitchen can take the job. Pick another day.",
           "DAY_NOT_AVAILABLE": "This day can’t take the order (past the cut-off, a closed day or beyond the booking days). Pick another day.",
           "VALIDATION_FAILED": "Pick a valid day from the calendar.",

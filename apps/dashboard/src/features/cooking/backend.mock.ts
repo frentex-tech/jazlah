@@ -8,7 +8,7 @@ import { mockFlags } from '@/features/flags/backend.mock';
 import { mockOperations } from '@/features/operations/backend.mock';
 import type { Schemas } from '@/api/client';
 import type { CookingBackend } from './backend';
-import { type AdminCookingJob, type Candidate, type CookingSummary, type JobStatus, type KpiKey, RESCHEDULABLE } from './types';
+import { type AdminCookingJob, type Candidate, type CookingSummary, type JobStatus, type KpiKey, RESCHEDULABLE, type RescheduleDayList } from './types';
 
 type Bilingual = Schemas['LocalizedTextResponseDto'];
 type Ref = Schemas['CookingNamedRefResponseDto'];
@@ -56,7 +56,9 @@ const KPI_GROUP: Record<JobStatus, KpiKey | null> = {
   meat_sent: 'atKitchen', received: 'atKitchen', cooking: 'atKitchen', ready: 'readyForPickup', picked_up: null, cancelled: null,
 };
 
-type State = { jobs: AdminCookingJob[] };
+/** A job as the API is proposed to send it (with its order's type), and an Adha job's slot (the order's `adha.slotId`). */
+type MockJob = AdminCookingJob & { orderType: Schemas['OrderType'] };
+type State = { jobs: MockJob[]; slots: Map<string, string> };
 const g = globalThis as { __cooking?: State };
 
 /** A Riyadh wall-clock time on a `YYYY-MM-DD` day, as UTC ISO (Riyadh is UTC+3 all year). */
@@ -71,12 +73,24 @@ const STAMP: Partial<Record<AdminCookingJob['status'], keyof AdminCookingJob['ti
 };
 
 /** Seed job ids, `JOB_IDS[n]` for the n-th row below (today's rows first, in the frame's order). */
-export const JOB_IDS = Array.from({ length: 16 }, (_, i) => id('0004', i + 1));
+export const JOB_IDS = Array.from({ length: 17 }, (_, i) => id('0004', i + 1));
+
+/** The mock's Adha season: tomorrow to three days on, three slots a day; the second slot of the second day is full. */
+const SEASON_DAYS = [1, 2, 3];
+const SLOT_TIMES = [['06:00', '08:00'], ['08:00', '10:00'], ['10:00', '12:00']] as const;
+const seasonSlot = (day: number, i: number) => id('0006', day * 10 + i);
+const seasonDay = (day: number) => ({
+  date: addDays(riyadhToday(), day), isAvailable: true, reason: null, window: null, label: null, hijriDay: 9 + day,
+  slots: SLOT_TIMES.map(([start, end], i) => {
+    const remaining = day === 2 && i === 1 ? 0 : 12 - i * 4;
+    return { id: seasonSlot(day, i), start, end, capacity: 12, remaining, isAvailable: remaining > 0 };
+  }),
+});
 
 function seed(): State {
   const today = riyadhToday();
   let n = 0;
-  const job = (day: number, number: string, status: AdminCookingJob['status'], lines: [DishKey, number][], kitchen: number | null, zone: Zone, time: string, extra: Partial<AdminCookingJob> = {}): AdminCookingJob => {
+  const job = (day: number, number: string, status: AdminCookingJob['status'], lines: [DishKey, number][], kitchen: number | null, zone: Zone, time: string, extra: Partial<MockJob> = {}): MockJob => {
     const date = addDays(today, day);
     const dueAt = at(date, time);
     const items = lines.map(([d, q]) => ({ dish: { id: DISHES[d].id, name: DISHES[d].name }, quantity: q, servings: DISHES[d].serves * q, notes: null }));
@@ -91,7 +105,7 @@ function seed(): State {
       kitchen: k && ref(k), zone: ZONES[zone], dueAt, assignBy: minus(dueAt, LEAD_MINUTES), assignedBy: k ? 'auto' : null,
       customerNotes: null, occasionTypeName: null, vendorName: { ar: 'جزلة', en: 'Jazlah' },
       meatCourier: reached >= STEPS.indexOf('meat_sent') ? { name: 'سعد الغامدي', phone: '+966551234567' } : null, timestamps,
-      lateMinutes: status === 'ready' || status === 'picked_up' ? 0 : null, ...extra,
+      lateMinutes: status === 'ready' || status === 'picked_up' ? 0 : null, orderType: 'cooked', ...extra,
     };
   };
   return {
@@ -112,10 +126,14 @@ function seed(): State {
       job(2, '0004', 'assigned', [['mandi', 2]], 1, 'north', '13:30'),
       job(2, '0009', 'unassigned', [['grill', 1]], null, 'kharj', '19:00'),
       job(3, '0002', 'assigned', [['mathbi', 2]], 0, 'center', '12:00'),
+      // An Eid al-Adha order cooked by the central kitchen, on the season's first slot of tomorrow.
+      job(1, '0021', 'assigned', [['mandi', 1]], 0, 'center', '06:00', { orderType: 'adha' }),
     ],
+    slots: new Map([[JOB_IDS[16]!, seasonSlot(1, 0)]]),
   };
 }
 const state = (): State => (g.__cooking ??= seed());
+const slotOf = (j: MockJob) => state().slots.get(j.id);
 
 const denied = { ok: false, code: 'PERMISSION_DENIED', status: 403 } as const;
 const notFound = { ok: false, code: 'NOT_FOUND', status: 404 } as const;
@@ -159,6 +177,8 @@ async function dayRefusal(date: string): Promise<string | null> {
   return r.data.closedDays.some((c) => c.date === date && (c.scope === 'both' || c.scope === 'delivery')) ? 'CLOSED' : null;
 }
 const MEAT_AT_KITCHEN: readonly JobStatus[] = ['meat_sent', 'received', 'cooking'];
+/** The job's due time on another day, same Riyadh wall-clock time (Riyadh has no DST). */
+const moveTo = (j: AdminCookingJob, date: string) => new Date(Date.parse(j.dueAt) + (Date.parse(date) - Date.parse(dayOf(j)))).toISOString();
 
 const transition = (status: string, action: string) => ({ ok: false, code: 'COOKING_JOB_TRANSITION_NOT_ALLOWED', status: 409, details: { status, action } }) as const;
 
@@ -227,27 +247,61 @@ export const mockCooking: CookingBackend = {
     Object.assign(j, { status: 'meat_sent', meatCourier: { name: courierName, phone: courierPhone }, timestamps: { ...j.timestamps, meatSentAt: new Date().toISOString() } });
     return { ok: true, data: j };
   },
+  async rescheduleDays(token, _l, jobId): Promise<ApiResult<RescheduleDayList>> {
+    const no = await refused(token);
+    if (no) return no;
+    const j = find(jobId);
+    if (!j) return notFound;
+    if (!(RESCHEDULABLE as readonly JobStatus[]).includes(j.status)) return transition(j.status, 'reschedule');
+    // The manager's rule (2026-12-24): a day answered available always passes in the POST; one no kitchen can take is FULL.
+    const atKitchen = MEAT_AT_KITCHEN.includes(j.status);
+    const noKitchen = (date: string) => !atKitchen && !candidates({ ...j, dueAt: moveTo(j, date) }).some((c) => c.available);
+    // An Adha job: the season's days with their slots, its own day kept (another slot of it is a move).
+    if (j.orderType === 'adha') {
+      return { ok: true, data: { items: SEASON_DAYS.map(seasonDay).map((d) => (noKitchen(d.date) ? { ...d, isAvailable: false, reason: 'FULL' as const } : d)) } };
+    }
+    const r = await mockOperations.get('mock', 'ar');
+    const horizon = r.ok ? r.data.bookingHorizonDays : 7;
+    const items = await Promise.all(Array.from({ length: horizon }, (_, i) => addDays(riyadhToday(), i)).filter((d) => d !== dayOf(j)).map(async (date) => {
+      const reason = (await dayRefusal(date)) ?? (noKitchen(date) ? 'FULL' : null);
+      return { date, isAvailable: !reason, reason: reason as RescheduleDayList['items'][number]['reason'], window: reason || !r.ok ? null : r.data.deliveryWindow, label: null, hijriDay: null, slots: null };
+    }));
+    return { ok: true, data: { items } };
+  },
   // The API's order of checks (RescheduleCookingJobUseCase): the status, its own day, a fitting kitchen before the meat
-  // is sent (DAY_FULL), then the order's day (DAY_NOT_AVAILABLE). shortcut: the orders mock's order keeps its day.
-  async reschedule(token, _l, jobId, { date }) {
+  // is sent (DAY_FULL), then the order's day (DAY_NOT_AVAILABLE); an Adha job's slot as the order's reschedule (#131).
+  // shortcut: the orders mock's order keeps its day.
+  async reschedule(token, _l, jobId, { date, slotId }) {
     const no = await refused(token);
     if (no) return no;
     const j = find(jobId);
     if (!j) return notFound;
     if (!(RESCHEDULABLE as readonly JobStatus[]).includes(j.status)) return transition(j.status, 'reschedule');
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return { ok: false, code: 'VALIDATION_FAILED', status: 400, details: [{ field: 'date', constraints: ['isDateString'] }] };
-    if (date === dayOf(j)) return { ok: false, code: 'DAY_NOT_AVAILABLE', status: 409 };
-    // Same Riyadh wall-clock time on the new day (Riyadh has no DST).
-    const dueAt = new Date(Date.parse(j.dueAt) + (Date.parse(date) - Date.parse(dayOf(j)))).toISOString();
+    const adha = j.orderType === 'adha';
+    if (!adha && slotId) return { ok: false, code: 'ADHA_SLOT_REQUIRED', status: 422, details: { reason: 'notAdhaCart' } };
+    if (adha && !slotId) return { ok: false, code: 'ADHA_SLOT_REQUIRED', status: 422, details: { reason: 'missing' } };
+    let start: string | undefined; // an Adha job is due at its new slot's start
+    if (adha) {
+      const day = SEASON_DAYS.map(seasonDay).find((d) => d.date === date);
+      if (!day) return { ok: false, code: 'DAY_NOT_AVAILABLE', status: 409, details: { reason: 'NOT_SEASON_DAY' } };
+      const slot = day.slots.find((x) => x.id === slotId);
+      if (!slot) return { ok: false, code: 'ADHA_SLOT_REQUIRED', status: 422, details: { reason: 'notOnDate' } };
+      if (date === dayOf(j) && slotId === slotOf(j)) return { ok: false, code: 'RESCHEDULE_SAME_DAY', status: 409 };
+      if (!slot.isAvailable) return { ok: false, code: 'DAY_FULL', status: 409, details: { slotId, remaining: 0 } };
+      start = slot.start;
+    } else if (date === dayOf(j)) return { ok: false, code: 'DAY_NOT_AVAILABLE', status: 409 };
+    const dueAt = start ? at(date, start) : moveTo(j, date);
     const moved = { ...j, dueAt };
     const atKitchen = MEAT_AT_KITCHEN.includes(j.status);
     if (!atKitchen && !candidates(moved).some((c) => c.available)) return { ok: false, code: 'DAY_FULL', status: 409 };
-    const reason = await dayRefusal(date);
+    const reason = adha ? null : await dayRefusal(date);
     if (reason) return { ok: false, code: 'DAY_NOT_AVAILABLE', status: 409, details: { reason } };
     const own = KITCHENS.find((k) => k.id === j.kitchen?.id);
     // Its kitchen full that day: the load is freed and the job waits for a kitchen again (§3); from meat_sent it stays.
     const back = !atKitchen && own !== undefined && !candidate(own, moved).available;
     Object.assign(j, { dueAt, assignBy: minus(dueAt, LEAD_MINUTES) });
+    if (adha) state().slots.set(j.id, slotId!);
     if (back) Object.assign(j, { status: 'unassigned', kitchen: null, assignedBy: null, timestamps: { ...j.timestamps, assignedAt: null, meatPreparingAt: null } });
     return { ok: true, data: j };
   },

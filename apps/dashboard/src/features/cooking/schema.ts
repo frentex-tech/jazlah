@@ -12,7 +12,7 @@ export const JobQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(50).optional(),
 });
 export const SummaryQuerySchema = z.object({ from: day.optional(), to: day.optional(), date: day.optional() });
-export const RescheduleSchema = z.object({ date: day });
+export const RescheduleSchema = z.object({ date: day, slotId: z.uuid().optional() });
 export const AssignSchema = z.object({ kitchenId: z.uuid() });
 export const MeatSentSchema = z.object({
   courierName: z.string().trim().min(COURIER_NAME.min).max(COURIER_NAME.max),

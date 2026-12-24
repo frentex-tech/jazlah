@@ -9,11 +9,13 @@ assert.equal(STATUS_TONE.unassigned, 'danger');
 assert.equal(STATUS_TONE.meat_preparing, 'warning');
 assert.equal(STATUS_TONE.ready, 'success');
 
-assert.deepEqual(rowActions('unassigned'), ['assign', 'reschedule']);
-assert.deepEqual(rowActions('meat_preparing'), ['reassign', 'meatSent', 'reschedule']);
-assert.deepEqual(rowActions('cooking'), ['view', 'reschedule']);
+assert.deepEqual(rowActions('unassigned', 'cooked'), ['assign', 'reschedule']);
+assert.deepEqual(rowActions('meat_preparing', 'adha'), ['reassign', 'meatSent', 'reschedule']);
+assert.deepEqual(rowActions('cooking', 'cooked'), ['view', 'reschedule']);
+// No order type from the API yet: no «إعادة جدولة» (an Adha job would miss its slot).
+assert.deepEqual(rowActions('assigned'), ['reassign']);
 // §5.7: no «إعادة جدولة» once the food is ready, picked up or the job cancelled.
-for (const s of ['ready', 'picked_up', 'cancelled'] as const) assert.deepEqual(rowActions(s), ['view']);
+for (const s of ['ready', 'picked_up', 'cancelled'] as const) assert.deepEqual(rowActions(s, 'cooked'), ['view']);
 
 const dish = (ar: string) => ({ dish: { id: ar, name: { ar, en: ar } }, quantity: 1, servings: 4, notes: null });
 assert.deepEqual(itemSummary([dish('مندي لحم')], 'ar'), { name: 'مندي لحم', more: 0 });
