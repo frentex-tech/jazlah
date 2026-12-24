@@ -42,6 +42,7 @@ import { ReviewsSection } from '@/features/reviews/ReviewsSection';
 import { Rating } from '@/features/reviews/Rating';
 import { landing } from '@/content/landing';
 import { Forward } from '@/components/SectionHeader';
+import { ProductGallery } from './ProductGallery';
 import { ProductImage } from './ProductImage';
 import { useVendors } from './usePublicList';
 import { BUTTON, BUTTON_QUIET, StatePanel } from './StatePanel';
@@ -65,7 +66,6 @@ export function ProductView({
   const [product, setProduct] = useState<Product | 'loading' | 'gone' | 'error'>(
     initialProduct ?? 'loading',
   );
-  const [shown, setShown] = useState(0);
   const [selection, setSelection] = useState<ProductSelection | null>(() =>
     initialProduct ? initialSelection(initialProduct) : null,
   );
@@ -82,7 +82,6 @@ export function ProductView({
       const p = await catalog<Product>(`/products/${encodeURIComponent(id)}/`);
       setProduct(p);
       setSelection(initialSelection(p));
-      setShown(0);
       setNotes('');
       setAddError(null);
     } catch (e) {
@@ -133,7 +132,7 @@ export function ProductView({
   }
   if (product === 'loading' || !selection || !priced) {
     return (
-      <div className="wrap grid gap-s28 py-s40 motion-safe:animate-pulse md:grid-cols-detail md:gap-s40 md:py-s64 lg:gap-s64" aria-busy="true">
+      <div className="wrap grid gap-s28 py-s40 motion-safe:animate-pulse md:gap-s40 product-columns md:py-s64 lg:gap-s64" aria-busy="true">
         <p className="sr-only" role="status">
           {t.loading}
         </p>
@@ -150,7 +149,6 @@ export function ProductView({
   const description = text(product.description, lang);
   const vendor = text(product.vendor?.name, lang);
   const logo = stores?.find((v) => v.id === product.vendor?.id)?.logoUrl;
-  const image = product.images[Math.min(shown, Math.max(0, product.images.length - 1))]?.url ?? null;
   const available = product.isAvailable;
   const missingSize = !selection.sizeId;
   const missingCut = priced.onlyMissingChoice || (product.cuttings.length > 0 && !selection.cutId);
@@ -235,29 +233,8 @@ export function ProductView({
           </div>
         )}
 
-        <div className="mt-s16 grid items-start gap-s28 md:mt-s24 md:grid-cols-detail md:gap-s40 lg:gap-s64">
-          <div className="product-photo">
-            <div className="overflow-hidden rounded-image aspect-square bg-surface-muted">
-              <ProductImage src={image} alt={name} eager className={available ? '' : 'opacity-60 grayscale'} />
-            </div>
-            {product.images.length > 1 && (
-              <ul aria-label={t.gallery} className="mt-s16 flex flex-wrap gap-s12">
-                {product.images.map((img, i) => (
-                  <li key={img.url}>
-                    <Button
-                      type="button"
-                      aria-label={t.image(formatNumber(i + 1))}
-                      aria-current={i === shown}
-                      onClick={() => setShown(i)}
-                      className={`block h-s64 w-s64 overflow-hidden rounded-control border-2 bg-surface-muted p-0 ${i === shown ? 'border-primary' : 'border-transparent opacity-70 hover:opacity-100'}`}
-                    >
-                      <ProductImage src={img.url} alt="" />
-                    </Button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
+        <div className="mt-s16 grid items-start gap-s28 md:mt-s24 md:gap-s40 product-columns lg:gap-s64">
+          <ProductGallery key={product.id} lang={lang} name={name} images={product.images} available={available} />
 
           <div className="space-y-s24">
             <div>

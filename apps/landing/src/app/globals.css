@@ -490,11 +490,32 @@
 @layer components {
   .filter-bar { @apply mt-s16 grid grid-cols-2 items-center gap-s12; }
   @media (width >= 768px) { .filter-bar { grid-template-columns: repeat(3, minmax(0, 15rem)) auto; justify-content: start; } }
-  /* Beside the choices the photo stays in view whole, with room below it on a short screen. */
+  /* The large photo takes the whole column; on a short screen it gets less tall, never narrower. */
+  .photo-frame { @apply relative aspect-square w-full overflow-hidden rounded-card bg-primary-deep; }
+  .photo-track { @apply flex h-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain; scrollbar-width: none; }
+  .photo-track::-webkit-scrollbar { display: none; }
+  .photo-track > * { @apply shrink-0 basis-full snap-start snap-always; }
+  .photo-frame img { object-position: center 30%; }
+  .photo-arrows { @apply absolute bottom-s12 end-s12 hidden gap-s8 md:flex; }
+  .photo-arrows button { @apply grid size-touch place-items-center rounded-control bg-primary-deep text-white hover:bg-primary; }
+  .photo-thumbs { @apply mt-s12 grid grid-cols-4 gap-s12; }
+  .photo-thumb { @apply relative block aspect-square w-full overflow-hidden rounded-control bg-surface-muted p-0; }
+  .photo-thumb::after { content: ""; @apply absolute inset-0 rounded-control border border-border-strong; }
+  .photo-thumb:hover::after { @apply border-primary; }
+  .photo-thumb[aria-current="true"]::after { @apply border-primary; border-width: 3px; }
   @media (width >= 768px) {
-    .product-photo { @apply sticky top-anchor-lg w-full; max-width: max(18rem, calc(100dvh - var(--room))); --room: 20rem; }
-    .product-photo:has(ul) { --room: 25rem; }
+    .product-photo { @apply sticky top-anchor-lg; }
+    .photo-frame { min-height: 20rem; max-height: calc(100dvh - var(--jz-spacing-anchor-lg) - var(--jz-spacing-s32)); }
+    .product-photo[data-many] .photo-frame { max-height: calc(100dvh - var(--jz-spacing-anchor-lg) - var(--jz-spacing-s160)); }
   }
+  @media (width >= 1024px) {
+    /* The small photos stand beside the large one, from its top. */
+    .product-photo[data-many] { @apply grid items-start gap-s16; grid-template-columns: 5.5rem minmax(0, 1fr); }
+    .product-photo[data-many] .photo-frame { @apply order-2; max-height: calc(100dvh - var(--jz-spacing-anchor-lg) - var(--jz-spacing-s32)); }
+    .photo-thumbs { @apply mt-0 grid-cols-1; }
+  }
+  @media (width >= 768px) { .product-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (width >= 1024px) { .product-columns { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); } }
   .option-grid { @apply grid grid-cols-2 gap-s12; }
   @media (width < 360px) { .option-grid { @apply grid-cols-1; } }
   @media (width >= 1024px) { .option-grid { grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)); } }
