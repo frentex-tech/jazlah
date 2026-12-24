@@ -1,4 +1,5 @@
 import type { OccasionAdminQuote } from './occasion-admin-quote.type';
+import { assertOccasionCookingIsolated } from './assert-occasion-cooking-isolated';
 import type { OccasionRequest } from './occasion-request.type';
 import { assertOccasionAction } from './occasion-request.state-machine';
 import type { OccasionRequestTransition } from './occasion-request-transition.type';
@@ -11,7 +12,8 @@ import { quoteExpiryFrom } from './quote-expiry-from';
  * QUOTE_NOT_ALLOWED): every line's unit becomes `carcassUnit` (its `estimateUnit` stays),
  * quoted = carcassUnit × carcasses + cook extras + services + delivery, the settings'
  * deposit share is taken, and it expires `quoteValidityHours` from now. The review reason
- * and change note stay as they were.
+ * and change note stay as they were. Cooked and raw lines together (a request made before
+ * the rule): COOKING_CART_ISOLATED (`assertOccasionCookingIsolated`).
  */
 export function quoteOccasionRequest(
   request: OccasionRequest,
@@ -21,6 +23,7 @@ export function quoteOccasionRequest(
   now: Date,
 ): OccasionRequestTransition {
   assertOccasionAction(request, 'quote', 'admin', now);
+  assertOccasionCookingIsolated(request.lines);
   const lines = request.lines.map((line) => ({
     ...line,
     unit: quote.carcassUnit,

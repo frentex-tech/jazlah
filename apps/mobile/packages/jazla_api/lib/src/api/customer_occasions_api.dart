@@ -899,7 +899,7 @@ _responseData = rawData == null ? null : deserialize<OccasionWithPaymentResponse
   }
 
   /// Ask for another quote
-  /// Customer app, «طلب تعديل»: from &#x60;quoted&#x60; or &#x60;expired&#x60; back to &#x60;needs_quote&#x60; with the note (&#x60;reviewReason: change_request&#x60;); the old quote is cleared and stays in the timeline. OCCASION_ACTION_NOT_ALLOWED from any other status. NOT_FOUND for another customer’s. Refused with FEATURE_DISABLED while the &#x60;occasions&#x60; flag is off.
+  /// Customer app, «طلب تعديل»: from &#x60;quoted&#x60; or &#x60;expired&#x60; back to &#x60;needs_quote&#x60; with the note (&#x60;reviewReason: change_request&#x60;); the old quote is cleared and stays in the timeline. OCCASION_ACTION_NOT_ALLOWED from any other status; COOKING_CART_ISOLATED (&#x60;details.lineIndex&#x60;) for a request mixing cooked and raw lines (made before that rule). NOT_FOUND for another customer’s. Refused with FEATURE_DISABLED while the &#x60;occasions&#x60; flag is off.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.

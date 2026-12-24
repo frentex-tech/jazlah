@@ -133,7 +133,8 @@ describe('Cooking jobs of occasion orders (e2e)', () => {
     }
   });
 
-  it('OCC-17b: confirms a paid occasion order with a cooked line into an assigned job naming the occasion type to the admin and the kitchen', async () => {
+  /** A cook option product offered for occasions, its size and dish, the type and an address. */
+  async function occasionSetUp(reviewThresholdCarcasses = 5) {
     const http = () => journey.http;
     const as = (user: TestUser) => journey.bearer(user);
     const zone = await journey.zone();
@@ -155,7 +156,7 @@ describe('Cooking jobs of occasion orders (e2e)', () => {
       .set(...as(admin))
       .send({
         depositPct: 30,
-        reviewThresholdCarcasses: 5,
+        reviewThresholdCarcasses,
         reviewThresholdHalalas: 10_000_000,
         balanceDueDaysBefore: 1,
         quoteValidityHours: 48,
@@ -184,6 +185,31 @@ describe('Cooking jobs of occasion orders (e2e)', () => {
       })
     ).id;
 
+    return {
+      http,
+      as,
+      dishId,
+      kitchen,
+      productId,
+      sizeId,
+      type,
+      addressId,
+      typeId,
+    };
+  }
+
+  it('OCC-17b: confirms a paid occasion order with a cooked line into an assigned job naming the occasion type to the admin and the kitchen', async () => {
+    const {
+      http,
+      as,
+      dishId,
+      kitchen,
+      productId,
+      sizeId,
+      type,
+      addressId,
+      typeId,
+    } = await occasionSetUp();
     const created = await http()
       .post('/v1/customer/occasions')
       .set(...as(customer))
@@ -261,5 +287,89 @@ describe('Cooking jobs of occasion orders (e2e)', () => {
       .set(...as(kitchenUser))
       .expect(200);
     expect(kitchenView.body).toMatchObject({ id: jobId, occasionTypeName });
+  });
+
+  it('K-2: refuses a request mixing cooked and raw lines at estimate and POST, and a stored one at quote and request-change', async () => {
+    const { http, as, dishId, productId, sizeId, addressId, typeId } =
+      await occasionSetUp(1);
+    const line = {
+      productId,
+      sizeId,
+      quantity: 1,
+      cuttingStyleId: journey.options.cuttingStyleId,
+    };
+    const body = (cookDishIds: (string | null)[]) => ({
+      typeId,
+      hostName: 'أبو خالد',
+      guestCount: 40,
+      eventDate: eventDay,
+      window: { start: '12:00', end: '14:00' },
+      fulfilment: 'delivery',
+      addressId,
+      locationNote: null,
+      lines: cookDishIds.map((cookDishId) => ({ ...line, cookDishId })),
+    });
+    const mixed = { code: 'COOKING_CART_ISOLATED', details: { lineIndex: 1 } };
+    for (const lines of [
+      [dishId, null],
+      [null, dishId],
+    ]) {
+      const estimate = await http()
+        .post('/v1/customer/occasions/estimate')
+        .set(...as(customer))
+        .send(body(lines))
+        .expect(409);
+      expect(estimate.body).toMatchObject(mixed);
+      const posted = await http()
+        .post('/v1/customer/occasions')
+        .set(...as(customer))
+        .set('Idempotency-Key', randomUUID())
+        .send(body(lines))
+        .expect(409);
+      expect(posted.body).toMatchObject(mixed);
+    }
+
+    // A request stored before the rule: both cooked here, the second made raw in the table.
+    const created = await http()
+      .post('/v1/customer/occasions')
+      .set(...as(customer))
+      .set('Idempotency-Key', randomUUID())
+      .send(body([dishId, dishId]))
+      .expect(201);
+    const requestId = (created.body as { id: string; status: string }).id;
+    expect((created.body as { status: string }).status).toBe('needs_quote');
+    const second = { requestId_position: { requestId, position: 1 } };
+    const setSecond = (cookDishId: string | null) =>
+      journey.prisma.occasionRequestLine.update({
+        where: second,
+        data: { cookDishId },
+      });
+    const quote = () =>
+      http()
+        .post(`/v1/admin/occasions/${requestId}/quote`)
+        .set(...as(admin))
+        .send({
+          carcassUnitHalalas: 90_000,
+          servicesHalalas: 0,
+          deliveryHalalas: 0,
+          note: 'شامل الذبح',
+        });
+    await setSecond(null);
+    const refusedQuote = await quote().expect(409);
+    expect(refusedQuote.body).toMatchObject(mixed);
+    await setSecond(dishId);
+    await quote().expect(200);
+    await setSecond(null);
+    const refusedChange = await http()
+      .post(`/v1/customer/occasions/${requestId}/request-change`)
+      .set(...as(customer))
+      .send({ note: 'نبيها 3' })
+      .expect(409);
+    expect(refusedChange.body).toMatchObject(mixed);
+    const stored = await journey.prisma.occasionRequest.findUniqueOrThrow({
+      where: { id: requestId },
+      select: { status: true },
+    });
+    expect(stored.status).toBe('quoted');
   });
 });

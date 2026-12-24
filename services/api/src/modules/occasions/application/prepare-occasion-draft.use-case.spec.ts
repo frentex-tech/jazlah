@@ -100,17 +100,32 @@ describe('PrepareOccasionDraftUseCase', () => {
 
   it('refuses a cook dish on a pickup before refusing the dish itself', async () => {
     const { run, line } = setUp();
-    const lines = [line, { ...line, cookDishId: 'dish-1' }];
+    const cooked = { ...line, cookDishId: 'dish-1' };
+    const lines = [cooked, cooked];
     await expect(
       run({ fulfilment: 'pickup', addressId: null, lines }),
     ).rejects.toMatchObject({
       code: 'FULFILMENT_NOT_SUPPORTED',
-      details: { lineIndex: 1 },
+      details: { lineIndex: 0 },
     });
     await expect(run({ lines })).rejects.toMatchObject({
       code: 'COOK_OPTION_INVALID',
-      details: { lineIndex: 1 },
+      details: { lineIndex: 0 },
     });
+  });
+
+  it('refuses cooked and raw lines in one request (K-2, the cart rule)', async () => {
+    const { run, line } = setUp();
+    const cooked = { ...line, cookDishId: 'dish-1' };
+    for (const lines of [
+      [cooked, line],
+      [line, cooked],
+    ]) {
+      await expect(run({ lines })).rejects.toMatchObject({
+        code: 'COOKING_CART_ISOLATED',
+        details: { lineIndex: 1 },
+      });
+    }
   });
 
   it('prices a cook dish of the product: its extra per animal and its name on the line (§4.1)', async () => {

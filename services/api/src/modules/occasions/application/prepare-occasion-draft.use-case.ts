@@ -5,6 +5,7 @@ import type { FieldError } from '@common/errors/field-error.type';
 import { Money } from '@common/money/money';
 import { checkOccasionDay } from '../domain/check-occasion-day';
 import { countOccasionCarcasses } from '../domain/count-occasion-carcasses';
+import { assertOccasionCookingIsolated } from '../domain/assert-occasion-cooking-isolated';
 import { findPickupCookLine } from '../domain/find-pickup-cook-line';
 import type { NewOccasionRequestLine } from '../domain/new-occasion-request-line.type';
 import type { OccasionAddressSnapshot } from '../domain/occasion-address-snapshot.type';
@@ -45,7 +46,8 @@ import { readOccasionDayRules } from './read-occasion-day-rules';
  *    (`isArrivalWindow`) for a window not in the settings' `arrivalWindows`.
  * 3. OCCASION_PRODUCT_NOT_OFFERED (`details.productId`) for a product not in `productIds`.
  * 4. FULFILMENT_NOT_SUPPORTED (`details.lineIndex`) for a cook dish on a pickup (cooking
- *    is delivery only).
+ *    is delivery only); COOKING_CART_ISOLATED (`details.lineIndex`) when cooked and raw
+ *    lines meet (`assertOccasionCookingIsolated`).
  * 5. Delivery: NOT_FOUND for another customer's address, ADDRESS_NOT_COVERED outside every zone.
  * 6. The catalog's refusal of a line by its own code (`details.lineIndex`), COOK_OPTION_INVALID
  *    for a dish that is not a cook option of the product.
@@ -117,6 +119,7 @@ export class PrepareOccasionDraftUseCase {
         details: { lineIndex: pickupCook },
       });
     }
+    assertOccasionCookingIsolated(command.lines);
     const address = await this.addressOf(command);
     const lines = await this.priceLines(command);
     const problem =

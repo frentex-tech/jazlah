@@ -4802,7 +4802,7 @@ export interface paths {
         put?: never;
         /**
          * Ask for another quote
-         * @description Customer app, «طلب تعديل»: from `quoted` or `expired` back to `needs_quote` with the note (`reviewReason: change_request`); the old quote is cleared and stays in the timeline. OCCASION_ACTION_NOT_ALLOWED from any other status. NOT_FOUND for another customer’s. Refused with FEATURE_DISABLED while the `occasions` flag is off.
+         * @description Customer app, «طلب تعديل»: from `quoted` or `expired` back to `needs_quote` with the note (`reviewReason: change_request`); the old quote is cleared and stays in the timeline. OCCASION_ACTION_NOT_ALLOWED from any other status; COOKING_CART_ISOLATED (`details.lineIndex`) for a request mixing cooked and raw lines (made before that rule). NOT_FOUND for another customer’s. Refused with FEATURE_DISABLED while the `occasions` flag is off.
          */
         post: operations["customerRequestOccasionChange"];
         delete?: never;
@@ -4966,7 +4966,7 @@ export interface paths {
         put?: never;
         /**
          * Quote an occasion request
-         * @description Admin dashboard, «تسعير الطلب»: the price per carcass replaces every line’s unit price; total = carcass price × carcasses + cook extras + services + delivery. Only from `needs_quote` or `expired` (QUOTE_NOT_ALLOWED otherwise). The customer is notified; audited.
+         * @description Admin dashboard, «تسعير الطلب»: the price per carcass replaces every line’s unit price; total = carcass price × carcasses + cook extras + services + delivery. Only from `needs_quote` or `expired` (QUOTE_NOT_ALLOWED otherwise). COOKING_CART_ISOLATED (`details.lineIndex`) for a request mixing cooked and raw lines (made before that rule). The customer is notified; audited.
          */
         post: operations["adminQuoteOccasion"];
         delete?: never;
@@ -14339,7 +14339,7 @@ export interface components {
             exclusionItemIds?: string[];
             /**
              * Format: uuid
-             * @description A cook option’s dish of the product («اطبخها لي»; delivery only: FULFILMENT_NOT_SUPPORTED for pickup). COOK_OPTION_INVALID (`details.lineIndex`) for a dish the product does not offer now (none while the `kitchens` flag is off).
+             * @description A cook option’s dish of the product («اطبخها لي»; delivery only: FULFILMENT_NOT_SUPPORTED for pickup). Every line of a request is cooked or none is: COOKING_CART_ISOLATED (`details.lineIndex`). COOK_OPTION_INVALID (`details.lineIndex`) for a dish the product does not offer now (none while the `kitchens` flag is off).
              * @example null
              */
             cookDishId?: string | null;
@@ -40855,7 +40855,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: DAY_NOT_AVAILABLE, DAY_FULL, PRODUCT_UNAVAILABLE, SIZE_UNAVAILABLE, ORDERING_PAUSED. */
+            /** @description Error. code: DAY_NOT_AVAILABLE, DAY_FULL, PRODUCT_UNAVAILABLE, SIZE_UNAVAILABLE, COOKING_CART_ISOLATED, ORDERING_PAUSED. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -41060,7 +41060,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: DAY_NOT_AVAILABLE, DAY_FULL, PRODUCT_UNAVAILABLE, SIZE_UNAVAILABLE, ORDERING_PAUSED, TRANSACTION_CONFLICT. */
+            /** @description Error. code: DAY_NOT_AVAILABLE, DAY_FULL, PRODUCT_UNAVAILABLE, SIZE_UNAVAILABLE, COOKING_CART_ISOLATED, ORDERING_PAUSED, TRANSACTION_CONFLICT. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -41358,7 +41358,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: OCCASION_ACTION_NOT_ALLOWED, TRANSACTION_CONFLICT. */
+            /** @description Error. code: OCCASION_ACTION_NOT_ALLOWED, COOKING_CART_ISOLATED, TRANSACTION_CONFLICT. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -42211,7 +42211,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: QUOTE_NOT_ALLOWED, TRANSACTION_CONFLICT. */
+            /** @description Error. code: QUOTE_NOT_ALLOWED, COOKING_CART_ISOLATED, TRANSACTION_CONFLICT. */
             409: {
                 headers: {
                     [name: string]: unknown;

@@ -216,7 +216,7 @@ export class AdminOccasionsController {
     operationId: 'adminQuoteOccasion',
     summary: 'Quote an occasion request',
     description:
-      'Admin dashboard, «تسعير الطلب»: the price per carcass replaces every line’s unit price; total = carcass price × carcasses + cook extras + services + delivery. Only from `needs_quote` or `expired` (QUOTE_NOT_ALLOWED otherwise). The customer is notified; audited.',
+      'Admin dashboard, «تسعير الطلب»: the price per carcass replaces every line’s unit price; total = carcass price × carcasses + cook extras + services + delivery. Only from `needs_quote` or `expired` (QUOTE_NOT_ALLOWED otherwise). COOKING_CART_ISOLATED (`details.lineIndex`) for a request mixing cooked and raw lines (made before that rule). The customer is notified; audited.',
   })
   @ApiOkResponse({
     type: AdminOccasionResponseDto,
@@ -226,6 +226,7 @@ export class AdminOccasionsController {
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.NOT_FOUND,
     ErrorCode.QUOTE_NOT_ALLOWED,
+    ErrorCode.COOKING_CART_ISOLATED,
     ErrorCode.FEATURE_DISABLED,
     ErrorCode.TRANSACTION_CONFLICT,
     ErrorCode.SERVICE_UNAVAILABLE,
