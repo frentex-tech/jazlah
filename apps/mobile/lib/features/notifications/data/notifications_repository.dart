@@ -56,6 +56,7 @@ AppNotification notificationFrom(NotificationResponseDto n) => AppNotification(
   route: switch (n.data.route) {
     NotificationDataDtoRouteEnum.order => 'order',
     NotificationDataDtoRouteEnum.charity => 'charity',
+    NotificationDataDtoRouteEnum.occasion => 'occasion',
     _ => null,
   },
   targetId: n.data.id,

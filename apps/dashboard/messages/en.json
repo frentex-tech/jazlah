@@ -1856,7 +1856,12 @@
         "failed": "failed"
       },
       "held": "Held, awaiting refund",
-      "walletGivenBack": "Given back to the wallet"
+      "walletGivenBack": "Given back to the wallet",
+      "serviceFee": "Service fee",
+      "paid": "Paid",
+      "cashToCollect": "Cash on delivery",
+      "occasion": "Occasion request",
+      "openOccasion": "Open the occasion request"
     },
     "status": {
       "title": "Order status",
@@ -1972,7 +1977,8 @@
       "dayGone": "That day is no longer available, choose another",
       "failed": "The action failed, try again",
       "refunded": "Refunded {amount} of order {number}",
-      "readyByKitchen": "The kitchen marks this order ready when the cooking is done."
+      "readyByKitchen": "The kitchen marks this order ready when the cooking is done.",
+      "balanceUnpaid": "Preparation can't start until the occasion's balance is paid or set to cash on delivery."
     },
     "notFound": {
       "title": "Order not found",

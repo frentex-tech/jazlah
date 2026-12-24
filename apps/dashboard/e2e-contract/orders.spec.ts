@@ -494,6 +494,21 @@ test('an orders-only admin (no vendors permission) gets JAZLA’s order actions 
   expect(api.callsTo('get', '/v1/admin/vendors')).toHaveLength(0);
 });
 
+test('an occasion order with its balance unpaid: start-preparing answers OCCASION_BALANCE_UNPAID, said plainly, and the order is read again', async ({ page, context, api }) => {
+  await signInAs(context, ['vendor']);
+  api.on('get', '/v1/vendor/orders', 200, page1(summary({ status: 'confirmed', paymentMethod: 'mada' })));
+  api.on('get', '/v1/vendor/orders/{id}', 200, order({ orderType: 'occasion', status: 'confirmed', paymentMethod: 'mada', allowedTransitions: ['preparing'] }));
+  api.on('post', '/v1/vendor/orders/{id}/start-preparing', 409, error('OCCASION_BALANCE_UNPAID'));
+  await page.goto(`/vendor/orders/${ORDER_ID}`);
+  const actions = page.getByRole('group', { name: 'تحديث حالة الطلب' });
+  const reads = () => api.callsTo('get', `/v1/vendor/orders/${ORDER_ID}`).length;
+  const before = reads();
+  await actions.getByRole('button', { name: 'بدء التجهيز' }).click();
+  await toast(page, 'لا يبدأ التجهيز قبل سداد المتبقي من طلب المناسبة، أو اختيار الدفع عند الاستلام.');
+  await expect.poll(reads).toBeGreaterThan(before);
+  await expect(actions.getByRole('button', { name: 'بدء التجهيز' })).toBeVisible(); // still confirmed
+});
+
 test('a code the page has no text for says the API\'s own message instead of a generic failure', async ({ page, context, api }) => {
   await signInAs(context, ['vendor']);
   api.on('get', '/v1/vendor/orders', 200, page1(summary({ status: 'confirmed', paymentMethod: 'mada' })));
@@ -502,4 +517,22 @@ test('a code the page has no text for says the API\'s own message instead of a g
   await page.goto(`/vendor/orders/${ORDER_ID}`);
   await page.getByRole('group', { name: 'تحديث حالة الطلب' }).getByRole('button', { name: 'بدء التجهيز' }).click();
   await toast(page, 'دفعة الباقي لسه قيد التنفيذ، استنى نتيجتها.');
+});
+
+test('an occasion order shows its service fee, what is paid, the cash still due and a link to its request; an ordinary order shows none of them', async ({ page, context, api }) => {
+  const REQUEST = '4e2a9c71-8b3d-4f60-a1e5-7c9d0b2f3a48';
+  await signInAs(context, ['admin']);
+  api.on('get', '/v1/admin/orders', 200, page1(summary()));
+  api.on('get', '/v1/admin/orders/{id}', 200, order({ orderType: 'occasion', occasionRequestId: REQUEST, serviceFeeHalalas: 49567, paidHalalas: 299570, cashToCollectHalalas: 698997, totalHalalas: 998567 }));
+  await page.goto(`/admin/orders/${ORDER_ID}`);
+  const pay = page.locator('dl').filter({ hasText: 'رسوم الخدمة' });
+  await expect(pay.getByText('495.67 ر.س')).toBeVisible();
+  await expect(pay.getByText('2,995.70 ر.س')).toBeVisible();
+  await expect(pay.getByText('6,989.97 ر.س')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'عرض طلب المناسبة' })).toHaveAttribute('href', `/admin/occasions/${REQUEST}`);
+
+  api.on('get', '/v1/admin/orders/{id}', 200, order());
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1, name: 'الطلب JZ-261123-0001' })).toBeVisible();
+  for (const label of ['رسوم الخدمة', 'المدفوع', 'نقدًا عند الاستلام', 'طلب المناسبة']) await expect(page.getByText(label, { exact: true })).toHaveCount(0);
 });

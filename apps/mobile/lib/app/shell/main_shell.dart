@@ -9,12 +9,13 @@ import 'package:jazlah/features/adha/presentation/adha_providers.dart';
 import 'package:jazlah/features/cart/presentation/cart_screen.dart' show CartCard;
 import 'package:jazlah/features/charity/presentation/charity_screens.dart';
 import 'package:jazlah/features/cms/presentation/cms_popup.dart';
+import 'package:jazlah/features/occasions/presentation/occasions_gate.dart';
 import 'package:jazlah/l10n/app_localizations.dart';
 
 enum MainTab { home, services, orders, account }
 
-/// The tabs (Figma `Bottom tab bar`, home at the start). Services shows only with `kitchens` on («الأطباق الجاهزة») or
-/// an Adha season to show («موسم الأضحى»), so with the flags off the bar is the 1.0 one.
+/// The tabs (Figma `Bottom tab bar`, home at the start). Services shows only with `kitchens` or `occasions` on, or an
+/// Adha season to show («موسم الأضحى»), so with the flags off the bar is the 1.0 one.
 class MainShell extends ConsumerWidget {
   const MainShell({required this.location, required this.child, super.key});
 
@@ -33,7 +34,10 @@ class MainShell extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final tabs = [
       for (final t in MainTab.values)
-        if (t != MainTab.services || ref.watch(featureOnProvider(Feature.kitchens)) || ref.watch(adhaVisibleProvider))
+        if (t != MainTab.services ||
+            ref.watch(featureOnProvider(Feature.kitchens)) ||
+            ref.watch(featureOnProvider(Feature.occasions)) ||
+            ref.watch(adhaVisibleProvider))
           t,
     ];
     final active = tabs.lastIndexWhere((t) => location.startsWith(_path(t))).clamp(0, tabs.length - 1);
@@ -100,7 +104,8 @@ class PlaceholderTab extends StatelessWidget {
   }
 }
 
-/// The Services tab: build 4's "coming soon", with «موسم الأضحى» first while there is an Adha season to show,
+/// The Services tab: build 4's "coming soon", with «موسم الأضحى» first while there is an Adha season to show, then
+/// «ذبائح المناسبات» (and «مناسباتي») once `occasions` is on,
 /// «الأطباق الجاهزة» once `kitchens` is on and the Sahm Al-Khair card once `charity` is on.
 class ServicesTab extends ConsumerWidget {
   const ServicesTab({super.key});
@@ -109,8 +114,15 @@ class ServicesTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final charity = ref.watch(featureOnProvider(Feature.charity));
     final kitchens = ref.watch(featureOnProvider(Feature.kitchens));
+    final occasions = ref.watch(featureOnProvider(Feature.occasions));
     final adha = ref.watch(adhaVisibleProvider);
-    if (!charity && !kitchens && !adha) return const PlaceholderTab(tab: MainTab.services);
+    final tiles = [
+      if (adha) const AdhaServiceCard(),
+      if (occasions) ...const [OccasionsServiceCard(), MyOccasionsLink()],
+      if (kitchens) const CookedDishesServiceCard(),
+      if (charity) const CharityServiceCard(),
+    ];
+    if (tiles.isEmpty) return const PlaceholderTab(tab: MainTab.services);
     final l10n = AppLocalizations.of(context);
     return SafeArea(
       bottom: false,
@@ -121,13 +133,9 @@ class ServicesTab extends ConsumerWidget {
             padding: const EdgeInsets.all(JSpace.s16),
             child: Column(
               children: [
-                for (final (i, card) in [
-                  if (adha) const AdhaServiceCard(),
-                  if (kitchens) const CookedDishesServiceCard(),
-                  if (charity) const CharityServiceCard(),
-                ].indexed) ...[
+                for (final (i, tile) in tiles.indexed) ...[
                   if (i > 0) const SizedBox(height: JSpace.s12),
-                  card,
+                  tile,
                 ],
               ],
             ),

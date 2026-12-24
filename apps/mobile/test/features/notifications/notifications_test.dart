@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jazla_api/jazla_api.dart';
 import 'package:jazlah/app/providers.dart';
+import 'package:jazlah/app/router/router.dart';
 import 'package:jazlah/core/errors/api_error.dart';
 import 'package:jazlah/core/storage/token_storage.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
@@ -366,6 +367,38 @@ void main() {
       );
       final n = (await repository(http).list()).items.single;
       expect((n.route, n.targetId), ('charity', 's-118'));
+    });
+
+    test('the inbox maps the API route occasion to the request detail, for every occasion kind (#124, #122)', () async {
+      const kinds = [
+        'occasion_quoted',
+        'occasion_rejected',
+        'occasion_expired',
+        'occasion_balance_due',
+        'occasion_balance_overdue',
+        'occasion_reminder_d3',
+        'occasion_reminder_d1',
+      ];
+      final http = FakeHttp(
+        (_) => {
+          'items': [
+            for (final k in kinds)
+              {
+                ...entry(k),
+                'type': k,
+                'data': {'route': 'occasion', 'id': 'oc-$k'},
+              },
+          ],
+          'nextCursor': null,
+        },
+      );
+      final items = (await repository(http).list()).items;
+      expect(
+        [for (final n in items) notificationLocation(n.route, n.targetId)],
+        [
+          for (final k in kinds) Routes.occasion('oc-$k'),
+        ],
+      );
     });
 
     testWidgets('tapping it opens my charity', (tester) async {

@@ -261,4 +261,60 @@ void main() {
     expect(d.order.items.single.cook!.ar, 'كبسة');
     expect(d.cookingJob, isNull);
   });
+
+  testWidgets('an occasion order (#122): the services row, what was paid and the cash on receipt', (t) async {
+    final http = FakeHttp(
+      (r) => r.path == '/v1/customer/orders/o1'
+          ? {
+              ...orderJson('o1', paymentStatus: 'initiated', paymentId: 'pay1'),
+              'orderType': 'occasion',
+              'expiresAt': null,
+              'occasionRequestId': '0b6c5e1a-2f3d-4e5f-8a9b-1c2d3e4f5a6b',
+              'serviceFeeHalalas': 2000,
+              'totalHalalas': 14300,
+              'paidHalalas': 4290,
+              'cashToCollectHalalas': 10010,
+            }
+          : null,
+    );
+    await t.pumpScreen(const OrderDetailScreen(id: 'o1'), overrides: _overrides(http));
+    await _settle(t);
+    await t.scrollUntilVisible(
+      find.text('الخدمات (ذبح وتقطيع وتغليف)'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('20.00 ر.س'), findsOneWidget);
+    await t.scrollUntilVisible(
+      find.textContaining('المدفوع 42.90 ر.س'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('يُدفع 100.10 ر.س نقدًا عند الاستلام.'), findsOneWidget);
+    // «المدفوع …» replaces the plain «مدفوع», which the deposit alone isn't.
+    expect(find.textContaining(RegExp('(^| )مدفوع')), findsNothing);
+    // While its first payment is open, «إكمال الدفع» opens the request, which pays it.
+    await t.tap(find.text('إكمال الدفع'));
+    await t.pumpAndSettle();
+    expect(find.text('route:/occasions/0b6c5e1a-2f3d-4e5f-8a9b-1c2d3e4f5a6b'), findsOneWidget);
+  });
+
+  testWidgets('an occasion order: «إلغاء الطلب» opens the request, which cancels it', (t) async {
+    final http = FakeHttp(
+      (r) => r.path == '/v1/customer/orders/o1'
+          ? {
+              ...orderJson('o1', status: 'confirmed', paymentStatus: 'paid'),
+              'orderType': 'occasion',
+              'occasionRequestId': 'occ1',
+              'canCancel': true,
+            }
+          : null,
+    );
+    await t.pumpScreen(const OrderDetailScreen(id: 'o1'), overrides: _overrides(http));
+    await _settle(t);
+    await t.tap(find.text('إلغاء الطلب'));
+    await t.pumpAndSettle();
+    expect(find.text('route:/occasions/occ1'), findsOneWidget);
+    expect(http.requests.where((r) => r.path.endsWith('/cancel')), isEmpty);
+  });
 }

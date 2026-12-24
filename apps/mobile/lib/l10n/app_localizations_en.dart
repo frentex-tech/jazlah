@@ -1857,6 +1857,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get orderAwaitingPayment => 'Awaiting payment';
 
   @override
+  String get orderServiceFee => 'Services (slaughter, cutting, packing)';
+
+  @override
+  String orderPaidSoFar(String amount) {
+    return '$amount SAR paid';
+  }
+
+  @override
+  String orderCashToCollect(String amount) {
+    return '$amount SAR is paid in cash on receipt.';
+  }
+
+  @override
   String get orderPayNow => 'Complete payment';
 
   @override
@@ -3244,6 +3257,505 @@ class AppLocalizationsEn extends AppLocalizations {
   String cookKitchen(String name) {
     return 'Kitchen: $name';
   }
+
+  @override
+  String get occServicesTileTitle => 'Occasion carcasses';
+
+  @override
+  String get occServicesTileSubtitle => 'Aqiqah, weddings, gatherings: we prepare it all';
+
+  @override
+  String get occTitle => 'Occasion request';
+
+  @override
+  String occStep(int i, int n, String label) {
+    return 'Step $i of $n: $label';
+  }
+
+  @override
+  String get occStepType => 'Occasion type';
+
+  @override
+  String get occStepDetails => 'Details';
+
+  @override
+  String get occStepDate => 'Date and address';
+
+  @override
+  String get occWhatType => 'What is your occasion?';
+
+  @override
+  String get occQuoteNote => 'We send you a quote within 24 hours. Nothing is charged before you accept.';
+
+  @override
+  String get occTypesEmptyTitle => 'No occasions available';
+
+  @override
+  String get occTypesEmptyBody => 'We\'re adding occasion types soon. Contact us for a special request.';
+
+  @override
+  String get occContactUs => 'Contact us';
+
+  @override
+  String get occTypesError => 'Couldn\'t load the occasion types';
+
+  @override
+  String get occCheckConnection => 'Check your connection and try again.';
+
+  @override
+  String get occGuests => 'Guests';
+
+  @override
+  String occGuestCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count guests',
+      one: '1 guest',
+      zero: 'No guests',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get occAnimalType => 'Animal';
+
+  @override
+  String get occQuantity => 'Number of carcasses';
+
+  @override
+  String get occCookSwitch => 'We cook it for you';
+
+  @override
+  String occCookSwitchDish(String dish) {
+    return 'We cook it for you ($dish)';
+  }
+
+  @override
+  String get occHostName => 'Host\'s name';
+
+  @override
+  String get occHostNamePlaceholder => 'Type here';
+
+  @override
+  String get occHostNameHint => 'Shown on the quote and the invoice';
+
+  @override
+  String get occHostNameRequired => 'The host\'s name is required';
+
+  @override
+  String get occNotes => 'Notes for the store';
+
+  @override
+  String get occNotesReviewHint => 'Any note sends your request for review before the quote.';
+
+  @override
+  String get occDetailsError => 'Couldn\'t save the details';
+
+  @override
+  String get occDetailsErrorBody => 'Nothing you entered was lost. Try again.';
+
+  @override
+  String get occFulfilment => 'How to receive it';
+
+  @override
+  String get occDelivery => 'Delivery';
+
+  @override
+  String get occPickup => 'Pickup';
+
+  @override
+  String get occPickupCookDisabled => 'Pickup isn\'t available with cooking. We deliver cooked carcasses to you.';
+
+  @override
+  String get occAddress => 'Address';
+
+  @override
+  String get occChooseAddress => 'Choose an address';
+
+  @override
+  String get occPickupPoint => 'Pickup point';
+
+  @override
+  String occPickupAt(String name, String address) {
+    return 'Pickup point: $name, $address';
+  }
+
+  @override
+  String get occEventDay => 'Occasion day';
+
+  @override
+  String get occDayFull => 'Full';
+
+  @override
+  String get occDayClosed => 'Closed';
+
+  @override
+  String occArrivalWindow(String start, String end) {
+    return 'We arrive between $start and $end';
+  }
+
+  @override
+  String occPickupWindow(String start, String end) {
+    return 'Pick up between $start and $end';
+  }
+
+  @override
+  String get occChooseDayFirst => 'Choose a day to see the arrival time';
+
+  @override
+  String occRiyadhTime(String date) {
+    return '$date · Riyadh time';
+  }
+
+  @override
+  String get occLocationNote => 'Describe the venue';
+
+  @override
+  String get occOutOfCoverageTitle => 'This address is outside our coverage for now';
+
+  @override
+  String get occOutOfCoverageBody => 'Choose another address, or ask our team to arrange it with you.';
+
+  @override
+  String get occDaysEmptyTitle => 'No days available';
+
+  @override
+  String get occDaysEmptyBody => 'We\'re fully booked in this period. Try another address or a later date.';
+
+  @override
+  String get occDaysError => 'Couldn\'t load the available days';
+
+  @override
+  String get occNext => 'Next';
+
+  @override
+  String get occSubmit => 'Send request';
+
+  @override
+  String get occEstimate => 'Estimate';
+
+  @override
+  String get occTotal => 'Total';
+
+  @override
+  String get occVatIncluded => 'Includes 15% VAT';
+
+  @override
+  String get occSubmittedNeedsQuote => 'We got your request. We\'ll send you a quote within 24 hours.';
+
+  @override
+  String get occQuoteTitle => 'Quote';
+
+  @override
+  String occValidUntil(String date) {
+    return 'Valid until $date';
+  }
+
+  @override
+  String get occQuoteExpired => 'The quote expired';
+
+  @override
+  String get occExpiredBannerTitle => 'This quote is no longer valid';
+
+  @override
+  String get occExpiredBannerBody => 'Prices may change. Ask for a new quote with the same details.';
+
+  @override
+  String get occAccept => 'Accept quote';
+
+  @override
+  String get occRequestChange => 'Request a change';
+
+  @override
+  String get occRequestChangeTitle => 'What should we change?';
+
+  @override
+  String get occRequestChangeHint => 'For example: 3 carcasses instead of 2';
+
+  @override
+  String get occRequestChangeSend => 'Send change request';
+
+  @override
+  String get occRequestNewQuote => 'Ask for a new quote';
+
+  @override
+  String get occAwaitingQuoteTitle => 'Waiting for the quote';
+
+  @override
+  String get occAwaitingQuoteBody => 'Our team is reviewing your request and will send the quote within 24 hours.';
+
+  @override
+  String get occQuoteError => 'Couldn\'t load the quote';
+
+  @override
+  String get occStoreNote => 'Note from the store';
+
+  @override
+  String occDepositAtAccept(int pct) {
+    return 'Deposit on acceptance ($pct%)';
+  }
+
+  @override
+  String get occBalance => 'Balance';
+
+  @override
+  String occBalanceDueBy(String date) {
+    return 'Pay the balance before $date';
+  }
+
+  @override
+  String get occBalanceLockedTitle => 'The balance opens once the deposit is paid';
+
+  @override
+  String get occPaymentTitle => 'Payment';
+
+  @override
+  String occDepositPart(int pct) {
+    return 'Deposit ($pct%)';
+  }
+
+  @override
+  String occBalancePart(int pct) {
+    return 'Balance ($pct%)';
+  }
+
+  @override
+  String get occFullPart => 'Full amount';
+
+  @override
+  String get occPaymentMethod => 'Payment method';
+
+  @override
+  String occPayDeposit(String amount) {
+    return 'Pay the deposit SAR $amount';
+  }
+
+  @override
+  String occPayBalance(String amount) {
+    return 'Pay the balance SAR $amount';
+  }
+
+  @override
+  String get occPayBalanceShort => 'Pay the balance';
+
+  @override
+  String occPayFull(String amount) {
+    return 'Pay in full SAR $amount';
+  }
+
+  @override
+  String get occCodBalance => 'Pay the balance on delivery';
+
+  @override
+  String get occPartPaid => 'Paid';
+
+  @override
+  String get occPartDue => 'Due now';
+
+  @override
+  String get occPartPending => 'Processing';
+
+  @override
+  String get occPartCod => 'On delivery';
+
+  @override
+  String get occPartRefunded => 'Refunded';
+
+  @override
+  String get occPartLocked => 'Not open yet';
+
+  @override
+  String get occStatusNeedsQuote => 'Awaiting quote';
+
+  @override
+  String get occStatusQuoted => 'Quote sent';
+
+  @override
+  String get occStatusAccepted => 'Quote accepted';
+
+  @override
+  String get occStatusDepositPaid => 'Deposit paid';
+
+  @override
+  String get occStatusScheduled => 'Confirmed';
+
+  @override
+  String get occStatusFulfilled => 'Delivered';
+
+  @override
+  String get occStatusCancelled => 'Cancelled';
+
+  @override
+  String get occStatusExpired => 'Quote expired';
+
+  @override
+  String get occReviewCarcasses => 'A large number of carcasses: our team reviews it before pricing.';
+
+  @override
+  String get occReviewAmount => 'A large order: our team reviews it before pricing.';
+
+  @override
+  String get occReviewNotes => 'Our team reviews your notes before pricing.';
+
+  @override
+  String get occReviewChange => 'Our team is reviewing your change request.';
+
+  @override
+  String get occMine => 'My occasions';
+
+  @override
+  String get occListEmptyTitle => 'No occasions yet';
+
+  @override
+  String get occListEmptyBody => 'Your occasion requests will show here.';
+
+  @override
+  String get occNewRequest => 'Request an occasion';
+
+  @override
+  String get occListError => 'Couldn\'t load your occasions';
+
+  @override
+  String occNumber(String number) {
+    return 'Request $number';
+  }
+
+  @override
+  String get occHost => 'Host';
+
+  @override
+  String get occChangeNote => 'Change request';
+
+  @override
+  String get occTimeline => 'Request history';
+
+  @override
+  String get occCancel => 'Cancel request';
+
+  @override
+  String get occCancelConfirmTitle => 'Cancel this occasion request?';
+
+  @override
+  String get occCancelConfirmBody => 'A cancellation can\'t be undone.';
+
+  @override
+  String get occCancelConfirm => 'Yes, cancel it';
+
+  @override
+  String get occKeep => 'Keep it';
+
+  @override
+  String occRefundAmount(String amount) {
+    return 'SAR $amount is refunded to you';
+  }
+
+  @override
+  String get occNoRefund => 'Nothing to refund';
+
+  @override
+  String get occRefundTo => 'Refund to';
+
+  @override
+  String get occRefundCard => 'To the card';
+
+  @override
+  String get occRefundWallet => 'To the wallet';
+
+  @override
+  String get occRefunds => 'Refunds';
+
+  @override
+  String occRefundRow(String amount, String status) {
+    return 'SAR $amount · $status';
+  }
+
+  @override
+  String get occRefundPending => 'In progress';
+
+  @override
+  String get occRefundSucceeded => 'Refunded';
+
+  @override
+  String get occRefundFailed => 'Refund failed';
+
+  @override
+  String get occCancelledByCustomer => 'You cancelled this request';
+
+  @override
+  String get occCancelledByAdmin => 'The Jazlah team declined this request';
+
+  @override
+  String get occCancelledBySystem => 'This request was cancelled automatically';
+
+  @override
+  String get occTrackOrder => 'Track order';
+
+  @override
+  String get occPayDepositShort => 'Pay the deposit';
+
+  @override
+  String get occActorCustomer => 'You';
+
+  @override
+  String get occActorAdmin => 'Jazlah team';
+
+  @override
+  String get occActorSystem => 'Automatic';
+
+  @override
+  String get occEventCreated => 'Request sent';
+
+  @override
+  String get occEventQuoted => 'Quote received';
+
+  @override
+  String get occEventChangeRequested => 'Change requested';
+
+  @override
+  String get occEventAccepted => 'Quote accepted';
+
+  @override
+  String get occEventExpired => 'Quote expired';
+
+  @override
+  String get occEventDepositPaid => 'Deposit paid';
+
+  @override
+  String get occEventBalancePaid => 'Balance paid';
+
+  @override
+  String get occEventPaidFull => 'Paid in full';
+
+  @override
+  String get occEventBalanceCod => 'Balance on delivery';
+
+  @override
+  String get occEventBalanceOverdue => 'Balance overdue';
+
+  @override
+  String get occEventFulfilled => 'Delivered';
+
+  @override
+  String get occEventCancelled => 'Request cancelled';
+
+  @override
+  String get occEventRejected => 'The store declined the request';
+
+  @override
+  String get occErrDayFull => 'This day is fully booked. Choose another day.';
+
+  @override
+  String get occErrDayNotAvailable => 'This day can\'t be booked. Choose another day.';
+
+  @override
+  String get occErrQuoteExpired => 'The quote expired. Ask for a new one.';
+
+  @override
+  String get occErrActionNotAllowed => 'The request has changed. Refresh and try again.';
+
+  @override
+  String get occErrFulfilmentNotSupported => 'Pickup isn\'t available with cooking. Choose delivery.';
 
   @override
   String get adhaTitle => 'Adha';
