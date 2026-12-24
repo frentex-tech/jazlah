@@ -642,7 +642,7 @@ _responseData = rawData == null ? null : deserialize<ShipmentPageResponseDto, Sh
   }
 
   /// Reschedule an open delivery
-  /// Ready or failed delivery only (ORDER_NOT_RESCHEDULABLE otherwise, with &#x60;details.status&#x60; and &#x60;details.fulfilment&#x60;; RESCHEDULE_SAME_DAY for the order’s current day): atomically moves capacity (an Eid al-Adha order: from its slot to &#x60;slotId&#x60;, required, a slot of a season day; DAY_NOT_AVAILABLE &#x60;NOT_SEASON_DAY&#x60; for another day, DAY_FULL &#x60;details.slotId&#x60;, &#x60;details.remaining&#x60; when full, RESCHEDULE_SAME_DAY for its own slot), cancels the previous shipment, and creates its replacement. The order status is preserved. Provider work occurs after commit.
+  /// Ready or failed delivery only (ORDER_NOT_RESCHEDULABLE otherwise, with &#x60;details.status&#x60; and &#x60;details.fulfilment&#x60;; RESCHEDULE_SAME_DAY for the order’s current day): atomically moves capacity (an Eid al-Adha order: from its slot to &#x60;slotId&#x60;, required, a slot of a season day; DAY_NOT_AVAILABLE &#x60;NOT_SEASON_DAY&#x60; for another day, DAY_FULL &#x60;details.slotId&#x60;, &#x60;details.remaining&#x60; when full, RESCHEDULE_SAME_DAY for its own slot; the day must allow its lines as at checkout: ADHA_CUT_NOT_ALLOWED &#x60;{date, lineIds, allowedCutIds}&#x60;, ADHA_COOKING_NOT_ALLOWED &#x60;{date, lineIds}&#x60;), cancels the previous shipment, and creates its replacement. The order status is preserved. Provider work occurs after commit.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.

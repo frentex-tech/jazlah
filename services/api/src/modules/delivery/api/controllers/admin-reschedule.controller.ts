@@ -37,6 +37,8 @@ import { toShipmentResponse } from '../to-shipment-response';
   ErrorCode.DAY_FULL,
   ErrorCode.DAY_NOT_AVAILABLE,
   ErrorCode.ADHA_SLOT_REQUIRED,
+  ErrorCode.ADHA_CUT_NOT_ALLOWED,
+  ErrorCode.ADHA_COOKING_NOT_ALLOWED,
   ErrorCode.FULFILMENT_NOT_SUPPORTED,
   ErrorCode.TRANSACTION_CONFLICT,
   ErrorCode.SERVICE_UNAVAILABLE,
@@ -52,7 +54,7 @@ export class AdminRescheduleController {
     operationId: 'adminRescheduleDelivery',
     summary: 'Reschedule an open delivery',
     description:
-      'Ready or failed delivery only (ORDER_NOT_RESCHEDULABLE otherwise, with `details.status` and `details.fulfilment`; RESCHEDULE_SAME_DAY for the order’s current day): atomically moves capacity (an Eid al-Adha order: from its slot to `slotId`, required, a slot of a season day; DAY_NOT_AVAILABLE `NOT_SEASON_DAY` for another day, DAY_FULL `details.slotId`, `details.remaining` when full, RESCHEDULE_SAME_DAY for its own slot), cancels the previous shipment, and creates its replacement. The order status is preserved. Provider work occurs after commit.',
+      'Ready or failed delivery only (ORDER_NOT_RESCHEDULABLE otherwise, with `details.status` and `details.fulfilment`; RESCHEDULE_SAME_DAY for the order’s current day): atomically moves capacity (an Eid al-Adha order: from its slot to `slotId`, required, a slot of a season day; DAY_NOT_AVAILABLE `NOT_SEASON_DAY` for another day, DAY_FULL `details.slotId`, `details.remaining` when full, RESCHEDULE_SAME_DAY for its own slot; the day must allow its lines as at checkout: ADHA_CUT_NOT_ALLOWED `{date, lineIds, allowedCutIds}`, ADHA_COOKING_NOT_ALLOWED `{date, lineIds}`), cancels the previous shipment, and creates its replacement. The order status is preserved. Provider work occurs after commit.',
   })
   @ApiOkResponse({
     description: 'The requested result.',

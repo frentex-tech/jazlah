@@ -21,7 +21,12 @@ function day(date: string, isAvailable = true): CheckoutDay {
 
 function setUp(order: Partial<Order> = {}) {
   const kit = buildCookingKit();
-  kit.jobs.seed({ id: 'job-1', orderId: 'order-1', kitchen: k1 });
+  kit.jobs.seed({
+    id: 'job-1',
+    orderId: 'order-1',
+    kitchen: k1,
+    items: [kit.item()],
+  });
   const requests: unknown[] = [];
   const useCase = new ListCookingJobRescheduleDaysUseCase(
     kit.jobs,
@@ -74,7 +79,11 @@ describe('ListCookingJobRescheduleDaysUseCase', () => {
         vendorId: 'vendor-1',
         method: 'delivery',
         orderTypes: ['adha'],
-        adha: { carcasses: 2, lines: [], rescheduling: true },
+        adha: {
+          carcasses: 2,
+          lines: [{ lineId: 'item-1', cuttingStyleId: null, cooked: true }],
+          rescheduling: true,
+        },
       },
     ]);
   });
