@@ -50,7 +50,7 @@ const SEEDS: Seed[] = [
   // Returned after a failed delivery: the wallet part came back with the return, the card part waits for «استرداد».
   { no: 474, customer: 'تركي العنزي', phone: '+966 55 300 7710', vendor: 'Al Falah Butchery', status: 'returned', method: 'card', total: 30000, at: '2026-11-07T09:00:00.000Z', wallet: 5000 },
   // KIT-DSH-1: JAZLA's cooked order with its cooking job (kitchens contract §5.6/§5.7 example), the meat being prepared.
-  { cooking: true, no: 470, customer: 'لمى العسيري', phone: '+966 55 210 3388', vendor: 'JAZLA', status: 'preparing', method: 'mada', total: 101500, at: '2026-11-10T08:00:00.000Z', items: [item(n('مندي لحم', 'Lamb mandi'), 25000, 4, 0)] },
+  { cooking: true, no: 470, customer: 'لمى العسيري', phone: '+966 55 210 3388', vendor: 'JAZLA', status: 'preparing', method: 'mada', total: 101500, at: '2026-11-10T08:00:00.000Z', items: [item(n('مندي لحم', 'Lamb mandi'), 25000, 4, 0, { cook: option('مندي', 'Mandi') })] },
   // Delivered cash on delivery the courier still holds: «تسويات الدفع عند الاستلام» (DLV-DSH-1).
   { no: 473, customer: 'سلمان الغامدي', phone: '+966 50 640 2231', vendor: 'Al Rai Markets', status: 'delivered', method: 'cod', total: 23400, at: '2026-11-07T07:00:00.000Z' },
 ];
@@ -183,7 +183,7 @@ const COOKING_LINES = [
 const cookingTimeline = (j: AdminCookingJob | null): TimelineEntry[] =>
   !j ? [] : COOKING_LINES.flatMap(([k, kind, labelAr, labelEn]) => {
     const at = j.timestamps[k];
-    return at ? [{ at, kind, labelAr, labelEn, amountHalalas: null, actorName: k === 'assignedAt' || k === 'meatSentAt' ? null : 'مطبخ' }] : [];
+    return at ? [{ at, kind, labelAr, labelEn, amountHalalas: null, actorName: k === 'assignedAt' || k === 'meatSentAt' ? null : (j.kitchen?.name.ar ?? null) }] : [];
   });
 const timelineOf = (o: Stored, kitchens: boolean): TimelineEntry[] =>
   [

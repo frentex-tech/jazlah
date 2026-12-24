@@ -372,7 +372,7 @@ export const mockAdminCatalog: AdminCatalogBackend = {
     const category = mock.items.categories.find((x) => x.id === k.categoryId)!;
     const meat = k.meatTypeId ? mock.items['meat-types'].find((x) => x.id === k.meatTypeId) : null;
     const next: Product = {
-      ...p, name: k.name, description: k.description, category: ref(category), meatType: meat ? ref(meat) : null, images: k.images, sizes,
+      ...p, orderType: k.orderType ?? p.orderType, name: k.name, description: k.description, category: ref(category), meatType: meat ? ref(meat) : null, images: k.images, sizes,
       cuttings: live(k.cuttings, p.cuttings, (a, b) => a.cuttingStyleId === b.cuttingStyleId, (o) => ({ extraPriceHalalas: o.extraPriceHalalas }))
         .map((c) => ({ ...c, name: mock.items['cutting-styles'].find((x) => x.id === c.cuttingStyleId)?.name ?? null })),
       packagings: live(k.packagings, p.packagings, (a, b) => a.packaging === b.packaging, (o) => ({ extraPriceHalalas: o.extraPriceHalalas })),

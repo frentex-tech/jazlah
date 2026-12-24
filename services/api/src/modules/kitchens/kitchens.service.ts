@@ -12,7 +12,10 @@ import { AuditLogWriter } from '@infra/audit/audit-log-writer';
 import { DbContext } from '@infra/database/db-context';
 import { mapPrismaError } from '@infra/database/map-prisma-error';
 import { TransactionRunner } from '@infra/database/transaction-runner';
-import { ReadDishesUseCase } from '@modules/catalog';
+import {
+  InvalidatePublicCatalogUseCase,
+  ReadDishesUseCase,
+} from '@modules/catalog';
 import { CoverageService } from '@modules/coverage';
 import { FeatureFlagsService } from '@modules/settings';
 import { UsersService } from '@modules/users';
@@ -69,6 +72,7 @@ export class KitchensService implements KitchenDirectory {
     private readonly audit: AuditLogWriter,
     private readonly coverage: CoverageService,
     private readonly dishes: ReadDishesUseCase,
+    private readonly invalidateCatalog: InvalidatePublicCatalogUseCase,
     private readonly users: UsersService,
     private readonly flags: FeatureFlagsService,
     @Inject(CLOCK) private readonly clock: Clock,
@@ -165,6 +169,8 @@ export class KitchensService implements KitchenDirectory {
       });
       return created.id;
     });
+    // A kitchen decides which cook dishes are available (QA KIT-1), as a product write.
+    await this.invalidateCatalog.execute();
     return this.get(id);
   }
 
@@ -235,6 +241,7 @@ export class KitchensService implements KitchenDirectory {
         });
       }
     });
+    await this.invalidateCatalog.execute();
     return this.get(id);
   }
 

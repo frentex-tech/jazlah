@@ -114,7 +114,7 @@ function seed(): State {
       job(0, '0475', 'meat_preparing', [['whole', 1]], 0, 'center', '13:30', { occasionTypeName: { ar: 'عقيقة', en: 'Aqiqah' } }),
       job(0, '0471', 'received', [['mathbi', 1]], 1, 'north', '14:00'),
       job(0, '0466', 'cooking', [['mandi', 2], ['kabsa', 1]], 2, 'kharj', '14:30'),
-      job(0, '0460', 'ready', [['grill', 2]], 0, 'center', '11:00'),
+      job(0, '0460', 'ready', [['grill', 2]], 0, 'center', '11:00', { lateMinutes: 95 }),
       job(0, '0455', 'picked_up', [['kabsa', 4]], 1, 'north', '10:30'),
       job(0, '0484', 'assigned', [['mandi', 1]], 0, 'north', '16:00'),
       job(0, '0477', 'meat_sent', [['kabsa', 2]], 2, 'center', '15:00'),

@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { vendorCatalogBackend } from '@/features/catalog/vendor-backend';
 import { ContentSchema, IdSchema } from '@/features/catalog/schema';
 import type { ProductContent } from '@/features/catalog/types';
+import { VendorOrderTypeShape } from '@/features/kitchens/schema';
 import { withPanelSession } from '@/lib/auth/panel-session';
 import { invalidBody, langOf } from '@/lib/route';
 
@@ -17,7 +18,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
 export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!IdSchema.safeParse(id).success) return notFound();
-  const body = ContentSchema.safeParse(await req.json().catch(() => null));
+  const body = ContentSchema.extend(VendorOrderTypeShape).safeParse(await req.json().catch(() => null));
   return withPanelSession(req, 'vendor', async (token) =>
     body.success ? await vendorCatalogBackend().updateProduct(token, langOf(req), id, body.data as ProductContent) : invalidBody(body.error),
   );
