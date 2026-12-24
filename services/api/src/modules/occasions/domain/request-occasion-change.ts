@@ -1,4 +1,5 @@
 import { Money } from '@common/money/money';
+import { assertOccasionCookingIsolated } from './assert-occasion-cooking-isolated';
 import type { OccasionRequest } from './occasion-request.type';
 import { assertOccasionAction } from './occasion-request.state-machine';
 import type { OccasionRequestTransition } from './occasion-request-transition.type';
@@ -8,7 +9,8 @@ import type { OccasionRequestTransition } from './occasion-request-transition.ty
  * `reviewReason: change_request` and the note. The quote is cleared (it stays in the
  * timeline), the deposit share with it, and the price goes back to the estimate: each
  * line at `estimateUnit`, services 0, and the estimate's delivery (what the estimate holds
- * beyond its lines).
+ * beyond its lines). Cooked and raw lines together (a request made before the rule):
+ * OCCASION_COOKING_MIXED (`assertOccasionCookingIsolated`).
  */
 export function requestOccasionChange(
   request: OccasionRequest,
@@ -16,6 +18,7 @@ export function requestOccasionChange(
   now: Date,
 ): OccasionRequestTransition {
   assertOccasionAction(request, 'request_change', 'customer', now);
+  assertOccasionCookingIsolated(request.lines);
   const estimateLines = Money.sum(
     request.lines.map((line) =>
       line.estimateUnit.add(line.cookExtraPerUnit).multiply(line.quantity),

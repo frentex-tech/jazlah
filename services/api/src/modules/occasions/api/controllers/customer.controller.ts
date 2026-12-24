@@ -77,6 +77,7 @@ const DRAFT_ERRORS = [
   ErrorCode.INCOMPATIBLE_CUTTING_PACKAGING,
   ErrorCode.COOK_OPTION_INVALID,
   ErrorCode.FULFILMENT_NOT_SUPPORTED,
+  ErrorCode.OCCASION_COOKING_MIXED,
   ErrorCode.ORDERING_PAUSED,
   ErrorCode.SERVICE_UNAVAILABLE,
   ...CUSTOMER_AUTH_ERRORS,
@@ -320,7 +321,7 @@ export class CustomerOccasionsController {
     operationId: 'customerRequestOccasionChange',
     summary: 'Ask for another quote',
     description:
-      'Customer app, «طلب تعديل»: from `quoted` or `expired` back to `needs_quote` with the note (`reviewReason: change_request`); the old quote is cleared and stays in the timeline. OCCASION_ACTION_NOT_ALLOWED from any other status. NOT_FOUND for another customer’s. Refused with FEATURE_DISABLED while the `occasions` flag is off.',
+      'Customer app, «طلب تعديل»: from `quoted` or `expired` back to `needs_quote` with the note (`reviewReason: change_request`); the old quote is cleared and stays in the timeline. OCCASION_ACTION_NOT_ALLOWED from any other status; OCCASION_COOKING_MIXED (`details.lineIndex`) for a request mixing cooked and raw lines (made before that rule). NOT_FOUND for another customer’s. Refused with FEATURE_DISABLED while the `occasions` flag is off.',
   })
   @ApiOkResponse({
     type: OccasionResponseDto,
@@ -331,6 +332,7 @@ export class CustomerOccasionsController {
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.NOT_FOUND,
     ErrorCode.OCCASION_ACTION_NOT_ALLOWED,
+    ErrorCode.OCCASION_COOKING_MIXED,
     ErrorCode.TRANSACTION_CONFLICT,
     ErrorCode.SERVICE_UNAVAILABLE,
     ...CUSTOMER_AUTH_ERRORS,

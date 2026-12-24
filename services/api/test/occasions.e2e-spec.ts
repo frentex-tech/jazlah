@@ -1961,7 +1961,10 @@ describe('Occasions (e2e)', () => {
           exA({
             notes: null,
             eventDate: payDay,
-            lines: [line, { ...line, cookDishId: randomUUID() }],
+            lines: [
+              { ...line, cookDishId: mandiId },
+              { ...line, cookDishId: randomUUID() },
+            ],
           }),
         ).expect(422);
         expect(unknownDish.body).toMatchObject({

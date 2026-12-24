@@ -353,7 +353,7 @@ _responseData = rawData == null ? null : deserialize<AdminOccasionPageResponseDt
   }
 
   /// Quote an occasion request
-  /// Admin dashboard, «تسعير الطلب»: the price per carcass replaces every line’s unit price; total &#x3D; carcass price × carcasses + cook extras + services + delivery. Only from &#x60;needs_quote&#x60; or &#x60;expired&#x60; (QUOTE_NOT_ALLOWED otherwise). The customer is notified; audited.
+  /// Admin dashboard, «تسعير الطلب»: the price per carcass replaces every line’s unit price; total &#x3D; carcass price × carcasses + cook extras + services + delivery. Only from &#x60;needs_quote&#x60; or &#x60;expired&#x60; (QUOTE_NOT_ALLOWED otherwise). OCCASION_COOKING_MIXED (&#x60;details.lineIndex&#x60;) for a request mixing cooked and raw lines (made before that rule). The customer is notified; audited.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.
