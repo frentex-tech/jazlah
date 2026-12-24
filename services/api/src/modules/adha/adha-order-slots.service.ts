@@ -9,14 +9,18 @@ import { toTimeOfDay } from './to-time-of-day';
 /**
  * The orders module's `OrderAdhaSlots` (ADH-API-1 #131, contract §4.6): an order's slot
  * (tables `adha_slots`, `adha_days`, `adha_seasons`) with its window and the customer's
- * cancel deadline, from the season's `cancelUntilHoursBefore` as saved now. The window is
+ * cancel deadline: the order's fixed hours (QA ADH-F4), else the season's
+ * `cancelUntilHoursBefore` as saved now. The window is
  * the slot's (`HH:mm`), never the order's (a pickup order may store none).
  */
 @Injectable()
 export class AdhaOrderSlotsService implements OrderAdhaSlots {
   constructor(private readonly db: DbContext) {}
 
-  async termsOf(slotId: string): Promise<OrderAdhaTerms | null> {
+  async termsOf(
+    slotId: string,
+    cancelHoursBefore: number | null,
+  ): Promise<OrderAdhaTerms | null> {
     let slot;
     try {
       slot = await this.db.client.adhaSlot.findUnique({
@@ -36,6 +40,7 @@ export class AdhaOrderSlotsService implements OrderAdhaSlots {
       mapPrismaError(error);
     }
     if (slot === null) return null;
+    const hours = cancelHoursBefore ?? slot.day.season.cancelUntilHoursBefore;
     return {
       slotId,
       slotStart: toTimeOfDay(slot.startMinute),
@@ -43,8 +48,9 @@ export class AdhaOrderSlotsService implements OrderAdhaSlots {
       cancelUntil: adhaCancelUntilOf(
         toCalendarDate(slot.day.date),
         slot.startMinute,
-        slot.day.season.cancelUntilHoursBefore,
+        hours,
       ),
+      cancelHoursBefore: hours,
     };
   }
 }

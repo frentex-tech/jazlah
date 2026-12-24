@@ -83,6 +83,8 @@ model Order {
   windowEnd              String?              @map("window_end")
   /// Null unless the order is an Eid al-Adha order: its slot (the window is the slot's).
   adhaSlotId             String?              @map("adha_slot_id") @db.Uuid
+  /// Null unless the order is an Eid al-Adha order: the season's `cancelUntilHoursBefore` when it was placed, so a later season save never moves its cancel deadline (QA ADH-F4).
+  adhaCancelHoursBefore  Int?                 @map("adha_cancel_hours_before")
   paymentMethod          OrderPaymentMethod   @map("payment_method")
   subtotalHalalas        BigInt               @map("subtotal_halalas")
   discountHalalas        BigInt               @default(0) @map("discount_halalas")

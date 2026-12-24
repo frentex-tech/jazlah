@@ -22,6 +22,7 @@ export { ReadOrderCancellationUseCase } from './application/read-order-cancellat
 export { ReadOrderAdhaTermsUseCase } from './application/read-order-adha-terms.use-case';
 export { SumAdhaBookingsUseCase } from './application/sum-adha-bookings.use-case';
 export { ListAdhaOrdersUseCase } from './application/list-adha-orders.use-case';
+export { ReleaseCancelledAdhaOrdersUseCase } from './application/release-cancelled-adha-orders.use-case';
 export { ORDER_ADHA_SLOTS } from './domain/ports/order-adha-slots.port';
 export { ORDER_OCCASION_WINDOWS } from './domain/ports/order-occasion-windows.port';
 export type { OrderAdhaSlots } from './domain/ports/order-adha-slots.port';

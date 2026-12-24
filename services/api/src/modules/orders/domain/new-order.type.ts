@@ -29,6 +29,8 @@ export type NewOrder = Readonly<{
   window: TimeWindow | null;
   /** The Eid al-Adha slot reserved for the order (#131); null for every other order. */
   adhaSlotId: string | null;
+  /** The season's `cancelUntilHoursBefore` now, fixed on an Adha order (QA ADH-F4); left out or null for every other order. */
+  adhaCancelHoursBefore?: number | null;
   /** The saved delivery address id; null for pickup. */
   savedAddressId: string | null;
   address: OrderAddressSnapshot | null;

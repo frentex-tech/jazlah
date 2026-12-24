@@ -54,6 +54,17 @@ export class PrismaAdhaOrderRepository implements AdhaOrderRepository {
     return rows.map((row) => OrderMapper.toOrder(row));
   }
 
+  async releaseCancelled(slotIds: readonly string[]): Promise<number> {
+    if (slotIds.length === 0) return 0;
+    const { count } = await this.query(() =>
+      this.db.client.order.updateMany({
+        where: { adhaSlotId: { in: [...slotIds] }, status: 'cancelled' },
+        data: { adhaSlotId: null },
+      }),
+    );
+    return count;
+  }
+
   private async query<T>(run: () => Promise<T>): Promise<T> {
     try {
       return await run();

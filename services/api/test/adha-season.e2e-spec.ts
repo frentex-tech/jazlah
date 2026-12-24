@@ -547,6 +547,63 @@ describe('Adha season (e2e)', () => {
     );
   });
 
+  it('refuses a booking time without its time and zone, as a date alone would be read in UTC (QA ADH-F1)', async () => {
+    const before = await saved();
+    for (const at of ['2027-04-26', '2027-04-26T00:00:00']) {
+      await expectInvalid(
+        body({ bookingOpensAt: at }),
+        'bookingOpensAt',
+        'isISO8601',
+      );
+      await expectInvalid(
+        body({ earlyBookingEndsAt: at }),
+        'earlyBookingEndsAt',
+        'isISO8601',
+      );
+    }
+    expect((await get().expect(200)).body).toEqual(before);
+    // Midnight in Riyadh, written with its zone, is the same instant as 21:00Z the day before.
+    const opened = await saved(
+      body({ bookingOpensAt: '2027-04-26T00:00:00+03:00' }),
+    );
+    expect(opened.bookingOpensAt).toBe('2027-04-25T21:00:00.000Z');
+  });
+
+  it('answers field and rule errors together, in one pass (QA ADH-F5)', async () => {
+    const res = await put(
+      body({
+        hijriYear: 1439,
+        days: [
+          day('2027-05-25', {
+            slots: [
+              { start: '07:00', end: '11:00', capacity: 0 },
+              { start: '10:00', end: '12:00', capacity: 5 },
+            ],
+          }),
+        ],
+      }),
+    ).expect(400);
+    const error = res.body as ErrorBody & {
+      details: { field: string; constraints: string[] }[];
+    };
+    expect(error.code).toBe('VALIDATION_FAILED');
+    expect(error.details).toEqual(
+      expect.arrayContaining([
+        { field: 'hijriYear', constraints: ['min'] },
+        { field: 'days.0.slots.0.capacity', constraints: ['min'] },
+        { field: 'days.0.date', constraints: ['outsideEidDays'] },
+        { field: 'days.0.slots.1', constraints: ['overlaps'] },
+      ]),
+    );
+  });
+
+  it('refuses an array body at once (VALIDATION_FAILED, not a 500)', async () => {
+    for (const sent of [[], [body()]])
+      expect((await put(sent).expect(400)).body).toMatchObject({
+        code: 'VALIDATION_FAILED',
+      });
+  });
+
   it('refuses an early booking end before booking opens (beforeBookingOpens)', async () => {
     await expectInvalid(
       body({ earlyBookingEndsAt: '2027-04-25T20:59:59.000Z' }),
@@ -879,7 +936,7 @@ describe('Adha season (e2e)', () => {
     expect(await auditCount('adha.season.activated', season.id)).toBe(1);
   });
 
-  it('refuses removing a slot an order refers to (ADHA_SLOT_HAS_BOOKINGS), and clears a cart’s choice of a removed slot', async () => {
+  it('refuses removing a slot a live order refers to (ADHA_SLOT_HAS_BOOKINGS), removes it once the order is cancelled, and clears a cart’s choice of a removed slot', async () => {
     const season = await saved();
     const ordered = slotOf(season, '2027-05-16', '07:00')?.id ?? '';
     const carted = slotOf(season, '2027-05-16', '13:00')?.id ?? '';
@@ -888,7 +945,7 @@ describe('Adha season (e2e)', () => {
         number: `JZ-E2E-${tag}-A1`,
         userId: customer.userId,
         vendorId,
-        status: 'cancelled',
+        status: 'confirmed',
         orderType: 'adha',
         fulfilmentMethod: 'pickup',
         fulfilmentDate: new Date('2027-05-16T00:00:00Z'),
@@ -937,6 +994,32 @@ describe('Adha season (e2e)', () => {
       });
       expect((await get().expect(200)).body).toEqual(season);
 
+      // QA ADH-F2: a cancelled order holds no booking, so its slot goes (§2.2, §7).
+      await prisma.order.update({
+        where: { id: order.id },
+        data: { status: 'cancelled' },
+      });
+      const removed = (
+        await put(
+          body({
+            days: [
+              day('2027-05-16', {
+                slots: [{ start: '13:00', end: '17:00', capacity: 20 }],
+              }),
+            ],
+          }),
+        ).expect(200)
+      ).body as SeasonBody;
+      expect(slotOf(removed, '2027-05-16', '07:00')).toBeUndefined();
+      expect(
+        (await prisma.order.findUniqueOrThrow({ where: { id: order.id } }))
+          .adhaSlotId,
+      ).toBeNull();
+      expect(
+        (await prisma.cart.findUniqueOrThrow({ where: { id: cart.id } }))
+          .adhaSlotId,
+      ).toBe(carted);
+
       await put(
         body({
           days: [
@@ -953,6 +1036,76 @@ describe('Adha season (e2e)', () => {
     } finally {
       await prisma.order.delete({ where: { id: order.id } });
       await prisma.cart.delete({ where: { id: cart.id } });
+    }
+  });
+
+  it('backfills an Adha order’s cancel hours from the season with the migration’s own statement, keeping its deadline (QA ADH-F4)', async () => {
+    const season = await saved(body({ cancelUntilHoursBefore: 30 }));
+    const statement = /UPDATE "orders"[\s\S]*?;/.exec(
+      readFileSync(
+        join(
+          __dirname,
+          '..',
+          'prisma',
+          'migrations',
+          '20261224000100_order_adha_cancel_hours',
+          'migration.sql',
+        ),
+        'utf8',
+      ),
+    )?.[0];
+    expect(statement).toBeDefined();
+    const order = await prisma.order.create({
+      data: {
+        number: `JZ-E2E-${tag}-F4`,
+        userId: customer.userId,
+        vendorId,
+        status: 'confirmed',
+        orderType: 'adha',
+        fulfilmentMethod: 'pickup',
+        fulfilmentDate: new Date('2027-05-16T00:00:00Z'),
+        adhaSlotId: slotOf(season, '2027-05-16', '07:00')?.id ?? '',
+        paymentMethod: 'mada',
+        subtotalHalalas: 165000n,
+        vatHalalas: 21522n,
+        totalHalalas: 165000n,
+        deliveryFeeHalalas: 0,
+        commissionBasisPoints: 1250,
+        customerName: 'Abdullah Alharbi',
+        customerPhone: '+966500008999',
+        vendorSnapshot: {
+          name: { ar: 'متجر', en: 'Store' },
+          phone: null,
+          location: null,
+          city: null,
+        },
+        pickupSnapshot: {
+          name: { ar: 'متجر', en: 'Store' },
+          address: null,
+          location: null,
+          phone: null,
+          hours: null,
+        },
+      },
+    });
+    try {
+      // Placed before the column: null, so its deadline is the season's 30 hours.
+      expect(order.adhaCancelHoursBefore).toBeNull();
+      await prisma.$executeRawUnsafe(statement ?? '');
+      const filled = await prisma.order.findUniqueOrThrow({
+        where: { id: order.id },
+      });
+      expect(filled.adhaCancelHoursBefore).toBe(30);
+
+      // Run again after a season change, it leaves a filled order alone.
+      await saved(body({ cancelUntilHoursBefore: 48 }));
+      await prisma.$executeRawUnsafe(statement ?? '');
+      expect(
+        (await prisma.order.findUniqueOrThrow({ where: { id: order.id } }))
+          .adhaCancelHoursBefore,
+      ).toBe(30);
+    } finally {
+      await prisma.order.delete({ where: { id: order.id } });
     }
   });
 

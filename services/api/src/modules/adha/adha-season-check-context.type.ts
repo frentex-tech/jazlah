@@ -8,4 +8,6 @@ export type AdhaSeasonCheckContext = Readonly<{
   savedDates: ReadonlySet<CalendarDate>;
   /** The ids of the active cutting styles. */
   activeCutIds: ReadonlySet<string>;
+  /** The fields the DTO already refused (dotted paths): a rule reading one, or a field inside it, is skipped. */
+  invalidFields?: readonly string[];
 }>;

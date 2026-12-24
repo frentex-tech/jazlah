@@ -28,6 +28,21 @@ export class InMemoryAdhaOrderRepository implements AdhaOrderRepository {
     return Promise.resolve(this.holding(filter, now));
   }
 
+  releaseCancelled(slotIds: readonly string[]): Promise<number> {
+    let count = 0;
+    this.orders.forEach((order, i) => {
+      if (
+        order.status === 'cancelled' &&
+        order.adhaSlotId !== null &&
+        slotIds.includes(order.adhaSlotId)
+      ) {
+        this.orders[i] = { ...order, adhaSlotId: null };
+        count += 1;
+      }
+    });
+    return Promise.resolve(count);
+  }
+
   private holding(filter: AdhaOrderFilter, now: Date): Order[] {
     return this.orders.filter(
       (order) =>
