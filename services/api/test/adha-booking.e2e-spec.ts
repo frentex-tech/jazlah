@@ -1667,16 +1667,17 @@ describe('Adha booking (e2e)', () => {
             ).toISOString(),
           },
         });
-        expect(
-          await prisma.order.findMany({
-            where: { id: { in: [before.id, after.id] } },
-            select: { id: true, adhaCancelHoursBefore: true },
-            orderBy: { createdAt: 'asc' },
-          }),
-        ).toEqual([
-          { id: before.id, adhaCancelHoursBefore: 48 },
-          { id: after.id, adhaCancelHoursBefore: 74 },
-        ]);
+        // The fixed clock places both at one instant: compare by id, not by order.
+        const hours = new Map(
+          (
+            await prisma.order.findMany({
+              where: { id: { in: [before.id, after.id] } },
+              select: { id: true, adhaCancelHoursBefore: true },
+            })
+          ).map((row) => [row.id, row.adhaCancelHoursBefore]),
+        );
+        expect(hours.get(before.id)).toBe(48);
+        expect(hours.get(after.id)).toBe(74);
       } finally {
         await putHours(48);
       }
