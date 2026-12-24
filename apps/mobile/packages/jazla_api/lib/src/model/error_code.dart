@@ -365,6 +365,12 @@ enum ErrorCode {
       @JsonValue(r'COOK_OPTION_INVALID')
       COOK_OPTION_INVALID(r'COOK_OPTION_INVALID'),
           /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'OCCASION_BALANCE_UNPAID')
+      OCCASION_BALANCE_UNPAID(r'OCCASION_BALANCE_UNPAID'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'OCCASION_COOKING_MIXED')
+      OCCASION_COOKING_MIXED(r'OCCASION_COOKING_MIXED'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
       @JsonValue(r'ADHA_SLOT_HAS_BOOKINGS')
       ADHA_SLOT_HAS_BOOKINGS(r'ADHA_SLOT_HAS_BOOKINGS'),
           /// Stable error code. Clients branch on it; it is never renamed or reused.
@@ -379,6 +385,24 @@ enum ErrorCode {
           /// Stable error code. Clients branch on it; it is never renamed or reused.
       @JsonValue(r'ADHA_SEASON_ENDED')
       ADHA_SEASON_ENDED(r'ADHA_SEASON_ENDED'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'COOKING_JOB_TRANSITION_NOT_ALLOWED')
+      COOKING_JOB_TRANSITION_NOT_ALLOWED(r'COOKING_JOB_TRANSITION_NOT_ALLOWED'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'KITCHEN_FULL')
+      KITCHEN_FULL(r'KITCHEN_FULL'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'KITCHEN_PAUSED')
+      KITCHEN_PAUSED(r'KITCHEN_PAUSED'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'KITCHEN_ZONE_NOT_SERVED')
+      KITCHEN_ZONE_NOT_SERVED(r'KITCHEN_ZONE_NOT_SERVED'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'KITCHEN_DISH_NOT_COOKED')
+      KITCHEN_DISH_NOT_COOKED(r'KITCHEN_DISH_NOT_COOKED'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'ORDER_READY_BY_KITCHEN')
+      ORDER_READY_BY_KITCHEN(r'ORDER_READY_BY_KITCHEN'),
           /// Stable error code. Clients branch on it; it is never renamed or reused.
       @JsonValue(r'ADHA_CANCEL_WINDOW_CLOSED')
       ADHA_CANCEL_WINDOW_CLOSED(r'ADHA_CANCEL_WINDOW_CLOSED'),

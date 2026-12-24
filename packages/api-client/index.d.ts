@@ -4202,7 +4202,7 @@ export interface paths {
         put?: never;
         /**
          * Start preparation
-         * @description Requires confirmed status; slaughteredAt is required when carcasses are present and must not be in the future. Own vendor only; NOT_FOUND for another vendor.
+         * @description Requires confirmed status; slaughteredAt is required when carcasses are present and must not be in the future. An occasion order not yet covered (wallet + captured payments + cash part < total) answers 409 OCCASION_BALANCE_UNPAID (`details.orderId`). Own vendor only; NOT_FOUND for another vendor.
          */
         post: operations["vendorStartPreparingOrder"];
         delete?: never;
@@ -4222,7 +4222,7 @@ export interface paths {
         put?: never;
         /**
          * Mark prepared order ready
-         * @description Only preparing orders. The existing transition path creates the delivery shipment atomically. Own vendor only; NOT_FOUND for another vendor.
+         * @description Only preparing orders; ORDER_READY_BY_KITCHEN for a cooking order, which its kitchen marks ready. The existing transition path creates the delivery shipment atomically. Own vendor only; NOT_FOUND for another vendor.
          */
         post: operations["vendorMarkOrderReady"];
         delete?: never;
@@ -4302,7 +4302,7 @@ export interface paths {
         put?: never;
         /**
          * Start preparation
-         * @description Requires confirmed status; slaughteredAt is required when carcasses are present and must not be in the future. Platform vendor orders only; NOT_FOUND for partner orders. Admin audience represents orders.manage until granular permissions land.
+         * @description Requires confirmed status; slaughteredAt is required when carcasses are present and must not be in the future. An occasion order not yet covered (wallet + captured payments + cash part < total) answers 409 OCCASION_BALANCE_UNPAID (`details.orderId`). Platform vendor orders only; NOT_FOUND for partner orders. Admin audience represents orders.manage until granular permissions land.
          */
         post: operations["adminStartPreparingOrder"];
         delete?: never;
@@ -4322,7 +4322,7 @@ export interface paths {
         put?: never;
         /**
          * Mark prepared order ready
-         * @description Only preparing orders. The existing transition path creates the delivery shipment atomically. Platform vendor orders only; NOT_FOUND for partner orders. Admin audience represents orders.manage until granular permissions land.
+         * @description Only preparing orders; ORDER_READY_BY_KITCHEN for a cooking order, which its kitchen marks ready. The existing transition path creates the delivery shipment atomically. Platform vendor orders only; NOT_FOUND for partner orders. Admin audience represents orders.manage until granular permissions land.
          */
         post: operations["adminMarkOrderReady"];
         delete?: never;
@@ -4802,7 +4802,7 @@ export interface paths {
         put?: never;
         /**
          * Ask for another quote
-         * @description Customer app, «طلب تعديل»: from `quoted` or `expired` back to `needs_quote` with the note (`reviewReason: change_request`); the old quote is cleared and stays in the timeline. OCCASION_ACTION_NOT_ALLOWED from any other status. NOT_FOUND for another customer’s. Refused with FEATURE_DISABLED while the `occasions` flag is off.
+         * @description Customer app, «طلب تعديل»: from `quoted` or `expired` back to `needs_quote` with the note (`reviewReason: change_request`); the old quote is cleared and stays in the timeline. OCCASION_ACTION_NOT_ALLOWED from any other status; OCCASION_COOKING_MIXED (`details.lineIndex`) for a request mixing cooked and raw lines (made before that rule). NOT_FOUND for another customer’s. Refused with FEATURE_DISABLED while the `occasions` flag is off.
          */
         post: operations["customerRequestOccasionChange"];
         delete?: never;
@@ -4822,9 +4822,49 @@ export interface paths {
         put?: never;
         /**
          * Cancel an occasion request
-         * @description Customer app, «إلغاء الطلب»: from `needs_quote`, `quoted`, `accepted` or `expired`, before any payment, to `cancelled`; nothing to refund. Once paid: OCCASION_ACTION_NOT_ALLOWED until the paid cancel arrives (#122), as from any other status. A retry with the same `Idempotency-Key` and body answers the first result. NOT_FOUND for another customer’s. Refused with FEATURE_DISABLED while the `occasions` flag is off.
+         * @description Customer app, «إلغاء الطلب»: to `cancelled`. Before any payment (`needs_quote`, `quoted`, `accepted`, `expired`) nothing is refunded, and an order still waiting for its first payment is cancelled with it. After a payment, while the order is `new` or `confirmed`, the order is cancelled and everything paid is refunded (`refundTo`: `card` by default, newest payment first, any rest to the wallet; `wallet`: all to the wallet); `refundOnCancelHalalas` in the detail says how much. Once the order is `preparing` or later: CANCEL_NOT_ALLOWED. Any other status: OCCASION_ACTION_NOT_ALLOWED. Needs only the `occasions` flag, not `cancellation`. A retry with the same `Idempotency-Key` and body answers the first result and refunds once. NOT_FOUND for another customer’s. Refused with FEATURE_DISABLED while the `occasions` flag is off.
          */
         post: operations["customerCancelOccasionRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer/occasions/{id}/pay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Pay a part of an occasion request
+         * @description Customer app, «ادفع العربون» / «ادفع كامل المبلغ» / «ادفع الباقي»: starts an online payment of the part (contract §5.1, §6.1). The first payment (`deposit` or `full`, from `accepted` before `quoteExpiresAt`) holds the carcasses on the event day (DAY_FULL when they no longer fit, nothing charged) and makes the order; `balance` is paid after the deposit (`deposit_paid`). Open `payment.nextAction.redirectUrl`; after the return, re-read GET …/:id. The part is not payable now: OCCASION_ACTION_NOT_ALLOWED (`details.action`); a first payment at or after `quoteExpiresAt`: OCCASION_QUOTE_EXPIRED; another attempt of the deposit or full payment (or of the balance) under 10 minutes old: PAYMENT_IN_PROGRESS (`details.paymentId`), while the same part and method again answers that attempt; an attempt 10 minutes old, asked of the provider first, is cancelled and a new one starts; an order cancelled meanwhile: OCCASION_ACTION_NOT_ALLOWED; no online payments: PAYMENT_METHOD_NOT_AVAILABLE. A retry with the same `Idempotency-Key` and body answers the same payment. NOT_FOUND for another customer’s. Refused with FEATURE_DISABLED while the `occasions` flag is off.
+         */
+        post: operations["customerPayOccasionRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer/occasions/{id}/balance-cod": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Pay the balance of an occasion request in cash
+         * @description Customer app, «ادفع الباقي كاش عند الاستلام»: from `deposit_paid`, the balance is collected in cash at delivery or pickup; the request becomes `scheduled` with `balanceMethod: cod`. Offered only while cash on delivery is on for occasions and the balance is within its cap (`paymentMethods` holds `cod`), else PAYMENT_METHOD_NOT_AVAILABLE. A card attempt of the balance under 10 minutes old is PAYMENT_IN_PROGRESS (`details.paymentId`); an older one is cancelled first, and a capture of it that still arrives is refunded whole. Another status: OCCASION_ACTION_NOT_ALLOWED. NOT_FOUND for another customer’s. Refused with FEATURE_DISABLED while the `occasions` flag is off.
+         */
+        post: operations["customerChooseOccasionCodBalance"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4926,7 +4966,7 @@ export interface paths {
         put?: never;
         /**
          * Quote an occasion request
-         * @description Admin dashboard, «تسعير الطلب»: the price per carcass replaces every line’s unit price; total = carcass price × carcasses + cook extras + services + delivery. Only from `needs_quote` or `expired` (QUOTE_NOT_ALLOWED otherwise). The customer is notified; audited.
+         * @description Admin dashboard, «تسعير الطلب»: the price per carcass replaces every line’s unit price; total = carcass price × carcasses + cook extras + services + delivery. Only from `needs_quote` or `expired` (QUOTE_NOT_ALLOWED otherwise). OCCASION_COOKING_MIXED (`details.lineIndex`) for a request mixing cooked and raw lines (made before that rule). The customer is notified; audited.
          */
         post: operations["adminQuoteOccasion"];
         delete?: never;
@@ -4946,7 +4986,7 @@ export interface paths {
         put?: never;
         /**
          * Reject an occasion request
-         * @description Admin dashboard, «رفض الطلب»: cancels a request with no payment (`needs_quote`, `quoted`, `accepted`, `expired`; OCCASION_ACTION_NOT_ALLOWED otherwise) with a reason the customer sees in the notification. Once paid, cancel the order instead. Audited.
+         * @description Admin dashboard, «رفض الطلب»: cancels a request with no payment (`needs_quote`, `quoted`, `accepted`, `expired`; OCCASION_ACTION_NOT_ALLOWED otherwise) with a reason the customer sees in the notification; an order still waiting for its first payment is cancelled with it. Once paid, cancel the order instead. Audited.
          */
         post: operations["adminRejectOccasion"];
         delete?: never;
@@ -5611,6 +5651,326 @@ export interface paths {
         patch: operations["adminUpdateKitchenUser"];
         trace?: never;
     };
+    "/v1/admin/cooking-jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One day’s cooking jobs
+         * @description Admin dashboard, «مهام الطبخ»: the jobs due on `date` (default today), optionally of one `status` or `kitchenId`, by `dueAt` then id. Keyset paging: send `nextCursor` back as `cursor` until it is null; no total count.
+         */
+        get: operations["adminListCookingJobs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/cooking-jobs/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The cooking page’s day strip and KPIs
+         * @description Admin dashboard, «مهام الطبخ» header: the jobs per day from `from` to `to` (default today to today + 6, at most 31 days), the KPI groups of `date` (default today) and the no-kitchen banner.
+         */
+        get: operations["adminGetCookingJobsSummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/cooking-jobs/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One cooking job
+         * @description Admin dashboard, a job’s panel. NOT_FOUND for an unknown id.
+         */
+        get: operations["adminGetCookingJob"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/cooking-jobs/{id}/reschedule-days": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Days a cooking job can move to
+         * @description Admin dashboard, «إعادة جدولة» day picker: the days `adminRescheduleCookingJob` accepts, by the same checks and request (an available day passes it, a FULL day is DAY_FULL there): the order’s days for its cooked delivery (a non-Adha order without its current day), and before the meat is sent every open day without a kitchen that can take the job is FULL. An Eid al-Adha order: the season days, its own day kept, each with its `slots`. COOKING_JOB_TRANSITION_NOT_ALLOWED (`action` `reschedule`) for a job the move refuses; NOT_FOUND for an unknown job.
+         */
+        get: operations["adminListCookingJobRescheduleDays"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/cooking-jobs/{id}/candidates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The kitchens that could take a job
+         * @description Admin dashboard, the «إسناد يدوي» picker: every active or paused kitchen with its capacity left on the job’s day, whether it serves the zone and cooks the dishes, its distance and whether it is available; available ones first, then by distance. Not paged. NOT_FOUND for an unknown job.
+         */
+        get: operations["adminListCookingJobCandidates"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/cooking-jobs/{id}/assign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Give a job to a kitchen, or move it to another
+         * @description Admin dashboard, the picker’s confirm: assigns an unassigned job, or reassigns one still `assigned` or `meat_preparing` (the day load moves). KITCHEN_PAUSED: the kitchen is paused. KITCHEN_ZONE_NOT_SERVED: it does not serve the address zone. KITCHEN_DISH_NOT_COOKED: it does not cook a dish (`details.dishIds`). KITCHEN_FULL: no capacity left that day (`details: {date, remaining}`). COOKING_JOB_TRANSITION_NOT_ALLOWED: the job is past `meat_preparing` or cancelled (`details: {status, action}`). NOT_FOUND: an unknown job or kitchen.
+         */
+        post: operations["adminAssignCookingJob"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/cooking-jobs/{id}/meat-sent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record the meat sent to the kitchen
+         * @description Admin dashboard, «أرسلت اللحم»: records Jazlah’s driver taking the meat to the kitchen; the job moves from `meat_preparing` to `meat_sent`. COOKING_JOB_TRANSITION_NOT_ALLOWED from any other status (`details: {status, action}`). NOT_FOUND for an unknown job.
+         */
+        post: operations["adminMarkCookingJobMeatSent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/cooking-jobs/{id}/reschedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Move a cooking job and its order to another day
+         * @description Admin dashboard, «إعادة جدولة»: moves a job from `unassigned` up to `cooking`, and its order’s delivery day, to `date` in one transaction (the day capacity and the kitchen’s day load move with it). Before the meat is sent, a kitchen must be able to take the job that day: it stays at its own kitchen if that one still fits, else it moves to the nearest other fitting kitchen (`assignedBy` `auto`; an `unassigned` job gets a kitchen this way); if none fits, DAY_FULL and nothing changes. A reschedule never makes a job `unassigned`. From `meat_sent` on the meat is at the kitchen, so the job stays there even over its capacity. An Eid al-Adha order moves to `slotId` (required for it, refused for any other: ADHA_SLOT_REQUIRED `missing`, `notAdhaCart`, `notOnDate`), its own day allowed in another slot; its own slot again is RESCHEDULE_SAME_DAY. DAY_NOT_AVAILABLE: the day is not open for the order (cutoff, a closed day, a non-Adha order’s current day). DAY_FULL: the day capacity, or every kitchen, is full. COOKING_JOB_TRANSITION_NOT_ALLOWED: the job is `ready`, `picked_up` or `cancelled` (`details: {status, action}`). NOT_FOUND for an unknown job. The order’s own reschedule route is unchanged.
+         */
+        post: operations["adminRescheduleCookingJob"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/kitchen/jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The kitchen board
+         * @description Kitchen dashboard, the board (polled every 30 s): the kitchen’s jobs due from `from` to `to` (default today, at most 7 days) that are not cancelled, by `dueAt`, with how many are in each column. Not paged.
+         */
+        get: operations["kitchenListJobs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/kitchen/jobs/finished": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The finished jobs
+         * @description Kitchen dashboard, «المنتهية»: the kitchen’s picked-up and cancelled jobs of the last 30 Riyadh days, newest first. Keyset paging: send `nextCursor` back as `cursor` until it is null; no total count.
+         */
+        get: operations["kitchenListFinishedJobs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/kitchen/jobs/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One job
+         * @description Kitchen dashboard, a job card’s detail. The kitchen comes from the token: NOT_FOUND for another kitchen’s job or an unassigned one.
+         */
+        get: operations["kitchenGetJob"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/kitchen/jobs/{id}/received": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record the meat received
+         * @description Kitchen dashboard, «استلمت اللحم»: `meat_sent` → `received`. Repeating a step already made answers 200 with the job, unchanged. COOKING_JOB_TRANSITION_NOT_ALLOWED from another status (`details: {status, action}`). The kitchen comes from the token: NOT_FOUND for another kitchen’s job or an unassigned one.
+         */
+        post: operations["kitchenMarkJobReceived"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/kitchen/jobs/{id}/cooking": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start cooking
+         * @description Kitchen dashboard, «بدء الطبخ»: `received` → `cooking`. Repeating a step already made answers 200 with the job, unchanged. COOKING_JOB_TRANSITION_NOT_ALLOWED from another status (`details: {status, action}`). The kitchen comes from the token: NOT_FOUND for another kitchen’s job or an unassigned one.
+         */
+        post: operations["kitchenStartJobCooking"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/kitchen/jobs/{id}/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record the meat received and start cooking
+         * @description Kitchen dashboard, «استلمت اللحم — بدء الطبخ»: `meat_sent` → `cooking`, the meat received and cooking started at the same instant. Repeating a step already made answers 200 with the job, unchanged. COOKING_JOB_TRANSITION_NOT_ALLOWED from another status (`details: {status, action}`). The kitchen comes from the token: NOT_FOUND for another kitchen’s job or an unassigned one.
+         */
+        post: operations["kitchenReceiveAndStartJob"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/kitchen/jobs/{id}/ready": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mark the job ready
+         * @description Kitchen dashboard, «جاهز»: `cooking` → `ready`; the order becomes ready and its shipment leaves from the kitchen. Repeating a step already made answers 200 with the job, unchanged. COOKING_JOB_TRANSITION_NOT_ALLOWED from another status (`details: {status, action}`). The kitchen comes from the token: NOT_FOUND for another kitchen’s job or an unassigned one.
+         */
+        post: operations["kitchenMarkJobReady"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/kitchen/jobs/{id}/request-courier": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask again for a courier
+         * @description Kitchen dashboard, «طلب المندوب»: on a `ready` job, asks operations again for a courier; no status change and no second shipment; repeat it as needed. COOKING_JOB_TRANSITION_NOT_ALLOWED from another status (`details: {status, action}`). The kitchen comes from the token: NOT_FOUND for another kitchen’s job or an unassigned one.
+         */
+        post: operations["kitchenRequestJobCourier"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/adha-season": {
         parameters: {
             query?: never;
@@ -5828,7 +6188,7 @@ export interface components {
          * @description Stable error code. Clients branch on it; it is never renamed or reused.
          * @enum {string}
          */
-        ErrorCode: "SLAUGHTER_TIME_REQUIRED" | "SLAUGHTER_TIME_INVALID" | "VALIDATION_FAILED" | "BAD_REQUEST" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNAUTHORIZED" | "FORBIDDEN" | "PERMISSION_DENIED" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "UNSUPPORTED_MEDIA_TYPE" | "RATE_LIMITED" | "TRANSACTION_CONFLICT" | "SERVICE_UNAVAILABLE" | "INTERNAL_ERROR" | "MEDIA_CONTENT_TYPE_NOT_ALLOWED" | "MEDIA_NOT_FOUND" | "MEDIA_UPLOAD_EXPIRED" | "MEDIA_UPLOAD_REJECTED" | "MEDIA_NOT_READY" | "OTP_INVALID" | "OTP_EXPIRED" | "REFRESH_TOKEN_INVALID" | "ACCESS_TOKEN_EXPIRED" | "ACCOUNT_DISABLED" | "VENDOR_APPLICATION_ALREADY_PENDING" | "VENDOR_APPLICATION_NOT_PENDING" | "VENDOR_SUSPENDED" | "VENDOR_ACCESS_ALREADY_HELD" | "VENDOR_CR_EXISTS" | "PRODUCT_NOT_EDITABLE" | "PRODUCT_NOT_SUBMITTABLE" | "PRODUCT_CHANGE_REQUEST_SUPERSEDED" | "ADDRESS_LIMIT_REACHED" | "ADDRESS_IN_USE" | "ACCOUNT_HAS_STAFF_ACCESS" | "ACCOUNT_HAS_ACTIVE_ORDERS" | "RECENT_SIGN_IN_REQUIRED" | "INVALID_POLYGON" | "NOT_IMPLEMENTED" | "CART_EMPTY" | "CART_VENDOR_MISMATCH" | "PRODUCT_UNAVAILABLE" | "SIZE_UNAVAILABLE" | "OPTION_NOT_IN_PRODUCT" | "INCOMPATIBLE_CUTTING_PACKAGING" | "OPTION_REQUIRED" | "PRICE_CHANGED" | "ITEM_UNAVAILABLE" | "MIN_ORDER_NOT_MET" | "COUPON_NOT_FOUND" | "COUPON_EXPIRED" | "COUPON_NOT_APPLICABLE" | "COUPON_MIN_ORDER" | "COUPON_LIMIT_REACHED" | "COUPON_CODE_TAKEN" | "FULFILMENT_REQUIRED" | "FULFILMENT_NOT_SUPPORTED" | "ADDRESS_NOT_COVERED" | "DAY_FULL" | "DAY_NOT_AVAILABLE" | "ORDERING_PAUSED" | "PROFILE_INCOMPLETE" | "WALLET_INSUFFICIENT" | "PAYMENT_METHOD_NOT_AVAILABLE" | "ORDER_NOT_PAYABLE" | "PAYMENT_IN_PROGRESS" | "IDEMPOTENCY_KEY_REUSED" | "ORDER_TRANSITION_NOT_ALLOWED" | "ORDER_SHIPMENT_REQUIRED" | "STORY_ORDER_NOT_DELIVERED" | "STORY_ALREADY_EXISTS" | "STORY_ALREADY_REVIEWED" | "STORY_NOT_PUBLISHED" | "STORY_MEDIA_IN_USE" | "FEATURE_DISABLED" | "CHARITY_SHARES_UNAVAILABLE" | "CHARITY_SACRIFICE_NOT_FULL" | "CHARITY_SACRIFICE_ALREADY_EXECUTED" | "POINTS_INSUFFICIENT" | "CANCEL_NOT_ALLOWED" | "COMPLAINT_WINDOW_CLOSED" | "COMPLAINT_NOT_OPEN" | "COMPLAINT_ALREADY_OPEN" | "COMPLAINT_ASSIGNEE_NOT_ALLOWED" | "REFUND_EXCEEDS_PAID" | "PAYMENT_NOT_REFUNDABLE" | "REFUND_NOT_REDIRECTABLE" | "ORDER_NOT_RETURNED" | "STAFF_ALREADY_EXISTS" | "STAFF_PHONE_IS_CUSTOMER" | "ACCOUNT_IS_STAFF" | "STAFF_SELF_CHANGE" | "STAFF_SELF_ROLE_CHANGE" | "ROLE_LOCKED" | "ROLE_SELF_CHANGE" | "PERMISSION_NOT_HELD" | "TARGET_ABOVE_YOU" | "CAMPAIGN_NOT_CANCELLABLE" | "CAMPAIGN_CANCELLED" | "CAMPAIGN_ALREADY_SENT" | "CAMPAIGN_NOT_EDITABLE" | "POINTS_REDEMPTION_OUT_OF_RANGE" | "RATING_ORDER_NOT_RECEIVED" | "RATING_ALREADY_EXISTS" | "PAYOUT_NOT_PAYABLE" | "ORDER_NOT_RESCHEDULABLE" | "RESCHEDULE_SAME_DAY" | "KITCHEN_NAME_TAKEN" | "DISH_NAME_TAKEN" | "KITCHEN_ACCESS_ALREADY_HELD" | "COOKING_CART_ISOLATED" | "COOKING_PLATFORM_ONLY" | "OCCASION_ACTION_NOT_ALLOWED" | "OCCASION_QUOTE_EXPIRED" | "QUOTE_NOT_ALLOWED" | "OCCASION_PRODUCT_NOT_OFFERED" | "COOK_OPTION_INVALID" | "ADHA_SLOT_HAS_BOOKINGS" | "ADHA_CAPACITY_BELOW_BOOKED" | "ADHA_SEASON_EMPTIED" | "ADHA_SEASON_NO_DAYS" | "ADHA_SEASON_ENDED" | "ADHA_CANCEL_WINDOW_CLOSED" | "ADHA_CART_ISOLATED" | "ADHA_SLOT_REQUIRED" | "ADHA_CUT_NOT_ALLOWED" | "ADHA_COOKING_NOT_ALLOWED";
+        ErrorCode: "SLAUGHTER_TIME_REQUIRED" | "SLAUGHTER_TIME_INVALID" | "VALIDATION_FAILED" | "BAD_REQUEST" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNAUTHORIZED" | "FORBIDDEN" | "PERMISSION_DENIED" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "UNSUPPORTED_MEDIA_TYPE" | "RATE_LIMITED" | "TRANSACTION_CONFLICT" | "SERVICE_UNAVAILABLE" | "INTERNAL_ERROR" | "MEDIA_CONTENT_TYPE_NOT_ALLOWED" | "MEDIA_NOT_FOUND" | "MEDIA_UPLOAD_EXPIRED" | "MEDIA_UPLOAD_REJECTED" | "MEDIA_NOT_READY" | "OTP_INVALID" | "OTP_EXPIRED" | "REFRESH_TOKEN_INVALID" | "ACCESS_TOKEN_EXPIRED" | "ACCOUNT_DISABLED" | "VENDOR_APPLICATION_ALREADY_PENDING" | "VENDOR_APPLICATION_NOT_PENDING" | "VENDOR_SUSPENDED" | "VENDOR_ACCESS_ALREADY_HELD" | "VENDOR_CR_EXISTS" | "PRODUCT_NOT_EDITABLE" | "PRODUCT_NOT_SUBMITTABLE" | "PRODUCT_CHANGE_REQUEST_SUPERSEDED" | "ADDRESS_LIMIT_REACHED" | "ADDRESS_IN_USE" | "ACCOUNT_HAS_STAFF_ACCESS" | "ACCOUNT_HAS_ACTIVE_ORDERS" | "RECENT_SIGN_IN_REQUIRED" | "INVALID_POLYGON" | "NOT_IMPLEMENTED" | "CART_EMPTY" | "CART_VENDOR_MISMATCH" | "PRODUCT_UNAVAILABLE" | "SIZE_UNAVAILABLE" | "OPTION_NOT_IN_PRODUCT" | "INCOMPATIBLE_CUTTING_PACKAGING" | "OPTION_REQUIRED" | "PRICE_CHANGED" | "ITEM_UNAVAILABLE" | "MIN_ORDER_NOT_MET" | "COUPON_NOT_FOUND" | "COUPON_EXPIRED" | "COUPON_NOT_APPLICABLE" | "COUPON_MIN_ORDER" | "COUPON_LIMIT_REACHED" | "COUPON_CODE_TAKEN" | "FULFILMENT_REQUIRED" | "FULFILMENT_NOT_SUPPORTED" | "ADDRESS_NOT_COVERED" | "DAY_FULL" | "DAY_NOT_AVAILABLE" | "ORDERING_PAUSED" | "PROFILE_INCOMPLETE" | "WALLET_INSUFFICIENT" | "PAYMENT_METHOD_NOT_AVAILABLE" | "ORDER_NOT_PAYABLE" | "PAYMENT_IN_PROGRESS" | "IDEMPOTENCY_KEY_REUSED" | "ORDER_TRANSITION_NOT_ALLOWED" | "ORDER_SHIPMENT_REQUIRED" | "STORY_ORDER_NOT_DELIVERED" | "STORY_ALREADY_EXISTS" | "STORY_ALREADY_REVIEWED" | "STORY_NOT_PUBLISHED" | "STORY_MEDIA_IN_USE" | "FEATURE_DISABLED" | "CHARITY_SHARES_UNAVAILABLE" | "CHARITY_SACRIFICE_NOT_FULL" | "CHARITY_SACRIFICE_ALREADY_EXECUTED" | "POINTS_INSUFFICIENT" | "CANCEL_NOT_ALLOWED" | "COMPLAINT_WINDOW_CLOSED" | "COMPLAINT_NOT_OPEN" | "COMPLAINT_ALREADY_OPEN" | "COMPLAINT_ASSIGNEE_NOT_ALLOWED" | "REFUND_EXCEEDS_PAID" | "PAYMENT_NOT_REFUNDABLE" | "REFUND_NOT_REDIRECTABLE" | "ORDER_NOT_RETURNED" | "STAFF_ALREADY_EXISTS" | "STAFF_PHONE_IS_CUSTOMER" | "ACCOUNT_IS_STAFF" | "STAFF_SELF_CHANGE" | "STAFF_SELF_ROLE_CHANGE" | "ROLE_LOCKED" | "ROLE_SELF_CHANGE" | "PERMISSION_NOT_HELD" | "TARGET_ABOVE_YOU" | "CAMPAIGN_NOT_CANCELLABLE" | "CAMPAIGN_CANCELLED" | "CAMPAIGN_ALREADY_SENT" | "CAMPAIGN_NOT_EDITABLE" | "POINTS_REDEMPTION_OUT_OF_RANGE" | "RATING_ORDER_NOT_RECEIVED" | "RATING_ALREADY_EXISTS" | "PAYOUT_NOT_PAYABLE" | "ORDER_NOT_RESCHEDULABLE" | "RESCHEDULE_SAME_DAY" | "KITCHEN_NAME_TAKEN" | "DISH_NAME_TAKEN" | "KITCHEN_ACCESS_ALREADY_HELD" | "COOKING_CART_ISOLATED" | "COOKING_PLATFORM_ONLY" | "OCCASION_ACTION_NOT_ALLOWED" | "OCCASION_QUOTE_EXPIRED" | "QUOTE_NOT_ALLOWED" | "OCCASION_PRODUCT_NOT_OFFERED" | "COOK_OPTION_INVALID" | "OCCASION_BALANCE_UNPAID" | "OCCASION_COOKING_MIXED" | "ADHA_SLOT_HAS_BOOKINGS" | "ADHA_CAPACITY_BELOW_BOOKED" | "ADHA_SEASON_EMPTIED" | "ADHA_SEASON_NO_DAYS" | "ADHA_SEASON_ENDED" | "COOKING_JOB_TRANSITION_NOT_ALLOWED" | "KITCHEN_FULL" | "KITCHEN_PAUSED" | "KITCHEN_ZONE_NOT_SERVED" | "KITCHEN_DISH_NOT_COOKED" | "ORDER_READY_BY_KITCHEN" | "ADHA_CANCEL_WINDOW_CLOSED" | "ADHA_CART_ISOLATED" | "ADHA_SLOT_REQUIRED" | "ADHA_CUT_NOT_ALLOWED" | "ADHA_COOKING_NOT_ALLOWED";
         ErrorResponseDto: {
             /**
              * @description Stable error code. Clients branch on it; it is never renamed or reused.
@@ -7973,10 +8333,15 @@ export interface components {
             at: string;
         };
         /**
-         * @description What happened: a status move, a card payment captured or failed, the wallet part paid or given back, a refund (its status now in the label), a courier assigned, a delivery rescheduled (to the date in the label), a complaint opened, resolved or rejected.
+         * @description What happened: a status move, a card payment captured or failed, the wallet part paid or given back, a refund (its status now in the label), a courier assigned, a delivery rescheduled (to the date in the label), a complaint opened, resolved or rejected, a cooking job given to a kitchen, its meat sent, received by the kitchen, cooking started, ready, its day moved (to the date in the label) (KIT-API-2).
          * @enum {string}
          */
-        OrderTimelineKind: "status_changed" | "payment_captured" | "payment_failed" | "wallet_paid" | "wallet_restored" | "refund_created" | "courier_assigned" | "delivery_rescheduled" | "complaint_opened" | "complaint_resolved" | "complaint_rejected";
+        OrderTimelineKind: "status_changed" | "payment_captured" | "payment_failed" | "wallet_paid" | "wallet_restored" | "refund_created" | "courier_assigned" | "delivery_rescheduled" | "complaint_opened" | "complaint_resolved" | "complaint_rejected" | "cooking_assigned" | "cooking_meat_sent" | "cooking_received" | "cooking_started" | "cooking_ready" | "cooking_rescheduled";
+        /**
+         * @description A payment line of an occasion order: the part it paid (`deposit`, `balance`, `full`; each captured payment is its own line). Null for every other line.
+         * @enum {string}
+         */
+        PaymentOccasionPart: "deposit" | "balance" | "full";
         OrderTimelineEntryResponseDto: {
             /**
              * Format: date-time
@@ -7985,7 +8350,7 @@ export interface components {
              */
             at: string;
             /**
-             * @description What happened: a status move, a card payment captured or failed, the wallet part paid or given back, a refund (its status now in the label), a courier assigned, a delivery rescheduled (to the date in the label), a complaint opened, resolved or rejected.
+             * @description What happened: a status move, a card payment captured or failed, the wallet part paid or given back, a refund (its status now in the label), a courier assigned, a delivery rescheduled (to the date in the label), a complaint opened, resolved or rejected, a cooking job given to a kitchen, its meat sent, received by the kitchen, cooking started, ready, its day moved (to the date in the label) (KIT-API-2).
              * @example refund_created
              */
             kind: components["schemas"]["OrderTimelineKind"];
@@ -8009,6 +8374,11 @@ export interface components {
              * @example سارة
              */
             actorName: string | null;
+            /**
+             * @description A payment line of an occasion order: the part it paid (`deposit`, `balance`, `full`; each captured payment is its own line). Null for every other line.
+             * @example null
+             */
+            occasionPart?: components["schemas"]["PaymentOccasionPart"] | null;
         };
         OrderCourierResponseDto: {
             /**
@@ -8088,7 +8458,7 @@ export interface components {
             address: components["schemas"]["OrderAddressResponseDto"] | null;
             /** @description Where to collect it; null for delivery. */
             pickupPoint: components["schemas"]["PickupPointResponseDto"] | null;
-            /** @description The delivery window, Riyadh time; null for pickup (see pickupPoint.hours), except an Eid al-Adha order, which answers its slot window. */
+            /** @description The delivery window, Riyadh time; null for pickup (see pickupPoint.hours), except an Eid al-Adha order, which answers its slot window, and an occasion order, which answers its request’s event window. */
             window: components["schemas"]["TimeWindowDto"] | null;
             /** @description An Eid al-Adha order’s slot and the customer’s cancel deadline (ADH-API-1 #131); null for every other order. */
             adha: components["schemas"]["OrderAdhaResponseDto"] | null;
@@ -8112,6 +8482,27 @@ export interface components {
              * @example 2500
              */
             deliveryFeeHalalas: number;
+            /**
+             * @description An occasion quote’s services (slaughter, cutting, packing), in halalas, inside totalHalalas; 0 for every other order. total = subtotal - discount - pointsDiscount + deliveryFee + serviceFee.
+             * @example 0
+             */
+            serviceFeeHalalas: number;
+            /**
+             * Format: uuid
+             * @description The occasion request the order was made for (GET …/occasions/{id}); null for every other order.
+             * @example null
+             */
+            occasionRequestId: string | null;
+            /**
+             * @description What was paid so far, in halalas: the wallet part, the card part and the cash collected (payment.walletPaidHalalas + payment.cardOrCashPaidHalalas). An occasion order with only its deposit captured shows the deposit.
+             * @example 196500
+             */
+            paidHalalas: number;
+            /**
+             * @description The cash to collect at delivery or pickup, in halalas: a COD order its total less the wallet part held; an occasion order with its balance in cash, that balance; 0 for every other order.
+             * @example 0
+             */
+            cashToCollectHalalas: number;
             /**
              * @description The VAT inside totalHalalas: round half up of total × 15 / 115.
              * @example 25630
@@ -8181,6 +8572,8 @@ export interface components {
             canComplain: boolean;
             /** @description The manual courier recorded on a delivery order’s shipment (by the admin or the store); null until one is recorded, and for pickup. */
             courier: components["schemas"]["OrderCourierResponseDto"] | null;
+            /** @description The cooking job of a cooking order (KIT-API-2): the customer’s steps, and the whole job in `job` for admins and the store; null without a job or while `features.kitchens` is off. Always sent by the API; optional in the schema only so clients built before it still compile. */
+            cookingJob?: components["schemas"]["OrderCookingJobResponseDto"] | null;
         };
         TransitionOrderDto: {
             /**
@@ -11837,6 +12230,11 @@ export interface components {
              * @example 2026-11-22T10:00:00.000Z
              */
             createdAt: string;
+            /**
+             * @description The part of an occasion request it pays (`deposit`, `balance`, or `full`); null for every other payment.
+             * @example null
+             */
+            occasionPart?: components["schemas"]["PaymentOccasionPart"] | null;
         };
         OrderWithPaymentResponseDto: {
             /** @description The order as it is now. */
@@ -12000,6 +12398,11 @@ export interface components {
              * @example 1
              */
             payoutsAwaitingApproval: number | null;
+            /**
+             * @description Cooking jobs without a kitchen (KIT-API-2): the unassigned jobs due today or tomorrow that no kitchen can take now; 0 while `features.kitchens` is off. Always sent by the API; optional in the schema only so clients built before it still compile.
+             * @example 0
+             */
+            cookingJobsWithoutKitchen?: number;
         };
         AdminDashboardOverviewResponseDto: {
             /**
@@ -13936,7 +14339,7 @@ export interface components {
             exclusionItemIds?: string[];
             /**
              * Format: uuid
-             * @description A cook dish of the product (#126; delivery only: FULFILMENT_NOT_SUPPORTED for pickup). Refused with COOK_OPTION_INVALID until cooking is offered.
+             * @description A cook option’s dish of the product («اطبخها لي»; delivery only: FULFILMENT_NOT_SUPPORTED for pickup). Every line of a request is cooked or none is: OCCASION_COOKING_MIXED (`details.lineIndex`). COOK_OPTION_INVALID (`details.lineIndex`) for a dish the product does not offer now (none while the `kitchens` flag is off).
              * @example null
              */
             cookDishId?: string | null;
@@ -14062,7 +14465,7 @@ export interface components {
             packaging: "trays" | "bags" | "vacuum" | "none" | null;
             /** @description The "without" items chosen («بدون»). */
             exclusions: components["schemas"]["OccasionNamedResponseDto"][];
-            /** @description The cook dish (#126) with its extra per animal; null without one (always null until #126). */
+            /** @description The cook dish with its extra per animal; null without one. */
             cookDish: components["schemas"]["OccasionCookDishResponseDto"] | null;
             /**
              * @description How many carcasses, 1 to 100.
@@ -14676,6 +15079,8 @@ export interface components {
             type: components["schemas"]["OccasionTypeRefResponseDto"];
             /** @description The lines on one line, e.g. «2 × خروف نعيمي». */
             summary: components["schemas"]["LocalizedTextResponseDto"];
+            /** @description The city, the same value as the detail’s: the delivery city as the customer wrote it (the same text in both languages), or the pickup point’s city; null without one. */
+            city: components["schemas"]["LocalizedTextResponseDto"] | null;
             /**
              * @description The event’s Riyadh day.
              * @example 2027-01-14
@@ -14721,7 +15126,7 @@ export interface components {
             note: string;
         };
         /**
-         * @description Where a refund goes once something is paid (#122): `card` (default; any rest to the wallet) or `wallet`. Nothing is refunded before a payment.
+         * @description Where a refund goes once something is paid: `card` (default; any rest to the wallet) or `wallet`. Nothing is refunded before a payment.
          * @enum {string}
          */
         OccasionRefundTo: "card" | "wallet";
@@ -14732,10 +15137,50 @@ export interface components {
              */
             reason?: string;
             /**
-             * @description Where a refund goes once something is paid (#122): `card` (default; any rest to the wallet) or `wallet`. Nothing is refunded before a payment.
+             * @description Where a refund goes once something is paid: `card` (default; any rest to the wallet) or `wallet`. Nothing is refunded before a payment.
              * @example card
              */
             refundTo?: components["schemas"]["OccasionRefundTo"];
+        };
+        /**
+         * @description `deposit` or `full` for the first payment (from `accepted`, before `quoteExpiresAt`); `balance` after the deposit.
+         * @enum {string}
+         */
+        OccasionPayPart: "deposit" | "full" | "balance";
+        /**
+         * @description How it is paid online.
+         * @enum {string}
+         */
+        OccasionOnlineMethod: "mada" | "card";
+        PayOccasionDto: {
+            /**
+             * @description `deposit` or `full` for the first payment (from `accepted`, before `quoteExpiresAt`); `balance` after the deposit.
+             * @example deposit
+             */
+            part: components["schemas"]["OccasionPayPart"];
+            /**
+             * @description How it is paid online.
+             * @example mada
+             */
+            method: components["schemas"]["OccasionOnlineMethod"];
+            /**
+             * @description Hosted payment return channel. Omit for the app WebView.
+             * @example app
+             * @enum {string}
+             */
+            channel?: "app" | "web";
+            /**
+             * @description Payment page language. Defaults to Arabic.
+             * @example ar
+             * @enum {string}
+             */
+            locale?: "ar" | "en";
+        };
+        OccasionWithPaymentResponseDto: {
+            /** @description The request after this call: the part `pending` while its payment runs. Re-read GET …/:id after the return. */
+            occasion: components["schemas"]["OccasionResponseDto"];
+            /** @description The payment attempt: open `nextAction.redirectUrl`, then watch for `nextAction.returnUrl`. */
+            payment: components["schemas"]["PaymentResponseDto"];
         };
         AdminOccasionCustomerResponseDto: {
             /**
@@ -14803,7 +15248,7 @@ export interface components {
             city: components["schemas"]["LocalizedTextResponseDto"] | null;
             /**
              * @description The quote, or the estimate while `needs_quote`, in halalas.
-             * @example 1104000
+             * @example 1106500
              */
             totalHalalas: number;
             /**
@@ -14813,7 +15258,7 @@ export interface components {
              */
             quoteExpiresAt: string | null;
             /**
-             * @description Whether the balance is past due (#122; always false before).
+             * @description Whether the balance is past due: `deposit_paid`, marked overdue at `balanceDueAt`.
              * @example false
              */
             balanceOverdue: boolean;
@@ -14880,7 +15325,7 @@ export interface components {
              */
             expired: number;
             /**
-             * @description Requests whose balance is past due (0 until #122).
+             * @description Requests whose balance is past due: `deposit_paid`, marked overdue at `balanceDueAt`.
              * @example 1
              */
             balanceOverdue: number;
@@ -16637,6 +17082,482 @@ export interface components {
             isActive: boolean;
         };
         /**
+         * @description The current step: يتجهّز اللحم في جزلة، في المطبخ، يُطبخ الآن، جاهز، في الطريق إليك; `cancelled` shows the order’s cancelled state instead.
+         * @enum {string}
+         */
+        CookingStage: "preparing" | "at_kitchen" | "cooking" | "ready" | "on_the_way" | "cancelled";
+        CookingStageEntryResponseDto: {
+            /**
+             * @description The step.
+             * @example cooking
+             */
+            stage: components["schemas"]["CookingStage"];
+            /**
+             * Format: date-time
+             * @description When it was reached (UTC); null until then.
+             * @example 2026-12-24T09:40:00.000Z
+             */
+            at: string | null;
+        };
+        /**
+         * @description Where the job is (§3). Labels: بانتظار الإسناد، مُسند للمطبخ، اللحم قيد التجهيز، اللحم في الطريق للمطبخ، استلم المطبخ اللحم، قيد الطبخ، جاهز · طلب المندوب، تم الاستلام، ملغاة.
+         * @enum {string}
+         */
+        CookingJobStatus: "unassigned" | "assigned" | "meat_preparing" | "meat_sent" | "received" | "cooking" | "ready" | "picked_up" | "cancelled";
+        CookingNamedRefResponseDto: {
+            /**
+             * Format: uuid
+             * @description The dish, kitchen or zone (UUID).
+             * @example 6d1f7c8d-0000-4000-8000-000000000001
+             */
+            id: string;
+            /** @description Its name in Arabic and English. */
+            name: components["schemas"]["LocalizedTextResponseDto"];
+        };
+        CookingJobItemResponseDto: {
+            /** @description The dish to cook, its name as ordered. */
+            dish: components["schemas"]["CookingNamedRefResponseDto"];
+            /**
+             * @description How many of the dish.
+             * @example 4
+             */
+            quantity: number;
+            /**
+             * @description How many people it serves: the dish’s servings × quantity.
+             * @example 16
+             */
+            servings: number;
+            /**
+             * @description The customer’s note on the line; null for none.
+             * @example null
+             */
+            notes: string | null;
+        };
+        /**
+         * @description Who gave it its kitchen: `auto` (on confirmation) or `admin`; null while unassigned.
+         * @enum {string}
+         */
+        CookingAssignedBy: "auto" | "admin";
+        CookingCourierResponseDto: {
+            /**
+             * @description The driver’s name.
+             * @example فهد
+             */
+            name: string;
+            /**
+             * @description The driver’s Saudi mobile, E.164.
+             * @example +966500000000
+             */
+            phone: string;
+        };
+        CookingJobTimestampsResponseDto: {
+            /**
+             * Format: date-time
+             * @description When a kitchen was (last) given the job (UTC); null until then.
+             * @example 2026-12-24T06:00:00.000Z
+             */
+            assignedAt: string | null;
+            /**
+             * Format: date-time
+             * @description When the order moved to preparing (Jazlah prepares the meat) (UTC); null until then.
+             * @example 2026-12-24T06:00:00.000Z
+             */
+            meatPreparingAt: string | null;
+            /**
+             * Format: date-time
+             * @description When Jazlah sent the meat to the kitchen (UTC); null until then.
+             * @example null
+             */
+            meatSentAt: string | null;
+            /**
+             * Format: date-time
+             * @description When the kitchen received the meat (UTC); null until then.
+             * @example null
+             */
+            meatReceivedAt: string | null;
+            /**
+             * Format: date-time
+             * @description When the kitchen started cooking (UTC); null until then.
+             * @example null
+             */
+            cookingAt: string | null;
+            /**
+             * Format: date-time
+             * @description When the kitchen marked it ready (UTC); null until then.
+             * @example null
+             */
+            readyAt: string | null;
+            /**
+             * Format: date-time
+             * @description When the courier picked it up (UTC); null until then.
+             * @example null
+             */
+            pickedUpAt: string | null;
+            /**
+             * Format: date-time
+             * @description When the order was delivered (UTC); null until then.
+             * @example null
+             */
+            deliveredAt: string | null;
+            /**
+             * Format: date-time
+             * @description When the job was cancelled with its order (UTC); null until then.
+             * @example null
+             */
+            cancelledAt: string | null;
+        };
+        AdminCookingJobResponseDto: {
+            /**
+             * Format: uuid
+             * @description The cooking job (UUID).
+             * @example 3c4d5e6f-0000-4000-8000-000000000001
+             */
+            id: string;
+            /**
+             * Format: uuid
+             * @description Its order (UUID); one job per order.
+             * @example 7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b
+             */
+            orderId: string;
+            /**
+             * @description The order number (`JZ-yymmdd-nnnn`), the one number on admin and kitchen screens.
+             * @example JZ-261224-0042
+             */
+            orderNumber: string;
+            /**
+             * @description The order’s kind, as the order answers it (`adha` for an Eid al-Adha order).
+             * @example cooked
+             */
+            orderType: components["schemas"]["OrderType"];
+            /**
+             * @description Where the job is (§3). Labels: بانتظار الإسناد، مُسند للمطبخ، اللحم قيد التجهيز، اللحم في الطريق للمطبخ، استلم المطبخ اللحم، قيد الطبخ، جاهز · طلب المندوب، تم الاستلام، ملغاة.
+             * @example meat_preparing
+             */
+            status: components["schemas"]["CookingJobStatus"];
+            /** @description The cooked lines, in the order’s line order. */
+            items: components["schemas"]["CookingJobItemResponseDto"][];
+            /**
+             * @description The sum of the item quantities: what the job takes of a kitchen’s daily capacity.
+             * @example 4
+             */
+            quantity: number;
+            /**
+             * @description The sum of the item servings.
+             * @example 16
+             */
+            servings: number;
+            /** @description The kitchen that cooks it; null while unassigned. */
+            kitchen: components["schemas"]["CookingNamedRefResponseDto"] | null;
+            /** @description The coverage zone of the delivery address; null when it is outside every zone. */
+            zone: components["schemas"]["CookingNamedRefResponseDto"] | null;
+            /**
+             * Format: date-time
+             * @description When it is due (UTC): the order’s fulfilment day at its window start, Riyadh time.
+             * @example 2026-12-24T13:00:00.000Z
+             */
+            dueAt: string;
+            /**
+             * Format: date-time
+             * @description Assign a kitchen before this (UTC): `dueAt` less the operations setting `cookingAssignLeadMinutes`.
+             * @example 2026-12-24T06:00:00.000Z
+             */
+            assignBy: string;
+            /**
+             * @description Who gave it its kitchen: `auto` (on confirmation) or `admin`; null while unassigned.
+             * @example auto
+             */
+            assignedBy: components["schemas"]["CookingAssignedBy"] | null;
+            /**
+             * @description The customer’s note on the order; null for none.
+             * @example بدون بهارات حارة
+             */
+            customerNotes: string | null;
+            /** @description The occasion type of an occasion order (عقيقة…); null for other orders. */
+            occasionTypeName: components["schemas"]["LocalizedTextResponseDto"] | null;
+            /** @description The store that sold the order (Jazlah). */
+            vendorName: components["schemas"]["LocalizedTextResponseDto"];
+            /** @description Jazlah’s driver who took the meat to the kitchen (meat-sent); null before. */
+            meatCourier: components["schemas"]["CookingCourierResponseDto"] | null;
+            /** @description When each step happened. */
+            timestamps: components["schemas"]["CookingJobTimestampsResponseDto"];
+            /**
+             * @description How late the kitchen was: whole minutes from `dueAt` to `readyAt`, at least 0 (0: «في الموعد»); null until ready, and on cancelled jobs.
+             * @example null
+             */
+            lateMinutes: number | null;
+        };
+        OrderCookingJobResponseDto: {
+            /**
+             * @description The current step: يتجهّز اللحم في جزلة، في المطبخ، يُطبخ الآن، جاهز، في الطريق إليك; `cancelled` shows the order’s cancelled state instead.
+             * @example cooking
+             */
+            stage: components["schemas"]["CookingStage"];
+            /** @description The kitchen cooking it; null while unassigned. All the customer learns of the kitchen. */
+            kitchenName: components["schemas"]["LocalizedTextResponseDto"] | null;
+            /**
+             * Format: date-time
+             * @description When it is due (UTC).
+             * @example 2026-12-24T13:00:00.000Z
+             */
+            dueAt: string;
+            /** @description The five steps in order (`preparing`, `at_kitchen`, `cooking`, `ready`, `on_the_way`), each with when it was reached. */
+            stages: components["schemas"]["CookingStageEntryResponseDto"][];
+            /** @description Admin and store responses: the whole job, as GET /v1/admin/cooking-jobs/{id} answers it; always null in the customer app. */
+            job: components["schemas"]["AdminCookingJobResponseDto"] | null;
+        };
+        AdminCookingJobPageResponseDto: {
+            /** @description The jobs of this page, by `dueAt` then id; empty when none. */
+            items: components["schemas"]["AdminCookingJobResponseDto"][];
+            /**
+             * @description Send as `cursor` for the next page; null on the last page.
+             * @example null
+             */
+            nextCursor: string | null;
+        };
+        CookingJobDayCountResponseDto: {
+            /**
+             * Format: date
+             * @description The Riyadh day, `yyyy-MM-dd`.
+             * @example 2026-12-24
+             */
+            date: string;
+            /**
+             * @description The jobs due that day that are not cancelled; 0 for none.
+             * @example 14
+             */
+            count: number;
+        };
+        CookingJobKpisResponseDto: {
+            /**
+             * @description Jobs `unassigned` (بانتظار الإسناد).
+             * @example 3
+             */
+            unassigned: number;
+            /**
+             * @description Jobs `assigned` or `meat_preparing`.
+             * @example 5
+             */
+            meatPreparing: number;
+            /**
+             * @description Jobs `meat_sent`, `received` or `cooking`.
+             * @example 4
+             */
+            atKitchen: number;
+            /**
+             * @description Jobs `ready`.
+             * @example 2
+             */
+            readyForPickup: number;
+        };
+        CookingJobsNoKitchenResponseDto: {
+            /**
+             * @description The `unassigned` jobs of `date` that have no available kitchen right now; 0: hide the banner.
+             * @example 3
+             */
+            count: number;
+            /**
+             * Format: date-time
+             * @description The earliest `assignBy` among them (UTC); null when `count` is 0.
+             * @example 2026-12-24T06:00:00.000Z
+             */
+            assignBy: string | null;
+        };
+        CookingJobsSummaryResponseDto: {
+            /** @description Every day from `from` to `to`, in order, with `count` 0 on days without jobs. */
+            days: components["schemas"]["CookingJobDayCountResponseDto"][];
+            /**
+             * Format: date
+             * @description The Riyadh day of `kpis` and `noKitchen`, `yyyy-MM-dd`.
+             * @example 2026-12-24
+             */
+            date: string;
+            /** @description The KPI groups of `date`. */
+            kpis: components["schemas"]["CookingJobKpisResponseDto"];
+            /** @description The jobs of `date` that no kitchen can take now. */
+            noKitchen: components["schemas"]["CookingJobsNoKitchenResponseDto"];
+        };
+        CookingJobCandidateResponseDto: {
+            /**
+             * Format: uuid
+             * @description The kitchen (UUID): send it as `kitchenId` to assign.
+             * @example 3c4d5e6f-0000-4000-8000-000000000002
+             */
+            kitchenId: string;
+            /** @description The kitchen name in Arabic and English. */
+            name: components["schemas"]["LocalizedTextResponseDto"];
+            /**
+             * @description The kitchen’s status; a paused one takes no new job.
+             * @example active
+             */
+            status: components["schemas"]["KitchenStatus"];
+            /**
+             * @description Capacity left on the job’s day: daily capacity less what is booked.
+             * @example 28
+             */
+            remaining: number;
+            /**
+             * @description Whether it serves the zone of the delivery address.
+             * @example true
+             */
+            servesZone: boolean;
+            /**
+             * @description Whether it cooks every dish of the job.
+             * @example true
+             */
+            cooksDishes: boolean;
+            /**
+             * @description Straight-line distance from the kitchen to the delivery address, in km; null without an address point.
+             * @example 4.2
+             */
+            distanceKm: number | null;
+            /**
+             * @description True when it can take the job now: `active`, `servesZone`, `cooksDishes` and `remaining` at least the job’s quantity.
+             * @example true
+             */
+            available: boolean;
+        };
+        CookingJobCandidateListResponseDto: {
+            /** @description Every active or paused kitchen: available ones first, then by distance. */
+            items: components["schemas"]["CookingJobCandidateResponseDto"][];
+        };
+        AssignCookingJobDto: {
+            /**
+             * Format: uuid
+             * @description The kitchen (UUID), from the candidates.
+             * @example 3c4d5e6f-0000-4000-8000-000000000002
+             */
+            kitchenId: string;
+        };
+        MarkMeatSentDto: {
+            /**
+             * @description The driver’s name, 2 to 80 characters; trimmed.
+             * @example فهد
+             */
+            courierName: string;
+            /**
+             * @description The driver’s Saudi mobile, any common form; stored E.164 (`+9665XXXXXXXX`).
+             * @example 0500000000
+             */
+            courierPhone: string;
+        };
+        RescheduleCookingJobDto: {
+            /**
+             * Format: date
+             * @description The new Riyadh fulfilment day, `yyyy-MM-dd`: open for the order’s cooked delivery (cutoff, closed days, the day capacity) and, before the meat is sent, with a kitchen that can take the job.
+             * @example 2026-12-26
+             */
+            date: string;
+            /**
+             * Format: uuid
+             * @description An Eid al-Adha order’s new slot, one of `date`’s: required for it (ADHA_SLOT_REQUIRED `missing`, `notOnDate`), refused for any other order (`notAdhaCart`). Its own slot again is RESCHEDULE_SAME_DAY; its own day in another slot is allowed.
+             * @example a1b2c3d4-0000-4000-8000-000000000002
+             */
+            slotId?: string;
+        };
+        /**
+         * @description The board column (جديد، قيد الطبخ، جاهز، تم التسليم); null for a cancelled job, which shows only under «المنتهية».
+         * @enum {string}
+         */
+        KitchenBoardColumn: "new" | "cooking" | "ready" | "handed_over";
+        KitchenJobResponseDto: {
+            /**
+             * Format: uuid
+             * @description The cooking job (UUID).
+             * @example 3c4d5e6f-0000-4000-8000-000000000001
+             */
+            id: string;
+            /**
+             * @description The order number (`JZ-yymmdd-nnnn`).
+             * @example JZ-261224-0042
+             */
+            orderNumber: string;
+            /**
+             * @description Where the job is (§3).
+             * @example meat_sent
+             */
+            status: components["schemas"]["CookingJobStatus"];
+            /**
+             * @description The board column (جديد، قيد الطبخ، جاهز، تم التسليم); null for a cancelled job, which shows only under «المنتهية».
+             * @example new
+             */
+            boardColumn: components["schemas"]["KitchenBoardColumn"] | null;
+            /** @description The dishes to cook. */
+            items: components["schemas"]["CookingJobItemResponseDto"][];
+            /**
+             * @description The sum of the item quantities.
+             * @example 4
+             */
+            quantity: number;
+            /**
+             * @description The sum of the item servings.
+             * @example 16
+             */
+            servings: number;
+            /**
+             * Format: date-time
+             * @description When it is due (UTC).
+             * @example 2026-12-24T13:00:00.000Z
+             */
+            dueAt: string;
+            /**
+             * @description The customer’s note on the order; null for none.
+             * @example بدون بهارات حارة
+             */
+            customerNotes: string | null;
+            /** @description The store that sold the order (Jazlah). */
+            vendorName: components["schemas"]["LocalizedTextResponseDto"];
+            /** @description The occasion type of an occasion order (عقيقة…); null for other orders. */
+            occasionTypeName: components["schemas"]["LocalizedTextResponseDto"] | null;
+            /** @description Jazlah’s driver bringing the meat; null before it is sent. */
+            meatCourier: components["schemas"]["CookingCourierResponseDto"] | null;
+            /** @description The customer shipment’s driver, once assigned; null before. */
+            courier: components["schemas"]["CookingCourierResponseDto"] | null;
+            /** @description When each step happened. */
+            timestamps: components["schemas"]["CookingJobTimestampsResponseDto"];
+            /**
+             * @description Whole minutes from `dueAt` to `readyAt`, at least 0 (0: «في الموعد»); null until ready, and on cancelled jobs.
+             * @example null
+             */
+            lateMinutes: number | null;
+        };
+        KitchenJobCountsResponseDto: {
+            /**
+             * @description Column «جديد».
+             * @example 3
+             */
+            new: number;
+            /**
+             * @description Column «قيد الطبخ».
+             * @example 2
+             */
+            cooking: number;
+            /**
+             * @description Column «جاهز».
+             * @example 1
+             */
+            ready: number;
+            /**
+             * @description Column «تم التسليم».
+             * @example 4
+             */
+            handedOver: number;
+        };
+        KitchenJobListResponseDto: {
+            /** @description The kitchen’s jobs due in the days that are not cancelled, by `dueAt`; empty when none. */
+            items: components["schemas"]["KitchenJobResponseDto"][];
+            /** @description How many of `items` are in each column. */
+            counts: components["schemas"]["KitchenJobCountsResponseDto"];
+        };
+        KitchenJobPageResponseDto: {
+            /** @description The jobs of this page, newest first; empty when none. */
+            items: components["schemas"]["KitchenJobResponseDto"][];
+            /**
+             * @description Send as `cursor` for the next page; null on the last page.
+             * @example null
+             */
+            nextCursor: string | null;
+        };
+        /**
          * @description Where booking stands now: `closed` (inactive, not yet open, or ended), `early` or `direct`; computed on every read.
          * @enum {string}
          */
@@ -17966,7 +18887,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: FORBIDDEN. */
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -22336,7 +23257,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: ORDER_TRANSITION_NOT_ALLOWED, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT. */
+            /** @description Error. code: ORDER_TRANSITION_NOT_ALLOWED, OCCASION_BALANCE_UNPAID, ORDER_READY_BY_KITCHEN, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -22862,7 +23783,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: ORDER_TRANSITION_NOT_ALLOWED, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT. */
+            /** @description Error. code: ORDER_TRANSITION_NOT_ALLOWED, OCCASION_BALANCE_UNPAID, ORDER_READY_BY_KITCHEN, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -32175,6 +33096,8 @@ export interface operations {
             query: {
                 /** @description `delivery` or `pickup`. */
                 method: components["schemas"]["FulfilmentMethod"];
+                /** @description Delivery only: the address the customer has chosen, weighed instead of the cart's saved one (a cooking cart's kitchen zone, kitchens.md §5.5). An address that is not the customer's own answers like an unknown one: the zone is not weighed. Without it, the cart's saved address is used. */
+                deliveryAddressId?: string;
             };
             header?: never;
             path?: never;
@@ -32424,7 +33347,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: ORDER_NOT_PAYABLE, PAYMENT_IN_PROGRESS, WALLET_INSUFFICIENT, TRANSACTION_CONFLICT. */
+            /** @description Error. code: ORDER_NOT_PAYABLE, OCCASION_ACTION_NOT_ALLOWED, PAYMENT_IN_PROGRESS, WALLET_INSUFFICIENT, TRANSACTION_CONFLICT. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -37348,7 +38271,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: ORDER_TRANSITION_NOT_ALLOWED, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT. */
+            /** @description Error. code: ORDER_TRANSITION_NOT_ALLOWED, OCCASION_BALANCE_UNPAID, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -37447,7 +38370,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: ORDER_TRANSITION_NOT_ALLOWED, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT. */
+            /** @description Error. code: ORDER_TRANSITION_NOT_ALLOWED, OCCASION_BALANCE_UNPAID, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -37542,7 +38465,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: ORDER_TRANSITION_NOT_ALLOWED, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT. */
+            /** @description Error. code: ORDER_TRANSITION_NOT_ALLOWED, OCCASION_BALANCE_UNPAID, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT, ORDER_READY_BY_KITCHEN. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -37637,7 +38560,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: ORDER_TRANSITION_NOT_ALLOWED, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT. */
+            /** @description Error. code: ORDER_TRANSITION_NOT_ALLOWED, OCCASION_BALANCE_UNPAID, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -37732,7 +38655,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: ORDER_TRANSITION_NOT_ALLOWED, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT. */
+            /** @description Error. code: ORDER_TRANSITION_NOT_ALLOWED, OCCASION_BALANCE_UNPAID, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -37827,7 +38750,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: ORDER_TRANSITION_NOT_ALLOWED, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT. */
+            /** @description Error. code: ORDER_TRANSITION_NOT_ALLOWED, OCCASION_BALANCE_UNPAID, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -37926,7 +38849,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: ORDER_TRANSITION_NOT_ALLOWED, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT. */
+            /** @description Error. code: ORDER_TRANSITION_NOT_ALLOWED, OCCASION_BALANCE_UNPAID, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -38021,7 +38944,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: ORDER_TRANSITION_NOT_ALLOWED, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT. */
+            /** @description Error. code: ORDER_TRANSITION_NOT_ALLOWED, OCCASION_BALANCE_UNPAID, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT, ORDER_READY_BY_KITCHEN. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -38116,7 +39039,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: ORDER_TRANSITION_NOT_ALLOWED, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT. */
+            /** @description Error. code: ORDER_TRANSITION_NOT_ALLOWED, OCCASION_BALANCE_UNPAID, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -38211,7 +39134,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: ORDER_TRANSITION_NOT_ALLOWED, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT. */
+            /** @description Error. code: ORDER_TRANSITION_NOT_ALLOWED, OCCASION_BALANCE_UNPAID, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -39934,7 +40857,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: DAY_NOT_AVAILABLE, DAY_FULL, PRODUCT_UNAVAILABLE, SIZE_UNAVAILABLE, ORDERING_PAUSED. */
+            /** @description Error. code: DAY_NOT_AVAILABLE, DAY_FULL, PRODUCT_UNAVAILABLE, SIZE_UNAVAILABLE, OCCASION_COOKING_MIXED, ORDERING_PAUSED. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -40139,7 +41062,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: DAY_NOT_AVAILABLE, DAY_FULL, PRODUCT_UNAVAILABLE, SIZE_UNAVAILABLE, ORDERING_PAUSED, TRANSACTION_CONFLICT. */
+            /** @description Error. code: DAY_NOT_AVAILABLE, DAY_FULL, PRODUCT_UNAVAILABLE, SIZE_UNAVAILABLE, OCCASION_COOKING_MIXED, ORDERING_PAUSED, TRANSACTION_CONFLICT. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -40437,7 +41360,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: OCCASION_ACTION_NOT_ALLOWED, TRANSACTION_CONFLICT. */
+            /** @description Error. code: OCCASION_ACTION_NOT_ALLOWED, OCCASION_COOKING_MIXED, TRANSACTION_CONFLICT. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -40539,7 +41462,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: OCCASION_ACTION_NOT_ALLOWED, TRANSACTION_CONFLICT. */
+            /** @description Error. code: OCCASION_ACTION_NOT_ALLOWED, CANCEL_NOT_ALLOWED, TRANSACTION_CONFLICT. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -40549,6 +41472,221 @@ export interface operations {
                 };
             };
             /** @description Error. code: IDEMPOTENCY_KEY_REUSED. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerPayOccasionRequest: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID made once per attempt and sent again on a retry of it: the same key with the same body answers the same payment. A different body gives IDEMPOTENCY_KEY_REUSED. Missing or not a UUID: VALIDATION_FAILED on `Idempotency-Key`. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayOccasionDto"];
+            };
+        };
+        responses: {
+            /** @description The request and its payment attempt. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OccasionWithPaymentResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED, NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: OCCASION_ACTION_NOT_ALLOWED, OCCASION_QUOTE_EXPIRED, DAY_FULL, PAYMENT_IN_PROGRESS, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: PAYMENT_METHOD_NOT_AVAILABLE, IDEMPOTENCY_KEY_REUSED. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerChooseOccasionCodBalance: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The request, `scheduled`, the balance `cod`. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OccasionResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED, NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: OCCASION_ACTION_NOT_ALLOWED, PAYMENT_IN_PROGRESS, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: PAYMENT_METHOD_NOT_AVAILABLE. */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -40601,7 +41739,7 @@ export interface operations {
                 from?: string;
                 /** @description Event days up to this one (Riyadh, included). */
                 to?: string;
-                /** @description Only requests whose balance is past due (none before #122). */
+                /** @description Only requests whose balance is past due: `deposit_paid`, marked overdue at `balanceDueAt`. */
                 balanceOverdue?: boolean;
             };
             header?: never;
@@ -41075,7 +42213,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: QUOTE_NOT_ALLOWED, TRANSACTION_CONFLICT. */
+            /** @description Error. code: QUOTE_NOT_ALLOWED, OCCASION_COOKING_MIXED, TRANSACTION_CONFLICT. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -44735,6 +45873,1509 @@ export interface operations {
                 };
             };
             /** @description Error. code: TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminListCookingJobs: {
+        parameters: {
+            query?: {
+                /** @description The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it. */
+                cursor?: string;
+                /** @description How many items to return, 1 to 50. */
+                limit?: number;
+                /** @description The Riyadh day the jobs are due, `yyyy-MM-dd`; left out: today. */
+                date?: string;
+                /** @description Only jobs in this status; left out: every status. */
+                status?: components["schemas"]["CookingJobStatus"];
+                /** @description Only the jobs of this kitchen; left out: every kitchen. */
+                kitchenId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminCookingJobPageResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminGetCookingJobsSummary: {
+        parameters: {
+            query?: {
+                /** @description The strip’s first Riyadh day, `yyyy-MM-dd`; left out: today. */
+                from?: string;
+                /** @description The strip’s last Riyadh day, included, `yyyy-MM-dd`; left out: today + 6. At most 31 days counting `from` and `to` (VALIDATION_FAILED `maxRange` on `to`). */
+                to?: string;
+                /** @description The Riyadh day of `kpis` and `noKitchen`, `yyyy-MM-dd`; left out: today. */
+                date?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The summary. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CookingJobsSummaryResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminGetCookingJob: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The job. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminCookingJobResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminListCookingJobRescheduleDays: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The days, in date order. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RescheduleDayListResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: COOKING_JOB_TRANSITION_NOT_ALLOWED. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminListCookingJobCandidates: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The kitchens. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CookingJobCandidateListResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminAssignCookingJob: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignCookingJobDto"];
+            };
+        };
+        responses: {
+            /** @description The job as saved. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminCookingJobResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: KITCHEN_PAUSED, KITCHEN_FULL, COOKING_JOB_TRANSITION_NOT_ALLOWED, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: KITCHEN_ZONE_NOT_SERVED, KITCHEN_DISH_NOT_COOKED. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminMarkCookingJobMeatSent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MarkMeatSentDto"];
+            };
+        };
+        responses: {
+            /** @description The job as saved. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminCookingJobResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: COOKING_JOB_TRANSITION_NOT_ALLOWED, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminRescheduleCookingJob: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RescheduleCookingJobDto"];
+            };
+        };
+        responses: {
+            /** @description The job as saved, as the next GET answers it. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminCookingJobResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: DAY_NOT_AVAILABLE, DAY_FULL, RESCHEDULE_SAME_DAY, COOKING_JOB_TRANSITION_NOT_ALLOWED, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: ADHA_SLOT_REQUIRED. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    kitchenListJobs: {
+        parameters: {
+            query?: {
+                /** @description The first Riyadh day, `yyyy-MM-dd`; left out: today. */
+                from?: string;
+                /** @description The last Riyadh day, included, `yyyy-MM-dd`; left out: today. At most 7 days counting `from` and `to` (VALIDATION_FAILED `maxRange` on `to`). */
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The jobs and the column counts. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KitchenJobListResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    kitchenListFinishedJobs: {
+        parameters: {
+            query?: {
+                /** @description The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it. */
+                cursor?: string;
+                /** @description How many items to return, 1 to 50. */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KitchenJobPageResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    kitchenGetJob: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The job. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KitchenJobResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    kitchenMarkJobReceived: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The job as saved, as the next GET answers it. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KitchenJobResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: COOKING_JOB_TRANSITION_NOT_ALLOWED, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    kitchenStartJobCooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The job as saved, as the next GET answers it. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KitchenJobResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: COOKING_JOB_TRANSITION_NOT_ALLOWED, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    kitchenReceiveAndStartJob: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The job as saved, as the next GET answers it. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KitchenJobResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: COOKING_JOB_TRANSITION_NOT_ALLOWED, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    kitchenMarkJobReady: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The job as saved, as the next GET answers it. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KitchenJobResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: COOKING_JOB_TRANSITION_NOT_ALLOWED, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    kitchenRequestJobCourier: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The job as saved, as the next GET answers it. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KitchenJobResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: COOKING_JOB_TRANSITION_NOT_ALLOWED, TRANSACTION_CONFLICT. */
             409: {
                 headers: {
                     [name: string]: unknown;

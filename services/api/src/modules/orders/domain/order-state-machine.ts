@@ -26,7 +26,8 @@ export const ORDER_TRANSITION_RULES: readonly OrderTransitionRule[] = [
     releaseCapacity: true,
   },
   { from: 'confirmed', to: 'preparing', actors: ['admin', 'vendor'] },
-  { from: 'preparing', to: 'ready', actors: ['admin', 'vendor'] },
+  // The kitchen marks a cooking order ready (D-4); the cooking effect refuses anyone else then.
+  { from: 'preparing', to: 'ready', actors: ['admin', 'vendor', 'kitchen'] },
   {
     from: 'ready',
     to: 'picked_up',

@@ -19,6 +19,7 @@ async function setup() {
     kit.notices,
     kit.transactions,
     kit.clock,
+    kit.orders,
   );
   return { kit, useCase, quoted, waiting };
 }
@@ -43,6 +44,30 @@ it('finds by request number (Arabic digits too), customer name or mobile, and fi
   expect(await ids({ from: '2027-01-15' })).toEqual([waiting.id]);
   expect(await ids({ to: '2027-01-14' })).toEqual([quoted.id]);
   expect(await ids({ balanceOverdue: true })).toEqual([]);
+});
+
+it('finds by order number, whole in any case or its end, Arabic digits too (QA P-2 P-3)', async () => {
+  const { kit, useCase, quoted, waiting } = await setup();
+  kit.requests.requests = kit.requests.requests.map((r) =>
+    r.id === quoted.id
+      ? { ...r, status: 'deposit_paid', orderId: 'order-1' }
+      : r,
+  );
+  kit.orders.states.set('order-1', {
+    id: 'order-1',
+    number: 'JZ-270104-0019',
+    status: 'confirmed',
+    payments: [],
+    refunds: [],
+  });
+  const ids = async (q: string) =>
+    (await useCase.execute({ q }, FIRST)).page.items.map((r) => r.id);
+  expect(await ids('JZ-270104-0019')).toEqual([quoted.id]);
+  expect(await ids('jz-270104-0019')).toEqual([quoted.id]);
+  expect(await ids('0019')).toEqual([quoted.id]);
+  expect(await ids('٠٠١٩')).toEqual([quoted.id]);
+  expect(await ids('JZ-270104-0020')).toEqual([]);
+  expect(waiting.orderId).toBeNull();
 });
 
 it('expires a quote that ran out on read, notifying once', async () => {
@@ -78,12 +103,26 @@ it('reads the pickup point only for a page with a pickup row', async () => {
   );
 });
 
-it('refuses the overdue filter once a request is deposit_paid (balances are #122)', async () => {
+it('filters the overdue balances and names each row’s order', async () => {
   const { kit, useCase, quoted } = await setup();
   kit.requests.requests = kit.requests.requests.map((r) =>
-    r.id === quoted.id ? { ...r, status: 'deposit_paid' } : r,
+    r.id === quoted.id
+      ? {
+          ...r,
+          status: 'deposit_paid',
+          orderId: 'order-1',
+          balanceOverdueAt: new Date('2027-01-12T21:00:00.000Z'),
+        }
+      : r,
   );
-  await expect(
-    useCase.execute({ balanceOverdue: true }, FIRST),
-  ).rejects.toMatchObject({ code: 'INTERNAL_ERROR' });
+  kit.orders.states.set('order-1', {
+    id: 'order-1',
+    number: 'JZ-270104-0007',
+    status: 'confirmed',
+    payments: [],
+    refunds: [],
+  });
+  const view = await useCase.execute({ balanceOverdue: true }, FIRST);
+  expect(view.page.items.map((r) => r.id)).toEqual([quoted.id]);
+  expect(view.orderNumbers.get('order-1')).toBe('JZ-270104-0007');
 });

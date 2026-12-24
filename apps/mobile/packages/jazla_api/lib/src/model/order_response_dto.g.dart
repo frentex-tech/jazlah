@@ -32,6 +32,10 @@ OrderResponseDto _$OrderResponseDtoFromJson(
       'discountHalalas',
       'pointsDiscountHalalas',
       'deliveryFeeHalalas',
+      'serviceFeeHalalas',
+      'occasionRequestId',
+      'paidHalalas',
+      'cashToCollectHalalas',
       'vatHalalas',
       'couponCode',
       'notes',
@@ -151,6 +155,19 @@ OrderResponseDto _$OrderResponseDtoFromJson(
       'deliveryFeeHalalas',
       (v) => (v as num).toInt(),
     ),
+    serviceFeeHalalas: $checkedConvert(
+      'serviceFeeHalalas',
+      (v) => (v as num).toInt(),
+    ),
+    occasionRequestId: $checkedConvert(
+      'occasionRequestId',
+      (v) => v as String?,
+    ),
+    paidHalalas: $checkedConvert('paidHalalas', (v) => (v as num).toInt()),
+    cashToCollectHalalas: $checkedConvert(
+      'cashToCollectHalalas',
+      (v) => (v as num).toInt(),
+    ),
     vatHalalas: $checkedConvert('vatHalalas', (v) => (v as num).toInt()),
     couponCode: $checkedConvert('couponCode', (v) => v as String?),
     notes: $checkedConvert('notes', (v) => v as String?),
@@ -214,6 +231,12 @@ OrderResponseDto _$OrderResponseDtoFromJson(
           ? null
           : OrderCourierResponseDto.fromJson(v as Map<String, dynamic>),
     ),
+    cookingJob: $checkedConvert(
+      'cookingJob',
+      (v) => v == null
+          ? null
+          : OrderCookingJobResponseDto.fromJson(v as Map<String, dynamic>),
+    ),
   );
   return val;
 });
@@ -242,6 +265,10 @@ Map<String, dynamic> _$OrderResponseDtoToJson(OrderResponseDto instance) =>
       'discountHalalas': instance.discountHalalas,
       'pointsDiscountHalalas': instance.pointsDiscountHalalas,
       'deliveryFeeHalalas': instance.deliveryFeeHalalas,
+      'serviceFeeHalalas': instance.serviceFeeHalalas,
+      'occasionRequestId': instance.occasionRequestId,
+      'paidHalalas': instance.paidHalalas,
+      'cashToCollectHalalas': instance.cashToCollectHalalas,
       'vatHalalas': instance.vatHalalas,
       'couponCode': instance.couponCode,
       'notes': instance.notes,
@@ -260,6 +287,7 @@ Map<String, dynamic> _$OrderResponseDtoToJson(OrderResponseDto instance) =>
       'canCancel': instance.canCancel,
       'canComplain': instance.canComplain,
       'courier': instance.courier?.toJson(),
+      'cookingJob': ?instance.cookingJob?.toJson(),
     };
 
 const _$OrderStatusEnumMap = {

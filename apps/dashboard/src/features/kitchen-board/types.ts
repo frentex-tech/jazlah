@@ -1,15 +1,23 @@
 // The kitchen board's pure helpers (KIT-DSH-1, contract §5.8). Plain TS with relative imports: the unit test runs
-// under plain node. The shapes come from the contract mirror only (swapped for the generated client later).
-import type { BoardColumn, JobStatus, KitchenAction, KitchenJob, KitchenJobList } from '../kitchens/contract.tmp.ts';
+// under plain node. The shapes come from the generated client (#127).
+import type { Schemas } from '../../api/client.ts';
+import type { paths } from '../../api/schema';
 import { addDays, riyadhToday } from '../../lib/date.ts';
 
-// The contract's enums at runtime (§3, §5.8). After the client is generated each gets `satisfies readonly Schemas['…'][]`
-// (JobStatus, BoardColumn, KitchenAction) in place of the contract mirror's types.
+export type JobStatus = Schemas['CookingJobStatus'];
+export type BoardColumn = Schemas['KitchenBoardColumn'];
+export type JobTimestamps = Schemas['CookingJobTimestampsResponseDto'];
+export type KitchenJob = Schemas['KitchenJobResponseDto'];
+export type KitchenJobList = Schemas['KitchenJobListResponseDto'];
+export type KitchenJobPage = Schemas['KitchenJobPageResponseDto'];
+export type KitchenMe = Schemas['KitchenMeResponseDto'];
+/** The transitions: the last segment of each POST /v1/kitchen/jobs/{id}/<action> route (§5.8; no enum in the OpenAPI). */
+export type KitchenAction = { [P in keyof paths]: P extends `/v1/kitchen/jobs/{id}/${infer A}` ? A : never }[keyof paths];
+
+// The contract's enums at runtime (§3, §5.8), checked against the generated ones.
 export const JOB_STATUSES = ['unassigned', 'assigned', 'meat_preparing', 'meat_sent', 'received', 'cooking', 'ready', 'picked_up', 'cancelled'] as const satisfies readonly JobStatus[];
 export const BOARD_COLUMNS = ['new', 'cooking', 'ready', 'handed_over'] as const satisfies readonly BoardColumn[];
 export const KITCHEN_ACTIONS = ['received', 'cooking', 'start', 'ready', 'request-courier'] as const satisfies readonly KitchenAction[];
-export type { BoardColumn, JobStatus, KitchenAction, KitchenJob, KitchenJobList };
-export type { KitchenJobPage, KitchenMe } from '../kitchens/contract.tmp.ts';
 
 /** The `counts` key of each column. */
 export const COUNT_KEY: Record<BoardColumn, keyof KitchenJobList['counts']> = { new: 'new', cooking: 'cooking', ready: 'ready', handed_over: 'handedOver' };

@@ -575,6 +575,28 @@ export class UsersService {
     }
   }
 
+  /** The names these users were invited to a kitchen with, by user id; a user without one is left out. */
+  async kitchenUserNamesOf(
+    userIds: readonly string[],
+  ): Promise<ReadonlyMap<string, string>> {
+    if (userIds.length === 0) return new Map();
+    try {
+      const rows = await this.db.client.userAccess.findMany({
+        where: { audience: 'kitchen', userId: { in: [...userIds] } },
+        select: { userId: true, name: true },
+      });
+      return new Map(
+        rows.flatMap((row) =>
+          row.name === null || row.name.trim() === ''
+            ? []
+            : [[row.userId, row.name] as const],
+        ),
+      );
+    } catch (error) {
+      mapPrismaError(error);
+    }
+  }
+
   private toCustomerAccount(
     row: UserRow & Readonly<{ createdAt: Date; disabledReason: string | null }>,
   ): CustomerAccount {

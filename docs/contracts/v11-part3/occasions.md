@@ -6,7 +6,7 @@ Conventions, as in the rest of the API:
 - Money is integer halalas, and prices include 15% VAT.
 - `vatHalalas` = round half up of total × 15 / 115 (`VAT_IN_GROSS`). It is informational and never added on top.
 - Dates are Riyadh days (`yyyy-MM-dd`). Timestamps are UTC ISO strings. Clients format both in Riyadh time.
-- Errors are `{ code, message, details?, requestId }`. Validation is `400 VALIDATION_FAILED` with `details.fields` naming each bad field.
+- Errors are `{ code, message, details?, requestId }`. Validation is `400 VALIDATION_FAILED` with `details: [{ field, constraints }]`, one entry per bad field.
 - Every action answers the full detail, the same body as the next `GET` for that audience.
 
 ## 1. The pieces
@@ -65,7 +65,7 @@ The issue listed `draft` and `submitted`. Neither exists, by the manager's decis
 | `needs_quote`, `quoted`, `accepted`, `expired` | `cancel` | `cancelled` (`cancelledBy: customer`), nothing to refund | customer |
 | `deposit_paid`, `scheduled` | `cancel`, while the order is `new` or `confirmed` | `cancelled`, everything paid is refunded (§6.4) | customer |
 | `needs_quote`, `quoted`, `accepted`, `expired` | `reject {reason}` | `cancelled` (`cancelledBy: admin`) | admin (`orders`) |
-| any with an order | the order is cancelled (admin order cancel, or any other path) | `cancelled` (`cancelledBy` from the order's actor) | system (order event) |
+| any with an order | the order is cancelled (admin order cancel, or any other path), or returned after a failed delivery | `cancelled` (`cancelledBy` from the order's actor); a return keeps the carcasses counted (the day has passed) | system (order event) |
 
 An action not in the table → `409 OCCASION_ACTION_NOT_ALLOWED` with `details: { status, action }`. The one exception is an admin `quote` from a wrong status, which answers `409 QUOTE_NOT_ALLOWED` (the manager's code). `allowedActions[]` in the detail lists exactly the rows the caller can use now:
 - Customer actions: `accept`, `request_change`, `pay_deposit`, `pay_full`, `pay_balance`, `choose_cod_balance`, `cancel`.
@@ -166,7 +166,7 @@ Cancellation and refund at each stage:
 
 Cancellation and refund at each stage:
 - `choose_cod_balance` sets the order's `codHalalas` to 217,875 (§6.2). At delivery, the courier collects 217,875 in cash. The ledger shows 1 capture of 72,625, and the COD receivable is 217,875.
-- Cancel by the admin after delivery (a return): refundable = 72,625 card + 217,875 cash. The cash part goes to the wallet, as for any COD order.
+- A failed delivery: the order goes `delivery_failed` → `returned`, then the admin refunds through `POST /v1/admin/orders/:id/refund`: refundable = 72,625, the card deposit only: the 217,875 cash was never collected, so there is nothing to give back for it (a refund above 72,625 → `422 REFUND_EXCEEDS_PAID`). The 72,625 goes back to the card, or to the wallet with `refundTo: wallet`. A `delivered` order is not refunded here (`409 ORDER_NOT_RETURNED`; there is no `delivered` → `returned`): after delivery, the complaints path covers it, and Part 3 adds no refund after delivery.
 - Cancel after the deposit, before `preparing`: refund 72,625 to the card. Nothing is due in cash any more.
 - The kitchen side (cooking job, dish cost) follows the kitchens contract.
 
@@ -268,7 +268,7 @@ Only `lines` is required, so the app can show a live estimate on the details ste
                "cuttingStyleId": "c7d8e9f0-1a2b-4c3d-8e4f-5a6b7c8d9e0f", "packaging": "vacuum", "exclusionItemIds": [], "cookDishId": null } ],
   "notes": null }
 ```
-Validation (`400 VALIDATION_FAILED`, field in `details.fields`):
+Validation (`400 VALIDATION_FAILED`, `details: [{ field, constraints }]`):
 
 | Field | Rule |
 |---|---|
@@ -297,6 +297,7 @@ Business errors:
 | `OPTION_NOT_IN_PRODUCT`, `INCOMPATIBLE_CUTTING_PACKAGING` | 422 | a line's options don't fit the product (`details.lineIndex`) |
 | `COOK_OPTION_INVALID` | 422 | the dish is not a cook option of that product (from #126) |
 | `FULFILMENT_NOT_SUPPORTED` | 422 | a line has a `cookDishId` and `fulfilment` is `pickup`: cooking is delivery only (kitchens contract D-2) |
+| `OCCASION_COOKING_MIXED` | 409 | cooked and raw lines in one request (`details.lineIndex`: the first line unlike the first). Every line has a `cookDishId` or none has: the cart's rule (kitchens contract D-2), since one shipment leaves from one place and a kitchen job holds only cooked lines |
 | `ORDERING_PAUSED` | 409 | ordering is paused |
 
 Capacity is checked at `POST` but **held only at the first payment** (§6.1).
@@ -320,7 +321,7 @@ Capacity is checked at `POST` but **held only at the first payment** (§6.1).
 - The expiry is applied on read as well: if the job has not run yet, this call (and any `GET` of the request) moves the request to `expired` first, so the client sees `expired` at once.
 - `OCCASION_ACTION_NOT_ALLOWED` (409) in any other status.
 
-**`POST /v1/customer/occasions/:id/request-change`** `{ "note": "نبيها 3 بدل 2" }` (note 1–500 characters) → 200 detail. The request moves to `needs_quote` with `reviewReason: change_request`, and the old quote is cleared from `quote` and kept in the timeline. From any other status than `quoted` or `expired` → `409 OCCASION_ACTION_NOT_ALLOWED`. A note out of range → `400 VALIDATION_FAILED`.
+**`POST /v1/customer/occasions/:id/request-change`** `{ "note": "نبيها 3 بدل 2" }` (note 1–500 characters) → 200 detail. The request moves to `needs_quote` with `reviewReason: change_request`, and the old quote is cleared from `quote` and kept in the timeline. From any other status than `quoted` or `expired` → `409 OCCASION_ACTION_NOT_ALLOWED`. A request mixing cooked and raw lines (made before that rule) → `409 OCCASION_COOKING_MIXED` (`details.lineIndex`). A note out of range → `400 VALIDATION_FAILED`.
 
 **`POST /v1/customer/occasions/:id/cancel`** `{ "reason": "…"?, "refundTo": "card" | "wallet"? }`, header `Idempotency-Key` with the same rule as the order cancel today (a UUID per attempt; a repeat with the same body answers the first result and refunds once; a different body → `422 IDEMPOTENCY_KEY_REUSED`; missing → `400 VALIDATION_FAILED`) → 200 detail.
 - Before any payment: no refund.
@@ -351,7 +352,7 @@ This uses the same redirect flow as order payments. After the return, the client
 
 **`GET /v1/admin/occasions?status&q&from&to&balanceOverdue&cursor&limit`** (`orders`) → 200.
 - `status` is one status.
-- `q` (1–100 characters) matches the request number, the order number, the customer name or the mobile number.
+- `q` (1–100 characters) matches the request number, the order number (whole, any case, or its end, e.g. `0019`), the customer name or the mobile number.
 - `from`/`to` filter on `eventDate`.
 - Without `status`, `needs_quote` rows come first, then the rest newest first. The cursor carries the position.
 ```json
@@ -360,7 +361,7 @@ This uses the same redirect flow as order payments. After the return, the client
   "customer": { "id": "2b3c4d5e-6f70-4812-9a3b-4c5d6e7f8091", "name": "خالد", "phone": "+966500000001" },
   "summary": { "ar": "8 × حري كبير", "en": "8 × Harri large" }, "carcasses": 8,
   "eventDate": "2027-01-20", "fulfilment": "delivery", "city": { "ar": "الرياض", "en": "الرياض" },
-  "totalHalalas": 1104000, "quoteExpiresAt": null, "balanceOverdue": false,
+  "totalHalalas": 1106500, "quoteExpiresAt": null, "balanceOverdue": false,
   "orderNumber": null, "createdAt": "2027-01-04T10:00:00.000Z" } ],
   "nextCursor": "eyJrIjoiMDAxIn0" }
 ```
@@ -401,7 +402,7 @@ Ex B after the admin quote, written in full:
     { "kind": "services", "label": { "ar": "الذبح والتقطيع والتغليف", "en": "Slaughter, cutting and packing" }, "amountHalalas": 49567 },
     { "kind": "delivery", "label": { "ar": "التوصيل", "en": "Delivery" }, "amountHalalas": 5000 },
     { "kind": "vat", "label": { "ar": "شامل ضريبة القيمة المضافة 15%", "en": "Includes 15% VAT" }, "amountHalalas": 130248 } ],
-  "estimateHalalas": 1104000, "quotedHalalas": 998567, "totalHalalas": 998567, "vatHalalas": 130248,
+  "estimateHalalas": 1106500, "quotedHalalas": 998567, "totalHalalas": 998567, "vatHalalas": 130248,
   "reviewReason": "carcasses", "changeRequestNote": null,
   "quote": { "carcassUnitHalalas": 118000, "servicesHalalas": 49567, "deliveryHalalas": 5000, "note": "شامل الذبح والتقطيع",
              "quotedAt": "2027-01-04T11:00:00.000Z", "expiresAt": "2027-01-06T11:00:00.000Z",
@@ -421,17 +422,17 @@ Ex B after the admin quote, written in full:
     { "kind": "quoted", "at": "2027-01-04T11:00:00.000Z", "actor": { "type": "admin", "name": "سارة" }, "note": "شامل الذبح والتقطيع" } ],
   "createdAt": "2027-01-04T10:00:00.000Z", "updatedAt": "2027-01-04T11:00:00.000Z" }
 ```
-- The estimate here is 8 × 138,000 = 1,104,000: the size is 135,000, plus 3,000 for the cut, which is the product's first cutting option, a default.
+- The estimate here is 8 × 138,000 + 2,500 delivery = 1,106,500: the size is 135,000, plus 3,000 for the cut, which is the product's first cutting option, a default. The delivery fee is the operations `deliveryFeeHalalas`, set to 2,500 as in Ex A.
 - The quote replaces the unit price only. The lines (product, size, cut, quantity) are the customer's and are not edited by the admin. A change goes through `request-change`.
 
 **`POST /v1/admin/occasions/:id/quote`** (`orders`) `{ "carcassUnitHalalas": 118000, "servicesHalalas": 49567, "deliveryHalalas": 5000, "note": "شامل الذبح والتقطيع" }` → 200 admin detail.
 - Validation: each amount is an integer 0–100,000,000, `carcassUnitHalalas` ≥ 1, and `note` ≤ 500 characters (optional).
-- Allowed from `needs_quote` and `expired`. Otherwise `409 QUOTE_NOT_ALLOWED`.
+- Allowed from `needs_quote` and `expired`. Otherwise `409 QUOTE_NOT_ALLOWED`. A request mixing cooked and raw lines (made before that rule) → `409 OCCASION_COOKING_MIXED` (`details.lineIndex`); reject it.
 - Audited as `occasions.request.quoted`. The customer gets the `occasion_quoted` notification.
 
 **`POST /v1/admin/occasions/:id/reject`** (`orders`) `{ "reason": "لا يتوفر العدد في هذا التاريخ" }` (1–500 characters) → 200 admin detail.
 - The request moves to `cancelled` with `cancelledBy: admin` and `cancelReason`.
-- Allowed from `needs_quote`, `quoted`, `accepted` and `expired` (no payment captured). Otherwise `409 OCCASION_ACTION_NOT_ALLOWED`. Once paid, the admin cancels the **order** (the existing admin cancel, with an amount).
+- Allowed from `needs_quote`, `quoted`, `accepted` and `expired` (no payment captured). An `accepted` request whose order still waits for its first payment (a deposit or full payment `initiated`, not captured) is rejected too: its order is cancelled first, under the lock order order → request → payment, and a capture that arrives later is a late capture refunded whole (§6.1). Otherwise `409 OCCASION_ACTION_NOT_ALLOWED`. Once paid, the admin cancels the **order** (the existing admin cancel, with an amount).
 - Audited as `occasions.request.rejected`. The customer gets `occasion_rejected`.
 
 **`GET /v1/admin/occasions/settings`**, **`PUT /v1/admin/occasions/settings`** (`settings`): `PUT` takes the full body below (a full replace) and answers 200 with the same body, which is also what `GET` returns. Audited as `occasions.settings.updated`. The ranges are in §9.
@@ -491,8 +492,8 @@ Ex A, after the deposit:
 
 Field rules:
 - `quote` is null while `needs_quote`. `carcassUnitHalalas` is null on an automatic quote.
-- `payments[]` holds `[deposit, balance]`, or `[full]` once paid in full.
-  - A part's `status` is `locked` (not payable yet), `due`, `pending` (an attempt is `initiated`), `paid`, `cod` (balance in cash), or `refunded` (refunded whole). `refundedHalalas` shows a partial refund: Ex B after the admin refund shows the balance `paid` with `refundedHalalas: 500000`.
+- `payments[]` holds `[deposit, balance]`, `[deposit]` when the balance is 0 (`depositPct` 100), or `[full]` once paid in full.
+  - A part's `status` is `locked` (not payable yet), `due`, `pending` (an attempt is `initiated`), `paid`, `cod` (balance in cash, until the order is `delivered` or `collected`; then `paid`, with `method: cod` and `paidAt` the `fulfilled` row), or `refunded` (refunded whole). `refundedHalalas` shows a partial refund: Ex B after the admin refund shows the balance `paid` with `refundedHalalas: 500000`.
   - `method` is the method that paid, or `cod`.
 - `paymentMethods` lists the methods for the next payable part: `mada` and `card` for the deposit or full, plus `cod` for the balance when §4.3 allows it. Clients filter nothing.
 - `refunds[]` has the order's refund rows: `{ id, amountHalalas, destination: "original" | "wallet", status: "pending" | "succeeded" | "failed", createdAt }`.
@@ -500,7 +501,7 @@ Field rules:
   - `actor.type` is `customer`, `admin` or `system`.
   - Money movements are **not** repeated here: they stay in the order's money timeline (§6.5).
 - `city` (`{ar, en}`) has the same value and shape in the list row and the detail: the address snapshot's city (the same text in both languages, since saved addresses hold one), or the pickup point's city for pickup.
-- `paidHalalas` = Σ of the `paid` parts' amounts minus their `refundedHalalas` (0 until a payment is captured). `balanceStatus` is the `balance` part's `status`, or null when paid in full (no balance part). Both are in the customer and the admin detail.
+- `paidHalalas` = Σ of the `paid` parts' amounts minus their `refundedHalalas` (0 until a payment is captured). `balanceStatus` is the `balance` part's `status`, or null when there is no balance part (paid in full, or a balance of 0). `balanceDueAt` is null before the deposit and when the balance is 0. Both are in the customer and the admin detail.
 - `cookDish` on a line is `{ id, name: {ar, en}, extraHalalas }`. `extraHalalas` is the extra per animal, and the line's `cookExtraHalalas` = `extraHalalas` × quantity.
 - `address.text` is the snapshot made at `POST`. Editing the saved address later changes nothing.
 
@@ -552,7 +553,8 @@ Occasion payments are ordinary `Payment` rows with `orderId` set. The one-target
 2. It holds the carcasses on the event day (`occasion_day_bookings`, a conditional update, `DAY_FULL` if they don't fit).
 3. It creates the order with `CreateOrderUseCase`:
    - `orderType: occasion`, status `pending_payment`, the platform vendor
-   - `fulfilmentDate` = `eventDate`, `window` = the chosen window, `carcasses` = total carcasses, `occasionRequestId`
+   - `fulfilmentDate` = `eventDate`, `window` = the chosen window for delivery (a pickup order stores none, `orders_fulfilment_check`, as an Adha one), `carcasses` = total carcasses, `occasionRequestId`
+   - every order answer (customer, admin, vendor) shows the request's window for a pickup occasion order, read through `orderWindowOf` from the request; nothing is stored on the order
    - lines at the quoted unit prices (§6.6), `deliveryFee` = the quote's delivery, `serviceFee` = the quote's services
 4. It creates the payment.
 
@@ -577,7 +579,11 @@ A retry of the same part reuses that order.
 **Payment parts.** Each payment records its part in `payments.occasion_part` (`deposit | balance | full`, null for every other payment).
 
 **Capture handling stays in `ApplyPaymentStatusUseCase`.** It is reached by the webhook and by `ReconcileOrderPaymentUseCase` alike, so idempotency, failure handling, wallet restore and the late-capture refund keep working unchanged. Two additions:
-- A capture of a `balance` payment on an order that is not `pending_payment` and not cancelled is a normal capture, not a late one. No order transition follows.
+- A capture of a `balance` payment on an order that is not `pending_payment` and not cancelled is a normal capture, not a late one, **only while the order is not yet covered** (wallet held + the other captured payments + `codPart` < total). No order transition follows.
+  - Otherwise (a stale attempt captured after another balance payment, or after `choose_cod_balance`) it is a late capture: refunded whole to the same card (`Refund` with reason `late_capture` and its ledger `refund` entry), so the order is paid once.
+  - A part's attempt is handled as an ordinary order's retry (`RetryOrderPaymentUseCase`): before a new `pay` of the same part, the other first part, or `balance-cod`, the API asks the provider for the status of the `initiated` attempt (reconcile). While it is still `initiated` and **younger than 10 minutes** (the attempt window, `ATTEMPT_WINDOW_MS`), a different call answers `409 PAYMENT_IN_PROGRESS` (`details.paymentId`); a repeat of the same part and method reuses it. Once it is **10 minutes or older**, it is moved to `cancelled` and the new `pay` or `balance-cod` goes ahead.
+  - If that cancelled attempt is captured later anyway, it is the late capture above: refunded whole to the same card.
+- **Lock order.** Every path locks the order, then the request, then the payment, as `ApplyPaymentStatusUseCase` does, so a capture and a pay or cancel can never deadlock.
 - After any capture of a payment with an `occasion_part`, the use case calls the port `OCCASION_PAYMENT_STATUS`. The port is declared in payments and provided by occasions, the same pattern as `CHARITY_PAYMENT_STATUS`. The request then moves:
   - deposit captured → `deposit_paid` (or `scheduled` when the balance is 0)
   - full captured → `scheduled`
@@ -715,7 +721,7 @@ Both migrations add tables and nullable or defaulted columns. The only constrain
 | `productIds` | `[]` | 0–20 uuids of the platform vendor's products | The products offered; while empty, `products` is `[]` and `POST` → `OCCASION_PRODUCT_NOT_OFFERED` |
 | `ops.cutoffs.occasion.leadDays` / `.time` | 3 / null | 0–30 / `HH:mm` or null | Already in the operations settings (`PATCH /v1/admin/settings/operations`); shown in the occasions settings tab and saved there |
 
-An out-of-range value → `400 VALIDATION_FAILED`, with the key in `details.fields`.
+An out-of-range value → `400 VALIDATION_FAILED`, with the key as `field` in `details: [{ field, constraints }]`.
 
 ## 10. Notifications and jobs
 

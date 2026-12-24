@@ -19,9 +19,9 @@ import { Link, useRouter } from '@/i18n/navigation';
 import { downloadCsv } from '@/lib/csv';
 import { panelFetch } from '@/lib/panel-fetch';
 import { failedOf } from './client';
-import type { CookingSummary, Kitchen, KitchenPage } from './contract.tmp';
+import type { CookingSummary } from '@/features/cooking/types';
 import { DishesTab } from './dishes-tab';
-import { kitchenState, todayOf } from './schema';
+import { kitchenState, todayOf, type Kitchen, type KitchenPage } from './schema';
 
 export const STATE_BADGE: Record<ReturnType<typeof kitchenState>, BadgeType> = { active: 'success', full: 'danger', paused: 'warning' };
 type Tab = 'kitchens' | 'dishes';

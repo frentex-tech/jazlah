@@ -43,6 +43,8 @@ export type Order = Readonly<{
   /** The coupon applied, upper case; null for none. */
   couponCode: string | null;
   deliveryFee: Money;
+  /** An occasion quote's services, in the total; zero for every other order. */
+  serviceFee: Money;
   vat: Money;
   total: Money;
   /** Taken from the customer's wallet, over every payment attempt; zero for none. */
@@ -52,6 +54,10 @@ export type Order = Readonly<{
   /** The part of `walletRestored` given back after the order was paid (a reject or a return): a refund. */
   walletGivenBack: Money;
   carcasses: number;
+  /** The occasion request it was made for; null for every other order. */
+  occasionRequestId: string | null;
+  /** The cash part of a card-paid order (an occasion balance in cash, `SetOrderCashPartUseCase`); zero for every other order. */
+  codPart: Money;
   notes: string | null;
   /** The admin team's internal note; null when none. */
   internalNote: string | null;

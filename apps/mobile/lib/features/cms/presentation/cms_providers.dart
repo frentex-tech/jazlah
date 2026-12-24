@@ -11,11 +11,20 @@ final cmsRepositoryProvider = Provider<CmsRepository>(
   (ref) => Env.useMocks ? MockCmsRepository() : ApiCmsRepository(ref.watch(apiProvider)),
 );
 
+/// Drops the banners and pop-ups that link to occasions while `occasions` is off (contract §2: no entry point).
+List<T> withoutOffLinks<T>(List<T> items, CmsLink? Function(T) link, {required bool occasions}) => occasions
+    ? items
+    : [
+        for (final i in items)
+          if (link(i)?.kind != CmsLinkKind.occasions) i,
+      ];
+
 /// The home banners; null while `content` is off, loading or failed (the home shows the brand promos then).
 final FutureProvider<List<CmsBanner>?> cmsBannersProvider = FutureProvider.autoDispose<List<CmsBanner>?>((ref) async {
   if (!ref.watch(featureOnProvider(Feature.content))) return null;
+  final occasions = ref.watch(featureOnProvider(Feature.occasions));
   try {
-    return await ref.watch(cmsRepositoryProvider).banners();
+    return withoutOffLinks(await ref.watch(cmsRepositoryProvider).banners(), (b) => b.link, occasions: occasions);
   } on Object {
     return null;
   }

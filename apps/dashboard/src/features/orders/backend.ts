@@ -40,7 +40,7 @@ export interface OrdersBackend {
   /** The days a reschedule may pick (GET …/reschedule-days): unavailable ones with their reason, the current day left out. */
   rescheduleDays(token: string, lang: string, id: string): Promise<ApiResult<DayOption[]>>;
   /** «إعادة جدولة» (POST /v1/admin/orders/{id}/reschedule): a ready or failed delivery to a new day; answers the order read again. */
-  reschedule(token: string, lang: string, id: string, date: string): Promise<ApiResult<Order>>;
+  reschedule(token: string, lang: string, id: string, date: string, slotId?: string): Promise<ApiResult<Order>>;
   /**
    * Live order changes for the caller's session, pushed through the panel's server-side socket relay (ORD-API-3's
    * `/rt`); returns the unsubscribe. `onOrder` gets the order's summary (the relay re-reads it through this token);
@@ -94,8 +94,9 @@ function apiBackend(): OrdersBackend {
       const r = await call(api.GET('/v1/admin/orders/{id}/reschedule-days', { params: path(id), headers: headers(token, lang) }));
       return r.ok ? { ok: true, data: r.data.items } : r;
     },
-    async reschedule(token, lang, id, date) {
-      const moved = await call(api.POST('/v1/admin/orders/{id}/reschedule', { params: path(id), body: { date }, headers: headers(token, lang) }));
+    async reschedule(token, lang, id, date, slotId) {
+      // An Eid al-Adha order also names its new slot; any other order sends the day alone.
+      const moved = await call(api.POST('/v1/admin/orders/{id}/reschedule', { params: path(id), body: { date, ...(slotId && { slotId }) }, headers: headers(token, lang) }));
       return moved.ok ? call(api.GET('/v1/admin/orders/{id}', { params: path(id), headers: headers(token, lang) })) : moved;
     },
     setInternalNote: (token, lang, id, note) => call(api.PATCH('/v1/admin/orders/{id}/internal-note', { params: path(id), body: { note }, headers: headers(token, lang) })),

@@ -141,12 +141,15 @@ export class InMemoryOrderRepository
       pointsDiscount: pricing.pointsDiscount,
       couponCode: request.couponCode,
       deliveryFee: pricing.deliveryFee,
+      serviceFee: pricing.serviceFee,
       vat: pricing.vat,
       total: pricing.total,
       wallet: Money.zero(),
       walletRestored: Money.zero(),
       walletGivenBack: Money.zero(),
       carcasses: request.carcasses,
+      occasionRequestId: request.occasionRequestId ?? null,
+      codPart: Money.zero(),
       notes: request.notes,
       internalNote: null,
       refundPending: Money.zero(),
@@ -204,6 +207,17 @@ export class InMemoryOrderRepository
     if (order !== undefined)
       this.saved[index] = { ...order, refundPending: amount };
     return Promise.resolve();
+  }
+
+  setCodPart(id: string, amount: Money): Promise<Order> {
+    const index = this.saved.findIndex((order) => order.id === id);
+    const order = this.saved[index];
+    if (order === undefined) {
+      return Promise.reject(new AppError(ErrorCode.NOT_FOUND));
+    }
+    const updated: Order = { ...order, codPart: amount };
+    this.saved[index] = updated;
+    return Promise.resolve(updated);
   }
 
   setInternalNote(id: string, note: string | null): Promise<Order> {
@@ -384,11 +398,8 @@ export class InMemoryOrderRepository
       itemNames: order.items
         .slice(0, ORDER_SUMMARY_ITEM_NAMES)
         .map((item) => item.names.name),
-      hasCookingJob:
-        order.orderType === 'cooked' ||
-        order.items
-          .slice(0, ORDER_SUMMARY_ITEM_NAMES)
-          .some((item) => item.names.cook !== null),
+      // No cooking module here: an order with a cooked line stands for one with a job.
+      hasCookingJob: order.items.some((item) => item.names.cook !== null),
       firstItemImageUrl: order.items[0]?.imageUrl ?? null,
       refundPending: order.refundPending,
       createdAt: order.createdAt,

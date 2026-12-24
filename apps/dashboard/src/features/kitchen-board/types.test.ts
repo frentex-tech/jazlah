@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
-import type { KitchenJob } from '../kitchens/contract.tmp.ts';
 import { riyadhClock } from '../kitchens/time.ts';
-import { ACTION_OF, byColumn, dayWord, dishOf, lateOf, meatOf, rangeOf, stepsOf } from './types.ts';
+import { type KitchenJob, ACTION_OF, byColumn, dayWord, dishOf, lateOf, meatOf, rangeOf, stepsOf } from './types.ts';
 
 const none = { assignedAt: null, meatPreparingAt: null, meatSentAt: null, meatReceivedAt: null, cookingAt: null, readyAt: null, pickedUpAt: null, deliveredAt: null, cancelledAt: null };
 const job = (over: Partial<KitchenJob>): KitchenJob => ({

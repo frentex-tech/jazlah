@@ -6,6 +6,9 @@ import { FixedOccasionAddresses } from '../domain/fakes/fixed-occasion-addresses
 import { FixedOccasionCatalog } from '../domain/fakes/fixed-occasion-catalog.fake';
 import { FixedOccasionOperations } from '../domain/fakes/fixed-occasion-operations.fake';
 import { FixedOccasionPickupPoints } from '../domain/fakes/fixed-occasion-pickup-points.fake';
+import { InMemoryOccasionOrders } from '../domain/fakes/in-memory-occasion-orders.fake';
+import { InMemoryOccasionPayments } from '../domain/fakes/in-memory-occasion-payments.fake';
+import { RecordedOccasionOrderDesk } from '../domain/fakes/recorded-occasion-order-desk.fake';
 import { InMemoryOccasionDayBookings } from '../domain/fakes/in-memory-occasion-day-bookings.fake';
 import { InMemoryOccasionRequests } from '../domain/fakes/in-memory-occasion-requests.fake';
 import { InMemoryOccasionSettings } from '../domain/fakes/in-memory-occasion-settings.fake';
@@ -87,6 +90,9 @@ export function occasionTestKit(
   const pickupPoints = new FixedOccasionPickupPoints();
   const names = new FixedOccasionActorNames({ [k.userId]: 'أبو خالد' });
   const notices = new RecordedOccasionNotices();
+  const orders = new InMemoryOccasionOrders();
+  const desk = new RecordedOccasionOrderDesk(orders);
+  const payments = new InMemoryOccasionPayments(orders);
   const transactions = { run: <T>(work: () => Promise<T>) => work() };
   const prepare = new PrepareOccasionDraftUseCase(
     types,
@@ -152,6 +158,9 @@ export function occasionTestKit(
     pickupPoints,
     names,
     notices,
+    orders,
+    desk,
+    payments,
     transactions,
     idempotency,
     prepare,

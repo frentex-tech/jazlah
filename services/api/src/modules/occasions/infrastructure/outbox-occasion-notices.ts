@@ -47,6 +47,41 @@ export class OutboxOccasionNotices implements OccasionNotices {
     );
   }
 
+  balanceDue(request: OccasionRequest, dueAt: Date): Promise<void> {
+    return this.outbox.write(`occasion-balance-due:${request.id}`, TOPIC, {
+      ...this.base(request, 'occasion_balance_due'),
+      dueAt: dueAt.toISOString(),
+    });
+  }
+
+  balanceOverdue(request: OccasionRequest, dueAt: Date): Promise<void> {
+    return this.outbox.write(
+      `occasion-balance-overdue:${request.id}:${dueAt.toISOString()}`,
+      TOPIC,
+      this.base(request, 'occasion_balance_overdue'),
+    );
+  }
+
+  reminderD3(request: OccasionRequest): Promise<void> {
+    return this.outbox.write(
+      `occasion-reminder-d3:${request.id}:${request.eventDate}`,
+      TOPIC,
+      this.base(request, 'occasion_reminder_d3'),
+    );
+  }
+
+  reminderD1(request: OccasionRequest): Promise<void> {
+    return this.outbox.write(
+      `occasion-reminder-d1:${request.id}:${request.eventDate}`,
+      TOPIC,
+      {
+        ...this.base(request, 'occasion_reminder_d1'),
+        windowStart: request.window.start,
+        windowEnd: request.window.end,
+      },
+    );
+  }
+
   private base(
     request: OccasionRequest,
     kind: string,

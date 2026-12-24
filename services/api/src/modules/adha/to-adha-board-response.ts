@@ -12,7 +12,8 @@ import { toTimeOfDay } from './to-time-of-day';
 /**
  * The season's daily board (contract §5.1), the client computing nothing. `vendorCount`
  * is the participating vendors (1 with `vendorId`), a slot's or day's capacity the
- * season's × `vendorCount`; `booked` sums the carcasses given; percent and status by
+ * season's × `vendorCount`; `booked` sums the slot bookings given (capacity − the
+ * customer's remaining, QA P-6), `byMeatType` the orders' lines; percent and status by
  * `adhaFillOf`. A day lists each participating vendor and any other with bookings that
  * day (only `vendorId` when narrowed), by name.
  */
@@ -32,6 +33,9 @@ export function toAdhaBoardResponse(
       );
       const slotIds = new Set(slots.map((slot) => slot.id));
       const daySums = input.sums.filter((sum) => slotIds.has(sum.slotId));
+      const dayBooked = input.booked.filter((booked) =>
+        slotIds.has(booked.slotId),
+      );
       const perVendor = slots.reduce((total, slot) => total + slot.capacity, 0);
       const vendorIds =
         vendorId === null
@@ -39,20 +43,26 @@ export function toAdhaBoardResponse(
               ...new Set([
                 ...input.participatingVendorIds,
                 ...daySums.map((sum) => sum.vendorId),
+                ...dayBooked.map((booked) => booked.vendorId),
               ]),
             ]
           : [vendorId];
       return {
         date,
         ...adhaDayLabelOf(date, eidDate),
-        ...adhaFillOf(carcassesOf(daySums), perVendor * vendorCount),
+        ...adhaFillOf(carcassesOf(dayBooked), perVendor * vendorCount),
         slots: slots.map((slot) => {
           const slotSums = daySums.filter((sum) => sum.slotId === slot.id);
           return {
             id: slot.id,
             start: toTimeOfDay(slot.startMinute),
             end: toTimeOfDay(slot.endMinute),
-            ...adhaFillOf(carcassesOf(slotSums), slot.capacity * vendorCount),
+            ...adhaFillOf(
+              carcassesOf(
+                dayBooked.filter((booked) => booked.slotId === slot.id),
+              ),
+              slot.capacity * vendorCount,
+            ),
             byMeatType: byMeatType(slotSums, input.meatTypes),
           };
         }),
@@ -61,7 +71,7 @@ export function toAdhaBoardResponse(
             vendorId: id,
             name: input.vendorNames.get(id) ?? '',
             ...adhaFillOf(
-              carcassesOf(daySums.filter((sum) => sum.vendorId === id)),
+              carcassesOf(dayBooked.filter((booked) => booked.vendorId === id)),
               perVendor,
             ),
           }))
@@ -81,8 +91,8 @@ export function toAdhaBoardResponse(
   };
 }
 
-function carcassesOf(sums: AdhaBoardInput['sums']): number {
-  return sums.reduce((total, sum) => total + sum.carcasses, 0);
+function carcassesOf(booked: AdhaBoardInput['booked']): number {
+  return booked.reduce((total, row) => total + row.carcasses, 0);
 }
 
 /** Carcasses by meat type, most first (then by id, the unspecified bucket last). */

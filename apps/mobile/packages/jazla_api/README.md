@@ -119,6 +119,14 @@ Class | Method | HTTP request | Description
 [*AdminContentApi*](doc/AdminContentApi.md) | [**adminSaveCmsPage**](doc/AdminContentApi.md#adminsavecmspage) | **PUT** /v1/admin/cms/pages/{slug} | Save a static page
 [*AdminContentApi*](doc/AdminContentApi.md) | [**adminUpdateCmsBanner**](doc/AdminContentApi.md#adminupdatecmsbanner) | **PATCH** /v1/admin/cms/banners/{id} | Change a banner
 [*AdminContentApi*](doc/AdminContentApi.md) | [**adminUpdateCmsPopup**](doc/AdminContentApi.md#adminupdatecmspopup) | **PATCH** /v1/admin/cms/popups/{id} | Change a pop-up
+[*AdminCookingJobsApi*](doc/AdminCookingJobsApi.md) | [**adminAssignCookingJob**](doc/AdminCookingJobsApi.md#adminassigncookingjob) | **POST** /v1/admin/cooking-jobs/{id}/assign | Give a job to a kitchen, or move it to another
+[*AdminCookingJobsApi*](doc/AdminCookingJobsApi.md) | [**adminGetCookingJob**](doc/AdminCookingJobsApi.md#admingetcookingjob) | **GET** /v1/admin/cooking-jobs/{id} | One cooking job
+[*AdminCookingJobsApi*](doc/AdminCookingJobsApi.md) | [**adminGetCookingJobsSummary**](doc/AdminCookingJobsApi.md#admingetcookingjobssummary) | **GET** /v1/admin/cooking-jobs/summary | The cooking page’s day strip and KPIs
+[*AdminCookingJobsApi*](doc/AdminCookingJobsApi.md) | [**adminListCookingJobCandidates**](doc/AdminCookingJobsApi.md#adminlistcookingjobcandidates) | **GET** /v1/admin/cooking-jobs/{id}/candidates | The kitchens that could take a job
+[*AdminCookingJobsApi*](doc/AdminCookingJobsApi.md) | [**adminListCookingJobRescheduleDays**](doc/AdminCookingJobsApi.md#adminlistcookingjobrescheduledays) | **GET** /v1/admin/cooking-jobs/{id}/reschedule-days | Days a cooking job can move to
+[*AdminCookingJobsApi*](doc/AdminCookingJobsApi.md) | [**adminListCookingJobs**](doc/AdminCookingJobsApi.md#adminlistcookingjobs) | **GET** /v1/admin/cooking-jobs | One day’s cooking jobs
+[*AdminCookingJobsApi*](doc/AdminCookingJobsApi.md) | [**adminMarkCookingJobMeatSent**](doc/AdminCookingJobsApi.md#adminmarkcookingjobmeatsent) | **POST** /v1/admin/cooking-jobs/{id}/meat-sent | Record the meat sent to the kitchen
+[*AdminCookingJobsApi*](doc/AdminCookingJobsApi.md) | [**adminRescheduleCookingJob**](doc/AdminCookingJobsApi.md#adminreschedulecookingjob) | **POST** /v1/admin/cooking-jobs/{id}/reschedule | Move a cooking job and its order to another day
 [*AdminCouponsApi*](doc/AdminCouponsApi.md) | [**adminCreateCoupon**](doc/AdminCouponsApi.md#admincreatecoupon) | **POST** /v1/admin/coupons | Create a coupon
 [*AdminCouponsApi*](doc/AdminCouponsApi.md) | [**adminGetCoupon**](doc/AdminCouponsApi.md#admingetcoupon) | **GET** /v1/admin/coupons/{id} | One coupon
 [*AdminCouponsApi*](doc/AdminCouponsApi.md) | [**adminGetCouponUsage**](doc/AdminCouponsApi.md#admingetcouponusage) | **GET** /v1/admin/coupons/{id}/usage | How a coupon was used
@@ -297,12 +305,14 @@ Class | Method | HTTP request | Description
 [*CustomerNotificationsApi*](doc/CustomerNotificationsApi.md) | [**customerUnregisterDevice**](doc/CustomerNotificationsApi.md#customerunregisterdevice) | **DELETE** /v1/customer/devices/{deviceId} | Remove my push device
 [*CustomerOccasionsApi*](doc/CustomerOccasionsApi.md) | [**customerAcceptOccasionQuote**](doc/CustomerOccasionsApi.md#customeracceptoccasionquote) | **POST** /v1/customer/occasions/{id}/accept-quote | Accept the quote
 [*CustomerOccasionsApi*](doc/CustomerOccasionsApi.md) | [**customerCancelOccasionRequest**](doc/CustomerOccasionsApi.md#customercanceloccasionrequest) | **POST** /v1/customer/occasions/{id}/cancel | Cancel an occasion request
+[*CustomerOccasionsApi*](doc/CustomerOccasionsApi.md) | [**customerChooseOccasionCodBalance**](doc/CustomerOccasionsApi.md#customerchooseoccasioncodbalance) | **POST** /v1/customer/occasions/{id}/balance-cod | Pay the balance of an occasion request in cash
 [*CustomerOccasionsApi*](doc/CustomerOccasionsApi.md) | [**customerCreateOccasionRequest**](doc/CustomerOccasionsApi.md#customercreateoccasionrequest) | **POST** /v1/customer/occasions | Send an occasion request
 [*CustomerOccasionsApi*](doc/CustomerOccasionsApi.md) | [**customerEstimateOccasion**](doc/CustomerOccasionsApi.md#customerestimateoccasion) | **POST** /v1/customer/occasions/estimate | Price an occasion request
 [*CustomerOccasionsApi*](doc/CustomerOccasionsApi.md) | [**customerGetOccasionAvailability**](doc/CustomerOccasionsApi.md#customergetoccasionavailability) | **GET** /v1/customer/occasions/availability | Occasion days and windows
 [*CustomerOccasionsApi*](doc/CustomerOccasionsApi.md) | [**customerGetOccasionRequest**](doc/CustomerOccasionsApi.md#customergetoccasionrequest) | **GET** /v1/customer/occasions/{id} | An occasion request
 [*CustomerOccasionsApi*](doc/CustomerOccasionsApi.md) | [**customerListOccasionProducts**](doc/CustomerOccasionsApi.md#customerlistoccasionproducts) | **GET** /v1/customer/occasions/products | Products for an occasion
 [*CustomerOccasionsApi*](doc/CustomerOccasionsApi.md) | [**customerListOccasionRequests**](doc/CustomerOccasionsApi.md#customerlistoccasionrequests) | **GET** /v1/customer/occasions | My occasion requests
+[*CustomerOccasionsApi*](doc/CustomerOccasionsApi.md) | [**customerPayOccasionRequest**](doc/CustomerOccasionsApi.md#customerpayoccasionrequest) | **POST** /v1/customer/occasions/{id}/pay | Pay a part of an occasion request
 [*CustomerOccasionsApi*](doc/CustomerOccasionsApi.md) | [**customerRequestOccasionChange**](doc/CustomerOccasionsApi.md#customerrequestoccasionchange) | **POST** /v1/customer/occasions/{id}/request-change | Ask for another quote
 [*CustomerOrdersApi*](doc/CustomerOrdersApi.md) | [**customerCancelOrder**](doc/CustomerOrdersApi.md#customercancelorder) | **POST** /v1/customer/orders/{id}/cancel | Cancel my order
 [*CustomerOrdersApi*](doc/CustomerOrdersApi.md) | [**customerGetCancellationQuote**](doc/CustomerOrdersApi.md#customergetcancellationquote) | **GET** /v1/customer/orders/{id}/cancellation-quote | What cancelling my order gives back
@@ -323,6 +333,14 @@ Class | Method | HTTP request | Description
 [*HealthApi*](doc/HealthApi.md) | [**healthCheckReadiness**](doc/HealthApi.md#healthcheckreadiness) | **GET** /v1/health/ready | Readiness
 [*KitchenAccountApi*](doc/KitchenAccountApi.md) | [**kitchenGetMe**](doc/KitchenAccountApi.md#kitchengetme) | **GET** /v1/kitchen/me | Who is signed in
 [*KitchenAccountApi*](doc/KitchenAccountApi.md) | [**kitchenLogoutAll**](doc/KitchenAccountApi.md#kitchenlogoutall) | **POST** /v1/kitchen/auth/logout-all | Sign out of every kitchen session of this user
+[*KitchenJobsApi*](doc/KitchenJobsApi.md) | [**kitchenGetJob**](doc/KitchenJobsApi.md#kitchengetjob) | **GET** /v1/kitchen/jobs/{id} | One job
+[*KitchenJobsApi*](doc/KitchenJobsApi.md) | [**kitchenListFinishedJobs**](doc/KitchenJobsApi.md#kitchenlistfinishedjobs) | **GET** /v1/kitchen/jobs/finished | The finished jobs
+[*KitchenJobsApi*](doc/KitchenJobsApi.md) | [**kitchenListJobs**](doc/KitchenJobsApi.md#kitchenlistjobs) | **GET** /v1/kitchen/jobs | The kitchen board
+[*KitchenJobsApi*](doc/KitchenJobsApi.md) | [**kitchenMarkJobReady**](doc/KitchenJobsApi.md#kitchenmarkjobready) | **POST** /v1/kitchen/jobs/{id}/ready | Mark the job ready
+[*KitchenJobsApi*](doc/KitchenJobsApi.md) | [**kitchenMarkJobReceived**](doc/KitchenJobsApi.md#kitchenmarkjobreceived) | **POST** /v1/kitchen/jobs/{id}/received | Record the meat received
+[*KitchenJobsApi*](doc/KitchenJobsApi.md) | [**kitchenReceiveAndStartJob**](doc/KitchenJobsApi.md#kitchenreceiveandstartjob) | **POST** /v1/kitchen/jobs/{id}/start | Record the meat received and start cooking
+[*KitchenJobsApi*](doc/KitchenJobsApi.md) | [**kitchenRequestJobCourier**](doc/KitchenJobsApi.md#kitchenrequestjobcourier) | **POST** /v1/kitchen/jobs/{id}/request-courier | Ask again for a courier
+[*KitchenJobsApi*](doc/KitchenJobsApi.md) | [**kitchenStartJobCooking**](doc/KitchenJobsApi.md#kitchenstartjobcooking) | **POST** /v1/kitchen/jobs/{id}/cooking | Start cooking
 [*PublicAdhaApi*](doc/PublicAdhaApi.md) | [**publicGetAdhaSeason**](doc/PublicAdhaApi.md#publicgetadhaseason) | **GET** /v1/public/adha-season | The Eid al-Adha season
 [*PublicAdhaApi*](doc/PublicAdhaApi.md) | [**publicListAdhaVendorDays**](doc/PublicAdhaApi.md#publiclistadhavendordays) | **GET** /v1/public/adha-season/days | A vendor’s Eid al-Adha days
 [*PublicAuthApi*](doc/PublicAuthApi.md) | [**publicLogout**](doc/PublicAuthApi.md#publiclogout) | **POST** /v1/public/auth/logout | Sign out of the session the refresh token belongs to
@@ -423,6 +441,8 @@ Class | Method | HTTP request | Description
  - [AdminCharityContributionResponseDto](doc/AdminCharityContributionResponseDto.md)
  - [AdminComplaintPageResponseDto](doc/AdminComplaintPageResponseDto.md)
  - [AdminComplaintResponseDto](doc/AdminComplaintResponseDto.md)
+ - [AdminCookingJobPageResponseDto](doc/AdminCookingJobPageResponseDto.md)
+ - [AdminCookingJobResponseDto](doc/AdminCookingJobResponseDto.md)
  - [AdminCustomerPageResponseDto](doc/AdminCustomerPageResponseDto.md)
  - [AdminCustomerResponseDto](doc/AdminCustomerResponseDto.md)
  - [AdminCustomerSummaryResponseDto](doc/AdminCustomerSummaryResponseDto.md)
@@ -443,6 +463,7 @@ Class | Method | HTTP request | Description
  - [AdminVendorResponseDto](doc/AdminVendorResponseDto.md)
  - [ApplyCouponDto](doc/ApplyCouponDto.md)
  - [AssignComplaintDto](doc/AssignComplaintDto.md)
+ - [AssignCookingJobDto](doc/AssignCookingJobDto.md)
  - [AssignShipmentDto](doc/AssignShipmentDto.md)
  - [AuditActorResponseDto](doc/AuditActorResponseDto.md)
  - [AuditChangeResponseDto](doc/AuditChangeResponseDto.md)
@@ -508,6 +529,20 @@ Class | Method | HTTP request | Description
  - [ComplaintResponseDto](doc/ComplaintResponseDto.md)
  - [CookAvailabilityResponseDto](doc/CookAvailabilityResponseDto.md)
  - [CookOptionDto](doc/CookOptionDto.md)
+ - [CookingAssignedBy](doc/CookingAssignedBy.md)
+ - [CookingCourierResponseDto](doc/CookingCourierResponseDto.md)
+ - [CookingJobCandidateListResponseDto](doc/CookingJobCandidateListResponseDto.md)
+ - [CookingJobCandidateResponseDto](doc/CookingJobCandidateResponseDto.md)
+ - [CookingJobDayCountResponseDto](doc/CookingJobDayCountResponseDto.md)
+ - [CookingJobItemResponseDto](doc/CookingJobItemResponseDto.md)
+ - [CookingJobKpisResponseDto](doc/CookingJobKpisResponseDto.md)
+ - [CookingJobStatus](doc/CookingJobStatus.md)
+ - [CookingJobTimestampsResponseDto](doc/CookingJobTimestampsResponseDto.md)
+ - [CookingJobsNoKitchenResponseDto](doc/CookingJobsNoKitchenResponseDto.md)
+ - [CookingJobsSummaryResponseDto](doc/CookingJobsSummaryResponseDto.md)
+ - [CookingNamedRefResponseDto](doc/CookingNamedRefResponseDto.md)
+ - [CookingStage](doc/CookingStage.md)
+ - [CookingStageEntryResponseDto](doc/CookingStageEntryResponseDto.md)
  - [CouponPageResponseDto](doc/CouponPageResponseDto.md)
  - [CouponResponseDto](doc/CouponResponseDto.md)
  - [CouponUsageResponseDto](doc/CouponUsageResponseDto.md)
@@ -579,7 +614,12 @@ Class | Method | HTTP request | Description
  - [GeoPointDto](doc/GeoPointDto.md)
  - [HideRatingDto](doc/HideRatingDto.md)
  - [IncompatiblePairResponseDto](doc/IncompatiblePairResponseDto.md)
+ - [KitchenBoardColumn](doc/KitchenBoardColumn.md)
  - [KitchenDishResponseDto](doc/KitchenDishResponseDto.md)
+ - [KitchenJobCountsResponseDto](doc/KitchenJobCountsResponseDto.md)
+ - [KitchenJobListResponseDto](doc/KitchenJobListResponseDto.md)
+ - [KitchenJobPageResponseDto](doc/KitchenJobPageResponseDto.md)
+ - [KitchenJobResponseDto](doc/KitchenJobResponseDto.md)
  - [KitchenLocationDto](doc/KitchenLocationDto.md)
  - [KitchenMeResponseDto](doc/KitchenMeResponseDto.md)
  - [KitchenNameDto](doc/KitchenNameDto.md)
@@ -604,6 +644,7 @@ Class | Method | HTTP request | Description
  - [LoyaltyTier](doc/LoyaltyTier.md)
  - [LoyaltyTierResponseDto](doc/LoyaltyTierResponseDto.md)
  - [LoyaltyTiersResponseDto](doc/LoyaltyTiersResponseDto.md)
+ - [MarkMeatSentDto](doc/MarkMeatSentDto.md)
  - [MarkPayoutPaidDto](doc/MarkPayoutPaidDto.md)
  - [MarketingConsentResponseDto](doc/MarketingConsentResponseDto.md)
  - [MediaFileResponseDto](doc/MediaFileResponseDto.md)
@@ -635,7 +676,9 @@ Class | Method | HTTP request | Description
  - [OccasionLineSizeResponseDto](doc/OccasionLineSizeResponseDto.md)
  - [OccasionListItemResponseDto](doc/OccasionListItemResponseDto.md)
  - [OccasionNamedResponseDto](doc/OccasionNamedResponseDto.md)
+ - [OccasionOnlineMethod](doc/OccasionOnlineMethod.md)
  - [OccasionPageResponseDto](doc/OccasionPageResponseDto.md)
+ - [OccasionPayPart](doc/OccasionPayPart.md)
  - [OccasionPaymentMethod](doc/OccasionPaymentMethod.md)
  - [OccasionPaymentPartKind](doc/OccasionPaymentPartKind.md)
  - [OccasionPaymentPartResponseDto](doc/OccasionPaymentPartResponseDto.md)
@@ -657,12 +700,14 @@ Class | Method | HTTP request | Description
  - [OccasionTypeRefResponseDto](doc/OccasionTypeRefResponseDto.md)
  - [OccasionTypeResponseDto](doc/OccasionTypeResponseDto.md)
  - [OccasionTypesResponseDto](doc/OccasionTypesResponseDto.md)
+ - [OccasionWithPaymentResponseDto](doc/OccasionWithPaymentResponseDto.md)
  - [OperationsSettingsResponseDto](doc/OperationsSettingsResponseDto.md)
  - [OptionalLocalizedTextResponseDto](doc/OptionalLocalizedTextResponseDto.md)
  - [OrderAddressResponseDto](doc/OrderAddressResponseDto.md)
  - [OrderAdhaResponseDto](doc/OrderAdhaResponseDto.md)
  - [OrderBoardColumnResponseDto](doc/OrderBoardColumnResponseDto.md)
  - [OrderBoardResponseDto](doc/OrderBoardResponseDto.md)
+ - [OrderCookingJobResponseDto](doc/OrderCookingJobResponseDto.md)
  - [OrderCourierResponseDto](doc/OrderCourierResponseDto.md)
  - [OrderCustomerResponseDto](doc/OrderCustomerResponseDto.md)
  - [OrderExportResponseDto](doc/OrderExportResponseDto.md)
@@ -686,10 +731,12 @@ Class | Method | HTTP request | Description
  - [PackagingPriceDto](doc/PackagingPriceDto.md)
  - [PageListResponseDto](doc/PageListResponseDto.md)
  - [PageResponseDto](doc/PageResponseDto.md)
+ - [PayOccasionDto](doc/PayOccasionDto.md)
  - [PaymentMethod](doc/PaymentMethod.md)
  - [PaymentMethodListResponseDto](doc/PaymentMethodListResponseDto.md)
  - [PaymentMethodOptionResponseDto](doc/PaymentMethodOptionResponseDto.md)
  - [PaymentNextActionResponseDto](doc/PaymentNextActionResponseDto.md)
+ - [PaymentOccasionPart](doc/PaymentOccasionPart.md)
  - [PaymentResponseDto](doc/PaymentResponseDto.md)
  - [PaymentStatus](doc/PaymentStatus.md)
  - [PaymentWebhookAckResponseDto](doc/PaymentWebhookAckResponseDto.md)
@@ -766,6 +813,7 @@ Class | Method | HTTP request | Description
  - [RequestOccasionChangeDto](doc/RequestOccasionChangeDto.md)
  - [RequestOtpDto](doc/RequestOtpDto.md)
  - [RequestVendorUploadDto](doc/RequestVendorUploadDto.md)
+ - [RescheduleCookingJobDto](doc/RescheduleCookingJobDto.md)
  - [RescheduleDayListResponseDto](doc/RescheduleDayListResponseDto.md)
  - [RescheduleDeliveryDto](doc/RescheduleDeliveryDto.md)
  - [ResolveComplaintDto](doc/ResolveComplaintDto.md)

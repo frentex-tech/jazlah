@@ -14,11 +14,10 @@ import {
 } from '../domain/ports/order.repository.port';
 import { ExpireOrderUseCase } from './expire-order.use-case';
 import { assertWalletPartFits } from '../domain/assert-wallet-part-fits';
+import { PAYMENT_ATTEMPT_WINDOW_MS } from '../domain/payment-attempt-window-ms.constants';
 import { walletHeldOf } from '../domain/wallet-held-of';
 import { ReconcileOrderPaymentUseCase } from './reconcile-order-payment.use-case';
 import { TakeOrderWalletPartUseCase } from './take-order-wallet-part.use-case';
-
-const ATTEMPT_WINDOW_MS = 10 * 60 * 1_000;
 
 @Injectable()
 export class RetryOrderPaymentUseCase {
@@ -51,6 +50,12 @@ export class RetryOrderPaymentUseCase {
   ) {
     const original = await this.orders.findOfCustomer(userId, orderId);
     if (original === null) throw new AppError(ErrorCode.NOT_FOUND);
+    // Occasion payments go through …/occasions/{id}/pay (contract §7).
+    if (original.orderType === 'occasion') {
+      throw new AppError(ErrorCode.OCCASION_ACTION_NOT_ALLOWED, {
+        details: { status: original.status, action: 'retry_payment' },
+      });
+    }
     const { order, checkedPaymentId, pendingPaymentId, status } =
       await this.reconcile.execute(original);
     const provider = this.providers.activeProvider;
@@ -83,7 +88,7 @@ export class RetryOrderPaymentUseCase {
                 provider !== undefined &&
                 latest.id === checkedPaymentId &&
                 this.clock.now().getTime() - latest.createdAt.getTime() >
-                  ATTEMPT_WINDOW_MS;
+                  PAYMENT_ATTEMPT_WINDOW_MS;
               if (canRotate) {
                 const locked = await this.payments.lockForWrite(latest.id);
                 if (locked?.status === 'initiated')

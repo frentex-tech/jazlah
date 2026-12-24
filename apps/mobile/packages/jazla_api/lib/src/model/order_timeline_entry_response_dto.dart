@@ -4,6 +4,7 @@
 
 // ignore_for_file: unused_element
 import 'package:jazla_api/src/model/order_timeline_kind.dart';
+import 'package:jazla_api/src/model/payment_occasion_part.dart';
 import 'package:json_annotation/json_annotation.dart';
 
 part 'order_timeline_entry_response_dto.g.dart';
@@ -30,6 +31,8 @@ class OrderTimelineEntryResponseDto {
     required  this.amountHalalas,
 
     required  this.actorName,
+
+     this.occasionPart,
   });
 
       /// When it happened (UTC).
@@ -45,7 +48,7 @@ class OrderTimelineEntryResponseDto {
 
 
 
-      /// What happened: a status move, a card payment captured or failed, the wallet part paid or given back, a refund (its status now in the label), a courier assigned, a delivery rescheduled (to the date in the label), a complaint opened, resolved or rejected.
+      /// What happened: a status move, a card payment captured or failed, the wallet part paid or given back, a refund (its status now in the label), a courier assigned, a delivery rescheduled (to the date in the label), a complaint opened, resolved or rejected, a cooking job given to a kitchen, its meat sent, received by the kitchen, cooking started, ready, its day moved (to the date in the label) (KIT-API-2).
   @JsonKey(
     
     name: r'kind',
@@ -111,6 +114,20 @@ class OrderTimelineEntryResponseDto {
 
 
 
+      /// A payment line of an occasion order: the part it paid (`deposit`, `balance`, `full`; each captured payment is its own line). Null for every other line.
+  @JsonKey(
+    
+    name: r'occasionPart',
+    required: false,
+    includeIfNull: false,
+  unknownEnumValue: PaymentOccasionPart.unknownDefaultOpenApi,
+  )
+
+
+  final PaymentOccasionPart? occasionPart;
+
+
+
 
 
     @override
@@ -120,7 +137,8 @@ class OrderTimelineEntryResponseDto {
       other.labelAr == labelAr &&
       other.labelEn == labelEn &&
       other.amountHalalas == amountHalalas &&
-      other.actorName == actorName;
+      other.actorName == actorName &&
+      other.occasionPart == occasionPart;
 
     @override
     int get hashCode =>
@@ -129,7 +147,8 @@ class OrderTimelineEntryResponseDto {
         labelAr.hashCode +
         labelEn.hashCode +
         (amountHalalas == null ? 0 : amountHalalas.hashCode) +
-        (actorName == null ? 0 : actorName.hashCode);
+        (actorName == null ? 0 : actorName.hashCode) +
+        (occasionPart == null ? 0 : occasionPart.hashCode);
 
   factory OrderTimelineEntryResponseDto.fromJson(Map<String, dynamic> json) => _$OrderTimelineEntryResponseDtoFromJson(json);
 

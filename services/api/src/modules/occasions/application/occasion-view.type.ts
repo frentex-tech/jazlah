@@ -1,3 +1,4 @@
+import type { OccasionOrderState } from '../domain/occasion-order-state.type';
 import type { OccasionPickupPoint } from '../domain/occasion-pickup-point.type';
 import type { OccasionRequest } from '../domain/occasion-request.type';
 
@@ -8,6 +9,10 @@ export type OccasionView = Readonly<{
   pickupPoint: OccasionPickupPoint | null;
   /** The timeline actors' names by user id; an actor left out has none. */
   actorNames: ReadonlyMap<string, string>;
+  /** Its order with its payments and refunds; null until the first payment makes it. */
+  order: OccasionOrderState | null;
+  /** The balance may be paid in cash now (`isCodBalanceAllowed`); false without an order. */
+  codBalance: boolean;
   /** When it was read: what `allowedActions` and the payment parts are judged at. */
   now: Date;
 }>;

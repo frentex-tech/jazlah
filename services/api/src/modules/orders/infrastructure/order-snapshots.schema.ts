@@ -48,4 +48,6 @@ export const ORDER_ITEM_NAMES_SCHEMA = z.object({
   exclusions: z.array(named),
   // Lines ordered before KIT-API-1 have no cook.
   cook: named.nullable().default(null),
+  // Lines ordered before #127 have no dish.
+  dish: named.nullable().default(null),
 });

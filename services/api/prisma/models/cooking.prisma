@@ -1,0 +1,106 @@
+// Domain: cooking. Owned by the cooking module (src/modules/cooking/): the cooking job of a
+// cooking order, its items, and the writes to the kitchens' day loads (KIT-API-2, contract
+// docs/contracts/v11-part3/kitchens.md §2.2 and §3).
+
+/// Where a cooking job is (contract §3). The order keeps its own status.
+enum CookingJobStatus {
+  unassigned
+  assigned
+  meat_preparing
+  meat_sent
+  received
+  cooking
+  ready
+  picked_up
+  cancelled
+
+  @@map("cooking_job_status")
+}
+
+/// Who gave a cooking job its kitchen.
+enum CookingAssignedBy {
+  auto
+  admin
+
+  @@map("cooking_assigned_by")
+}
+
+/// The cooking of one order (D-1: one job per order, whatever its cooked lines). Created
+/// when the order is confirmed; only the cooked lines are its items. Checks:
+/// `cooking_jobs_quantity_check` (quantity >= 1), `cooking_jobs_kitchen_check` (a kitchen
+/// from `assigned` to `picked_up`).
+model CookingJob {
+  id               String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  orderId          String             @map("order_id") @db.Uuid
+  /// Nullable: null while no kitchen has the job (`unassigned`), and kept once cancelled.
+  kitchenId        String?            @map("kitchen_id") @db.Uuid
+  status           CookingJobStatus
+  /// Nullable: null until a kitchen is given (auto or by an admin).
+  assignedBy       CookingAssignedBy? @map("assigned_by")
+  /// The order's fulfilment date at the delivery window start, Riyadh time.
+  dueAt            DateTime           @map("due_at") @db.Timestamptz(3)
+  /// The Riyadh day of `dueAt`: the day whose kitchen load the job books.
+  dueDate          DateTime           @map("due_date") @db.Date
+  /// The sum of the items' quantities: the capacity units it books.
+  quantity         Int
+  /// Nullable: null until Jazlah's driver takes the meat (`meat-sent`).
+  meatCourierName  String?            @map("meat_courier_name")
+  /// Nullable: as `meatCourierName`. A Saudi mobile in +966 form.
+  meatCourierPhone String?            @map("meat_courier_phone")
+  /// Nullable: null until a kitchen is given.
+  assignedAt       DateTime?          @map("assigned_at") @db.Timestamptz(3)
+  /// Nullable: null until the order moves to `preparing` with a kitchen.
+  meatPreparingAt  DateTime?          @map("meat_preparing_at") @db.Timestamptz(3)
+  /// Nullable: null until the meat is sent.
+  meatSentAt       DateTime?          @map("meat_sent_at") @db.Timestamptz(3)
+  /// Nullable: null until the kitchen receives the meat.
+  meatReceivedAt   DateTime?          @map("meat_received_at") @db.Timestamptz(3)
+  /// Nullable: null until the kitchen starts cooking.
+  cookingAt        DateTime?          @map("cooking_at") @db.Timestamptz(3)
+  /// Nullable: null until the kitchen marks it ready.
+  readyAt          DateTime?          @map("ready_at") @db.Timestamptz(3)
+  /// Nullable: null until the courier picks the food up.
+  pickedUpAt       DateTime?          @map("picked_up_at") @db.Timestamptz(3)
+  /// Nullable: null until the order is delivered.
+  deliveredAt      DateTime?          @map("delivered_at") @db.Timestamptz(3)
+  /// Nullable: null unless the order was cancelled before pickup.
+  cancelledAt      DateTime?          @map("cancelled_at") @db.Timestamptz(3)
+  createdAt        DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  order   Order            @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  kitchen Kitchen?         @relation(fields: [kitchenId], references: [id], onDelete: Restrict)
+  items   CookingJobItem[]
+
+  @@unique([orderId], map: "cooking_jobs_order_id_key")
+  @@index([kitchenId, dueDate])
+  @@index([dueDate, status])
+  @@index([status, dueDate])
+  @@map("cooking_jobs")
+}
+
+/// A cooked line of the job's order, with the dish as it was when the job was made
+/// (`cooking_job_items_amounts_check`: quantity and servings >= 1, cost >= 0).
+model CookingJobItem {
+  id              String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  jobId           String     @map("job_id") @db.Uuid
+  orderItemId     String     @map("order_item_id") @db.Uuid
+  dishId          String     @map("dish_id") @db.Uuid
+  dishNameAr      String     @map("dish_name_ar")
+  dishNameEn      String     @map("dish_name_en")
+  quantity        Int
+  /// `dish.serves_people × quantity`.
+  servings        Int
+  /// `dish.cost_halalas × quantity`, for reports only: no payable is created.
+  dishCostHalalas Int        @map("dish_cost_halalas")
+  /// Nullable: null when the line has no customer note.
+  notes           String?
+  job             CookingJob @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  orderItem       OrderItem  @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+  dish            Dish       @relation(fields: [dishId], references: [id], onDelete: Restrict)
+
+  @@unique([orderItemId], map: "cooking_job_items_order_item_id_key")
+  @@index([jobId])
+  @@index([dishId])
+  @@map("cooking_job_items")
+}

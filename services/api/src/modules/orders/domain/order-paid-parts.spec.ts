@@ -131,3 +131,56 @@ describe('orderPaidParts', () => {
     ).toEqual({ wallet: 0, cardOrCash: 0, givenBack: 0 });
   });
 });
+
+describe('orderPaidParts, an occasion order (contract §6.2)', () => {
+  const occasion = (status: Parts['status'], codPart: number) => ({
+    ...order('card', status, 290_500, 0, 0),
+    orderType: 'occasion' as const,
+    codPart: Money.of(codPart),
+  });
+
+  it('is the captured payments, not the rest of the total: only the deposit after the deposit (Ex A)', () => {
+    expect(
+      halalas(
+        orderPaidParts(
+          { ...occasion('confirmed', 0), total: Money.of(302_500) },
+          CARD_PAID,
+          Money.of(90_750),
+        ),
+      ),
+    ).toEqual({ wallet: 0, cardOrCash: 90_750, givenBack: 0 });
+  });
+
+  it('adds the cash part once delivered, not before (Ex C)', () => {
+    expect(
+      halalas(
+        orderPaidParts(
+          occasion('out_for_delivery', 217_875),
+          CARD_PAID,
+          Money.of(72_625),
+        ),
+      ),
+    ).toEqual({ wallet: 0, cardOrCash: 72_625, givenBack: 0 });
+    expect(
+      halalas(
+        orderPaidParts(
+          occasion('delivered', 217_875),
+          CARD_PAID,
+          Money.of(72_625),
+        ),
+      ),
+    ).toEqual({ wallet: 0, cardOrCash: 290_500, givenBack: 0 });
+  });
+
+  it('ignores the captured sum for an ordinary order', () => {
+    expect(
+      halalas(
+        orderPaidParts(
+          order('card', 'confirmed', 7_634, 0, 0),
+          CARD_PAID,
+          Money.of(1),
+        ),
+      ),
+    ).toEqual({ wallet: 0, cardOrCash: 7_634, givenBack: 0 });
+  });
+});

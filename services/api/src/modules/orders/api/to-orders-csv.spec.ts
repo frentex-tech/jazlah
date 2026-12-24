@@ -25,7 +25,7 @@ describe('toOrdersCsv', () => {
     expect(csv.startsWith('\uFEFFرقم الطلب,وقت الطلب,الحالة,')).toBe(true);
     expect(header?.split(',')).toHaveLength(20);
     expect(row).toBe(
-      "JZ-1,2026-12-01 23:59,بانتظار التأكيد,م,Abdullah,'+966500000001,لحوم جاهزة,استلام من المتجر,2026-11-28,عند الاستلام,1," +
+      'JZ-1,2026-12-01 23:59,بانتظار التأكيد,م,Abdullah,0500000001,لحوم جاهزة,استلام من المتجر,2026-11-28,عند الاستلام,1,' +
         // A COD order not delivered yet: no cash collected (QA R-M-1).
         '970.00,0.00,0.00,0.00,970.00,126.52,0.00,0.00,120.00',
     );
@@ -57,7 +57,7 @@ describe('toOrdersCsv', () => {
     expect(row?.endsWith(',970.00,126.52,250.00,720.00,120.00')).toBe(true);
   });
 
-  it('quotes commas and quotes, and keeps formulas and phones as text', async () => {
+  it('quotes commas and quotes, keeps formulas as text, and writes the phone locally (QA P-9)', async () => {
     const csv = toOrdersCsv(
       await summaries({
         customerName: '=HYPERLINK("x"),1',
@@ -65,7 +65,7 @@ describe('toOrdersCsv', () => {
       }),
     );
 
-    expect(csv).toContain(`,"'=HYPERLINK(""x""),1",'+966500000001,`);
+    expect(csv).toContain(`,"'=HYPERLINK(""x""),1",0500000001,`);
   });
 
   it('is only the header for no orders', () => {

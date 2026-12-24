@@ -89,16 +89,17 @@ export class AdminOccasionsController {
   async list(
     @Query() query: ListAdminOccasionsQueryDto,
   ): Promise<AdminOccasionPageResponseDto> {
-    const { page, customers, pickupPoint } = await this.listUseCase.execute(
-      query,
-      toPageRequest(query),
-    );
+    const { page, customers, pickupPoint, orderNumbers } =
+      await this.listUseCase.execute(query, toPageRequest(query));
     return {
       items: page.items.map((request) =>
         toAdminOccasionSummaryResponse(
           request,
           customers.get(request.userId),
           pickupPoint,
+          request.orderId === null
+            ? null
+            : (orderNumbers.get(request.orderId) ?? null),
         ),
       ),
       nextCursor: toNextCursor(page),
@@ -215,7 +216,7 @@ export class AdminOccasionsController {
     operationId: 'adminQuoteOccasion',
     summary: 'Quote an occasion request',
     description:
-      'Admin dashboard, «تسعير الطلب»: the price per carcass replaces every line’s unit price; total = carcass price × carcasses + cook extras + services + delivery. Only from `needs_quote` or `expired` (QUOTE_NOT_ALLOWED otherwise). The customer is notified; audited.',
+      'Admin dashboard, «تسعير الطلب»: the price per carcass replaces every line’s unit price; total = carcass price × carcasses + cook extras + services + delivery. Only from `needs_quote` or `expired` (QUOTE_NOT_ALLOWED otherwise). OCCASION_COOKING_MIXED (`details.lineIndex`) for a request mixing cooked and raw lines (made before that rule). The customer is notified; audited.',
   })
   @ApiOkResponse({
     type: AdminOccasionResponseDto,
@@ -225,6 +226,7 @@ export class AdminOccasionsController {
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.NOT_FOUND,
     ErrorCode.QUOTE_NOT_ALLOWED,
+    ErrorCode.OCCASION_COOKING_MIXED,
     ErrorCode.FEATURE_DISABLED,
     ErrorCode.TRANSACTION_CONFLICT,
     ErrorCode.SERVICE_UNAVAILABLE,
@@ -253,7 +255,7 @@ export class AdminOccasionsController {
     operationId: 'adminRejectOccasion',
     summary: 'Reject an occasion request',
     description:
-      'Admin dashboard, «رفض الطلب»: cancels a request with no payment (`needs_quote`, `quoted`, `accepted`, `expired`; OCCASION_ACTION_NOT_ALLOWED otherwise) with a reason the customer sees in the notification. Once paid, cancel the order instead. Audited.',
+      'Admin dashboard, «رفض الطلب»: cancels a request with no payment (`needs_quote`, `quoted`, `accepted`, `expired`; OCCASION_ACTION_NOT_ALLOWED otherwise) with a reason the customer sees in the notification; an order still waiting for its first payment is cancelled with it. Once paid, cancel the order instead. Audited.',
   })
   @ApiOkResponse({
     type: AdminOccasionResponseDto,

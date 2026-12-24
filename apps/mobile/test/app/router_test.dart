@@ -13,6 +13,7 @@ import 'package:jazlah/features/cooking/presentation/cooked_dishes_screen.dart';
 import 'package:jazlah/features/home/presentation/categories_screen.dart';
 import 'package:jazlah/features/home/presentation/home_screen.dart';
 import 'package:jazlah/features/home/presentation/stores_screen.dart';
+import 'package:jazlah/features/occasions/presentation/occasions_gate.dart';
 import 'package:jazlah/features/product/presentation/product_screen.dart';
 import 'package:jazlah/features/search/presentation/search_screen.dart';
 import 'package:jazlah/features/store/presentation/category_screen.dart';
@@ -74,6 +75,14 @@ void main() {
     await open(t, Routes.cookedDishes, CookedDishesScreen);
     expect(find.byType(MainShell), findsNothing);
   });
+  // `occasions` off (build 4): a typed or pushed link shows "service unavailable", not the feature.
+  for (final path in [Routes.occasionNew, Routes.occasions, Routes.occasion('r-1')]) {
+    testWidgets('occasions off: $path is unavailable, full screen', (t) async {
+      await open(t, path, OccasionsGate);
+      expect(find.text('الخدمة غير متاحة حاليًا'), findsOneWidget);
+      expect(find.byType(MainShell), findsNothing);
+    });
+  }
   testWidgets('flags off: the 1.0 tab bar, no Services', (t) async {
     await open(t, Routes.home, HomeScreen);
     expect(find.text('الخدمات'), findsNothing);

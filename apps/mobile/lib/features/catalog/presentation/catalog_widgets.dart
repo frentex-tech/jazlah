@@ -480,7 +480,9 @@ class PagedFooter<T> extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text(l10n.loadMoreFailed, style: JText.bodyM.copyWith(color: JColors.ink2)),
+            Flexible(
+              child: Text(l10n.loadMoreFailed, style: JText.bodyM.copyWith(color: JColors.ink2)),
+            ),
             TextButton(onPressed: onRetry, child: Text(l10n.retry)),
           ],
         ),

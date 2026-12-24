@@ -59,7 +59,7 @@ The Sprint 3 contract (cart, checkout, payments, orders, settings, coupons, wall
 | **Refund portion** | A refund portion (items vs delivery) selector, so a delivery-only refund doesn't hit the store's sales | not built (#598): a refund records one amount and comes off the store's items first (DECISIONS.md). |
 | **Invoices** | VAT invoices (ZATCA e-invoicing) | not built |
 | **Notifications** | Push notifications, notification list, notification settings; SMS other than the sign-in code | not built |
-| **Kitchen dashboard** | Everything except sign-in, `GET /v1/kitchen/me` and sign-out | not built |
+| **Kitchen dashboard** | Admin kitchens, kitchen users, dishes and the cook options of a product (`/admin/kitchens`, `/admin/kitchens/{id}`, product cooking); the admin cooking jobs page (`/admin/cooking`: list, detail, summary, candidates, assign, meat-sent, reschedule); the kitchen board (`/kitchen`: jobs, finished jobs, the job actions) | Built behind `kitchens` (#128, closed by #872), all on the generated client, including `POST /v1/admin/cooking-jobs/{id}/reschedule` and `GET /v1/admin/cooking-jobs/{id}/reschedule-days` |
 | **Staff management** | Granting or removing vendor staff, kitchen or admin access from a dashboard; disabling a user | not built (the first admin is created by a backend command) |
 | **Sessions** | A list of the user's devices and sessions | not built (`logout-all` exists) |
 | **Realtime** | Live updates (order status, new order alerts) | built (#362): the `/rt` socket, live boards, app list and detail |
@@ -260,7 +260,7 @@ Search reads the public product list with its words, category, store and price r
 
 ### Cooked dishes and «اطبخها لي» (KIT-MOB-1 #129)
 
-Behind `kitchens` ([kitchens.md](../contracts/v11-part3/kitchens.md) §5.5): the Services tab (in the bar only with the flag on) opens «الأطباق الجاهزة», the dish chips from `GET /v1/public/dishes` and the cooked products from `GET /v1/public/products?orderType=cooked&dishId=`. Real builds show the screen's error state until the client is regenerated from #126; with the mock switch on, four Jazlah dishes are seeded and kept out of every other list.
+Behind `kitchens` ([kitchens.md](../contracts/v11-part3/kitchens.md) §5.5): the Services tab (in the bar only with the flag on) opens «الأطباق الجاهزة», the dish chips from `GET /v1/public/dishes` and the cooked products from `GET /v1/public/products?orderType=cooked&dishId=`. With the mock switch on, four Jazlah dishes are seeded and kept out of every other list.
 
 | Not built | Screen | Why | Issue |
 |---|---|---|---|

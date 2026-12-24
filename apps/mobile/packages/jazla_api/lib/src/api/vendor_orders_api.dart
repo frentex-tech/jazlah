@@ -354,7 +354,7 @@ _responseData = rawData == null ? null : deserialize<OrderResponseDto, OrderResp
   }
 
   /// Mark prepared order ready
-  /// Only preparing orders. The existing transition path creates the delivery shipment atomically. Own vendor only; NOT_FOUND for another vendor.
+  /// Only preparing orders; ORDER_READY_BY_KITCHEN for a cooking order, which its kitchen marks ready. The existing transition path creates the delivery shipment atomically. Own vendor only; NOT_FOUND for another vendor.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.
@@ -605,7 +605,7 @@ _responseData = rawData == null ? null : deserialize<OrderResponseDto, OrderResp
   }
 
   /// Start preparation
-  /// Requires confirmed status; slaughteredAt is required when carcasses are present and must not be in the future. Own vendor only; NOT_FOUND for another vendor.
+  /// Requires confirmed status; slaughteredAt is required when carcasses are present and must not be in the future. An occasion order not yet covered (wallet + captured payments + cash part &lt; total) answers 409 OCCASION_BALANCE_UNPAID (&#x60;details.orderId&#x60;). Own vendor only; NOT_FOUND for another vendor.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.

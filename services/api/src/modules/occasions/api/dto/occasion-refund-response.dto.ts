@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 
-/** A refund of the request’s order (#122); none while nothing is paid. */
+/** A refund of the request’s order; none while nothing is paid. */
 export class OccasionRefundResponseDto {
   @ApiProperty({
     format: 'uuid',

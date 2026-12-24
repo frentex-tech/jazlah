@@ -69,10 +69,10 @@ class _Checkout extends MockCheckoutRepository {
   Completer<void>? deliveryGate;
 
   @override
-  Future<List<CheckoutDay>> days(Fulfilment method) async {
+  Future<List<CheckoutDay>> days(Fulfilment method, {String? addressId}) async {
     asked.add(method);
     if (method == Fulfilment.delivery) await deliveryGate?.future;
-    return fail != null ? Future.error(fail!) : super.days(method);
+    return fail != null ? Future.error(fail!) : super.days(method, addressId: addressId);
   }
 }
 

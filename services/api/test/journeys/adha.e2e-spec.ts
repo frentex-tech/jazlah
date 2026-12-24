@@ -236,7 +236,15 @@ const ORDER_KEYS_1_0 = [
   'vendor',
   'window',
 ];
-const ORDER_ADDITIVE = ['adha'];
+/** `adha` (#131), `cookingJob` (#127), and the occasion money fields (#122): null or 0 for an order with no occasion, cash the order's own amount. */
+const ORDER_ADDITIVE = [
+  'adha',
+  'cashToCollectHalalas',
+  'cookingJob',
+  'occasionRequestId',
+  'paidHalalas',
+  'serviceFeeHalalas',
+];
 
 const SEASON_TABLES = [
   'adha_seasons',
@@ -438,6 +446,10 @@ describe('Adha journeys (e2e)', () => {
       const zones = zoneId === undefined ? [] : [zoneId];
       await step(() =>
         prisma.auditLog.deleteMany({ where: { entityId: { in: zones } } }),
+      );
+      // ADH-16's kitchen serves the zone (restricts its delete).
+      await step(() =>
+        prisma.kitchenZone.deleteMany({ where: { zoneId: { in: zones } } }),
       );
       await step(() =>
         prisma.coverageZone.deleteMany({ where: { id: { in: zones } } }),
@@ -1190,12 +1202,18 @@ describe('Adha journeys (e2e)', () => {
   function ownStore(orderIds: string[]): OutboxStore {
     const store = app.get(OutboxStore);
     return {
-      pending: async (topic: string) =>
-        (await store.pending(topic)).filter((row) =>
-          orderIds.includes(
-            (row.payload as { orderId?: string }).orderId ?? '',
-          ),
-        ),
+      // Asked by order, not the store's oldest 100: a local database keeps other runs' rows.
+      pending: (topic: string) =>
+        prisma.outboxEvent.findMany({
+          where: {
+            topic,
+            processedAt: null,
+            OR: orderIds.map((orderId) => ({
+              payload: { path: ['orderId'], equals: orderId },
+            })),
+          },
+          orderBy: { createdAt: 'asc' },
+        }),
       complete: (id: string) => store.complete(id),
     } as unknown as OutboxStore;
   }
@@ -1797,7 +1815,8 @@ describe('Adha journeys (e2e)', () => {
             city: 'الرياض',
             address: 'حي الملقا، الرياض',
             location: { lat: 24.7136, lng: 46.6753 },
-            zoneIds: [],
+            // It serves the customers' zone: a cook day needs a fitting kitchen (QA K-3).
+            zoneIds: [zoneId],
             dishIds: [dish.id],
             dailyCapacity: 50,
           })

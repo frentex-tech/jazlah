@@ -182,14 +182,26 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
                 child: JButton(
                   label: l10n.orderPayNow,
                   expand: true,
-                  onPressed: () => context.push(Routes.payment(widget.id)),
+                  // An occasion order is paid on its request (…/occasions/:id/pay): the order's payments refuse it.
+                  onPressed: () => context.push(switch (d?.order.occasionRequestId) {
+                    final r? => Routes.occasion(Uri.encodeComponent(r)),
+                    null => Routes.payment(widget.id),
+                  }),
                 ),
               )
             else if (d != null)
               if ([
                     if (unrated)
                       JButton(label: l10n.ratingRateOrder, expand: true, onPressed: () => unawaited(_rate(d.order))),
-                    if (ref.watch(featureOnProvider(Feature.cancellation)))
+                    // An occasion order is cancelled on its request (one place, its refund amount shown there).
+                    if (d.order.occasionRequestId != null && d.canCancel)
+                      JButton(
+                        label: l10n.orderCancel,
+                        variant: JButtonVariant.secondary,
+                        expand: true,
+                        onPressed: () => context.push(Routes.occasion(Uri.encodeComponent(d.order.occasionRequestId!))),
+                      )
+                    else if (d.order.occasionRequestId == null && ref.watch(featureOnProvider(Feature.cancellation)))
                       if (d.canCancel)
                         JButton(
                           label: l10n.orderCancel,
@@ -420,6 +432,7 @@ class _Body extends ConsumerWidget {
         couponCode: o.couponCode,
         pointsDiscount: o.pointsDiscount,
         deliveryFee: delivery ? o.deliveryFee : null,
+        serviceFee: o.serviceFee,
         vat: o.vatAmount,
         total: o.total,
       ),
@@ -428,6 +441,8 @@ class _Body extends ConsumerWidget {
           [
             paymentMethodLabel(l10n, PaymentMethodOption(method: o.paymentMethod, cardLast4: o.cardLast4), short: true),
             switch (o.status) {
+              // An occasion order is paid in parts (deposit, then the balance online or in cash).
+              _ when o.occasionRequestId != null => l10n.orderPaidSoFar(formatHalalas(o.paid)),
               OrderStatus.pendingPayment => l10n.orderAwaitingPayment,
               _ when o.paymentMethod == PaymentMethodCode.cod => null, // the method says it
               OrderStatus.cancelled => null,
@@ -438,6 +453,11 @@ class _Body extends ConsumerWidget {
         ),
         if (o.walletAmount > 0)
           Text(l10n.payWalletPart(formatHalalas(o.walletAmount)), style: JText.bodyM.copyWith(color: JColors.ink2)),
+        if (o.occasionRequestId != null && o.cashToCollect > 0)
+          Text(
+            l10n.orderCashToCollect(formatHalalas(o.cashToCollect)),
+            style: JText.bodyM.copyWith(color: JColors.ink2),
+          ),
       ]),
     ];
     return ListView(

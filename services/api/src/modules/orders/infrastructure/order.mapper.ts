@@ -58,12 +58,15 @@ export const OrderMapper = {
       pointsDiscount: Money.of(Number(row.pointsDiscountHalalas)),
       couponCode: row.couponCode,
       deliveryFee: Money.of(row.deliveryFeeHalalas),
+      serviceFee: Money.of(row.serviceFeeHalalas),
       vat: Money.of(Number(row.vatHalalas)),
       total: Money.of(Number(row.totalHalalas)),
       wallet: Money.of(row.walletHalalas),
       walletRestored: Money.of(row.walletRestoredHalalas),
       walletGivenBack: Money.of(row.walletGivenBackHalalas),
       carcasses: row.carcasses,
+      occasionRequestId: row.occasionRequestId,
+      codPart: Money.of(Number(row.codHalalas)),
       notes: row.notes,
       internalNote: row.internalNote,
       refundPending: Money.of(row.refundPendingHalalas),
@@ -115,8 +118,11 @@ export const OrderMapper = {
       total: Money.of(Number(row.totalHalalas)),
       itemCount: row._count.items,
       itemNames: names.map((line) => line.name),
+      // A job, or before confirmation and with the flag off a cooking line (§5.6).
       hasCookingJob:
-        row.orderType === 'cooked' || names.some((line) => line.cook !== null),
+        row.cookingJob !== null ||
+        row.orderType === 'cooked' ||
+        names.some((line) => line.cook !== null || line.dish !== null),
       firstItemImageUrl: row.items[0]?.imageUrl ?? null,
       refundPending: Money.of(row.refundPendingHalalas),
       createdAt: row.createdAt,
@@ -136,6 +142,8 @@ export const OrderMapper = {
         {
           paymentMethod: row.paymentMethod,
           status: row.status,
+          orderType: row.orderType,
+          codPart: Money.of(Number(row.codHalalas)),
           total: Money.of(Number(row.totalHalalas)),
           wallet: Money.of(row.walletHalalas),
           walletRestored: Money.of(row.walletRestoredHalalas),
@@ -172,6 +180,8 @@ export const OrderMapper = {
       pointsDiscountHalalas: BigInt(pricing.pointsDiscount.halalas),
       couponCode: request.couponCode,
       deliveryFeeHalalas: pricing.deliveryFee.halalas,
+      serviceFeeHalalas: pricing.serviceFee.halalas,
+      occasionRequestId: request.occasionRequestId ?? null,
       vatHalalas: BigInt(pricing.vat.halalas),
       totalHalalas: BigInt(pricing.total.halalas),
       commissionBasisPoints: request.commissionBasisPoints,

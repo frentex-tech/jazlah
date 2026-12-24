@@ -14,6 +14,7 @@ One line per building block: name, path, purpose; the detail is in that file's d
 - **VendorStatusChecker** — `src/common/auth/vendor-status-checker.interface.ts` — whether a vendor is suspended; token `src/common/auth/vendor-status-checker.constants.ts`; bound by vendors.
 - **KitchenDirectory** — `src/common/auth/kitchen-directory.interface.ts` — the kitchen a kitchen user's `me` names (`src/common/auth/kitchen-summary.type.ts`); token `src/common/auth/kitchen-directory.constants.ts`; bound by kitchens, optional in auth.
 - **CustomerStatusChecker** — `src/common/auth/customer-status-checker.interface.ts` — whether an admin blocked a customer; token `src/common/auth/customer-status-checker.constants.ts`; bound by auth.
+- **KitchenAccessChecker** — `src/common/auth/kitchen-access-checker.interface.ts` — whether a kitchen user's access to the token's kitchen is still on (ACCOUNT_DISABLED at once, kitchens.md §5.8); token `src/common/auth/kitchen-access-checker.constants.ts`; bound by auth.
 - **OrganisationStatusGuard** — `src/common/guards/organisation-status.guard.ts` — the second global guard: VENDOR_SUSPENDED on every vendor route, ACCOUNT_DISABLED on every customer route for a blocked customer, no skip.
 - **VendorRouteCheck** — `src/common/guards/vendor-route.check.ts` — startup fails on a public vendor route or no checker (`src/common/guards/vendor-route-misconfigured.error.ts`).
 - **organisationOf** — `src/common/auth/organisation-of.ts` — the vendor id of a vendor-audience user (from the token), for vendor-side calls.

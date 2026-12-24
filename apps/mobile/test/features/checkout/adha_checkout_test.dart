@@ -57,14 +57,14 @@ class _Checkout extends MockCheckoutRepository {
   ApiError? failNext;
 
   @override
-  Future<List<CheckoutDay>> days(Fulfilment method) async {
+  Future<List<CheckoutDay>> days(Fulfilment method, {String? addressId}) async {
     asked++;
     AdhaSlot slot(AdhaSlot s) => switch (left[s.id]) {
       null => s,
       final n => AdhaSlot(id: s.id, start: s.start, end: s.end, capacity: s.capacity, remaining: n, isAvailable: n > 0),
     };
     return [
-      for (final d in await super.days(method))
+      for (final d in await super.days(method, addressId: addressId))
         CheckoutDay(
           date: d.date,
           available: d.available,

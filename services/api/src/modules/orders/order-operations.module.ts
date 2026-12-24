@@ -22,5 +22,7 @@ import { AdminOrderActionsController } from './api/controllers/admin-order-actio
     MarkOrderCollectedUseCase,
     RequestOrderCourierUseCase,
   ],
+  // The kitchen's «طلب المندوب» reuses it (KIT-API-2, contract kitchens.md §3).
+  exports: [RequestOrderCourierUseCase],
 })
 export class OrderOperationsModule {}

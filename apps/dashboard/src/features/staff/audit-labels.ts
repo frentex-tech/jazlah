@@ -21,6 +21,7 @@ export const AUDIT_ACTIONS = [
   'freshness.record.updated',
   'kitchens.kitchen.created', 'kitchens.kitchen.updated', 'kitchens.kitchen.paused', 'kitchens.kitchen.resumed',
   'kitchens.user.added', 'kitchens.user.deactivated', 'kitchens.user.reactivated',
+  'kitchens.job.assigned', 'kitchens.job.reassigned', 'kitchens.job.meat_sent', 'kitchens.job.rescheduled',
   'loyalty.points.adjusted', 'loyalty.settings.updated', 'loyalty.tiers.updated',
   'occasions.request.quoted', 'occasions.request.rejected', 'occasions.settings.updated',
   'orders.status.transitioned', 'orders.order.courier-requested', 'orders.order.internal_note_changed',
@@ -38,7 +39,7 @@ export const AUDIT_ACTIONS = [
 ] as const;
 
 export const AUDIT_ENTITIES = [
-  'adha_season', 'campaign', 'charity_sacrifice', 'charity_settings', 'cms_banner', 'cms_page', 'cms_popup', 'cod-settlement', 'complaint', 'coupon', 'coverage_zone', 'customer',
+  'adha_season', 'campaign', 'charity_sacrifice', 'charity_settings', 'cms_banner', 'cms_page', 'cms_popup', 'cod-settlement', 'complaint', 'cooking_job', 'coupon', 'coverage_zone', 'customer',
   'dish', 'finance_settings', 'freshness-record', 'kitchen', 'kitchen_user', 'loyalty_settings', 'occasion_request', 'occasion_settings', 'operations_settings', 'order', 'payment', 'points_transaction',
   'product', 'product_change_request', 'rating', 'shipment', 'staff_member', 'staff_role', 'story', 'story_settings', 'user', 'vendor', 'vendor_application',
   'vendor_payout',

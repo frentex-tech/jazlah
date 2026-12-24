@@ -1,8 +1,14 @@
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import {
+  ApiProperty,
+  ApiPropertyOptional,
+  type ApiPropertyOptions,
+  getSchemaPath,
+} from '@nestjs/swagger';
 import { FreshnessResponseDto } from '@modules/freshness';
 import { TimeWindowDto } from '@common/dto/time-window.dto';
 import { PAYMENT_METHOD_NAMES } from '@modules/payments';
 import { FULFILMENT_METHODS } from '../../domain/fulfilment-methods.constants';
+import type { OrderCookingJob } from '../../domain/order-cooking-job.type';
 import { ORDER_STATUSES } from '../../domain/order-statuses.constants';
 import { ORDER_TYPES } from '../../domain/order-types.constants';
 import { OrderAddressResponseDto } from './order-address-response.dto';
@@ -137,7 +143,7 @@ export class OrderResponseDto {
     type: TimeWindowDto,
     nullable: true,
     description:
-      'The delivery window, Riyadh time; null for pickup (see pickupPoint.hours), except an Eid al-Adha order, which answers its slot window.',
+      'The delivery window, Riyadh time; null for pickup (see pickupPoint.hours), except an Eid al-Adha order, which answers its slot window, and an occasion order, which answers its request’s event window.',
   })
   window!: TimeWindowDto | null;
 
@@ -178,6 +184,40 @@ export class OrderResponseDto {
     description: 'The delivery fee, in halalas; 0 for pickup.',
   })
   deliveryFeeHalalas!: number;
+
+  @ApiProperty({
+    type: 'integer',
+    example: 0,
+    description:
+      'An occasion quote’s services (slaughter, cutting, packing), in halalas, inside totalHalalas; 0 for every other order. total = subtotal - discount - pointsDiscount + deliveryFee + serviceFee.',
+  })
+  serviceFeeHalalas!: number;
+
+  @ApiProperty({
+    type: String,
+    format: 'uuid',
+    nullable: true,
+    example: null,
+    description:
+      'The occasion request the order was made for (GET …/occasions/{id}); null for every other order.',
+  })
+  occasionRequestId!: string | null;
+
+  @ApiProperty({
+    type: 'integer',
+    example: 196_500,
+    description:
+      'What was paid so far, in halalas: the wallet part, the card part and the cash collected (payment.walletPaidHalalas + payment.cardOrCashPaidHalalas). An occasion order with only its deposit captured shows the deposit.',
+  })
+  paidHalalas!: number;
+
+  @ApiProperty({
+    type: 'integer',
+    example: 0,
+    description:
+      'The cash to collect at delivery or pickup, in halalas: a COD order its total less the wallet part held; an occasion order with its balance in cash, that balance; 0 for every other order.',
+  })
+  cashToCollectHalalas!: number;
 
   @ApiProperty({
     type: 'integer',
@@ -302,4 +342,17 @@ export class OrderResponseDto {
       'The manual courier recorded on a delivery order’s shipment (by the admin or the store); null until one is recorded, and for pickup.',
   })
   courier!: OrderCourierResponseDto | null;
+
+  // By schema name: the cooking module owns OrderCookingJobResponseDto (and registers it),
+  // and it imports this module, so this one cannot import it (DECISIONS.md, KIT-API-2).
+  // The same schema as a class `type` gave (`type: object` beside the `allOf`); swagger's
+  // option types want `properties` with `type: 'object'`, so the literal is asserted.
+  @ApiPropertyOptional({
+    type: 'object',
+    allOf: [{ $ref: getSchemaPath('OrderCookingJobResponseDto') }],
+    nullable: true,
+    description:
+      'The cooking job of a cooking order (KIT-API-2): the customer’s steps, and the whole job in `job` for admins and the store; null without a job or while `features.kitchens` is off. Always sent by the API; optional in the schema only so clients built before it still compile.',
+  } as ApiPropertyOptions)
+  cookingJob!: OrderCookingJob | null;
 }

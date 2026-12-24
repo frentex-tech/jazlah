@@ -159,6 +159,7 @@ describe('TransitionOrderUseCase', () => {
           'confirmed',
           'admin',
           AT,
+          'ready_meat',
         ),
       },
     ]);
@@ -557,5 +558,108 @@ describe('TransitionOrderUseCase', () => {
 
       expect(kit.orders.saved[0]?.walletRestored.halalas).toBe(0);
     });
+  });
+});
+
+describe('TransitionOrderUseCase, occasion orders (contract §6.3, §6.4)', () => {
+  /** A confirmed occasion order of 97,000 (the test order's one line) and what its card paid. */
+  async function occasion(cardPaid: number, codPart = 0, wallet = 0) {
+    const orders = new InMemoryOrderRepository();
+    const placed = await placeTestOrder(orders, {
+      number: 'JZ-261223-0001',
+      status: 'confirmed',
+      paymentMethod: 'card',
+      at: new Date('2026-12-23T08:00:00.000Z'),
+    });
+    orders.saved[0] = {
+      ...placed,
+      orderType: 'occasion',
+      codPart: Money.of(codPart),
+      wallet: Money.of(wallet),
+    };
+    const released: CapacityRequest[] = [];
+    const transaction = { run: <T>(work: () => Promise<T>) => work() };
+    const useCase = new TransitionOrderUseCase(
+      orders,
+      {
+        release: (request) => {
+          released.push(request);
+          return Promise.resolve();
+        },
+      },
+      new FixedClock(AT),
+      transaction,
+      { publish: () => undefined },
+      { write: () => Promise.resolve() },
+      new RestoreOrderWalletPartUseCase(
+        orders,
+        new InMemoryOrderWallet(),
+        transaction,
+      ),
+      undefined,
+      undefined,
+      { execute: () => Promise.resolve(Money.of(cardPaid)) },
+    );
+    return { orders, released, useCase, id: placed.id };
+  }
+  const ADMIN = { type: 'admin', id: 'admin-1' } as const;
+
+  it('refuses preparing while only the deposit is paid, with OCCASION_BALANCE_UNPAID', async () => {
+    const kit = await occasion(29_100);
+
+    await expect(
+      kit.useCase.execute(kit.id, 'preparing', ADMIN),
+    ).rejects.toMatchObject(
+      new AppError(ErrorCode.OCCASION_BALANCE_UNPAID, {
+        details: { orderId: kit.id },
+      }),
+    );
+    expect(kit.orders.saved[0].status).toBe('confirmed');
+  });
+
+  it.each([
+    ['both payments captured', 97_000, 0, 0],
+    ['the deposit and the balance in cash', 29_100, 67_900, 0],
+    ['the wallet part and the card', 90_000, 0, 7_000],
+  ])('lets a covered order prepare: %s', async (_label, card, cod, wallet) => {
+    const kit = await occasion(card, cod, wallet);
+
+    const order = await kit.useCase.execute(kit.id, 'preparing', ADMIN);
+
+    expect(order.status).toBe('preparing');
+  });
+
+  it('releases no vendor capacity when cancelled before preparing (an ordinary order does)', async () => {
+    const kit = await occasion(29_100);
+    const cancel = () =>
+      kit.useCase.execute(
+        kit.id,
+        'cancelled',
+        ADMIN,
+        'العميل ألغى',
+        undefined,
+        true,
+      );
+
+    await cancel();
+
+    expect(kit.orders.saved[0].status).toBe('cancelled');
+    expect(kit.released).toEqual([]);
+    kit.orders.saved[0] = {
+      ...kit.orders.saved[0],
+      status: 'confirmed',
+      orderType: 'ready_meat',
+    };
+    await cancel();
+    expect(kit.released).toHaveLength(1);
+  });
+
+  it('never asks an ordinary order to be covered', async () => {
+    const kit = await occasion(0);
+    kit.orders.saved[0] = { ...kit.orders.saved[0], orderType: 'ready_meat' };
+
+    const order = await kit.useCase.execute(kit.id, 'preparing', ADMIN);
+
+    expect(order.status).toBe('preparing');
   });
 });

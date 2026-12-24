@@ -14,4 +14,12 @@ export interface OccasionNotices {
   rejected(request: OccasionRequest, reason: string): Promise<void>;
   /** `occasion_expired`: the quote ran out (the expiry job, or the expiry on read). */
   expired(request: OccasionRequest): Promise<void>;
+  /** `occasion_balance_due`: the balance falls due at `dueAt`, 24 h from now (once per request). */
+  balanceDue(request: OccasionRequest, dueAt: Date): Promise<void>;
+  /** `occasion_balance_overdue`: the balance due at `dueAt` was not paid (keyed by `dueAt`). */
+  balanceOverdue(request: OccasionRequest, dueAt: Date): Promise<void>;
+  /** `occasion_reminder_d3`: 3 days to the event (keyed by the event day). */
+  reminderD3(request: OccasionRequest): Promise<void>;
+  /** `occasion_reminder_d1`: the event is tomorrow, with its arrival window (keyed by the event day). */
+  reminderD1(request: OccasionRequest): Promise<void>;
 }

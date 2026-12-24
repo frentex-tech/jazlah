@@ -39,9 +39,11 @@ const WITH_SUMMARY = {
     select: { imageUrl: true, snapshot: true },
   },
   _count: { select: { items: true } },
+  // Read only, for the cooking badge (KIT-API-2): whether the cooking module made a job.
+  cookingJob: { select: { id: true } },
 } satisfies Prisma.OrderInclude;
 
-/** `OrderRepository` on tables `orders`, `order_items`, `order_status_history` and `order_number_counters`. */
+/** `OrderRepository` on tables `orders`, `order_items`, `order_status_history` and `order_number_counters` (and, read only, whether `cooking_jobs` holds the order's job). */
 @Injectable()
 export class PrismaOrderRepository
   implements OrderRepository, OrderAddressUsage, ActiveOrderLookup
@@ -151,6 +153,16 @@ export class PrismaOrderRepository
       this.db.client.order.update({
         where: { id },
         data: { internalNote: note },
+      }),
+    );
+    return this.foundUnderLock(id);
+  }
+
+  async setCodPart(id: string, amount: Money): Promise<Order> {
+    await this.query(() =>
+      this.db.client.order.update({
+        where: { id },
+        data: { codHalalas: BigInt(amount.halalas) },
       }),
     );
     return this.foundUnderLock(id);

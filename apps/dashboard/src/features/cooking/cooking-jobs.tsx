@@ -1,7 +1,7 @@
 'use client';
 
 import type { ColumnDef } from '@tanstack/react-table';
-import { notFound } from 'next/navigation';
+import { notFound, useSearchParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BackButton } from '@/components/shell/back-button';
@@ -10,7 +10,8 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { DataTable } from '@/components/ui/data-table';
-import { InputField } from '@/components/ui/form-field';
+import { Select } from '@/components/ui/select';
+import { FormField, InputField } from '@/components/ui/form-field';
 import { Notice } from '@/components/ui/notice';
 import { PhoneInput } from '@/components/ui/phone-input';
 import { RowLink } from '@/components/ui/row-link';
@@ -26,10 +27,13 @@ import { cn } from '@/lib/utils';
 import { STATUS_TONE } from '@/features/kitchen-board/types';
 import { failedOf } from '@/features/kitchens/client';
 import { riyadhClock } from '@/features/kitchens/time';
+import { isDate } from '@/features/operations/schema';
+import { SlotField } from '@/features/orders/slot-field';
+import type { DayOption, Order } from '@/features/orders/types';
 import { Link } from '@/i18n/navigation';
 import {
   type AdminCookingJob, type AdminCookingJobPage, type Candidate, type CandidateList, COURIER_NAME, type CookingSummary, dueDay, itemSummary,
-  KPI_ORDER, meatSentErrors, rowActions,
+  KPI_ORDER, MEAT_AT_KITCHEN, meatSentErrors, type RescheduleBody, type RescheduleDayList, rowActions,
 } from './types';
 
 /** Today and the next three days, as the frame's day tabs. */
@@ -56,12 +60,15 @@ export function CookingJobs() {
   const locale = useLocale();
   const lang = locale === 'en' ? 'en' : 'ar';
   const [today, setToday] = useState(riyadhToday);
-  const [day, setDay] = useState(today);
+  // `?date=YYYY-MM-DD` (the order's «فتح في مهام الطبخ»): that day's jobs, even past the four tabs.
+  const asked = useSearchParams().get('date');
+  const [day, setDay] = useState(() => (asked && isDate(asked) ? asked : today));
   const [summary, setSummary] = useState<Load<CookingSummary>>('loading');
   const [paging, setPaging] = useState<{ key: string; cursors: (string | undefined)[] }>({ key: '', cursors: [undefined] });
   const [data, setData] = useState<Load<{ rows: AdminCookingJob[]; next: string | null }>>('loading');
   const [picking, setPicking] = useState<AdminCookingJob | null>(null);
   const [sending, setSending] = useState<AdminCookingJob | null>(null);
+  const [moving, setMoving] = useState<AdminCookingJob | null>(null);
   const [opening, setOpening] = useState(false);
 
   const cursors = paging.key === day ? paging.cursors : [undefined];
@@ -157,9 +164,9 @@ export function CookingJobs() {
       {
         id: 'actions',
         header: t('cols.actions'),
-        meta: { width: 220, skeleton: 90 },
+        meta: { width: 300, skeleton: 90 },
         cell: ({ row: { original: j } }) => (
-          <span className="flex items-center gap-s8">
+          <span className="flex flex-wrap items-center gap-s8">
             {rowActions(j.status).map((a) =>
               a === 'assign' ? (
                 <Button key={a} size="S" onClick={() => setPicking(j)}>{t('actions.assign')}</Button>
@@ -167,6 +174,8 @@ export function CookingJobs() {
                 <Button key={a} size="S" variant="secondary" onClick={() => setSending(j)}>{t('actions.meatSent')}</Button>
               ) : a === 'reassign' ? (
                 <button key={a} type="button" className="text-label-m text-ember" onClick={() => setPicking(j)}>{t('actions.reassign')}</button>
+              ) : a === 'reschedule' ? (
+                <button key={a} type="button" className="text-label-m text-ember" onClick={() => setMoving(j)}>{t('actions.reschedule')}</button>
               ) : (
                 <RowLink key={a} href={`/admin/orders/${j.orderId}`} className="text-label-m text-ember">{t('actions.view')}</RowLink>
               ),
@@ -282,6 +291,7 @@ export function CookingJobs() {
       )}
       {picking && <AssignDialog job={picking} onClose={() => setPicking(null)} onChanged={reload} onBlocked={block} />}
       {sending && <MeatSentDialog job={sending} onClose={() => setSending(null)} onChanged={reload} onBlocked={block} />}
+      {moving && <RescheduleDialog job={moving} onClose={() => setMoving(null)} onChanged={reload} onBlocked={block} />}
     </>
   );
 }
@@ -418,6 +428,130 @@ function MeatSentDialog({ job, onClose, onChanged, onBlocked }: { job: AdminCook
       confirmLabel={t('confirm')} loading={saving} onConfirm={() => void save()}>
       <InputField label={t('name')} maxLength={COURIER_NAME.max} value={name} error={shown && errors.name ? t('nameInvalid') : undefined} onChange={(e) => setName(e.target.value)} />
       <PhoneInput label={t('phone')} placeholder="5X XXX XXXX" value={phone} error={shown && errors.phone ? t('phoneInvalid') : undefined} onChange={setPhone} />
+    </ConfirmDialog>
+  );
+}
+
+/** The refusals shown on a field (§5.7): the slot's under the slot field (an Adha job), the rest on the day; any other code is a toast. */
+const DAY_ERRORS = ['DAY_FULL', 'DAY_NOT_AVAILABLE', 'VALIDATION_FAILED', 'RESCHEDULE_SAME_DAY', 'ADHA_SLOT_REQUIRED'] as const;
+const SLOT_ERRORS: readonly string[] = ['RESCHEDULE_SAME_DAY', 'ADHA_SLOT_REQUIRED'];
+type DayError = (typeof DAY_ERRORS)[number];
+/** The job moved on, is gone, or another write won (TRANSACTION_CONFLICT): read the row again rather than retry it. */
+const STALE: readonly string[] = ['COOKING_JOB_TRANSITION_NOT_ALLOWED', 'NOT_FOUND', 'TRANSACTION_CONFLICT'];
+
+/**
+ * «إعادة جدولة» (no frame; the delivery reschedule dialog's pattern): the job and its order move to another Riyadh day,
+ * from `unassigned` up to `cooking` (§3, §5.7). The days are the job's own list (GET …/reschedule-days): an available
+ * day always passes, a FULL one (no kitchen can take the job) and the other refusals show disabled with the reason
+ * (manager decision 2026-12-24). An Eid al-Adha job's days carry their slots: one is picked (SlotField, #131) and sent as
+ * `slotId`; no other job sends one. The job keeps its kitchen if it still fits the new day, else moves to another
+ * fitting one; it never goes back `unassigned` (D10). The toast shows the answer's status, and the list and the KPIs
+ * are read again as after every action here.
+ */
+function RescheduleDialog({ job, onClose, onChanged, onBlocked }: { job: AdminCookingJob; onClose: () => void; onChanged: () => void; onBlocked: Blocked }) {
+  const t = useTranslations('kitchens.cooking.reschedule');
+  const tc = useTranslations('kitchens.cooking');
+  const td = useTranslations('orderDetail.rescheduleDialog');
+  const ts = useTranslations('state');
+  const locale = useLocale();
+  const current = riyadhToday(new Date(job.dueAt));
+  const adha = job.orderType === 'adha';
+  const atKitchen = MEAT_AT_KITCHEN.includes(job.status); // §3: the kitchen keeps the job
+  const [days, setDays] = useState<DayOption[] | 'loading' | 'error'>('loading');
+  const [date, setDate] = useState('');
+  const [slotId, setSlotId] = useState('');
+  const [ownSlot, setOwnSlot] = useState<string>();
+  const [error, setError] = useState<DayError | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  /** A refusal for the whole dialog, as the GET and the POST answer it: true when handled (the dialog closed). */
+  const refusedAll = useCallback((code: string) => {
+    if (code === PERMISSION_DENIED || code === 'FEATURE_DISABLED') {
+      onClose();
+      onBlocked(code === PERMISSION_DENIED ? 'denied' : 'off');
+      return true;
+    }
+    if (!STALE.includes(code)) return false;
+    toast('error', t('transition'));
+    onClose();
+    onChanged();
+    return true;
+  }, [onClose, onBlocked, onChanged, t]);
+  const readDays = useCallback(() => {
+    setDays('loading');
+    panelFetch<RescheduleDayList>('admin', `/api/admin/cooking-jobs/${job.id}/reschedule`).then(
+      (l) => (setDays(l.items), setDate(''), setSlotId('')),
+      (e) => {
+        const code = e instanceof ApiError ? e.code : '';
+        if (!refusedAll(code)) setDays('error');
+      },
+    );
+  }, [job.id, refusedAll]);
+  useEffect(readDays, [readDays]);
+  // An Adha job's own slot is its order's `adha.slotId` (not on the job): shown disabled on its own day.
+  useEffect(() => {
+    if (adha) panelFetch<Order>('admin', `/api/admin/orders/${job.orderId}`).then((o) => setOwnSlot(o.adha?.slotId), () => setOwnSlot(undefined));
+  }, [adha, job.orderId]);
+  const slots = adha && typeof days === 'object' ? (days.find((d) => d.date === date)?.slots ?? null) : null;
+
+  async function save() {
+    if (saving || !date || (slots && !slotId)) return;
+    setSaving(true);
+    setError(null);
+    try {
+      const body: RescheduleBody = { date, ...(slots && { slotId }) };
+      const j = await panelFetch<AdminCookingJob>('admin', `/api/admin/cooking-jobs/${job.id}/reschedule`, { method: 'POST', body: JSON.stringify(body) });
+      const day = dayLabel(riyadhToday(new Date(j.dueAt)), locale);
+      toast('success', t('saved', { number: j.orderNumber, day, status: tc(`statuses.${j.status}`) }));
+      onClose();
+      onChanged();
+    } catch (e) {
+      const code = e instanceof ApiError ? e.code : '';
+      if (refusedAll(code)) return;
+      if ((DAY_ERRORS as readonly string[]).includes(code)) {
+        // A day or slot that filled up meanwhile: the days are read again, the error stays on the field.
+        if (code === 'DAY_FULL' || code === 'DAY_NOT_AVAILABLE') readDays();
+        return setError(code as DayError);
+      }
+      toast('error', (e instanceof ApiError && e.serverMessage) || t('failed'));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  const slotError = error && slots && SLOT_ERRORS.includes(error) ? t(`errors.${error}`) : undefined;
+  const dayError = error && !slotError ? t(`errors.${error}`) : undefined;
+  const noDay = typeof days === 'object' && !days.some((d) => d.isAvailable);
+  return (
+    <ConfirmDialog wide open onOpenChange={(o) => !o && !saving && onClose()} title={t('title', { number: job.orderNumber })}
+      body={t(adha ? (atKitchen ? 'bodyAdhaAtKitchen' : 'bodyAdha') : atKitchen ? 'bodyAtKitchen' : 'body', { day: dayLabel(current, locale) })} confirmLabel={t('confirm')} loading={saving}
+      disabled={!date || (!!slots && !slotId)} onConfirm={() => void save()}>
+      {days === 'loading' ? (
+        <p role="status" className="text-body-m text-ink-2">{ts('loading')}</p>
+      ) : days === 'error' ? (
+        <p role="alert" className="text-body-m text-danger">
+          {ts('error.body')} <button type="button" className="text-label-m text-ember" onClick={readDays}>{ts('error.action')}</button>
+        </p>
+      ) : (
+        <>
+          {noDay && <Notice role="status" text={t('noDay')} />}
+          <FormField label={t('day')} error={dayError}>
+            {({ id, describedBy, invalid }) => (
+              <Select id={id} field value={date} aria-describedby={describedBy} invalid={invalid} className="w-full"
+                onChange={(e) => { setDate(e.target.value); setSlotId(''); setError(null); }}>
+                <option value="" disabled>{t('pick')}</option>
+                {days.map((d) => (
+                  <option key={d.date} value={d.date} disabled={!d.isAvailable}>
+                    {dayLabel(d.date, locale)}
+                    {d.reason ? ` (${td(`reasons.${d.reason}`)})` : ''}
+                  </option>
+                ))}
+              </Select>
+            )}
+          </FormField>
+          {slots && <SlotField slots={slots} value={slotId} onChange={(v) => { setSlotId(v); setError(null); }} current={date === current ? ownSlot : undefined} error={slotError} />}
+        </>
+      )}
     </ConfirmDialog>
   );
 }

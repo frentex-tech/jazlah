@@ -84,6 +84,7 @@ export class FakeCartCatalog implements CartCatalog {
                     id: item.cookDishId,
                     name: { ar: item.cookDishId, en: item.cookDishId },
                   },
+            dish: null,
             productOrderType: product.orderType,
           },
           imageUrl: null,

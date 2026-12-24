@@ -3,8 +3,11 @@ import type { PageRequest } from '@common/pagination/page-request.type';
 import { toLatinDigits } from '@common/text/to-latin-digits';
 import { CLOCK, type Clock } from '@common/time/clock.port';
 import { TransactionRunner } from '@infra/database/transaction-runner';
-import { countOverdueOccasionBalances } from '../domain/count-overdue-occasion-balances';
 import { parseOccasionNumber } from '../domain/parse-occasion-number';
+import {
+  OCCASION_ORDERS,
+  type OccasionOrders,
+} from '../domain/ports/occasion-orders.port';
 import {
   OCCASION_CUSTOMERS,
   type OccasionCustomers,
@@ -27,8 +30,8 @@ import { expireOccasionOnRead } from './expire-occasion-on-read';
 
 /**
  * The admin queue (contract §5.2): without `status`, `needs_quote` first, then the rest,
- * each newest first. `q` matches a request number or the customers whose name or mobile
- * contains it. A row due to expire is expired first (the expiry on read); it keeps its place,
+ * each newest first. `q` matches a request number, an order number (whole or its end, any
+ * case) or the customers whose name or mobile contains it. A row due to expire is expired first (the expiry on read); it keeps its place,
  * since `quoted`, `accepted` and `expired` share a group, or leaves the page when it no
  * longer matches `status` (the page may come out short; its cursor still holds).
  */
@@ -38,7 +41,7 @@ export class ListAdminOccasionsUseCase {
     @Inject(OCCASION_REQUESTS)
     private readonly requests: Pick<
       OccasionRequestRepository,
-      'listForAdmin' | 'expireIfDue' | 'findForAdmin' | 'countByStatus'
+      'listForAdmin' | 'expireIfDue' | 'expireWithOrderIfDue' | 'findForAdmin'
     >,
     @Inject(OCCASION_CUSTOMERS)
     private readonly customers: OccasionCustomers,
@@ -48,22 +51,14 @@ export class ListAdminOccasionsUseCase {
     @Inject(TransactionRunner)
     private readonly transactions: Pick<TransactionRunner, 'run'>,
     @Inject(CLOCK) private readonly clock: Clock,
+    @Inject(OCCASION_ORDERS)
+    private readonly orders: Pick<OccasionOrders, 'numbersOf' | 'numbered'>,
   ) {}
 
   async execute(
     query: AdminOccasionListQuery,
     pageRequest: PageRequest,
   ): Promise<AdminOccasionPageView> {
-    // Nothing to list while no balance is overdue; once one can be, #122 (it throws until then).
-    if (
-      query.balanceOverdue === true &&
-      countOverdueOccasionBalances(await this.requests.countByStatus()) === 0
-    )
-      return {
-        page: { items: [], nextCursor: null },
-        customers: new Map(),
-        pickupPoint: null,
-      };
     const now = this.clock.now();
     const q = query.q?.trim();
     const page = await this.requests.listForAdmin(
@@ -71,11 +66,13 @@ export class ListAdminOccasionsUseCase {
         status: query.status,
         eventFrom: query.from,
         eventTo: query.to,
+        balanceOverdue: query.balanceOverdue,
         search:
           q === undefined
             ? undefined
             : {
                 number: parseOccasionNumber(toLatinDigits(q)),
+                orderIds: await this.orders.numbered(toLatinDigits(q)),
                 userIds: await this.customers.matching(q),
               },
       },
@@ -93,14 +90,19 @@ export class ListAdminOccasionsUseCase {
       if (query.status === undefined || request.status === query.status)
         items.push(request);
     }
-    const [customers, pickupPoint] = await Promise.all([
+    const [customers, pickupPoint, orderNumbers] = await Promise.all([
       this.customers.contactsOf([
         ...new Set(items.map((request) => request.userId)),
       ]),
       items.some((request) => request.fulfilment === 'pickup')
         ? this.pickupPoints.pickupPoint()
         : Promise.resolve(null),
+      this.orders.numbersOf(
+        items.flatMap((request) =>
+          request.orderId === null ? [] : [request.orderId],
+        ),
+      ),
     ]);
-    return { page: { ...page, items }, customers, pickupPoint };
+    return { page: { ...page, items }, customers, pickupPoint, orderNumbers };
   }
 }

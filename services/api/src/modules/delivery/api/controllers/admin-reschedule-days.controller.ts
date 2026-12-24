@@ -14,6 +14,7 @@ import { ErrorCode } from '@common/errors/error-code.enum';
 import { API_TAGS } from '@infra/api-docs/api-tags.constants';
 import { ListRescheduleDaysUseCase } from '@modules/orders';
 import { RescheduleDayListResponseDto } from '../dto/reschedule-day-list-response.dto';
+import { toRescheduleDayListResponse } from '../to-reschedule-day-list-response';
 
 @ApiBearerAuth(BEARER_AUTH_SCHEME)
 @ApiTags(API_TAGS.adminDelivery.name)
@@ -43,13 +44,6 @@ export class AdminRescheduleDaysController {
   async list(
     @Param() params: IdParamDto,
   ): Promise<RescheduleDayListResponseDto> {
-    const days = await this.days.execute(params.id);
-    return {
-      items: days.map((day) => ({
-        ...day,
-        slots:
-          day.slots === null ? null : day.slots.map((slot) => ({ ...slot })),
-      })),
-    };
+    return toRescheduleDayListResponse(await this.days.execute(params.id));
   }
 }

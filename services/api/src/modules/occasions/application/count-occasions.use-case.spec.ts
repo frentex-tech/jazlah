@@ -1,7 +1,7 @@
 import { adminOccasionTestKit } from './admin-occasion-test-kit.fake';
 import { CountOccasionsUseCase } from './count-occasions.use-case';
 
-it('counts every status and no overdue balance before #122', async () => {
+it('counts every status', async () => {
   const kit = adminOccasionTestKit();
   await kit.open(2);
   await kit.open(8);
@@ -19,13 +19,20 @@ it('counts every status and no overdue balance before #122', async () => {
   });
 });
 
-it('refuses to count overdue balances once a request is deposit_paid (#122)', async () => {
+it('counts the balances still due that were marked overdue', async () => {
   const kit = adminOccasionTestKit();
-  const request = await kit.open(2);
+  const [a, b, c] = [await kit.open(2), await kit.open(2), await kit.open(2)];
+  const at = new Date('2027-01-12T21:00:00.000Z');
   kit.requests.requests = kit.requests.requests.map((r) =>
-    r.id === request.id ? { ...r, status: 'deposit_paid' } : r,
+    r.id === a.id
+      ? { ...r, status: 'deposit_paid', balanceOverdueAt: at }
+      : r.id === b.id
+        ? { ...r, status: 'scheduled', balanceOverdueAt: at }
+        : r.id === c.id
+          ? { ...r, status: 'deposit_paid' }
+          : r,
   );
-  await expect(
-    new CountOccasionsUseCase(kit.requests).execute(),
-  ).rejects.toMatchObject({ code: 'INTERNAL_ERROR' });
+  expect(
+    (await new CountOccasionsUseCase(kit.requests).execute()).balanceOverdue,
+  ).toBe(1);
 });

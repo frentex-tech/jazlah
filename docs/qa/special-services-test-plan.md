@@ -59,10 +59,10 @@ Values come from the merged contract `docs/contracts/v11-part3/occasions.md` (ci
 | Ex | Request | carcassUnitHalalas | carcass count | servicesHalalas | deliveryHalalas | quotedHalalas | vatHalalas | deposit | balance | deposit VAT / balance VAT | points on delivery |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | A (small, auto-quoted) | 2 × نعيمي وسط, cut, vacuum, delivery | null (line unit 150,000 = 140,000 + 5,000 + 5,000) | 2 | 0 | 2,500 | **302,500** | **39,457** | **90,750** (30%) | **211,750** | 11,837 / 27,620 (sum 39,457) | 3,000 |
-| B (large, admin quote) | 8 × حري كبير → `needs_quote` (`carcasses`); estimate 1,104,000 | 118,000 | 8 | 49,567 | 5,000 | **998,567** | **130,248** | **299,570** (30%) | **698,997** | 39,074 / 91,174 (sum 130,248) | 9,440 |
+| B (large, admin quote) | 8 × حري كبير → `needs_quote` (`carcasses`); estimate 1,106,500 (with the 2,500 delivery fee) | 118,000 | 8 | 49,567 | 5,000 | **998,567** | **130,248** | **299,570** (30%) | **698,997** | 39,074 / 91,174 (sum 130,248) | 9,440 |
 | C (cook, delivery, COD balance) | 3 × ماعز + «مندي», delivery (a cook dish is delivery only), `depositPct` 25 | null (line unit 90,000; cook 6,000 × 3 = 18,000 on top, §4.1) | 3 | 0 | 2,500 | **290,500** | **37,891** | **72,625** (25%) | **217,875** (cash) | 9,473 / 28,418 (sum 37,891) | 2,880 |
 
-Ex A: VAT 302,500 × 15 / 115 = 39,456.52 → 39,457. Ex B: 118,000 × 8 = 944,000; + 49,567 + 5,000 = 998,567; VAT 130,247.87 → 130,248; deposit 998,567 × 0.3 = 299,570.1 → 299,570, balance the rest 698,997. Ex C: 270,000 + 18,000 + 2,500 delivery = 290,500; VAT 37,891.30 → 37,891; deposit 290,500 × 0.25 = 72,625, balance 217,875. In every row deposit + balance = quoted exactly. The per-part VAT figures are what the finance report gives back for a card refund row of that size (OCC-58); the order's VAT is the total's.
+Ex A: VAT 302,500 × 15 / 115 = 39,456.52 → 39,457. Ex B: 118,000 × 8 = 944,000; + 49,567 + 5,000 = 998,567; VAT 130,247.87 → 130,248; deposit 998,567 × 0.3 = 299,570.1 → 299,570, balance the rest 698,997. Ex C: 270,000 + 18,000 + 2,500 delivery = 290,500; VAT 37,891.30 → 37,891; deposit 290,500 × 0.25 = 72,625, balance 217,875. In every row deposit + balance = quoted exactly. The per-part VAT figures are what the finance report gives back for a card refund row of that size (OCC-86); the order's VAT is the total's.
 
 ### Cases: happy paths and the request/order status at each step
 
@@ -81,18 +81,19 @@ The status column reads `request: <OccasionRequest.status>` / `order: <Order.sta
 | OCC-09 | full payment | Ex A accepted | `pay {part: full}` + webhook | 1 payment 302,500 (`occasion_part` `full`); 1 ledger capture; `payments[]` = `[full]` | request: `scheduled`; order: `pending_payment` → `confirmed` | #122 "or all at once"; §3 |
 | OCC-10 | fulfilment | after OCC-08 | V1: confirmed → preparing → ready → picked_up → out_for_delivery → delivered | money unchanged; points once (`earn:<orderId>`): 3,000 (items only) | request: `fulfilled`; order: `delivered` | §3 `fulfilled` on order event |
 | OCC-11 | pickup | Ex A with pickup (delivery 0 → total 300,000, VAT 39,130, deposit 90,000, balance 210,000) | as OCC-06…08, then ready → collected | 300,000 captured over 2 payments; points 3,000 | request: `fulfilled`; order: `collected` | pickup path |
-| OCC-12 | large → quote | Ex B | submit | `estimateHalalas` 1,104,000 (8 × 138,000); `quotedHalalas` null; `quote` null | request: `needs_quote`, `reviewReason` `carcasses`; no order | #121 AC 2; §3 review rule |
+| OCC-12 | large → quote | Ex B | submit | `estimateHalalas` 1,106,500 (8 × 138,000 + delivery 2,500, manager 2026-12-24); `quotedHalalas` null; `quote` null | request: `needs_quote`, `reviewReason` `carcasses`; no order | #121 AC 2; §3 review rule |
 | OCC-13 | admin quote | after OCC-12 | `POST /v1/admin/occasions/:id/quote {carcassUnitHalalas: 118000, servicesHalalas: 49567, deliveryHalalas: 5000, note}` | `quotedHalalas` 998,567, `vatHalalas` 130,248, deposit 299,570, balance 698,997; lines `unitPriceHalalas` 118,000, `estimateUnitPriceHalalas` 138,000 | request: `quoted`; customer gets 1 `occasion_quoted`; audit `occasions.request.quoted` | #121 AC 2; #123 AC; §4.2 |
 | OCC-14 | large accept + pay | after OCC-13 | accept, deposit, balance | 299,570 + 698,997 = 998,567 = order total (items 944,000 + delivery 5,000 + service fee 49,567, §6.6) | request: `scheduled`; order: `confirmed` | #121 AC 2; #122 AC |
 | OCC-15 | quote expiry | OCC-04 at D0 09:00 | clock D+2 09:01: accept → then run `occasion-quote-expiry` → accept again | 0 | 1st accept: 409 `OCCASION_QUOTE_EXPIRED`; after the job: request `expired`, 1 `occasion_expired`; accept again: 409 `OCCASION_QUOTE_EXPIRED`; `request-change` → `needs_quote` | #121 AC 3; §3, §5.1 |
 | OCC-16 | quote expiry boundary | as OCC-15 | accept at D+2 08:59:59.999, and (fresh request) at exactly D+2 09:00:00.000 | 0 | first: `accepted`; at `quoteExpiresAt`: 409 `OCCASION_QUOTE_EXPIRED` ("`now ≥ quoteExpiresAt`", §5.1) | #121 AC 3 edge |
-| OCC-17 | cook line | Ex C (`depositPct` 25, #126 merged) | submit (delivery) → accept → deposit → `POST …/:id/balance-cod` → kitchen flow → delivered; also submit Ex C with pickup | 72,625 card + 217,875 cash = 290,500; VAT 37,891; order item unit 96,000 × 3 (§6.6), `codHalalas` 217,875; pickup: 0 | order line carries `cookDishId`; 1 cooking job created when the order turns `confirmed` (kit D-5); the customer shipment leaves from the kitchen; request `scheduled` → `fulfilled`; order `delivered`. Pickup with a cook dish → 422 `FULFILMENT_NOT_SUPPORTED` (manager, 2026-12-23) | §4.1, §6.6; kit §4.2 |
+| OCC-17a | cook line: money and pickup (now) | Ex C (`depositPct` 25, #126 merged) | submit (delivery) → accept → deposit → `POST …/:id/balance-cod`; also submit Ex C with pickup | 72,625 card + 217,875 cash = 290,500; VAT 37,891; order item unit 96,000 × 3 (§6.6), `codHalalas` 217,875; pickup: 0 | order line carries `cookDishId`; request `scheduled`. Pickup with a cook dish → 422 `FULFILMENT_NOT_SUPPORTED` (manager, 2026-12-23) | §4.1, §6.6; kit §4.2 |
+| OCC-17b | cook line: kitchen side | OCC-17a (deposit captured, balance by COD) | admin start-preparing and meat-sent; K1 user received, cooking, ready; admin assigns the courier; shipment `picked_up` → `in_transit` → `delivered` | unchanged; the shipment carries 217,875 cash | 1 cooking job `assigned` K1 when the order turns `confirmed` (kit D-5), quantity 3, its `occasionTypeName` `{ar, en}` the request's occasion type on the admin and kitchen views; 1 customer shipment from K1 (`pickupPoint.kind` kitchen); job `picked_up`; order `delivered`; request `scheduled` → `fulfilled` | kit §3, §6 |
 | OCC-18 | capacity | 19 carcasses already held on D+5 (`carcassesPerDay` 20) | first `pay {deposit}` for Ex A (2 carcasses) | nothing charged: no payment, no order | 409 `DAY_FULL`; request stays `accepted` | §5.1 pay errors; DoD "can't be oversold" |
 | OCC-19 | capacity race | 18 held; A and B each make a first `pay` for 2 carcasses in parallel | two parallel `pay` calls | exactly one order and one payment; the loser is charged nothing (no refund needed) | winner: order `pending_payment`, request `accepted`; loser: 409 `DAY_FULL`, request `accepted` | §13; DoD "two parallel e2e requests" |
 
 ### Cases: cancellation at every stage
 
-There is no forfeit: before `preparing` everything paid is refunded (§3, §12). The customer cancels with `POST /v1/customer/occasions/:id/cancel {reason?, refundTo?}` (works with only the `occasions` flag) or the existing `POST /v1/customer/orders/:id/cancel`. The admin uses `POST /v1/admin/occasions/:id/reject` before any capture, and `POST /v1/admin/orders/:id/cancel {refundTo, refundHalalas?}` after (the contract writes the amount as `amount`; the code field is `refundHalalas`). All refunds go through `RefundOrderByChoiceUseCase`: a card refund is split over the captured payments **newest first**, one `order_refunds` row per payment touched, each with its own ledger `refund` entry (§6.4).
+There is no forfeit: before `preparing` everything paid is refunded (§3, §12). The customer cancels with `POST /v1/customer/occasions/:id/cancel {reason?, refundTo?}` (works with only the `occasions` flag) or the existing `POST /v1/customer/orders/:id/cancel`. The admin uses `POST /v1/admin/occasions/:id/reject` before any capture, and `POST /v1/admin/orders/:id/cancel {refundTo, refundHalalas?}` after. All refunds go through `RefundOrderByChoiceUseCase`: a card refund is split over the captured payments **newest first**, one `order_refunds` row per payment touched, each with its own ledger `refund` entry (§6.4).
 
 | Id | Stage | Setup | Action | Expected money (halalas) | Expected status | Proves |
 |---|---|---|---|---|---|---|
@@ -107,9 +108,9 @@ There is no forfeit: before `preparing` everything paid is refunded (§3, §12).
 | OCC-29 | after preparing (admin, full) | as OCC-28 | admin order cancel `{refundTo: card}`, no `refundHalalas` | 302,500: 211,750 balance + 90,750 deposit; carcasses **not** released | request: `cancelled` (`cancelledBy` admin); order: `cancelled` | §3 order event; §6.4 capacity |
 | OCC-30 | after dispatch (admin, partial) | Ex B after OCC-14, order `out_for_delivery` | admin cancel `{refundTo: card, refundHalalas: 500000}` | 500,000 on the balance payment (698,997 captured), 0 on the deposit; `refundableHalalas` left 498,567; balance part `refundedHalalas` 500,000 | request: `cancelled`; order: `cancelled`; carcasses not released | §4.4 Ex B; newest payment first |
 | OCC-31 | admin over-refund | Ex B as OCC-30, before its cancel | admin cancel `{refundTo: card, refundHalalas: 998568}` | 0 | 422 `REFUND_EXCEEDS_PAID`; nothing moves | §4.4 Ex B |
-| OCC-32 | admin cancel before deposit | OCC-13 (`quoted`) | `POST /v1/admin/occasions/:id/reject {reason}` | 0 | request: `cancelled`, `cancelledBy` admin, `cancelReason`; 1 `occasion_rejected`; after a capture → 409 `OCCASION_ACTION_NOT_ALLOWED` | §5.2 reject |
-| OCC-33 | after delivery | OCC-10 | customer cancel; admin cancel | 0 | 409 for both (no `delivered → cancelled` row) | state machine |
-| OCC-34 | return → points | OCC-10 delivered, then a return and `POST /v1/admin/orders/:id/refund` | — | points earned (OCC-10), then reversal of the same amount once (`reversal:earn:<orderId>`) | order: `returned` | loyalty reversal |
+| OCC-32 | admin cancel before deposit | OCC-13 (`quoted`); then OCC-06 (deposit `initiated`); then OCC-07 (another request, deposit captured) | `POST /v1/admin/occasions/:id/reject {reason}` | 0 kept: with the deposit `initiated`, a late capture of 90,750 is refunded in full to the same card (`late_capture`, one ledger refund) | from `quoted`: request `cancelled`, `cancelledBy` admin, `cancelReason`; 1 `occasion_rejected`. With the deposit `initiated` (#858): reject succeeds, request `cancelled`, the order `cancelled` first. After the capture (`deposit_paid`) → 409 `OCCASION_ACTION_NOT_ALLOWED` `details {status: deposit_paid, action: reject}` | §5.2 reject |
+| OCC-33 | after delivery | OCC-10 | occasions cancel; customer order cancel; admin order cancel | 0 | 409 each: occasions cancel `OCCASION_ACTION_NOT_ALLOWED`, `POST /v1/customer/orders/:id/cancel` `CANCEL_NOT_ALLOWED`, `POST /v1/admin/orders/:id/cancel` `ORDER_TRANSITION_NOT_ALLOWED` (no `delivered → cancelled` row) | state machine |
+| OCC-34 | refund after a return → points | OCC-08 (paid in full), `out_for_delivery` → `delivery_failed` → `returned` (admin), then `POST /v1/admin/orders/:id/refund {refundTo: card}` (whole) | — | 302,500 to the card: 211,750 on the balance, then 90,750 on the deposit; no points earned (never delivered), so none taken back | order stays `returned`; request `cancelled` (`cancelledBy` admin), the 2 carcasses stay counted (faf3f710) | loyalty: points only on delivery; §3 return line |
 
 ### Cases: balance options, unpaid balance, timeout
 
@@ -121,22 +122,22 @@ There is no forfeit: before `preparing` everything paid is refunded (§3, §12).
 | OCC-38 | balance unpaid at due date | OCC-07; clock D+4 00:01 | run `occasion-balance-due`; V1 and admin start preparing | 0 | `balanceOverdue` true in the admin list and counts; 1 `occasion_balance_overdue` (push + SMS); `balance_overdue` timeline row; start-preparing → 409 `OCCASION_BALANCE_UNPAID`; order stays `confirmed`, nothing auto-cancels | §6.3 |
 | OCC-39 | balance-due boundaries | OCC-07 | job at D+2 23:59, D+3 00:00, D+3 23:59, D+4 00:00 | — | D+2 23:59: nothing; D+3 00:00 (`balanceDueAt` − 24 h): 1 `occasion_balance_due` (push + SMS); D+3 23:59: no overdue; D+4 00:00: overdue as OCC-38; a rerun sends nothing twice | §6.3, §10 `runOnce` |
 | OCC-40 | payment timeout never cancels | OCC-07; balance payment `initiated` and abandoned | clock +16 min (window 15 min, `orders/domain/payment-window.constants.ts:2`); run the order-expiry job | deposit 90,750 still captured; no refund | order stays `confirmed`, `expiresAt` null; request `deposit_paid` | §6.1 "never cancels an occasion order" |
-| OCC-41 | abandoned deposit session | OCC-06 abandoned | +16 min: order-expiry job; +5 min: `pay {deposit}` again; then clock D+2 09:00 + 15 min after the last attempt: `occasion-quote-expiry` | 0 captured; the retry reuses the same order (new payment); a retry within 10 min → 409 `PAYMENT_IN_PROGRESS` | after the order job: order `pending_payment`, carcasses held, request `accepted`; at quote expiry (no attempt younger than 15 min): request `expired`, order `cancelled`, 2 carcasses released, 1 `occasion_expired` | §3 expiry row; §6.1 |
+| OCC-41 | abandoned deposit session | OCC-06 abandoned | +16 min: order-expiry job; +5 min: `pay {deposit}` again, then at once `pay {deposit, mada}` and `pay {deposit, card}`; then clock D+2 09:00 + 15 min after the last attempt: `occasion-quote-expiry` | 0 captured; the retry reuses the same order (new payment); within 10 min the same part and method → 200 with the same `initiated` payment (no new row, no new provider session), another method → 409 `PAYMENT_IN_PROGRESS` (`details.paymentId` = the open attempt) | after the order job: order `pending_payment`, carcasses held, request `accepted`; at quote expiry (no attempt younger than 15 min): request `expired`, order `cancelled`, 2 carcasses released, 1 `occasion_expired` | §3 expiry row; §6.1 |
 | OCC-42 | reminders | OCC-08 (event D+5) | `occasion-reminders` at D+2 09:00 and D+4 09:00 | — | D+2: 1 `occasion_reminder_d3` (push only); D+4: 1 `occasion_reminder_d1` (push + SMS `log`), AR/EN text of §10; none for a `cancelled` request | §10 |
 
 ### Cases: idempotency and concurrency
 
 | Id | Stage | Setup | Action | Expected money (halalas) | Expected status | Proves |
 |---|---|---|---|---|---|---|
-| OCC-50 | double pay, same key | OCC-05 | `pay {deposit}` twice with the same `Idempotency-Key` | 1 payment 90,750, 1 order; the same response twice | request `accepted` | DoD idempotent |
+| OCC-50 | double pay, same key | OCC-05 | `pay {deposit}` twice with the same `Idempotency-Key` | 1 payment 90,750, 1 order; the same response twice. Also checked: the two responses are equal, exactly one payment row for the order, the same provider session id (`providerRef`) | request `accepted` | DoD idempotent |
 | OCC-51 | same key, other body | OCC-05 | `pay {deposit}` then `pay {full}` with the same key | 1 payment | 2nd: 422 `IDEMPOTENCY_KEY_REUSED` | DoD |
-| OCC-52 | double pay, two keys | OCC-06 (initiated) and OCC-07 (captured) | `pay {deposit}` again with a new key | 0 new | while initiated (< 10 min): 409 `PAYMENT_IN_PROGRESS`; after capture: 409 `OCCASION_ACTION_NOT_ALLOWED` (`details.action` `pay_deposit`); 1 deposit payment only | §5.1 pay errors |
+| OCC-52 | double pay, two keys | OCC-06 (initiated) and OCC-07 (captured) | `pay {deposit}` again with a new key, with the same method and with another | 0 new | while initiated (< 10 min): the same method → 200 with the same payment, another method → 409 `PAYMENT_IN_PROGRESS` (`details.paymentId`); after capture: 409 `OCCASION_ACTION_NOT_ALLOWED` (`details.action` `pay_deposit`); 1 deposit payment only | §5.1 pay errors |
 | OCC-53 | webhook replay | OCC-07 | replay the same capture webhook (same `eventId`) | still 1 ledger capture 90,750; 1 order | unchanged | `payment_events_provider_event_id_key` |
 | OCC-54 | balance overpay | OCC-08 | `pay {balance}` again | 0 | 409 `OCCASION_ACTION_NOT_ALLOWED` (`pay_balance`); ledger captures still 302,500 | deposit + balance = total |
-| OCC-55 | double cancel | OCC-25 | the same order cancel twice (same key), then occasions cancel again | refunds stay 302,500 total | 1st result replayed; the occasions cancel → 409 `OCCASION_ACTION_NOT_ALLOWED`; the occasions cancel follows the order cancel rule: `Idempotency-Key` required (UUID); the same key and body replay the first result, another body → 422 `IDEMPOTENCY_KEY_REUSED`, missing → 400 `VALIDATION_FAILED` | DoD |
+| OCC-55 | double cancel | OCC-25 | the same order cancel twice (same key), then, after the order-events job finishes, occasions cancel again | refunds stay 302,500 total | 1st result replayed; the occasions cancel → 409 `OCCASION_ACTION_NOT_ALLOWED`; the occasions cancel follows the order cancel rule: `Idempotency-Key` required (UUID); the same key and body replay the first result, another body → 422 `IDEMPOTENCY_KEY_REUSED`, missing → 400 `VALIDATION_FAILED` | DoD |
 | OCC-56 | cancel vs balance webhook race | OCC-07 with the balance `initiated` | customer cancel and the balance capture in parallel | at the end: captured − refunded = 0 (capture first: one refund of both; cancel first: deposit refunded, the balance refunded whole as `late_capture`) | order `cancelled`; request `cancelled` | lock order then payment; §6.1 |
 | OCC-57 | admin money timeline | after OCC-25 | `GET /v1/admin/orders/:id` timeline + `GET /v1/admin/occasions/:id` | order timeline: 2 `payment_captured` (90,750 `occasionPart` deposit, 211,750 balance) and 2 `refund_created`, each **once**; sums equal the ledger and `order_refunds`; the request timeline has status events only, no amounts | — | §6.5 M-1 |
-| OCC-58 | finance reports | OCC-10 delivered on D+5, then returned and refunded whole to card | VAT report D+5 … refund day | output VAT 39,457 on D+5; refunded VAT per row 27,620 (211,750) + 11,837 (90,750) = 39,457; net 0. An order cancelled before delivery (OCC-25) is in neither column | — | `finance/application/get-vat-report.use-case.ts` |
+| OCC-58 | finance reports, returned order | OCC-34's returned order, refunded in full on D+6; another order cancelled before delivery (OCC-25) | VAT report D0 … D+6 | the returned order is in neither column: output VAT 0, refunded 0, refunded VAT 0, net 0 (finance counts only delivered or collected orders); payment ledger: captures 302,500, refunds 302,500, net 0. The cancelled order is in neither column either | — | `finance/application/get-vat-report.use-case.ts` |
 
 ### Cases: roles, flag, 1.0 compat
 
@@ -146,11 +147,11 @@ There is no forfeit: before `preparing` everything paid is refunded (§3, §12).
 | OCC-61 | customer and staff without area | — | A: `GET /v1/admin/occasions`, `POST …/quote`; S: queue/quote (`orders`), `GET/PUT …/settings` (`settings`) | — | A: 403; S: 403 `PERMISSION_DENIED` | §2 |
 | OCC-62 | vendor | V1 (platform vendor) is the order's store | V1: admin occasion routes → 403; V1 sees the order (`orderType occasion`) and moves it through normal states | — | 403 / 200 | DoD roles; §1 |
 | OCC-63 | other vendor | V2 | V2: GET/transition V1's occasion order | — | 404 | DoD roles |
-| OCC-64 | deactivated | D has a `quoted` request; D deactivated | D: any occasion route | 0 | 401 (session revoked, same as existing deactivated tests) | DoD roles |
+| OCC-64 | deactivated | D has a `quoted` request; D deactivated | D: any occasion route | 0 | 403 `ACCOUNT_DISABLED` (manager, 2026-12-24) | DoD roles |
 | OCC-65 | flag off, customer | `occasions` off | types, products, availability, estimate, submit, list, detail, accept, request-change, pay, balance-cod, cancel | 0 | 404 `FEATURE_DISABLED`, `details.feature` `occasions`, on every route | §2 |
 | OCC-66 | flag off, admin + settings | `occasions` off | admin queue/counts/detail/quote/reject; `GET`/`PUT /v1/admin/occasions/settings`; `GET /v1/public/settings/client` | — | admin routes 404 `FEATURE_DISABLED`; settings 200; `features.occasions` false; the `productIds` products stay visible in the catalog | §2 |
 | OCC-67 | flag off, live order | OCC-08 done, then flag off | customer `GET /v1/customer/orders/:id`; customer/admin order cancel; run the three occasion jobs | refund 302,500 through the orders routes as OCC-25 | order readable; jobs still run (reminders, balance due) | §2 "jobs run whatever the flag" |
-| OCC-68 | 1.0 compat, order parse | OCC-08 | `GET /v1/customer/orders` and detail through the 1.0 response schema (Part 1 contract test) | totals as Ex A | `status` an existing `OrderStatus`; `orderType` `occasion` already in 1.0; new fields additive only (`occasionRequestId`, `serviceFeeHalalas`, `paidHalalas`, `cashToCollectHalalas`, payment `occasionPart`) | §7, §11 |
+| OCC-68 | 1.0 compat, order parse | OCC-08 | `GET /v1/customer/orders` and detail through the 1.0 response schema (Part 1 contract test) | totals as Ex A | `status` an existing `OrderStatus`; `orderType` `occasion` already in 1.0; new fields additive only (`occasionRequestId`, `serviceFeeHalalas`, `paidHalalas`, `cashToCollectHalalas`, `adha` and `cookingJob` (null on an ordinary order), payment `occasionPart`) | §7, §11 |
 | OCC-69 | 1.0 compat, flags off | all three flags off | every endpoint 1.0 calls (`part-1-contract.e2e-spec.ts`) | — | identical to develop before Part 3 apart from §11's additive fields (`features` keys false, order fields 0/null, `occasionPart` null) | §11 |
 | OCC-70 | action = GET | after each POST in OCC-04…OCC-32 | compare the POST body with the next GET (customer and admin) | equal | equal | conventions ("every action answers the next GET"); DoD K-1/K-2 |
 
@@ -158,12 +159,13 @@ There is no forfeit: before `preparing` everything paid is refunded (§3, §12).
 
 | Id | Stage | Setup | Action | Expected money (halalas → shown as SAR) | Expected status | Proves |
 |---|---|---|---|---|---|---|
-| OCC-80 | dashboard queue | OCC-12, OCC-04 | `/admin/occasions` | Ex B shows the estimate 11,040.00; `needs_quote` first | AR/EN labels of §3 (بانتظار التسعير / Awaiting quote …) | #123 |
+| OCC-80 | dashboard queue | OCC-12, OCC-04 | `/admin/occasions` | Ex B shows the estimate 11,065.00; `needs_quote` first | AR/EN labels of §3 (بانتظار التسعير / Awaiting quote …) | #123 |
 | OCC-81 | dashboard quote | OCC-12 | quote editor with the 3 fields → send | total 9,985.67 SAR, VAT 1,302.48, deposit 2,995.70, balance 6,989.97 (all from the API, not computed in the browser) | `quoted`; notification sent | #123 AC; "clients compute nothing" |
 | OCC-82 | dashboard payment status | OCC-07, OCC-08, OCC-25 | detail | deposit/balance `paid`/`refunded`; link to the order | — | #123 |
 | OCC-83 | mobile wizard | D0 16:01 | date picker | D+2 disabled, D+3 enabled (`earliestDate`) | — | #124 AC 1 |
 | OCC-84 | mobile full flow | staging | wizard → submit Ex B → admin quote → accept → deposit → balance → tracking | 2,995.70 + 6,989.97 = 9,985.67 SAR | statuses as OCC-12…14 | #124 AC 2 |
 | OCC-85 | clients, flag off | `occasions` off | home, Services tab, CMS link `occasions`, dashboard nav | — | no entry point, count or badge | §2; DoD L-7 |
+| OCC-86 | complaint after delivery → refund | OCC-10 delivered on D+5 (3,000 points); flag `complaints` on; the customer `POST /v1/customer/orders/:id/complaints {type: product_quality, description}` | D+6: `POST /v1/admin/complaints/:id/resolve {refundHalalas: 302500, destination: card, replyToCustomer}` | 302,500 to the card: 211,750 on the balance, then 90,750 on the deposit; the 3,000 points taken back once (`reversal:refund:<refundId>`); VAT report: output VAT 39,457 on D+5, given back on D+6 per row 27,620 (211,750) + 11,837 (90,750) = 39,457; net 0 | order stays `delivered`; complaint resolved | the Part 2 complaints path (no new route); loyalty reversal; `get-vat-report.use-case.ts` |
 
 ### Risks the current code already shows (each needs a test above to fail first)
 
@@ -177,10 +179,21 @@ There is no forfeit: before `preparing` everything paid is refunded (§3, §12).
 
 ### Decided by the manager (2026-12-23)
 
-1. **Points base** (OCC-10, OCC-34, Ex table): items only, as the code does. Ex A earns 3,000 and Ex B 9,440. The contract's 3,025 in §4.4 is superseded.
+1. **Points base** (OCC-10, OCC-86, Ex table): items only, as the code does. Ex A earns 3,000 and Ex B 9,440.
 2. **Accept on an `expired` request** (OCC-15): 409 `OCCASION_QUOTE_EXPIRED`.
 3. **`Idempotency-Key` on `POST …/occasions/:id/cancel`** (OCC-55): the same rule as the order cancel. It is required (UUID); the same key and body replay the first result; another body gets 422 `IDEMPOTENCY_KEY_REUSED`.
 4. **Cook dish on an occasion** (OCC-17, Ex C): delivery only; pickup gets 422 `FULFILMENT_NOT_SUPPORTED`. Ex C is now a delivery (290,500). API-1 updates the contract to match.
+5. **2026-12-24.**
+   - OCC-34, OCC-58 (option B): the setup is `out_for_delivery` → `delivery_failed` → `returned` (admin), then `POST /v1/admin/orders/:id/refund {refundTo: card}` in full. A returned order earned no points and is in no VAT column.
+   - OCC-86 (new): a refund after delivery goes through the Part 2 complaints path (a complaint, then the admin resolves it with a refund), with no new route; it carries the 3,000 points reversal and the VAT given back.
+   - OCC-17: split; OCC-17a (money, pickup refusal) is tested now, OCC-17b (cooking job, kitchen shipment) is tested since #127 (#851).
+   - OCC-41/52 (contract §6.1, 1a5f38de): a retry inside the 10-minute window with the same part and method reuses the open attempt (200, same payment, no new row); another method or part → 409 `PAYMENT_IN_PROGRESS` with `details.paymentId`.
+   - OCC-32 (#858): reject is accepted on an `accepted` request whose deposit is still `initiated`: it cancels the order first, and a capture that arrives later is refunded in full to the same card (late capture). Once the deposit is captured it is refused (409 `OCCASION_ACTION_NOT_ALLOWED`).
+   - OCC-50: a replay with the same key returns the stored response (API-1 fixes `pay`); one payment row, one provider session.
+   - OCC-55: the occasions cancel is checked after the order-events job finishes.
+   - OCC-33: three codes, one per route (`OCCASION_ACTION_NOT_ALLOWED`, `CANCEL_NOT_ALLOWED`, `ORDER_TRANSITION_NOT_ALLOWED`), all 409.
+   - OCC-12, OCC-80: the Ex B estimate includes the delivery fee: 1,106,500 (API-1 fixes the contract).
+   - OCC-64: a deactivated customer gets 403 `ACCOUNT_DISABLED`.
 
 ## Cooking and kitchens (KIT)
 
@@ -252,7 +265,7 @@ Cooking through contracted kitchens: the cook option priced on the order line (#
 
 ### Cooking job status machine (every transition, §3)
 
-Each row is a test; the same move by any other actor, or from any other status, is a negative test answering `COOKING_JOB_TRANSITION_NOT_ALLOWED` (409, `details: {status, action}`).
+Each row is a test. The same move from any other status is a negative test answering `COOKING_JOB_TRANSITION_NOT_ALLOWED` (409, `details: {status, action}`); by another audience it answers 403, and by another kitchen's user 404 `NOT_FOUND` (D7).
 
 | From | Action | To | Who may do it | Side effect |
 |---|---|---|---|---|
@@ -269,8 +282,8 @@ Each row is a test; the same move by any other actor, or from any other status, 
 | `ready` | shipment → `picked_up` | `picked_up` | system | `pickedUpAt`; order → `picked_up` |
 | `picked_up` | order → `out_for_delivery` / `delivered` / `delivery_failed` / `returned` / cancel | `picked_up` | system | `deliveredAt` on delivered; nothing else changes |
 | any but `picked_up` | order → `cancelled` | `cancelled` | system | day load freed at every stage; `kitchen.job.updated` |
-| `unassigned` … `meat_preparing` | `/admin/orders/:id/reschedule` | same, or `unassigned` | system | `dueAt`/`dueDate` and load move; kitchen full on the new day → load freed, `unassigned` + alert |
-| `meat_sent` … `cooking` | reschedule | same | system | `dueAt` moves; the kitchen keeps the job, load booked even over capacity |
+| `unassigned` … `meat_preparing` | `POST /admin/cooking-jobs/:id/reschedule {date}` (§5.7) | same | admin | `dueAt`/`dueDate` and load move; its kitchen has room on the new day → it stays; its kitchen full → another kitchen serving the zone and cooking the dishes with room takes it (D2, D3); none → 409 `DAY_FULL`, status and loads unchanged. A reschedule never makes a job `unassigned` (D10) |
+| `meat_sent` … `cooking` | `POST /admin/cooking-jobs/:id/reschedule {date}` | same | admin | `dueAt` moves; the kitchen keeps the job, load booked even over capacity |
 
 ### Cases: journey (#136, `services/api/test/journeys/cooking.e2e-spec.ts`)
 
@@ -281,7 +294,7 @@ Example M-A, customer at A1, delivery on D0, placed at D0 10:00.
 | KIT-J01 | product | baseline | `GET /v1/public/products/P1` | `cookOptions: [{dishId: Dm, extraPriceHalalas: 25,000, servesPeople: 4}]`; `cookAvailability.earliestDate` D0, `sameDayCutoff` "14:00"; `cookReadyDate` D0 | — | #126 cook option, #129, §5.5 |
 | KIT-J02 | cart | — | `POST /v1/customer/cart/items` P1, size S, `cookDishId=Dm`, qty 1 | line unit 145,000, breakdown size 120,000 + cook 25,000; subtotal 145,000, fee 2,500, total 147,500, VAT 19,239 | cart and line `orderType: cooked`, line `cook: {id: Dm, name}`; `canCheckout` true | #126 priceLine + `cookDishId`, §4.2 |
 | KIT-J03 | days | D0 10:00 | `GET /checkout/days?method=delivery` | — | D0 available (cooked 14:00 + 0; K1 has room for 1) | §5.5 checkout days |
-| KIT-J04 | place | COD | `POST /v1/customer/orders` | order subtotal 145,000, deliveryFee 2,500, total 147,500, VAT 19,239; item snapshot `cook` + 25,000 | job created at `confirmed` in the same transaction: `assigned` K1, `assignedBy=auto`, `quantity` 1; K1 load D0 = 1 / order `confirmed`, `orderType: cooked` / no shipment; customer `cookingJob.stage` `preparing`, `at` null, `kitchenName` K1 | #127 AC1, D-5 |
+| KIT-J04 | place | COD | `POST /v1/customer/orders`, then admin `POST /v1/admin/orders/:id/accept` (D5: `cod_confirmation` stays `review`) | order subtotal 145,000, deliveryFee 2,500, total 147,500, VAT 19,239; item snapshot `cook` + 25,000 | before the accept: order `new`, no job, list row `hasCookingJob` true; job created at `confirmed` in the same transaction: `assigned` K1, `assignedBy=auto`, `quantity` 1; K1 load D0 = 1 / order `confirmed`, `orderType: cooked` / no shipment; customer `cookingJob.stage` `preparing`, `at` null, `kitchenName` K1 | #127 AC1, D-5 |
 | KIT-J05 | kitchen board | K1 user | `GET /v1/kitchen/jobs?from=D0&to=D0` | no price, no dish cost, no COD amount anywhere in the answer | job listed: `boardColumn: new`, item Dm × 1, `servings` 4, `dueAt` = D0 at the delivery `windowStart` (Riyadh, §2.2); no customer name, phone or address; `counts.new` 1 | #128 FR-KDB-01, §5.8 |
 | KIT-J06 | meat | vendor J (or admin) | `POST /v1/vendor/orders/:id/start-preparing` | unchanged | `meat_preparing` / `preparing` / none; `meatPreparingAt` set; customer stage `preparing` with `at` | §3 |
 | KIT-J07 | meat sent | admin | `POST /v1/admin/cooking-jobs/:id/meat-sent {courierName, courierPhone}` | unchanged | `meat_sent` / `preparing` / **no `shipments` row at all**; `meatCourier` on admin and kitchen answers; customer stage `at_kitchen`; `kitchen.job.updated` in `kitchen:K1` | D-3 |
@@ -304,15 +317,18 @@ Example M-A, customer at A1, delivery on D0, placed at D0 10:00.
 | KIT-P05 | cart | J02 done; admin `PUT /v1/admin/products/P1/cooking` Dm 30,000 | `GET /v1/customer/cart` | accepted 145,000; new 150,000 | issue `PRICE_CHANGED`, `canCheckout` false | price re-check |
 | KIT-P06 | order | M-A placed; extra changed to 30,000 | `GET` order | still 145,000 / 147,500 / 19,239 | — | snapshot |
 | KIT-P07 | M-C | wallet 50,000 + card | place, pay | total 292,500, VAT 38,152, wallet held 50,000, card captured 242,500 | job `assigned` K1, `quantity` 2 / `confirmed` | wallet interaction |
-| KIT-P08 | parity | shared fixture | `docs/frontend/fixtures/pricing-cases.json` with cook cases (extra × qty; cook + cutting + packaging; unknown dish; cook + unavailable size → `SIZE_UNAVAILABLE` first), run by API, dashboard, mobile | same halalas everywhere | — | #129 AC parity, §4 |
+| KIT-P08 | parity (not e2e: the shared fixture runs in each app's unit tests) | shared fixture | `docs/frontend/fixtures/pricing-cases.json` with cook cases (extra × qty; cook + cutting + packaging; unknown dish; cook + unavailable size → `SIZE_UNAVAILABLE` first), run by API, dashboard, mobile | same halalas everywhere | — | #129 AC parity, §4 |
 | KIT-P09 | order type | P1 + Dm in cart | add plain P1 | cart unchanged: 145,000 | 409 `COOKING_CART_ISOLATED`; the order type of the cook line is `cooked` | D-2, §4.2 |
 | KIT-P10 | isolation: cooked into regular | cart = plain P1 (`ready_meat`) | add P2 | cart unchanged: 120,000 | 409 `COOKING_CART_ISOLATED`, `details {cartOrderType: ready_meat, productOrderType: cooked}`, AR/EN message of §5.5 | D-2 |
 | KIT-P11 | isolation: regular into cooked | cart = P2 × 1 | add plain P1 | cart unchanged: 34,900 | 409 `COOKING_CART_ISOLATED`, `details {cartOrderType: cooked, productOrderType: ready_meat}` | D-2 |
 | KIT-P12 | replace | P10 | resend with `replaceCart: true` | cart = P2 34,900 only | 200; old line gone, fulfilment cleared, one transaction, same store; guest merge with a different type → `replacedPreviousCart: true` | §5.5 #126 `replaceCart` |
 | KIT-P13 | pickup | cooking cart | set fulfilment pickup | — | 422 `FULFILMENT_NOT_SUPPORTED` | cooking is delivery only |
-| KIT-P14 | two cook lines | P2 × 2 + P1 + Dm × 1 (both cooking, store J) | place, card | subtotal 214,800, fee 2,500, total 217,300, VAT 28,343 (3,259,500/115 = 28,343.48) | one job (D-1), 2 items, `quantity` 3 | D-1 |
+| KIT-P14 | two cook lines | own scene: K1 capacity 5 (D4); P2 × 2 + P1 + Dm × 1 (both cooking, store J) | place, card | subtotal 214,800, fee 2,500, total 217,300, VAT 28,343 (3,259,500/115 = 28,343.48) | one job (D-1), 2 items, `quantity` 3 | D-1 |
 | KIT-P15 | M-D | P4 × 2, fee 1,500 | place, card | total 37,500, VAT 4,891, card 37,500 | job `quantity` 2, `servings` 8 | §4.1 A |
-| KIT-P16 | M-E | P5 + Dk × 4, 2,000 points, wallet 10,000, fee 1,500 | place | items 74,000 (cook 24,000), points −2,000, total 73,500, VAT 9,587, wallet 10,000, card 63,500 | job `quantity` 4, `servings` 24 | §4.1 B |
+| KIT-P16 | M-E | own scene: K1 capacity 5 (D4); P5 + Dk × 4, 2,000 points, wallet 10,000, fee 1,500 | place | items 74,000 (cook 24,000), points −2,000, total 73,500, VAT 9,587, wallet 10,000, card 63,500 | job `quantity` 4, `servings` 24 | §4.1 B |
+| KIT-P17 | cooked product | P2 × 1, COD, accepted | read the order and its job | 34,900 + 2,500 | order item `cook` null; job item dish = Dp (the product's `dishId`), `quantity` 1; K1 load 1 | API-2: no source field, the dish tells the paths apart |
+| KIT-P18 | cook option | M-A, accepted | read the order and its job | as M-A | job item dish = the order item's `cook.id` (Dm) | API-2 |
+| KIT-P19 | both in one cart | P2 × 1 + P1 + Dm × 1, COD, accepted | read the order and its job | 34,900 + 145,000 + 2,500 | P2 item `cook` null, P1 item `cook` Dm; one job with dishes Dp and Dm, `quantity` 2 (1 + 1); K1 load 2 | D-2, D-1 |
 
 ### Cases: automatic assignment and full capacity
 
@@ -322,18 +338,28 @@ M-B is P2 × 2, so its job is 2 dishes.
 |---|---|---|---|---|---|---|
 | KIT-A01 | nearest | baseline | place M-B at A1 for D+1 | 72,300 | job `assigned` **K1** (in zone, room 2; K4 nearer but `paused`; K3 nearer but out of zone); K1 load D+1 = 2 | §3.1 |
 | KIT-A02 | next kitchen | K1 load 2/2 on D+1 | place M-B | 72,300 | job `assigned` **K2** | §3.1 "full → next" |
-| KIT-A03 | every kitchen full | K1 2/2, K2 2/2 on D+1 | `GET /checkout/days`, then place for D+1 | nothing captured | D+1 full in the days list; place → 409 `DAY_FULL`; no order, no job | §5.5 days open only if a candidate fits |
+| KIT-A03 | every kitchen full, address set (D1) | K1 2/2, K2 2/2 on D+1; the cart's delivery address A1 | `GET /checkout/days`, then place for D+1 | nothing captured | D+1 full in the days list; place → 409 `DAY_FULL`; no order, no job | §5.5 days open only if a candidate fits |
+| KIT-A20 | every kitchen full, no address yet (D1) | as A03, no delivery address in the cart | `GET /checkout/days`; then set A1 on D+1 and place | nothing captured | D+1 open (the zone is not weighed without an address; K3 has room); place → 409 `DAY_FULL`; no order | §5.5, D1 |
 | KIT-A04 | other day | as A03 | place for D+2 | 72,300 | job `assigned` K1 (capacity is per day) | per-day capacity |
-| KIT-A05 | quantity counts | K1 1/2, K2 2/2 on D+1 | days for an M-B cart; days for an M-A cart | — | M-B (2 dishes): D+1 full; M-A (1 dish): D+1 open, placed → `assigned` K1, load 2/2 | capacity in dishes |
+| KIT-A05 | quantity counts | K1 1/2, K2 2/2 on D+1; carts with address A1 (D1) | days for an M-B cart; days for an M-A cart | — | M-B (2 dishes): D+1 full; M-A (1 dish): D+1 open, placed → `assigned` K1, load 2/2 | capacity in dishes |
 | KIT-A06 | manual rescue | A08's `unassigned` job | admin assign K3; assign K4 | unchanged | 422 `KITCHEN_ZONE_NOT_SERVED`; 409 `KITCHEN_PAUSED`; job stays `unassigned` | §5.7 |
 | KIT-A07 | manual into full | K1 full | admin assign K1 | — | 409 `KITCHEN_FULL`, `details {date, remaining: 0}`; job stays `unassigned` | admin cannot oversell |
 | KIT-A08 | parallel | K1 full, K2 room 2, D+1 | two customers place M-B at the same instant (`Promise.all`) | both 72,300 captured (days do not reserve load) | one job `assigned` K2, the other `unassigned`; K2 booked 2, never 4; `attention.cookingJobsWithoutKitchen` 1; `summary.noKitchen.count` 1 | DoD "two parallel requests cannot oversell", §5.5 |
-| KIT-A09 | parallel admin | K2 room 2; two unassigned M-B jobs | admin assign both to K2 at once | — | one 200, one 409 `KITCHEN_FULL`; K2 booked 2 | §5.7 concurrency |
+| KIT-A09 | parallel admin | K2 room 2; two unassigned M-B jobs | admin assign both to K2 at once | — | one 200, one 409 `KITCHEN_FULL` with `remaining` 0; K2 booked 2 | §5.7 concurrency |
 | KIT-A10 | freed | A02, then the K1 job's order cancelled while `assigned` | place another M-B | 72,300 | goes to K1 (the load came back) | release |
-| KIT-A11 | address no kitchen | address in Z3 | days for a cooking cart; place M-B | nothing captured | every day full; 409 `DAY_FULL` | no candidate |
+| KIT-A11 | address no kitchen | the cart's delivery address in Z3 (D1) | days for a cooking cart; place M-B | nothing captured | every day full; 409 `DAY_FULL` | no candidate |
 | KIT-A12 | cut-off | D0 13:59 / 14:01 | days through HTTP for a cooked cart | — | first available D0 / D+1 | TYP-03/04 via HTTP; `orderTypesOf` reads lines (§4.2) |
 | KIT-A13 | candidates | A08's `unassigned` job | `GET /v1/admin/cooking-jobs/:id/candidates` | — | K1 `remaining` 0 `available` false; K3 `servesZone` false; K4 `status: paused`; K2 not available after A08; sorted available first, then distance | §5.7 |
-| KIT-A14 | reschedule | job `assigned` K1 for D+1; K1 and K2 full on D+3 | admin reschedule to D+3 | unchanged | K1 load D+1 freed; job `unassigned` + alert | §3 reschedule |
+| KIT-A14 | reschedule to a day K1 is full | job `assigned` K1 for D+1 (quantity 2); K1 full on D+3, K2 has room (D2) | admin `POST /v1/admin/cooking-jobs/:id/reschedule {date: D+3}` | unchanged | 200 = next GET; job `assigned` K2; K1 load D+1 freed, K2 D+3 +2; order delivery day D+3; audit `kitchens.job.rescheduled` and `kitchens.job.reassigned` (`kitchenId` K2, `fromKitchenId` K1, `assignedBy` auto), same transaction | §3, §5.7, D2 |
+| KIT-A21 | reschedule, every kitchen full | job `assigned` K1 for D+1; K1 and K2 full on D+3 (D2) | admin reschedule `{date: D+3}` | unchanged | 409 `DAY_FULL`; job, loads and order unchanged | D2 |
+| KIT-A22 | reschedule `meat_preparing` to a full day | job `meat_preparing` K1 on D0 (quantity 2); K1 and K2 full on D+1; then K1 full on D+2, K2 has room (D10) | admin reschedule `{date: D+1}`, then `{date: D+2}` | unchanged | D+1: 409 `DAY_FULL`, job and loads unchanged; D+2: 200, job `meat_preparing` on K2, K1 load D0 freed, K2 D+2 +2, audit `kitchens.job.rescheduled` + `kitchens.job.reassigned` (no audit row after the refused D+1); never `unassigned` | D10 |
+| KIT-A15 | reschedule, ordinary move | job `assigned` K1 for D+1 (quantity 2); K1 has room on D+2 | admin reschedule `{date: D+2}` | unchanged | 200 = next GET; same kitchen and status; `dueDate` D+2, `dueAt` = D+2 window start (Riyadh); K1 load D+1 −2, D+2 +2; the order's delivery day and the store's day capacity move to D+2 in the same transaction; audit `kitchens.job.rescheduled` (entity `cooking_job`) and one admin timeline line | §5.7 |
+| KIT-A16 | reschedule after the meat left | job `meat_sent`, then `received`, then `cooking`; K1 full on D+2 | admin reschedule `{date: D+2}` at each status | unchanged | 200; status unchanged; K1 keeps the job and its load is booked on D+2 even over capacity (the meat is there); no `unassigned`, no alert | §3, §5.7 |
+| KIT-A17 | two parallel reschedules | jobs X and Y (quantity 1 each) `assigned` K1 on D+1; K1 has room for 1 on D+2; K2 has room on D+2 (D3) | two parallel admin reschedules to D+2 | unchanged | both 200; exactly one stays `assigned` K1 on D+2, the other goes to K2 (D2); K1 load on D+2 never above capacity | §5.7 e2e |
+| KIT-A18 | reschedule refused | jobs `ready`, `picked_up`, `cancelled`; D0 past the `cooked` cut-off; a closed day; the store's day full; `{date: "24-05-2027"}`; flag off; unknown id; K1 user; vendor V | admin reschedule | unchanged | 409 `COOKING_JOB_TRANSITION_NOT_ALLOWED` (each of the 3 statuses); 409 `DAY_NOT_AVAILABLE` (cut-off, closed day, as at checkout); 409 `DAY_FULL`; 400 `VALIDATION_FAILED`; 404 `FEATURE_DISABLED`; 404 `NOT_FOUND`; 403 for the kitchen and vendor audiences | §5.7 errors |
+| KIT-A23 | reschedule to the same day | job `assigned` K1 on D+1 | admin reschedule `{date: D+1}` | unchanged | 409 `DAY_NOT_AVAILABLE`; job unchanged | D8 |
+| KIT-A24 | reschedule-days = the reschedule | job `assigned` K1 on D+1 (quantity 2); K1 full on D+2, K2 has room; K1 and K2 full on D+3; a second job `ready` | admin `GET /v1/admin/cooking-jobs/:id/reschedule-days`, then reschedule to D+3 and D+2; the same GET as K1 user and vendor J, flag off, unknown id, and for the `ready` job | unchanged | D+2 `isAvailable` true (K2 takes it), D+3 `FULL`; the POST agrees: D+3 → 409 `DAY_FULL` with the job unchanged, D+2 → 200 on K2; kitchen and vendor 403; flag off 404 `FEATURE_DISABLED`; unknown 404 `NOT_FOUND`; `ready` 409 `COOKING_JOB_TRANSITION_NOT_ALLOWED` (`action` `reschedule`) | §5.7 reschedule-days |
+| KIT-A19 | order reschedule unchanged | cooked order `ready` (job `ready`); another cooked order `confirmed` | `POST /v1/admin/orders/:id/reschedule {date}` on each | unchanged | `ready`: 200, the job stays `ready` with its `dueDate` unchanged (D9), and the customer shipment is re-created from the kitchen as today; `confirmed`: refused as today (the route takes only `ready` and `delivery_failed`); use the cooking-job route instead | §5.7 |
 
 ### Cases: cooking job transitions and who may do them
 
@@ -345,7 +371,7 @@ M-B is P2 × 2, so its job is 2 dishes.
 | KIT-S04 | repeat | `ready` | K1 `ready` twice (and in parallel) | one shipment only | second: 200 with the job unchanged (idempotent replay, §3); exactly one shipment | idempotent, DoD |
 | KIT-S05 | kitchen does Jazlah's step | `meat_preparing` | K1 user `POST /v1/admin/cooking-jobs/:id/meat-sent` | — | 403 (kitchen audience on an admin route, `common/guards/authentication.guard.ts:29-33`) | who may |
 | KIT-S06 | vendor marks ready | cooking order, `preparing` | vendor J `POST /v1/vendor/orders/:id/mark-ready`; admin the same | — | 409 `ORDER_READY_BY_KITCHEN`; no shipment | D-4 |
-| KIT-S07 | action = GET | each 200 above | compare the POST body with `GET /v1/kitchen/jobs/:id`, `GET /v1/admin/cooking-jobs/:id` and the customer order `cookingJob` | — | identical for each audience | DoD K-1/K-2 |
+| KIT-S07 | action = GET | each 200 above | compare the POST body with `GET /v1/kitchen/jobs/:id`, `GET /v1/admin/cooking-jobs/:id` and the customer order `cookingJob` | — | identical for each audience; for the customer audience `cookingJob.job` is always `null` | DoD K-1/K-2 |
 | KIT-S08 | realtime | K1 board open | auto-assign to K1 | — | `kitchen.job.assigned {jobId}` in room `kitchen:{K1}` only (`infra/realtime/realtime-rooms.ts:22`); K2 gets none | §7, #128 sound |
 | KIT-S09 | shortcut | `meat_sent` | K1 `POST /v1/kitchen/jobs/:id/start` | — | `cooking`; `meatReceivedAt` = `cookingAt` | §3 |
 | KIT-S10 | lateness | `dueAt` = T | K1 `ready` at T − 10 min; another at T + 25 min 30 s | — | `lateMinutes` 0; 25 (`max(0, floor((readyAt − dueAt)/60 s))`); `null` before ready and on cancelled | D-6 |
@@ -359,20 +385,20 @@ The customer may cancel only before `preparing`; an admin may cancel until deliv
 
 | Id | Stage | Setup | Action | Expected money (halalas) | Expected status | Proves |
 |---|---|---|---|---|---|---|
-| KIT-C01 | `unassigned` | A08's unassigned M-B | customer `GET /v1/customer/orders/:id/cancellation-quote`, then `POST /v1/customer/orders/:id/cancel {refundTo: card}` | quote items 69,800, fee 0, refund 72,300, originalAllowed true; card refund 72,300 `pending` → `succeeded` | job `cancelled` / `cancelled` / none; `cookingJobsWithoutKitchen` back to 0 | cancel + refund |
-| KIT-C02 | `assigned` | M-C at K1 | customer cancel `{refundTo: card}` | card 242,500 + wallet 50,000 = 292,500 | `cancelled` / `cancelled` / none; K1 load −2; `kitchen.job.updated`, the job leaves the board | split refund |
-| KIT-C03 | `assigned` | M-A COD | customer cancel | refund 0 (nothing paid) | `cancelled` / `cancelled`; load −1 | COD |
-| KIT-C04 | `meat_preparing` | M-B | customer cancel | — | 409 `CANCEL_NOT_ALLOWED`; unchanged | customer limit |
-| KIT-C05 | `meat_preparing` | M-B | admin `POST /v1/admin/orders/:id/cancel {refundTo: card}` | card 72,300 | `cancelled` / `cancelled` / none; load freed | admin cancel |
-| KIT-C06 | `meat_sent` | M-B | admin cancel `{refundTo: wallet}` | wallet 72,300 | `cancelled` / `cancelled` / none (no meat shipment exists, D-3); load freed | meat leg |
-| KIT-C07 | `cooking` | M-B | admin cancel `{refundTo: card, refundHalalas: 34,900}` | card 34,900; refundable left 37,400 | `cancelled` / `cancelled`; load freed; `dish_cost_halalas` 24,000 (Dp 12,000 × 2) stays for reports | partial refund |
-| KIT-C08 | `cooking` | M-B | admin cancel `refundHalalas: 72,301` | — | 422 `REFUND_EXCEEDS_PAID`; nothing changes | over-refund guard |
-| KIT-C09 | `ready` | M-A COD, customer shipment `created` | admin cancel | refund 0; COD 147,500 never collected | `cancelled` / `cancelled` / shipment `cancelled`, provider cancel after commit (`ensure-order-shipment.use-case.ts:43-52`) | shipment cancel, §4.1 C |
-| KIT-C10 | `picked_up` | M-B, shipment `picked_up` | admin cancel | card 72,300 | `picked_up` (stays) / `cancelled` / `cancelled` | late cancel |
+| KIT-C01 | `unassigned` | A08's unassigned M-B | customer `GET /v1/customer/orders/:id/cancellation-quote`, then `POST /v1/customer/orders/:id/cancel {reason, refundTo: card}` | quote items 69,800, fee 0, refund 72,300, originalAllowed true; card refund 72,300 `pending` → `succeeded` | job `cancelled` / `cancelled` / none; `cookingJobsWithoutKitchen` back to 0 | cancel + refund |
+| KIT-C02 | `assigned` | M-C at K1 | customer cancel `{reason, refundTo: card}` | card 242,500 + wallet 50,000 = 292,500 | `cancelled` / `cancelled` / none; K1 load −2; `kitchen.job.updated`, the job leaves the board | split refund |
+| KIT-C03 | `assigned` | M-A COD, admin accept (D5) | customer cancel `{reason, refundTo: wallet}` | refund 0 (nothing paid) | `cancelled` / `cancelled`; load −1 | COD |
+| KIT-C04 | `meat_preparing` | M-B | customer cancel `{reason, refundTo: card}` | — | 409 `CANCEL_NOT_ALLOWED`; unchanged | customer limit |
+| KIT-C05 | `meat_preparing` | M-B | admin `POST /v1/admin/orders/:id/cancel {reason, refundTo: card}` | card 72,300 | `cancelled` / `cancelled` / none; load freed | admin cancel |
+| KIT-C06 | `meat_sent` | M-B | admin cancel `{reason, refundTo: wallet}` | wallet 72,300 | `cancelled` / `cancelled` / none (no meat shipment exists, D-3); load freed | meat leg |
+| KIT-C07 | `cooking` | M-B | admin cancel `{reason, refundTo: card, refundHalalas: 34,900}` | card 34,900; refundable left 37,400 | `cancelled` / `cancelled`; load freed; `dish_cost_halalas` 24,000 (Dp 12,000 × 2) stays for reports | partial refund |
+| KIT-C08 | `cooking` | M-B | admin cancel `{reason, refundTo: card, refundHalalas: 72,301}` | — | 422 `REFUND_EXCEEDS_PAID`; nothing changes | over-refund guard |
+| KIT-C09 | `ready` | M-A COD, admin accept (D5), customer shipment `created` | admin cancel `{reason, refundTo: wallet}` | refund 0; COD 147,500 never collected | `cancelled` / `cancelled` / shipment `cancelled`, provider cancel after commit (`ensure-order-shipment.use-case.ts:43-52`) | shipment cancel, §4.1 C |
+| KIT-C10 | `picked_up` | M-B, shipment `picked_up` | admin cancel `{reason, refundTo: card}` | card 72,300 | `picked_up` (stays) / `cancelled` / `cancelled` | late cancel |
 | KIT-C11 | replay | C01 | the same cancel again with the same idempotency key | one refund 72,300, not 144,600 | unchanged | idempotent |
 | KIT-C12 | timeline | C02, C07, C13 | admin money timeline | each payment and each refund once; sums agree with the payment ledger | — | DoD M-1 |
-| KIT-C13 | `cooking`, M-E | M-E at K1 (fee 1,500) | admin cancel `{refundTo: card}`; again on a copy with `refundHalalas: 50,000` | card 63,500 + wallet 10,000, 2,000 points back; second: card 50,000, wallet 0 | `cancelled` / `cancelled`; load −4 | §4.1 B |
-| KIT-C14 | `delivered` | M-B delivered | admin cancel | — | refused (no cancel after delivery); job stays `picked_up` | §4.1 table |
+| KIT-C13 | `cooking`, M-E | own scene: K1 capacity 5 (D4); M-E at K1 (fee 1,500) | admin cancel `{reason, refundTo: card}`; again on a copy with `refundHalalas: 50,000` | card 63,500 + wallet 10,000, 2,000 points back; second: card 50,000, wallet 0 | `cancelled` / `cancelled`; load −4 | §4.1 B |
+| KIT-C14 | `delivered` | M-B delivered | admin cancel `{reason, refundTo: card}` | — | 409 `ORDER_TRANSITION_NOT_ALLOWED` (no cancel after delivery); job stays `picked_up` | §4.1 table |
 
 ### Cases: roles
 
@@ -385,7 +411,7 @@ The customer may cancel only before `preparing`; an admin may cancel until deliv
 | KIT-R05 | customer | customer token | `/v1/kitchen/*`, `/v1/admin/kitchens` | — | 403 | roles |
 | KIT-R06 | kitchen on admin | K1 token | `POST /v1/admin/cooking-jobs/:id/assign` | — | 403 | roles |
 | KIT-R07 | admin permission | admin without `AdminArea` `kitchens` | kitchens, dishes, cooking jobs, `/admin/products/:id/cooking` | — | 403 `PERMISSION_DENIED`, `details.permission` (`common/guards/admin-permission.guard.ts:78`) | §1 |
-| KIT-R08 | deactivated user | `PATCH /v1/admin/kitchens/K1/users/:userId {isActive: false}` | new OTP; then a call with the old token | — | sessions ended; old token refused with the existing auth errors (`ACCOUNT_DISABLED` 403); OTP refused | §5.3, §5.8 |
+| KIT-R08 | deactivated user | `PATCH /v1/admin/kitchens/K1/users/:userId {isActive: false}` | new OTP; then a call with the old token | — | sessions ended; the next `/v1/kitchen/*` call with the old, unexpired access token → 403 `ACCOUNT_DISABLED` (the guard checks kitchen access on every request, as for the customer); refresh → 401 `REFRESH_TOKEN_INVALID`; OTP sign-in refused → 422 `OTP_INVALID` (no active kitchen access, `verify-otp.use-case.ts` `resolveUser`) | §5.3, §5.8 |
 | KIT-R09 | kitchen paused | K1 `status: paused` with an assigned job | new order; K1 user acts on its job; admin assign another job to K1 | — | K1 skipped (like K4); its users keep working on the jobs it has; the job stays at K1; assign → 409 `KITCHEN_PAUSED` | §5.2, §5.8 |
 | KIT-R10 | second kitchen | K1 user's phone invited to K2 | `POST /v1/admin/kitchens/K2/users`; same phone to K1 again | — | 409 `KITCHEN_ACCESS_ALREADY_HELD`; 409 `STAFF_ALREADY_EXISTS` | §5.3 |
 
@@ -398,14 +424,17 @@ The customer may cancel only before `preparing`; an admin may cancel until deliv
 | KIT-F03 | cook option | off | `GET` P1; add P1 with `cookDishId` | P1 prices 120,000 | `cookOptions: []`, `servesPeople`/`cookReadyDate`/`readyInMinutes`/`cookAvailability` null; add → 404 `FEATURE_DISABLED` | §1 |
 | KIT-F04 | cart in flight | cart J02, then flag off | `GET` cart, place | — | line `isAvailable: false`, `ITEM_UNAVAILABLE`, `canCheckout` false; no order | §1 |
 | KIT-F05 | order in flight | job `cooking`, then flag off | K1 board, customer order GET, admin cancel | refund as C07 | jobs frozen; kitchen routes 404 `FEATURE_DISABLED`; order `cookingJob: null`, items keep `cook`; `attention.cookingJobsWithoutKitchen` 0; admin cancel still works | §1 |
-| KIT-F06 | 1.0 enums | flag on, all journeys | OpenAPI diff vs v1.0.0: `OrderStatus`, `OrderType`, `ShipmentStatus` | — | no new values (`prisma/models/orders.prisma:6-33`; `cooked` already in 1.0's `OrderType`); new enums only in new fields; new fields optional and additive | §9 |
-| KIT-F07 | 1.0 app parse | 1.0 generated client | parse every order of the journeys (list, detail, tracking) | totals as above | parses; normal states; pickup `kind=kitchen` already in the snapshot schema (`delivery/infrastructure/shipment-snapshots.schema.ts:4`) | 1.0 compat |
-| KIT-F08 | 1.0 flag off | prod-like, flags off | the 1.0 app's endpoints | same prices and totals | equal to the v1.0 snapshot except the additive fields of §9: products `orderType: ready_meat`, `dish: null`, `dishId: null`, `cookOptions: []`, nulls; cart `orderType: ready_meat`, lines `cook: null`; orders `cookingJob: null`, items `cook: null`; `features.kitchens: false` | §9 |
+| KIT-F06 | 1.0 enums (not e2e) | flag on, all journeys | OpenAPI diff vs v1.0.0: `OrderStatus`, `OrderType`, `ShipmentStatus` | — | no new values (`prisma/models/orders.prisma:6-33`; `cooked` already in 1.0's `OrderType`); new enums only in new fields; new fields optional and additive | §9 |
+| KIT-F07 | 1.0 app parse (not e2e) | 1.0 generated client | parse every order of the journeys (list, detail, tracking) | totals as above | parses; normal states; pickup `kind=kitchen` already in the snapshot schema (`delivery/infrastructure/shipment-snapshots.schema.ts:4`) | 1.0 compat |
+| KIT-F08 | 1.0 flag off (not e2e) | prod-like, flags off | the 1.0 app's endpoints | same prices and totals | equal to the v1.0 snapshot except the additive fields of §9: products `orderType: ready_meat`, `dish: null`, `dishId: null`, `cookOptions: []`, nulls; cart `orderType: ready_meat`, lines `cook: null`; orders `cookingJob: null`, items `cook: null`; `features.kitchens: false` | §9 |
 | KIT-F09 | sign out with flag off | off, K1 user signed in | `GET /v1/kitchen/me`; `POST /v1/kitchen/auth/logout-all` | — | 200 `kitchen: null`; 200, sessions ended | D-10 |
 
 ### Decided by the manager (2026-12-23)
 
 1. **Dish cost** (KIT-J13): there is no report in Part 3. `cooking_job_items.dish_cost_halalas` is only recorded, for finance later (out of scope).
+2. **2026-12-24** (D1–D10, cited in the rows): checkout days weigh the delivery zone only once the cart has an address, and place-order checks `DAY_FULL` either way (D1); a reschedule of an `assigned` job moves it to another kitchen with room, or answers `DAY_FULL` when none has (D2, D3); K1 capacity 5 is its own scene for P14, P16, C13 (D4); J04, C03, C09 accept the COD order explicitly (D5); cancel bodies carry `reason` and `refundTo` (D6); the machine's audience and kitchen errors (D7); the same day is `DAY_NOT_AVAILABLE` (D8); the order reschedule keeps the job's `dueDate` (D9); the same rule from `unassigned` to `meat_preparing`: its kitchen if it has room, else another kitchen with room, else 409 `DAY_FULL` with nothing changed, so a reschedule never makes a job `unassigned`; the admin alert stays for an auto-assign that finds no kitchen; from `meat_sent` on, A16 and contract §3 hold (D10). P08 and F06–F08 are not e2e.
+   - KIT-R08 (manager, 2026-12-24, contract §5.8): the old access token is refused at once, 403 `ACCOUNT_DISABLED`; refresh 401 `REFRESH_TOKEN_INVALID`; OTP 422 `OTP_INVALID`.
+   - KIT-C14: 409 `ORDER_TRANSITION_NOT_ALLOWED`. KIT-S07: the customer's `cookingJob.job` is always `null`.
 
 ## Eid al-Adha (ADH)
 
@@ -435,7 +464,7 @@ Covers #130 (epic), #131 ADH-API-1, #132 ADH-DSH-1, #133 ADH-MOB-1 and the Adha 
 | vendors | V1 (commission 1 000 bp, fixture value; Adha uses the vendor's normal rate, §6 "today's rules"), V2 (another vendor, same settings) |
 | season | active; days E1–E4; every slot cap **2** for each vendor; E1 `methods: both`, `cookingAllowed: false`, `allowedCutIds` = {quarters «أرباع», fridge cut «تفصيل ثلاجة»} (no minced); E2 `methods: delivery`, `cookingAllowed: true`, cuts {quarters, minced «مفروم»}; E3, E4 `both`, cuts {quarters} |
 | products | P-ADH-J the same as P-ADH-1 by JAZLA (ADH-16 only); P-ADH-1 "Naeemi sheep" (size كبير, meat type Naeemi) by V1, `orderType=adha`, **165 000** (VAT inclusive), cuts quarters +0, fridge cut +1 500, minced +0; P-ADH-2 the same by V2; P-REG regular ready meat by V1, 10 000 |
-| actors | customer C1 (wallet 400 000, points 20 000), customer C2, vendor V1 staff, V2 staff, admin A (all permissions), admin S (`settings` only), admin O (`orders` only), a deactivated admin and customer |
+| actors | customer C1 (wallet 400 000, points 20 000), customer C2, vendor V1 staff, V2 staff, admin A (all permissions), admin S (`settings` only), admin O (`orders` only), a staff member deactivated through `PATCH /v1/admin/staff/:userId`, and a blocked customer (ADH-61) |
 | payment | fake provider active (`mada`, `card`) |
 
 ### Money worked examples (current code arithmetic)
@@ -524,6 +553,10 @@ Rule: the customer may cancel with a refund in `pending_payment`/`new`/`confirme
 | ADH-54 | admin after preparing | W1 `ready` | admin `POST /v1/admin/orders/:id/cancel` with a note, `refundTo: card`, `refundHalalas` 100 000; another run with 167 501; another left out | 100 000 to the card, `refundableHalalas` 67 500 kept (§6 E); 167 501 → 0; left out → 167 500 | `cancelled`; **place not freed**; 167 501 → 422 `REFUND_EXCEEDS_PAID`; the timeline shows one payment and one refund line | admin stage, capacity rule |
 | ADH-55 | vendor cannot cancel a paid Adha order | W1 `confirmed` | V1 transition → `cancelled` | 0 | 409 `ORDER_TRANSITION_NOT_ALLOWED` (vendor cancels only `new`) | roles |
 | ADH-56 | admin reschedules an Adha delivery | W1 `ready` on V1 E1-AM | `POST /v1/admin/orders/:id/reschedule` to E2 without `slotId`; with E2-AM; with the same E1-AM; to a full slot; to 2027-05-20 | 0 | 422 `ADHA_SLOT_REQUIRED`; 200, the booking moves E1-AM −1 / E2-AM +1 atomically; `RESCHEDULE_SAME_DAY`; 409 `DAY_FULL`; 409 `DAY_NOT_AVAILABLE` `NOT_SEASON_DAY` | §4.4 reschedule row |
+| ADH-69 | reschedule slot choice: per vendor | W1 `ready` on V1 E1-AM; V1's E2-AM full, V2's E2-AM has room | admin reschedule `{date: E2, slotId: E2-AM}` | 0 | 409 `DAY_FULL` `{slotId, remaining: 0}`: V2's room does not count for V1; E1-AM unchanged | per (vendor, slot), §4.4 |
+| ADH-70 | reschedule slot choice: other slot, same vendor | W1 `ready` on V1 E1-AM; V1's E2-AM full; V1's E3-AM has room | admin reschedule `{date: E3, slotId: E3-AM}` | 0 | 200; E1-AM −1, E3-AM +1; the order's date and window are E3-AM's; the customer gets `delivery_rescheduled` | §4.4 |
+| ADH-71 | reschedule: wrong slot for the date, or a slot on a regular order | slot E3-AM sent with `date: E2`; a regular P-REG order `ready` sent with any `slotId` | admin reschedule | 0 | 422 `ADHA_SLOT_REQUIRED` (wrong slot); regular order: 422 `ADHA_SLOT_REQUIRED` `details.reason: notAdhaCart` | §4.4; `reschedule-order.use-case.ts` |
+| ADH-72 | reschedule race for the last place | V1's E2-AM has 1 place left; W1 and W2' (two `ready` V1 orders on E1) | two parallel admin reschedules to E2-AM | 0 | one 200, the other 409 `DAY_FULL`; E2-AM booked = capacity, never above; the loser stays on E1 | capacity can't be oversold |
 
 ### Cases: roles, flag, 1.0 compat
 

@@ -7,7 +7,7 @@
 | Item | Value |
 |---|---|
 | Phase | **v1.0.0 (build 4) in App Store review; production live on our server. Building update v1.1 in 6 parts (see "Update v1.1 — Parts 1–6")** |
-| Current work | **v1.1 Part 3 in progress** (occasions, kitchens, Eid al-Adha; started 2026-12-23, see `docs/delivery/v11-part3-playbook.md`). The three contracts are locked (#828 #830 #831) and building has started; the first API and dashboard PRs are merged (Part 3 at 29% on the progress page). Parts 1 and 2 are closed, and the Part 2 backend runs in production with every `features.*` flag off |
+| Current work | **v1.1 Part 3 in progress** (occasions, kitchens, Eid al-Adha; started 2026-12-23, see `docs/delivery/v11-part3-playbook.md`). The three contracts are locked (#828 #830 #831) and building has started; every Part 3 API and dashboard PR is merged and the QA fixes are in; the final isolated QA waits for Docker (Part 3 at 54% on the progress page). Parts 1 and 2 are closed, and the Part 2 backend runs in production with every `features.*` flag off |
 | Last release | v1.0.0 build 4 submitted to App Store review (2026-12-17). Production: `api.jazla-sa.com`, `dashboard.jazla-sa.com`, at develop `9532ba7d` since the second deploy on 2026-12-22 (v1.1 backend with the QA9/QA10 fixes and the card-refund ledger, flags off) |
 | Feature flags | Every v1.1 feature ships behind a `features.<name>` setting, **off by default**, so build 4 sees no change until the admin turns it on |
 | Scope baseline | SRS v1.0 (approved 2026-11-09), 44 client decisions (`docs/decisions/`) |
@@ -54,11 +54,82 @@ Not in v1.1: #253 (the public page; the landing site is Kerolles') and the post-
 
 ## Log
 
+### 2026-12-24 — kitchens QA fixes in review (JAZ-API-2)
+- **Isolated kitchens QA (K-3..K-7) fixed on `feature/127-kitchens-qa-fixes`:** choosing a delivery day no kitchen fits for the address is `DAY_FULL` at once (K-3); English timeline lines name the kitchen in English and a reschedule comes before the kitchen it moved the job to (K-4); a kitchen user is named by the invited name and the kitchen's steps carry the kitchen as actor (K-5); a cooking order gets its job at confirmation whatever the flag (K-7). K-6 accepted (contract §5.8).
+
+### 2026-12-24 — checkout days weigh the chosen address (JAZ-API-2)
+- **#866 in review:** `GET /v1/customer/checkout/days` takes an optional `deliveryAddressId`, so a cooking cart's days weigh the kitchens of the chosen address's zone before any day is saved (the first checkout showed days place-order then refused with `DAY_FULL`). Only the customer's own address counts; without it nothing changes (1.0). The app passes it (JAZ-MOB).
+
+### 2026-12-24 — OCC-API-2 in review (JAZ-API)
+- **#122 occasion payments (API) in review:** on `feature/122-occasion-payments` (migration `20261223000400_occasion_payments`): `pay` (deposit, balance, full) and `balance-cod`, one order per request holding the carcasses, preparing held until the balance is paid or set to cash (`OCCASION_BALANCE_UNPAID`), refunds across both payments newest first, the balance-due, overdue and D-3/D-1 reminder jobs. Ordinary orders keep the same numbers (`order-money-regression` e2e).
+
+### 2026-12-24 (night) — Part 3 dashboards and journeys merged; QA fixes in; final QA waits for Docker (manager)
+- **Merged:**
+  - **Dashboard:**
+    - #872: cooking jobs and the kitchen board on the generated client, plus the cooking-job reschedule; closes #128, and the mocks and `contract.tmp.ts` are gone.
+    - #867, #877, #880: dashboard fixes.
+  - **Mobile:**
+    - #868: cooking stages on the order timeline (#129, closed).
+    - #875: the delivery address sent on checkout days.
+  - **Tests:** #869, the cooking journey and the occasion with cooking; closes #136, so the #136 journeys are all in.
+  - **API, QA fixes:**
+    - #863: Adha board counts and the CSV.
+    - #870: checkout days weigh the chosen delivery address.
+    - #871: occasion QA findings.
+    - #876: a late-captured retry no longer overcharges the wallet part; closes #873.
+    - #878: occasion requests refuse mixing cooked and raw lines; closes #874.
+    - #879: kitchens QA K-3, K-4, K-5 and K-7.
+- **Still open:**
+  - #121: occasions conversion.
+  - #124 and #133: mobile leftovers.
+  - The epics: #119, #125, #130, #134.
+- **Blocked:** Docker Desktop's disk became read-only. The final isolated Part 3 QA is stopped until it is fixed, and nothing that needs Docker runs.
+- **Progress:** v1.1 Part 3 is at 54%, and the project ring at 72% (116 of 161 units). Every flag is still off in production.
+
+### 2026-12-24 (later) — occasions payments and cooking jobs merged; isolated QA running (manager)
+- **Merged:**
+  - #858: occasion deposits, balance payments and refunds; closes #122.
+  - #851: cooking jobs, assignment and the kitchen board API; closes #127. Its changes: the per-request kitchen access check (KIT-R08), the cooking-job reschedule with D10 (the job stays or moves to another kitchen, otherwise `DAY_FULL`; never `unassigned`), and `reschedule-days`.
+  - #842: cooking in products, order detail, board, operations and home in the dashboard.
+  - #850: occasion order payments on the order page in the dashboard.
+  - #854: the mobile occasion request flow (#124).
+  - #860: rescheduling an Adha order to a slot in the dashboard.
+  - #862: a pickup occasion order answers its request's window.
+  - #861: the occasions journeys of the #136 test plan.
+- **Still open:**
+  - #121: occasions conversion.
+  - #128: the kitchens dashboard, reopened. The admin cooking jobs page and the kitchen board still run on mocks until they are wired to the #851 routes, and the cooking-job reschedule isn't in the dashboard yet (`docs/frontend/not-built-yet.md`).
+  - #124, #129 and #133: mobile leftovers.
+  - #136: the cooking journeys.
+- **Isolated QA:**
+  - Occasions and Adha: 9 findings (1 MAJOR), being fixed.
+  - Kitchens: the round is running.
+- **Docs:** `docs/delivery/sprints/sprint-5.md` (KIT-API-2) now follows kitchens D-3: the meat leg to the kitchen is recorded on the job, not as a shipment.
+- **Progress:** v1.1 Part 3 is at 36%, and the project ring at 70% (113 of 161 units). It was 42% before #128 was reopened, and no open PR links a Part 3 issue now, so none gets the half credit for being in progress. Every flag is still off in production.
+
+### 2026-12-24 — kitchens and Adha merged (manager)
+- **Merged:**
+  - #835: kitchens, dishes and the cooking option API; closes #126 and adds `products.order_type`.
+  - #849: Adha booking rules (season slots, isolated cart, no COD); closes #131.
+  - #839: kitchens, cooking jobs and the kitchen board in the dashboard. It closed #128, even though the wiring in #842 is still open.
+  - #855: the Adha day board and export in the dashboard; closes #132.
+  - #837: mobile cooked dishes and "cook it for me" (#129).
+  - #853: the mobile Adha season flow (#133).
+  - #852: the Adha journeys of the #136 test plan, which set ADH-07, ADH-16, ADH-61 and ADH-67 to today's code.
+- **Open:**
+  - #851: cooking jobs and the kitchen board API, #127, which adds `POST /admin/cooking-jobs/:id/reschedule` (kitchens §5.7).
+  - #842: the kitchens wiring in the dashboard.
+  - #854: the mobile occasions flow, #124.
+  - #121 and #122: occasions conversion and payments.
+- **Test plan:** new rows for the cooking-job reschedule (KIT-A14 to A19) and for the slot choice when an Adha order is rescheduled (ADH-69 to ADH-72).
+- **Progress:** v1.1 Part 3 is at 42% and the project ring at 71% (112 of 161 units). Every flag is still off in production.
+- **For the final QA:** the per-request guard does not read an admin's `disabled_at`, and no route sets it. A staff member is cut off by deactivation through `PATCH /v1/admin/staff/:userId` (ADH-61). This predates Part 3.
+
 ### 2026-12-23 (night) — first Part 3 PRs merged (manager)
 - **Merged:**
   - #829: flags API.
   - #833: flags dashboard.
-  - #838: Adha season configuration API; closes #131.
+  - #838: Adha season configuration API, the first part of #131 (#131 was closed by mistake and reopened).
   - #843: Adha season settings and daily board in the dashboard; refs #132.
   - #844: occasion requests, estimate, quote and expiry API; refs #121, which stays open for the conversion to orders.
   - #840: occasions queue, quoting and settings in the dashboard; closes #123.
@@ -76,6 +147,9 @@ Not in v1.1: #253 (the public page; the landing site is Kerolles') and the post-
 - **Dish cost:** there is no report in Part 3. The cost is only recorded, for finance later (out of scope).
 - **Adha slaughter list:** it is the admin export only. The vendor side is listed in `docs/frontend/not-built-yet.md`.
 - **Admin refund field:** the admin cancel amount is `refundHalalas`.
+
+### 2026-12-24 — KIT-API-2 in review (JAZ-API-2)
+- **#127 cooking jobs, assignment and the kitchen board (API) in review:** PR #851 on `feature/127-cooking-jobs-kitchen-board` (contract `docs/contracts/v11-part3/kitchens.md`, migration `20261223000200_cooking_jobs`). A cooking job per cooking order at confirmation, auto-assigned to the nearest fitting kitchen with its day load; the admin jobs routes (assign, meat sent, reschedule with an Adha slot, reschedule days); the kitchen board; the kitchen's ready moving the order to ready and the kitchen as the shipment's pickup; the kitchen fit on checkout days and place-order; the cooking timeline and the dashboard alert. A deactivated kitchen user is refused at once (403 `ACCOUNT_DISABLED`, manager).
 
 ### 2026-12-23 (later) — KIT-API-1 in review (JAZ-API-2)
 - **#126 kitchens, dishes and the cook option (API) in review:** PR #835 on `feature/126-kitchens-dishes-cooking-option` (contract `docs/contracts/v11-part3/kitchens.md`, migration `20261223000100_kitchens`). It covers the admin kitchens and their users, dishes, product `orderType` and cook options, the cook line in pricing, cart and orders (cooking carts are isolated), `/kitchen/me`, `cookingAssignLeadMinutes` and `hasCookingJob` on the order list. Cooking jobs, assignment, the kitchen board and the kitchen fit on checkout days are #127.

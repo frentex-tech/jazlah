@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 
-/// An inbox item. [route] and [targetId] are the allowlisted `data` (`order` or `charity` with the order or
-/// sacrifice id); an item without a usable pair is only marked read.
+/// An inbox item. [route] and [targetId] are the allowlisted `data` (`order`, `charity` or `occasion` with the order,
+/// sacrifice or occasion request id); an item without a usable pair is only marked read.
 @immutable
 class AppNotification {
   const AppNotification({

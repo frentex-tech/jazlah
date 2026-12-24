@@ -86,7 +86,7 @@ export class OccasionLineInputDto {
     nullable: true,
     example: null,
     description:
-      'A cook dish of the product (#126; delivery only: FULFILMENT_NOT_SUPPORTED for pickup). Refused with COOK_OPTION_INVALID until cooking is offered.',
+      'A cook option’s dish of the product («اطبخها لي»; delivery only: FULFILMENT_NOT_SUPPORTED for pickup). Every line of a request is cooked or none is: OCCASION_COOKING_MIXED (`details.lineIndex`). COOK_OPTION_INVALID (`details.lineIndex`) for a dish the product does not offer now (none while the `kitchens` flag is off).',
   })
   @IsOptional()
   @IsUUID()

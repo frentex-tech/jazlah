@@ -28,22 +28,12 @@ import { RequestOrderCourierUseCase } from '../../application/request-order-cour
 import { StartPreparingOrderDto } from '../dto/start-preparing-order.dto';
 import { OrderResponseDto } from '../dto/order-response.dto';
 import { OrderDetailResponder } from '../order-detail-responder';
+import { ORDER_ACTION_ERRORS } from '../order-action-errors.constants';
 import { ADMIN_AUTH_ERRORS } from '@common/decorators/admin-auth-errors.constants';
 
 @ApiBearerAuth(BEARER_AUTH_SCHEME)
 @ApiTags(API_TAGS.adminOrders.name)
-@ApiErrorResponses(
-  ...ADMIN_AUTH_ERRORS,
-  ErrorCode.PERMISSION_DENIED,
-  ErrorCode.NOT_FOUND,
-  ErrorCode.VALIDATION_FAILED,
-  ErrorCode.ORDER_TRANSITION_NOT_ALLOWED,
-  ErrorCode.ORDER_SHIPMENT_REQUIRED,
-  ErrorCode.SLAUGHTER_TIME_REQUIRED,
-  ErrorCode.SLAUGHTER_TIME_INVALID,
-  ErrorCode.TRANSACTION_CONFLICT,
-  ErrorCode.SERVICE_UNAVAILABLE,
-)
+@ApiErrorResponses(...ADMIN_AUTH_ERRORS, ...ORDER_ACTION_ERRORS)
 @Controller('admin/orders')
 @RequirePermission('orders')
 export class AdminOrderActionsController {
@@ -85,7 +75,7 @@ export class AdminOrderActionsController {
     operationId: 'adminStartPreparingOrder',
     summary: 'Start preparation',
     description:
-      'Requires confirmed status; slaughteredAt is required when carcasses are present and must not be in the future. Platform vendor orders only; NOT_FOUND for partner orders. Admin audience represents orders.manage until granular permissions land.',
+      'Requires confirmed status; slaughteredAt is required when carcasses are present and must not be in the future. An occasion order not yet covered (wallet + captured payments + cash part < total) answers 409 OCCASION_BALANCE_UNPAID (`details.orderId`). Platform vendor orders only; NOT_FOUND for partner orders. Admin audience represents orders.manage until granular permissions land.',
   })
   @ApiOkResponse({
     type: OrderResponseDto,
@@ -112,8 +102,13 @@ export class AdminOrderActionsController {
     operationId: 'adminMarkOrderReady',
     summary: 'Mark prepared order ready',
     description:
-      'Only preparing orders. The existing transition path creates the delivery shipment atomically. Platform vendor orders only; NOT_FOUND for partner orders. Admin audience represents orders.manage until granular permissions land.',
+      'Only preparing orders; ORDER_READY_BY_KITCHEN for a cooking order, which its kitchen marks ready. The existing transition path creates the delivery shipment atomically. Platform vendor orders only; NOT_FOUND for partner orders. Admin audience represents orders.manage until granular permissions land.',
   })
+  @ApiErrorResponses(
+    ...ADMIN_AUTH_ERRORS,
+    ...ORDER_ACTION_ERRORS,
+    ErrorCode.ORDER_READY_BY_KITCHEN,
+  )
   @ApiOkResponse({
     type: OrderResponseDto,
     description: 'The order after this action.',

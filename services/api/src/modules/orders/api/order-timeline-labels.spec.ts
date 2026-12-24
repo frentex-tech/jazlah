@@ -59,4 +59,88 @@ describe('orderTimelineLabel', () => {
       both({ kind: 'complaint_rejected', detail: 'C-7', state: null }),
     ).toEqual(['رُفضت الشكوى C-7', 'Complaint C-7 rejected']);
   });
+
+  it('names the kitchen that received the meat without saying «مطبخ» twice', () => {
+    const received = (detail: string | null) =>
+      orderTimelineLabel(
+        { kind: 'cooking_received', detail, state: null },
+        'ar',
+      );
+    expect(received('الريم')).toBe('استلم مطبخ الريم اللحم');
+    expect(received('مطبخ الريم')).toBe('مطبخ الريم استلم اللحم');
+    expect(received(null)).toBe('استلم المطبخ اللحم');
+    expect(
+      orderTimelineLabel(
+        { kind: 'cooking_received', detail: 'Al Reem', state: null },
+        'en',
+      ),
+    ).toBe('Meat received by Al Reem');
+  });
+
+  it('names a kitchen in English on the English line when it has an English name (QA K-4)', () => {
+    const assigned = {
+      kind: 'cooking_assigned',
+      detail: 'مطبخ الريم',
+      detailEn: 'Al Reem Kitchen',
+      state: null,
+    } as const;
+    expect(orderTimelineLabel(assigned, 'ar')).toBe(
+      'إسناد الطبخ إلى مطبخ الريم',
+    );
+    expect(orderTimelineLabel(assigned, 'en')).toBe(
+      'Cooking assigned to Al Reem Kitchen',
+    );
+    expect(
+      orderTimelineLabel(
+        { kind: 'cooking_meat_sent', detail: 'فهد', state: null },
+        'en',
+      ),
+    ).toBe('Meat sent to the kitchen with فهد');
+  });
+  it('names an occasion payment’s part on its payment and card refund lines, and keeps ordinary lines', () => {
+    const both = (entry: Parameters<typeof orderTimelineLabel>[0]) => [
+      orderTimelineLabel(entry, 'ar'),
+      orderTimelineLabel(entry, 'en'),
+    ];
+    const paid = {
+      kind: 'payment_captured',
+      detail: 'mada',
+      state: null,
+    } as const;
+    expect(both(paid)).toEqual(['تم الدفع (بطاقة مدى)', 'Paid (mada card)']);
+    expect(both({ ...paid, occasionPart: 'deposit' })).toEqual([
+      'دفع العربون (بطاقة مدى)',
+      'Deposit paid (mada card)',
+    ]);
+    expect(both({ ...paid, occasionPart: 'balance' })).toEqual([
+      'دفع المتبقي (بطاقة مدى)',
+      'Balance paid (mada card)',
+    ]);
+    expect(both({ ...paid, occasionPart: 'full' })).toEqual([
+      'دفع كامل المبلغ (بطاقة مدى)',
+      'Paid in full (mada card)',
+    ]);
+    expect(
+      both({
+        kind: 'refund_created',
+        detail: 'original',
+        state: 'pending',
+        occasionPart: 'balance',
+      }),
+    ).toEqual([
+      'استرداد المتبقي إلى البطاقة (قيد التنفيذ)',
+      'Balance refund to the card (pending)',
+    ]);
+    expect(
+      both({
+        kind: 'refund_created',
+        detail: 'original',
+        state: 'succeeded',
+        occasionPart: 'deposit',
+      }),
+    ).toEqual([
+      'استرداد العربون إلى البطاقة (تم)',
+      'Deposit refund to the card (succeeded)',
+    ]);
+  });
 });

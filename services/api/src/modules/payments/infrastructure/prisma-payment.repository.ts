@@ -6,6 +6,7 @@ import { DbContext } from '@infra/database/db-context';
 import { mapPrismaError } from '@infra/database/map-prisma-error';
 import type { PaymentAttempt } from '../domain/payment-attempt.type';
 import type { PaymentEventRecord } from '../domain/payment-event-record.type';
+import type { PaymentOccasionPart } from '../domain/payment-occasion-part.type';
 import type { PaymentOrderEvent } from '../domain/payment-order-event.type';
 import { canMovePayment } from '../domain/payment-status-transition';
 import type { PaymentRepository } from '../domain/ports/payment-repository.port';
@@ -20,7 +21,7 @@ export class PrismaPaymentRepository implements PaymentRepository {
       PaymentAttempt,
       'orderId' | 'provider' | 'method' | 'amount' | 'createdAt' | 'webLocale'
     > &
-      Partial<Pick<PaymentAttempt, 'charityContributionId'>>,
+      Partial<Pick<PaymentAttempt, 'charityContributionId' | 'occasionPart'>>,
     idempotencyKey: string,
   ): Promise<PaymentAttempt> {
     const row = await this.query(() =>
@@ -28,6 +29,7 @@ export class PrismaPaymentRepository implements PaymentRepository {
         data: {
           orderId: payment.orderId,
           charityContributionId: payment.charityContributionId ?? null,
+          occasionPart: payment.occasionPart ?? null,
           provider: payment.provider,
           webLocale: payment.webLocale ?? null,
           method: payment.method,
@@ -58,7 +60,34 @@ export class PrismaPaymentRepository implements PaymentRepository {
     return row === null ? null : toPaymentAttempt(row);
   }
 
+  async listOfOrder(orderId: string): Promise<PaymentAttempt[]> {
+    const rows = await this.query(() =>
+      this.db.client.payment.findMany({
+        where: { orderId },
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      }),
+    );
+    return rows.map(toPaymentAttempt);
+  }
+
+  async capturedOfOrder(orderId: string): Promise<PaymentAttempt[]> {
+    const rows = await this.query(() =>
+      this.db.client.payment.findMany({
+        where: { orderId, status: 'captured' },
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      }),
+    );
+    return rows.map(toPaymentAttempt);
+  }
+
   async orderEvents(orderId: string): Promise<PaymentOrderEvent[]> {
+    const partOf = (row: {
+      id: string;
+      occasionPart: PaymentOccasionPart | null;
+    }) => ({
+      paymentId: row.id,
+      ...(row.occasionPart === null ? {} : { occasionPart: row.occasionPart }),
+    });
     const rows = await this.query(() =>
       this.db.client.payment.findMany({
         where: { orderId },
@@ -83,6 +112,7 @@ export class PrismaPaymentRepository implements PaymentRepository {
         at: entry.createdAt,
         amount: Money.of(Number(entry.amountHalalas)),
         method: row.method,
+        ...partOf(row),
       })),
       ...(row.status === 'failed'
         ? [
@@ -91,6 +121,7 @@ export class PrismaPaymentRepository implements PaymentRepository {
               at: row.updatedAt,
               amount: Money.of(Number(row.amountHalalas)),
               method: row.method,
+              ...partOf(row),
             },
           ]
         : []),

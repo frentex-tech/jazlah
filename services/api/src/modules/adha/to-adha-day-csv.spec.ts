@@ -83,7 +83,7 @@ describe('toAdhaDayCsv', () => {
       'JZ-270510-0001',
       'ملحمة الريان',
       'عبدالله',
-      "'+966500000001",
+      '0500000001',
       'نعيمي',
       'كبير',
       '1',
@@ -141,7 +141,7 @@ describe('toAdhaDayCsv', () => {
     expect(row).toEqual([
       'JZ-270510-0001',
       'عبدالله',
-      "'+966500000001",
+      '0500000001',
       'Naeemi',
       '9000 g',
       '2',
@@ -200,6 +200,23 @@ describe('toAdhaDayCsv', () => {
     expect(status({ status: 'pending_payment' }, 'ar')).toBe('بانتظار الدفع');
     expect(status({ refunded: Money.of(1) }, 'ar')).toBe('مسترد جزئيًا');
     expect(status({ refunded: Money.of(167_500) }, 'ar')).toBe('مسترد');
+  });
+
+  it('writes the phone locally, with no escape, and still escapes a formula elsewhere (QA P-9)', () => {
+    const [, row] = cells(
+      toAdhaDayCsv(
+        [
+          order({
+            customer: { name: '=HYPERLINK(1)', phone: '+966586097032' },
+          }),
+        ],
+        SLOTS,
+        'en',
+        false,
+      ),
+    );
+
+    expect(row.slice(1, 3)).toEqual(["'=HYPERLINK(1)", '0586097032']);
   });
 
   it('writes the header alone for no order', () => {

@@ -127,7 +127,7 @@ test('an admin confirms or rejects a cash-on-delivery order', async ({ page, con
     (current = order({ status: 'cancelled', allowedTransitions: [], cancelReason: c.body.note ?? null })),
   );
   // The answer is the full detail, timeline included (#780): the page shows it at once (QA8 K-2).
-  const accepted = { at: '2026-11-23T09:00:00.000Z', kind: 'status_changed' as const, labelAr: 'الحالة: مؤكد', labelEn: 'Status: confirmed', amountHalalas: null, actorName: 'سارة' };
+  const accepted = { at: '2026-11-23T09:00:00.000Z', kind: 'status_changed' as const, labelAr: 'الحالة: مؤكد', labelEn: 'Status: confirmed', amountHalalas: null, actorName: 'سارة', occasionPart: null };
   // The answer is the full detail, as the next read would be (QA9 L-4: proven below without the re-read).
   api.on('post', '/v1/admin/orders/{id}/accept', 200, () => {
     current = order({ status: 'confirmed', allowedTransitions: ['preparing', 'cancelled'], timeline: [accepted] });
@@ -244,7 +244,7 @@ test('an admin reschedules a ready delivery: the days from reschedule-days, a fu
   api.on('post', '/v1/admin/orders/{id}/reschedule', 200, ({ body }) => {
     const date = (body as { date: string }).date;
     // The API's reschedule line names the new day (QA U-4): the page shows it as given.
-    const moved = { at: '2026-11-23T09:00:00.000Z', kind: 'delivery_rescheduled' as const, labelAr: `إعادة جدولة التوصيل إلى ${date}`, labelEn: `Delivery rescheduled to ${date}`, amountHalalas: null, actorName: 'سارة' };
+    const moved = { at: '2026-11-23T09:00:00.000Z', kind: 'delivery_rescheduled' as const, labelAr: `إعادة جدولة التوصيل إلى ${date}`, labelEn: `Delivery rescheduled to ${date}`, amountHalalas: null, actorName: 'سارة', occasionPart: null };
     current = order({ ...current, fulfilmentDate: date, timeline: [moved] });
     return { id: '7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b', orderId: ORDER_ID, orderNumber: current.number, deliveryDate: current.fulfilmentDate, window: current.window, vendorId: VENDOR_ID, provider: 'manual', externalId: null, status: 'created' as const, active: true, courierName: null, courierPhone: null, trackingUrl: null, codAmountHalalas: 0, attempts: 1, createdAt: '2026-11-23T07:00:00.000Z', history: [] };
   });
@@ -262,6 +262,54 @@ test('an admin reschedules a ready delivery: the days from reschedule-days, a fu
   const line = page.getByRole('region', { name: 'السجل الكامل' }).getByRole('listitem');
   await expect(line).toContainText(`إعادة جدولة التوصيل إلى ${riyadh(3)}`);
   await expect(line).toContainText('بواسطة سارة');
+});
+
+test('an Eid al-Adha order reschedules to a slot of the new day: its own slot is not offered, another day drops the pick, save waits for a slot, the body names it, ADHA_SLOT_REQUIRED says the API message', async ({ page, context, api }) => {
+  const OLD = 'a1b2c3d4-0000-4000-8000-000000000001';
+  const FULL = 'b2c3d4e5-0000-4000-8000-000000000002';
+  const OPEN = 'c3d4e5f6-0000-4000-8000-000000000003';
+  await signInAs(context, ['admin']);
+  const adha = order({ orderType: 'adha', status: 'ready', fulfilmentDate: riyadh(3), allowedTransitions: ['out_for_delivery', 'cancelled'], window: { start: '07:00', end: '11:00' }, adha: { slotId: OLD, slotStart: '07:00', slotEnd: '11:00', cancelUntil: '2027-05-14T04:00:00.000Z' } });
+  api.on('get', '/v1/admin/orders', 200, page1(summary()));
+  api.on('get', '/v1/admin/orders/{id}', 200, adha);
+  const slot = (id: string, start: string, end: string, remaining: number) => ({ id, start, end, capacity: 40, remaining, isAvailable: remaining > 0 });
+  api.on('get', '/v1/admin/orders/{id}/reschedule-days', 200, {
+    // Its own day is kept: another slot of it is a move (#131); its own slot is not.
+    items: [
+      { date: riyadh(3), isAvailable: true, reason: null, window: null, label: { ar: 'ثاني أيام العيد', en: 'Second day of Eid' }, hijriDay: 11, slots: [slot(OLD, '07:00', '11:00', 5), slot(OPEN, '13:00', '17:00', 12)] },
+      { date: riyadh(4), isAvailable: true, reason: null, window: null, label: { ar: 'ثالث أيام العيد', en: 'Third day of Eid' }, hijriDay: 12, slots: [slot(FULL, '07:00', '11:00', 0)] },
+    ],
+  });
+  api.on('post', '/v1/admin/orders/{id}/reschedule', 409, { ...error('ADHA_SLOT_REQUIRED', { reason: 'notOnDate' }), message: 'الفترة المختارة ليست من فترات هذا اليوم.' });
+  await page.goto(`/admin/orders/${ORDER_ID}`);
+
+  const open = async () => {
+    await page.getByRole('button', { name: 'إعادة جدولة' }).click();
+    const dialog = page.getByRole('dialog', { name: 'إعادة جدولة التوصيل' });
+    await expect(dialog.getByRole('button', { name: 'حفظ الموعد' })).toBeDisabled(); // no slot yet
+    return dialog;
+  };
+  let dialog = await open();
+  const list = page.getByRole('listbox');
+  await dialog.getByLabel('الفترة').click();
+  await expect(list.locator(`[role=option][data-value="${OLD}"]`)).toHaveAttribute('aria-disabled', 'true'); // its own slot
+  await list.locator(`[role=option][data-value="${OPEN}"]`).click();
+  await expect(dialog.getByRole('button', { name: 'حفظ الموعد' })).toBeEnabled();
+  // Another day drops the picked slot; that day's only slot is full.
+  await pick(dialog.getByLabel('اليوم الجديد'), riyadh(4));
+  await expect(dialog.getByRole('button', { name: 'حفظ الموعد' })).toBeDisabled();
+  await pick(dialog.getByLabel('اليوم الجديد'), riyadh(3));
+  await pick(dialog.getByLabel('الفترة'), OPEN);
+  await dialog.getByRole('button', { name: 'حفظ الموعد' }).click();
+  await toast(page, 'الفترة المختارة ليست من فترات هذا اليوم.');
+  expect(api.callsTo('post', `/v1/admin/orders/${ORDER_ID}/reschedule`)[0]!.body).toEqual({ date: riyadh(3), slotId: OPEN });
+
+  api.on('post', '/v1/admin/orders/{id}/reschedule', 200, { id: '7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b', orderId: ORDER_ID, orderNumber: adha.number, deliveryDate: riyadh(3), window: { start: '13:00', end: '17:00' }, vendorId: VENDOR_ID, provider: 'manual', externalId: null, status: 'created' as const, active: true, courierName: null, courierPhone: null, trackingUrl: null, codAmountHalalas: 0, attempts: 1, createdAt: '2026-11-23T07:00:00.000Z', history: [] });
+  dialog = await open();
+  await pick(dialog.getByLabel('الفترة'), OPEN);
+  await dialog.getByRole('button', { name: 'حفظ الموعد' }).click();
+  await toast(page, 'تم حفظ الموعد الجديد');
+  expect(api.callsTo('post', `/v1/admin/orders/${ORDER_ID}/reschedule`)[1]!.body).toEqual({ date: riyadh(3), slotId: OPEN });
 });
 
 test('an admin refunds a returned order: the contract body and Idempotency-Key, a retry keeps the key, a stale order reloads (QA R-U-4)', async ({ page, context, api }) => {
@@ -343,15 +391,15 @@ test('the internal note: PATCH UpdateOrderInternalNoteDto, then cleared; the ful
   let current = order({
     status: 'confirmed', allowedTransitions: ['preparing'],
     timeline: [
-      { at: '2026-11-23T07:00:00.000Z', kind: 'status_changed', labelAr: 'الحالة: جديد', labelEn: 'Status: new', amountHalalas: null, actorName: null },
-      { at: '2026-11-23T08:00:00.000Z', kind: 'refund_created', labelAr: 'استرداد إلى المحفظة (تم)', labelEn: 'Refund to the wallet (succeeded)', amountHalalas: 3400, actorName: 'سارة' },
+      { at: '2026-11-23T07:00:00.000Z', kind: 'status_changed', labelAr: 'الحالة: جديد', labelEn: 'Status: new', amountHalalas: null, actorName: null, occasionPart: null },
+      { at: '2026-11-23T08:00:00.000Z', kind: 'refund_created', labelAr: 'استرداد إلى المحفظة (تم)', labelEn: 'Refund to the wallet (succeeded)', amountHalalas: 3400, actorName: 'سارة', occasionPart: null },
     ],
   });
   api.on('get', '/v1/admin/orders', 200, page1(summary()));
   api.on('get', '/v1/admin/orders/{id}', 200, () => current);
   // As the API since #780: the answer is the full detail. Its extra line is only in the answer, so it shows the
   // page took the answer as is, with no re-read putting the old timeline back (QA8 K-2).
-  const noted = { at: '2026-11-23T09:00:00.000Z', kind: 'status_changed' as const, labelAr: 'الحالة: مؤكد', labelEn: 'Status: confirmed', amountHalalas: null, actorName: 'سارة' };
+  const noted = { at: '2026-11-23T09:00:00.000Z', kind: 'status_changed' as const, labelAr: 'الحالة: مؤكد', labelEn: 'Status: confirmed', amountHalalas: null, actorName: 'سارة', occasionPart: null };
   api.on('patch', '/v1/admin/orders/{id}/internal-note', 200, (c) => {
     current = order({ ...current, internalNote: c.body.note || null });
     return { ...current, timeline: [...current.timeline, noted] };
@@ -444,4 +492,47 @@ test('an orders-only admin (no vendors permission) gets JAZLA’s order actions 
   await expect(page.getByRole('button', { name: 'طلب مندوب' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'حفظ توثيق الطزاجة' })).toHaveCount(0);
   expect(api.callsTo('get', '/v1/admin/vendors')).toHaveLength(0);
+});
+
+test('an occasion order with its balance unpaid: start-preparing answers OCCASION_BALANCE_UNPAID, said plainly, and the order is read again', async ({ page, context, api }) => {
+  await signInAs(context, ['vendor']);
+  api.on('get', '/v1/vendor/orders', 200, page1(summary({ status: 'confirmed', paymentMethod: 'mada' })));
+  api.on('get', '/v1/vendor/orders/{id}', 200, order({ orderType: 'occasion', status: 'confirmed', paymentMethod: 'mada', allowedTransitions: ['preparing'] }));
+  api.on('post', '/v1/vendor/orders/{id}/start-preparing', 409, error('OCCASION_BALANCE_UNPAID'));
+  await page.goto(`/vendor/orders/${ORDER_ID}`);
+  const actions = page.getByRole('group', { name: 'تحديث حالة الطلب' });
+  const reads = () => api.callsTo('get', `/v1/vendor/orders/${ORDER_ID}`).length;
+  const before = reads();
+  await actions.getByRole('button', { name: 'بدء التجهيز' }).click();
+  await toast(page, 'لا يبدأ التجهيز قبل سداد المتبقي من طلب المناسبة، أو اختيار الدفع عند الاستلام.');
+  await expect.poll(reads).toBeGreaterThan(before);
+  await expect(actions.getByRole('button', { name: 'بدء التجهيز' })).toBeVisible(); // still confirmed
+});
+
+test('a code the page has no text for says the API\'s own message instead of a generic failure', async ({ page, context, api }) => {
+  await signInAs(context, ['vendor']);
+  api.on('get', '/v1/vendor/orders', 200, page1(summary({ status: 'confirmed', paymentMethod: 'mada' })));
+  api.on('get', '/v1/vendor/orders/{id}', 200, order({ status: 'confirmed', paymentMethod: 'mada', allowedTransitions: ['preparing'] }));
+  api.on('post', '/v1/vendor/orders/{id}/start-preparing', 409, { ...error('PAYMENT_IN_PROGRESS'), message: 'دفعة الباقي لسه قيد التنفيذ، استنى نتيجتها.' });
+  await page.goto(`/vendor/orders/${ORDER_ID}`);
+  await page.getByRole('group', { name: 'تحديث حالة الطلب' }).getByRole('button', { name: 'بدء التجهيز' }).click();
+  await toast(page, 'دفعة الباقي لسه قيد التنفيذ، استنى نتيجتها.');
+});
+
+test('an occasion order shows its service fee, what is paid, the cash still due and a link to its request; an ordinary order shows none of them', async ({ page, context, api }) => {
+  const REQUEST = '4e2a9c71-8b3d-4f60-a1e5-7c9d0b2f3a48';
+  await signInAs(context, ['admin']);
+  api.on('get', '/v1/admin/orders', 200, page1(summary()));
+  api.on('get', '/v1/admin/orders/{id}', 200, order({ orderType: 'occasion', occasionRequestId: REQUEST, serviceFeeHalalas: 49567, paidHalalas: 299570, cashToCollectHalalas: 698997, totalHalalas: 998567 }));
+  await page.goto(`/admin/orders/${ORDER_ID}`);
+  const pay = page.locator('dl').filter({ hasText: 'رسوم الخدمة' });
+  await expect(pay.getByText('495.67 ر.س')).toBeVisible();
+  await expect(pay.getByText('2,995.70 ر.س')).toBeVisible();
+  await expect(pay.getByText('6,989.97 ر.س')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'عرض طلب المناسبة' })).toHaveAttribute('href', `/admin/occasions/${REQUEST}`);
+
+  api.on('get', '/v1/admin/orders/{id}', 200, order());
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1, name: 'الطلب JZ-261123-0001' })).toBeVisible();
+  for (const label of ['رسوم الخدمة', 'المدفوع', 'نقدًا عند الاستلام', 'طلب المناسبة']) await expect(page.getByText(label, { exact: true })).toHaveCount(0);
 });

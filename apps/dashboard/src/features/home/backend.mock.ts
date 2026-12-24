@@ -1,6 +1,8 @@
 // The in-process mock of backend.ts (DASHBOARD_API_MOCK=1): loaded only through lib/mock-backends.ts, so a production
 // build leaves it out. Fixed figures in the API's shapes; an admin token ending in «-limited» is PERMISSION_DENIED.
 import { mockVendors } from '@/features/admin-vendors/backend.mock';
+import { mockCooking } from '@/features/cooking/backend.mock';
+import { addDays, riyadhToday } from '@/lib/date';
 import type { HomeBackend } from './backend';
 import type { AdminOverview, Range, VendorOverview } from './types';
 
@@ -28,7 +30,10 @@ export const mockHome: HomeBackend & { __home: true } = {
     if (token.endsWith('-limited')) return { ok: false, code: 'PERMISSION_DENIED', status: 403 };
     const sales = [1842000, 1415000, 964000];
     const topVendors = [...mockVendors.values()].slice(0, 3).map((v, i) => ({ vendorId: v.id, name: v.name, salesHalalas: sales[i]!, orders: 41 - i * 9 }));
-    const data: AdminOverview = { ...vendorOverview(range), topVendors, attention: { openComplaints: 1, lateShipments: 3, payoutsAwaitingApproval: 2 } };
+    // KIT-DSH-1: §7 `cookingJobsWithoutKitchen` from the cooking mock (today and tomorrow's `noKitchen`); 0 when the flag is off.
+    const noKitchen = async (date: string) => { const r = await mockCooking.summary(token, 'ar', { date }); return r.ok ? r.data.noKitchen.count : 0; };
+    const cookingJobsWithoutKitchen = (await noKitchen(riyadhToday())) + (await noKitchen(addDays(riyadhToday(), 1)));
+    const data: AdminOverview = { ...vendorOverview(range), topVendors, attention: { openComplaints: 1, lateShipments: 3, payoutsAwaitingApproval: 2, cookingJobsWithoutKitchen } };
     return { ok: true, data };
   },
   async vendor(_t, _l, range) {

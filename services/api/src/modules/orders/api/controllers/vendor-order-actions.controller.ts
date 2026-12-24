@@ -27,23 +27,13 @@ import { RequestOrderCourierUseCase } from '../../application/request-order-cour
 import { StartPreparingOrderDto } from '../dto/start-preparing-order.dto';
 import { OrderResponseDto } from '../dto/order-response.dto';
 import { OrderDetailResponder } from '../order-detail-responder';
+import { ORDER_ACTION_ERRORS } from '../order-action-errors.constants';
 import { organisationOf } from '@common/auth/organisation-of';
 import { VENDOR_AUTH_ERRORS } from '@common/decorators/vendor-auth-errors.constants';
 
 @ApiBearerAuth(BEARER_AUTH_SCHEME)
 @ApiTags(API_TAGS.vendorOrders.name)
-@ApiErrorResponses(
-  ...VENDOR_AUTH_ERRORS,
-  ErrorCode.PERMISSION_DENIED,
-  ErrorCode.NOT_FOUND,
-  ErrorCode.VALIDATION_FAILED,
-  ErrorCode.ORDER_TRANSITION_NOT_ALLOWED,
-  ErrorCode.ORDER_SHIPMENT_REQUIRED,
-  ErrorCode.SLAUGHTER_TIME_REQUIRED,
-  ErrorCode.SLAUGHTER_TIME_INVALID,
-  ErrorCode.TRANSACTION_CONFLICT,
-  ErrorCode.SERVICE_UNAVAILABLE,
-)
+@ApiErrorResponses(...VENDOR_AUTH_ERRORS, ...ORDER_ACTION_ERRORS)
 @Controller('vendor/orders')
 export class VendorOrderActionsController {
   constructor(
@@ -85,7 +75,7 @@ export class VendorOrderActionsController {
     operationId: 'vendorStartPreparingOrder',
     summary: 'Start preparation',
     description:
-      'Requires confirmed status; slaughteredAt is required when carcasses are present and must not be in the future. Own vendor only; NOT_FOUND for another vendor.',
+      'Requires confirmed status; slaughteredAt is required when carcasses are present and must not be in the future. An occasion order not yet covered (wallet + captured payments + cash part < total) answers 409 OCCASION_BALANCE_UNPAID (`details.orderId`). Own vendor only; NOT_FOUND for another vendor.',
   })
   @ApiOkResponse({
     type: OrderResponseDto,
@@ -112,8 +102,13 @@ export class VendorOrderActionsController {
     operationId: 'vendorMarkOrderReady',
     summary: 'Mark prepared order ready',
     description:
-      'Only preparing orders. The existing transition path creates the delivery shipment atomically. Own vendor only; NOT_FOUND for another vendor.',
+      'Only preparing orders; ORDER_READY_BY_KITCHEN for a cooking order, which its kitchen marks ready. The existing transition path creates the delivery shipment atomically. Own vendor only; NOT_FOUND for another vendor.',
   })
+  @ApiErrorResponses(
+    ...VENDOR_AUTH_ERRORS,
+    ...ORDER_ACTION_ERRORS,
+    ErrorCode.ORDER_READY_BY_KITCHEN,
+  )
   @ApiOkResponse({
     type: OrderResponseDto,
     description: 'The order after this action.',

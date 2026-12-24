@@ -1,6 +1,5 @@
 // The kitchen panel's board (KIT-DSH-1, contract §5.8) behind one interface: the API through the generated client
 // (`/v1/kitchen/*`, audience kitchen, token-scoped), or the in-memory mock with the same shapes (DASHBOARD_API_MOCK=1).
-// Until #126/#127 publish their openapi the job routes answer NOT_IMPLEMENTED: the board shows «قريبًا» from that answer.
 import { apiCall as call, apiClient, apiHeaders as headers } from '@/api/client';
 import type { ApiResult } from '@/lib/auth/panel-session';
 import { mockBackends } from '@/lib/mock-backends';
@@ -17,16 +16,13 @@ export interface KitchenBoardBackend {
   act(token: string, lang: string, id: string, action: KitchenAction): Promise<ApiResult<KitchenJob>>;
 }
 
-const notYet = async () => ({ ok: false, code: 'NOT_IMPLEMENTED', status: 501 }) as const;
-
 function apiBackend(): KitchenBoardBackend {
   const api = apiClient();
   return {
-    me: async (token, lang) => call(api.GET('/v1/kitchen/me', { headers: headers(token, lang) })),
-    // KIT-DSH-1: generated client after #126/#127 openapi.
-    jobs: notYet, // GET /v1/kitchen/jobs?from&to
-    finished: notYet, // GET /v1/kitchen/jobs/finished?cursor&limit
-    act: notYet, // POST /v1/kitchen/jobs/{id}/{received|cooking|start|ready|request-courier}
+    me: (token, lang) => call(api.GET('/v1/kitchen/me', { headers: headers(token, lang) })),
+    jobs: (token, lang, query) => call(api.GET('/v1/kitchen/jobs', { params: { query }, headers: headers(token, lang) })),
+    finished: (token, lang, cursor) => call(api.GET('/v1/kitchen/jobs/finished', { params: { query: { cursor } }, headers: headers(token, lang) })),
+    act: (token, lang, id, action) => call(api.POST(`/v1/kitchen/jobs/{id}/${action}`, { params: { path: { id } }, headers: headers(token, lang) })),
   };
 }
 

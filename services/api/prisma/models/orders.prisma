@@ -103,6 +103,8 @@ model Order {
   commissionBasisPoints  Int                  @map("commission_basis_points")
   /// The occasion quote's services (slaughter, cutting, packing), in the total; 0 for every other order.
   serviceFeeHalalas      Int                  @default(0) @map("service_fee_halalas")
+  /// The cash part of a card-paid order (an occasion balance chosen as cash on delivery); 0 for every other order, whose cash part is worked out from the total.
+  codHalalas             BigInt               @default(0) @map("cod_halalas")
   /// Null unless the order was made for an occasion request.
   occasionRequestId      String?              @map("occasion_request_id") @db.Uuid
   /// Whole carcasses the order holds, as booked against the day's capacity (0 until products have an order type).
@@ -147,6 +149,8 @@ model Order {
   occasionRequest        OccasionRequest?     @relation("OccasionRequestOrder")
   occasionRequestLink    OccasionRequest?     @relation("OrderOccasionRequest", fields: [occasionRequestId], references: [id], onDelete: Restrict)
 
+  cookingJob CookingJob?
+
   @@unique([number], map: "orders_number_key")
   @@unique([occasionRequestId], map: "orders_occasion_request_id_key")
   @@index([vendorId, status])
@@ -185,6 +189,8 @@ model OrderItem {
   /// The names as ordered: `{ name, size, cutting, exclusions, cook }`, read through a zod schema.
   snapshot         Json
   order            Order             @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  cookingJobItem CookingJobItem?
 
   @@index([orderId])
   @@map("order_items")

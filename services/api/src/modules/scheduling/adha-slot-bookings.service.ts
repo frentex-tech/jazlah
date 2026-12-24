@@ -8,6 +8,7 @@ import { ReadExpiredAdhaCarcassesUseCase } from '@modules/orders';
 import { ADHA_CALENDAR, type AdhaCalendar } from './adha-calendar.port';
 import type { AdhaSlotBooked } from './adha-slot-booked.type';
 import type { AdhaSlotRequest } from './adha-slot-request.type';
+import type { AdhaVendorSlotBooked } from './adha-vendor-slot-booked.type';
 
 /**
  * The vendors' bookings in Eid al-Adha slots (table `adha_slot_bookings`, ADH-API-1 #131),
@@ -69,6 +70,54 @@ export class AdhaSlotBookingsService {
             Math.max(0, row.carcassesBooked - (expired.get(row.slotId) ?? 0)),
           ]),
         );
+      },
+      { isolationLevel: 'RepeatableRead' },
+    );
+  }
+
+  /**
+   * Each vendor's carcasses in these slots (only `vendorId`'s when given), counted as
+   * `vendorBookedOf` counts them, so the adha board's booked is capacity − the remaining a
+   * customer sees (an order cancelled after preparing keeps its carcasses, contract §4.4);
+   * slot and vendor pairs without any are left out.
+   */
+  async bookedByVendorOf(
+    slotIds: readonly string[],
+    vendorId?: string,
+  ): Promise<AdhaVendorSlotBooked[]> {
+    if (slotIds.length === 0) return [];
+    return this.transactions.run(
+      async () => {
+        const rows = await this.query(() =>
+          this.db.client.adhaSlotBooking.findMany({
+            where: {
+              vendorId,
+              slotId: { in: [...slotIds] },
+              carcassesBooked: { gt: 0 },
+            },
+            select: { slotId: true, vendorId: true, carcassesBooked: true },
+          }),
+        );
+        const vendorIds = [...new Set(rows.map((row) => row.vendorId))];
+        const expired = new Map(
+          await Promise.all(
+            vendorIds.map(
+              async (id) =>
+                [id, await this.expired.execute(id, slotIds)] as const,
+            ),
+          ),
+        );
+        return rows
+          .map((row) => ({
+            slotId: row.slotId,
+            vendorId: row.vendorId,
+            carcasses: Math.max(
+              0,
+              row.carcassesBooked -
+                (expired.get(row.vendorId)?.get(row.slotId) ?? 0),
+            ),
+          }))
+          .filter((booked) => booked.carcasses > 0);
       },
       { isolationLevel: 'RepeatableRead' },
     );

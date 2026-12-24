@@ -1,4 +1,5 @@
 import type { Money } from '@common/money/money';
+import type { PaymentOccasionPart } from './payment-occasion-part.type';
 
 export interface PaymentAttempt {
   id: string;
@@ -12,6 +13,8 @@ export interface PaymentAttempt {
   status: 'initiated' | 'captured' | 'failed' | 'cancelled' | 'refunded';
   providerRef: string | null;
   webLocale?: 'ar' | 'en';
+  /** The part of an occasion request it pays; absent for every other payment. */
+  occasionPart?: PaymentOccasionPart;
   redirectUrl: string | null;
   createdAt: Date;
 }

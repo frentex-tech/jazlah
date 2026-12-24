@@ -1,8 +1,9 @@
 // «مهام الطبخ» for the admin (KIT-DSH-1 #128) behind one interface: the API (kitchens contract §5.7,
 // `/v1/admin/cooking-jobs*`), or the in-memory mock with the same shapes (DASHBOARD_API_MOCK=1).
+import { apiCall as call, apiClient, apiHeaders as headers } from '@/api/client';
 import type { ApiResult } from '@/lib/auth/panel-session';
 import { mockBackends } from '@/lib/mock-backends';
-import type { AdminCookingJob, AdminCookingJobPage, CandidateList, CookingSummary, JobStatus, MeatSentBody } from './types';
+import type { AdminCookingJob, AdminCookingJobPage, CandidateList, CookingSummary, JobStatus, MeatSentBody, RescheduleBody, RescheduleDayList } from './types';
 
 export type JobQuery = { date?: string; status?: JobStatus; kitchenId?: string; cursor?: string; limit?: number };
 export type SummaryQuery = { from?: string; to?: string; date?: string };
@@ -19,19 +20,24 @@ export interface CookingBackend {
   assign(token: string, lang: string, id: string, body: { kitchenId: string }): Promise<ApiResult<AdminCookingJob>>;
   /** `meat_preparing` → `meat_sent`, with Jazlah's driver (D-3). */
   meatSent(token: string, lang: string, id: string, body: MeatSentBody): Promise<ApiResult<AdminCookingJob>>;
+  /** «إعادة جدولة» from `unassigned` to `cooking`, with its order, to its own or another fitting kitchen (never back `unassigned`). DAY_FULL, DAY_NOT_AVAILABLE, ADHA_SLOT_REQUIRED, RESCHEDULE_SAME_DAY, COOKING_JOB_TRANSITION_NOT_ALLOWED. */
+  reschedule(token: string, lang: string, id: string, body: RescheduleBody): Promise<ApiResult<AdminCookingJob>>;
+  /** The days (and an Adha job's slots) the job may move to, unavailable ones with their reason. */
+  rescheduleDays(token: string, lang: string, id: string): Promise<ApiResult<RescheduleDayList>>;
 }
 
-const notYet = async () => ({ ok: false, code: 'NOT_IMPLEMENTED', status: 501 }) as const;
-
-// KIT-DSH-1: generated client after #126/#127 openapi; then `call(api.GET(…))` as the other backends.
 function apiBackend(): CookingBackend {
+  const api = apiClient();
+  const path = (id: string) => ({ path: { id } });
   return {
-    list: notYet, // GET /v1/admin/cooking-jobs?date&status&kitchenId&cursor&limit
-    get: notYet, // GET /v1/admin/cooking-jobs/{id}
-    summary: notYet, // GET /v1/admin/cooking-jobs/summary?from&to&date
-    candidates: notYet, // GET /v1/admin/cooking-jobs/{id}/candidates
-    assign: notYet, // POST /v1/admin/cooking-jobs/{id}/assign {kitchenId}
-    meatSent: notYet, // POST /v1/admin/cooking-jobs/{id}/meat-sent {courierName, courierPhone}
+    list: (token, lang, query) => call(api.GET('/v1/admin/cooking-jobs', { params: { query }, headers: headers(token, lang) })),
+    get: (token, lang, id) => call(api.GET('/v1/admin/cooking-jobs/{id}', { params: path(id), headers: headers(token, lang) })),
+    summary: (token, lang, query) => call(api.GET('/v1/admin/cooking-jobs/summary', { params: { query }, headers: headers(token, lang) })),
+    candidates: (token, lang, id) => call(api.GET('/v1/admin/cooking-jobs/{id}/candidates', { params: path(id), headers: headers(token, lang) })),
+    assign: (token, lang, id, body) => call(api.POST('/v1/admin/cooking-jobs/{id}/assign', { params: path(id), body, headers: headers(token, lang) })),
+    meatSent: (token, lang, id, body) => call(api.POST('/v1/admin/cooking-jobs/{id}/meat-sent', { params: path(id), body, headers: headers(token, lang) })),
+    rescheduleDays: (token, lang, id) => call(api.GET('/v1/admin/cooking-jobs/{id}/reschedule-days', { params: path(id), headers: headers(token, lang) })),
+    reschedule: (token, lang, id, body) => call(api.POST('/v1/admin/cooking-jobs/{id}/reschedule', { params: path(id), body, headers: headers(token, lang) })),
   };
 }
 

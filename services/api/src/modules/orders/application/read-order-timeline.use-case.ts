@@ -9,6 +9,10 @@ import {
   type OrderActorNames,
 } from '../domain/ports/order-actor-names.port';
 import {
+  ORDER_COOKING_EVENTS,
+  type OrderCookingEvents,
+} from '../domain/ports/order-cooking-events.port';
+import {
   ORDER_COMPLAINT_EVENTS,
   type OrderComplaintEvents,
 } from '../domain/ports/order-complaint-events.port';
@@ -25,8 +29,8 @@ import {
  * The admin order detail's timeline (ADM-DSH-2), oldest first: its status moves, its
  * payments captured or failed (and a late capture's automatic refund), its wallet part
  * taken and given back, its refunds (with the admin who made one), its deliveries
- * (courier assigned, rescheduled to a date) and its complaints (opened, resolved,
- * rejected). Staff are named through
+ * (courier assigned, rescheduled to a date), its complaints (opened, resolved,
+ * rejected) and its cooking job (a kitchen assigned, the meat sent, the kitchen's steps). Staff are named through
  * `ORDER_ACTOR_NAMES`; the customer and the store by the order's own names. A module not
  * bound (a test app without it) adds nothing.
  */
@@ -47,18 +51,31 @@ export class ReadOrderTimelineUseCase {
     @Optional()
     @Inject(ORDER_WALLET_EVENTS)
     private readonly wallet?: OrderWalletEvents,
+    @Optional()
+    @Inject(ORDER_COOKING_EVENTS)
+    private readonly cooking?: OrderCookingEvents,
   ) {}
 
   async execute(
     order: Order,
     refunds: readonly OrderRefund[],
   ): Promise<OrderTimelineEntry[]> {
-    const [payments, wallet, deliveries, complaints] = await Promise.all([
-      this.payments.orderEvents(order.id),
-      this.wallet?.walletEventsOf(order.id) ?? [],
-      this.deliveries?.deliveryEventsOf(order.id) ?? [],
-      this.complaints?.complaintEventsOf(order.id) ?? [],
-    ]);
+    const [payments, wallet, deliveries, complaints, cooking] =
+      await Promise.all([
+        this.payments.orderEvents(order.id),
+        this.wallet?.walletEventsOf(order.id) ?? [],
+        this.deliveries?.deliveryEventsOf(order.id) ?? [],
+        this.complaints?.complaintEventsOf(order.id) ?? [],
+        this.cooking?.cookingEventsOf(order.id) ?? [],
+      ]);
+    // The occasion part of each payment, for its card refunds' lines.
+    const parts = new Map(
+      payments.flatMap((payment) =>
+        payment.paymentId === undefined || payment.occasionPart === undefined
+          ? []
+          : [[payment.paymentId, payment.occasionPart] as const],
+      ),
+    );
     const statusNames = new Map<string, string | null>();
     const events: OrderTimelineEvent[] = [
       ...order.history.map((entry) => {
@@ -81,8 +98,12 @@ export class ReadOrderTimelineUseCase {
           actorId: entry.actorId,
         };
       }),
-      ...payments.map((payment) =>
-        payment.kind === 'refunded'
+      ...payments.map((payment) => {
+        const part =
+          payment.occasionPart === undefined
+            ? {}
+            : { occasionPart: payment.occasionPart };
+        return payment.kind === 'refunded'
           ? // The late-capture auto refund: back to the card, done, no admin behind it.
             {
               at: payment.at,
@@ -91,6 +112,7 @@ export class ReadOrderTimelineUseCase {
               state: 'succeeded',
               amount: payment.amount,
               actorId: null,
+              ...part,
             }
           : {
               at: payment.at,
@@ -102,19 +124,26 @@ export class ReadOrderTimelineUseCase {
               state: null,
               amount: payment.amount,
               actorId: null,
-            },
-      ),
-      ...refunds.map((refund) => ({
-        at: refund.createdAt,
-        kind: 'refund_created' as const,
-        detail: refund.destination,
-        state: refund.status,
-        amount: refund.amount,
-        actorId: refund.actorId,
-      })),
+              ...part,
+            };
+      }),
+      ...refunds.map((refund) => {
+        const part =
+          refund.paymentId == null ? undefined : parts.get(refund.paymentId);
+        return {
+          at: refund.createdAt,
+          kind: 'refund_created' as const,
+          detail: refund.destination,
+          state: refund.status,
+          amount: refund.amount,
+          actorId: refund.actorId,
+          ...(part === undefined ? {} : { occasionPart: part }),
+        };
+      }),
       ...wallet,
       ...deliveries,
       ...complaints,
+      ...cooking,
     ];
     const ids = events.flatMap(({ actorId }) =>
       actorId === null ? [] : [actorId],
@@ -127,11 +156,12 @@ export class ReadOrderTimelineUseCase {
       .map((event) => ({
         ...event,
         actorName:
-          event.actorId === null
+          event.actorName ??
+          (event.actorId === null
             ? null
             : (statusNames.get(event.actorId) ??
               staff.get(event.actorId) ??
-              null),
+              null)),
       }))
       .sort((a, b) => a.at.getTime() - b.at.getTime());
   }

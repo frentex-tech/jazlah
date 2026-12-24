@@ -60,6 +60,7 @@ function toCartQuote(
             cutting: product.cutting,
             exclusions: product.exclusions,
             cook: product.cook,
+            dish: product.dish,
             productOrderType: product.orderType,
           },
     imageUrl: product?.imageUrl ?? null,

@@ -22,6 +22,7 @@ const display = (
   cutting: null,
   exclusions: [],
   cook: null,
+  dish: null,
   productOrderType,
 });
 const item = (

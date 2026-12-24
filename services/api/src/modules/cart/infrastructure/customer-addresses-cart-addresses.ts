@@ -10,8 +10,8 @@ export class CustomerAddressesCartAddresses implements CartAddresses {
   async coverageOf(
     userId: string,
     addressId: string,
-  ): Promise<Readonly<{ isCovered: boolean }>> {
+  ): ReturnType<CartAddresses['coverageOf']> {
     const address = await this.addresses.get(userId, addressId);
-    return { isCovered: address.isCovered };
+    return { isCovered: address.isCovered, location: address.location };
   }
 }

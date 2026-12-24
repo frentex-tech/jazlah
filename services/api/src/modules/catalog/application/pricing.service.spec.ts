@@ -206,7 +206,10 @@ describe('PricingService', () => {
       quantity: 2,
     };
 
-    async function quoting(pairs: FixtureProduct['incompatiblePairs']) {
+    async function quoting(
+      pairs: FixtureProduct['incompatiblePairs'],
+      overrides: Partial<ProductDetails> = {},
+    ) {
       const rules = new InMemoryCuttingPackagingIncompatibilities();
       for (const pair of pairs) {
         await rules.create(pair.cuttingStyleId, pair.packaging);
@@ -215,7 +218,9 @@ describe('PricingService', () => {
       const vendors = new InMemoryCatalogVendors();
       vendors.names.set('lamb', { ar: 'المتجر', en: 'The store' });
       return new PricingService(
-        publicProducts(new Map([['lamb', details('lamb', product)]])),
+        publicProducts(
+          new Map([['lamb', { ...details('lamb', product), ...overrides }]]),
+        ),
         rules,
         media,
         vendors,
@@ -241,6 +246,7 @@ describe('PricingService', () => {
         exclusions: [{ id: 'fat' }],
         orderType: 'ready_meat',
         cook: null,
+        dish: null,
       });
       expect(gone.priced.errors).toEqual(['PRODUCT_UNAVAILABLE']);
       expect(gone.product).toBeNull();
@@ -259,6 +265,26 @@ describe('PricingService', () => {
       expect(quote.product?.cook).toEqual({
         id: 'kabsa',
         name: { ar: 'kabsa', en: 'kabsa' },
+      });
+    });
+
+    it('names a cooked product’s own dish (D-7)', async () => {
+      const service = await quoting([], {
+        orderType: 'cooked',
+        dishId: 'mandi',
+        dish: {
+          id: 'mandi',
+          name: { ar: 'مندي', en: 'Mandi' },
+          servesPeople: 4,
+        },
+      });
+
+      const [quote] = await service.quoteLines([selection]);
+
+      expect(quote.product).toMatchObject({
+        orderType: 'cooked',
+        cook: null,
+        dish: { id: 'mandi', name: { ar: 'مندي', en: 'Mandi' } },
       });
     });
 

@@ -11,5 +11,5 @@ export async function POST(req: NextRequest, { params }: IdCtx) {
   const { id } = await params;
   if (!isId(id)) return notFound();
   const body = RescheduleSchema.safeParse(await req.json().catch(() => null));
-  return withPanelSession(req, 'admin', async (token) => (body.success ? deliveryBackend().reschedule(token, langOf(req), id, body.data.date) : invalidBody(body.error)));
+  return withPanelSession(req, 'admin', async (token) => (body.success ? deliveryBackend().reschedule(token, langOf(req), id, body.data.date, body.data.slotId) : invalidBody(body.error)));
 }

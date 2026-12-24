@@ -7,6 +7,7 @@ import 'package:jazla_api/src/model/order_refund_response_dto.dart';
 import 'package:jazla_api/src/model/order_status.dart';
 import 'package:jazla_api/src/model/order_type.dart';
 import 'package:jazla_api/src/model/pickup_point_response_dto.dart';
+import 'package:jazla_api/src/model/order_cooking_job_response_dto.dart';
 import 'package:jazla_api/src/model/freshness_response_dto.dart';
 import 'package:jazla_api/src/model/order_payment_summary_response_dto.dart';
 import 'package:jazla_api/src/model/payment_method.dart';
@@ -79,6 +80,14 @@ class OrderResponseDto {
 
     required  this.deliveryFeeHalalas,
 
+    required  this.serviceFeeHalalas,
+
+    required  this.occasionRequestId,
+
+    required  this.paidHalalas,
+
+    required  this.cashToCollectHalalas,
+
     required  this.vatHalalas,
 
     required  this.couponCode,
@@ -110,6 +119,8 @@ class OrderResponseDto {
     required  this.canComplain,
 
     required  this.courier,
+
+     this.cookingJob,
   });
 
       /// Optional freshness proof with private media links; included on authorized customer detail. Null without a record.
@@ -324,7 +335,7 @@ class OrderResponseDto {
 
 
 
-      /// The delivery window, Riyadh time; null for pickup (see pickupPoint.hours), except an Eid al-Adha order, which answers its slot window.
+      /// The delivery window, Riyadh time; null for pickup (see pickupPoint.hours), except an Eid al-Adha order, which answers its slot window, and an occasion order, which answers its request’s event window.
   @JsonKey(
     
     name: r'window',
@@ -399,6 +410,58 @@ class OrderResponseDto {
 
 
   final int deliveryFeeHalalas;
+
+
+
+      /// An occasion quote’s services (slaughter, cutting, packing), in halalas, inside totalHalalas; 0 for every other order. total = subtotal - discount - pointsDiscount + deliveryFee + serviceFee.
+  @JsonKey(
+    
+    name: r'serviceFeeHalalas',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final int serviceFeeHalalas;
+
+
+
+      /// The occasion request the order was made for (GET …/occasions/{id}); null for every other order.
+  @JsonKey(
+    
+    name: r'occasionRequestId',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final String? occasionRequestId;
+
+
+
+      /// What was paid so far, in halalas: the wallet part, the card part and the cash collected (payment.walletPaidHalalas + payment.cardOrCashPaidHalalas). An occasion order with only its deposit captured shows the deposit.
+  @JsonKey(
+    
+    name: r'paidHalalas',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final int paidHalalas;
+
+
+
+      /// The cash to collect at delivery or pickup, in halalas: a COD order its total less the wallet part held; an occasion order with its balance in cash, that balance; 0 for every other order.
+  @JsonKey(
+    
+    name: r'cashToCollectHalalas',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final int cashToCollectHalalas;
 
 
 
@@ -610,6 +673,19 @@ class OrderResponseDto {
 
 
 
+      /// The cooking job of a cooking order (KIT-API-2): the customer’s steps, and the whole job in `job` for admins and the store; null without a job or while `features.kitchens` is off. Always sent by the API; optional in the schema only so clients built before it still compile.
+  @JsonKey(
+    
+    name: r'cookingJob',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final OrderCookingJobResponseDto? cookingJob;
+
+
+
 
 
     @override
@@ -636,6 +712,10 @@ class OrderResponseDto {
       other.discountHalalas == discountHalalas &&
       other.pointsDiscountHalalas == pointsDiscountHalalas &&
       other.deliveryFeeHalalas == deliveryFeeHalalas &&
+      other.serviceFeeHalalas == serviceFeeHalalas &&
+      other.occasionRequestId == occasionRequestId &&
+      other.paidHalalas == paidHalalas &&
+      other.cashToCollectHalalas == cashToCollectHalalas &&
       other.vatHalalas == vatHalalas &&
       other.couponCode == couponCode &&
       other.notes == notes &&
@@ -651,7 +731,8 @@ class OrderResponseDto {
       other.allowedTransitions == allowedTransitions &&
       other.canCancel == canCancel &&
       other.canComplain == canComplain &&
-      other.courier == courier;
+      other.courier == courier &&
+      other.cookingJob == cookingJob;
 
     @override
     int get hashCode =>
@@ -677,6 +758,10 @@ class OrderResponseDto {
         discountHalalas.hashCode +
         pointsDiscountHalalas.hashCode +
         deliveryFeeHalalas.hashCode +
+        serviceFeeHalalas.hashCode +
+        (occasionRequestId == null ? 0 : occasionRequestId.hashCode) +
+        paidHalalas.hashCode +
+        cashToCollectHalalas.hashCode +
         vatHalalas.hashCode +
         (couponCode == null ? 0 : couponCode.hashCode) +
         (notes == null ? 0 : notes.hashCode) +
@@ -692,7 +777,8 @@ class OrderResponseDto {
         allowedTransitions.hashCode +
         canCancel.hashCode +
         canComplain.hashCode +
-        (courier == null ? 0 : courier.hashCode);
+        (courier == null ? 0 : courier.hashCode) +
+        (cookingJob == null ? 0 : cookingJob.hashCode);
 
   factory OrderResponseDto.fromJson(Map<String, dynamic> json) => _$OrderResponseDtoFromJson(json);
 

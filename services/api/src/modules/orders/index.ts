@@ -7,6 +7,7 @@ export { orderTypeOf } from './domain/order-type-of';
 export { formatOrderNumber } from './domain/format-order-number';
 export { OrdersModule } from './orders.module';
 export { CreateOrderUseCase } from './application/create-order.use-case';
+export { SetOrderCashPartUseCase } from './application/set-order-cash-part.use-case';
 export { TransitionOrderUseCase } from './application/transition-order.use-case';
 export { ReadExpiredCapacityUseCase } from './application/read-expired-capacity.use-case';
 export { ReadExpiredAdhaCarcassesUseCase } from './application/read-expired-adha-carcasses.use-case';
@@ -15,12 +16,16 @@ export { ExpireOrdersForDayUseCase } from './application/expire-orders-for-day.u
 export { EnsurePaymentSessionUseCase } from './application/ensure-payment-session.use-case';
 export { ReconcileOrderPaymentUseCase } from './application/reconcile-order-payment.use-case';
 export { RetryOrderPaymentUseCase } from './application/retry-order-payment.use-case';
+export { ApplyPaymentStatusUseCase } from './application/apply-payment-status.use-case';
+export { PAYMENT_ATTEMPT_WINDOW_MS } from './domain/payment-attempt-window-ms.constants';
 export { ReadOrderCancellationUseCase } from './application/read-order-cancellation.use-case';
 export { ReadOrderAdhaTermsUseCase } from './application/read-order-adha-terms.use-case';
 export { SumAdhaBookingsUseCase } from './application/sum-adha-bookings.use-case';
 export { ListAdhaOrdersUseCase } from './application/list-adha-orders.use-case';
 export { ORDER_ADHA_SLOTS } from './domain/ports/order-adha-slots.port';
+export { ORDER_OCCASION_WINDOWS } from './domain/ports/order-occasion-windows.port';
 export type { OrderAdhaSlots } from './domain/ports/order-adha-slots.port';
+export type { OrderOccasionWindows } from './domain/ports/order-occasion-windows.port';
 export type { OrderAdhaTerms } from './domain/order-adha-terms.type';
 export type { AdhaOrder } from './domain/adha-order.type';
 export type { AdhaSlotLineSum } from './domain/adha-slot-line-sum.type';
@@ -53,6 +58,7 @@ export { orderWindowOf } from './domain/order-window-of';
 export type { OrderKpis } from './domain/order-kpis.type';
 export { GetCustomerOrderSummariesUseCase } from './application/get-customer-order-summaries.use-case';
 export { GetOrderReferencesUseCase } from './application/get-order-references.use-case';
+export { FindOccasionOrdersNumberedUseCase } from './application/find-occasion-orders-numbered.use-case';
 export type { OrderReference } from './domain/order-reference.type';
 export { FilterHandedOverOrdersUseCase } from './application/filter-handed-over-orders.use-case';
 export { GetHandedOverVatUseCase } from './application/get-handed-over-vat.use-case';
@@ -62,6 +68,7 @@ export type { OrderOverview } from './domain/order-overview.type';
 export { LockOrderUseCase } from './application/lock-order.use-case';
 export { SyncRefundPendingUseCase } from './application/sync-refund-pending.use-case';
 export { RescheduleOrderUseCase } from './application/reschedule-order.use-case';
+export { deliveryRescheduleRequestOf } from './application/delivery-reschedule-request-of';
 export { ListRescheduleDaysUseCase } from './application/list-reschedule-days.use-case';
 export { ORDER_TRANSITION_EFFECT } from './domain/ports/order-transition-effect.port';
 export {
@@ -96,6 +103,7 @@ export { OrderOperationsModule } from './order-operations.module';
 export { TakeOrderWalletPartUseCase } from './application/take-order-wallet-part.use-case';
 export { assertWalletPartFits } from './domain/assert-wallet-part-fits';
 export { walletHeldOf } from './domain/wallet-held-of';
+export { cashToCollectOf } from './domain/cash-to-collect-of';
 export { ORDER_WALLET } from './domain/ports/order-wallet.port';
 export type { OrderWallet } from './domain/ports/order-wallet.port';
 export { canCancelWithRefund } from './domain/can-cancel-with-refund';
@@ -105,3 +113,26 @@ export type { OrderRefundTotals } from './domain/ports/order-refund-totals.port'
 export type { OrderCancellations } from './domain/ports/order-cancellations.port';
 export type { OrderRefund } from './domain/order-refund.type';
 export type { OrderRefundable } from './domain/order-refundable.type';
+export { RequestOrderCourierUseCase } from './application/request-order-courier.use-case';
+export {
+  ORDER_COOKING_EFFECT,
+  type OrderCookingEffect,
+} from './domain/ports/order-cooking-effect.port';
+export {
+  ORDER_COOKING_JOBS,
+  type OrderCookingJobs,
+} from './domain/ports/order-cooking-jobs.port';
+export {
+  ORDER_KITCHEN_PICKUP,
+  type OrderKitchenPickupReader,
+} from './domain/ports/order-kitchen-pickup.port';
+export {
+  ORDER_COOKING_EVENTS,
+  type OrderCookingEvents,
+} from './domain/ports/order-cooking-events.port';
+export type { OrderCookingJob } from './domain/order-cooking-job.type';
+export type { OrderCookingRead } from './domain/order-cooking-read.type';
+export type { OrderCookingJobDetail } from './domain/order-cooking-job-detail.type';
+export type { OrderKitchenPickup } from './domain/order-kitchen-pickup.type';
+export type { OrderStatus } from './domain/order-status.type';
+export type { OrderActorType } from './domain/order-actor-type.type';

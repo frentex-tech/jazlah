@@ -11,4 +11,10 @@ export const ORDER_TIMELINE_KINDS = [
   'complaint_opened',
   'complaint_resolved',
   'complaint_rejected',
+  'cooking_assigned',
+  'cooking_meat_sent',
+  'cooking_received',
+  'cooking_started',
+  'cooking_ready',
+  'cooking_rescheduled',
 ] as const;
