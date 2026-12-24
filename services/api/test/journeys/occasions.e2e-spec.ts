@@ -1579,7 +1579,7 @@ describe('Occasion journeys (e2e)', () => {
       await capture(balance.payment.id);
       const orderId = await orderOf(request.id);
       const captures = await ledger(orderId, 'capture');
-      expect(captures.map((row) => row.amount).sort()).toEqual([
+      expect(captures.map((row) => row.amount).sort((x, y) => x - y)).toEqual([
         90_000, 210_000,
       ]);
       const done = followed(orderId);
@@ -2308,7 +2308,7 @@ describe('Occasion journeys (e2e)', () => {
       expect((await detail(user, request.id)).status).toBe('deposit_paid');
     });
 
-    it('OCC-41 abandoned deposit session: the order job leaves it held; a retry reuses the order, a retry within 10 min PAYMENT_IN_PROGRESS; quote expiry cancels and releases with one occasion_expired', async () => {
+    it('OCC-41 abandoned deposit session: the order job leaves it held; a retry reuses the order; within 10 min the same part and method reuses the attempt, another method is PAYMENT_IN_PROGRESS; quote expiry cancels and releases with one occasion_expired', async () => {
       const user = await a();
       const { request, orderId } = await depositStarted(user);
       clock.set(new Date(DEFAULT.getTime() + 16 * 60_000));
@@ -2320,9 +2320,25 @@ describe('Occasion journeys (e2e)', () => {
       clock.set(new Date(DEFAULT.getTime() + 21 * 60_000));
       await paid(user, request.id, 'deposit');
       expect(await orderOf(request.id)).toBe(orderId);
+      const attempts = await paymentsOf(orderId);
+      expect(attempts).toHaveLength(2);
+      const open = attempts[1];
+      expect(open?.status).toBe('initiated');
+      const again = await paid(user, request.id, 'deposit');
+      expect(again.payment.id).toBe(open?.id);
       expect(await paymentsOf(orderId)).toHaveLength(2);
-      const soon = await pay(user, request.id, 'deposit').expect(409);
-      expect(codeOf(soon.body)).toBe('PAYMENT_IN_PROGRESS');
+      const soon = await pay(
+        user,
+        request.id,
+        'deposit',
+        randomUUID(),
+        'card',
+      ).expect(409);
+      expect(soon.body).toMatchObject({
+        code: 'PAYMENT_IN_PROGRESS',
+        details: { paymentId: open?.id },
+      });
+      expect(await paymentsOf(orderId)).toHaveLength(2);
       expect(await ledger(orderId, 'capture')).toEqual([]);
       clock.set(riyadh(day(2), '09:00'));
       const done = followed(orderId);
@@ -2412,11 +2428,22 @@ describe('Occasion journeys (e2e)', () => {
       expect((await detail(user, request.id)).status).toBe('accepted');
     });
 
-    it('OCC-52 double pay, two keys: PAYMENT_IN_PROGRESS while initiated, OCCASION_ACTION_NOT_ALLOWED (pay_deposit) after capture; one deposit payment', async () => {
+    it('OCC-52 double pay, two keys: while initiated the same method reuses the attempt and another method is PAYMENT_IN_PROGRESS; OCCASION_ACTION_NOT_ALLOWED (pay_deposit) after capture; one deposit payment', async () => {
       const user = await a();
       const { request, deposit, orderId } = await depositStarted(user);
-      const busy = await pay(user, request.id, 'deposit').expect(409);
-      expect(codeOf(busy.body)).toBe('PAYMENT_IN_PROGRESS');
+      const same = await paid(user, request.id, 'deposit');
+      expect(same.payment.id).toBe(deposit.payment.id);
+      const busy = await pay(
+        user,
+        request.id,
+        'deposit',
+        randomUUID(),
+        'card',
+      ).expect(409);
+      expect(busy.body).toMatchObject({
+        code: 'PAYMENT_IN_PROGRESS',
+        details: { paymentId: deposit.payment.id },
+      });
       await capture(deposit.payment.id);
       const done = await pay(user, request.id, 'deposit').expect(409);
       expect(done.body).toMatchObject({
@@ -2548,9 +2575,9 @@ describe('Occasion journeys (e2e)', () => {
         ['deposit', 90_750],
       ]);
       const refunded = timeline.filter((t) => t.kind === 'refund_created');
-      expect(refunded.map((t) => t.amountHalalas).sort()).toEqual([
-        211_750, 90_750,
-      ]);
+      expect(
+        refunded.map((t) => t.amountHalalas ?? 0).sort((x, y) => x - y),
+      ).toEqual([90_750, 211_750]);
       const sum = (rows: { amountHalalas: number | null }[]) =>
         rows.reduce((total, row) => total + (row.amountHalalas ?? 0), 0);
       expect(sum(captured)).toBe(
