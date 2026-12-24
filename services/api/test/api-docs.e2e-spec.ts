@@ -491,6 +491,7 @@ describe('API documentation (e2e)', () => {
         'RequestOccasionChangeDto',
         'RequestOtpDto',
         'RequestVendorUploadDto',
+        'RescheduleCookingJobDto',
         'RescheduleDayListResponseDto',
         'RescheduleDeliveryDto',
         'ResolveComplaintDto',

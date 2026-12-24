@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import type { LocalizedText } from '@common/i18n/localized-text.type';
 import { DbContext } from '@infra/database/db-context';
 import { mapPrismaError } from '@infra/database/map-prisma-error';
 import type { OccasionType } from '../domain/occasion-type.type';
@@ -24,6 +25,28 @@ export class PrismaOccasionTypeRepository implements OccasionTypeRepository {
       this.db.client.occasionType.findUnique({ where: { id } }),
     );
     return row === null ? null : OccasionMapper.toType(row);
+  }
+
+  async namesOfOrders(
+    orderIds: readonly string[],
+  ): Promise<ReadonlyMap<string, LocalizedText>> {
+    if (orderIds.length === 0) return new Map();
+    const rows = await this.query(() =>
+      this.db.client.occasionRequest.findMany({
+        where: { orderId: { in: [...orderIds] } },
+        select: {
+          orderId: true,
+          type: { select: { nameAr: true, nameEn: true } },
+        },
+      }),
+    );
+    return new Map(
+      rows.flatMap((row) =>
+        row.orderId === null
+          ? []
+          : [[row.orderId, { ar: row.type.nameAr, en: row.type.nameEn }]],
+      ),
+    );
   }
 
   private async query<T>(run: () => Promise<T>): Promise<T> {

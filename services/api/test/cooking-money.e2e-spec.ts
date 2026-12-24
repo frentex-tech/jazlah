@@ -117,10 +117,17 @@ describe('Cooking money (e2e)', () => {
   function runPointsFeed(orderId: string) {
     const store = journey.app.get(OutboxStore);
     const ours = {
-      pending: async () =>
-        (await store.pending('loyalty.order-points')).filter(
-          (row) => (row.payload as { orderId?: string }).orderId === orderId,
-        ),
+      // This order's rows only, however many older ones other suites left pending (the store
+      // reads the oldest 100).
+      pending: () =>
+        journey.prisma.outboxEvent.findMany({
+          where: {
+            topic: 'loyalty.order-points',
+            processedAt: null,
+            payload: { path: ['orderId'], equals: orderId },
+          },
+          orderBy: { createdAt: 'asc' },
+        }),
       complete: (id: string) => store.complete(id),
     } as unknown as OutboxStore;
     return new ProcessOrderPointsFeedUseCase(
@@ -292,7 +299,7 @@ describe('Cooking money (e2e)', () => {
       await http()
         .post(`/v1/admin/shipments/${shipment.id}/assign`)
         .set(...as(admin))
-        .send({ courierName: 'أبو فهد', courierPhone: '0500000003' })
+        .send({ courierName: 'أبو فهد', courierPhone: '+966500000003' })
         .expect(200);
       for (const status of ['picked_up', 'in_transit', 'delivered']) {
         await http()

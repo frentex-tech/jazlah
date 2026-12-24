@@ -5,6 +5,7 @@ import { AuditModule } from '@infra/audit/audit.module';
 import { CatalogModule } from '@modules/catalog';
 import { CHECKOUT_KITCHENS } from '@modules/checkout';
 import { CoverageModule } from '@modules/coverage';
+import { OccasionsModule } from '@modules/occasions';
 import {
   ORDER_COOKING_EFFECT,
   ORDER_COOKING_EVENTS,
@@ -28,6 +29,7 @@ import { GetCookingJobsSummaryUseCase } from './application/get-cooking-jobs-sum
 import { GetKitchenJobUseCase } from './application/get-kitchen-job.use-case';
 import { ListAdminCookingJobsUseCase } from './application/list-admin-cooking-jobs.use-case';
 import { ListCookingJobCandidatesUseCase } from './application/list-cooking-job-candidates.use-case';
+import { ListCookingJobRescheduleDaysUseCase } from './application/list-cooking-job-reschedule-days.use-case';
 import { ListFinishedKitchenJobsUseCase } from './application/list-finished-kitchen-jobs.use-case';
 import { ListJobsWithoutKitchenUseCase } from './application/list-jobs-without-kitchen.use-case';
 import { ListKitchenJobsUseCase } from './application/list-kitchen-jobs.use-case';
@@ -59,6 +61,7 @@ import { PrismaCookingKitchens } from './infrastructure/prisma-cooking-kitchens'
     AuditModule,
     CatalogModule,
     CoverageModule,
+    OccasionsModule,
     OrdersModule,
     OrderOperationsModule,
     SettingsModule,
@@ -77,6 +80,7 @@ import { PrismaCookingKitchens } from './infrastructure/prisma-cooking-kitchens'
     GetKitchenJobUseCase,
     ListAdminCookingJobsUseCase,
     ListCookingJobCandidatesUseCase,
+    ListCookingJobRescheduleDaysUseCase,
     ListFinishedKitchenJobsUseCase,
     ListJobsWithoutKitchenUseCase,
     ListKitchenJobsUseCase,

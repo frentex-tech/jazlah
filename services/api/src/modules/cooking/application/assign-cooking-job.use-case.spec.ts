@@ -85,6 +85,45 @@ describe('AssignCookingJobUseCase', () => {
     });
   });
 
+  it('writes the two day loads of a reassign in ascending kitchenId order', async () => {
+    for (const [from, to, expected] of [
+      ['k1', 'k2', ['free k1', 'book k2']],
+      ['k2', 'k1', ['book k1', 'free k2']],
+    ] as const) {
+      const { useCase, kitchens } = setUp();
+      await useCase.execute('job-1', from, 'admin-1');
+      const writes: string[] = [];
+      const book = kitchens.book.bind(kitchens);
+      const free = kitchens.free.bind(kitchens);
+      jest.spyOn(kitchens, 'book').mockImplementation((id, date, quantity) => {
+        writes.push(`book ${id}`);
+        return book(id, date, quantity);
+      });
+      jest.spyOn(kitchens, 'free').mockImplementation((id, date, quantity) => {
+        writes.push(`free ${id}`);
+        return free(id, date, quantity);
+      });
+
+      await useCase.execute('job-1', to, 'admin-1');
+
+      expect(writes).toEqual(expected);
+      expect(kitchens.bookedOf(from, '2026-12-24')).toBe(0);
+      expect(kitchens.bookedOf(to, '2026-12-24')).toBe(2);
+    }
+  });
+
+  it('frees nothing when the lower-id new kitchen is full', async () => {
+    const { useCase, kitchens } = setUp();
+    kitchens.add({ id: 'k0', dailyCapacity: 3 });
+    kitchens.loads.set('k0|2026-12-24', 2);
+    await useCase.execute('job-1', 'k1', 'admin-1');
+
+    await expect(useCase.execute('job-1', 'k0', 'a')).rejects.toMatchObject({
+      code: ErrorCode.KITCHEN_FULL,
+    });
+    expect(kitchens.bookedOf('k1', '2026-12-24')).toBe(2);
+  });
+
   it('answers the job unchanged for its own kitchen again', async () => {
     const { useCase, kitchens, audit } = setUp();
     await useCase.execute('job-1', 'k1', 'admin-1');
@@ -135,6 +174,23 @@ describe('AssignCookingJobUseCase', () => {
     await expect(useCase.execute('job-1', 'full', 'a')).rejects.toMatchObject({
       code: ErrorCode.KITCHEN_FULL,
       details: { date: '2026-12-24', remaining: 1 },
+    });
+  });
+
+  it('reports the room left after the failed booking, not before it (a parallel booking took it)', async () => {
+    const { useCase, kitchens } = setUp();
+    kitchens.add({ id: 'race', dailyCapacity: 3 });
+    kitchens.loads.set('race|2026-12-24', 2);
+    const book = kitchens.book.bind(kitchens);
+    // A parallel assign books the last place between this one's read and its booking.
+    kitchens.book = (kitchenId, date, quantity) => {
+      kitchens.loads.set('race|2026-12-24', 3);
+      return book(kitchenId, date, quantity);
+    };
+
+    await expect(useCase.execute('job-1', 'race', 'a')).rejects.toMatchObject({
+      code: ErrorCode.KITCHEN_FULL,
+      details: { date: '2026-12-24', remaining: 0 },
     });
   });
 });

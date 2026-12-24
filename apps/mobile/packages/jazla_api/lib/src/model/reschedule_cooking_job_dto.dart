@@ -19,6 +19,8 @@ class RescheduleCookingJobDto {
   RescheduleCookingJobDto({
 
     required  this.date,
+
+     this.slotId,
   });
 
       /// The new Riyadh fulfilment day, `yyyy-MM-dd`: open for the order’s cooked delivery (cutoff, closed days, the day capacity) and, before the meat is sent, with a kitchen that can take the job.
@@ -34,15 +36,30 @@ class RescheduleCookingJobDto {
 
 
 
+      /// An Eid al-Adha order’s new slot, one of `date`’s: required for it (ADHA_SLOT_REQUIRED `missing`, `notOnDate`), refused for any other order (`notAdhaCart`). Its own slot again is RESCHEDULE_SAME_DAY; its own day in another slot is allowed.
+  @JsonKey(
+    
+    name: r'slotId',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final String? slotId;
+
+
+
 
 
     @override
     bool operator ==(Object other) => identical(this, other) || other is RescheduleCookingJobDto &&
-      other.date == date;
+      other.date == date &&
+      other.slotId == slotId;
 
     @override
     int get hashCode =>
-        date.hashCode;
+        date.hashCode +
+        slotId.hashCode;
 
   factory RescheduleCookingJobDto.fromJson(Map<String, dynamic> json) => _$RescheduleCookingJobDtoFromJson(json);
 

@@ -8,6 +8,7 @@ import 'package:jazla_api/src/model/cooking_courier_response_dto.dart';
 import 'package:jazla_api/src/model/localized_text_response_dto.dart';
 import 'package:jazla_api/src/model/cooking_assigned_by.dart';
 import 'package:jazla_api/src/model/cooking_named_ref_response_dto.dart';
+import 'package:jazla_api/src/model/order_type.dart';
 import 'package:jazla_api/src/model/cooking_job_item_response_dto.dart';
 import 'package:jazla_api/src/model/cooking_job_status.dart';
 import 'package:json_annotation/json_annotation.dart';
@@ -30,6 +31,8 @@ class AdminCookingJobResponseDto {
     required  this.orderId,
 
     required  this.orderNumber,
+
+    required  this.orderType,
 
     required  this.status,
 
@@ -98,6 +101,20 @@ class AdminCookingJobResponseDto {
 
 
   final String orderNumber;
+
+
+
+      /// The order’s kind, as the order answers it (`adha` for an Eid al-Adha order).
+  @JsonKey(
+    
+    name: r'orderType',
+    required: true,
+    includeIfNull: false,
+  unknownEnumValue: OrderType.unknownDefaultOpenApi,
+  )
+
+
+  final OrderType orderType;
 
 
 
@@ -305,6 +322,7 @@ class AdminCookingJobResponseDto {
       other.id == id &&
       other.orderId == orderId &&
       other.orderNumber == orderNumber &&
+      other.orderType == orderType &&
       other.status == status &&
       other.items == items &&
       other.quantity == quantity &&
@@ -326,6 +344,7 @@ class AdminCookingJobResponseDto {
         id.hashCode +
         orderId.hashCode +
         orderNumber.hashCode +
+        orderType.hashCode +
         status.hashCode +
         items.hashCode +
         quantity.hashCode +

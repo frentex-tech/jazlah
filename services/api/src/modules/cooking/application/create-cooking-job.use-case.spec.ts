@@ -73,6 +73,26 @@ describe('CreateCookingJobUseCase', () => {
     expect(emitted).toHaveLength(1);
   });
 
+  it('makes the job of a cooked product’s line from the product’s own dish (D-7)', async () => {
+    const { useCase, kitchens } = setUp();
+    kitchens.add({ id: 'k1' });
+
+    const job = await useCase.execute(cookingTestOrder({ cooked: 'product' }));
+
+    expect(job?.items).toEqual([
+      {
+        orderItemId: 'item-1',
+        dishId: 'dish-1',
+        dishName: { ar: 'مندي', en: 'Mandi' },
+        quantity: 2,
+        servings: 8,
+        dishCost: Money.of(18_000),
+        notes: 'بدون بصل',
+      },
+    ]);
+    expect(job?.status).toBe('assigned');
+  });
+
   it('leaves the job unassigned, unaudited, when no kitchen fits', async () => {
     const { useCase, kitchens, audit } = setUp();
     kitchens.add({ id: 'k1', dailyCapacity: 1 });

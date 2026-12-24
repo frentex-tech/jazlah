@@ -144,6 +144,10 @@ export class PricingService {
           ),
           cook:
             cook === undefined ? null : { id: cook.dishId, name: cook.name },
+          dish:
+            product.dish === null
+              ? null
+              : { id: product.dish.id, name: product.dish.name },
         },
       };
     });

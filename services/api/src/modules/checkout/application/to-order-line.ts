@@ -20,6 +20,7 @@ export function toOrderLine(line: PricedCartLine): NewOrderLine {
       cutting: line.display.cutting,
       exclusions: line.display.exclusions,
       cook: line.display.cook,
+      dish: line.display.dish,
     },
   };
 }

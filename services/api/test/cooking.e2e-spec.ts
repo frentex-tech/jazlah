@@ -160,6 +160,7 @@ describe('Cooking jobs (e2e)', () => {
         orderId: first.order.id,
         orderNumber: first.order.number,
         status: 'assigned',
+        orderType: 'cooked',
         quantity: 2,
         servings: 8,
         kitchen: { id: near.id, name: { ar: near.nameAr, en: near.nameEn } },
@@ -788,6 +789,99 @@ describe('Cooking jobs (e2e)', () => {
       expect(await journey.load(kitchen.id, day)).toBe(0);
     });
 
+    type Day = { date: string; isAvailable: boolean; reason: string | null };
+    const days = (jobId: string, user: TestUser = admin) =>
+      http()
+        .get(`/v1/admin/cooking-jobs/${jobId}/reschedule-days`)
+        .set(...as(user));
+    const daysOf = async (jobId: string): Promise<Day[]> =>
+      ((await days(jobId).expect(200)).body as { items: Day[] }).items;
+
+    it('lists the days POST accepts: the first available one passes', async () => {
+      const { zone } = await kitchens(5);
+      const placed = await journey.confirmed({
+        label: 'reschedule-days',
+        productId,
+        quantity: 1,
+        at: zone.inside,
+      });
+      const jobId = await journey.jobId(placed.order.id);
+      const first = (await daysOf(jobId)).find((day) => day.isAvailable);
+      expect(first).toBeDefined();
+
+      const res = await reschedule(jobId, first?.date ?? '').expect(200);
+
+      expect(res.body).toEqual(await adminJob(jobId));
+      expect(await dueDateOf(placed.order.id)).toBe(first?.date);
+    });
+
+    it('shows a day no kitchen fits as FULL, and POST to it answers DAY_FULL, the job unchanged', async () => {
+      const zone = await scene();
+      const kitchen = await journey.kitchen({
+        at: zone.inside,
+        capacity: 2,
+        zoneIds: [zone.id],
+        dishIds: [dishId],
+      });
+      const placed = await journey.confirmed({
+        label: 'reschedule-days-full',
+        productId,
+        quantity: 1,
+        at: zone.inside,
+      });
+      const jobId = await journey.jobId(placed.order.id);
+      const next = addDays(placed.order.fulfilmentDate, 1);
+      await journey.book(kitchen.id, next, 2);
+      const before = await adminJob(jobId);
+
+      expect(
+        (await daysOf(jobId)).find((day) => day.date === next),
+      ).toMatchObject({ isAvailable: false, reason: 'FULL' });
+      const res = await reschedule(jobId, next).expect(409);
+
+      expect(codeOf(res.body)).toBe('DAY_FULL');
+      expect(await adminJob(jobId)).toEqual(before);
+      expect(await journey.load(kitchen.id, next)).toBe(2);
+    });
+
+    it('leaves the kitchen out of the days from meat_sent on: its full day stays open', async () => {
+      const zone = await scene();
+      const kitchen = await journey.kitchen({
+        at: zone.inside,
+        capacity: 1,
+        zoneIds: [zone.id],
+        dishIds: [dishId],
+      });
+      const placed = await journey.confirmed({
+        label: 'reschedule-days-meat-sent',
+        productId,
+        quantity: 1,
+        at: zone.inside,
+      });
+      const jobId = await journey.jobId(placed.order.id);
+      await http()
+        .post(`/v1/admin/orders/${placed.order.id}/start-preparing`)
+        .set(...as(admin))
+        .send({})
+        .expect(200);
+      await http()
+        .post(`/v1/admin/cooking-jobs/${jobId}/meat-sent`)
+        .set(...as(admin))
+        .send({ courierName: 'فهد', courierPhone: '0500000001' })
+        .expect(200);
+      const next = addDays(placed.order.fulfilmentDate, 1);
+      await journey.book(kitchen.id, next, 1);
+
+      expect(
+        (await daysOf(jobId)).find((day) => day.date === next),
+      ).toMatchObject({ isAvailable: true, reason: null });
+      await reschedule(jobId, next).expect(200);
+      expect(await adminJob(jobId)).toMatchObject({
+        status: 'meat_sent',
+        kitchen: { id: kitchen.id },
+      });
+    });
+
     it('refuses a cancelled job, a day the cut-off refuses, a malformed date and an unknown job, the job unchanged', async () => {
       const { zone } = await kitchens(5);
       const placed = await journey.confirmed({
@@ -812,6 +906,8 @@ describe('Cooking jobs (e2e)', () => {
         addDays(placed.order.fulfilmentDate, 1),
       ).expect(404);
       expect(codeOf(unknown.body)).toBe('NOT_FOUND');
+      const unknownDays = await days(randomUUID()).expect(404);
+      expect(codeOf(unknownDays.body)).toBe('NOT_FOUND');
       expect(await adminJob(jobId)).toEqual(before);
 
       await cancel(placed.order.id).expect(200);
@@ -822,6 +918,11 @@ describe('Cooking jobs (e2e)', () => {
       expect(cancelled.body).toMatchObject({
         code: 'COOKING_JOB_TRANSITION_NOT_ALLOWED',
         details: { status: 'cancelled', action: 'reschedule' },
+      });
+      const cancelledDays = await days(jobId).expect(409);
+      expect(cancelledDays.body).toMatchObject({
+        code: 'COOKING_JOB_TRANSITION_NOT_ALLOWED',
+        details: { status: 'cancelled' },
       });
     });
   });
@@ -918,6 +1019,9 @@ describe('Cooking jobs (e2e)', () => {
         .post(`/v1/admin/cooking-jobs/${randomUUID()}/reschedule`)
         .send({ date: '2026-12-30' })
         .expect(401);
+      await http()
+        .get(`/v1/admin/cooking-jobs/${randomUUID()}/reschedule-days`)
+        .expect(401);
 
       const role = await journey.prisma.staffRole.create({
         data: {
@@ -939,6 +1043,7 @@ describe('Cooking jobs (e2e)', () => {
           '/v1/admin/cooking-jobs',
           '/v1/admin/cooking-jobs/summary',
           `/v1/admin/cooking-jobs/${randomUUID()}`,
+          `/v1/admin/cooking-jobs/${randomUUID()}/reschedule-days`,
         ]) {
           const denied = await http()
             .get(path)
@@ -1014,6 +1119,12 @@ describe('Cooking jobs (e2e)', () => {
             `/v1/admin/cooking-jobs/${id}/reschedule`,
             admin,
             { date: addDays(placed.order.fulfilmentDate, 1) },
+          ],
+          [
+            'get',
+            `/v1/admin/cooking-jobs/${id}/reschedule-days`,
+            admin,
+            undefined,
           ],
           ['get', '/v1/kitchen/jobs', kitchenUser, undefined],
           ['get', '/v1/kitchen/jobs/finished', kitchenUser, undefined],

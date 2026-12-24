@@ -22,19 +22,25 @@ function setUp() {
         return Promise.resolve(null as never);
       },
     },
+    {
+      execute: (orderId: string) => {
+        asked.push(`redispatch ${orderId}`);
+        return Promise.resolve();
+      },
+    },
     kit.present,
   );
   return { ...kit, asked, useCase };
 }
 
 describe('RequestKitchenJobCourierUseCase', () => {
-  it('asks again for the order’s courier as the kitchen, the job unchanged', async () => {
+  it('asks again for the order’s courier as the kitchen and re-runs the shipment dispatch, the job unchanged', async () => {
     const { useCase, asked } = setUp();
 
     const view = await useCase.execute('k1', 'user-1', 'job-1');
 
     expect(view.status).toBe('ready');
-    expect(asked).toEqual(['order-1 by kitchen user-1']);
+    expect(asked).toEqual(['order-1 by kitchen user-1', 'redispatch order-1']);
   });
 
   it('is NOT_FOUND for another kitchen’s job', async () => {

@@ -15,6 +15,8 @@ export type CheckoutCart = Readonly<{
   cookedDishes: readonly Readonly<{ dishId: string; quantity: number }>[];
   /** Each line's kind of order, cut, cook dish and quantity: what an Eid al-Adha day checks (#131). */
   lines: readonly CheckoutCartLine[];
+  /** The chosen delivery address; null for pickup or before one is chosen. */
+  deliveryAddressId: string | null;
   /** subtotal − discount + delivery fee, VAT included. */
   total: Money;
 }>;

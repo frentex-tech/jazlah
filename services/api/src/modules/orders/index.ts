@@ -62,6 +62,7 @@ export type { OrderOverview } from './domain/order-overview.type';
 export { LockOrderUseCase } from './application/lock-order.use-case';
 export { SyncRefundPendingUseCase } from './application/sync-refund-pending.use-case';
 export { RescheduleOrderUseCase } from './application/reschedule-order.use-case';
+export { deliveryRescheduleRequestOf } from './application/delivery-reschedule-request-of';
 export { ListRescheduleDaysUseCase } from './application/list-reschedule-days.use-case';
 export { ORDER_TRANSITION_EFFECT } from './domain/ports/order-transition-effect.port';
 export {
@@ -123,6 +124,7 @@ export {
   type OrderCookingEvents,
 } from './domain/ports/order-cooking-events.port';
 export type { OrderCookingJob } from './domain/order-cooking-job.type';
+export type { OrderCookingRead } from './domain/order-cooking-read.type';
 export type { OrderCookingJobDetail } from './domain/order-cooking-job-detail.type';
 export type { OrderKitchenPickup } from './domain/order-kitchen-pickup.type';
 export type { OrderStatus } from './domain/order-status.type';

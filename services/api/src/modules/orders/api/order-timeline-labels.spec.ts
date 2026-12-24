@@ -59,4 +59,21 @@ describe('orderTimelineLabel', () => {
       both({ kind: 'complaint_rejected', detail: 'C-7', state: null }),
     ).toEqual(['رُفضت الشكوى C-7', 'Complaint C-7 rejected']);
   });
+
+  it('names the kitchen that received the meat without saying «مطبخ» twice', () => {
+    const received = (detail: string | null) =>
+      orderTimelineLabel(
+        { kind: 'cooking_received', detail, state: null },
+        'ar',
+      );
+    expect(received('الريم')).toBe('استلم مطبخ الريم اللحم');
+    expect(received('مطبخ الريم')).toBe('مطبخ الريم استلم اللحم');
+    expect(received(null)).toBe('استلم المطبخ اللحم');
+    expect(
+      orderTimelineLabel(
+        { kind: 'cooking_received', detail: 'Al Reem', state: null },
+        'en',
+      ),
+    ).toBe('Meat received by Al Reem');
+  });
 });

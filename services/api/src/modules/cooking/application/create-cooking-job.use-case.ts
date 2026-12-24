@@ -25,7 +25,8 @@ import { notifyKitchen } from './notify-kitchen';
 /**
  * Makes the cooking job of an order being confirmed (D-5), in the confirming transaction
  * under the order lock: only while the `kitchens` flag is on, for an order with at least
- * one cooked line (whatever its type, Adha included); the items are those lines, with the
+ * one cooked line (a cook option or a `cooked` product, D-7; whatever its type, Adha
+ * included); the items are those lines, with the
  * dish's servings and cost × quantity. Then auto-assigns it (§3.1): `assigned` (audited
  * as the system, `kitchen.job.assigned` to the kitchen) or `unassigned` (the admin alert
  * counts it). Nothing when the order already has a job.
@@ -49,9 +50,11 @@ export class CreateCookingJobUseCase {
   ) {}
 
   async execute(order: Order): Promise<CookingJob | null> {
-    const cooked = order.items.flatMap((item) =>
-      item.names.cook === null ? [] : [{ item, cook: item.names.cook }],
-    );
+    // A cooking line (D-2, D-7): a cook option's dish, else a `cooked` product's own dish.
+    const cooked = order.items.flatMap((item) => {
+      const cook = item.names.cook ?? item.names.dish;
+      return cook === null ? [] : [{ item, cook }];
+    });
     if (cooked.length === 0 || !(await this.flags.isEnabled('kitchens'))) {
       return null;
     }

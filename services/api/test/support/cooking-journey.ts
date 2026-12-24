@@ -2,6 +2,8 @@ import { randomUUID } from 'node:crypto';
 import type { INestApplication } from '@nestjs/common';
 import type request from 'supertest';
 import type { App } from 'supertest/types';
+import { CLOCK } from '@common/time/clock.port';
+import type { FixedClock } from '@common/time/fixed-clock.fake';
 import type { PaymentsConfig } from '@config/payments-config.type';
 import { paymentsConfig } from '@config/payments.config';
 import type { Prisma } from '@infra/database/generated/prisma/client';
@@ -19,6 +21,14 @@ import { CatalogJourney, type CatalogOptions } from './catalog-journey';
 import { CheckoutSteps, type PlacedOrderBody } from './checkout-steps';
 import { createHttpApp } from './create-http-app';
 import { VendorJourney, type TestUser } from './vendor-journey';
+
+/** The Eid season's tables, parents first. */
+const SEASON_TABLES = [
+  'adha_seasons',
+  'adha_days',
+  'adha_slots',
+  'adha_slot_bookings',
+] as const;
 
 /** A delivery point. */
 export type Point = Readonly<{ latitude: number; longitude: number }>;
@@ -57,6 +67,8 @@ type SavedSettings = Pick<
   | 'isPaused'
   | 'deliveryFeeHalalas'
   | 'defaultOrdersPerDay'
+  | 'bookingHorizonDays'
+  | 'closedDays'
 >;
 
 /**
@@ -68,7 +80,9 @@ type SavedSettings = Pick<
  * draws far from every other suite's points (longitude 62 and up, one band of latitude
  * per suite); kitchen and Jazlah-vendor users signed in; cooking orders placed by
  * delivery through checkout, paid by cash (accepted by the admin) or by card (captured
- * through the fake). `start` writes the settings row (the `kitchens` flag and the rest
+ * through the fake). With a `clock` the app runs on it (`CLOCK`); `adhaSeason` saves an
+ * Eid season through the admin routes after setting the existing one aside, which `close`
+ * puts back. `start` writes the settings row (the `kitchens` flag and the rest
  * in `SavedSettings`), so a suite using it runs in the serial phase; `close` restores the
  * row and Jazlah's day capacities and deletes every row the run made, children first.
  */
@@ -90,6 +104,7 @@ export class CookingJourney {
   private readonly customerIds: string[] = [];
   private zones = 0;
   private names = 0;
+  private savedSeason: Record<string, unknown[]> | undefined;
 
   private constructor(
     readonly app: INestApplication<App>,
@@ -99,7 +114,10 @@ export class CookingJourney {
   ) {}
 
   /** The app, the admin, Jazlah's store and the settings a cooking order needs, flag on. */
-  static async start(latitude: number): Promise<CookingJourney> {
+  static async start(
+    latitude: number,
+    clock?: FixedClock,
+  ): Promise<CookingJourney> {
     const sms = new FakeSmsProvider();
     const storage = new FakeStorageProvider();
     const fake = new FakePaymentProvider();
@@ -114,6 +132,7 @@ export class CookingJourney {
         { provide: STORAGE_PORT, useValue: storage },
         { provide: FAKE_PAYMENT_SESSIONS, useValue: fake },
         { provide: paymentsConfig.KEY, useValue: config },
+        ...(clock === undefined ? [] : [{ provide: CLOCK, useValue: clock }]),
       ],
     });
     await app.listen(0, '127.0.0.1');
@@ -144,6 +163,8 @@ export class CookingJourney {
       isPaused: row.isPaused,
       deliveryFeeHalalas: row.deliveryFeeHalalas,
       defaultOrdersPerDay: row.defaultOrdersPerDay,
+      bookingHorizonDays: row.bookingHorizonDays,
+      closedDays: row.closedDays as Prisma.InputJsonValue,
     };
     // The cooked cut-off without a time and one lead day: the first day is always tomorrow.
     await journey.prisma.operationsSettings.update({
@@ -513,6 +534,38 @@ export class CookingJourney {
     ).toISOString();
   }
 
+  /**
+   * Sets the existing Eid season aside (restored by `close`), saves `body` through
+   * `PUT /v1/admin/adha-season`, activates it, and returns the saved season.
+   */
+  async adhaSeason(body: Record<string, unknown>): Promise<unknown> {
+    if (this.savedSeason === undefined) {
+      this.savedSeason = {};
+      for (const table of SEASON_TABLES)
+        this.savedSeason[table] = (
+          await this.prisma.$queryRawUnsafe<{ row: unknown }[]>(
+            `SELECT to_jsonb(t) AS row FROM "${table}" t`,
+          )
+        ).map(({ row }) => row);
+      await this.removeSeason();
+    }
+    const saved = await this.http
+      .put('/v1/admin/adha-season')
+      .set(...this.bearer(this.admin))
+      .send(body)
+      .expect(200);
+    await this.http
+      .post('/v1/admin/adha-season/activate')
+      .set(...this.bearer(this.admin))
+      .expect(200);
+    return saved.body;
+  }
+
+  private async removeSeason(): Promise<void> {
+    for (const table of [...SEASON_TABLES].reverse())
+      await this.prisma.$executeRawUnsafe(`DELETE FROM "${table}"`);
+  }
+
   /** Restores the settings and capacities, then deletes the run's rows, children first. */
   async close(): Promise<void> {
     try {
@@ -528,6 +581,12 @@ export class CookingJourney {
         select: { id: true },
       });
       const orderIds = orders.map((order) => order.id);
+      // Their outbox rows too: a later suite's feed reads only the oldest 100 pending ones.
+      for (const id of orderIds) {
+        await prisma.outboxEvent.deleteMany({
+          where: { payload: { path: ['orderId'], equals: id } },
+        });
+      }
       const jobs = await prisma.cookingJob.findMany({
         where: { orderId: { in: orderIds } },
         select: { id: true },
@@ -581,6 +640,22 @@ export class CookingJourney {
           where: { vendorId: this.platformVendorId, date: row.date },
           data: { ordersBooked: row.ordersBooked },
         });
+      }
+      // The season names its admin (restricting the user) and holds the slots orders name.
+      if (this.savedSeason !== undefined) {
+        await prisma.auditLog.deleteMany({
+          where: {
+            actorId: this.admin.userId,
+            action: { startsWith: 'adha.' },
+          },
+        });
+        await this.removeSeason();
+        for (const table of SEASON_TABLES)
+          for (const row of this.savedSeason[table] ?? [])
+            await prisma.$executeRawUnsafe(
+              `INSERT INTO "${table}" SELECT * FROM jsonb_populate_record(NULL::"${table}", $1::jsonb)`,
+              JSON.stringify(row),
+            );
       }
       await this.catalog.cleanUp();
       // Kitchen accesses restrict their kitchen: the users go first.

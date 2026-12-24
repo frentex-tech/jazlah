@@ -1,6 +1,6 @@
 # Registry: Delivery
 
-- **DeliveryModule** — `src/modules/delivery/index.ts` — four-layer shipments, manual courier actions, COD collection ledger/settlements, and rescheduling. Binds the orders transaction effect globally; integration/provider calls are deferred until commit.
+- **DeliveryModule** — `src/modules/delivery/index.ts` — four-layer shipments, manual courier actions, COD collection ledger/settlements, and rescheduling. Binds the orders transaction effect globally; integration/provider calls are deferred until commit. Exports `RedispatchOrderShipmentUseCase` (dispatch again after commit when `dispatchedAt` is null; the kitchen's request-courier), `RescheduleDayListResponseDto` and `toRescheduleDayListResponse` (also cooking's reschedule-days).
 - **ShipmentRepository** — `src/modules/delivery/domain/ports/shipment.repository.port.ts` — delivery-owned tables, keyset lists, append-only collections and atomic settlement membership.
 - **Delivery rules** — `src/modules/delivery/domain/shipment-state-machine.ts`, `src/modules/delivery/domain/order-status-for-shipment.ts`, `src/modules/delivery/domain/shipment-statuses.constants.ts` — adjacent shipment moves and mapping to the orders state machine.
 

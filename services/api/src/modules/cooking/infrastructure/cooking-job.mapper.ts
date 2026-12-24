@@ -18,6 +18,7 @@ export const CookingJobMapper = {
       order: {
         number: row.order.number,
         status: row.order.status,
+        orderType: row.order.orderType,
         notes: row.order.notes,
         vendorName: COOKING_VENDOR_SNAPSHOT_SCHEMA.parse(
           row.order.vendorSnapshot,

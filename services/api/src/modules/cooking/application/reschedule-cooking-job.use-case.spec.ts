@@ -7,7 +7,13 @@ import { RescheduleCookingJobUseCase } from './reschedule-cooking-job.use-case';
 
 const k1 = { id: 'k1', name: { ar: 'م', en: 'K' } };
 
-function setUp(options: { kitchenDay?: boolean; orderDay?: ErrorCode } = {}) {
+function setUp(
+  options: {
+    kitchenDay?: boolean;
+    orderDay?: ErrorCode;
+    order?: Partial<Order>;
+  } = {},
+) {
   const kit = buildCookingKit();
   kit.kitchens.add({ id: 'k1', dailyCapacity: 3 });
   kit.kitchens.loads.set('k1|2026-12-24', 2);
@@ -26,17 +32,19 @@ function setUp(options: { kitchenDay?: boolean; orderDay?: ErrorCode } = {}) {
     {
       execute: (id: string) => {
         steps.push(`lock ${id}`);
-        return Promise.resolve(cookingTestOrder());
+        return Promise.resolve(cookingTestOrder(options.order));
       },
     },
     {
       execute: (
         order: Order,
         date: string,
-        _slotId: string | null,
+        slotId: string | null,
         request: unknown,
       ) => {
-        steps.push(`move ${order.id} to ${date} ${JSON.stringify(request)}`);
+        steps.push(
+          `move ${order.id} to ${date}${slotId === null ? '' : ` ${slotId}`} ${JSON.stringify(request)}`,
+        );
         if (options.orderDay !== undefined) {
           return Promise.reject(new AppError(options.orderDay));
         }
@@ -179,6 +187,49 @@ describe('RescheduleCookingJobUseCase', () => {
         code: ErrorCode.COOKING_JOB_TRANSITION_NOT_ALLOWED,
         details: { status, action: 'reschedule' },
       });
+    }
+  });
+
+  const adhaOrder = {
+    orderType: 'adha',
+    adhaSlotId: 'slot-1',
+    carcasses: 2,
+  } as const;
+
+  it('moves an Adha order to its new slot with the season’s request', async () => {
+    const { useCase, steps, jobs } = setUp({ order: adhaOrder });
+
+    await useCase.execute('job-1', '2026-12-26', 'admin-1', 'slot-2');
+
+    expect(steps[1]).toBe(
+      'move order-1 to 2026-12-26 slot-2 {"vendorId":"vendor-1","method":"delivery","orderTypes":["adha"],"adha":{"carcasses":2,"lines":[],"rescheduling":true}}',
+    );
+    expect(jobs.jobs.get('job-1')?.dueDate).toBe('2026-12-26');
+  });
+
+  it('keeps an Adha order’s own day in another slot', async () => {
+    const { useCase, steps } = setUp({ order: adhaOrder });
+
+    await useCase.execute('job-1', '2026-12-24', 'admin-1', 'slot-2');
+
+    expect(steps[1]).toMatch(/^move order-1 to 2026-12-24 slot-2 /);
+  });
+
+  it('is ADHA_SLOT_REQUIRED before any write: missing for an Adha order, notAdhaCart for another', async () => {
+    for (const [order, slotId, reason] of [
+      [adhaOrder, null, 'missing'],
+      [{}, 'slot-2', 'notAdhaCart'],
+    ] as const) {
+      const { useCase, steps, kitchens, audit } = setUp({ order });
+      await expect(
+        useCase.execute('job-1', '2026-12-26', 'a', slotId),
+      ).rejects.toMatchObject({
+        code: ErrorCode.ADHA_SLOT_REQUIRED,
+        details: { reason },
+      });
+      expect(steps).toEqual(['lock order-1']);
+      expect(kitchens.bookedOf('k1', '2026-12-24')).toBe(2);
+      expect(audit.rows).toEqual([]);
     }
   });
 

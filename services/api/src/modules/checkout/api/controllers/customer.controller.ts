@@ -30,6 +30,7 @@ import type { PaymentsConfig } from '@config/payments-config.type';
 import { resolveLanguage } from '@common/i18n/resolve-language';
 import { API_TAGS } from '@infra/api-docs/api-tags.constants';
 import {
+  OrderDetailResponder,
   orderWindowOf,
   ReadOrderCancellationUseCase,
   RetryOrderPaymentUseCase,
@@ -64,6 +65,8 @@ export class CustomerCheckoutController {
     @Inject(paymentsConfig.KEY) private readonly config: PaymentsConfig,
     private readonly paymentResponse: CheckoutPaymentResponseUseCase,
     private readonly cancellation: ReadOrderCancellationUseCase,
+    @Inject(OrderDetailResponder)
+    private readonly details: Pick<OrderDetailResponder, 'cookingOf'>,
   ) {}
 
   @Get('checkout/days')
@@ -182,7 +185,14 @@ export class CustomerCheckoutController {
     );
     return {
       order: {
-        ...toOrderResponse(order, 'customer', payment),
+        ...toOrderResponse(
+          order,
+          'customer',
+          payment,
+          null,
+          // The same cookingJob as the next GET (contract kitchens.md §5.6).
+          await this.details.cookingOf(order.id, 'customer'),
+        ),
         canCancel,
         adha,
         window: orderWindowOf(order, adha),
@@ -280,7 +290,14 @@ export class CustomerCheckoutController {
     );
     return {
       order: {
-        ...toOrderResponse(order, 'customer', payment),
+        ...toOrderResponse(
+          order,
+          'customer',
+          payment,
+          null,
+          // The same cookingJob as the next GET (contract kitchens.md §5.6).
+          await this.details.cookingOf(order.id, 'customer'),
+        ),
         canCancel,
         adha,
         window: orderWindowOf(order, adha),

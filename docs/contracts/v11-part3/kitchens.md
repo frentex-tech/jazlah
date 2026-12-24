@@ -549,7 +549,7 @@ The admin timeline gains these kinds: `cooking_assigned`, `cooking_meat_sent`, `
 - Answers `{items: AdminCookingJob[], nextCursor}`.
 
 ```json
-{ "id": "…", "orderId": "…", "orderNumber": "JZ-261224-0042", "status": "meat_preparing",
+{ "id": "…", "orderId": "…", "orderNumber": "JZ-261224-0042", "orderType": "cooked", "status": "meat_preparing",
   "items": [{ "dish": { "id": "…", "name": { "ar": "مندي لحم", "en": "Lamb mandi" } },
               "quantity": 4, "servings": 16, "notes": null }],
   "quantity": 4, "servings": 16,
@@ -568,6 +568,7 @@ The admin timeline gains these kinds: `cooking_assigned`, `cooking_meat_sent`, `
 - `zone` is `null` when the address is outside every zone.
 - `occasionTypeName` is `{ar,en} | null`. It is filled through a port from the occasions module (#121) for occasion orders, and stays `null` for others.
 - `meatCourier` is `{name, phone} | null`.
+- `orderType` (required, the order's `OrderType`, manager decision 2026-12-24): the order's kind, `adha` for an Eid al-Adha order.
 
 **`GET /admin/cooking-jobs/:id`** answers an `AdminCookingJob`.
 
@@ -610,11 +611,14 @@ There is no bulk assignment. The «إسناد يدوي» header button opens the
 
 **`POST /admin/cooking-jobs/:id/meat-sent`** with `{courierName (2–80), courierPhone (Saudi mobile)}` answers 200 with an `AdminCookingJob`. Errors: `COOKING_JOB_TRANSITION_NOT_ALLOWED` (409) and `NOT_FOUND` (404).
 
-**`POST /admin/cooking-jobs/:id/reschedule`** with `{date}` (a Riyadh calendar day, `YYYY-MM-DD`) answers 200 with an `AdminCookingJob`, equal to the next GET (manager decision 2026-12-24). It accepts a job from `unassigned` to `cooking` (§3). The existing `/admin/orders/:id/reschedule` is unchanged: it still accepts only `ready` and `delivery_failed` orders, and a `ready` job stays `ready`.
+**`POST /admin/cooking-jobs/:id/reschedule`** with `{date, slotId?}` (a Riyadh calendar day, `YYYY-MM-DD`; `slotId` a uuid) answers 200 with an `AdminCookingJob`, equal to the next GET (manager decision 2026-12-24). It accepts a job from `unassigned` to `cooking` (§3). The existing `/admin/orders/:id/reschedule` is unchanged: it still accepts only `ready` and `delivery_failed` orders, and a `ready` job stays `ready`.
 - The new day passes the same checks as checkout's days for a cooking order, through the same scheduling code: the `cooked` cut-off, closed days, the store's day capacity and a fitting kitchen (§5.5).
 - In one transaction: the job's `dueAt` and `dueDate`; the kitchen load (the old day goes down by `quantity`, the new day goes up; a full new day frees the load and the job goes back to `unassigned`, except from `meat_sent` on, §3); and the order's delivery day with its day capacity.
 - Audit action `kitchens.job.rescheduled` on entity `cooking_job`, plus an admin timeline line. Flag gate and permission as every admin cooking route.
-- Errors: `COOKING_JOB_TRANSITION_NOT_ALLOWED` (409: `picked_up`, `ready` or `cancelled`), `DAY_FULL` (409), `DAY_NOT_AVAILABLE` (409: a day the cut-off or a closed day refuses, as at checkout), `VALIDATION_FAILED` (400: a malformed date), `FEATURE_DISABLED` (404), `NOT_FOUND` (404).
+- An Adha order (an Adha slot or `orderType` `adha`, manager decision 2026-12-24) needs `slotId`: `ADHA_SLOT_REQUIRED` (`reason` `missing`) without one; any other order with a `slotId` gets `ADHA_SLOT_REQUIRED` (`notAdhaCart`), both before any write. The order moves through the order reschedule's own slot code with the season's request (its carcasses), from its old slot to `slotId`. The old slot, the new slot, the day capacity and the kitchen load move in the one transaction. Its own day in another slot is allowed; its own slot again is `RESCHEDULE_SAME_DAY`. A non-Adha order's own day stays `DAY_NOT_AVAILABLE`.
+- The old `/admin/orders/:id/reschedule` accepts only `ready` and `delivery_failed` orders. At that point the cooking job is `ready` or `picked_up` and stays as it is: the slot and the delivery move, the job and its load do not.
+- Errors: `COOKING_JOB_TRANSITION_NOT_ALLOWED` (409: `picked_up`, `ready` or `cancelled`), `ADHA_SLOT_REQUIRED` (422: `missing`, `notAdhaCart`, `notOnDate`), `RESCHEDULE_SAME_DAY` (409: an Adha order's own slot), `DAY_FULL` (409), `DAY_NOT_AVAILABLE` (409: a day the cut-off or a closed day refuses, as at checkout), `VALIDATION_FAILED` (400: a malformed date), `FEATURE_DISABLED` (404), `NOT_FOUND` (404).
+- **`GET /admin/cooking-jobs/:id/reschedule-days`** (manager decision 2026-12-24) answers the same `RescheduleDayListResponseDto` as `/admin/orders/:id/reschedule-days` (each Adha day with its `slots`), by the same request and checks as this POST: before `meat_sent`, an open day with no fitting kitchen is `FULL`. A day it answers available passes the POST; a `FULL` day is `DAY_FULL` there. Same flag gate and permission; `NOT_FOUND`; `COOKING_JOB_TRANSITION_NOT_ALLOWED` (`action` `reschedule`) for a status the POST refuses.
 - e2e: an ordinary move; a full kitchen day sends the job back to `unassigned`; two parallel reschedules never book past capacity; flag off.
 
 Concurrency: every job action locks the job row. A double submit gets the second answer from the same state, or the transition error. Two parallel assigns of jobs to a kitchen with room for one: one succeeds and the other gets `KITCHEN_FULL`. This gets an e2e test.
@@ -626,7 +630,7 @@ Audit actions: `kitchens.job.assigned`, `.reassigned` and `.meat_sent`, on entit
 Scoping and privacy:
 - A job of another kitchen, or an unassigned job, answers `NOT_FOUND` (404).
 - The kitchen never gets the customer's name, phone or address.
-- A deactivated user can no longer refresh (401) or sign in. An access token issued before stays valid until it expires (15 minutes), as for every audience (manager decision 2026-12-24).
+- A deactivated user gets `ACCOUNT_DISABLED` (403) on the very next request, even with an access token issued before: the organisation status guard checks the kitchen access on every `kitchen` route, as it checks customers (manager decision 2026-12-24, replacing the 15-minute rule). Refresh and sign-in are refused too.
 - A paused kitchen keeps working on the jobs it already has.
 
 **`GET /kitchen/me`** (existing) gains `kitchen: {id, name:{ar,en}, status} | null`. It is `null` only for an access with no kitchen.

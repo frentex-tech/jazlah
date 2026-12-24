@@ -7,7 +7,7 @@ import { ReadOrderCancellationUseCase } from '../application/read-order-cancella
 import { ReadOrderPaymentUseCase } from '../application/read-order-payment.use-case';
 import { ReadOrderTimelineUseCase } from '../application/read-order-timeline.use-case';
 import type { Order } from '../domain/order.type';
-import type { OrderCookingJob } from '../domain/order-cooking-job.type';
+import type { OrderCookingRead } from '../domain/order-cooking-read.type';
 import {
   ORDER_COOKING_JOBS,
   type OrderCookingJobs,
@@ -52,7 +52,7 @@ export class OrderDetailResponder {
         'admin',
         payment,
         await this.findCourier.execute(order.id),
-        await this.cookingJobOf(order.id, 'staff'),
+        await this.cookingOf(order.id, 'staff'),
       ),
       canCancel,
       adha,
@@ -74,7 +74,7 @@ export class OrderDetailResponder {
         'vendor',
         payment,
         await this.findCourier.execute(order.id),
-        await this.cookingJobOf(order.id, 'staff'),
+        await this.cookingOf(order.id, 'staff'),
       ),
       adha,
       window: orderWindowOf(order, adha),
@@ -93,7 +93,7 @@ export class OrderDetailResponder {
         'customer',
         payment,
         await this.findCourier.execute(order.id),
-        await this.cookingJobOf(order.id, 'customer'),
+        await this.cookingOf(order.id, 'customer'),
       ),
       freshness: await this.freshness.getForOrder(order.id),
       canCancel,
@@ -104,10 +104,16 @@ export class OrderDetailResponder {
     };
   }
 
-  private async cookingJobOf(
+  /** The order's cooking job as every detail answers it; public for checkout's answers to placing and paying. */
+  async cookingOf(
     orderId: string,
     audience: 'customer' | 'staff',
-  ): Promise<OrderCookingJob | null> {
-    return (await this.cooking?.jobOf(orderId, audience)) ?? null;
+  ): Promise<OrderCookingRead> {
+    return (
+      (await this.cooking?.jobOf(orderId, audience)) ?? {
+        cookingJob: null,
+        hasJob: false,
+      }
+    );
   }
 }
