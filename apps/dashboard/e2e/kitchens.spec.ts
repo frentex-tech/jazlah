@@ -120,7 +120,7 @@ test('English renders the kitchens pages with dir=ltr', async ({ page, context }
   ] as const) {
     await page.goto(url);
     await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(url.endsWith('/cooking') ? new RegExp(`^${title} · `) : title);
     await expect(page.getByRole('main').getByText(action, { exact: true }).first()).toBeVisible();
   }
   await expect(page.getByRole('tab', { name: 'Today and upcoming' })).toHaveAttribute('aria-selected', 'true');

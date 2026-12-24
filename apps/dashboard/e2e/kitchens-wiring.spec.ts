@@ -190,6 +190,8 @@ test.describe('the admin order', () => {
     await expect(card).toContainText('مطبخ الريان');
     await expect(card).toContainText('مندي لحم × 4 · 16 شخصًا'); // 16: the «many» plural
     await expect(card).toContainText('4:00 عصرًا');
+    // The line names its cook dish (§5.5), so its price with the cook extra reads right.
+    await expect(page.getByRole('table', { name: /المنتجات/ })).toContainText('الطبق: مندي');
     const actions = page.getByRole('group', { name: 'تحديث حالة الطلب' });
     await expect(page.getByRole('button', { name: 'جاهز', exact: true })).toHaveCount(0);
     await expect(actions.getByRole('button', { name: 'جاهز', exact: true })).toHaveCount(0);

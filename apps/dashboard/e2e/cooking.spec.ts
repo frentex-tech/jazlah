@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { addDays, riyadhToday } from '../src/lib/date';
 import { follow, getJson, kitchensFlag as flag, signInAs } from './helpers';
+import { pickDate } from './pickers';
 
 // KIT-DSH-1 «مهام الطبخ» on src/features/cooking/backend.mock.ts. Today: 0482 unassigned in North Riyadh (only the
 // central kitchen can take it: North Riyadh's kitchen is full, Al Kharj's doesn't serve the zone, Diriyah's is paused),
@@ -60,6 +61,44 @@ test('day tabs carry their counts; switching a day changes the table and the KPI
   // The notice is today's: tomorrow every unassigned job has a kitchen.
   await expect(page.getByRole('status').filter({ hasText: 'لا يوجد لها مطبخ متاح' })).toHaveCount(0);
 });
+
+test('the title names the day shown; the date picker opens a day past the four tabs', async ({ page }) => {
+  const h1 = page.getByRole('heading', { level: 1 });
+  await expect(h1).toContainText('مهام الطبخ · ');
+  const tabs = page.getByRole('group', { name: 'أيام المهام' }).getByRole('button');
+  const later = addDays(today, 10);
+  await pickDate(page.getByRole('button', { name: 'اختر يومًا آخر' }), later);
+  // «مهام الطبخ · الأحد 3 يناير»: the weekday, the picked day's number, its month.
+  await expect(h1).toHaveText(new RegExp(`^مهام الطبخ · \\S+ ${Number(later.slice(8))} \\S+$`));
+  for (let i = 0; i < 4; i++) await expect(tabs.nth(i)).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.getByText('لا مهام طبخ في هذا اليوم').or(jobs(page))).toBeVisible();
+  await tabs.nth(0).click();
+  await expect(tabs.nth(0)).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('the status cell shows the kitchen’s lateness as the kitchen panel’s finished tab', async ({ page }) => {
+  await expect(jobRow(page, number(today, '0460'))).toContainText('تأخر 95 دقيقة');
+  await expect(jobRow(page, number(today, '0455'))).toContainText('في الموعد');
+  await expect(jobRow(page, number(today, '0482'))).not.toContainText(/تأخر|في الموعد/);
+});
+
+for (const path of ['/admin/cooking', '/en/admin/cooking']) {
+  test(`at 1440px every row action stays inside the table (${path})`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.goto(path);
+    const table = page.getByRole('table');
+    await expect(table.getByRole('link', { name: number(today, '0475'), exact: true })).toBeVisible(); // past the skeleton rows
+    const box = (await table.boundingBox())!;
+    const actions = table.getByRole('cell').locator('button, a');
+    const count = await actions.count();
+    expect(count).toBeGreaterThan(0);
+    for (let i = 0; i < count; i++) {
+      const b = (await actions.nth(i).boundingBox())!;
+      expect(b.x).toBeGreaterThanOrEqual(box.x);
+      expect(b.x + b.width).toBeLessThanOrEqual(box.x + box.width);
+    }
+  });
+}
 
 test('the no-kitchen notice names the jobs and the Riyadh time to assign them by', async ({ page }) => {
   await expect(page.getByRole('status').filter({ hasText: 'لا يوجد لها مطبخ متاح' })).toHaveText(

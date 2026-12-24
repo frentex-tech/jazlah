@@ -10,6 +10,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { DataTable } from '@/components/ui/data-table';
+import { DatePicker } from '@/components/ui/date-picker';
 import { Select } from '@/components/ui/select';
 import { FormField, InputField } from '@/components/ui/form-field';
 import { Notice } from '@/components/ui/notice';
@@ -24,7 +25,7 @@ import { addDays, riyadhToday } from '@/lib/date';
 import { ApiError, NOT_IMPLEMENTED, panelFetch, PERMISSION_DENIED } from '@/lib/panel-fetch';
 import { toE164 } from '@/lib/phone';
 import { cn } from '@/lib/utils';
-import { STATUS_TONE } from '@/features/kitchen-board/types';
+import { lateOf, STATUS_TONE } from '@/features/kitchen-board/types';
 import { failedOf } from '@/features/kitchens/client';
 import { riyadhClock } from '@/features/kitchens/time';
 import { isDate } from '@/features/operations/schema';
@@ -56,6 +57,7 @@ type Blocked = (b: 'denied' | 'off') => void;
 export function CookingJobs() {
   const t = useTranslations('kitchens.cooking');
   const tk = useTranslations('kitchens');
+  const tf = useTranslations('kitchen.finished');
   const ts = useTranslations('state');
   const locale = useLocale();
   const lang = locale === 'en' ? 'en' : 'ar';
@@ -129,13 +131,13 @@ export function CookingJobs() {
       {
         id: 'order',
         header: t('cols.order'),
-        meta: { width: 150, skeleton: 80 },
+        meta: { width: 130, skeleton: 80 },
         cell: ({ row: { original: j } }) => <RowLink href={`/admin/orders/${j.orderId}`} dir="ltr" className="text-label-m text-ember">{j.orderNumber}</RowLink>,
       },
       {
         id: 'dish',
         header: t('cols.dish'),
-        meta: { width: 220, skeleton: 90 },
+        meta: { width: 160, skeleton: 90 },
         cell: ({ row: { original: j } }) => {
           const s = itemSummary(j.items, lang);
           return (
@@ -147,26 +149,35 @@ export function CookingJobs() {
           );
         },
       },
-      { id: 'people', header: t('cols.people'), meta: { width: 120, skeleton: 60 }, cell: ({ row }) => t('people', { count: row.original.servings }) },
+      { id: 'people', header: t('cols.people'), meta: { width: 90, skeleton: 60 }, cell: ({ row }) => t('people', { count: row.original.servings }) },
       {
         id: 'kitchen',
         header: t('cols.kitchen'),
-        meta: { width: 170, skeleton: 90 },
+        meta: { width: 140, skeleton: 90 },
         cell: ({ row: { original: j } }) => (j.kitchen ? ln(j.kitchen.name) : <span className="text-danger">{t('unassignedKitchen')}</span>),
       },
-      { id: 'due', header: t('cols.due'), meta: { width: 150, skeleton: 80 }, cell: ({ row }) => due(row.original.dueAt) },
+      { id: 'due', header: t('cols.due'), meta: { width: 140, skeleton: 80 }, cell: ({ row }) => due(row.original.dueAt) },
       {
         id: 'status',
         header: t('cols.status'),
-        meta: { width: 170, skeleton: 90 },
-        cell: ({ row: { original: j } }) => <Badge type={STATUS_TONE[j.status]}>{t(`statuses.${j.status}`)}</Badge>,
+        meta: { width: 140, skeleton: 90 },
+        // F-10: the kitchen's lateness as the kitchen panel's «المنتهية» tab shows it (`lateMinutes`, null until ready).
+        cell: ({ row: { original: j } }) => {
+          const late = lateOf(j);
+          return (
+            <span className="flex flex-wrap gap-s4">
+              <Badge type={STATUS_TONE[j.status]}>{t(`statuses.${j.status}`)}</Badge>
+              {late.key === 'late' ? <Badge type="warning">{tf('late', { count: late.count })}</Badge> : late.key === 'onTime' && <Badge type="success">{tf('onTime')}</Badge>}
+            </span>
+          );
+        },
       },
       {
         id: 'actions',
         header: t('cols.actions'),
-        meta: { width: 300, skeleton: 90 },
+        meta: { width: 284, skeleton: 90 },
         cell: ({ row: { original: j } }) => (
-          <span className="flex flex-wrap items-center gap-s8">
+          <span className="flex min-w-0 flex-wrap items-center gap-x-s8 gap-y-s4">
             {rowActions(j.status).map((a) =>
               a === 'assign' ? (
                 <Button key={a} size="S" onClick={() => setPicking(j)}>{t('actions.assign')}</Button>
@@ -184,7 +195,7 @@ export function CookingJobs() {
         ),
       },
     ],
-    [t, lang, ln, due],
+    [t, tf, lang, ln, due],
   );
 
   // «إسناد يدوي»: the picker of the day's first unassigned job (there is no bulk assignment).
@@ -229,7 +240,7 @@ export function CookingJobs() {
     <>
       <PageHeader
         breadcrumb={t('breadcrumb')}
-        title={t('title')}
+        title={t('titleOn', { day: dayLabel(day, locale) })}
         actions={
           <>
             {/* The way back to the kitchens list (the shell has no «المطابخ» item, as in Figma). */}
@@ -249,14 +260,18 @@ export function CookingJobs() {
         <StateCard kind="soon" title={ts('soon.title')} body={ts('soon.body')} />
       ) : (
         <>
-          <div role="group" aria-label={t('daysLabel')} className="flex flex-wrap gap-s8">
-            {tabs.map(({ date: d, count }) => (
-              <button key={d} type="button" aria-pressed={d === day} onClick={() => setDay(d)}
-                className={cn('flex h-10 items-center gap-s8 rounded-pill border px-s16 text-label-m', d === day ? 'border-brand bg-brand font-bold text-paper' : 'border-line bg-paper text-ink')}>
-                {tabLabel(d)}
-                {count !== null && <span className={cn('min-w-5 rounded-pill px-s4 text-caption', d === day ? 'bg-gold text-ink' : 'bg-sand text-ink-2')}>{count}</span>}
-              </button>
-            ))}
+          <div className="flex flex-wrap items-center gap-s8">
+            <div role="group" aria-label={t('daysLabel')} className="flex flex-wrap gap-s8">
+              {tabs.map(({ date: d, count }) => (
+                <button key={d} type="button" aria-pressed={d === day} onClick={() => setDay(d)}
+                  className={cn('flex h-10 items-center gap-s8 rounded-pill border px-s16 text-label-m', d === day ? 'border-brand bg-brand font-bold text-paper' : 'border-line bg-paper text-ink')}>
+                  {tabLabel(d)}
+                  {count !== null && <span className={cn('min-w-5 rounded-pill px-s4 text-caption', d === day ? 'bg-gold text-ink' : 'bg-sand text-ink-2')}>{count}</span>}
+                </button>
+              ))}
+            </div>
+            {/* F-5: any other day (bookings reach 14 days ahead); the title names the day shown. */}
+            <DatePicker aria-label={t('pickDay')} placeholder={t('pickDay')} value={tabs.some((x) => x.date === day) ? '' : day} onChange={(d) => d && setDay(d)} className="shrink-0" />
           </div>
           <div role="group" aria-label={t('kpi.label')} className="grid w-full grid-cols-1 gap-s16 sm:grid-cols-2 xl:grid-cols-4">
             {KPI_ORDER.map(({ key, tone }) => (
@@ -276,6 +291,7 @@ export function CookingJobs() {
           ) : (
             <DataTable
               inset
+              tall
               label={t('title')}
               columns={columns}
               data={typeof data === 'object' ? data.rows : []}
