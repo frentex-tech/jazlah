@@ -10,7 +10,7 @@ import { landing } from "@/content/landing";
 import { VENDOR_APPLY_URL, url, type Locale } from "@/site";
 import { SectionHeader, Forward } from "./SectionHeader";
 /** The last card on the shelf: an invitation for the next butcher. */
-function JoinCard({ lang, after }: { lang: Locale; after: number }) {
+export function JoinCard({ lang, after }: { lang: Locale; after: number }) {
   const t = landing[lang].join;
   return (
     <div className={"join-card inverse " + (after % 2 ? "" : "md:col-span-2 ") + ["lg:col-span-3", "lg:col-span-2", "lg:col-span-1"][after % 3]}>

@@ -14,10 +14,13 @@ export function ProductCard({
   lang,
   product,
   heading: Heading = "h3",
+  inStore = false,
 }: {
   heading?: "h2" | "h3";
   lang: Locale;
   product: Card;
+  /** On the store's own page its name is not repeated on every card. */
+  inStore?: boolean;
 }) {
   const t = products[lang];
   const name = text(product.name, lang);
@@ -46,7 +49,7 @@ export function ProductCard({
       </div>
 
       <div className="flex min-w-0 flex-1 flex-col p-s12 md:p-s16">
-        {vendor && <bdi className="truncate text-web-sm text-ink-2">{vendor}</bdi>}
+        {vendor && !inStore && <bdi className="truncate text-web-sm text-ink-2">{vendor}</bdi>}
         <Heading className="mt-s4 line-clamp-2 pb-s8 text-web-lg leading-heading md:text-web-xl">
           <bdi>{name}</bdi>
         </Heading>

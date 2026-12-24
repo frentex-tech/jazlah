@@ -21,6 +21,7 @@ import {
 import { canBeSlug, categoryPath, findBySlug, findCategory, slugOf } from '@/links';
 import { CategoryChips } from './CategoryChips';
 import { CardSkeletons, GRID, ProductCard } from './ProductCard';
+import { SORTS, sorted, type Sort } from './sort';
 import { BUTTON, BUTTON_QUIET, StatePanel } from './StatePanel';
 
 const PAGE_SIZE = 24;
@@ -31,20 +32,10 @@ const ALL = 'all';
 
 /** `rest` is what a sorted list still has to show: sorting needs every product, so they are all here already. */
 type List = { items: Card[]; next: string | null; rest: Card[] };
-const SORTS = ['default', 'newest', 'price-asc', 'price-desc'] as const;
-type Sort = (typeof SORTS)[number];
 /** Price ranges in whole riyals; an empty end is open. */
 const PRICES = ['0-100', '100-500', '500-1500', '1500-'] as const;
 type Filter = { category: string; vendor: string; q: string; sort: Sort; price: string };
 const NO_FILTER: Filter = { category: ALL, vendor: ALL, q: '', sort: 'default', price: ALL };
-
-const byPrice = (a: Card, b: Card) => (a.minPriceHalalas ?? Infinity) - (b.minPriceHalalas ?? Infinity);
-function sorted(items: Card[], sort: Sort) {
-  if (sort === 'newest') return [...items].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-  const priced = items.filter((p) => p.minPriceHalalas !== null).sort(byPrice);
-  if (sort === 'price-desc') priced.reverse();
-  return [...priced, ...items.filter((p) => p.minPriceHalalas === null)];
-}
 
 export type InitialCatalog = {
   categories?: Category[];

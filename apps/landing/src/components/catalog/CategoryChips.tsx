@@ -2,10 +2,10 @@ import { Button } from '@jazlah/ui';
 import { text, type Category } from '@/catalog';
 import type { Locale } from '@/site';
 
-/** The category filter above a list of products. `all` is the value that means no filter. */
+/** One row of choices above a list: categories, or cities. `all` is the value that means no filter. */
 export function CategoryChips({ lang, categories, value, all, allLabel, onChange }: {
   lang: Locale;
-  categories: Category[];
+  categories: Pick<Category, 'id' | 'name'>[];
   value: string;
   all: string;
   allLabel: string;

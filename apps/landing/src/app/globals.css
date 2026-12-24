@@ -448,6 +448,19 @@
   :dir(rtl) .group:hover .step-arrow { translate: -4px 0; }
 }
 
+/* A store's own page: its photo comes out of the maroon it shares with the header. */
+@layer components {
+  .store-hero { @apply relative isolate overflow-hidden bg-primary-deep text-white; }
+  .store-hero-photo { @apply absolute inset-x-0 top-0 -z-10 h-s256; mask-image: linear-gradient(to bottom, black 25%, transparent 88%); }
+  .store-hero-text { @apply pb-s80 pt-s160; }
+  @media (width >= 768px) {
+    .store-hero-photo { @apply start-auto end-0 h-full; width: 58%; mask-image: linear-gradient(to var(--fade-to, right), transparent, black 45%); }
+    :dir(rtl) .store-hero-photo { --fade-to: left; }
+    .store-hero-text { @apply flex flex-col justify-center pb-s112 pt-s40; min-height: 25rem; }
+    .store-hero-text > * { max-width: 56%; }
+  }
+}
+
 /* ── The app, standing on the edge of the footer ───────────────── */
 @layer components {
   .app-band { @apply relative z-10 -mb-s96 pt-s96; }
