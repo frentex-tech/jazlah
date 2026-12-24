@@ -1222,12 +1222,15 @@ describe('Occasion journeys (e2e)', () => {
       'picked_up',
       'out_for_delivery',
     );
+    // Only `returned` of the two queues a follow-order job (delivery_failed is ignored).
+    const done = followed(paidA.orderId);
     for (const to of ['delivery_failed', 'returned'])
       await http()
         .post(`/v1/admin/orders/${paidA.orderId}/transition`)
         .set(...bearer(await admin()))
         .send({ to })
         .expect(200);
+    await done;
     return paidA;
   }
   /** The order's refund rows, largest first (the balance before the deposit for Ex A). */
@@ -2098,9 +2101,14 @@ describe('Occasion journeys (e2e)', () => {
       expect((await detail(user, request.id)).status).toBe('fulfilled');
     });
 
-    it('OCC-34 refund after a return → points: delivery_failed → returned by the admin, then the whole 302,500 to the card (211,750 balance + 90,750 deposit); the order stays returned, no points earned and none taken back', async () => {
+    it('OCC-34 refund after a return → points: delivery_failed → returned by the admin, then the whole 302,500 to the card (211,750 balance + 90,750 deposit); the order stays returned, the request cancelled by the admin with its carcasses still counted; no points earned and none taken back', async () => {
       const user = await a();
-      const { orderId, deposit, balance } = await returnedA(user);
+      const { request, orderId, deposit, balance } = await returnedA(user);
+      expect(await detail(user, request.id)).toMatchObject({
+        status: 'cancelled',
+        cancelledBy: 'admin',
+      });
+      expect(await booked()).toBe(2);
       await runPointsFeed([orderId]);
       const res = await refundOrder(orderId);
       expect({ status: res.status, code: codeOf(res.body) }).toEqual({
