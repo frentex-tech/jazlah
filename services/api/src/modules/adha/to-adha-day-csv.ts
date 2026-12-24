@@ -1,4 +1,5 @@
 import { Money } from '@common/money/money';
+import { toLocalSaudiPhoneNumber } from '@common/phone/to-local-saudi-phone-number';
 import type { CsvLanguage } from '@common/text/csv-language.type';
 import { toCsv } from '@common/text/to-csv';
 import { orderWindowOf, type AdhaOrder } from '@modules/orders';
@@ -9,7 +10,8 @@ import { toTimeOfDay } from './to-time-of-day';
 /**
  * A season day's slaughter list (contract §5.2) through `toCsv` (a BOM, CRLF, formula-safe
  * cells): one row per order line, by slot start then order number, in `lang`. The store
- * column only when `withStore` (no vendor chosen). Payment: an unpaid order is awaiting;
+ * column only when `withStore` (no vendor chosen); the phone in its local form, so it needs
+ * no formula escape (QA P-9). Payment: an unpaid order is awaiting;
  * one refunded in full refunded, in part partly refunded; otherwise paid.
  */
 export function toAdhaDayCsv(
@@ -42,7 +44,7 @@ export function toAdhaDayCsv(
       order.number,
       ...(withStore ? [order.vendor.name[lang]] : []),
       order.customer.name,
-      order.customer.phone,
+      toLocalSaudiPhoneNumber(order.customer.phone),
       item.names.name[lang],
       item.names.size.tag?.[lang] ??
         `${item.names.size.approxWeightGrams} ${labels.grams}`,

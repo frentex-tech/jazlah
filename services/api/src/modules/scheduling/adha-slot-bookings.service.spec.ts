@@ -65,3 +65,47 @@ describe('AdhaSlotBookingsService.reserve', () => {
     ).rejects.toMatchObject({ code: ErrorCode.ADHA_SLOT_REQUIRED });
   });
 });
+
+describe('AdhaSlotBookingsService.bookedByVendorOf', () => {
+  it("counts each vendor's slot bookings less its expired unpaid carcasses, leaving out what reaches 0", async () => {
+    const asked: string[] = [];
+    const service = new AdhaSlotBookingsService(
+      {
+        client: {
+          adhaSlotBooking: {
+            findMany: () =>
+              Promise.resolve([
+                { slotId: 's1', vendorId: 'v1', carcassesBooked: 3 },
+                { slotId: 's2', vendorId: 'v1', carcassesBooked: 1 },
+                { slotId: 's1', vendorId: 'v2', carcassesBooked: 4 },
+              ]),
+          },
+        },
+      } as unknown as DbContext,
+      {
+        execute: (vendorId: string) => {
+          asked.push(vendorId);
+          return Promise.resolve(
+            new Map(vendorId === 'v1' ? [['s2', 1]] : [['s1', 1]]),
+          );
+        },
+      },
+      { run: (work) => work() },
+    );
+
+    await expect(service.bookedByVendorOf(['s1', 's2'])).resolves.toEqual([
+      { slotId: 's1', vendorId: 'v1', carcasses: 3 },
+      { slotId: 's1', vendorId: 'v2', carcasses: 3 },
+    ]);
+    expect(asked.sort()).toEqual(['v1', 'v2']);
+  });
+
+  it('answers nothing for no slot', async () => {
+    const service = new AdhaSlotBookingsService(
+      {} as DbContext,
+      { execute: () => Promise.resolve(new Map()) },
+      { run: (work) => work() },
+    );
+    await expect(service.bookedByVendorOf([])).resolves.toEqual([]);
+  });
+});

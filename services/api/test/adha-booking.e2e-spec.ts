@@ -1545,6 +1545,20 @@ describe('Adha booking (e2e)', () => {
 
       expect(await remaining(vendor, EID, '07:00')).toBe(1);
       expect(await bookedRaw(vendor, EID, '07:00')).toBe(1);
+
+      // QA P-6: the board counts the kept carcass too, booked = capacity − public remaining.
+      const res = await catalog.http
+        .get('/v1/admin/adha-season/board')
+        .query({ vendorId: vendor.vendorId })
+        .set(...bearer(admin))
+        .expect(200);
+      const day = (res.body as BoardBody).days.find((one) => one.date === EID);
+      const slot = day?.slots.find((one) => one.start === '07:00');
+      expect(slot).toMatchObject({ booked: 1, capacity: 2, percent: 50 });
+      expect(slot?.byMeatType).toEqual([]);
+      expect(day?.vendors).toEqual([
+        expect.objectContaining({ vendorId: vendor.vendorId, booked: 1 }),
+      ]);
     });
 
     it('releases the slot of an unpaid order past its payment deadline', async () => {
@@ -1980,7 +1994,7 @@ describe('Adha booking (e2e)', () => {
       expect(body[0]).toEqual([
         paidMorning.number,
         'عبدالله الحربي',
-        `'${morning.phone}`,
+        `0${morning.phone.slice('+966'.length)}`, // local, no formula escape (QA P-9)
         'نعيمي',
         expect.any(String) as string,
         '2',

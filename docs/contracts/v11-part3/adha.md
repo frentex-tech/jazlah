@@ -455,9 +455,9 @@ The refund path is the existing one: `refundTo` card or wallet, the card first a
 
 - **Vendors counted:** the participating vendors are the active vendors with at least one published Adha product (`vendorCount`).
 - **Capacity:** a slot's or day's `capacity` = the season capacity × `vendorCount` (or × 1 with `vendorId`).
-- **Booked:** carcasses in orders that are not cancelled, with unpaid orders past `expiresAt` excluded.
+- **Booked:** the slot bookings, the same count as the customer's remaining (§3.2): `booked = capacity − remaining` per vendor. Unpaid orders past `expiresAt` are excluded, and a carcass kept by an order cancelled after preparing started stays booked (§4.4).
 - **Percent and status:** `percent = floor(booked × 100 / capacity)`, not capped: `booked` can pass `capacity` when a vendor unpublishes its Adha products after bookings (fewer vendors counted), and the status is then `full`. `status` is `full` when `booked ≥ capacity`, `almost_full` when `percent ≥ 80`, and `available` otherwise. The client shows `available` as متاح / Available, `almost_full` as قارب على الامتلاء / Almost full, and `full` as مكتمل / Full.
-- **By meat type:** `byMeatType` counts carcasses by the product's meat type (catalog `meat-types`). A product with no meat type counts under `meatTypeId: null`, `name: { "ar": "غير محدد", "en": "Unspecified" }`.
+- **By meat type:** `byMeatType` counts carcasses by the product's meat type (catalog `meat-types`). It counts orders that are not cancelled, so a carcass kept by a cancelled order is in `booked` but in no meat type. A product with no meat type counts under `meatTypeId: null`, `name: { "ar": "غير محدد", "en": "Unspecified" }`.
 
 ### 5.2 `GET /v1/admin/adha-season/days/{date}/export?vendorId=…&format=csv&lang=ar|en`
 
@@ -474,7 +474,7 @@ There is one row per order line. Rows are sorted by slot start, then order numbe
 | رقم الطلب / Order number | `JZ-270510-0042` |
 | المتجر / Store | only without `vendorId` |
 | العميل / Customer | full name |
-| الجوال / Phone | full (admin screen) |
+| الجوال / Phone | full, in the local form `05XXXXXXXX` (no `+`, so it needs no formula escape; other cells keep it) |
 | المنتج / Product | product name in `lang` |
 | الحجم / Size | size name |
 | الكمية / Quantity | carcasses |
