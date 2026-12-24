@@ -2,7 +2,6 @@
 import {
   Badge,
   Button,
-  Card,
   Dialog,
   Link,
   PriceTag,
@@ -10,7 +9,6 @@ import {
   RadioCard,
   RadioGroup,
   RequiredMark,
-  StickyActionBar,
   Switch,
   Textarea,
 } from '@jazlah/ui';
@@ -40,7 +38,10 @@ import { useCart } from '@/features/cart/useCart';
 import { ProhibitIcon, StorefrontIcon, TruckIcon, WarningCircleIcon } from '@jazlah/icons';
 import { ReviewsSection } from '@/features/reviews/ReviewsSection';
 import { Rating } from '@/features/reviews/Rating';
+import { landing } from '@/content/landing';
+import { Forward } from '@/components/SectionHeader';
 import { ProductImage } from './ProductImage';
+import { useVendors } from './usePublicList';
 import { BUTTON, BUTTON_QUIET, StatePanel } from './StatePanel';
 
 export function ProductView({
@@ -55,6 +56,7 @@ export function ProductView({
   const t = products[lang];
   const ct = cartCopy[lang];
   const { addItem } = useCart();
+  const stores = useVendors().items;
 
   const [product, setProduct] = useState<Product | 'loading' | 'gone' | 'error'>(
     initialProduct ?? 'loading',
@@ -143,6 +145,7 @@ export function ProductView({
 
   const description = text(product.description, lang);
   const vendor = text(product.vendor?.name, lang);
+  const logo = stores?.find((v) => v.id === product.vendor?.id)?.logoUrl;
   const image = product.images[Math.min(shown, Math.max(0, product.images.length - 1))]?.url ?? null;
   const available = product.isAvailable;
   const missingSize = !selection.sizeId;
@@ -247,20 +250,6 @@ export function ProductView({
             <div>
               <h1 className="display text-web-4xl text-ink md:text-web-5xl">{name}</h1>
               <div className="mt-s12 flex flex-wrap items-center gap-s12 text-ink-2">
-                {vendor && (
-                  <span className="inline-flex items-center gap-s6">
-                    <StorefrontIcon aria-hidden />
-                    <span>
-                      {t.soldBy}{' '}
-                      <Link
-                        href={url(lang, storePath(product.vendor))}
-                        className="font-medium text-ink hover:text-primary hover:underline"
-                      >
-                        <bdi>{vendor}</bdi>
-                      </Link>
-                    </span>
-                  </span>
-                )}
                 <Rating lang={lang} avg={product.ratingAvg} count={product.ratingCount} />
                 {!available && <Badge>{t.unavailable}</Badge>}
               </div>
@@ -270,6 +259,23 @@ export function ProductView({
                   <TruckIcon aria-hidden size={22} className="shrink-0" />
                   <span>{t.fulfilment[product.fulfilment]}</span>
                 </p>
+              )}
+              {vendor && (
+                <Link href={url(lang, storePath(product.vendor))} className="seller group mt-s20">
+                  <span className="grid size-s56 shrink-0 place-items-center overflow-hidden rounded-control bg-primary-deep text-gold-bright">
+                    {logo ? <ProductImage src={logo} alt="" category /> : <StorefrontIcon aria-hidden size={24} />}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-web-sm text-ink-2">{t.seller}</span>
+                    <bdi className="block truncate font-bold text-ink">{vendor}</bdi>
+                  </span>
+                  <span className="inline-flex shrink-0 items-center gap-s8 font-semibold text-primary">
+                    <span className="max-sm:sr-only">{landing[lang].storyStore}</span>
+                    <span className="step-arrow">
+                      <Forward />
+                    </span>
+                  </span>
+                </Link>
               )}
             </div>
 
@@ -285,9 +291,8 @@ export function ProductView({
                   labelHidden
                   hiddenReason="Visible section heading above"
                   disabled={!available}
-                  hint={t.requiredOne}
                 >
-                  <div className="grid gap-s12">
+                  <div className="option-grid">
                     {product.sizes.map((s) => {
                       const title = text(s.tag, lang) || name;
                       const weightHint = s.approxWeightGrams
@@ -295,6 +300,7 @@ export function ProductView({
                         : undefined;
                       return (
                         <RadioCard
+                          tile
                           key={s.id}
                           name="product-size"
                           value={s.id}
@@ -303,7 +309,7 @@ export function ProductView({
                           label={title}
                           detail={weightHint}
                           trailing={
-                            <span className="flex flex-wrap items-center justify-end gap-s8">
+                            <span className="flex flex-wrap items-center gap-s8">
                               {!s.isAvailable && <Badge>{t.unavailable}</Badge>}
                               <PriceTag halalas={s.priceHalalas} lang={lang} />
                             </span>
@@ -329,13 +335,14 @@ export function ProductView({
                   labelHidden
                   hiddenReason="Visible section heading above"
                   disabled={!available}
-                  hint={missingCut && available ? t.chooseCut : t.requiredOne}
+                  hint={missingCut && available ? t.chooseCut : undefined}
                 >
-                  <div className="grid gap-s12">
+                  <div className="option-grid">
                     {product.cuttings.map((c) => {
                       const cName = text(c.name, lang);
                       return (
                         <RadioCard
+                          tile
                           key={c.cuttingStyleId}
                           name="product-cut"
                           value={c.cuttingStyleId}
@@ -356,16 +363,15 @@ export function ProductView({
             {product.packagings.length > 0 && (
               <section aria-labelledby="packaging-heading" className="space-y-s12">
                 <h2 id="packaging-heading" className="display text-web-xl text-ink">
-                  {t.packagings}
+                  {t.packagings} <span className="font-body text-web-sm font-normal text-ink-2">({t.packagingHint})</span>
                 </h2>
                 <RadioGroup
                   label={t.packagings}
                   labelHidden
                   hiddenReason="Visible section heading above"
                   disabled={!available}
-                  hint={t.packagingHint}
                 >
-                  <div className="grid gap-s12">
+                  <div className="option-grid">
                     {product.packagings.map((p) => {
                       const pName = t.packaging[p.packaging] ?? p.packaging;
                       const compat = isCompatible(product, selection.cutId, p.packaging);
@@ -378,6 +384,7 @@ export function ProductView({
                       return (
                         <div key={p.packaging} className="space-y-s4">
                           <RadioCard
+                          tile
                             name="product-packaging"
                             value={p.packaging}
                             checked={selection.packaging === p.packaging}
@@ -410,12 +417,12 @@ export function ProductView({
                   {t.exclusions}
                 </h2>
                 <p className="text-caption-web text-ink-2">{t.exclusionsHint}</p>
-                <div className="grid gap-s12">
+                <div className="grid gap-s8 sm:grid-cols-2 sm:gap-s12">
                   {product.exclusions.map((ex) => {
                     const excluded = selection.exclusionIds.includes(ex.id);
                     const exName = text(ex.name, lang);
                     return (
-                      <div key={ex.id} className="rounded-control border border-border bg-surface px-s12 py-s8">
+                      <div key={ex.id} className="rounded-control border border-border bg-surface px-s12 sm:py-s4">
                         <Switch
                           checked={!excluded}
                           disabled={!available}
@@ -440,22 +447,8 @@ export function ProductView({
               onChange={(e) => setNotes(e.target.value)}
             />
 
-            {/* 6. Quantity */}
-            <div className="hidden md:block">
-              <QuantityStepper
-                label={t.quantity}
-                value={selection.quantity}
-                min={1}
-                max={MAX_QUANTITY}
-                minus={t.decrease}
-                plus={t.increase}
-                disabled={!available}
-                onChange={(q) => setSelection(withQuantity(selection, q))}
-              />
-            </div>
-
-            {/* 7. Price breakdown & desktop Add to Cart */}
-            <Card>
+            {/* 6. Price breakdown */}
+            <section className="border-t border-border pt-s24">
               <h2 className="display text-web-xl text-ink">{t.breakdown}</h2>
               <dl className="mt-s12 space-y-s8 text-web-sm">
                 {priced.breakdown.map((comp) => {
@@ -480,83 +473,61 @@ export function ProductView({
                     <dd className="font-medium text-ink">× {formatNumber(selection.quantity)}</dd>
                   </div>
                 )}
-                <div className="flex items-baseline justify-between gap-s12 border-t border-border pt-s12">
-                  <dt className="font-bold text-ink">{showFromPrice ? t.from : t.total}</dt>
-                  <dd className="display text-web-2xl text-ink" data-testid="product-display-price">
-                    {displayPriceHalalas > 0 ? <PriceTag halalas={displayPriceHalalas} lang={lang} /> : t.unavailable}
-                  </dd>
-                </div>
               </dl>
               <p className="mt-s8 text-web-xs text-ink-2">{t.vatIncluded}</p>
 
-              {missingReason && (
-                <p role="status" className="mt-s12 text-web-sm font-medium text-ink-2">
-                  {missingReason}
-                </p>
-              )}
-              {addError && (
-                <p role="alert" className="mt-s12 text-web-sm text-danger">
-                  {addError}
-                </p>
-              )}
+            </section>
 
+            {/* 7. The total and the way to buy: at the bottom of the screen while the choices scroll */}
+            <div data-sticky-bar className="buy-bar">
+              <div className="flex min-w-0 flex-wrap items-end justify-between gap-x-s12 md:block md:flex-1">
+                <div>
+                  <p className="text-web-xs text-ink-2">{showFromPrice ? t.from : t.total}</p>
+                  <p className="display text-web-xl text-ink md:text-web-3xl" data-testid="product-display-price">
+                    {displayPriceHalalas > 0 ? <PriceTag halalas={displayPriceHalalas} lang={lang} /> : t.unavailable}
+                  </p>
+                </div>
+                {missingReason && (
+                  <p role="status" className="text-web-xs text-ink-2 md:text-web-sm">
+                    {missingReason}
+                  </p>
+                )}
+                {addError && (
+                  <p role="alert" className="text-web-sm text-danger">
+                    {addError}
+                  </p>
+                )}
+              </div>
               {available && (
-                <div className="mt-s16 hidden md:block">
+                <div className="flex items-center justify-between gap-s8 md:gap-s16">
+                  <QuantityStepper
+                    labelHidden
+                    hiddenReason="The stepper sits beside the total"
+                    label={t.quantity}
+                    value={selection.quantity}
+                    min={1}
+                    max={MAX_QUANTITY}
+                    minus={t.decrease}
+                    plus={t.increase}
+                    onChange={(q) => setSelection(withQuantity(selection, q))}
+                  />
                   <Button
                     type="button"
                     loading={adding}
                     disabled={!canAdd}
                     onClick={() => void submitAdd(false)}
-                    className={`${BUTTON} w-full py-s12 text-web-lg`}
+                    className={`${BUTTON} flex-1 px-s20 py-s10 md:flex-none md:px-s40 md:text-web-lg`}
                   >
-                    {canAdd ? t.addToCart : missingReason ?? t.addToCart}
+                    {t.addToCart}
                   </Button>
                 </div>
               )}
-            </Card>
+            </div>
 
           </div>
         </div>
 
         <ReviewsSection lang={lang} target="product" targetId={product.id} className="mt-s48" />
-      </div>
-
-      {/* Mobile Sticky Action Bar — always visible at bottom of viewport, nothing may cover it */}
-      <div data-sticky-bar className="fixed inset-x-0 bottom-0 z-20 md:hidden">
-        <StickyActionBar>
-          <div className="flex items-center justify-between gap-s12">
-            <div className="min-w-0">
-              <p className="text-web-xs text-ink-2">{showFromPrice ? t.from : t.total}</p>
-              <p className="display text-web-xl text-ink" data-testid="sticky-display-price">
-                {displayPriceHalalas > 0 ? <PriceTag halalas={displayPriceHalalas} lang={lang} /> : t.unavailable}
-              </p>
-              {missingReason && <p className="truncate text-web-xs text-ink-2">{missingReason}</p>}
-            </div>
-          </div>
-          {available && (
-            <div className="mt-s8 flex items-center justify-between gap-s8">
-              <QuantityStepper labelHidden hiddenReason="Sticky quantity"
-                label={t.quantity}
-                value={selection.quantity}
-                min={1}
-                max={MAX_QUANTITY}
-                minus={t.decrease}
-                plus={t.increase}
-                disabled={!available}
-                onChange={(q) => setSelection(withQuantity(selection, q))}
-              />
-              <Button
-                type="button"
-                loading={adding}
-                disabled={!canAdd}
-                onClick={() => void submitAdd(false)}
-                className={`${BUTTON} shrink-0 px-s20 py-s10`}
-              >
-                {t.addToCart}
-              </Button>
-            </div>
-          )}
-        </StickyActionBar>
       </div>
 
       {/* Different-store replace confirmation dialog */}

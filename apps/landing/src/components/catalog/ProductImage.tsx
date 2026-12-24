@@ -37,7 +37,7 @@ export function ProductImage({
       role={alt ? 'img' : undefined}
       aria-label={alt || undefined}
       aria-hidden={!alt}
-      className={`flex h-full w-full items-center justify-center ${category ? 'bg-primary-deep' : 'bg-surface-muted'}`}
+      className={`photo-missing flex h-full w-full items-center justify-center ${category ? 'bg-primary-deep' : 'bg-surface-muted'}`}
     >
       <LightMark aria-hidden="true" width={120} height={56} className="h-auto w-2/5 opacity-25" />
     </span>

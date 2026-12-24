@@ -471,6 +471,25 @@
   .story-bar[data-state="done"] > span { width: 100%; }
 }
 
+/* ── Choosing a product ───────────────────────────────────────── */
+@layer components {
+  .option-grid { @apply grid grid-cols-2 gap-s12; }
+  @media (width < 360px) { .option-grid { @apply grid-cols-1; } }
+  @media (width >= 1024px) { .option-grid { grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)); } }
+  .choice-tile { @apply relative h-full; }
+  .choice-tile-label { @apply flex h-full cursor-pointer flex-col gap-s10 p-s12; }
+  .seller { @apply flex items-center gap-s12 rounded-card border border-border p-s12 motion-safe:transition-colors motion-safe:duration-base hover:border-primary; }
+  /* Nothing reached by keyboard ends up under the bar. */
+  html:has(.buy-bar) { scroll-padding-bottom: var(--jz-spacing-s160); }
+  .buy-bar { @apply fixed inset-x-0 bottom-0 z-20 grid gap-s8 border-t border-border bg-surface p-s12 shadow-bar; }
+  @media (width >= 768px) {
+    .buy-bar { @apply sticky inset-x-auto bottom-s16 flex items-center gap-s16 rounded-card border p-s16 shadow-pop; }
+  }
+  /* One row however many there are; with a mouse the thin scrollbar shows there is more. */
+  @media (width >= 1024px) { .chip-rail { scrollbar-width: thin; } }
+  .catalog-frame .photo-missing { @apply bg-dune; }
+}
+
 /* ── Product shelf and signposts ──────────────────────────────── */
 @layer components {
   .shelf { @apply relative flex snap-x gap-s12 overflow-x-auto md:gap-s16; scrollbar-width: none; }

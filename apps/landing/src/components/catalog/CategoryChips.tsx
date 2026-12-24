@@ -27,7 +27,7 @@ export function CategoryChips({ lang, categories, value, all, allLabel, onChange
     );
   };
   return (
-    <ul className="rail lg:flex-wrap">
+    <ul className="rail chip-rail">
       {chip(all, allLabel)}
       {categories.map((c) => chip(c.id, text(c.name, lang)))}
     </ul>

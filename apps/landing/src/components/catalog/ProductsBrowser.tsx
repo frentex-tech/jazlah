@@ -121,7 +121,7 @@ export function ProductsBrowser({ lang, initial, slug }: { lang: Locale; initial
 
   return (
     <>
-      <PageBanner lang={lang} title={chosen ? text(chosen.name, lang) : t.title} lead={t.lead} image="/images/prep.webp" />
+      <PageBanner lang={lang} title={chosen ? text(chosen.name, lang) : t.title} lead={t.lead} image="/images/prep.webp" short />
 
       <div>
         <div className="wrap pb-s40 pt-s24 md:pt-s32">
@@ -175,7 +175,7 @@ export function ProductsBrowser({ lang, initial, slug }: { lang: Locale; initial
             {list === 'loading' ? t.loading : ready ? t.shown(formatNumber(list.items.length)) : ''}
           </p>
 
-          <div className="catalog-frame mt-s32 md:mt-s48">
+          <div className="catalog-frame mt-s20 md:mt-s32">
             {list === 'error' ? (
               <StatePanel alert title={t.error.title} body={t.error.body}>
                 <Button type="button" className={BUTTON} onClick={() => filter && void load(filter, null, [])}>
