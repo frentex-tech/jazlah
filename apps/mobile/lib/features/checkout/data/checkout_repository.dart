@@ -17,8 +17,9 @@ abstract interface class CheckoutRepository {
   Future<OrderingPause> pause();
 
   /// `GET /v1/customer/checkout/days?method=` for the caller's cart. Throws FULFILMENT_NOT_SUPPORTED when an
-  /// item (or the store) does not offer [method].
-  Future<List<CheckoutDay>> days(Fulfilment method);
+  /// item (or the store) does not offer [method]. [addressId] (delivery only) lets the server match a kitchen to the
+  /// address's zone before place-order.
+  Future<List<CheckoutDay>> days(Fulfilment method, {String? addressId});
 
   /// `PATCH /v1/customer/cart/fulfilment`; answers the cart. Throws one of [FulfilmentError].
   Future<Cart> save(FulfilmentChoice choice);
@@ -104,7 +105,7 @@ class MockCheckoutRepository implements CheckoutRepository {
   }
 
   @override
-  Future<List<CheckoutDay>> days(Fulfilment method) async {
+  Future<List<CheckoutDay>> days(Fulfilment method, {String? addressId}) async {
     await _wait();
     final current = await cart.get();
     final ids = current.lines.map((l) => l.item.productId);

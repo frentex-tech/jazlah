@@ -37,7 +37,7 @@ typedef DaysQuery = ({Fulfilment method, String? addressId});
 
 final FutureProviderFamily<List<CheckoutDay>, DaysQuery> checkoutDaysProvider = FutureProvider.autoDispose
     .family<List<CheckoutDay>, DaysQuery>((ref, q) {
-      return ref.watch(checkoutRepositoryProvider).days(q.method);
+      return ref.watch(checkoutRepositoryProvider).days(q.method, addressId: q.addressId);
     }, retry: (_, _) => null);
 
 /// Placing orders on the API (ORD-API-1); the in-memory order server on the mock cart and scheduler (USE_MOCKS).

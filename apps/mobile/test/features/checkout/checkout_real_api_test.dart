@@ -92,6 +92,14 @@ void main() {
     await t.tap(find.text('العمل · حي الملقا'));
     await _settle(t);
     expect(_daysAsked(http).where((m) => m == 'delivery'), hasLength(greaterThanOrEqualTo(2)));
+    // Delivery sends the chosen address, so the server matches a kitchen to its zone (#866); pickup sends none.
+    final asked = [
+      for (final r in http.to('/v1/customer/checkout/days'))
+        {for (final e in r.queryParameters.entries) e.key: '${e.value}'},
+    ];
+    expect(asked.first['deliveryAddressId'], isNotNull);
+    expect(asked.where((q) => q['method'] == 'pickup').single, {'method': 'pickup'});
+    expect(asked.last, {'method': 'delivery', 'deliveryAddressId': 'a2'});
     final before = http.to('/v1/customer/checkout/days').length;
 
     await t.tap(find.widgetWithText(JButton, 'متابعة إلى الدفع'));

@@ -33,8 +33,11 @@ class ApiCheckoutRepository implements CheckoutRepository {
   });
 
   @override
-  Future<List<CheckoutDay>> days(Fulfilment method) => _call(() async {
-    final res = (await _api.getCustomerSchedulingApi().customerListCheckoutDays(method: _method(method))).data!;
+  Future<List<CheckoutDay>> days(Fulfilment method, {String? addressId}) => _call(() async {
+    final res = (await _api.getCustomerSchedulingApi().customerListCheckoutDays(
+      method: _method(method),
+      deliveryAddressId: method == Fulfilment.delivery ? addressId : null,
+    )).data!;
     return [
       for (final d in res.items)
         CheckoutDay(
