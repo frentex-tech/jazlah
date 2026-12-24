@@ -7,7 +7,7 @@ import { clientIp, isSameOriginJson, sameOrigin, statusOf } from './request';
 /** What a panel route's API call returns: data (null → 204), or the API's error code with its HTTP status. */
 export type ApiResult<T> =
   | { ok: true; data: T; status?: number }
-  | { ok: false; code: string; status: number; details?: unknown };
+  | { ok: false; code: string; status: number; details?: unknown; message?: string };
 
 /** Codes that mean the panel session is over: the page sends the user to sign in again (docs/frontend/errors.md). */
 // One refresh per refresh token at a time in this server process: the token is single-use, and presenting it twice
@@ -83,7 +83,7 @@ export async function withPanelSession<T>(
     ? result.data === null
       ? new NextResponse(null, { status: 204 })
       : NextResponse.json(result.data, { status: result.status ?? 200 })
-    : NextResponse.json({ code: result.code, details: result.details }, { status: result.status });
+    : NextResponse.json({ code: result.code, details: result.details, message: result.message }, { status: result.status });
   if (fresh) writeTokens(res, panel, fresh);
   writePanels(res, panels); // slide the 12 h idle timeout, as page loads do
   return res;

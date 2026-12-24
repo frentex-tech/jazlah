@@ -18,6 +18,7 @@ import { FormField } from '@/components/ui/form-field';
 import { toast } from '@/components/ui/toast';
 import { CourierDialog } from '@/features/orders/courier-card';
 import { dateOf, hm } from '@/features/orders/format';
+import { SlotField } from '@/features/orders/slot-field';
 import type { DayOption } from '@/features/orders/types';
 import { useCan } from '@/features/staff/me-context';
 import { Link } from '@/i18n/navigation';
@@ -276,29 +277,33 @@ function RescheduleDialog({ shipment, onClose, onDone }: { shipment: Shipment; o
   const locale = useLocale();
   const [days, setDays] = useState<DayOption[] | 'loading' | 'error'>('loading');
   const [day, setDay] = useState('');
+  const [slotId, setSlotId] = useState('');
   const [busy, setBusy] = useState(false);
   const read = useCallback(() => {
     setDays('loading');
     panelFetch<DayOption[]>('admin', `/api/admin/orders/${shipment.orderId}/reschedule`).then(
-      (list) => (setDays(list), setDay(list.find((x) => x.isAvailable)?.date ?? '')),
+      (list) => (setDays(list), setDay(list.find((x) => x.isAvailable)?.date ?? ''), setSlotId('')),
       () => setDays('error'),
     );
   }, [shipment.orderId]);
   useEffect(read, [read]);
   const chosen = typeof days === 'object' ? days.find((x) => x.date === day) : undefined;
+  // The row has no order: an Eid al-Adha order's days are the ones that come with slots (#131).
+  const slots = chosen?.slots;
+  const slotWindow = slots ? slots.find((s) => s.id === slotId) : chosen?.window;
 
   async function save() {
-    if (!day) return;
+    if (!day || (slots && !slotId)) return;
     setBusy(true);
     try {
-      await panelFetch('admin', `/api/admin/delivery/reschedule/${shipment.orderId}`, { method: 'POST', body: JSON.stringify({ date: day }) });
+      await panelFetch('admin', `/api/admin/delivery/reschedule/${shipment.orderId}`, { method: 'POST', body: JSON.stringify({ date: day, ...(slots && { slotId }) }) });
       toast('success', t('toast.rescheduled'));
       onDone();
     } catch (e) {
       const code = e instanceof ApiError ? e.code : '';
       setBusy(false);
       if (code === 'DAY_NOT_AVAILABLE' || code === 'DAY_FULL') return (toast('error', t('toast.dayGone')), read());
-      toast('error', td('rescheduleFailed'));
+      toast('error', (e instanceof ApiError && e.serverMessage) || td('rescheduleFailed')); // ADHA_SLOT_REQUIRED and the like, in the API's words
       // The order moved meanwhile (picked up, cancelled): the row is read again rather than retried as it was.
       if (code && code !== 'NETWORK' && code !== 'VALIDATION_FAILED') onDone();
     }
@@ -309,9 +314,10 @@ function RescheduleDialog({ shipment, onClose, onDone }: { shipment: Shipment; o
       open
       onOpenChange={(o) => !o && !busy && onClose()}
       title={td('rescheduleTitle', { number: shipment.orderNumber })}
-      body={chosen?.window ? t('rescheduleDialog.body', { date: dateOf(chosen.date, locale), start: hm(chosen.window.start, locale), end: hm(chosen.window.end, locale) }) : t('rescheduleDialog.pick')}
+      body={chosen && slotWindow ? t('rescheduleDialog.body', { date: dateOf(chosen.date, locale), start: hm(slotWindow.start, locale), end: hm(slotWindow.end, locale) }) : t('rescheduleDialog.pick')}
       confirmLabel={t('rescheduleDialog.confirm')}
       loading={busy}
+      disabled={!!slots && !slotId}
       onConfirm={() => void save()}
     >
       {days === 'loading' ? (
@@ -321,7 +327,7 @@ function RescheduleDialog({ shipment, onClose, onDone }: { shipment: Shipment; o
       ) : (
         <FormField label={t('rescheduleDialog.day')}>
           {({ id }) => (
-            <Select id={id} field value={day} onChange={(e) => setDay(e.target.value)} className="w-full">
+            <Select id={id} field value={day} onChange={(e) => (setDay(e.target.value), setSlotId(''))} className="w-full">
               <option value="" disabled>{t('rescheduleDialog.pick')}</option>
               {days.map((x) => (
                 <option key={x.date} value={x.date} disabled={!x.isAvailable}>
@@ -333,6 +339,7 @@ function RescheduleDialog({ shipment, onClose, onDone }: { shipment: Shipment; o
           )}
         </FormField>
       )}
+      {slots && <SlotField slots={slots} value={slotId} onChange={setSlotId} />}
     </ConfirmDialog>
   );
 }

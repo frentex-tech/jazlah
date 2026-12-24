@@ -1935,7 +1935,10 @@
         "CUT_NOT_ALLOWED": "التقطيع غير متاح",
         "COOKING_NOT_ALLOWED": "الطبخ غير متاح",
         "NOT_SEASON_DAY": "ليس من أيام الموسم"
-      }
+      },
+      "slot": "الفترة",
+      "pickSlot": "اختر الفترة",
+      "slotOption": "من {start} إلى {end} · متبقي {remaining}"
     },
     "location": {
       "delivery": "موقع التسليم",
