@@ -1,15 +1,20 @@
 import { AppError } from '@common/errors/app-error';
 import { ErrorCode } from '@common/errors/error-code.enum';
 import type { Order } from '@modules/orders';
+import type { CheckoutDay } from '@modules/scheduling';
+import { AssignBestKitchenUseCase } from './assign-best-kitchen.use-case';
 import { buildCookingKit } from './cooking-test-kit.fake';
 import { cookingTestOrder } from './cooking-test-order.fake';
+import { FindKitchenDaysUseCase } from './find-kitchen-days.use-case';
+import { ListCookingJobRescheduleDaysUseCase } from './list-cooking-job-reschedule-days.use-case';
 import { RescheduleCookingJobUseCase } from './reschedule-cooking-job.use-case';
 
 const k1 = { id: 'k1', name: { ar: 'م', en: 'K' } };
 
 function setUp(
   options: {
-    kitchenDay?: boolean;
+    /** Overrides the real day check (a race: the room taken after it). */
+    kitchenDays?: Pick<FindKitchenDaysUseCase, 'daysWithKitchen'>;
     orderDay?: ErrorCode;
     order?: Partial<Order>;
   } = {},
@@ -25,10 +30,15 @@ function setUp(
     items: [kit.item()],
   });
   const steps: string[] = [];
+  const kitchenDays = new FindKitchenDaysUseCase(kit.kitchens, kit.coverage, {
+    isEnabled: () => Promise.resolve(true),
+  });
   const useCase = new RescheduleCookingJobUseCase(
     kit.transactions,
     kit.jobs,
     kit.kitchens,
+    new AssignBestKitchenUseCase(kit.kitchens),
+    kit.coverage,
     {
       execute: (id: string) => {
         steps.push(`lock ${id}`);
@@ -56,15 +66,13 @@ function setUp(
         );
       },
     },
-    {
-      daysWithKitchen: ({ dates }) =>
-        Promise.resolve(new Set(options.kitchenDay === false ? [] : dates)),
-    },
+    options.kitchenDays ?? kitchenDays,
     kit.present,
     kit.audit,
     kit.realtime,
+    kit.clock,
   );
-  return { ...kit, steps, useCase };
+  return { ...kit, steps, kitchenDays, useCase };
 }
 
 describe('RescheduleCookingJobUseCase', () => {
@@ -107,23 +115,133 @@ describe('RescheduleCookingJobUseCase', () => {
     ]);
   });
 
-  it('sends the job back to unassigned when its kitchen is full on the new day', async () => {
-    const { useCase, kitchens } = setUp();
+  it('moves the job to the nearest other fitting kitchen when its own is full on the new day', async () => {
+    const { useCase, jobs, kitchens, audit, emitted } = setUp();
+    kitchens.add({ id: 'k2', latitude: 24.8 });
+    kitchens.add({ id: 'k3', latitude: 24.9 });
     kitchens.loads.set('k1|2026-12-26', 2);
 
     const view = await useCase.execute('job-1', '2026-12-26', 'admin-1');
 
     expect(view).toMatchObject({
-      status: 'unassigned',
-      kitchen: null,
-      assignedBy: null,
+      status: 'assigned',
+      kitchen: { id: 'k2' },
+      assignedBy: 'auto',
     });
+    expect(jobs.jobs.get('job-1')?.timestamps.assignedAt).toEqual(
+      new Date('2026-12-24T05:00:00.000Z'),
+    );
     expect(kitchens.bookedOf('k1', '2026-12-24')).toBe(0);
     expect(kitchens.bookedOf('k1', '2026-12-26')).toBe(2);
+    expect(kitchens.bookedOf('k2', '2026-12-26')).toBe(2);
+    expect(kitchens.bookedOf('k3', '2026-12-26')).toBe(0);
+    expect(audit.rows.map((row) => [row.action, row.metadata])).toEqual([
+      [
+        'kitchens.job.reassigned',
+        {
+          orderId: 'order-1',
+          kitchenId: 'k2',
+          kitchenName: 'مطبخ k2',
+          assignedBy: 'auto',
+          fromKitchenId: 'k1',
+        },
+      ],
+      [
+        'kitchens.job.rescheduled',
+        { orderId: 'order-1', fromDate: '2026-12-24', toDate: '2026-12-26' },
+      ],
+    ]);
+    expect(emitted.map((e) => [e.room, e.event])).toEqual([
+      ['kitchen:k2', 'kitchen.job.assigned'],
+      ['kitchen:k1', 'kitchen.job.updated'],
+    ]);
+  });
+
+  it('keeps its own kitchen when it fits, though another is nearer', async () => {
+    const { useCase, kitchens } = setUp();
+    kitchens.add({ id: 'k0' });
+    kitchens.add({ id: 'k1', dailyCapacity: 3, latitude: 24.9 });
+
+    const view = await useCase.execute('job-1', '2026-12-26', 'admin-1');
+
+    expect(view.kitchen?.id).toBe('k1');
+    expect(kitchens.bookedOf('k0', '2026-12-26')).toBe(0);
+  });
+
+  it('keeps a meat_preparing job’s status at its new kitchen', async () => {
+    const { useCase, jobs, kitchens, item } = setUp();
+    kitchens.add({ id: 'k2' });
+    kitchens.loads.set('k1|2026-12-26', 3);
+    jobs.seed({
+      id: 'job-4',
+      orderId: 'order-1',
+      status: 'meat_preparing',
+      kitchen: k1,
+      items: [item()],
+    });
+    kitchens.loads.set('k1|2026-12-24', 4);
+
+    const view = await useCase.execute('job-4', '2026-12-26', 'admin-1');
+
+    expect(view).toMatchObject({
+      status: 'meat_preparing',
+      kitchen: { id: 'k2' },
+    });
+    expect(kitchens.bookedOf('k1', '2026-12-24')).toBe(2);
+    expect(kitchens.bookedOf('k2', '2026-12-26')).toBe(2);
+  });
+
+  it('gives an unassigned job a kitchen on its new day', async () => {
+    const { useCase, jobs, kitchens, audit, emitted, item } = setUp();
+    jobs.seed({ id: 'job-3', orderId: 'order-1', items: [item()] });
+
+    const view = await useCase.execute('job-3', '2026-12-26', 'admin-1');
+
+    expect(view).toMatchObject({
+      status: 'assigned',
+      kitchen: { id: 'k1' },
+      assignedBy: 'auto',
+    });
+    expect(kitchens.bookedOf('k1', '2026-12-24')).toBe(2);
+    expect(kitchens.bookedOf('k1', '2026-12-26')).toBe(2);
+    expect(audit.rows.map((row) => row.action)).toEqual([
+      'kitchens.job.assigned',
+      'kitchens.job.rescheduled',
+    ]);
+    expect(emitted).toEqual([
+      {
+        room: 'kitchen:k1',
+        event: 'kitchen.job.assigned',
+        payload: { jobId: 'job-3' },
+      },
+    ]);
+  });
+
+  it('is DAY_FULL, writing nothing, when the room is taken after the day check', async () => {
+    const { useCase, jobs, kitchens, audit, emitted } = setUp({
+      kitchenDays: {
+        daysWithKitchen: ({ dates }) => Promise.resolve(new Set(dates)),
+      },
+    });
+    kitchens.loads.set('k1|2026-12-23', 3);
+
+    // An earlier day books before it frees, so even this fake (no rollback) keeps every load.
+    await expect(
+      useCase.execute('job-1', '2026-12-23', 'admin-1'),
+    ).rejects.toMatchObject({ code: ErrorCode.DAY_FULL });
+    expect(jobs.jobs.get('job-1')).toMatchObject({
+      status: 'assigned',
+      kitchen: k1,
+      dueDate: '2026-12-24',
+    });
+    expect(kitchens.bookedOf('k1', '2026-12-24')).toBe(2);
+    expect(kitchens.bookedOf('k1', '2026-12-23')).toBe(3);
+    expect(audit.rows).toEqual([]);
+    expect(emitted).toEqual([]);
   });
 
   it('keeps a job whose meat was sent at its kitchen, over capacity, without the kitchen check', async () => {
-    const { useCase, jobs, kitchens } = setUp({ kitchenDay: false });
+    const { useCase, jobs, kitchens } = setUp();
     jobs.seed({
       id: 'job-2',
       orderId: 'order-1',
@@ -140,22 +258,51 @@ describe('RescheduleCookingJobUseCase', () => {
     expect(kitchens.bookedOf('k1', '2026-12-26')).toBe(5);
   });
 
-  it('moves an unassigned job without any load', async () => {
-    const { useCase, jobs, kitchens } = setUp();
-    jobs.seed({ id: 'job-3', orderId: 'order-1' });
-
-    const view = await useCase.execute('job-3', '2026-12-26', 'admin-1');
-
-    expect(view.status).toBe('unassigned');
-    expect(kitchens.bookedOf('k1', '2026-12-26')).toBe(0);
-  });
-
   it('is DAY_FULL when no kitchen fits the new day, before the order moves', async () => {
-    const { useCase, steps } = setUp({ kitchenDay: false });
+    const { useCase, steps, jobs, kitchens, audit } = setUp();
+    kitchens.add({ id: 'k2', zoneIds: [] });
+    kitchens.loads.set('k1|2026-12-26', 3);
     await expect(
       useCase.execute('job-1', '2026-12-26', 'a'),
     ).rejects.toMatchObject({ code: ErrorCode.DAY_FULL });
     expect(steps).toEqual(['lock order-1']);
+    expect(jobs.jobs.get('job-1')?.dueDate).toBe('2026-12-24');
+    expect(kitchens.bookedOf('k1', '2026-12-24')).toBe(2);
+    expect(audit.rows).toEqual([]);
+  });
+
+  it('agrees with its days list: an available day passes, a FULL day is DAY_FULL', async () => {
+    const { useCase, jobs, kitchens, kitchenDays } = setUp();
+    kitchens.loads.set('k1|2026-12-26', 3);
+    const day = (date: string): CheckoutDay => ({
+      date,
+      isAvailable: true,
+      reason: null,
+      window: null,
+      label: null,
+      hijriDay: null,
+      slots: null,
+    });
+    const list = new ListCookingJobRescheduleDaysUseCase(
+      jobs,
+      {
+        execute: () => Promise.resolve([day('2026-12-25'), day('2026-12-26')]),
+      },
+      kitchenDays,
+    );
+
+    const days = await list.execute('job-1');
+
+    expect(days.map((d) => [d.date, d.isAvailable, d.reason])).toEqual([
+      ['2026-12-25', true, null],
+      ['2026-12-26', false, 'FULL'],
+    ]);
+    await expect(
+      useCase.execute('job-1', '2026-12-26', 'a'),
+    ).rejects.toMatchObject({ code: ErrorCode.DAY_FULL });
+    await expect(
+      useCase.execute('job-1', '2026-12-25', 'a'),
+    ).resolves.toMatchObject({ kitchen: { id: 'k1' } });
   });
 
   it('passes on the order day’s refusal (DAY_NOT_AVAILABLE, DAY_FULL)', async () => {
@@ -207,12 +354,24 @@ describe('RescheduleCookingJobUseCase', () => {
     expect(jobs.jobs.get('job-1')?.dueDate).toBe('2026-12-26');
   });
 
-  it('keeps an Adha order’s own day in another slot', async () => {
-    const { useCase, steps } = setUp({ order: adhaOrder });
+  it('keeps an Adha order’s own day in another slot, its kitchen and load unchanged', async () => {
+    const { useCase, steps, kitchens, audit } = setUp({ order: adhaOrder });
+    // Its kitchen is full with the job's own load: the same day needs no room again.
+    kitchens.add({ id: 'k1', dailyCapacity: 2 });
 
-    await useCase.execute('job-1', '2026-12-24', 'admin-1', 'slot-2');
+    const view = await useCase.execute(
+      'job-1',
+      '2026-12-24',
+      'admin-1',
+      'slot-2',
+    );
 
     expect(steps[1]).toMatch(/^move order-1 to 2026-12-24 slot-2 /);
+    expect(view.kitchen?.id).toBe('k1');
+    expect(kitchens.bookedOf('k1', '2026-12-24')).toBe(2);
+    expect(audit.rows.map((row) => row.action)).toEqual([
+      'kitchens.job.rescheduled',
+    ]);
   });
 
   it('is ADHA_SLOT_REQUIRED before any write: missing for an Adha order, notAdhaCart for another', async () => {

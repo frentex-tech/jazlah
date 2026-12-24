@@ -8,8 +8,10 @@ import { REALTIME } from '@infra/realtime/realtime.token';
 import type { Realtime } from '@infra/realtime/realtime.port';
 import { CoverageService } from '@modules/coverage';
 import { COOKING_AUDIT } from '../domain/cooking-audit-actions.constants';
-import { assertCookingJobAction } from '../domain/cooking-job.state-machine';
-import type { CookingJobStatus } from '../domain/cooking-job-status.type';
+import {
+  assertCookingJobAction,
+  cookingJobOnAssign,
+} from '../domain/cooking-job.state-machine';
 import {
   COOKING_JOB_REPOSITORY,
   type CookingJobRepository,
@@ -111,21 +113,11 @@ export class AssignCookingJobUseCase {
       }
       if (!freeFirst) await free();
       const now = this.clock.now();
-      const status: CookingJobStatus =
-        job.status !== 'unassigned'
-          ? job.status
-          : job.order.status === 'preparing'
-            ? 'meat_preparing'
-            : 'assigned';
       const updated = await this.jobs.update(job.id, {
-        status,
+        ...cookingJobOnAssign(job, now),
         kitchenId,
         assignedBy: 'admin',
         assignedAt: now,
-        ...(status === 'meat_preparing' &&
-        job.timestamps.meatPreparingAt === null
-          ? { meatPreparingAt: now }
-          : {}),
       });
       await this.audit.write({
         actorId: adminId,

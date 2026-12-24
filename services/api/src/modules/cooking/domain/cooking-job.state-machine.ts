@@ -7,8 +7,8 @@ import type { CookingJobStatus } from './cooking-job-status.type';
 
 /**
  * What admins and kitchens may ask of a cooking job (contract kitchens.md §3): from which
- * statuses, and where it goes (`null`: `assign` and `reschedule` decide: they keep the
- * status, or a rescheduled job goes back to `unassigned`). The order's own moves are `cookingJobOnOrder`.
+ * statuses, and where it goes (`null`: `assign` and `reschedule` decide, by
+ * `cookingJobOnAssign`: never back to `unassigned`). The order's own moves are `cookingJobOnOrder`.
  */
 export const COOKING_JOB_TRANSITIONS: Readonly<
   Record<
@@ -18,7 +18,7 @@ export const COOKING_JOB_TRANSITIONS: Readonly<
 > = {
   assign: { from: ['unassigned', 'assigned', 'meat_preparing'], to: null },
   'meat-sent': { from: ['meat_preparing'], to: 'meat_sent' },
-  // Keeps the status, or sends the job back to `unassigned` (§3): the use case decides.
+  // Keeps the status; an `unassigned` job given a kitchen on its new day moves as `assign` (§3, D10).
   reschedule: {
     from: [
       'unassigned',
@@ -63,6 +63,28 @@ export function kitchenStepTarget(
   }
   assertCookingJobAction(status, action);
   return to;
+}
+
+/**
+ * The status a job given a kitchen at `at` takes (§3): `unassigned` → `assigned`, or
+ * `meat_preparing` (stamped once) when its order is already preparing; any other keeps its own.
+ */
+export function cookingJobOnAssign(
+  job: Pick<CookingJob, 'status' | 'order' | 'timestamps'>,
+  at: Date,
+): CookingJobChanges {
+  const status: CookingJobStatus =
+    job.status !== 'unassigned'
+      ? job.status
+      : job.order.status === 'preparing'
+        ? 'meat_preparing'
+        : 'assigned';
+  return {
+    status,
+    ...(status === 'meat_preparing' && job.timestamps.meatPreparingAt === null
+      ? { meatPreparingAt: at }
+      : {}),
+  };
 }
 
 /**

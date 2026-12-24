@@ -34,4 +34,14 @@ describe('AssignBestKitchenUseCase', () => {
     ).toBeNull();
     expect(kit.kitchens.bookedOf('small', '2026-12-24')).toBe(0);
   });
+
+  it('tries `firstId` before nearer kitchens, and the others once it is full', async () => {
+    const kit = buildCookingKit();
+    kit.kitchens.add({ id: 'near' });
+    kit.kitchens.add({ id: 'own', latitude: 24.9, dailyCapacity: 3 });
+    const assign = new AssignBestKitchenUseCase(kit.kitchens);
+
+    expect((await assign.execute(need, '2026-12-24', 'own'))?.id).toBe('own');
+    expect((await assign.execute(need, '2026-12-24', 'own'))?.id).toBe('near');
+  });
 });

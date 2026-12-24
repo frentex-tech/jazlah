@@ -49,7 +49,7 @@ function addDays(date: string, days: number): string {
  * §7, §8, §10): auto-assignment at confirmation (nearest candidate, the next when full,
  * `unassigned` and the alert when none fits), assignment by hand and its errors, two
  * parallel assigns that cannot oversell, a cancel freeing the day load, the job's own
- * reschedule route (§5.7: the move, a full day, over capacity from meat_sent, a race), the checkout days and DAY_FULL, the `kitchens` area and the flag off. Writes
+ * reschedule route (§5.7: the move, another kitchen or DAY_FULL on a full day (D10), over capacity from meat_sent, a race), the checkout days and DAY_FULL, the `kitchens` area and the flag off. Writes
  * the `kitchens` flag and other settings, so it runs in the serial phase.
  */
 describe('Cooking jobs (e2e)', () => {
@@ -633,7 +633,7 @@ describe('Cooking jobs (e2e)', () => {
         zoneIds: [zone.id],
         dishIds: [dishId],
       });
-      await journey.kitchen({
+      const far = await journey.kitchen({
         at: {
           latitude: zone.inside.latitude + 0.09,
           longitude: zone.inside.longitude + 0.09,
@@ -642,7 +642,7 @@ describe('Cooking jobs (e2e)', () => {
         zoneIds: [zone.id],
         dishIds: [dishId],
       });
-      return { zone, kitchen };
+      return { zone, kitchen, far };
     }
 
     it('moves dueAt, dueDate, the load and the order’s day with its capacity, answering as the next GET, audited', async () => {
@@ -687,8 +687,8 @@ describe('Cooking jobs (e2e)', () => {
       ]);
     });
 
-    it('sends the job back to unassigned and frees its load when its kitchen is full on the new day', async () => {
-      const { zone, kitchen } = await kitchens(1);
+    it('moves the job and its load to another fitting kitchen when its own is full on the new day (D10)', async () => {
+      const { zone, kitchen, far } = await kitchens(1);
       const placed = await journey.confirmed({
         label: 'reschedule-full',
         productId,
@@ -704,13 +704,66 @@ describe('Cooking jobs (e2e)', () => {
 
       expect(res.body).toEqual(await adminJob(jobId));
       expect(res.body).toMatchObject({
-        status: 'unassigned',
-        kitchen: null,
+        status: 'assigned',
+        kitchen: { id: far.id },
+        assignedBy: 'auto',
         dueAt: await journey.dueAt(next),
       });
       expect(await dueDateOf(placed.order.id)).toBe(next);
       expect(await journey.load(kitchen.id, day)).toBe(0);
       expect(await journey.load(kitchen.id, next)).toBe(1);
+      expect(await journey.load(far.id, next)).toBe(1);
+      const audited = await journey.prisma.auditLog.findMany({
+        where: { entityId: jobId, action: 'kitchens.job.reassigned' },
+        select: { metadata: true },
+      });
+      expect(audited).toEqual([
+        {
+          metadata: expect.objectContaining({
+            kitchenId: far.id,
+            fromKitchenId: kitchen.id,
+            assignedBy: 'auto',
+          }) as unknown,
+        },
+      ]);
+    });
+
+    it('answers DAY_FULL and changes nothing when no kitchen fits the new day (D10)', async () => {
+      const zone = await scene();
+      const kitchen = await journey.kitchen({
+        at: zone.inside,
+        capacity: 1,
+        zoneIds: [zone.id],
+        dishIds: [dishId],
+      });
+      const placed = await journey.confirmed({
+        label: 'reschedule-none',
+        productId,
+        quantity: 1,
+        at: zone.inside,
+      });
+      const jobId = await journey.jobId(placed.order.id);
+      const day = placed.order.fulfilmentDate;
+      const next = addDays(day, 1);
+      await journey.book(kitchen.id, next, 1);
+      const before = await adminJob(jobId);
+      const bookedDay = await ordersBooked(day);
+      const bookedNext = await ordersBooked(next);
+
+      const res = await reschedule(jobId, next).expect(409);
+
+      expect(codeOf(res.body)).toBe('DAY_FULL');
+      expect(await adminJob(jobId)).toEqual(before);
+      expect(await dueDateOf(placed.order.id)).toBe(day);
+      expect(await journey.load(kitchen.id, day)).toBe(1);
+      expect(await journey.load(kitchen.id, next)).toBe(1);
+      expect(await ordersBooked(day)).toBe(bookedDay);
+      expect(await ordersBooked(next)).toBe(bookedNext);
+      const order = await http()
+        .get(`/v1/admin/orders/${placed.order.id}`)
+        .set(...as(admin))
+        .expect(200);
+      expect(order.body).toMatchObject({ fulfilmentDate: day });
     });
 
     it('keeps the kitchen from meat_sent on, booking the new day over capacity', async () => {
@@ -748,8 +801,15 @@ describe('Cooking jobs (e2e)', () => {
       expect(await journey.load(kitchen.id, next)).toBe(2);
     });
 
-    it('never books past capacity when two reschedules race for a day with room for one', async () => {
-      const { zone, kitchen } = await kitchens(2);
+    it('never books past capacity when two reschedules race for a day with room for one: the loser is DAY_FULL, unchanged', async () => {
+      // The zone's only kitchen, so the loser has nowhere else to go.
+      const zone = await scene();
+      const kitchen = await journey.kitchen({
+        at: zone.inside,
+        capacity: 2,
+        zoneIds: [zone.id],
+        dishIds: [dishId],
+      });
       const first = await journey.confirmed({
         label: 'reschedule-race-a',
         productId,
@@ -776,17 +836,18 @@ describe('Cooking jobs (e2e)', () => {
         jobIds.map((id) => reschedule(id, next)),
       );
 
-      expect(answers.map((answer) => answer.status)).toEqual([200, 200]);
+      expect(answers.map((answer) => answer.status).sort()).toEqual([200, 409]);
+      const lost = answers.findIndex((answer) => answer.status === 409);
+      expect(codeOf(answers[lost]?.body)).toBe('DAY_FULL');
       const jobs = await Promise.all(jobIds.map((id) => adminJob(id)));
-      expect(jobs.map((job) => job.status).sort()).toEqual([
-        'assigned',
-        'unassigned',
+      expect(jobs.map((job) => [job.status, job.kitchen?.id])).toEqual([
+        ['assigned', kitchen.id],
+        ['assigned', kitchen.id],
       ]);
-      expect(jobs.find((job) => job.status === 'assigned')?.kitchen?.id).toBe(
-        kitchen.id,
-      );
+      const loser = [first, second][lost];
+      expect(await dueDateOf(loser?.order.id ?? '')).toBe(day);
       expect(await journey.load(kitchen.id, next)).toBe(2);
-      expect(await journey.load(kitchen.id, day)).toBe(0);
+      expect(await journey.load(kitchen.id, day)).toBe(1);
     });
 
     type Day = { date: string; isAvailable: boolean; reason: string | null };

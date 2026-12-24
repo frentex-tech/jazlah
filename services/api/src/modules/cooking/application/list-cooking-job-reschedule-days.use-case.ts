@@ -48,8 +48,10 @@ export class ListCookingJobRescheduleDaysUseCase {
       point: job.order.location,
       dates: days.filter((day) => day.isAvailable).map((day) => day.date),
     });
+    // Its own day keeps its kitchen and load (an Adha slot move), as the reschedule does.
+    const ownDay = job.kitchen === null ? null : job.dueDate;
     return days.map((day) =>
-      !day.isAvailable || open.has(day.date)
+      !day.isAvailable || open.has(day.date) || day.date === ownDay
         ? day
         : { ...day, isAvailable: false, reason: 'FULL' },
     );
