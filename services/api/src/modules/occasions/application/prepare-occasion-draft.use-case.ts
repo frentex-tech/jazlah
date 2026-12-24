@@ -46,7 +46,7 @@ import { readOccasionDayRules } from './read-occasion-day-rules';
  *    (`isArrivalWindow`) for a window not in the settings' `arrivalWindows`.
  * 3. OCCASION_PRODUCT_NOT_OFFERED (`details.productId`) for a product not in `productIds`.
  * 4. FULFILMENT_NOT_SUPPORTED (`details.lineIndex`) for a cook dish on a pickup (cooking
- *    is delivery only); COOKING_CART_ISOLATED (`details.lineIndex`) when cooked and raw
+ *    is delivery only); OCCASION_COOKING_MIXED (`details.lineIndex`) when cooked and raw
  *    lines meet (`assertOccasionCookingIsolated`).
  * 5. Delivery: NOT_FOUND for another customer's address, ADDRESS_NOT_COVERED outside every zone.
  * 6. The catalog's refusal of a line by its own code (`details.lineIndex`), COOK_OPTION_INVALID

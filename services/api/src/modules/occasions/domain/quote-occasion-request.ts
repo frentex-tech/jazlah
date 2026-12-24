@@ -13,7 +13,7 @@ import { quoteExpiryFrom } from './quote-expiry-from';
  * quoted = carcassUnit × carcasses + cook extras + services + delivery, the settings'
  * deposit share is taken, and it expires `quoteValidityHours` from now. The review reason
  * and change note stay as they were. Cooked and raw lines together (a request made before
- * the rule): COOKING_CART_ISOLATED (`assertOccasionCookingIsolated`).
+ * the rule): OCCASION_COOKING_MIXED (`assertOccasionCookingIsolated`).
  */
 export function quoteOccasionRequest(
   request: OccasionRequest,

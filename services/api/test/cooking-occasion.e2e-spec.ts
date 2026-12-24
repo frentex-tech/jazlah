@@ -309,7 +309,7 @@ describe('Cooking jobs of occasion orders (e2e)', () => {
       locationNote: null,
       lines: cookDishIds.map((cookDishId) => ({ ...line, cookDishId })),
     });
-    const mixed = { code: 'COOKING_CART_ISOLATED', details: { lineIndex: 1 } };
+    const mixed = { code: 'OCCASION_COOKING_MIXED', details: { lineIndex: 1 } };
     for (const lines of [
       [dishId, null],
       [null, dishId],

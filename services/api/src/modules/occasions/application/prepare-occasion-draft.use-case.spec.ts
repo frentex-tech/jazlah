@@ -122,7 +122,7 @@ describe('PrepareOccasionDraftUseCase', () => {
       [line, cooked],
     ]) {
       await expect(run({ lines })).rejects.toMatchObject({
-        code: 'COOKING_CART_ISOLATED',
+        code: 'OCCASION_COOKING_MIXED',
         details: { lineIndex: 1 },
       });
     }

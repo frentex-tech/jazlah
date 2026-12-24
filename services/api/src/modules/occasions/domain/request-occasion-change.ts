@@ -10,7 +10,7 @@ import type { OccasionRequestTransition } from './occasion-request-transition.ty
  * timeline), the deposit share with it, and the price goes back to the estimate: each
  * line at `estimateUnit`, services 0, and the estimate's delivery (what the estimate holds
  * beyond its lines). Cooked and raw lines together (a request made before the rule):
- * COOKING_CART_ISOLATED (`assertOccasionCookingIsolated`).
+ * OCCASION_COOKING_MIXED (`assertOccasionCookingIsolated`).
  */
 export function requestOccasionChange(
   request: OccasionRequest,

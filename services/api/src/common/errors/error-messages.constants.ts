@@ -492,6 +492,10 @@ export const ERROR_MESSAGES: Readonly<Record<ErrorCode, LocalizedText>> = {
     ar: 'باقي مبلغ طلب المناسبة ما وصل، نبدأ التجهيز أول ما يكتمل الدفع',
     en: 'The occasion balance is not paid yet. Preparing can start once it is paid.',
   },
+  [ErrorCode.OCCASION_COOKING_MIXED]: {
+    ar: 'الطبخ يكون لكل الذبايح أو بدون طبخ لكلها، عدّل طلبك',
+    en: 'Cook every animal in the request or none of them. Change your request.',
+  },
   [ErrorCode.ADHA_SLOT_HAS_BOOKINGS]: {
     ar: 'هالفترة فيها حجوزات، ما تقدر تحذفها',
     en: 'This slot has bookings and cannot be removed.',

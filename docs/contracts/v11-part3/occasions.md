@@ -297,7 +297,7 @@ Business errors:
 | `OPTION_NOT_IN_PRODUCT`, `INCOMPATIBLE_CUTTING_PACKAGING` | 422 | a line's options don't fit the product (`details.lineIndex`) |
 | `COOK_OPTION_INVALID` | 422 | the dish is not a cook option of that product (from #126) |
 | `FULFILMENT_NOT_SUPPORTED` | 422 | a line has a `cookDishId` and `fulfilment` is `pickup`: cooking is delivery only (kitchens contract D-2) |
-| `COOKING_CART_ISOLATED` | 409 | cooked and raw lines in one request (`details.lineIndex`: the first line unlike the first). Every line has a `cookDishId` or none has: the cart's rule (kitchens contract D-2), since one shipment leaves from one place and a kitchen job holds only cooked lines |
+| `OCCASION_COOKING_MIXED` | 409 | cooked and raw lines in one request (`details.lineIndex`: the first line unlike the first). Every line has a `cookDishId` or none has: the cart's rule (kitchens contract D-2), since one shipment leaves from one place and a kitchen job holds only cooked lines |
 | `ORDERING_PAUSED` | 409 | ordering is paused |
 
 Capacity is checked at `POST` but **held only at the first payment** (§6.1).
@@ -321,7 +321,7 @@ Capacity is checked at `POST` but **held only at the first payment** (§6.1).
 - The expiry is applied on read as well: if the job has not run yet, this call (and any `GET` of the request) moves the request to `expired` first, so the client sees `expired` at once.
 - `OCCASION_ACTION_NOT_ALLOWED` (409) in any other status.
 
-**`POST /v1/customer/occasions/:id/request-change`** `{ "note": "نبيها 3 بدل 2" }` (note 1–500 characters) → 200 detail. The request moves to `needs_quote` with `reviewReason: change_request`, and the old quote is cleared from `quote` and kept in the timeline. From any other status than `quoted` or `expired` → `409 OCCASION_ACTION_NOT_ALLOWED`. A request mixing cooked and raw lines (made before that rule) → `409 COOKING_CART_ISOLATED` (`details.lineIndex`). A note out of range → `400 VALIDATION_FAILED`.
+**`POST /v1/customer/occasions/:id/request-change`** `{ "note": "نبيها 3 بدل 2" }` (note 1–500 characters) → 200 detail. The request moves to `needs_quote` with `reviewReason: change_request`, and the old quote is cleared from `quote` and kept in the timeline. From any other status than `quoted` or `expired` → `409 OCCASION_ACTION_NOT_ALLOWED`. A request mixing cooked and raw lines (made before that rule) → `409 OCCASION_COOKING_MIXED` (`details.lineIndex`). A note out of range → `400 VALIDATION_FAILED`.
 
 **`POST /v1/customer/occasions/:id/cancel`** `{ "reason": "…"?, "refundTo": "card" | "wallet"? }`, header `Idempotency-Key` with the same rule as the order cancel today (a UUID per attempt; a repeat with the same body answers the first result and refunds once; a different body → `422 IDEMPOTENCY_KEY_REUSED`; missing → `400 VALIDATION_FAILED`) → 200 detail.
 - Before any payment: no refund.
@@ -427,7 +427,7 @@ Ex B after the admin quote, written in full:
 
 **`POST /v1/admin/occasions/:id/quote`** (`orders`) `{ "carcassUnitHalalas": 118000, "servicesHalalas": 49567, "deliveryHalalas": 5000, "note": "شامل الذبح والتقطيع" }` → 200 admin detail.
 - Validation: each amount is an integer 0–100,000,000, `carcassUnitHalalas` ≥ 1, and `note` ≤ 500 characters (optional).
-- Allowed from `needs_quote` and `expired`. Otherwise `409 QUOTE_NOT_ALLOWED`. A request mixing cooked and raw lines (made before that rule) → `409 COOKING_CART_ISOLATED` (`details.lineIndex`); reject it.
+- Allowed from `needs_quote` and `expired`. Otherwise `409 QUOTE_NOT_ALLOWED`. A request mixing cooked and raw lines (made before that rule) → `409 OCCASION_COOKING_MIXED` (`details.lineIndex`); reject it.
 - Audited as `occasions.request.quoted`. The customer gets the `occasion_quoted` notification.
 
 **`POST /v1/admin/occasions/:id/reject`** (`orders`) `{ "reason": "لا يتوفر العدد في هذا التاريخ" }` (1–500 characters) → 200 admin detail.

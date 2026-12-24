@@ -22,7 +22,7 @@ describe('assertOccasionCookingIsolated', () => {
     }
     expect(thrown).toBeInstanceOf(AppError);
     expect(thrown).toMatchObject({
-      code: 'COOKING_CART_ISOLATED',
+      code: 'OCCASION_COOKING_MIXED',
       details: { lineIndex },
     });
   });
