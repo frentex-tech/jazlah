@@ -1612,8 +1612,8 @@ describe('Occasions (e2e)', () => {
       return detail;
     };
     /** Ex A with its deposit and balance captured. */
-    const fullyPaidExA = async () => {
-      const detail = await acceptedExA();
+    const fullyPaidExA = async (day: string = payDay) => {
+      const detail = await acceptedExA(day);
       await capture((await paid(detail.id, 'deposit')).payment.id);
       await capture((await paid(detail.id, 'balance')).payment.id);
       return detail;
@@ -1815,6 +1815,84 @@ describe('Occasions (e2e)', () => {
       await done;
       expect((await customerGet(large.id)).status).toBe('cancelled');
       expect(await payDayBooked()).toBe(before);
+    });
+
+    it('ends Ex A as cancelled when its order is returned after a failed delivery, then refunds 211,750 and 90,750 to the card', async () => {
+      // On the stale day: a returned order keeps its carcasses, and the pay day is near its limit.
+      const detail = await fullyPaidExA(staleDay);
+      const booked = async () =>
+        (
+          await prisma.occasionDayBooking.findUnique({
+            where: { date: new Date(`${staleDay}T00:00:00.000Z`) },
+          })
+        )?.carcasses ?? 0;
+      const orderId = await orderOf(detail.id);
+      const payments = await prisma.payment.findMany({
+        where: { orderId },
+        select: { id: true, occasionPart: true },
+      });
+      const idOf = (part: string) =>
+        payments.find((p) => p.occasionPart === part)?.id;
+      await http()
+        .post(`/v1/admin/orders/${orderId}/start-preparing`)
+        .set('Authorization', as(admin))
+        .send({ slaughteredAt: new Date(clock.now().getTime() - 60_000) })
+        .expect(200);
+      for (const to of ['ready', 'picked_up', 'out_for_delivery'])
+        await http()
+          .post(`/v1/admin/orders/${orderId}/transition`)
+          .set('Authorization', as(admin))
+          .send({ to })
+          .expect(200);
+      await http()
+        .post(`/v1/admin/orders/${orderId}/transition`)
+        .set('Authorization', as(admin))
+        .send({ to: 'delivery_failed' })
+        .expect(200);
+      expect((await customerGet(detail.id)).status).toBe('scheduled');
+      const before = await booked();
+      const done = followed(orderId);
+      await http()
+        .post(`/v1/admin/orders/${orderId}/transition`)
+        .set('Authorization', as(admin))
+        .send({ to: 'returned' })
+        .expect(200);
+      await done;
+      expect(await customerGet(detail.id)).toMatchObject({
+        status: 'cancelled',
+        cancelledBy: 'admin',
+      });
+      // The event day has passed: the carcasses stay counted.
+      expect(await booked()).toBe(before);
+      expect((await adminOrder(orderId)).refundableHalalas).toBe(302_500);
+      const key = randomUUID();
+      const refund = () =>
+        http()
+          .post(`/v1/admin/orders/${orderId}/refund`)
+          .set('Authorization', as(admin))
+          .set('Idempotency-Key', key)
+          .send({ reason: 'رجع الطلب بعد تعذّر التسليم', refundTo: 'card' });
+      await refund().expect(200);
+      await refund().expect(200);
+      const refunds = await prisma.orderRefund.findMany({
+        where: { orderId },
+        orderBy: { amountHalalas: 'desc' },
+        select: { amountHalalas: true, destination: true, paymentId: true },
+      });
+      expect(refunds).toEqual([
+        {
+          amountHalalas: 211_750n,
+          destination: 'original',
+          paymentId: idOf('balance'),
+        },
+        {
+          amountHalalas: 90_750n,
+          destination: 'original',
+          paymentId: idOf('deposit'),
+        },
+      ]);
+      expect((await adminOrder(orderId)).refundableHalalas).toBe(0);
+      expect((await customerGet(detail.id)).status).toBe('cancelled');
     });
 
     it('takes Ex C, 3 goats cooked «مندي», at 290,500: a 25% deposit of 72,625 and its balance of 217,875 in cash', async () => {

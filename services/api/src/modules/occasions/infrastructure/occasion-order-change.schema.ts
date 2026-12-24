@@ -4,6 +4,6 @@ import { z } from 'zod';
 export const OCCASION_ORDER_CHANGE_SCHEMA = z.object({
   orderId: z.uuid(),
   from: z.string(),
-  to: z.enum(['cancelled', 'delivered', 'collected']),
+  to: z.enum(['cancelled', 'returned', 'delivered', 'collected']),
   actorType: z.string(),
 });

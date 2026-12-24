@@ -89,3 +89,34 @@ it('adds one job per occasion order cancel or delivery, keyed by the order, and 
     },
   ]);
 });
+
+it('adds one job per occasion order return, keyed by the order apart from its cancel', async () => {
+  const { jobs, queue } = recordingQueue();
+  const subscriber = new OccasionOrderEventsSubscriber(queue);
+  const returned = new OrderStatusChangedEvent(
+    'order-1',
+    'vendor-1',
+    'user-1',
+    'delivery_failed',
+    'returned',
+    'admin',
+    at,
+    'occasion',
+  );
+  await subscriber.onOrderStatusChanged(returned);
+  await subscriber.onOrderStatusChanged(returned);
+  expect([...jobs.entries()]).toEqual([
+    [
+      expect.stringContaining('occasion-return') as string,
+      {
+        name: 'follow-order',
+        data: {
+          orderId: 'order-1',
+          from: 'delivery_failed',
+          to: 'returned',
+          actorType: 'admin',
+        },
+      },
+    ],
+  ]);
+});

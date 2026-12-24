@@ -18,7 +18,7 @@ import { toOccasionActorType } from './to-occasion-actor-type';
 
 /**
  * The request follows its order (contract §3, §6.4), in one transaction under the
- * request's lock. A cancelled order cancels the request (`cancelledBy` from the order's
+ * request's lock. A cancelled or returned order cancels the request (`cancelledBy` from the order's
  * actor; a vendor is the platform's staff, so `admin`) and, cancelled before preparing,
  * gives its carcasses back on the event day once (`runOnce` keyed by the order; never
  * below zero). A delivered or collected order fulfils the request. A request already
@@ -48,7 +48,10 @@ export class FollowOccasionOrderUseCase {
       const now = this.clock.now();
       const moved = followOccasionOrder(
         request,
-        change.to === 'cancelled' ? 'cancelled' : 'fulfilled',
+        // A returned order ends the request as a cancel does (no status of its own).
+        change.to === 'cancelled' || change.to === 'returned'
+          ? 'cancelled'
+          : 'fulfilled',
         toOccasionActorType(change.actorType),
         now,
       );
