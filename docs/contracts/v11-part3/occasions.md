@@ -65,7 +65,7 @@ The issue listed `draft` and `submitted`. Neither exists, by the manager's decis
 | `needs_quote`, `quoted`, `accepted`, `expired` | `cancel` | `cancelled` (`cancelledBy: customer`), nothing to refund | customer |
 | `deposit_paid`, `scheduled` | `cancel`, while the order is `new` or `confirmed` | `cancelled`, everything paid is refunded (§6.4) | customer |
 | `needs_quote`, `quoted`, `accepted`, `expired` | `reject {reason}` | `cancelled` (`cancelledBy: admin`) | admin (`orders`) |
-| any with an order | the order is cancelled (admin order cancel, or any other path) | `cancelled` (`cancelledBy` from the order's actor) | system (order event) |
+| any with an order | the order is cancelled (admin order cancel, or any other path), or returned after a failed delivery | `cancelled` (`cancelledBy` from the order's actor); a return keeps the carcasses counted (the day has passed) | system (order event) |
 
 An action not in the table → `409 OCCASION_ACTION_NOT_ALLOWED` with `details: { status, action }`. The one exception is an admin `quote` from a wrong status, which answers `409 QUOTE_NOT_ALLOWED` (the manager's code). `allowedActions[]` in the detail lists exactly the rows the caller can use now:
 - Customer actions: `accept`, `request_change`, `pay_deposit`, `pay_full`, `pay_balance`, `choose_cod_balance`, `cancel`.
