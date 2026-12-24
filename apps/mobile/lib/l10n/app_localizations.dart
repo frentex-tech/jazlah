@@ -6599,7 +6599,7 @@ abstract class AppLocalizations {
   /// No description provided for @occEventRejected.
   ///
   /// In ar, this message translates to:
-  /// **'اعتذر المتجر عن الطلب'**
+  /// **'اعتذر فريق جزلة عن الطلب'**
   String get occEventRejected;
 
   /// No description provided for @occErrDayFull.

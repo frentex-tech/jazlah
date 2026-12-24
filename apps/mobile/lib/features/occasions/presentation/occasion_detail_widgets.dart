@@ -1,9 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:jazlah/app/theme/theme.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
-import 'package:jazlah/features/checkout/presentation/checkout_screen.dart' show dayText;
+import 'package:jazlah/features/checkout/presentation/checkout_screen.dart' show clockText, dayText;
 import 'package:jazlah/features/occasions/domain/occasion.dart';
 import 'package:jazlah/l10n/app_localizations.dart';
+
+/// The wizard and the detail write the window alike: «نصل بين 8 و10 صباحًا».
+String occasionWindowText(AppLocalizations l10n, String start, String end, {required bool delivery}) {
+  bool pm(String t) => int.parse(t.split(':').first) >= 12;
+  final from = clockText(l10n, start, period: pm(start) != pm(end));
+  final to = clockText(l10n, end);
+  return delivery ? l10n.occArrivalWindow(from, to) : l10n.occPickupWindow(from, to);
+}
 
 /// The §3 client text of a status; null for one this app does not know.
 String? occasionStatusLabel(AppLocalizations l10n, OccasionStatus s) => switch (s) {

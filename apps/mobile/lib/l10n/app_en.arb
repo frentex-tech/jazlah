@@ -1139,7 +1139,7 @@
   "occEventBalanceOverdue": "Balance overdue",
   "occEventFulfilled": "Delivered",
   "occEventCancelled": "Request cancelled",
-  "occEventRejected": "The store declined the request",
+  "occEventRejected": "The Jazlah team declined the request",
   "occErrDayFull": "This day is fully booked. Choose another day.",
   "occErrDayNotAvailable": "This day can't be booked. Choose another day.",
   "occErrQuoteExpired": "The quote expired. Ask for a new one.",

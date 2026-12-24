@@ -3789,7 +3789,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get occEventCancelled => 'أُلغي الطلب';
 
   @override
-  String get occEventRejected => 'اعتذر المتجر عن الطلب';
+  String get occEventRejected => 'اعتذر فريق جزلة عن الطلب';
 
   @override
   String get occErrDayFull => 'اكتمل هذا اليوم، اختر يومًا آخر.';

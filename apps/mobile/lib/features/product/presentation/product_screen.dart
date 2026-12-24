@@ -321,7 +321,10 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
                         ? l10n.cookNoneHint
                         : [
                             if (o.servesPeople != null) l10n.cookServes(o.servesPeople!),
-                            l10n.cookExtraEach(l10n.productPrice(formatHalalas(o.extraHalalas))),
+                            if (o.extraHalalas == 0)
+                              l10n.productFree
+                            else
+                              l10n.cookExtraEach(l10n.productPrice(formatHalalas(o.extraHalalas))),
                           ].join(' · '),
                     enabled: on,
                     onTap: on ? () => _set(s.withCook(o?.dishId)) : null,
