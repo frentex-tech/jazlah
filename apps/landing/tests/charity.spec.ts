@@ -214,6 +214,15 @@ async function stubBase(page: Page, opts: MockOptions = {}) {
     }),
   );
 
+  // The header shows a member's delivery address on every page.
+  await page.route("**/bff/addresses/**", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ items: [] }),
+    }),
+  );
+
   await page.route("**/bff/cart/**", (route) =>
     route.fulfill({
       status: 200,

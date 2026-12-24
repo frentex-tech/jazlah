@@ -483,7 +483,7 @@ export function ProductView({
 
             {/* 7. The total and the way to buy: at the bottom of the screen while the choices scroll */}
             <div data-sticky-bar className="buy-bar">
-              <div className="flex min-w-0 flex-wrap items-end justify-between gap-x-s12 md:block md:flex-1">
+              <div className="flex min-w-0 flex-wrap items-end justify-between gap-x-s12 md:block">
                 <div>
                   <p className="text-web-xs text-ink-2">{showFromPrice ? t.from : t.total}</p>
                   <p className="display text-web-xl text-ink md:text-web-3xl" data-testid="product-display-price">
@@ -519,7 +519,7 @@ export function ProductView({
                     loading={adding}
                     disabled={!available}
                     onClick={() => void submitAdd(false)}
-                    className={`${BUTTON} flex-1 px-s20 py-s10 md:flex-none md:px-s40 md:text-web-lg`}
+                    className={`${BUTTON} flex-1 whitespace-nowrap px-s20 py-s10 lg:px-s40 lg:text-web-lg`}
                   >
                     {t.addToCart}
                   </Button>

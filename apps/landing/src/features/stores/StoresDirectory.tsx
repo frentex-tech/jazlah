@@ -125,7 +125,7 @@ export function StoresDirectory({ lang }: { lang: Locale }) {
                 {filtered.map((vendor) => (
                   <StoreCard key={vendor.id} vendor={vendor} lang={lang} />
                 ))}
-                {!hasNextPage && !wanted && !city && <JoinCard lang={lang} after={filtered.length} />}
+                {!hasNextPage && !wanted && !city && <JoinCard lang={lang} after={filtered.length} heading="h2" />}
               </div>
               <div className="mt-s24">
                 <LoadMore

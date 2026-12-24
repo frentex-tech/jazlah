@@ -44,6 +44,7 @@ test("the tracking page shows where each current order is", async ({ page }) => 
           nextCursor: null,
         },
       });
+    if (path.endsWith("/cart/")) return route.fulfill({ json: { vendor: null, lines: [], issues: [] } });
     return route.fulfill({ json: { items: [], features: {} } });
   });
   await page.goto("/en/track/");

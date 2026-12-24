@@ -61,17 +61,17 @@ export default async function Partners({ params }: LangParams) {
             <h2 id="commission-title" className="section-title">{commission.title}</h2>
             <p className="mt-s16 max-w-s52ch text-web-lg text-ink-2">{commission.lead}</p>
           </div>
-          <dl className="divide-y divide-border border-y border-border">
+          <ul className="divide-y divide-border border-y border-border">
             {commission.rows.map((row) => (
-              <div key={row.name} className="flex flex-wrap items-start justify-between gap-x-s24 gap-y-s8 py-s18">
+              <li key={row.name} className="flex flex-wrap items-start justify-between gap-x-s24 gap-y-s8 py-s18">
                 <div className="min-w-0 flex-1">
-                  <dt className="font-bold md:text-web-lg">{row.name}</dt>
-                  <dd className="mt-s4 text-ink-2">{row.text}</dd>
+                  <p className="font-bold md:text-web-lg">{row.name}</p>
+                  <p className="mt-s4 text-ink-2">{row.text}</p>
                 </div>
-                <dd className={"shrink-0 font-semibold " + (row.on ? "text-primary" : "text-success")}>{row.on ? commission.on : commission.off}</dd>
-              </div>
+                <p className={"shrink-0 font-semibold " + (row.on ? "text-primary" : "text-success")}>{row.on ? commission.on : commission.off}</p>
+              </li>
             ))}
-          </dl>
+          </ul>
         </section>
 
         <section className="wrap py-section" aria-labelledby="join-title">
