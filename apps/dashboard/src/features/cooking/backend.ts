@@ -3,7 +3,7 @@
 import { apiCall as call, apiClient, apiHeaders as headers } from '@/api/client';
 import type { ApiResult } from '@/lib/auth/panel-session';
 import { mockBackends } from '@/lib/mock-backends';
-import type { AdminCookingJob, AdminCookingJobPage, CandidateList, CookingSummary, JobStatus, MeatSentBody } from './types';
+import type { AdminCookingJob, AdminCookingJobPage, CandidateList, CookingSummary, JobStatus, MeatSentBody, RescheduleBody } from './types';
 
 export type JobQuery = { date?: string; status?: JobStatus; kitchenId?: string; cursor?: string; limit?: number };
 export type SummaryQuery = { from?: string; to?: string; date?: string };
@@ -20,6 +20,8 @@ export interface CookingBackend {
   assign(token: string, lang: string, id: string, body: { kitchenId: string }): Promise<ApiResult<AdminCookingJob>>;
   /** `meat_preparing` → `meat_sent`, with Jazlah's driver (D-3). */
   meatSent(token: string, lang: string, id: string, body: MeatSentBody): Promise<ApiResult<AdminCookingJob>>;
+  /** «إعادة جدولة» from `unassigned` to `cooking`, with its order; may answer the job back `unassigned`. DAY_FULL, DAY_NOT_AVAILABLE, COOKING_JOB_TRANSITION_NOT_ALLOWED. */
+  reschedule(token: string, lang: string, id: string, body: RescheduleBody): Promise<ApiResult<AdminCookingJob>>;
 }
 
 function apiBackend(): CookingBackend {
@@ -32,6 +34,7 @@ function apiBackend(): CookingBackend {
     candidates: (token, lang, id) => call(api.GET('/v1/admin/cooking-jobs/{id}/candidates', { params: path(id), headers: headers(token, lang) })),
     assign: (token, lang, id, body) => call(api.POST('/v1/admin/cooking-jobs/{id}/assign', { params: path(id), body, headers: headers(token, lang) })),
     meatSent: (token, lang, id, body) => call(api.POST('/v1/admin/cooking-jobs/{id}/meat-sent', { params: path(id), body, headers: headers(token, lang) })),
+    reschedule: (token, lang, id, body) => call(api.POST('/v1/admin/cooking-jobs/{id}/reschedule', { params: path(id), body, headers: headers(token, lang) })),
   };
 }
 

@@ -1,13 +1,14 @@
 // The in-process mock of backend.ts (DASHBOARD_API_MOCK=1): loaded only through lib/mock-backends.ts. Jobs seeded on today
 // and the next three Riyadh days (the frame's rows 253:97310), four kitchens of its own (the kitchens screen has its own
-// mock). It moves the jobs as §3 does (assign, reassign moving the day load, meat-sent) and computes the summary and
-// candidates from its state. `kitchens` off answers FEATURE_DISABLED; an admin token ending in «-limited» PERMISSION_DENIED.
+// mock). It moves the jobs as §3 does (assign, reassign moving the day load, meat-sent, reschedule) and computes the
+// summary and candidates from its state. `kitchens` off answers FEATURE_DISABLED; an admin token ending in «-limited» PERMISSION_DENIED.
 import type { ApiResult } from '@/lib/auth/panel-session';
 import { addDays, riyadhToday } from '@/lib/date';
 import { mockFlags } from '@/features/flags/backend.mock';
+import { mockOperations } from '@/features/operations/backend.mock';
 import type { Schemas } from '@/api/client';
 import type { CookingBackend } from './backend';
-import type { AdminCookingJob, Candidate, CookingSummary, JobStatus, KpiKey } from './types';
+import { type AdminCookingJob, type Candidate, type CookingSummary, type JobStatus, type KpiKey, RESCHEDULABLE } from './types';
 
 type Bilingual = Schemas['LocalizedTextResponseDto'];
 type Ref = Schemas['CookingNamedRefResponseDto'];
@@ -38,11 +39,13 @@ type MockKitchen = {
   km: Partial<Record<Zone, number>>;
   /** Today's load from jobs not on this mock's list (so «مكتمل» shows). */
   otherLoadToday: number;
+  /** Booked out by other orders from this many days after today on: a job moved there finds the kitchen full (§5.7). */
+  fullFrom?: number;
 };
 const KITCHENS: MockKitchen[] = [
   { id: id('0003', 1), name: { ar: 'مطبخ جزلة المركزي', en: 'Jazlah Central Kitchen' }, status: 'active', dailyCapacity: 120, zones: ['north', 'center'], dishes: ['mandi', 'kabsa', 'whole', 'mathbi', 'grill'], km: { north: 9.8, center: 4.2 }, otherLoadToday: 82 },
-  { id: id('0003', 2), name: { ar: 'مطبخ شمال الرياض', en: 'North Riyadh Kitchen' }, status: 'active', dailyCapacity: 80, zones: ['north'], dishes: ['mandi', 'kabsa', 'mathbi'], km: { north: 3.1 }, otherLoadToday: 76 },
-  { id: id('0003', 3), name: { ar: 'مطبخ الخرج', en: 'Al Kharj Kitchen' }, status: 'active', dailyCapacity: 60, zones: ['kharj', 'center'], dishes: ['mandi', 'kabsa', 'grill'], km: { kharj: 2.5, center: 31.6 }, otherLoadToday: 20 },
+  { id: id('0003', 2), name: { ar: 'مطبخ شمال الرياض', en: 'North Riyadh Kitchen' }, status: 'active', dailyCapacity: 80, zones: ['north'], dishes: ['mandi', 'kabsa', 'mathbi'], km: { north: 3.1 }, otherLoadToday: 76, fullFrom: 3 },
+  { id: id('0003', 3), name: { ar: 'مطبخ الخرج', en: 'Al Kharj Kitchen' }, status: 'active', dailyCapacity: 60, zones: ['kharj', 'center'], dishes: ['mandi', 'kabsa', 'grill'], km: { kharj: 2.5, center: 31.6 }, otherLoadToday: 20, fullFrom: 3 },
   { id: id('0003', 4), name: { ar: 'مطبخ الدرعية', en: 'Diriyah Kitchen' }, status: 'paused', dailyCapacity: 40, zones: ['north', 'center'], dishes: ['mandi', 'kabsa'], km: { north: 12.4, center: 14 }, otherLoadToday: 0 },
 ];
 const ref = (k: MockKitchen): Ref => ({ id: k.id, name: k.name });
@@ -130,7 +133,8 @@ const find = (jobId: string) => state().jobs.find((j) => j.id === jobId);
 
 /** A kitchen's booked dishes on a day: its live jobs (picked-up ones included), plus the seeded load from elsewhere. */
 const booked = (k: MockKitchen, date: string, except?: string) =>
-  state().jobs.filter((j) => live(j) && j.id !== except && j.kitchen?.id === k.id && dayOf(j) === date).reduce((s, j) => s + j.quantity, 0) + (date === riyadhToday() ? k.otherLoadToday : 0);
+  state().jobs.filter((j) => live(j) && j.id !== except && j.kitchen?.id === k.id && dayOf(j) === date).reduce((s, j) => s + j.quantity, 0) +
+  (date === riyadhToday() ? k.otherLoadToday : 0) + (k.fullFrom !== undefined && date >= addDays(riyadhToday(), k.fullFrom) ? k.dailyCapacity : 0);
 
 function candidate(k: MockKitchen, j: AdminCookingJob): Candidate {
   const zone = (Object.keys(ZONES) as Zone[]).find((z) => ZONES[z].id === j.zone?.id);
@@ -144,6 +148,17 @@ function candidate(k: MockKitchen, j: AdminCookingJob): Candidate {
 }
 const candidates = (j: AdminCookingJob) =>
   KITCHENS.map((k) => candidate(k, j)).sort((a, b) => Number(b.available) - Number(a.available) || (a.distanceKm ?? 1e9) - (b.distanceKm ?? 1e9));
+
+/** A cooked delivery order's days, as the orders mock's checkout days: today past the cut-off, the closed days, the horizon. */
+async function dayRefusal(date: string): Promise<string | null> {
+  const r = await mockOperations.get('mock', 'ar');
+  if (!r.ok) return 'CLOSED';
+  const today = riyadhToday();
+  if (date <= today) return 'PAST_CUTOFF';
+  if (date >= addDays(today, r.data.bookingHorizonDays)) return 'OUTSIDE_HORIZON';
+  return r.data.closedDays.some((c) => c.date === date && (c.scope === 'both' || c.scope === 'delivery')) ? 'CLOSED' : null;
+}
+const MEAT_AT_KITCHEN: readonly JobStatus[] = ['meat_sent', 'received', 'cooking'];
 
 const transition = (status: string, action: string) => ({ ok: false, code: 'COOKING_JOB_TRANSITION_NOT_ALLOWED', status: 409, details: { status, action } }) as const;
 
@@ -210,6 +225,30 @@ export const mockCooking: CookingBackend = {
     if (!j) return notFound;
     if (j.status !== 'meat_preparing') return transition(j.status, 'meat-sent');
     Object.assign(j, { status: 'meat_sent', meatCourier: { name: courierName, phone: courierPhone }, timestamps: { ...j.timestamps, meatSentAt: new Date().toISOString() } });
+    return { ok: true, data: j };
+  },
+  // The API's order of checks (RescheduleCookingJobUseCase): the status, its own day, a fitting kitchen before the meat
+  // is sent (DAY_FULL), then the order's day (DAY_NOT_AVAILABLE). shortcut: the orders mock's order keeps its day.
+  async reschedule(token, _l, jobId, { date }) {
+    const no = await refused(token);
+    if (no) return no;
+    const j = find(jobId);
+    if (!j) return notFound;
+    if (!(RESCHEDULABLE as readonly JobStatus[]).includes(j.status)) return transition(j.status, 'reschedule');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return { ok: false, code: 'VALIDATION_FAILED', status: 400, details: [{ field: 'date', constraints: ['isDateString'] }] };
+    if (date === dayOf(j)) return { ok: false, code: 'DAY_NOT_AVAILABLE', status: 409 };
+    // Same Riyadh wall-clock time on the new day (Riyadh has no DST).
+    const dueAt = new Date(Date.parse(j.dueAt) + (Date.parse(date) - Date.parse(dayOf(j)))).toISOString();
+    const moved = { ...j, dueAt };
+    const atKitchen = MEAT_AT_KITCHEN.includes(j.status);
+    if (!atKitchen && !candidates(moved).some((c) => c.available)) return { ok: false, code: 'DAY_FULL', status: 409 };
+    const reason = await dayRefusal(date);
+    if (reason) return { ok: false, code: 'DAY_NOT_AVAILABLE', status: 409, details: { reason } };
+    const own = KITCHENS.find((k) => k.id === j.kitchen?.id);
+    // Its kitchen full that day: the load is freed and the job waits for a kitchen again (§3); from meat_sent it stays.
+    const back = !atKitchen && own !== undefined && !candidate(own, moved).available;
+    Object.assign(j, { dueAt, assignBy: minus(dueAt, LEAD_MINUTES) });
+    if (back) Object.assign(j, { status: 'unassigned', kitchen: null, assignedBy: null, timestamps: { ...j.timestamps, assignedAt: null, meatPreparingAt: null } });
     return { ok: true, data: j };
   },
 };

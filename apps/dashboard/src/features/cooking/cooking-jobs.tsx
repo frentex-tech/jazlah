@@ -10,7 +10,8 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { DataTable } from '@/components/ui/data-table';
-import { InputField } from '@/components/ui/form-field';
+import { DatePicker } from '@/components/ui/date-picker';
+import { FormField, InputField } from '@/components/ui/form-field';
 import { Notice } from '@/components/ui/notice';
 import { PhoneInput } from '@/components/ui/phone-input';
 import { RowLink } from '@/components/ui/row-link';
@@ -65,6 +66,7 @@ export function CookingJobs() {
   const [data, setData] = useState<Load<{ rows: AdminCookingJob[]; next: string | null }>>('loading');
   const [picking, setPicking] = useState<AdminCookingJob | null>(null);
   const [sending, setSending] = useState<AdminCookingJob | null>(null);
+  const [moving, setMoving] = useState<AdminCookingJob | null>(null);
   const [opening, setOpening] = useState(false);
 
   const cursors = paging.key === day ? paging.cursors : [undefined];
@@ -160,9 +162,9 @@ export function CookingJobs() {
       {
         id: 'actions',
         header: t('cols.actions'),
-        meta: { width: 220, skeleton: 90 },
+        meta: { width: 300, skeleton: 90 },
         cell: ({ row: { original: j } }) => (
-          <span className="flex items-center gap-s8">
+          <span className="flex flex-wrap items-center gap-s8">
             {rowActions(j.status).map((a) =>
               a === 'assign' ? (
                 <Button key={a} size="S" onClick={() => setPicking(j)}>{t('actions.assign')}</Button>
@@ -170,6 +172,8 @@ export function CookingJobs() {
                 <Button key={a} size="S" variant="secondary" onClick={() => setSending(j)}>{t('actions.meatSent')}</Button>
               ) : a === 'reassign' ? (
                 <button key={a} type="button" className="text-label-m text-ember" onClick={() => setPicking(j)}>{t('actions.reassign')}</button>
+              ) : a === 'reschedule' ? (
+                <button key={a} type="button" className="text-label-m text-ember" onClick={() => setMoving(j)}>{t('actions.reschedule')}</button>
               ) : (
                 <RowLink key={a} href={`/admin/orders/${j.orderId}`} className="text-label-m text-ember">{t('actions.view')}</RowLink>
               ),
@@ -285,6 +289,7 @@ export function CookingJobs() {
       )}
       {picking && <AssignDialog job={picking} onClose={() => setPicking(null)} onChanged={reload} onBlocked={block} />}
       {sending && <MeatSentDialog job={sending} onClose={() => setSending(null)} onChanged={reload} onBlocked={block} />}
+      {moving && <RescheduleDialog job={moving} onClose={() => setMoving(null)} onChanged={reload} onBlocked={block} />}
     </>
   );
 }
@@ -421,6 +426,69 @@ function MeatSentDialog({ job, onClose, onChanged, onBlocked }: { job: AdminCook
       confirmLabel={t('confirm')} loading={saving} onConfirm={() => void save()}>
       <InputField label={t('name')} maxLength={COURIER_NAME.max} value={name} error={shown && errors.name ? t('nameInvalid') : undefined} onChange={(e) => setName(e.target.value)} />
       <PhoneInput label={t('phone')} placeholder="5X XXX XXXX" value={phone} error={shown && errors.phone ? t('phoneInvalid') : undefined} onChange={setPhone} />
+    </ConfirmDialog>
+  );
+}
+
+/** The day refusals shown on the date field (§5.7); any other code is a toast. */
+const DAY_ERRORS = ['DAY_FULL', 'DAY_NOT_AVAILABLE', 'VALIDATION_FAILED', 'RESCHEDULE_SAME_DAY', 'ADHA_SLOT_REQUIRED'] as const;
+type DayError = (typeof DAY_ERRORS)[number] | 'required' | 'sameDay';
+
+/**
+ * «إعادة جدولة» (no frame; the delivery reschedule dialog's pattern, the DS date picker): the job and its order move to
+ * another Riyadh day, from `unassigned` up to `cooking` (§3, §5.7). The answer can bring the job back `unassigned` (its
+ * kitchen full that day): the toast says so, and the list and the KPIs are read again as after every action here.
+ */
+function RescheduleDialog({ job, onClose, onChanged, onBlocked }: { job: AdminCookingJob; onClose: () => void; onChanged: () => void; onBlocked: Blocked }) {
+  const t = useTranslations('kitchens.cooking.reschedule');
+  const tc = useTranslations('kitchens.cooking');
+  const ts = useTranslations('state');
+  const locale = useLocale();
+  const current = riyadhToday(new Date(job.dueAt));
+  const [date, setDate] = useState('');
+  const [error, setError] = useState<DayError | null>(null);
+  const [saving, setSaving] = useState(false);
+  const atKitchen = ['meat_sent', 'received', 'cooking'].includes(job.status); // §3: the kitchen keeps the job
+
+  async function save() {
+    if (saving) return;
+    if (!date) return setError('required');
+    if (date === current) return setError('sameDay');
+    setSaving(true);
+    setError(null);
+    try {
+      const j = await panelFetch<AdminCookingJob>('admin', `/api/admin/cooking-jobs/${job.id}/reschedule`, { method: 'POST', body: JSON.stringify({ date }) });
+      const day = dayLabel(riyadhToday(new Date(j.dueAt)), locale);
+      toast('success', j.status === 'unassigned' && job.status !== 'unassigned' ? t('savedUnassigned', { number: j.orderNumber, day }) : t('saved', { number: j.orderNumber, day, status: tc(`statuses.${j.status}`) }));
+      onClose();
+      onChanged();
+    } catch (e) {
+      const code = e instanceof ApiError ? e.code : '';
+      if (code === PERMISSION_DENIED || code === 'FEATURE_DISABLED') {
+        onClose();
+        return onBlocked(code === PERMISSION_DENIED ? 'denied' : 'off');
+      }
+      if ((DAY_ERRORS as readonly string[]).includes(code)) return setError(code as DayError);
+      toast('error', code === NOT_IMPLEMENTED ? ts('soon.toast') : t(code === 'COOKING_JOB_TRANSITION_NOT_ALLOWED' ? 'transition' : 'failed'));
+      // The job moved on or is gone: the row is read again rather than retried as it was.
+      if (code === 'COOKING_JOB_TRANSITION_NOT_ALLOWED' || code === 'NOT_FOUND') {
+        onClose();
+        onChanged();
+      }
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <ConfirmDialog wide open onOpenChange={(o) => !o && !saving && onClose()} title={t('title', { number: job.orderNumber })}
+      body={t(atKitchen ? 'bodyAtKitchen' : 'body', { day: dayLabel(current, locale) })} confirmLabel={t('confirm')} loading={saving} onConfirm={() => void save()}>
+      <FormField label={t('day')} error={error ? t(`errors.${error}`) : undefined}>
+        {({ id, describedBy, invalid }) => (
+          <DatePicker id={id} field min={riyadhToday()} placeholder={t('pick')} aria-describedby={describedBy} invalid={invalid} value={date}
+            onChange={(d) => { setDate(d); setError(null); }} />
+        )}
+      </FormField>
     </ConfirmDialog>
   );
 }
