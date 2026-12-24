@@ -1703,6 +1703,7 @@
   "occPartPending": "قيد الدفع",
   "occPartCod": "عند الاستلام",
   "occPartRefunded": "مسترد",
+  "occPartVoid": "ملغي",
   "occPartLocked": "لم يُفتح بعد",
   "occStatusNeedsQuote": "بانتظار التسعير",
   "occStatusQuoted": "أُرسل العرض",

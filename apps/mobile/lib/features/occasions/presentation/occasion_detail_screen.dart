@@ -585,6 +585,7 @@ Widget _partBadge(AppLocalizations l10n, OccasionPartStatus s) {
     OccasionPartStatus.cod => (l10n.occPartCod, JBadgeType.info),
     OccasionPartStatus.refunded => (l10n.occPartRefunded, JBadgeType.neutral),
     OccasionPartStatus.locked => (l10n.occPartLocked, JBadgeType.neutral),
+    OccasionPartStatus.voided => (l10n.occPartVoid, JBadgeType.danger), // as the cancelled request badge
   };
   return JBadge(label: label, type: type, size: JBadgeSize.s);
 }
