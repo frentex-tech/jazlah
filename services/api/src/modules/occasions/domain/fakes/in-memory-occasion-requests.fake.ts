@@ -110,6 +110,7 @@ export class InMemoryOccasionRequests implements OccasionRequestRepository {
           (r.status === 'deposit_paid' && r.balanceOverdueAt !== null)) &&
         (search === undefined ||
           r.number === search.number ||
+          (r.orderId !== null && search.orderIds.includes(r.orderId)) ||
           search.userIds.includes(r.userId)),
     );
     return Promise.resolve(

@@ -5,7 +5,8 @@ import type { OccasionRequestTransition } from './occasion-request-transition.ty
 
 /**
  * The request follows its order (contract §3): cancelled → `cancelled` (`cancelledBy` the
- * order's actor), delivered or collected → `fulfilled`. Null when the request already
+ * order's actor, `cancelReason` and the timeline note the order's `reason`), delivered or
+ * collected → `fulfilled`. Null when the request already
  * ended (cancelled by the customer's own call, or expired): nothing to change.
  */
 export function followOccasionOrder(
@@ -13,19 +14,26 @@ export function followOccasionOrder(
   outcome: 'cancelled' | 'fulfilled',
   by: OccasionActorType,
   now: Date,
+  reason: string | null,
 ): OccasionRequestTransition | null {
   const action = outcome === 'cancelled' ? 'close' : 'fulfil';
   if (occasionRuleFor(request, action, 'system', now) === null) return null;
   return {
     request:
       outcome === 'cancelled'
-        ? { ...request, status: 'cancelled', cancelledBy: by, updatedAt: now }
+        ? {
+            ...request,
+            status: 'cancelled',
+            cancelledBy: by,
+            cancelReason: reason,
+            updatedAt: now,
+          }
         : { ...request, status: 'fulfilled', updatedAt: now },
     event: {
       kind: outcome,
       actorType: outcome === 'cancelled' ? by : 'system',
       actorId: null,
-      note: null,
+      note: outcome === 'cancelled' ? reason : null,
       at: now,
     },
   };

@@ -868,6 +868,10 @@ The contract is `docs/contracts/v11-part3/kitchens.md` (#830, locked), and its �
 - **Occasion capacity is its own table** (`occasion_day_bookings` against `occasion_settings.carcasses_per_day`), not vendor capacity: FR-OCC-04 asks for a separate daily carcass count, and the seller is always the platform vendor.
 - **Settings are the module's own one-row table** (`occasion_settings`, seeded by the migration); the lead time and cut-off stay in the operations settings (`cutoffs.occasion`).
 
+## Checkout days take the chosen address (2026-12-24, issue #866)
+
+- **`deliveryAddressId` on `GET checkout/days` is a query, not a saved fulfilment** (manager, 2026-12-24): `PATCH cart/fulfilment` needs a day, so the address could not reach the days before one was picked. The query wins over the cart's saved address; another customer's address is read through the customer's own addresses, so it answers exactly like an unknown id (no zone weighed) and reveals nothing. Without it the answer is the 1.0 one.
+
 ## KIT-API-2 — cooking jobs module (2026-12-23, issue #127)
 
 - **Cooking jobs are a new four-layer module, `cooking`**, approved by the v1.1 manager session on 2026-12-23: a job has its own status machine (contract `docs/contracts/v11-part3/kitchens.md` §3), assignment to a kitchen and the kitchens' day loads. `cooking` joins `FOUR_LAYER_MODULES` and modules.md's list. `kitchens` stays CRUD (kitchens, their users, dishes cooked).

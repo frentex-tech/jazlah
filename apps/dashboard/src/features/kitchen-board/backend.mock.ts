@@ -4,10 +4,10 @@
 // job unchanged); the `kitchens` flag off answers FEATURE_DISABLED (404) except `me` (D-10); «-limited» tokens are
 // PERMISSION_DENIED, as in the other mocks.
 import { mockFlags } from '@/features/flags/backend.mock';
-import type { BoardColumn, JobStatus, JobTimestamps, KitchenJob } from '@/features/kitchens/contract.tmp';
 import type { ApiResult } from '@/lib/auth/panel-session';
 import { addDays, riyadhToday } from '@/lib/date';
 import type { KitchenBoardBackend } from './backend';
+import type { BoardColumn, JobStatus, JobTimestamps, KitchenJob } from './types';
 
 const PAGE = 10;
 const MIN = 60_000;

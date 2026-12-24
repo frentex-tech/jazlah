@@ -4109,7 +4109,8 @@
         "assign": "Assign to kitchen",
         "meatSent": "Meat sent",
         "reassign": "Reassign",
-        "view": "View order"
+        "view": "View order",
+        "reschedule": "Reschedule"
       },
       "empty": {
         "title": "No cooking jobs on this day",
@@ -4154,6 +4155,27 @@
         "saved": "Meat sent recorded for order {number}",
         "transition": "The job has moved on; the meat can no longer be marked as sent.",
         "failed": "Couldn't save. Try again."
+      },
+      "reschedule": {
+        "title": "Reschedule order {number}",
+        "body": "Currently due {day}. The order’s delivery day moves with it; if its kitchen is full on the new day, the job moves to another kitchen that can take it.",
+        "bodyAtKitchen": "Currently due {day}. The meat is at the kitchen, so the kitchen keeps the job and only the delivery day moves.",
+        "bodyAdha": "Currently due {day}. An Eid al-Adha order: pick a season day and one of its slots; the order’s delivery moves with it.",
+        "bodyAdhaAtKitchen": "Currently due {day}. An Eid al-Adha order with the meat at the kitchen: pick a season day and one of its slots; the kitchen keeps the job.",
+        "day": "New day",
+        "pick": "Pick a day",
+        "noDay": "No day is available to move this job right now.",
+        "confirm": "Save the day",
+        "saved": "Order {number} moved to {day} · {status}",
+        "transition": "The job has moved on; it can no longer be rescheduled.",
+        "failed": "Couldn't save. Try again.",
+        "errors": {
+          "DAY_FULL": "This day is full: no kitchen can take the job. Pick another day.",
+          "DAY_NOT_AVAILABLE": "This day can’t take the order (past the cut-off, a closed day or beyond the booking days). Pick another day.",
+          "VALIDATION_FAILED": "Pick a valid day from the calendar.",
+          "RESCHEDULE_SAME_DAY": "The job is already on this day and slot. Pick another day or slot.",
+          "ADHA_SLOT_REQUIRED": "An Eid al-Adha order needs one of the new day’s slots. Pick the slot."
+        }
       }
     },
     "tabsLabel": "Kitchens sections",

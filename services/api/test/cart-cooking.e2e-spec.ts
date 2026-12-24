@@ -489,6 +489,60 @@ describe('Cart cooking (e2e)', () => {
     expect(gapDays).toBeGreaterThanOrEqual(3);
   });
 
+  it('weighs a sent deliveryAddressId before any day is saved: own address only (#866)', async () => {
+    const customer = await vendors.customer('cook-days-address');
+    const other = await vendors.customer('cook-days-other');
+    await add(customer, await item({ cookDishId: dishId })).expect(200);
+    const addressAt = async (
+      user: TestUser,
+      location: { latitude: number; longitude: number },
+    ) =>
+      (
+        (
+          await catalog.http
+            .post('/v1/customer/addresses')
+            .set(...bearer(user))
+            .send({ label: 'البيت', location, city: 'الرياض' })
+            .expect(201)
+        ).body as { id: string }
+      ).id;
+    // No kitchen cooking the suite's dish serves this point.
+    const outside = { latitude: 21.0, longitude: 57.0 };
+    const inside = await addressAt(customer, INSIDE);
+    const ownOutside = await addressAt(customer, outside);
+    const othersOutside = await addressAt(other, outside);
+    const days = async (query = '') =>
+      (
+        await catalog.http
+          .get(`/v1/customer/checkout/days?method=delivery${query}`)
+          .set(...bearer(customer))
+          .expect(200)
+      ).body as {
+        items: { date: string; isAvailable: boolean; reason: string | null }[];
+      };
+
+    const unsent = await days();
+    const open = unsent.items.filter((day) => day.isAvailable);
+    const outsideDays = await days(`&deliveryAddressId=${ownOutside}`);
+
+    expect(open.length).toBeGreaterThan(0);
+    expect(await days(`&deliveryAddressId=${inside}`)).toEqual(unsent);
+    for (const day of open) {
+      expect(outsideDays.items.find((d) => d.date === day.date)).toMatchObject({
+        isAvailable: false,
+        reason: 'FULL',
+      });
+    }
+    // Another customer's address answers exactly like an unknown id: not weighed.
+    expect(await days(`&deliveryAddressId=${othersOutside}`)).toEqual(unsent);
+    expect(await days(`&deliveryAddressId=${randomUUID()}`)).toEqual(unsent);
+    const invalid = await catalog.http
+      .get('/v1/customer/checkout/days?method=delivery&deliveryAddressId=nope')
+      .set(...bearer(customer))
+      .expect(400);
+    expect(codeOf(invalid.body)).toBe('VALIDATION_FAILED');
+  });
+
   it('places an order with a cook line: cooked, and cook on the customer and admin items', async () => {
     const user = await checkout.namedCustomer('cook-order');
     await add(user, await item({ cookDishId: dishId, quantity: 1 })).expect(

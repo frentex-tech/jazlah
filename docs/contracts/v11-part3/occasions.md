@@ -166,7 +166,7 @@ Cancellation and refund at each stage:
 
 Cancellation and refund at each stage:
 - `choose_cod_balance` sets the order's `codHalalas` to 217,875 (§6.2). At delivery, the courier collects 217,875 in cash. The ledger shows 1 capture of 72,625, and the COD receivable is 217,875.
-- A failed delivery: the order goes `delivery_failed` → `returned`, then the admin refunds through `POST /v1/admin/orders/:id/refund`: refundable = 72,625 card + 217,875 cash, and the cash part goes to the wallet, as for any COD order. A `delivered` order is not refunded here (`409 ORDER_NOT_RETURNED`; there is no `delivered` → `returned`): after delivery, the complaints path covers it, and Part 3 adds no refund after delivery.
+- A failed delivery: the order goes `delivery_failed` → `returned`, then the admin refunds through `POST /v1/admin/orders/:id/refund`: refundable = 72,625, the card deposit only: the 217,875 cash was never collected, so there is nothing to give back for it (a refund above 72,625 → `422 REFUND_EXCEEDS_PAID`). The 72,625 goes back to the card, or to the wallet with `refundTo: wallet`. A `delivered` order is not refunded here (`409 ORDER_NOT_RETURNED`; there is no `delivered` → `returned`): after delivery, the complaints path covers it, and Part 3 adds no refund after delivery.
 - Cancel after the deposit, before `preparing`: refund 72,625 to the card. Nothing is due in cash any more.
 - The kitchen side (cooking job, dish cost) follows the kitchens contract.
 
@@ -352,7 +352,7 @@ This uses the same redirect flow as order payments. After the return, the client
 
 **`GET /v1/admin/occasions?status&q&from&to&balanceOverdue&cursor&limit`** (`orders`) → 200.
 - `status` is one status.
-- `q` (1–100 characters) matches the request number, the order number, the customer name or the mobile number.
+- `q` (1–100 characters) matches the request number, the order number (whole, any case, or its end, e.g. `0019`), the customer name or the mobile number.
 - `from`/`to` filter on `eventDate`.
 - Without `status`, `needs_quote` rows come first, then the rest newest first. The cursor carries the position.
 ```json
@@ -492,8 +492,8 @@ Ex A, after the deposit:
 
 Field rules:
 - `quote` is null while `needs_quote`. `carcassUnitHalalas` is null on an automatic quote.
-- `payments[]` holds `[deposit, balance]`, or `[full]` once paid in full.
-  - A part's `status` is `locked` (not payable yet), `due`, `pending` (an attempt is `initiated`), `paid`, `cod` (balance in cash), or `refunded` (refunded whole). `refundedHalalas` shows a partial refund: Ex B after the admin refund shows the balance `paid` with `refundedHalalas: 500000`.
+- `payments[]` holds `[deposit, balance]`, `[deposit]` when the balance is 0 (`depositPct` 100), or `[full]` once paid in full.
+  - A part's `status` is `locked` (not payable yet), `due`, `pending` (an attempt is `initiated`), `paid`, `cod` (balance in cash, until the order is `delivered` or `collected`; then `paid`, with `method: cod` and `paidAt` the `fulfilled` row), or `refunded` (refunded whole). `refundedHalalas` shows a partial refund: Ex B after the admin refund shows the balance `paid` with `refundedHalalas: 500000`.
   - `method` is the method that paid, or `cod`.
 - `paymentMethods` lists the methods for the next payable part: `mada` and `card` for the deposit or full, plus `cod` for the balance when §4.3 allows it. Clients filter nothing.
 - `refunds[]` has the order's refund rows: `{ id, amountHalalas, destination: "original" | "wallet", status: "pending" | "succeeded" | "failed", createdAt }`.
@@ -501,7 +501,7 @@ Field rules:
   - `actor.type` is `customer`, `admin` or `system`.
   - Money movements are **not** repeated here: they stay in the order's money timeline (§6.5).
 - `city` (`{ar, en}`) has the same value and shape in the list row and the detail: the address snapshot's city (the same text in both languages, since saved addresses hold one), or the pickup point's city for pickup.
-- `paidHalalas` = Σ of the `paid` parts' amounts minus their `refundedHalalas` (0 until a payment is captured). `balanceStatus` is the `balance` part's `status`, or null when paid in full (no balance part). Both are in the customer and the admin detail.
+- `paidHalalas` = Σ of the `paid` parts' amounts minus their `refundedHalalas` (0 until a payment is captured). `balanceStatus` is the `balance` part's `status`, or null when there is no balance part (paid in full, or a balance of 0). `balanceDueAt` is null before the deposit and when the balance is 0. Both are in the customer and the admin detail.
 - `cookDish` on a line is `{ id, name: {ar, en}, extraHalalas }`. `extraHalalas` is the extra per animal, and the line's `cookExtraHalalas` = `extraHalalas` × quantity.
 - `address.text` is the snapshot made at `POST`. Editing the saved address later changes nothing.
 

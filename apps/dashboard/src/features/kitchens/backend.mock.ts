@@ -8,10 +8,11 @@ import type { ApiResult } from '@/lib/auth/panel-session';
 import { mockBackends } from '@/lib/mock-backends';
 import type { KitchensBackend } from './backend';
 import type { Product, ProductContent } from '@/features/catalog/types';
-import type { Bilingual } from './contract.tmp';
+import type { Schemas } from '@/api/client';
 import { maskPhone, SAUDI, type Dish, type DishBody, type Kitchen, type KitchenPatch, type KitchenUser, type ProductCooking } from './schema';
 
 const PAGE = 20;
+type Bilingual = Schemas['LocalizedTextResponseDto'];
 type StoredKitchen = Omit<Kitchen, 'zones' | 'dishes' | 'supervisor' | 'usersCount' | 'isFullToday'> & { zoneIds: string[]; dishIds: string[] };
 type StoredUser = KitchenUser & { e164: string; kitchenId: string };
 type State = { kitchens: StoredKitchen[]; dishes: Omit<Dish, 'kitchensCount'>[]; users: StoredUser[]; zones: Map<string, Bilingual>; cookOptions?: Map<string, { dishId: string; extraPriceHalalas: number }[]> };

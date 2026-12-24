@@ -24,6 +24,7 @@ class CustomerSchedulingApi {
   ///
   /// Parameters:
   /// * [method] - `delivery` or `pickup`.
+  /// * [deliveryAddressId] - Delivery only: the address the customer has chosen, weighed instead of the cart's saved one (a cooking cart's kitchen zone, kitchens.md §5.5). An address that is not the customer's own answers like an unknown one: the zone is not weighed. Without it, the cart's saved address is used.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -35,6 +36,7 @@ class CustomerSchedulingApi {
   /// Throws [DioException] if API call or serialization fails
   Future<Response<CheckoutDayListResponseDto>> customerListCheckoutDays({ 
     required FulfilmentMethod method,
+    String? deliveryAddressId,
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
     Map<String, dynamic>? extra,
@@ -63,6 +65,7 @@ class CustomerSchedulingApi {
 
     final _queryParameters = <String, dynamic>{
       r'method': method,
+      if (deliveryAddressId != null) r'deliveryAddressId': deliveryAddressId,
     };
 
     final _response = await _dio.request<Object>(
