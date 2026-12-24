@@ -40,17 +40,27 @@ export function flagsBackend(): FlagsBackend {
   return mockBackends()?.flags ?? apiBackend();
 }
 
-/** The flags for a server layout or page: all off when they cannot be read (API down), so nothing new shows by mistake. */
-export async function serverFlags(lang: string): Promise<FeatureFlags> {
+/** The flags as the API answers them, or null when they cannot be read (API down). */
+async function readServerFlags(lang: string): Promise<FeatureFlags | null> {
   try {
     const r = await flagsBackend().flags(lang);
-    return r.ok ? r.data : readFlags(null);
+    return r.ok ? r.data : null;
   } catch {
-    return readFlags(null);
+    return null;
   }
 }
 
-/** For a flagged page: «not found» while its flag is off, so a typed or old link shows nothing of it. */
+/** The flags for a server layout or page: all off when they cannot be read (API down), so nothing new shows by mistake. */
+export async function serverFlags(lang: string): Promise<FeatureFlags> {
+  return (await readServerFlags(lang)) ?? readFlags(null);
+}
+
+/**
+ * For a flagged page: «not found» while its flag is off, so a typed or old link shows nothing of it. Flags that cannot
+ * be read are an error, not a removed page (QA U-1): the panel's error state, with retry, shows instead.
+ */
 export async function requireFeature(name: FeatureName, lang: string) {
-  if (!(await serverFlags(lang))[name]) notFound();
+  const flags = await readServerFlags(lang);
+  if (!flags) throw new Error('FEATURE_FLAGS_UNAVAILABLE');
+  if (!flags[name]) notFound();
 }

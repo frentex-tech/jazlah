@@ -1,6 +1,6 @@
 import type { Schemas } from '../src/api/client';
 import { clientSettings } from './fixtures';
-import { expect, signInAs, test } from './stub';
+import { error, expect, signInAs, test } from './stub';
 
 // The feature flags (#501) on the real build: GET/PATCH /v1/admin/settings/features, and the side nav reading `features`
 // from GET /v1/public/settings/client.
@@ -34,4 +34,18 @@ test('a switch sends UpdateFeatureFlagsDto with that flag alone; every contract 
   await page.getByRole('dialog').getByRole('button', { name: 'تفعيل' }).click();
   await expect(page.getByRole('switch', { name: 'الولاء والنقاط' })).toHaveAttribute('aria-checked', 'true');
   expect(api.callsTo('patch', '/v1/admin/settings/features').at(-1)?.body).toEqual({ loyalty: true });
+});
+
+test('flags that cannot be read show the error state with retry, not «not found»; a flag that is off is «not found» (QA U-1)', async ({ page, api }) => {
+  api.on('get', '/v1/public/settings/client', 500, error('INTERNAL_ERROR'));
+  await page.goto('/admin/occasions');
+  const main = page.getByRole('main');
+  await expect(main.getByText('حدث خطأ غير متوقع')).toBeVisible();
+  await expect(page.getByText('الصفحة غير موجودة')).toHaveCount(0);
+
+  // The API is back with the flag off: retry asks the server again, and now the page is not found.
+  api.on('get', '/v1/public/settings/client', 200, clientSettings(undefined, { occasions: false }));
+  await main.getByRole('button', { name: 'إعادة المحاولة' }).click();
+  await expect(page.getByText('الصفحة غير موجودة')).toBeVisible();
+  await expect(page.getByText('حدث خطأ غير متوقع')).toHaveCount(0);
 });

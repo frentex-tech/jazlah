@@ -129,24 +129,33 @@ class ServicesTab extends ConsumerWidget {
       child: Column(
         children: [
           JAppHeader.page(title: l10n.tabServices, cartLabel: l10n.cart),
-          Padding(
-            padding: const EdgeInsets.all(JSpace.s16),
-            child: Column(
-              children: [
-                for (final (i, tile) in tiles.indexed) ...[
-                  if (i > 0) const SizedBox(height: JSpace.s12),
-                  tile,
-                ],
-              ],
-            ),
-          ),
+          // With every service on, the cards leave too little room for "coming soon" on a small phone: the whole tab
+          // scrolls, and the empty state still centres in the room left when there is enough.
           Expanded(
-            child: Center(
-              child: JEmptyState(
-                kind: JEmptyStateKind.search,
-                title: l10n.comingSoonTitle,
-                body: l10n.comingSoonBody,
-              ),
+            child: CustomScrollView(
+              slivers: [
+                SliverPadding(
+                  padding: const EdgeInsets.all(JSpace.s16),
+                  sliver: SliverList.list(
+                    children: [
+                      for (final (i, tile) in tiles.indexed) ...[
+                        if (i > 0) const SizedBox(height: JSpace.s12),
+                        tile,
+                      ],
+                    ],
+                  ),
+                ),
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Center(
+                    child: JEmptyState(
+                      kind: JEmptyStateKind.search,
+                      title: l10n.comingSoonTitle,
+                      body: l10n.comingSoonBody,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ],

@@ -7,7 +7,7 @@
 | Item | Value |
 |---|---|
 | Phase | **v1.0.0 (build 4) in App Store review; production live on our server. Building update v1.1 in 6 parts (see "Update v1.1 — Parts 1–6")** |
-| Current work | **v1.1 Part 3 in progress** (occasions, kitchens, Eid al-Adha; started 2026-12-23, see `docs/delivery/v11-part3-playbook.md`). The three contracts are locked (#828 #830 #831) and building has started; every Part 3 API and dashboard PR is merged and the QA fixes are in; the final isolated QA waits for Docker (Part 3 at 54% on the progress page). Parts 1 and 2 are closed, and the Part 2 backend runs in production with every `features.*` flag off |
+| Current work | **v1.1 Part 3 in progress** (occasions, kitchens, Eid al-Adha; started 2026-12-23, see `docs/delivery/v11-part3-playbook.md`). The three contracts are locked (#828 #830 #831) and building has started; every Part 3 API and dashboard PR is merged and the QA fixes are in; the final isolated QA is starting again from the beginning on develop `88309eac` (Part 3 at 54% on the progress page). Parts 1 and 2 are closed, and the Part 2 backend runs in production with every `features.*` flag off |
 | Last release | v1.0.0 build 4 submitted to App Store review (2026-12-17). Production: `api.jazla-sa.com`, `dashboard.jazla-sa.com`, at develop `9532ba7d` since the second deploy on 2026-12-22 (v1.1 backend with the QA9/QA10 fixes and the card-refund ledger, flags off) |
 | Feature flags | Every v1.1 feature ships behind a `features.<name>` setting, **off by default**, so build 4 sees no change until the admin turns it on |
 | Scope baseline | SRS v1.0 (approved 2026-11-09), 44 client decisions (`docs/decisions/`) |
@@ -62,6 +62,17 @@ Not in v1.1: #253 (the public page; the landing site is Kerolles') and the post-
 
 ### 2026-12-24 — OCC-API-2 in review (JAZ-API)
 - **#122 occasion payments (API) in review:** on `feature/122-occasion-payments` (migration `20261223000400_occasion_payments`): `pay` (deposit, balance, full) and `balance-cod`, one order per request holding the carcasses, preparing held until the balance is paid or set to cash (`OCCASION_BALANCE_UNPAID`), refunds across both payments newest first, the balance-due, overdue and D-3/D-1 reminder jobs. Ordinary orders keep the same numbers (`order-money-regression` e2e).
+
+### 2026-12-24 (evening, after the pause) — final Part 3 QA restarts on develop `88309eac` (manager)
+- **Merged:**
+  - #882: the STATUS log before the pause.
+  - #885: occasions validation errors use `details [{field, constraints}]` (#884).
+  - #886: the kitchens flag is checked before the body (#127).
+  - #888: the dashboard shows the error state when the feature flags can't be read (#832).
+  - #889: the mobile Services tab scrolls instead of overflowing on small phones (#136). It replaced #887, which was closed because its branch name had no issue number.
+- **Docker** works again. The final isolated QA starts from the beginning on develop `88309eac`. It includes a full occasion journey on staging, run in the customer's order: request, admin quote, accept, deposit, balance, then cancel and refund (plan row OCC-84). That journey is the evidence for #124's staging criterion.
+- **Still open:** #121, #124 and #133, plus the epics #119, #125, #130 and #134. The manager closes them once the final QA comes back clean; the closing comments are drafted.
+- **Progress:** v1.1 Part 3 is at 54%, and the project ring at 72% (116 of 161 units). Every flag is still off in production.
 
 ### 2026-12-24 (night) — Part 3 dashboards and journeys merged; QA fixes in; final QA waits for Docker (manager)
 - **Merged:**

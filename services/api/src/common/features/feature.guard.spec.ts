@@ -1,10 +1,8 @@
 import { Controller, Get, type ExecutionContext } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { ErrorCode } from '@common/errors/error-code.enum';
-import type { FeatureFlag } from './feature-flag.type';
 import { FeatureGuard } from './feature.guard';
-import type { FeatureFlagsService } from './feature-flags.service';
-import { RequireFeature } from './require-feature.decorator';
+import { RequireFeatureFlag as RequireFeature } from './require-feature-flag.decorator';
 
 @Controller('customer/wallet')
 @RequireFeature('wallet')
@@ -26,20 +24,15 @@ class ProfileController {
 async function run(
   controller: new () => object,
   method: string,
-  on: readonly FeatureFlag[],
+  on: readonly string[],
 ): Promise<{ allowed: boolean } | { code: unknown }> {
   const context = {
     getHandler: () => (controller.prototype as Record<string, unknown>)[method],
     getClass: () => controller,
   } as unknown as ExecutionContext;
   const flags = {
-    assertEnabled: (flag: FeatureFlag) =>
-      on.includes(flag)
-        ? Promise.resolve()
-        : Promise.reject(
-            Object.assign(new Error(), { code: ErrorCode.FEATURE_DISABLED }),
-          ),
-  } as unknown as FeatureFlagsService;
+    isEnabled: (flag: string) => Promise.resolve(on.includes(flag)),
+  };
   return new FeatureGuard(new Reflector(), flags).canActivate(context).then(
     (allowed) => ({ allowed }),
     (error: unknown) => ({ code: (error as { code: unknown }).code }),
