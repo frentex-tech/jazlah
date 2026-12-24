@@ -222,25 +222,30 @@ class PinnedBottomBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Only the bottom sits in SliverFillRemaining: it sizes its child by intrinsic height, which ran a few px short of
+    // the real Arabic text and overflowed (QA O-1). The rest is a plain list.
     return CustomScrollView(
       slivers: [
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(JSpace.s24, JSpace.s24, JSpace.s24, 0),
+          sliver: SliverList.list(
+            children: [
+              for (final (i, w) in children.indexed) ...[if (i > 0) const SizedBox(height: JSpace.s16), w],
+            ],
+          ),
+        ),
         SliverFillRemaining(
           hasScrollBody: false,
           child: Padding(
             padding: EdgeInsets.fromLTRB(
               JSpace.s24,
-              JSpace.s24,
+              JSpace.s16,
               JSpace.s24,
               JSpace.s24 + MediaQuery.paddingOf(context).bottom,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (final (i, w) in children.indexed) ...[if (i > 0) const SizedBox(height: JSpace.s16), w],
-                const Spacer(),
-                const SizedBox(height: JSpace.s16),
-                bottom,
-              ],
+              children: [const Spacer(), bottom],
             ),
           ),
         ),
