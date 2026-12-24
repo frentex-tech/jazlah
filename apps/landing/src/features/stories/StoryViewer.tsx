@@ -12,6 +12,7 @@ import {
   XIcon,
 } from "@jazlah/icons";
 import { text } from "@/catalog";
+import { storePath } from "@/links";
 import { useBff } from "@/client";
 import { Forward } from "@/components/SectionHeader";
 import { landing } from "@/content/landing";
@@ -142,14 +143,15 @@ export function StoryViewer({
 
   const { name, from } = storyAuthor(group, lang);
   const link = story.link;
-  const vendorId =
-    link?.kind === "store" ? link.id : (group.vendor ?? story.vendor)?.id;
+  const vendor = group.vendor ?? story.vendor;
   const href =
     link?.kind === "product" && link.id
       ? url(lang, `products/${link.id}/`)
-      : vendorId
-        ? url(lang, `stores/${vendorId}/`)
-        : null;
+      : link?.kind === "store" && link.id && link.id !== vendor?.id
+        ? url(lang, `stores/${link.id}/`)
+        : vendor
+          ? url(lang, storePath(vendor))
+          : null;
 
   const round =
     "grid size-touch place-items-center rounded-control bg-primary-night/60 text-white hover:bg-primary-night";

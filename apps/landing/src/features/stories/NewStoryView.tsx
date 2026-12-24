@@ -20,6 +20,7 @@ import { BffError, useBff } from "@/client";
 import { BUTTON, BUTTON_QUIET } from "@/components/catalog/StatePanel";
 import { storiesCopy } from "@/content/stories";
 import { Guard } from "@/features/customer/session";
+import { OrderId } from "@/features/orders/OrderId";
 import { loadErrorText } from "@/features/shared/display";
 import { useUpload } from "@/features/uploads/useUpload";
 import { MyStoryCard, type CustomerStory } from "./MyStoryCard";
@@ -93,7 +94,7 @@ function submitErrorMessage(
 }
 
 export function NewStoryView({ lang }: { lang: Locale }) {
-  return <Guard lang={lang}>{() => <NewStoryForm lang={lang} />}</Guard>;
+  return <Guard lang={lang}>{() => <StoryOrder lang={lang} />}</Guard>;
 }
 
 /** The whole page when there is no form to show: why, and where to go next. */
@@ -115,9 +116,19 @@ function Notice({
   );
 }
 
-function NewStoryForm({ lang }: { lang: Locale }) {
+/** The order comes in the address by its number, or by its id from an older link. */
+function StoryOrder({ lang }: { lang: Locale }) {
+  const value = useSearchParams().get("order")?.trim() ?? "";
+  if (!value) return <NewStoryForm lang={lang} orderId="" />;
+  return (
+    <OrderId lang={lang} value={value}>
+      {(id) => <NewStoryForm lang={lang} orderId={id} missing={!id} />}
+    </OrderId>
+  );
+}
+
+function NewStoryForm({ lang, orderId, missing }: { lang: Locale; orderId: string; missing?: boolean }) {
   const t = storiesCopy[lang];
-  const orderId = useSearchParams().get("order")?.trim() ?? "";
   const validOrderId = UUID.test(orderId);
 
   const request = useBff();
@@ -254,6 +265,9 @@ function NewStoryForm({ lang }: { lang: Locale }) {
     </Link>
   );
 
+  if (missing)
+    return <Notice title={t.orderNotFoundTitle} body={t.orderNotFoundBody} action={toOrders} />;
+
   if (!validOrderId)
     return <Notice title={t.missingOrderTitle} body={t.missingOrderBody} action={toOrders} />;
 
@@ -279,9 +293,9 @@ function NewStoryForm({ lang }: { lang: Locale }) {
   }
 
   if (orderQuery.isError && !orderQuery.data) {
-    const missing =
+    const notFound =
       orderQuery.error instanceof BffError && orderQuery.error.status === 404;
-    return missing ? (
+    return notFound ? (
       <Notice title={t.orderNotFoundTitle} body={t.orderNotFoundBody} action={toOrders} />
     ) : (
       <Notice

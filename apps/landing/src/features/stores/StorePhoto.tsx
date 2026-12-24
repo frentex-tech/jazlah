@@ -35,7 +35,7 @@ export function StoreCover({ src, lazy = false }: { src?: string | null; lazy?: 
 /** The store's logo in its frame, overlapping the cover above it. */
 export function StoreLogo({ src, lazy = false }: { src?: string | null; lazy?: boolean }) {
   return (
-    <span className="relative -mt-s40 grid size-s72 shrink-0 place-items-center overflow-hidden rounded-image border-4 border-surface bg-gold-soft text-primary">
+    <span className="relative -mt-s40 grid size-s72 shrink-0 place-items-center overflow-hidden rounded-image border-4 border-surface bg-primary-deep text-gold-bright">
       <Photo src={src} lazy={lazy} className="size-full object-contain" fallback={<StorefrontIcon aria-hidden size={30} />} />
     </span>
   );

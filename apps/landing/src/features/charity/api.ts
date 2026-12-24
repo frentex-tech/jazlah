@@ -97,6 +97,18 @@ export function useCharitySacrifices(
   return { ...query, items };
 }
 
+/** Reads the sacrifices of one status page by page. */
+export function useCharityPages() {
+  const client = useQueryClient();
+  return (status: CharitySacrificeStatus) =>
+    (cursor: string | undefined, signal: AbortSignal) =>
+      charityCatalog<CharitySacrificePage>(
+        `/charity/sacrifices/?${new URLSearchParams({ status, limit: "50", ...(cursor && { cursor }) })}`,
+        client,
+        signal,
+      );
+}
+
 export const charitySacrificeKey = (id: string) =>
   ["public", "charity", "sacrifice", id] as const;
 
