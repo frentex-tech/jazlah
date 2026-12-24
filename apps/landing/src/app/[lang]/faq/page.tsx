@@ -1,6 +1,6 @@
-import { Link } from "@jazlah/ui";
 import { withCities } from "@/cities";
 import { fetchCities, fetchDashboardText } from "@/catalog-server";
+import { ContactBand } from "@/components/ContactBand";
 import { FaqList } from "@/components/home/Faq";
 import { Markdown } from "@/components/Markdown";
 import { PageBanner } from "@/components/PageBanner";
@@ -8,11 +8,9 @@ import { JsonLd } from "@/components/JsonLd";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { common } from "@/content/common";
-import { landing } from "@/content/landing";
 import { faq } from "@/content/faq";
 import { formatRiyadhDate } from "@/features/shared/display";
 import { extractFaqItemsFromMarkdown, faqJsonLd, langOf, pageMetadata, type LangParams } from "@/seo";
-import { CONTACT_EMAIL } from "@/site";
 
 export const revalidate = 300;
 
@@ -56,12 +54,7 @@ export default async function FaqPage({ params }: LangParams) {
               </section>
             ))
           )}
-          <p className="flex flex-wrap items-center justify-between gap-s16 rounded-card bg-gold-soft p-s24 text-web-lg font-bold">
-            {landing[lang].faqMore}
-            <Link className="action-primary" href={`mailto:${CONTACT_EMAIL}`}>
-              <bdi dir="ltr">{CONTACT_EMAIL}</bdi>
-            </Link>
-          </p>
+          <ContactBand lang={lang} />
         </div>
       </main>
       <Footer lang={lang} />

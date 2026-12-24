@@ -103,7 +103,6 @@ export const landing = {
         a: "قدّم طلب الانضمام من رابط «للتجار» في أسفل الصفحة، وبيتواصل معك فريقنا.",
       },
     ],
-    faqMore: "عندك سؤال ثاني؟ راسلنا",
   },
   en: {
     notices: [
@@ -207,6 +206,5 @@ export const landing = {
         a: "Apply through the \u201cFor vendors\u201d link at the bottom of the page and our team will contact you.",
       },
     ],
-    faqMore: "Another question? Email us",
   },
 };

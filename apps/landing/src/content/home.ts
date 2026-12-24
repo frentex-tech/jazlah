@@ -10,17 +10,6 @@ const ar = {
     lead: 'في جزلة تختار ذبيحتك من تجار وملاحم شريكة، وتقول لنا كيف تبيها تتقطع وتتغلف، وتتابعها خطوة بخطوة لين توصلك. كل هذا من جوالك، بدون مشوار للسوق ولا زحمة المسالخ.',
     imageAlt: 'لحم ضأن طازج مقطّع على لوح التقطيع',
   },
-  about: {
-    title: 'عن جزلة',
-    lead: 'بدأنا جزلة بفكرة بسيطة: نريّحك من عناء أسواق المواشي، ونجيب لك الذبيحة اللي تبيها لين بيتك وأنت مطمّن.',
-    body: [
-      'جزلة منصة سعودية تربطك مباشرة بتجار مواشي وملاحم شريكة في مدينتك. كل تاجر يعرض ذبايحه بأسعارها وأحجامها، وأنت تقارن وتختار براحتك.',
-      'نهتم بالتفاصيل اللي تفرق معك: وضوح السعر قبل ما تطلب، خيارات تقطيع وتغليف تناسب مطبخك، ومتابعة للطلب من لحظة تأكيده لين يوصلك.',
-      'وإذا عندك ملحمة أو حلال، جزلة تفتح لك باب توصل منه لعملاء جدد في مدينتك، بلوحة تحكم تدير منها منتجاتك وطلباتك.',
-    ],
-    quote: 'الذبيحة الجزلة مو مجرد طلب، هي أمانة نوصلها لكل بيت.',
-    imageAlt: 'ضلع لحم طازج على طاولة التقطيع في ملحمة',
-  },
   livestock: {
     title: 'الذبايح والمواشي',
     lead: 'أنواع يعرفها أهل الديرة ويحبونها. اللي يتوفر منها يختلف حسب التاجر والموسم، وتشوفه كله في التطبيق مع السعر والحجم.',
@@ -129,17 +118,6 @@ const en: HomeContent = {
     title: 'Your whole animal, from the farm to your table',
     lead: 'With Jazla you choose your animal from partner traders and butchers, tell them how to cut and pack it, and follow every step until it arrives. All from your phone, without a trip to the livestock market.',
     imageAlt: 'Fresh raw lamb on a cutting board',
-  },
-  about: {
-    title: 'About Jazla',
-    lead: 'We started Jazla with a simple idea: spare you the trip to the livestock market, and bring the animal you want to your door with peace of mind.',
-    body: [
-      'Jazla is a Saudi platform that connects you directly with partner livestock traders and butchers in your city. Each one lists their animals with prices and sizes, and you compare and choose at your own pace.',
-      'We care about the details that matter to you: a clear price before you order, cutting and packing options that suit your kitchen, and order tracking from confirmation to delivery.',
-      'If you run a butcher shop or sell livestock, Jazla opens a door to new customers in your city, with a dashboard to manage your products and orders.',
-    ],
-    quote: 'A Jazla order is more than a delivery. It is a trust we carry to every home.',
-    imageAlt: 'A fresh rib cut on a butcher block',
   },
   livestock: {
     title: 'Livestock',

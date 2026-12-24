@@ -44,7 +44,7 @@ export function HeroSlider({ lang }: { lang: Locale }) {
         href: contentLink(lang, b.link)?.href ?? null,
         label: t.slide(formatNumber(i + 1)),
       }))
-    : (["stores", "cut", "points"] as const).map((key) => ({
+    : (["points", "cut", "stores"] as const).map((key) => ({
         key: key as string,
         src: `/images/banners/${key}.webp`,
         phone: `/images/banners/${key}-phone.webp`,

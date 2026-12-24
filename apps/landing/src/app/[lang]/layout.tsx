@@ -8,6 +8,7 @@ import { fetchCities } from '@/catalog-server';
 import { CitiesProvider } from '@/components/Cities';
 import { DataProvider } from '@/client';
 import { CartProvider } from '@/features/cart/useCart';
+import { ContactButton } from '@/components/ContactButton';
 import { RevealObserver } from '@/components/Reveal';
 import { REVEAL_BOOT } from '@/components/revealBoot';
 import { SmoothScroll } from '@/components/SmoothScroll';
@@ -37,6 +38,7 @@ export default async function RootLayout({ children, params }: { children: React
         <DataProvider>
           <CitiesProvider cities={cities}>
             <CartProvider>{children}</CartProvider>
+            <ContactButton lang={lang} />
           </CitiesProvider>
         </DataProvider>
       </body>

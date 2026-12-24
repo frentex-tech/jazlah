@@ -43,6 +43,7 @@ export const common = {
       country: 'المملكة العربية السعودية',
     },
     updated: 'آخر تحديث',
+    contents: 'محتويات الصفحة',
     home: 'الرئيسية',
   },
   en: {
@@ -86,6 +87,7 @@ export const common = {
       country: 'Kingdom of Saudi Arabia',
     },
     updated: 'Last updated',
+    contents: 'On this page',
     home: 'Home',
   },
 } satisfies Record<Locale, unknown>;
