@@ -1,10 +1,8 @@
 import Image from "next/image";
-import type { ReactNode } from "react";
 import { Link } from "@jazlah/ui";
-import { AppleIcon, CheckIcon, PlayIcon, StoreLogo } from "@jazlah/icons";
+import { AppleIcon, CheckIcon, Logo, PlayIcon } from "@jazlah/icons";
 import { landing } from "@/content/landing";
-import { url, type Locale } from "@/site";
-import { Forward } from "@/components/SectionHeader";
+import type { Locale } from "@/site";
 
 // Store links are configured per environment. Without a link the badge shows "coming soon" and is not a link.
 const STORE_URLS = {
@@ -27,7 +25,7 @@ export function StoreBadges({ lang, compact = false }: { lang: Locale; compact?:
             disabled={!href}
             aria-label={href ? `${top} ${name}` : `${top} ${name} (${t.soon})`}
             className={
-              "store-badge flex items-center gap-s10 rounded-control border border-white/45 px-s16 text-white md:gap-s12 md:px-s16 " +
+              "store-badge flex items-center gap-s10 rounded-control bg-primary-night px-s16 text-white md:gap-s12 md:px-s16 " +
               (compact ? "min-h-s48" : "min-h-s56 md:min-w-s160") +
               (href ? " lift" : " cursor-default")
             }
@@ -44,120 +42,47 @@ export function StoreBadges({ lang, compact = false }: { lang: Locale; compact?:
   );
 }
 
-/** A phone frame drawn in CSS around a mini screen. */
-function Phone({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return (
-    <div
-      aria-hidden="true"
-      className={
-        "w-device shrink-0 overflow-hidden rounded-device border-8 border-primary-night xl:w-phone bg-surface text-start text-ink shadow-phone " +
-        className
-      }
-    >
-      <div className="relative bg-canvas pb-s12 pt-s8">
-        <div className="mx-auto mb-s8 h-s6 w-s56 rounded-pill bg-primary-night" />
-        <StoreLogo className="mx-auto h-s28 w-auto" />
-      </div>
-      {children}
-    </div>
-  );
-}
-
-function ProductScreen({ lang }: { lang: Locale }) {
-  const m = landing[lang].mock;
-  return (
-    <Phone className="float relative z-10 -mt-s24 sm:-ms-s40">
-      <div className="relative aspect-landscape">
-        <Image src="/images/butcher-block.jpg" alt="" fill sizes="272px" className="object-cover" />
-      </div>
-      <div className="p-s16">
-        <p className="text-web-lg font-bold leading-heading">{m.product}</p>
-        <p className="mt-s4 text-web-xs text-ink-2">{m.size}</p>
-        <div className="mt-s12 flex items-center justify-between rounded-control border border-primary px-s12 py-s10 text-web-sm">
-          <span className="flex items-center gap-s8 font-medium">
-            <span className="grid size-s16 place-items-center rounded-full border-4 border-primary" />
-            {m.cut}
-          </span>
-        </div>
-        <div className="mt-s12 flex items-center justify-between">
-          <span className="text-web-base font-bold">{m.price}</span>
-          <span className="rounded-control bg-primary px-s12 py-s8 text-web-xs font-semibold text-white">{m.add}</span>
-        </div>
-      </div>
-    </Phone>
-  );
-}
-
+/** The app's order screen in a phone frame, rising out of the band behind it. */
 function TrackingScreen({ lang }: { lang: Locale }) {
   const m = landing[lang].mock;
   return (
-    <Phone className="float-late relative mt-s80 hidden sm:block">
-      <div className="p-s16">
-        <p className="text-web-xs text-ink-2">{m.order}</p>
-        <p className="mt-s4 text-web-lg font-bold leading-heading">{m.tracking}</p>
-        <ol className="mt-s16 grid gap-s12">
-          {m.steps.map((step, i) => {
-            const done = i < 2;
-            const current = i === 2;
-            return (
-              <li key={step} className="flex items-center gap-s12 text-web-sm">
-                <span
-                  className={
-                    "grid size-s24 shrink-0 place-items-center rounded-full " +
-                    (done
-                      ? "bg-primary text-white"
-                      : current
-                        ? "border-2 border-primary bg-primary-soft"
-                        : "border-2 border-border")
-                  }
-                >
-                  {done && <CheckIcon size={14} weight="bold" />}
+    <div aria-hidden="true" className="app-phone">
+      <div className="h-full overflow-hidden rounded-t-device bg-white text-start text-ink">
+        <div className="grid place-items-center bg-primary-deep py-s12">
+          <Logo className="h-s48 w-auto" />
+        </div>
+        <div className="relative h-s128">
+          <Image src="/images/prep.webp" alt="" fill sizes="272px" className="object-cover" />
+        </div>
+        <div className="p-s16">
+          <p className="display text-web-xl">{m.tracking}</p>
+          <ol className="mt-s8 grid gap-s10">
+            {m.steps.map((step, i) => (
+              <li key={step} className="flex items-center gap-s10 text-web-sm">
+                <span className={"grid size-s20 shrink-0 place-items-center rounded-full " + (i < 3 ? "bg-primary text-white" : "border-2 border-border-strong")}>
+                  {i < 2 && <CheckIcon size={12} weight="bold" />}
                 </span>
-                <span className={current ? "font-bold text-primary" : done ? "font-medium" : "text-ink-3"}>{step}</span>
+                <span className={i === 2 ? "font-bold text-primary" : ""}>{step}</span>
               </li>
-            );
-          })}
-        </ol>
-        <div className="mt-s16 h-s6 overflow-hidden rounded-pill bg-surface-muted">
-          <div className="h-full w-3/4 rounded-control bg-primary" />
+            ))}
+          </ol>
         </div>
       </div>
-    </Phone>
+    </div>
   );
 }
 
 export function AppDownload({ lang }: { lang: Locale }) {
   const t = landing[lang];
   return (
-    <section id="download" className="wrap py-section" aria-labelledby="app-title">
-      <div className="inverse relative grid items-center gap-s40 overflow-hidden rounded-banner bg-primary px-s20 pt-s40 text-white md:px-s56 lg:grid-cols-2 lg:pt-s56">
-        <div data-reveal className="lg:pb-s56">
-          <h2 id="app-title" className="display text-web-4xl md:text-web-5xl">
-            {t.appTitle}
-          </h2>
-          <p className="mt-s16 max-w-s52ch text-web-lg text-white/85">{t.appLead}</p>
-          <ul className="mt-s24 grid gap-s12">
-            {t.appPoints.map((point) => (
-              <li key={point} className="flex items-center gap-s12 font-medium">
-                <span className="grid size-s24 shrink-0 place-items-center rounded-full bg-white/15 text-gold-bright">
-                  <CheckIcon size={14} weight="bold" aria-hidden />
-                </span>
-                {point}
-              </li>
-            ))}
-          </ul>
-          <div className="mt-s32">
-            <StoreBadges lang={lang} />
-          </div>
-          <Link className="action-link mt-s20 text-white" href={url(lang, "products/")}>
-            {t.orWeb}
-            <Forward />
-          </Link>
+    <section id="download" className="app-band wrap" aria-labelledby="app-title">
+      <div className="inverse grid gap-s32 rounded-card bg-primary px-s20 pt-s32 text-white md:grid-cols-app md:gap-s40 md:px-s56 md:pt-0">
+        <div className="self-center md:py-s48">
+          <h2 id="app-title" className="section-title text-white">{t.appTitle}</h2>
+          <p className="mb-s24 mt-s8 max-w-s52ch text-white/90 md:text-web-lg">{t.appLead}</p>
+          <StoreBadges lang={lang} />
         </div>
-        <div data-reveal className="-mb-s80 flex justify-center lg:justify-end">
-          <TrackingScreen lang={lang} />
-          <ProductScreen lang={lang} />
-        </div>
+        <TrackingScreen lang={lang} />
       </div>
     </section>
   );

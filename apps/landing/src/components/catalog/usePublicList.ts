@@ -1,4 +1,5 @@
 "use client";
+import { useMemo } from "react";
 import { QueryClient, useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { catalog, type Vendors } from "@/catalog";
 // Public navigation outlives private session resets. Never put customer data here.
@@ -33,5 +34,6 @@ export function useVendors() {
     },
     publicLists,
   );
-  return { query, items: query.data?.pages.flatMap((page) => page.items) };
+  const items = useMemo(() => query.data?.pages.flatMap((page) => page.items), [query.data]);
+  return { query, items };
 }

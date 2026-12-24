@@ -1,6 +1,7 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
 import { Link } from "@jazlah/ui";
+import { Dunes } from "@jazlah/ui/dunes";
 import { common } from "@/content/common";
 import { url, type Locale } from "@/site";
 
@@ -20,11 +21,11 @@ export function PageBanner({
 }) {
   const t = common[lang];
   return (
-    <div className="wrap pt-s16 md:pt-s24">
-      <div className="inverse relative isolate overflow-hidden rounded-banner bg-primary-deep px-s20 py-s32 text-white md:px-s64 md:py-s64">
-        <Image src={image} alt="" fill priority sizes="(min-width: 1264px) 1200px, 100vw" className="-z-10 object-cover rtl:-scale-x-100" />
+    <div className="relative isolate meets-page overflow-hidden bg-dune text-ink">
+      <div className="wrap pb-shore pt-s24 md:pt-s48">
+        <Image src={image} alt="" fill priority sizes="100vw" className="-z-10 object-cover rtl:-scale-x-100" />
         <span aria-hidden className="photo-fade absolute inset-0 -z-10" />
-        <nav aria-label={t.home} className="flex items-center gap-s8 text-web-sm text-white/85">
+        <nav aria-label={t.home} className="flex items-center gap-s8 text-web-sm">
           <Link className="inline-flex items-center hover:underline" href={url(lang)}>
             {t.home}
           </Link>
@@ -33,10 +34,11 @@ export function PageBanner({
             {title}
           </span>
         </nav>
-        <h1 className="display text-web-3xl md:text-web-5xl">{title}</h1>
-        {lead && <p className="mt-s12 max-w-lg text-white/90 md:text-web-lg">{lead}</p>}
+        <h1 className="display text-section">{title}</h1>
+        {lead && <p className="mt-s12 max-w-lg md:text-web-lg">{lead}</p>}
         {children}
       </div>
+      <Dunes ridge="light" />
     </div>
   );
 }

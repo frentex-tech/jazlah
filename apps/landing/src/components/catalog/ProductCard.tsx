@@ -1,11 +1,12 @@
 "use client";
-import { BasketIcon, StarIcon } from "@jazlah/icons";
+import { StarIcon } from "@jazlah/icons";
 import { formatNumber } from "@jazlah/ui/format";
 import { landing } from "@/content/landing";
 import { Badge, Link, PriceTag } from "@jazlah/ui";
 import { url, type Locale } from "@/site";
 import { products } from "@/content/products";
 import { text, type Card } from "@/catalog";
+import { productPath } from "@/links";
 import { ProductImage } from "./ProductImage";
 
 // One product in a grid: the photo in a fixed frame, the name, vendor, real rating when there is one, and lowest price.
@@ -28,14 +29,14 @@ export function ProductCard({
 
   return (
     <Link
-      href={url(lang, `products/${product.id}/`)}
-      className="product-link group flex h-full min-w-0 flex-col rounded-banner border border-border bg-white p-s8 motion-safe:transition-shadow motion-safe:duration-base hover:shadow-pop"
+      href={url(lang, productPath(product))}
+      className="product-link lift group flex h-full min-w-0 flex-col overflow-hidden rounded-card border border-border bg-white"
     >
-      <div className="relative aspect-square w-full shrink-0 overflow-hidden rounded-card bg-surface-muted">
+      <div className="zoom-media relative aspect-square w-full shrink-0 bg-surface-muted">
         <ProductImage
           src={product.coverUrl}
           alt=""
-          className={`motion-safe:transition-transform motion-safe:duration-reveal motion-safe:group-hover:scale-zoom ${product.isAvailable ? "" : "opacity-50 grayscale"}`}
+          className={product.isAvailable ? "" : "opacity-50 grayscale"}
         />
         {!product.isAvailable && (
           <div className="absolute start-s8 top-s8">
@@ -44,11 +45,11 @@ export function ProductCard({
         )}
       </div>
 
-      <div className="flex min-w-0 flex-1 flex-col p-s4 pt-s12">
-        <Heading className="line-clamp-2 text-web-base font-bold leading-snug group-hover:text-primary">
+      <div className="flex min-w-0 flex-1 flex-col p-s12 md:p-s16">
+        {vendor && <bdi className="truncate text-web-sm text-ink-2">{vendor}</bdi>}
+        <Heading className="mt-s4 line-clamp-2 pb-s8 text-web-lg leading-heading md:text-web-xl">
           <bdi>{name}</bdi>
         </Heading>
-        {vendor && <bdi className="mt-s4 truncate text-web-sm text-ink-2">{vendor}</bdi>}
         {!!product.ratingAvg && (
           <p className="mt-s6 flex items-center gap-s4 text-web-sm">
             <StarIcon aria-hidden size={16} weight="fill" className="text-gold-bright" />
@@ -57,20 +58,27 @@ export function ProductCard({
             {!!product.ratingCount && <span className="text-ink-2">({formatNumber(product.ratingCount)})</span>}
           </p>
         )}
-        <div className="mt-auto flex flex-wrap items-end justify-between gap-s8 pt-s12">
+        {/* No count at all means ratings are switched off. */}
+        {!product.ratingAvg && product.ratingCount === 0 && (
+          <p className="mt-s6 flex items-center gap-s4 text-web-sm text-ink-2">
+            <StarIcon aria-hidden size={16} />
+            {landing[lang].noRating}
+          </p>
+        )}
+        <div className="mt-auto pt-s12">
           {price !== null && (
-            <p className="grid min-w-0 text-web-xs text-ink-2">
+            <p className="flex flex-wrap items-baseline gap-x-s6 text-web-sm text-ink-2">
               <span>{t.from}</span>
-              <span className="text-web-sm font-bold text-primary md:text-web-base">
+              <span className="text-web-lg font-bold text-primary md:text-web-xl">
                 <PriceTag halalas={price} lang={lang} />
               </span>
             </p>
           )}
           <span
             aria-hidden
-            className="ms-auto grid size-s36 shrink-0 place-items-center rounded-full bg-primary text-white motion-safe:transition-colors motion-safe:duration-base group-hover:bg-primary-deep"
+            className={"mt-s12 w-full px-s8 text-web-sm md:text-web-base " + (product.isAvailable ? "action-primary" : "action bg-surface-muted text-ink-2")}
           >
-            <BasketIcon size={18} />
+            {product.isAvailable ? landing[lang].orderNow : t.unavailable}
           </span>
         </div>
       </div>
@@ -80,8 +88,8 @@ export function ProductCard({
 export const GRID = "collection";
 export function CardSkeletons({ count }: { count: number }) {
   return Array.from({ length: count }, (_, i) => (
-    <li key={i} aria-hidden="true" className="overflow-hidden rounded-banner border border-border bg-white p-s8 pb-s20 motion-safe:animate-pulse">
-      <div className="aspect-square rounded-card bg-surface-muted" />
+    <li key={i} aria-hidden="true" className="overflow-hidden rounded-card border border-border bg-white pb-s64 motion-safe:animate-pulse">
+      <div className="aspect-square bg-surface-muted" />
       <div className="mx-s4 mt-s16 h-s16 w-4/5 rounded-control bg-surface-muted" />
       <div className="mx-s4 mt-s12 h-s16 w-2/5 rounded-control bg-surface-muted" />
     </li>

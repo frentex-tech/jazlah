@@ -14,6 +14,7 @@ import {
   truncateDescription,
 } from '../src/seo';
 import { buildRobots, buildSitemapEntries, isIndexingEnabled } from '../src/seo-builders';
+import { canBeSlug, categoryPath, findBySlug, findCategory, productPath, slugOf, storePath } from '../src/links';
 import { fetchAllPublicProducts, fetchAllPublicVendors } from '../src/catalog-server';
 import { jsonLdText } from '../src/components/JsonLd';
 import type { Card, Product, Vendor } from '../src/catalog';
@@ -59,9 +60,9 @@ test('pageMetadata and productMetadata produce canonical, hreflang, OG and Twitt
   const prodMeta = productMetadata('en', SAMPLE_PRODUCT, 'Fallback');
   assert.equal(prodMeta.title, 'Whole Harri Lamb | Jazla');
   assert.ok((prodMeta.description ?? '').length <= 160);
-  assert.equal(prodMeta.alternates?.canonical, `/en/products/${SAMPLE_PRODUCT.id}/`);
-  assert.equal(prodMeta.alternates?.languages?.ar, `/ar/products/${SAMPLE_PRODUCT.id}/`);
-  assert.equal(prodMeta.alternates?.languages?.['x-default'], `/ar/products/${SAMPLE_PRODUCT.id}/`);
+  assert.equal(prodMeta.alternates?.canonical, `/en/products/whole-harri-lamb-111111/`);
+  assert.equal(prodMeta.alternates?.languages?.ar, `/ar/products/whole-harri-lamb-111111/`);
+  assert.equal(prodMeta.alternates?.languages?.['x-default'], `/ar/products/whole-harri-lamb-111111/`);
   assert.equal(prodMeta.openGraph?.locale, 'en_US');
   const ogImages = Array.isArray(prodMeta.openGraph?.images) ? prodMeta.openGraph.images : [];
   assert.equal((ogImages[0] as { url: string }).url, 'https://media.jazla-sa.com/harri.jpg');
@@ -174,9 +175,9 @@ test('storeMetadata, storeJsonLd, and sitemap include stores without invented fi
 
   const meta = storeMetadata('en', vendor, 'Fallback store description');
   assert.equal(meta.title, 'Al-Nokhba Butchery | Jazla');
-  assert.equal(meta.alternates?.canonical, `/en/stores/${vendor.id}/`);
-  assert.equal(meta.alternates?.languages?.ar, `/ar/stores/${vendor.id}/`);
-  assert.equal(meta.alternates?.languages?.['x-default'], `/ar/stores/${vendor.id}/`);
+  assert.equal(meta.alternates?.canonical, `/en/stores/al-nokhba-butchery-222222/`);
+  assert.equal(meta.alternates?.languages?.ar, `/ar/stores/al-nokhba-butchery-222222/`);
+  assert.equal(meta.alternates?.languages?.['x-default'], `/ar/stores/al-nokhba-butchery-222222/`);
 
   const ld = storeJsonLd('ar', vendor, 'جزلة', 'المتاجر الشريكة');
   const storeNode = ld['@graph'].find((n) => n['@type'] === 'Store') as Record<string, unknown>;
@@ -194,8 +195,8 @@ test('storeMetadata, storeJsonLd, and sitemap include stores without invented fi
 
   const sitemapEntries = buildSitemapEntries([], [vendor]);
   const urls = sitemapEntries.map((e) => e.url);
-  assert.ok(urls.includes(`https://jazla-sa.com/ar/stores/${vendor.id}/`));
-  assert.ok(urls.includes(`https://jazla-sa.com/en/stores/${vendor.id}/`));
+  assert.ok(urls.includes(`https://jazla-sa.com/ar/stores/al-nokhba-butchery-222222/`));
+  assert.ok(urls.includes(`https://jazla-sa.com/en/stores/al-nokhba-butchery-222222/`));
 });
 
 test('faqJsonLd and extractFaqItemsFromMarkdown match visible Q&A items', () => {
@@ -242,4 +243,26 @@ test('the sitemap reads every page of a list, 50 at a time', async () => {
     else process.env.API_ORIGIN = realOrigin;
   }
   assert.deepEqual(asked, ['?limit=50', '?limit=50&cursor=next', '?limit=50', '?limit=50&cursor=next']);
+});
+
+test('a category address is readable, and always leads back to its category', () => {
+  const lamb = { id: 'c-1', name: { ar: 'الأغنام', en: 'Lamb & Goat' } };
+  const twin = { id: 'c-2', name: { ar: 'أغنام', en: 'lamb goat' } };
+  const arabicOnly = { id: 'c-3', name: { ar: 'الإبل', en: '' } };
+  const all = [lamb, twin, arabicOnly];
+  assert.deepEqual(all.map((c) => categoryPath(c, all)), ['categories/lamb-goat/', 'categories/c-2/', 'categories/c-3/']);
+  for (const c of all) assert.equal(findCategory(all, categoryPath(c, all).split('/')[1]), c);
+  assert.equal(findCategory(all, 'missing'), undefined);
+});
+
+test('products and stores have readable addresses that survive a new name and a shared one', () => {
+  const lamb = { id: '80116ed2-934e-4e77-a727-04230643a1e0', name: { ar: 'نص نجدي', en: 'Half Najdi (large)' } };
+  const twin = { id: '4b7776ea-a459-4bb2-92df-ce531d7ecec1', name: lamb.name };
+  assert.equal(productPath(lamb), 'products/half-najdi-large-80116e/');
+  assert.equal(storePath({ id: lamb.id, name: { ar: 'ملحمة', en: '' } }), 'stores/80116e/');
+  assert.equal(findBySlug([twin, lamb], slugOf(lamb)), lamb);
+  assert.equal(findBySlug([twin, lamb], 'the-old-name-4b7776'), twin);
+  assert.equal(findBySlug([twin, lamb], 'half-najdi-large-999999'), undefined);
+  assert.equal(findBySlug([lamb, { ...lamb, id: '80116eaa-0000-4000-8000-000000000000', name: null }], 'renamed-80116e'), undefined);
+  assert.equal(canBeSlug('half-najdi'), false);
 });

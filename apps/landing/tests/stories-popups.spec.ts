@@ -242,7 +242,7 @@ test.describe("Stories feed and viewer", () => {
     await expect(dialog).toBeVisible();
     await expect(dialog.getByRole("link", { name: /المتجر/ })).toHaveAttribute(
       "href",
-      `/ar/stores/${VENDOR_1}/`,
+      /^\/ar\/stores\/.*[0-9a-f]{6}\/$/,
     );
     await expect.poll(() => viewCalls).toBe(1);
 

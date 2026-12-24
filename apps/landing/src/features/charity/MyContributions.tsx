@@ -99,7 +99,7 @@ function ContributionCard({
 
         <div>
           <Link
-            href={url(lang, `charity/${contribution.sacrifice.id}/`)}
+            href={url(lang, `charity/${contribution.sacrifice.number}/`)}
             className="action-link text-web-sm"
           >
             {t.contributions.viewSacrifice}

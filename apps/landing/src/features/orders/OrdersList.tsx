@@ -172,7 +172,7 @@ function OrdersTab({
               </span>
               <Link
                 className={BUTTON_QUIET}
-                href={url(lang, `orders/${order.id}/`)}
+                href={url(lang, `orders/${order.number}/`)}
               >
                 {t.details}
               </Link>
