@@ -672,6 +672,20 @@ describe('Occasions (e2e)', () => {
         ],
         ['cancel', cancel(id)],
         [
+          'pay',
+          http()
+            .post(`/v1/customer/occasions/${id}/pay`)
+            .set('Authorization', as(customer))
+            .set('Idempotency-Key', randomUUID())
+            .send({ part: 'deposit', method: 'mada' }),
+        ],
+        [
+          'balance-cod',
+          http()
+            .post(`/v1/customer/occasions/${id}/balance-cod`)
+            .set('Authorization', as(customer)),
+        ],
+        [
           'admin list',
           http().get('/v1/admin/occasions').set('Authorization', as(admin)),
         ],
