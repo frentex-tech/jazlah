@@ -220,6 +220,7 @@ const ORDER_KEYS_1_0 = [
 const ORDER_ADDITIVE = [
   'adha',
   'cashToCollectHalalas',
+  'cookingJob',
   'occasionRequestId',
   'paidHalalas',
   'serviceFeeHalalas',
