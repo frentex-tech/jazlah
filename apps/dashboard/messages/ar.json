@@ -4586,8 +4586,8 @@
         "notes": "يحتاج هذا الطلب تسعيرًا يدويًا لأن العميل كتب ملاحظات.",
         "change_request": "طلب العميل تعديل العرض: {note}"
       },
-      "cancelled": "{by, select, admin {رُفض الطلب} customer {ألغى العميل الطلب} other {أُلغي الطلب}}: {reason}",
-      "cancelledNoReason": "{by, select, admin {رُفض الطلب} customer {ألغى العميل الطلب} other {أُلغي الطلب}}.",
+      "cancelled": "{by, select, rejected {رُفض الطلب} admin {ألغى المشرف الطلب} customer {ألغى العميل الطلب} other {أُلغي الطلب}}: {reason}",
+      "cancelledNoReason": "{by, select, rejected {رُفض الطلب} admin {ألغى المشرف الطلب} customer {ألغى العميل الطلب} other {أُلغي الطلب}}.",
       "details": "تفاصيل الطلب",
       "customer": "العميل",
       "host": "صاحب المناسبة",
