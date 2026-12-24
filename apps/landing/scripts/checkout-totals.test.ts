@@ -4,6 +4,7 @@ import {
   calculateCheckoutTotals,
   type PointsRules,
 } from "../src/features/checkout/totals";
+import { deliverTo } from "../src/features/customer/deliverTo";
 
 const defaultPoints: PointsRules = {
   balancePoints: 10000,
@@ -253,4 +254,14 @@ test("flags off disable points and wallet completely", () => {
   assert.equal(res.walletAmountHalalas, 0);
   assert.equal(res.remainingHalalas, 21500);
   assert.equal(res.effectivePaymentMethod, null);
+});
+
+test("checkout delivers to the chosen address, then the default, and never outside coverage", () => {
+  const home = { id: "home", isCovered: true, isDefault: true };
+  const work = { id: "work", isCovered: true, isDefault: false };
+  const far = { id: "far", isCovered: false, isDefault: false };
+  assert.equal(deliverTo([home, work], "work", "home")?.id, "work");
+  assert.equal(deliverTo([work, home], "", null)?.id, "home");
+  assert.equal(deliverTo([home, work, far], "far", "work")?.id, "work");
+  assert.equal(deliverTo([far], "far"), null);
 });

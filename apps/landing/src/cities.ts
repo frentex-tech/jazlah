@@ -1,14 +1,16 @@
 import type { Locale } from '@/site';
 
+type Centre = { latitude: number; longitude: number };
+
 /** Said when the server cannot be asked, for example while the site is being built. */
 export const DEFAULT_CITIES: readonly string[] = ['مكة المكرمة', 'الطائف'];
 
 // The dashboard stores a city in Arabic only. One missing here is shown in English pages as it was written.
-const KNOWN: { ar: string; short?: string; en: string }[] = [
-  { ar: 'مكة المكرمة', short: 'مكة', en: 'Makkah' },
-  { ar: 'المدينة المنورة', short: 'المدينة', en: 'Madinah' },
-  { ar: 'الطائف', en: 'Taif' },
-  { ar: 'جدة', en: 'Jeddah' },
+const KNOWN: { ar: string; short?: string; en: string; at?: Centre }[] = [
+  { ar: 'مكة المكرمة', short: 'مكة', en: 'Makkah', at: { latitude: 21.4225, longitude: 39.8262 } },
+  { ar: 'المدينة المنورة', short: 'المدينة', en: 'Madinah', at: { latitude: 24.4672, longitude: 39.6112 } },
+  { ar: 'الطائف', en: 'Taif', at: { latitude: 21.2703, longitude: 40.4158 } },
+  { ar: 'جدة', en: 'Jeddah', at: { latitude: 21.5433, longitude: 39.1728 } },
   { ar: 'الرياض', en: 'Riyadh' },
   { ar: 'الدمام', en: 'Dammam' },
   { ar: 'الخبر', en: 'Khobar' },
@@ -26,6 +28,11 @@ const KNOWN: { ar: string; short?: string; en: string }[] = [
   { ar: 'جازان', en: 'Jazan' },
   { ar: 'نجران', en: 'Najran' },
 ];
+
+/** Where the map opens for a city, when we know it. */
+export function cityCentre(city: string): Centre | undefined {
+  return KNOWN.find((k) => k.ar === city)?.at;
+}
 
 /** A city as the page's language writes it. */
 export function cityName(city: string, lang: Locale, short = false): string {

@@ -165,7 +165,7 @@ function OrdersTab({
                 className={BUTTON_QUIET}
                 href={url(lang, `orders/${order.number}/`)}
               >
-                {t.details}
+                {scope === "current" ? t.track.title : t.details}
               </Link>
             </div>
           </article>

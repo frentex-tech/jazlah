@@ -35,6 +35,7 @@ try {
     "delete-account/",
     "contact/",
     "faq/",
+    "partners/",
   ];
 
   for (const lang of ["ar", "en"]) {
@@ -72,7 +73,7 @@ try {
       );
     }
     // Private routes are kept out of search results.
-    for (const privatePath of ["cart/", "checkout/", "orders/", "notifications/", "account/", "login/", "signup/"]) {
+    for (const privatePath of ["cart/", "checkout/", "orders/", "track/", "notifications/", "account/", "login/", "signup/"]) {
       const pageHtml = await read(`${lang}/${privatePath}index.html`);
       assert.match(
         pageHtml,

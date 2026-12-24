@@ -8,7 +8,8 @@ export type Point = components["schemas"]["GeoPointDto"];
 export type PickerView = { show: (point: Point) => void; destroy: () => void };
 export type Move = (point: Point) => void;
 const key = process.env.NEXT_PUBLIC_GOOGLE_MAPS_WEB_KEY;
-const center = { lat: 24.7136, lng: 46.6753 };
+// Where the map opens when nothing says which city: Makkah.
+const center = { lat: 21.4225, lng: 39.8262 };
 let configured = false;
 async function googleView(
   node: HTMLElement,
@@ -56,11 +57,14 @@ async function googleView(
 export function MapPicker({
   t,
   point,
+  near,
   move,
   preview = false,
 }: {
   t: Copy;
   point?: Point;
+  /** What to show before a place is picked: the chosen city. */
+  near?: Point;
   move: Move;
   preview?: boolean;
 }) {
@@ -104,8 +108,9 @@ export function MapPicker({
     };
   }, [move, preview, t]);
   useEffect(() => {
-    if (point) view?.show(point);
-  }, [point, view]);
+    const to = point ?? near;
+    if (to) view?.show(to);
+  }, [point, near, view]);
   return (
     <div className="grid gap-s8">
       <p className="font-medium">

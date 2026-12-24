@@ -5,7 +5,8 @@ import { store } from "@/content/store";
 import { landing } from "@/content/landing";
 import { common } from "@/content/common";
 import { customer } from "@/content/customer";
-import { CONTACT_EMAIL, VENDOR_APPLY_URL, url, type Locale } from "@/site";
+import { ordersCopy } from "@/content/orders";
+import { CONTACT_EMAIL, url, type Locale } from "@/site";
 import { CitiesText } from "./Cities";
 import { LanguageLink } from "./LanguageLink";
 import { BackToTop } from "./BackToTop";
@@ -29,6 +30,7 @@ export function Footer({ lang }: { lang: Locale }) {
         { href: url(lang, "products/"), label: t.nav.products },
         { href: url(lang, "stores/"), label: t.nav.stores },
         { href: url(lang, "orders/"), label: store[lang].orders },
+        { href: url(lang, "track/"), label: ordersCopy[lang].track.title },
         { href: url(lang, "account/"), label: customer[lang].account },
       ],
     },
@@ -45,7 +47,7 @@ export function Footer({ lang }: { lang: Locale }) {
       title: f.company,
       links: [
         { href: url(lang, "about/"), label: t.nav.about },
-        { href: VENDOR_APPLY_URL, label: t.joinVendor },
+        { href: url(lang, "partners/"), label: t.joinVendor },
         { href: url(lang, "delete-account/"), label: f.deleteAccount },
       ],
     },

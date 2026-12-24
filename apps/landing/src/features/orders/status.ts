@@ -30,6 +30,25 @@ const ERROR_TIMELINE_KINDS: ReadonlySet<string> = new Set([
   "complaint_rejected",
 ]);
 
+// How far along the line of five stops an order is. A stopped order has no place on it.
+const STAGES: Partial<Record<OrderStatusKey, number>> = {
+  pending_payment: 0,
+  new: 1,
+  confirmed: 2,
+  preparing: 3,
+  ready: 3,
+  picked_up: 4,
+  out_for_delivery: 4,
+  delivered: 5,
+  collected: 5,
+};
+
+/** The stop for a status. Ready for pickup is the fourth stop, as nobody brings it. */
+export function trackStage(status: string, pickup = false): number | undefined {
+  if (pickup && status === "ready") return 4;
+  return STAGES[status as OrderStatusKey];
+}
+
 export function isFinalOrderStatus(status: string): boolean {
   return FINAL_ORDER_STATUSES.has(status as OrderStatusKey);
 }

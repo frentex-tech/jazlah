@@ -38,7 +38,34 @@ export type CancelReasonKey =
 export const ordersCopy = {
   ar: {
     title: "طلباتي",
-    detailTitle: "تفاصيل الطلب",
+    detailTitle: "تتبع الطلب",
+    track: {
+      title: "تتبع طلبك",
+      lead: "كل طلباتك الجارية ووين وصلت. الصفحة تحدّث نفسها.",
+      open: "كل تفاصيل الطلب",
+      all: "كل طلباتي",
+      empty: "ما عندك طلبات جارية",
+      emptyText: "أول ما تطلب، تتابع طلبك من هنا خطوة بخطوة.",
+      stops: ["استلمنا الطلب", "تم التأكيد", "قيد التجهيز", "في الطريق", "وصلك"],
+      pickupStops: ["استلمنا الطلب", "تم التأكيد", "قيد التجهيز", "جاهز للاستلام", "استلمته"],
+      now: (status: string, pickup: boolean) =>
+        (
+          ({
+            pending_payment: "طلبك محفوظ وينتظر الدفع. كمّل الدفع عشان نبدأ فيه.",
+            new: "طلبك وصل للمتجر، وننتظر تأكيده.",
+            confirmed: "طلبك تأكّد، والمتجر بيجهزه في يومه.",
+            preparing: "المتجر يجهّز طلبك الحين.",
+            ready: pickup ? "طلبك جاهز. تقدر تستلمه من المتجر." : "طلبك جاهز، وينتظر المندوب.",
+            picked_up: "المندوب استلم طلبك من المتجر.",
+            out_for_delivery: "طلبك في الطريق إليك.",
+            delivered: "وصلك طلبك. بالعافية!",
+            collected: "استلمت طلبك. بالعافية!",
+            cancelled: "هذا الطلب ملغي.",
+            delivery_failed: "ما قدر المندوب يسلّم الطلب. تواصل معنا ونحلها لك.",
+            returned: "هذا الطلب رجع للمتجر.",
+          }) as Record<string, string>
+        )[status] ?? "",
+    },
     tabsLabel: "تصفية الطلبات",
     tabs: { current: "الحالية", past: "السابقة" },
     details: "التفاصيل",
@@ -222,7 +249,34 @@ export const ordersCopy = {
   },
   en: {
     title: "My orders",
-    detailTitle: "Order details",
+    detailTitle: "Track order",
+    track: {
+      title: "Track your order",
+      lead: "Every order in progress and where it is now. This page updates itself.",
+      open: "Full order details",
+      all: "All my orders",
+      empty: "No orders in progress",
+      emptyText: "Once you order, you can follow it here step by step.",
+      stops: ["Received", "Confirmed", "Preparing", "On its way", "Delivered"],
+      pickupStops: ["Received", "Confirmed", "Preparing", "Ready for pickup", "Collected"],
+      now: (status: string, pickup: boolean) =>
+        (
+          ({
+            pending_payment: "Your order is saved and waiting for payment. Pay to get it started.",
+            new: "Your order reached the store and is waiting to be confirmed.",
+            confirmed: "Your order is confirmed. The store will prepare it for its day.",
+            preparing: "The store is preparing your order now.",
+            ready: pickup ? "Your order is ready. Collect it from the store." : "Your order is ready and waiting for the courier.",
+            picked_up: "The courier collected your order from the store.",
+            out_for_delivery: "Your order is on its way to you.",
+            delivered: "Your order was delivered. Enjoy!",
+            collected: "You collected your order. Enjoy!",
+            cancelled: "This order was cancelled.",
+            delivery_failed: "The courier could not deliver this order. Contact us and we will sort it out.",
+            returned: "This order went back to the store.",
+          }) as Record<string, string>
+        )[status] ?? "",
+    },
     tabsLabel: "Filter orders",
     tabs: { current: "Current", past: "Past" },
     details: "Details",

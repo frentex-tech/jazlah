@@ -346,7 +346,8 @@
 @layer components {
   .dunes { @apply pointer-events-none absolute inset-x-0 z-10 h-dune w-full; bottom: -1px; }
   /* The last pixels are already the colour of the next section, so no line shows where the two meet. */
-  .meets-page { background-image: linear-gradient(to top, var(--jz-colors-white) 3px, transparent 0); }
+  .meets-page { @apply bg-clip-padding; border-bottom: 2px solid var(--jz-colors-white); }
+  .meets-page::after { content: ""; @apply pointer-events-none absolute inset-x-0 z-10 h-s4 bg-white; bottom: -1px; }
   .dunes-above { bottom: calc(100% - 1px); }
 }
 
@@ -548,6 +549,7 @@
   .account-link > span[aria-hidden] { @apply text-ink-2; }
   .account-link[aria-current="page"] { @apply border-primary bg-primary-soft text-primary lg:border-transparent; }
   .account-link[aria-current="page"] > span[aria-hidden] { @apply text-primary; }
+  .place-option { @apply w-full rounded-control border border-border bg-surface px-s16 py-s12 text-start text-ink hover:border-primary aria-pressed:border-primary aria-pressed:bg-primary-soft; }
   .add-tile { @apply flex min-h-s160 w-full flex-col items-center justify-center gap-s8 rounded-card border border-dashed border-border-strong bg-surface p-s16 font-semibold text-primary hover:border-primary hover:bg-primary-soft; }
   .balance-card { @apply flex flex-wrap items-center gap-s20 rounded-card bg-primary-deep p-s20 text-white md:p-s32; }
   .balance-side { @apply w-full border-t border-white/20 pt-s16 md:ms-auto md:w-auto md:border-s md:border-t-0 md:ps-s32 md:pt-0; }
@@ -559,8 +561,18 @@
   .order-progress > [data-on="true"] { @apply bg-primary; }
   .hub-band { @apply grid gap-s24 rounded-card bg-primary-deep p-s20 text-white md:p-s48; }
   .order-head { @apply grid gap-s20 rounded-card bg-primary-deep p-s20 text-white md:p-s32; }
-  .order-head .order-progress > span { @apply bg-white/20; }
-  .order-head .order-progress > [data-on="true"] { @apply bg-gold-bright; }
+  .track { @apply grid text-web-sm text-white/85 md:grid-cols-5 md:text-center; }
+  .track > li { @apply relative flex min-h-s52 items-start gap-s12 md:flex-col md:items-center md:gap-s8; }
+  .track > li:last-child { min-height: 0; }
+  .track > li:not(:last-child)::after { content: ""; @apply absolute bottom-0 start-s14 top-s28 w-px bg-white/30; }
+  @media (width >= 768px) {
+    .track > li:not(:last-child)::after { @apply bottom-auto top-s14 h-px w-auto; inset-inline: calc(50% + var(--jz-spacing-s18)) calc(-50% + var(--jz-spacing-s18)); }
+  }
+  .track > [data-state="done"]::after { @apply bg-gold-bright; }
+  .track-dot { @apply grid size-s28 shrink-0 place-items-center rounded-full border-2 border-white/40 bg-primary-deep text-primary-night; }
+  .track > [data-state="done"] > .track-dot { @apply border-gold-bright bg-gold-bright; }
+  .track > [data-state="now"] { @apply font-bold text-gold-bright; }
+  .track > [data-state="now"] > .track-dot { @apply border-gold-bright; box-shadow: inset 0 0 0 5px var(--jz-colors-primary-deep), inset 0 0 0 14px var(--jz-colors-gold-bright); }
 }
 
 /* ── From the basket to the placed order ──────────────────────── */
@@ -635,6 +647,30 @@
   .toc-phone summary { @apply flex min-h-touch cursor-pointer list-none items-center justify-between font-bold; }
   .toc-phone summary::-webkit-details-marker { display: none; }
   .toc-phone .toc { @apply mb-s12 border-t border-border pt-s8; }
+}
+
+/* ── Partners ─────────────────────────────────────────────────── */
+@layer components {
+  .partner-hero { @apply relative isolate overflow-hidden bg-primary-deep text-white; }
+  .partner-photo { @apply relative h-s256; }
+  .partner-photo::after { content: ""; @apply absolute inset-0 bg-gradient-to-t from-primary-deep to-transparent; }
+  .partner-say { @apply pb-shore pt-s8; }
+  @media (width >= 1024px) {
+    .partner-photo { @apply absolute inset-y-0 end-0 -z-10 h-auto w-1/2; }
+    .partner-photo::after { @apply -inset-x-hair rtl:bg-gradient-to-l ltr:bg-gradient-to-r; }
+    .partner-say { @apply w-1/2 pe-s56 pt-section; }
+  }
+  .tour { @apply mt-s24 grid gap-s32 lg:grid-cols-story lg:gap-s64; }
+  .tour-screen { @apply overflow-hidden rounded-card border border-border-strong bg-surface-muted shadow-pop; }
+  .tour-bar { @apply flex min-h-s56 items-center bg-primary-deep px-s16 text-white; }
+  .tour-switch { @apply flex h-s22 w-s40 rounded-control bg-border-strong p-hair; }
+  .tour-switch::after { content: ""; @apply h-full w-s16 rounded-control bg-white; }
+  .tour-switch[data-on="true"] { @apply justify-end bg-success; }
+  .partner-join { @apply grid gap-s40 rounded-card bg-primary-deep p-s24 text-white md:p-s48 lg:grid-cols-hero lg:gap-s64; }
+  .partner-steps { @apply mt-s28 grid gap-s28; }
+  .partner-steps > li { @apply relative flex gap-s20; }
+  .partner-steps > li:not(:last-child)::after { content: ""; @apply absolute start-s22 top-touch w-px bg-white/30; bottom: calc(-1 * var(--jz-spacing-s28)); }
+  .partner-step { @apply display grid size-touch shrink-0 place-items-center rounded-full border border-gold-bright text-web-xl text-gold-bright; }
 }
 
 /* ── Phone and tablet tab bar ─────────────────────────────────── */

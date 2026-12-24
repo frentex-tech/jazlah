@@ -1,8 +1,8 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Button, Sheet, Skeleton } from "@jazlah/ui";
-import { MapPinIcon, CaretDownIcon, CrosshairIcon } from "@jazlah/icons";
+import { Badge, Button, Sheet, Skeleton } from "@jazlah/ui";
+import { MapPinIcon, CaretDownIcon, CheckIcon, CrosshairIcon } from "@jazlah/icons";
 import { store } from "@/content/store";
 import { landing } from "@/content/landing";
 import { toast } from "@/components/toast";
@@ -10,56 +10,42 @@ import { customer } from "@/content/customer";
 import { cityName } from "@/cities";
 import { useBff } from "@/client";
 import type { Locale } from "@/site";
-import { useMe } from "./session";
-import { AddressForm } from "./Addresses";
+import { AddressForm, type Address } from "./Addresses";
+import { deliverTo } from "./deliverTo";
+import { useAddresses, useDeliveryChoice } from "./deliveryChoice";
 
 export function DeliveryLocation({ lang }: { lang: Locale }) {
   const t = store[lang],
     c = customer[lang],
-    me = useMe(),
     request = useBff();
+  const { me, value: chosen, city, choose: remember } = useDeliveryChoice();
   const [open, setOpen] = useState(false),
     [adding, setAdding] = useState(false),
     [locating, setLocating] = useState(false),
     [problem, setProblem] = useState("");
-  const key = "jazla.delivery.v1." + (me.data?.userId ?? "guest");
-  const [choice, setChoice] = useState({ key: "", value: "" });
-  useEffect(() => {
-    function sync() {
-      try {
-        setChoice({ key, value: localStorage.getItem(key) ?? "" });
-      } catch {
-        /* Private browsing */
-      }
-    }
-    sync();
-    window.addEventListener("storage", sync);
-    return () => window.removeEventListener("storage", sync);
-  }, [key]);
-  const selected = choice.key === key ? choice.value : "";
   const cities = useQuery({
     queryKey: ["cities"],
     enabled: open && me.data === null,
     queryFn: ({ signal }) =>
       request("/v1/public/coverage/cities", "get", { signal }),
   });
-  const addresses = useQuery({
-    queryKey: ["delivery-addresses", me.data?.userId],
-    enabled: !!me.data && (open || !!selected),
-    queryFn: ({ signal }) =>
-      request("/v1/customer/addresses", "get", { signal }),
-  });
-  const options = me.data
-    ? addresses.data?.items.map((a) => ({
-        value: a.id,
-        label: [a.city, a.district].filter(Boolean).join(lang === "ar" ? "، " : ", ") || a.label,
-      }))
-    : cities.data?.cities.map((value) => ({ value, label: cityName(value, lang) }));
+  const addresses = useAddresses(!!me.data);
+  const saved = me.data ? (addresses.data?.items ?? []) : [];
+  // Checkout delivers to this same address.
+  const address = deliverTo(saved, chosen);
+  const place = (a: Address) =>
+    [cityName(a.city ?? "", lang), a.district].filter(Boolean).join(lang === "ar" ? "، " : ", ");
+  const selected = me.data ? address?.id : chosen;
   const label = me.data
-    ? options?.find((o) => o.value === selected)?.label
+    ? address
+      ? address.label + (lang === "ar" ? "، " : ", ") + (address.district || cityName(address.city ?? "", lang))
+      : cityName(city, lang)
     : me.data === null
-      ? cityName(selected, lang)
+      ? cityName(chosen, lang)
       : "";
+  const options = me.data
+    ? saved.map((a) => ({ value: a.id, label: a.label, detail: place(a), out: !a.isCovered }))
+    : cities.data?.cities.map((value) => ({ value, label: cityName(value, lang), detail: "", out: false }));
   const list = me.data ? addresses : cities;
   const failed = !!(me.error || list.error);
   function close() {
@@ -100,13 +86,7 @@ export function DeliveryLocation({ lang }: { lang: Locale }) {
     );
   }
   function choose(value: string) {
-    setChoice({ key, value });
-    try {
-      localStorage.setItem(key, value);
-      window.dispatchEvent(new StorageEvent("storage", { key, newValue: value }));
-    } catch {
-      /* Retain in memory */
-    }
+    remember(value);
     close();
   }
   return (
@@ -135,10 +115,13 @@ export function DeliveryLocation({ lang }: { lang: Locale }) {
             <AddressForm
               t={c}
               address={null}
+              city={city}
               inSheet
-              close={(saved) => {
+              close={(added) => {
                 setAdding(false);
-                if (saved) void addresses.refetch();
+                if (!added) return;
+                void addresses.refetch();
+                if (added.isCovered) choose(added.id);
               }}
             />
           ) : (
@@ -174,19 +157,30 @@ export function DeliveryLocation({ lang }: { lang: Locale }) {
               ) : options?.length ? (
                 options.map((o) => (
                   <Button
-                    variant="secondary"
+                    className="place-option"
                     key={o.value}
+                    disabled={o.out}
                     aria-pressed={selected === o.value}
                     onClick={() => choose(o.value)}
                   >
-                    {o.label}
+                    <span className="flex items-center gap-s12">
+                      <MapPinIcon aria-hidden size={22} className="shrink-0 text-primary" />
+                      <span className="min-w-0 flex-1">
+                        <span className="block font-bold">{o.label}</span>
+                        {o.detail && <span className="block text-web-sm text-ink-2">{o.detail}</span>}
+                      </span>
+                      {o.out && <Badge>{c.outside}</Badge>}
+                      {selected === o.value && <CheckIcon aria-hidden size={20} weight="bold" className="shrink-0 text-primary" />}
+                    </span>
                   </Button>
                 ))
               ) : (
-                <p>{t.empty}</p>
+                <p>{!me.data ? t.empty : city ? c.useCity : c.emptyHint}</p>
               )}
               {me.data && (
-                <Button onClick={() => setAdding(true)}>{c.add}</Button>
+                <Button className={saved.length ? "action-outline w-full" : "action-primary w-full"} onClick={() => setAdding(true)}>
+                  {c.add}
+                </Button>
               )}
             </div>
           )}

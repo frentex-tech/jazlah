@@ -8,7 +8,7 @@ import { Forward } from "@/components/SectionHeader";
 import { common } from "@/content/common";
 import { contact } from "@/content/contact";
 import { langOf, pageMetadata, type LangParams } from "@/seo";
-import { CONTACT_EMAIL, VENDOR_APPLY_URL, url } from "@/site";
+import { CONTACT_EMAIL, url } from "@/site";
 
 export async function generateMetadata({ params }: LangParams) {
   const lang = await langOf(params);
@@ -23,7 +23,7 @@ export default async function Page({ params }: LangParams) {
     { ...t.topics.order, href: url(lang, "orders/") },
     { ...t.topics.faq, href: url(lang, "faq/") },
     { ...t.topics.bulk, href: `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(t.topics.bulk.subject)}` },
-    { ...t.topics.join, href: VENDOR_APPLY_URL },
+    { ...t.topics.join, href: url(lang, "partners/") },
   ];
   return (
     <>

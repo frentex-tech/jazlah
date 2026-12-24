@@ -122,7 +122,7 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
             addressesError={!!c.addressesQuery.error}
             onRetryAddresses={() => void c.addressesQuery.refetch()}
             selectedAddress={c.selectedAddress}
-            onSelectAddress={c.setPickedAddressId}
+            onSelectAddress={c.chooseAddress}
             onAddAddress={() => c.setAddingAddress(true)}
             pickupPoint={pickupPoint}
             disabled={c.placing || c.patchBusy}

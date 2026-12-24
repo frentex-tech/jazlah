@@ -12,6 +12,7 @@ import {
   refundStatusLabel,
   statusBadgeTone,
   statusLabel,
+  trackStage,
 } from "../src/features/orders/status";
 import {
   complaintRefundDestinationLabel,
@@ -223,4 +224,12 @@ test("buildApiOrderTimeline uses API labels in both languages and marks errors",
   const en = buildApiOrderTimeline("en", entries, "preparing");
   assert.equal(en.steps[0].title, "Order confirmed");
   assert.ok(en.steps[1].title.includes("Card payment failed"));
+});
+
+test("an order moves along five stops, and a stopped order has no place on them", () => {
+  const stops = (["new", "confirmed", "preparing", "out_for_delivery", "delivered"] as const).map((s) => trackStage(s));
+  assert.deepEqual(stops, [1, 2, 3, 4, 5]);
+  assert.equal(trackStage("ready"), 3);
+  assert.equal(trackStage("ready", true), 4);
+  for (const status of ["cancelled", "delivery_failed", "returned"]) assert.equal(trackStage(status), undefined);
 });

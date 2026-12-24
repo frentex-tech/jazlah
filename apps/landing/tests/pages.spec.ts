@@ -386,7 +386,7 @@ for (const lang of ["ar", "en"])
               );
             if (path.endsWith("/addresses/"))
               return route.fulfill({
-                json: { items: [{ id: "address", city, district }] },
+                json: { items: [{ id: "address", label: "Home", city, district, isCovered: true, isDefault: false }] },
               });
             if (path.endsWith("/cities/"))
               return route.fulfill({ json: { cities: [city] } });
@@ -419,9 +419,9 @@ for (const lang of ["ar", "en"])
           await expect(option).toBeVisible();
           await capture(signed ? "saved" : "guest");
           await option.click();
-          await expect(trigger).toContainText(city);
+          await expect(trigger).toContainText(signed ? district : city);
           await page.reload();
-          await expect(trigger).toContainText(city);
+          await expect(trigger).toContainText(signed ? district : city);
           expect(writes).toEqual([]);
           expect(errors).toEqual([]);
         },

@@ -227,7 +227,7 @@ test("Help menu lists the information pages on desktop", async ({ page }) => {
     await expect(panel).toBeVisible();
     expect(
       await panel.getByRole("link").evaluateAll((links) => links.map((a) => a.getAttribute("href"))),
-    ).toEqual(["about", "faq", "contact", "privacy", "terms"].map((p) => `/${lang}/${p}/`));
+    ).toEqual(["track", "about", "faq", "contact", "partners", "privacy", "terms"].map((p) => `/${lang}/${p}/`));
     await expect(panel.locator('[aria-current="page"]')).toHaveAttribute("href", `/${lang}/faq/`);
 
     // Enter opens the menu without scripts; Escape needs them, and they may still be loading.
