@@ -136,6 +136,11 @@ describe('RescheduleCookingJobUseCase', () => {
     expect(kitchens.bookedOf('k2', '2026-12-26')).toBe(2);
     expect(kitchens.bookedOf('k3', '2026-12-26')).toBe(0);
     expect(audit.rows.map((row) => [row.action, row.metadata])).toEqual([
+      // The reschedule first, then the kitchen it moved the job to (QA K-4).
+      [
+        'kitchens.job.rescheduled',
+        { orderId: 'order-1', fromDate: '2026-12-24', toDate: '2026-12-26' },
+      ],
       [
         'kitchens.job.reassigned',
         {
@@ -145,10 +150,6 @@ describe('RescheduleCookingJobUseCase', () => {
           assignedBy: 'auto',
           fromKitchenId: 'k1',
         },
-      ],
-      [
-        'kitchens.job.rescheduled',
-        { orderId: 'order-1', fromDate: '2026-12-24', toDate: '2026-12-26' },
       ],
     ]);
     expect(emitted.map((e) => [e.room, e.event])).toEqual([
@@ -205,8 +206,8 @@ describe('RescheduleCookingJobUseCase', () => {
     expect(kitchens.bookedOf('k1', '2026-12-24')).toBe(2);
     expect(kitchens.bookedOf('k1', '2026-12-26')).toBe(2);
     expect(audit.rows.map((row) => row.action)).toEqual([
-      'kitchens.job.assigned',
       'kitchens.job.rescheduled',
+      'kitchens.job.assigned',
     ]);
     expect(emitted).toEqual([
       {

@@ -447,6 +447,10 @@ describe('Adha journeys (e2e)', () => {
       await step(() =>
         prisma.auditLog.deleteMany({ where: { entityId: { in: zones } } }),
       );
+      // ADH-16's kitchen serves the zone (restricts its delete).
+      await step(() =>
+        prisma.kitchenZone.deleteMany({ where: { zoneId: { in: zones } } }),
+      );
       await step(() =>
         prisma.coverageZone.deleteMany({ where: { id: { in: zones } } }),
       );
@@ -1811,7 +1815,8 @@ describe('Adha journeys (e2e)', () => {
             city: 'الرياض',
             address: 'حي الملقا، الرياض',
             location: { lat: 24.7136, lng: 46.6753 },
-            zoneIds: [],
+            // It serves the customers' zone: a cook day needs a fitting kitchen (QA K-3).
+            zoneIds: [zoneId],
             dishIds: [dish.id],
             dailyCapacity: 50,
           })
