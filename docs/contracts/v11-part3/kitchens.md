@@ -502,6 +502,7 @@ With the flag off it answers `FEATURE_DISABLED` (404).
 **Checkout days.**
 - A cooking cart uses `cutoffs.cooked` (§4.2) together with Jazlah's existing orders-per-day capacity (`day_capacities`), which is unchanged.
 - **From #127:** on top of that, a day is open only if at least one candidate kitchen (§3.1) fits the cart on that day. Otherwise the day is full.
+- **From #866:** the candidate kitchens are those serving the delivery address's zone. That address is the optional `deliveryAddressId` query when sent (the app's chosen address, before any day is saved), else the cart's saved one. An address that is not the customer's own answers exactly like an unknown one: the zone is not weighed. Without either, the zone is not weighed. Without the query the answer is unchanged.
 - **From QA K-3:** `PATCH /customer/cart/fulfilment` checks the chosen day the same way, for the chosen address, and answers `DAY_FULL` (409) with nothing saved.
 - **From #127:** `place-order` re-checks this and answers `DAY_FULL` (409). Until then a cooking cart's days are those of `cutoffs.cooked` and `day_capacities` only.
 - It does not reserve kitchen load. Assignment on confirmation books it, and losing that race leaves the job `unassigned` with the admin alert.

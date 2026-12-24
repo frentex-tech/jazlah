@@ -23,6 +23,7 @@ function followKit() {
     kit.transactions,
     kit.idempotency,
     kit.clock,
+    kit.orders,
   );
   return { ...kit, useCase };
 }
@@ -80,6 +81,47 @@ describe('FollowOccasionOrderUseCase', () => {
       1,
     );
     expect(bookings.booked.get('2027-01-14')).toBe(2);
+  });
+
+  it('carries the order’s reason to the request on an admin cancel and a return, and none without one (QA P-2)', async () => {
+    const { useCase, seed, requests, orders } = followKit();
+    const cancelled = await seed({ status: 'scheduled', orderId: 'order-1' });
+    const returned = await seed({ status: 'scheduled', orderId: 'order-2' });
+    const silent = await seed({ status: 'scheduled', orderId: 'order-3' });
+    orders.closeReasons.set('order-1', 'تعذر التسليم');
+    orders.closeReasons.set('order-2', 'رفض العميل الاستلام');
+    await useCase.execute({
+      orderId: 'order-1',
+      from: 'ready',
+      to: 'cancelled',
+      actorType: 'admin',
+    });
+    for (const orderId of ['order-2', 'order-3'])
+      await useCase.execute({
+        orderId,
+        from: 'delivery_failed',
+        to: 'returned',
+        actorType: 'admin',
+      });
+    const reasonOf = async (id: string) => {
+      const stored = await requests.findForAdmin(id);
+      return [
+        stored?.cancelledBy,
+        stored?.cancelReason,
+        stored?.events.find((e) => e.kind === 'cancelled')?.note,
+      ];
+    };
+    expect(await reasonOf(cancelled.id)).toEqual([
+      'admin',
+      'تعذر التسليم',
+      'تعذر التسليم',
+    ]);
+    expect(await reasonOf(returned.id)).toEqual([
+      'admin',
+      'رفض العميل الاستلام',
+      'رفض العميل الاستلام',
+    ]);
+    expect(await reasonOf(silent.id)).toEqual(['admin', null, null]);
   });
 
   it('fulfils on delivery or collection, and leaves a request that already ended', async () => {

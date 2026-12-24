@@ -1,6 +1,7 @@
 import { Money } from '@common/money/money';
 import { isPaidOccasionPayment } from './is-paid-occasion-payment';
 import { isPaymentUnderWay } from './is-payment-under-way';
+import { OCCASION_CASH_COLLECTED_AT } from './occasion-cash-collected-at.constants';
 import type { OccasionOrderPayment } from './occasion-order-payment.type';
 import type { OccasionOrderState } from './occasion-order-state.type';
 import type { OccasionPaymentPart } from './occasion-payment-part.type';
@@ -20,10 +21,13 @@ const PAID_KIND: Readonly<Record<Kind, OccasionTimelineKind>> = {
 
 /**
  * The detail's `payments[]` (contract §5.3): none until the request is quoted; then
- * `[deposit, balance]`, or `[full]` once paid in full. A part is `paid` (or `refunded`
- * when refunded whole) once its payment was captured (a payment captured late counts as
- * none), `pending` while an attempt of it is under `attemptWindowMs` old, `cod` for a balance in cash, `due` while it can be paid now, else `locked`.
- * `paidAt` is the capture's timeline row; the balance `opensAt` the deposit's capture.
+ * `[deposit, balance]` (`[deposit]` when the balance is 0), or `[full]` once paid in full.
+ * A part is `paid` (or `refunded` when refunded whole) once its payment was captured (a
+ * payment captured late counts as none), `pending` while an attempt of it is under
+ * `attemptWindowMs` old, `cod` for a balance in cash (`paid`, method `cod`, once the order
+ * is delivered or collected: the cash is collected, §6.2), `due` while it can be paid now,
+ * else `locked`. `paidAt` is the capture's timeline row (the cash's: `fulfilled`); the
+ * balance `opensAt` the deposit's capture.
  */
 export function occasionPaymentParts(
   request: OccasionRequest,
@@ -71,7 +75,16 @@ export function occasionPaymentParts(
       opensAt,
     };
     if (kind === 'balance' && request.balanceMethod === 'cod')
-      return { ...base, status: 'cod', method: 'cod' };
+      return OCCASION_CASH_COLLECTED_AT.includes(order?.status ?? '')
+        ? {
+            ...base,
+            status: 'paid',
+            method: 'cod',
+            paidAt:
+              request.events.find((event) => event.kind === 'fulfilled')
+                ?.createdAt ?? null,
+          }
+        : { ...base, status: 'cod', method: 'cod' };
     if (
       payments.some(
         (p) => p.part === kind && isPaymentUnderWay(p, now, attemptWindowMs),
@@ -82,12 +95,14 @@ export function occasionPaymentParts(
   };
   if (captured('full') !== undefined)
     return [part('full', request.quoted, false)];
+  const first = part(
+    'deposit',
+    deposit,
+    occasionRuleFor(request, 'pay_deposit', 'customer', now) !== null,
+  );
+  if (balance.halalas === 0) return [first];
   return [
-    part(
-      'deposit',
-      deposit,
-      occasionRuleFor(request, 'pay_deposit', 'customer', now) !== null,
-    ),
+    first,
     part(
       'balance',
       balance,

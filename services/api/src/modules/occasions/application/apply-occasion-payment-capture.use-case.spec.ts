@@ -32,6 +32,21 @@ describe('ApplyOccasionPaymentCaptureUseCase', () => {
     ).toHaveLength(1);
   });
 
+  it('schedules a deposit of 100% with no balance due (QA P-8)', async () => {
+    const { useCase, seed, captured, requests } = setUp();
+    const request = await seed({
+      status: 'accepted',
+      orderId: 'order-1',
+      depositPct: 100,
+    });
+    await useCase.captured(captured('deposit'));
+    expect(await requests.findForAdmin(request.id)).toMatchObject({
+      status: 'scheduled',
+      depositPaidAt: new Date('2027-01-04T09:00:00Z'),
+      balanceDueAt: null,
+    });
+  });
+
   it('dues a balance at once when the day before has passed', async () => {
     const { useCase, seed, captured, requests, clock } = setUp();
     const request = await seed({ status: 'accepted', orderId: 'order-1' });

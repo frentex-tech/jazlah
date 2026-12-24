@@ -19,6 +19,7 @@ it('follows the order through the use case once when the job runs twice, and ref
     kit.transactions,
     kit.idempotency,
     kit.clock,
+    kit.orders,
   );
   const request = await kit.seed({
     status: 'deposit_paid',

@@ -273,4 +273,45 @@ describe('occasionPaymentParts', () => {
       ['balance', 'due', 211_750, 0],
     ]);
   });
+
+  it('counts a balance in cash as paid once the order is delivered or collected, not before (QA P-4)', async () => {
+    const FULFILLED_AT = new Date('2027-01-14T13:00:00Z');
+    const cod = await seed({
+      status: 'fulfilled',
+      orderId: 'order-1',
+      balanceMethod: 'cod',
+      events: [
+        {
+          id: 'f',
+          kind: 'fulfilled',
+          actorType: 'system',
+          actorId: null,
+          note: null,
+          createdAt: FULFILLED_AT,
+        },
+      ],
+    });
+    const payments = [pay({ part: 'deposit' })];
+    for (const status of ['delivered', 'collected'])
+      expect(
+        occasionPaymentParts(cod, order({ status, payments }), NOW, WINDOW)[1],
+      ).toMatchObject({
+        status: 'paid',
+        method: 'cod',
+        amount: Money.of(211_750),
+        refunded: Money.zero(),
+        paidAt: FULFILLED_AT,
+      });
+    for (const status of ['out_for_delivery', 'returned'])
+      expect(
+        occasionPaymentParts(cod, order({ status, payments }), NOW, WINDOW)[1],
+      ).toMatchObject({ status: 'cod', method: 'cod', paidAt: null });
+  });
+
+  it('has no balance part when the balance is 0 (depositPct 100, QA P-8)', async () => {
+    const whole = await seed({ status: 'accepted', depositPct: 100 });
+    expect(rows(occasionPaymentParts(whole, null, NOW, WINDOW))).toEqual([
+      ['deposit', 'due', 302_500, 0],
+    ]);
+  });
 });

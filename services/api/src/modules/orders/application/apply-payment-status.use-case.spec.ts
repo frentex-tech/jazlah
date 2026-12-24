@@ -41,6 +41,7 @@ async function setUp(
   orderStatus: OrderStatus,
   occasionPart?: PaymentOccasionPart,
   covered: Readonly<{ cardPaid?: number; codPart?: number }> = {},
+  paymentStatus: PaymentAttempt['status'] = 'initiated',
 ) {
   const orders = new InMemoryOrderRepository();
   const order = await placeTestOrder(orders, {
@@ -63,7 +64,7 @@ async function setUp(
     provider: 'fake',
     method: 'card',
     amount: Money.of(90_750),
-    status: 'initiated',
+    status: paymentStatus,
     providerRef: 'ref-1',
     redirectUrl: null,
     createdAt: new Date('2026-12-23T09:30:00Z'),
@@ -235,5 +236,32 @@ describe('ApplyPaymentStatusUseCase', () => {
 
     expect(kit.lateRefunds.size).toBe(0);
     expect(kit.told.map((p) => p.occasionPart)).toEqual(['balance']);
+  });
+
+  it.each<[OrderStatus, PaymentOccasionPart]>([
+    ['pending_payment', 'deposit'],
+    ['pending_payment', 'full'],
+    ['confirmed', 'balance'],
+  ])(
+    'refunds whole a cancelled attempt captured later on a %s order (%s), telling occasions nothing (QA P-1)',
+    async (status, part) => {
+      const kit = await setUp(status, part, {}, 'cancelled');
+
+      await kit.capture();
+
+      expect(kit.transitions).toEqual([]);
+      expect(kit.lateRefunds.get('payment-1')).toBe('refunded');
+      expect(kit.stored.get('payment-1')?.status).toBe('refunded');
+      expect(kit.told).toEqual([]);
+    },
+  );
+
+  it('still confirms an ordinary order on a cancelled attempt captured later', async () => {
+    const kit = await setUp('pending_payment', undefined, {}, 'cancelled');
+
+    await kit.capture();
+
+    expect(kit.transitions).toEqual(['confirmed']);
+    expect(kit.lateRefunds.size).toBe(0);
   });
 });

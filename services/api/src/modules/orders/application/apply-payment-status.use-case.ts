@@ -154,8 +154,12 @@ export class ApplyPaymentStatusUseCase {
           order,
           (await this.cardPaid?.execute(order.id)) ?? Money.zero(),
         );
+      // An occasion attempt cancelled for a new one (stale, contract §6.1) never pays: its
+      // capture is late whatever the order's status. Ordinary orders still take it (P-1).
+      const lateAttempt =
+        payment.status === 'cancelled' && payment.occasionPart !== undefined;
       await this.payments.move(payment, 'captured');
-      if (order.status === 'pending_payment') {
+      if (order.status === 'pending_payment' && !lateAttempt) {
         await this.transition.execute(order.id, 'confirmed', {
           type: 'system',
           id: null,
@@ -164,6 +168,7 @@ export class ApplyPaymentStatusUseCase {
         // An occasion's balance after its deposit confirmed the order is a normal capture
         // and the order does not move (contract §6.1) while the order is not yet covered;
         // anything else is late.
+        lateAttempt ||
         payment.occasionPart !== 'balance' ||
         order.status === 'cancelled' ||
         lateBalance

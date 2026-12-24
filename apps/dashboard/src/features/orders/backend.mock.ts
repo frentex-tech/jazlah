@@ -5,7 +5,7 @@
 // `order.created` planned with ORD-API-3.
 import { mockVendors } from '@/features/admin-vendors/backend.mock';
 import { mockFlags } from '@/features/flags/backend.mock';
-import type { AdminCookingJob } from '@/features/kitchens/contract.tmp';
+import { type AdminCookingJob, adminJobOf, type OrderCookingJob } from '@/features/cooking/types';
 import { mockOperations } from '@/features/operations/backend.mock';
 import type { ApiResult } from '@/lib/auth/panel-session';
 import { addDays, riyadhToday } from '@/lib/date';
@@ -15,7 +15,7 @@ import type { DayOption, Name, Order, OrderItem, OrderStatus, OrderSummary, Paym
 import { STATUSES } from './types';
 
 /** An order as stored: `allowedTransitions` is worked out for each caller when answered. */
-type Stored = Omit<Order, 'allowedTransitions' | 'canCancel' | 'canComplain' | 'courier' | 'timeline' | 'cookingJob'> & { courier?: Order['courier']; cookingJob?: AdminCookingJob };
+type Stored = Omit<Order, 'allowedTransitions' | 'canCancel' | 'canComplain' | 'courier' | 'timeline'> & { courier?: Order['courier'] };
 
 const vendorByEn = (en: string) => [...mockVendors.values()].find((v) => v.name.en === en)!;
 const myVendor = () => vendorByEn('Al Falah Butchery');
@@ -127,7 +127,7 @@ function cookingJobOf(o: Stored): AdminCookingJob {
   const dueAt = new Date(Date.parse(`${o.fulfilmentDate}T13:00:00Z`)).toISOString();
   const before = (m: number) => new Date(Date.parse(dueAt) - m * 60_000).toISOString();
   return {
-    id: 'c00c1700-0006-4000-8000-000000000001', orderId: o.id, orderNumber: o.number, status: 'meat_preparing',
+    id: 'c00c1700-0006-4000-8000-000000000001', orderId: o.id, orderNumber: o.number, orderType: o.orderType, status: 'meat_preparing',
     items: [{ dish: { id: 'c00c1700-0002-4000-8000-000000000001', name: n('مندي لحم', 'Lamb mandi') }, quantity: 4, servings: 16, notes: null }], quantity: 4, servings: 16,
     kitchen: { id: 'c00c1700-0006-4000-8000-000000000002', name: n('مطبخ الريان', 'Al Rayyan Kitchen') }, zone: { id: 'c00c1700-0001-4000-8000-000000000001', name: n('شمال الرياض', 'North Riyadh') },
     dueAt, assignBy: before(420), assignedBy: 'auto', customerNotes: 'بدون بهارات حارة', occasionTypeName: null, vendorName: n('جزلة', 'Jazlah'), meatCourier: null,
@@ -135,6 +135,16 @@ function cookingJobOf(o: Stored): AdminCookingJob {
     lateMinutes: null,
   };
 }
+/** §5.6: the customer's steps of a job (current stage from its status, each stage's time from its timestamp), the job in `job`. */
+const STAGE_AT = [['preparing', 'meatPreparingAt'], ['at_kitchen', 'meatSentAt'], ['cooking', 'cookingAt'], ['ready', 'readyAt'], ['on_the_way', 'pickedUpAt']] as const;
+const STAGE_OF: Record<AdminCookingJob['status'], OrderCookingJob['stage']> = {
+  unassigned: 'preparing', assigned: 'preparing', meat_preparing: 'preparing', meat_sent: 'at_kitchen', received: 'at_kitchen', cooking: 'cooking',
+  ready: 'ready', picked_up: 'on_the_way', cancelled: 'cancelled',
+};
+const orderCookingJob = (job: AdminCookingJob): OrderCookingJob => ({
+  stage: STAGE_OF[job.status], kitchenName: job.kitchen?.name ?? null, dueAt: job.dueAt,
+  stages: STAGE_AT.map(([stage, k]) => ({ stage, at: job.timestamps[k] })), job,
+});
 const kitchensOn = async () => {
   const f = await mockFlags.flags('');
   return f.ok && f.data.kitchens;
@@ -145,7 +155,7 @@ type MockListener = { onOrder: (o: OrderSummary) => void; onChanged: (hint: Orde
 type State = { orders: Map<string, Stored>; listeners: Set<MockListener>; seq: number };
 const g = globalThis as { __orders?: State };
 const state: State = (g.__orders ??= {
-  orders: new Map(SEEDS.map((s) => { const o = build(s); if (s.cooking) { o.orderType = 'cooked'; o.cookingJob = cookingJobOf(o); } return o; }).map((o) => [o.id, o])),
+  orders: new Map(SEEDS.map((s) => { const o = build(s); if (s.cooking) { o.orderType = 'cooked'; o.cookingJob = orderCookingJob(cookingJobOf(o)); } return o; }).map((o) => [o.id, o])),
   listeners: new Set(),
   seq: 484,
 });
@@ -162,7 +172,7 @@ const summary = (o: Stored): OrderSummary => ({
 /** The order as the caller gets it, with the moves it may make. */
 /** The admin's full timeline, as the API merges it: status moves and refunds, oldest first (#724). */
 const AR: Partial<Record<OrderStatus, string>> = { new: 'جديد', pending_payment: 'بانتظار الدفع', confirmed: 'مؤكد', preparing: 'قيد التجهيز', ready: 'جاهز', picked_up: 'استلمه المندوب', out_for_delivery: 'في الطريق', delivered: 'تم التوصيل', cancelled: 'ملغى', delivery_failed: 'تعذّر التسليم', returned: 'مرتجع', collected: 'تم الاستلام' };
-// KIT-DSH-1: generated client after #126/#127 (the §5.6 kinds are not in OrderTimelineKind yet).
+// The §5.6 cooking lines (#851's OrderTimelineKind); the labels are the API's words, as every timeline line.
 const COOKING_LINES = [
   ['assignedAt', 'cooking_assigned', 'أُسند الطبخ إلى المطبخ', 'Cooking assigned to the kitchen'],
   ['meatSentAt', 'cooking_meat_sent', 'أُرسل اللحم إلى المطبخ', 'Meat sent to the kitchen'],
@@ -170,14 +180,14 @@ const COOKING_LINES = [
   ['cookingAt', 'cooking_started', 'بدأ الطبخ', 'Cooking started'],
   ['readyAt', 'cooking_ready', 'الطبخ جاهز', 'Cooking ready'],
 ] as const;
-const cookingTimeline = (j: AdminCookingJob | undefined): TimelineEntry[] =>
+const cookingTimeline = (j: AdminCookingJob | null): TimelineEntry[] =>
   !j ? [] : COOKING_LINES.flatMap(([k, kind, labelAr, labelEn]) => {
     const at = j.timestamps[k];
-    return at ? [{ at, kind: kind as unknown as TimelineEntry['kind'], labelAr, labelEn, amountHalalas: null, actorName: k === 'assignedAt' || k === 'meatSentAt' ? null : 'مطبخ' }] : [];
+    return at ? [{ at, kind, labelAr, labelEn, amountHalalas: null, actorName: k === 'assignedAt' || k === 'meatSentAt' ? null : 'مطبخ' }] : [];
   });
 const timelineOf = (o: Stored, kitchens: boolean): TimelineEntry[] =>
   [
-    ...(kitchens ? cookingTimeline(o.cookingJob) : []),
+    ...(kitchens ? cookingTimeline(adminJobOf(o)) : []),
     ...o.history.map((h): TimelineEntry => ({ at: h.at, kind: 'status_changed', labelAr: `الحالة: ${AR[h.to] ?? h.to}`, labelEn: `Status: ${h.to}`, amountHalalas: null, actorName: h.actorType === 'admin' ? 'سارة' : null, occasionPart: null })),
     ...o.refunds.map((x): TimelineEntry => ({
       at: x.createdAt, kind: 'refund_created', labelAr: `استرداد إلى ${x.destination === 'wallet' ? 'المحفظة' : 'وسيلة الدفع'}`, labelEn: `Refund to the ${x.destination === 'wallet' ? 'wallet' : 'card'}`, amountHalalas: x.amountHalalas, actorName: null, occasionPart: null,
@@ -186,8 +196,7 @@ const timelineOf = (o: Stored, kitchens: boolean): TimelineEntry[] =>
 const out = async (o: Stored, panel: OrdersPanel): Promise<ApiResult<Order>> => {
   const kitchens = await kitchensOn();
   // KIT-DSH-1: §5.6 `cookingJob`, null when there is none or the flag is off.
-  const { cookingJob, ...rest } = o;
-  return ok({ ...rest, cookingJob: kitchens ? (cookingJob ?? null) : null, ...(panel !== 'admin' && { refundableHalalas: 0, refundableCardHalalas: 0, internalNote: null }), timeline: panel === 'admin' ? timelineOf(o, kitchens) : [], allowedTransitions: nextStatuses(o, panel), canCancel: panel === 'admin' && !['delivered', 'collected', 'returned', 'cancelled'].includes(o.status), canComplain: false, courier: o.courier ?? courierOf(o) } as Order);
+  return ok({ ...o, cookingJob: kitchens ? (o.cookingJob ?? null) : null, ...(panel !== 'admin' && { refundableHalalas: 0, refundableCardHalalas: 0, internalNote: null }), timeline: panel === 'admin' ? timelineOf(o, kitchens) : [], allowedTransitions: nextStatuses(o, panel), canCancel: panel === 'admin' && !['delivered', 'collected', 'returned', 'cancelled'].includes(o.status), canComplain: false, courier: o.courier ?? courierOf(o) } satisfies Order);
 };
 /** The mock's manual courier: recorded once a delivery order is on its way. */
 const courierOf = (o: Stored): Order['courier'] =>
