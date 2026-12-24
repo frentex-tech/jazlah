@@ -904,6 +904,22 @@ describe('Catalog kitchens (e2e)', () => {
           })
           .expect(404);
         expect(errorCode(created.body)).toBe('FEATURE_DISABLED');
+        // The flag is checked before the body and the id (QA F-1): an empty or wrong
+        // body, or a malformed id, is FEATURE_DISABLED too, never VALIDATION_FAILED.
+        for (const [method, path] of [
+          ['post', '/v1/admin/dishes'],
+          ['patch', `/v1/admin/dishes/${mandi.id}`],
+          ['put', `/v1/admin/products/${carcass.id}/cooking`],
+          ['get', '/v1/admin/dishes/not-a-uuid'],
+          ['put', '/v1/admin/products/not-a-uuid/cooking'],
+        ] as const) {
+          const res = await http()
+            [method](path)
+            .set('Authorization', as(admin))
+            .send({})
+            .expect(404);
+          expect(errorCode(res.body)).toBe('FEATURE_DISABLED');
+        }
       } finally {
         await setFlag(true);
       }

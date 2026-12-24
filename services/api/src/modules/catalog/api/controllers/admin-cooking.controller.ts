@@ -42,16 +42,18 @@ import { ReplaceProductCookingDto } from '../dto/replace-product-cooking.dto';
 import { UpdateDishDto } from '../dto/update-dish.dto';
 import { toDishResponse } from '../to-dish-response';
 import { toProductCookingResponse } from '../to-product-cooking-response';
+import { RequireFeatureFlag } from '@common/features/require-feature-flag.decorator';
 
 /**
  * The catalog's kitchens side for admins (KIT-API-1, contract §5.1, §5.4): the dishes
  * kitchens cook, and the cook options of JAZLA's products. The admin area `kitchens` (dish reads also `catalog`);
- * every route answers FEATURE_DISABLED while `features.kitchens` is off (checked by the
- * use cases: the catalog cannot import the settings module's guard). Writes are audited.
+ * every route answers FEATURE_DISABLED while `features.kitchens` is off, before its body
+ * or id is validated (the common guard, QA F-1; the use cases check it too). Writes are audited.
  */
 @ApiBearerAuth(BEARER_AUTH_SCHEME)
 @Controller('admin')
 @RequirePermission('kitchens')
+@RequireFeatureFlag('kitchens')
 export class AdminCookingController {
   constructor(
     private readonly listDishes: ListDishesUseCase,

@@ -9,7 +9,7 @@ export type { Cutoffs } from './cutoffs.type';
 export type { DailyCapacity } from './daily-capacity.type';
 export { FeatureFlagsService } from './feature-flags.service';
 export { RequireFeature } from './require-feature.decorator';
-export { FeatureGuard } from './feature.guard';
+export { FeatureGuard } from '@common/features/feature.guard';
 export { FEATURE_FLAGS } from './feature-flags.constants';
 export type { FeatureFlag } from './feature-flag.type';
 export type { FeatureFlags } from './feature-flags.type';
