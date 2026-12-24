@@ -68,6 +68,11 @@ Owner decision for the client demo: Makkah and Taif only, Riyadh dropped. The se
 - **Partner vendors:** moved to Makkah and Taif (application and vendor `city`, `latitude`, `longitude`), on existing rows too, by an update guarded on the old values (`RETIRED_VENDOR_LOCATIONS`): an admin's change stays, orders keep their vendor snapshot. The pending and rejected applications (Al Kharj, Dammam) stay where they are.
 - Unchanged on purpose: Asia/Riyadh time, `الرياض` in DTO examples (a contract change) and in tests that build their own data.
 
+## Seeded shop photos and the Geidea page (#859, 2026-12-24)
+
+- **Seeded product, category and shop photos** are the designed ones. `productPhotos(product)` picks a product's photos by its cut, so the same cut looks the same in every shop. `ensureSeedFile` replaces the stored objects in place on the next staging start; ids and URLs do not change.
+- **Geidea's hosted page** is opened with our name, logo and maroon header (`appearance` in the create-session request), so the website and the app's webview look alike. The logo is the website's `/images/logo-payment.png`, sent only when `WEB_PUBLIC_BASE_URL` is set.
+
 ## Handover to Kerolles — 2026-11-29
 
 From the owner's sessions (API, OPS, DSH, MOB, coordinated by the orchestrator), 2026-11-29, for the backend owner. On the owner's instruction we built the small Sprint 3 remainders so the demo APK could run end to end. **Payments, the gateway and the wallet stay yours and were not touched.**
@@ -867,8 +872,3 @@ The contract is `docs/contracts/v11-part3/kitchens.md` (#830, locked), and its �
 - **Four layers**, approved by the v1.1 manager session on 2026-12-23: an occasion request has its own status machine (needs_quote → quoted → accepted → deposit_paid → scheduled → fulfilled, plus expiry and cancel) and money (quote, deposit and balance), as charity does. `occasions` joins `FOUR_LAYER_MODULES` and modules.md's list. The contract is `docs/contracts/v11-part3/occasions.md`.
 - **Occasion capacity is its own table** (`occasion_day_bookings` against `occasion_settings.carcasses_per_day`), not vendor capacity: FR-OCC-04 asks for a separate daily carcass count, and the seller is always the platform vendor.
 - **Settings are the module's own one-row table** (`occasion_settings`, seeded by the migration); the lead time and cut-off stay in the operations settings (`cutoffs.occasion`).
-
-## Seeded shop photos and the Geidea page (#859, 2026-12-24)
-
-- **Seeded product, category and shop photos** are the designed ones. `productPhotos(product)` picks a product's photos by its cut, so the same cut looks the same in every shop. `ensureSeedFile` replaces the stored objects in place on the next staging start; ids and URLs do not change.
-- **Geidea's hosted page** is opened with our name, logo and maroon header (`appearance` in the create-session request), so the website and the app's webview look alike. The logo is the website's `/images/logo-payment.png`, sent only when `WEB_PUBLIC_BASE_URL` is set.
