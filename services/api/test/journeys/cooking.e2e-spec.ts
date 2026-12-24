@@ -1753,17 +1753,26 @@ describe('Cooking journeys (e2e)', () => {
       expect(await journey.load(s.k1.id, D1)).toBe(2);
     });
 
-    it('KIT-A22 reschedule a meat_preparing job to a day its kitchen is full (D10): back to unassigned, the load freed', async () => {
+    it('KIT-A22 reschedule a meat_preparing job (D10): every kitchen full → DAY_FULL, unchanged; its kitchen full, K2 with room → moves to K2; never unassigned', async () => {
       const s = await scene();
       const placed = await mB('kit-a22', D0);
       await startPreparing(placed.order.id);
       const job = await jobOf(placed.order.id);
       expect(job.status).toBe('meat_preparing');
       await journey.book(s.k1.id, D1, 2);
-      const res = await reschedule(job.id, D1).expect(200);
-      expect(res.body).toMatchObject({ status: 'unassigned', kitchen: null });
+      await journey.book(s.k2.id, D1, 2);
+      const full = await reschedule(job.id, D1).expect(409);
+      expect(codeOf(full.body)).toBe('DAY_FULL');
+      expect(await adminJob(job.id)).toEqual(job);
+      expect(await journey.load(s.k1.id, D0)).toBe(2);
+      await journey.book(s.k1.id, D2, 2);
+      const moved = await reschedule(job.id, D2).expect(200);
+      expect(moved.body).toMatchObject({
+        status: 'meat_preparing',
+        kitchen: { id: s.k2.id },
+      });
       expect(await journey.load(s.k1.id, D0)).toBe(0);
-      expect(await journey.load(s.k1.id, D1)).toBe(2);
+      expect(await journey.load(s.k2.id, D2)).toBe(2);
     });
 
     it('KIT-A15 reschedule, ordinary move: same kitchen and status, dueAt D+2 16:00, loads and the store day move; audited, one timeline line', async () => {
