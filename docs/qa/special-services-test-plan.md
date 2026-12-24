@@ -252,7 +252,7 @@ Cooking through contracted kitchens: the cook option priced on the order line (#
 
 ### Cooking job status machine (every transition, §3)
 
-Each row is a test; the same move by any other actor, or from any other status, is a negative test answering `COOKING_JOB_TRANSITION_NOT_ALLOWED` (409, `details: {status, action}`).
+Each row is a test. The same move from any other status is a negative test answering `COOKING_JOB_TRANSITION_NOT_ALLOWED` (409, `details: {status, action}`); by another audience it answers 403, and by another kitchen's user 404 `NOT_FOUND` (D7).
 
 | From | Action | To | Who may do it | Side effect |
 |---|---|---|---|---|
@@ -269,8 +269,8 @@ Each row is a test; the same move by any other actor, or from any other status, 
 | `ready` | shipment → `picked_up` | `picked_up` | system | `pickedUpAt`; order → `picked_up` |
 | `picked_up` | order → `out_for_delivery` / `delivered` / `delivery_failed` / `returned` / cancel | `picked_up` | system | `deliveredAt` on delivered; nothing else changes |
 | any but `picked_up` | order → `cancelled` | `cancelled` | system | day load freed at every stage; `kitchen.job.updated` |
-| `unassigned` … `meat_preparing` | `/admin/orders/:id/reschedule` | same, or `unassigned` | system | `dueAt`/`dueDate` and load move; kitchen full on the new day → load freed, `unassigned` + alert |
-| `meat_sent` … `cooking` | reschedule | same | system | `dueAt` moves; the kitchen keeps the job, load booked even over capacity |
+| `unassigned` … `meat_preparing` | `POST /admin/cooking-jobs/:id/reschedule {date}` (§5.7) | same, or `unassigned` | admin | `dueAt`/`dueDate` and load move; `assigned` with its kitchen full on the new day → another kitchen with room takes it, none → 409 `DAY_FULL` (D2); `meat_preparing` with its kitchen full → load freed, `unassigned` (D10) |
+| `meat_sent` … `cooking` | `POST /admin/cooking-jobs/:id/reschedule {date}` | same | admin | `dueAt` moves; the kitchen keeps the job, load booked even over capacity |
 
 ### Cases: journey (#136, `services/api/test/journeys/cooking.e2e-spec.ts`)
 
@@ -281,7 +281,7 @@ Example M-A, customer at A1, delivery on D0, placed at D0 10:00.
 | KIT-J01 | product | baseline | `GET /v1/public/products/P1` | `cookOptions: [{dishId: Dm, extraPriceHalalas: 25,000, servesPeople: 4}]`; `cookAvailability.earliestDate` D0, `sameDayCutoff` "14:00"; `cookReadyDate` D0 | — | #126 cook option, #129, §5.5 |
 | KIT-J02 | cart | — | `POST /v1/customer/cart/items` P1, size S, `cookDishId=Dm`, qty 1 | line unit 145,000, breakdown size 120,000 + cook 25,000; subtotal 145,000, fee 2,500, total 147,500, VAT 19,239 | cart and line `orderType: cooked`, line `cook: {id: Dm, name}`; `canCheckout` true | #126 priceLine + `cookDishId`, §4.2 |
 | KIT-J03 | days | D0 10:00 | `GET /checkout/days?method=delivery` | — | D0 available (cooked 14:00 + 0; K1 has room for 1) | §5.5 checkout days |
-| KIT-J04 | place | COD | `POST /v1/customer/orders` | order subtotal 145,000, deliveryFee 2,500, total 147,500, VAT 19,239; item snapshot `cook` + 25,000 | job created at `confirmed` in the same transaction: `assigned` K1, `assignedBy=auto`, `quantity` 1; K1 load D0 = 1 / order `confirmed`, `orderType: cooked` / no shipment; customer `cookingJob.stage` `preparing`, `at` null, `kitchenName` K1 | #127 AC1, D-5 |
+| KIT-J04 | place | COD | `POST /v1/customer/orders`, then admin `POST /v1/admin/orders/:id/accept` (D5: `cod_confirmation` stays `review`) | order subtotal 145,000, deliveryFee 2,500, total 147,500, VAT 19,239; item snapshot `cook` + 25,000 | before the accept: order `new`, no job, list row `hasCookingJob` true; job created at `confirmed` in the same transaction: `assigned` K1, `assignedBy=auto`, `quantity` 1; K1 load D0 = 1 / order `confirmed`, `orderType: cooked` / no shipment; customer `cookingJob.stage` `preparing`, `at` null, `kitchenName` K1 | #127 AC1, D-5 |
 | KIT-J05 | kitchen board | K1 user | `GET /v1/kitchen/jobs?from=D0&to=D0` | no price, no dish cost, no COD amount anywhere in the answer | job listed: `boardColumn: new`, item Dm × 1, `servings` 4, `dueAt` = D0 at the delivery `windowStart` (Riyadh, §2.2); no customer name, phone or address; `counts.new` 1 | #128 FR-KDB-01, §5.8 |
 | KIT-J06 | meat | vendor J (or admin) | `POST /v1/vendor/orders/:id/start-preparing` | unchanged | `meat_preparing` / `preparing` / none; `meatPreparingAt` set; customer stage `preparing` with `at` | §3 |
 | KIT-J07 | meat sent | admin | `POST /v1/admin/cooking-jobs/:id/meat-sent {courierName, courierPhone}` | unchanged | `meat_sent` / `preparing` / **no `shipments` row at all**; `meatCourier` on admin and kitchen answers; customer stage `at_kitchen`; `kitchen.job.updated` in `kitchen:K1` | D-3 |
@@ -304,15 +304,18 @@ Example M-A, customer at A1, delivery on D0, placed at D0 10:00.
 | KIT-P05 | cart | J02 done; admin `PUT /v1/admin/products/P1/cooking` Dm 30,000 | `GET /v1/customer/cart` | accepted 145,000; new 150,000 | issue `PRICE_CHANGED`, `canCheckout` false | price re-check |
 | KIT-P06 | order | M-A placed; extra changed to 30,000 | `GET` order | still 145,000 / 147,500 / 19,239 | — | snapshot |
 | KIT-P07 | M-C | wallet 50,000 + card | place, pay | total 292,500, VAT 38,152, wallet held 50,000, card captured 242,500 | job `assigned` K1, `quantity` 2 / `confirmed` | wallet interaction |
-| KIT-P08 | parity | shared fixture | `docs/frontend/fixtures/pricing-cases.json` with cook cases (extra × qty; cook + cutting + packaging; unknown dish; cook + unavailable size → `SIZE_UNAVAILABLE` first), run by API, dashboard, mobile | same halalas everywhere | — | #129 AC parity, §4 |
+| KIT-P08 | parity (not e2e: the shared fixture runs in each app's unit tests) | shared fixture | `docs/frontend/fixtures/pricing-cases.json` with cook cases (extra × qty; cook + cutting + packaging; unknown dish; cook + unavailable size → `SIZE_UNAVAILABLE` first), run by API, dashboard, mobile | same halalas everywhere | — | #129 AC parity, §4 |
 | KIT-P09 | order type | P1 + Dm in cart | add plain P1 | cart unchanged: 145,000 | 409 `COOKING_CART_ISOLATED`; the order type of the cook line is `cooked` | D-2, §4.2 |
 | KIT-P10 | isolation: cooked into regular | cart = plain P1 (`ready_meat`) | add P2 | cart unchanged: 120,000 | 409 `COOKING_CART_ISOLATED`, `details {cartOrderType: ready_meat, productOrderType: cooked}`, AR/EN message of §5.5 | D-2 |
 | KIT-P11 | isolation: regular into cooked | cart = P2 × 1 | add plain P1 | cart unchanged: 34,900 | 409 `COOKING_CART_ISOLATED`, `details {cartOrderType: cooked, productOrderType: ready_meat}` | D-2 |
 | KIT-P12 | replace | P10 | resend with `replaceCart: true` | cart = P2 34,900 only | 200; old line gone, fulfilment cleared, one transaction, same store; guest merge with a different type → `replacedPreviousCart: true` | §5.5 #126 `replaceCart` |
 | KIT-P13 | pickup | cooking cart | set fulfilment pickup | — | 422 `FULFILMENT_NOT_SUPPORTED` | cooking is delivery only |
-| KIT-P14 | two cook lines | P2 × 2 + P1 + Dm × 1 (both cooking, store J) | place, card | subtotal 214,800, fee 2,500, total 217,300, VAT 28,343 (3,259,500/115 = 28,343.48) | one job (D-1), 2 items, `quantity` 3 | D-1 |
+| KIT-P14 | two cook lines | own scene: K1 capacity 5 (D4); P2 × 2 + P1 + Dm × 1 (both cooking, store J) | place, card | subtotal 214,800, fee 2,500, total 217,300, VAT 28,343 (3,259,500/115 = 28,343.48) | one job (D-1), 2 items, `quantity` 3 | D-1 |
 | KIT-P15 | M-D | P4 × 2, fee 1,500 | place, card | total 37,500, VAT 4,891, card 37,500 | job `quantity` 2, `servings` 8 | §4.1 A |
-| KIT-P16 | M-E | P5 + Dk × 4, 2,000 points, wallet 10,000, fee 1,500 | place | items 74,000 (cook 24,000), points −2,000, total 73,500, VAT 9,587, wallet 10,000, card 63,500 | job `quantity` 4, `servings` 24 | §4.1 B |
+| KIT-P16 | M-E | own scene: K1 capacity 5 (D4); P5 + Dk × 4, 2,000 points, wallet 10,000, fee 1,500 | place | items 74,000 (cook 24,000), points −2,000, total 73,500, VAT 9,587, wallet 10,000, card 63,500 | job `quantity` 4, `servings` 24 | §4.1 B |
+| KIT-P17 | cooked product | P2 × 1, COD, accepted | read the order and its job | 34,900 + 2,500 | order item `cook` null; job item dish = Dp (the product's `dishId`), `quantity` 1; K1 load 1 | API-2: no source field, the dish tells the paths apart |
+| KIT-P18 | cook option | M-A, accepted | read the order and its job | as M-A | job item dish = the order item's `cook.id` (Dm) | API-2 |
+| KIT-P19 | both in one cart | P2 × 1 + P1 + Dm × 1, COD, accepted | read the order and its job | 34,900 + 145,000 + 2,500 | P2 item `cook` null, P1 item `cook` Dm; one job with dishes Dp and Dm, `quantity` 2 (1 + 1); K1 load 2 | D-2, D-1 |
 
 ### Cases: automatic assignment and full capacity
 
@@ -322,18 +325,27 @@ M-B is P2 × 2, so its job is 2 dishes.
 |---|---|---|---|---|---|---|
 | KIT-A01 | nearest | baseline | place M-B at A1 for D+1 | 72,300 | job `assigned` **K1** (in zone, room 2; K4 nearer but `paused`; K3 nearer but out of zone); K1 load D+1 = 2 | §3.1 |
 | KIT-A02 | next kitchen | K1 load 2/2 on D+1 | place M-B | 72,300 | job `assigned` **K2** | §3.1 "full → next" |
-| KIT-A03 | every kitchen full | K1 2/2, K2 2/2 on D+1 | `GET /checkout/days`, then place for D+1 | nothing captured | D+1 full in the days list; place → 409 `DAY_FULL`; no order, no job | §5.5 days open only if a candidate fits |
+| KIT-A03 | every kitchen full, address set (D1) | K1 2/2, K2 2/2 on D+1; the cart's delivery address A1 | `GET /checkout/days`, then place for D+1 | nothing captured | D+1 full in the days list; place → 409 `DAY_FULL`; no order, no job | §5.5 days open only if a candidate fits |
+| KIT-A20 | every kitchen full, no address yet (D1) | as A03, no delivery address in the cart | `GET /checkout/days`; then set A1 on D+1 and place | nothing captured | D+1 open (the zone is not weighed without an address; K3 has room); place → 409 `DAY_FULL`; no order | §5.5, D1 |
 | KIT-A04 | other day | as A03 | place for D+2 | 72,300 | job `assigned` K1 (capacity is per day) | per-day capacity |
-| KIT-A05 | quantity counts | K1 1/2, K2 2/2 on D+1 | days for an M-B cart; days for an M-A cart | — | M-B (2 dishes): D+1 full; M-A (1 dish): D+1 open, placed → `assigned` K1, load 2/2 | capacity in dishes |
+| KIT-A05 | quantity counts | K1 1/2, K2 2/2 on D+1; carts with address A1 (D1) | days for an M-B cart; days for an M-A cart | — | M-B (2 dishes): D+1 full; M-A (1 dish): D+1 open, placed → `assigned` K1, load 2/2 | capacity in dishes |
 | KIT-A06 | manual rescue | A08's `unassigned` job | admin assign K3; assign K4 | unchanged | 422 `KITCHEN_ZONE_NOT_SERVED`; 409 `KITCHEN_PAUSED`; job stays `unassigned` | §5.7 |
 | KIT-A07 | manual into full | K1 full | admin assign K1 | — | 409 `KITCHEN_FULL`, `details {date, remaining: 0}`; job stays `unassigned` | admin cannot oversell |
 | KIT-A08 | parallel | K1 full, K2 room 2, D+1 | two customers place M-B at the same instant (`Promise.all`) | both 72,300 captured (days do not reserve load) | one job `assigned` K2, the other `unassigned`; K2 booked 2, never 4; `attention.cookingJobsWithoutKitchen` 1; `summary.noKitchen.count` 1 | DoD "two parallel requests cannot oversell", §5.5 |
-| KIT-A09 | parallel admin | K2 room 2; two unassigned M-B jobs | admin assign both to K2 at once | — | one 200, one 409 `KITCHEN_FULL`; K2 booked 2 | §5.7 concurrency |
+| KIT-A09 | parallel admin | K2 room 2; two unassigned M-B jobs | admin assign both to K2 at once | — | one 200, one 409 `KITCHEN_FULL` with `remaining` 0; K2 booked 2 | §5.7 concurrency |
 | KIT-A10 | freed | A02, then the K1 job's order cancelled while `assigned` | place another M-B | 72,300 | goes to K1 (the load came back) | release |
-| KIT-A11 | address no kitchen | address in Z3 | days for a cooking cart; place M-B | nothing captured | every day full; 409 `DAY_FULL` | no candidate |
+| KIT-A11 | address no kitchen | the cart's delivery address in Z3 (D1) | days for a cooking cart; place M-B | nothing captured | every day full; 409 `DAY_FULL` | no candidate |
 | KIT-A12 | cut-off | D0 13:59 / 14:01 | days through HTTP for a cooked cart | — | first available D0 / D+1 | TYP-03/04 via HTTP; `orderTypesOf` reads lines (§4.2) |
 | KIT-A13 | candidates | A08's `unassigned` job | `GET /v1/admin/cooking-jobs/:id/candidates` | — | K1 `remaining` 0 `available` false; K3 `servesZone` false; K4 `status: paused`; K2 not available after A08; sorted available first, then distance | §5.7 |
-| KIT-A14 | reschedule | job `assigned` K1 for D+1; K1 and K2 full on D+3 | admin reschedule to D+3 | unchanged | K1 load D+1 freed; job `unassigned` + alert | §3 reschedule |
+| KIT-A14 | reschedule to a day K1 is full | job `assigned` K1 for D+1; K1 full on D+3, K2 has room (D2) | admin `POST /v1/admin/cooking-jobs/:id/reschedule {date: D+3}` | unchanged | 200 = next GET; job `assigned` K2; K1 load D+1 freed, K2 D+3 +2; order delivery day D+3 | §3, §5.7, D2 |
+| KIT-A21 | reschedule, every kitchen full | job `assigned` K1 for D+1; K1 and K2 full on D+3 (D2) | admin reschedule `{date: D+3}` | unchanged | 409 `DAY_FULL`; job, loads and order unchanged | D2 |
+| KIT-A22 | reschedule `meat_preparing` to a full day | job `meat_preparing` K1 on D0; K1 full on D+1 (D10) | admin reschedule `{date: D+1}` | unchanged | 200; job `unassigned`, `kitchen` null; K1 load D0 freed, D+1 unchanged | D10 |
+| KIT-A15 | reschedule, ordinary move | job `assigned` K1 for D+1 (quantity 2); K1 has room on D+2 | admin reschedule `{date: D+2}` | unchanged | 200 = next GET; same kitchen and status; `dueDate` D+2, `dueAt` = D+2 window start (Riyadh); K1 load D+1 −2, D+2 +2; the order's delivery day and the store's day capacity move to D+2 in the same transaction; audit `kitchens.job.rescheduled` (entity `cooking_job`) and one admin timeline line | §5.7 |
+| KIT-A16 | reschedule after the meat left | job `meat_sent`, then `received`, then `cooking`; K1 full on D+2 | admin reschedule `{date: D+2}` at each status | unchanged | 200; status unchanged; K1 keeps the job and its load is booked on D+2 even over capacity (the meat is there); no `unassigned`, no alert | §3, §5.7 |
+| KIT-A17 | two parallel reschedules | jobs X and Y (quantity 1 each) `assigned` K1 on D+1; K1 has room for 1 on D+2; K2 has room on D+2 (D3) | two parallel admin reschedules to D+2 | unchanged | both 200; exactly one stays `assigned` K1 on D+2, the other goes to K2 (D2); K1 load on D+2 never above capacity | §5.7 e2e |
+| KIT-A18 | reschedule refused | jobs `ready`, `picked_up`, `cancelled`; D0 past the `cooked` cut-off; a closed day; the store's day full; `{date: "24-05-2027"}`; flag off; unknown id; K1 user; vendor V | admin reschedule | unchanged | 409 `COOKING_JOB_TRANSITION_NOT_ALLOWED` (each of the 3 statuses); 409 `DAY_NOT_AVAILABLE` (cut-off, closed day, as at checkout); 409 `DAY_FULL`; 400 `VALIDATION_FAILED`; 404 `FEATURE_DISABLED`; 404 `NOT_FOUND`; 403 for the kitchen and vendor audiences | §5.7 errors |
+| KIT-A23 | reschedule to the same day | job `assigned` K1 on D+1 | admin reschedule `{date: D+1}` | unchanged | 409 `DAY_NOT_AVAILABLE`; job unchanged | D8 |
+| KIT-A19 | order reschedule unchanged | cooked order `ready` (job `ready`); another cooked order `confirmed` | `POST /v1/admin/orders/:id/reschedule {date}` on each | unchanged | `ready`: 200, the job stays `ready` with its `dueDate` unchanged (D9), and the customer shipment is re-created from the kitchen as today; `confirmed`: refused as today (the route takes only `ready` and `delivery_failed`); use the cooking-job route instead | §5.7 |
 
 ### Cases: cooking job transitions and who may do them
 
@@ -359,20 +371,20 @@ The customer may cancel only before `preparing`; an admin may cancel until deliv
 
 | Id | Stage | Setup | Action | Expected money (halalas) | Expected status | Proves |
 |---|---|---|---|---|---|---|
-| KIT-C01 | `unassigned` | A08's unassigned M-B | customer `GET /v1/customer/orders/:id/cancellation-quote`, then `POST /v1/customer/orders/:id/cancel {refundTo: card}` | quote items 69,800, fee 0, refund 72,300, originalAllowed true; card refund 72,300 `pending` → `succeeded` | job `cancelled` / `cancelled` / none; `cookingJobsWithoutKitchen` back to 0 | cancel + refund |
-| KIT-C02 | `assigned` | M-C at K1 | customer cancel `{refundTo: card}` | card 242,500 + wallet 50,000 = 292,500 | `cancelled` / `cancelled` / none; K1 load −2; `kitchen.job.updated`, the job leaves the board | split refund |
-| KIT-C03 | `assigned` | M-A COD | customer cancel | refund 0 (nothing paid) | `cancelled` / `cancelled`; load −1 | COD |
-| KIT-C04 | `meat_preparing` | M-B | customer cancel | — | 409 `CANCEL_NOT_ALLOWED`; unchanged | customer limit |
-| KIT-C05 | `meat_preparing` | M-B | admin `POST /v1/admin/orders/:id/cancel {refundTo: card}` | card 72,300 | `cancelled` / `cancelled` / none; load freed | admin cancel |
-| KIT-C06 | `meat_sent` | M-B | admin cancel `{refundTo: wallet}` | wallet 72,300 | `cancelled` / `cancelled` / none (no meat shipment exists, D-3); load freed | meat leg |
-| KIT-C07 | `cooking` | M-B | admin cancel `{refundTo: card, refundHalalas: 34,900}` | card 34,900; refundable left 37,400 | `cancelled` / `cancelled`; load freed; `dish_cost_halalas` 24,000 (Dp 12,000 × 2) stays for reports | partial refund |
-| KIT-C08 | `cooking` | M-B | admin cancel `refundHalalas: 72,301` | — | 422 `REFUND_EXCEEDS_PAID`; nothing changes | over-refund guard |
-| KIT-C09 | `ready` | M-A COD, customer shipment `created` | admin cancel | refund 0; COD 147,500 never collected | `cancelled` / `cancelled` / shipment `cancelled`, provider cancel after commit (`ensure-order-shipment.use-case.ts:43-52`) | shipment cancel, §4.1 C |
-| KIT-C10 | `picked_up` | M-B, shipment `picked_up` | admin cancel | card 72,300 | `picked_up` (stays) / `cancelled` / `cancelled` | late cancel |
+| KIT-C01 | `unassigned` | A08's unassigned M-B | customer `GET /v1/customer/orders/:id/cancellation-quote`, then `POST /v1/customer/orders/:id/cancel {reason, refundTo: card}` | quote items 69,800, fee 0, refund 72,300, originalAllowed true; card refund 72,300 `pending` → `succeeded` | job `cancelled` / `cancelled` / none; `cookingJobsWithoutKitchen` back to 0 | cancel + refund |
+| KIT-C02 | `assigned` | M-C at K1 | customer cancel `{reason, refundTo: card}` | card 242,500 + wallet 50,000 = 292,500 | `cancelled` / `cancelled` / none; K1 load −2; `kitchen.job.updated`, the job leaves the board | split refund |
+| KIT-C03 | `assigned` | M-A COD, admin accept (D5) | customer cancel `{reason, refundTo: wallet}` | refund 0 (nothing paid) | `cancelled` / `cancelled`; load −1 | COD |
+| KIT-C04 | `meat_preparing` | M-B | customer cancel `{reason, refundTo: card}` | — | 409 `CANCEL_NOT_ALLOWED`; unchanged | customer limit |
+| KIT-C05 | `meat_preparing` | M-B | admin `POST /v1/admin/orders/:id/cancel {reason, refundTo: card}` | card 72,300 | `cancelled` / `cancelled` / none; load freed | admin cancel |
+| KIT-C06 | `meat_sent` | M-B | admin cancel `{reason, refundTo: wallet}` | wallet 72,300 | `cancelled` / `cancelled` / none (no meat shipment exists, D-3); load freed | meat leg |
+| KIT-C07 | `cooking` | M-B | admin cancel `{reason, refundTo: card, refundHalalas: 34,900}` | card 34,900; refundable left 37,400 | `cancelled` / `cancelled`; load freed; `dish_cost_halalas` 24,000 (Dp 12,000 × 2) stays for reports | partial refund |
+| KIT-C08 | `cooking` | M-B | admin cancel `{reason, refundTo: card, refundHalalas: 72,301}` | — | 422 `REFUND_EXCEEDS_PAID`; nothing changes | over-refund guard |
+| KIT-C09 | `ready` | M-A COD, admin accept (D5), customer shipment `created` | admin cancel `{reason, refundTo: wallet}` | refund 0; COD 147,500 never collected | `cancelled` / `cancelled` / shipment `cancelled`, provider cancel after commit (`ensure-order-shipment.use-case.ts:43-52`) | shipment cancel, §4.1 C |
+| KIT-C10 | `picked_up` | M-B, shipment `picked_up` | admin cancel `{reason, refundTo: card}` | card 72,300 | `picked_up` (stays) / `cancelled` / `cancelled` | late cancel |
 | KIT-C11 | replay | C01 | the same cancel again with the same idempotency key | one refund 72,300, not 144,600 | unchanged | idempotent |
 | KIT-C12 | timeline | C02, C07, C13 | admin money timeline | each payment and each refund once; sums agree with the payment ledger | — | DoD M-1 |
-| KIT-C13 | `cooking`, M-E | M-E at K1 (fee 1,500) | admin cancel `{refundTo: card}`; again on a copy with `refundHalalas: 50,000` | card 63,500 + wallet 10,000, 2,000 points back; second: card 50,000, wallet 0 | `cancelled` / `cancelled`; load −4 | §4.1 B |
-| KIT-C14 | `delivered` | M-B delivered | admin cancel | — | refused (no cancel after delivery); job stays `picked_up` | §4.1 table |
+| KIT-C13 | `cooking`, M-E | own scene: K1 capacity 5 (D4); M-E at K1 (fee 1,500) | admin cancel `{reason, refundTo: card}`; again on a copy with `refundHalalas: 50,000` | card 63,500 + wallet 10,000, 2,000 points back; second: card 50,000, wallet 0 | `cancelled` / `cancelled`; load −4 | §4.1 B |
+| KIT-C14 | `delivered` | M-B delivered | admin cancel `{reason, refundTo: card}` | — | refused (no cancel after delivery); job stays `picked_up` | §4.1 table |
 
 ### Cases: roles
 
@@ -398,14 +410,15 @@ The customer may cancel only before `preparing`; an admin may cancel until deliv
 | KIT-F03 | cook option | off | `GET` P1; add P1 with `cookDishId` | P1 prices 120,000 | `cookOptions: []`, `servesPeople`/`cookReadyDate`/`readyInMinutes`/`cookAvailability` null; add → 404 `FEATURE_DISABLED` | §1 |
 | KIT-F04 | cart in flight | cart J02, then flag off | `GET` cart, place | — | line `isAvailable: false`, `ITEM_UNAVAILABLE`, `canCheckout` false; no order | §1 |
 | KIT-F05 | order in flight | job `cooking`, then flag off | K1 board, customer order GET, admin cancel | refund as C07 | jobs frozen; kitchen routes 404 `FEATURE_DISABLED`; order `cookingJob: null`, items keep `cook`; `attention.cookingJobsWithoutKitchen` 0; admin cancel still works | §1 |
-| KIT-F06 | 1.0 enums | flag on, all journeys | OpenAPI diff vs v1.0.0: `OrderStatus`, `OrderType`, `ShipmentStatus` | — | no new values (`prisma/models/orders.prisma:6-33`; `cooked` already in 1.0's `OrderType`); new enums only in new fields; new fields optional and additive | §9 |
-| KIT-F07 | 1.0 app parse | 1.0 generated client | parse every order of the journeys (list, detail, tracking) | totals as above | parses; normal states; pickup `kind=kitchen` already in the snapshot schema (`delivery/infrastructure/shipment-snapshots.schema.ts:4`) | 1.0 compat |
-| KIT-F08 | 1.0 flag off | prod-like, flags off | the 1.0 app's endpoints | same prices and totals | equal to the v1.0 snapshot except the additive fields of §9: products `orderType: ready_meat`, `dish: null`, `dishId: null`, `cookOptions: []`, nulls; cart `orderType: ready_meat`, lines `cook: null`; orders `cookingJob: null`, items `cook: null`; `features.kitchens: false` | §9 |
+| KIT-F06 | 1.0 enums (not e2e) | flag on, all journeys | OpenAPI diff vs v1.0.0: `OrderStatus`, `OrderType`, `ShipmentStatus` | — | no new values (`prisma/models/orders.prisma:6-33`; `cooked` already in 1.0's `OrderType`); new enums only in new fields; new fields optional and additive | §9 |
+| KIT-F07 | 1.0 app parse (not e2e) | 1.0 generated client | parse every order of the journeys (list, detail, tracking) | totals as above | parses; normal states; pickup `kind=kitchen` already in the snapshot schema (`delivery/infrastructure/shipment-snapshots.schema.ts:4`) | 1.0 compat |
+| KIT-F08 | 1.0 flag off (not e2e) | prod-like, flags off | the 1.0 app's endpoints | same prices and totals | equal to the v1.0 snapshot except the additive fields of §9: products `orderType: ready_meat`, `dish: null`, `dishId: null`, `cookOptions: []`, nulls; cart `orderType: ready_meat`, lines `cook: null`; orders `cookingJob: null`, items `cook: null`; `features.kitchens: false` | §9 |
 | KIT-F09 | sign out with flag off | off, K1 user signed in | `GET /v1/kitchen/me`; `POST /v1/kitchen/auth/logout-all` | — | 200 `kitchen: null`; 200, sessions ended | D-10 |
 
 ### Decided by the manager (2026-12-23)
 
 1. **Dish cost** (KIT-J13): there is no report in Part 3. `cooking_job_items.dish_cost_halalas` is only recorded, for finance later (out of scope).
+2. **2026-12-24** (D1–D10, cited in the rows): checkout days weigh the delivery zone only once the cart has an address, and place-order checks `DAY_FULL` either way (D1); a reschedule of an `assigned` job moves it to another kitchen with room, or answers `DAY_FULL` when none has (D2, D3); K1 capacity 5 is its own scene for P14, P16, C13 (D4); J04, C03, C09 accept the COD order explicitly (D5); cancel bodies carry `reason` and `refundTo` (D6); the machine's audience and kitchen errors (D7); the same day is `DAY_NOT_AVAILABLE` (D8); the order reschedule keeps the job's `dueDate` (D9); `meat_preparing` to its kitchen's full day goes back to `unassigned` (D10). P08 and F06–F08 are not e2e.
 
 ## Eid al-Adha (ADH)
 
@@ -435,7 +448,7 @@ Covers #130 (epic), #131 ADH-API-1, #132 ADH-DSH-1, #133 ADH-MOB-1 and the Adha 
 | vendors | V1 (commission 1 000 bp, fixture value; Adha uses the vendor's normal rate, §6 "today's rules"), V2 (another vendor, same settings) |
 | season | active; days E1–E4; every slot cap **2** for each vendor; E1 `methods: both`, `cookingAllowed: false`, `allowedCutIds` = {quarters «أرباع», fridge cut «تفصيل ثلاجة»} (no minced); E2 `methods: delivery`, `cookingAllowed: true`, cuts {quarters, minced «مفروم»}; E3, E4 `both`, cuts {quarters} |
 | products | P-ADH-J the same as P-ADH-1 by JAZLA (ADH-16 only); P-ADH-1 "Naeemi sheep" (size كبير, meat type Naeemi) by V1, `orderType=adha`, **165 000** (VAT inclusive), cuts quarters +0, fridge cut +1 500, minced +0; P-ADH-2 the same by V2; P-REG regular ready meat by V1, 10 000 |
-| actors | customer C1 (wallet 400 000, points 20 000), customer C2, vendor V1 staff, V2 staff, admin A (all permissions), admin S (`settings` only), admin O (`orders` only), a deactivated admin and customer |
+| actors | customer C1 (wallet 400 000, points 20 000), customer C2, vendor V1 staff, V2 staff, admin A (all permissions), admin S (`settings` only), admin O (`orders` only), a staff member deactivated through `PATCH /v1/admin/staff/:userId`, and a blocked customer (ADH-61) |
 | payment | fake provider active (`mada`, `card`) |
 
 ### Money worked examples (current code arithmetic)
@@ -524,6 +537,10 @@ Rule: the customer may cancel with a refund in `pending_payment`/`new`/`confirme
 | ADH-54 | admin after preparing | W1 `ready` | admin `POST /v1/admin/orders/:id/cancel` with a note, `refundTo: card`, `refundHalalas` 100 000; another run with 167 501; another left out | 100 000 to the card, `refundableHalalas` 67 500 kept (§6 E); 167 501 → 0; left out → 167 500 | `cancelled`; **place not freed**; 167 501 → 422 `REFUND_EXCEEDS_PAID`; the timeline shows one payment and one refund line | admin stage, capacity rule |
 | ADH-55 | vendor cannot cancel a paid Adha order | W1 `confirmed` | V1 transition → `cancelled` | 0 | 409 `ORDER_TRANSITION_NOT_ALLOWED` (vendor cancels only `new`) | roles |
 | ADH-56 | admin reschedules an Adha delivery | W1 `ready` on V1 E1-AM | `POST /v1/admin/orders/:id/reschedule` to E2 without `slotId`; with E2-AM; with the same E1-AM; to a full slot; to 2027-05-20 | 0 | 422 `ADHA_SLOT_REQUIRED`; 200, the booking moves E1-AM −1 / E2-AM +1 atomically; `RESCHEDULE_SAME_DAY`; 409 `DAY_FULL`; 409 `DAY_NOT_AVAILABLE` `NOT_SEASON_DAY` | §4.4 reschedule row |
+| ADH-69 | reschedule slot choice: per vendor | W1 `ready` on V1 E1-AM; V1's E2-AM full, V2's E2-AM has room | admin reschedule `{date: E2, slotId: E2-AM}` | 0 | 409 `DAY_FULL` `{slotId, remaining: 0}`: V2's room does not count for V1; E1-AM unchanged | per (vendor, slot), §4.4 |
+| ADH-70 | reschedule slot choice: other slot, same vendor | W1 `ready` on V1 E1-AM; V1's E2-AM full; V1's E3-AM has room | admin reschedule `{date: E3, slotId: E3-AM}` | 0 | 200; E1-AM −1, E3-AM +1; the order's date and window are E3-AM's; the customer gets `delivery_rescheduled` | §4.4 |
+| ADH-71 | reschedule: wrong slot for the date, or a slot on a regular order | slot E3-AM sent with `date: E2`; a regular P-REG order `ready` sent with any `slotId` | admin reschedule | 0 | 422 `ADHA_SLOT_REQUIRED` (wrong slot); regular order: 422 `ADHA_SLOT_REQUIRED` `details.reason: notAdhaCart` | §4.4; `reschedule-order.use-case.ts` |
+| ADH-72 | reschedule race for the last place | V1's E2-AM has 1 place left; W1 and W2' (two `ready` V1 orders on E1) | two parallel admin reschedules to E2-AM | 0 | one 200, the other 409 `DAY_FULL`; E2-AM booked = capacity, never above; the loser stays on E1 | capacity can't be oversold |
 
 ### Cases: roles, flag, 1.0 compat
 

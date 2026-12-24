@@ -18,6 +18,7 @@ import { CreatePlatformVendorUseCase } from '@modules/vendors';
 import { CatalogJourney, type CatalogOptions } from './catalog-journey';
 import { CheckoutSteps, type PlacedOrderBody } from './checkout-steps';
 import { createHttpApp } from './create-http-app';
+import type { HttpAppOptions } from './http-app-options.type';
 import { VendorJourney, type TestUser } from './vendor-journey';
 
 /** A delivery point. */
@@ -98,8 +99,14 @@ export class CookingJourney {
     readonly fake: FakePaymentProvider,
   ) {}
 
-  /** The app, the admin, Jazlah's store and the settings a cooking order needs, flag on. */
-  static async start(latitude: number): Promise<CookingJourney> {
+  /**
+   * The app, the admin, Jazlah's store and the settings a cooking order needs, flag on;
+   * `overrides` are added to the app's (a suite's `FixedClock` on `CLOCK`).
+   */
+  static async start(
+    latitude: number,
+    overrides: NonNullable<HttpAppOptions['overrides']> = [],
+  ): Promise<CookingJourney> {
     const sms = new FakeSmsProvider();
     const storage = new FakeStorageProvider();
     const fake = new FakePaymentProvider();
@@ -114,6 +121,7 @@ export class CookingJourney {
         { provide: STORAGE_PORT, useValue: storage },
         { provide: FAKE_PAYMENT_SESSIONS, useValue: fake },
         { provide: paymentsConfig.KEY, useValue: config },
+        ...overrides,
       ],
     });
     await app.listen(0, '127.0.0.1');
