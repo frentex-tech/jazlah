@@ -105,7 +105,7 @@ export function OrdersBoard({ panel, live }: { panel: OrdersPanel; live: boolean
       const code = e instanceof ApiError ? e.code : 'NETWORK';
       if (code === PERMISSION_DENIED) return setData('denied');
       const key = code === 'ORDER_TRANSITION_NOT_ALLOWED' || code === 'TRANSACTION_CONFLICT' ? 'toast.conflict' : code === 'ORDER_SHIPMENT_REQUIRED' ? 'toast.shipmentRequired' : code === 'ORDER_READY_BY_KITCHEN' ? 'toast.readyByKitchen' :
-        code === 'NOT_FOUND' ? 'toast.missing' : null;
+        code === 'OCCASION_BALANCE_UNPAID' ? 'toast.balanceUnpaid' : code === 'NOT_FOUND' ? 'toast.missing' : null;
       // A code with no text of our own says what the API says, in the page's language.
       toast('error', code === NOT_IMPLEMENTED ? ts('soon.toast') : key ? td(key) : (e instanceof ApiError && e.serverMessage) || td('toast.failed'));
     } finally {

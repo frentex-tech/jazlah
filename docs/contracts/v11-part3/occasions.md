@@ -552,7 +552,8 @@ Occasion payments are ordinary `Payment` rows with `orderId` set. The one-target
 2. It holds the carcasses on the event day (`occasion_day_bookings`, a conditional update, `DAY_FULL` if they don't fit).
 3. It creates the order with `CreateOrderUseCase`:
    - `orderType: occasion`, status `pending_payment`, the platform vendor
-   - `fulfilmentDate` = `eventDate`, `window` = the chosen window, `carcasses` = total carcasses, `occasionRequestId`
+   - `fulfilmentDate` = `eventDate`, `window` = the chosen window for delivery (a pickup order stores none, `orders_fulfilment_check`, as an Adha one), `carcasses` = total carcasses, `occasionRequestId`
+   - every order answer (customer, admin, vendor) shows the request's window for a pickup occasion order, read through `orderWindowOf` from the request; nothing is stored on the order
    - lines at the quoted unit prices (§6.6), `deliveryFee` = the quote's delivery, `serviceFee` = the quote's services
 4. It creates the payment.
 

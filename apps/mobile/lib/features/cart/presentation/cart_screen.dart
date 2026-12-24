@@ -634,6 +634,7 @@ class CartTotals extends StatelessWidget {
       discount = cart.discount,
       couponCode = cart.couponCode,
       deliveryFee = cart.delivery ? cart.deliveryFee : null,
+      serviceFee = 0,
       vat = cart.vatIncluded,
       total = cart.total - pointsDiscount;
 
@@ -646,6 +647,7 @@ class CartTotals extends StatelessWidget {
     super.key,
     this.couponCode,
     this.pointsDiscount = 0,
+    this.serviceFee = 0,
   });
 
   final int subtotal;
@@ -657,6 +659,9 @@ class CartTotals extends StatelessWidget {
 
   /// Null hides the row: only once fulfilment = delivery (SCH-MOB-1 #71 chooses it).
   final int? deliveryFee;
+
+  /// An occasion order's services; the row shows only when there are some.
+  final int serviceFee;
   final int vat;
   final int total;
 
@@ -680,6 +685,7 @@ class CartTotals extends StatelessWidget {
         if (discount > 0) row(l10n.cartDiscountCode(couponCode ?? ''), -discount),
         if (pointsDiscount > 0) row(l10n.cartPointsDiscount, -pointsDiscount),
         if (deliveryFee != null) row(l10n.cartDeliveryFee, deliveryFee!),
+        if (serviceFee > 0) row(l10n.orderServiceFee, serviceFee),
         row(l10n.cartVat, vat),
         row(l10n.cartTotal, total, total: true),
       ],

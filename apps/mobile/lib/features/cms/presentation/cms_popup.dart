@@ -51,8 +51,13 @@ class _CmsPopupGateState extends ConsumerState<CmsPopupGate> {
     final repo = ref.read(cmsRepositoryProvider);
     final prefs = ref.read(prefsProvider);
     final now = ref.read(cmsClockProvider)();
+    final occasions = ref.read(featureOnProvider(Feature.occasions));
     try {
-      final all = await repo.popups(signedIn: signedIn);
+      final all = withoutOffLinks(
+        await repo.popups(signedIn: signedIn),
+        (p) => p.link,
+        occasions: occasions,
+      );
       final due = signedIn ? all : duePopups(all, prefs, now);
       if (due.isEmpty || !mounted) return;
       final popup = due.first;

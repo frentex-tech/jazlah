@@ -8458,7 +8458,7 @@ export interface components {
             address: components["schemas"]["OrderAddressResponseDto"] | null;
             /** @description Where to collect it; null for delivery. */
             pickupPoint: components["schemas"]["PickupPointResponseDto"] | null;
-            /** @description The delivery window, Riyadh time; null for pickup (see pickupPoint.hours), except an Eid al-Adha order, which answers its slot window. */
+            /** @description The delivery window, Riyadh time; null for pickup (see pickupPoint.hours), except an Eid al-Adha order, which answers its slot window, and an occasion order, which answers its request’s event window. */
             window: components["schemas"]["TimeWindowDto"] | null;
             /** @description An Eid al-Adha order’s slot and the customer’s cancel deadline (ADH-API-1 #131); null for every other order. */
             adha: components["schemas"]["OrderAdhaResponseDto"] | null;

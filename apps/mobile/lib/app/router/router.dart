@@ -37,6 +37,10 @@ import 'package:jazlah/features/location/presentation/map_picker_screen.dart';
 import 'package:jazlah/features/location/presentation/out_of_coverage_screen.dart';
 import 'package:jazlah/features/loyalty/presentation/points_screens.dart';
 import 'package:jazlah/features/notifications/presentation/notifications_screen.dart';
+import 'package:jazlah/features/occasions/presentation/occasion_detail_screen.dart';
+import 'package:jazlah/features/occasions/presentation/occasion_wizard_screen.dart';
+import 'package:jazlah/features/occasions/presentation/occasions_gate.dart';
+import 'package:jazlah/features/occasions/presentation/occasions_list_screen.dart';
 import 'package:jazlah/features/orders/presentation/cancel_order_screen.dart';
 import 'package:jazlah/features/orders/presentation/order_detail_screen.dart';
 import 'package:jazlah/features/orders/presentation/orders_screen.dart';
@@ -85,6 +89,11 @@ abstract final class Routes {
   static const orders = '/orders';
   static const services = '/services';
   static const cookedDishes = '/services/cooked-dishes';
+
+  /// Occasions (OCC-MOB-1 #124): the wizard, «مناسباتي» and one request.
+  static const occasionNew = '/services/occasions/new';
+  static const occasions = '/occasions';
+  static String occasion(String id) => '/occasions/$id';
   static const adha = '/services/adha';
   static const adhaDays = '/services/adha/days';
 
@@ -214,6 +223,20 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: Routes.pointsHistory, builder: (_, _) => const PointsHistoryScreen()),
       // «الأطباق الجاهزة» (the `kitchens` flag): from the Services tab. Full screen.
       GoRoute(path: Routes.cookedDishes, builder: (_, _) => const CookedDishesScreen()),
+      // Occasions (the `occasions` flag): from the Services tab, home, the account menu, CMS links and pushes.
+      // Full screen; a link while the flag is off shows "service unavailable".
+      GoRoute(
+        path: Routes.occasionNew,
+        builder: (_, _) => const OccasionsGate(child: OccasionWizardScreen()),
+      ),
+      GoRoute(
+        path: Routes.occasions,
+        builder: (_, _) => const OccasionsGate(child: OccasionsListScreen()),
+      ),
+      GoRoute(
+        path: '/occasions/:id',
+        builder: (_, state) => OccasionsGate(child: OccasionDetailScreen(id: state.pathParameters['id']!)),
+      ),
       // The Adha season (the `adha` flag, ADH #133): from the Services tab and the home banner. Full screen.
       GoRoute(
         path: Routes.adha,

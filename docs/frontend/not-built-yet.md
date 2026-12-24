@@ -260,7 +260,7 @@ Search reads the public product list with its words, category, store and price r
 
 ### Cooked dishes and «اطبخها لي» (KIT-MOB-1 #129)
 
-Behind `kitchens` ([kitchens.md](../contracts/v11-part3/kitchens.md) §5.5): the Services tab (in the bar only with the flag on) opens «الأطباق الجاهزة», the dish chips from `GET /v1/public/dishes` and the cooked products from `GET /v1/public/products?orderType=cooked&dishId=`. Real builds show the screen's error state until the client is regenerated from #126; with the mock switch on, four Jazlah dishes are seeded and kept out of every other list.
+Behind `kitchens` ([kitchens.md](../contracts/v11-part3/kitchens.md) §5.5): the Services tab (in the bar only with the flag on) opens «الأطباق الجاهزة», the dish chips from `GET /v1/public/dishes` and the cooked products from `GET /v1/public/products?orderType=cooked&dishId=`. With the mock switch on, four Jazlah dishes are seeded and kept out of every other list.
 
 | Not built | Screen | Why | Issue |
 |---|---|---|---|
