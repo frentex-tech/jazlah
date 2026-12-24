@@ -66,6 +66,19 @@ export function formatDay(lang: Locale, date: string) {
   }).format(d);
 }
 
+/** The same day in two short lines, for the narrow day tiles. */
+export function dayParts(lang: Locale, date: string) {
+  const d = calendarDate(date);
+  if (!d) return { weekday: date, date: "" };
+  const locale = lang === "ar" ? "ar-SA-u-ca-gregory-nu-latn" : "en-GB";
+  const part = (options: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat(locale, { ...options, timeZone: "UTC" }).format(d);
+  return {
+    weekday: part({ weekday: "long" }),
+    date: part({ day: "numeric", month: "long" }),
+  };
+}
+
 function clock(time: string, period: boolean, lang: Locale) {
   const [h, m] = time.split(":");
   const hour = Number(h);

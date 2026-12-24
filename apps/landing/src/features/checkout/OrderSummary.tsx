@@ -43,14 +43,9 @@ export function OrderSummary({
     totals.pointsDiscountHalalas > 0 ? totals.vatHalalas : cart.vatHalalas;
 
   return (
-    <div className="grid gap-s16 lg:sticky lg:top-s112">
+    <div className="grid gap-s16 lg:sticky lg:top-anchor-lg">
       <Card>
-        <h2 className="display text-web-2xl text-ink">
-          <span aria-hidden="true" className="me-s8 text-primary">
-            4.
-          </span>
-          {t.review.title}
-        </h2>
+        <h2 className="display text-web-2xl text-ink">{t.review.title}</h2>
         <ul className="mt-s12 grid gap-s12 border-b border-border pb-s16">
           {cart.lines.map((line) => {
             const name = text(line.name, lang);
@@ -216,7 +211,7 @@ export function OrderSummary({
           {showDesktopMissing && (
             <p
               id="checkout-missing-desktop"
-              className="mb-s8 text-web-sm font-medium text-danger"
+              className="mb-s8 text-web-sm font-medium text-ink-2"
             >
               {missing}
             </p>

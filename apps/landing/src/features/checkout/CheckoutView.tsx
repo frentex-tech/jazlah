@@ -92,7 +92,7 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
   return (
     <>
       <CheckoutHeading lang={lang} vendorName={vendorName} />
-      <div className="grid items-start gap-s20 lg:grid-cols-detail">
+      <div className="grid items-start gap-s20 lg:grid-cols-cart lg:gap-s32">
         <div className="grid gap-s16">
           {c.paused && (
             <div

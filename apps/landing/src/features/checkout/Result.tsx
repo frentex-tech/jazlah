@@ -11,6 +11,7 @@ import {
   Skeleton,
 } from "@jazlah/ui";
 import { BffError, useBff } from "@/client";
+import { WarningCircleIcon } from "@jazlah/icons";
 import { Guard } from "@/features/customer/session";
 import { BUTTON, BUTTON_QUIET } from "@/components/catalog/StatePanel";
 import { url, type Locale } from "@/site";
@@ -229,7 +230,10 @@ function Retry({
   return (
     <Card>
       <div className="grid gap-s16">
-        <h2 className="display text-web-2xl text-ink">{t.failed.title}</h2>
+        <h2 className="display flex items-center gap-s12 text-web-2xl text-ink">
+          <WarningCircleIcon aria-hidden size={36} className="shrink-0 text-danger" />
+          {t.failed.title}
+        </h2>
         <p>{cancelled ? t.failed.cancelled : t.failed.body}</p>
         {methods.isPending ? (
           <Skeleton />
@@ -245,6 +249,7 @@ function Retry({
         ) : (
           <>
             <RadioGroup label={t.retry.legend} disabled={busy}>
+              <div className="grid gap-s8">
               {items.map((i) => (
                 <RadioCard
                   key={i.method}
@@ -255,6 +260,7 @@ function Retry({
                   label={paymentMethodLabel(lang, i.method)}
                 />
               ))}
+              </div>
             </RadioGroup>
             <p className="text-web-sm text-ink-2">{t.retry.hint}</p>
             {message && <p role="alert">{message}</p>}

@@ -510,6 +510,24 @@
   .catalog-frame .photo-missing { @apply bg-dune; }
 }
 
+/* ── From the basket to the placed order ──────────────────────── */
+@layer components {
+  .buy-steps { @apply flex items-center text-web-sm text-ink-2; }
+  .buy-steps > li { @apply flex items-center gap-s8; }
+  .buy-steps > li + li::before { content: ""; @apply mx-s8 h-hair w-s16 bg-border-strong md:mx-s12 md:w-s40; }
+  @media (width < 480px) { .buy-steps > li:not([aria-current]) > :not(.step-dot) { @apply sr-only; } }
+  .buy-steps > [aria-current] { @apply font-bold text-ink; }
+  .step-dot { @apply grid size-s28 shrink-0 place-items-center rounded-full border border-border-strong text-web-sm font-bold; }
+  [data-state="now"] > .step-dot, .step-dot[data-done="false"] { @apply border-primary-deep bg-primary-deep text-white; }
+  [data-state="past"] > .step-dot, .step-dot[data-done="true"] { @apply border-gold-bright bg-gold-bright text-primary-night; }
+  .day-grid { @apply grid grid-cols-2 gap-s8 md:grid-cols-3; }
+  @media (width < 360px) { .day-grid { @apply grid-cols-1; } }
+  /* On a phone the total and the button stay at hand; from a tablet up they close the summary. */
+  .pay-bar { @apply fixed inset-x-0 bottom-0 z-20 flex items-center justify-between gap-s12 border-t border-border bg-surface p-s12 shadow-bar; }
+  @media (width < 480px) { .pay-bar > :not(p) { @apply px-s12 text-web-sm leading-normal; } }
+  @media (width >= 768px) { .pay-bar { @apply static mt-s20 block border-0 p-0; box-shadow: none; } }
+}
+
 /* ── Product shelf and signposts ──────────────────────────────── */
 @layer components {
   .shelf { @apply relative flex snap-x gap-s12 overflow-x-auto md:gap-s16; scrollbar-width: none; }

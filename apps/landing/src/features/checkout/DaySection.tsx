@@ -1,9 +1,7 @@
 "use client";
 
 import {
-  Badge,
   Button,
-  Card,
   RadioCard,
   RadioGroup,
   Skeleton,
@@ -11,10 +9,11 @@ import {
 import { BUTTON_QUIET } from "@/components/catalog/StatePanel";
 import { checkoutCopy } from "@/content/checkout";
 import type { Locale } from "@/site";
+import { CheckoutPart } from "./Steps";
 import {
   dayReason,
   errorText,
-  formatDay,
+  dayParts,
   formatWindow,
   type CheckoutDay,
 } from "./helpers";
@@ -52,13 +51,7 @@ export function DaySection({
   const t = checkoutCopy[lang];
 
   return (
-    <Card>
-      <h2 className="display text-web-2xl text-ink">
-        <span aria-hidden="true" className="me-s8 text-primary">
-          2.
-        </span>
-        {method === "pickup" ? t.day.pickupTitle : t.day.deliveryTitle}
-      </h2>
+    <CheckoutPart number={2} title={method === "pickup" ? t.day.pickupTitle : t.day.deliveryTitle} done={!!activeDate && !patchBusy}>
       {method === "delivery" && !selectedAddress && (
         <p className="mt-s8 text-web-sm text-ink-2">
           {t.day.chooseAddressFirst}
@@ -104,25 +97,23 @@ export function DaySection({
             disabled={placing || patchBusy || !canPickDays}
             loading={patchBusy}
           >
-            <div className="grid gap-s8">
+            <div className="day-grid">
               {days.map((d) => (
                 <RadioCard
                   key={d.date}
                   name="checkout-day"
                   value={d.date}
-                  label={formatDay(lang, d.date)}
-                  detail={
-                    d.window ? formatWindow(lang, d.window) : undefined
-                  }
-                  hint={!d.isAvailable ? dayReason(lang, d.reason) : undefined}
+                  label={dayParts(lang, d.date).weekday}
+                  detail={dayParts(lang, d.date).date}
                   checked={activeDate === d.date}
                   disabled={!d.isAvailable || patchBusy || !canPickDays}
                   onChange={() => onChooseDay(d.date)}
+                  tile
                   trailing={
                     !d.isAvailable ? (
-                      <Badge>{t.payment.unavailableBadge}</Badge>
-                    ) : activeDate === d.date ? (
-                      <Badge>{t.day.selected}</Badge>
+                      <span className="text-web-sm font-medium text-ink-2">{dayReason(lang, d.reason)}</span>
+                    ) : d.window ? (
+                      <span className="whitespace-nowrap text-web-sm font-medium">{formatWindow(lang, d.window)}</span>
                     ) : undefined
                   }
                 />
@@ -141,6 +132,6 @@ export function DaySection({
           )}
         </div>
       )}
-    </Card>
+    </CheckoutPart>
   );
 }

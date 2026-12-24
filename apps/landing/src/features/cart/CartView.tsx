@@ -24,7 +24,8 @@ import { MAX_QUANTITY } from '@/features/catalog/pricing';
 import { requireLogin } from '@/features/customer/session';
 import { ProductImage } from '@/components/catalog/ProductImage';
 import { BUTTON, BUTTON_QUIET } from '@/components/catalog/StatePanel';
-import { BasketIcon, StorefrontIcon, TagIcon, TrashIcon, UserIcon, WarningCircleIcon } from '@jazlah/icons';
+import { BuySteps } from '@/features/checkout/Steps';
+import { BasketIcon, PlusIcon, StorefrontIcon, TagIcon, TrashIcon, UserIcon, WarningCircleIcon } from '@jazlah/icons';
 import { toast } from '@/components/toast';
 import { customer } from '@/content/customer';
 
@@ -107,7 +108,7 @@ function CartLine({
           </p>
         )}
       </div>
-      <div className="col-span-2 flex items-center justify-between gap-s12 md:col-span-1 md:self-end">
+      <div className="col-span-2 flex flex-wrap items-center justify-between gap-s12 md:col-span-1 md:self-end">
         <QuantityStepper
           label={pt.quantity}
           labelHidden
@@ -120,7 +121,7 @@ function CartLine({
           disabled={line.unavailable || busy}
           onChange={onQuantity}
         />
-        <p className="display text-web-xl text-ink">
+        <p className="display text-web-lg sm:text-web-xl text-ink">
           {line.unavailable ? pt.unavailable : <PriceTag halalas={line.total} lang={lang} />}
         </p>
       </div>
@@ -197,6 +198,8 @@ export function CartView({ lang }: { lang: Locale }) {
   const vendorName = isAuthenticated
     ? text(serverCart?.vendor?.name, lang)
     : text(pricedGuestCart.vendorName, lang);
+
+  const vendorId = isAuthenticated ? serverCart?.vendor?.id : pricedGuestCart.vendorId;
 
   const subtotalHalalas = isAuthenticated
     ? (serverCart?.subtotalHalalas ?? 0)
@@ -371,20 +374,10 @@ export function CartView({ lang }: { lang: Locale }) {
       });
 
   return (
-    <div className="wrap py-s32 md:py-s48">
-      <div className="flex flex-wrap items-center justify-between gap-s16">
-        <div>
-          <h1 className="display text-web-4xl text-ink">{t.title}</h1>
-        </div>
-        {linesCount > 0 && (
-          <Button
-            type="button"
-            className="action px-s16 text-danger hover:bg-primary-soft"
-            onClick={() => setClearDialog(true)}
-          >
-            {t.clear.button}
-          </Button>
-        )}
+    <div className="wrap pb-s112 pt-s24 md:pb-s64 md:pt-s40">
+      <div className="flex flex-wrap-reverse items-center justify-between gap-x-s32 gap-y-s16">
+        <h1 className="display text-web-4xl text-ink">{t.title}</h1>
+        {linesCount > 0 && <BuySteps lang={lang} current={1} />}
       </div>
 
       {/* Merge error banner (keeps guest cart intact) */}
@@ -428,12 +421,23 @@ export function CartView({ lang }: { lang: Locale }) {
           {/* Lines list */}
           <div className="grid gap-s16">
             <div className="overflow-hidden rounded-card border border-border bg-surface">
-              {vendorName && (
-                <p className="flex items-center gap-s10 border-b border-border bg-gold-soft px-s16 py-s12 font-bold text-ink md:px-s20">
-                  <StorefrontIcon aria-hidden size={22} className="shrink-0 text-primary" />
-                  <bdi>{vendorName}</bdi>
+              <div className="flex items-center justify-between gap-s12 border-b border-border px-s16 py-s8 md:px-s20">
+                <p className="flex min-w-0 items-center gap-s10 font-bold text-ink">
+                  {vendorName && (
+                    <>
+                      <StorefrontIcon aria-hidden size={22} className="shrink-0 text-primary" />
+                      <bdi className="truncate">{vendorName}</bdi>
+                    </>
+                  )}
                 </p>
-              )}
+                <Button
+                  type="button"
+                  className="-me-s8 shrink-0 rounded-control px-s8 text-web-sm text-ink-2 hover:text-danger hover:underline"
+                  onClick={() => setClearDialog(true)}
+                >
+                  {t.clear.button}
+                </Button>
+              </div>
               <ul>
                 {lines.map(({ view, account }) => (
                   <CartLine
@@ -446,6 +450,15 @@ export function CartView({ lang }: { lang: Locale }) {
                   />
                 ))}
               </ul>
+              {vendorId && (
+                <Link
+                  href={url(lang, `stores/${vendorId}/`)}
+                  className="flex min-h-touch items-center justify-center gap-s8 border-t border-border p-s12 font-semibold text-primary hover:bg-primary-soft"
+                >
+                  <PlusIcon aria-hidden size={18} weight="bold" />
+                  {t.addMore}
+                </Link>
+              )}
             </div>
             {!isAuthenticated && (
               <div className="flex flex-wrap items-center gap-x-s16 gap-y-s12 rounded-card border border-border bg-surface p-s16 md:px-s20">
@@ -458,43 +471,8 @@ export function CartView({ lang }: { lang: Locale }) {
             )}
           </div>
 
-          {/* Sidebar: Coupon + Summary */}
-          <div className="space-y-s20 lg:sticky lg:top-anchor-lg">
-            <Card>
-              <h2 className="display flex items-center gap-s8 text-web-xl text-ink">
-                <TagIcon aria-hidden />
-                <span>{t.coupon.title}</span>
-              </h2>
-              {!isAuthenticated ? (
-                <p className="mt-s8 text-web-sm text-ink-2">{t.coupon.guestPrompt}</p>
-              ) : activeCoupon ? (
-                <div className="mt-s12 flex items-center justify-between gap-s12">
-                  <Badge>{activeCoupon.code}</Badge>
-                  <Button
-                    type="button"
-                    loading={couponBusy}
-                    className="rounded-control border border-border px-s12 py-s6 text-web-sm text-danger"
-                    onClick={() => void handleRemoveCoupon()}
-                  >
-                    {t.coupon.remove}
-                  </Button>
-                </div>
-              ) : (
-                <form onSubmit={(e) => void handleApplyCoupon(e)} className="mt-s12 space-y-s12">
-                  <TextField
-                    label={t.coupon.label}
-                    placeholder={t.coupon.placeholder}
-                    value={couponInput}
-                    error={couponError ?? undefined}
-                    onChange={(e) => setCouponInput(e.target.value)}
-                  />
-                  <Button type="submit" loading={couponBusy} className={`${BUTTON_QUIET} w-full`}>
-                    {t.coupon.apply}
-                  </Button>
-                </form>
-              )}
-            </Card>
-
+          {/* Sidebar: summary, with the coupon inside it */}
+          <div className="lg:sticky lg:top-anchor-lg">
             <Card>
               <h2 className="display text-web-xl text-ink">{t.summary.title}</h2>
               <dl className="mt-s16 space-y-s10 text-web-sm">
@@ -529,8 +507,49 @@ export function CartView({ lang }: { lang: Locale }) {
               </dl>
               <p className="mt-s8 text-web-xs text-ink-2">{t.summary.vatNote}</p>
 
+              <div className="mt-s16 border-t border-border pt-s16">
+                {!isAuthenticated ? (
+                  <p className="flex items-center gap-s8 text-web-sm text-ink-2">
+                    <TagIcon aria-hidden size={18} className="shrink-0 text-primary" />
+                    {t.coupon.guestPrompt}
+                  </p>
+                ) : activeCoupon ? (
+                  <div className="flex items-center justify-between gap-s12">
+                    <span className="flex items-center gap-s8">
+                      <TagIcon aria-hidden size={18} className="shrink-0 text-primary" />
+                      <Badge>{activeCoupon.code}</Badge>
+                    </span>
+                    <Button
+                      type="button"
+                      loading={couponBusy}
+                      className="rounded-control px-s8 text-web-sm text-danger hover:underline"
+                      onClick={() => void handleRemoveCoupon()}
+                    >
+                      {t.coupon.remove}
+                    </Button>
+                  </div>
+                ) : (
+                  <form onSubmit={(e) => void handleApplyCoupon(e)} className="flex items-start gap-s8">
+                    <div className="min-w-0 flex-1">
+                      <TextField
+                        label={t.coupon.label}
+                        labelHidden
+                        hiddenReason="The placeholder and the button beside it name the field"
+                        placeholder={t.coupon.placeholder}
+                        value={couponInput}
+                        error={couponError ?? undefined}
+                        onChange={(e) => setCouponInput(e.target.value)}
+                      />
+                    </div>
+                    <Button type="submit" loading={couponBusy} className={`${BUTTON_QUIET} h-field shrink-0`}>
+                      {t.coupon.apply}
+                    </Button>
+                  </form>
+                )}
+              </div>
+
               {minOrderRemainingHalalas > 0 && (
-                <p role="status" className="mt-s12 rounded-control bg-surface-muted p-s12 text-web-sm font-medium text-ink">
+                <p role="status" className="mt-s12 rounded-control bg-primary-soft p-s12 text-web-sm font-medium text-ink">
                   {t.summary.minShortfall(sar(minOrderRemainingHalalas, lang))}
                 </p>
               )}
@@ -540,12 +559,18 @@ export function CartView({ lang }: { lang: Locale }) {
                 </p>
               )}
 
-              <div className="mt-s20">
+              <div data-sticky-bar className="pay-bar">
+                <p className="shrink-0 md:hidden">
+                  <span className="block text-web-xs text-ink-2">{t.summary.total}</span>
+                  <span className="display text-web-xl text-ink">
+                    <PriceTag halalas={totalHalalas} lang={lang} />
+                  </span>
+                </p>
                 {isAuthenticated ? (
                   <Link
                     href={url(lang, 'checkout/')}
                     disabled={!canCheckout}
-                    className={`${BUTTON} block w-full py-s12 text-center text-web-lg ${!canCheckout ? 'pointer-events-none opacity-60' : ''}`}
+                    className={`${BUTTON} text-center md:w-full md:py-s12 md:text-web-lg ${!canCheckout ? 'pointer-events-none opacity-60' : ''}`}
                   >
                     {t.summary.checkout}
                   </Link>
@@ -553,7 +578,7 @@ export function CartView({ lang }: { lang: Locale }) {
                   <Button
                     type="button"
                     disabled={!canCheckout}
-                    className={`${BUTTON} w-full py-s12 text-web-lg`}
+                    className={`${BUTTON} md:w-full md:py-s12 md:text-web-lg`}
                     onClick={() => requireLogin(lang, url(lang, 'checkout/'))}
                   >
                     {t.summary.loginToCheckout}

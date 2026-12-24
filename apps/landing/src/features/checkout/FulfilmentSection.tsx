@@ -3,16 +3,16 @@
 import {
   Badge,
   Button,
-  Card,
   RadioCard,
   RadioGroup,
   Skeleton,
 } from "@jazlah/ui";
-import { StorefrontIcon, TruckIcon } from "@jazlah/icons";
+import { MapPinIcon, StorefrontIcon, TruckIcon } from "@jazlah/icons";
 import { text } from "@/catalog";
 import { BUTTON_QUIET } from "@/components/catalog/StatePanel";
 import { checkoutCopy } from "@/content/checkout";
 import type { Locale } from "@/site";
+import { CheckoutPart } from "./Steps";
 import {
   addressLine,
   addressPlace,
@@ -58,13 +58,7 @@ export function FulfilmentSection({
   const t = checkoutCopy[lang];
 
   return (
-    <Card>
-      <h2 className="display text-web-2xl text-ink">
-        <span aria-hidden="true" className="me-s8 text-primary">
-          1.
-        </span>
-        {t.fulfilment.title}
-      </h2>
+    <CheckoutPart number={1} title={t.fulfilment.title} done={method === "pickup" || (method === "delivery" && !!selectedAddress)}>
       {offered.length === 0 ? (
         <p role="alert" className="mt-s12 text-web-sm text-danger">
           {t.fulfilment.addressUnavailable}
@@ -153,12 +147,12 @@ export function FulfilmentSection({
           ) : addresses.length === 0 ? (
             <div
               role="status"
-              className="mt-s12 rounded-card bg-surface-muted p-s16 text-center"
+              className="mt-s12 rounded-control border border-dashed border-border-strong p-s24 text-center"
             >
-              <StorefrontIcon
+              <MapPinIcon
                 aria-hidden
                 size={32}
-                className="mx-auto text-ink"
+                className="mx-auto text-primary"
               />
               <p className="mt-s8 font-medium text-ink">
                 {t.fulfilment.emptyTitle}
@@ -232,7 +226,7 @@ export function FulfilmentSection({
           )}
         </div>
       )}
-    </Card>
+    </CheckoutPart>
   );
 }
 

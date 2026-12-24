@@ -3,20 +3,26 @@
 import {
   Badge,
   Button,
-  Card,
   RadioCard,
   RadioGroup,
   Skeleton,
   Switch,
   TextField,
 } from "@jazlah/ui";
+import { CoinsIcon, CreditCardIcon, WalletIcon } from "@jazlah/icons";
 import { formatNumber, sar as formatMoney } from "@jazlah/ui/format";
 import { BUTTON_QUIET } from "@/components/catalog/StatePanel";
 import { checkoutCopy } from "@/content/checkout";
 import type { Locale } from "@/site";
+import { CheckoutPart } from "./Steps";
 import { errorText } from "./helpers";
 import type { CheckoutTotals } from "./totals";
 import type { MethodRow, PaymentMethod, PointsSummary } from "./useCheckout";
+
+function MethodIcon({ method }: { method: PaymentMethod }) {
+  const Icon = method === "cod" ? CoinsIcon : method === "wallet" ? WalletIcon : CreditCardIcon;
+  return <Icon aria-hidden size={24} className="text-ink-2" />;
+}
 
 export function PaymentSection({
   lang,
@@ -72,17 +78,11 @@ export function PaymentSection({
   const t = checkoutCopy[lang];
 
   return (
-    <Card>
-      <h2 className="display text-web-2xl text-ink">
-        <span aria-hidden="true" className="me-s8 text-primary">
-          3.
-        </span>
-        {t.payment.title}
-      </h2>
+    <CheckoutPart number={3} title={t.payment.title} done={!!chosen}>
 
       {loyaltyEnabled && (
         <div
-          className="mt-s12 rounded-card bg-surface-muted p-s12"
+          className="mt-s16 rounded-control border border-border p-s16"
           data-testid="checkout-points-box"
         >
           {pointsPending && !pointsError ? (
@@ -222,7 +222,7 @@ export function PaymentSection({
                   checked={chosen?.method === r.method}
                   disabled={!r.available || disabled}
                   onChange={() => onSelectPayment(r.method)}
-                  trailing={r.badge ? <Badge>{r.badge}</Badge> : undefined}
+                  trailing={r.badge ? <Badge>{r.badge}</Badge> : <MethodIcon method={r.method} />}
                 />
               ))}
             </div>
@@ -236,7 +236,7 @@ export function PaymentSection({
             </p>
           )}
           {walletEnabled && tender !== null && (
-            <div className="mt-s12 rounded-card bg-surface-muted p-s12">
+            <div className="mt-s12 rounded-control border border-border p-s16">
               <Switch
                 label={t.payment.useWallet(formatMoney(tender, lang))}
                 hint={t.payment.walletHint}
@@ -258,6 +258,6 @@ export function PaymentSection({
           )}
         </div>
       )}
-    </Card>
+    </CheckoutPart>
   );
 }

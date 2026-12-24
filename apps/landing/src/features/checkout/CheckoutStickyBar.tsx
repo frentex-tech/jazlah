@@ -47,7 +47,7 @@ export function CheckoutStickyBar({
                 className={
                   placing || redirecting
                     ? "text-web-xs text-ink-2"
-                    : "text-web-xs font-medium text-danger"
+                    : "text-web-xs font-medium text-ink-2"
                 }
               >
                 {stickyStatus}
