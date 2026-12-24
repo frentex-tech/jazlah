@@ -319,6 +319,49 @@ describe('Cooking jobs (e2e)', () => {
   });
 
   describe('assigning by hand (§5.7)', () => {
+    it('stamps a late assignment’s meat at the order’s move to preparing (QA KIT-2)', async () => {
+      const zone = await scene();
+      const full = await journey.kitchen({
+        at: zone.inside,
+        capacity: 1,
+        zoneIds: [zone.id],
+        dishIds: [dishId],
+      });
+      const placed = await journey.place({
+        label: 'late-assign',
+        productId,
+        quantity: 1,
+        at: zone.inside,
+      });
+      await journey.book(full.id, placed.order.fulfilmentDate, 1);
+      await journey.accept(placed.order.id).expect(200);
+      const jobId = await journey.jobId(placed.order.id);
+      expect(await adminJob(jobId)).toMatchObject({ status: 'unassigned' });
+      await http()
+        .post(`/v1/admin/orders/${placed.order.id}/start-preparing`)
+        .set(...as(admin))
+        .send({})
+        .expect(200);
+      const preparing = await journey.prisma.orderStatusHistory.findFirst({
+        where: { orderId: placed.order.id, toStatus: 'preparing' },
+        select: { createdAt: true },
+      });
+      const good = await journey.kitchen({
+        at: zone.inside,
+        capacity: 5,
+        zoneIds: [zone.id],
+        dishIds: [dishId],
+      });
+
+      const assigned = await assign(jobId, good.id).expect(200);
+
+      expect(assigned.body).toMatchObject({
+        status: 'meat_preparing',
+        timestamps: { meatPreparingAt: preparing?.createdAt.toISOString() },
+      });
+      expect(assigned.body).toEqual(await adminJob(jobId));
+    });
+
     it('refuses a paused kitchen, another zone, a missing dish, a full day and an unknown kitchen, then assigns', async () => {
       const zone = await scene();
       const other = await scene();

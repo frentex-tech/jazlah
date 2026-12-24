@@ -17,6 +17,13 @@ export const COOKING_JOB_INCLUDE = {
       notes: true,
       vendorSnapshot: true,
       addressSnapshot: true,
+      // When it entered preparing, for a late assignment's meatPreparingAt (QA KIT-2).
+      history: {
+        where: { toStatus: 'preparing' },
+        orderBy: { createdAt: 'asc' },
+        take: 1,
+        select: { createdAt: true },
+      },
     },
   },
 } satisfies Prisma.CookingJobInclude;

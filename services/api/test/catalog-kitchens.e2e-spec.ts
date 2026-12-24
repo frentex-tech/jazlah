@@ -830,6 +830,49 @@ describe('Catalog kitchens (e2e)', () => {
       ).toEqual({ id: mandi.id, name: mandi.name, servesPeople: 5 });
     });
 
+    it('shows a dish or kitchen change on the product page at once, not after the cache (QA KIT-1)', async () => {
+      const kebab = await dish('كباب الكاش', 4);
+      await kitchenCooking(kebab.id);
+      const kitchenId = kitchenIds[kitchenIds.length - 1];
+      const product = await platformProduct({
+        orderType: 'cooked',
+        dishId: kebab.id,
+      });
+      const available = async () =>
+        (
+          (await http().get(`/v1/public/products/${product.id}`).expect(200))
+            .body as ProductBody
+        ).isAvailable;
+      // Read first, so the answer is cached before each write.
+      expect(await available()).toBe(true);
+
+      await http()
+        .patch(`/v1/admin/dishes/${kebab.id}`)
+        .set('Authorization', as(admin))
+        .send({ isActive: false })
+        .expect(200);
+      expect(await available()).toBe(false);
+      await http()
+        .patch(`/v1/admin/dishes/${kebab.id}`)
+        .set('Authorization', as(admin))
+        .send({ isActive: true })
+        .expect(200);
+      expect(await available()).toBe(true);
+
+      await http()
+        .patch(`/v1/admin/kitchens/${kitchenId}`)
+        .set('Authorization', as(admin))
+        .send({ status: 'paused' })
+        .expect(200);
+      expect(await available()).toBe(false);
+      await http()
+        .patch(`/v1/admin/kitchens/${kitchenId}`)
+        .set('Authorization', as(admin))
+        .send({ status: 'active' })
+        .expect(200);
+      expect(await available()).toBe(true);
+    });
+
     it('hides cooked products and answers FEATURE_DISABLED while kitchens are off', async () => {
       const mandi = await dish('مندي مغلق');
       await kitchenCooking(mandi.id);
