@@ -8,13 +8,11 @@ import {
   LoadMore,
   PriceTag,
   Skeleton,
-  StatCard,
 } from "@jazlah/ui";
 import { formatNumber } from "@jazlah/ui/format";
 import {
   CheckCircleIcon,
   HandHeartIcon,
-  UserIcon,
   WarningCircleIcon,
 } from "@jazlah/icons";
 import { BUTTON, BUTTON_QUIET } from "@/components/catalog/StatePanel";
@@ -156,80 +154,59 @@ function CharityHubContent({ lang }: { lang: Locale }) {
 
   return (
     <div className="grid grid-cols-1 gap-s32">
-      <section className="grid grid-cols-1 gap-s16" aria-labelledby="charity-hub-title">
-        <div className="flex flex-wrap items-start justify-between gap-s16">
+      <section className="hub-band" aria-labelledby="charity-hub-title">
+        <div className="flex flex-wrap items-start justify-between gap-s20">
           <div className="max-w-s70ch">
-            <h1
-              id="charity-hub-title"
-              className="display text-web-3xl text-ink"
-            >
+            <h1 id="charity-hub-title" className="display text-section">
               {t.title}
             </h1>
-            <p className="mt-s8 text-web-lg text-ink-2">{t.subtitle}</p>
+            <p className="mt-s12 text-web-lg">{t.subtitle}</p>
           </div>
           <Link
             href={url(lang, "charity/contributions/")}
-            className={BUTTON_QUIET}
+            className="action-inverse"
           >
             {t.myContributionsLink}
           </Link>
         </div>
-
-        <Card>
-          <div className="grid grid-cols-1 gap-s16">
-            <div>
-              <h2 className="display text-web-2xl text-ink">{t.how.title}</h2>
-              <p className="mt-s8 text-web-sm text-ink-2">{t.how.intro}</p>
-            </div>
-            <ol className="grid grid-cols-1 gap-s16 md:grid-cols-2">
-              {t.how.steps.map((step, index) => (
-                <li key={step.title} className="flex items-start gap-s12">
-                  <span
-                    aria-hidden="true"
-                    className="grid size-s28 shrink-0 place-items-center rounded-full border border-border-strong bg-bg text-web-sm font-bold text-primary"
-                  >
-                    {formatNumber(index + 1)}
-                  </span>
-                  <div className="min-w-0">
-                    <h3 className="text-web-md font-semibold text-ink">
-                      {step.title}
-                    </h3>
-                    <p className="mt-s4 text-web-sm text-ink-2">{step.body}</p>
-                  </div>
-                </li>
+        {showStats && statsQuery.data && (
+          <div className="border-t border-white/20 pt-s20">
+            <h2 className="font-bold">{t.stats.title}</h2>
+            <dl className="mt-s12 grid grid-cols-3 gap-s12 sm:flex sm:gap-s48">
+              {[
+                [t.stats.shares, statsQuery.data.sharesCount],
+                [t.stats.sacrifices, statsQuery.data.sacrificesExecuted],
+                [t.stats.families, statsQuery.data.familiesServed],
+              ].map(([label, value]) => (
+                <div key={label} className="flex flex-col-reverse justify-end">
+                  <dt className="text-web-sm">{label}</dt>
+                  <dd className="display text-web-4xl text-gold-bright tabular-nums">
+                    {formatNumber(Number(value))}
+                  </dd>
+                </div>
               ))}
-            </ol>
+            </dl>
           </div>
-        </Card>
+        )}
       </section>
 
-      {showStats && statsQuery.data && (
-        <section aria-labelledby="charity-stats-title" className="grid grid-cols-1 gap-s12">
-          <h2
-            id="charity-stats-title"
-            className="display text-web-2xl text-ink"
-          >
-            {t.stats.title}
-          </h2>
-          <div className="grid grid-cols-1 gap-s12 sm:grid-cols-3">
-            <StatCard
-              icon={<HandHeartIcon size={24} />}
-              label={t.stats.shares}
-              value={formatNumber(statsQuery.data.sharesCount)}
-            />
-            <StatCard
-              icon={<CheckCircleIcon size={24} />}
-              label={t.stats.sacrifices}
-              value={formatNumber(statsQuery.data.sacrificesExecuted)}
-            />
-            <StatCard
-              icon={<UserIcon size={24} />}
-              label={t.stats.families}
-              value={formatNumber(statsQuery.data.familiesServed)}
-            />
-          </div>
-        </section>
-      )}
+      <section>
+        <h2 className="display text-web-2xl text-ink">{t.how.title}</h2>
+        <p className="mt-s8 text-ink-2">{t.how.intro}</p>
+        <ol className="mt-s20 grid gap-s20 md:grid-cols-2 lg:grid-cols-4">
+          {t.how.steps.map((step, index) => (
+            <li key={step.title} className="border-t border-border-strong pt-s16">
+              <h3 className="display flex items-baseline gap-s8 text-web-xl text-ink">
+                <span aria-hidden="true" className="text-primary">
+                  {formatNumber(index + 1)}
+                </span>
+                {step.title}
+              </h3>
+              <p className="mt-s8 text-web-sm text-ink-2">{step.body}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
 
       <section aria-labelledby="charity-open-title" className="grid grid-cols-1 gap-s16">
         <h2 id="charity-open-title" className="display text-web-2xl text-ink">

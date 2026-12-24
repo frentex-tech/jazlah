@@ -118,13 +118,13 @@ function ComplaintDetailContent({ lang, id }: { lang: Locale; id: string }) {
 
   return (
     <div className="grid gap-s16">
-      <Card>
+      <div className="order-head">
         <div className="flex flex-wrap items-start justify-between gap-s12">
           <div className="min-w-0">
-            <h2 className="display text-web-2xl text-ink">
+            <h2 className="display text-web-3xl leading-heading">
               {complaint.number}
             </h2>
-            <p className="mt-s4 text-web-sm text-ink-2">
+            <p className="mt-s8">
               {t.typeLabel}: {complaintTypeLabel(lang, complaint.type)}
             </p>
           </div>
@@ -133,12 +133,12 @@ function ComplaintDetailContent({ lang, id }: { lang: Locale; id: string }) {
           </Badge>
         </div>
 
-        <dl className="mt-s16 grid gap-s8 border-t border-border pt-s12 text-web-sm sm:grid-cols-2">
+        <dl className="flex flex-wrap gap-x-s48 gap-y-s12 border-t border-white/20 pt-s16 text-web-sm">
           <div>
-            <dt className="text-web-xs text-ink-2">{t.orderLabel}</dt>
-            <dd className="mt-s4 font-semibold text-ink">
+            <dt>{t.orderLabel}</dt>
+            <dd className="mt-s4 font-bold">
               <Link
-                className="text-ink underline"
+                className="underline underline-offset-4"
                 href={url(lang, `orders/${complaint.orderNumber}/`)}
               >
                 {complaint.orderNumber}
@@ -146,21 +146,32 @@ function ComplaintDetailContent({ lang, id }: { lang: Locale; id: string }) {
             </dd>
           </div>
           <div>
-            <dt className="text-web-xs text-ink-2">{t.createdAtLabel}</dt>
-            <dd className="mt-s4 font-semibold text-ink">
+            <dt>{t.createdAtLabel}</dt>
+            <dd className="mt-s4 font-bold">
               {formatRiyadhDateTime(lang, complaint.createdAt)}
             </dd>
           </div>
           {complaint.resolvedAt && (
             <div>
-              <dt className="text-web-xs text-ink-2">{t.resolvedAtLabel}</dt>
-              <dd className="mt-s4 font-semibold text-ink">
+              <dt>{t.resolvedAtLabel}</dt>
+              <dd className="mt-s4 font-bold">
                 {formatRiyadhDateTime(lang, complaint.resolvedAt)}
               </dd>
             </div>
           )}
         </dl>
-      </Card>
+      </div>
+
+      {complaint.adminReply && (
+        <Card>
+          <h2 className="display mb-s12 text-web-xl text-ink">
+            {t.replyTitle}
+          </h2>
+          <p className="whitespace-pre-wrap break-words text-web-sm text-ink">
+            {complaint.adminReply}
+          </p>
+        </Card>
+      )}
 
       <Card>
         <h2 className="display mb-s12 text-web-xl text-ink">
@@ -194,17 +205,6 @@ function ComplaintDetailContent({ lang, id }: { lang: Locale; id: string }) {
           </div>
         )}
       </Card>
-
-      {complaint.adminReply && (
-        <Card>
-          <h2 className="display mb-s12 text-web-xl text-ink">
-            {t.replyTitle}
-          </h2>
-          <p className="whitespace-pre-wrap break-words text-web-sm text-ink">
-            {complaint.adminReply}
-          </p>
-        </Card>
-      )}
 
       {complaint.refundHalalas > 0 && (
         <Card>

@@ -534,6 +534,7 @@
   .order-progress { @apply flex gap-s4; }
   .order-progress > span { @apply h-s6 flex-1 rounded-control bg-border; }
   .order-progress > [data-on="true"] { @apply bg-primary; }
+  .hub-band { @apply grid gap-s24 rounded-card bg-primary-deep p-s20 text-white md:p-s48; }
   .order-head { @apply grid gap-s20 rounded-card bg-primary-deep p-s20 text-white md:p-s32; }
   .order-head .order-progress > span { @apply bg-white/20; }
   .order-head .order-progress > [data-on="true"] { @apply bg-gold-bright; }
