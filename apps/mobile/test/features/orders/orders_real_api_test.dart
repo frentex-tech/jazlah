@@ -6,6 +6,7 @@ import 'package:jazlah/features/auth/data/auth_repository.dart';
 import 'package:jazlah/features/auth/presentation/session_controller.dart';
 import 'package:jazlah/features/catalog/presentation/catalog_widgets.dart';
 import 'package:jazlah/features/checkout/data/api_order_repository.dart';
+import 'package:jazlah/features/cooking/domain/cooking.dart';
 import 'package:jazlah/features/orders/presentation/order_detail_screen.dart';
 import 'package:jazlah/features/orders/presentation/orders_providers.dart';
 import 'package:jazlah/features/orders/presentation/orders_screen.dart';
@@ -255,7 +256,7 @@ void main() {
     expect(find.text('112.20 ر.س'), findsWidgets);
   });
 
-  test('a cooked line shows its dish (cook); cookingJob stays null until #127 adds it to the client', () async {
+  test('a cooked line shows its dish (cook); no cookingJob maps to null', () async {
     final http = FakeHttp((r) => orderJson('o1', status: 'confirmed', cook: dishJson('d1', 'كبسة')));
     final d = await ApiOrderRepository(apiFor(http)).detail('o1');
     expect(d.order.items.single.cook!.ar, 'كبسة');
@@ -316,5 +317,61 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('route:/occasions/occ1'), findsOneWidget);
     expect(http.requests.where((r) => r.path.endsWith('/cancel')), isEmpty);
+  });
+
+  test('cookingJob (#127): stage, the steps with their times, the kitchen and due time; job is ignored', () async {
+    final http = FakeHttp(
+      (r) => {
+        ...orderJson('o1', status: 'preparing'),
+        'cookingJob': {
+          'stage': 'cooking',
+          'kitchenName': ar('مطبخ الريف'),
+          'dueAt': '2026-12-24T12:00:00.000Z',
+          'stages': [
+            {'stage': 'preparing', 'at': '2026-12-24T09:00:00.000Z'},
+            {'stage': 'at_kitchen', 'at': '2026-12-24T09:40:00.000Z'},
+            {'stage': 'cooking', 'at': '2026-12-24T10:10:00.000Z'},
+            {'stage': 'ready', 'at': null},
+            {'stage': 'on_the_way', 'at': null},
+          ],
+          'job': null,
+        },
+      },
+    );
+    final j = (await ApiOrderRepository(apiFor(http)).detail('o1')).cookingJob!;
+    expect(j.stage, CookingStage.cooking);
+    expect(j.kitchenName!.ar, 'مطبخ الريف');
+    expect(j.dueAt, DateTime.utc(2026, 12, 24, 12));
+    expect(
+      [for (final s in j.stages) s.stage],
+      [
+        CookingStage.preparing,
+        CookingStage.atKitchen,
+        CookingStage.cooking,
+        CookingStage.ready,
+        CookingStage.onTheWay,
+      ],
+    );
+    expect(j.stages[1].at, DateTime.utc(2026, 12, 24, 9, 40));
+    expect(j.stages[3].at, isNull);
+  });
+
+  test('cookingJob with no kitchen yet keeps a null kitchen name', () async {
+    final http = FakeHttp(
+      (r) => {
+        ...orderJson('o1', status: 'confirmed'),
+        'cookingJob': {
+          'stage': 'preparing',
+          'kitchenName': null,
+          'dueAt': '2026-12-24T12:00:00.000Z',
+          'stages': [
+            {'stage': 'preparing', 'at': null},
+          ],
+          'job': null,
+        },
+      },
+    );
+    final j = (await ApiOrderRepository(apiFor(http)).detail('o1')).cookingJob!;
+    expect((j.stage, j.kitchenName), (CookingStage.preparing, null));
   });
 }
