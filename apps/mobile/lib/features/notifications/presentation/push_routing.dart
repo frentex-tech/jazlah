@@ -22,6 +22,8 @@ String? notificationLocation(Object? route, Object? id) {
   return switch (route) {
     'order' => Routes.order(Uri.encodeComponent(id)),
     'charity' => Routes.myCharitySacrifice(id),
+    // Every occasion kind (contract §10) carries the route `occasion` and the request id; the route is flag-gated.
+    'occasion' => Routes.occasion(Uri.encodeComponent(id)),
     _ => null,
   };
 }
