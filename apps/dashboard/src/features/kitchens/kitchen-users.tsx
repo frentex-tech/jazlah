@@ -18,7 +18,7 @@ import { dayOf } from '@/lib/date';
 import { panelFetch } from '@/lib/panel-fetch';
 import { toE164 } from '@/lib/phone';
 import { codeOf, failedOf } from './client';
-import type { KitchenUser, KitchenUserList } from './contract.tmp';
+import type { KitchenUser, KitchenUserList } from './schema';
 
 /**
  * KIT-DSH-1: a kitchen's users (contract §5.3), on its edit page. No Figma frame: built from the DS, as the staff list.

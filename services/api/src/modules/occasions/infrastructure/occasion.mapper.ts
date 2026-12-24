@@ -81,6 +81,10 @@ export class OccasionMapper {
       reviewReason: row.reviewReason,
       changeRequestNote: row.changeRequestNote,
       orderId: row.orderId,
+      balanceMethod: row.balanceMethod,
+      balanceDueAt: row.balanceDueAt,
+      depositPaidAt: row.depositPaidAt,
+      balanceOverdueAt: row.balanceOverdueAt,
       cancelledBy: row.cancelledBy,
       cancelReason: row.cancelReason,
       // On one instant, the lifecycle order (OCCASION_TIMELINE_TIE_RANKS).

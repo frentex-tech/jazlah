@@ -118,4 +118,33 @@ describe('CreateOrderUseCase', () => {
     );
     expect(orders.saved).toEqual([]);
   });
+
+  it('gives an online order the standard payment window', async () => {
+    const { useCase } = build('2026-11-26T10:00:00Z');
+
+    const order = await useCase.execute({ ...REQUEST, paymentMethod: 'card' });
+
+    expect(order.status).toBe('pending_payment');
+    expect(order.expiresAt).toEqual(new Date('2026-11-26T10:15:00Z'));
+    expect(order.serviceFee.halalas).toBe(0);
+    expect(order.occasionRequestId).toBeNull();
+  });
+
+  it('stores no payment deadline with paymentWindow none (an occasion order), and keeps its service fee', async () => {
+    const { useCase } = build('2026-11-26T10:00:00Z');
+
+    const order = await useCase.execute({
+      ...REQUEST,
+      paymentMethod: 'card',
+      paymentWindow: 'none',
+      serviceFee: Money.of(4_000),
+      occasionRequestId: 'occasion-1',
+    });
+
+    expect(order.status).toBe('pending_payment');
+    expect(order.expiresAt).toBeNull();
+    expect(order.total.halalas).toBe(198_000);
+    expect(order.serviceFee.halalas).toBe(4_000);
+    expect(order.occasionRequestId).toBe('occasion-1');
+  });
 });

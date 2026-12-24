@@ -8,6 +8,6 @@ export type AdminOccasionListQuery = Readonly<{
   /** Event days from this one, `yyyy-MM-dd`, included. */
   from?: string | undefined;
   to?: string | undefined;
-  /** Only requests whose balance is overdue (#122); none can be in #121. */
+  /** Only requests whose balance is overdue (`deposit_paid`, marked at `balanceDueAt`). */
   balanceOverdue?: boolean | undefined;
 }>;

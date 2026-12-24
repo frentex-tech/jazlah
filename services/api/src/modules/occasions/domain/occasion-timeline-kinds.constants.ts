@@ -1,7 +1,7 @@
 /**
  * The kinds of a request's timeline rows (contract §5.3): status events only, no money.
- * #121 writes created, quoted, change_requested, accepted, expired, cancelled and
- * rejected; the payment kinds come with #122.
+ * The payment kinds are written when a payment is captured or the balance is chosen in
+ * cash, the order's end (cancelled, fulfilled) when the order gets there.
  */
 export const OCCASION_TIMELINE_KINDS = [
   'created',

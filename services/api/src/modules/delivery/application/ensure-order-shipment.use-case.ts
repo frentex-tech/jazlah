@@ -6,7 +6,7 @@ import { runAfterCommit } from '@infra/database/run-after-commit';
 import { DeliveryProviderService } from '@integrations/delivery';
 import {
   ORDER_KITCHEN_PICKUP,
-  walletHeldOf,
+  cashToCollectOf,
   type Order,
   type OrderKitchenPickupReader,
   type OrderTransitionEffect,
@@ -67,11 +67,8 @@ export class EnsureOrderShipmentUseCase implements OrderTransitionEffect {
       orderId: order.id,
       vendorId: order.vendorId,
       provider: this.providers.activeProvider,
-      // The cash to collect: what the wallet part still held has not paid already.
-      codAmountHalalas:
-        order.paymentMethod === 'cod'
-          ? order.total.subtract(walletHeldOf(order)).halalas
-          : 0,
+      // The cash to collect (COD: what the wallet part still held has not paid; an occasion balance in cash).
+      codAmountHalalas: cashToCollectOf(order).halalas,
       attempts: (await this.shipments.countOfOrder(order.id)) + 1,
       deliveryDate: order.fulfilmentDate,
       window: order.window,

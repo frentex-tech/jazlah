@@ -4202,7 +4202,7 @@ export interface paths {
         put?: never;
         /**
          * Start preparation
-         * @description Requires confirmed status; slaughteredAt is required when carcasses are present and must not be in the future. Own vendor only; NOT_FOUND for another vendor.
+         * @description Requires confirmed status; slaughteredAt is required when carcasses are present and must not be in the future. An occasion order not yet covered (wallet + captured payments + cash part < total) answers 409 OCCASION_BALANCE_UNPAID (`details.orderId`). Own vendor only; NOT_FOUND for another vendor.
          */
         post: operations["vendorStartPreparingOrder"];
         delete?: never;
@@ -4302,7 +4302,7 @@ export interface paths {
         put?: never;
         /**
          * Start preparation
-         * @description Requires confirmed status; slaughteredAt is required when carcasses are present and must not be in the future. Platform vendor orders only; NOT_FOUND for partner orders. Admin audience represents orders.manage until granular permissions land.
+         * @description Requires confirmed status; slaughteredAt is required when carcasses are present and must not be in the future. An occasion order not yet covered (wallet + captured payments + cash part < total) answers 409 OCCASION_BALANCE_UNPAID (`details.orderId`). Platform vendor orders only; NOT_FOUND for partner orders. Admin audience represents orders.manage until granular permissions land.
          */
         post: operations["adminStartPreparingOrder"];
         delete?: never;
@@ -4822,9 +4822,49 @@ export interface paths {
         put?: never;
         /**
          * Cancel an occasion request
-         * @description Customer app, «إلغاء الطلب»: from `needs_quote`, `quoted`, `accepted` or `expired`, before any payment, to `cancelled`; nothing to refund. Once paid: OCCASION_ACTION_NOT_ALLOWED until the paid cancel arrives (#122), as from any other status. A retry with the same `Idempotency-Key` and body answers the first result. NOT_FOUND for another customer’s. Refused with FEATURE_DISABLED while the `occasions` flag is off.
+         * @description Customer app, «إلغاء الطلب»: to `cancelled`. Before any payment (`needs_quote`, `quoted`, `accepted`, `expired`) nothing is refunded, and an order still waiting for its first payment is cancelled with it. After a payment, while the order is `new` or `confirmed`, the order is cancelled and everything paid is refunded (`refundTo`: `card` by default, newest payment first, any rest to the wallet; `wallet`: all to the wallet); `refundOnCancelHalalas` in the detail says how much. Once the order is `preparing` or later: CANCEL_NOT_ALLOWED. Any other status: OCCASION_ACTION_NOT_ALLOWED. Needs only the `occasions` flag, not `cancellation`. A retry with the same `Idempotency-Key` and body answers the first result and refunds once. NOT_FOUND for another customer’s. Refused with FEATURE_DISABLED while the `occasions` flag is off.
          */
         post: operations["customerCancelOccasionRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer/occasions/{id}/pay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Pay a part of an occasion request
+         * @description Customer app, «ادفع العربون» / «ادفع كامل المبلغ» / «ادفع الباقي»: starts an online payment of the part (contract §5.1, §6.1). The first payment (`deposit` or `full`, from `accepted` before `quoteExpiresAt`) holds the carcasses on the event day (DAY_FULL when they no longer fit, nothing charged) and makes the order; `balance` is paid after the deposit (`deposit_paid`). Open `payment.nextAction.redirectUrl`; after the return, re-read GET …/:id. The part is not payable now: OCCASION_ACTION_NOT_ALLOWED (`details.action`); a first payment at or after `quoteExpiresAt`: OCCASION_QUOTE_EXPIRED; another attempt of the deposit or full payment (or of the balance) under 10 minutes old: PAYMENT_IN_PROGRESS (`details.paymentId`), while the same part and method again answers that attempt; an attempt 10 minutes old, asked of the provider first, is cancelled and a new one starts; an order cancelled meanwhile: OCCASION_ACTION_NOT_ALLOWED; no online payments: PAYMENT_METHOD_NOT_AVAILABLE. A retry with the same `Idempotency-Key` and body answers the same payment. NOT_FOUND for another customer’s. Refused with FEATURE_DISABLED while the `occasions` flag is off.
+         */
+        post: operations["customerPayOccasionRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer/occasions/{id}/balance-cod": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Pay the balance of an occasion request in cash
+         * @description Customer app, «ادفع الباقي كاش عند الاستلام»: from `deposit_paid`, the balance is collected in cash at delivery or pickup; the request becomes `scheduled` with `balanceMethod: cod`. Offered only while cash on delivery is on for occasions and the balance is within its cap (`paymentMethods` holds `cod`), else PAYMENT_METHOD_NOT_AVAILABLE. A card attempt of the balance under 10 minutes old is PAYMENT_IN_PROGRESS (`details.paymentId`); an older one is cancelled first, and a capture of it that still arrives is refunded whole. Another status: OCCASION_ACTION_NOT_ALLOWED. NOT_FOUND for another customer’s. Refused with FEATURE_DISABLED while the `occasions` flag is off.
+         */
+        post: operations["customerChooseOccasionCodBalance"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4946,7 +4986,7 @@ export interface paths {
         put?: never;
         /**
          * Reject an occasion request
-         * @description Admin dashboard, «رفض الطلب»: cancels a request with no payment (`needs_quote`, `quoted`, `accepted`, `expired`; OCCASION_ACTION_NOT_ALLOWED otherwise) with a reason the customer sees in the notification. Once paid, cancel the order instead. Audited.
+         * @description Admin dashboard, «رفض الطلب»: cancels a request with no payment (`needs_quote`, `quoted`, `accepted`, `expired`; OCCASION_ACTION_NOT_ALLOWED otherwise) with a reason the customer sees in the notification; an order still waiting for its first payment is cancelled with it. Once paid, cancel the order instead. Audited.
          */
         post: operations["adminRejectOccasion"];
         delete?: never;
@@ -5762,7 +5802,7 @@ export interface paths {
         put?: never;
         /**
          * Move a cooking job and its order to another day
-         * @description Admin dashboard, «إعادة جدولة»: moves a job from `unassigned` up to `cooking`, and its order’s delivery day, to `date` in one transaction (the day capacity and the kitchen’s day load move with it). Before the meat is sent, a kitchen must be able to take the job that day; if its own kitchen is full then, the job goes back to `unassigned`. From `meat_sent` on the meat is at the kitchen, so the job stays there even over its capacity. An Eid al-Adha order moves to `slotId` (required for it, refused for any other: ADHA_SLOT_REQUIRED `missing`, `notAdhaCart`, `notOnDate`), its own day allowed in another slot; its own slot again is RESCHEDULE_SAME_DAY. DAY_NOT_AVAILABLE: the day is not open for the order (cutoff, a closed day, a non-Adha order’s current day). DAY_FULL: the day capacity, or every kitchen, is full. COOKING_JOB_TRANSITION_NOT_ALLOWED: the job is `ready`, `picked_up` or `cancelled` (`details: {status, action}`). NOT_FOUND for an unknown job. The order’s own reschedule route is unchanged.
+         * @description Admin dashboard, «إعادة جدولة»: moves a job from `unassigned` up to `cooking`, and its order’s delivery day, to `date` in one transaction (the day capacity and the kitchen’s day load move with it). Before the meat is sent, a kitchen must be able to take the job that day: it stays at its own kitchen if that one still fits, else it moves to the nearest other fitting kitchen (`assignedBy` `auto`; an `unassigned` job gets a kitchen this way); if none fits, DAY_FULL and nothing changes. A reschedule never makes a job `unassigned`. From `meat_sent` on the meat is at the kitchen, so the job stays there even over its capacity. An Eid al-Adha order moves to `slotId` (required for it, refused for any other: ADHA_SLOT_REQUIRED `missing`, `notAdhaCart`, `notOnDate`), its own day allowed in another slot; its own slot again is RESCHEDULE_SAME_DAY. DAY_NOT_AVAILABLE: the day is not open for the order (cutoff, a closed day, a non-Adha order’s current day). DAY_FULL: the day capacity, or every kitchen, is full. COOKING_JOB_TRANSITION_NOT_ALLOWED: the job is `ready`, `picked_up` or `cancelled` (`details: {status, action}`). NOT_FOUND for an unknown job. The order’s own reschedule route is unchanged.
          */
         post: operations["adminRescheduleCookingJob"];
         delete?: never;
@@ -6148,7 +6188,7 @@ export interface components {
          * @description Stable error code. Clients branch on it; it is never renamed or reused.
          * @enum {string}
          */
-        ErrorCode: "SLAUGHTER_TIME_REQUIRED" | "SLAUGHTER_TIME_INVALID" | "VALIDATION_FAILED" | "BAD_REQUEST" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNAUTHORIZED" | "FORBIDDEN" | "PERMISSION_DENIED" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "UNSUPPORTED_MEDIA_TYPE" | "RATE_LIMITED" | "TRANSACTION_CONFLICT" | "SERVICE_UNAVAILABLE" | "INTERNAL_ERROR" | "MEDIA_CONTENT_TYPE_NOT_ALLOWED" | "MEDIA_NOT_FOUND" | "MEDIA_UPLOAD_EXPIRED" | "MEDIA_UPLOAD_REJECTED" | "MEDIA_NOT_READY" | "OTP_INVALID" | "OTP_EXPIRED" | "REFRESH_TOKEN_INVALID" | "ACCESS_TOKEN_EXPIRED" | "ACCOUNT_DISABLED" | "VENDOR_APPLICATION_ALREADY_PENDING" | "VENDOR_APPLICATION_NOT_PENDING" | "VENDOR_SUSPENDED" | "VENDOR_ACCESS_ALREADY_HELD" | "VENDOR_CR_EXISTS" | "PRODUCT_NOT_EDITABLE" | "PRODUCT_NOT_SUBMITTABLE" | "PRODUCT_CHANGE_REQUEST_SUPERSEDED" | "ADDRESS_LIMIT_REACHED" | "ADDRESS_IN_USE" | "ACCOUNT_HAS_STAFF_ACCESS" | "ACCOUNT_HAS_ACTIVE_ORDERS" | "RECENT_SIGN_IN_REQUIRED" | "INVALID_POLYGON" | "NOT_IMPLEMENTED" | "CART_EMPTY" | "CART_VENDOR_MISMATCH" | "PRODUCT_UNAVAILABLE" | "SIZE_UNAVAILABLE" | "OPTION_NOT_IN_PRODUCT" | "INCOMPATIBLE_CUTTING_PACKAGING" | "OPTION_REQUIRED" | "PRICE_CHANGED" | "ITEM_UNAVAILABLE" | "MIN_ORDER_NOT_MET" | "COUPON_NOT_FOUND" | "COUPON_EXPIRED" | "COUPON_NOT_APPLICABLE" | "COUPON_MIN_ORDER" | "COUPON_LIMIT_REACHED" | "COUPON_CODE_TAKEN" | "FULFILMENT_REQUIRED" | "FULFILMENT_NOT_SUPPORTED" | "ADDRESS_NOT_COVERED" | "DAY_FULL" | "DAY_NOT_AVAILABLE" | "ORDERING_PAUSED" | "PROFILE_INCOMPLETE" | "WALLET_INSUFFICIENT" | "PAYMENT_METHOD_NOT_AVAILABLE" | "ORDER_NOT_PAYABLE" | "PAYMENT_IN_PROGRESS" | "IDEMPOTENCY_KEY_REUSED" | "ORDER_TRANSITION_NOT_ALLOWED" | "ORDER_SHIPMENT_REQUIRED" | "STORY_ORDER_NOT_DELIVERED" | "STORY_ALREADY_EXISTS" | "STORY_ALREADY_REVIEWED" | "STORY_NOT_PUBLISHED" | "STORY_MEDIA_IN_USE" | "FEATURE_DISABLED" | "CHARITY_SHARES_UNAVAILABLE" | "CHARITY_SACRIFICE_NOT_FULL" | "CHARITY_SACRIFICE_ALREADY_EXECUTED" | "POINTS_INSUFFICIENT" | "CANCEL_NOT_ALLOWED" | "COMPLAINT_WINDOW_CLOSED" | "COMPLAINT_NOT_OPEN" | "COMPLAINT_ALREADY_OPEN" | "COMPLAINT_ASSIGNEE_NOT_ALLOWED" | "REFUND_EXCEEDS_PAID" | "PAYMENT_NOT_REFUNDABLE" | "REFUND_NOT_REDIRECTABLE" | "ORDER_NOT_RETURNED" | "STAFF_ALREADY_EXISTS" | "STAFF_PHONE_IS_CUSTOMER" | "ACCOUNT_IS_STAFF" | "STAFF_SELF_CHANGE" | "STAFF_SELF_ROLE_CHANGE" | "ROLE_LOCKED" | "ROLE_SELF_CHANGE" | "PERMISSION_NOT_HELD" | "TARGET_ABOVE_YOU" | "CAMPAIGN_NOT_CANCELLABLE" | "CAMPAIGN_CANCELLED" | "CAMPAIGN_ALREADY_SENT" | "CAMPAIGN_NOT_EDITABLE" | "POINTS_REDEMPTION_OUT_OF_RANGE" | "RATING_ORDER_NOT_RECEIVED" | "RATING_ALREADY_EXISTS" | "PAYOUT_NOT_PAYABLE" | "ORDER_NOT_RESCHEDULABLE" | "RESCHEDULE_SAME_DAY" | "KITCHEN_NAME_TAKEN" | "DISH_NAME_TAKEN" | "KITCHEN_ACCESS_ALREADY_HELD" | "COOKING_CART_ISOLATED" | "COOKING_PLATFORM_ONLY" | "OCCASION_ACTION_NOT_ALLOWED" | "OCCASION_QUOTE_EXPIRED" | "QUOTE_NOT_ALLOWED" | "OCCASION_PRODUCT_NOT_OFFERED" | "COOK_OPTION_INVALID" | "ADHA_SLOT_HAS_BOOKINGS" | "ADHA_CAPACITY_BELOW_BOOKED" | "ADHA_SEASON_EMPTIED" | "ADHA_SEASON_NO_DAYS" | "ADHA_SEASON_ENDED" | "COOKING_JOB_TRANSITION_NOT_ALLOWED" | "KITCHEN_FULL" | "KITCHEN_PAUSED" | "KITCHEN_ZONE_NOT_SERVED" | "KITCHEN_DISH_NOT_COOKED" | "ORDER_READY_BY_KITCHEN" | "ADHA_CANCEL_WINDOW_CLOSED" | "ADHA_CART_ISOLATED" | "ADHA_SLOT_REQUIRED" | "ADHA_CUT_NOT_ALLOWED" | "ADHA_COOKING_NOT_ALLOWED";
+        ErrorCode: "SLAUGHTER_TIME_REQUIRED" | "SLAUGHTER_TIME_INVALID" | "VALIDATION_FAILED" | "BAD_REQUEST" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNAUTHORIZED" | "FORBIDDEN" | "PERMISSION_DENIED" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "UNSUPPORTED_MEDIA_TYPE" | "RATE_LIMITED" | "TRANSACTION_CONFLICT" | "SERVICE_UNAVAILABLE" | "INTERNAL_ERROR" | "MEDIA_CONTENT_TYPE_NOT_ALLOWED" | "MEDIA_NOT_FOUND" | "MEDIA_UPLOAD_EXPIRED" | "MEDIA_UPLOAD_REJECTED" | "MEDIA_NOT_READY" | "OTP_INVALID" | "OTP_EXPIRED" | "REFRESH_TOKEN_INVALID" | "ACCESS_TOKEN_EXPIRED" | "ACCOUNT_DISABLED" | "VENDOR_APPLICATION_ALREADY_PENDING" | "VENDOR_APPLICATION_NOT_PENDING" | "VENDOR_SUSPENDED" | "VENDOR_ACCESS_ALREADY_HELD" | "VENDOR_CR_EXISTS" | "PRODUCT_NOT_EDITABLE" | "PRODUCT_NOT_SUBMITTABLE" | "PRODUCT_CHANGE_REQUEST_SUPERSEDED" | "ADDRESS_LIMIT_REACHED" | "ADDRESS_IN_USE" | "ACCOUNT_HAS_STAFF_ACCESS" | "ACCOUNT_HAS_ACTIVE_ORDERS" | "RECENT_SIGN_IN_REQUIRED" | "INVALID_POLYGON" | "NOT_IMPLEMENTED" | "CART_EMPTY" | "CART_VENDOR_MISMATCH" | "PRODUCT_UNAVAILABLE" | "SIZE_UNAVAILABLE" | "OPTION_NOT_IN_PRODUCT" | "INCOMPATIBLE_CUTTING_PACKAGING" | "OPTION_REQUIRED" | "PRICE_CHANGED" | "ITEM_UNAVAILABLE" | "MIN_ORDER_NOT_MET" | "COUPON_NOT_FOUND" | "COUPON_EXPIRED" | "COUPON_NOT_APPLICABLE" | "COUPON_MIN_ORDER" | "COUPON_LIMIT_REACHED" | "COUPON_CODE_TAKEN" | "FULFILMENT_REQUIRED" | "FULFILMENT_NOT_SUPPORTED" | "ADDRESS_NOT_COVERED" | "DAY_FULL" | "DAY_NOT_AVAILABLE" | "ORDERING_PAUSED" | "PROFILE_INCOMPLETE" | "WALLET_INSUFFICIENT" | "PAYMENT_METHOD_NOT_AVAILABLE" | "ORDER_NOT_PAYABLE" | "PAYMENT_IN_PROGRESS" | "IDEMPOTENCY_KEY_REUSED" | "ORDER_TRANSITION_NOT_ALLOWED" | "ORDER_SHIPMENT_REQUIRED" | "STORY_ORDER_NOT_DELIVERED" | "STORY_ALREADY_EXISTS" | "STORY_ALREADY_REVIEWED" | "STORY_NOT_PUBLISHED" | "STORY_MEDIA_IN_USE" | "FEATURE_DISABLED" | "CHARITY_SHARES_UNAVAILABLE" | "CHARITY_SACRIFICE_NOT_FULL" | "CHARITY_SACRIFICE_ALREADY_EXECUTED" | "POINTS_INSUFFICIENT" | "CANCEL_NOT_ALLOWED" | "COMPLAINT_WINDOW_CLOSED" | "COMPLAINT_NOT_OPEN" | "COMPLAINT_ALREADY_OPEN" | "COMPLAINT_ASSIGNEE_NOT_ALLOWED" | "REFUND_EXCEEDS_PAID" | "PAYMENT_NOT_REFUNDABLE" | "REFUND_NOT_REDIRECTABLE" | "ORDER_NOT_RETURNED" | "STAFF_ALREADY_EXISTS" | "STAFF_PHONE_IS_CUSTOMER" | "ACCOUNT_IS_STAFF" | "STAFF_SELF_CHANGE" | "STAFF_SELF_ROLE_CHANGE" | "ROLE_LOCKED" | "ROLE_SELF_CHANGE" | "PERMISSION_NOT_HELD" | "TARGET_ABOVE_YOU" | "CAMPAIGN_NOT_CANCELLABLE" | "CAMPAIGN_CANCELLED" | "CAMPAIGN_ALREADY_SENT" | "CAMPAIGN_NOT_EDITABLE" | "POINTS_REDEMPTION_OUT_OF_RANGE" | "RATING_ORDER_NOT_RECEIVED" | "RATING_ALREADY_EXISTS" | "PAYOUT_NOT_PAYABLE" | "ORDER_NOT_RESCHEDULABLE" | "RESCHEDULE_SAME_DAY" | "KITCHEN_NAME_TAKEN" | "DISH_NAME_TAKEN" | "KITCHEN_ACCESS_ALREADY_HELD" | "COOKING_CART_ISOLATED" | "COOKING_PLATFORM_ONLY" | "OCCASION_ACTION_NOT_ALLOWED" | "OCCASION_QUOTE_EXPIRED" | "QUOTE_NOT_ALLOWED" | "OCCASION_PRODUCT_NOT_OFFERED" | "COOK_OPTION_INVALID" | "OCCASION_BALANCE_UNPAID" | "ADHA_SLOT_HAS_BOOKINGS" | "ADHA_CAPACITY_BELOW_BOOKED" | "ADHA_SEASON_EMPTIED" | "ADHA_SEASON_NO_DAYS" | "ADHA_SEASON_ENDED" | "COOKING_JOB_TRANSITION_NOT_ALLOWED" | "KITCHEN_FULL" | "KITCHEN_PAUSED" | "KITCHEN_ZONE_NOT_SERVED" | "KITCHEN_DISH_NOT_COOKED" | "ORDER_READY_BY_KITCHEN" | "ADHA_CANCEL_WINDOW_CLOSED" | "ADHA_CART_ISOLATED" | "ADHA_SLOT_REQUIRED" | "ADHA_CUT_NOT_ALLOWED" | "ADHA_COOKING_NOT_ALLOWED";
         ErrorResponseDto: {
             /**
              * @description Stable error code. Clients branch on it; it is never renamed or reused.
@@ -8297,6 +8337,11 @@ export interface components {
          * @enum {string}
          */
         OrderTimelineKind: "status_changed" | "payment_captured" | "payment_failed" | "wallet_paid" | "wallet_restored" | "refund_created" | "courier_assigned" | "delivery_rescheduled" | "complaint_opened" | "complaint_resolved" | "complaint_rejected" | "cooking_assigned" | "cooking_meat_sent" | "cooking_received" | "cooking_started" | "cooking_ready" | "cooking_rescheduled";
+        /**
+         * @description A payment line of an occasion order: the part it paid (`deposit`, `balance`, `full`; each captured payment is its own line). Null for every other line.
+         * @enum {string}
+         */
+        PaymentOccasionPart: "deposit" | "balance" | "full";
         OrderTimelineEntryResponseDto: {
             /**
              * Format: date-time
@@ -8329,6 +8374,11 @@ export interface components {
              * @example سارة
              */
             actorName: string | null;
+            /**
+             * @description A payment line of an occasion order: the part it paid (`deposit`, `balance`, `full`; each captured payment is its own line). Null for every other line.
+             * @example null
+             */
+            occasionPart?: components["schemas"]["PaymentOccasionPart"] | null;
         };
         OrderCourierResponseDto: {
             /**
@@ -8432,6 +8482,27 @@ export interface components {
              * @example 2500
              */
             deliveryFeeHalalas: number;
+            /**
+             * @description An occasion quote’s services (slaughter, cutting, packing), in halalas, inside totalHalalas; 0 for every other order. total = subtotal - discount - pointsDiscount + deliveryFee + serviceFee.
+             * @example 0
+             */
+            serviceFeeHalalas: number;
+            /**
+             * Format: uuid
+             * @description The occasion request the order was made for (GET …/occasions/{id}); null for every other order.
+             * @example null
+             */
+            occasionRequestId: string | null;
+            /**
+             * @description What was paid so far, in halalas: the wallet part, the card part and the cash collected (payment.walletPaidHalalas + payment.cardOrCashPaidHalalas). An occasion order with only its deposit captured shows the deposit.
+             * @example 196500
+             */
+            paidHalalas: number;
+            /**
+             * @description The cash to collect at delivery or pickup, in halalas: a COD order its total less the wallet part held; an occasion order with its balance in cash, that balance; 0 for every other order.
+             * @example 0
+             */
+            cashToCollectHalalas: number;
             /**
              * @description The VAT inside totalHalalas: round half up of total × 15 / 115.
              * @example 25630
@@ -12159,6 +12230,11 @@ export interface components {
              * @example 2026-11-22T10:00:00.000Z
              */
             createdAt: string;
+            /**
+             * @description The part of an occasion request it pays (`deposit`, `balance`, or `full`); null for every other payment.
+             * @example null
+             */
+            occasionPart?: components["schemas"]["PaymentOccasionPart"] | null;
         };
         OrderWithPaymentResponseDto: {
             /** @description The order as it is now. */
@@ -14263,7 +14339,7 @@ export interface components {
             exclusionItemIds?: string[];
             /**
              * Format: uuid
-             * @description A cook dish of the product (#126; delivery only: FULFILMENT_NOT_SUPPORTED for pickup). Refused with COOK_OPTION_INVALID until cooking is offered.
+             * @description A cook option’s dish of the product («اطبخها لي»; delivery only: FULFILMENT_NOT_SUPPORTED for pickup). COOK_OPTION_INVALID (`details.lineIndex`) for a dish the product does not offer now (none while the `kitchens` flag is off).
              * @example null
              */
             cookDishId?: string | null;
@@ -14389,7 +14465,7 @@ export interface components {
             packaging: "trays" | "bags" | "vacuum" | "none" | null;
             /** @description The "without" items chosen («بدون»). */
             exclusions: components["schemas"]["OccasionNamedResponseDto"][];
-            /** @description The cook dish (#126) with its extra per animal; null without one (always null until #126). */
+            /** @description The cook dish with its extra per animal; null without one. */
             cookDish: components["schemas"]["OccasionCookDishResponseDto"] | null;
             /**
              * @description How many carcasses, 1 to 100.
@@ -15003,6 +15079,8 @@ export interface components {
             type: components["schemas"]["OccasionTypeRefResponseDto"];
             /** @description The lines on one line, e.g. «2 × خروف نعيمي». */
             summary: components["schemas"]["LocalizedTextResponseDto"];
+            /** @description The city, the same value as the detail’s: the delivery city as the customer wrote it (the same text in both languages), or the pickup point’s city; null without one. */
+            city: components["schemas"]["LocalizedTextResponseDto"] | null;
             /**
              * @description The event’s Riyadh day.
              * @example 2027-01-14
@@ -15048,7 +15126,7 @@ export interface components {
             note: string;
         };
         /**
-         * @description Where a refund goes once something is paid (#122): `card` (default; any rest to the wallet) or `wallet`. Nothing is refunded before a payment.
+         * @description Where a refund goes once something is paid: `card` (default; any rest to the wallet) or `wallet`. Nothing is refunded before a payment.
          * @enum {string}
          */
         OccasionRefundTo: "card" | "wallet";
@@ -15059,10 +15137,50 @@ export interface components {
              */
             reason?: string;
             /**
-             * @description Where a refund goes once something is paid (#122): `card` (default; any rest to the wallet) or `wallet`. Nothing is refunded before a payment.
+             * @description Where a refund goes once something is paid: `card` (default; any rest to the wallet) or `wallet`. Nothing is refunded before a payment.
              * @example card
              */
             refundTo?: components["schemas"]["OccasionRefundTo"];
+        };
+        /**
+         * @description `deposit` or `full` for the first payment (from `accepted`, before `quoteExpiresAt`); `balance` after the deposit.
+         * @enum {string}
+         */
+        OccasionPayPart: "deposit" | "full" | "balance";
+        /**
+         * @description How it is paid online.
+         * @enum {string}
+         */
+        OccasionOnlineMethod: "mada" | "card";
+        PayOccasionDto: {
+            /**
+             * @description `deposit` or `full` for the first payment (from `accepted`, before `quoteExpiresAt`); `balance` after the deposit.
+             * @example deposit
+             */
+            part: components["schemas"]["OccasionPayPart"];
+            /**
+             * @description How it is paid online.
+             * @example mada
+             */
+            method: components["schemas"]["OccasionOnlineMethod"];
+            /**
+             * @description Hosted payment return channel. Omit for the app WebView.
+             * @example app
+             * @enum {string}
+             */
+            channel?: "app" | "web";
+            /**
+             * @description Payment page language. Defaults to Arabic.
+             * @example ar
+             * @enum {string}
+             */
+            locale?: "ar" | "en";
+        };
+        OccasionWithPaymentResponseDto: {
+            /** @description The request after this call: the part `pending` while its payment runs. Re-read GET …/:id after the return. */
+            occasion: components["schemas"]["OccasionResponseDto"];
+            /** @description The payment attempt: open `nextAction.redirectUrl`, then watch for `nextAction.returnUrl`. */
+            payment: components["schemas"]["PaymentResponseDto"];
         };
         AdminOccasionCustomerResponseDto: {
             /**
@@ -15130,7 +15248,7 @@ export interface components {
             city: components["schemas"]["LocalizedTextResponseDto"] | null;
             /**
              * @description The quote, or the estimate while `needs_quote`, in halalas.
-             * @example 1104000
+             * @example 1106500
              */
             totalHalalas: number;
             /**
@@ -15140,7 +15258,7 @@ export interface components {
              */
             quoteExpiresAt: string | null;
             /**
-             * @description Whether the balance is past due (#122; always false before).
+             * @description Whether the balance is past due: `deposit_paid`, marked overdue at `balanceDueAt`.
              * @example false
              */
             balanceOverdue: boolean;
@@ -15207,7 +15325,7 @@ export interface components {
              */
             expired: number;
             /**
-             * @description Requests whose balance is past due (0 until #122).
+             * @description Requests whose balance is past due: `deposit_paid`, marked overdue at `balanceDueAt`.
              * @example 1
              */
             balanceOverdue: number;
@@ -23139,7 +23257,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: ORDER_TRANSITION_NOT_ALLOWED, ORDER_READY_BY_KITCHEN, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT. */
+            /** @description Error. code: ORDER_TRANSITION_NOT_ALLOWED, OCCASION_BALANCE_UNPAID, ORDER_READY_BY_KITCHEN, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -23665,7 +23783,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: ORDER_TRANSITION_NOT_ALLOWED, ORDER_READY_BY_KITCHEN, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT. */
+            /** @description Error. code: ORDER_TRANSITION_NOT_ALLOWED, OCCASION_BALANCE_UNPAID, ORDER_READY_BY_KITCHEN, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -33227,7 +33345,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: ORDER_NOT_PAYABLE, PAYMENT_IN_PROGRESS, WALLET_INSUFFICIENT, TRANSACTION_CONFLICT. */
+            /** @description Error. code: ORDER_NOT_PAYABLE, OCCASION_ACTION_NOT_ALLOWED, PAYMENT_IN_PROGRESS, WALLET_INSUFFICIENT, TRANSACTION_CONFLICT. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -38151,7 +38269,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: ORDER_TRANSITION_NOT_ALLOWED, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT. */
+            /** @description Error. code: ORDER_TRANSITION_NOT_ALLOWED, OCCASION_BALANCE_UNPAID, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -38250,7 +38368,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: ORDER_TRANSITION_NOT_ALLOWED, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT. */
+            /** @description Error. code: ORDER_TRANSITION_NOT_ALLOWED, OCCASION_BALANCE_UNPAID, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -38345,7 +38463,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: ORDER_TRANSITION_NOT_ALLOWED, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT, ORDER_READY_BY_KITCHEN. */
+            /** @description Error. code: ORDER_TRANSITION_NOT_ALLOWED, OCCASION_BALANCE_UNPAID, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT, ORDER_READY_BY_KITCHEN. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -38440,7 +38558,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: ORDER_TRANSITION_NOT_ALLOWED, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT. */
+            /** @description Error. code: ORDER_TRANSITION_NOT_ALLOWED, OCCASION_BALANCE_UNPAID, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -38535,7 +38653,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: ORDER_TRANSITION_NOT_ALLOWED, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT. */
+            /** @description Error. code: ORDER_TRANSITION_NOT_ALLOWED, OCCASION_BALANCE_UNPAID, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -38630,7 +38748,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: ORDER_TRANSITION_NOT_ALLOWED, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT. */
+            /** @description Error. code: ORDER_TRANSITION_NOT_ALLOWED, OCCASION_BALANCE_UNPAID, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -38729,7 +38847,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: ORDER_TRANSITION_NOT_ALLOWED, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT. */
+            /** @description Error. code: ORDER_TRANSITION_NOT_ALLOWED, OCCASION_BALANCE_UNPAID, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -38824,7 +38942,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: ORDER_TRANSITION_NOT_ALLOWED, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT, ORDER_READY_BY_KITCHEN. */
+            /** @description Error. code: ORDER_TRANSITION_NOT_ALLOWED, OCCASION_BALANCE_UNPAID, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT, ORDER_READY_BY_KITCHEN. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -38919,7 +39037,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: ORDER_TRANSITION_NOT_ALLOWED, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT. */
+            /** @description Error. code: ORDER_TRANSITION_NOT_ALLOWED, OCCASION_BALANCE_UNPAID, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -39014,7 +39132,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: ORDER_TRANSITION_NOT_ALLOWED, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT. */
+            /** @description Error. code: ORDER_TRANSITION_NOT_ALLOWED, OCCASION_BALANCE_UNPAID, ORDER_SHIPMENT_REQUIRED, TRANSACTION_CONFLICT. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -41342,7 +41460,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: OCCASION_ACTION_NOT_ALLOWED, TRANSACTION_CONFLICT. */
+            /** @description Error. code: OCCASION_ACTION_NOT_ALLOWED, CANCEL_NOT_ALLOWED, TRANSACTION_CONFLICT. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -41352,6 +41470,221 @@ export interface operations {
                 };
             };
             /** @description Error. code: IDEMPOTENCY_KEY_REUSED. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerPayOccasionRequest: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID made once per attempt and sent again on a retry of it: the same key with the same body answers the same payment. A different body gives IDEMPOTENCY_KEY_REUSED. Missing or not a UUID: VALIDATION_FAILED on `Idempotency-Key`. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayOccasionDto"];
+            };
+        };
+        responses: {
+            /** @description The request and its payment attempt. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OccasionWithPaymentResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED, NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: OCCASION_ACTION_NOT_ALLOWED, OCCASION_QUOTE_EXPIRED, DAY_FULL, PAYMENT_IN_PROGRESS, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: PAYMENT_METHOD_NOT_AVAILABLE, IDEMPOTENCY_KEY_REUSED. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerChooseOccasionCodBalance: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The request, `scheduled`, the balance `cod`. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OccasionResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED, NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: OCCASION_ACTION_NOT_ALLOWED, PAYMENT_IN_PROGRESS, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: PAYMENT_METHOD_NOT_AVAILABLE. */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -41404,7 +41737,7 @@ export interface operations {
                 from?: string;
                 /** @description Event days up to this one (Riyadh, included). */
                 to?: string;
-                /** @description Only requests whose balance is past due (none before #122). */
+                /** @description Only requests whose balance is past due: `deposit_paid`, marked overdue at `balanceDueAt`. */
                 balanceOverdue?: boolean;
             };
             header?: never;

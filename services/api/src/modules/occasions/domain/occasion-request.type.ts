@@ -58,6 +58,14 @@ export type OccasionRequest = Readonly<{
   changeRequestNote: string | null;
   /** Null until the first payment makes the order (#122). */
   orderId: string | null;
+  /** How the balance is paid: `online` once captured online, `cod` once chosen; null until then. */
+  balanceMethod: 'online' | 'cod' | null;
+  /** Null until the deposit is captured (`balanceDueAtFor`). */
+  balanceDueAt: Date | null;
+  /** When the deposit was captured: the balance opens then. Null until then. */
+  depositPaidAt: Date | null;
+  /** Set by the balance-due job when the balance was still due at `balanceDueAt`; null otherwise. */
+  balanceOverdueAt: Date | null;
   cancelledBy: OccasionActorType | null;
   cancelReason: string | null;
   /** Oldest first. */

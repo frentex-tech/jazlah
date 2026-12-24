@@ -13,6 +13,9 @@ function setup() {
     kit.customers,
     kit.transactions,
     kit.clock,
+    kit.orders,
+    kit.desk,
+    kit.operations,
   );
   return { kit, useCase };
 }

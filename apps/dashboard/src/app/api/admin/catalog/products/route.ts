@@ -1,6 +1,7 @@
 import type { NextRequest } from 'next/server';
 import { adminCatalogBackend } from '@/features/catalog/backend';
 import { CreateProductSchema, ProductQuerySchema, queryOf } from '@/features/catalog/schema';
+import { OrderTypeShape } from '@/features/kitchens/schema';
 import type { CreateProduct, ProductQuery } from '@/features/catalog/types';
 import { withPanelSession } from '@/lib/auth/panel-session';
 import { invalidBody, langOf } from '@/lib/route';
@@ -14,7 +15,8 @@ export function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  const body = CreateProductSchema.safeParse(await req.json().catch(() => null));
+  // KIT-DSH-1 §5.4: the admin's product also takes orderType and dishId (the vendor's routes do not).
+  const body = CreateProductSchema.extend(OrderTypeShape).safeParse(await req.json().catch(() => null));
   return withPanelSession(req, 'admin', async (token) =>
     body.success ? await adminCatalogBackend().createProduct(token, langOf(req), body.data as CreateProduct) : invalidBody(body.error),
   );

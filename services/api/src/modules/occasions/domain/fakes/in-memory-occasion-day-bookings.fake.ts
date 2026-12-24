@@ -16,4 +16,19 @@ export class InMemoryOccasionDayBookings implements OccasionDayBookings {
       ),
     );
   }
+
+  hold(date: string, carcasses: number, perDay: number): Promise<boolean> {
+    const held = (this.booked.get(date) ?? 0) + carcasses;
+    if (held > perDay) return Promise.resolve(false);
+    this.booked.set(date, held);
+    return Promise.resolve(true);
+  }
+
+  release(date: string, carcasses: number): Promise<void> {
+    this.booked.set(
+      date,
+      Math.max(0, (this.booked.get(date) ?? 0) - carcasses),
+    );
+    return Promise.resolve();
+  }
 }

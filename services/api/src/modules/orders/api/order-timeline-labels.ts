@@ -9,10 +9,30 @@ const WORDS = {
   ar: {
     destination: { wallet: 'المحفظة', original: 'البطاقة' },
     state: { pending: 'قيد التنفيذ', succeeded: 'تم', failed: 'فشل' },
+    paid: {
+      deposit: 'دفع العربون',
+      balance: 'دفع المتبقي',
+      full: 'دفع كامل المبلغ',
+    },
+    refund: {
+      deposit: 'استرداد العربون إلى',
+      balance: 'استرداد المتبقي إلى',
+      full: 'استرداد المبلغ إلى',
+    },
   },
   en: {
     destination: { wallet: 'the wallet', original: 'the card' },
     state: { pending: 'pending', succeeded: 'succeeded', failed: 'failed' },
+    paid: {
+      deposit: 'Deposit paid',
+      balance: 'Balance paid',
+      full: 'Paid in full',
+    },
+    refund: {
+      deposit: 'Deposit refund to',
+      balance: 'Balance refund to',
+      full: 'Full amount refund to',
+    },
   },
 } as const;
 
@@ -49,10 +69,11 @@ function withDetail(
 
 /**
  * The admin timeline's label of an entry in `language` (ADM-DSH-2): statuses and methods
- * in the dashboard's own words (`ORDERS_CSV_LABELS`).
+ * in the dashboard's own words (`ORDERS_CSV_LABELS`). A payment line or card refund of an
+ * occasion payment names its part (deposit, balance, full; contract §6.5).
  */
 export function orderTimelineLabel(
-  entry: Pick<OrderTimelineEntry, 'kind' | 'detail' | 'state'>,
+  entry: Pick<OrderTimelineEntry, 'kind' | 'detail' | 'state' | 'occasionPart'>,
   language: Language,
 ): string {
   const csv = ORDERS_CSV_LABELS[language];
@@ -63,7 +84,7 @@ export function orderTimelineLabel(
     case 'status_changed':
       return `${ar ? 'الحالة' : 'Status'}: ${csv.status[detail as OrderStatus]}`;
     case 'payment_captured':
-      return `${ar ? 'تم الدفع' : 'Paid'} (${csv.paymentMethod[detail as OrderPaymentMethod]})`;
+      return `${entry.occasionPart === undefined ? (ar ? 'تم الدفع' : 'Paid') : words.paid[entry.occasionPart]} (${csv.paymentMethod[detail as OrderPaymentMethod]})`;
     case 'payment_failed':
       return `${ar ? 'فشل الدفع' : 'Payment failed'} (${csv.paymentMethod[detail as OrderPaymentMethod]})`;
     case 'wallet_paid':
@@ -73,7 +94,13 @@ export function orderTimelineLabel(
     case 'refund_created': {
       const to = words.destination[detail as keyof typeof words.destination];
       const state = words.state[entry.state as keyof typeof words.state];
-      return `${ar ? 'استرداد إلى' : 'Refund to'} ${to} (${state})`;
+      const refund =
+        entry.occasionPart === undefined
+          ? ar
+            ? 'استرداد إلى'
+            : 'Refund to'
+          : words.refund[entry.occasionPart];
+      return `${refund} ${to} (${state})`;
     }
     case 'courier_assigned':
       return entry.detail === null

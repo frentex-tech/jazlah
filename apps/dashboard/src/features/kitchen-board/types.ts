@@ -1,15 +1,17 @@
 // The kitchen board's pure helpers (KIT-DSH-1, contract §5.8). Plain TS with relative imports: the unit test runs
-// under plain node. The shapes come from the contract mirror only (swapped for the generated client later).
+// under plain node. The jobs' shapes come from the contract mirror until #127's OpenAPI lands; `me` is generated.
 import type { BoardColumn, JobStatus, KitchenAction, KitchenJob, KitchenJobList } from '../kitchens/contract.tmp.ts';
+import type { Schemas } from '../../api/client.ts';
 import { addDays, riyadhToday } from '../../lib/date.ts';
 
-// The contract's enums at runtime (§3, §5.8). After the client is generated each gets `satisfies readonly Schemas['…'][]`
+// The contract's enums at runtime (§3, §5.8). When #127's OpenAPI lands each gets `satisfies readonly Schemas['…'][]`
 // (JobStatus, BoardColumn, KitchenAction) in place of the contract mirror's types.
 export const JOB_STATUSES = ['unassigned', 'assigned', 'meat_preparing', 'meat_sent', 'received', 'cooking', 'ready', 'picked_up', 'cancelled'] as const satisfies readonly JobStatus[];
 export const BOARD_COLUMNS = ['new', 'cooking', 'ready', 'handed_over'] as const satisfies readonly BoardColumn[];
 export const KITCHEN_ACTIONS = ['received', 'cooking', 'start', 'ready', 'request-courier'] as const satisfies readonly KitchenAction[];
 export type { BoardColumn, JobStatus, KitchenAction, KitchenJob, KitchenJobList };
-export type { KitchenJobPage, KitchenMe } from '../kitchens/contract.tmp.ts';
+export type { KitchenJobPage } from '../kitchens/contract.tmp.ts';
+export type KitchenMe = Schemas['KitchenMeResponseDto'];
 
 /** The `counts` key of each column. */
 export const COUNT_KEY: Record<BoardColumn, keyof KitchenJobList['counts']> = { new: 'new', cooking: 'cooking', ready: 'ready', handed_over: 'handedOver' };

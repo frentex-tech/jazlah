@@ -8,6 +8,8 @@ export type OccasionLineQuote = Readonly<{
   refusal: OccasionLineRefusal | null;
   /** Size + cut extra + packaging extra (`PricingService`); zero when refused. */
   unit: Money;
+  /** The cook option's extra per animal (KIT-API-1); zero without a dish or when refused. */
+  cookExtra: Money;
   /** The cut priced: the chosen one, else the product's first; null when it has none. */
   cuttingStyleId: string | null;
   /** The packaging priced: the chosen one, else the product's first; null when it has none. */

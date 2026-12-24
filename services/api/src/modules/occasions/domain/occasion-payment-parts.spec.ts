@@ -1,36 +1,276 @@
 import { Money } from '@common/money/money';
+import { DEFAULT_OCCASION_SETTINGS } from './default-occasion-settings.constants';
+import { InMemoryOccasionRequests } from './fakes/in-memory-occasion-requests.fake';
+import type { OccasionOrderPayment } from './occasion-order-payment.type';
+import type { OccasionOrderState } from './occasion-order-state.type';
 import { occasionPaymentParts } from './occasion-payment-parts';
+import type { OccasionRequest } from './occasion-request.type';
+import { openOccasionRequest } from './open-occasion-request';
 
-const quoted = {
-  status: 'quoted' as const,
-  quoted: Money.of(302_500),
-  depositPct: 30,
-  quoteExpiresAt: new Date('2027-01-06T09:00:00Z'),
-  orderId: null,
-};
-const now = new Date('2027-01-04T09:00:00Z');
+const WINDOW = 10 * 60_000;
+const NOW = new Date('2027-01-04T09:00:00Z');
+const DEPOSIT_AT = new Date('2027-01-04T09:06:10Z');
+
+/** Ex A as `POST` stores it (2 × 150,000 + 2,500 delivery, auto quoted), then `changes`. */
+async function seed(
+  changes: Partial<OccasionRequest> = {},
+): Promise<OccasionRequest> {
+  const requests = new InMemoryOccasionRequests();
+  const created = await requests.create(
+    openOccasionRequest(
+      {
+        userId: 'user-1',
+        typeId: requests.types[0]?.id ?? '',
+        hostName: 'أبو خالد',
+        guestCount: 60,
+        eventDate: '2027-01-14',
+        window: { start: '12:00', end: '14:00' },
+        fulfilment: 'delivery',
+        address: {
+          label: 'البيت',
+          city: 'الرياض',
+          district: null,
+          text: 'الرياض',
+          latitude: 24.8,
+          longitude: 46.6,
+        },
+        savedAddressId: 'address-1',
+        locationNote: null,
+        notes: null,
+        lines: [
+          {
+            productId: 'p',
+            sizeId: 's',
+            quantity: 2,
+            cuttingStyleId: null,
+            packaging: null,
+            exclusionItemIds: [],
+            cookDishId: null,
+            estimateUnit: Money.of(150_000),
+            unit: Money.of(150_000),
+            cookExtraPerUnit: Money.zero(),
+            names: {
+              name: { ar: 'خروف نعيمي', en: 'Naemi lamb' },
+              imageUrl: null,
+              size: { id: 's', approxWeightGrams: 18_000, tag: null },
+              cutting: null,
+              exclusions: [],
+              cookDish: null,
+            },
+          },
+        ],
+        delivery: Money.of(2_500),
+      },
+      DEFAULT_OCCASION_SETTINGS,
+      NOW,
+    ),
+  );
+  return { ...created, ...changes };
+}
+
+const pay = (
+  over: Partial<OccasionOrderPayment> & Pick<OccasionOrderPayment, 'part'>,
+): OccasionOrderPayment => ({
+  id: `pay-${over.part}`,
+  status: 'captured',
+  method: 'mada',
+  amount: Money.of(over.part === 'deposit' ? 90_750 : 211_750),
+  createdAt: NOW,
+  late: false,
+  ...over,
+});
+const order = (over: Partial<OccasionOrderState> = {}): OccasionOrderState => ({
+  id: 'order-1',
+  number: 'JZ-270104-0007',
+  status: 'confirmed',
+  payments: [],
+  refunds: [],
+  ...over,
+});
+const rows = (parts: ReturnType<typeof occasionPaymentParts>) =>
+  parts.map((p) => [p.part, p.status, p.amount.halalas, p.refunded.halalas]);
 
 describe('occasionPaymentParts', () => {
-  it('has no parts until quoted', () => {
+  it('has no parts until quoted, then locks both until accepted', async () => {
+    const quoted = await seed();
     expect(
-      occasionPaymentParts({ ...quoted, quoted: null, depositPct: null }, now),
+      occasionPaymentParts({ ...quoted, quoted: null }, null, NOW, WINDOW),
     ).toEqual([]);
-  });
-
-  it('locks both parts of a quote not accepted yet', () => {
-    const parts = occasionPaymentParts(quoted, now);
-    expect(parts.map((p) => [p.part, p.status, p.amount.halalas])).toEqual([
-      ['deposit', 'locked', 90_750],
-      ['balance', 'locked', 211_750],
+    expect(rows(occasionPaymentParts(quoted, null, NOW, WINDOW))).toEqual([
+      ['deposit', 'locked', 90_750, 0],
+      ['balance', 'locked', 211_750, 0],
     ]);
   });
 
-  it('makes the deposit due once accepted, until the quote runs out', () => {
-    const accepted = { ...quoted, status: 'accepted' as const };
-    expect(occasionPaymentParts(accepted, now)[0]?.status).toBe('due');
+  it('makes the deposit due once accepted, until the quote runs out, and pending while an attempt runs', async () => {
+    const accepted = await seed({ status: 'accepted' });
+    expect(occasionPaymentParts(accepted, null, NOW, WINDOW)[0]?.status).toBe(
+      'due',
+    );
     expect(
-      occasionPaymentParts(accepted, new Date('2027-01-06T09:00:00Z'))[0]
-        ?.status,
+      occasionPaymentParts(
+        accepted,
+        null,
+        new Date('2027-01-06T09:00:00Z'),
+        WINDOW,
+      )[0]?.status,
     ).toBe('locked');
+    const waiting = order({
+      status: 'pending_payment',
+      payments: [pay({ part: 'deposit', status: 'initiated' })],
+    });
+    const withOrder = { ...accepted, orderId: 'order-1' };
+    expect(
+      occasionPaymentParts(withOrder, waiting, NOW, WINDOW)[0]?.status,
+    ).toBe('pending');
+    // 10 minutes later the attempt no longer counts: the deposit is due again.
+    expect(
+      occasionPaymentParts(
+        withOrder,
+        waiting,
+        new Date(NOW.getTime() + 10 * 60_000),
+        WINDOW,
+      )[0]?.status,
+    ).toBe('due');
+  });
+
+  it('shows the deposit paid and the balance due from the capture (Ex A)', async () => {
+    const paid = await seed({
+      status: 'deposit_paid',
+      orderId: 'order-1',
+      depositPaidAt: DEPOSIT_AT,
+      events: [
+        {
+          id: 'e',
+          kind: 'deposit_paid',
+          actorType: 'system',
+          actorId: null,
+          note: null,
+          createdAt: DEPOSIT_AT,
+        },
+      ],
+    });
+    const parts = occasionPaymentParts(
+      paid,
+      order({ payments: [pay({ part: 'deposit' })] }),
+      NOW,
+      WINDOW,
+    );
+    expect(parts[0]).toMatchObject({
+      status: 'paid',
+      method: 'mada',
+      paidAt: DEPOSIT_AT,
+      opensAt: null,
+    });
+    expect(parts[1]).toMatchObject({
+      status: 'due',
+      method: null,
+      opensAt: DEPOSIT_AT,
+    });
+    expect(
+      occasionPaymentParts(
+        { ...paid, status: 'scheduled', balanceMethod: 'cod' },
+        order({ payments: [pay({ part: 'deposit' })] }),
+        NOW,
+        WINDOW,
+      )[1],
+    ).toMatchObject({ status: 'cod', method: 'cod' });
+  });
+
+  it('marks parts refunded whole, newest first for a wallet refund, partial on the balance (Ex A, Ex B)', async () => {
+    const both = await seed({ status: 'scheduled', orderId: 'order-1' });
+    const payments = [
+      pay({ part: 'balance', method: 'card' }),
+      pay({ part: 'deposit' }),
+    ];
+    const refund = (amount: number, paymentId: string | null) => ({
+      id: `r-${amount}`,
+      amount: Money.of(amount),
+      destination:
+        paymentId === null ? ('wallet' as const) : ('original' as const),
+      status: 'pending' as const,
+      paymentId,
+      createdAt: NOW,
+    });
+    expect(
+      rows(
+        occasionPaymentParts(
+          both,
+          order({ payments, refunds: [refund(302_500, null)] }),
+          NOW,
+          WINDOW,
+        ),
+      ),
+    ).toEqual([
+      ['deposit', 'refunded', 90_750, 90_750],
+      ['balance', 'refunded', 211_750, 211_750],
+    ]);
+    expect(
+      rows(
+        occasionPaymentParts(
+          both,
+          order({ payments, refunds: [refund(100_000, 'pay-balance')] }),
+          NOW,
+          WINDOW,
+        ),
+      ),
+    ).toEqual([
+      ['deposit', 'paid', 90_750, 0],
+      ['balance', 'paid', 211_750, 100_000],
+    ]);
+  });
+
+  it('shows one full part once paid in full', async () => {
+    const full = await seed({ status: 'scheduled', orderId: 'order-1' });
+    expect(
+      rows(
+        occasionPaymentParts(
+          full,
+          order({
+            payments: [pay({ part: 'full', amount: Money.of(302_500) })],
+          }),
+          NOW,
+          WINDOW,
+        ),
+      ),
+    ).toEqual([['full', 'paid', 302_500, 0]]);
+  });
+
+  it('counts a full payment captured late as none: no [full], nothing paid (§6.1)', async () => {
+    const paid = await seed({ status: 'deposit_paid', orderId: 'order-1' });
+    expect(
+      rows(
+        occasionPaymentParts(
+          paid,
+          order({
+            payments: [
+              pay({
+                id: 'late',
+                part: 'full',
+                amount: Money.of(302_500),
+                status: 'refunded',
+                late: true,
+              }),
+              pay({ part: 'deposit' }),
+            ],
+            refunds: [
+              {
+                id: 'r-late',
+                amount: Money.of(302_500),
+                destination: 'original',
+                status: 'succeeded',
+                paymentId: 'late',
+                createdAt: NOW,
+              },
+            ],
+          }),
+          NOW,
+          WINDOW,
+        ),
+      ),
+    ).toEqual([
+      ['deposit', 'paid', 90_750, 0],
+      ['balance', 'due', 211_750, 0],
+    ]);
   });
 });

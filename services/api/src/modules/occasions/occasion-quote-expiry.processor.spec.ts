@@ -13,6 +13,10 @@ it('expires a quote that ran out once when the job runs twice', async () => {
       kit.notices,
       kit.transactions,
       kit.clock,
+      kit.orders,
+      kit.desk,
+      kit.bookings,
+      kit.idempotency,
     ),
   );
   await processor.process({ name: 'expire-quotes' } as Job);

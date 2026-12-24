@@ -187,6 +187,40 @@ export class OrderResponseDto {
 
   @ApiProperty({
     type: 'integer',
+    example: 0,
+    description:
+      'An occasion quote’s services (slaughter, cutting, packing), in halalas, inside totalHalalas; 0 for every other order. total = subtotal - discount - pointsDiscount + deliveryFee + serviceFee.',
+  })
+  serviceFeeHalalas!: number;
+
+  @ApiProperty({
+    type: String,
+    format: 'uuid',
+    nullable: true,
+    example: null,
+    description:
+      'The occasion request the order was made for (GET …/occasions/{id}); null for every other order.',
+  })
+  occasionRequestId!: string | null;
+
+  @ApiProperty({
+    type: 'integer',
+    example: 196_500,
+    description:
+      'What was paid so far, in halalas: the wallet part, the card part and the cash collected (payment.walletPaidHalalas + payment.cardOrCashPaidHalalas). An occasion order with only its deposit captured shows the deposit.',
+  })
+  paidHalalas!: number;
+
+  @ApiProperty({
+    type: 'integer',
+    example: 0,
+    description:
+      'The cash to collect at delivery or pickup, in halalas: a COD order its total less the wallet part held; an occasion order with its balance in cash, that balance; 0 for every other order.',
+  })
+  cashToCollectHalalas!: number;
+
+  @ApiProperty({
+    type: 'integer',
     example: 25630,
     description:
       'The VAT inside totalHalalas: round half up of total × 15 / 115.',

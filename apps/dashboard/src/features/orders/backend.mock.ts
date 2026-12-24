@@ -4,6 +4,8 @@
 // answered PERMISSION_DENIED (135:48887, 135:50278). New orders are pushed to `watch` listeners, like the realtime
 // `order.created` planned with ORD-API-3.
 import { mockVendors } from '@/features/admin-vendors/backend.mock';
+import { mockFlags } from '@/features/flags/backend.mock';
+import type { AdminCookingJob } from '@/features/kitchens/contract.tmp';
 import { mockOperations } from '@/features/operations/backend.mock';
 import type { ApiResult } from '@/lib/auth/panel-session';
 import { addDays, riyadhToday } from '@/lib/date';
@@ -13,7 +15,7 @@ import type { DayOption, Name, Order, OrderItem, OrderStatus, OrderSummary, Paym
 import { STATUSES } from './types';
 
 /** An order as stored: `allowedTransitions` is worked out for each caller when answered. */
-type Stored = Omit<Order, 'allowedTransitions' | 'canCancel' | 'canComplain' | 'courier' | 'timeline'> & { courier?: Order['courier'] };
+type Stored = Omit<Order, 'allowedTransitions' | 'canCancel' | 'canComplain' | 'courier' | 'timeline' | 'cookingJob'> & { courier?: Order['courier']; cookingJob?: AdminCookingJob };
 
 const vendorByEn = (en: string) => [...mockVendors.values()].find((v) => v.name.en === en)!;
 const myVendor = () => vendorByEn('Al Falah Butchery');
@@ -33,7 +35,7 @@ const ribeye = (q = 2) =>
 const lamb = () => item(n('فخذ ضأن نعيمي', 'Naimi lamb leg'), 5200, 1, 1, { size: size(1000, n('كيلو', '1 kg')), cutting: option('مكعبات', 'Cubes') });
 const strips = () => item(n('ستربس بقري شرائح', 'Beef strips'), 1500, 1, 2, { size: size(250), packaging: 'trays' });
 
-type Seed = { no: number; customer: string; phone: string; vendor: string; status: OrderStatus; method: PaymentMethod; total: number; at: string; pickup?: boolean; items?: OrderItem[]; wallet?: number };
+type Seed = { cooking?: true; no: number; customer: string; phone: string; vendor: string; status: OrderStatus; method: PaymentMethod; total: number; at: string; pickup?: boolean; items?: OrderItem[]; wallet?: number };
 // The rows of 135:47501 (newest first), plus a COD order waiting for review and a pickup order, both «مجازر الفلاح».
 const SEEDS: Seed[] = [
   { no: 483, customer: 'عبدالله الزهراني', phone: '+966 55 777 1290', vendor: 'Al Falah Butchery', status: 'new', method: 'cod', total: 17800, at: '2026-11-10T09:40:00.000Z', items: [ribeye()] },
@@ -47,6 +49,8 @@ const SEEDS: Seed[] = [
   { no: 475, customer: 'هند السبيعي', phone: '+966 59 120 6655', vendor: 'Al Falah Butchery', status: 'ready', method: 'wallet', total: 5200, at: '2026-11-08T06:00:00.000Z', pickup: true, items: [lamb()] },
   // Returned after a failed delivery: the wallet part came back with the return, the card part waits for «استرداد».
   { no: 474, customer: 'تركي العنزي', phone: '+966 55 300 7710', vendor: 'Al Falah Butchery', status: 'returned', method: 'card', total: 30000, at: '2026-11-07T09:00:00.000Z', wallet: 5000 },
+  // KIT-DSH-1: JAZLA's cooked order with its cooking job (kitchens contract §5.6/§5.7 example), the meat being prepared.
+  { cooking: true, no: 470, customer: 'لمى العسيري', phone: '+966 55 210 3388', vendor: 'JAZLA', status: 'preparing', method: 'mada', total: 101500, at: '2026-11-10T08:00:00.000Z', items: [item(n('مندي لحم', 'Lamb mandi'), 25000, 4, 0)] },
   // Delivered cash on delivery the courier still holds: «تسويات الدفع عند الاستلام» (DLV-DSH-1).
   { no: 473, customer: 'سلمان الغامدي', phone: '+966 50 640 2231', vendor: 'Al Rai Markets', status: 'delivered', method: 'cod', total: 23400, at: '2026-11-07T07:00:00.000Z' },
 ];
@@ -110,15 +114,41 @@ function build(s: Seed): Stored {
     refundableHalalas: s.status === 'returned' && online ? s.total - (s.wallet ?? 0) : 0,
     refundableCardHalalas: s.status === 'returned' && online ? s.total - (s.wallet ?? 0) : 0,
     internalNote: null,
+    occasionRequestId: null,
+    serviceFeeHalalas: 0,
+    paidHalalas: (s.method === 'wallet' ? s.total : (s.wallet ?? 0)) + (online ? (s.status === 'cancelled' ? 0 : s.total - (s.wallet ?? 0)) : s.method === 'cod' && ['delivered', 'collected'].includes(s.status) ? s.total : 0),
+    cashToCollectHalalas: s.method === 'cod' ? s.total - (s.wallet ?? 0) : 0,
     adha: null,
   };
 }
+
+/** KIT-DSH-1: the §5.7 example job of a cooking seed, due at the window's start (16:00 Riyadh) of its day. */
+function cookingJobOf(o: Stored): AdminCookingJob {
+  const dueAt = new Date(Date.parse(`${o.fulfilmentDate}T13:00:00Z`)).toISOString();
+  const before = (m: number) => new Date(Date.parse(dueAt) - m * 60_000).toISOString();
+  return {
+    id: 'c00c1700-0006-4000-8000-000000000001', orderId: o.id, orderNumber: o.number, status: 'meat_preparing',
+    items: [{ dish: { id: 'c00c1700-0002-4000-8000-000000000001', name: n('مندي لحم', 'Lamb mandi') }, quantity: 4, servings: 16, notes: null }], quantity: 4, servings: 16,
+    kitchen: { id: 'c00c1700-0006-4000-8000-000000000002', name: n('مطبخ الريان', 'Al Rayyan Kitchen') }, zone: { id: 'c00c1700-0001-4000-8000-000000000001', name: n('شمال الرياض', 'North Riyadh') },
+    dueAt, assignBy: before(420), assignedBy: 'auto', customerNotes: 'بدون بهارات حارة', occasionTypeName: null, vendorName: n('جزلة', 'Jazlah'), meatCourier: null,
+    timestamps: { assignedAt: before(450), meatPreparingAt: before(400), meatSentAt: null, meatReceivedAt: null, cookingAt: null, readyAt: null, pickedUpAt: null, deliveredAt: null, cancelledAt: null },
+    lateMinutes: null,
+  };
+}
+const kitchensOn = async () => {
+  const f = await mockFlags.flags('');
+  return f.ok && f.data.kitchens;
+};
 
 /** The mock's push: a full summary on `order.created`, the ids-only hint on `order.updated` (like the relay). */
 type MockListener = { onOrder: (o: OrderSummary) => void; onChanged: (hint: OrderChangeHint | undefined) => void };
 type State = { orders: Map<string, Stored>; listeners: Set<MockListener>; seq: number };
 const g = globalThis as { __orders?: State };
-const state: State = (g.__orders ??= { orders: new Map(SEEDS.map(build).map((o) => [o.id, o])), listeners: new Set(), seq: 484 });
+const state: State = (g.__orders ??= {
+  orders: new Map(SEEDS.map((s) => { const o = build(s); if (s.cooking) { o.orderType = 'cooked'; o.cookingJob = cookingJobOf(o); } return o; }).map((o) => [o.id, o])),
+  listeners: new Set(),
+  seq: 484,
+});
 
 const denied = { ok: false, code: 'PERMISSION_DENIED', status: 403 } as const;
 const notFound = { ok: false, code: 'NOT_FOUND', status: 404 } as const;
@@ -127,20 +157,38 @@ const ok = <T>(data: T): ApiResult<T> => ({ ok: true, data: structuredClone(data
 const summary = (o: Stored): OrderSummary => ({
   id: o.id, number: o.number, status: o.status, orderType: o.orderType, fulfilment: o.fulfilment, fulfilmentDate: o.fulfilmentDate, vendor: o.vendor,
   customer: o.customer, paymentMethod: o.paymentMethod, totalHalalas: o.totalHalalas, createdAt: o.createdAt,
-  refundPendingHalalas: ['returned', 'cancelled'].includes(o.status) ? o.refundableHalalas : 0,
+  refundPendingHalalas: ['returned', 'cancelled'].includes(o.status) ? o.refundableHalalas : 0, hasCookingJob: !!o.cookingJob,
 });
 /** The order as the caller gets it, with the moves it may make. */
 /** The admin's full timeline, as the API merges it: status moves and refunds, oldest first (#724). */
 const AR: Partial<Record<OrderStatus, string>> = { new: 'جديد', pending_payment: 'بانتظار الدفع', confirmed: 'مؤكد', preparing: 'قيد التجهيز', ready: 'جاهز', picked_up: 'استلمه المندوب', out_for_delivery: 'في الطريق', delivered: 'تم التوصيل', cancelled: 'ملغى', delivery_failed: 'تعذّر التسليم', returned: 'مرتجع', collected: 'تم الاستلام' };
-const timelineOf = (o: Stored): TimelineEntry[] =>
+// KIT-DSH-1: generated client after #126/#127 (the §5.6 kinds are not in OrderTimelineKind yet).
+const COOKING_LINES = [
+  ['assignedAt', 'cooking_assigned', 'أُسند الطبخ إلى المطبخ', 'Cooking assigned to the kitchen'],
+  ['meatSentAt', 'cooking_meat_sent', 'أُرسل اللحم إلى المطبخ', 'Meat sent to the kitchen'],
+  ['meatReceivedAt', 'cooking_received', 'استلم المطبخ اللحم', 'The kitchen received the meat'],
+  ['cookingAt', 'cooking_started', 'بدأ الطبخ', 'Cooking started'],
+  ['readyAt', 'cooking_ready', 'الطبخ جاهز', 'Cooking ready'],
+] as const;
+const cookingTimeline = (j: AdminCookingJob | undefined): TimelineEntry[] =>
+  !j ? [] : COOKING_LINES.flatMap(([k, kind, labelAr, labelEn]) => {
+    const at = j.timestamps[k];
+    return at ? [{ at, kind: kind as unknown as TimelineEntry['kind'], labelAr, labelEn, amountHalalas: null, actorName: k === 'assignedAt' || k === 'meatSentAt' ? null : 'مطبخ' }] : [];
+  });
+const timelineOf = (o: Stored, kitchens: boolean): TimelineEntry[] =>
   [
-    ...o.history.map((h): TimelineEntry => ({ at: h.at, kind: 'status_changed', labelAr: `الحالة: ${AR[h.to] ?? h.to}`, labelEn: `Status: ${h.to}`, amountHalalas: null, actorName: h.actorType === 'admin' ? 'سارة' : null })),
+    ...(kitchens ? cookingTimeline(o.cookingJob) : []),
+    ...o.history.map((h): TimelineEntry => ({ at: h.at, kind: 'status_changed', labelAr: `الحالة: ${AR[h.to] ?? h.to}`, labelEn: `Status: ${h.to}`, amountHalalas: null, actorName: h.actorType === 'admin' ? 'سارة' : null, occasionPart: null })),
     ...o.refunds.map((x): TimelineEntry => ({
-      at: x.createdAt, kind: 'refund_created', labelAr: `استرداد إلى ${x.destination === 'wallet' ? 'المحفظة' : 'وسيلة الدفع'}`, labelEn: `Refund to the ${x.destination === 'wallet' ? 'wallet' : 'card'}`, amountHalalas: x.amountHalalas, actorName: null,
+      at: x.createdAt, kind: 'refund_created', labelAr: `استرداد إلى ${x.destination === 'wallet' ? 'المحفظة' : 'وسيلة الدفع'}`, labelEn: `Refund to the ${x.destination === 'wallet' ? 'wallet' : 'card'}`, amountHalalas: x.amountHalalas, actorName: null, occasionPart: null,
     })),
   ].sort((a, b) => a.at.localeCompare(b.at));
-const out = (o: Stored, panel: OrdersPanel): ApiResult<Order> =>
-  ok({ ...o, ...(panel !== 'admin' && { refundableHalalas: 0, refundableCardHalalas: 0, internalNote: null }), timeline: panel === 'admin' ? timelineOf(o) : [], allowedTransitions: nextStatuses(o, panel), canCancel: panel === 'admin' && !['delivered', 'collected', 'returned', 'cancelled'].includes(o.status), canComplain: false, courier: o.courier ?? courierOf(o) });
+const out = async (o: Stored, panel: OrdersPanel): Promise<ApiResult<Order>> => {
+  const kitchens = await kitchensOn();
+  // KIT-DSH-1: §5.6 `cookingJob`, null when there is none or the flag is off.
+  const { cookingJob, ...rest } = o;
+  return ok({ ...rest, cookingJob: kitchens ? (cookingJob ?? null) : null, ...(panel !== 'admin' && { refundableHalalas: 0, refundableCardHalalas: 0, internalNote: null }), timeline: panel === 'admin' ? timelineOf(o, kitchens) : [], allowedTransitions: nextStatuses(o, panel), canCancel: panel === 'admin' && !['delivered', 'collected', 'returned', 'cancelled'].includes(o.status), canComplain: false, courier: o.courier ?? courierOf(o) } as Order);
+};
 /** The mock's manual courier: recorded once a delivery order is on its way. */
 const courierOf = (o: Stored): Order['courier'] =>
   o.fulfilment === 'delivery' && ['out_for_delivery', 'delivered', 'delivery_failed'].includes(o.status) ? { name: 'ماجد الحربي', phone: '+966551234567' } : null;
@@ -168,7 +216,7 @@ async function daysFor(o: Stored): Promise<DayOption[]> {
     const date = addDays(today, i);
     const closed = s.closedDays.some((c) => c.date === date && (c.scope === 'both' || c.scope === o.fulfilment));
     const reason = i === 0 ? 'PAST_CUTOFF' : closed ? 'CLOSED' : null;
-    return { date, isAvailable: !reason, reason, window: reason ? null : s.deliveryWindow };
+    return { date, isAvailable: !reason, reason, window: reason ? null : s.deliveryWindow, slots: null };
   });
 }
 
@@ -225,6 +273,8 @@ export const mockOrders: OrdersBackend = {
     const r = visible(token, panel, id);
     if (!r.ok) return r;
     if (!canTransition(r.data, to, panel)) return { ok: false, code: 'ORDER_TRANSITION_NOT_ALLOWED', status: 409, details: { from: r.data.status, to } };
+    // §8: a cooking order goes ready only when its kitchen marks it.
+    if (to === 'ready' && r.data.cookingJob && (await kitchensOn())) return { ok: false, code: 'ORDER_READY_BY_KITCHEN', status: 409 };
     if (to === 'preparing') {
       if (slaughteredAt && Date.parse(slaughteredAt) > Date.now()) return { ok: false, code: 'SLAUGHTER_TIME_INVALID', status: 400 };
       if (['carcass', 'adha'].includes(r.data.orderType) && !r.data.slaughteredAt && !slaughteredAt) return { ok: false, code: 'SLAUGHTER_TIME_REQUIRED', status: 400 };

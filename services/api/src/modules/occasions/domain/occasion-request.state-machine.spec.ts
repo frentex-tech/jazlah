@@ -148,12 +148,19 @@ describe('allowedOccasionActions', () => {
     ]);
     expect(allowedOccasionActions(queued, 'customer', NOW)).toEqual(['cancel']);
 
+    // An order waiting for its first payment doesn't stop a cancel or a reject (§3).
     const withOrder = { ...accepted, orderId: 'order-1' };
     expect(allowedOccasionActions(withOrder, 'customer', NOW)).toEqual([
       'pay_deposit',
       'pay_full',
+      'cancel',
     ]);
-    expect(allowedOccasionActions(withOrder, 'admin', NOW)).toEqual([]);
+    expect(allowedOccasionActions(withOrder, 'admin', NOW)).toEqual(['reject']);
+    const expired = { ...withOrder, status: 'expired' as const };
+    expect(allowedOccasionActions(expired, 'customer', NOW)).toEqual([
+      'cancel',
+    ]);
+    expect(allowedOccasionActions(expired, 'admin', NOW)).toEqual(['reject']);
   });
 });
 
@@ -315,6 +322,61 @@ describe('transitions', () => {
     ).toEqual([
       ErrorCode.OCCASION_ACTION_NOT_ALLOWED,
       { status: 'cancelled', action: 'reject' },
+    ]);
+  });
+});
+
+describe('with an order (#122)', () => {
+  const cancellable = { orderCancellable: true, codBalance: false };
+  it('lists the paid actions from the order’s context', async () => {
+    const accepted = acceptOccasionQuote(await open(2, 150_000), NOW).request;
+    const paid = {
+      ...accepted,
+      status: 'deposit_paid' as const,
+      orderId: 'order-1',
+    };
+    expect(allowedOccasionActions(paid, 'customer', NOW)).toEqual([
+      'pay_balance',
+    ]);
+    expect(
+      allowedOccasionActions(paid, 'customer', NOW, {
+        orderCancellable: true,
+        codBalance: true,
+      }),
+    ).toEqual(['pay_balance', 'choose_cod_balance', 'cancel']);
+    const scheduled = { ...paid, status: 'scheduled' as const };
+    expect(
+      allowedOccasionActions(scheduled, 'customer', NOW, cancellable),
+    ).toEqual(['cancel']);
+    expect(allowedOccasionActions(scheduled, 'customer', NOW)).toEqual([]);
+  });
+
+  it('cancels a paid request while its order can be cancelled', async () => {
+    const quoted = await open(2, 150_000);
+    const paid = {
+      ...quoted,
+      status: 'deposit_paid' as const,
+      orderId: 'order-1',
+    };
+    expect(
+      cancelOccasionRequest(paid, 'تغيّر الموعد', NOW, cancellable).request,
+    ).toMatchObject({ status: 'cancelled', cancelledBy: 'customer' });
+  });
+
+  it('leaves the payment and order transitions to the system', async () => {
+    const accepted = acceptOccasionQuote(await open(2, 150_000), NOW).request;
+    expect(
+      codeOf(() =>
+        assertOccasionAction(
+          { ...accepted, orderId: 'order-1' },
+          'capture_deposit',
+          'customer',
+          NOW,
+        ),
+      ),
+    ).toEqual([
+      ErrorCode.OCCASION_ACTION_NOT_ALLOWED,
+      { status: 'accepted', action: 'capture_deposit' },
     ]);
   });
 });

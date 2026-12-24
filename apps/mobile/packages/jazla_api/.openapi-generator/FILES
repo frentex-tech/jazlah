@@ -345,7 +345,9 @@ lib/src/model/occasion_line_response_dto.dart
 lib/src/model/occasion_line_size_response_dto.dart
 lib/src/model/occasion_list_item_response_dto.dart
 lib/src/model/occasion_named_response_dto.dart
+lib/src/model/occasion_online_method.dart
 lib/src/model/occasion_page_response_dto.dart
+lib/src/model/occasion_pay_part.dart
 lib/src/model/occasion_payment_method.dart
 lib/src/model/occasion_payment_part_kind.dart
 lib/src/model/occasion_payment_part_response_dto.dart
@@ -367,6 +369,7 @@ lib/src/model/occasion_timeline_kind.dart
 lib/src/model/occasion_type_ref_response_dto.dart
 lib/src/model/occasion_type_response_dto.dart
 lib/src/model/occasion_types_response_dto.dart
+lib/src/model/occasion_with_payment_response_dto.dart
 lib/src/model/operations_settings_response_dto.dart
 lib/src/model/optional_localized_text_response_dto.dart
 lib/src/model/order_address_response_dto.dart
@@ -397,10 +400,12 @@ lib/src/model/otp_requested_response_dto.dart
 lib/src/model/packaging_price_dto.dart
 lib/src/model/page_list_response_dto.dart
 lib/src/model/page_response_dto.dart
+lib/src/model/pay_occasion_dto.dart
 lib/src/model/payment_method.dart
 lib/src/model/payment_method_list_response_dto.dart
 lib/src/model/payment_method_option_response_dto.dart
 lib/src/model/payment_next_action_response_dto.dart
+lib/src/model/payment_occasion_part.dart
 lib/src/model/payment_response_dto.dart
 lib/src/model/payment_status.dart
 lib/src/model/payment_webhook_ack_response_dto.dart

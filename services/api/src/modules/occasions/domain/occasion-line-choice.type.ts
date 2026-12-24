@@ -10,4 +10,6 @@ export type OccasionLineChoice = Readonly<{
   cuttingStyleId: string | null;
   packaging: string | null;
   exclusionItemIds: readonly string[];
+  /** A cook option's dish («اطبخها لي», #126; delivery only); null when not cooked. */
+  cookDishId: string | null;
 }>;

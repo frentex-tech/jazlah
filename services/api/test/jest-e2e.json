@@ -15,6 +15,7 @@
     "<rootDir>/cooking-adha\\.e2e-spec\\.ts$",
     "<rootDir>/cooking-kitchen\\.e2e-spec\\.ts$",
     "<rootDir>/cooking-money\\.e2e-spec\\.ts$",
+    "<rootDir>/cooking-occasion\\.e2e-spec\\.ts$",
     "<rootDir>/finance\\.e2e-spec\\.ts$",
     "<rootDir>/journeys/adha\\.e2e-spec\\.ts$",
     "<rootDir>/journeys/cooking\\.e2e-spec\\.ts$",
@@ -31,6 +32,7 @@
     "<rootDir>/stories\\.e2e-spec\\.ts$",
     "<rootDir>/cms\\.e2e-spec\\.ts$",
     "<rootDir>/wallet\\.e2e-spec\\.ts$",
+    "<rootDir>/order-money-regression\\.e2e-spec\\.ts$",
     "<rootDir>/wallet-tender\\.e2e-spec\\.ts$"
   ],
   "testTimeout": 30000,

@@ -89,16 +89,17 @@ export class AdminOccasionsController {
   async list(
     @Query() query: ListAdminOccasionsQueryDto,
   ): Promise<AdminOccasionPageResponseDto> {
-    const { page, customers, pickupPoint } = await this.listUseCase.execute(
-      query,
-      toPageRequest(query),
-    );
+    const { page, customers, pickupPoint, orderNumbers } =
+      await this.listUseCase.execute(query, toPageRequest(query));
     return {
       items: page.items.map((request) =>
         toAdminOccasionSummaryResponse(
           request,
           customers.get(request.userId),
           pickupPoint,
+          request.orderId === null
+            ? null
+            : (orderNumbers.get(request.orderId) ?? null),
         ),
       ),
       nextCursor: toNextCursor(page),
@@ -253,7 +254,7 @@ export class AdminOccasionsController {
     operationId: 'adminRejectOccasion',
     summary: 'Reject an occasion request',
     description:
-      'Admin dashboard, «رفض الطلب»: cancels a request with no payment (`needs_quote`, `quoted`, `accepted`, `expired`; OCCASION_ACTION_NOT_ALLOWED otherwise) with a reason the customer sees in the notification. Once paid, cancel the order instead. Audited.',
+      'Admin dashboard, «رفض الطلب»: cancels a request with no payment (`needs_quote`, `quoted`, `accepted`, `expired`; OCCASION_ACTION_NOT_ALLOWED otherwise) with a reason the customer sees in the notification; an order still waiting for its first payment is cancelled with it. Once paid, cancel the order instead. Audited.',
   })
   @ApiOkResponse({
     type: AdminOccasionResponseDto,

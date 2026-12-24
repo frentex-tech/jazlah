@@ -251,6 +251,7 @@ import 'package:jazla_api/src/model/occasion_timeline_entry_response_dto.dart';
 import 'package:jazla_api/src/model/occasion_type_ref_response_dto.dart';
 import 'package:jazla_api/src/model/occasion_type_response_dto.dart';
 import 'package:jazla_api/src/model/occasion_types_response_dto.dart';
+import 'package:jazla_api/src/model/occasion_with_payment_response_dto.dart';
 import 'package:jazla_api/src/model/operations_settings_response_dto.dart';
 import 'package:jazla_api/src/model/optional_localized_text_response_dto.dart';
 import 'package:jazla_api/src/model/order_address_response_dto.dart';
@@ -278,6 +279,7 @@ import 'package:jazla_api/src/model/otp_requested_response_dto.dart';
 import 'package:jazla_api/src/model/packaging_price_dto.dart';
 import 'package:jazla_api/src/model/page_list_response_dto.dart';
 import 'package:jazla_api/src/model/page_response_dto.dart';
+import 'package:jazla_api/src/model/pay_occasion_dto.dart';
 import 'package:jazla_api/src/model/payment_method_list_response_dto.dart';
 import 'package:jazla_api/src/model/payment_method_option_response_dto.dart';
 import 'package:jazla_api/src/model/payment_next_action_response_dto.dart';
@@ -1017,8 +1019,14 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return OccasionListItemResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'OccasionNamedResponseDto':
           return OccasionNamedResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'OccasionOnlineMethod':
+          
+          
         case 'OccasionPageResponseDto':
           return OccasionPageResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'OccasionPayPart':
+          
+          
         case 'OccasionPaymentMethod':
           
           
@@ -1070,6 +1078,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return OccasionTypeResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'OccasionTypesResponseDto':
           return OccasionTypesResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'OccasionWithPaymentResponseDto':
+          return OccasionWithPaymentResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'OperationsSettingsResponseDto':
           return OperationsSettingsResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'OptionalLocalizedTextResponseDto':
@@ -1133,6 +1143,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return PageListResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'PageResponseDto':
           return PageResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'PayOccasionDto':
+          return PayOccasionDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'PaymentMethod':
           
           
@@ -1142,6 +1154,9 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return PaymentMethodOptionResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'PaymentNextActionResponseDto':
           return PaymentNextActionResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'PaymentOccasionPart':
+          
+          
         case 'PaymentResponseDto':
           return PaymentResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'PaymentStatus':

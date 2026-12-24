@@ -30,7 +30,7 @@ export const NOTE_MAX = 1000;
  * Sprint 4 shapes, not in the contract yet (docs/frontend/not-built-yet.md): the mock alone offers them, the page shows
  * them disabled on the API. A day offered for a reschedule, as the customer's checkout days (`CheckoutDayResponseDto`).
  */
-export type DayOption = Pick<Schemas['CheckoutDayResponseDto'], 'date' | 'isAvailable' | 'reason' | 'window'>;
+export type DayOption = Pick<Schemas['CheckoutDayResponseDto'], 'date' | 'isAvailable' | 'reason' | 'window' | 'slots'>;
 /** POST /v1/admin/orders/{id}/cancel: `refundHalalas` left out refunds all that can still be refunded. */
 export type CancelBody = Schemas['AdminCancelOrderDto'];
 /** POST /v1/admin/orders/{id}/refund: a returned order's held money; `refundHalalas` left out refunds all of `refundableHalalas`. */
