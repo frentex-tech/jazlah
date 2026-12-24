@@ -183,7 +183,7 @@ const COOKING_LINES = [
 const cookingTimeline = (j: AdminCookingJob | null): TimelineEntry[] =>
   !j ? [] : COOKING_LINES.flatMap(([k, kind, labelAr, labelEn]) => {
     const at = j.timestamps[k];
-    return at ? [{ at, kind, labelAr, labelEn, amountHalalas: null, actorName: k === 'assignedAt' || k === 'meatSentAt' ? null : 'مطبخ' }] : [];
+    return at ? [{ at, kind, labelAr, labelEn, amountHalalas: null, actorName: k === 'assignedAt' || k === 'meatSentAt' ? null : (j.kitchen?.name.ar ?? null) }] : [];
   });
 const timelineOf = (o: Stored, kitchens: boolean): TimelineEntry[] =>
   [
