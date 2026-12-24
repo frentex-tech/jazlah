@@ -141,6 +141,31 @@ test('delivery-only staff reschedule a failed delivery from the shipments row: t
   await expect(page.getByRole('table', { name: 'الشحنات' }).getByRole('row').filter({ hasText: '#000A0480' })).toContainText('بانتظار مندوب');
 });
 
+test('an Eid al-Adha shipment reschedules to a slot: the day comes with slots, save waits for one, the body names it', async ({ page, api }) => {
+  const OPEN = 'c3d4e5f6-0000-4000-8000-000000000003';
+  let current = shipment({ status: 'failed' });
+  api.on('get', '/v1/admin/me', 200, adminMe({ isOwner: false, permissions: ['delivery'] }));
+  api.on('get', '/v1/admin/shipments', 200, () => ({ items: [current], nextCursor: null }));
+  api.on('get', '/v1/admin/orders/{id}/reschedule-days', 200, {
+    items: [{ date: riyadh(3), isAvailable: true, reason: null, window: null, label: { ar: 'ثاني أيام العيد', en: 'Second day of Eid' }, hijriDay: 11, slots: [
+      { id: 'b2c3d4e5-0000-4000-8000-000000000002', start: '07:00', end: '11:00', capacity: 40, remaining: 0, isAvailable: false },
+      { id: OPEN, start: '13:00', end: '17:00', capacity: 40, remaining: 12, isAvailable: true },
+    ] }],
+  });
+  api.on('post', '/v1/admin/orders/{id}/reschedule', 200, (c) => (current = shipment({ status: 'created', attempts: 2, deliveryDate: c.body.date, courierName: null, courierPhone: null })));
+  await page.goto('/admin/delivery');
+  await page.getByRole('button', { name: 'إعادة جدولة الشحنة 000A0480' }).click();
+  const dialog = page.getByRole('dialog', { name: 'إعادة جدولة الطلب JZ-261221-0016' });
+  await expect(dialog.getByRole('button', { name: 'حفظ الموعد' })).toBeDisabled();
+  await dialog.getByLabel('الفترة').click();
+  const list = page.getByRole('listbox');
+  await expect(list.getByRole('option').filter({ hasText: 'متبقي 0' })).toHaveAttribute('aria-disabled', 'true');
+  await list.locator(`[role=option][data-value="${OPEN}"]`).click();
+  await dialog.getByRole('button', { name: 'حفظ الموعد' }).click();
+  await expect(dialog).toHaveCount(0);
+  expect(api.callsTo('post', `/v1/admin/orders/${ORDER_ID}/reschedule`)[0]!.body).toEqual({ date: riyadh(3), slotId: OPEN });
+});
+
 test('cash on delivery: CreateCodSettlementDto from the picked cash, then the batch settled', async ({ page, api }) => {
   const held = { shipmentId: SHIPMENT_ID, orderId: ORDER_ID, provider: 'manual', amountHalalas: 23400, settlementId: null };
   let items: S['CodOutstandingItemResponseDto'][] = [held];

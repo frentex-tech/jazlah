@@ -24,6 +24,7 @@ import { ApiError, failedState, NOT_IMPLEMENTED, ORDER_TRANSITION_NOT_ALLOWED, p
 import type { OrdersPanel } from './backend';
 import { code39 } from './barcode';
 import { dateOf, hm, mapsDirections, nameOf } from './format';
+import { SlotField } from './slot-field';
 import { InternalNoteCard, OrderTimelineCard } from './admin-cards';
 import { CourierCard } from './courier-card';
 import { FreshnessForm } from './freshness-form';
@@ -74,6 +75,7 @@ export function OrderDetail({ panel, id }: { panel: OrdersPanel; id: string }) {
   const [amountError, setAmountError] = useState<string>();
   const [days, setDays] = useState<DayOption[] | 'loading' | 'error'>('loading');
   const [day, setDay] = useState('');
+  const [slotId, setSlotId] = useState('');
   const [slaughterTime, setSlaughterTime] = useState('');
   const [slaughterError, setSlaughterError] = useState<string>();
 
@@ -168,10 +170,11 @@ export function OrderDetail({ panel, id }: { panel: OrdersPanel; id: string }) {
     if (d === 'reschedule') {
       setDays('loading');
       setDay('');
+      setSlotId('');
       panelFetch<DayOption[]>('admin', `/api/admin/orders/${id}/reschedule`).then(
         (list) => {
           setDays(list);
-          setDay(list.find((x) => x.isAvailable && x.date !== o!.fulfilmentDate)?.date ?? '');
+          setDay(list.find((x) => x.isAvailable && (!!o!.adha || x.date !== o!.fulfilmentDate))?.date ?? '');
         },
         () => setDays('error'),
       );
@@ -212,10 +215,10 @@ export function OrderDetail({ panel, id }: { panel: OrdersPanel; id: string }) {
       if (code === PERMISSION_DENIED) return setOrder('denied');
       if (code === 'FEATURE_DISABLED') return toast('error', t('cancel.disabled'));
       const conflict = code === ORDER_TRANSITION_NOT_ALLOWED || code === 'TRANSACTION_CONFLICT' || code === 'ORDER_NOT_RETURNED';
-      toast('error', code === NOT_IMPLEMENTED ? ts('soon.toast') : t(
-        conflict ? 'toast.conflict' : code === 'ORDER_SHIPMENT_REQUIRED' ? 'toast.shipmentRequired' : code === 'ORDER_READY_BY_KITCHEN' ? 'toast.readyByKitchen' :
-          code === 'SERVICE_UNAVAILABLE' ? 'toast.unavailable' : code === 'NOT_FOUND' ? 'toast.missing' : 'toast.failed',
-      ));
+      const said = conflict ? 'toast.conflict' : code === 'ORDER_SHIPMENT_REQUIRED' ? 'toast.shipmentRequired' : code === 'ORDER_READY_BY_KITCHEN' ? 'toast.readyByKitchen' :
+        code === 'SERVICE_UNAVAILABLE' ? 'toast.unavailable' : code === 'NOT_FOUND' ? 'toast.missing' : null;
+      // A code this page has no text for (a new payment rule, say) says what the API says, in the page's language.
+      toast('error', code === NOT_IMPLEMENTED ? ts('soon.toast') : said ? t(said) : (e instanceof ApiError && e.serverMessage) || t('toast.failed'));
       // The moves changed (another user, the customer, an expiry): reload for the new allowedTransitions.
       if (conflict || code === 'NOT_FOUND' || code === 'ORDER_READY_BY_KITCHEN') void fetchOrder(true);
     } finally {
@@ -248,7 +251,7 @@ export function OrderDetail({ panel, id }: { panel: OrdersPanel; id: string }) {
       return;
     }
     if (dialog === 'reschedule') {
-      if (day) void act('reschedule', `/api/admin/orders/${id}/reschedule`, { date: day }, t('toast.rescheduled'));
+      if (day && (!slots || slotId)) void act('reschedule', `/api/admin/orders/${id}/reschedule`, { date: day, ...(slots && { slotId }) }, t('toast.rescheduled'));
       return;
     }
     const r = reason.trim();
@@ -287,6 +290,9 @@ export function OrderDetail({ panel, id }: { panel: OrdersPanel; id: string }) {
           ? t(shown > toCard ? 'cancel.split' : 'cancel.original', { amount: sar(toCard, locale), method: methodName, wallet: sar(shown - toCard, locale) })
           : t('cancel.wallet', { amount: sar(shown, locale) });
   const chosen = typeof days === 'object' ? days.find((x) => x.date === day) : undefined;
+  // An Eid al-Adha order moves to a slot of the new day (#131); any other order to the day alone.
+  const slots = o?.adha ? chosen?.slots : null;
+  const slotWindow = slots ? slots.find((s) => s.id === slotId) : chosen?.window;
   // The moves come from the order (`allowedTransitions` for this caller); cancel has its own dialogs. COD review
   // (confirm / reject) is shown for both admin and vendor when `allowedTransitions` includes those moves.
   const codReview = awaitsCodReview(o);
@@ -478,8 +484,8 @@ export function OrderDetail({ panel, id }: { panel: OrdersPanel; id: string }) {
         title={dialog === 'startPreparing' ? t('next.preparing') : dialog === 'reschedule' ? t('rescheduleDialog.title') : dialog === 'codReject' ? t('codReject.title', { number: o.number }) : dialog === 'refund' ? t('refund.title', { number: o.number }) : t('cancel.title', { number: o.number })}
         body={
           dialog === 'startPreparing' ? t('slaughter.hint') : dialog === 'reschedule'
-            ? chosen?.window
-              ? t('rescheduleDialog.body', { date: dateOf(chosen.date, locale), start: hm(chosen.window.start, locale), end: hm(chosen.window.end, locale) })
+            ? chosen && slotWindow
+              ? t('rescheduleDialog.body', { date: dateOf(chosen.date, locale), start: hm(slotWindow.start, locale), end: hm(slotWindow.end, locale) })
               : t('rescheduleDialog.pick')
             : dialog === 'codReject'
               ? t('codReject.body')
@@ -489,6 +495,7 @@ export function OrderDetail({ panel, id }: { panel: OrdersPanel; id: string }) {
         cancelLabel={dialog === 'cancel' || dialog === 'codReject' || dialog === 'refund' ? t('cancel.back') : undefined}
         destructive={dialog === 'cancel' || dialog === 'codReject'}
         loading={busy === 'cancel' || busy === 'refund' || busy === 'reschedule' || busy === 'preparing'}
+        disabled={dialog === 'reschedule' && !!slots && !slotId}
         wide
         onConfirm={confirmDialog}
       >
@@ -508,10 +515,10 @@ export function OrderDetail({ panel, id }: { panel: OrdersPanel; id: string }) {
           ) : (
             <FormField label={t('rescheduleDialog.day')}>
               {({ id: fid }) => (
-                <Select id={fid} value={day} onChange={(e) => setDay(e.target.value)} className="w-full">
+                <Select id={fid} value={day} onChange={(e) => (setDay(e.target.value), setSlotId(''))} className="w-full">
                   <option value="" disabled>{t('rescheduleDialog.pick')}</option>
                   {days.map((x) => (
-                    <option key={x.date} value={x.date} disabled={!x.isAvailable || x.date === o.fulfilmentDate}>
+                    <option key={x.date} value={x.date} disabled={!x.isAvailable || (!o.adha && x.date === o.fulfilmentDate)}>
                       {dateOf(x.date, locale)}
                       {x.date === o.fulfilmentDate ? ` (${t('rescheduleDialog.current')})` : x.reason ? ` (${t(`rescheduleDialog.reasons.${x.reason}`)})` : ''}
                     </option>
@@ -520,6 +527,7 @@ export function OrderDetail({ panel, id }: { panel: OrdersPanel; id: string }) {
               )}
             </FormField>
           ))}
+        {dialog === 'reschedule' && slots && <SlotField slots={slots} value={slotId} onChange={setSlotId} current={chosen?.date === o.fulfilmentDate ? o.adha?.slotId : undefined} />}
         {(dialog === 'cancel' || dialog === 'refund') && full > 0 && (
           <InputField
             label={t('cancel.amount')}
