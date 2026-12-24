@@ -41,6 +41,7 @@ async function setUp(
   orderStatus: OrderStatus,
   occasionPart?: PaymentOccasionPart,
   covered: Readonly<{ cardPaid?: number; codPart?: number }> = {},
+  ordinary?: Readonly<{ amount: number; wallet: number; status: 'cancelled' }>,
 ) {
   const orders = new InMemoryOrderRepository();
   const order = await placeTestOrder(orders, {
@@ -49,12 +50,15 @@ async function setUp(
     paymentMethod: 'card',
     at: new Date('2026-12-23T09:00:00Z'),
   });
-  orders.saved[0] = {
-    ...order,
-    orderType: 'occasion',
-    expiresAt: null,
-    codPart: Money.of(covered.codPart ?? 0),
-  };
+  orders.saved[0] =
+    ordinary === undefined
+      ? {
+          ...order,
+          orderType: 'occasion',
+          expiresAt: null,
+          codPart: Money.of(covered.codPart ?? 0),
+        }
+      : { ...order, wallet: Money.of(ordinary.wallet) };
   const locks: string[] = [];
   const payment: PaymentAttempt = {
     id: 'payment-1',
@@ -62,8 +66,8 @@ async function setUp(
     charityContributionId: null,
     provider: 'fake',
     method: 'card',
-    amount: Money.of(90_750),
-    status: 'initiated',
+    amount: Money.of(ordinary?.amount ?? 90_750),
+    status: ordinary?.status ?? 'initiated',
     providerRef: 'ref-1',
     redirectUrl: null,
     createdAt: new Date('2026-12-23T09:30:00Z'),
@@ -139,7 +143,7 @@ async function setUp(
     useCase.execute(payment, {
       providerRef: 'ref-1',
       status: 'captured',
-      amount: Money.of(90_750),
+      amount: Money.of(ordinary?.amount ?? 90_750),
       redirectUrl: null,
     });
   return { stored, lateRefunds, transitions, told, capture, locks, order };
@@ -198,6 +202,46 @@ describe('ApplyPaymentStatusUseCase', () => {
     await kit.capture();
 
     expect(kit.transitions).toEqual(['confirmed']);
+    expect(kit.told).toEqual([]);
+  });
+
+  it('confirms an ordinary order on an attempt a retry cancelled that still charges what the card owes', async () => {
+    // 97,000 total, nothing from the wallet: the old attempt of 97,000 pays it.
+    const kit = await setUp(
+      'pending_payment',
+      undefined,
+      {},
+      {
+        amount: 97_000,
+        wallet: 0,
+        status: 'cancelled',
+      },
+    );
+
+    await kit.capture();
+
+    expect(kit.transitions).toEqual(['confirmed']);
+    expect(kit.lateRefunds.size).toBe(0);
+    expect(kit.stored.get('payment-1')?.status).toBe('captured');
+  });
+
+  it('refunds whole an attempt a retry cancelled that charges another amount, leaving the order waiting', async () => {
+    // The retry took 30,000 from the wallet: the card owes 67,000, the old attempt 97,000.
+    const kit = await setUp(
+      'pending_payment',
+      undefined,
+      {},
+      {
+        amount: 97_000,
+        wallet: 30_000,
+        status: 'cancelled',
+      },
+    );
+
+    await kit.capture();
+
+    expect(kit.transitions).toEqual([]);
+    expect([...kit.lateRefunds.keys()]).toEqual(['payment-1']);
     expect(kit.told).toEqual([]);
   });
 

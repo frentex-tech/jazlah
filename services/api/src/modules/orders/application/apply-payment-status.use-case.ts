@@ -28,6 +28,7 @@ import {
   type OrderRepository,
 } from '../domain/ports/order.repository.port';
 import { isOrderCovered } from '../domain/is-order-covered';
+import { walletHeldOf } from '../domain/wallet-held-of';
 import { ExpireOrderUseCase } from './expire-order.use-case';
 import { RestoreOrderWalletPartUseCase } from './restore-order-wallet-part.use-case';
 import { ReadCardPaidUseCase } from './read-card-paid.use-case';
@@ -154,8 +155,15 @@ export class ApplyPaymentStatusUseCase {
           order,
           (await this.cardPaid?.execute(order.id)) ?? Money.zero(),
         );
+      // An ordinary attempt a retry cancelled pays the order only if it still charges what the
+      // card owes now; one charging another amount (the retry added a wallet part) is late.
+      const staleAmount =
+        payment.status === 'cancelled' &&
+        payment.occasionPart === undefined &&
+        order.status === 'pending_payment' &&
+        !payment.amount.equals(order.total.subtract(walletHeldOf(order)));
       await this.payments.move(payment, 'captured');
-      if (order.status === 'pending_payment') {
+      if (order.status === 'pending_payment' && !staleAmount) {
         await this.transition.execute(order.id, 'confirmed', {
           type: 'system',
           id: null,
@@ -164,6 +172,7 @@ export class ApplyPaymentStatusUseCase {
         // An occasion's balance after its deposit confirmed the order is a normal capture
         // and the order does not move (contract §6.1) while the order is not yet covered;
         // anything else is late.
+        staleAmount ||
         payment.occasionPart !== 'balance' ||
         order.status === 'cancelled' ||
         lateBalance
