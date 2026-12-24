@@ -33,7 +33,7 @@ import type { DayOption, Order } from '@/features/orders/types';
 import { Link } from '@/i18n/navigation';
 import {
   type AdminCookingJob, type AdminCookingJobPage, type Candidate, type CandidateList, COURIER_NAME, type CookingSummary, dueDay, itemSummary,
-  KPI_ORDER, meatSentErrors, orderTypeOf, type RescheduleBody, type RescheduleDayList, rowActions,
+  KPI_ORDER, MEAT_AT_KITCHEN, meatSentErrors, orderTypeOf, type RescheduleBody, type RescheduleDayList, rowActions,
 } from './types';
 
 /** Today and the next three days, as the frame's day tabs. */
@@ -432,9 +432,12 @@ function MeatSentDialog({ job, onClose, onChanged, onBlocked }: { job: AdminCook
   );
 }
 
-/** The day refusals shown on the day field (§5.7); any other code is a toast. */
+/** The refusals shown on a field (§5.7): the slot's under the slot field (an Adha job), the rest on the day; any other code is a toast. */
 const DAY_ERRORS = ['DAY_FULL', 'DAY_NOT_AVAILABLE', 'VALIDATION_FAILED', 'RESCHEDULE_SAME_DAY', 'ADHA_SLOT_REQUIRED'] as const;
+const SLOT_ERRORS: readonly string[] = ['RESCHEDULE_SAME_DAY', 'ADHA_SLOT_REQUIRED'];
 type DayError = (typeof DAY_ERRORS)[number];
+/** The job moved on, is gone, or another write won (TRANSACTION_CONFLICT): read the row again rather than retry it. */
+const STALE: readonly string[] = ['COOKING_JOB_TRANSITION_NOT_ALLOWED', 'NOT_FOUND', 'TRANSACTION_CONFLICT'];
 
 /**
  * «إعادة جدولة» (no frame; the delivery reschedule dialog's pattern): the job and its order move to another Riyadh day,
@@ -452,7 +455,7 @@ function RescheduleDialog({ job, onClose, onChanged, onBlocked }: { job: AdminCo
   const locale = useLocale();
   const current = riyadhToday(new Date(job.dueAt));
   const adha = orderTypeOf(job) === 'adha';
-  const atKitchen = ['meat_sent', 'received', 'cooking'].includes(job.status); // §3: the kitchen keeps the job
+  const atKitchen = MEAT_AT_KITCHEN.includes(job.status); // §3: the kitchen keeps the job
   const [days, setDays] = useState<DayOption[] | 'loading' | 'error' | 'soon'>('loading');
   const [date, setDate] = useState('');
   const [slotId, setSlotId] = useState('');
@@ -460,13 +463,29 @@ function RescheduleDialog({ job, onClose, onChanged, onBlocked }: { job: AdminCo
   const [error, setError] = useState<DayError | null>(null);
   const [saving, setSaving] = useState(false);
 
+  /** A refusal for the whole dialog, as the GET and the POST answer it: true when handled (the dialog closed). */
+  const refusedAll = useCallback((code: string) => {
+    if (code === PERMISSION_DENIED || code === 'FEATURE_DISABLED') {
+      onClose();
+      onBlocked(code === PERMISSION_DENIED ? 'denied' : 'off');
+      return true;
+    }
+    if (!STALE.includes(code)) return false;
+    toast('error', t('transition'));
+    onClose();
+    onChanged();
+    return true;
+  }, [onClose, onBlocked, onChanged, t]);
   const readDays = useCallback(() => {
     setDays('loading');
     panelFetch<RescheduleDayList>('admin', `/api/admin/cooking-jobs/${job.id}/reschedule`).then(
       (l) => (setDays(l.items), setDate(''), setSlotId('')),
-      (e) => setDays(e instanceof ApiError && e.code === NOT_IMPLEMENTED ? 'soon' : 'error'),
+      (e) => {
+        const code = e instanceof ApiError ? e.code : '';
+        if (!refusedAll(code)) setDays(code === NOT_IMPLEMENTED ? 'soon' : 'error');
+      },
     );
-  }, [job.id]);
+  }, [job.id, refusedAll]);
   useEffect(readDays, [readDays]);
   // An Adha job's own slot is its order's `adha.slotId` (not on the job): shown disabled on its own day.
   useEffect(() => {
@@ -487,29 +506,24 @@ function RescheduleDialog({ job, onClose, onChanged, onBlocked }: { job: AdminCo
       onChanged();
     } catch (e) {
       const code = e instanceof ApiError ? e.code : '';
-      if (code === PERMISSION_DENIED || code === 'FEATURE_DISABLED') {
-        onClose();
-        return onBlocked(code === PERMISSION_DENIED ? 'denied' : 'off');
-      }
+      if (refusedAll(code)) return;
       if ((DAY_ERRORS as readonly string[]).includes(code)) {
         // A day or slot that filled up meanwhile: the days are read again, the error stays on the field.
         if (code === 'DAY_FULL' || code === 'DAY_NOT_AVAILABLE') readDays();
         return setError(code as DayError);
       }
-      toast('error', code === NOT_IMPLEMENTED ? ts('soon.toast') : code === 'COOKING_JOB_TRANSITION_NOT_ALLOWED' ? t('transition') : (e instanceof ApiError && e.serverMessage) || t('failed'));
-      // The job moved on or is gone: the row is read again rather than retried as it was.
-      if (code === 'COOKING_JOB_TRANSITION_NOT_ALLOWED' || code === 'NOT_FOUND') {
-        onClose();
-        onChanged();
-      }
+      toast('error', code === NOT_IMPLEMENTED ? ts('soon.toast') : (e instanceof ApiError && e.serverMessage) || t('failed'));
     } finally {
       setSaving(false);
     }
   }
 
+  const slotError = error && slots && SLOT_ERRORS.includes(error) ? t(`errors.${error}`) : undefined;
+  const dayError = error && !slotError ? t(`errors.${error}`) : undefined;
+  const noDay = typeof days === 'object' && !days.some((d) => d.isAvailable);
   return (
     <ConfirmDialog wide open onOpenChange={(o) => !o && !saving && onClose()} title={t('title', { number: job.orderNumber })}
-      body={t(adha ? 'bodyAdha' : atKitchen ? 'bodyAtKitchen' : 'body', { day: dayLabel(current, locale) })} confirmLabel={t('confirm')} loading={saving}
+      body={t(adha ? (atKitchen ? 'bodyAdhaAtKitchen' : 'bodyAdha') : atKitchen ? 'bodyAtKitchen' : 'body', { day: dayLabel(current, locale) })} confirmLabel={t('confirm')} loading={saving}
       disabled={!date || (!!slots && !slotId)} onConfirm={() => void save()}>
       {days === 'loading' ? (
         <p role="status" className="text-body-m text-ink-2">{ts('loading')}</p>
@@ -519,7 +533,8 @@ function RescheduleDialog({ job, onClose, onChanged, onBlocked }: { job: AdminCo
         </p>
       ) : (
         <>
-          <FormField label={t('day')} error={error ? t(`errors.${error}`) : undefined}>
+          {noDay && <Notice role="status" text={t('noDay')} />}
+          <FormField label={t('day')} error={dayError}>
             {({ id, describedBy, invalid }) => (
               <Select id={id} field value={date} aria-describedby={describedBy} invalid={invalid} className="w-full"
                 onChange={(e) => { setDate(e.target.value); setSlotId(''); setError(null); }}>
@@ -533,7 +548,7 @@ function RescheduleDialog({ job, onClose, onChanged, onBlocked }: { job: AdminCo
               </Select>
             )}
           </FormField>
-          {slots && <SlotField slots={slots} value={slotId} onChange={(v) => { setSlotId(v); setError(null); }} current={date === current ? ownSlot : undefined} />}
+          {slots && <SlotField slots={slots} value={slotId} onChange={(v) => { setSlotId(v); setError(null); }} current={date === current ? ownSlot : undefined} error={slotError} />}
         </>
       )}
     </ConfirmDialog>

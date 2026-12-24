@@ -13,9 +13,16 @@ export type Candidate = Schemas['CookingJobCandidateResponseDto'];
 export type CandidateList = Schemas['CookingJobCandidateListResponseDto'];
 export type MeatSentBody = Schemas['MarkMeatSentDto'];
 export type OrderCookingJob = Schemas['OrderCookingJobResponseDto'];
-/** shortcut: `slotId` (an Adha job's slot, #131) is in the API team's next push, not in #851's DTO; drop the `&` once it lands. */
+/**
+ * shortcut: `slotId` (an Adha job's slot, #131) is in the API team's next push, not in #851's DTO; drop the `&` and wire
+ * the Adha path to the API only after RescheduleCookingJobDto has slotId.
+ */
 export type RescheduleBody = Schemas['RescheduleCookingJobDto'] & { slotId?: string };
-/** The days a job may move to (proposed GET /v1/admin/cooking-jobs/{id}/reschedule-days): Adha days carry `slots`; a day no kitchen can take is FULL. */
+/**
+ * The days a job may move to (GET /v1/admin/cooking-jobs/{id}/reschedule-days, approved, not in the openapi yet): Adha
+ * days carry `slots`; a day no kitchen can take is FULL. shortcut: a guess that it reuses the orders' DTO; retype from
+ * the route's own response once it is published.
+ */
 export type RescheduleDayList = Schemas['RescheduleDayListResponseDto'];
 type OrderType = Schemas['OrderType'];
 
@@ -34,6 +41,8 @@ export const KPI_ORDER: readonly { key: KpiKey; tone: Tone }[] = [
 ];
 
 /** §3, §5.7: «إعادة جدولة» from `unassigned` up to `cooking`; `ready`, `picked_up` and `cancelled` refuse it. */
+/** §3: the meat is at (or on its way to) the kitchen; a reschedule keeps the kitchen, over capacity if need be. */
+export const MEAT_AT_KITCHEN: readonly JobStatus[] = ['meat_sent', 'received', 'cooking'];
 export const RESCHEDULABLE = ['unassigned', 'assigned', 'meat_preparing', 'meat_sent', 'received', 'cooking'] as const satisfies readonly JobStatus[];
 const canReschedule = (status: JobStatus) => (RESCHEDULABLE as readonly JobStatus[]).includes(status);
 /**

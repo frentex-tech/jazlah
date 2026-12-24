@@ -26,8 +26,10 @@ export interface CookingBackend {
   rescheduleDays(token: string, lang: string, id: string): Promise<ApiResult<RescheduleDayList>>;
 }
 
-// shortcut: GET /v1/admin/cooking-jobs/{id}/reschedule-days is the API team's proposal, not in the openapi yet; call it
-// as `call(api.GET('/v1/admin/cooking-jobs/{id}/reschedule-days', …))` once it is.
+// shortcut: GET /v1/admin/cooking-jobs/{id}/reschedule-days is approved but not in the openapi yet; call it as
+// `call(api.GET('/v1/admin/cooking-jobs/{id}/reschedule-days', …))` once it is, and wire it only after
+// RescheduleCookingJobDto has slotId (an Adha day's slot can't be sent before). RescheduleDayList reuses the orders'
+// RescheduleDayListResponseDto as a guess until the route's own response is published.
 const notYet = async () => ({ ok: false, code: 'NOT_IMPLEMENTED', status: 501 }) as const;
 
 function apiBackend(): CookingBackend {

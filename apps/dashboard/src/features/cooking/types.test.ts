@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { riyadhClock } from '../kitchens/time.ts';
 import { STATUS_TONE } from '../kitchen-board/types.ts';
-import { dueDay, itemSummary, KPI_ORDER, meatSentErrors, rowActions } from './types.ts';
+import { type AdminCookingJob, dueDay, itemSummary, KPI_ORDER, meatSentErrors, orderTypeOf, rowActions } from './types.ts';
 
 assert.deepEqual(KPI_ORDER.map((k) => k.key), ['unassigned', 'meatPreparing', 'atKitchen', 'readyForPickup']);
 assert.deepEqual(KPI_ORDER.map((k) => k.tone), ['danger', 'warning', 'info', 'success']);
@@ -33,4 +33,7 @@ assert.equal(riyadhClock('2026-12-24T09:30:00.000Z', 'en'), '12:30 PM');
 assert.deepEqual(meatSentErrors(' سعد ', '0551234567'), { name: false, phone: false });
 assert.deepEqual(meatSentErrors('س', '0451234567'), { name: true, phone: true });
 assert.deepEqual(meatSentErrors('x'.repeat(81), '551234567'), { name: true, phone: false });
+// The order type the API is to send (not in the schema yet): read when present, null otherwise.
+assert.equal(orderTypeOf({ orderType: 'adha' } as unknown as AdminCookingJob), 'adha');
+assert.equal(orderTypeOf({} as AdminCookingJob), null);
 console.log('cooking: ok');

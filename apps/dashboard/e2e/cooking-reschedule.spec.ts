@@ -37,6 +37,8 @@ const countOf = async (page: Page, date: string) =>
 test.beforeEach(async ({ page, context }) => {
   await signInAs(context, ['admin']);
   expect(await flag(page, true)).toBe(true);
+  // Every test starts from the seed, whatever an earlier attempt or spec moved (test builds only).
+  expect(await page.evaluate(async () => (await fetch('/api/mock-cooking', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })).status)).toBe(204);
   await page.goto('/admin/cooking');
   await expect(page.getByRole('heading', { level: 1, name: 'مهام الطبخ' })).toBeVisible();
 });
@@ -81,21 +83,26 @@ test('a job whose kitchen is full on the new day comes back unassigned', async (
   await expect(jobRow(page, job).getByRole('button', { name: 'إسناد لمطبخ' })).toBeVisible();
 });
 
-test('a day no kitchen can take is disabled «مكتمل»; DAY_FULL from a race shows on the day field', async ({ page }) => {
+test('a day no kitchen can take is disabled «مكتمل», and a job with no day to go to says so', async ({ page }) => {
   const tomorrow = addDays(today, 1);
   const job = number(tomorrow, '0018');
   const day = await openDay(page);
+  // Later days of its zone are full; the others closed or past the cut-off (as the operations settings say now).
+  const { items } = await getJson<{ items: Job[] }>(page, `/api/admin/cooking-jobs?date=${tomorrow}`);
+  const days = await getJson<{ items: { isAvailable: boolean }[] }>(page, `/api/admin/cooking-jobs/${items.find((j) => j.orderNumber === job)!.id}/reschedule`);
+  const open = days.items.filter((d) => d.isAvailable).length;
   await tab(page, 1).click();
   await jobRow(page, job).getByRole('button', { name: 'إعادة جدولة' }).click();
   const dialog = page.getByRole('dialog', { name: `إعادة جدولة الطلب ${job}` });
   const field = dialog.getByLabel('اليوم الجديد');
+  await expect(field).toBeVisible();
+  await expect(dialog.getByRole('status').filter({ hasText: 'لا يوجد يوم متاح لنقل هذه المهمة الآن.' })).toHaveCount(open === 0 ? 1 : 0);
   await field.click();
-  const full = page.getByRole('listbox').locator(`[role=option][data-value="${day}"]`);
+  const list = page.getByRole('listbox');
+  const full = list.locator(`[role=option][data-value="${day}"]`);
   await expect(full).toHaveAttribute('aria-disabled', 'true');
   await expect(full).toContainText('مكتمل');
-
-  // Every later day of its zone is full: nothing to pick, so nothing to save.
-  await expect(page.getByRole('listbox').locator('[role=option]:not([aria-disabled])')).toHaveCount(0);
+  await expect(list.locator('[role=option]:not([aria-disabled])')).toHaveCount(open);
 });
 
 test('DAY_FULL from a race shows on the day field and the dialog stays open', async ({ page }) => {
@@ -156,6 +163,18 @@ test('an Eid al-Adha job picks a slot: none yet, full and current slots disabled
   await expect(list.locator(`[role=option][data-value="${slot(2, 1)}"]`)).toContainText('مكتمل');
   await list.locator(`[role=option][data-value="${slot(2, 2)}"]`).click();
   await expect(save).toBeEnabled();
+  // The API wanting a slot of the day (notOnDate, the season changed meanwhile): said on the slot field.
+  await page.route('**/api/admin/cooking-jobs/*/reschedule', (r) => (r.request().method() === 'POST' ? r.fulfill({ status: 422, json: { code: 'ADHA_SLOT_REQUIRED', details: { reason: 'notOnDate' } } }) : r.fallback()), { times: 1 });
+  await save.click();
+  await expect(dialog.getByLabel('الفترة')).toHaveAccessibleDescription('طلب الأضحى يحتاج موعدًا من مواعيد اليوم الجديد. اختر الموعد.');
+  await expect(dialog.getByLabel('الفترة')).toHaveAttribute('aria-invalid', 'true');
+  // Its own slot again from a race (the list said otherwise): the refusal is on the slot field, not the day.
+  await page.route('**/api/admin/cooking-jobs/*/reschedule', (r) => (r.request().method() === 'POST' ? r.fulfill({ status: 409, json: { code: 'RESCHEDULE_SAME_DAY' } }) : r.fallback()), { times: 1 });
+  await save.click();
+  await expect(dialog.getByLabel('الفترة')).toHaveAccessibleDescription('المهمة في هذا اليوم والموعد أصلًا. اختر يومًا أو موعدًا آخر.');
+  await expect(dialog.getByLabel('الفترة')).toHaveAttribute('aria-invalid', 'true');
+  await expect(dialog.getByRole('alert')).toHaveText('المهمة في هذا اليوم والموعد أصلًا. اختر يومًا أو موعدًا آخر.');
+  await expect(dialog.getByLabel('اليوم الجديد')).not.toHaveAttribute('aria-invalid', 'true');
   const sent = page.waitForRequest((r) => r.method() === 'POST' && r.url().endsWith(`/api/admin/cooking-jobs/${adha.id}/reschedule`));
   await save.click();
   expect((await sent).postDataJSON()).toEqual({ date: day2, slotId: slot(2, 2) });

@@ -8,7 +8,7 @@ import { mockFlags } from '@/features/flags/backend.mock';
 import { mockOperations } from '@/features/operations/backend.mock';
 import type { Schemas } from '@/api/client';
 import type { CookingBackend } from './backend';
-import { type AdminCookingJob, type Candidate, type CookingSummary, type JobStatus, type KpiKey, RESCHEDULABLE, type RescheduleDayList } from './types';
+import { type AdminCookingJob, type Candidate, type CookingSummary, type JobStatus, type KpiKey, MEAT_AT_KITCHEN, RESCHEDULABLE, type RescheduleDayList } from './types';
 
 type Bilingual = Schemas['LocalizedTextResponseDto'];
 type Ref = Schemas['CookingNamedRefResponseDto'];
@@ -133,6 +133,8 @@ function seed(): State {
   };
 }
 const state = (): State => (g.__cooking ??= seed());
+/** Back to the seed, for the e2e specs that move jobs (POST /api/mock-cooking, test builds only). */
+export const resetMockCooking = () => void (g.__cooking = seed());
 const slotOf = (j: MockJob) => state().slots.get(j.id);
 
 const denied = { ok: false, code: 'PERMISSION_DENIED', status: 403 } as const;
@@ -176,7 +178,6 @@ async function dayRefusal(date: string): Promise<string | null> {
   if (date >= addDays(today, r.data.bookingHorizonDays)) return 'OUTSIDE_HORIZON';
   return r.data.closedDays.some((c) => c.date === date && (c.scope === 'both' || c.scope === 'delivery')) ? 'CLOSED' : null;
 }
-const MEAT_AT_KITCHEN: readonly JobStatus[] = ['meat_sent', 'received', 'cooking'];
 /** The job's due time on another day, same Riyadh wall-clock time (Riyadh has no DST). */
 const moveTo = (j: AdminCookingJob, date: string) => new Date(Date.parse(j.dueAt) + (Date.parse(date) - Date.parse(dayOf(j)))).toISOString();
 
