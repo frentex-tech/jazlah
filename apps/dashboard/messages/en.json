@@ -582,7 +582,7 @@
       "vat": "VAT number (optional)",
       "vatHint": "15 digits, starting and ending with 3",
       "city": "City",
-      "cityHint": "Riyadh or Taif for now",
+      "cityHint": "Makkah or Taif for now",
       "email": "Email",
       "emailHint": "We send the confirmation and the review result there",
       "phone": "Mobile number",
