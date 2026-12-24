@@ -7,7 +7,7 @@
 | Item | Value |
 |---|---|
 | Phase | **v1.0.0 (build 4) in App Store review; production live on our server. Building update v1.1 in 6 parts (see "Update v1.1 — Parts 1–6")** |
-| Current work | **v1.1 Part 3 in progress** (occasions, kitchens, Eid al-Adha; started 2026-12-23, see `docs/delivery/v11-part3-playbook.md`). The three contracts are locked (#828 #830 #831) and building has started; the kitchens and Adha APIs, their dashboards and two mobile flows are merged (Part 3 at 42% on the progress page). Parts 1 and 2 are closed, and the Part 2 backend runs in production with every `features.*` flag off |
+| Current work | **v1.1 Part 3 in progress** (occasions, kitchens, Eid al-Adha; started 2026-12-23, see `docs/delivery/v11-part3-playbook.md`). The three contracts are locked (#828 #830 #831) and building has started; every Part 3 API PR is merged (occasions, kitchens and cooking jobs, Adha), and the isolated QA rounds are running (Part 3 at 36% on the progress page). Parts 1 and 2 are closed, and the Part 2 backend runs in production with every `features.*` flag off |
 | Last release | v1.0.0 build 4 submitted to App Store review (2026-12-17). Production: `api.jazla-sa.com`, `dashboard.jazla-sa.com`, at develop `9532ba7d` since the second deploy on 2026-12-22 (v1.1 backend with the QA9/QA10 fixes and the card-refund ledger, flags off) |
 | Feature flags | Every v1.1 feature ships behind a `features.<name>` setting, **off by default**, so build 4 sees no change until the admin turns it on |
 | Scope baseline | SRS v1.0 (approved 2026-11-09), 44 client decisions (`docs/decisions/`) |
@@ -56,6 +56,27 @@ Not in v1.1: #253 (the public page; the landing site is Kerolles') and the post-
 
 ### 2026-12-24 — OCC-API-2 in review (JAZ-API)
 - **#122 occasion payments (API) in review:** on `feature/122-occasion-payments` (migration `20261223000400_occasion_payments`): `pay` (deposit, balance, full) and `balance-cod`, one order per request holding the carcasses, preparing held until the balance is paid or set to cash (`OCCASION_BALANCE_UNPAID`), refunds across both payments newest first, the balance-due, overdue and D-3/D-1 reminder jobs. Ordinary orders keep the same numbers (`order-money-regression` e2e).
+
+### 2026-12-24 (later) — occasions payments and cooking jobs merged; isolated QA running (manager)
+- **Merged:**
+  - #858: occasion deposits, balance payments and refunds; closes #122.
+  - #851: cooking jobs, assignment and the kitchen board API; closes #127. Its changes: the per-request kitchen access check (KIT-R08), the cooking-job reschedule with D10 (the job stays or moves to another kitchen, otherwise `DAY_FULL`; never `unassigned`), and `reschedule-days`.
+  - #842: cooking in products, order detail, board, operations and home in the dashboard.
+  - #850: occasion order payments on the order page in the dashboard.
+  - #854: the mobile occasion request flow (#124).
+  - #860: rescheduling an Adha order to a slot in the dashboard.
+  - #862: a pickup occasion order answers its request's window.
+  - #861: the occasions journeys of the #136 test plan.
+- **Still open:**
+  - #121: occasions conversion.
+  - #128: the kitchens dashboard, reopened. The admin cooking jobs page and the kitchen board still run on mocks until they are wired to the #851 routes, and the cooking-job reschedule isn't in the dashboard yet (`docs/frontend/not-built-yet.md`).
+  - #124, #129 and #133: mobile leftovers.
+  - #136: the cooking journeys.
+- **Isolated QA:**
+  - Occasions and Adha: 9 findings (1 MAJOR), being fixed.
+  - Kitchens: the round is running.
+- **Docs:** `docs/delivery/sprints/sprint-5.md` (KIT-API-2) now follows kitchens D-3: the meat leg to the kitchen is recorded on the job, not as a shipment.
+- **Progress:** v1.1 Part 3 is at 36%, and the project ring at 70% (113 of 161 units). It was 42% before #128 was reopened, and no open PR links a Part 3 issue now, so none gets the half credit for being in progress. Every flag is still off in production.
 
 ### 2026-12-24 — kitchens and Adha merged (manager)
 - **Merged:**
