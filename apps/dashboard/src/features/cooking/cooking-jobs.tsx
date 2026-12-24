@@ -33,7 +33,7 @@ import type { DayOption, Order } from '@/features/orders/types';
 import { Link } from '@/i18n/navigation';
 import {
   type AdminCookingJob, type AdminCookingJobPage, type Candidate, type CandidateList, COURIER_NAME, type CookingSummary, dueDay, itemSummary,
-  KPI_ORDER, MEAT_AT_KITCHEN, meatSentErrors, orderTypeOf, type RescheduleBody, type RescheduleDayList, rowActions,
+  KPI_ORDER, MEAT_AT_KITCHEN, meatSentErrors, type RescheduleBody, type RescheduleDayList, rowActions,
 } from './types';
 
 /** Today and the next three days, as the frame's day tabs. */
@@ -167,7 +167,7 @@ export function CookingJobs() {
         meta: { width: 300, skeleton: 90 },
         cell: ({ row: { original: j } }) => (
           <span className="flex flex-wrap items-center gap-s8">
-            {rowActions(j.status, orderTypeOf(j)).map((a) =>
+            {rowActions(j.status).map((a) =>
               a === 'assign' ? (
                 <Button key={a} size="S" onClick={() => setPicking(j)}>{t('actions.assign')}</Button>
               ) : a === 'meatSent' ? (
@@ -444,8 +444,9 @@ const STALE: readonly string[] = ['COOKING_JOB_TRANSITION_NOT_ALLOWED', 'NOT_FOU
  * from `unassigned` up to `cooking` (§3, §5.7). The days are the job's own list (GET …/reschedule-days): an available
  * day always passes, a FULL one (no kitchen can take the job) and the other refusals show disabled with the reason
  * (manager decision 2026-12-24). An Eid al-Adha job's days carry their slots: one is picked (SlotField, #131) and sent as
- * `slotId`; no other job sends one. The answer can bring the job back `unassigned` (its kitchen full that day): the
- * toast says so, and the list and the KPIs are read again as after every action here.
+ * `slotId`; no other job sends one. The job keeps its kitchen if it still fits the new day, else moves to another
+ * fitting one; it never goes back `unassigned` (D10). The toast shows the answer's status, and the list and the KPIs
+ * are read again as after every action here.
  */
 function RescheduleDialog({ job, onClose, onChanged, onBlocked }: { job: AdminCookingJob; onClose: () => void; onChanged: () => void; onBlocked: Blocked }) {
   const t = useTranslations('kitchens.cooking.reschedule');
@@ -454,9 +455,9 @@ function RescheduleDialog({ job, onClose, onChanged, onBlocked }: { job: AdminCo
   const ts = useTranslations('state');
   const locale = useLocale();
   const current = riyadhToday(new Date(job.dueAt));
-  const adha = orderTypeOf(job) === 'adha';
+  const adha = job.orderType === 'adha';
   const atKitchen = MEAT_AT_KITCHEN.includes(job.status); // §3: the kitchen keeps the job
-  const [days, setDays] = useState<DayOption[] | 'loading' | 'error' | 'soon'>('loading');
+  const [days, setDays] = useState<DayOption[] | 'loading' | 'error'>('loading');
   const [date, setDate] = useState('');
   const [slotId, setSlotId] = useState('');
   const [ownSlot, setOwnSlot] = useState<string>();
@@ -482,7 +483,7 @@ function RescheduleDialog({ job, onClose, onChanged, onBlocked }: { job: AdminCo
       (l) => (setDays(l.items), setDate(''), setSlotId('')),
       (e) => {
         const code = e instanceof ApiError ? e.code : '';
-        if (!refusedAll(code)) setDays(code === NOT_IMPLEMENTED ? 'soon' : 'error');
+        if (!refusedAll(code)) setDays('error');
       },
     );
   }, [job.id, refusedAll]);
@@ -501,7 +502,7 @@ function RescheduleDialog({ job, onClose, onChanged, onBlocked }: { job: AdminCo
       const body: RescheduleBody = { date, ...(slots && { slotId }) };
       const j = await panelFetch<AdminCookingJob>('admin', `/api/admin/cooking-jobs/${job.id}/reschedule`, { method: 'POST', body: JSON.stringify(body) });
       const day = dayLabel(riyadhToday(new Date(j.dueAt)), locale);
-      toast('success', j.status === 'unassigned' && job.status !== 'unassigned' ? t('savedUnassigned', { number: j.orderNumber, day }) : t('saved', { number: j.orderNumber, day, status: tc(`statuses.${j.status}`) }));
+      toast('success', t('saved', { number: j.orderNumber, day, status: tc(`statuses.${j.status}`) }));
       onClose();
       onChanged();
     } catch (e) {
@@ -512,7 +513,7 @@ function RescheduleDialog({ job, onClose, onChanged, onBlocked }: { job: AdminCo
         if (code === 'DAY_FULL' || code === 'DAY_NOT_AVAILABLE') readDays();
         return setError(code as DayError);
       }
-      toast('error', code === NOT_IMPLEMENTED ? ts('soon.toast') : (e instanceof ApiError && e.serverMessage) || t('failed'));
+      toast('error', (e instanceof ApiError && e.serverMessage) || t('failed'));
     } finally {
       setSaving(false);
     }
@@ -527,9 +528,9 @@ function RescheduleDialog({ job, onClose, onChanged, onBlocked }: { job: AdminCo
       disabled={!date || (!!slots && !slotId)} onConfirm={() => void save()}>
       {days === 'loading' ? (
         <p role="status" className="text-body-m text-ink-2">{ts('loading')}</p>
-      ) : days === 'error' || days === 'soon' ? (
+      ) : days === 'error' ? (
         <p role="alert" className="text-body-m text-danger">
-          {days === 'soon' ? ts('soon.body') : ts('error.body')} {days === 'error' && <button type="button" className="text-label-m text-ember" onClick={readDays}>{ts('error.action')}</button>}
+          {ts('error.body')} <button type="button" className="text-label-m text-ember" onClick={readDays}>{ts('error.action')}</button>
         </p>
       ) : (
         <>

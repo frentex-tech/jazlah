@@ -56,9 +56,8 @@ const KPI_GROUP: Record<JobStatus, KpiKey | null> = {
   meat_sent: 'atKitchen', received: 'atKitchen', cooking: 'atKitchen', ready: 'readyForPickup', picked_up: null, cancelled: null,
 };
 
-/** A job as the API is proposed to send it (with its order's type), and an Adha job's slot (the order's `adha.slotId`). */
-type MockJob = AdminCookingJob & { orderType: Schemas['OrderType'] };
-type State = { jobs: MockJob[]; slots: Map<string, string> };
+/** The jobs, and each Adha job's slot (the order's `adha.slotId`, not on the job). */
+type State = { jobs: AdminCookingJob[]; slots: Map<string, string> };
 const g = globalThis as { __cooking?: State };
 
 /** A Riyadh wall-clock time on a `YYYY-MM-DD` day, as UTC ISO (Riyadh is UTC+3 all year). */
@@ -90,7 +89,7 @@ const seasonDay = (day: number) => ({
 function seed(): State {
   const today = riyadhToday();
   let n = 0;
-  const job = (day: number, number: string, status: AdminCookingJob['status'], lines: [DishKey, number][], kitchen: number | null, zone: Zone, time: string, extra: Partial<MockJob> = {}): MockJob => {
+  const job = (day: number, number: string, status: AdminCookingJob['status'], lines: [DishKey, number][], kitchen: number | null, zone: Zone, time: string, extra: Partial<AdminCookingJob> = {}): AdminCookingJob => {
     const date = addDays(today, day);
     const dueAt = at(date, time);
     const items = lines.map(([d, q]) => ({ dish: { id: DISHES[d].id, name: DISHES[d].name }, quantity: q, servings: DISHES[d].serves * q, notes: null }));
@@ -135,7 +134,7 @@ function seed(): State {
 const state = (): State => (g.__cooking ??= seed());
 /** Back to the seed, for the e2e specs that move jobs (POST /api/mock-cooking, test builds only). */
 export const resetMockCooking = () => void (g.__cooking = seed());
-const slotOf = (j: MockJob) => state().slots.get(j.id);
+const slotOf = (j: AdminCookingJob) => state().slots.get(j.id);
 
 const denied = { ok: false, code: 'PERMISSION_DENIED', status: 403 } as const;
 const notFound = { ok: false, code: 'NOT_FOUND', status: 404 } as const;
@@ -298,12 +297,14 @@ export const mockCooking: CookingBackend = {
     if (!atKitchen && !candidates(moved).some((c) => c.available)) return { ok: false, code: 'DAY_FULL', status: 409 };
     const reason = adha ? null : await dayRefusal(date);
     if (reason) return { ok: false, code: 'DAY_NOT_AVAILABLE', status: 409, details: { reason } };
+    // D10: its own kitchen if it still fits the new day, else the nearest other fitting one (an unassigned job gets one
+    // too); never back to unassigned. From meat_sent on the kitchen keeps it.
     const own = KITCHENS.find((k) => k.id === j.kitchen?.id);
-    // Its kitchen full that day: the load is freed and the job waits for a kitchen again (§3); from meat_sent it stays.
-    const back = !atKitchen && own !== undefined && !candidate(own, moved).available;
+    const to = atKitchen || (own && candidate(own, moved).available) ? own : KITCHENS.find((k) => k.id === candidates(moved).find((c) => c.available)?.kitchenId);
     Object.assign(j, { dueAt, assignBy: minus(dueAt, LEAD_MINUTES) });
     if (adha) state().slots.set(j.id, slotId!);
-    if (back) Object.assign(j, { status: 'unassigned', kitchen: null, assignedBy: null, timestamps: { ...j.timestamps, assignedAt: null, meatPreparingAt: null } });
+    if (to && to !== own) Object.assign(j, { kitchen: ref(to), assignedBy: 'auto' });
+    if (j.status === 'unassigned') Object.assign(j, { status: 'assigned', timestamps: { ...j.timestamps, assignedAt: new Date().toISOString() } });
     return { ok: true, data: j };
   },
 };

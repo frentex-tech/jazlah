@@ -4,8 +4,8 @@ import { getJson, kitchensFlag as flag, signInAs } from './helpers';
 import { pick } from './pickers';
 
 // KIT-DSH-1 «إعادة جدولة» of a cooking job (§5.7) on src/features/cooking/backend.mock.ts. North Riyadh's and Al Kharj's
-// kitchens are booked out from three days on: 0004 (day 2, North Riyadh) moved there comes back unassigned (the central
-// kitchen still serves its zone), 0018 (tomorrow, Al Kharj, the only kitchen of its zone) gets DAY_FULL. 0021 (tomorrow)
+// kitchens are booked out from three days on: 0004 (day 2, North Riyadh) moved there goes to the central kitchen (it
+// still serves its zone; a reschedule never makes a job unassigned), 0018 (tomorrow, Al Kharj, the only kitchen of its zone) gets DAY_FULL. 0021 (tomorrow)
 // is an Eid al-Adha order: season days tomorrow to day 3, three slots each, the second slot of day 2 full. The days come
 // from the job's own list: an available day always passes, a FULL one (no kitchen) is disabled.
 
@@ -65,7 +65,7 @@ test('rescheduling an assigned job moves it, then the tabs and the KPIs are read
   await expect(kpi(page, 'اللحم قيد التجهيز')).toHaveText(String(preparing - 1));
 });
 
-test('a job whose kitchen is full on the new day comes back unassigned', async ({ page }) => {
+test('a job whose kitchen is full on the new day moves to another fitting kitchen', async ({ page }) => {
   const day2 = addDays(today, 2);
   const job = number(day2, '0004');
   const day = await openDay(page);
@@ -75,12 +75,13 @@ test('a job whose kitchen is full on the new day comes back unassigned', async (
   const dialog = page.getByRole('dialog', { name: `إعادة جدولة الطلب ${job}` });
   await pick(dialog.getByLabel('اليوم الجديد'), day);
   await dialog.getByRole('button', { name: 'حفظ الموعد' }).click();
-  await toast(page, new RegExp(`نُقل الطلب ${job} إلى .+، وامتلأ مطبخه في ذلك اليوم فعادت المهمة بانتظار الإسناد\\.`));
+  await toast(page, new RegExp(`نُقل الطلب ${job} إلى .+ · مُسند للمطبخ`));
   await expect(dialog).toHaveCount(0);
   await expect(tabCount(page, 2)).toHaveText(String(before - 1));
   await page.goto(`/admin/cooking?date=${day}`);
-  await expect(jobRow(page, job)).toContainText('بانتظار الإسناد');
-  await expect(jobRow(page, job).getByRole('button', { name: 'إسناد لمطبخ' })).toBeVisible();
+  await expect(jobRow(page, job)).toContainText('مطبخ جزلة المركزي');
+  await expect(jobRow(page, job)).not.toContainText('مطبخ شمال الرياض');
+  await expect(jobRow(page, job).getByRole('button', { name: 'إعادة إسناد' })).toBeVisible();
 });
 
 test('a day no kitchen can take is disabled «مكتمل», and a job with no day to go to says so', async ({ page }) => {

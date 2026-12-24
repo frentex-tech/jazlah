@@ -13,18 +13,10 @@ export type Candidate = Schemas['CookingJobCandidateResponseDto'];
 export type CandidateList = Schemas['CookingJobCandidateListResponseDto'];
 export type MeatSentBody = Schemas['MarkMeatSentDto'];
 export type OrderCookingJob = Schemas['OrderCookingJobResponseDto'];
-/**
- * shortcut: `slotId` (an Adha job's slot, #131) is in the API team's next push, not in #851's DTO; drop the `&` and wire
- * the Adha path to the API only after RescheduleCookingJobDto has slotId.
- */
-export type RescheduleBody = Schemas['RescheduleCookingJobDto'] & { slotId?: string };
-/**
- * The days a job may move to (GET /v1/admin/cooking-jobs/{id}/reschedule-days, approved, not in the openapi yet): Adha
- * days carry `slots`; a day no kitchen can take is FULL. shortcut: a guess that it reuses the orders' DTO; retype from
- * the route's own response once it is published.
- */
+/** «إعادة جدولة»: `{date}`, and an Adha job's `slotId` (§5.7). */
+export type RescheduleBody = Schemas['RescheduleCookingJobDto'];
+/** The days a job may move to (GET /v1/admin/cooking-jobs/{id}/reschedule-days): Adha days carry `slots`; a day no kitchen can take is FULL. */
 export type RescheduleDayList = Schemas['RescheduleDayListResponseDto'];
-type OrderType = Schemas['OrderType'];
 
 /** The admin/vendor job of an order (§5.6 `cookingJob.job`); null without a job or with the flag off. The one place that reads it. */
 export const adminJobOf = (o: { cookingJob?: OrderCookingJob | null } | null): AdminCookingJob | null => o?.cookingJob?.job ?? null;
@@ -46,20 +38,13 @@ export const MEAT_AT_KITCHEN: readonly JobStatus[] = ['meat_sent', 'received', '
 export const RESCHEDULABLE = ['unassigned', 'assigned', 'meat_preparing', 'meat_sent', 'received', 'cooking'] as const satisfies readonly JobStatus[];
 const canReschedule = (status: JobStatus) => (RESCHEDULABLE as readonly JobStatus[]).includes(status);
 /**
- * The job's order type, or null while the API doesn't send it. shortcut: AdminCookingJobResponseDto has no `orderType`
- * yet (asked of the manager as required); read it as `j.orderType` once the schema has it.
- */
-export const orderTypeOf = (j: AdminCookingJob): OrderType | null => ('orderType' in j && typeof j.orderType === 'string' ? (j.orderType as OrderType) : null);
-
-/**
  * The row's actions: assign while unassigned; reassign (and «تم إرسال اللحم» once the meat is being prepared) until the
  * meat leaves; then the order. «إعادة جدولة» last, while the job may still move (§5.7).
  */
-export function rowActions(status: JobStatus, orderType: OrderType | null = null): ('assign' | 'reassign' | 'meatSent' | 'view' | 'reschedule')[] {
+export function rowActions(status: JobStatus): ('assign' | 'reassign' | 'meatSent' | 'view' | 'reschedule')[] {
   const main: ('assign' | 'reassign' | 'meatSent' | 'view')[] =
     status === 'unassigned' ? ['assign'] : status === 'assigned' ? ['reassign'] : status === 'meat_preparing' ? ['reassign', 'meatSent'] : ['view'];
-  // Without the order type an Adha job would get the plain date dialog (no slot): hidden until the API sends it.
-  return canReschedule(status) && orderType !== null ? [...main, 'reschedule'] : main;
+  return canReschedule(status) ? [...main, 'reschedule'] : main;
 }
 
 /** The dish cell: the first dish, and how many more dishes the job holds. */
