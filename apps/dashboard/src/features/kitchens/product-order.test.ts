@@ -21,12 +21,17 @@ assert.deepEqual(orderBody(ready, ready, true), {});
 assert.deepEqual(orderBody({ orderType: 'ready_meat', dishId: dish }, ready, true), {});
 assert.deepEqual(orderBody(cooked, cooked, true), {});
 assert.deepEqual(orderBody({ orderType: 'adha', dishId: '' }, { orderType: 'adha', dishId: '' }, true), {});
+assert.deepEqual(orderBody({ orderType: 'adha', dishId: '' }, ready, true), { orderType: 'adha' });
+assert.deepEqual(orderBody(ready, { orderType: 'adha', dishId: '' }, true), { orderType: 'ready_meat' });
 assert.deepEqual(orderBody(cooked, ready, true), { orderType: 'cooked', dishId: dish });
 assert.deepEqual(orderBody({ orderType: 'cooked', dishId: other }, cooked, true), { orderType: 'cooked', dishId: other });
 assert.deepEqual(orderBody({ orderType: 'ready_meat', dishId: dish }, cooked, true), { orderType: 'ready_meat' });
 
 assert.deepEqual(orderErrorOf('COOKING_PLATFORM_ONLY', undefined), { field: 'orderType', reason: 'platformOnly' });
 assert.deepEqual(orderErrorOf('NOT_FOUND', { field: 'dishId' }), { field: 'dishId', reason: 'notFound' });
+// adha §1: an Adha type with the flag off lands on the type; another feature's FEATURE_DISABLED does not.
+assert.deepEqual(orderErrorOf('FEATURE_DISABLED', { feature: 'adha' }), { field: 'orderType', reason: 'adhaOff' });
+assert.equal(orderErrorOf('FEATURE_DISABLED', { feature: 'kitchens' }), null);
 assert.equal(orderErrorOf('NOT_FOUND', undefined), null); // the product itself, even when a dish was sent
 assert.equal(orderErrorOf('NOT_FOUND', { field: 'zoneIds' }), null);
 assert.deepEqual(orderErrorOf('VALIDATION_FAILED', [{ field: 'name.ar' }, { field: 'dishId' }]), { field: 'dishId', reason: 'dishRequired' });

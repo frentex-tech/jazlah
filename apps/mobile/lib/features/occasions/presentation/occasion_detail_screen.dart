@@ -17,7 +17,7 @@ import 'package:jazlah/features/occasions/data/occasions_repository.dart';
 import 'package:jazlah/features/occasions/domain/occasion.dart';
 import 'package:jazlah/features/occasions/presentation/occasion_detail_widgets.dart';
 import 'package:jazlah/features/occasions/presentation/occasions_providers.dart';
-import 'package:jazlah/features/orders/presentation/order_widgets.dart' show clock12, orderTimestamp;
+import 'package:jazlah/features/orders/presentation/order_widgets.dart' show orderTimestamp;
 import 'package:jazlah/features/payment/domain/payment_method.dart';
 import 'package:jazlah/features/payment/presentation/payment_providers.dart';
 import 'package:jazlah/features/payment/presentation/payment_widgets.dart';
@@ -367,8 +367,6 @@ class _HeaderCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final lang = context.lang;
     final muted = JText.bodyM.copyWith(color: JColors.ink2);
-    final start = clock12(l10n, d.window.start);
-    final end = clock12(l10n, d.window.end);
     final where = switch (d.pickupPoint) {
       final p? => l10n.occPickupAt(p.name.of(lang), p.address.of(lang)),
       null => d.address?.text,
@@ -400,9 +398,7 @@ class _HeaderCard extends StatelessWidget {
         ),
         Text(l10n.occRiyadhTime(occasionDayText(context, d.eventDate)), style: muted),
         Text(
-          d.fulfilment == OccasionFulfilment.pickup
-              ? l10n.occPickupWindow(start, end)
-              : l10n.occArrivalWindow(start, end),
+          occasionWindowText(l10n, d.window.start, d.window.end, delivery: d.fulfilment != OccasionFulfilment.pickup),
           style: muted,
         ),
         if (where != null) Text(where, style: muted),

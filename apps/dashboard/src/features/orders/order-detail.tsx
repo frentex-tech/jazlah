@@ -349,6 +349,7 @@ export function OrderDetail({ panel, id }: { panel: OrdersPanel; id: string }) {
                   const opts = [
                     i.size.tag ? nameOf(i.size.tag, locale) : i.size.approxWeightGrams > 0 && weight(i.size.approxWeightGrams, locale),
                     i.cutting && t('items.cut', { value: nameOf(i.cutting.name, locale) }),
+                    i.cook && t('items.cook', { value: nameOf(i.cook.name, locale) }),
                     i.packaging && i.packaging !== 'none' && t('items.packaging', { value: tc(`packaging.${i.packaging}`) }),
                     i.exclusions.length > 0 && t('items.without', { value: i.exclusions.map((x) => nameOf(x.name, locale)).join('، ') }),
                   ].filter(Boolean);

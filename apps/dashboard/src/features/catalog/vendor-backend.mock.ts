@@ -5,6 +5,7 @@ import { mockVendors } from '@/features/admin-vendors/backend.mock';
 import { availabilityOf, card, contentOf, contentResponse, mock, newPrices, notFound, page, patchOwn, unsubmittable } from './backend.mock';
 import type { ChangeRequest, NamedRef, Product, RefItem } from './types';
 import type { VendorCatalogBackend } from './vendor-backend';
+import { mockOrderType } from '@/features/kitchens/backend.mock';
 
 // The mock vendor session is «مجازر الفلاح» (the store profile mock). An access token ending in «-suspended» answers
 // VENDOR_SUSPENDED as the API does for a suspended store (131:26015).
@@ -48,9 +49,11 @@ export const mockVendorCatalog: VendorCatalogBackend = {
     if (suspended(token)) return SUSPENDED;
     const c = contentOf(body, null);
     if (!c.ok) return c;
+    const order = mockOrderType(body, false, null); // adha §4.1: ready meat or adha; cooked is JAZLA's
+    if ('ok' in order) return order;
     const now = new Date().toISOString();
     const p: Product = {
-      id: crypto.randomUUID(), vendorId: vendor().id, status: 'draft', isAvailable: true, fulfilment: body.fulfilment, ...c.data, rejectionReason: null,
+      id: crypto.randomUUID(), vendorId: vendor().id, status: 'draft', isAvailable: true, fulfilment: body.fulfilment, ...c.data, ...order, rejectionReason: null,
       submittedAt: null, reviewedAt: null, publishedAt: null, createdAt: now, updatedAt: now, changeRequest: null,
     };
     mock.products.set(p.id, p);
@@ -63,9 +66,11 @@ export const mockVendorCatalog: VendorCatalogBackend = {
     if (p.status === 'pending_review') return notEditable(p);
     const c = contentOf(body, p);
     if (!c.ok) return c;
+    const order = mockOrderType(body, false, p);
+    if ('ok' in order) return order;
     const now = new Date().toISOString();
     if (p.status !== 'published') {
-      const next = { ...p, ...c.data, updatedAt: now };
+      const next = { ...p, ...c.data, ...order, updatedAt: now };
       mock.products.set(id, next);
       return { ok: true, data: next };
     }
@@ -73,7 +78,7 @@ export const mockVendorCatalog: VendorCatalogBackend = {
     const blocked = unsubmittable(c.data);
     if (blocked) return blocked;
     mock.changeRequests = mock.changeRequests.map((x) => (x.productId === id && x.status === 'pending' ? { ...x, status: 'superseded', updatedAt: now } : x));
-    const cr: ChangeRequest = { id: crypto.randomUUID(), productId: id, status: 'pending', content: contentResponse(c.data), rejectionReason: null, createdAt: now, updatedAt: now, reviewedAt: null };
+    const cr: ChangeRequest = { id: crypto.randomUUID(), productId: id, status: 'pending', content: contentResponse({ ...c.data, ...order }), rejectionReason: null, createdAt: now, updatedAt: now, reviewedAt: null };
     mock.changeRequests.push(cr);
     const next = { ...p, changeRequest: cr };
     mock.products.set(id, next);

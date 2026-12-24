@@ -30,6 +30,11 @@ export class InMemoryCookingJobs implements CookingJobRepository {
   kitchenNames = new Map<string, { ar: string; en: string }>();
   private next = 1;
 
+  /** Timestamps of a job nothing has happened to yet. */
+  static emptyTimestamps(): CookingJob['timestamps'] {
+    return { ...EMPTY_TIMESTAMPS };
+  }
+
   static order(
     overrides: Partial<CookingJob['order']> = {},
   ): CookingJob['order'] {
@@ -40,6 +45,7 @@ export class InMemoryCookingJobs implements CookingJobRepository {
       notes: null,
       vendorName: { ar: 'جزلة', en: 'Jazlah' },
       location: { latitude: 24.7, longitude: 46.7 },
+      preparingAt: null,
       ...overrides,
     };
   }

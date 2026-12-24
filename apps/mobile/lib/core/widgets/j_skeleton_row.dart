@@ -30,14 +30,17 @@ class JSkeletonRow extends StatelessWidget {
             decoration: BoxDecoration(color: JColors.sand, borderRadius: BorderRadius.circular(JRadius.sm)),
           ),
           const SizedBox(width: JSpace.s12),
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              bar(160),
-              const SizedBox(height: JSpace.s8),
-              bar(110),
-            ],
+          // Flexible: the 160 bar shrinks on a 320pt screen instead of overflowing.
+          Flexible(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                bar(160),
+                const SizedBox(height: JSpace.s8),
+                bar(110),
+              ],
+            ),
           ),
         ],
       ),

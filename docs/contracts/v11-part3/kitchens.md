@@ -464,12 +464,14 @@ Audit actions: `kitchens.kitchen.created`, `.updated`, `.paused` and `.resumed`,
 {
   "id": "…",
   "name": "سالم العتيبي",
-  "phone": "+96655•••4567",
+  "phone": "+966*******67",
   "isActive": true,
   "lastSignInAt": null,
   "invitedAt": "2026-12-23T08:00:00.000Z"
 }
 ```
+
+`phone` is masked by the shared `maskPhoneNumber`: the country code and the last two digits (QA KIT-3).
 
 Errors:
 
@@ -624,7 +626,7 @@ The customer `stages` take their times from these fields:
 
 `kitchenName` is `null` while the job is unassigned. That is all the customer learns about the kitchen.
 
-While the job is `unassigned` or `assigned`, the current stage is `preparing` and its `at` is `null`. That is expected: `meatPreparingAt` is set when the order moves to `preparing`.
+While the job is `unassigned` or `assigned`, the current stage is `preparing` and its `at` is `null`. That is expected: `meatPreparingAt` is set when the order moves to `preparing`. A job assigned after its order is already `preparing` keeps the time the order moved to `preparing` (manager, QA KIT-2), not the assignment time.
 
 Admin and vendor (Jazlah): the same fields, plus `job`, the `AdminCookingJob` of §5.7.
 

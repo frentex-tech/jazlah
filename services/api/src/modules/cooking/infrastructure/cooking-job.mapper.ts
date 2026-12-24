@@ -24,6 +24,7 @@ export const CookingJobMapper = {
           row.order.vendorSnapshot,
         ).name,
         location: address?.location ?? null,
+        preparingAt: row.order.history[0]?.createdAt ?? null,
       },
       kitchen:
         row.kitchen === null

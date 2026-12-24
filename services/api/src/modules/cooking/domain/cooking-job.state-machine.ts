@@ -67,7 +67,8 @@ export function kitchenStepTarget(
 
 /**
  * The status a job given a kitchen at `at` takes (§3): `unassigned` → `assigned`, or
- * `meat_preparing` (stamped once) when its order is already preparing; any other keeps its own.
+ * `meat_preparing` (stamped once, at the order's move to preparing when known, else `at`:
+ * manager, QA KIT-2) when its order is already preparing; any other keeps its own.
  */
 export function cookingJobOnAssign(
   job: Pick<CookingJob, 'status' | 'order' | 'timestamps'>,
@@ -82,7 +83,7 @@ export function cookingJobOnAssign(
   return {
     status,
     ...(status === 'meat_preparing' && job.timestamps.meatPreparingAt === null
-      ? { meatPreparingAt: at }
+      ? { meatPreparingAt: job.order.preparingAt ?? at }
       : {}),
   };
 }

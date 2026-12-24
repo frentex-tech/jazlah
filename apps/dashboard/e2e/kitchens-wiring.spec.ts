@@ -26,7 +26,14 @@ test.beforeEach(async ({ context }) => {
 });
 test.afterEach(async ({ page }) => {
   expect(await flag(page, false)).toBe(true);
+  expect(await adhaFlag(page, false)).toBe(true);
 });
+
+/** The `adha` flag through the settings route (the mock's flags), as `kitchensFlag`. */
+const adhaFlag = async (page: Page, on: boolean) => {
+  if (!page.url().includes('/admin')) await page.goto('/admin');
+  return page.evaluate(async (v) => (await fetch('/api/admin/settings/features', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ adha: v }) })).ok, on);
+};
 
 async function openRibs(page: Page, prefix = '') {
   await page.goto(`${prefix}/admin/catalog/products`);
@@ -169,6 +176,80 @@ test.describe('the admin product', () => {
     await expect(page.getByLabel('الطبق', { exact: true })).not.toHaveAccessibleDescription(/لم يعد موجودًا/);
   });
 
+  test('adha on, kitchens off: the type offers ready meat and «أضحية» only, with no cook options', async ({ page }) => {
+    expect(await adhaFlag(page, true)).toBe(true);
+    await openRibs(page);
+    await expect(page.getByText('لحم جاهز يُطلب كما هو، أو أضحية تُحجز في موسم الأضاحي.')).toBeVisible();
+    await page.getByLabel('النوع', { exact: true }).click();
+    await expect(page.getByRole('option')).toHaveText(['لحم جاهز', 'أضحية']);
+    await page.getByRole('option', { name: 'لحم جاهز' }).click();
+    await expect(page.getByRole('heading', { name: 'خيارات الطبخ' })).toHaveCount(0);
+  });
+
+  test('QA F-2: a new Adha product wants a cut, saves as adha, edits its cook options, and with the flag off must change type', async ({ page }) => {
+    expect(await flag(page, true)).toBe(true);
+    expect(await adhaFlag(page, true)).toBe(true);
+    await page.goto('/admin/catalog/products');
+    await follow(page, page.getByRole('link', { name: 'إضافة منتج' }), /\/admin\/catalog\/products\/new$/);
+    const name = `أضحية اختبار ${unique()}`;
+    await page.getByLabel('اسم المنتج', { exact: true }).fill(name);
+    await page.getByLabel('اسم المنتج بالإنجليزية').fill('Test sacrifice');
+    await pick(page.getByLabel('التصنيف', { exact: true }), { label: 'الأغنام' });
+    await page.getByRole('button', { name: 'إضافة حجم' }).click();
+    await page.getByLabel('وزن الحجم 1 بالجرام').fill('20000');
+    await page.getByLabel('سعر الحجم 1').fill('1500');
+    await pick(page.getByLabel('النوع', { exact: true }), 'adha');
+    await expect(page.getByLabel('النوع', { exact: true })).toHaveAccessibleDescription(/تحتاج طريقة تقطيع واحدة على الأقل/);
+
+    // No cut (a new product has none): the API's VALIDATION_FAILED `cuttings` adhaNeedsCutting lands on «طرق التقطيع».
+    const cuts = page.getByRole('group', { name: 'طرق التقطيع' });
+    await expect(cuts.getByRole('button', { pressed: true })).toHaveCount(0);
+    const refused = page.waitForResponse((r) => r.request().method() === 'POST' && r.url().endsWith('/api/admin/catalog/products'));
+    await page.getByRole('button', { name: 'حفظ كمسودة' }).click();
+    expect((await refused).status()).toBe(400);
+    await expect(page.getByRole('alert').filter({ hasText: 'منتج الأضحية يحتاج طريقة تقطيع واحدة على الأقل' })).toBeVisible();
+    await expect(page).toHaveURL(/\/products\/new$/);
+
+    await cuts.getByRole('button').first().click();
+    const sent = page.waitForRequest((r) => r.method() === 'POST' && r.url().endsWith('/api/admin/catalog/products'));
+    await page.getByRole('button', { name: 'حفظ كمسودة' }).click();
+    expect((await sent).postDataJSON()).toMatchObject({ orderType: 'adha' });
+    await toast(page, `تم حفظ ${name}`);
+    await expect(page).toHaveURL(/\/admin\/catalog\/products\/[0-9a-f-]{36}$/);
+
+    // The Adha product's cook options are edited here (kitchens §5.4), not read-only.
+    await expect(page.getByText('الأطباق التي يختارها العميل في «اطبخها لي» للأضحية', { exact: false })).toBeVisible();
+    await page.getByRole('button', { name: 'إضافة طبق' }).click();
+    await pick(page.getByLabel('طبق الخيار 1'), { label: 'مندي لحم' });
+    await page.getByLabel('سعر طبخ الخيار 1').fill('60');
+    const cook = page.waitForRequest((r) => r.method() === 'PUT' && /\/api\/admin\/products\/[0-9a-f-]{36}\/cooking$/.test(r.url()));
+    await page.getByRole('button', { name: 'حفظ خيارات الطبخ' }).click();
+    expect((await cook).postDataJSON()).toEqual({ cookOptions: [{ dishId: 'd1000000-0000-4000-8000-000000000001', extraPriceHalalas: 6000 }] });
+    await toast(page, 'حُفظت خيارات الطبخ.');
+    await page.reload();
+    await h1(page, name);
+    await expect(page.getByLabel('النوع', { exact: true })).toHaveText(/أضحية/);
+    await expect(page.getByLabel('طبق الخيار 1')).toHaveText(/مندي لحم/);
+
+    // The flag off: the saved type stays listed with why it cannot be kept, the API refuses it, ready meat saves.
+    expect(await adhaFlag(page, false)).toBe(true);
+    await page.reload();
+    await h1(page, name);
+    const type = page.getByLabel('النوع', { exact: true });
+    await expect(type).toHaveText(/أضحية/);
+    await expect(type).toHaveAccessibleDescription(/فلا يُحفظ المنتج أضحية/);
+    await page.getByRole('button', { name: 'حفظ كمسودة' }).click();
+    await expect(type).toHaveAccessibleDescription(/خدمة الأضاحي غير مفعّلة حاليًا، اختر نوعًا آخر\./);
+    await pick(type, 'ready_meat');
+    const put = page.waitForRequest((r) => r.method() === 'PUT' && /\/api\/admin\/catalog\/products\/[0-9a-f-]{36}$/.test(r.url()));
+    await page.getByRole('button', { name: 'حفظ كمسودة' }).click();
+    expect((await put).postDataJSON()).toMatchObject({ orderType: 'ready_meat' });
+    await toast(page, `تم حفظ ${name}`);
+    await page.reload();
+    await page.getByLabel('النوع', { exact: true }).click();
+    await expect(page.getByRole('option')).toHaveText(['لحم جاهز', 'طبق مطبوخ']);
+  });
+
   test('/en: the product sections in English, dir=ltr', async ({ page }) => {
     expect(await flag(page, true)).toBe(true);
     await openRibs(page, '/en');
@@ -178,6 +259,10 @@ test.describe('the admin product', () => {
     await expect(page.getByRole('heading', { name: 'Cook options' })).toBeVisible();
     await expect(page.getByLabel('Option 1 dish')).toHaveText(/Lamb mandi/);
     await expect(page.getByRole('button', { name: 'Save cook options' })).toBeVisible();
+    expect(await adhaFlag(page, true)).toBe(true);
+    await page.reload();
+    await page.getByLabel('Type', { exact: true }).click();
+    await expect(page.getByRole('option')).toHaveText(['Ready meat', 'Cooked dish', 'Adha sacrifice']);
   });
 });
 
@@ -190,6 +275,8 @@ test.describe('the admin order', () => {
     await expect(card).toContainText('مطبخ الريان');
     await expect(card).toContainText('مندي لحم × 4 · 16 شخصًا'); // 16: the «many» plural
     await expect(card).toContainText('4:00 عصرًا');
+    // The line names its cook dish (§5.5), so its price with the cook extra reads right.
+    await expect(page.getByRole('table', { name: /المنتجات/ })).toContainText('الطبق: مندي');
     const actions = page.getByRole('group', { name: 'تحديث حالة الطلب' });
     await expect(page.getByRole('button', { name: 'جاهز', exact: true })).toHaveCount(0);
     await expect(actions.getByRole('button', { name: 'جاهز', exact: true })).toHaveCount(0);

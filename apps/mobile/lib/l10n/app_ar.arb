@@ -1763,7 +1763,7 @@
   "occEventBalanceOverdue": "تأخر دفع المتبقي",
   "occEventFulfilled": "تم التسليم",
   "occEventCancelled": "أُلغي الطلب",
-  "occEventRejected": "اعتذر المتجر عن الطلب",
+  "occEventRejected": "اعتذر فريق جزلة عن الطلب",
   "occErrDayFull": "اكتمل هذا اليوم، اختر يومًا آخر.",
   "occErrDayNotAvailable": "هذا اليوم غير متاح للحجز، اختر يومًا آخر.",
   "occErrQuoteExpired": "انتهت صلاحية العرض، اطلب عرضًا جديدًا.",

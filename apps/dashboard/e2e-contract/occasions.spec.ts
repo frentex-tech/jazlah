@@ -54,7 +54,8 @@ test('the queue reads AdminOccasionPageResponseDto and the counts, with the §3 
 
 test('the detail renders the contract: city, cook dish and exclusions, the pickup point, paidHalalas, balanceStatus and the refunds', async ({ page, api }) => {
   const paid = adminOf(EX_A);
-  const refunded: Detail = { ...adminOf({ ...EX_A, ...EX_A_REFUNDED }), id: '1d9a63e8-7ca4-40d5-8b6c-8d9eafb0c1d5', number: 'OC-1040', lines: [EX_C_LINE] };
+  // QA F-8: a size without a tag starts with its weight, no «—».
+  const refunded: Detail = { ...adminOf({ ...EX_A, ...EX_A_REFUNDED }), id: '1d9a63e8-7ca4-40d5-8b6c-8d9eafb0c1d5', number: 'OC-1040', lines: [{ ...EX_C_LINE, size: { ...EX_C_LINE.size, tag: null } }] };
   const pickup: Detail = { ...EX_B, id: '0c8e52d7-6b93-4fc4-9a5b-7c8d9eafb0c4', number: 'OC-1048', fulfilment: 'pickup', address: null, city: null, pickupPoint: PICKUP_POINT };
   const byId = Object.fromEntries([paid, refunded, pickup].map((o) => [o.id, o]));
   api.on('get', '/v1/admin/occasions/{id}', 200, ({ path }) => byId[path.split('/').at(-1)!]!);
@@ -68,8 +69,12 @@ test('the detail renders the contract: city, cook dish and exclusions, the picku
   await expect(payment).toContainText('حالة المتبقيمستحق');
   await expect(page.getByRole('region', { name: 'المبالغ المستردة' })).toHaveCount(0); // `refunds: []`
 
+  await expect(main).toContainText('وسط · 18 كجم تقريبًا');
+
   await page.goto(`/admin/occasions/${refunded.id}`);
   await expect(main).toContainText('ماعز');
+  await expect(main.getByText('12 كجم تقريبًا', { exact: true })).toBeVisible();
+  await expect(main.getByText(/— · 12 كجم/)).toHaveCount(0);
   await expect(main).toContainText('بدون: بدون رأس');
   await expect(main).toContainText('الطبخ: مندي (+60.00 ر.س للذبيحة)');
   await expect(payment).toContainText('المدفوع0.00 ر.س');
