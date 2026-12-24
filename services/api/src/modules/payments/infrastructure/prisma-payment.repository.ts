@@ -6,6 +6,7 @@ import { DbContext } from '@infra/database/db-context';
 import { mapPrismaError } from '@infra/database/map-prisma-error';
 import type { PaymentAttempt } from '../domain/payment-attempt.type';
 import type { PaymentEventRecord } from '../domain/payment-event-record.type';
+import type { PaymentLateRefund } from '../domain/payment-late-refund.type';
 import type { PaymentOccasionPart } from '../domain/payment-occasion-part.type';
 import type { PaymentOrderEvent } from '../domain/payment-order-event.type';
 import { canMovePayment } from '../domain/payment-status-transition';
@@ -222,6 +223,21 @@ export class PrismaPaymentRepository implements PaymentRepository {
       }),
     );
     return refund?.status === 'pending';
+  }
+
+  async lateRefundOf(paymentId: string): Promise<PaymentLateRefund | null> {
+    const refund = await this.query(() =>
+      this.db.client.refund.findUnique({ where: { paymentId } }),
+    );
+    return refund === null
+      ? null
+      : {
+          id: refund.id,
+          paymentId: refund.paymentId,
+          amount: Money.of(Number(refund.amountHalalas)),
+          status: refund.status,
+          createdAt: refund.createdAt,
+        };
   }
 
   async completeRefund(paymentId: string, providerRef: string): Promise<void> {

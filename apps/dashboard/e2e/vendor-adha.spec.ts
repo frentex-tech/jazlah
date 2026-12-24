@@ -10,8 +10,9 @@ const RIBEYE = 'b1000000-0000-4000-8000-000000000001'; // ريب آي بقري �
 const STEAK = 'b1000000-0000-4000-8000-000000000007'; // ستيك مخلّل بالثوم, draft (a draft save always sends the PUT)
 const RUN = Date.now().toString(36).slice(-4);
 const toast = (page: Page, text: string) => expect(page.getByRole('status').getByText(text).last()).toBeVisible();
+// Always a fresh load of /admin: the page may still be navigating (a save, a reload), and evaluating there is a race.
 const adhaFlag = async (page: Page, on: boolean) => {
-  if (!page.url().includes('/admin')) await page.goto('/admin');
+  await page.goto('/admin');
   return page.evaluate(async (v) => (await fetch('/api/admin/settings/features', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ adha: v }) })).ok, on);
 };
 
@@ -59,13 +60,14 @@ test('flag on: a new draft offers ready meat and «أضحية», wants a cut, an
   expect((await sent).postDataJSON()).toMatchObject({ orderType: 'adha' });
   await toast(page, `تم حفظ ${name}`);
   await expect(page).toHaveURL(/\/vendor\/products\/[0-9a-f-]{36}$/);
-  await page.reload();
+  // Open the saved product by its address (goto waits for the load; a reload or goBack racing the save did not).
+  const saved = page.url();
+  await page.goto(saved);
   await expect(page.getByLabel('النوع', { exact: true })).toHaveText(/أضحية/);
 
   // Flag off: the saved type stays listed, the API refuses to keep it, and the field says why.
   expect(await adhaFlag(page, false)).toBe(true);
-  await page.goBack();
-  await page.reload();
+  await page.goto(saved);
   const type = page.getByLabel('النوع', { exact: true });
   await expect(type).toHaveText(/أضحية/);
   await expect(type).toHaveAccessibleDescription(/فلا يُحفظ المنتج أضحية/);
@@ -88,8 +90,8 @@ test('flag on: on a published product the type is an edit: the warning, the chan
   await page.getByRole('button', { name: 'حفظ التعديلات' }).click();
   expect((await sent).postDataJSON()).toMatchObject({ orderType: 'adha' });
   await toast(page, `أُرسل تعديل ${liveName} للمراجعة`);
-  // The proposed type stays in the form after a reload.
-  await page.reload();
+  // The proposed type stays in the form when the page is opened again.
+  await page.goto(`/vendor/products/${RIBEYE}`);
   await expect(page.getByLabel('النوع', { exact: true })).toHaveText(/أضحية/);
 
   await page.goto('/admin/catalog/review');

@@ -4,28 +4,28 @@
 
 ## Current state
 
-| Item | Value |
-|---|---|
-| Phase | **v1.0.0 (build 4) in App Store review; production live on our server. Building update v1.1 in 6 parts (see "Update v1.1 — Parts 1–6")** |
-| Current work | **v1.1 Part 3 in progress** (occasions, kitchens, Eid al-Adha; started 2026-12-23, see `docs/delivery/v11-part3-playbook.md`). The three contracts are locked (#828 #830 #831) and building has started; every Part 3 API and dashboard PR is merged and the QA fixes are in; the final isolated QA is starting again from the beginning on develop `88309eac` (Part 3 at 54% on the progress page). Parts 1 and 2 are closed, and the Part 2 backend runs in production with every `features.*` flag off |
-| Last release | v1.0.0 build 4 submitted to App Store review (2026-12-17). Production: `api.jazla-sa.com`, `dashboard.jazla-sa.com`, at develop `9532ba7d` since the second deploy on 2026-12-22 (v1.1 backend with the QA9/QA10 fixes and the card-refund ledger, flags off) |
-| Feature flags | Every v1.1 feature ships behind a `features.<name>` setting, **off by default**, so build 4 sees no change until the admin turns it on |
-| Scope baseline | SRS v1.0 (approved 2026-11-09), 44 client decisions (`docs/decisions/`) |
-| Team | Abdulrhman Magdy (`@abdulrhmanmagdy1`), Kerolles Sobhy (`@kerolles2003`) |
-| Board | GitHub Project "Jazlah — Delivery Board" (org `frentex-tech`). Repo + board are **public** for now (decided 2026-11-09), to be made private later on request |
+| Item           | Value                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Phase          | **v1.0.0 (build 4) in App Store review; production live on our server. Building update v1.1 in 6 parts (see "Update v1.1 — Parts 1–6")**                                                                                                                                                                                                                                                                                                                                                                  |
+| Current work   | **v1.1 Part 3 in progress** (occasions, kitchens, Eid al-Adha; started 2026-12-23, see `docs/delivery/v11-part3-playbook.md`). The three contracts are locked (#828 #830 #831) and building has started; every Part 3 API and dashboard PR is merged and the QA fixes are in; the final isolated QA is starting again from the beginning on develop `88309eac` (Part 3 at 54% on the progress page). Parts 1 and 2 are closed, and the Part 2 backend runs in production with every `features.*` flag off |
+| Last release   | v1.0.0 build 4 submitted to App Store review (2026-12-17). Production: `api.jazla-sa.com`, `dashboard.jazla-sa.com`, at develop `9532ba7d` since the second deploy on 2026-12-22 (v1.1 backend with the QA9/QA10 fixes and the card-refund ledger, flags off)                                                                                                                                                                                                                                             |
+| Feature flags  | Every v1.1 feature ships behind a `features.<name>` setting, **off by default**, so build 4 sees no change until the admin turns it on                                                                                                                                                                                                                                                                                                                                                                    |
+| Scope baseline | SRS v1.0 (approved 2026-11-09), 44 client decisions (`docs/decisions/`)                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| Team           | Abdulrhman Magdy (`@abdulrhmanmagdy1`), Kerolles Sobhy (`@kerolles2003`)                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| Board          | GitHub Project "Jazlah — Delivery Board" (org `frentex-tech`). Repo + board are **public** for now (decided 2026-11-09), to be made private later on request                                                                                                                                                                                                                                                                                                                                              |
 
 ## Waiting on the client
 
-| Input | Blocks | Status |
-|---|---|---|
-| Payment gateway choice + sandbox keys | PAY-API-2 (Sprint 3) | Owner's decision 2026-11-22: build against a fake/sandbox provider behind a payments port (created with PAY-API-2) until the keys arrive |
-| SMS provider + sender ID | ACC-API-1 production SMS | Owner's decision 2026-11-22: the `log` provider behind the SMS port on staging until the keys arrive |
-| Delivery company API docs + sandbox | — | **Dropped 2026-12-18:** Jazlah delivers itself, no delivery company (#97, #99 closed) |
-| Operating numbers (cutoffs, capacity, fees, minimum order, COD cap, deposit %, commission %, points rules) | none (editable settings) | Owner (2026-12-18): we pick sensible defaults, every one is an editable setting and is listed under "Defaults" in its PR |
-| Hosting approval (ADR-0003) and third-party accounts | FND-INF-4, FND-INF-5 | Owner's decision 2026-11-22 (client agrees): ADR-0003 accepted. The accounts are tracked in `docs/accounts.md` |
-| Jazlah brand assets (logo, palette) | DSN-DES-1 | open |
-| ZATCA onboarding + seller-of-record confirmation | — | **Removed by the client 2026-12-18** (#28, #30, #31, #32 closed). Earlier: Owner's decision 2026-11-22: ADR-0006 accepted (Jazlah is the seller of record; direct integration). VAT number, Fatoora access and the accountant's check are still needed before production |
-| Installment provider (Tamara/Tabby) | — | Built by Kerolles in `apps/landing` and the web (owner, 2026-12-18); not in our v1.1 |
+| Input                                                                                                      | Blocks                   | Status                                                                                                                                                                                                                                                                   |
+| ---------------------------------------------------------------------------------------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Payment gateway choice + sandbox keys                                                                      | PAY-API-2 (Sprint 3)     | Owner's decision 2026-11-22: build against a fake/sandbox provider behind a payments port (created with PAY-API-2) until the keys arrive                                                                                                                                 |
+| SMS provider + sender ID                                                                                   | ACC-API-1 production SMS | Owner's decision 2026-11-22: the `log` provider behind the SMS port on staging until the keys arrive                                                                                                                                                                     |
+| Delivery company API docs + sandbox                                                                        | —                        | **Dropped 2026-12-18:** Jazlah delivers itself, no delivery company (#97, #99 closed)                                                                                                                                                                                    |
+| Operating numbers (cutoffs, capacity, fees, minimum order, COD cap, deposit %, commission %, points rules) | none (editable settings) | Owner (2026-12-18): we pick sensible defaults, every one is an editable setting and is listed under "Defaults" in its PR                                                                                                                                                 |
+| Hosting approval (ADR-0003) and third-party accounts                                                       | FND-INF-4, FND-INF-5     | Owner's decision 2026-11-22 (client agrees): ADR-0003 accepted. The accounts are tracked in `docs/accounts.md`                                                                                                                                                           |
+| Jazlah brand assets (logo, palette)                                                                        | DSN-DES-1                | open                                                                                                                                                                                                                                                                     |
+| ZATCA onboarding + seller-of-record confirmation                                                           | —                        | **Removed by the client 2026-12-18** (#28, #30, #31, #32 closed). Earlier: Owner's decision 2026-11-22: ADR-0006 accepted (Jazlah is the seller of record; direct integration). VAT number, Fatoora access and the accountant's check are still needed before production |
+| Installment provider (Tamara/Tabby)                                                                        | —                        | Built by Kerolles in `apps/landing` and the web (owner, 2026-12-18); not in our v1.1                                                                                                                                                                                     |
 
 ## Decisions taken during planning (not in the SRS text)
 
@@ -41,29 +41,41 @@
 
 All remaining app and dashboard features ship in one update, v1.1, built in six parts. Each feature sits behind a feature flag that is off by default. The customer website and Tabby/Tamara are Kerolles' (`apps/landing`) and are not listed here.
 
-| Part | Scope | Issues |
-|---|---|---|
-| 1 | Feature flags (`features.<name>` settings, new) · wallet (incl. the wallet tender of #76) · cancellation & complaints · staff & roles + audit log · KPIs & customers · vendor live board · manual courier and order tracking · campaigns & notifications · Sahm Al-Khair · loyalty points | #89 #90 (WAL) · #91 #92 #93 #94 (CAN) · #110 #111 #113 (ADM staff) · #112 #114 (ADM KPIs, customers) · #109 (VOP-DSH-1) · #96 #100 #101 (DLV, manual) · #103 #104 #106 (NOT; #105's iOS real-device push is in Part 6) · #178 #179 #180 (CHR) · #172 #173 #174 (LOY) |
-| 2 | **Closed 2026-12-22** (QA 6–8 clean) · Finance (commissions, payouts, reports) · ratings · content & banners · vendor stories | #115 #116 #117 #118 (FIN) · #157 #158 #159 #160 (RAT) · #161 #162 #163 #164 (CMS) · #175 #176 #177 (STY) |
-| 3 | Occasions · kitchens · Eid al-Adha season | #119 #121 #122 #123 #124 (OCC) · #125 #126 #127 #128 #129 (KIT) · #130 #131 #132 #133 (ADH) · #134 #136 (SVC QA) |
-| 4 | Feed marketplace + in-app chat | #147 #149 #150 #151 #152 (FED) · #154 #155 #156 (CHT) |
-| 5 | Farm visits · emails through Resend | #165 #166 #167 #168 #169 #170 (VIS) · #252 (NOT-API-2) |
-| 6 | Monitoring · security · load test · UAT · Apple Pay on the Frentex account · v1.1 to both stores | #139 (HRD-INF-2) · #140 (HRD-API-1) · #141 #437 #439 #440 (load) · #142 (HRD-QA-2) · #74 #76 #77 #79 (PAY: Apple Pay only; #76's wallet tender is in Part 1) · #137 #138 #143 #144 #145 #146 #348 (HRD) · #105 (iOS push on a real device) · #776 (rare dashboard hydration error #418) |
+| Part | Scope                                                                                                                                                                                                                                                                                     | Issues                                                                                                                                                                                                                                                                                  |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | Feature flags (`features.<name>` settings, new) · wallet (incl. the wallet tender of #76) · cancellation & complaints · staff & roles + audit log · KPIs & customers · vendor live board · manual courier and order tracking · campaigns & notifications · Sahm Al-Khair · loyalty points | #89 #90 (WAL) · #91 #92 #93 #94 (CAN) · #110 #111 #113 (ADM staff) · #112 #114 (ADM KPIs, customers) · #109 (VOP-DSH-1) · #96 #100 #101 (DLV, manual) · #103 #104 #106 (NOT; #105's iOS real-device push is in Part 6) · #178 #179 #180 (CHR) · #172 #173 #174 (LOY)                    |
+| 2    | **Closed 2026-12-22** (QA 6–8 clean) · Finance (commissions, payouts, reports) · ratings · content & banners · vendor stories                                                                                                                                                             | #115 #116 #117 #118 (FIN) · #157 #158 #159 #160 (RAT) · #161 #162 #163 #164 (CMS) · #175 #176 #177 (STY)                                                                                                                                                                                |
+| 3    | Occasions · kitchens · Eid al-Adha season                                                                                                                                                                                                                                                 | #119 #121 #122 #123 #124 (OCC) · #125 #126 #127 #128 #129 (KIT) · #130 #131 #132 #133 (ADH) · #134 #136 (SVC QA)                                                                                                                                                                        |
+| 4    | Feed marketplace + in-app chat                                                                                                                                                                                                                                                            | #147 #149 #150 #151 #152 (FED) · #154 #155 #156 (CHT)                                                                                                                                                                                                                                   |
+| 5    | Farm visits · emails through Resend                                                                                                                                                                                                                                                       | #165 #166 #167 #168 #169 #170 (VIS) · #252 (NOT-API-2)                                                                                                                                                                                                                                  |
+| 6    | Monitoring · security · load test · UAT · Apple Pay on the Frentex account · v1.1 to both stores                                                                                                                                                                                          | #139 (HRD-INF-2) · #140 (HRD-API-1) · #141 #437 #439 #440 (load) · #142 (HRD-QA-2) · #74 #76 #77 #79 (PAY: Apple Pay only; #76's wallet tender is in Part 1) · #137 #138 #143 #144 #145 #146 #348 (HRD) · #105 (iOS push on a real device) · #776 (rare dashboard hydration error #418) |
 
 Not in v1.1: #253 (the public page; the landing site is Kerolles') and the post-launch epics (#184–#198, #202), unless the owner moves them in. The old sprint release issues (#36–#40) are replaced by the v1.1 release.
 
 ## Log
 
+### 2026-12-24 — final QA F-1 + ADH-F3: Adha reschedules check the lines (JAZ-API-2)
+
+- **An Adha order can no longer be rescheduled onto a season day that refuses its cut or cooking** (`feature/127-adha-cooking-reschedule`), on the admin order route and the cooking-job route: the days lists show it unavailable and the moves are `ADHA_CUT_NOT_ALLOWED` / `ADHA_COOKING_NOT_ALLOWED`, through checkout's own check (adha §4.4 table, kitchens §5.7).
+
+### 2026-12-24 — kitchens API QA KIT-1..KIT-3 (JAZ-API-2)
+
+- **Dish and kitchen writes clear the public catalog cache** (no 30 s stale `isAvailable`), **a late assignment keeps the order's preparing time** as `meatPreparingAt`, and the contract shows the real phone mask (`feature/127-kitchens-qa-cache-mask`).
+
 ### 2026-12-24 — kitchens QA fixes in review (JAZ-API-2)
+
 - **Isolated kitchens QA (K-3..K-7) fixed on `feature/127-kitchens-qa-fixes`:** choosing a delivery day no kitchen fits for the address is `DAY_FULL` at once (K-3); English timeline lines name the kitchen in English and a reschedule comes before the kitchen it moved the job to (K-4); a kitchen user is named by the invited name and the kitchen's steps carry the kitchen as actor (K-5); a cooking order gets its job at confirmation whatever the flag (K-7). K-6 accepted (contract §5.8).
 
 ### 2026-12-24 — checkout days weigh the chosen address (JAZ-API-2)
+
 - **#866 in review:** `GET /v1/customer/checkout/days` takes an optional `deliveryAddressId`, so a cooking cart's days weigh the kitchens of the chosen address's zone before any day is saved (the first checkout showed days place-order then refused with `DAY_FULL`). Only the customer's own address counts; without it nothing changes (1.0). The app passes it (JAZ-MOB).
 
 ### 2026-12-24 — OCC-API-2 in review (JAZ-API)
+
 - **#122 occasion payments (API) in review:** on `feature/122-occasion-payments` (migration `20261223000400_occasion_payments`): `pay` (deposit, balance, full) and `balance-cod`, one order per request holding the carcasses, preparing held until the balance is paid or set to cash (`OCCASION_BALANCE_UNPAID`), refunds across both payments newest first, the balance-due, overdue and D-3/D-1 reminder jobs. Ordinary orders keep the same numbers (`order-money-regression` e2e).
 
 ### 2026-12-24 (evening, after the pause) — final Part 3 QA restarts on develop `88309eac` (manager)
+
 - **Merged:**
   - #882: the STATUS log before the pause.
   - #885: occasions validation errors use `details [{field, constraints}]` (#884).
@@ -75,6 +87,7 @@ Not in v1.1: #253 (the public page; the landing site is Kerolles') and the post-
 - **Progress:** v1.1 Part 3 is at 54%, and the project ring at 72% (116 of 161 units). Every flag is still off in production.
 
 ### 2026-12-24 (night) — Part 3 dashboards and journeys merged; QA fixes in; final QA waits for Docker (manager)
+
 - **Merged:**
   - **Dashboard:**
     - #872: cooking jobs and the kitchen board on the generated client, plus the cooking-job reschedule; closes #128, and the mocks and `contract.tmp.ts` are gone.
@@ -98,6 +111,7 @@ Not in v1.1: #253 (the public page; the landing site is Kerolles') and the post-
 - **Progress:** v1.1 Part 3 is at 54%, and the project ring at 72% (116 of 161 units). Every flag is still off in production.
 
 ### 2026-12-24 (later) — occasions payments and cooking jobs merged; isolated QA running (manager)
+
 - **Merged:**
   - #858: occasion deposits, balance payments and refunds; closes #122.
   - #851: cooking jobs, assignment and the kitchen board API; closes #127. Its changes: the per-request kitchen access check (KIT-R08), the cooking-job reschedule with D10 (the job stays or moves to another kitchen, otherwise `DAY_FULL`; never `unassigned`), and `reschedule-days`.
@@ -119,6 +133,7 @@ Not in v1.1: #253 (the public page; the landing site is Kerolles') and the post-
 - **Progress:** v1.1 Part 3 is at 36%, and the project ring at 70% (113 of 161 units). It was 42% before #128 was reopened, and no open PR links a Part 3 issue now, so none gets the half credit for being in progress. Every flag is still off in production.
 
 ### 2026-12-24 — kitchens and Adha merged (manager)
+
 - **Merged:**
   - #835: kitchens, dishes and the cooking option API; closes #126 and adds `products.order_type`.
   - #849: Adha booking rules (season slots, isolated cart, no COD); closes #131.
@@ -137,6 +152,7 @@ Not in v1.1: #253 (the public page; the landing site is Kerolles') and the post-
 - **For the final QA:** the per-request guard does not read an admin's `disabled_at`, and no route sets it. A staff member is cut off by deactivation through `PATCH /v1/admin/staff/:userId` (ADH-61). This predates Part 3.
 
 ### 2026-12-23 (night) — first Part 3 PRs merged (manager)
+
 - **Merged:**
   - #829: flags API.
   - #833: flags dashboard.
@@ -151,6 +167,7 @@ Not in v1.1: #253 (the public page; the landing site is Kerolles') and the post-
 - **Progress:** v1.1 Part 3 is at 29% and the project ring at 69% (109 of 161 units). Every flag is still off in production.
 
 ### 2026-12-23 (evening) — Part 3 decisions (manager)
+
 - **Flags in production:** `occasions`, `kitchens` and `adha` are turned on in production only after v1.1 is the forced minimum version. With `adha` on, a 1.0 app would see Adha products but couldn't finish the purchase (`ADHA_SLOT_REQUIRED`). Staging runs with them on.
 - **Points:** occasion orders earn points on items only, as every other order does (contract Ex A: 3,000, not 3,025).
 - **Occasion quotes:** accepting an expired quote answers 409 `OCCASION_QUOTE_EXPIRED`. Cancelling an occasion takes an `Idempotency-Key` under the same rule as the order cancel.
@@ -160,39 +177,47 @@ Not in v1.1: #253 (the public page; the landing site is Kerolles') and the post-
 - **Admin refund field:** the admin cancel amount is `refundHalalas`.
 
 ### 2026-12-24 — KIT-API-2 in review (JAZ-API-2)
+
 - **#127 cooking jobs, assignment and the kitchen board (API) in review:** PR #851 on `feature/127-cooking-jobs-kitchen-board` (contract `docs/contracts/v11-part3/kitchens.md`, migration `20261223000200_cooking_jobs`). A cooking job per cooking order at confirmation, auto-assigned to the nearest fitting kitchen with its day load; the admin jobs routes (assign, meat sent, reschedule with an Adha slot, reschedule days); the kitchen board; the kitchen's ready moving the order to ready and the kitchen as the shipment's pickup; the kitchen fit on checkout days and place-order; the cooking timeline and the dashboard alert. A deactivated kitchen user is refused at once (403 `ACCOUNT_DISABLED`, manager).
 
 ### 2026-12-23 (later) — KIT-API-1 in review (JAZ-API-2)
+
 - **#126 kitchens, dishes and the cook option (API) in review:** PR #835 on `feature/126-kitchens-dishes-cooking-option` (contract `docs/contracts/v11-part3/kitchens.md`, migration `20261223000100_kitchens`). It covers the admin kitchens and their users, dishes, product `orderType` and cook options, the cook line in pricing, cart and orders (cooking carts are isolated), `/kitchen/me`, `cookingAssignLeadMinutes` and `hasCookingJob` on the order list. Cooking jobs, assignment, the kitchen board and the kitchen fit on checkout days are #127.
 
 ### 2026-12-23 (later) — OCC-API-1 in review (JAZ-API)
+
 - **#121 occasion requests (API) in review:** the `occasions` module on `feature/121-occasion-requests` (contract `docs/contracts/v11-part3/occasions.md`, migration `20261223000300_occasions`): public types, the customer flow up to accept, change and cancel, the admin queue, quote, reject and settings, the quote-expiry job and the three occasion notifications. Payments and the order are #122.
 
 ### 2026-12-23 (later) — Part 3 contracts locked; building started (manager)
+
 - **Contracts merged and locked:** `docs/contracts/v11-part3/adha.md` (#828), `kitchens.md` (#830) and `occasions.md` (#831). From now on, a contract change needs the manager's OK and an edit to the same file in the API PR.
 - **Flags PR merged (#829):** it adds `occasions`, `kitchens` and `adha` to the feature flags; they stay off in production.
 - **Building started:** the API, dashboard and mobile tracks are working against the merged contracts. `products.order_type` (`ready_meat`, `cooked`, `adha`) is part of #126.
 - **Test plan:** `docs/qa/special-services-test-plan.md` (#827) now uses the contracts' values.
 
 ### 2026-12-23 — v1.1 Part 3 started (manager)
+
 - **Part 3 started:** occasions (#119 #121–#124), kitchens (#125–#129) and Eid al-Adha (#130–#133), with the service journeys (#134 #136). The working rules, owners, reserved migration timestamps (`20261223000100`–`0500`) and the Definition of Done are in `docs/delivery/v11-part3-playbook.md`.
 - **Contract first:** each API owner opens a docs-only contract PR under `docs/contracts/v11-part3/`; clients build against the merged contracts.
 - **Flags:** the new `occasions`, `kitchens` and `adha` flags stay off in production.
 - **Progress:** `current` in `docs/delivery/v11-parts.json` is now 3.
 
 ### 2026-12-22 (later) — second production deploy (manager)
+
 - **Production deploy:** production now runs develop `9532ba7d`, with the QA9 and QA10 fixes and the card-refund ledger (#752, with #802). Migration `20261222000100_payment_ledger_order_refund` is applied.
 - **Flags:** every `features.*` flag is still **off** in production.
 - **Not changed:** the landing site and Caddy were left as they were.
 - **QA:** isolated QA rounds 9 and 10 found 0 open majors.
 
 ### 2026-12-22 — v1.1 backend in production; Part 2 closed (manager)
+
 - **Production deploy:** production now runs develop `b938beae` (deployed 2026-12-22). Migrations are applied through `20261220170000`. Every `features.*` flag is **off** in production, so build 4 sees no change; staging has all of them on.
 - **Not changed:** the landing site and Caddy were left as they were. Production still serves the old static landing page; Kerolles' new site in `apps/landing` is not deployed.
 - **Part 2 is closed:** QA rounds 6, 7 and 8 came back clean, and #654, #645, #644 and #581 are closed. The `current` part in `docs/delivery/v11-parts.json` stays 2 until the manager starts Part 3.
 - **Swagger** is off in production; use staging's `/docs` page for the API reference (docs/frontend/README.md).
 
 ### 2026-12-18 — v1.0.0 in App Store review; board audit; update v1.1 planned (owner)
+
 - **v1.0.0 build 4 was submitted to App Store review** on 2026-12-17. Production runs on our own server (`api.jazla-sa.com`, `dashboard.jazla-sa.com`), deployed by the manager. Nothing in v1.1 may change what build 4 sees, so every new feature is behind a feature flag that is off by default.
 - **Board audit (2026-12-18):** #336, #406, #424, #436 and #438 were closed as done. 23 partly built issues got a comment "Status 2026-12-18 (board audit…)" listing what exists and what is missing; v1.1 builds only the missing part.
 - **Update v1.1:** all remaining app and dashboard features in one update, built in six parts (table above).
@@ -205,8 +230,8 @@ Not in v1.1: #253 (the public page; the landing site is Kerolles') and the post-
   - **Apple Pay** waits for Part 6 and the Frentex Apple account.
 - `tools/backlog/sync.py` was run after these plan changes, and the removed and dropped issues were closed with the reason.
 
-
 ### 2026-11-29 — Sprint 3 stopping point: the COD demo runs end to end (owner)
+
 - **Built by the owner's sessions** (the owner's call; Kerolles keeps payments, the gateway and the wallet): the real guest cart merge (#350, #61), admin per-vendor capacity (#346, #69), the coupon engine (#351, #62 closed), the scheduling test plan and e2e suite (#345, #73 closed), seed photos from the Figma design (#352), and the dashboard and app wiring (#342, #344, #354). Epics #60, #66 and #80 closed. Handover for Kerolles: `services/api/.claude/DECISIONS.md`, "Handover to Kerolles — 2026-11-29".
 - **Staging storage is on AWS S3** (`us-east-2`), not Cloudflare R2: the API uploads with S3 presigned POST and R2 doesn't support it (#343; staging guide step 7). The access key is to be rotated by the owner.
 - **Demo APK:** the Staging APK workflow builds `jazla-staging-apk` on each push to develop that touches `apps/mobile` (#343).
@@ -216,6 +241,7 @@ Not in v1.1: #253 (the public page; the landing site is Kerolles') and the post-
 - **Staging incident:** one API deploy hung 15 min at `prisma migrate deploy` on Neon and Render timed it out; a manual redeploy went live in 4 min.
 
 ### 2026-11-23 — Sprints 1 and 2 released; Sprint 3 frontend done; Sprint 3 backend to Kerolles (owner)
+
 - **The stopping point:** Sprint 1 and Sprint 2 are closed, frontend and backend. The Sprint 3 frontend is closed. The Sprint 3 backend starts from the merged contract (#314, 39 operations answering 501 with `details.task`) and is **Kerolles' work**. The handover is in `services/api/.claude/DECISIONS.md` (#315).
 - **Release v0.2.0** (`release/v0.2.0` → `main`, tags `v0.1.0` and `v0.2.0`). Sprint 1 was never released on its own, so it ships in the same release and both tags point to it.
 - **Closing rule** (CONTRIBUTING.md §5, "When an issue closes"; one line in every sprint file):
@@ -244,12 +270,14 @@ Not in v1.1: #253 (the public page; the landing site is Kerolles') and the post-
 - **Progress:** 71 of 205 issues closed, up from 46 on 2026-11-22.
 
 ### 2026-11-22 — Hosting and ZATCA decided; staging closed (owner)
+
 - **#8 closed:** staging was checked live on Render (see the last comment on #8).
 - **ADR-0003 accepted** (client agrees). Staging stays on free tiers in Frankfurt. Production goes to Google Cloud Dammam through CNTXT, with Oracle as the fallback. The external accounts are listed in `docs/accounts.md`.
 - **ADR-0006 accepted.** Jazlah is the seller of record for every order, with one invoice per order. The integration with ZATCA is direct, behind `integrations/zatca`.
 - **Payments and SMS** are built against fake or sandbox providers behind their ports until the client's keys arrive.
 
 ### 2026-11-21 — The core team takes over the API and staging (owner)
+
 - **Kerolles is paused** on Jazlah for now. The core team builds the API and staging itself, in its own sessions, on Kerolles' structure and conventions (`services/api/CLAUDE.md`, `.claude/DECISIONS.md`, the patterns of #228–#244). No rewrite: same modules, ports, Prisma migrations, error codes and e2e on a fresh DB.
 - **Order:** (A) the Sprint 2 API gaps from the lead review (incompatible pairs, server `PricingService`, public product availability, review queue, permission code, flaky logging test) so the Sprint 2 screens get wired and their issues close; (B) Sprint 3 API in the MP-1 order, each contract merged first so the clients use the generated client.
 - **Staging on free tiers first:** Kerolles' Render blueprint (#246) is taken over and run on free instance types with `*.onrender.com` addresses (no domain or DNS change); paid plans and the Saudi-region decision (#7, `needs-client`) come later.
@@ -257,18 +285,21 @@ Not in v1.1: #253 (the public page; the landing site is Kerolles') and the post-
 - For Kerolles when he returns: this entry, the PR list, and each decision recorded in `services/api/.claude/DECISIONS.md`.
 
 ### 2026-11-21 — Sprint 2 UI built and reviewed; Sprint 3 UI starts
+
 - **Sprint 2 UI is merged:** mobile #276 #277 #278 (+ review fixes #282), dashboard #275 #279 #280 #281 (+ review fixes #283). Design QA and a lead review ran; all frontend findings are fixed except those waiting on the API. #45 #46 #51 #52 #55 #56 #57 stay open (`Refs`) until each screen is verified on the real API / staging.
 - Most Sprint 2 screens already use the generated client (the vendor and catalog endpoints were in `openapi.json`); the dashboard has e2e tests for all four flows against the real API.
 - **Waiting on the API:** incompatible cut × packaging rules are global and block publishing, and the public product doesn't carry them, so the Sprint 2 exit demo "one incompatible combination blocked in the app" is not yet possible; pricing interface and error codes; public product availability / per-size stock / non-null size ids; review-queue support; a distinct permission-denied code; the flaky `logging.e2e-spec.ts`. Sent to the API owner.
 - Sprint 3 design specs exported: `docs/design/spec/sprint-3.txt` (61 screens and states). CRT-DSH-1 (coupons) has no Figma frame; it is built from the design system and recorded in `docs/design/signoff.md`.
 
 ### 2026-11-20 — Frontend runs ahead of the API (owner)
+
 - **The client approved the full design** (DSN-DES-2 #204 closed).
 - **UI first, on mocks:** the app and dashboard build the screens of Sprints 2, 3, 4 … ahead of the API, one sprint at a time (build → design QA + lead review → fixes → next sprint). Kerolles builds the API in parallel. Mocks follow the shapes in the sprint file (or a merged `openapi.json` contract) and sit behind the repository/backend interface, listed in `docs/frontend/not-built-yet.md`.
 - A screen PR built on mocks says `Refs #N`; the issue closes with the PR that wires it to the real API.
 - Sprint 2 design specs exported: `docs/design/spec/sprint-2.txt` (102 screens and states).
 
 ### 2026-11-18 — Scope decisions by the owner (Abdulrhman)
+
 - **No customer website.** Customers use the mobile app only. The 13 `*-WEB-*` feature tasks were removed from the sprints and kept in `docs/delivery/archive/web-tasks-2026-11-18.md`; `APP-WEB-1` is now the Tailwind preset for the dashboard and `HRD-WEB-1` the dashboard and public-page readiness. `apps/web` is not to be built.
 - **One public page on the domain** (download the app, join as a vendor): `CMS-DSH-2`, Sprint 6, inside the dashboard app.
 - **Loyalty points, stories and Sahm Al-Khair are in the launch scope.** Epics LOY, STY and CHR moved from post-launch to Sprint 6. They were placed there because their dependencies land in Sprints 3 and 4; the sprint was not re-sized. Their design was done on 2026-11-13.
@@ -279,6 +310,7 @@ Not in v1.1: #253 (the public page; the landing site is Kerolles') and the post-
 - The plan is 150 tasks after this change (161 before). `tools/backlog/sync.py` was run on 2026-11-18 (new issues: NOT-API-2 #252, CMS-DSH-2 #253), and the 13 removed web issues (#21, #27, #58, #59, #65, #72, #86, #87, #95, #102, #135, #153, #171) were closed as not planned.
 
 ### 2026-11-09 — Planning
+
 - Repo `frentex-tech/jazlah` created (private), `main` + `develop` (default), merge rules and PR policy check.
 - Delivery plan written in `docs/delivery/` (7 sprints + post-launch). Board, milestones, epics, tasks, sub-issues and dependencies generated by `tools/backlog/sync.py`.
 - Progress dashboard issue and its daily workflow added.

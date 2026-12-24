@@ -28,6 +28,8 @@ export function requestOccasionChange(
     request: {
       ...request,
       status: 'needs_quote',
+      // An expired request's order was cancelled at expiry; the next first payment makes a new one.
+      orderId: null,
       reviewReason: 'change_request',
       changeRequestNote: note,
       lines: request.lines.map((line) => ({

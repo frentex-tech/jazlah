@@ -22,12 +22,15 @@ type OrderBody = {
   orderType: string;
   fulfilmentDate: string;
   adha: { slotId: string; slotStart: string } | null;
+  items: { id: string }[];
 };
 
 /** Riyadh 12:00 on 2027-05-10: the season's direct phase. */
 const DIRECT = new Date('2027-05-10T09:00:00.000Z');
 const EID = '2027-05-16';
 const TASHREEQ_1 = '2027-05-17';
+/** A season day without cooking (final QA F-1). */
+const TASHREEQ_2 = '2027-05-18';
 const PRICE = 165_000;
 const COOK_EXTRA = 20_000;
 
@@ -82,10 +85,10 @@ describe('Cooking Adha reschedule (e2e)', () => {
     });
     cook = await journey.kitchenUser(kitchen.id);
     const cut = journey.options.cuttingStyleId;
-    const day = (date: string, slots: object[]) => ({
+    const day = (date: string, slots: object[], cookingAllowed = true) => ({
       date,
       methods: 'delivery',
-      cookingAllowed: true,
+      cookingAllowed,
       allowedCutIds: [cut],
       slots,
     });
@@ -103,6 +106,11 @@ describe('Cooking Adha reschedule (e2e)', () => {
           { start: '13:00', end: '15:00', capacity: 1 },
         ]),
         day(TASHREEQ_1, [{ start: '08:00', end: '12:00', capacity: 10 }]),
+        day(
+          TASHREEQ_2,
+          [{ start: '08:00', end: '12:00', capacity: 10 }],
+          false,
+        ),
       ],
     })) as Season;
     adhaProductId = await journey.product(PRICE, {
@@ -352,6 +360,34 @@ describe('Cooking Adha reschedule (e2e)', () => {
       expect(await adminOrder(order.id)).toMatchObject({
         adha: { slotId: slot?.id },
       });
+    });
+
+    it('keeps a season day without cooking off the list and refuses it with ADHA_COOKING_NOT_ALLOWED, as checkout (QA F-1)', async () => {
+      const { order, jobId } = await adhaOrder('adha-no-cook', EID, '07:00');
+      const res = await http()
+        .get(`/v1/admin/cooking-jobs/${jobId}/reschedule-days`)
+        .set(...as(admin))
+        .expect(200);
+      expect(
+        (res.body as { items: { date: string }[] }).items.find(
+          (one) => one.date === TASHREEQ_2,
+        ),
+      ).toMatchObject({ isAvailable: false, reason: 'COOKING_NOT_ALLOWED' });
+      const job = await adminJob(jobId);
+      const bookings = await carcasses(slotOf(EID, '07:00').id);
+
+      const moved = await reschedule(jobId, {
+        date: TASHREEQ_2,
+        slotId: slotOf(TASHREEQ_2, '08:00').id,
+      }).expect(422);
+
+      expect(moved.body).toMatchObject({
+        code: 'ADHA_COOKING_NOT_ALLOWED',
+        details: { date: TASHREEQ_2, lineIds: [order.items[0]?.id] },
+      });
+      expect(await adminJob(jobId)).toEqual(job);
+      expect(await carcasses(slotOf(EID, '07:00').id)).toBe(bookings);
+      expect(await carcasses(slotOf(TASHREEQ_2, '08:00').id)).toBe(0);
     });
 
     it('refuses a full slot with DAY_FULL, changing neither the job, the slots nor the load', async () => {
