@@ -124,7 +124,7 @@ import { VendorDirectoryCatalogVendors } from './infrastructure/vendor-directory
     ListReviewQueueUseCase,
     { provide: REVIEW_QUEUE_REPOSITORY, useClass: PrismaReviewQueueRepository },
     // Every write that can change what the public catalog shows forgets the cached
-    // answers (invalidateAfterWrites): products, the admin lists (a category switched
+    // answers (invalidateAfterWrites): products, dishes, the admin lists (a category switched
     // off, a renamed cutting style) and the cutting and packaging rules.
     PrismaProductRepository,
     {
@@ -177,7 +177,16 @@ import { VendorDirectoryCatalogVendors } from './infrastructure/vendor-directory
     { provide: CATALOG_VENDORS, useClass: VendorDirectoryCatalogVendors },
     { provide: PRODUCT_RATINGS, useClass: PrismaProductRatings },
     AddProductRatingUseCase,
-    { provide: DISH_REPOSITORY, useClass: PrismaDishRepository },
+    PrismaDishRepository,
+    {
+      // A dish switched off or renamed changes the products that cook it (QA KIT-1).
+      provide: DISH_REPOSITORY,
+      inject: [PrismaDishRepository, PUBLIC_CATALOG_CACHE],
+      useFactory: (
+        repository: PrismaDishRepository,
+        cache: PublicCatalogCache,
+      ) => invalidateAfterWrites(repository, ['create', 'update'], cache),
+    },
     ReadDishesUseCase,
     CreateDishUseCase,
     UpdateDishUseCase,

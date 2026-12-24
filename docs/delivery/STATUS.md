@@ -54,6 +54,9 @@ Not in v1.1: #253 (the public page; the landing site is Kerolles') and the post-
 
 ## Log
 
+### 2026-12-24 — kitchens API QA KIT-1..KIT-3 (JAZ-API-2)
+- **Dish and kitchen writes clear the public catalog cache** (no 30 s stale `isAvailable`), **a late assignment keeps the order's preparing time** as `meatPreparingAt`, and the contract shows the real phone mask (`feature/127-kitchens-qa-cache-mask`).
+
 ### 2026-12-24 — kitchens QA fixes in review (JAZ-API-2)
 - **Isolated kitchens QA (K-3..K-7) fixed on `feature/127-kitchens-qa-fixes`:** choosing a delivery day no kitchen fits for the address is `DAY_FULL` at once (K-3); English timeline lines name the kitchen in English and a reschedule comes before the kitchen it moved the job to (K-4); a kitchen user is named by the invited name and the kitchen's steps carry the kitchen as actor (K-5); a cooking order gets its job at confirmation whatever the flag (K-7). K-6 accepted (contract §5.8).
 
