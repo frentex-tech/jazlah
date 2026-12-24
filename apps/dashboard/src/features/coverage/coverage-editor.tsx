@@ -66,6 +66,8 @@ export function CoverageEditor() {
   const [saveError, setSaveError] = useState<string>();
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [busy, setBusy] = useState(false);
+  // One write at a time: `busy` re-renders too late for a second submit (Enter, a double click) to see it (#908).
+  const writing = useRef(false);
   const [restored, setRestored] = useState(false);
 
   const form = useForm<FormValues>({ resolver: zodResolver(formSchema), defaultValues: blank });
@@ -160,7 +162,7 @@ export function CoverageEditor() {
 
   const save = form.handleSubmit(async (v) => {
     const polygon = shape ?? selected?.polygon;
-    if (!polygon) return;
+    if (!polygon || writing.current) return;
     const name = { ar: v.nameAr.trim(), en: v.nameEn.trim() };
     // PATCH sends only what changed; the name goes with both languages together.
     let body: UpdateZone = { name, city: v.city.trim(), color: v.color, isActive: v.isActive, polygon };
@@ -174,6 +176,7 @@ export function CoverageEditor() {
       };
       if (Object.keys(body).length === 0) return select(selected.id);
     }
+    writing.current = true;
     setBusy(true);
     setSaveError(undefined);
     try {
@@ -189,12 +192,14 @@ export function CoverageEditor() {
     } catch (e) {
       showError(e);
     } finally {
+      writing.current = false;
       setBusy(false);
     }
   });
 
   async function remove() {
-    if (!selected) return;
+    if (!selected || writing.current) return;
+    writing.current = true;
     setBusy(true);
     try {
       await call(`/api/coverage/zones/${selected.id}`, { method: 'DELETE' });
@@ -205,6 +210,7 @@ export function CoverageEditor() {
       setConfirmDelete(false);
       showError(e);
     } finally {
+      writing.current = false;
       setBusy(false);
     }
   }

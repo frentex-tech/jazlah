@@ -61,6 +61,22 @@ test('a drawn and saved zone persists after reload, and can be deleted', async (
   await deleteZone(page, name);
 });
 
+test('a double submit saves the zone once (#908)', async ({ page }) => {
+  const name = `منطقة مرة واحدة ${Date.now()}`;
+  await drawZone(page, name);
+  let posts = 0;
+  page.on('request', (r) => void (r.method() === 'POST' && r.url().endsWith('/api/coverage/zones') && posts++));
+  const saved = page.waitForResponse((r) => r.request().method() === 'POST' && r.url().endsWith('/api/coverage/zones'));
+  await page.getByRole('button', { name: 'حفظ' }).dblclick();
+  await page.getByLabel('الاسم بالإنجليزية').press('Enter');
+  expect((await saved).ok()).toBe(true);
+  await expect(page.getByRole('heading', { level: 2, name: 'بيانات المنطقة' })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('cell', { name, exact: true })).toHaveCount(1);
+  expect(posts).toBe(1);
+  await deleteZone(page, name);
+});
+
 test('saving needs both names', async ({ page }) => {
   await page.getByRole('button', { name: 'منطقة جديدة' }).first().click();
   for (const [x, y] of [[900, 300], [1000, 300], [1000, 400], [900, 300]]) await mapClick(page, x, y);
