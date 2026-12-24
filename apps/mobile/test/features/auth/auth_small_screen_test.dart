@@ -44,8 +44,8 @@ void main() {
     await t.pumpScreen(
       const Scaffold(
         body: PinnedBottomBody(
-          children: [_ShortIntrinsic(child: SizedBox(height: 600))],
           bottom: SizedBox(height: 48),
+          children: [_ShortIntrinsic(child: SizedBox(height: 600))],
         ),
       ),
     );
