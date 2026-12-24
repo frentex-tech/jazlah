@@ -7,6 +7,7 @@ import { store } from "@/content/store";
 import { landing } from "@/content/landing";
 import { toast } from "@/components/toast";
 import { customer } from "@/content/customer";
+import { cityName } from "@/cities";
 import { useBff } from "@/client";
 import type { Locale } from "@/site";
 import { useMe } from "./session";
@@ -53,11 +54,11 @@ export function DeliveryLocation({ lang }: { lang: Locale }) {
         value: a.id,
         label: [a.city, a.district].filter(Boolean).join(lang === "ar" ? "، " : ", ") || a.label,
       }))
-    : cities.data?.cities.map((value) => ({ value, label: value }));
+    : cities.data?.cities.map((value) => ({ value, label: cityName(value, lang) }));
   const label = me.data
     ? options?.find((o) => o.value === selected)?.label
     : me.data === null
-      ? selected
+      ? cityName(selected, lang)
       : "";
   const list = me.data ? addresses : cities;
   const failed = !!(me.error || list.error);
@@ -83,7 +84,7 @@ export function DeliveryLocation({ lang }: { lang: Locale }) {
           const city = found.covered ? found.zone?.city : "";
           if (city) {
             choose(city);
-            toast({ text: c.located + " " + city });
+            toast({ text: c.located + " " + cityName(city, lang) });
           } else setProblem(c.notCovered);
         } catch {
           setProblem(c.error);

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { Link } from "@jazlah/ui";
 import { fetchDashboardText } from "@/catalog-server";
+import { CitiesText } from "@/components/Cities";
 import { Markdown } from "@/components/Markdown";
 import { PageBanner } from "@/components/PageBanner";
 import { PartnerStores } from "@/components/PartnerStores";
@@ -32,7 +33,7 @@ export default async function About({ params }: LangParams) {
     <>
       <Header lang={lang} path="about/" />
       <main id="main">
-        <PageBanner lang={lang} title={t.nav.about} lead={t.footer.coverage} image="/images/herd.webp" />
+        <PageBanner lang={lang} title={t.nav.about} lead={<CitiesText lang={lang} text={t.footer.coverage} />} image="/images/herd.webp" />
         {written ? (
           <div className="wrap pb-s48 pt-s24">
             <p className="max-w-article text-web-sm text-ink-2 md:ms-s64">

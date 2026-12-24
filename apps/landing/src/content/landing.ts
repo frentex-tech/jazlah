@@ -1,9 +1,9 @@
-// Home page sections added in polish v2. Facts only: coverage is Makkah and Taif, payment is card (Geidea) or cash on
+// Home page sections added in polish v2. Facts only: the cities come from the server, payment is card (Geidea) or cash on
 // delivery where the store allows it, no invented numbers, ratings or certifications.
 export const landing = {
   ar: {
     notices: [
-      "نوصّل الآن في مكة والطائف، وقريبًا في كل مناطق المملكة",
+      "نوصّل الآن في {citiesShort}، وقريبًا في كل مناطق المملكة",
       "الأسعار المعروضة شاملة الضريبة",
       "حدّد التقطيع والتغليف قبل ما تطلب",
     ],
@@ -54,7 +54,7 @@ export const landing = {
     join: { title: "عندك ملحمة أو حلال؟", text: "اعرض منتجاتك لأهل مدينتك، ودير طلباتك من لوحة تحكم خاصة بك.", cta: "قدّم طلب الانضمام" },
     faqAll: "كل الأسئلة",
     top: "للأعلى",
-    footerSay: "ملاحم مكة والطائف في مكان واحد. اختر، وحدّد تقطيعك، واستلم على بابك.",
+    footerSay: "ملاحم {citiesShort} في مكان واحد. اختر، وحدّد تقطيعك، واستلم على بابك.",
     help: "المساعدة",
     shop: "التسوق",
     welcome: "أهلًا بك في جزلة",
@@ -80,7 +80,7 @@ export const landing = {
     faq: [
       {
         q: "وين توصّل جزلة؟",
-        a: "نخدم حاليًا مكة المكرمة والطائف. اختر موقع التوصيل من أعلى الصفحة لتعرف الملاحم المتاحة لعنوانك.",
+        a: "نخدم حاليًا {cities}. اختر موقع التوصيل من أعلى الصفحة لتعرف الملاحم المتاحة لعنوانك.",
       },
       {
         q: "متى يوصلني الطلب؟",
@@ -107,7 +107,7 @@ export const landing = {
   },
   en: {
     notices: [
-      "Delivering in Makkah and Taif, and soon across Saudi Arabia",
+      "Delivering in {citiesShort}, and soon across Saudi Arabia",
       "Prices shown include VAT",
       "Choose the cut and packaging before you order",
     ],
@@ -158,7 +158,7 @@ export const landing = {
     join: { title: "Own a butcher shop or livestock?", text: "Show your products to your city and run your orders from your own dashboard.", cta: "Apply to join" },
     faqAll: "All questions",
     top: "Back to top",
-    footerSay: "The butchers of Makkah and Taif in one place. Pick, choose your cut, and get it at your door.",
+    footerSay: "The butchers of {citiesShort} in one place. Pick, choose your cut, and get it at your door.",
     help: "Help",
     shop: "Shop",
     welcome: "Welcome to Jazla",
@@ -184,7 +184,7 @@ export const landing = {
     faq: [
       {
         q: "Where does Jazla deliver?",
-        a: "We currently serve Makkah and Taif. Choose your delivery location at the top of the page to see the butchers available to you.",
+        a: "We currently serve {cities}. Choose your delivery location at the top of the page to see the butchers available to you.",
       },
       {
         q: "When will my order arrive?",

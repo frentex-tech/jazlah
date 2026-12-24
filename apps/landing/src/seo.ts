@@ -1,3 +1,4 @@
+import { cityName, DEFAULT_CITIES } from '@/cities';
 import type { Metadata } from 'next';
 import { CONTACT_EMAIL, LOCALES, SITE_URL, STORE_LINKS, isLocale, url, type Locale, type PagePath } from '@/site';
 import { text, type Product, type Vendor } from '@/catalog';
@@ -263,7 +264,7 @@ export function extractFaqItemsFromMarkdown(markdown: string): Array<{ q: string
   return items;
 }
 
-export function jsonLd(lang: Locale, description: string) {
+export function jsonLd(lang: Locale, description: string, cities: readonly string[] = DEFAULT_CITIES) {
   const name = siteName(lang);
   const stores = Object.values(STORE_LINKS).filter((l): l is string => !!l && l.startsWith('http'));
   return {
@@ -277,10 +278,7 @@ export function jsonLd(lang: Locale, description: string) {
         url: SITE_URL,
         logo: `${SITE_URL}/images/logo-jazla-on-light.svg`,
         email: CONTACT_EMAIL,
-        areaServed: [
-          { '@type': 'City', name: lang === 'ar' ? 'مكة المكرمة' : 'Makkah' },
-          { '@type': 'City', name: lang === 'ar' ? 'الطائف' : 'Taif' },
-        ],
+        areaServed: cities.map((city) => ({ '@type': 'City', name: cityName(city, lang) })),
         contactPoint: {
           '@type': 'ContactPoint',
           email: CONTACT_EMAIL,

@@ -16,7 +16,7 @@ export function PageBanner({
 }: {
   lang: Locale;
   title: string;
-  lead?: string;
+  lead?: ReactNode;
   image?: string;
   /** Leaves more of the first screen to what follows. */
   short?: boolean;

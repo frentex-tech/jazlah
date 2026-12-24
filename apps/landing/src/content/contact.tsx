@@ -1,4 +1,5 @@
 import { Link } from '@jazlah/ui';
+import { CitiesText } from '@/components/Cities';
 import { SupportContacts } from '@/features/settings/SupportContacts';
 import { CONTACT_EMAIL, VENDOR_APPLY_URL, url } from '@/site';
 
@@ -35,7 +36,7 @@ export const contact = {
         </p>
 
         <h2>مناطق الخدمة</h2>
-        <p>نخدم حاليًا <strong>مكة المكرمة والطائف</strong>.</p>
+        <p>نخدم حاليًا <strong><CitiesText lang="ar" /></strong>.</p>
       </>
     ),
   },
@@ -69,7 +70,7 @@ export const contact = {
         </p>
 
         <h2>Where we operate</h2>
-        <p>We currently serve <strong>Makkah and Taif</strong>.</p>
+        <p>We currently serve <strong><CitiesText lang="en" /></strong>.</p>
       </>
     ),
   },

@@ -16,6 +16,7 @@ import {
 import { buildRobots, buildSitemapEntries, isIndexingEnabled } from '../src/seo-builders';
 import { canBeSlug, categoryPath, findBySlug, findCategory, productPath, slugOf, storePath } from '../src/links';
 import { fetchAllPublicProducts, fetchAllPublicVendors } from '../src/catalog-server';
+import { DEFAULT_CITIES, withCities } from '../src/cities';
 import { jsonLdText } from '../src/components/JsonLd';
 import type { Card, Product, Vendor } from '../src/catalog';
 
@@ -265,4 +266,14 @@ test('products and stores have readable addresses that survive a new name and a 
   assert.equal(findBySlug([twin, lamb], 'half-najdi-large-999999'), undefined);
   assert.equal(findBySlug([lamb, { ...lamb, id: '80116eaa-0000-4000-8000-000000000000', name: null }], 'renamed-80116e'), undefined);
   assert.equal(canBeSlug('half-najdi'), false);
+});
+
+test('sentences name the cities the server serves today', () => {
+  const three = [...DEFAULT_CITIES, 'جدة'];
+  assert.equal(withCities('نخدم {cities}.', DEFAULT_CITIES, 'ar'), 'نخدم مكة المكرمة والطائف.');
+  assert.equal(withCities('في {citiesShort}', three, 'ar'), 'في مكة والطائف وجدة');
+  assert.equal(withCities('We serve {cities}.', three, 'en'), 'We serve Makkah, Taif and Jeddah.');
+  assert.equal(withCities('{cities}', ['جدة'], 'en'), 'Jeddah');
+  assert.equal(withCities('{cities}', ['الليث'], 'en'), 'الليث');
+  assert.deepEqual(jsonLd('en', 'x', three)['@graph'][0].areaServed?.map((c) => c.name), ['Makkah', 'Taif', 'Jeddah']);
 });

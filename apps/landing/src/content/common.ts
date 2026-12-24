@@ -29,7 +29,7 @@ export const common = {
     footer: {
       about:
         'جزلة تطبيق سعودي يجمع لك تجار المواشي والملاحم الشريكة في مكان واحد: تختار ذبيحتك، تحدد التقطيع والتغليف، وتتابع طلبك لين يوصلك.',
-      coverage: 'نخدم حاليًا مكة المكرمة والطائف.',
+      coverage: 'نخدم حاليًا {cities}.',
       app: 'التطبيق',
       company: 'جزلة',
       legal: 'السياسات',
@@ -72,7 +72,7 @@ export const common = {
     footer: {
       about:
         'Jazla is a Saudi app that brings partner livestock traders and butchers together in one place: pick your animal, choose how it is cut and packed, and follow your order to your door.',
-      coverage: 'We currently serve Makkah and Taif.',
+      coverage: 'We currently serve {cities}.',
       app: 'App',
       company: 'Jazla',
       legal: 'Policies',
