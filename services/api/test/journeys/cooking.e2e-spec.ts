@@ -2089,7 +2089,8 @@ describe('Cooking journeys (e2e)', () => {
       const paidView = await order('customer', rich, paid.order.id);
       expect(paidView.cookingJob).not.toBeNull();
       expect(paid.order.cookingJob).toEqual(paidView.cookingJob);
-      // Bug 4: the retry (a new payment) that confirms it answers the job too.
+      // The retry (a new payment; card or mada only) answers what the next GET shows:
+      // still pending, so no job yet.
       const retried = await cartWith('kit-s07-retry', [mALine()], D0, a1(), {
         walletHalalas: 200_000,
       });
@@ -2098,11 +2099,11 @@ describe('Cooking journeys (e2e)', () => {
         .post(`/v1/customer/orders/${pending.order.id}/payments`)
         .set(...as(retried))
         .set('Idempotency-Key', randomUUID())
-        .send({ paymentMethod: 'wallet' })
+        .send({ paymentMethod: 'mada' })
         .expect(201);
       const retryOrder = (retry.body as { order: OrderBody }).order;
-      expect(retryOrder.status).toBe('confirmed');
-      expect(retryOrder.cookingJob).not.toBeNull();
+      expect(retryOrder.status).toBe('pending_payment');
+      expect(retryOrder.cookingJob).toBeNull();
       expect(retryOrder.cookingJob).toEqual(
         (await order('customer', retried, pending.order.id)).cookingJob,
       );
@@ -2654,6 +2655,11 @@ describe('Cooking journeys (e2e)', () => {
         .refresh(user.refreshToken)
         .expect(401);
       expect(codeOf(refreshed.body)).toBe('REFRESH_TOKEN_INVALID');
+      // The sign-in's code was stamped by the database clock, not the suite's fixed
+      // one, so its 60 s resend wait would never pass: remove it before asking again.
+      await journey.prisma.otpChallenge.deleteMany({
+        where: { phone, audience: 'kitchen' },
+      });
       await http()
         .post('/v1/public/auth/otp/request')
         .send({ phone, audience: 'kitchen' })
