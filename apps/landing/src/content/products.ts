@@ -14,6 +14,25 @@ export const products = {
     searchPlaceholder: 'ابحث باسم الذبيحة أو القطعية',
     vendorFilter: 'التاجر',
     allVendors: 'كل التجار',
+    price: 'السعر',
+    allPrices: 'كل الأسعار',
+    priceRange: (range: string) => {
+      const [from, to] = range.split('-').map((n) => Number(n).toLocaleString('en-US'));
+      return from === '0' ? `أقل من ${to} ر.س` : to === '0' ? `أكثر من ${from} ر.س` : `${from} – ${to} ر.س`;
+    },
+    sort: 'الترتيب',
+    sorts: {
+      default: 'المقترح أولًا',
+      newest: 'الأحدث',
+      'price-asc': 'الأقل سعرًا',
+      'price-desc': 'الأعلى سعرًا',
+    },
+    arrives: {
+      title: 'متى يوصلك؟',
+      pickup: 'متى تستلمه؟',
+      body: (days: string) => `تختار اليوم وأنت تكمل الطلب، والحجز متاح لين ${days} يوم قدّام.`,
+      window: (hours: string) => `التوصيل يوميًا ${hours}`,
+    },
     categories: 'التصنيفات',
     all: 'الكل',
     from: 'يبدأ من',
@@ -84,6 +103,25 @@ export const products = {
     searchPlaceholder: 'Search meat or cuts',
     vendorFilter: 'Vendor',
     allVendors: 'All vendors',
+    price: 'Price',
+    allPrices: 'All prices',
+    priceRange: (range: string) => {
+      const [from, to] = range.split('-').map((n) => Number(n).toLocaleString('en-US'));
+      return from === '0' ? `Under SAR ${to}` : to === '0' ? `Over SAR ${from}` : `SAR ${from} – ${to}`;
+    },
+    sort: 'Sort by',
+    sorts: {
+      default: 'Recommended',
+      newest: 'Newest',
+      'price-asc': 'Lowest price',
+      'price-desc': 'Highest price',
+    },
+    arrives: {
+      title: 'When will it arrive?',
+      pickup: 'When can I collect it?',
+      body: (days: string) => `You pick the day at checkout, up to ${days} days ahead.`,
+      window: (hours: string) => `Delivery hours ${hours}`,
+    },
     categories: 'Categories',
     all: 'All',
     from: 'From',

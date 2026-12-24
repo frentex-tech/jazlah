@@ -34,8 +34,10 @@ import {
   type ProductSelection,
 } from '@/features/catalog/pricing';
 import { CartError } from '@/features/cart/guestCart';
+import { formatWindow } from '@/features/checkout/helpers';
+import { useClientSettings } from '@/features/settings/useFeatures';
 import { useCart } from '@/features/cart/useCart';
-import { ProhibitIcon, StorefrontIcon, TruckIcon, WarningCircleIcon } from '@jazlah/icons';
+import { CalendarCheckIcon, ProhibitIcon, StorefrontIcon, TruckIcon, WarningCircleIcon } from '@jazlah/icons';
 import { ReviewsSection } from '@/features/reviews/ReviewsSection';
 import { Rating } from '@/features/reviews/Rating';
 import { landing } from '@/content/landing';
@@ -57,6 +59,8 @@ export function ProductView({
   const ct = cartCopy[lang];
   const { addItem } = useCart();
   const stores = useVendors().items;
+  const settings = useClientSettings().data;
+  const [asked, setAsked] = useState(false);
 
   const [product, setProduct] = useState<Product | 'loading' | 'gone' | 'error'>(
     initialProduct ?? 'loading',
@@ -171,7 +175,16 @@ export function ProductView({
   const extraLabel = (halalas: number) => (halalas > 0 ? `+ ${sar(halalas, lang)}` : t.free);
 
   const submitAdd = async (replaceCart = false) => {
-    if (!canAdd || !selection.sizeId) return;
+    if (!canAdd || !selection.sizeId) {
+      // Take the customer to the choice that is still open, instead of a button that does nothing.
+      const open = document.querySelector<HTMLInputElement>(`input[name="product-${missingSize ? 'size' : 'cut'}"]:not(:disabled)`);
+      setAsked(true);
+      open?.focus({ preventScroll: true });
+      document.getElementById(missingSize ? 'size-heading' : 'cut-heading')?.scrollIntoView({
+        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      });
+      return;
+    }
     setAdding(true);
     setAddError(null);
     try {
@@ -223,7 +236,7 @@ export function ProductView({
         )}
 
         <div className="mt-s16 grid items-start gap-s28 md:mt-s24 md:grid-cols-detail md:gap-s40 lg:gap-s64">
-          <div className="w-full md:sticky md:top-anchor-lg">
+          <div className="product-photo">
             <div className="overflow-hidden rounded-image aspect-square bg-surface-muted">
               <ProductImage src={image} alt={name} eager className={available ? '' : 'opacity-60 grayscale'} />
             </div>
@@ -259,6 +272,18 @@ export function ProductView({
                   <TruckIcon aria-hidden size={22} className="shrink-0" />
                   <span>{t.fulfilment[product.fulfilment]}</span>
                 </p>
+              )}
+              {settings?.deliveryWindow && settings.bookingHorizonDays > 0 && (
+                <div className="mt-s16 flex items-start gap-s12 rounded-card border border-border p-s12">
+                  <CalendarCheckIcon aria-hidden size={24} className="shrink-0 text-primary" />
+                  <div>
+                    <p className="font-bold text-ink">{product.fulfilment === 'pickup' ? t.arrives.pickup : t.arrives.title}</p>
+                    <p className="text-web-sm text-ink-2">{t.arrives.body(formatNumber(settings.bookingHorizonDays))}</p>
+                    {product.fulfilment !== 'pickup' && (
+                      <p className="text-web-sm text-ink-2">{t.arrives.window(formatWindow(lang, settings.deliveryWindow))}</p>
+                    )}
+                  </div>
+                </div>
               )}
               {vendor && (
                 <Link href={url(lang, storePath(product.vendor))} className="seller group mt-s20">
@@ -335,7 +360,8 @@ export function ProductView({
                   labelHidden
                   hiddenReason="Visible section heading above"
                   disabled={!available}
-                  hint={missingCut && available ? t.chooseCut : undefined}
+                  hint={missingCut && available && !asked ? t.chooseCut : undefined}
+                  error={missingCut && asked ? t.chooseCut : undefined}
                 >
                   <div className="option-grid">
                     {product.cuttings.map((c) => {
@@ -514,7 +540,7 @@ export function ProductView({
                   <Button
                     type="button"
                     loading={adding}
-                    disabled={!canAdd}
+                    disabled={!available}
                     onClick={() => void submitAdd(false)}
                     className={`${BUTTON} flex-1 px-s20 py-s10 md:flex-none md:px-s40 md:text-web-lg`}
                   >

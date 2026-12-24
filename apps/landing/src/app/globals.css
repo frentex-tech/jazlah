@@ -473,6 +473,13 @@
 
 /* ── Choosing a product ───────────────────────────────────────── */
 @layer components {
+  .filter-bar { @apply mt-s16 grid grid-cols-2 items-center gap-s12; }
+  @media (width >= 768px) { .filter-bar { grid-template-columns: repeat(3, minmax(0, 15rem)) auto; justify-content: start; } }
+  /* Beside the choices the photo stays in view whole, with room below it on a short screen. */
+  @media (width >= 768px) {
+    .product-photo { @apply sticky top-anchor-lg w-full; max-width: max(18rem, calc(100dvh - var(--room))); --room: 20rem; }
+    .product-photo:has(ul) { --room: 25rem; }
+  }
   .option-grid { @apply grid grid-cols-2 gap-s12; }
   @media (width < 360px) { .option-grid { @apply grid-cols-1; } }
   @media (width >= 1024px) { .option-grid { grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)); } }

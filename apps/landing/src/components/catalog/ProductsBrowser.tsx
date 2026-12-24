@@ -24,11 +24,27 @@ import { CardSkeletons, GRID, ProductCard } from './ProductCard';
 import { BUTTON, BUTTON_QUIET, StatePanel } from './StatePanel';
 
 const PAGE_SIZE = 24;
+/** The most the API gives in one page. */
+const FULL_PAGE = 50;
 const UUID = /^[0-9a-f-]{36}$/i;
 const ALL = 'all';
 
-type List = { items: Card[]; next: string | null };
-type Filter = { category: string; vendor: string; q: string };
+/** `rest` is what a sorted list still has to show: sorting needs every product, so they are all here already. */
+type List = { items: Card[]; next: string | null; rest: Card[] };
+const SORTS = ['default', 'newest', 'price-asc', 'price-desc'] as const;
+type Sort = (typeof SORTS)[number];
+/** Price ranges in whole riyals; an empty end is open. */
+const PRICES = ['0-100', '100-500', '500-1500', '1500-'] as const;
+type Filter = { category: string; vendor: string; q: string; sort: Sort; price: string };
+const NO_FILTER: Filter = { category: ALL, vendor: ALL, q: '', sort: 'default', price: ALL };
+
+const byPrice = (a: Card, b: Card) => (a.minPriceHalalas ?? Infinity) - (b.minPriceHalalas ?? Infinity);
+function sorted(items: Card[], sort: Sort) {
+  if (sort === 'newest') return [...items].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const priced = items.filter((p) => p.minPriceHalalas !== null).sort(byPrice);
+  if (sort === 'price-desc') priced.reverse();
+  return [...priced, ...items.filter((p) => p.minPriceHalalas === null)];
+}
 
 export type InitialCatalog = {
   categories?: Category[];
@@ -45,7 +61,7 @@ export function ProductsBrowser({ lang, initial, slug }: { lang: Locale; initial
   const vendors = useMemo(() => storeItems ?? [], [storeItems]);
   const [filter, setFilter] = useState<Filter | null>(null);
   const [list, setList] = useState<List | 'loading' | 'error'>(
-    initial?.page ? { items: initial.page.items, next: initial.page.nextCursor } : 'loading',
+    initial?.page ? { items: initial.page.items, next: initial.page.nextCursor, rest: [] } : 'loading',
   );
   const [more, setMore] = useState<'idle' | 'loading' | 'error'>('idle');
   const request = useRef<AbortController | null>(null);
@@ -65,25 +81,41 @@ export function ProductsBrowser({ lang, initial, slug }: { lang: Locale; initial
     const qText = q.length < 2 ? '' : q;
     const namedVendor = UUID.test(vendor) ? vendor : (findBySlug(vendors, vendor)?.id ?? ALL);
     const namedCategory = UUID.test(category) || category === ALL ? category : ALL;
-    setFilter({ category: namedCategory, vendor: namedVendor, q: qText });
+    const sort = SORTS.find((s) => s === params.get('sort')) ?? 'default';
+    const price = PRICES.find((p) => p === params.get('price')) ?? ALL;
+    setFilter({ category: namedCategory, vendor: namedVendor, q: qText, sort, price });
   }, [named, waiting, vendors, storeList.query.isPending]);
 
   const load = useCallback(async (f: Filter, cursor: string | null, previous: Card[]) => {
     request.current?.abort();
     const controller = new AbortController();
     request.current = controller;
+    const [from, to] = f.price === ALL ? [] : f.price.split('-').map((riyals) => Number(riyals) * 100);
+    const whole = f.sort !== 'default';
     const query = new URLSearchParams({
-      limit: String(PAGE_SIZE),
+      limit: String(whole ? FULL_PAGE : PAGE_SIZE),
       ...(f.category !== ALL && { categoryId: f.category }),
       ...(f.vendor !== ALL && { vendorId: f.vendor }),
       ...(f.q && { q: f.q }),
+      ...(from && { minPriceHalalas: String(from) }),
+      ...(to && { maxPriceHalalas: String(to) }),
       ...(cursor && { cursor }),
     });
     if (cursor === null) setList('loading');
     else setMore('loading');
     try {
       const page = await catalog<CardPage>(`/products/?${query}`, controller.signal);
-      setList({ items: [...previous, ...page.items], next: page.nextCursor });
+      if (whole) {
+        const every = [...page.items];
+        for (let next = page.nextCursor; next; ) {
+          query.set('cursor', next);
+          const more = await catalog<CardPage>(`/products/?${query}`, controller.signal);
+          every.push(...more.items);
+          next = more.nextCursor;
+        }
+        const all = sorted(every, f.sort);
+        setList({ items: all.slice(0, PAGE_SIZE), next: null, rest: all.slice(PAGE_SIZE) });
+      } else setList({ items: [...previous, ...page.items], next: page.nextCursor, rest: [] });
       setMore('idle');
     } catch (e) {
       if (isAbort(e)) return;
@@ -109,13 +141,22 @@ export function ProductsBrowser({ lang, initial, slug }: { lang: Locale; initial
       ...(filter.category !== ALL && !known && { category: filter.category }),
       ...(filter.vendor !== ALL && storeName && { vendor: storeName }),
       ...(filter.q && { q: filter.q }),
+      ...(filter.price !== ALL && { price: filter.price }),
+      ...(filter.sort !== 'default' && { sort: filter.sort }),
     });
     window.history.replaceState(null, '', url(lang, path) + (params.size ? `?${params}` : ''));
   }, [filter, known, lang, path, storeName]);
 
-  const filtered = filter !== null && (filter.category !== ALL || filter.vendor !== ALL || filter.q !== '');
+  const filtered = filter !== null && (filter.category !== ALL || filter.vendor !== ALL || filter.q !== '' || filter.price !== ALL);
   const clear = () => {
-    setFilter({ category: ALL, vendor: ALL, q: '' });
+    setFilter((f) => ({ ...NO_FILTER, sort: f?.sort ?? 'default' }));
+  };
+  const change = (part: Partial<Filter>) => setFilter((f) => ({ ...(f ?? NO_FILTER), ...part }));
+  const showMore = () => {
+    if (!filter || typeof list !== 'object') return;
+    if (list.rest.length)
+      setList({ ...list, items: [...list.items, ...list.rest.slice(0, PAGE_SIZE)], rest: list.rest.slice(PAGE_SIZE) });
+    else void load(filter, list.next, list.items);
   };
   const ready = typeof list === 'object';
 
@@ -125,8 +166,8 @@ export function ProductsBrowser({ lang, initial, slug }: { lang: Locale; initial
 
       <div>
         <div className="wrap pb-s40 pt-s24 md:pt-s32">
-          <div className="flex flex-col gap-s16 lg:flex-row lg:items-end lg:justify-between">
-            <nav aria-label={t.categories} className="min-w-0 flex-1">
+          <div>
+            <nav aria-label={t.categories} className="min-w-0">
               {filter?.q && (
                 <p className="mb-s8 flex flex-wrap items-center gap-s12 text-web-lg">
                   <strong><bdi>«{filter.q}»</bdi></strong>
@@ -144,31 +185,71 @@ export function ProductsBrowser({ lang, initial, slug }: { lang: Locale; initial
                 onChange={(category) => setFilter((f) => (f ? { ...f, category } : f))}
               />
             </nav>
-            {vendors.length > 0 && (
-              <div className="w-full shrink-0 sm:w-s256 lg:pb-s4">
-                <Select
-                  label={t.vendorFilter}
-                  labelHidden
-                  hiddenReason="The chosen value already says which butcher"
-                  className="min-h-touch"
-                  icon={<StorefrontIcon aria-hidden size={18} className="shrink-0 text-ink-2" />}
-                  value={filter?.vendor ?? ALL}
-                  onChange={(e) =>
-                    setFilter((f) => (f ? { ...f, vendor: e.target.value || ALL } : { category: ALL, vendor: e.target.value || ALL, q: '' }))
-                  }
-                >
-                  <option value={ALL}>{t.allVendors}</option>
-                  {filter && filter.vendor !== ALL && !vendors.some(v=>v.id===filter.vendor) && <option value={filter.vendor}>{t.vendorFilter}</option>}
-                  {vendors.map((v) => (
-                    <option key={v.id} value={v.id}>
-                      {text(v.name, lang)}
-                    </option>
-                  ))}
-                </Select>
-                {storeList.query.hasNextPage && <Button variant="ghost" loading={storeList.query.isFetchingNextPage} onClick={()=>void storeList.query.fetchNextPage()}>{store[lang].moreStores}</Button>}
-                {storeList.query.isFetchNextPageError && <p role="alert">{store[lang].failed}</p>}
-              </div>
-            )}
+            <div className="filter-bar">
+              {vendors.length > 0 && (
+                <div className="max-md:col-span-2">
+                  <Select
+                    label={t.vendorFilter}
+                    labelHidden
+                    hiddenReason="The chosen value already says which butcher"
+                    className="min-h-touch"
+                    icon={<StorefrontIcon aria-hidden size={18} className="shrink-0 text-ink-2" />}
+                    value={filter?.vendor ?? ALL}
+                    onChange={(e) => change({ vendor: e.target.value || ALL })}
+                  >
+                    <option value={ALL}>{t.allVendors}</option>
+                    {filter && filter.vendor !== ALL && !vendors.some((v) => v.id === filter.vendor) && (
+                      <option value={filter.vendor}>{t.vendorFilter}</option>
+                    )}
+                    {vendors.map((v) => (
+                      <option key={v.id} value={v.id}>
+                        {text(v.name, lang)}
+                      </option>
+                    ))}
+                  </Select>
+                  {storeList.query.hasNextPage && (
+                    <Button variant="ghost" loading={storeList.query.isFetchingNextPage} onClick={() => void storeList.query.fetchNextPage()}>
+                      {store[lang].moreStores}
+                    </Button>
+                  )}
+                  {storeList.query.isFetchNextPageError && <p role="alert">{store[lang].failed}</p>}
+                </div>
+              )}
+              <Select
+                label={t.price}
+                labelHidden
+                hiddenReason="The chosen value already says which prices"
+                className="min-h-touch"
+                value={filter?.price ?? ALL}
+                onChange={(e) => change({ price: e.target.value || ALL })}
+              >
+                <option value={ALL}>{t.allPrices}</option>
+                {PRICES.map((price) => (
+                  <option key={price} value={price}>
+                    {t.priceRange(price)}
+                  </option>
+                ))}
+              </Select>
+              <Select
+                label={t.sort}
+                labelHidden
+                hiddenReason="The chosen value already says the order"
+                className="min-h-touch"
+                value={filter?.sort ?? 'default'}
+                onChange={(e) => change({ sort: SORTS.find((s) => s === e.target.value) ?? 'default' })}
+              >
+                {SORTS.map((sort) => (
+                  <option key={sort} value={sort}>
+                    {t.sorts[sort]}
+                  </option>
+                ))}
+              </Select>
+              {filtered && (
+                <Button type="button" className="px-s8 text-web-sm font-semibold text-primary underline underline-offset-4 max-md:col-span-2" onClick={clear}>
+                  {t.empty.clear}
+                </Button>
+              )}
+            </div>
           </div>
 
           <p className="sr-only" role="status">
@@ -204,14 +285,14 @@ export function ProductsBrowser({ lang, initial, slug }: { lang: Locale; initial
                   )}
                   {more === 'loading' && <CardSkeletons count={4} />}
                 </ul>
-                {ready && list.next !== null && more !== 'loading' && (
+                {ready && (list.next !== null || list.rest.length > 0) && more !== 'loading' && (
                   <div className="mt-s56 flex flex-col items-center gap-s12">
                     {more === 'error' && (
                       <p role="alert" className="text-danger">
                         {t.error.title}. {t.error.body}
                       </p>
                     )}
-                    <Button type="button" className={BUTTON_QUIET} onClick={() => filter && void load(filter, list.next, list.items)}>
+                    <Button type="button" className={BUTTON_QUIET} onClick={showMore}>
                       {more === 'error' ? t.error.retry : t.more}
                     </Button>
                   </div>
