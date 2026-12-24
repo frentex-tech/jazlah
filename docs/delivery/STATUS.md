@@ -7,7 +7,7 @@
 | Item | Value |
 |---|---|
 | Phase | **v1.0.0 (build 4) in App Store review; production live on our server. Building update v1.1 in 6 parts (see "Update v1.1 — Parts 1–6")** |
-| Current work | **v1.1 Part 3 in progress** (occasions, kitchens, Eid al-Adha; started 2026-12-23, see `docs/delivery/v11-part3-playbook.md`). The three contracts are locked (#828 #830 #831) and building has started; every Part 3 API PR is merged (occasions, kitchens and cooking jobs, Adha), and the isolated QA rounds are running (Part 3 at 36% on the progress page). Parts 1 and 2 are closed, and the Part 2 backend runs in production with every `features.*` flag off |
+| Current work | **v1.1 Part 3 in progress** (occasions, kitchens, Eid al-Adha; started 2026-12-23, see `docs/delivery/v11-part3-playbook.md`). The three contracts are locked (#828 #830 #831) and building has started; every Part 3 API and dashboard PR is merged and the QA fixes are in; the final isolated QA waits for Docker (Part 3 at 54% on the progress page). Parts 1 and 2 are closed, and the Part 2 backend runs in production with every `features.*` flag off |
 | Last release | v1.0.0 build 4 submitted to App Store review (2026-12-17). Production: `api.jazla-sa.com`, `dashboard.jazla-sa.com`, at develop `9532ba7d` since the second deploy on 2026-12-22 (v1.1 backend with the QA9/QA10 fixes and the card-refund ledger, flags off) |
 | Feature flags | Every v1.1 feature ships behind a `features.<name>` setting, **off by default**, so build 4 sees no change until the admin turns it on |
 | Scope baseline | SRS v1.0 (approved 2026-11-09), 44 client decisions (`docs/decisions/`) |
@@ -62,6 +62,29 @@ Not in v1.1: #253 (the public page; the landing site is Kerolles') and the post-
 
 ### 2026-12-24 — OCC-API-2 in review (JAZ-API)
 - **#122 occasion payments (API) in review:** on `feature/122-occasion-payments` (migration `20261223000400_occasion_payments`): `pay` (deposit, balance, full) and `balance-cod`, one order per request holding the carcasses, preparing held until the balance is paid or set to cash (`OCCASION_BALANCE_UNPAID`), refunds across both payments newest first, the balance-due, overdue and D-3/D-1 reminder jobs. Ordinary orders keep the same numbers (`order-money-regression` e2e).
+
+### 2026-12-24 (night) — Part 3 dashboards and journeys merged; QA fixes in; final QA waits for Docker (manager)
+- **Merged:**
+  - **Dashboard:**
+    - #872: cooking jobs and the kitchen board on the generated client, plus the cooking-job reschedule; closes #128, and the mocks and `contract.tmp.ts` are gone.
+    - #867, #877, #880: dashboard fixes.
+  - **Mobile:**
+    - #868: cooking stages on the order timeline (#129, closed).
+    - #875: the delivery address sent on checkout days.
+  - **Tests:** #869, the cooking journey and the occasion with cooking; closes #136, so the #136 journeys are all in.
+  - **API, QA fixes:**
+    - #863: Adha board counts and the CSV.
+    - #870: checkout days weigh the chosen delivery address.
+    - #871: occasion QA findings.
+    - #876: a late-captured retry no longer overcharges the wallet part; closes #873.
+    - #878: occasion requests refuse mixing cooked and raw lines; closes #874.
+    - #879: kitchens QA K-3, K-4, K-5 and K-7.
+- **Still open:**
+  - #121: occasions conversion.
+  - #124 and #133: mobile leftovers.
+  - The epics: #119, #125, #130, #134.
+- **Blocked:** Docker Desktop's disk became read-only. The final isolated Part 3 QA is stopped until it is fixed, and nothing that needs Docker runs.
+- **Progress:** v1.1 Part 3 is at 54%, and the project ring at 72% (116 of 161 units). Every flag is still off in production.
 
 ### 2026-12-24 (later) — occasions payments and cooking jobs merged; isolated QA running (manager)
 - **Merged:**
