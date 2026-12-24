@@ -67,7 +67,8 @@ const ACTION = {
 
 /**
  * The customer pays a part (contract §5.1, §6.1), in one transaction keyed by the
- * customer and `Idempotency-Key` (a repeat with the same body answers the same payment;
+ * customer and `Idempotency-Key` (a repeat with the same body answers the same payment,
+ * asking the provider nothing before it and reading the page kept on the payment (OCC-50);
  * another body is IDEMPOTENCY_KEY_REUSED; a refusal keeps nothing). Locks are taken order,
  * request, payment, as the payment capture takes them (`lockRequestAndOrder`).
  *
@@ -115,7 +116,7 @@ export class PayOccasionUseCase {
     @Inject(TransactionRunner)
     private readonly transactions: Pick<TransactionRunner, 'run'>,
     @Inject(IdempotencyRunner)
-    private readonly idempotency: Pick<IdempotencyRunner, 'runOnce'>,
+    private readonly idempotency: Pick<IdempotencyRunner, 'stored' | 'runOnce'>,
     @Inject(CLOCK) private readonly clock: Clock,
   ) {}
 
@@ -125,23 +126,14 @@ export class PayOccasionUseCase {
         details: { method: command.method },
       });
     const { idempotencyKey, ...body } = command;
-    const before = await this.requests.findForUser(
-      command.requestId,
-      command.userId,
-    );
-    const checked = await settleOccasionAttempts(
-      { orders: this.orders, payments: this.payments },
-      before?.orderId ?? null,
-      RIVALS[command.part],
-    );
-    const { paymentId } = await this.transactions.run(() =>
-      this.idempotency.runOnce(
+    const key = `${command.userId}:${idempotencyKey}`;
+    const fingerprint = hashRequestBody(body);
+    const { paymentId } =
+      (await this.idempotency.stored<{ paymentId: string }>(
         OPERATION,
-        `${command.userId}:${idempotencyKey}`,
-        () => this.start(command, checked),
-        hashRequestBody(body),
-      ),
-    );
+        key,
+        fingerprint,
+      )) ?? (await this.firstRun(command, key, fingerprint));
     const payment = await this.payments.find(paymentId);
     if (payment === null) throw new AppError(ErrorCode.NOT_FOUND);
     const intent =
@@ -183,6 +175,31 @@ export class PayOccasionUseCase {
       payment: (await this.payments.find(paymentId)) ?? payment,
       nextAction,
     };
+  }
+
+  /** Settles the rival attempts with their provider, then starts or reuses the payment under the key. */
+  private async firstRun(
+    command: PayOccasionCommand,
+    key: string,
+    fingerprint: string,
+  ): Promise<{ paymentId: string }> {
+    const before = await this.requests.findForUser(
+      command.requestId,
+      command.userId,
+    );
+    const checked = await settleOccasionAttempts(
+      { orders: this.orders, payments: this.payments },
+      before?.orderId ?? null,
+      RIVALS[command.part],
+    );
+    return this.transactions.run(() =>
+      this.idempotency.runOnce(
+        OPERATION,
+        key,
+        () => this.start(command, checked),
+        fingerprint,
+      ),
+    );
   }
 
   private async start(

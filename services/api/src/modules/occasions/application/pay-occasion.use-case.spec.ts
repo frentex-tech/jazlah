@@ -6,6 +6,8 @@ import type { PayOccasionCommand } from './pay-occasion-command.type';
 function replaying() {
   const outcomes = new Map<string, unknown>();
   return {
+    stored: <T>(op: string, key: string) =>
+      Promise.resolve((outcomes.get(`${op}:${key}`) as T | undefined) ?? null),
     runOnce: async <T>(op: string, key: string, work: () => Promise<T>) => {
       const id = `${op}:${key}`;
       if (outcomes.has(id)) return outcomes.get(id) as T;
@@ -17,7 +19,8 @@ function replaying() {
 }
 
 function setUp() {
-  const kit = occasionTestKit(replaying());
+  const idempotency = replaying();
+  const kit = occasionTestKit(idempotency);
   const useCase = new PayOccasionUseCase(
     kit.requests,
     kit.settings,
@@ -29,7 +32,7 @@ function setUp() {
     kit.pickupPoints,
     kit.names,
     kit.transactions,
-    kit.idempotency,
+    idempotency,
     kit.clock,
   );
   const command = (
@@ -73,8 +76,11 @@ describe('PayOccasionUseCase', () => {
     const first = await useCase.execute(command(request.id));
     const again = await useCase.execute(command(request.id));
     expect(again.payment.id).toBe(first.payment.id);
+    expect(again.nextAction).toEqual(first.nextAction);
     expect(payments.started).toHaveLength(1);
     expect(desk.placed).toHaveLength(1);
+    // The repeat asks the provider nothing before answering (OCC-50).
+    expect(payments.settled).toEqual([]);
   });
 
   it('pays the full 302,500 in one go', async () => {

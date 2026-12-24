@@ -85,7 +85,8 @@ export class OrdersOccasionOrderDesk implements OccasionOrderDesk {
       lines: request.lines.map(toOccasionOrderLine),
       fulfilment: request.fulfilment,
       fulfilmentDate: request.eventDate,
-      window: request.window,
+      // A pickup order stores no window (orders_fulfilment_check), as an Adha one; read it with orderWindowOf.
+      window: request.fulfilment === 'delivery' ? request.window : null,
       savedAddressId: request.savedAddressId,
       address: toOccasionOrderAddress(request),
       pickupPoint: pickup,

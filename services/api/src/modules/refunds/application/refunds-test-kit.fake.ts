@@ -149,7 +149,12 @@ export function refundsTestKit(
       Promise.resolve(
         [...payments.values()]
           .filter((p) => p.orderId === orderId && p.status === 'captured')
-          .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime()),
+          // As the repository: newest first, the larger id first on a tie.
+          .sort(
+            (a, b) =>
+              b.createdAt.getTime() - a.createdAt.getTime() ||
+              b.id.localeCompare(a.id),
+          ),
       ),
     find: (id: string) => Promise.resolve(payments.get(id) ?? null),
     hasPendingRefund: (id: string) => Promise.resolve(lateRefunding.has(id)),
