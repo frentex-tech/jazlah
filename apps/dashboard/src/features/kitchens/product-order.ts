@@ -23,10 +23,11 @@ export function orderBody(d: OrderDraft, saved: OrderDraft | null, on: boolean):
 
 /**
  * The order-type field a refusal belongs to (and its reason), or null: COOKING_PLATFORM_ONLY on the type, a
- * VALIDATION_FAILED path `dishId`/`orderType`, and NOT_FOUND with `details.field` `dishId` (an unknown or deleted dish).
+ * VALIDATION_FAILED path `dishId`/`orderType`, FEATURE_DISABLED `adha` on the type (adha §1), and NOT_FOUND with `details.field` `dishId` (an unknown or deleted dish).
  */
 export function orderErrorOf(code: string, details: unknown): { field: 'orderType' | 'dishId'; reason: string } | null {
   if (code === 'COOKING_PLATFORM_ONLY') return { field: 'orderType', reason: 'platformOnly' };
+  if (code === 'FEATURE_DISABLED' && (details as { feature?: unknown } | undefined)?.feature === 'adha') return { field: 'orderType', reason: 'adhaOff' };
   if (code === 'NOT_FOUND') return (details as { field?: unknown } | undefined)?.field === 'dishId' ? { field: 'dishId', reason: 'notFound' } : null;
   if (code === 'VALIDATION_FAILED' && Array.isArray(details)) {
     const hit = (details as { field?: string }[]).find((d) => d.field === 'dishId' || d.field === 'orderType');

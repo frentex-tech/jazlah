@@ -1250,7 +1250,8 @@
         "isSizeOfProduct": "This size is no longer on the product; reload the page",
         "NO_SIZE": "Add at least one size before publishing",
         "NO_IMAGE": "Add at least one image before publishing",
-        "MEDIA_NOT_READY": "An image did not finish uploading; upload it again"
+        "MEDIA_NOT_READY": "An image did not finish uploading; upload it again",
+        "adhaNeedsCutting": "An Adha product needs at least one cutting style"
       }
     }
   },
@@ -1423,6 +1424,7 @@
       "vendor": "Store",
       "category": "Category",
       "price": "Price from",
+      "orderType": "Order type",
       "sizes": "Sizes",
       "cuts": "Cuts",
       "packs": "Packaging",
@@ -1435,7 +1437,8 @@
         "sizes": "Sizes",
         "cuts": "Cuts",
         "packs": "Packaging",
-        "exclusions": "“Without” options"
+        "exclusions": "“Without” options",
+        "orderType": "Order type"
       },
       "presets": "Ready reasons",
       "preset": {
@@ -1828,6 +1831,7 @@
       "qty": "Qty",
       "price": "Price",
       "cut": "Cut: {value}",
+      "cook": "Dish: {value}",
       "packaging": "Packaging: {value}",
       "without": "Without: {value}"
     },
@@ -4064,9 +4068,11 @@
     "cooking": {
       "breadcrumb": "Kitchens / Cooking jobs",
       "title": "Cooking jobs",
+      "titleOn": "Cooking jobs · {day}",
       "assign": "Assign manually",
       "export": "Export",
       "daysLabel": "Job days",
+      "pickDay": "Pick another day",
       "today": "Today · {day}",
       "tomorrow": "Tomorrow",
       "kpi": {
@@ -4232,12 +4238,18 @@
       "type": {
         "title": "Order type",
         "body": "Ready meat ordered as it is, or a cooked dish one of the kitchens prepares.",
+        "bodyAdha": "Ready meat ordered as it is, or an Adha sacrifice booked in the Adha season.",
+        "bodyAll": "Ready meat ordered as it is, a cooked dish one of the kitchens prepares, or an Adha sacrifice booked in the Adha season.",
         "label": "Type",
         "ready_meat": "Ready meat",
         "cooked": "Cooked dish",
-        "readyHint": "The meat is ordered as it is; cook options can be added after saving.",
+        "adha": "Adha sacrifice",
+        "ready_meatHint": "The meat is ordered as it is; cook options can be added after saving.",
+        "ready_meatVendorHint": "The meat is ordered as it is.",
         "cookedHint": "A cooked dish is delivery only, never picked up from the store.",
-        "adha": "Adha sacrifice: its type and options are managed in Adha."
+        "adhaHint": "Shown in the Adha season only and booked on its days and slots. It needs at least one cutting style.",
+        "cookedOff": "The cooking service is off right now.",
+        "adhaOff": "The Adha service is off right now, so the product cannot be saved as Adha. Choose another type."
       },
       "dish": {
         "label": "Dish",
@@ -4249,17 +4261,16 @@
         "platformOnly": "Cooked dishes are for Jazlah products only.",
         "notFound": "This dish no longer exists. Choose another.",
         "dishRequired": "Choose the dish.",
-        "invalid": "This order type is not valid."
+        "invalid": "This order type is not valid.",
+        "adhaOff": "The Adha service is off right now. Choose another type."
       },
       "cook": {
         "title": "Cook options",
         "body": "The dishes customers pick in “Cook it for me”, and the extra cooking price of each.",
-        "bodyAdha": "The sacrifice’s cook options, edited in Adha.",
+        "bodyAdha": "The dishes the customer picks in “Cook it for me” for the sacrifice, with each dish’s extra price. Cooked on the season days that allow cooking.",
         "soon": "Cook options are coming soon.",
         "loadFailed": "Couldn’t load the cook options.",
         "retry": "Try again",
-        "extra": "Extra {amount}",
-        "inactive": "Inactive",
         "none": "No cook options.",
         "dish": "Option {n} dish",
         "price": "Option {n} cooking price",
@@ -4623,7 +4634,7 @@
       "notes": "Customer notes",
       "lines": "Items",
       "quantity": "× {count}",
-      "lineSize": "{tag} · about {kg} kg",
+      "lineKg": "about {kg} kg",
       "unitPrice": "Carcass price: {price}",
       "estimateUnit": "Estimate: {price}",
       "pricing": "Pricing",

@@ -107,9 +107,14 @@ async function checkKitchen(body: KitchenPatch, id?: string): Promise<ApiResult<
  * delivery only), or the API's refusal. No `orderType` in the body keeps the product's (as the API, confirmed by the manager).
  */
 type OrderFields = Pick<Product, 'orderType' | 'dish' | 'dishId'>;
-export function mockOrderType(body: Pick<ProductContent, 'orderType' | 'dishId'>, platform: boolean, live: OrderFields | null): ApiResult<never> | (OrderFields & { fulfilment?: 'delivery' }) {
+export function mockOrderType(body: Pick<ProductContent, 'orderType' | 'dishId' | 'cuttings'>, platform: boolean, live: OrderFields | null): ApiResult<never> | (OrderFields & { fulfilment?: 'delivery' }) {
   const keep: OrderFields = { orderType: live?.orderType ?? 'ready_meat', dish: live?.dish ?? null, dishId: live?.dishId ?? null };
   const { dishId } = body;
+  // adha §4.1: an Adha product (sent, or kept) needs the `adha` flag (the flags mock's state) and a cutting style.
+  if ((body.orderType ?? keep.orderType) === 'adha') {
+    if (!(globalThis as { __flags?: { adha?: boolean } }).__flags?.adha) return { ok: false, code: 'FEATURE_DISABLED', status: 404, details: { feature: 'adha' } };
+    if (!body.cuttings.length) return { ok: false, code: 'VALIDATION_FAILED', status: 400, details: [{ field: 'cuttings', constraints: ['adhaNeedsCutting'] }] };
+  }
   if (!body.orderType) return keep;
   const invalid = (constraint: string) => ({ ok: false, code: 'VALIDATION_FAILED', status: 400, details: [{ field: 'dishId', constraints: [constraint] }] }) as const;
   if (body.orderType !== 'cooked') return dishId ? invalid('isOnlyForCooked') : { orderType: body.orderType, dish: null, dishId: null };

@@ -52,10 +52,15 @@ export function AdminProduct({ id }: { id?: string }) {
   const t = useTranslations('catalog.product');
   const locale = useLocale();
   const [state, setState] = useState<{ product: Product | null; options: FormOptions } | 'loading' | 'error' | 'denied' | 'missing' | 'foreign'>('loading');
-  // KIT-DSH-1 §5.4: the order type, with the `kitchens` flag only (off, nothing new is sent).
-  const kitchens = useFeatures().kitchens;
+  // KIT-DSH-1 §5.4 and adha §4.1: the order type, with the `kitchens` or `adha` flag, or on a saved Adha product (the API
+  // refuses to keep it with the flag off). Otherwise nothing new is sent.
+  const { kitchens, adha } = useFeatures();
+  const types: OrderDraft['orderType'][] = ['ready_meat', ...(kitchens ? ['cooked' as const] : []), ...(adha ? ['adha' as const] : [])];
   const [order, setOrder] = useState<OrderDraft>(() => orderDraftOf(null));
   const [orderError, setOrderError] = useState<ReturnType<typeof orderErrorOf>>(null);
+
+  const saved = typeof state === 'object' ? orderDraftOf(state.product).orderType : 'ready_meat';
+  const typed = kitchens || adha || saved === 'adha';
 
   const load = useCallback(async () => {
     setState('loading');
@@ -83,7 +88,7 @@ export function AdminProduct({ id }: { id?: string }) {
       setState((s) => (typeof s === 'object' ? { ...s, product: next } : s));
       setOrder(orderDraftOf(next));
     };
-    const extra = orderBody(order, product && orderDraftOf(product), kitchens);
+    const extra = orderBody(order, product && orderDraftOf(product), typed);
     const fail = (e: unknown, live: Product | null) => {
       // Keep what the server returned, so a retry edits the live product (its prices, its new sizes).
       if (live) keep(live);
@@ -148,8 +153,8 @@ export function AdminProduct({ id }: { id?: string }) {
         <>
         <ProductForm
           product={state.product}
-          extra={kitchens && <ProductOrderType value={order} current={state.product?.dish ?? null} error={orderError} onChange={(v) => (setOrder(v), setOrderError(null))} />}
-          deliveryOnly={kitchens && order.orderType === 'cooked'}
+          extra={typed && <ProductOrderType types={types} saved={saved} value={order} current={state.product?.dish ?? null} error={orderError} onChange={(v) => (setOrder(v), setOrderError(null))} />}
+          deliveryOnly={order.orderType === 'cooked'}
           options={state.options}
           upload={(file) => uploadImage('admin', 'catalog.product-image', file)}
           setRule={setRule}

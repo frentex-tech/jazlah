@@ -2,6 +2,7 @@ import type { NextRequest } from 'next/server';
 import { vendorCatalogBackend } from '@/features/catalog/vendor-backend';
 import { CreateProductSchema, ProductQuerySchema, queryOf } from '@/features/catalog/schema';
 import type { CreateProduct, ProductQuery } from '@/features/catalog/types';
+import { VendorOrderTypeShape } from '@/features/kitchens/schema';
 import { withPanelSession } from '@/lib/auth/panel-session';
 import { invalidBody, langOf } from '@/lib/route';
 
@@ -14,7 +15,7 @@ export function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  const body = CreateProductSchema.safeParse(await req.json().catch(() => null));
+  const body = CreateProductSchema.extend(VendorOrderTypeShape).safeParse(await req.json().catch(() => null));
   return withPanelSession(req, 'vendor', async (token) =>
     body.success ? await vendorCatalogBackend().createProduct(token, langOf(req), body.data as CreateProduct) : invalidBody(body.error),
   );
