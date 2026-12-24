@@ -1,6 +1,6 @@
 import type { Money } from '@common/money/money';
 
-/** A refund of a request's order (refunds module, `order_refunds`). */
+/** A refund of a request's order (refunds module, `order_refunds`), or a late capture's own (payments module, `refunds`). */
 export type OccasionOrderRefund = Readonly<{
   id: string;
   amount: Money;

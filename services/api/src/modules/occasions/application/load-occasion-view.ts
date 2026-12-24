@@ -1,11 +1,10 @@
-import { isCodBalanceAllowed } from '../domain/is-cod-balance-allowed';
 import type { OccasionActorType } from '../domain/occasion-actor-type.type';
 import type { OccasionRequest } from '../domain/occasion-request.type';
 import type { OccasionActorNames } from '../domain/ports/occasion-actor-names.port';
 import type { OccasionOperationsSource } from '../domain/ports/occasion-operations.port';
 import type { OccasionOrders } from '../domain/ports/occasion-orders.port';
 import type { OccasionPickupPoints } from '../domain/ports/occasion-pickup-points.port';
-import { splitOccasionDeposit } from '../domain/split-occasion-deposit';
+import { loadOccasionActionContext } from './load-occasion-action-context';
 import type { OccasionView } from './occasion-view.type';
 
 /**
@@ -40,7 +39,7 @@ export async function loadOccasionView(
     (orders === undefined || operations === undefined)
   )
     throw new RangeError('A request with an order needs its order sources');
-  const [pickupPoint, actorNames, order, ops] = await Promise.all([
+  const [pickupPoint, actorNames, money] = await Promise.all([
     request.fulfilment === 'pickup'
       ? sources.pickupPoints.pickupPoint()
       : Promise.resolve(null),
@@ -48,20 +47,16 @@ export async function loadOccasionView(
       customers: actorsOf('customer'),
       admins: actorsOf('admin'),
     }),
-    request.orderId === null || orders === undefined
+    orders === undefined || operations === undefined
       ? Promise.resolve(null)
-      : orders.stateOf(request.orderId),
-    request.status === 'deposit_paid' && operations !== undefined
-      ? operations.current()
-      : Promise.resolve(null),
+      : loadOccasionActionContext({ orders, operations }, request),
   ]);
-  const codBalance =
-    ops !== null &&
-    request.quoted !== null &&
-    request.depositPct !== null &&
-    isCodBalanceAllowed(
-      ops,
-      splitOccasionDeposit(request.quoted, request.depositPct).balance,
-    );
-  return { request, pickupPoint, actorNames, order, codBalance, now };
+  return {
+    request,
+    pickupPoint,
+    actorNames,
+    order: money?.order ?? null,
+    codBalance: money?.context.codBalance ?? false,
+    now,
+  };
 }

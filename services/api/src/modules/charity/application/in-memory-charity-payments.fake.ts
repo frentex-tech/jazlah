@@ -2,6 +2,7 @@ import type {
   PaymentOrderEvent,
   PaymentAttempt,
   PaymentEventRecord,
+  PaymentLateRefund,
   PaymentRepository,
 } from '@modules/payments';
 
@@ -99,6 +100,19 @@ export class InMemoryCharityPayments implements PaymentRepository {
     return Promise.resolve(
       this.refunds.has(paymentId) && this.refunds.get(paymentId) === null,
     );
+  }
+
+  lateRefundOf(paymentId: string): Promise<PaymentLateRefund | null> {
+    const payment = this.attempts.find((row) => row.id === paymentId);
+    if (!this.refunds.has(paymentId) || payment === undefined)
+      return Promise.resolve(null);
+    return Promise.resolve({
+      id: `refund-${paymentId}`,
+      paymentId,
+      amount: payment.amount,
+      status: this.refunds.get(paymentId) === null ? 'pending' : 'refunded',
+      createdAt: payment.createdAt,
+    });
   }
 
   completeRefund(paymentId: string, providerRef: string): Promise<void> {

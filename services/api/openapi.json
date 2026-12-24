@@ -55347,9 +55347,10 @@
           "pending",
           "paid",
           "cod",
+          "void",
           "refunded"
         ],
-        "description": "`locked` (not payable yet), `due`, `pending` (a payment is under way), `paid`, `cod` (the balance in cash), `refunded` (whole)."
+        "description": "`locked` (not payable yet), `due`, `pending` (a payment is under way), `paid`, `cod` (the balance in cash), `void` (a cash balance of a request cancelled before it was collected: nothing is due), `refunded` (whole; also a payment captured late and refunded to its card)."
       },
       "OccasionPaymentMethod": {
         "type": "string",
@@ -55374,7 +55375,7 @@
           },
           "status": {
             "example": "due",
-            "description": "`locked` (not payable yet), `due`, `pending` (a payment is under way), `paid`, `cod` (the balance in cash), `refunded` (whole).",
+            "description": "`locked` (not payable yet), `due`, `pending` (a payment is under way), `paid`, `cod` (the balance in cash), `void` (a cash balance of a request cancelled before it was collected: nothing is due), `refunded` (whole; also a payment captured late and refunded to its card).",
             "allOf": [
               {
                 "$ref": "#/components/schemas/OccasionPaymentPartStatus"
@@ -55858,7 +55859,7 @@
             }
           },
           "refunds": {
-            "description": "The order’s refunds; empty while nothing is paid.",
+            "description": "The order’s refunds, and the whole refund of a payment captured late (to its card), oldest first; empty while nothing is paid.",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/OccasionRefundResponseDto"
@@ -56959,7 +56960,7 @@
             ]
           },
           "refunds": {
-            "description": "The order’s refunds; empty while nothing is paid.",
+            "description": "The order’s refunds, and the whole refund of a payment captured late (to its card), oldest first; empty while nothing is paid.",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/OccasionRefundResponseDto"

@@ -1,5 +1,6 @@
 import type { Money } from '@common/money/money';
 import type { PaymentAttempt } from '../payment-attempt.type';
+import type { PaymentLateRefund } from '../payment-late-refund.type';
 import type { PaymentEventRecord } from '../payment-event-record.type';
 import type { PaymentOrderEvent } from '../payment-order-event.type';
 
@@ -43,6 +44,8 @@ export interface PaymentRepository {
   recordEvent(event: PaymentEventRecord): Promise<void>;
   startRefund(payment: PaymentAttempt): Promise<void>;
   hasPendingRefund(paymentId: string): Promise<boolean>;
+  /** The payment's late-capture auto refund; null for none. */
+  lateRefundOf(paymentId: string): Promise<PaymentLateRefund | null>;
   completeRefund(paymentId: string, providerRef: string): Promise<void>;
   /** Append an idempotent `refund` ledger entry for a succeeded `order_refunds` card refund (#746). */
   recordOrderRefundLedger(

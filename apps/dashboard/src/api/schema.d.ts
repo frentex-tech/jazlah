@@ -14714,10 +14714,10 @@ export interface components {
          */
         OccasionPaymentPartKind: "deposit" | "balance" | "full";
         /**
-         * @description `locked` (not payable yet), `due`, `pending` (a payment is under way), `paid`, `cod` (the balance in cash), `refunded` (whole).
+         * @description `locked` (not payable yet), `due`, `pending` (a payment is under way), `paid`, `cod` (the balance in cash), `void` (a cash balance of a request cancelled before it was collected: nothing is due), `refunded` (whole; also a payment captured late and refunded to its card).
          * @enum {string}
          */
-        OccasionPaymentPartStatus: "locked" | "due" | "pending" | "paid" | "cod" | "refunded";
+        OccasionPaymentPartStatus: "locked" | "due" | "pending" | "paid" | "cod" | "void" | "refunded";
         /**
          * @description How it was paid, or `cod`; null until then.
          * @enum {string}
@@ -14730,7 +14730,7 @@ export interface components {
              */
             part: components["schemas"]["OccasionPaymentPartKind"];
             /**
-             * @description `locked` (not payable yet), `due`, `pending` (a payment is under way), `paid`, `cod` (the balance in cash), `refunded` (whole).
+             * @description `locked` (not payable yet), `due`, `pending` (a payment is under way), `paid`, `cod` (the balance in cash), `void` (a cash balance of a request cancelled before it was collected: nothing is due), `refunded` (whole; also a payment captured late and refunded to its card).
              * @example due
              */
             status: components["schemas"]["OccasionPaymentPartStatus"];
@@ -15006,7 +15006,7 @@ export interface components {
              *     ]
              */
             paymentMethods: components["schemas"]["OccasionPaymentMethod"][];
-            /** @description The order’s refunds; empty while nothing is paid. */
+            /** @description The order’s refunds, and the whole refund of a payment captured late (to its card), oldest first; empty while nothing is paid. */
             refunds: components["schemas"]["OccasionRefundResponseDto"][];
             /**
              * @description What cancelling now would refund, halalas: 0 before any payment; null when the customer can’t cancel.
@@ -15614,7 +15614,7 @@ export interface components {
              * @example locked
              */
             balanceStatus: components["schemas"]["OccasionPaymentPartStatus"] | null;
-            /** @description The order’s refunds; empty while nothing is paid. */
+            /** @description The order’s refunds, and the whole refund of a payment captured late (to its card), oldest first; empty while nothing is paid. */
             refunds: components["schemas"]["OccasionRefundResponseDto"][];
             /**
              * Format: uuid
