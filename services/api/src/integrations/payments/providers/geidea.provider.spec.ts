@@ -100,6 +100,7 @@ function setUpWith(
       hppBaseUrl: 'https://hpp.geidea.test',
       callbackUrl: 'https://api.jazla.test/v1/webhooks/payments/geidea',
       sessionDiagnostics,
+      logoUrl: 'https://jazla.test/images/logo-payment.png',
     },
     http,
     () => AT,
@@ -308,6 +309,13 @@ describe('GeideaPaymentProvider', () => {
         language: 'en',
         callbackUrl: 'https://api.jazla.test/v1/webhooks/payments/geidea',
         returnUrl: 'https://api.jazla.test/return',
+        appearance: {
+          merchant: {
+            name: 'Jazla',
+            logoUrl: 'https://jazla.test/images/logo-payment.png',
+          },
+          styles: { headerColor: '#4A0D18' },
+        },
       });
     });
 
@@ -411,6 +419,7 @@ describe('GeideaPaymentProvider', () => {
             'language',
             'callbackUrl',
             'returnUrl',
+            'appearance',
           ],
           sentTimestamp: TIMESTAMP,
           sentCallbackUrl: intent.callbackUrl,

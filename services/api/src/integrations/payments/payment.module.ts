@@ -37,6 +37,12 @@ function geideaProvider(
     sessionDiagnostics,
     callbackUrl: new URL('/v1/webhooks/payments/geidea', payments.publicBaseUrl)
       .href,
+    ...(payments.webBaseUrl === undefined
+      ? {}
+      : {
+          logoUrl: new URL('/images/logo-payment.png', payments.webBaseUrl)
+            .href,
+        }),
   });
 }
 
