@@ -1,7 +1,7 @@
 'use client';
 
 import type { ColumnDef } from '@tanstack/react-table';
-import { notFound } from 'next/navigation';
+import { notFound, useSearchParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BackButton } from '@/components/shell/back-button';
@@ -26,6 +26,7 @@ import { cn } from '@/lib/utils';
 import { STATUS_TONE } from '@/features/kitchen-board/types';
 import { failedOf } from '@/features/kitchens/client';
 import { riyadhClock } from '@/features/kitchens/time';
+import { isDate } from '@/features/operations/schema';
 import { Link } from '@/i18n/navigation';
 import {
   type AdminCookingJob, type AdminCookingJobPage, type Candidate, type CandidateList, COURIER_NAME, type CookingSummary, dueDay, itemSummary,
@@ -56,7 +57,9 @@ export function CookingJobs() {
   const locale = useLocale();
   const lang = locale === 'en' ? 'en' : 'ar';
   const [today, setToday] = useState(riyadhToday);
-  const [day, setDay] = useState(today);
+  // `?date=YYYY-MM-DD` (the order's «فتح في مهام الطبخ»): that day's jobs, even past the four tabs.
+  const asked = useSearchParams().get('date');
+  const [day, setDay] = useState(() => (asked && isDate(asked) ? asked : today));
   const [summary, setSummary] = useState<Load<CookingSummary>>('loading');
   const [paging, setPaging] = useState<{ key: string; cursors: (string | undefined)[] }>({ key: '', cursors: [undefined] });
   const [data, setData] = useState<Load<{ rows: AdminCookingJob[]; next: string | null }>>('loading');

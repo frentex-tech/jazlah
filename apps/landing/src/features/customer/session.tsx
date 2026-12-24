@@ -81,14 +81,14 @@ export function AccountMenu({ lang }: { lang: Locale }) {
             <UserIcon aria-hidden size={22} />
             {t.account}
           </summary>
-          <div className="absolute start-0 top-touch z-10 grid w-s160 lg:start-auto lg:end-0 gap-s4 rounded-card border border-border bg-surface p-s16 text-start text-ink shadow-pop">
+          <div className="on-light absolute start-0 top-touch z-10 grid w-s160 lg:start-auto lg:end-0 gap-s4 rounded-card border border-border bg-surface p-s16 text-start text-ink shadow-pop">
             <Link className="nav-item" href={href}>{t.account}</Link>
             <Link className="nav-item" href={href + "addresses/"}>{t.addresses}</Link>
           </div>
         </details>
       ) : (
         <Link
-          className="header-nav-link border border-border-strong font-semibold"
+          className="header-nav-link font-semibold"
           href={loginUrl(lang, "/" + lang + "/")}
           onClick={(e) => {
             e.preventDefault();

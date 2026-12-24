@@ -1,4 +1,6 @@
 "use client";
+import Image from "next/image";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { usePublicList } from "./catalog/usePublicList";
 import { IconButton, Link, MenuDrawer, TextField } from "@jazlah/ui";
@@ -8,7 +10,7 @@ import {
   ListIcon,
   MagnifyingGlassIcon,
   StorefrontIcon,
-  StoreLogo,
+  Logo,
   XIcon,
 } from "@jazlah/icons";
 import { url, type Locale, type PagePath } from "@/site";
@@ -22,6 +24,7 @@ import { DeliveryLocation } from "@/features/customer/DeliveryLocation";
 import { CartBadgeLink } from "@/features/cart/useCart";
 import { NotificationsBell } from "@/features/notifications/Notifications";
 import { text, type Categories } from "@/catalog";
+import { categoryPath } from "@/links";
 import { ProductImage } from "./catalog/ProductImage";
 
 import { useFeature } from "@/features/settings/useFeatures";
@@ -39,6 +42,7 @@ export function CategoriesNav({
   mode?: "tiles" | "drawer" | "bar";
 }) {
   const list = usePublicList<Categories>("/categories/");
+  const here = usePathname();
   const items = list.data?.items;
   const t = store[lang],
     tiles = mode === "tiles",
@@ -54,16 +58,18 @@ export function CategoriesNav({
       </div>
     ) : null;
   const limit = tiles ? 8 : 4;
+  const shown = Math.min(items.length, limit);
   const links = items.map((cat) => (
     <Link
       data-category
       key={cat.id}
-      href={url(lang, "products/") + "?category=" + encodeURIComponent(cat.id)}
+      href={url(lang, categoryPath(cat, items))}
+      aria-current={bar && here === url(lang, categoryPath(cat, items)) ? "page" : undefined}
       className={
         bar
           ? "header-nav-link shrink"
           : "category-tile group relative isolate flex min-w-0 items-end overflow-hidden rounded-card bg-primary-deep text-white " +
-            (tiles ? "aspect-landscape md:aspect-square" : "h-s88")
+            (tiles ? "h-s160 lg:h-auto" : "h-s88")
       }
     >
       {!bar && (
@@ -81,22 +87,26 @@ export function CategoriesNav({
           bar
             ? "truncate"
             : "w-full break-words bg-gradient-to-t from-primary-night to-transparent px-s14 pb-s12 pt-s40 font-bold leading-heading " +
-              (tiles ? "md:p-s20 md:pt-s64 md:text-web-xl" : "text-web-sm")
+              (tiles ? "font-display text-web-lg md:p-s20 md:pt-s64 md:text-web-2xl" : "text-web-sm")
         }
       >
         {text(cat.name, lang)}
       </bdi>
     </Link>
   ));
-  const grid = tiles
-    ? "grid grid-cols-2 gap-s12 md:grid-cols-4 md:gap-s20"
-    : "grid grid-cols-2 gap-s10";
+  const grid = tiles ? "category-grid" : "grid grid-cols-2 gap-s10";
   const content = (
     <nav
       aria-label={tiles ? t.categories : t.browse}
-      className={bar ? "flex min-w-0 flex-1 gap-s4" : "min-w-0"}
+      className={bar ? "flex min-w-0 flex-1 gap-s28" : "min-w-0"}
     >
-      <div className={bar ? "contents" : grid}>{links.slice(0, limit)}</div>
+      <div
+        className={bar ? "contents" : grid}
+        data-rows={shown > 4 ? 2 : 1}
+        style={tiles ? ({ "--columns": shown > 4 ? Math.ceil(shown / 2) : shown } as object) : undefined}
+      >
+        {links.slice(0, limit)}
+      </div>
       {!bar && items.length > limit && (
         <details>
           <summary className="flex min-h-touch cursor-pointer items-center font-semibold text-primary">
@@ -108,9 +118,18 @@ export function CategoriesNav({
     </nav>
   );
   return tiles ? (
-    <section className="wrap pt-section">
-      <SectionHeader title={t.categories} />
-      {content}
+    <section className="wrap py-section" aria-labelledby="categories-title">
+      <SectionHeader id="categories-title" title={landing[lang].today.title} />
+      <div className="today">
+        <Link className="ram-tile group" href={url(lang, "products/")}>
+          <span className="ram-photo">
+            <Image src="/images/cutouts/ram.webp" alt="" width={810} height={693} sizes="(min-width: 1024px) 34rem, 24rem" />
+          </span>
+          <span className="display w-min text-web-4xl leading-none lg:text-web-5xl">{landing[lang].today.whole}</span>
+          <span className="mt-s8 max-w-s160 font-medium">{landing[lang].today.wholeText}</span>
+        </Link>
+        {content}
+      </div>
     </section>
   ) : (
     content
@@ -189,7 +208,7 @@ function HelpMenu({ lang, path }: { lang: Locale; path?: PagePath }) {
         {landing[lang].help}
         <CaretDownIcon aria-hidden size={14} weight="bold" className="help-caret" />
       </summary>
-      <nav aria-label={landing[lang].help} className="help-panel">
+      <nav aria-label={landing[lang].help} className="help-panel on-light">
         {links.map((l) => (
           <Link
             key={l.path}
@@ -212,8 +231,8 @@ function Menu({ lang, close }: { lang: Locale; close: () => void }) {
   const charityOn = useFeature("charity") === true;
   return (
     <MenuDrawer label={t.menu} close={close}>
-      <div className="sticky top-0 z-10 flex h-s64 items-center gap-s8 border-b border-border bg-canvas px-s16">
-        <StoreLogo aria-hidden className="h-s48 w-auto" />
+      <div className="site-bar inverse sticky top-0 z-10 flex h-s64 items-center gap-s8 px-s16">
+        <Logo aria-hidden className="h-s48 w-auto" />
         <div className="ms-auto">
           <LanguageLink lang={lang} icon />
         </div>
@@ -252,11 +271,12 @@ export function Header({ lang, path }: { lang: Locale; path?: PagePath }) {
   const t = common[lang],
     s = store[lang],
     p = products[lang];
+  const here = usePathname();
   const charityOn = useFeature("charity") === true;
   const [drawer, setDrawer] = useState(false);
   return (
     <>
-    <header className="site-header sticky z-30 border-b border-border bg-canvas text-ink">
+    <header className="site-header sticky z-30 text-ink">
       <Link
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:z-10 focus:bg-white focus:p-s12 focus:text-ink"
@@ -264,6 +284,7 @@ export function Header({ lang, path }: { lang: Locale; path?: PagePath }) {
         {t.skip}
       </Link>
       <NoticeStrip lang={lang} />
+      <div className="site-bar inverse">
       <div className="wrap flex flex-wrap items-center gap-x-s4 pb-s12 pt-s8 lg:flex-nowrap lg:gap-x-s24 lg:py-s12">
         <div className="lg:hidden">
           <IconButton
@@ -276,9 +297,9 @@ export function Header({ lang, path }: { lang: Locale; path?: PagePath }) {
           </IconButton>
         </div>
         <Link href={url(lang)} aria-label={t.siteName + " " + t.home} className="shrink-0">
-          <StoreLogo width={88} height={87} aria-hidden className="h-s48 w-auto lg:h-s64" />
+          <Logo width={88} height={87} aria-hidden className="h-s48 w-auto lg:h-s64" />
         </Link>
-        <div className="finder order-last mt-s8 w-full lg:order-none lg:mx-auto lg:mt-0 lg:max-w-finder lg:flex-1">
+        <div className="finder on-light order-last mt-s8 w-full lg:order-none lg:mx-auto lg:mt-0 lg:max-w-finder lg:flex-1">
           <DeliveryLocation lang={lang} />
           <span aria-hidden className="h-s24 shrink-0 border-s border-border-strong" />
           <form
@@ -313,14 +334,14 @@ export function Header({ lang, path }: { lang: Locale; path?: PagePath }) {
           </div>
         </div>
       </div>
-      <div className="wrap hidden items-center gap-s4 pb-s12 text-web-sm font-semibold lg:flex">
+      <div className="site-nav wrap hidden items-center gap-s28 text-web-base font-medium lg:flex">
         <Link className="header-nav-link shrink-0" aria-current={path === "" ? "page" : undefined} href={url(lang)}>
           {t.home}
         </Link>
         <Link
           className="header-nav-link shrink-0"
-          aria-current={path === "products/" ? "page" : undefined}
-          href={url(lang, "products/") + "?category=all"}
+          aria-current={here === url(lang, "products/") ? "page" : undefined}
+          href={url(lang, "products/")}
         >
           {t.nav.products}
         </Link>
@@ -349,6 +370,7 @@ export function Header({ lang, path }: { lang: Locale; path?: PagePath }) {
           {s.orders}
         </Link>
         <HelpMenu lang={lang} path={path} />
+      </div>
       </div>
       {drawer && <Menu lang={lang} close={() => setDrawer(false)} />}
     </header>

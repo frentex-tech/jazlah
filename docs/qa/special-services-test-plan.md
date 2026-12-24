@@ -269,8 +269,8 @@ Each row is a test; the same move by any other actor, or from any other status, 
 | `ready` | shipment → `picked_up` | `picked_up` | system | `pickedUpAt`; order → `picked_up` |
 | `picked_up` | order → `out_for_delivery` / `delivered` / `delivery_failed` / `returned` / cancel | `picked_up` | system | `deliveredAt` on delivered; nothing else changes |
 | any but `picked_up` | order → `cancelled` | `cancelled` | system | day load freed at every stage; `kitchen.job.updated` |
-| `unassigned` … `meat_preparing` | `/admin/orders/:id/reschedule` | same, or `unassigned` | system | `dueAt`/`dueDate` and load move; kitchen full on the new day → load freed, `unassigned` + alert |
-| `meat_sent` … `cooking` | reschedule | same | system | `dueAt` moves; the kitchen keeps the job, load booked even over capacity |
+| `unassigned` … `meat_preparing` | `POST /admin/cooking-jobs/:id/reschedule {date}` (§5.7) | same, or `unassigned` | admin | `dueAt`/`dueDate` and load move; kitchen full on the new day → load freed, `unassigned` + alert |
+| `meat_sent` … `cooking` | `POST /admin/cooking-jobs/:id/reschedule {date}` | same | admin | `dueAt` moves; the kitchen keeps the job, load booked even over capacity |
 
 ### Cases: journey (#136, `services/api/test/journeys/cooking.e2e-spec.ts`)
 
@@ -333,7 +333,12 @@ M-B is P2 × 2, so its job is 2 dishes.
 | KIT-A11 | address no kitchen | address in Z3 | days for a cooking cart; place M-B | nothing captured | every day full; 409 `DAY_FULL` | no candidate |
 | KIT-A12 | cut-off | D0 13:59 / 14:01 | days through HTTP for a cooked cart | — | first available D0 / D+1 | TYP-03/04 via HTTP; `orderTypesOf` reads lines (§4.2) |
 | KIT-A13 | candidates | A08's `unassigned` job | `GET /v1/admin/cooking-jobs/:id/candidates` | — | K1 `remaining` 0 `available` false; K3 `servesZone` false; K4 `status: paused`; K2 not available after A08; sorted available first, then distance | §5.7 |
-| KIT-A14 | reschedule | job `assigned` K1 for D+1; K1 and K2 full on D+3 | admin reschedule to D+3 | unchanged | K1 load D+1 freed; job `unassigned` + alert | §3 reschedule |
+| KIT-A14 | reschedule to a full kitchen day | job `assigned` K1 for D+1; K1 and K2 full on D+3 | admin `POST /v1/admin/cooking-jobs/:id/reschedule {date: D+3}` | unchanged | 200 = next GET; K1 load D+1 freed; job `unassigned` + alert; order delivery day D+3 | §3, §5.7 |
+| KIT-A15 | reschedule, ordinary move | job `assigned` K1 for D+1 (quantity 2); K1 has room on D+2 | admin reschedule `{date: D+2}` | unchanged | 200 = next GET; same kitchen and status; `dueDate` D+2, `dueAt` = D+2 window start (Riyadh); K1 load D+1 −2, D+2 +2; the order's delivery day and the store's day capacity move to D+2 in the same transaction; audit `kitchens.job.rescheduled` (entity `cooking_job`) and one admin timeline line | §5.7 |
+| KIT-A16 | reschedule after the meat left | job `meat_sent`, then `received`, then `cooking`; K1 full on D+2 | admin reschedule `{date: D+2}` at each status | unchanged | 200; status unchanged; K1 keeps the job and its load is booked on D+2 even over capacity (the meat is there); no `unassigned`, no alert | §3, §5.7 |
+| KIT-A17 | two parallel reschedules | jobs X and Y (quantity 1 each) `assigned` K1 on D+1; K1 has room for 1 on D+2; K2 full on D+2 | two parallel admin reschedules to D+2 | unchanged | both 200; exactly one stays `assigned` K1 on D+2, the other is `unassigned` + alert; K1 load on D+2 never above capacity | §5.7 e2e |
+| KIT-A18 | reschedule refused | jobs `ready`, `picked_up`, `cancelled`; D0 past the `cooked` cut-off; a closed day; the store's day full; `{date: "24-05-2027"}`; flag off; unknown id; K1 user; vendor V | admin reschedule | unchanged | 409 `COOKING_JOB_TRANSITION_NOT_ALLOWED` (each of the 3 statuses); 409 `DAY_NOT_AVAILABLE` (cut-off, closed day, as at checkout); 409 `DAY_FULL`; 400 `VALIDATION_FAILED`; 404 `FEATURE_DISABLED`; 404 `NOT_FOUND`; 403 for the kitchen and vendor audiences | §5.7 errors |
+| KIT-A19 | order reschedule unchanged | cooked order `ready` (job `ready`); another cooked order `confirmed` | `POST /v1/admin/orders/:id/reschedule {date}` on each | unchanged | `ready`: 200, the job stays `ready`, and the customer shipment is re-created from the kitchen as today; `confirmed`: refused as today (the route takes only `ready` and `delivery_failed`); use the cooking-job route instead | §5.7 |
 
 ### Cases: cooking job transitions and who may do them
 
@@ -435,7 +440,7 @@ Covers #130 (epic), #131 ADH-API-1, #132 ADH-DSH-1, #133 ADH-MOB-1 and the Adha 
 | vendors | V1 (commission 1 000 bp, fixture value; Adha uses the vendor's normal rate, §6 "today's rules"), V2 (another vendor, same settings) |
 | season | active; days E1–E4; every slot cap **2** for each vendor; E1 `methods: both`, `cookingAllowed: false`, `allowedCutIds` = {quarters «أرباع», fridge cut «تفصيل ثلاجة»} (no minced); E2 `methods: delivery`, `cookingAllowed: true`, cuts {quarters, minced «مفروم»}; E3, E4 `both`, cuts {quarters} |
 | products | P-ADH-J the same as P-ADH-1 by JAZLA (ADH-16 only); P-ADH-1 "Naeemi sheep" (size كبير, meat type Naeemi) by V1, `orderType=adha`, **165 000** (VAT inclusive), cuts quarters +0, fridge cut +1 500, minced +0; P-ADH-2 the same by V2; P-REG regular ready meat by V1, 10 000 |
-| actors | customer C1 (wallet 400 000, points 20 000), customer C2, vendor V1 staff, V2 staff, admin A (all permissions), admin S (`settings` only), admin O (`orders` only), a deactivated admin and customer |
+| actors | customer C1 (wallet 400 000, points 20 000), customer C2, vendor V1 staff, V2 staff, admin A (all permissions), admin S (`settings` only), admin O (`orders` only), a staff member deactivated through `PATCH /v1/admin/staff/:userId`, and a blocked customer (ADH-61) |
 | payment | fake provider active (`mada`, `card`) |
 
 ### Money worked examples (current code arithmetic)
@@ -524,6 +529,10 @@ Rule: the customer may cancel with a refund in `pending_payment`/`new`/`confirme
 | ADH-54 | admin after preparing | W1 `ready` | admin `POST /v1/admin/orders/:id/cancel` with a note, `refundTo: card`, `refundHalalas` 100 000; another run with 167 501; another left out | 100 000 to the card, `refundableHalalas` 67 500 kept (§6 E); 167 501 → 0; left out → 167 500 | `cancelled`; **place not freed**; 167 501 → 422 `REFUND_EXCEEDS_PAID`; the timeline shows one payment and one refund line | admin stage, capacity rule |
 | ADH-55 | vendor cannot cancel a paid Adha order | W1 `confirmed` | V1 transition → `cancelled` | 0 | 409 `ORDER_TRANSITION_NOT_ALLOWED` (vendor cancels only `new`) | roles |
 | ADH-56 | admin reschedules an Adha delivery | W1 `ready` on V1 E1-AM | `POST /v1/admin/orders/:id/reschedule` to E2 without `slotId`; with E2-AM; with the same E1-AM; to a full slot; to 2027-05-20 | 0 | 422 `ADHA_SLOT_REQUIRED`; 200, the booking moves E1-AM −1 / E2-AM +1 atomically; `RESCHEDULE_SAME_DAY`; 409 `DAY_FULL`; 409 `DAY_NOT_AVAILABLE` `NOT_SEASON_DAY` | §4.4 reschedule row |
+| ADH-69 | reschedule slot choice: per vendor | W1 `ready` on V1 E1-AM; V1's E2-AM full, V2's E2-AM has room | admin reschedule `{date: E2, slotId: E2-AM}` | 0 | 409 `DAY_FULL` `{slotId, remaining: 0}`: V2's room does not count for V1; E1-AM unchanged | per (vendor, slot), §4.4 |
+| ADH-70 | reschedule slot choice: other slot, same vendor | W1 `ready` on V1 E1-AM; V1's E2-AM full; V1's E3-AM has room | admin reschedule `{date: E3, slotId: E3-AM}` | 0 | 200; E1-AM −1, E3-AM +1; the order's date and window are E3-AM's; the customer gets `delivery_rescheduled` | §4.4 |
+| ADH-71 | reschedule: wrong slot for the date, or a slot on a regular order | slot E3-AM sent with `date: E2`; a regular P-REG order `ready` sent with any `slotId` | admin reschedule | 0 | 422 `ADHA_SLOT_REQUIRED` (wrong slot); regular order: 422 `ADHA_SLOT_REQUIRED` `details.reason: notAdhaCart` | §4.4; `reschedule-order.use-case.ts` |
+| ADH-72 | reschedule race for the last place | V1's E2-AM has 1 place left; W1 and W2' (two `ready` V1 orders on E1) | two parallel admin reschedules to E2-AM | 0 | one 200, the other 409 `DAY_FULL`; E2-AM booked = capacity, never above; the loser stays on E1 | capacity can't be oversold |
 
 ### Cases: roles, flag, 1.0 compat
 

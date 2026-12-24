@@ -21,15 +21,15 @@ import { nameOf } from '@/features/orders/format';
 import { Link, useRouter } from '@/i18n/navigation';
 import { panelFetch, PERMISSION_DENIED } from '@/lib/panel-fetch';
 import { codeOf, detailField, failedOf } from './client';
-import type { Bilingual, Dish, Kitchen } from './contract.tmp';
+import type { Schemas } from '@/api/client';
 import { KitchenUsers } from './kitchen-users';
 import { STATE_BADGE } from './kitchens-list';
-import { byField, emptyKitchen, KITCHEN, kitchenBody, kitchenDraft, KitchenSchema, kitchenState, zodErrors, type FieldErrors, type KitchenDraft } from './schema';
+import { byField, emptyKitchen, KITCHEN, kitchenBody, kitchenDraft, KitchenSchema, kitchenState, zodErrors, type Dish, type FieldErrors, type Kitchen, type KitchenDraft } from './schema';
 
 const LIST = '/admin/kitchens';
 const BASE = '/api/admin/kitchens';
 const grid = 'grid grid-cols-[repeat(2,342px)] max-xl:grid-cols-2 max-md:grid-cols-1 gap-x-s24 gap-y-s20';
-type Option = { id: string; name: Bilingual };
+type Option = { id: string; name: Schemas['LocalizedTextResponseDto'] };
 /** The form field each draft key edits (the API's error paths). */
 const FIELD: Record<keyof KitchenDraft, string> = {
   nameAr: 'name.ar', nameEn: 'name.en', city: 'city', address: 'address', lat: 'location', lng: 'location', phone: 'phone',

@@ -7,7 +7,7 @@
 | Item | Value |
 |---|---|
 | Phase | **v1.0.0 (build 4) in App Store review; production live on our server. Building update v1.1 in 6 parts (see "Update v1.1 — Parts 1–6")** |
-| Current work | **v1.1 Part 3 in progress** (occasions, kitchens, Eid al-Adha; started 2026-12-23, see `docs/delivery/v11-part3-playbook.md`). The three contracts are locked (#828 #830 #831) and building has started; the first API and dashboard PRs are merged (Part 3 at 29% on the progress page). Parts 1 and 2 are closed, and the Part 2 backend runs in production with every `features.*` flag off |
+| Current work | **v1.1 Part 3 in progress** (occasions, kitchens, Eid al-Adha; started 2026-12-23, see `docs/delivery/v11-part3-playbook.md`). The three contracts are locked (#828 #830 #831) and building has started; the kitchens and Adha APIs, their dashboards and two mobile flows are merged (Part 3 at 42% on the progress page). Parts 1 and 2 are closed, and the Part 2 backend runs in production with every `features.*` flag off |
 | Last release | v1.0.0 build 4 submitted to App Store review (2026-12-17). Production: `api.jazla-sa.com`, `dashboard.jazla-sa.com`, at develop `9532ba7d` since the second deploy on 2026-12-22 (v1.1 backend with the QA9/QA10 fixes and the card-refund ledger, flags off) |
 | Feature flags | Every v1.1 feature ships behind a `features.<name>` setting, **off by default**, so build 4 sees no change until the admin turns it on |
 | Scope baseline | SRS v1.0 (approved 2026-11-09), 44 client decisions (`docs/decisions/`) |
@@ -57,11 +57,29 @@ Not in v1.1: #253 (the public page; the landing site is Kerolles') and the post-
 ### 2026-12-24 — OCC-API-2 in review (JAZ-API)
 - **#122 occasion payments (API) in review:** on `feature/122-occasion-payments` (migration `20261223000400_occasion_payments`): `pay` (deposit, balance, full) and `balance-cod`, one order per request holding the carcasses, preparing held until the balance is paid or set to cash (`OCCASION_BALANCE_UNPAID`), refunds across both payments newest first, the balance-due, overdue and D-3/D-1 reminder jobs. Ordinary orders keep the same numbers (`order-money-regression` e2e).
 
+### 2026-12-24 — kitchens and Adha merged (manager)
+- **Merged:**
+  - #835: kitchens, dishes and the cooking option API; closes #126 and adds `products.order_type`.
+  - #849: Adha booking rules (season slots, isolated cart, no COD); closes #131.
+  - #839: kitchens, cooking jobs and the kitchen board in the dashboard. It closed #128, even though the wiring in #842 is still open.
+  - #855: the Adha day board and export in the dashboard; closes #132.
+  - #837: mobile cooked dishes and "cook it for me" (#129).
+  - #853: the mobile Adha season flow (#133).
+  - #852: the Adha journeys of the #136 test plan, which set ADH-07, ADH-16, ADH-61 and ADH-67 to today's code.
+- **Open:**
+  - #851: cooking jobs and the kitchen board API, #127, which adds `POST /admin/cooking-jobs/:id/reschedule` (kitchens §5.7).
+  - #842: the kitchens wiring in the dashboard.
+  - #854: the mobile occasions flow, #124.
+  - #121 and #122: occasions conversion and payments.
+- **Test plan:** new rows for the cooking-job reschedule (KIT-A14 to A19) and for the slot choice when an Adha order is rescheduled (ADH-69 to ADH-72).
+- **Progress:** v1.1 Part 3 is at 42% and the project ring at 71% (112 of 161 units). Every flag is still off in production.
+- **For the final QA:** the per-request guard does not read an admin's `disabled_at`, and no route sets it. A staff member is cut off by deactivation through `PATCH /v1/admin/staff/:userId` (ADH-61). This predates Part 3.
+
 ### 2026-12-23 (night) — first Part 3 PRs merged (manager)
 - **Merged:**
   - #829: flags API.
   - #833: flags dashboard.
-  - #838: Adha season configuration API; closes #131.
+  - #838: Adha season configuration API, the first part of #131 (#131 was closed by mistake and reopened).
   - #843: Adha season settings and daily board in the dashboard; refs #132.
   - #844: occasion requests, estimate, quote and expiry API; refs #121, which stays open for the conversion to orders.
   - #840: occasions queue, quoting and settings in the dashboard; closes #123.

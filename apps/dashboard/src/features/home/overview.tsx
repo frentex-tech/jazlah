@@ -11,6 +11,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { StateCard } from '@/components/ui/state-card';
 import { useFeatures } from '@/features/flags/context';
 import { useOrderEvents } from '@/features/orders/use-order-events';
+import { Link } from '@/i18n/navigation';
 import { fmt, utc } from '@/lib/calendar';
 import { sar } from '@/lib/money';
 import { failedState, panelFetch } from '@/lib/panel-fetch';
@@ -196,16 +197,19 @@ function Bars({ days }: { days: { date: string; orders: number }[] }) {
 function Attention({ a }: { a: AdminOverview['attention'] }) {
   const t = useTranslations('home.attention');
   const features = useFeatures();
+  const cooking = (a as { cookingJobsWithoutKitchen?: number }).cookingJobsWithoutKitchen ?? 0;
   const rows = [
     features.complaints && { type: 'danger' as const, tag: t('urgent'), text: t('complaints', { count: a.openComplaints ?? 0 }) },
     { type: 'warning' as const, tag: t('delay'), text: t('late', { count: a.lateShipments }) },
     features.finance && { type: 'info' as const, tag: t('finance'), text: t('payouts', { count: a.payoutsAwaitingApproval ?? 0 }) },
-  ].filter(Boolean) as { type: 'danger' | 'warning' | 'info'; tag: string; text: string }[];
+    // KIT-DSH-1: generated client after #126/#127 (kitchens contract §7); shown only while some job has no kitchen.
+    features.kitchens && cooking > 0 && { type: 'danger' as const, tag: t('kitchens'), text: t('cookingWithoutKitchen', { count: cooking }), href: '/admin/cooking' },
+  ].filter(Boolean) as { type: 'danger' | 'warning' | 'info'; tag: string; text: string; href?: string }[];
   return (
     <ul className="flex flex-col gap-s16">
       {rows.map((r) => (
         <li key={r.tag} className="flex items-center justify-between gap-s12 text-body-m text-ink">
-          <span>{r.text}</span>
+          {r.href ? <Link href={r.href} className="text-ember underline-offset-2 hover:underline">{r.text}</Link> : <span>{r.text}</span>}
           <Badge type={r.type}>{r.tag}</Badge>
         </li>
       ))}

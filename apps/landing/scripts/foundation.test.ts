@@ -66,6 +66,7 @@ test("destination accepts all foundation PagePath routes", () => {
     "/ar/complaints/",
     "/ar/complaints/11111111-1111-4111-8111-111111111111/",
     "/ar/orders/11111111-1111-4111-8111-111111111111/complaint/",
+    "/ar/orders/JZ-261221-0042/complaint/",
     "/ar/charity/",
     "/ar/charity/11111111-1111-4111-8111-111111111111/",
     "/ar/charity/contributions/",

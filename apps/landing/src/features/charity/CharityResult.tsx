@@ -242,7 +242,7 @@ function ContributionStatus({ lang, id }: { lang: Locale; id: string }) {
           </div>
           <div className="flex flex-wrap gap-s12">
             <Link
-              href={url(lang, `charity/${contribution.sacrifice.id}/`)}
+              href={url(lang, `charity/${contribution.sacrifice.number}/`)}
               className={BUTTON}
             >
               {t.result.retrySacrifice}
