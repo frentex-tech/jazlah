@@ -98,7 +98,8 @@ export function OccasionDetail({ id }: { id: string }) {
       setRejecting(false);
       if (e.code === FEATURE_DISABLED) toast('error', t('disabled.title'));
       setO(e.code === PERMISSION_DENIED ? 'denied' : 'disabled');
-    } else toast('error', t('detail.failed'));
+    // A code with no text of our own (OCCASION_COOKING_MIXED on an old request, say) says what the API says.
+    } else toast('error', (e instanceof ApiError && e.serverMessage) || t('detail.failed'));
   }
 
   async function sendQuote() {

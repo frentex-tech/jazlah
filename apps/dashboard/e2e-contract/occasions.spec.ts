@@ -139,6 +139,16 @@ test('a paid request whose order the admin cancelled says «ألغى المشر�
   await expect(page.getByRole('main').getByText('رُفض الطلب', { exact: false })).toHaveCount(0);
 });
 
+test('a quote refused with a code the page has no text for says the API message', async ({ page, api }) => {
+  api.on('get', '/v1/admin/occasions/{id}', 200, needsQuote);
+  api.on('post', '/v1/admin/occasions/{id}/quote', 409, { ...error('OCCASION_PRODUCT_NOT_OFFERED'), message: 'هذا الطلب لا يُسعَّر كما هو، ارفضه.' });
+  await page.goto(`/admin/occasions/${ID}`);
+  await page.getByLabel(/سعر الذبيحة/).fill('1380');
+  await page.getByRole('button', { name: 'إرسال العرض للعميل' }).click();
+  await expect(page.getByRole('status').getByText('هذا الطلب لا يُسعَّر كما هو، ارفضه.').last()).toBeVisible();
+  expect(api.callsTo('post', `${DETAIL}/quote`)).toHaveLength(1);
+});
+
 test('the settings read OccasionSettingsResponseDto and a save sends UpdateOccasionSettingsDto', async ({ page, api }) => {
   api.on('get', '/v1/admin/occasions/settings', 200, SETTINGS_JSON);
   api.on('put', '/v1/admin/occasions/settings', 200, ({ body }) => body);
