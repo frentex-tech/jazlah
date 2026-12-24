@@ -3,7 +3,6 @@
 import { Trash } from '@phosphor-icons/react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { FormSection } from '@/components/ui/form-section';
 import { Select } from '@/components/ui/select';
@@ -13,7 +12,6 @@ import { SmallInput } from '@/features/catalog/product-form/small-input';
 import { useFeatures } from '@/features/flags/context';
 import { nameOf } from '@/features/orders/format';
 import { useCan } from '@/features/staff/me-context';
-import { sar } from '@/lib/money';
 import { ApiError, panelFetch } from '@/lib/panel-fetch';
 import { codeOf, failedOf } from './client';
 import { useActiveDishes } from './product-order-type';
@@ -24,17 +22,17 @@ type RowErrors = Record<number, { dishId?: string; price?: string }>;
 
 /**
  * KIT-DSH-1 §5.4: «خيارات الطبخ», the dishes a JAZLA ready-meat product can be cooked as, each with its extra price
- * (GET/PUT /admin/products/:id/cooking, the full replace). An Adha product's options are listed read-only (the Adha
- * track edits them). Nothing without the `kitchens` flag and area, or on a cooked product. No Figma frame: built from
+ * (GET/PUT /admin/products/:id/cooking, the full replace), and an Adha product's too (cooked on the season days that
+ * allow it). Nothing without the `kitchens` flag and area, or on a cooked product. No Figma frame: built from
  * the DS as the product form's sizes rows.
  */
 export function ProductCooking({ productId, orderType }: { productId: string; orderType: OrderType }) {
   const flag = useFeatures().kitchens;
   const allowed = useCan('kitchens');
-  return flag && allowed && orderType !== 'cooked' ? <CookOptions productId={productId} readOnly={orderType === 'adha'} /> : null;
+  return flag && allowed && orderType !== 'cooked' ? <CookOptions productId={productId} adha={orderType === 'adha'} /> : null;
 }
 
-function CookOptions({ productId, readOnly }: { productId: string; readOnly: boolean }) {
+function CookOptions({ productId, adha }: { productId: string; adha: boolean }) {
   const t = useTranslations('kitchens.product.cook');
   const tk = useTranslations('kitchens.product');
   const locale = useLocale();
@@ -43,8 +41,8 @@ function CookOptions({ productId, readOnly }: { productId: string; readOnly: boo
   const [rows, setRows] = useState<CookRow[]>([]);
   const [errors, setErrors] = useState<RowErrors>({});
   const [busy, setBusy] = useState(false);
-  // The dishes only for the editable rows: not while the section loads, is hidden or is the Adha read-only list.
-  const { dishes, reload } = useActiveDishes(!readOnly && typeof data === 'object');
+  // The dishes only for the editable rows: not while the section loads or is hidden.
+  const { dishes, reload } = useActiveDishes(typeof data === 'object');
 
   const show = (c: Cooking) => {
     setData(c);
@@ -65,7 +63,7 @@ function CookOptions({ productId, readOnly }: { productId: string; readOnly: boo
 
   if (data === 'hidden') return null;
   const section = (children: React.ReactNode) => (
-    <FormSection title={t('title')} body={t(readOnly ? 'bodyAdha' : 'body')}>
+    <FormSection title={t('title')} body={t(adha ? 'bodyAdha' : 'body')}>
       {children}
     </FormSection>
   );
@@ -81,24 +79,6 @@ function CookOptions({ productId, readOnly }: { productId: string; readOnly: boo
   }
 
   const saved = data.cookOptions;
-  if (readOnly) {
-    return section(
-      saved.length ? (
-        <ul className="flex flex-col gap-s8">
-          {saved.map((o) => (
-            <li key={o.dishId} className="flex flex-wrap items-center gap-s12 text-body-m text-ink">
-              <span>{nameOf(o.name, locale)}</span>
-              <span className="text-ink-2">{t('extra', { amount: sar(o.extraPriceHalalas, locale) })}</span>
-              {!o.isActive && <Badge type="neutral">{t('inactive')}</Badge>}
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="text-body-m text-ink-2">{t('none')}</p>
-      ),
-    );
-  }
-
   const active: ProductDish[] = typeof dishes === 'object' ? dishes : [];
   // A row's saved dish is always listed (while the dishes load, after they fail, or switched off since, as the API keeps it).
   const choices = (r: CookRow) => {

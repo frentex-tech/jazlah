@@ -220,7 +220,7 @@ export function OccasionDetail({ id }: { id: string }) {
                   <div className="flex min-w-0 flex-col gap-[2px]">
                     <span className="text-label-m text-ink">{nameOf(l.name, locale)}</span>
                     <span className="text-caption text-ink-2">
-                      {[t('detail.lineSize', { tag: l.size.tag ? nameOf(l.size.tag, locale) : '—', kg: Math.round(l.size.approxWeightGrams / 1000) }), l.cutting && nameOf(l.cutting.name, locale), l.packaging && tp(l.packaging)].filter(Boolean).join(' · ')}
+                      {[l.size.tag && nameOf(l.size.tag, locale), t('detail.lineKg', { kg: Math.round(l.size.approxWeightGrams / 1000) }), l.cutting && nameOf(l.cutting.name, locale), l.packaging && tp(l.packaging)].filter(Boolean).join(' · ')}
                     </span>
                     {l.exclusions.length > 0 && <span className="text-caption text-ink-2">{t('detail.exclusions', { items: l.exclusions.map((x) => nameOf(x.name, locale)).join('، ') })}</span>}
                     {l.cookDish && <span className="text-caption text-ink-2">{t('detail.cookDish', { name: nameOf(l.cookDish.name, locale), price: sar(l.cookDish.extraHalalas, locale) })}</span>}
