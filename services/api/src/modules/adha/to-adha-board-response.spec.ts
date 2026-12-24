@@ -12,6 +12,11 @@ function input(changes: Partial<AdhaBoardInput> = {}): AdhaBoardInput {
     now: new Date('2027-05-10T09:00:00.000Z'),
     vendorId: null,
     participatingVendorIds: ['v1', 'v2'],
+    booked: [
+      { slotId: 'slot-1', vendorId: 'v1', carcasses: 30 },
+      { slotId: 'slot-1', vendorId: 'v2', carcasses: 30 },
+      { slotId: 'slot-2', vendorId: 'v2', carcasses: 28 },
+    ],
     sums: [
       { slotId: 'slot-1', vendorId: 'v1', productId: 'naeemi', carcasses: 30 },
       { slotId: 'slot-1', vendorId: 'v2', productId: 'naeemi', carcasses: 22 },
@@ -129,6 +134,7 @@ describe('toAdhaBoardResponse', () => {
     const board = toAdhaBoardResponse(
       input({
         vendorId: 'v1',
+        booked: input().booked.filter((row) => row.vendorId === 'v1'),
         sums: input().sums.filter((sum) => sum.vendorId === 'v1'),
       }),
     );
@@ -148,11 +154,39 @@ describe('toAdhaBoardResponse', () => {
     ]);
   });
 
+  it('counts booked from the slot bookings, not the orders: a carcass kept by an order cancelled after preparing stays booked (QA P-6)', () => {
+    const board = toAdhaBoardResponse(
+      input({
+        vendorId: 'v3',
+        participatingVendorIds: ['v3'],
+        booked: [{ slotId: 'slot-2', vendorId: 'v3', carcasses: 3 }],
+        sums: [
+          {
+            slotId: 'slot-2',
+            vendorId: 'v3',
+            productId: 'naeemi',
+            carcasses: 1,
+          },
+        ],
+      }),
+    );
+
+    const slot = board.days[0].slots[1];
+    expect(slot).toMatchObject({ booked: 3, capacity: 20, percent: 15 });
+    expect(slot.byMeatType).toEqual([
+      { meatTypeId: 'meat-1', name: NAEEMI.name, count: 1 },
+    ]);
+    expect(board.days[0].vendors).toEqual([
+      expect.objectContaining({ vendorId: 'v3', booked: 3 }),
+    ]);
+  });
+
   it('answers a closed phase and no vendor as 0 capacity', () => {
     const board = toAdhaBoardResponse(
       input({
         season: seasonRow({ isActive: false }),
         participatingVendorIds: [],
+        booked: [],
         sums: [],
       }),
     );

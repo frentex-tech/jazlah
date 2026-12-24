@@ -9,6 +9,10 @@ import {
   type OccasionDayBookings,
 } from '../domain/ports/occasion-day-bookings.port';
 import {
+  OCCASION_ORDERS,
+  type OccasionOrders,
+} from '../domain/ports/occasion-orders.port';
+import {
   OCCASION_REQUESTS,
   type OccasionRequestRepository,
 } from '../domain/ports/occasion-request.repository.port';
@@ -19,7 +23,8 @@ import { toOccasionActorType } from './to-occasion-actor-type';
 /**
  * The request follows its order (contract §3, §6.4), in one transaction under the
  * request's lock. A cancelled or returned order cancels the request (`cancelledBy` from the order's
- * actor; a vendor is the platform's staff, so `admin`) and, cancelled before preparing,
+ * actor; a vendor is the platform's staff, so `admin`; `cancelReason` the order's, read from
+ * the orders module so the event stays ids) and, cancelled before preparing,
  * gives its carcasses back on the event day once (`runOnce` keyed by the order; never
  * below zero). A delivered or collected order fulfils the request. A request already
  * ended (the customer's own cancel, the quote expiry) keeps its status. Idempotent.
@@ -39,6 +44,8 @@ export class FollowOccasionOrderUseCase {
     @Inject(IdempotencyRunner)
     private readonly idempotency: Pick<IdempotencyRunner, 'runOnce'>,
     @Inject(CLOCK) private readonly clock: Clock,
+    @Inject(OCCASION_ORDERS)
+    private readonly orders: Pick<OccasionOrders, 'closeReasonOf'>,
   ) {}
 
   execute(change: OccasionOrderChange): Promise<void> {
@@ -46,14 +53,14 @@ export class FollowOccasionOrderUseCase {
       const request = await this.requests.lockForOrder(change.orderId);
       if (request === null) return;
       const now = this.clock.now();
+      // A returned order ends the request as a cancel does (no status of its own).
+      const ended = change.to === 'cancelled' || change.to === 'returned';
       const moved = followOccasionOrder(
         request,
-        // A returned order ends the request as a cancel does (no status of its own).
-        change.to === 'cancelled' || change.to === 'returned'
-          ? 'cancelled'
-          : 'fulfilled',
+        ended ? 'cancelled' : 'fulfilled',
         toOccasionActorType(change.actorType),
         now,
+        ended ? await this.orders.closeReasonOf(change.orderId) : null,
       );
       if (moved !== null)
         await this.requests.save(moved.request, [moved.event]);

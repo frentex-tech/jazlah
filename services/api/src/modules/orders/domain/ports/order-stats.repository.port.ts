@@ -60,4 +60,7 @@ export interface OrderStatsRepository {
 
   /** The number and total of each of these orders that exists. */
   referencesOf(orderIds: readonly string[]): Promise<OrderReference[]>;
+
+  /** The ids of up to `limit` occasion orders whose number ends with `text`, case-insensitively (the whole number too), newest first. */
+  occasionOrdersNumbered(text: string, limit: number): Promise<string[]>;
 }

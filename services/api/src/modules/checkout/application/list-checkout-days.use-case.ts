@@ -27,9 +27,11 @@ import {
  * /v1/customer/checkout/days). Refused: ORDERING_PAUSED; CART_EMPTY;
  * FULFILMENT_NOT_SUPPORTED. An Adha cart gets the season days (#131), none while one of
  * its lines is hidden. Reads only. A cooking cart's open day is FULL when no kitchen
- * fits it that day (contract kitchens.md §5.5), for the delivery address the cart chose
- * (its zone, as place-order weighs it). ASSUMPTION: without one (none chosen yet, or
- * deleted) the zone is not weighed; place-order then refuses (FULFILMENT_REQUIRED, DAY_FULL).
+ * fits it that day (contract kitchens.md §5.5), for `deliveryAddressId` when sent (the
+ * address the app has chosen before any day, #866), else the cart's saved one (its zone,
+ * as place-order weighs it). An address that is not the customer's own answers like an
+ * unknown one. ASSUMPTION: without one (none chosen yet, or deleted) the zone is not
+ * weighed; place-order then refuses (FULFILMENT_REQUIRED, DAY_FULL).
  */
 @Injectable()
 export class ListCheckoutDaysUseCase {
@@ -48,6 +50,7 @@ export class ListCheckoutDaysUseCase {
   async execute(
     userId: string,
     method: 'delivery' | 'pickup',
+    deliveryAddressId?: string,
   ): Promise<CheckoutDay[]> {
     assertOrderingOpen(await this.settings.pause());
     const cart = await this.carts.cartOf(userId);
@@ -72,7 +75,10 @@ export class ListCheckoutDaysUseCase {
       dishes: cart.cookedDishes,
       point:
         method === 'delivery'
-          ? await this.pointOf(userId, cart.deliveryAddressId)
+          ? await this.pointOf(
+              userId,
+              deliveryAddressId ?? cart.deliveryAddressId,
+            )
           : null,
       dates: days.filter((day) => day.isAvailable).map((day) => day.date),
     });
@@ -83,7 +89,7 @@ export class ListCheckoutDaysUseCase {
     );
   }
 
-  /** The chosen address's point; null without one, or once it was deleted. */
+  /** The chosen address's point; null without one, once it was deleted, or not the customer's own. */
   private async pointOf(userId: string, addressId: string | null) {
     if (addressId === null) return null;
     try {
