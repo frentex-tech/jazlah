@@ -9,6 +9,7 @@ import {
   FAKE_PAYMENT_SESSIONS,
   FakePaymentProvider,
 } from '@integrations/payments/testing';
+import { ExpireOrderUseCase } from '@modules/orders';
 import { SMS_PORTS } from '@integrations/sms';
 import { FakeSmsProvider } from '@integrations/sms/testing';
 import { STORAGE_PORT } from '@integrations/storage';
@@ -616,6 +617,72 @@ describe('Order money regression (e2e)', () => {
           where: { payment: { orderId: order.id } },
         }),
       ).toBe(1);
+    });
+    it('gives the 30000 back to the wallet when the old attempt is refunded and the new one is never paid: the order expires', async () => {
+      const { customer, order, first } = await retried(
+        'stale-wallet-expired',
+        30_000,
+      );
+
+      await capture(first.id);
+      expect(await adminDetail(order.id)).toMatchObject({
+        status: 'pending_payment',
+      });
+      clock.advanceSeconds(900);
+      await app.get(ExpireOrderUseCase).execute(order.id);
+
+      expect(await adminDetail(order.id)).toMatchObject({
+        ...money({ total: UNIT, wallet: 0, cardOrCash: 0, cashToCollect: 0 }),
+        status: 'cancelled',
+        refundableHalalas: 0,
+      });
+      expect(await balanceOf(customer)).toBe(30_000);
+      expect(await charged(customer, order.id, 30_000)).toEqual({
+        card: 0,
+        wallet: 0,
+      });
+      expect(
+        await prisma.refund.findUnique({ where: { paymentId: first.id } }),
+      ).toMatchObject({ amountHalalas: 96_800n, reason: 'late_capture' });
+    });
+
+    it('pays the order on the new attempt captured first and refunds the old one whole after: the total once', async () => {
+      const { customer, order, first, second } = await retried(
+        'stale-wallet-reverse',
+        30_000,
+      );
+
+      await capture(second.id);
+      const paid = money({
+        total: UNIT,
+        wallet: 30_000,
+        cardOrCash: 66_800,
+        cashToCollect: 0,
+      });
+      expect(await adminDetail(order.id)).toMatchObject({
+        ...paid,
+        status: 'confirmed',
+      });
+      await capture(first.id);
+      await capture(first.id);
+
+      expect(await adminDetail(order.id)).toMatchObject({
+        ...paid,
+        status: 'confirmed',
+      });
+      expect(await customerDetail(customer, order.id)).toMatchObject(paid);
+      expect(await charged(customer, order.id, 30_000)).toEqual({
+        card: 66_800,
+        wallet: 30_000,
+      });
+      expect(
+        await prisma.refund.findMany({
+          where: { payment: { orderId: order.id } },
+          select: { paymentId: true, amountHalalas: true, reason: true },
+        }),
+      ).toEqual([
+        { paymentId: first.id, amountHalalas: 96_800n, reason: 'late_capture' },
+      ]);
     });
   });
 
