@@ -65,3 +65,12 @@ export function toLanes<O extends { status: OrderStatus; createdAt: string }>(or
   }
   return out;
 }
+
+const KITCHEN_STEPS: readonly string[] = ['cooking_received', 'cooking_started', 'cooking_ready'];
+/**
+ * A timeline line's actor in the page's language. The API names the kitchen in Arabic only on the kitchen's own steps;
+ * the job can't change kitchen once the meat arrives, so the order's job kitchen (`{ar,en}`) did them.
+ */
+export function timelineActor(e: Pick<Order['timeline'][number], 'kind' | 'actorName'>, kitchen: { ar: string; en: string } | null | undefined, locale: string) {
+  return kitchen && KITCHEN_STEPS.includes(e.kind) && e.actorName === kitchen.ar ? kitchen[locale === 'en' ? 'en' : 'ar'] : e.actorName;
+}

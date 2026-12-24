@@ -1828,6 +1828,7 @@
       "qty": "الكمية",
       "price": "السعر",
       "cut": "تقطيع: {value}",
+      "cook": "الطبق: {value}",
       "packaging": "تغليف: {value}",
       "without": "بدون: {value}"
     },
@@ -4064,9 +4065,11 @@
     "cooking": {
       "breadcrumb": "المطابخ / مهام الطبخ",
       "title": "مهام الطبخ",
+      "titleOn": "مهام الطبخ · {day}",
       "assign": "إسناد يدوي",
       "export": "تصدير",
       "daysLabel": "أيام المهام",
+      "pickDay": "اختر يومًا آخر",
       "today": "اليوم · {day}",
       "tomorrow": "غدًا",
       "kpi": {

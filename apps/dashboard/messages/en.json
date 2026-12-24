@@ -1828,6 +1828,7 @@
       "qty": "Qty",
       "price": "Price",
       "cut": "Cut: {value}",
+      "cook": "Dish: {value}",
       "packaging": "Packaging: {value}",
       "without": "Without: {value}"
     },
@@ -4064,9 +4065,11 @@
     "cooking": {
       "breadcrumb": "Kitchens / Cooking jobs",
       "title": "Cooking jobs",
+      "titleOn": "Cooking jobs · {day}",
       "assign": "Assign manually",
       "export": "Export",
       "daysLabel": "Job days",
+      "pickDay": "Pick another day",
       "today": "Today · {day}",
       "tomorrow": "Tomorrow",
       "kpi": {

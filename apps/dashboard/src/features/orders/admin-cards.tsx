@@ -9,7 +9,7 @@ import { dayOf, timeOf } from '@/lib/date';
 import { sar } from '@/lib/money';
 import { panelFetch } from '@/lib/panel-fetch';
 import { cn } from '@/lib/utils';
-import { NOTE_MAX, type Order } from './types';
+import { NOTE_MAX, type Order, timelineActor } from './types';
 
 /** «ملاحظة داخلية» (ADM-DSH-2, no frame: a side card): the admins' note, never shown to the customer or the store. */
 export function InternalNoteCard({ order, className, onSaved }: { order: Order; className: string; onSaved: (o: Order) => void }) {
@@ -61,7 +61,7 @@ export function OrderTimelineCard({ order, className }: { order: Order; classNam
             </span>
             <span className="text-caption text-ink-2">
               {dayOf(e.at, locale)} · {timeOf(e.at, locale)}
-              {e.actorName && <> · {t('by', { name: e.actorName })}</>}
+              {e.actorName && <> · {t('by', { name: timelineActor(e, order.cookingJob?.kitchenName, locale) ?? '' })}</>}
             </span>
           </li>
         ))}
