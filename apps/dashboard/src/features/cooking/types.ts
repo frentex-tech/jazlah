@@ -1,10 +1,21 @@
-// «مهام الطبخ» for the admin (KIT-DSH-1 #128): the kitchens contract's cooking jobs (§3, §5.7). Type-only imports: the
-// unit tests run under plain node.
-import type { CookingSummary, JobItem, JobStatus } from '../kitchens/contract.tmp.ts';
+// «مهام الطبخ» for the admin (KIT-DSH-1 #128): the kitchens contract's cooking jobs (§3, §5.7), from the generated
+// client (#127). Type-only imports: the unit tests run under plain node.
+import type { Schemas } from '../../api/client.ts';
 import { addDays, riyadhToday } from '../../lib/date.ts';
 import { toE164 } from '../../lib/phone.ts';
 
-export type { AdminCookingJob, AdminCookingJobPage, Candidate, CandidateList, CookingSummary, JobStatus, MeatSentBody } from '../kitchens/contract.tmp.ts';
+export type JobStatus = Schemas['CookingJobStatus'];
+export type JobItem = Schemas['CookingJobItemResponseDto'];
+export type AdminCookingJob = Schemas['AdminCookingJobResponseDto'];
+export type AdminCookingJobPage = Schemas['AdminCookingJobPageResponseDto'];
+export type CookingSummary = Schemas['CookingJobsSummaryResponseDto'];
+export type Candidate = Schemas['CookingJobCandidateResponseDto'];
+export type CandidateList = Schemas['CookingJobCandidateListResponseDto'];
+export type MeatSentBody = Schemas['MarkMeatSentDto'];
+export type OrderCookingJob = Schemas['OrderCookingJobResponseDto'];
+
+/** The admin/vendor job of an order (§5.6 `cookingJob.job`); null without a job or with the flag off. The one place that reads it. */
+export const adminJobOf = (o: { cookingJob?: OrderCookingJob | null } | null): AdminCookingJob | null => o?.cookingJob?.job ?? null;
 
 export type KpiKey = keyof CookingSummary['kpis'];
 type Tone = 'neutral' | 'info' | 'warning' | 'success' | 'danger' | 'brand';

@@ -5,7 +5,7 @@
 // `order.created` planned with ORD-API-3.
 import { mockVendors } from '@/features/admin-vendors/backend.mock';
 import { mockFlags } from '@/features/flags/backend.mock';
-import type { AdminCookingJob } from '@/features/kitchens/contract.tmp';
+import type { AdminCookingJob, OrderCookingJob } from '@/features/cooking/types';
 import { mockOperations } from '@/features/operations/backend.mock';
 import type { ApiResult } from '@/lib/auth/panel-session';
 import { addDays, riyadhToday } from '@/lib/date';
@@ -135,6 +135,16 @@ function cookingJobOf(o: Stored): AdminCookingJob {
     lateMinutes: null,
   };
 }
+/** §5.6: the customer's steps of a job (current stage from its status, each stage's time from its timestamp), the job in `job`. */
+const STAGE_AT = [['preparing', 'meatPreparingAt'], ['at_kitchen', 'meatSentAt'], ['cooking', 'cookingAt'], ['ready', 'readyAt'], ['on_the_way', 'pickedUpAt']] as const;
+const STAGE_OF: Record<AdminCookingJob['status'], OrderCookingJob['stage']> = {
+  unassigned: 'preparing', assigned: 'preparing', meat_preparing: 'preparing', meat_sent: 'at_kitchen', received: 'at_kitchen', cooking: 'cooking',
+  ready: 'ready', picked_up: 'on_the_way', cancelled: 'cancelled',
+};
+const orderCookingJob = (job: AdminCookingJob): OrderCookingJob => ({
+  stage: STAGE_OF[job.status], kitchenName: job.kitchen?.name ?? null, dueAt: job.dueAt,
+  stages: STAGE_AT.map(([stage, k]) => ({ stage, at: job.timestamps[k] })), job,
+});
 const kitchensOn = async () => {
   const f = await mockFlags.flags('');
   return f.ok && f.data.kitchens;
@@ -162,7 +172,7 @@ const summary = (o: Stored): OrderSummary => ({
 /** The order as the caller gets it, with the moves it may make. */
 /** The admin's full timeline, as the API merges it: status moves and refunds, oldest first (#724). */
 const AR: Partial<Record<OrderStatus, string>> = { new: 'جديد', pending_payment: 'بانتظار الدفع', confirmed: 'مؤكد', preparing: 'قيد التجهيز', ready: 'جاهز', picked_up: 'استلمه المندوب', out_for_delivery: 'في الطريق', delivered: 'تم التوصيل', cancelled: 'ملغى', delivery_failed: 'تعذّر التسليم', returned: 'مرتجع', collected: 'تم الاستلام' };
-// KIT-DSH-1: generated client after #126/#127 (the §5.6 kinds are not in OrderTimelineKind yet).
+// The §5.6 cooking lines (#851's OrderTimelineKind); the labels are the API's words, as every timeline line.
 const COOKING_LINES = [
   ['assignedAt', 'cooking_assigned', 'أُسند الطبخ إلى المطبخ', 'Cooking assigned to the kitchen'],
   ['meatSentAt', 'cooking_meat_sent', 'أُرسل اللحم إلى المطبخ', 'Meat sent to the kitchen'],
@@ -173,7 +183,7 @@ const COOKING_LINES = [
 const cookingTimeline = (j: AdminCookingJob | undefined): TimelineEntry[] =>
   !j ? [] : COOKING_LINES.flatMap(([k, kind, labelAr, labelEn]) => {
     const at = j.timestamps[k];
-    return at ? [{ at, kind: kind as unknown as TimelineEntry['kind'], labelAr, labelEn, amountHalalas: null, actorName: k === 'assignedAt' || k === 'meatSentAt' ? null : 'مطبخ' }] : [];
+    return at ? [{ at, kind, labelAr, labelEn, amountHalalas: null, actorName: k === 'assignedAt' || k === 'meatSentAt' ? null : 'مطبخ' }] : [];
   });
 const timelineOf = (o: Stored, kitchens: boolean): TimelineEntry[] =>
   [
@@ -187,7 +197,7 @@ const out = async (o: Stored, panel: OrdersPanel): Promise<ApiResult<Order>> => 
   const kitchens = await kitchensOn();
   // KIT-DSH-1: §5.6 `cookingJob`, null when there is none or the flag is off.
   const { cookingJob, ...rest } = o;
-  return ok({ ...rest, cookingJob: kitchens ? (cookingJob ?? null) : null, ...(panel !== 'admin' && { refundableHalalas: 0, refundableCardHalalas: 0, internalNote: null }), timeline: panel === 'admin' ? timelineOf(o, kitchens) : [], allowedTransitions: nextStatuses(o, panel), canCancel: panel === 'admin' && !['delivered', 'collected', 'returned', 'cancelled'].includes(o.status), canComplain: false, courier: o.courier ?? courierOf(o) } as Order);
+  return ok({ ...rest, cookingJob: kitchens && cookingJob ? orderCookingJob(cookingJob) : null, ...(panel !== 'admin' && { refundableHalalas: 0, refundableCardHalalas: 0, internalNote: null }), timeline: panel === 'admin' ? timelineOf(o, kitchens) : [], allowedTransitions: nextStatuses(o, panel), canCancel: panel === 'admin' && !['delivered', 'collected', 'returned', 'cancelled'].includes(o.status), canComplain: false, courier: o.courier ?? courierOf(o) } satisfies Order);
 };
 /** The mock's manual courier: recorded once a delivery order is on its way. */
 const courierOf = (o: Stored): Order['courier'] =>

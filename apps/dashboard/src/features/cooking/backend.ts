@@ -1,5 +1,6 @@
 // «مهام الطبخ» for the admin (KIT-DSH-1 #128) behind one interface: the API (kitchens contract §5.7,
 // `/v1/admin/cooking-jobs*`), or the in-memory mock with the same shapes (DASHBOARD_API_MOCK=1).
+import { apiCall as call, apiClient, apiHeaders as headers } from '@/api/client';
 import type { ApiResult } from '@/lib/auth/panel-session';
 import { mockBackends } from '@/lib/mock-backends';
 import type { AdminCookingJob, AdminCookingJobPage, CandidateList, CookingSummary, JobStatus, MeatSentBody } from './types';
@@ -21,17 +22,16 @@ export interface CookingBackend {
   meatSent(token: string, lang: string, id: string, body: MeatSentBody): Promise<ApiResult<AdminCookingJob>>;
 }
 
-const notYet = async () => ({ ok: false, code: 'NOT_IMPLEMENTED', status: 501 }) as const;
-
-// KIT-DSH-1: generated client after #126/#127 openapi; then `call(api.GET(…))` as the other backends.
 function apiBackend(): CookingBackend {
+  const api = apiClient();
+  const path = (id: string) => ({ path: { id } });
   return {
-    list: notYet, // GET /v1/admin/cooking-jobs?date&status&kitchenId&cursor&limit
-    get: notYet, // GET /v1/admin/cooking-jobs/{id}
-    summary: notYet, // GET /v1/admin/cooking-jobs/summary?from&to&date
-    candidates: notYet, // GET /v1/admin/cooking-jobs/{id}/candidates
-    assign: notYet, // POST /v1/admin/cooking-jobs/{id}/assign {kitchenId}
-    meatSent: notYet, // POST /v1/admin/cooking-jobs/{id}/meat-sent {courierName, courierPhone}
+    list: (token, lang, query) => call(api.GET('/v1/admin/cooking-jobs', { params: { query }, headers: headers(token, lang) })),
+    get: (token, lang, id) => call(api.GET('/v1/admin/cooking-jobs/{id}', { params: path(id), headers: headers(token, lang) })),
+    summary: (token, lang, query) => call(api.GET('/v1/admin/cooking-jobs/summary', { params: { query }, headers: headers(token, lang) })),
+    candidates: (token, lang, id) => call(api.GET('/v1/admin/cooking-jobs/{id}/candidates', { params: path(id), headers: headers(token, lang) })),
+    assign: (token, lang, id, body) => call(api.POST('/v1/admin/cooking-jobs/{id}/assign', { params: path(id), body, headers: headers(token, lang) })),
+    meatSent: (token, lang, id, body) => call(api.POST('/v1/admin/cooking-jobs/{id}/meat-sent', { params: path(id), body, headers: headers(token, lang) })),
   };
 }
 

@@ -5,9 +5,12 @@
 import type { ApiResult } from '@/lib/auth/panel-session';
 import { addDays, riyadhToday } from '@/lib/date';
 import { mockFlags } from '@/features/flags/backend.mock';
-import type { Bilingual, Ref } from '@/features/kitchens/contract.tmp';
+import type { Schemas } from '@/api/client';
 import type { CookingBackend } from './backend';
 import type { AdminCookingJob, Candidate, CookingSummary, JobStatus, KpiKey } from './types';
+
+type Bilingual = Schemas['LocalizedTextResponseDto'];
+type Ref = Schemas['CookingNamedRefResponseDto'];
 
 const id = (prefix: string, n: number) => `c00c1700-${prefix}-4000-8000-${String(n).padStart(12, '0')}`;
 const LEAD_MINUTES = 420;
