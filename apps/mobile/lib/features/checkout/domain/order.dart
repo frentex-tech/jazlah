@@ -124,6 +124,10 @@ class Order {
     this.imageUrl,
     this.itemNames = const [],
     this.itemCount,
+    this.serviceFee = 0,
+    this.occasionRequestId,
+    this.paid = 0,
+    this.cashToCollect = 0,
   });
 
   final String id;
@@ -183,6 +187,18 @@ class Order {
   final List<LocalizedText> itemNames;
   final int? itemCount;
 
+  /// An occasion quote's services (slaughter, cutting, packing), inside [total]; 0 for every other order.
+  final int serviceFee;
+
+  /// The occasion request the order was made for; null for every other order.
+  final String? occasionRequestId;
+
+  /// Paid so far (wallet + card + collected cash): an occasion order with only its deposit shows the deposit.
+  final int paid;
+
+  /// The cash to collect at delivery or pickup (a COD order, or an occasion balance in cash); else 0.
+  final int cashToCollect;
+
   Order copyWith({String? status, String? paymentMethod, int? walletAmount}) => Order(
     id: id,
     number: number,
@@ -212,6 +228,10 @@ class Order {
     imageUrl: imageUrl,
     itemNames: itemNames,
     itemCount: itemCount,
+    serviceFee: serviceFee,
+    occasionRequestId: occasionRequestId,
+    paid: paid,
+    cashToCollect: cashToCollect,
   );
 }
 

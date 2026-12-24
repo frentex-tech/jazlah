@@ -71,6 +71,8 @@ class _OccasionDetailScreenState extends ConsumerState<OccasionDetailScreen> {
       'OCCASION_QUOTE_EXPIRED' => l10n.occErrQuoteExpired,
       'OCCASION_ACTION_NOT_ALLOWED' => l10n.occErrActionNotAllowed,
       'DAY_FULL' => l10n.occErrDayFull,
+      // §5.1: a paid request whose order is `preparing` or later.
+      'CANCEL_NOT_ALLOWED' => l10n.cancelNotAllowedBody,
       _ => errorText(context, e),
     };
     showJToast(context, message: message, kind: JToastKind.error);

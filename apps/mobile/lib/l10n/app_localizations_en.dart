@@ -1857,6 +1857,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get orderAwaitingPayment => 'Awaiting payment';
 
   @override
+  String get orderServiceFee => 'Services (slaughter, cutting, packing)';
+
+  @override
+  String orderPaidSoFar(String amount) {
+    return '$amount SAR paid';
+  }
+
+  @override
+  String orderCashToCollect(String amount) {
+    return '$amount SAR is paid in cash on receipt.';
+  }
+
+  @override
   String get orderPayNow => 'Complete payment';
 
   @override

@@ -434,6 +434,10 @@ void main() {
         (OccasionPaymentPartKind.balance, OccasionPartStatus.due),
       ],
     );
+    expect(d.payments.first.method, 'mada');
+    expect(d.payments.first.paidAt, DateTime.utc(2027, 1, 4, 9, 6, 10));
+    expect(d.payments.last.opensAt, DateTime.utc(2027, 1, 4, 9, 6, 10));
+    expect((d.balanceOpensAt, d.balanceMethod), (DateTime.utc(2027, 1, 4, 9, 6, 10), null));
     expect(d.paymentMethods, ['mada', 'card', 'cod']);
     expect(d.refundOnCancelHalalas, 90750);
     expect(d.allowedActions, [OccasionAction.payBalance, OccasionAction.chooseCodBalance, OccasionAction.cancel]);
@@ -459,6 +463,7 @@ void main() {
             'status': 'quoted',
             'type': _type(),
             'summary': ar('2 × خروف نعيمي', '2 × Naemi lamb'),
+            'city': ar('الرياض'),
             'eventDate': '2027-01-14',
             'totalHalalas': 302500,
             'quoteExpiresAt': '2027-01-06T09:00:00.000Z',
@@ -558,14 +563,225 @@ void main() {
     expect((await _error(repo.cancel(_id))).code, 'CANCEL_NOT_ALLOWED');
   });
 
-  test('pay and balance-cod are not in the client yet (#122): NOT_IMPLEMENTED, nothing is sent', () async {
-    final (repo, http) = _repo((r) => _detail());
+  // §5.1 pay: the reply, Ex A's deposit pending.
+  Map<String, Object?> payReply({String part = 'deposit', bool redirect = true}) => {
+    'occasion': {
+      ..._detail(status: 'accepted', actions: ['cancel']),
+      'paidHalalas': 0,
+      'balanceStatus': 'locked',
+      'payments': [
+        {
+          'part': 'deposit',
+          'status': 'pending',
+          'amountHalalas': 90750,
+          'refundedHalalas': 0,
+          'method': 'mada',
+          'paidAt': null,
+          'opensAt': null,
+        },
+        {
+          'part': 'balance',
+          'status': 'locked',
+          'amountHalalas': 211750,
+          'refundedHalalas': 0,
+          'method': null,
+          'paidAt': null,
+          'opensAt': null,
+        },
+      ],
+    },
+    'payment': {
+      'id': '9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d',
+      'method': 'mada',
+      'status': 'initiated',
+      'amountHalalas': 90750,
+      'nextAction': redirect
+          ? {
+              'type': 'redirect',
+              'redirectUrl': 'https://pay.example.test/session/9a8b7c6d',
+              'returnUrl': 'jazla://payments/return',
+            }
+          : null,
+      'createdAt': '2027-01-04T09:05:00.000Z',
+      'occasionPart': part,
+    },
+  };
+
+  for (final (part, method) in [
+    (OccasionPaymentPartKind.deposit, 'mada'),
+    (OccasionPaymentPartKind.full, 'card'),
+    (OccasionPaymentPartKind.balance, 'mada'),
+  ]) {
+    test('pay ${part.code}: POST …/pay with the Idempotency-Key and {part, method, channel, locale}', () async {
+      final (repo, http) = _repo((r) => payReply(part: part.code));
+      await repo.pay(_id, part: part, method: method, idempotencyKey: 'k-${part.code}', locale: 'en');
+      final req = http.to('/v1/customer/occasions/$_id/pay').single;
+      expect(req.method, 'POST');
+      expect(req.headers['Idempotency-Key'], 'k-${part.code}');
+      expect(jsonBody(req), {'part': part.code, 'method': method, 'channel': 'app', 'locale': 'en'});
+    });
+  }
+
+  test('pay: the reply is the detail as after it and nextAction as the PaymentAction; one key per retry', () async {
+    var redirect = true;
+    final (repo, http) = _repo((r) => payReply(redirect: redirect));
+    final r = await repo.pay(_id, part: OccasionPaymentPartKind.deposit, idempotencyKey: 'k-1');
+    expect(r.occasion.status, OccasionStatus.accepted);
+    expect(r.occasion.payPending, isTrue);
+    expect(r.occasion.part(OccasionPaymentPartKind.balance)!.status, OccasionPartStatus.locked);
+    final next = r.next!;
     expect(
-      (await _error(repo.pay(_id, part: OccasionPaymentPartKind.deposit))).isNotImplemented,
-      isTrue,
+      (next.paymentId, next.method, next.amount, next.type, next.redirectUrl, next.returnUrl),
+      (
+        '9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d',
+        'mada',
+        90750,
+        'redirect',
+        'https://pay.example.test/session/9a8b7c6d',
+        'jazla://payments/return',
+      ),
     );
-    expect((await _error(repo.balanceCod(_id))).isNotImplemented, isTrue);
-    expect(http.requests, isEmpty);
+    // A retry of the same attempt sends the same key and body (the server answers the same payment).
+    await repo.pay(_id, part: OccasionPaymentPartKind.deposit, idempotencyKey: 'k-1');
+    final sent = http.to('/v1/customer/occasions/$_id/pay');
+    expect([for (final q in sent) q.headers['Idempotency-Key']], ['k-1', 'k-1']);
+    expect(jsonBody(sent.first), jsonBody(sent.last));
+    // No locale: none is sent; no key: one is made. No nextAction: nothing opens.
+    redirect = false;
+    final plain = await repo.pay(_id, part: OccasionPaymentPartKind.deposit);
+    expect(plain.next, isNull);
+    expect(jsonBody(http.requests.last), isNot(contains('locale')));
+    expect(http.requests.last.headers['Idempotency-Key'], isNotEmpty);
+  });
+
+  for (final (status, code, details) in [
+    (409, 'OCCASION_ACTION_NOT_ALLOWED', {'status': 'deposit_paid', 'action': 'pay_deposit'}),
+    (409, 'OCCASION_QUOTE_EXPIRED', null),
+    (409, 'DAY_FULL', null),
+    (422, 'PAYMENT_METHOD_NOT_AVAILABLE', null),
+    (409, 'PAYMENT_IN_PROGRESS', null),
+    (422, 'IDEMPOTENCY_KEY_REUSED', null),
+    (404, 'NOT_FOUND', null),
+    (404, 'FEATURE_DISABLED', null),
+  ]) {
+    test('pay: $code ($status) is an ApiError', () async {
+      final (repo, _) = _repo((r) => apiError(status, code, details: details));
+      final e = await _error(repo.pay(_id, part: OccasionPaymentPartKind.deposit, idempotencyKey: 'k'));
+      expect(e.code, code);
+      if (details != null) expect((e.details! as Map)['action'], 'pay_deposit');
+    });
+  }
+
+  test('balance-cod: POST, no body; the detail scheduled with the balance in cash', () async {
+    final (repo, http) = _repo(
+      (r) => {
+        ..._detail(status: 'scheduled', actions: ['cancel']),
+        'balanceMethod': 'cod',
+        'balanceStatus': 'cod',
+        'paymentMethods': <String>[],
+        'payments': [
+          {
+            'part': 'deposit',
+            'status': 'paid',
+            'amountHalalas': 90750,
+            'refundedHalalas': 0,
+            'method': 'mada',
+            'paidAt': '2027-01-04T09:06:10.000Z',
+            'opensAt': null,
+          },
+          {
+            'part': 'balance',
+            'status': 'cod',
+            'amountHalalas': 211750,
+            'refundedHalalas': 0,
+            'method': 'cod',
+            'paidAt': null,
+            'opensAt': '2027-01-04T09:06:10.000Z',
+          },
+        ],
+      },
+    );
+    final d = await repo.balanceCod(_id);
+    final req = http.to('/v1/customer/occasions/$_id/balance-cod').single;
+    expect(req.method, 'POST');
+    expect(req.data, isNull);
+    expect((d.status, d.balanceMethod), (OccasionStatus.scheduled, 'cod'));
+    expect(d.part(OccasionPaymentPartKind.balance)!.status, OccasionPartStatus.cod);
+    expect(d.paymentMethods, isEmpty);
+    expect(d.allowedActions, [OccasionAction.cancel]);
+  });
+
+  for (final (status, code) in [
+    (422, 'PAYMENT_METHOD_NOT_AVAILABLE'),
+    (409, 'OCCASION_ACTION_NOT_ALLOWED'),
+    (404, 'NOT_FOUND'),
+    (404, 'FEATURE_DISABLED'),
+  ]) {
+    test('balance-cod: $code ($status) is an ApiError', () async {
+      final (repo, _) = _repo((r) => apiError(status, code));
+      expect((await _error(repo.balanceCod(_id))).code, code);
+    });
+  }
+
+  test('a cancel after payment: parts refunded with their amounts, the refunds to card and wallet', () async {
+    final (repo, _) = _repo(
+      (r) => {
+        ..._detail(status: 'cancelled', actions: []),
+        'paidHalalas': 0,
+        'balanceStatus': 'refunded',
+        'refundOnCancelHalalas': null,
+        'payments': [
+          {
+            'part': 'full',
+            'status': 'refunded',
+            'amountHalalas': 302500,
+            'refundedHalalas': 302500,
+            'method': 'card',
+            'paidAt': '2027-01-04T09:06:10.000Z',
+            'opensAt': null,
+          },
+        ],
+        'refunds': [
+          {
+            'id': 'r1',
+            'amountHalalas': 300000,
+            'destination': 'original',
+            'status': 'pending',
+            'createdAt': '2027-01-06T10:00:00.000Z',
+          },
+          {
+            'id': 'r2',
+            'amountHalalas': 2500,
+            'destination': 'wallet',
+            'status': 'succeeded',
+            'createdAt': '2027-01-06T10:00:00.000Z',
+          },
+        ],
+      },
+    );
+    final d = await repo.cancel(_id, refundTo: 'card');
+    final full = d.payments.single;
+    expect(
+      (full.part, full.status, full.refundedHalalas),
+      (
+        OccasionPaymentPartKind.full,
+        OccasionPartStatus.refunded,
+        302500,
+      ),
+    );
+    expect(
+      [for (final r in d.refunds) (r.amountHalalas, r.destination, r.status)],
+      [
+        (300000, 'original', 'pending'),
+        (2500, 'wallet', 'succeeded'),
+      ],
+    );
+    expect(d.refundOnCancelHalalas, isNull);
+  });
+
+  test('OCCASION_BALANCE_UNPAID (#122, the vendor and admin start-preparing) keeps its code as an ApiError', () async {
+    final (repo, _) = _repo((r) => apiError(409, 'OCCASION_BALANCE_UNPAID'));
+    expect((await _error(repo.detail(_id))).code, 'OCCASION_BALANCE_UNPAID');
   });
 
   test('a network failure is ApiError.network', () async {

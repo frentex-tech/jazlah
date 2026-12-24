@@ -3380,6 +3380,24 @@ abstract class AppLocalizations {
   /// **'بانتظار الدفع'**
   String get orderAwaitingPayment;
 
+  /// No description provided for @orderServiceFee.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخدمات (ذبح وتقطيع وتغليف)'**
+  String get orderServiceFee;
+
+  /// No description provided for @orderPaidSoFar.
+  ///
+  /// In ar, this message translates to:
+  /// **'المدفوع {amount} ر.س'**
+  String orderPaidSoFar(String amount);
+
+  /// No description provided for @orderCashToCollect.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُدفع {amount} ر.س نقدًا عند الاستلام.'**
+  String orderCashToCollect(String amount);
+
   /// No description provided for @orderPayNow.
   ///
   /// In ar, this message translates to:

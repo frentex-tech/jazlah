@@ -5,6 +5,7 @@ import 'package:jazla_api/jazla_api.dart' as api;
 
 import 'package:jazlah/core/errors/api_error.dart';
 import 'package:jazlah/features/catalog/domain/catalog.dart';
+import 'package:jazlah/features/checkout/data/api_order_repository.dart' show paymentActionFrom;
 import 'package:jazlah/features/checkout/data/order_repository.dart' show newIdempotencyKey;
 import 'package:jazlah/features/cooking/domain/cooking.dart';
 import 'package:jazlah/features/occasions/domain/occasion.dart';
@@ -160,8 +161,6 @@ class ApiOccasionsRepository implements OccasionsRepository {
     ),
   );
 
-  // shortcut: pay and balance-cod are not in the client yet (#122); they answer NOT_IMPLEMENTED, so the detail shows
-  // «قريبًا». Map them once the client is regenerated from #122.
   @override
   Future<OccasionPayResult> pay(
     String id, {
@@ -170,11 +169,34 @@ class ApiOccasionsRepository implements OccasionsRepository {
     String? idempotencyKey,
     String? locale,
     String channel = 'app',
-  }) async => throw const ApiError(code: ApiError.notImplemented, details: {'task': '#122'});
+  }) => _call(() async {
+    final res = (await _customer.customerPayOccasionRequest(
+      id: id,
+      idempotencyKey: idempotencyKey ?? newIdempotencyKey(),
+      payOccasionDto: api.PayOccasionDto(
+        part_: switch (part) {
+          OccasionPaymentPartKind.deposit => api.OccasionPayPart.deposit,
+          OccasionPaymentPartKind.full => api.OccasionPayPart.full,
+          OccasionPaymentPartKind.balance => api.OccasionPayPart.balance,
+        },
+        // Only mada and card are online here; another value is the server's VALIDATION_FAILED.
+        method: api.OccasionOnlineMethod.values.firstWhere(
+          (m) => m.value == method,
+          orElse: () => api.OccasionOnlineMethod.unknownDefaultOpenApi,
+        ),
+        channel: channel == 'web' ? api.PayOccasionDtoChannelEnum.web : api.PayOccasionDtoChannelEnum.app,
+        locale: switch (locale) {
+          'en' => api.PayOccasionDtoLocaleEnum.en,
+          'ar' => api.PayOccasionDtoLocaleEnum.ar,
+          _ => null,
+        },
+      ),
+    )).data!;
+    return (occasion: OccasionDetail.fromJson(res.occasion.toJson()), next: paymentActionFrom(res.payment));
+  });
 
   @override
-  Future<OccasionDetail> balanceCod(String id) async =>
-      throw const ApiError(code: ApiError.notImplemented, details: {'task': '#122'});
+  Future<OccasionDetail> balanceCod(String id) => _detail(_customer.customerChooseOccasionCodBalance(id: id));
 }
 
 /// A public product JSON (`PublicProductResponseDto`, with #126's `cookOptions`) as the product page reads it,

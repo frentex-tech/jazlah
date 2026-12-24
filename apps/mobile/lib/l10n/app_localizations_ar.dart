@@ -1864,6 +1864,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get orderAwaitingPayment => 'بانتظار الدفع';
 
   @override
+  String get orderServiceFee => 'الخدمات (ذبح وتقطيع وتغليف)';
+
+  @override
+  String orderPaidSoFar(String amount) {
+    return 'المدفوع $amount ر.س';
+  }
+
+  @override
+  String orderCashToCollect(String amount) {
+    return 'يُدفع $amount ر.س نقدًا عند الاستلام.';
+  }
+
+  @override
   String get orderPayNow => 'إكمال الدفع';
 
   @override

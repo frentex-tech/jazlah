@@ -182,4 +182,40 @@ void main() {
     expect(find.text('order second'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
+
+  testWidgets('taps on the occasion payment and reminder kinds (#122) open the request detail', (tester) async {
+    final taps = StreamController<Map<String, dynamic>>();
+    final router = GoRouter(
+      routes: [
+        GoRoute(path: '/', builder: (_, _) => const Text('home')),
+        GoRoute(path: '/occasions/:id', builder: (_, state) => Text('occasion ${state.pathParameters['id']}')),
+      ],
+    );
+    addTearDown(router.dispose);
+    addTearDown(taps.close);
+    final prefs = await preferences();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          prefsProvider.overrideWithValue(prefs),
+          routerProvider.overrideWithValue(router),
+          sessionProvider.overrideWith(SignedInSession.new),
+          pushTapsProvider.overrideWithValue(taps.stream),
+        ],
+        child: const JazlahApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    for (final type in [
+      'occasion_balance_due',
+      'occasion_balance_overdue',
+      'occasion_reminder_d3',
+      'occasion_reminder_d1',
+    ]) {
+      taps.add({'type': type, 'route': 'occasion', 'id': 'oc-$type'});
+      await tester.pumpAndSettle();
+      expect(find.text('occasion oc-$type'), findsOneWidget, reason: type);
+    }
+    await tester.pumpWidget(const SizedBox());
+  });
 }
