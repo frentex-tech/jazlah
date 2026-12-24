@@ -32,7 +32,7 @@ class OrderTimelineEntryResponseDto {
 
     required  this.actorName,
 
-    required  this.occasionPart,
+     this.occasionPart,
   });
 
       /// When it happened (UTC).
@@ -118,8 +118,8 @@ class OrderTimelineEntryResponseDto {
   @JsonKey(
     
     name: r'occasionPart',
-    required: true,
-    includeIfNull: true,
+    required: false,
+    includeIfNull: false,
   unknownEnumValue: PaymentOccasionPart.unknownDefaultOpenApi,
   )
 

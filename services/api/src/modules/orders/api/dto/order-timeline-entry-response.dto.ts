@@ -53,6 +53,8 @@ export class OrderTimelineEntryResponseDto {
     enum: PAYMENT_OCCASION_PARTS,
     enumName: 'PaymentOccasionPart',
     nullable: true,
+    // Always sent; optional in the schema so clients' timeline fixtures written before it stay valid.
+    required: false,
     example: null,
     description:
       'A payment line of an occasion order: the part it paid (`deposit`, `balance`, `full`; each captured payment is its own line). Null for every other line.',

@@ -41925,8 +41925,7 @@
           "labelAr",
           "labelEn",
           "amountHalalas",
-          "actorName",
-          "occasionPart"
+          "actorName"
         ]
       },
       "OrderCourierResponseDto": {

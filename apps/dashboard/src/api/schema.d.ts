@@ -8058,7 +8058,7 @@ export interface components {
              * @description A payment line of an occasion order: the part it paid (`deposit`, `balance`, `full`; each captured payment is its own line). Null for every other line.
              * @example null
              */
-            occasionPart: components["schemas"]["PaymentOccasionPart"] | null;
+            occasionPart?: components["schemas"]["PaymentOccasionPart"] | null;
         };
         OrderCourierResponseDto: {
             /**
