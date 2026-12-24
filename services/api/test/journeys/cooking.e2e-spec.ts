@@ -1966,6 +1966,66 @@ describe('Cooking journeys (e2e)', () => {
       expect(await adminJob(job.id)).toEqual(job);
     });
 
+    it('KIT-A24 reschedule-days agrees with the reschedule (D2, D10): K2 with room is open, every kitchen full is FULL; flag, roles and a refused status', async () => {
+      const s = await scene();
+      const cook = await cookOf(s.k1);
+      const placed = await mB('kit-a24', D1);
+      const job = await jobOf(placed.order.id);
+      type Day = { date: string; isAvailable: boolean; reason: string | null };
+      const days = (user: TestUser = admin) =>
+        http()
+          .get(`/v1/admin/cooking-jobs/${job.id}/reschedule-days`)
+          .set(...as(user));
+      const dayOf = async (date: string) =>
+        ((await days().expect(200)).body as { items: Day[] }).items.find(
+          (day) => day.date === date,
+        );
+      await journey.book(s.k1.id, D2, 2);
+      await journey.book(s.k1.id, D3, 2);
+      await journey.book(s.k2.id, D3, 2);
+      expect(await dayOf(D2)).toMatchObject({
+        isAvailable: true,
+        reason: null,
+      });
+      expect(await dayOf(D3)).toMatchObject({
+        isAvailable: false,
+        reason: 'FULL',
+      });
+      const full = await reschedule(job.id, D3).expect(409);
+      expect(codeOf(full.body)).toBe('DAY_FULL');
+      expect(await adminJob(job.id)).toEqual(job);
+      const moved = await reschedule(job.id, D2).expect(200);
+      expect(moved.body).toMatchObject({
+        status: 'assigned',
+        kitchen: { id: s.k2.id },
+      });
+      for (const user of [cook, vendorJ]) await days(user).expect(403);
+      await journey.setFlags({ kitchens: false });
+      try {
+        const off = await days().expect(404);
+        expect(codeOf(off.body)).toBe('FEATURE_DISABLED');
+      } finally {
+        await journey.setFlags({ kitchens: true });
+      }
+      const unknown = await http()
+        .get(`/v1/admin/cooking-jobs/${randomUUID()}/reschedule-days`)
+        .set(...as(admin))
+        .expect(404);
+      expect(codeOf(unknown.body)).toBe('NOT_FOUND');
+      const done = await mAConfirmed('kit-a24-ready');
+      await advance(done, 'ready', cook);
+      const refused = await http()
+        .get(
+          `/v1/admin/cooking-jobs/${(await jobOf(done.order.id)).id}/reschedule-days`,
+        )
+        .set(...as(admin))
+        .expect(409);
+      expect(refused.body).toMatchObject({
+        code: 'COOKING_JOB_TRANSITION_NOT_ALLOWED',
+        details: { action: 'reschedule' },
+      });
+    });
+
     it('KIT-A19 order reschedule (D9): a ready cooked order moves, the job stays ready with its dueDate, the shipment again from the kitchen; a confirmed one is refused', async () => {
       const s = await scene();
       const cook = await cookOf(s.k1);
