@@ -332,7 +332,7 @@ class OrderResponseDto {
 
 
 
-      /// The delivery window, Riyadh time; null for pickup (see pickupPoint.hours), except an Eid al-Adha order, which answers its slot window.
+      /// The delivery window, Riyadh time; null for pickup (see pickupPoint.hours), except an Eid al-Adha order, which answers its slot window, and an occasion order, which answers its request’s event window.
   @JsonKey(
     
     name: r'window',

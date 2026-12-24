@@ -2331,7 +2331,7 @@ describe('Occasions (e2e)', () => {
     });
 
     describe('pickup and cooking (#122 B1/B3)', () => {
-      it('takes Ex A for pickup at 300,000 with no order window: deposit 90,000, balance 210,000, then collected and fulfilled', async () => {
+      it('takes Ex A for pickup at 300,000, the order storing no window and answering the request’s: deposit 90,000, balance 210,000, then collected and fulfilled', async () => {
         const detail = await created(
           exA({
             notes: null,
@@ -2368,9 +2368,18 @@ describe('Occasions (e2e)', () => {
           totalHalalas: 300_000,
           paidHalalas: 300_000,
           status: 'confirmed',
-          window: null,
+          window: { start: '12:00', end: '14:00' },
         });
+        expect(order.window).toEqual((detail as { window?: unknown }).window);
         expect(order.pickupPoint).not.toBeNull();
+        const mine = await http()
+          .get(`/v1/customer/orders/${orderId}`)
+          .set('Authorization', as(customer))
+          .expect(200);
+        expect((mine.body as { window: unknown }).window).toEqual({
+          start: '12:00',
+          end: '14:00',
+        });
         await http()
           .post(`/v1/admin/orders/${orderId}/start-preparing`)
           .set('Authorization', as(admin))
