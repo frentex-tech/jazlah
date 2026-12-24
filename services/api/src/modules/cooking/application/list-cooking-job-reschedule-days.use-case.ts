@@ -38,9 +38,8 @@ export class ListCookingJobRescheduleDaysUseCase {
     const job = await this.jobs.findById(id);
     if (job === null) throw new AppError(ErrorCode.NOT_FOUND);
     assertCookingJobAction(job.status, 'reschedule');
-    const days = await this.orderDays.execute(
-      job.orderId,
-      cookingRescheduleRequestOf,
+    const days = await this.orderDays.execute(job.orderId, (order) =>
+      cookingRescheduleRequestOf(order, job.items),
     );
     if (MEAT_AT_KITCHEN_STATUSES.includes(job.status)) return days;
     const open = await this.kitchenDays.daysWithKitchen({
