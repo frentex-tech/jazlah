@@ -220,6 +220,7 @@ const ORDER_KEYS_1_0 = [
 const ORDER_ADDITIVE = [
   'adha',
   'cashToCollectHalalas',
+  'cookingJob',
   'occasionRequestId',
   'paidHalalas',
   'serviceFeeHalalas',
@@ -523,6 +524,12 @@ describe('Occasion journeys (e2e)', () => {
       await step(() =>
         prisma.staffRole.deleteMany({ where: { id: { in: roleIds } } }),
       );
+      // OCC-17b's kitchen user; the user row goes with the suite's phones.
+      await step(() =>
+        prisma.userAccess.deleteMany({
+          where: { kitchenId: { in: ids(kitchenId) } },
+        }),
+      );
       await step(() =>
         prisma.kitchen.deleteMany({ where: { id: { in: ids(kitchenId) } } }),
       );
@@ -679,6 +686,13 @@ describe('Occasion journeys (e2e)', () => {
     });
     await prisma.shipment.deleteMany({ where: payment });
     await prisma.complaint.deleteMany({ where: payment });
+    const jobs = await prisma.cookingJob.findMany({
+      where: { orderId: { in: orderIds } },
+      select: { id: true },
+    });
+    await prisma.auditLog.deleteMany({
+      where: { entityId: { in: jobs.map(({ id }) => id) } },
+    });
     await prisma.order.deleteMany({ where: { id: { in: orderIds } } });
     await restoreDays();
     await world.vendors.cleanUp();
@@ -1733,9 +1747,99 @@ describe('Occasion journeys (e2e)', () => {
       expect(codeOf(pickup.body)).toBe('FULFILMENT_NOT_SUPPORTED');
     });
 
-    it.todo(
-      'OCC-17b cook line, kitchen side: 1 cooking job when the order turns confirmed with its occasionTypeName set, the shipment leaves from the kitchen, scheduled → fulfilled on delivery (waits for #127: cooking jobs and the kitchen shipment)',
-    );
+    it('OCC-17b cook line, kitchen side: confirmed on the deposit → 1 job at K1 naming the occasion type; the kitchen takes it to ready; the shipment leaves from K1 with 217,875 cash; delivered → fulfilled', async () => {
+      const user = await a();
+      await prisma.occasionSettings.update({
+        where: { singleton: true },
+        data: { depositPct: 25 },
+      });
+      const request = (await submit(user, exC(user)).expect(201))
+        .body as Detail;
+      await accept(user, request.id).expect(200);
+      const deposit = await paid(user, request.id, 'deposit');
+      await capture(deposit.payment.id);
+      await balanceCod(user, request.id).expect(200);
+      const orderId = await orderOf(request.id);
+      expect((await adminOrder(orderId)).status).toBe('confirmed');
+      // The job's id is on no customer answer (S07): read it from its row.
+      const jobs = await prisma.cookingJob.findMany({
+        where: { orderId },
+        select: { id: true },
+      });
+      expect(jobs).toHaveLength(1);
+      const jobId = jobs[0]?.id ?? '';
+      const type = await prisma.occasionType.findUniqueOrThrow({
+        where: { id: aqiqahId },
+        select: { nameAr: true, nameEn: true },
+      });
+      const occasionTypeName = { ar: type.nameAr, en: type.nameEn };
+      const job = await http()
+        .get(`/v1/admin/cooking-jobs/${jobId}`)
+        .set(...bearer(await admin()))
+        .expect(200);
+      expect(job.body).toMatchObject({
+        status: 'assigned',
+        orderId,
+        orderType: 'occasion',
+        kitchen: { id: kitchenId },
+        quantity: 3,
+        occasionTypeName,
+      });
+      const phone = suite.phone('occ-17b-cook');
+      await http()
+        .post(`/v1/admin/kitchens/${kitchenId}/users`)
+        .set(...bearer(suiteAdmin))
+        .send({ name: 'سالم العتيبي', phone })
+        .expect(201);
+      const cook = await suite.signIn(phone, 'kitchen');
+      const seen = await http()
+        .get(`/v1/kitchen/jobs/${jobId}`)
+        .set(...bearer(cook))
+        .expect(200);
+      expect(seen.body).toMatchObject({ id: jobId, occasionTypeName });
+      await startPreparing(await admin(), orderId, 'admin').expect(200);
+      await http()
+        .post(`/v1/admin/cooking-jobs/${jobId}/meat-sent`)
+        .set(...bearer(await admin()))
+        .send({ courierName: 'فهد', courierPhone: '0500000001' })
+        .expect(200);
+      for (const action of ['received', 'cooking', 'ready'])
+        await http()
+          .post(`/v1/kitchen/jobs/${jobId}/${action}`)
+          .set(...bearer(cook))
+          .send()
+          .expect(200);
+      const shipments = await prisma.shipment.findMany({
+        where: { orderId },
+        select: { id: true, codAmountHalalas: true, pickupPoint: true },
+      });
+      expect(shipments).toHaveLength(1);
+      expect(shipments[0]).toMatchObject({
+        codAmountHalalas: 217_875n,
+        pickupPoint: { kind: 'kitchen', id: kitchenId },
+      });
+      const shipmentId = shipments[0]?.id ?? '';
+      await http()
+        .post(`/v1/admin/shipments/${shipmentId}/assign`)
+        .set(...bearer(await admin()))
+        .send({ courierName: 'أبو فهد', courierPhone: '+966500000003' })
+        .expect(200);
+      const done = followed(orderId);
+      for (const status of ['picked_up', 'in_transit', 'delivered'])
+        await http()
+          .post(`/v1/admin/shipments/${shipmentId}/status`)
+          .set(...bearer(await admin()))
+          .send({ status })
+          .expect(200);
+      await done;
+      expect((await adminOrder(orderId)).status).toBe('delivered');
+      expect((await detail(user, request.id)).status).toBe('fulfilled');
+      const after = await http()
+        .get(`/v1/admin/cooking-jobs/${jobId}`)
+        .set(...bearer(await admin()))
+        .expect(200);
+      expect((after.body as { status: string }).status).toBe('picked_up');
+    });
 
     it('OCC-18 capacity: 19 of 20 held on D+5, the first deposit for 2 is DAY_FULL; no payment, no order; still accepted', async () => {
       const user = await a();
@@ -2986,6 +3090,7 @@ describe('Occasion journeys (e2e)', () => {
       const order = await customerOrder(user, orderId);
       expect(order).toMatchObject({
         adha: null,
+        cookingJob: null,
         occasionRequestId: null,
         serviceFeeHalalas: 0,
         cashToCollectHalalas: order.totalHalalas,
