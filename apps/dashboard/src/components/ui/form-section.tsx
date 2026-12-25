@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
  */
 export function FormSection({ title, body, invalid, hug, children }: { title: string; body: string; invalid?: boolean; hug?: boolean; children: React.ReactNode }) {
   return (
-    <section className={cn('flex w-full gap-s32 rounded-md border bg-paper p-s24 max-xl:flex-col max-xl:gap-s20 max-md:p-s16', invalid ? 'border-danger' : 'border-line', hug && 'justify-end')}>
+    <section className={cn('flex w-full max-w-[1040px] gap-s32 rounded-md border bg-paper p-s24 max-xl:flex-col max-xl:gap-s20 max-md:p-s16', invalid ? 'border-danger' : 'border-line', hug && 'justify-end')}>
       <div className="flex w-[280px] shrink-0 flex-col gap-s8 max-xl:w-auto">
         <h2 className="text-h2 text-ink">{title}</h2>
         <p className="text-body-m text-ink-2">{body}</p>

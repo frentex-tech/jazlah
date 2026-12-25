@@ -1,8 +1,7 @@
 import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 
-// Figma DS «Badge» (16:739): status badges, type × size M/S, with a leading dot.
-const badge = cva('inline-flex shrink-0 items-center justify-center gap-[6px] whitespace-nowrap rounded-pill', {
+const badge = cva('inline-flex shrink-0 items-center justify-center gap-[6px] whitespace-nowrap rounded-sm', {
   variants: {
     type: {
       neutral: 'bg-sand text-ink-2 [--dot:theme(colors.muted)]',
@@ -19,7 +18,12 @@ const badge = cva('inline-flex shrink-0 items-center justify-center gap-[6px] wh
 
 export type BadgeType = NonNullable<VariantProps<typeof badge>['type']>;
 
-export function Badge({ type, size, className, children }: VariantProps<typeof badge> & { className?: string; children: React.ReactNode }) {
+export function Badge({
+  type,
+  size,
+  className,
+  children,
+}: VariantProps<typeof badge> & { className?: string; children: React.ReactNode }) {
   return (
     <span className={cn(badge({ type, size }), className)}>
       <span aria-hidden className="size-2 rounded-pill bg-[var(--dot)]" />

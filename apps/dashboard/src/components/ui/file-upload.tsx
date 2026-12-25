@@ -59,8 +59,8 @@ export function FileUpload({
       <span className="text-label-m text-ink-2">{label}</span>
       <div
         className={cn(
-          'flex h-[52px] items-center gap-s12 rounded-sm border px-s16',
-          status.kind === 'error' ? 'border-danger bg-danger-bg' : 'border-dashed border-line bg-paper',
+          'flex h-11 items-center gap-s12 rounded-sm border px-s12 transition-colors duration-150 motion-reduce:transition-none',
+          status.kind === 'error' ? 'border-danger bg-danger-bg' : 'border-dashed border-line bg-paper hover:border-ember/60',
         )}
       >
         {status.kind === 'uploading' ? (
