@@ -19,4 +19,6 @@ export const FEATURE_FLAGS = [
   'occasions',
   'kitchens',
   'adha',
+  'feed',
+  'chat',
 ] as const;

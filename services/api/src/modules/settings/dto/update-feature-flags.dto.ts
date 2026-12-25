@@ -121,4 +121,22 @@ export class UpdateFeatureFlagsDto {
   @IsOptional()
   @IsBoolean()
   adha?: boolean;
+
+  @ApiPropertyOptional({
+    example: true,
+    description:
+      "The feed marketplace: feed sellers' listings and buyers' requests, agreed off the platform (FED-API-1, FED-API-2).",
+  })
+  @IsOptional()
+  @IsBoolean()
+  feed?: boolean;
+
+  @ApiPropertyOptional({
+    example: true,
+    description:
+      'In-app chat between a feed buyer and seller: text, images and read receipts (CHT-API-1).',
+  })
+  @IsOptional()
+  @IsBoolean()
+  chat?: boolean;
 }
