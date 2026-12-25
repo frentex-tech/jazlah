@@ -69,8 +69,8 @@ void main() {
     final c = await pump(t);
     await tap(t, 'يوم العيد · الأحد 16 مايو');
     // The morning is full (§3.2): disabled; the afternoon, the only open slot, is picked.
-    expect(t.widget<JChip>(find.widgetWithText(JChip, 'من 7 ص إلى 11 ص · مكتمل')).onTap, isNull);
-    expect(t.widget<JChip>(find.widgetWithText(JChip, 'من 1 م إلى 5 م')).selected, isTrue);
+    expect(t.widget<JChip>(find.widgetWithText(JChip, 'من 7:00 ص إلى 11:00 ص · مكتمل')).onTap, isNull);
+    expect(t.widget<JChip>(find.widgetWithText(JChip, 'من 1:00 م إلى 5:00 م')).selected, isTrue);
     await t.scrollUntilVisible(find.text('مفروم ومقطّع صغير'), 200, scrollable: find.byType(Scrollable).first);
     expect(optionOf(t, 'مفروم ومقطّع صغير').onTap, isNull);
     expect(find.text('هذا التقطيع غير متاح في هذا اليوم'), findsOneWidget);
@@ -122,9 +122,9 @@ void main() {
     });
     await pump(t, repo: _Repo(answer: answer));
     await tap(t, 'يوم العيد · الأحد 16 مايو');
-    expect(t.widget<JChip>(find.widgetWithText(JChip, 'من 7 ص إلى 11 ص · مكتمل')).onTap, isNull);
+    expect(t.widget<JChip>(find.widgetWithText(JChip, 'من 7:00 ص إلى 11:00 ص · مكتمل')).onTap, isNull);
     // The only open slot is picked; no cuts on this day, so it can continue.
-    expect(t.widget<JChip>(find.widgetWithText(JChip, 'من 1 م إلى 5 م')).selected, isTrue);
+    expect(t.widget<JChip>(find.widgetWithText(JChip, 'من 1:00 م إلى 5:00 م')).selected, isTrue);
     expect(next(t).onPressed, isNotNull);
   });
 

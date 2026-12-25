@@ -232,7 +232,7 @@ void main() {
     await _settle(t);
     await t.scrollUntilVisible(find.text('اتصال بالمتجر'), 300, scrollable: find.byType(Scrollable).first);
     expect(find.text('ملحمة النخبة · الياسمين'), findsWidgets);
-    expect(find.text('الاستلام من 10 ص إلى 11 م'), findsOneWidget);
+    expect(find.text('الاستلام من 10:00 ص إلى 11:00 م'), findsOneWidget);
     await t.tap(find.text('اتصال بالمتجر'));
     await t.pump();
     expect(launched.single, Uri(scheme: 'tel', path: '+966500000009'));

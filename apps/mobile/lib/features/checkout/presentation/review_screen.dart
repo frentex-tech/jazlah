@@ -3,11 +3,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-
 import 'package:jazlah/app/router/router.dart';
 import 'package:jazlah/app/theme/theme.dart';
 import 'package:jazlah/core/errors/api_error.dart';
 import 'package:jazlah/core/features/feature_flags.dart';
+import 'package:jazlah/core/time/time_range.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
 import 'package:jazlah/features/addresses/domain/address.dart';
 import 'package:jazlah/features/addresses/presentation/address_providers.dart';
@@ -314,17 +314,8 @@ class CheckoutPage extends StatelessWidget {
   }
 }
 
-/// «4:00» and «6:00 م» from a Riyadh window, shown as is; the period on the start only when it differs.
-(String, String) windowText(AppLocalizations l10n, TimeWindow w) {
-  bool pm(String t) => int.parse(t.split(':').first) >= 12;
-  String clock(String t, {required bool period}) {
-    final [h, m] = t.split(':');
-    final hour = int.parse(h) % 12 == 0 ? 12 : int.parse(h) % 12;
-    return period ? '$hour:$m ${pm(t) ? l10n.clockPmShort : l10n.clockAmShort}' : '$hour:$m';
-  }
-
-  return (clock(w.start, period: pm(w.start) != pm(w.end)), clock(w.end, period: true));
-}
+/// A [TimeWindow] in the app's one window format.
+String windowText(AppLocalizations l10n, TimeWindow w) => timeRange(l10n, w.start, w.end);
 
 /// «حي الملقا، الرياض»; the label when the address has no district or city.
 String addressPlace(BuildContext context, Address a) {
@@ -357,8 +348,7 @@ class _Summary extends ConsumerWidget {
       if (window == null) {
         when = day;
       } else {
-        final (start, end) = windowText(l10n, window);
-        when = '$day · $start – $end';
+        when = '$day · ${windowText(l10n, window)}';
       }
       if (delivery) {
         final address = ref.watch(addressesProvider).value?.where((a) => a.id == f.addressId).firstOrNull;

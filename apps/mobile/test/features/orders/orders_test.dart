@@ -367,7 +367,7 @@ void main() {
       expect(find.text('طلب JZ-261110-0003'), findsOneWidget);
       expect(find.text('بانتظار التأكيد'), findsOneWidget);
       expect(
-        find.text('مجازر الفلاح · توصيل الأربعاء 11 نوفمبر بين 4:00 و10:00 م إلى حي الملقا، الرياض'),
+        find.text('مجازر الفلاح · توصيل الأربعاء 11 نوفمبر، من 4:00 م إلى 10:00 م، إلى حي الملقا، الرياض'),
         findsOneWidget,
       );
       expect(find.text('تم استلام الطلب'), findsOneWidget);

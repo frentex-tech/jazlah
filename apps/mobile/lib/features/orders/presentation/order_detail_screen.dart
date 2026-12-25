@@ -10,6 +10,7 @@ import 'package:jazlah/app/theme/theme.dart';
 import 'package:jazlah/core/errors/api_error.dart';
 import 'package:jazlah/core/features/feature_flags.dart';
 import 'package:jazlah/core/geo/geo_point.dart';
+import 'package:jazlah/core/time/time_range.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
 import 'package:jazlah/features/cart/presentation/cart_screen.dart';
 import 'package:jazlah/features/catalog/presentation/catalog_widgets.dart';
@@ -327,10 +328,10 @@ class _Body extends ConsumerWidget {
             delivery
                 ? (window == null
                       ? l10n.orderLineDeliveryDay(o.vendorName.of(lang), dayLabel, place)
-                      : l10n.orderLineDelivery(o.vendorName.of(lang), dayLabel, window.$1, window.$2, place))
+                      : l10n.orderLineDelivery(o.vendorName.of(lang), dayLabel, window, place))
                 : (window == null
                       ? l10n.orderLinePickupDay(o.vendorName.of(lang), dayLabel, place)
-                      : l10n.orderLinePickup(o.vendorName.of(lang), dayLabel, window.$1, window.$2, place)),
+                      : l10n.orderLinePickup(o.vendorName.of(lang), dayLabel, window, place)),
             style: JText.bodyM.copyWith(color: JColors.ink2),
           ),
           // An Adha order shows its cancel deadline while it can still be cancelled (adha.md §4.6).
@@ -361,10 +362,7 @@ class _Body extends ConsumerWidget {
             Text(address.of(lang), style: JText.bodyM.copyWith(color: JColors.ink2)),
           if (o.pickupSnapshot!.opensAt != null && o.pickupSnapshot!.closesAt != null)
             Text(
-              l10n.checkoutPickupHours(
-                clockText(l10n, o.pickupSnapshot!.opensAt!, short: true),
-                clockText(l10n, o.pickupSnapshot!.closesAt!, short: true),
-              ),
+              l10n.checkoutPickupHours(timeRange(l10n, o.pickupSnapshot!.opensAt!, o.pickupSnapshot!.closesAt!)),
               style: JText.bodyM.copyWith(color: JColors.ink2),
             ),
           // The store's phone and point from the contract (`pickupPoint.phone`, `vendor { phone, location }`).

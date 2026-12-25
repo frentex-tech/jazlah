@@ -265,6 +265,13 @@ class _OccasionWizardScreenState extends ConsumerState<OccasionWizardScreen> {
       2 => _detailsStep(l10n, products),
       _ => _dateStep(l10n),
     };
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom > 0;
+    final ctaPadding = EdgeInsets.fromLTRB(
+      JSpace.s16,
+      0,
+      JSpace.s16,
+      JSpace.s16 + (keyboard ? 0 : MediaQuery.viewPaddingOf(context).bottom),
+    );
     return PopScope(
       canPop: _step == 1,
       onPopInvokedWithResult: (didPop, _) {
@@ -277,35 +284,41 @@ class _OccasionWizardScreenState extends ConsumerState<OccasionWizardScreen> {
             children: [
               JAppHeader.page(title: l10n.occTitle, cartLabel: l10n.cart, onBack: _back),
               Expanded(
-                child: ListView(
-                  padding: const EdgeInsets.all(JSpace.s16),
-                  children: _gap([
-                    Text(
-                      l10n.occStep(
-                        _step,
-                        CheckoutSteps.total,
-                        [
-                          l10n.occStepType,
-                          l10n.occStepDetails,
-                          l10n.occStepDate,
-                        ][_step - 1],
+                // With the keyboard up the button scrolls with the step, so a short screen does not overflow (QA N-6).
+                // Keyed by step: the next step opens at its top, not at the previous step's offset.
+                child: CustomScrollView(
+                  key: ValueKey(_step),
+                  slivers: [
+                    SliverPadding(
+                      padding: const EdgeInsets.all(JSpace.s16),
+                      sliver: SliverList.list(
+                        children: _gap([
+                          Text(
+                            l10n.occStep(
+                              _step,
+                              CheckoutSteps.total,
+                              [
+                                l10n.occStepType,
+                                l10n.occStepDetails,
+                                l10n.occStepDate,
+                              ][_step - 1],
+                            ),
+                            style: JText.labelM.copyWith(color: JColors.ink2),
+                          ),
+                          CheckoutSteps(step: _step),
+                          ...body,
+                        ]),
                       ),
-                      style: JText.labelM.copyWith(color: JColors.ink2),
                     ),
-                    CheckoutSteps(step: _step),
-                    ...body,
-                  ]),
+                    if (keyboard)
+                      SliverPadding(
+                        padding: ctaPadding,
+                        sliver: SliverToBoxAdapter(child: cta),
+                      ),
+                  ],
                 ),
               ),
-              Padding(
-                padding: EdgeInsets.fromLTRB(
-                  JSpace.s16,
-                  0,
-                  JSpace.s16,
-                  JSpace.s16 + MediaQuery.viewPaddingOf(context).bottom,
-                ),
-                child: cta,
-              ),
+              if (!keyboard) Padding(padding: ctaPadding, child: cta),
             ],
           ),
         ),

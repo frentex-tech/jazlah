@@ -23,7 +23,6 @@ import 'package:jazlah/features/checkout/presentation/checkout_screen.dart';
 import 'package:jazlah/features/product/data/mock_product_repository.dart';
 import 'package:jazlah/features/product/domain/product.dart';
 import 'package:jazlah/features/product/presentation/product_providers.dart';
-import 'package:jazlah/l10n/app_localizations.dart';
 
 import '../../helpers/cart_fakes.dart';
 import '../../helpers/fake_api.dart';
@@ -138,7 +137,7 @@ void main() {
     expect(find.text('الخطوة 1 من 3: الاستلام واليوم'), findsOneWidget);
     expect(find.text('المنزل · حي الملقا'), findsOneWidget);
     expect(find.text('خارج نطاق التغطية'), findsOneWidget);
-    expect(find.text('يصل بين 4 و 10 مساءً'), findsOneWidget);
+    expect(find.text('يصل من 4:00 م إلى 10:00 م'), findsOneWidget);
     expect(find.text('الأربعاء 11 نوفمبر · بتوقيت السعودية'), findsOneWidget);
     await t.scrollUntilVisible(find.text('دليل الأيام'), 200, scrollable: find.byType(Scrollable).first);
     expect(find.text('دليل الأيام'), findsOneWidget);
@@ -152,8 +151,8 @@ void main() {
     await _settle(t);
     expect(find.text('موقع الاستلام'), findsOneWidget);
     expect(find.text('مجازر الفلاح · فرع العزيزية'), findsOneWidget);
-    expect(find.text('الاستلام من 9 ص إلى 10 م'), findsOneWidget);
-    expect(find.text('جاهز للاستلام بين 4 و 10 مساءً'), findsOneWidget);
+    expect(find.text('الاستلام من 9:00 ص إلى 10:00 م'), findsOneWidget);
+    expect(find.text('جاهز للاستلام من 4:00 م إلى 10:00 م'), findsOneWidget);
     expect(find.byType(MapPicker), findsOneWidget);
     expect(_continue(t), isNotNull);
   });
@@ -220,7 +219,7 @@ void main() {
     _checkout.fail = null;
     await t.tap(find.text('إعادة المحاولة'));
     await _settle(t);
-    expect(find.text('يصل بين 4 و 10 مساءً'), findsOneWidget);
+    expect(find.text('يصل من 4:00 م إلى 10:00 م'), findsOneWidget);
   });
 
   testWidgets('a refusal from the server says why (FULFILMENT_NOT_SUPPORTED)', (t) async {
@@ -239,7 +238,7 @@ void main() {
       await t.pump();
       expect(find.text(text), findsOneWidget);
       expect(find.textContaining('اختر يومًا آخر متاحًا'), findsOneWidget);
-      expect(find.text('يصل بين 4 و 10 مساءً'), findsNothing);
+      expect(find.text('يصل من 4:00 م إلى 10:00 م'), findsNothing);
       expect(_continue(t), isNull);
     });
   }
@@ -263,11 +262,11 @@ void main() {
     await _pump(t, deliveryGate: slow);
     await t.tap(find.text('استلام من المتجر'));
     await _settle(t);
-    expect(find.text('جاهز للاستلام بين 4 و 10 مساءً'), findsOneWidget);
+    expect(find.text('جاهز للاستلام من 4:00 م إلى 10:00 م'), findsOneWidget);
     slow.complete(); // the delivery days arrive now
     await _settle(t);
-    expect(find.text('جاهز للاستلام بين 4 و 10 مساءً'), findsOneWidget);
-    expect(find.text('يصل بين 4 و 10 مساءً'), findsNothing);
+    expect(find.text('جاهز للاستلام من 4:00 م إلى 10:00 م'), findsOneWidget);
+    expect(find.text('يصل من 4:00 م إلى 10:00 م'), findsNothing);
   });
 
   testWidgets('a save refused because the address is gone reloads the book', (t) async {
@@ -306,14 +305,7 @@ void main() {
     await _pump(t, mocks: false);
     expect(find.text('تعذّر تحميل الأيام المتاحة'), findsOneWidget);
     expect(find.text('قريبًا'), findsOneWidget);
-    expect(find.text('يصل بين 4 و 10 مساءً'), findsNothing);
+    expect(find.text('يصل من 4:00 م إلى 10:00 م'), findsNothing);
     expect(_continue(t), isNull);
-  });
-
-  test('clock text: Riyadh HH:mm as is', () {
-    final l10n = lookupAppLocalizations(const Locale('ar'));
-    expect(clockText(l10n, '16:00'), '4 مساءً');
-    expect(clockText(l10n, '09:30', short: true), '9:30 ص');
-    expect(clockText(l10n, '00:00'), '12 صباحًا');
   });
 }
