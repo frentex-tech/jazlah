@@ -4,9 +4,9 @@ What exists, by area. Before writing anything, read this index, then open the ar
 
 **Keeping it current.** An area file (`.claude/registry/<area>.md`, not loaded by default) has one line per building block: `- **Name** — \`path\` — a few words`; the detail is in that file's doc comment. The change that adds, renames, moves or deletes shared code (under `src/common/`, `src/infra/`, `src/integrations/`, and each module export) updates the line in its area file; a new area also gets its line below. Every shared source file is named by a line or sits in a folder whose line ends `[whole folder: <reason>]` (only a folder that is one unit); `node .claude/hooks/check-registry.mjs` enforces it, and fails on an area file not listed here.
 
-**Lookup tables** (error codes, queue names, upload purposes and each audience's, configured rate limits, audiences, the environment schema, SMS providers): extend, never duplicate. Their lines are in the area files.
+**Lookup tables** (error codes, queue names, upload purposes, rate limits, audiences, the environment schema, SMS providers): extend, never duplicate; their lines are in the area files.
 
-**Reserved names** (decided, not built; create them only under these names and record the path): **the realtime publishing port** in `src/infra/realtime/` (beside the gateway modules never import); **the masking helper** (phones and addresses in logs; the phone part is `maskPhoneNumber`, area phone).
+**Reserved name** (decided, not built; create it only under this name and record the path): **the masking helper** (phones and addresses in logs; the phone part is `maskPhoneNumber`, area phone).
 
 **Reference implementations** (the first of each kind, which later ones copy): ARCHITECTURE.md, "Reference implementations".
 

@@ -25,17 +25,25 @@ enum Feature {
 final featureMocksProvider = Provider<bool>((ref) => Env.useMocks);
 
 /// `GET /v1/public/settings/client` on the typed client, as JSON for `features` and `support` (one request for
-/// both). Empty on any failure, an answer that doesn't parse included, which means build 4's behaviour.
+/// both). A failed re-read (the app came back without a network) keeps the last answer of this run. Empty when none has
+/// loaded yet, an answer that doesn't parse included, which means build 4's behaviour.
 final FutureProvider<Map<String, dynamic>> clientSettingsJsonProvider = FutureProvider<Map<String, dynamic>>((
   ref,
 ) async {
   ref.watch(settingsRefreshProvider);
+  final last = ref.watch(_lastClientSettingsProvider);
   try {
-    return (await ref.watch(apiProvider).getPublicSettingsApi().publicGetClientSettings()).data!.toJson();
+    return last.json = (await ref.watch(apiProvider).getPublicSettingsApi().publicGetClientSettings()).data!.toJson();
   } on Object {
-    return const {};
+    return last.json;
   }
 });
+
+final _lastClientSettingsProvider = Provider<_LastClientSettings>((_) => _LastClientSettings());
+
+class _LastClientSettings {
+  Map<String, dynamic> json = const {};
+}
 
 /// The flags in `features`; a missing flag or one that is not `true` is off, so with every flag off the app
 /// looks like build 4.
