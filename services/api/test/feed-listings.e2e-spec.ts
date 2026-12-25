@@ -187,6 +187,12 @@ describe('Feed listings (e2e)', () => {
         ],
       },
     });
+  /** `at` lies within the 5 s before `expectedMs` (the clock moved on since the call). */
+  const expectAbout = (at: string, expectedMs: number) => {
+    const ms = new Date(at).getTime();
+    expect(ms).toBeLessThanOrEqual(expectedMs);
+    expect(ms).toBeGreaterThan(expectedMs - 5_000);
+  };
   const codeOf = (res: request.Response) => (res.body as { code: string }).code;
 
   beforeAll(async () => {
@@ -404,9 +410,8 @@ describe('Feed listings (e2e)', () => {
         removedReasonCode: null,
         seller: { id: seller.userId, name: 'مؤسسة feed-seller' },
       });
-      expect(new Date(listing.expiresAt).getTime()).toBe(
-        clock.now().getTime() + 30 * DAY_MS,
-      );
+      // TestClock runs on, so the end is 30 days after a moment during the call.
+      expectAbout(listing.expiresAt, clock.now().getTime() + 30 * DAY_MS);
       expect(listing.images).toHaveLength(1);
       expect(await mine(listing.id)).toEqual(listing);
     });
@@ -566,9 +571,7 @@ describe('Feed listings (e2e)', () => {
       clock.set(new Date(clock.now().getTime() + HOUR_MS));
       const renewed = (await act(listing.id, 'renew').expect(200))
         .body as MyListing;
-      expect(new Date(renewed.expiresAt).getTime()).toBe(
-        clock.now().getTime() + 30 * DAY_MS,
-      );
+      expectAbout(renewed.expiresAt, clock.now().getTime() + 30 * DAY_MS);
       expect(renewed.createdAt).toBe(listing.createdAt);
       expect(await mine(listing.id)).toEqual(renewed);
 

@@ -148,6 +148,9 @@ describe('Feed sellers (e2e)', () => {
         longitude: 47.3346,
         deliveryAvailable: false,
         status: overrides.status ?? 'active',
+        ...(overrides.status === 'removed'
+          ? { removedReasonCode: 'duplicate' as const, removedAt: clock.now() }
+          : {}),
         expiresAt:
           overrides.expiresAt ?? new Date(clock.now().getTime() + 30 * DAY_MS),
       },
@@ -487,8 +490,8 @@ describe('Feed sellers (e2e)', () => {
           purpose: 'feed.seller-document',
           contentType: 'application/pdf',
         })
-        .expect(400);
-      expect(codeOf(res)).toBe('VALIDATION_FAILED');
+        .expect(415);
+      expect(codeOf(res)).toBe('MEDIA_CONTENT_TYPE_NOT_ALLOWED');
     });
   });
 
@@ -655,12 +658,12 @@ describe('Feed sellers (e2e)', () => {
       expect(codeOf(unknown)).toBe('NOT_FOUND');
     });
 
-    it('answers 401 to a customer token', async () => {
+    it('answers 403 to a customer token', async () => {
       const user = await customer('feed-admin-customer');
       await http()
         .get('/v1/admin/feed/types')
         .set('Authorization', as(user))
-        .expect(401);
+        .expect(403);
     });
   });
 
