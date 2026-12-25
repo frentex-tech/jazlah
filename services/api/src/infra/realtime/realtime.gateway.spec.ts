@@ -83,14 +83,35 @@ function verifierOf(
 function presenceDouble() {
   const connected = jest.fn();
   const disconnected = jest.fn();
+  const watch = jest.fn();
   return {
     connected,
     disconnected,
-    service: { connected, disconnected } as unknown as RealtimePresenceService,
+    watch,
+    service: {
+      connected,
+      disconnected,
+      watch,
+    } as unknown as RealtimePresenceService,
   };
 }
 
 type Middleware = (socket: Socket, next: (err?: Error) => void) => void;
+
+/** The `connection` listener afterInit registered on the namespace, by middleware. */
+const connections = new WeakMap<Middleware, (socket: Socket) => void>();
+
+/** Runs the handshake; on acceptance, emits `connection` as socket.io does after `next()`. */
+async function admit(
+  middleware: Middleware,
+  socket: Socket,
+): Promise<Error | undefined> {
+  const verdict = await new Promise<Error | undefined>((resolve) =>
+    middleware(socket, resolve),
+  );
+  if (verdict === undefined) connections.get(middleware)?.(socket);
+  return verdict;
+}
 
 /** The gateway with its namespace middleware registered, exactly as afterInit leaves it. */
 function gatewayOf(
@@ -101,9 +122,14 @@ function gatewayOf(
   presence: RealtimePresenceService = presenceDouble().service,
 ): Middleware {
   const registered: Middleware[] = [];
+  let onConnection: ((socket: Socket) => void) | undefined;
   const namespace = {
+    sockets: new Map(),
     use: (middleware: Middleware) => {
       registered.push(middleware);
+    },
+    on: (event: string, listener: (socket: Socket) => void) => {
+      if (event === 'connection') onConnection = listener;
     },
   };
   const gateway = new RealtimeGateway(
@@ -115,6 +141,7 @@ function gatewayOf(
     { isSuspended: () => Promise.resolve(suspended) },
   );
   gateway.afterInit(namespace as unknown as Namespace);
+  if (onConnection !== undefined) connections.set(registered[0], onConnection);
   return registered[0];
 }
 
@@ -181,9 +208,7 @@ describe('the realtime gateway handshake', () => {
           user: CUSTOMER,
           expiresAt: Date.now() + 1000,
         });
-        await new Promise<void>((resolve) =>
-          middleware(socket, () => resolve()),
-        );
+        await admit(middleware, socket);
         if (leaveEarly) {
           leave();
         }
@@ -210,10 +235,40 @@ describe('the realtime gateway handshake', () => {
       presence.service,
     );
     await new Promise<void>((resolve) => middleware(socket, () => resolve()));
+    // Admitted, not yet connected: a client that drops here never counts.
+    expect(presence.connected).not.toHaveBeenCalled();
+    connections.get(middleware)?.(socket);
     expect(presence.connected).toHaveBeenCalledWith('socket-1', 'user:user-1');
     expect(presence.disconnected).not.toHaveBeenCalled();
     leave();
     expect(presence.disconnected).toHaveBeenCalledWith('socket-1');
+  });
+
+  it('counts nothing for a client that dropped during the handshake, and arms no expiry timer', async () => {
+    jest.useFakeTimers();
+    try {
+      const presence = presenceDouble();
+      const { socket } = client({ authorization: 'Bearer token' });
+      const middleware = gatewayOf(
+        [],
+        { status: 'valid', user: CUSTOMER, expiresAt: Date.now() + 1000 },
+        undefined,
+        false,
+        presence.service,
+      );
+      // `next()` ran, but the client is gone: socket.io emits no `connection`.
+      await new Promise<void>((resolve) => middleware(socket, () => resolve()));
+      expect(presence.connected).not.toHaveBeenCalled();
+      expect(jest.getTimerCount()).toBe(0);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('hands the namespace sockets to presence, so the refresher can drop sockets that are gone', () => {
+    const presence = presenceDouble();
+    gatewayOf([], { status: 'invalid' }, undefined, false, presence.service);
+    expect(presence.watch).toHaveBeenCalledWith(expect.any(Map));
   });
 
   it('counts no presence for a refused connection', async () => {

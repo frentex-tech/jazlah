@@ -62,7 +62,7 @@ const BAD_MEDIA = () =>
  * event, push or count); `assertCanChat`; USER_BLOCKED; CONVERSATION_READ_ONLY
  * (`counterpart_deactivated`, then `context_unavailable`); the rate limit; the image.
  * Written in one transaction under the conversation's row lock, `createdAt` set after the
- * lock and never before the previous message, so commit order is sort order; a parallel
+ * lock and strictly after the previous message (+1 ms on a tie or a clock going back), so commit order is sort order; a parallel
  * repeat of the same client id is answered with the stored message. After the commit:
  * `chat.message` to both participants (each with its `sentByMe`) and the push job.
  */
@@ -136,9 +136,10 @@ export class SendChatMessageUseCase {
         const raced = await stored();
         if (raced !== null) return raced;
         const now = this.clock.now();
+        // Strictly after the previous message: a tie would sort by the random id, and `?after=` could skip it.
         const createdAt =
-          locked.lastMessageAt !== null && locked.lastMessageAt > now
-            ? locked.lastMessageAt
+          locked.lastMessageAt !== null && now <= locked.lastMessageAt
+            ? new Date(locked.lastMessageAt.getTime() + 1)
             : now;
         const message = await this.messages.insert({
           conversationId,
