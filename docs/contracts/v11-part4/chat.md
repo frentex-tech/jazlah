@@ -41,9 +41,9 @@ Chat has no status machine of its own. Two derived states are shown:
 | `readOnlyReason` | When | `canSend` | Client shows (AR / EN) |
 |---|---|---|---|
 | `null` | normal | `true` | the composer |
-| `blocked_by_me` | I blocked the other user | `false` | «لقد حظرت هذا المستخدم» + button «إلغاء الحظر» / "You blocked this user" + "Unblock" |
+| `blocked_by_me` | I blocked the other user | `false` | «قمت بحظر هذا المستخدم، ولا يمكنك مراسلته.» + button «إلغاء الحظر» / "You blocked this user and can't message them." + "Unblock" (Figma) |
 | `blocked_me` | the other user blocked me | `false` | «لا يمكنك إرسال رسائل في هذه المحادثة» / "You can't send messages in this conversation" (the other side is not named as the blocker) |
-| `context_unavailable` | listing expired or removed, buy request closed (`context.available = false`) | `false` | «هذا الإعلان لم يعد متاحًا» (listing) / «هذا الطلب لم يعد متاحًا» (buy request) — "This listing is no longer available" / "This request is no longer available" |
+| `context_unavailable` | listing expired or removed, buy request closed (`context.available = false`) | `false` | listing: «هذا الإعلان لم يعد متاحًا. المحادثة للقراءة فقط.» / "This listing is no longer available. The chat is read-only." (Figma); buy request: «هذا الطلب لم يعد متاحًا. المحادثة للقراءة فقط.» / "This request is no longer available. The chat is read-only." |
 | `counterpart_deactivated` | the other user's account is disabled | `false` | «هذا الحساب غير متاح» / "This account is unavailable" |
 
 When more than one applies, the first in this order wins: `blocked_by_me`, `blocked_me`, `counterpart_deactivated`, `context_unavailable`.
@@ -77,7 +77,8 @@ The same object is returned by the list, the detail, open, read, and block/unblo
     "status": "active",
     "available": true,
     "priceHalalasPerUnit": 3500,
-    "unit": "bale"
+    "unit": "bale",
+    "unitWeightKg": 20
   },
   "myRole": "buyer",
   "counterpart": { "userId": "9b2e7c4a-6d1f-4e3b-a5c8-7f0d1e2a3b4c", "name": "محمد العتيبي" },
@@ -89,6 +90,7 @@ The same object is returned by the list, the detail, open, read, and block/unblo
     "createdAt": "2026-12-27T09:14:05.120Z"
   },
   "unreadCount": 0,
+  "counterpartReadUpToMessageId": "c3d4e5f6-0718-4a29-b3c4-d5e6f7a8b9c0",
   "blockedByMe": false,
   "blockedMe": false,
   "canSend": true,
@@ -100,11 +102,12 @@ The same object is returned by the list, the detail, open, read, and block/unblo
 
 | Field | Meaning |
 |---|---|
-| `context` | The context card, read fresh from feed on every read (`ConversationContextResolver.previews`, §4). `type`: `feed_listing` \| `feed_buy_request`. `title`: the listing title as the seller wrote it (not translated); `null` for a buy request, whose card the client builds from `quantity`, `unit` and `typeName` with its own plurals: «مطلوب 5 طن برسيم» / "Wanted: 5 tons of alfalfa". `typeName`: `{ ar, en }` of the feed type. `quantity`: in `unit`. `imageUrl`: the first listing photo, or `null` (buy requests have none). `status`: feed's raw status, passed through (listing and buy-request statuses are in `feed.md`). `available`: `true` only for an active listing or an open request. `priceHalalasPerUnit`: integer halalas, or `null` (a buy request without a price). `unit`: `bale` \| `ton` \| `kg` \| `bag` (`feed.md`), or `null`. `title: null` alone never means "gone": `status: "removed"` and `available: false` do. When feed can't find the context at all (deleted), the card is `{ type, id, title: null, typeName: null, quantity: null, imageUrl: null, status: "removed", available: false, priceHalalasPerUnit: null, unit: null }`. |
+| `context` | The context card, read fresh from feed on every read (`ConversationContextResolver.previews`, §4). `type`: `feed_listing` \| `feed_buy_request`. `title`: the listing title as the seller wrote it (not translated); `null` for a buy request, whose card the client builds from `quantity`, `unit` and `typeName` with its own plurals: «مطلوب 5 طن برسيم» / "Wanted: 5 tons of alfalfa". `typeName`: `{ ar, en }` of the feed type. `quantity`: in `unit`. `imageUrl`: the first listing photo, or `null` (buy requests have none). `status`: feed's raw status, passed through (listing and buy-request statuses are in `feed.md`). `available`: `true` only for an active listing or an open request. `priceHalalasPerUnit`: integer halalas, or `null` (a buy request without a price). `unit`: `bale` \| `ton` \| `kg` \| `bag` (`feed.md`), or `null`. `unitWeightKg`: one bale or bag in kg, or `null`; the header shows «38.00 ر.س / بالة 20 كجم» / "SAR 38.00 / bale 20 kg". `title: null` alone never means "gone": `status: "removed"` and `available: false` do. When feed can't find the context at all (deleted), the card is `{ type, id, title: null, typeName: null, quantity: null, imageUrl: null, status: "removed", available: false, priceHalalasPerUnit: null, unit: null, unitWeightKg: null }`. |
 | `myRole` | `buyer` \| `seller`: the caller's side in this conversation. |
 | `counterpart.name` | The other user's `CustomerProfile.fullName`, or `null`. With `null` the client shows «مستخدم جزلة» / "Jazlah user". No avatar exists, so the client shows initials or a placeholder. |
 | `lastMessage` | `null` before the first message. An image's `body` is its caption or `null`, and the list shows «📷 صورة» / "📷 Photo" when it has no caption. |
 | `unreadCount` | The other user's messages with `readAt = null`. |
+| `counterpartReadUpToMessageId` | My newest message the other user has read, or `null`. After a resync the client marks ✓✓ on every message of mine at or before it (by `(createdAt, id)`). |
 | `blockedByMe` / `blockedMe` | Block direction (§7). |
 | `canSend`, `readOnlyReason` | §2.1. |
 | `lastMessageAt` | The last message time, or `createdAt` before any message. The list sorts on it. |
@@ -139,6 +142,7 @@ The same object is returned by the list, the detail, open, read, and block/unblo
 | `readAt` | §2.2. It is set on the recipient's read. For my message it is when the other user read it; for theirs, when I did. |
 
 Order: messages are ordered by `(createdAt, id)`; the server sets `createdAt`. Clients sort on it, never on local time.
+The server writes a message inside a transaction that first takes the conversation row with `SELECT … FOR UPDATE` (the same statement bumps `last_message_at`), and only then sets `createdAt`. So commit order is sort order within a conversation, and `?after=` (§5.5) can never skip a message that commits later with an earlier time.
 
 ## 4. Feed hand-off (agreed with JAZ-API-2)
 
@@ -164,6 +168,8 @@ export interface ConversationContextPreview {
   priceHalalasPerUnit: number | null;
   /** Feed's unit code: `bale` | `ton` | `kg` | `bag` (feed.md), or null. */
   unit: string | null;
+  /** The weight of one bale or bag in kg, when the seller gave it (feed.md); null otherwise. */
+  unitWeightKg: number | null;
 }
 
 export interface ConversationContextRef {
@@ -202,6 +208,23 @@ export const USER_BLOCK_READER = Symbol('USER_BLOCK_READER');
 
 - Feed injects it with `@Optional()`. With no provider, both flags are `false`.
 - On the signed-in listing and buy-request detail, feed shows `blockedByMe` / `blockedMe` from it. Its `canChat` / `canRespond` are `false` when either is `true`. Chat still answers `USER_BLOCKED` on open and send.
+
+The count reader is chat's too, for «N محادثات» on «إعلاناتي». File `services/api/src/common/conversation-context/conversation-count-reader.port.ts`, byte for byte in #149 and #155:
+
+```ts
+import type { ConversationContextRef } from './conversation-context.port';
+
+/** Conversation counts per context (chat.md §4). Chat provides it; feed reads it for «إعلاناتي». */
+export interface ConversationCountReader {
+  /** Conversations per context; a context with none is absent from the map. Key: `${contextType}:${contextId}`. */
+  countByContexts(refs: readonly ConversationContextRef[]): Promise<Map<string, number>>;
+}
+
+export const CONVERSATION_COUNT_READER = Symbol('CONVERSATION_COUNT_READER');
+```
+
+- Feed injects it with `@Optional()`; no provider means 0.
+- It counts the conversations on the context that have at least one message (the ones the seller sees in their list, §5.2), blocked ones included.
 
 - Chat injects the resolver with `@Optional()`. With no provider (feed module absent), open answers `404 NOT_FOUND`.
 - "Chat with seller" on a listing calls `POST /v1/customer/conversations` directly.
@@ -277,7 +300,7 @@ One message with a fresh signed image URL (§8).
 | `body` | text: 1–2,000 characters after trimming, required. image: optional, 0–2,000 characters |
 | `mediaId` | image only, required: a `chat.image` file of the caller, `ready`, not used by another message (`VALIDATION_FAILED` on `mediaId` otherwise) |
 
-- Idempotent on (conversation, sender, `clientMessageId`). A repeat returns the stored message with 200 and sends no second event or push. The same id with a different body is still the stored message, because the first write wins.
+- Idempotent on (conversation, sender, `clientMessageId`). Order of checks: flag → participant (404) → **look up (sender, `clientMessageId`) in this conversation; if stored, return it with 200** → then `assertCanChat`, `USER_BLOCKED`, `CONVERSATION_READ_ONLY`, rate limit, validation, write. So an outbox retry of a message that was stored before a block, an expiry or a burst still answers 200. A repeat sends no second event or push. The same id with a different body is still the stored message, because the first write wins.
 - After the write, `chat.message` goes to both users' rooms (§6). The recipient gets a push when they have no socket (§10).
 
 | Code | HTTP | When |
@@ -347,7 +370,7 @@ What each side sees once A blocks B:
 
 | Purpose | Audience | Visibility | Types | Max size |
 |---|---|---|---|---|
-| `chat.image` | customer | **private** bucket | `image/jpeg`, `image/png`, `image/webp`, `image/heic` | 10 MB |
+| `chat.image` | customer | **private** bucket | `image/jpeg`, `image/png`, `image/webp` | 10 MB |
 
 - Upload goes through the existing flow: `POST /v1/customer/media/uploads { purpose: "chat.image", contentType, fileName? }` → ticket → multipart POST to storage → `POST /v1/customer/media/:id/confirm`. Then send the message with `mediaId`. Upload rate limits are the media module's.
 - Gated by the `chat` flag. With chat off, `chat.image` uploads answer `FEATURE_DISABLED`.
@@ -368,6 +391,7 @@ What each side sees once A blocks B:
 ## 10. Notifications
 
 - **New message push**, kind `chat_message`. It is a push only, with no inbox row, sent when the recipient has **no open socket** on any replica (presence is counted in Redis per user, from the gateway's connect and disconnect).
+  - The app closes its socket when it goes to the background, so a user with the app in the background has no socket and gets the push (CHT-2).
   - It is not sent when the pair is blocked, when `chat` is off, or on an idempotent repeat.
   - Title: the sender's name, or «مستخدم جزلة» / "Jazlah user".
   - Body:
@@ -429,10 +453,11 @@ Media gets the `chat.image` purpose (a code constant, not a column change).
 | CHT-2 | Offline: B has no socket → one `chat_message` push with route `chat` + conversation id; B connected → no push. |
 | CHT-3 | A blocks B → send and open both ways answer `USER_BLOCKED` with the right `blockedBy`; no push; `blockedByMe` / `blockedMe` on each side; unblock restores sending. |
 | CHT-4 | 31st message within 60 s → `429 RATE_LIMITED` with `Retry-After`; a repeated `clientMessageId` isn't counted. |
-| CHT-5 | Double open (parallel) → one conversation, both 200 with the same body; repeat send with the same `clientMessageId` → one message, one event. |
+| CHT-5 | Double open (parallel) → one conversation, both 200 with the same body; repeat send with the same `clientMessageId` → one message, one event; a retry of a stored `clientMessageId` after a block, an expiry or past the rate limit still answers 200 with the stored message. |
 | CHT-6 | `chat` off → every endpoint `FEATURE_DISABLED`, no socket event, no push; `feed` off → open answers `FEATURE_DISABLED` with `details.feature: "feed"`, existing conversations still work. |
 | CHT-7 | A non-participant gets 404 on the detail, messages, send and read. |
-| CHT-8 | Resync: after messages sent while B was disconnected, `?after=` returns exactly those, oldest first, no gaps or duplicates. |
+| CHT-8 | Resync: after messages sent while B was disconnected, `?after=` returns exactly those, oldest first, no gaps or duplicates; after a reconnect `counterpartReadUpToMessageId` restores the read ticks. |
+| CHT-8b | Parallel sends: both participants send 20 messages each at once; paging with `?after=` from the first id returns all 40 once, in `(createdAt, id)` order. |
 | CHT-9 | Read: `POST …/read` → GET shows `unreadCount: 0`, the sender sees `readAt`, both get `chat.read`; the unread badge drops. |
 | CHT-10 | Expired listing → the conversation stays readable, `canSend: false`, `readOnlyReason: context_unavailable`; send answers `CONVERSATION_READ_ONLY`. |
 | CHT-11 | An image message: someone else's media, an unconfirmed one, or a reused one → `VALIDATION_FAILED` on `mediaId`; a valid one returns a signed URL with `expiresAt`, and `GET …/messages/:id` re-signs it. |
