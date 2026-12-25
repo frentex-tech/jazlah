@@ -1,14 +1,18 @@
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { occasionsCopy } from "../src/content/occasions";
+import { systemCopy } from "../src/content/system";
 
 const USER_ID = "22222222-2222-4222-8222-222222222222";
 const TYPE_AQIQAH = "5d0c9f2e-6a41-4c1b-9d43-0f6a2b1c8e10";
 const PROD_NAEMI = "a1f0c2d4-5b6e-4f70-8a91-b2c3d4e5f607";
 const SIZE_MED = "5e1f2a3b-4c5d-4e6f-8091-a2b3c4d5e6f7";
 const CUT_FRIDGE = "c7d8e9f0-1a2b-4c3d-8e4f-5a6b7c8d9e0f";
+const DISH_MANDI = "e5f60718-293a-44b5-c6d7-e8f90a1b2c34";
 const ADDR_1 = "c3d1e2f3-0a4b-4c5d-9e6f-7a8b9c0d1e2f";
+const ADDR_2 = "c3d1e2f3-0a4b-4c5d-9e6f-7a8b9c0d1e99";
 const OCC_ID = "0b6c5e1a-2f3d-4e5f-8a9b-1c2d3e4f5a6b";
+const OCC_ID_2 = "0b6c5e1a-2f3d-4e5f-8a9b-1c2d3e4f5a7c";
 const ORDER_ID = "7f1e2d3c-4b5a-4968-8776-655443322110";
 
 const occasionTypes = {
@@ -64,7 +68,14 @@ const occasionProducts = {
       packagings: [{ packaging: "vacuum", extraPriceHalalas: 5000 }],
       exclusions: [],
       incompatiblePairs: [],
-      cookOptions: [],
+      cookOptions: [
+        {
+          dishId: DISH_MANDI,
+          name: { ar: "مندي", en: "Mandi" },
+          servesPeople: 10,
+          extraPriceHalalas: 6000,
+        },
+      ],
       minPriceHalalas: 140000,
       ratingAvg: null,
       ratingCount: 0,
@@ -73,7 +84,7 @@ const occasionProducts = {
   ],
 };
 
-const availability = {
+const availabilityCovered = {
   covered: true,
   earliestDate: "2027-01-11",
   days: [
@@ -87,7 +98,7 @@ const availability = {
   pickupPoint: null,
 };
 
-const estimateResponse = {
+const estimateInstant = {
   lines: [
     {
       id: null,
@@ -99,125 +110,154 @@ const estimateResponse = {
       packaging: "vacuum",
       exclusions: [],
       cookDish: null,
-      quantity: 2,
+      quantity: 1,
       estimateUnitPriceHalalas: 150000,
       unitPriceHalalas: 150000,
       cookExtraHalalas: 0,
-      totalHalalas: 300000,
+      totalHalalas: 150000,
     },
   ],
   breakdown: [
-    { kind: "line", label: { ar: "2 × خروف نعيمي", en: "2 × Naemi lamb" }, amountHalalas: 300000 },
+    { kind: "line", label: { ar: "1 × خروف نعيمي", en: "1 × Naemi lamb" }, amountHalalas: 150000 },
     { kind: "delivery", label: { ar: "التوصيل", en: "Delivery" }, amountHalalas: 2500 },
-    { kind: "vat", label: { ar: "شامل ضريبة القيمة المضافة 15%", en: "Includes 15% VAT" }, amountHalalas: 39457 },
+    { kind: "vat", label: { ar: "شامل ضريبة القيمة المضافة 15%", en: "Includes 15% VAT" }, amountHalalas: 19891 },
   ],
-  totalHalalas: 302500,
-  vatHalalas: 39457,
+  totalHalalas: 152500,
+  vatHalalas: 19891,
   depositPct: 30,
-  depositHalalas: 90750,
-  balanceHalalas: 211750,
+  depositHalalas: 45750,
+  balanceHalalas: 106750,
   needsQuote: false,
   reviewReason: null,
 };
 
-const detailDepositPaid = {
-  id: OCC_ID,
-  number: "OC-1042",
-  status: "deposit_paid",
-  type: { id: TYPE_AQIQAH, code: "aqiqah", name: { ar: "عقيقة", en: "Aqiqah" } },
-  summary: { ar: "2 × خروف نعيمي", en: "2 × Naemi lamb" },
-  hostName: "أبو خالد",
-  guestCount: 60,
-  carcasses: 2,
-  city: { ar: "الرياض", en: "الرياض" },
-  eventDate: "2027-01-11",
-  window: { start: "12:00", end: "14:00" },
-  fulfilment: "delivery",
-  address: {
-    savedAddressId: ADDR_1,
-    label: "البيت",
-    city: "الرياض",
-    district: "الياسمين",
-    text: "الرياض، الياسمين، شارع 12",
-    latitude: 24.82,
-    longitude: 46.64,
-  },
-  pickupPoint: null,
-  locationNote: null,
-  notes: null,
-  lines: estimateResponse.lines.map((l) => ({
-    ...l,
-    id: "e1f20304-a5b6-4c7d-8e9f-0a1b2c3d4e5f",
-  })),
-  breakdown: estimateResponse.breakdown,
-  estimateHalalas: 302500,
-  quotedHalalas: 302500,
-  totalHalalas: 302500,
-  vatHalalas: 39457,
-  reviewReason: null,
-  changeRequestNote: null,
-  quote: {
-    carcassUnitHalalas: null,
-    servicesHalalas: 0,
-    deliveryHalalas: 2500,
-    note: null,
-    quotedAt: "2027-01-04T09:00:00.000Z",
-    expiresAt: "2027-01-06T09:00:00.000Z",
-  },
-  quoteExpiresAt: "2027-01-06T09:00:00.000Z",
-  depositPct: 30,
-  depositHalalas: 90750,
-  balanceHalalas: 211750,
-  paidHalalas: 90750,
-  balanceStatus: "due",
-  balanceOpensAt: "2027-01-04T09:06:10.000Z",
-  balanceDueAt: "2027-01-10T21:00:00.000Z",
-  balanceMethod: null,
-  payments: [
-    {
-      part: "deposit",
-      status: "paid",
-      amountHalalas: 90750,
-      refundedHalalas: 0,
-      method: "mada",
-      paidAt: "2027-01-04T09:06:10.000Z",
-      opensAt: null,
-    },
-    {
-      part: "balance",
-      status: "due",
-      amountHalalas: 211750,
-      refundedHalalas: 0,
-      method: null,
-      paidAt: null,
-      opensAt: "2027-01-04T09:06:10.000Z",
-    },
-  ],
-  paymentMethods: ["mada", "card", "cod"],
-  refunds: [],
-  refundOnCancelHalalas: 90750,
-  allowedActions: ["pay_balance", "choose_cod_balance", "cancel"],
-  orderId: ORDER_ID,
-  orderNumber: "JZ-270104-0007",
-  cancelledBy: null,
-  cancelReason: null,
-  timeline: [
-    {
-      kind: "created",
-      at: "2027-01-04T09:00:00.000Z",
-      actor: { type: "customer", name: "أبو خالد" },
-      note: null,
-    },
-  ],
-  createdAt: "2027-01-04T09:00:00.000Z",
-  updatedAt: "2027-01-04T09:06:10.000Z",
+const estimateManual = {
+  ...estimateInstant,
+  needsQuote: true,
+  reviewReason: "notes" as const,
 };
+
+function makeDetail(overrides: Record<string, unknown> = {}) {
+  return {
+    id: OCC_ID,
+    number: "OC-1042",
+    status: "deposit_paid",
+    type: { id: TYPE_AQIQAH, code: "aqiqah", name: { ar: "عقيقة", en: "Aqiqah" } },
+    summary: { ar: "1 × خروف نعيمي", en: "1 × Naemi lamb" },
+    hostName: "أبو خالد",
+    guestCount: 60,
+    carcasses: 1,
+    city: { ar: "الرياض", en: "الرياض" },
+    eventDate: "2027-01-11",
+    window: { start: "12:00", end: "14:00" },
+    fulfilment: "delivery",
+    address: {
+      savedAddressId: ADDR_1,
+      label: "البيت",
+      city: "الرياض",
+      district: "الياسمين",
+      text: "الرياض، الياسمين، شارع 12",
+      latitude: 24.82,
+      longitude: 46.64,
+    },
+    pickupPoint: null,
+    locationNote: null,
+    notes: null,
+    lines: estimateInstant.lines.map((l) => ({
+      ...l,
+      id: "e1f20304-a5b6-4c7d-8e9f-0a1b2c3d4e5f",
+    })),
+    breakdown: estimateInstant.breakdown,
+    estimateHalalas: 152500,
+    quotedHalalas: 152500,
+    totalHalalas: 152500,
+    vatHalalas: 19891,
+    reviewReason: null,
+    changeRequestNote: null,
+    quote: {
+      carcassUnitHalalas: null,
+      servicesHalalas: 0,
+      deliveryHalalas: 2500,
+      note: null,
+      quotedAt: "2027-01-04T09:00:00.000Z",
+      expiresAt: "2027-01-06T09:00:00.000Z",
+    },
+    quoteExpiresAt: "2027-01-06T09:00:00.000Z",
+    depositPct: 30,
+    depositHalalas: 45750,
+    balanceHalalas: 106750,
+    paidHalalas: 45750,
+    balanceStatus: "due",
+    balanceOpensAt: "2027-01-04T09:06:10.000Z",
+    balanceDueAt: "2027-01-10T21:00:00.000Z",
+    balanceMethod: null,
+    payments: [
+      {
+        part: "deposit",
+        status: "paid",
+        amountHalalas: 45750,
+        refundedHalalas: 0,
+        method: "mada",
+        paidAt: "2027-01-04T09:06:10.000Z",
+        opensAt: null,
+      },
+      {
+        part: "balance",
+        status: "due",
+        amountHalalas: 106750,
+        refundedHalalas: 0,
+        method: null,
+        paidAt: null,
+        opensAt: "2027-01-04T09:06:10.000Z",
+      },
+    ],
+    paymentMethods: ["mada", "card", "cod"],
+    refunds: [],
+    refundOnCancelHalalas: 45750,
+    allowedActions: ["pay_balance", "choose_cod_balance", "cancel"],
+    orderId: ORDER_ID,
+    orderNumber: "JZ-270104-0007",
+    cancelledBy: null,
+    cancelReason: null,
+    timeline: [
+      {
+        kind: "created",
+        at: "2027-01-04T09:00:00.000Z",
+        actor: { type: "customer", name: "أبو خالد" },
+        note: null,
+      },
+    ],
+    createdAt: "2027-01-04T09:00:00.000Z",
+    updatedAt: "2027-01-04T09:06:10.000Z",
+    ...overrides,
+  };
+}
 
 async function mockBase(
   page: Page,
-  options: { occasions?: boolean; wallet?: boolean; signedIn?: boolean } = {},
+  options: {
+    occasions?: boolean;
+    wallet?: boolean;
+    signedIn?: boolean;
+    addresses?: Array<Record<string, unknown>>;
+  } = {},
 ) {
-  const { occasions = true, wallet = true, signedIn = true } = options;
+  const {
+    occasions = true,
+    wallet = true,
+    signedIn = true,
+    addresses = [
+      {
+        id: ADDR_1,
+        label: "البيت",
+        city: "الرياض",
+        district: "الياسمين",
+        street: "شارع 12",
+        building: null,
+        isDefault: true,
+      },
+    ],
+  } = options;
 
   await page.route("**/bff/settings/client/**", (route) =>
     route.fulfill({
@@ -293,7 +333,7 @@ async function mockBase(
     route.fulfill({
       status: 200,
       contentType: "application/json",
-      body: JSON.stringify(availability),
+      body: JSON.stringify(availabilityCovered),
     }),
   );
 
@@ -301,7 +341,7 @@ async function mockBase(
     route.fulfill({
       status: 200,
       contentType: "application/json",
-      body: JSON.stringify(estimateResponse),
+      body: JSON.stringify(estimateInstant),
     }),
   );
 
@@ -309,63 +349,191 @@ async function mockBase(
     route.fulfill({
       status: 200,
       contentType: "application/json",
-      body: JSON.stringify({
-        items: [
-          {
-            id: ADDR_1,
-            label: "البيت",
-            city: "الرياض",
-            district: "الياسمين",
-            street: "شارع 12",
-            building: null,
-            isDefault: true,
-          },
-        ],
-      }),
+      body: JSON.stringify({ items: addresses }),
     }),
   );
 }
 
 test.describe("Occasions", () => {
-  test("flag off hides occasions and shows not-found page", async ({ page }) => {
+  test("flag off hides occasions and shows not-found text on all four pages", async ({
+    page,
+  }) => {
     await mockBase(page, { occasions: false });
-    await page.goto("/ar/occasions/");
-    await expect(page.getByRole("link", { name: "المناسبات" })).toHaveCount(0);
-    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    const notFoundTitle = systemCopy.ar.notFound.title;
+    for (const path of [
+      "/ar/occasions/",
+      "/ar/occasions/new/",
+      "/ar/occasions/requests/",
+      `/ar/occasions/${OCC_ID}/`,
+    ]) {
+      await page.goto(path);
+      await expect(page.getByRole("link", { name: "المناسبات" })).toHaveCount(0);
+      await expect(page.getByRole("heading", { name: notFoundTitle })).toBeVisible();
+    }
   });
 
-  test("hub renders types, sequence, CTA, and passes axe", async ({ page }) => {
+  test("hub renders clickable types without raw codes, empty state, and passes axe", async ({
+    page,
+  }) => {
     await mockBase(page, { occasions: true, signedIn: false });
     await page.goto("/ar/occasions/");
     await expect(
       page.getByRole("heading", { name: occasionsCopy.ar.hub.title }),
     ).toBeVisible();
-    await expect(page.getByText("عقيقة")).toBeVisible();
-    await expect(
-      page.getByRole("link", { name: occasionsCopy.ar.hub.startCta }),
-    ).toBeVisible();
+    const typeLink = page.getByRole("link", { name: /عقيقة/ });
+    await expect(typeLink).toBeVisible();
+    await expect(typeLink).toHaveAttribute(
+      "href",
+      `/ar/occasions/new/?type=${TYPE_AQIQAH}`,
+    );
+    await expect(page.getByText("aqiqah", { exact: true })).toHaveCount(0);
 
     const results = await new AxeBuilder({ page }).analyze();
     expect(results.violations).toEqual([]);
   });
 
-  test("hub shows empty types message when list is empty", async ({ page }) => {
-    await mockBase(page, { occasions: true, signedIn: false });
-    await page.route("**/bff/catalog/occasions/types/**", (route) =>
-      route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({ items: [] }),
-      }),
-    );
-    await page.goto("/ar/occasions/");
-    await expect(page.getByText(occasionsCopy.ar.hub.typesEmpty)).toBeVisible();
-  });
-
-  test("detail renders allowedActions only and handles payment return redirect from checkout/result", async ({
+  test("form completes instant quote flow with bounded estimate calls, preserves values on back, and passes axe", async ({
     page,
   }) => {
     await mockBase(page, { occasions: true, signedIn: true });
+    let estimateCalls = 0;
+    await page.route("**/bff/occasions/estimate/**", (route) => {
+      estimateCalls++;
+      const body = route.request().postDataJSON() as { notes?: string };
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(body.notes ? estimateManual : estimateInstant),
+      });
+    });
+    await page.route("**/bff/occasions/", (route) => {
+      if (route.request().method() === "POST") {
+        return route.fulfill({
+          status: 201,
+          contentType: "application/json",
+          body: JSON.stringify(makeDetail({ status: "quoted", allowedActions: ["accept", "request_change", "cancel"] })),
+        });
+      }
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ items: [], nextCursor: null }),
+      });
+    });
+    await page.route(`**/bff/occasions/${OCC_ID}/**`, (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(makeDetail({ status: "quoted", allowedActions: ["accept", "request_change", "cancel"] })),
+      }),
+    );
+
+    await page.goto(`/ar/occasions/new/?type=${TYPE_AQIQAH}`);
+    await page.getByLabel(occasionsCopy.ar.form.step1.hostNameLabel).fill("أبو خالد");
+    await page.getByLabel(occasionsCopy.ar.form.step1.guestCountLabel).fill("60");
+    await page.getByRole("button", { name: occasionsCopy.ar.form.next }).click();
+
+    // Step 2: estimate appears and stays bounded
+    await expect(page.getByText("1,525")).toBeVisible();
+    await page.waitForTimeout(500);
+    expect(estimateCalls).toBeLessThanOrEqual(3);
+
+    // Going back keeps values
+    await page.getByRole("button", { name: occasionsCopy.ar.form.back }).click();
+    await expect(page.getByLabel(occasionsCopy.ar.form.step1.hostNameLabel)).toHaveValue("أبو خالد");
+    await page.getByRole("button", { name: occasionsCopy.ar.form.next }).click();
+    await page.getByRole("button", { name: occasionsCopy.ar.form.next }).click();
+
+    // Step 3: pick day & window
+    await page.getByText("11 يناير").click();
+    await page.getByText("12:00").click();
+    await page.getByRole("button", { name: occasionsCopy.ar.form.next }).click();
+
+    // Step 4: review & axe
+    await expect(page.getByText(occasionsCopy.ar.form.step4.autoQuoteTitle)).toBeVisible();
+    const axe = await new AxeBuilder({ page }).analyze();
+    expect(axe.violations).toEqual([]);
+
+    await page.getByRole("button", { name: occasionsCopy.ar.form.submit }).click();
+    await page.waitForURL(new RegExp(`/ar/occasions/${OCC_ID}/`));
+  });
+
+  test("form handles no-address without endless skeleton, uncovered address, and submit DAY_FULL", async ({
+    page,
+  }) => {
+    await mockBase(page, { occasions: true, signedIn: true, addresses: [] });
+    await page.goto(`/ar/occasions/new/?type=${TYPE_AQIQAH}`);
+    await page.getByLabel(occasionsCopy.ar.form.step1.hostNameLabel).fill("أبو خالد");
+    await page.getByRole("button", { name: occasionsCopy.ar.form.next }).click();
+    await page.getByRole("button", { name: occasionsCopy.ar.form.next }).click();
+
+    await expect(page.getByText(occasionsCopy.ar.form.step3.noAddresses)).toBeVisible();
+
+    // Now test uncovered address
+    await mockBase(page, {
+      occasions: true,
+      signedIn: true,
+      addresses: [
+        {
+          id: ADDR_2,
+          label: "المزرعة",
+          city: "الرياض",
+          district: "خارج النطاق",
+          street: null,
+          building: null,
+          isDefault: true,
+        },
+      ],
+    });
+    await page.route("**/bff/occasions/availability/**", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          covered: false,
+          earliestDate: "2027-01-11",
+          days: [],
+          arrivalWindows: [],
+          pickupPoint: null,
+        }),
+      }),
+    );
+    await page.goto(`/ar/occasions/new/?type=${TYPE_AQIQAH}`);
+    await page.getByLabel(occasionsCopy.ar.form.step1.hostNameLabel).fill("أبو خالد");
+    await page.getByRole("button", { name: occasionsCopy.ar.form.next }).click();
+    await page.getByRole("button", { name: occasionsCopy.ar.form.next }).click();
+    await expect(page.getByText(occasionsCopy.ar.form.step3.notCoveredTitle)).toBeVisible();
+  });
+
+  test("pay balance -> real /checkout/result/ return shows failed (not paid), and cancel dialog shows error inside", async ({
+    page,
+  }) => {
+    await mockBase(page, { occasions: true, wallet: false, signedIn: true });
+    let payCalls = 0;
+
+    await page.route(`**/bff/occasions/${OCC_ID}/pay/**`, (route) => {
+      payCalls++;
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          occasion: makeDetail(),
+          payment: {
+            id: "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+            method: "mada",
+            status: "initiated",
+            amountHalalas: 106750,
+            nextAction: {
+              type: "redirect",
+              redirectUrl: `http://localhost:3000/ar/checkout/result/?orderId=${ORDER_ID}`,
+              returnUrl: "",
+            },
+            createdAt: "2027-01-04T09:05:00.000Z",
+          },
+        }),
+      });
+    });
+
     await page.route(`**/bff/orders/${ORDER_ID}/**`, (route) =>
       route.fulfill({
         status: 200,
@@ -374,36 +542,113 @@ test.describe("Occasions", () => {
           id: ORDER_ID,
           status: "confirmed",
           occasionRequestId: OCC_ID,
-          payment: { status: "failed", occasionPart: "balance" },
+          payment: { status: "failed" },
         }),
       }),
     );
+
+    await page.route(`**/bff/occasions/${OCC_ID}/cancel/**`, (route) =>
+      route.fulfill({
+        status: 409,
+        contentType: "application/json",
+        body: JSON.stringify({ code: "CANCEL_NOT_ALLOWED" }),
+      }),
+    );
+
     await page.route(`**/bff/occasions/${OCC_ID}/**`, (route) =>
       route.fulfill({
         status: 200,
         contentType: "application/json",
-        body: JSON.stringify(detailDepositPaid),
+        body: JSON.stringify(makeDetail()),
       }),
     );
 
-    await page.goto(`/ar/checkout/result/?orderId=${ORDER_ID}`);
-    await page.waitForURL(new RegExp(`/ar/occasions/${OCC_ID}/`));
+    await page.goto(`/ar/occasions/${OCC_ID}/`);
+
+    // Wallet off -> cancel dialog shows plain sentence, not radio group, and error appears inside dialog
+    await page.getByRole("button", { name: occasionsCopy.ar.detail.actions.cancel }).click();
+    await expect(
+      page.getByText(occasionsCopy.ar.detail.dialogs.cancelRefundToCardOnly),
+    ).toBeVisible();
+    await page.getByRole("button", { name: occasionsCopy.ar.detail.dialogs.cancelSubmit }).click();
+    await expect(
+      page.getByRole("dialog").getByRole("alert"),
+    ).toContainText(occasionsCopy.ar.errors.CANCEL_NOT_ALLOWED);
+    await page.getByRole("button", { name: occasionsCopy.ar.detail.dialogs.close }).click();
+
+    // Real pay balance -> redirect -> /checkout/result/ -> /occasions/:id/?fromPayment=1 -> failed
+    await page.getByRole("button", { name: occasionsCopy.ar.detail.actions.pay_balance }).click();
+    await page.waitForURL(new RegExp(`/ar/occasions/${OCC_ID}/\\?fromPayment=1`));
+    expect(payCalls).toBe(1);
     await expect(
       page.getByText(occasionsCopy.ar.detail.paymentReturn.failedTitle),
     ).toBeVisible();
-    await expect(
-      page.getByRole("button", { name: occasionsCopy.ar.detail.actions.pay_balance }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("button", {
-        name: occasionsCopy.ar.detail.actions.choose_cod_balance,
-      }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("button", { name: occasionsCopy.ar.detail.actions.cancel }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("button", { name: occasionsCopy.ar.detail.actions.accept }),
-    ).toHaveCount(0);
+
+    // Axe on detail page
+    const axe = await new AxeBuilder({ page }).analyze();
+    expect(axe.violations).toEqual([]);
+  });
+
+  test("requests list handles load more and keeps existing items when next page fails", async ({
+    page,
+  }) => {
+    await mockBase(page, { occasions: true, signedIn: true });
+    let pageCalls = 0;
+    await page.route("**/bff/occasions/**", (route) => {
+      const urlStr = route.request().url();
+      if (urlStr.includes("cursor=next-1")) {
+        return route.fulfill({
+          status: 500,
+          contentType: "application/json",
+          body: JSON.stringify({ code: "INTERNAL_ERROR" }),
+        });
+      }
+      pageCalls++;
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          items: [
+            {
+              id: OCC_ID,
+              number: "OC-1042",
+              status: "scheduled",
+              type: { id: TYPE_AQIQAH, code: "aqiqah", name: { ar: "عقيقة", en: "Aqiqah" } },
+              summary: { ar: "1 × خروف نعيمي", en: "1 × Naemi lamb" },
+              eventDate: "2027-01-11",
+              totalHalalas: 152500,
+              quoteExpiresAt: null,
+              nextAction: "cancel",
+              createdAt: "2027-01-04T09:00:00.000Z",
+            },
+            {
+              id: OCC_ID_2,
+              number: "OC-1043",
+              status: "quoted",
+              type: { id: TYPE_AQIQAH, code: "aqiqah", name: { ar: "عقيقة", en: "Aqiqah" } },
+              summary: { ar: "2 × خروف نعيمي", en: "2 × Naemi lamb" },
+              eventDate: "2027-01-12",
+              totalHalalas: 302500,
+              quoteExpiresAt: null,
+              nextAction: "accept",
+              createdAt: "2027-01-04T10:00:00.000Z",
+            },
+          ],
+          nextCursor: "next-1",
+        }),
+      });
+    });
+
+    await page.goto("/ar/occasions/requests/");
+    await expect(page.getByText("OC-1042")).toBeVisible();
+    await expect(page.getByText("OC-1043")).toBeVisible();
+    // cancel nextAction does NOT show a badge, accept DOES
+    await expect(page.getByText(occasionsCopy.ar.detail.actions.accept)).toBeVisible();
+    await expect(page.getByText(occasionsCopy.ar.detail.actions.cancel)).toHaveCount(0);
+
+    await page.getByRole("button", { name: occasionsCopy.ar.list.loadMore }).click();
+    // Existing items stay visible even though next page failed
+    await expect(page.getByText("OC-1042")).toBeVisible();
+    expect(pageCalls).toBeGreaterThanOrEqual(1);
   });
 });

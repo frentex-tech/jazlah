@@ -3,10 +3,11 @@ import { describe, it } from "node:test";
 import { BffError } from "../src/client";
 import {
   formatCarcassesCount,
+  formatDaysCount,
   formatGuestsCount,
 } from "../src/content/occasions";
 import {
-  derivePaymentReturnStateForPart,
+  derivePaymentReturnState,
   formatCountdown,
   hasAnyCooking,
   hasMixedCooking,
@@ -16,14 +17,31 @@ import {
   mapSubmitErrorToStep,
   occasionErrorMessage,
   onlinePaymentMethods,
+  packagingLabel,
   statusTone,
   totalCarcasses,
+  type OccasionPaymentPart,
 } from "../src/features/occasions/helpers";
 import { contentLink } from "../src/features/shared/contentLink";
 import { notificationTargetHref } from "../src/features/notifications/target";
 
+function part(
+  kind: OccasionPaymentPart["part"],
+  status: OccasionPaymentPart["status"],
+): OccasionPaymentPart {
+  return {
+    part: kind,
+    status,
+    amountHalalas: 100000,
+    refundedHalalas: status === "refunded" ? 100000 : 0,
+    method: status === "paid" ? "mada" : null,
+    paidAt: status === "paid" ? "2027-01-04T09:06:10.000Z" : null,
+    opensAt: null,
+  };
+}
+
 describe("occasions helpers", () => {
-  it("formats Arabic and English carcass and guest counts", () => {
+  it("formats Arabic and English carcass, guest, and day counts", () => {
     assert.equal(formatCarcassesCount("ar", 1), "ذبيحة واحدة");
     assert.equal(formatCarcassesCount("ar", 2), "ذبيحتان");
     assert.equal(formatCarcassesCount("ar", 3), "3 ذبائح");
@@ -38,6 +56,25 @@ describe("occasions helpers", () => {
     assert.equal(formatGuestsCount("ar", 60), "60 ضيف");
     assert.equal(formatGuestsCount("en", 1), "1 guest");
     assert.equal(formatGuestsCount("en", 60), "60 guests");
+
+    assert.equal(formatDaysCount("ar", 1), "يوم");
+    assert.equal(formatDaysCount("ar", 2), "يومان");
+    assert.equal(formatDaysCount("ar", 3), "3 أيام");
+    assert.equal(formatDaysCount("ar", 11), "11 يومًا");
+    assert.equal(formatDaysCount("en", 1), "1 day");
+    assert.equal(formatDaysCount("en", 3), "3 days");
+  });
+
+  it("formats localized countdown without English 'd' in Arabic", () => {
+    assert.equal(formatCountdown("ar", 3661_000), "01:01:01");
+    assert.equal(formatCountdown("ar", 2 * 86400_000 + 3600_000), "يومان 01:00:00");
+    assert.equal(formatCountdown("en", 2 * 86400_000 + 3600_000), "2 days 01:00:00");
+  });
+
+  it("maps packaging codes to localized labels", () => {
+    assert.equal(packagingLabel("ar", "vacuum"), "كيس مفرّغ");
+    assert.equal(packagingLabel("ar", "trays"), "علبة مبرّدة");
+    assert.equal(packagingLabel("en", "vacuum"), "Vacuum bag");
   });
 
   it("detects mixed cooking and any cooking", () => {
@@ -133,107 +170,72 @@ describe("occasions helpers", () => {
     assert.notEqual(payMsg, formMsg);
   });
 
-  it("derives payment return state accurately for deposit, balance, and full", () => {
+  it("derives payment return state for deposit, balance, full, and unknown", () => {
+    assert.equal(derivePaymentReturnState({ payments: [] }, false, "deposit"), null);
+
+    // Deposit
     assert.equal(
-      derivePaymentReturnStateForPart(
-        {
-          status: "deposit_paid",
-          payments: [
-            {
-              part: "deposit",
-              status: "paid",
-              amountHalalas: 90750,
-              refundedHalalas: 0,
-              method: "mada",
-              paidAt: "2027-01-04T09:06:10.000Z",
-              opensAt: null,
-            },
-            {
-              part: "balance",
-              status: "due",
-              amountHalalas: 211750,
-              refundedHalalas: 0,
-              method: null,
-              paidAt: null,
-              opensAt: "2027-01-04T09:06:10.000Z",
-            },
-          ],
-          allowedActions: ["pay_balance", "choose_cod_balance", "cancel"],
-        },
-        true,
-        "balance",
-      ),
+      derivePaymentReturnState({ payments: [part("deposit", "paid"), part("balance", "due")] }, true, "deposit"),
+      "paid",
+    );
+    assert.equal(
+      derivePaymentReturnState({ payments: [part("deposit", "pending"), part("balance", "locked")] }, true, "deposit"),
+      "pending",
+    );
+    assert.equal(
+      derivePaymentReturnState({ payments: [part("deposit", "due"), part("balance", "locked")] }, true, "deposit"),
+      "failed",
+    );
+    assert.equal(
+      derivePaymentReturnState({ payments: [part("deposit", "refunded")] }, true, "deposit"),
+      "refunded",
+    );
+    assert.equal(
+      derivePaymentReturnState({ payments: [part("deposit", "void")] }, true, "deposit"),
+      "other",
+    );
+
+    // Balance
+    assert.equal(
+      derivePaymentReturnState({ payments: [part("deposit", "paid"), part("balance", "paid")] }, true, "balance"),
+      "paid",
+    );
+    assert.equal(
+      derivePaymentReturnState({ payments: [part("deposit", "paid"), part("balance", "pending")] }, true, "balance"),
+      "pending",
+    );
+    assert.equal(
+      derivePaymentReturnState({ payments: [part("deposit", "paid"), part("balance", "due")] }, true, "balance"),
       "failed",
     );
 
+    // Full
     assert.equal(
-      derivePaymentReturnStateForPart(
-        {
-          status: "deposit_paid",
-          payments: [
-            {
-              part: "deposit",
-              status: "paid",
-              amountHalalas: 90750,
-              refundedHalalas: 0,
-              method: "mada",
-              paidAt: "2027-01-04T09:06:10.000Z",
-              opensAt: null,
-            },
-            {
-              part: "balance",
-              status: "pending",
-              amountHalalas: 211750,
-              refundedHalalas: 0,
-              method: "card",
-              paidAt: null,
-              opensAt: "2027-01-04T09:06:10.000Z",
-            },
-          ],
-          allowedActions: ["cancel"],
-        },
-        true,
-        "balance",
-      ),
+      derivePaymentReturnState({ payments: [part("full", "paid")] }, true, "full"),
+      "paid",
+    );
+    assert.equal(
+      derivePaymentReturnState({ payments: [part("full", "pending")] }, true, "full"),
       "pending",
     );
-
     assert.equal(
-      derivePaymentReturnStateForPart(
-        {
-          status: "scheduled",
-          payments: [
-            {
-              part: "deposit",
-              status: "paid",
-              amountHalalas: 90750,
-              refundedHalalas: 0,
-              method: "mada",
-              paidAt: "2027-01-04T09:06:10.000Z",
-              opensAt: null,
-            },
-            {
-              part: "balance",
-              status: "paid",
-              amountHalalas: 211750,
-              refundedHalalas: 0,
-              method: "card",
-              paidAt: "2027-01-05T10:00:00.000Z",
-              opensAt: "2027-01-04T09:06:10.000Z",
-            },
-          ],
-          allowedActions: ["cancel"],
-        },
-        true,
-        "balance",
-      ),
-      "paid",
+      derivePaymentReturnState({ payments: [part("deposit", "due"), part("balance", "locked")] }, true, "full"),
+      "failed",
+    );
+
+    // Unknown part (another tab/browser)
+    assert.equal(
+      derivePaymentReturnState({ payments: [part("deposit", "paid"), part("balance", "due")] }, true, null),
+      "unknown",
+    );
+    assert.equal(
+      derivePaymentReturnState({ payments: [part("deposit", "paid"), part("balance", "pending")] }, true, null),
+      "pending",
     );
   });
 
-  it("resolves online payment methods, countdown, status tones, CMS links, and notification targets", () => {
+  it("resolves online payment methods, status tones, CMS links, and notification targets", () => {
     assert.deepEqual(onlinePaymentMethods(["mada", "card", "cod"]), ["mada", "card"]);
-    assert.equal(formatCountdown(3661_000), "01:01:01");
     assert.equal(statusTone("scheduled"), "success");
     assert.equal(statusTone("expired"), "danger");
 
