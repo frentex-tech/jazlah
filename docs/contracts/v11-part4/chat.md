@@ -71,6 +71,8 @@ The same object is returned by the list, the detail, open, read, and block/unblo
     "type": "feed_listing",
     "id": "2a7d4b8e-1f3c-4a9b-8e2d-5c6f7a8b9c0d",
     "title": "برسيم حجازي درجة أولى",
+    "typeName": { "ar": "برسيم", "en": "Alfalfa" },
+    "quantity": 40,
     "imageUrl": "https://files.jazla-sa.com/feed/listings/2a7d4b8e/1.webp",
     "status": "active",
     "available": true,
@@ -98,7 +100,7 @@ The same object is returned by the list, the detail, open, read, and block/unblo
 
 | Field | Meaning |
 |---|---|
-| `context` | The context card, read fresh from feed on every read (`ConversationContextResolver.previews`, §4). `type`: `feed_listing` \| `feed_buy_request`. `title`: as the seller or requester wrote it, not translated. `imageUrl`: the first listing photo, or `null` (buy requests have none). `status`: feed's raw status, passed through (listing and buy-request statuses are in `feed.md`). `available`: `true` only for an active listing or an open request. `priceHalalasPerUnit`: integer halalas, or `null` (a buy request without a price). `unit`: feed's unit code (`feed.md`), or `null`. When feed can't find the context at all (deleted), the card is `{ type, id, title: null, imageUrl: null, status: "removed", available: false, priceHalalasPerUnit: null, unit: null }`. |
+| `context` | The context card, read fresh from feed on every read (`ConversationContextResolver.previews`, §4). `type`: `feed_listing` \| `feed_buy_request`. `title`: the listing title as the seller wrote it (not translated); `null` for a buy request, whose card the client builds from `quantity`, `unit` and `typeName` with its own plurals: «مطلوب 5 طن برسيم» / "Wanted: 5 tons of alfalfa". `typeName`: `{ ar, en }` of the feed type. `quantity`: in `unit`. `imageUrl`: the first listing photo, or `null` (buy requests have none). `status`: feed's raw status, passed through (listing and buy-request statuses are in `feed.md`). `available`: `true` only for an active listing or an open request. `priceHalalasPerUnit`: integer halalas, or `null` (a buy request without a price). `unit`: `bale` \| `ton` \| `kg` \| `bag` (`feed.md`), or `null`. `title: null` alone never means "gone": `status: "removed"` and `available: false` do. When feed can't find the context at all (deleted), the card is `{ type, id, title: null, typeName: null, quantity: null, imageUrl: null, status: "removed", available: false, priceHalalasPerUnit: null, unit: null }`. |
 | `myRole` | `buyer` \| `seller`: the caller's side in this conversation. |
 | `counterpart.name` | The other user's `CustomerProfile.fullName`, or `null`. With `null` the client shows «مستخدم جزلة» / "Jazlah user". No avatar exists, so the client shows initials or a placeholder. |
 | `lastMessage` | `null` before the first message. An image's `body` is its caption or `null`, and the list shows «📷 صورة» / "📷 Photo" when it has no caption. |
@@ -148,15 +150,19 @@ export type ConversationContextType = 'feed_listing' | 'feed_buy_request';
 
 /** The context card a conversation shows; read fresh on every read. */
 export interface ConversationContextPreview {
-  /** As the seller or requester wrote it; null when the context no longer exists. */
+  /** The listing title as the seller wrote it; null for a buy request (the client builds its line) and for a context that no longer exists. */
   title: string | null;
+  /** The feed type's name in both languages (feed.md); null when the context no longer exists. */
+  typeName: { ar: string; en: string } | null;
+  /** The listing's or request's quantity in `unit`; null when the context no longer exists. */
+  quantity: number | null;
   imageUrl: string | null;
   /** Feed's raw status of the listing or buy request (feed.md). */
   status: string;
   /** True only for an active listing or an open buy request. */
   available: boolean;
   priceHalalasPerUnit: number | null;
-  /** Feed's unit code (feed.md), or null. */
+  /** Feed's unit code: `bale` | `ton` | `kg` | `bag` (feed.md), or null. */
   unit: string | null;
 }
 
