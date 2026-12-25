@@ -42,14 +42,19 @@ import {
 import { url, type Locale } from "@/site";
 import { occasionDetailKey, occasionListKey, useOccasionDetail } from "./api";
 import {
-  derivePaymentReturnStateForPart,
+  clearAttemptedPaymentPart,
+  derivePaymentReturnState,
   formatCountdown,
   isSafePaymentRedirectUrl,
   occasionErrorMessage,
   onlinePaymentMethods,
+  packagingLabel,
+  readAttemptedPaymentPart,
+  saveAttemptedPaymentPart,
   statusTone,
   type OccasionCustomerAction,
   type OccasionDetail,
+  type OccasionPaymentPartKind,
 } from "./helpers";
 
 const MAX_PENDING_POLLS = 5;
@@ -102,8 +107,8 @@ function QuoteCountdown({
       {remaining > 0 ? (
         <>
           {t.quoteExpiresIn}:{" "}
-          <strong className="font-mono text-ink" dir="ltr">
-            {formatCountdown(remaining)}
+          <strong className="font-mono text-ink">
+            {formatCountdown(lang, remaining)}
           </strong>
         </>
       ) : (
@@ -122,18 +127,28 @@ function OccasionDetailInner({ lang, id }: { lang: Locale; id: string }) {
 
   const searchParams = useSearchParams();
   const fromPayment = searchParams.get("fromPayment") === "1";
-  const partParam = searchParams.get("part");
-  const returnPart =
-    partParam === "deposit" || partParam === "balance" || partParam === "full"
-      ? partParam
-      : null;
+
+  const [attemptedPart] = useState<OccasionPaymentPartKind | null>(() =>
+    fromPayment ? readAttemptedPaymentPart(id) : null,
+  );
 
   const query = useOccasionDetail(id, true);
   const occasion = query.data;
 
   const [actionError, setActionError] = useState("");
+  const [dialogError, setDialogError] = useState("");
   const [busyAction, setBusyAction] = useState<string | null>(null);
   const [redirecting, setRedirecting] = useState(false);
+
+  // Unlock buttons if user navigates back from payment provider via bfcache
+  useEffect(() => {
+    const unlock = () => {
+      setRedirecting(false);
+      setBusyAction(null);
+    };
+    window.addEventListener("pageshow", unlock);
+    return () => window.removeEventListener("pageshow", unlock);
+  }, []);
 
   // Payment method selection
   const onlineMethods = occasion
@@ -155,8 +170,20 @@ function OccasionDetailInner({ lang, id }: { lang: Locale; id: string }) {
   // Limited polling when returning from payment while pending
   const [pollCount, setPollCount] = useState(0);
   const returnState = occasion
-    ? derivePaymentReturnStateForPart(occasion, fromPayment, returnPart)
+    ? derivePaymentReturnState(occasion, fromPayment, attemptedPart)
     : null;
+
+  // Clear stored attempted part once the return result is final
+  useEffect(() => {
+    if (
+      returnState === "paid" ||
+      returnState === "failed" ||
+      returnState === "refunded" ||
+      returnState === "other"
+    ) {
+      clearAttemptedPaymentPart(id);
+    }
+  }, [id, returnState]);
 
   useEffect(() => {
     if (returnState !== "pending" || pollCount >= MAX_PENDING_POLLS) return;
@@ -175,7 +202,13 @@ function OccasionDetailInner({ lang, id }: { lang: Locale; id: string }) {
   async function handleActionError(
     err: unknown,
     context: "payment" | "detail" = "detail",
+    dialog?: {
+      action: OccasionCustomerAction;
+      close: () => void;
+    },
   ) {
+    const msg = occasionErrorMessage(lang, err, context);
+    let refreshed: OccasionDetail | undefined;
     if (
       err instanceof BffError &&
       (err.code === "OCCASION_ACTION_NOT_ALLOWED" ||
@@ -183,9 +216,22 @@ function OccasionDetailInner({ lang, id }: { lang: Locale; id: string }) {
         err.code === "PAYMENT_IN_PROGRESS" ||
         err.code === "CANCEL_NOT_ALLOWED")
     ) {
-      await query.refetch();
+      const res = await query.refetch();
+      refreshed = res.data;
     }
-    setActionError(occasionErrorMessage(lang, err, context));
+
+    if (dialog) {
+      if (refreshed && !refreshed.allowedActions.includes(dialog.action)) {
+        dialog.close();
+        setDialogError("");
+        setActionError(msg);
+      } else {
+        setDialogError(msg);
+      }
+      return;
+    }
+
+    setActionError(msg);
   }
 
   async function doAccept() {
@@ -193,9 +239,11 @@ function OccasionDetailInner({ lang, id }: { lang: Locale; id: string }) {
     setBusyAction("accept");
     setActionError("");
     try {
-      const next = await request("/v1/customer/occasions/{id}/accept-quote", "post", {
-        id,
-      });
+      const next = await request(
+        "/v1/customer/occasions/{id}/accept-quote",
+        "post",
+        { id },
+      );
       replaceDetail(next);
     } catch (err) {
       await handleActionError(err, "detail");
@@ -209,23 +257,30 @@ function OccasionDetailInner({ lang, id }: { lang: Locale; id: string }) {
     const trimmed = changeNote.trim();
     if (trimmed.length < 1 || trimmed.length > 500) return;
     setBusyAction("request_change");
-    setActionError("");
+    setDialogError("");
     try {
-      const next = await request("/v1/customer/occasions/{id}/request-change", "post", {
-        id,
-        body: { note: trimmed },
-      });
+      const next = await request(
+        "/v1/customer/occasions/{id}/request-change",
+        "post",
+        {
+          id,
+          body: { note: trimmed },
+        },
+      );
       replaceDetail(next);
       setChangeOpen(false);
       setChangeNote("");
     } catch (err) {
-      await handleActionError(err, "detail");
+      await handleActionError(err, "detail", {
+        action: "request_change",
+        close: () => setChangeOpen(false),
+      });
     } finally {
       setBusyAction(null);
     }
   }
 
-  async function doPay(part: "deposit" | "full" | "balance") {
+  async function doPay(part: OccasionPaymentPartKind) {
     if (busyAction || redirecting || !activePayMethod) return;
     setBusyAction(`pay_${part}`);
     setActionError("");
@@ -246,10 +301,13 @@ function OccasionDetailInner({ lang, id }: { lang: Locale; id: string }) {
       replaceDetail(res.occasion);
       const target = res.payment?.nextAction?.redirectUrl;
       if (isSafePaymentRedirectUrl(target)) {
+        saveAttemptedPaymentPart(id, part);
         setRedirecting(true);
         location.assign(target!);
         return;
       }
+      setBusyAction(null);
+      setActionError(d.paySection.noRedirectError);
       void query.refetch();
     } catch (err) {
       await handleActionError(err, "payment");
@@ -260,15 +318,20 @@ function OccasionDetailInner({ lang, id }: { lang: Locale; id: string }) {
   async function doChooseCod() {
     if (busyAction || redirecting) return;
     setBusyAction("choose_cod_balance");
-    setActionError("");
+    setDialogError("");
     try {
-      const next = await request("/v1/customer/occasions/{id}/balance-cod", "post", {
-        id,
-      });
+      const next = await request(
+        "/v1/customer/occasions/{id}/balance-cod",
+        "post",
+        { id },
+      );
       replaceDetail(next);
       setCodOpen(false);
     } catch (err) {
-      await handleActionError(err, "payment");
+      await handleActionError(err, "payment", {
+        action: "choose_cod_balance",
+        close: () => setCodOpen(false),
+      });
     } finally {
       setBusyAction(null);
     }
@@ -277,7 +340,7 @@ function OccasionDetailInner({ lang, id }: { lang: Locale; id: string }) {
   async function doCancel() {
     if (busyAction || redirecting) return;
     setBusyAction("cancel");
-    setActionError("");
+    setDialogError("");
     try {
       const body = {
         ...(cancelReason.trim() ? { reason: cancelReason.trim() } : {}),
@@ -300,7 +363,10 @@ function OccasionDetailInner({ lang, id }: { lang: Locale; id: string }) {
       setCancelOpen(false);
       setCancelReason("");
     } catch (err) {
-      await handleActionError(err, "detail");
+      await handleActionError(err, "detail", {
+        action: "cancel",
+        close: () => setCancelOpen(false),
+      });
     } finally {
       setBusyAction(null);
     }
@@ -359,6 +425,14 @@ function OccasionDetailInner({ lang, id }: { lang: Locale; id: string }) {
   const hasPayAction =
     hasAction("pay_deposit") || hasAction("pay_full") || hasAction("pay_balance");
 
+  const showQuoteCountdown = Boolean(
+    occasion.quoteExpiresAt &&
+      (occasion.status === "quoted" || occasion.status === "accepted"),
+  );
+  const showQuoteCard = Boolean(
+    occasion.quote && (occasion.quote.note || showQuoteCountdown),
+  );
+
   return (
     <div className="grid gap-s24">
       <div className="flex flex-wrap items-center justify-between gap-s12">
@@ -381,18 +455,30 @@ function OccasionDetailInner({ lang, id }: { lang: Locale; id: string }) {
                 ? d.paymentReturn.paidTitle
                 : returnState === "failed"
                   ? d.paymentReturn.failedTitle
-                  : pollCount >= MAX_PENDING_POLLS
-                    ? d.paymentReturn.pendingStillTitle
-                    : d.paymentReturn.pendingTitle}
+                  : returnState === "refunded"
+                    ? d.paymentReturn.refundedTitle
+                    : returnState === "unknown"
+                      ? d.paymentReturn.unknownTitle
+                      : returnState === "other"
+                        ? d.paymentReturn.otherTitle
+                        : pollCount >= MAX_PENDING_POLLS
+                          ? d.paymentReturn.pendingStillTitle
+                          : d.paymentReturn.pendingTitle}
             </h2>
             <p className="text-web-sm text-ink-2">
               {returnState === "paid"
                 ? d.paymentReturn.paidBody
                 : returnState === "failed"
                   ? d.paymentReturn.failedBody
-                  : pollCount >= MAX_PENDING_POLLS
-                    ? d.paymentReturn.pendingStillBody
-                    : d.paymentReturn.pendingBody}
+                  : returnState === "refunded"
+                    ? d.paymentReturn.refundedBody
+                    : returnState === "unknown"
+                      ? d.paymentReturn.unknownBody
+                      : returnState === "other"
+                        ? d.paymentReturn.otherBody
+                        : pollCount >= MAX_PENDING_POLLS
+                          ? d.paymentReturn.pendingStillBody
+                          : d.paymentReturn.pendingBody}
             </p>
             {returnState === "pending" && pollCount >= MAX_PENDING_POLLS && (
               <div>
@@ -542,7 +628,9 @@ function OccasionDetailInner({ lang, id }: { lang: Locale; id: string }) {
                       </p>
                       <div className="flex flex-wrap gap-x-s12 gap-y-s4 text-web-xs text-ink-2">
                         {line.cutting && <span>{text(line.cutting.name, lang)}</span>}
-                        {line.packaging && <span>{line.packaging}</span>}
+                        {line.packaging && (
+                          <span>{packagingLabel(lang, line.packaging)}</span>
+                        )}
                         {line.cookDish && (
                           <span>{text(line.cookDish.name, lang)}</span>
                         )}
@@ -735,7 +823,7 @@ function OccasionDetailInner({ lang, id }: { lang: Locale; id: string }) {
             </div>
           </Card>
 
-          {occasion.quote && (
+          {showQuoteCard && occasion.quote && (
             <Card>
               <div className="grid gap-s8 text-web-sm">
                 <h2 className="display text-web-xl text-ink">{d.quoteSection}</h2>
@@ -745,14 +833,13 @@ function OccasionDetailInner({ lang, id }: { lang: Locale; id: string }) {
                     {occasion.quote.note}
                   </p>
                 )}
-                {occasion.quoteExpiresAt &&
-                  (occasion.status === "quoted" || occasion.status === "accepted") && (
-                    <QuoteCountdown
-                      lang={lang}
-                      expiresAt={occasion.quoteExpiresAt}
-                      onExpire={() => void query.refetch()}
-                    />
-                  )}
+                {showQuoteCountdown && occasion.quoteExpiresAt && (
+                  <QuoteCountdown
+                    lang={lang}
+                    expiresAt={occasion.quoteExpiresAt}
+                    onExpire={() => void query.refetch()}
+                  />
+                )}
               </div>
             </Card>
           )}
@@ -831,7 +918,10 @@ function OccasionDetailInner({ lang, id }: { lang: Locale; id: string }) {
                     <Button
                       className={BUTTON_QUIET}
                       disabled={Boolean(busyAction) || redirecting}
-                      onClick={() => setCodOpen(true)}
+                      onClick={() => {
+                        setDialogError("");
+                        setCodOpen(true);
+                      }}
                     >
                       {d.actions.choose_cod_balance}
                     </Button>
@@ -841,7 +931,10 @@ function OccasionDetailInner({ lang, id }: { lang: Locale; id: string }) {
                     <Button
                       className={BUTTON_QUIET}
                       disabled={Boolean(busyAction) || redirecting}
-                      onClick={() => setChangeOpen(true)}
+                      onClick={() => {
+                        setDialogError("");
+                        setChangeOpen(true);
+                      }}
                     >
                       {d.actions.request_change}
                     </Button>
@@ -851,7 +944,10 @@ function OccasionDetailInner({ lang, id }: { lang: Locale; id: string }) {
                     <Button
                       className={BUTTON_QUIET}
                       disabled={Boolean(busyAction) || redirecting}
-                      onClick={() => setCancelOpen(true)}
+                      onClick={() => {
+                        setDialogError("");
+                        setCancelOpen(true);
+                      }}
                     >
                       {d.actions.cancel}
                     </Button>
@@ -867,7 +963,10 @@ function OccasionDetailInner({ lang, id }: { lang: Locale; id: string }) {
         <Dialog
           label={d.dialogs.requestChangeTitle}
           close={d.dialogs.close}
-          onDismiss={() => setChangeOpen(false)}
+          onDismiss={() => {
+            setChangeOpen(false);
+            setDialogError("");
+          }}
           action={
             <Button
               disabled={changeNote.trim().length < 1 || Boolean(busyAction)}
@@ -878,14 +977,21 @@ function OccasionDetailInner({ lang, id }: { lang: Locale; id: string }) {
             </Button>
           }
         >
-          <Textarea
-            label={d.dialogs.requestChangeLabel}
-            placeholder={d.dialogs.requestChangePlaceholder}
-            value={changeNote}
-            maxLength={500}
-            rows={4}
-            onChange={(e) => setChangeNote(e.target.value)}
-          />
+          <div className="grid gap-s12">
+            {dialogError && (
+              <p role="alert" className="text-web-sm text-danger">
+                {dialogError}
+              </p>
+            )}
+            <Textarea
+              label={d.dialogs.requestChangeLabel}
+              placeholder={d.dialogs.requestChangePlaceholder}
+              value={changeNote}
+              maxLength={500}
+              rows={4}
+              onChange={(e) => setChangeNote(e.target.value)}
+            />
+          </div>
         </Dialog>
       )}
 
@@ -893,7 +999,10 @@ function OccasionDetailInner({ lang, id }: { lang: Locale; id: string }) {
         <Dialog
           label={d.dialogs.codTitle}
           close={d.dialogs.close}
-          onDismiss={() => setCodOpen(false)}
+          onDismiss={() => {
+            setCodOpen(false);
+            setDialogError("");
+          }}
           action={
             <Button
               disabled={Boolean(busyAction)}
@@ -904,9 +1013,16 @@ function OccasionDetailInner({ lang, id }: { lang: Locale; id: string }) {
             </Button>
           }
         >
-          <p className="text-web-sm text-ink-2">
-            {d.dialogs.codBody(sar(occasion.balanceHalalas ?? 0, lang))}
-          </p>
+          <div className="grid gap-s12">
+            {dialogError && (
+              <p role="alert" className="text-web-sm text-danger">
+                {dialogError}
+              </p>
+            )}
+            <p className="text-web-sm text-ink-2">
+              {d.dialogs.codBody(sar(occasion.balanceHalalas ?? 0, lang))}
+            </p>
+          </div>
         </Dialog>
       )}
 
@@ -914,7 +1030,10 @@ function OccasionDetailInner({ lang, id }: { lang: Locale; id: string }) {
         <Dialog
           label={d.dialogs.cancelTitle}
           close={d.dialogs.close}
-          onDismiss={() => setCancelOpen(false)}
+          onDismiss={() => {
+            setCancelOpen(false);
+            setDialogError("");
+          }}
           action={
             <Button
               disabled={Boolean(busyAction)}
@@ -926,6 +1045,11 @@ function OccasionDetailInner({ lang, id }: { lang: Locale; id: string }) {
           }
         >
           <div className="grid gap-s16">
+            {dialogError && (
+              <p role="alert" className="text-web-sm text-danger">
+                {dialogError}
+              </p>
+            )}
             <p className="text-web-sm font-medium text-ink">
               {occasion.refundOnCancelHalalas && occasion.refundOnCancelHalalas > 0
                 ? d.dialogs.cancelRefundNotice(
@@ -935,28 +1059,31 @@ function OccasionDetailInner({ lang, id }: { lang: Locale; id: string }) {
             </p>
 
             {occasion.refundOnCancelHalalas !== null &&
-              occasion.refundOnCancelHalalas > 0 && (
+              occasion.refundOnCancelHalalas > 0 &&
+              (walletOn ? (
                 <RadioGroup label={d.dialogs.cancelRefundToLabel}>
                   <div className="grid gap-s8">
                     <RadioCard
                       name="occasion-refund-to"
                       value="card"
-                      checked={refundTo === "card" || !walletOn}
+                      checked={refundTo === "card"}
                       onChange={() => setRefundTo("card")}
                       label={d.dialogs.cancelRefundCard}
                     />
-                    {walletOn && (
-                      <RadioCard
-                        name="occasion-refund-to"
-                        value="wallet"
-                        checked={refundTo === "wallet"}
-                        onChange={() => setRefundTo("wallet")}
-                        label={d.dialogs.cancelRefundWallet}
-                      />
-                    )}
+                    <RadioCard
+                      name="occasion-refund-to"
+                      value="wallet"
+                      checked={refundTo === "wallet"}
+                      onChange={() => setRefundTo("wallet")}
+                      label={d.dialogs.cancelRefundWallet}
+                    />
                   </div>
                 </RadioGroup>
-              )}
+              ) : (
+                <p className="text-web-sm text-ink-2">
+                  {d.dialogs.cancelRefundToCardOnly}
+                </p>
+              ))}
 
             <Textarea
               label={d.dialogs.cancelReasonLabel}

@@ -87,9 +87,10 @@ function OccasionRequestsInner({ lang }: { lang: Locale }) {
 
       <div className="grid gap-s12">
         {query.items.map((item) => {
-          const actionLabel = item.nextAction
-            ? t.detail.actions[item.nextAction]
-            : null;
+          const actionLabel =
+            item.nextAction && item.nextAction !== "cancel"
+              ? t.detail.actions[item.nextAction]
+              : null;
           return (
             <Card key={item.id}>
               <div className="grid gap-s12">

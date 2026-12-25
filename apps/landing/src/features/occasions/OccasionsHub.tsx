@@ -1,5 +1,5 @@
 "use client";
-import { Badge, Button, Card, EmptyState, ErrorState, Link, Skeleton } from "@jazlah/ui";
+import { Button, Card, EmptyState, ErrorState, Link, Skeleton } from "@jazlah/ui";
 import { WarningCircleIcon } from "@jazlah/icons";
 import { text } from "@/catalog";
 import { BUTTON, BUTTON_QUIET } from "@/components/catalog/StatePanel";
@@ -79,21 +79,22 @@ function OccasionsHubInner({ lang }: { lang: Locale }) {
         ) : (
           <div className="grid gap-s12 sm:grid-cols-2 lg:grid-cols-3">
             {types.data.items.map((item) => (
-              <Card key={item.id}>
+              <Link
+                key={item.id}
+                href={`${url(lang, "occasions/new/")}?type=${encodeURIComponent(item.id)}`}
+                className="block rounded-card border border-border bg-surface p-s20 transition-colors hover:border-primary"
+              >
                 <div className="grid gap-s8">
-                  <div className="flex items-center justify-between gap-s8">
-                    <h3 className="display text-web-lg text-ink">
-                      {text(item.name, lang)}
-                    </h3>
-                    <Badge tone="neutral">{item.code}</Badge>
-                  </div>
+                  <h3 className="display text-web-lg text-ink">
+                    {text(item.name, lang)}
+                  </h3>
                   {item.description && (
                     <p className="text-web-sm text-ink-2">
                       {text(item.description, lang)}
                     </p>
                   )}
                 </div>
-              </Card>
+              </Link>
             ))}
           </div>
         )}
