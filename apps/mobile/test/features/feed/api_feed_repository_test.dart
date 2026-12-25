@@ -343,6 +343,7 @@ void main() {
         'application': _rejected,
         'listingCounts': {'active': 0, 'paused': 0, 'expired': 0, 'removed': 0},
         'maxActiveListings': 20,
+        'feedBanned': false,
       },
     );
     final me = await ApiFeedRepository(apiFor(http)).me();
@@ -357,5 +358,51 @@ void main() {
     expect(a.rejectionNote, 'رقم السجل لا يطابق اسم النشاط');
     expect(a.types.single.code, 'alfalfa');
     expect(a.decidedAt, DateTime.utc(2026, 12, 25, 11, 30));
+  });
+
+  test('me of a banned caller: feedBanned and sellerStatus banned', () async {
+    final http = FakeHttp(
+      (_) => {
+        'sellerStatus': 'banned',
+        'application': null,
+        'listingCounts': {'active': 0, 'paused': 0, 'expired': 0, 'removed': 2},
+        'maxActiveListings': 20,
+        'feedBanned': true,
+      },
+    );
+    final me = await ApiFeedRepository(apiFor(http)).me();
+    expect((me.sellerStatus, me.feedBanned), (FeedSellerStatus.banned, true));
+  });
+
+  test('updateListing writes the cleared optional fields as explicit nulls', () async {
+    final http = FakeHttp((_) => HttpAnswer(200, _mine()));
+    const draft = FeedListingDraft(
+      typeId: '0b8f6a3e-2c1d-4e5f-9a7b-1c2d3e4f5a61',
+      title: 'برسيم',
+      quantity: 5,
+      unit: FeedUnit.ton,
+      priceHalalasPerUnit: 185000,
+      city: 'الخرج',
+      location: GeoPoint(24.1556, 47.3346),
+      imageMediaIds: ['9a1b2c3d-4e5f-4a6b-8c7d-0e1f2a3b4c51'],
+    );
+    await ApiFeedRepository(apiFor(http)).updateListing(listingId, draft);
+    final r = http.to('/v1/customer/feed/my/listings/$listingId').single;
+    expect(r.method, 'PATCH');
+    expect(jsonBody(r), {
+      'typeId': '0b8f6a3e-2c1d-4e5f-9a7b-1c2d3e4f5a61',
+      'title': 'برسيم',
+      'description': null,
+      'quantity': 5,
+      'minOrderQuantity': null,
+      'unit': 'ton',
+      'unitWeightKg': null,
+      'priceHalalasPerUnit': 185000,
+      'city': 'الخرج',
+      'location': {'latitude': 24.1556, 'longitude': 47.3346},
+      'imageMediaIds': ['9a1b2c3d-4e5f-4a6b-8c7d-0e1f2a3b4c51'],
+      'deliveryAvailable': false,
+      'deliveryNotes': null,
+    });
   });
 }

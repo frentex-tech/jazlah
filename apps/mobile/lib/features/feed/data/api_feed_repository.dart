@@ -118,7 +118,7 @@ class ApiFeedRepository implements FeedRepository {
       application: m.application == null ? null : feedApplicationFrom(m.application!),
       listingCounts: FeedListingCounts(active: c.active, paused: c.paused, expired: c.expired, removed: c.removed),
       maxActiveListings: m.maxActiveListings,
-      // shortcut: the client has no `feedBanned` until #150's OpenAPI; read m.feedBanned after that regen.
+      feedBanned: m.feedBanned,
     );
   });
 
@@ -177,11 +177,9 @@ class ApiFeedRepository implements FeedRepository {
 
   @override
   Future<MyFeedListing> updateListing(String id, FeedListingDraft draft) => _call(() async {
-    // shortcut: the generated PATCH body drops nulls, so clearing description / minOrderQuantity / unitWeightKg /
-    // deliveryNotes isn't sent; send explicit nulls if the edit form must clear them.
     final res = await _customer.customerUpdateMyFeedListing(
       id: id,
-      updateMyFeedListingDto: api.UpdateMyFeedListingDto(
+      updateMyFeedListingDto: _UpdateListingBody(
         typeId: draft.typeId,
         title: draft.title,
         description: draft.description,
@@ -303,6 +301,35 @@ class _BuyRequestBody extends api.CreateFeedBuyRequestDto {
 
   @override
   Map<String, dynamic> toJson() => {...super.toJson(), 'neededBy': ?day};
+}
+
+/// The generated body drops nulls (`includeIfNull: false`), but the edit form sends the whole listing and a null
+/// optional field means «clear it» (feed.md): write those nulls explicitly.
+class _UpdateListingBody extends api.UpdateMyFeedListingDto {
+  _UpdateListingBody({
+    super.typeId,
+    super.title,
+    super.description,
+    super.quantity,
+    super.minOrderQuantity,
+    super.unit,
+    super.unitWeightKg,
+    super.priceHalalasPerUnit,
+    super.city,
+    super.location,
+    super.imageMediaIds,
+    super.deliveryAvailable,
+    super.deliveryNotes,
+  });
+
+  @override
+  Map<String, dynamic> toJson() => {
+    ...super.toJson(),
+    'description': description,
+    'minOrderQuantity': minOrderQuantity,
+    'unitWeightKg': unitWeightKg,
+    'deliveryNotes': deliveryNotes,
+  };
 }
 
 /// The public listing; [phone] only from the signed-in detail.
