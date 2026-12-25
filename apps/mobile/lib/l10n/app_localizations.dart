@@ -8324,6 +8324,84 @@ abstract class AppLocalizations {
   /// **'أي معلومات تساعدنا في مراجعة طلبك'**
   String get feedSellerNotesPlaceholder;
 
+  /// No description provided for @feedReqTabOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفتوحة'**
+  String get feedReqTabOpen;
+
+  /// No description provided for @feedReqTabClosed.
+  ///
+  /// In ar, this message translates to:
+  /// **'مغلقة'**
+  String get feedReqTabClosed;
+
+  /// No description provided for @feedReqTabExpired.
+  ///
+  /// In ar, this message translates to:
+  /// **'منتهية'**
+  String get feedReqTabExpired;
+
+  /// No description provided for @feedReqTabRemoved.
+  ///
+  /// In ar, this message translates to:
+  /// **'محذوفة من الإدارة'**
+  String get feedReqTabRemoved;
+
+  /// No description provided for @feedRequestsTabEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد طلبات هنا'**
+  String get feedRequestsTabEmpty;
+
+  /// No description provided for @feedCloseRequestBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لن يظهر طلبك للبائعين ولن يستقبل عروضًا جديدة.'**
+  String get feedCloseRequestBody;
+
+  /// No description provided for @feedRequestClosedToast.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إغلاق الطلب'**
+  String get feedRequestClosedToast;
+
+  /// No description provided for @feedCityOther.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدينة أخرى'**
+  String get feedCityOther;
+
+  /// No description provided for @feedCityOtherLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم المدينة'**
+  String get feedCityOtherLabel;
+
+  /// No description provided for @feedCityInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل اسم مدينة من 2 إلى 50 حرفًا'**
+  String get feedCityInvalid;
+
+  /// No description provided for @feedListingSellerBannedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا البائع محظور'**
+  String get feedListingSellerBannedTitle;
+
+  /// No description provided for @feedListingSellerBannedBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'أوقفت الإدارة هذا البائع، فلا يمكن عرض إعلاناته. تصفّح إعلانات مشابهة.'**
+  String get feedListingSellerBannedBody;
+
+  /// No description provided for @menuFeedRequests.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلباتي في سوق الأعلاف'**
+  String get menuFeedRequests;
+
   /// No description provided for @feedMyErrorBody.
   ///
   /// In ar, this message translates to:

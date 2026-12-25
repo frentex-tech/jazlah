@@ -2079,5 +2079,18 @@
   "feedFormErrorTitle": "تعذّر تحميل النموذج",
   "feedSellerNotesLabel": "ملاحظات (اختياري)",
   "feedSellerNotesPlaceholder": "أي معلومات تساعدنا في مراجعة طلبك",
+  "feedReqTabOpen": "مفتوحة",
+  "feedReqTabClosed": "مغلقة",
+  "feedReqTabExpired": "منتهية",
+  "feedReqTabRemoved": "محذوفة من الإدارة",
+  "feedRequestsTabEmpty": "لا توجد طلبات هنا",
+  "feedCloseRequestBody": "لن يظهر طلبك للبائعين ولن يستقبل عروضًا جديدة.",
+  "feedRequestClosedToast": "تم إغلاق الطلب",
+  "feedCityOther": "مدينة أخرى",
+  "feedCityOtherLabel": "اسم المدينة",
+  "feedCityInvalid": "أدخل اسم مدينة من 2 إلى 50 حرفًا",
+  "feedListingSellerBannedTitle": "هذا البائع محظور",
+  "feedListingSellerBannedBody": "أوقفت الإدارة هذا البائع، فلا يمكن عرض إعلاناته. تصفّح إعلانات مشابهة.",
+  "menuFeedRequests": "طلباتي في سوق الأعلاف",
   "feedMyErrorBody": "حدث خطأ أثناء جلب إعلاناتك. حاول مرة أخرى."
 }

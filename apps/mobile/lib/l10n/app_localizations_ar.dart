@@ -4837,5 +4837,44 @@ class AppLocalizationsAr extends AppLocalizations {
   String get feedSellerNotesPlaceholder => 'أي معلومات تساعدنا في مراجعة طلبك';
 
   @override
+  String get feedReqTabOpen => 'مفتوحة';
+
+  @override
+  String get feedReqTabClosed => 'مغلقة';
+
+  @override
+  String get feedReqTabExpired => 'منتهية';
+
+  @override
+  String get feedReqTabRemoved => 'محذوفة من الإدارة';
+
+  @override
+  String get feedRequestsTabEmpty => 'لا توجد طلبات هنا';
+
+  @override
+  String get feedCloseRequestBody => 'لن يظهر طلبك للبائعين ولن يستقبل عروضًا جديدة.';
+
+  @override
+  String get feedRequestClosedToast => 'تم إغلاق الطلب';
+
+  @override
+  String get feedCityOther => 'مدينة أخرى';
+
+  @override
+  String get feedCityOtherLabel => 'اسم المدينة';
+
+  @override
+  String get feedCityInvalid => 'أدخل اسم مدينة من 2 إلى 50 حرفًا';
+
+  @override
+  String get feedListingSellerBannedTitle => 'هذا البائع محظور';
+
+  @override
+  String get feedListingSellerBannedBody => 'أوقفت الإدارة هذا البائع، فلا يمكن عرض إعلاناته. تصفّح إعلانات مشابهة.';
+
+  @override
+  String get menuFeedRequests => 'طلباتي في سوق الأعلاف';
+
+  @override
   String get feedMyErrorBody => 'حدث خطأ أثناء جلب إعلاناتك. حاول مرة أخرى.';
 }

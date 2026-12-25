@@ -1428,5 +1428,18 @@
   "feedFormErrorTitle": "Couldn't load the form",
   "feedSellerNotesLabel": "Notes (optional)",
   "feedSellerNotesPlaceholder": "Anything that helps us review your application",
+  "feedReqTabOpen": "Open",
+  "feedReqTabClosed": "Closed",
+  "feedReqTabExpired": "Expired",
+  "feedReqTabRemoved": "Removed by admin",
+  "feedRequestsTabEmpty": "No requests here",
+  "feedCloseRequestBody": "Sellers won't see your request and it won't get new offers.",
+  "feedRequestClosedToast": "Request closed",
+  "feedCityOther": "Other city",
+  "feedCityOtherLabel": "City name",
+  "feedCityInvalid": "Enter a city name of 2–50 characters",
+  "feedListingSellerBannedTitle": "This seller is banned",
+  "feedListingSellerBannedBody": "This seller was suspended, so their listings can't be shown. Browse similar listings.",
+  "menuFeedRequests": "My feed requests",
   "feedMyErrorBody": "Something went wrong loading your listings. Try again."
 }

@@ -4764,5 +4764,45 @@ class AppLocalizationsEn extends AppLocalizations {
   String get feedSellerNotesPlaceholder => 'Anything that helps us review your application';
 
   @override
+  String get feedReqTabOpen => 'Open';
+
+  @override
+  String get feedReqTabClosed => 'Closed';
+
+  @override
+  String get feedReqTabExpired => 'Expired';
+
+  @override
+  String get feedReqTabRemoved => 'Removed by admin';
+
+  @override
+  String get feedRequestsTabEmpty => 'No requests here';
+
+  @override
+  String get feedCloseRequestBody => 'Sellers won\'t see your request and it won\'t get new offers.';
+
+  @override
+  String get feedRequestClosedToast => 'Request closed';
+
+  @override
+  String get feedCityOther => 'Other city';
+
+  @override
+  String get feedCityOtherLabel => 'City name';
+
+  @override
+  String get feedCityInvalid => 'Enter a city name of 2–50 characters';
+
+  @override
+  String get feedListingSellerBannedTitle => 'This seller is banned';
+
+  @override
+  String get feedListingSellerBannedBody =>
+      'This seller was suspended, so their listings can\'t be shown. Browse similar listings.';
+
+  @override
+  String get menuFeedRequests => 'My feed requests';
+
+  @override
   String get feedMyErrorBody => 'Something went wrong loading your listings. Try again.';
 }
