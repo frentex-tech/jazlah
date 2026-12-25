@@ -202,7 +202,7 @@ for (const lang of ["ar", "en"] as const)
             return route.fulfill({ status: 204 });
           }
           if (path === "coverage/cities")
-            return send({ cities: [lang === "ar" ? "الرياض" : "Riyadh"] });
+            return send({ cities: [lang === "ar" ? "الرياض" : "Riyadh", "جدة"] });
           if (path === "coverage/check")
             return send({
               covered: new URL(req.url()).searchParams.get("lat") === "24",
@@ -415,6 +415,17 @@ for (const lang of ["ar", "en"] as const)
           await page.locator('[name="district"]').fill(t.districtExample);
           await button(t.save).click();
           await expect(button(t.edit)).toBeVisible();
+          // A city alone moves the map. It must not look like a chosen place.
+          await button(t.add).click();
+          await expect(page.getByText(t.pinNeeded)).toHaveCount(0);
+          await page.getByRole("combobox").click();
+          await page.getByRole("option", { name: "جدة" }).click();
+          await expect(page.getByText(t.pinNeeded)).toBeVisible();
+          await expect(osm.locator(".leaflet-marker-icon")).toHaveCount(0);
+          await expect(button(t.save)).toBeDisabled();
+          await osm.click({ position: { x: 125, y: 130 } });
+          await expect(osm.locator(".leaflet-marker-icon")).toBeVisible();
+          await expect(page.getByText(t.pinNeeded)).toHaveCount(0);
           return;
         }
         await page.goto(base + "account/");
