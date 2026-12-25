@@ -497,6 +497,20 @@ test.describe("Occasions", () => {
     await page.waitForURL(new RegExp(`/ar/occasions/${OCC_ID}/`));
   });
 
+  test("typing after empty-name error keeps focus in the host name field", async ({
+    page,
+  }) => {
+    const main = page.locator("main");
+    await mockBase(page, { occasions: true, signedIn: true });
+    await page.goto(`/ar/occasions/new/?type=${TYPE_AQIQAH}`);
+    await main.getByRole("button", { name: occasionsCopy.ar.form.next, exact: true }).click();
+    const hostInput = main.getByLabel(occasionsCopy.ar.form.step1.hostNameLabel);
+    await expect(hostInput).toBeFocused();
+    await page.keyboard.type("أبو خالد");
+    await expect(hostInput).toHaveValue("أبو خالد");
+    await expect(hostInput).toBeFocused();
+  });
+
   test("form with no address shows error in viewport on Next (A1)", async ({
     page,
   }) => {

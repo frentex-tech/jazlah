@@ -135,7 +135,7 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
   const stepHeadingRef = useRef<HTMLHeadingElement | null>(null);
   const formRootRef = useRef<HTMLDivElement | null>(null);
   const topErrorRef = useRef<HTMLDivElement | null>(null);
-  const didMountRef = useRef(false);
+  const prevStepRef = useRef<FormStepIndex>(0);
 
   // Step 1
   const [typeId, setTypeId] = useState(initialTypeParam);
@@ -181,6 +181,8 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
 
   // Single post-render effect for focus & scroll: error target takes priority over step heading
   useEffect(() => {
+    const stepChanged = prevStepRef.current !== step;
+    prevStepRef.current = step;
     if (stepError) {
       const normalizedField =
         errorField?.startsWith("window.") ? "window" : errorField;
@@ -204,10 +206,7 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
       }
       return;
     }
-    if (!didMountRef.current) {
-      didMountRef.current = true;
-      return;
-    }
+    if (!stepChanged) return;
     const heading = stepHeadingRef.current;
     if (heading) {
       heading.focus();
