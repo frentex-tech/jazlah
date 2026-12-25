@@ -376,6 +376,16 @@ export const API_TAGS = {
     description:
       'The active Eid al-Adha season and its booking phase, for the seasonal banner and theme. Customer app.',
   },
+  customerReports: {
+    name: 'Customer reports',
+    description:
+      'Reporting a feed listing, a buy request or a conversation (الإبلاغ). Customer app.',
+  },
+  adminFeedModeration: {
+    name: 'Admin feed moderation',
+    description:
+      'The feed moderation desk: seller applications, listings and buy requests, reports with the audited chat transcript, and feed bans. Admin dashboard.',
+  },
 } as const satisfies Record<
   string,
   Readonly<{ name: string; description: string }>
