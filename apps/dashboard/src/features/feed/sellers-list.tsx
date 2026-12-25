@@ -14,7 +14,6 @@ import { FiltersBar } from '@/components/ui/filters-bar';
 import { RowLink } from '@/components/ui/row-link';
 import { StateCard } from '@/components/ui/state-card';
 import { Tabs } from '@/components/ui/tabs';
-import { nameOf } from '@/features/orders/format';
 import { useRouter } from '@/i18n/navigation';
 import { dayOf } from '@/lib/date';
 import { ApiError, failedState, panelFetch } from '@/lib/panel-fetch';
@@ -82,9 +81,9 @@ export function SellersList() {
         id: 'cr',
         header: t('sellers.cols.cr'),
         meta: { width: 150, skeleton: 90 },
-        cell: ({ row }) => (row.original.commercialRegistrationNumber ? <bdi dir="ltr">{row.original.commercialRegistrationNumber}</bdi> : t('sellers.noCr')),
+        cell: ({ row }) => (row.original.crNumber ? <bdi dir="ltr">{row.original.crNumber}</bdi> : t('sellers.noCr')),
       },
-      { id: 'city', header: t('sellers.cols.city'), meta: { width: 120, skeleton: 70 }, cell: ({ row }) => nameOf(row.original.city, locale) },
+      { id: 'city', header: t('sellers.cols.city'), meta: { width: 120, skeleton: 70 }, cell: ({ row }) => row.original.city },
       { id: 'date', header: t('sellers.cols.date'), meta: { width: 150, skeleton: 100 }, cell: ({ row }) => dayOf(row.original.createdAt, locale) },
       {
         id: 'status',

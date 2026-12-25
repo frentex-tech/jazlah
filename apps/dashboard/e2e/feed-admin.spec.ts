@@ -3,7 +3,8 @@ import { follow, getJson, signInAs } from './helpers';
 
 // #151 FED-DSH-1, the four screens with no Figma frame: «طلبات البائعين» + review (moderation.md §5.2), «المستخدمون
 // الموقوفون» (§5.5), «أنواع الأعلاف» and the «سوق الأعلاف» settings tab (feed.md §1, §3.1, §4.7, §6), written from the
-// contracts. The mock seeds the contract's application (مؤسسة وادي الخير للأعلاف, pending, no CR), one more pending
+// contracts. The mock seeds the contract's application (سلطان القحطاني / مؤسسة الواحة للأعلاف, pending, CR 1010123456,
+// a CR image), the first contract's one kept for its id (مؤسسة وادي الخير للأعلاف, pending, no CR, no image), one more pending
 // (مزارع الريف للأعلاف), an approved (مزارع النخيل للأعلاف) and a rejected one (محل البركة للأعلاف); banned users
 // with and without a report; the 5 seeded types plus a hidden one; the §6 defaults. One mock store for the run: each
 // mutating test owns its record and acts only while the action is offered, so a retry checks the state its first try
@@ -17,6 +18,8 @@ const UI = {
   sellersSearch: 'ابحث باسم المتقدم أو الجوال أو النشاط',
   sellersTabs: 'حالة الطلب',
   noCr: 'غير مضاف',
+  document: 'صورة السجل التجاري',
+  noDocument: 'لم يرفع المتقدم صورة السجل',
   noMatch: 'لا توجد طلبات مطابقة',
   decision: 'القرار',
   approve: 'قبول البائع',
@@ -149,8 +152,10 @@ test('approve the contract application: «مقبول», decided by عبدالر�
   await signInAs(context, ['admin']);
   expect(await flag(page, true)).toBe(true);
   await openApplication(page, 'مؤسسة وادي الخير للأعلاف');
-  await expect(page.getByRole('main')).toContainText(UI.noCr); // commercialRegistrationNumber null
+  await expect(page.getByRole('main')).toContainText(UI.noCr); // crNumber null
   await expect(page.getByRole('main')).toContainText('الخرج');
+  await expect(page.getByRole('main')).toContainText(UI.noDocument); // document null
+  await expect(page.getByRole('img', { name: UI.document })).toHaveCount(0);
 
   const approve = card(page, UI.decision).getByRole('button', { name: UI.approve });
   if (await approve.count()) {
@@ -169,6 +174,24 @@ test('approve the contract application: «مقبول», decided by عبدالر�
     await expect(d.getByRole('button')).toHaveCount(0); // allowedActions []
   }
   expect(await post(page, `/api/admin/feed/seller-applications/${APPLICATION}/approve`)).toEqual({ status: 409, code: 'SELLER_APPLICATION_NOT_PENDING' });
+});
+
+test('the contract application: CR number, city, feed types and the CR image (signed URL, opens full size)', async ({ page, context }) => {
+  await signInAs(context, ['admin']);
+  expect(await flag(page, true)).toBe(true);
+  await openApplication(page, 'سلطان القحطاني');
+  const m = page.getByRole('main');
+  await expect(m).toContainText('مؤسسة الواحة للأعلاف');
+  await expect(m).toContainText('1010123456');
+  await expect(m).toContainText('الخرج');
+  await expect(m).toContainText('برسيم');
+  const img = m.getByRole('img', { name: UI.document });
+  await expect(img).toHaveAttribute('src', /^https:\/\/storage\.jazla-sa\.com\/feed\/seller-document\/.+X-Amz-Expires=/);
+  await expect(img).toHaveAttribute('alt', UI.document);
+  const link = m.locator('a', { has: img });
+  await expect(link).toHaveAttribute('target', '_blank');
+  await expect(link).toHaveAttribute('href', /storage\.jazla-sa\.com\/feed\/seller-document\//);
+  await expect(m).not.toContainText(UI.noDocument);
 });
 
 test('reject: a reason is required, «سبب آخر» needs a note, then «مرفوض» with the label and the note', async ({ page, context }) => {

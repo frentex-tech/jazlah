@@ -15,30 +15,30 @@ import { toast } from '@/components/ui/toast';
 import { nameOf } from '@/features/orders/format';
 import { Link } from '@/i18n/navigation';
 import { dayOf, timeOf } from '@/lib/date';
-import { sar } from '@/lib/money';
 import { ApiError, failedState, panelFetch, PERMISSION_DENIED } from '@/lib/panel-fetch';
 import { BanDialog } from './ban-dialog';
 import { FeedTabs } from './feed-tabs';
+import { unitPrice } from './listings-list';
 import { RemoveDialog } from './remove-dialog';
+import { Phone } from './sellers-list';
 import {
-  FEATURE_DISABLED, type Listing, type ListingStatus, type Loc, type Owner, type Person, type PostAction, type RemovalCode, type RemoveBody, type ReportRef, type RequestStatus, postBadges, reportBadge,
+  FEATURE_DISABLED, type FeedT, type Listing, type ListingStatus, type Owner, type Person, type PostAction, type RemovalCode, type RemoveBody, type ReportRef, type RequestStatus,
+  type TypeRef, postBadges, reportBadge,
 } from './types';
 
 const box = 'flex w-full flex-col gap-s12 rounded-md border border-line bg-paper p-s24 max-md:p-s16';
 
 type PostDetailBase = {
   id: string;
-  title: string;
   status: ListingStatus | RequestStatus;
-  type: { id: string; name: Loc };
-  city: Loc;
+  type: TypeRef;
+  city: string;
   openReports: number;
-  publishedAt: string;
+  createdAt: string;
   expiresAt: string;
   removedAt: string | null;
   removedReasonCode: RemovalCode | null;
   removedNote: string | null;
-  description: string;
   removedBy: Person | null;
   reports: ReportRef[];
   allowedActions: PostAction[];
@@ -49,8 +49,14 @@ export type PostDetailConfig<D extends PostDetailBase> = {
   kind: 'listing' | 'request';
   api: string;
   ownerOf: (d: D) => Owner;
-  /** The kind's own rows (price and quantity, or the requested quantity), each `[label key under detail, value]`. */
-  facts: (d: D, locale: string) => [string, string][];
+  /** A listing's own title; a buy request's built one. `t` is scoped to `feed`. */
+  titleOf: (d: D, t: FeedT, locale: string) => string;
+  /** The kind's own rows, each `[label key under detail, value]`; null values are left out. */
+  facts: (d: D, t: FeedT, locale: string) => [string, React.ReactNode][];
+  /** The owner card's rows (phone, city, member since), as `facts`. */
+  ownerFacts: (d: D, t: FeedT, locale: string) => [string, React.ReactNode][];
+  /** The free text under the details: a listing's description, a request's notes. */
+  textOf: (d: D) => { key: string; value: string | null };
   imagesOf?: (d: D) => string[];
 };
 
@@ -118,10 +124,11 @@ export function PostDetail<D extends PostDetailBase>({ id, config: c }: { id: st
 
   const post = typeof d === 'object' ? d : null;
   const owner = post ? c.ownerOf(post) : null;
+  const title = post ? c.titleOf(post, tf, locale) : '';
   const card = 'h-[360px]';
   return (
     <>
-      <PageHeader breadcrumb={t('breadcrumb')} title={post?.title ?? t('detail.title')} />
+      <PageHeader breadcrumb={t('breadcrumb')} title={post ? title : t('detail.title')} />
       <FeedTabs current={c.section} />
       {d === 'loading' ? (
         <Skeleton className="h-[360px] w-full" />
@@ -138,9 +145,9 @@ export function PostDetail<D extends PostDetailBase>({ id, config: c }: { id: st
       )}
       {post && owner && (
         <>
-          <RemoveDialog open={dialog === 'remove'} kind={c.kind} title={post.title} owner={owner.name} busy={busy} onClose={() => setDialog(null)}
+          <RemoveDialog open={dialog === 'remove'} kind={c.kind} title={title} owner={owner.name} busy={busy} onClose={() => setDialog(null)}
             onConfirm={(b: RemoveBody) => void act(`${c.api}/${id}/remove`, b, t('detail.removed'), true)} />
-          <ConfirmDialog wide open={dialog === 'restore'} onOpenChange={(v) => !v && !busy && setDialog(null)} title={t('detail.restoreTitle', { title: post.title })} body={t('detail.restoreBody')}
+          <ConfirmDialog wide open={dialog === 'restore'} onOpenChange={(v) => !v && !busy && setDialog(null)} title={t('detail.restoreTitle', { title })} body={t('detail.restoreBody')}
             confirmLabel={t('detail.restore')} cancelLabel={t('detail.cancel')} loading={busy} onConfirm={() => void act(`${c.api}/${id}/restore`, {}, t('detail.restored'), true)} />
           <BanDialog open={dialog === 'ban'} name={owner.name} busy={busy} onClose={() => setDialog(null)}
             onConfirm={(reason) => void act(`/api/admin/feed/users/${owner.id}/ban`, { reason }, t('detail.bannedToast', { name: owner.name }), false)} />
@@ -154,6 +161,8 @@ export function PostDetail<D extends PostDetailBase>({ id, config: c }: { id: st
   function body(p: D) {
     const o = c.ownerOf(p);
     const images = c.imagesOf?.(p) ?? [];
+    const text = c.textOf(p);
+    const rows = (list: [string, React.ReactNode][]) => list.filter(([, v]) => !!v).map(([k, v]) => <Kv key={k} k={t(`detail.${k}`)} v={v} />);
     return (
       <div className="flex w-full flex-col items-start gap-s24 lg:flex-row">
         <div className="flex w-full min-w-0 flex-col gap-s16">
@@ -165,16 +174,16 @@ export function PostDetail<D extends PostDetailBase>({ id, config: c }: { id: st
               </span>
             </div>
             <dl className="flex flex-col gap-s12">
-              {c.facts(p, locale).map(([k, v]) => <Kv key={k} k={t(`detail.${k}`)} v={v} />)}
+              {rows(c.facts(p, tf, locale))}
               <Kv k={t('detail.type')} v={nameOf(p.type.name, locale)} />
-              <Kv k={t('detail.city')} v={nameOf(p.city, locale)} />
-              <Kv k={t('detail.published')} v={at(p.publishedAt)} />
+              <Kv k={t('detail.city')} v={p.city} />
+              <Kv k={t('detail.published')} v={at(p.createdAt)} />
               <Kv k={t('detail.expires')} v={at(p.expiresAt)} />
             </dl>
-            {p.description && (
+            {text.value && (
               <div className="flex flex-col gap-s8">
-                <h3 className="text-label-m text-ink-2">{t('detail.description')}</h3>
-                <p className="whitespace-pre-line text-body-m text-ink">{p.description}</p>
+                <h3 className="text-label-m text-ink-2">{t(`detail.${text.key}`)}</h3>
+                <p className="whitespace-pre-line text-body-m text-ink">{text.value}</p>
               </div>
             )}
           </section>
@@ -229,6 +238,7 @@ export function PostDetail<D extends PostDetailBase>({ id, config: c }: { id: st
               {o.feedBanned && <Badge type="danger">{tf('badge.banned')}</Badge>}
             </div>
             <p className="text-label-m text-ink">{o.name}</p>
+            <dl className="flex flex-col gap-s12">{rows(c.ownerFacts(p, tf, locale))}</dl>
             {o.feedBanned ? (
               <Button variant="secondary" disabled={busy} onClick={() => setDialog('unban')}>{t('detail.unban')}</Button>
             ) : (
@@ -248,16 +258,32 @@ export function PostDetail<D extends PostDetailBase>({ id, config: c }: { id: st
   }
 }
 
+/** «مارس 2026» / "March 2026" in Riyadh time (feed.md §3.2 «عضو منذ»). */
+const monthOf = (iso: string, locale: string) =>
+  new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'ar-SA-u-ca-gregory-nu-latn', { month: 'long', year: 'numeric', timeZone: 'Asia/Riyadh' }).format(new Date(iso));
+
 const LISTING: PostDetailConfig<Listing> = {
   section: 'listings',
   kind: 'listing',
   api: '/api/admin/feed/listings',
   ownerOf: (l) => l.seller,
-  facts: (l, locale) => [
-    ['price', `${sar(l.priceHalalasPerUnit, locale)} / ${nameOf(l.unit, locale)}`],
-    ['quantity', `${l.availableQuantity} ${nameOf(l.unit, locale)}`],
+  titleOf: (l) => l.title,
+  facts: (l, t, locale) => [
+    ['price', unitPrice(l.priceHalalasPerUnit, l.unit, t, locale)],
+    ['quantity', t(`units.${l.unit}`, { count: l.quantity })],
+    ['minOrder', l.minOrderQuantity && t(`units.${l.unit}`, { count: l.minOrderQuantity })],
+    ['unitWeight', l.unitWeightKg && t('units.unitWeight', { unit: t(`units.name.${l.unit}`), kg: l.unitWeightKg })],
+    ['pricePerKg', l.pricePerKgHalalas != null && unitPrice(l.pricePerKgHalalas, 'kg', t, locale)],
+    ['delivery', t(`listings.detail.${l.deliveryAvailable ? 'deliveryYes' : 'deliveryNo'}`)],
+    ['deliveryNotes', l.deliveryNotes],
   ],
-  imagesOf: (l) => l.images,
+  ownerFacts: (l, t, locale) => [
+    ['phone', <Phone key="phone" value={l.seller.phone} />],
+    ['sellerCity', l.seller.city],
+    ['sellerSince', t('listings.detail.sellerSince', { date: monthOf(l.seller.sellerSince, locale) })],
+  ],
+  textOf: (l) => ({ key: 'description', value: l.description }),
+  imagesOf: (l) => l.images.map((i) => i.url),
 };
 
 export function ListingDetail({ id }: { id: string }) {

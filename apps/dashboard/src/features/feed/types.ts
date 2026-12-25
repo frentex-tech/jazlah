@@ -7,18 +7,24 @@ export type Loc = { ar: string; en: string };
 export type Person = { id: string; name: string };
 export type Page<T> = { items: T[]; nextCursor: string | null };
 
-// ——— Seller applications (§5.2) ———
+// ——— Seller applications (§5.2: feed.md §3.8 fields + applicant, decidedBy, document, allowedActions) ———
 export const APPLICATION_STATUSES = ['pending', 'approved', 'rejected'] as const;
 export type ApplicationStatus = (typeof APPLICATION_STATUSES)[number];
 export const REJECTION_CODES = ['incomplete_info', 'invalid_registration', 'not_feed_business', 'other'] as const;
 export type RejectionCode = (typeof REJECTION_CODES)[number];
+export type TypeRef = { id: string; code: string; name: Loc };
+/** A private-bucket file as a short-lived signed URL, signed again on every read. */
+export type SignedFile = { url: string; expiresAt: string; contentType: string };
 export type SellerApplication = {
   id: string;
   status: ApplicationStatus;
   applicant: Person & { phone: string; isFeedSeller: boolean; feedBanned: boolean };
   businessName: string;
-  commercialRegistrationNumber: string | null;
-  city: Loc;
+  crNumber: string | null;
+  city: string;
+  types: TypeRef[];
+  notes: string | null;
+  document: SignedFile | null;
   createdAt: string;
   decidedAt: string | null;
   decidedBy: Person | null;
@@ -27,36 +33,43 @@ export type SellerApplication = {
   allowedActions: ('approve' | 'reject')[];
 };
 
-// ——— Listings and buy requests (§3.4, §5.3) ———
+// ——— Listings and buy requests (§3.4, §5.3: feed.md §3.2 / §3.5 + moderation fields) ———
 export const LISTING_STATUSES = ['active', 'paused', 'expired', 'removed'] as const;
 export type ListingStatus = (typeof LISTING_STATUSES)[number];
 export const REQUEST_STATUSES = ['open', 'closed', 'expired', 'removed'] as const;
 export type RequestStatus = (typeof REQUEST_STATUSES)[number];
+export const UNITS = ['bale', 'ton', 'kg', 'bag'] as const;
+export type Unit = (typeof UNITS)[number];
 export const REMOVAL_CODES = ['prohibited_item', 'misleading', 'offensive_content', 'fraud', 'duplicate', 'other'] as const;
 export type RemovalCode = (typeof REMOVAL_CODES)[number];
-export type Owner = Person & { feedBanned: boolean };
-type Removal = { removedAt: string | null; removedReasonCode: RemovalCode | null; removedNote: string | null };
-export type ReportRef = { id: string; number: number; reason: ReportReason; status: ReportStatus; createdAt: string };
+type Removal = { openReports: number; removedAt: string | null; removedReasonCode: RemovalCode | null; removedNote: string | null };
+export type ReportRef = { id: string; number: number; targetType: TargetType; reason: ReportReason; status: ReportStatus; createdAt: string };
 export type PostAction = 'remove' | 'restore';
+export type Owner = Person & { feedBanned: boolean };
 
 export type ListingRow = {
   id: string;
+  type: TypeRef;
   title: string;
-  status: ListingStatus;
-  type: { id: string; name: Loc };
-  seller: Owner;
-  priceHalalasPerUnit: number;
-  unit: Loc;
-  city: Loc;
-  imageUrl: string | null;
-  openReports: number;
-  publishedAt: string;
-  expiresAt: string;
-} & Removal;
-export type Listing = ListingRow & {
   description: string;
-  images: string[];
-  availableQuantity: number;
+  quantity: number;
+  minOrderQuantity: number | null;
+  unit: Unit;
+  unitWeightKg: number | null;
+  priceHalalasPerUnit: number;
+  pricePerKgHalalas: number | null;
+  city: string;
+  images: { mediaId: string; url: string }[];
+  deliveryAvailable: boolean;
+  deliveryNotes: string | null;
+  status: ListingStatus;
+  expiresAt: string;
+  seller: Person & { city: string; sellerSince: string; feedBanned: boolean };
+  createdAt: string;
+  updatedAt: string;
+} & Removal;
+export type Listing = Omit<ListingRow, 'seller'> & {
+  seller: ListingRow['seller'] & { phone: string };
   removedBy: Person | null;
   reports: ReportRef[];
   allowedActions: PostAction[];
@@ -65,18 +78,21 @@ export type ListingCounts = { reported: number; published: number; removedOrBann
 
 export type RequestRow = {
   id: string;
-  title: string;
-  status: RequestStatus;
-  type: { id: string; name: Loc };
-  owner: Owner;
+  type: TypeRef;
   quantity: number;
-  unit: Loc;
-  city: Loc;
-  openReports: number;
-  publishedAt: string;
+  unit: Unit;
+  unitWeightKg: number | null;
+  budgetHalalasPerUnit: number | null;
+  city: string;
+  neededBy: string | null;
+  notes: string | null;
+  status: RequestStatus;
   expiresAt: string;
+  responsesCount: number;
+  owner: Person & { phone: string; feedBanned: boolean };
+  createdAt: string;
 } & Removal;
-export type BuyRequest = RequestRow & { description: string; removedBy: Person | null; reports: ReportRef[]; allowedActions: PostAction[] };
+export type BuyRequest = RequestRow & { removedBy: Person | null; reports: ReportRef[]; allowedActions: PostAction[] };
 export type RequestCounts = { reported: number; open: number; closed: number; expired: number; removed: number };
 export type RemoveBody = { reasonCode: RemovalCode; note: string | null };
 export type RejectBody = { reasonCode: RejectionCode; note: string | null };
@@ -189,6 +205,15 @@ export function postBadges(p: { status: ListingStatus | RequestStatus; openRepor
     ...(banned ? [{ key: 'banned', type: 'danger' as const }] : []),
   ];
 }
+
+/** A translator scoped to `feed` (next-intl's `t`, or `createTranslator` in the mock). */
+export type FeedT = (key: string, values?: Record<string, string | number>) => string;
+/**
+ * The buy request's card title, built as the app does (moderation.md §5.3, feed.md §3.5): «مطلوب 5 أطنان برسيم» /
+ * "Wanted: 5 tons Alfalfa", the unit in the right plural (`feed.units`, `feed.requests.requestTitle`).
+ */
+export const requestTitle = (t: FeedT, r: Pick<RequestRow, 'quantity' | 'unit' | 'type'>, locale: string) =>
+  t('requests.requestTitle', { amount: t(`units.${r.unit}`, { count: r.quantity }), type: locale === 'en' ? r.type.name.en : r.type.name.ar });
 
 /** Report status badge (§3.1): open = danger «جديد», in_review = info, closed (actioned/dismissed) = success «مغلق». */
 export const reportBadge = (s: ReportStatus): { key: 'open' | 'in_review' | 'closed'; type: BadgeType } =>

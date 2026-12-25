@@ -3,8 +3,8 @@ import { follow, getJson, signInAs } from './helpers';
 import { pick } from './pickers';
 
 // #151 FED-DSH-1 «إشراف الإعلانات» and «طلبات الشراء», written from docs/contracts/v11-part4/moderation.md §3.4, §3.5,
-// §5.3, §5.5 (not from the code). The mock keeps the contract's ids: listing 9e0f… «برسيم حجازي درجة أولى», buy request
-// 7a8b… «مطلوب 50 حزمة برسيم». Other seeds: «شعير مطحون للإبل» (active), «شعير بلدي نظيف» (paused, same seller
+// §5.3, §5.5 (not from the code). The mock keeps the contract's ids: listing 6c1e… «برسيم حجازي درجة أولى» (120 bales
+// at 38.00, 20 kg each), buy request b7c8… 5 tons of alfalfa by منصور الحربي, its title built «مطلوب 5 أطنان برسيم». Other seeds: «شعير مطحون للإبل» (active), «شعير بلدي نظيف» (paused, same seller
 // «مزارع النخيل للأعلاف»). One mock store for the run: each mutating test owns its post and acts only while the action is
 // still offered, so a retry finds the state its first try left and checks it the same way. `feed` is off after each test.
 
@@ -48,7 +48,8 @@ const UI = {
   clearFilters: 'مسح التصفية',
   notFound: 'الصفحة غير موجودة', // existing convention (occasions)
 } as const;
-const ID = { listing: '9e0f1a2b-3c4d-4e5f-8a6b-7c8d9e0f1a2b', request: '7a8b9c0d-1e2f-4a3b-8c4d-5e6f7a8b9c0d' };
+const ID = { listing: '6c1e2f40-8b3a-4d5e-9f60-7a8b9c0d1e21', request: 'b7c8d9e0-f1a2-4b3c-8d4e-5f6a7b8c9d01' };
+const REQUEST_TITLE = 'مطلوب 5 أطنان برسيم'; // «مطلوب {quantity} {unit} {type}», the unit in its Arabic plural
 const ISO_DAY = /\d{4}-\d{2}-\d{2}/;
 
 async function flag(page: Page, on: boolean) {
@@ -121,8 +122,28 @@ test('the listings tabs carry the counts, reported rows come first with «مُب
   const r = row(page, 'شعير مطحون للإبل');
   await expect(r).toContainText('مزارع النخيل للأعلاف');
   await expect(r).toContainText('شعير');
-  await expect(r).toContainText('92.00');
+  await expect(r).toContainText('92.00 ر.س للكيس'); // the price per unit
   await expect(r).toContainText('الرياض');
+});
+
+test('the contract listing: price per unit and per kg, quantities in units, unit weight, delivery, images, the seller card', async ({ page, context }) => {
+  await signInAs(context, ['admin']);
+  expect(await flag(page, true)).toBe(true);
+  await page.goto(`/admin/feed/listings/${ID.listing}`);
+  await expect(page.getByRole('heading', { level: 1, name: 'برسيم حجازي درجة أولى' })).toBeVisible();
+  const m = main(page);
+  await expect(m).toContainText('38.00 ر.س للبالة');
+  await expect(m).toContainText('120 بالة');
+  await expect(m).toContainText('10 بالات'); // minOrderQuantity
+  await expect(m).toContainText('بالة 20 كجم');
+  await expect(m).toContainText('1.90 ر.س للكجم');
+  await expect(m).toContainText('داخل الخرج والرياض');
+  await expect(m).toContainText('برسيم نظيف محصود هذا الأسبوع');
+  await expect(m.locator('img[src="https://media.jazla-sa.com/feed/listing/9a1b2c3d.webp"]')).toHaveCount(1);
+  await expect(m).toContainText('مؤسسة الواحة للأعلاف');
+  await expect(m).toContainText('عضو منذ مارس 2026'); // sellerSince 2026-03-14
+  await expect(m).toContainText('+966 50 123 4567');
+  expect(await m.innerText()).not.toMatch(ISO_DAY);
 });
 
 test('search, the status filter with its chip, and «مسح الكل»', async ({ page, context }) => {
@@ -245,12 +266,15 @@ test('buy requests: tabs with counts, the detail, remove and restore', async ({ 
   await expect(page.getByRole('tab', { name: `${UI.reqTabRemoved} (${n.removed})` })).toBeVisible();
 
   await page.getByRole('tab', { name: new RegExp(UI.reqTabOpen) }).click();
-  const r = row(page, 'مطلوب 50 حزمة برسيم');
-  await expect(r).toContainText('سلطان القحطاني');
-  await expect(r).toContainText('50 حزمة');
+  const r = row(page, REQUEST_TITLE);
+  await expect(r).toContainText('منصور الحربي');
+  await expect(r).toContainText('5 أطنان');
   await follow(page, r.getByRole('link', { name: UI.review }), new RegExp(`/admin/feed/buy-requests/${ID.request}$`));
-  await expect(page.getByRole('heading', { level: 1, name: 'مطلوب 50 حزمة برسيم' })).toBeVisible();
-  await expect(main(page)).toContainText('توصيل للرياض خلال أسبوع');
+  await expect(page.getByRole('heading', { level: 1, name: REQUEST_TITLE })).toBeVisible();
+  await expect(main(page)).toContainText('برسيم حجازي نظيف، الاستلام من المزرعة'); // notes
+  await expect(main(page)).toContainText('1,850.00 ر.س للطن'); // budget per unit
+  await expect(main(page)).toContainText('3 ردود');
+  await expect(main(page)).toContainText('+966 50 000 0002');
 
   const remove = page.getByRole('button', { name: UI.removeRequest });
   if (await remove.count()) {
@@ -277,8 +301,15 @@ test('English: the listings page and the detail', async ({ page, context }) => {
   await expect(page.getByRole('tab', { name: new RegExp(UI.tabReportedEn) })).toBeVisible();
   await page.goto(`/en/admin/feed/listings/${ID.listing}`);
   await expect(page.getByRole('heading', { level: 1, name: 'برسيم حجازي درجة أولى' })).toBeVisible();
-  await expect(main(page)).toContainText('SAR 38.00');
+  await expect(main(page)).toContainText('SAR 38.00 per bale');
+  await expect(main(page)).toContainText('120 bales');
+  await expect(main(page)).toContainText('bale of 20 kg');
+  await expect(main(page)).toContainText('SAR 1.90 per kg');
+  await expect(main(page)).toContainText('Member since March 2026');
   await expect(main(page)).toContainText('Alfalfa');
+  await page.goto(`/en/admin/feed/buy-requests/${ID.request}`);
+  await expect(page.getByRole('heading', { level: 1, name: 'Wanted: 5 tons Alfalfa' })).toBeVisible();
+  await expect(main(page)).toContainText('3 responses');
   expect(await main(page).innerText()).not.toMatch(ISO_DAY);
   for (const l of Object.values(BADGE)) await expect(main(page).getByText(l, { exact: true })).toHaveCount(0);
 });

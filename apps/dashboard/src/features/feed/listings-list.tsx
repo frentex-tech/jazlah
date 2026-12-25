@@ -19,10 +19,10 @@ import { sar } from '@/lib/money';
 import { ApiError, failedState, panelFetch } from '@/lib/panel-fetch';
 import { FeedTabs } from './feed-tabs';
 import {
-  FEATURE_DISABLED, type FeedType, LISTING_STATUSES, type ListingRow, type ListingStatus, type Loc, type Owner, type Page, Q_MAX, type RequestStatus, postBadges,
+  FEATURE_DISABLED, type FeedT, type FeedType, LISTING_STATUSES, type ListingRow, type ListingStatus, type Owner, type Page, Q_MAX, type RequestStatus, type TypeRef, postBadges,
 } from './types';
 
-type PostRow = { id: string; title: string; status: ListingStatus | RequestStatus; type: { id: string; name: Loc }; city: Loc; openReports: number };
+type PostRow = { id: string; status: ListingStatus | RequestStatus; type: TypeRef; city: string; openReports: number };
 type Tab = { key: string; query: Record<string, string>; count: (c: Record<string, number>) => number; statuses: readonly string[] };
 
 /** What differs between «إشراف الإعلانات» and «طلبات الشراء»; the messages under `feed.<section>` share one shape. */
@@ -32,8 +32,10 @@ export type PostsConfig<R extends PostRow> = {
   href: string;
   tabs: Tab[];
   ownerOf: (r: R) => Owner;
-  /** The price (listings) or the quantity (requests) column. */
-  amount: (r: R, locale: string) => string;
+  /** A listing's own title; a buy request's built one (`requestTitle`). `t` is scoped to `feed`. */
+  titleOf: (r: R, t: FeedT, locale: string) => string;
+  /** The price per unit (listings) or the quantity (requests) column. */
+  amount: (r: R, t: FeedT, locale: string) => string;
   thumbOf?: (r: R) => string | null;
 };
 
@@ -104,15 +106,15 @@ export function PostsList<R extends PostRow>({ config: c }: { config: PostsConfi
               ) : (
                 <span aria-hidden className="size-11 shrink-0 rounded-sm bg-sand" />
               ))}
-              <span className="truncate">{r.title}</span>
+              <span className="truncate">{c.titleOf(r, tf, locale)}</span>
             </span>
           );
         },
       },
       { id: 'owner', header: t('cols.owner'), meta: { width: 210, skeleton: 120 }, cell: ({ row }) => c.ownerOf(row.original).name },
       { id: 'type', header: t('cols.type'), meta: { width: 90, skeleton: 50 }, cell: ({ row }) => nameOf(row.original.type.name, locale) },
-      { id: 'amount', header: t('cols.amount'), meta: { width: 130, skeleton: 70 }, cell: ({ row }) => c.amount(row.original, locale) },
-      { id: 'city', header: t('cols.city'), meta: { width: 100, skeleton: 60 }, cell: ({ row }) => nameOf(row.original.city, locale) },
+      { id: 'amount', header: t('cols.amount'), meta: { width: 130, skeleton: 70 }, cell: ({ row }) => c.amount(row.original, tf, locale) },
+      { id: 'city', header: t('cols.city'), meta: { width: 100, skeleton: 60 }, cell: ({ row }) => row.original.city },
       {
         id: 'status',
         header: t('cols.status'),
@@ -128,7 +130,7 @@ export function PostsList<R extends PostRow>({ config: c }: { config: PostsConfi
         header: '',
         meta: { width: 110, skeleton: 70 },
         cell: ({ row: { original: r } }) => (
-          <RowLink href={`${c.href}/${r.id}`} aria-label={t('open', { title: r.title })} className={buttonVariants({ variant: 'secondary', size: 'S' })}>{t('review')}</RowLink>
+          <RowLink href={`${c.href}/${r.id}`} aria-label={t('open', { title: c.titleOf(r, tf, locale) })} className={buttonVariants({ variant: 'secondary', size: 'S' })}>{t('review')}</RowLink>
         ),
       },
     ],
@@ -213,6 +215,9 @@ export function PostsList<R extends PostRow>({ config: c }: { config: PostsConfi
   );
 }
 
+/** «38.00 ر.س للبالة» / "SAR 38.00 per bale" (feed.md §3.2). */
+export const unitPrice = (halalas: number, unit: string, t: FeedT, locale: string) => t('units.price', { price: sar(halalas, locale), per: t(`units.perUnit.${unit}`) });
+
 // §3.4: the three frame tabs; the counts are the endpoint's, whatever the filters.
 const LISTINGS: PostsConfig<ListingRow> = {
   section: 'listings',
@@ -224,8 +229,9 @@ const LISTINGS: PostsConfig<ListingRow> = {
     { key: 'removed', query: { group: 'removed_or_banned' }, count: (n) => n.removedOrBanned!, statuses: LISTING_STATUSES },
   ],
   ownerOf: (r) => r.seller,
-  amount: (r, locale) => sar(r.priceHalalasPerUnit, locale),
-  thumbOf: (r) => r.imageUrl,
+  titleOf: (r) => r.title,
+  amount: (r, t, locale) => unitPrice(r.priceHalalasPerUnit, r.unit, t, locale),
+  thumbOf: (r) => r.images[0]?.url ?? null,
 };
 
 /** «إشراف الإعلانات» (53-FED-DES-1 Feed/Listings, 131-44649) on moderation.md §5.3. */

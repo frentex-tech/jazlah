@@ -6,6 +6,8 @@ import { APPLICATION_STATUSES, LISTING_STATUSES, NOTE_MAX, Q_MAX, REJECTION_CODE
 const q = z.string().trim().min(1).max(Q_MAX).optional();
 const cursor = z.string().max(200).optional();
 const day = z.iso.date().optional();
+/** D-3: a free-text city, matched exactly. */
+const city = z.string().trim().min(1).max(50).optional();
 const bool = z.enum(['true', 'false']).optional();
 /** A comma-separated subset of `values`, passed on as the API takes it. */
 const csv = <T extends readonly [string, ...string[]]>(values: T) =>
@@ -13,16 +15,16 @@ const csv = <T extends readonly [string, ...string[]]>(values: T) =>
 
 export const ApplicationQuerySchema = z.object({ status: z.enum(APPLICATION_STATUSES).optional(), q, cursor });
 export const ListingQuerySchema = z.object({
-  status: csv(LISTING_STATUSES), group: z.enum(['removed_or_banned']).optional(), typeId: z.uuid().optional(), cityId: z.string().max(100).optional(),
+  status: csv(LISTING_STATUSES), group: z.enum(['removed_or_banned']).optional(), typeId: z.uuid().optional(), city,
   q, from: day, to: day, reported: bool, sellerBanned: bool, cursor,
 });
 export const RequestQuerySchema = z.object({
-  status: csv(REQUEST_STATUSES), typeId: z.uuid().optional(), cityId: z.string().max(100).optional(),
+  status: csv(REQUEST_STATUSES), typeId: z.uuid().optional(), city,
   q, from: day, to: day, reported: bool, ownerBanned: bool, cursor,
 });
 export const ReportQuerySchema = z.object({
   status: z.enum(REPORT_TABS).optional(), targetType: z.enum(TARGET_TYPES).optional(), reason: z.enum(REPORT_REASONS).optional(),
-  cityId: z.string().max(100).optional(), q, from: day, to: day, cursor,
+  city, q, from: day, to: day, cursor,
 });
 export const BannedQuerySchema = z.object({ q, cursor });
 export const CursorQuerySchema = z.object({ cursor });

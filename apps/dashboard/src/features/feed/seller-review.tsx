@@ -137,10 +137,31 @@ export function SellerReview({ id }: { id: string }) {
             <h2 className="text-h2 text-ink">{t('sellers.business')}</h2>
             <dl className="flex flex-col gap-s12">
               <Row label={t('sellers.cols.business')} value={a.businessName} />
-              <Row label={t('sellers.cols.cr')} value={a.commercialRegistrationNumber ? <bdi dir="ltr">{a.commercialRegistrationNumber}</bdi> : t('sellers.noCr')} />
-              <Row label={t('sellers.cols.city')} value={nameOf(a.city, locale)} />
+              <Row label={t('sellers.cols.cr')} value={a.crNumber ? <bdi dir="ltr">{a.crNumber}</bdi> : t('sellers.noCr')} />
+              <Row label={t('sellers.cols.city')} value={a.city} />
+              <Row label={t('sellers.types')} value={
+                <span className="flex flex-wrap justify-end gap-s4">{a.types.map((x) => <Badge key={x.id} type="neutral">{nameOf(x.name, locale)}</Badge>)}</span>
+              } />
               <Row label={t('sellers.cols.date')} value={dayOf(a.createdAt, locale)} />
             </dl>
+            {a.notes && (
+              <div className="flex flex-col gap-s8">
+                <h3 className="text-label-m text-ink-2">{t('sellers.notes')}</h3>
+                <p className="whitespace-pre-line text-body-m text-ink">{a.notes}</p>
+              </div>
+            )}
+          </section>
+          <section className={card}>
+            <h2 className="text-h2 text-ink">{t('sellers.document')}</h2>
+            {a.document ? (
+              // A short-lived signed URL (moderation.md §5.2), signed again on every read: opened as is, never cached.
+              <a href={a.document.url} target="_blank" rel="noopener noreferrer" aria-label={t('sellers.openDocument')} className="self-start">
+                {/* eslint-disable-next-line @next/next/no-img-element -- a private-bucket signed URL, not for next/image */}
+                <img src={a.document.url} alt={t('sellers.document')} className="max-h-[320px] max-w-full rounded-md border border-line object-contain" />
+              </a>
+            ) : (
+              <p className="text-body-m text-ink-2">{t('sellers.noDocument')}</p>
+            )}
           </section>
         </div>
 

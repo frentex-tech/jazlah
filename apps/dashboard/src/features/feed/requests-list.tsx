@@ -1,9 +1,8 @@
 'use client';
 
 // «طلبات الشراء»: Figma has no frame for it; built from the listings pattern (manager decision, moderation.md §5.3).
-import { nameOf } from '@/features/orders/format';
 import { PostsList, type PostsConfig } from './listings-list';
-import { REQUEST_STATUSES, type RequestRow } from './types';
+import { REQUEST_STATUSES, type RequestRow, requestTitle } from './types';
 
 const REQUESTS: PostsConfig<RequestRow> = {
   section: 'requests',
@@ -16,7 +15,8 @@ const REQUESTS: PostsConfig<RequestRow> = {
     { key: 'removed', query: { status: 'removed' }, count: (n) => n.removed!, statuses: ['removed'] },
   ],
   ownerOf: (r) => r.owner,
-  amount: (r, locale) => `${r.quantity} ${nameOf(r.unit, locale)}`,
+  titleOf: (r, t, locale) => requestTitle(t, r, locale),
+  amount: (r, t) => t(`units.${r.unit}`, { count: r.quantity }),
 };
 
 export function RequestsList() {

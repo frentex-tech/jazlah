@@ -42,8 +42,8 @@ const UI = {
   cascade: 'أُغلق تلقائيًا',
   system: 'النظام',
   warned: 'أُرسل التحذير',
-  // §6 REPORT_ACTION_NOT_ALLOWED, or the page's own fallback while the API's message is missing.
-  stale: /هذا الإجراء غير متاح لهذا البلاغ|تعذّر تنفيذ الإجراء/,
+  // §6 REPORT_ACTION_NOT_ALLOWED: the API's message.
+  stale: 'هذا الإجراء غير متاح لهذا البلاغ',
   notFound: 'الصفحة غير موجودة',
 } as const;
 // §3.1 and §3.3, exactly.
@@ -272,6 +272,7 @@ test('a buy-request report: the target, no transcript; dismiss closes it', async
   const r = await reportOf(page, 2048);
   await page.goto(`/admin/feed/reports/${r.id}`);
   await expect(card(page, UI.target)).toContainText('طلب شراء');
+  await expect(card(page, UI.target)).toContainText('مطلوب 20 كيس شعير'); // context.title: the built Arabic title (§5.4)
   await expect(card(page, UI.target).getByRole('link').first()).toHaveAttribute('href', /\/admin\/feed\/buy-requests\//);
   await expect(page.getByRole('heading', { name: UI.transcript })).toHaveCount(0);
   if ((await detailOf(page, 2048)).allowedActions.includes('dismiss')) {

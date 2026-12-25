@@ -1,7 +1,9 @@
 // Plain-node checks of the feed helpers and the mock's §3.2 rules: node --experimental-strip-types src/features/feed/types.test.ts
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createTranslator } from 'next-intl';
 import { isLive, postAllowedActions, reportAllowedActions, reportMatches, reportStatusAfter, restoredStatus, riyadhDay } from './rules.mock.ts';
-import { noteFor, postBadges, reportBadge, settingsError } from './types.ts';
+import { type FeedT, noteFor, postBadges, reportBadge, requestTitle, settingsError } from './types.ts';
 
 // Badges: reported first, then the status, then banned.
 assert.deepEqual(postBadges({ status: 'active', openReports: 2 }, true), [{ key: 'reported', type: 'warning' }, { key: 'active', type: 'success' }, { key: 'banned', type: 'danger' }]);
@@ -50,5 +52,20 @@ assert.equal(riyadhDay('2026-12-26T20:59:00.000Z'), '2026-12-26');
 const r = { number: 2041, reporter: { name: 'سلطان القحطاني' }, reportedUser: { name: 'مؤسسة السهل للأعلاف' } };
 assert.ok(reportMatches(r, '#2041') && reportMatches(r, '2041') && reportMatches(r, 'السهل'));
 assert.ok(!reportMatches(r, '204') && !reportMatches(r, 'نورة'));
+
+// The built buy-request title (§5.3) with the unit plurals of messages/{ar,en}.json.
+const tr = (locale: 'ar' | 'en') => {
+  const messages = JSON.parse(readFileSync(new URL(`../../../messages/${locale}.json`, import.meta.url), 'utf8'));
+  return createTranslator({ locale, messages, namespace: 'feed' }) as unknown as FeedT;
+};
+const alfalfa = { id: 'x', code: 'alfalfa', name: { ar: 'برسيم', en: 'Alfalfa' } };
+const title = (locale: 'ar' | 'en', quantity: number, unit: 'bale' | 'ton' | 'kg' | 'bag') => requestTitle(tr(locale), { quantity, unit, type: alfalfa }, locale);
+assert.equal(title('ar', 5, 'ton'), 'مطلوب 5 أطنان برسيم');
+assert.equal(title('ar', 1, 'bale'), 'مطلوب بالة واحدة برسيم');
+assert.equal(title('ar', 2, 'bag'), 'مطلوب كيسان برسيم');
+assert.equal(title('ar', 200, 'bag'), 'مطلوب 200 كيس برسيم');
+assert.equal(title('ar', 50, 'kg'), 'مطلوب 50 كجم برسيم');
+assert.equal(title('en', 5, 'ton'), 'Wanted: 5 tons Alfalfa');
+assert.equal(title('en', 1, 'bale'), 'Wanted: 1 bale Alfalfa');
 
 console.log('feed: ok');
