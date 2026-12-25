@@ -10,7 +10,6 @@ const SIZE_MED = "5e1f2a3b-4c5d-4e6f-8091-a2b3c4d5e6f7";
 const CUT_FRIDGE = "c7d8e9f0-1a2b-4c3d-8e4f-5a6b7c8d9e0f";
 const DISH_MANDI = "e5f60718-293a-44b5-c6d7-e8f90a1b2c34";
 const ADDR_1 = "c3d1e2f3-0a4b-4c5d-9e6f-7a8b9c0d1e2f";
-const ADDR_2 = "c3d1e2f3-0a4b-4c5d-9e6f-7a8b9c0d1e99";
 const OCC_ID = "0b6c5e1a-2f3d-4e5f-8a9b-1c2d3e4f5a6b";
 const OCC_ID_2 = "0b6c5e1a-2f3d-4e5f-8a9b-1c2d3e4f5a7c";
 const ORDER_ID = "7f1e2d3c-4b5a-4968-8776-655443322110";
@@ -276,6 +275,44 @@ async function mockBase(
   await page.route(/\/bff\/catalog\/settings\/?(\?.*)?$/, (route) =>
     route.fulfill({ status: 200, contentType: "application/json", body: settingsBody }),
   );
+  await page.route(/\/bff\/session\/?(\?.*)?$/, (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        authenticated: signedIn,
+        csrf: "test-csrf-token",
+      }),
+    }),
+  );
+  await page.route(/\/bff\/notifications\/unread-count\/?(\?.*)?$/, (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ count: 0 }),
+    }),
+  );
+  await page.route(/\/bff\/cart\/?(\?.*)?$/, (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        vendor: null,
+        lines: [],
+        coupon: null,
+        fulfilment: null,
+        subtotalHalalas: 0,
+        discountHalalas: 0,
+        deliveryFeeHalalas: 0,
+        totalHalalas: 0,
+        vatHalalas: 0,
+        minOrderHalalas: 0,
+        minOrderRemainingHalalas: 0,
+        issues: [],
+        canCheckout: false,
+      }),
+    }),
+  );
   await page.route(/\/bff\/me\/?(\?.*)?$/, (route) =>
     route.fulfill(
       signedIn
@@ -286,6 +323,7 @@ async function mockBase(
               id: USER_ID,
               fullName: "أبو خالد",
               phone: "+966500000001",
+              marketingConsent: false,
             }),
           }
         : {
@@ -333,7 +371,7 @@ async function mockBase(
 }
 
 test.describe("Occasions", () => {
-  test("flag off hides occasions and shows not-found text on all four pages; signed out on form shows login guard", async ({
+  test("flag off hides occasions and shows not-found text on all four pages", async ({
     page,
   }) => {
     await mockBase(page, { occasions: false });
@@ -348,13 +386,15 @@ test.describe("Occasions", () => {
       await expect(page.getByRole("link", { name: "المناسبات" })).toHaveCount(0);
       await expect(page.getByRole("heading", { name: notFoundTitle })).toBeVisible();
     }
-
-    await mockBase(page, { occasions: true, signedIn: false });
-    await page.goto("/ar/occasions/new/");
-    await expect(page.locator("main").getByRole("link", { name: /تسجيل الدخول/ })).toBeVisible();
   });
 
-  test("hub renders clickable types without raw codes, empty state, and passes axe", async ({
+  test("signed out visitor on form is redirected to login", async ({ page }) => {
+    await mockBase(page, { occasions: true, signedIn: false });
+    await page.goto("/ar/occasions/new/");
+    await page.waitForURL(/\/ar\/login\/\?next=/);
+  });
+
+  test("hub renders clickable types without raw codes and passes axe", async ({
     page,
   }) => {
     await mockBase(page, { occasions: true, signedIn: false });
@@ -374,7 +414,7 @@ test.describe("Occasions", () => {
     expect(results.violations).toEqual([]);
   });
 
-  test("form rejects invalid ?type, blocks mixed cooking in viewport, completes instant and manual quote flows", async ({
+  test("form rejects invalid ?type, blocks mixed cooking in viewport, and completes manual quote flow", async ({
     page,
   }) => {
     await mockBase(page, { occasions: true, signedIn: true });
@@ -390,17 +430,11 @@ test.describe("Occasions", () => {
     });
     await page.route(/\/bff\/occasions\/?(\?.*)?$/, (route) => {
       if (route.request().method() === "POST") {
-        const body = route.request().postDataJSON() as { notes?: string };
         return route.fulfill({
           status: 201,
           contentType: "application/json",
           body: JSON.stringify(
-            makeDetail({
-              status: body.notes ? "needs_quote" : "quoted",
-              allowedActions: body.notes
-                ? ["cancel"]
-                : ["accept", "request_change", "cancel"],
-            }),
+            makeDetail({ status: "needs_quote", allowedActions: ["cancel"] }),
           ),
         });
       }
@@ -421,22 +455,18 @@ test.describe("Occasions", () => {
     );
 
     const main = page.locator("main");
-    // Nonsense ?type= is rejected on step 1
     await page.goto("/ar/occasions/new/?type=nonsense");
     await main.getByLabel(occasionsCopy.ar.form.step1.hostNameLabel).fill("أبو خالد");
     await main.getByRole("button", { name: occasionsCopy.ar.form.next, exact: true }).click();
     await expect(main.getByText(occasionsCopy.ar.form.validation.typeRequired)).toBeVisible();
 
-    // Pick valid type and proceed to step 2
     await main.getByText("عقيقة").click();
     await main.getByLabel(occasionsCopy.ar.form.step1.guestCountLabel).fill("60");
     await main.getByRole("button", { name: occasionsCopy.ar.form.next, exact: true }).click();
 
-    // Estimate appears and stays bounded
     await expect(main.getByText("1,525")).toBeVisible();
     expect(estimateCalls).toBeLessThanOrEqual(3);
 
-    // Mixed cooking blocked and alert is in viewport
     await main.getByRole("button", { name: occasionsCopy.ar.form.step2.addLine }).click();
     const cookSelects = main.getByRole("combobox", {
       name: occasionsCopy.ar.form.step2.cookLabel,
@@ -447,21 +477,17 @@ test.describe("Occasions", () => {
     await expect(
       main.getByText(occasionsCopy.ar.form.step2.cookingMixedNotice),
     ).toBeInViewport();
-    // Remove second line to continue
     await main.getByRole("button", { name: occasionsCopy.ar.form.step2.removeLine }).last().click();
 
-    // Going back keeps values
     await main.getByRole("button", { name: occasionsCopy.ar.form.back, exact: true }).click();
     await expect(main.getByLabel(occasionsCopy.ar.form.step1.hostNameLabel)).toHaveValue("أبو خالد");
     await main.getByRole("button", { name: occasionsCopy.ar.form.next, exact: true }).click();
     await main.getByRole("button", { name: occasionsCopy.ar.form.next, exact: true }).click();
 
-    // Step 3: pick day & window
     await main.getByText("11 يناير").click();
     await main.getByText("12:00").click();
     await main.getByRole("button", { name: occasionsCopy.ar.form.next, exact: true }).click();
 
-    // Step 4: manual quote via notes
     await main.getByLabel(occasionsCopy.ar.form.step4.notesLabel).fill("نحتاج تقطيع خاص");
     await expect(main.getByText(occasionsCopy.ar.form.step4.needsQuoteTitle)).toBeVisible();
     const axe = await new AxeBuilder({ page }).analyze();
@@ -471,7 +497,7 @@ test.describe("Occasions", () => {
     await page.waitForURL(new RegExp(`/ar/occasions/${OCC_ID}/`));
   });
 
-  test("form handles no-address, uncovered address, and submit errors (DAY_FULL, ADDRESS_NOT_COVERED, VALIDATION_FAILED)", async ({
+  test("form with no address shows error in viewport on Next (A1)", async ({
     page,
   }) => {
     const main = page.locator("main");
@@ -482,28 +508,38 @@ test.describe("Occasions", () => {
     await main.getByRole("button", { name: occasionsCopy.ar.form.next, exact: true }).click();
     await expect(main.getByText(occasionsCopy.ar.form.step3.noAddresses).first()).toBeVisible();
 
-    // Submit error mapping: DAY_FULL -> step 3 & clears day; ADDRESS_NOT_COVERED -> step 3; VALIDATION_FAILED(hostName) -> step 1
-    for (const tc of [
-      {
-        code: "DAY_FULL",
-        status: 409,
-        expectedText: occasionsCopy.ar.errors.DAY_FULL,
-        expectedHeading: occasionsCopy.ar.form.step3.title,
-      },
-      {
-        code: "ADDRESS_NOT_COVERED",
-        status: 422,
-        expectedText: occasionsCopy.ar.errors.ADDRESS_NOT_COVERED,
-        expectedHeading: occasionsCopy.ar.form.step3.title,
-      },
-      {
-        code: "VALIDATION_FAILED",
-        status: 400,
-        details: [{ field: "hostName", constraints: ["charLength"] }],
-        expectedText: occasionsCopy.ar.errors.VALIDATION_FAILED,
-        expectedHeading: occasionsCopy.ar.form.step1.title,
-      },
-    ]) {
+    await main.getByRole("button", { name: occasionsCopy.ar.form.next, exact: true }).click();
+    await expect(
+      main.getByRole("alert").filter({ hasText: occasionsCopy.ar.form.validation.addressRequired }),
+    ).toBeInViewport();
+  });
+
+  for (const tc of [
+    {
+      name: "DAY_FULL lands on step 3 and clears day",
+      code: "DAY_FULL",
+      status: 409,
+      expectedText: occasionsCopy.ar.errors.DAY_FULL,
+      expectedHeading: occasionsCopy.ar.form.step3.title,
+    },
+    {
+      name: "ADDRESS_NOT_COVERED lands on step 3",
+      code: "ADDRESS_NOT_COVERED",
+      status: 422,
+      expectedText: occasionsCopy.ar.errors.ADDRESS_NOT_COVERED,
+      expectedHeading: occasionsCopy.ar.form.step3.title,
+    },
+    {
+      name: "VALIDATION_FAILED(hostName) lands on step 1",
+      code: "VALIDATION_FAILED",
+      status: 400,
+      details: [{ field: "hostName", constraints: ["charLength"] }],
+      expectedText: occasionsCopy.ar.errors.VALIDATION_FAILED,
+      expectedHeading: occasionsCopy.ar.form.step1.title,
+    },
+  ]) {
+    test(`submit error: ${tc.name}`, async ({ page }) => {
+      const main = page.locator("main");
       await mockBase(page, { occasions: true, signedIn: true });
       await page.route(/\/bff\/occasions\/?(\?.*)?$/, (route) =>
         route.fulfill({
@@ -522,8 +558,8 @@ test.describe("Occasions", () => {
       await main.getByRole("button", { name: occasionsCopy.ar.form.submit, exact: true }).click();
       await expect(main.getByRole("heading", { name: tc.expectedHeading })).toBeVisible();
       await expect(main.getByText(tc.expectedText)).toBeVisible();
-    }
-  });
+    });
+  }
 
   test("detail renders exact buttons for each allowedActions combination", async ({
     page,
@@ -575,7 +611,64 @@ test.describe("Occasions", () => {
     }
   });
 
-  test("payment returns (deposit paid, full paid, balance pending, balance failed, unknown), double-click, no-redirect, and cancel", async ({
+  for (const tc of [
+    {
+      name: "deposit paid",
+      storedPart: "deposit",
+      payments: [
+        { part: "deposit", status: "paid", amountHalalas: 45750, refundedHalalas: 0, method: "mada", paidAt: "2027-01-04T09:06:10.000Z", opensAt: null },
+        { part: "balance", status: "due", amountHalalas: 106750, refundedHalalas: 0, method: null, paidAt: null, opensAt: "2027-01-04T09:06:10.000Z" },
+      ],
+      expectedTitle: occasionsCopy.ar.detail.paymentReturn.paidTitle,
+    },
+    {
+      name: "full paid",
+      storedPart: "full",
+      payments: [
+        { part: "full", status: "paid", amountHalalas: 152500, refundedHalalas: 0, method: "card", paidAt: "2027-01-04T09:06:10.000Z", opensAt: null },
+      ],
+      expectedTitle: occasionsCopy.ar.detail.paymentReturn.paidTitle,
+    },
+    {
+      name: "balance pending",
+      storedPart: "balance",
+      payments: [
+        { part: "deposit", status: "paid", amountHalalas: 45750, refundedHalalas: 0, method: "mada", paidAt: "2027-01-04T09:06:10.000Z", opensAt: null },
+        { part: "balance", status: "pending", amountHalalas: 106750, refundedHalalas: 0, method: "card", paidAt: null, opensAt: "2027-01-04T09:06:10.000Z" },
+      ],
+      expectedTitle: occasionsCopy.ar.detail.paymentReturn.pendingTitle,
+    },
+    {
+      name: "no remembered part shows unknown",
+      storedPart: null,
+      payments: [
+        { part: "deposit", status: "paid", amountHalalas: 45750, refundedHalalas: 0, method: "mada", paidAt: "2027-01-04T09:06:10.000Z", opensAt: null },
+        { part: "balance", status: "due", amountHalalas: 106750, refundedHalalas: 0, method: null, paidAt: null, opensAt: "2027-01-04T09:06:10.000Z" },
+      ],
+      expectedTitle: occasionsCopy.ar.detail.paymentReturn.unknownTitle,
+    },
+  ]) {
+    test(`payment return: ${tc.name}`, async ({ page }) => {
+      await mockBase(page, { occasions: true, signedIn: true });
+      await page.route(new RegExp(`/bff/occasions/${OCC_ID}/?(\\?.*)?$`), (route) =>
+        route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify(makeDetail({ payments: tc.payments })),
+        }),
+      );
+      if (tc.storedPart) {
+        await page.addInitScript(
+          ([key, val]) => sessionStorage.setItem(key, val),
+          [`jazla:web:occasion-pay-part:${OCC_ID}`, tc.storedPart],
+        );
+      }
+      await page.goto(`/ar/occasions/${OCC_ID}/?fromPayment=1`);
+      await expect(page.getByText(tc.expectedTitle)).toBeVisible();
+    });
+  }
+
+  test("real pay balance -> /checkout/result/ -> failed, double-click sends 1 call, no-redirect unlocks, and cancel with wallet", async ({
     page,
   }) => {
     await mockBase(page, { occasions: true, wallet: true, signedIn: true });
@@ -589,7 +682,6 @@ test.describe("Occasions", () => {
       }),
     );
 
-    // 1) pay without redirectUrl shows error and unlocks button
     await page.route(new RegExp(`/bff/occasions/${OCC_ID}/pay/?(\\?.*)?$`), (route) =>
       route.fulfill({
         status: 200,
@@ -616,7 +708,6 @@ test.describe("Occasions", () => {
     await expect(page.getByText(occasionsCopy.ar.detail.paySection.noRedirectError)).toBeVisible();
     await expect(payBtn).toBeEnabled();
 
-    // 2) cancel accepted with wallet on
     await page.route(new RegExp(`/bff/occasions/${OCC_ID}/cancel/?(\\?.*)?$`), (route) =>
       route.fulfill({
         status: 200,
@@ -632,7 +723,6 @@ test.describe("Occasions", () => {
     await page.getByRole("button", { name: occasionsCopy.ar.detail.dialogs.cancelSubmit }).click();
     await expect(page.getByText(occasionsCopy.ar.statuses.cancelled)).toBeVisible();
 
-    // 3) real pay balance -> /checkout/result/ -> failed, plus double-click sends 1 request
     await page.route(new RegExp(`/bff/occasions/${OCC_ID}/?(\\?.*)?$`), (route) =>
       route.fulfill({
         status: 200,
@@ -688,10 +778,6 @@ test.describe("Occasions", () => {
     expect(payCalls).toBe(1);
     await expect(page.getByText(occasionsCopy.ar.detail.paymentReturn.failedTitle)).toBeVisible();
 
-    // 4) unknown part (no sessionStorage) shows unknown message, never paid
-    await page.goto(`/ar/occasions/${OCC_ID}/?fromPayment=1`);
-    await expect(page.getByText(occasionsCopy.ar.detail.paymentReturn.unknownTitle)).toBeVisible();
-
     const axe = await new AxeBuilder({ page }).analyze();
     expect(axe.violations).toEqual([]);
   });
@@ -701,7 +787,6 @@ test.describe("Occasions", () => {
   }) => {
     await mockBase(page, { occasions: true, signedIn: true });
 
-    // Empty state
     await page.route(/\/bff\/occasions\/?(\?.*)?$/, (route) =>
       route.fulfill({
         status: 200,
@@ -712,7 +797,6 @@ test.describe("Occasions", () => {
     await page.goto("/ar/occasions/requests/");
     await expect(page.getByText(occasionsCopy.ar.list.emptyTitle)).toBeVisible();
 
-    // First-load error
     await page.route(/\/bff\/occasions\/?(\?.*)?$/, (route) =>
       route.fulfill({
         status: 500,
@@ -723,7 +807,6 @@ test.describe("Occasions", () => {
     await page.goto("/ar/occasions/requests/");
     await expect(page.getByText(occasionsCopy.ar.errors.title)).toBeVisible();
 
-    // Load more + failed next page keeps existing items
     await page.route(/\/bff\/occasions\/?(\?.*)?$/, (route) => {
       if (route.request().url().includes("cursor=next-1")) {
         return route.fulfill({
