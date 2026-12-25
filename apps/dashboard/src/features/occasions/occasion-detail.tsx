@@ -311,7 +311,7 @@ export function OccasionDetail({ id }: { id: string }) {
               ))}
               <Kv strong k={t('detail.payment.paid')} v={sar(o.paidHalalas, locale)} />
               {o.balanceStatus && <Kv k={t('detail.payment.balanceStatus')} v={t(`detail.payment.status.${o.balanceStatus}`)} />}
-              {o.balanceDueAt && <Kv k={t('detail.payment.balanceDue')} v={at(o.balanceDueAt)} />}
+              {o.balanceDueAt && o.balanceStatus !== 'void' && <Kv k={t('detail.payment.balanceDue')} v={at(o.balanceDueAt)} />}
               {o.balanceMethod && <Kv k={t('detail.payment.balanceMethod')} v={t(`detail.payment.methods.${o.balanceMethod}`)} />}
               <Kv k={t('detail.payment.order')} v={o.orderId ? (
                 <RowLink href={`/admin/orders/${o.orderId}`} className="text-label-m text-ember">{t('detail.payment.viewOrder', { number: `\u2066${o.orderNumber ?? ''}\u2069` })}</RowLink>
