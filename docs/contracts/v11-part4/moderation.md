@@ -229,25 +229,40 @@ Figma has no frame for this screen. JAZ-DSH builds it from the existing dashboar
 - `status`: `pending` | `approved` | `rejected`.
 - Without `status`, `pending` comes first (oldest first), then the rest newest first. The cursor carries the position.
 - `q` (1–100 characters) matches the applicant name, the mobile number or the business name.
-- The fields of each item other than `applicant`, `decidedBy`, `rejectionReasonCode`, `rejectionNote` and `allowedActions` follow feed.md's application shape. A list item is the same object as the detail.
+- An item carries feed.md's §3.8 application fields under the same names (`businessName`, `crNumber`, `city` as free text, `types`, `notes`, `status`, `rejectionReasonCode`, `rejectionNote`, `createdAt`, `decidedAt`). On top of them come `applicant`, `decidedBy`, `document` and `allowedActions`. `documentMediaId` is replaced by `document`.
+- `document` is the CR document as a short-lived signed URL from the private bucket (feed.md §5, `feed.seller-document`), or null when the applicant uploaded none. A new one is signed on every read.
+- A list item is the same object as the detail.
 
 ```json
 {
   "items": [
     {
-      "id": "1b2c3d4e-5f60-4718-8293-a4b5c6d7e8f9",
+      "id": "d1e2f3a4-b5c6-4d7e-8f9a-0b1c2d3e4f51",
       "status": "pending",
       "applicant": {
         "id": "2b3c4d5e-6f70-4812-9a3b-4c5d6e7f8091",
-        "name": "مؤسسة وادي الخير للأعلاف",
+        "name": "سلطان القحطاني",
         "phone": "+966500000001",
         "isFeedSeller": false,
         "feedBanned": false
       },
-      "businessName": "مؤسسة وادي الخير للأعلاف",
-      "commercialRegistrationNumber": null,
-      "city": { "ar": "الخرج", "en": "Al Kharj" },
-      "createdAt": "2026-12-26T09:00:00.000Z",
+      "businessName": "مؤسسة الواحة للأعلاف",
+      "crNumber": "1010123456",
+      "city": "الخرج",
+      "types": [
+        {
+          "id": "0b8f6a3e-2c1d-4e5f-9a7b-1c2d3e4f5a61",
+          "code": "alfalfa",
+          "name": { "ar": "برسيم", "en": "Alfalfa" }
+        }
+      ],
+      "notes": null,
+      "document": {
+        "url": "https://storage.jazla-sa.com/feed/seller-document/4b5c6d7e.jpg?X-Amz-Expires=300&X-Amz-Signature=…",
+        "expiresAt": "2026-12-26T09:05:00.000Z",
+        "contentType": "image/jpeg"
+      },
+      "createdAt": "2026-12-26T08:00:00.000Z",
       "decidedAt": null,
       "decidedBy": null,
       "rejectionReasonCode": null,
@@ -265,30 +280,39 @@ Figma has no frame for this screen. JAZ-DSH builds it from the existing dashboar
 
 **`POST /v1/admin/feed/seller-applications/:id/reject`** → 200, the detail. The body is `{ "reasonCode": "incomplete_info", "note": "صورة السجل غير واضحة" }` (§3.5). Notification `feed_seller_rejected`.
 
-After approve, the detail reads:
+After reject, the detail reads:
 
 ```json
 {
-  "id": "1b2c3d4e-5f60-4718-8293-a4b5c6d7e8f9",
-  "status": "approved",
+  "id": "d1e2f3a4-b5c6-4d7e-8f9a-0b1c2d3e4f51",
+  "status": "rejected",
   "applicant": {
     "id": "2b3c4d5e-6f70-4812-9a3b-4c5d6e7f8091",
-    "name": "مؤسسة وادي الخير للأعلاف",
+    "name": "سلطان القحطاني",
     "phone": "+966500000001",
-    "isFeedSeller": true,
+    "isFeedSeller": false,
     "feedBanned": false
   },
-  "businessName": "مؤسسة وادي الخير للأعلاف",
-  "commercialRegistrationNumber": null,
-  "city": { "ar": "الخرج", "en": "Al Kharj" },
-  "createdAt": "2026-12-26T09:00:00.000Z",
+  "businessName": "مؤسسة الواحة للأعلاف",
+  "crNumber": "1010123456",
+  "city": "الخرج",
+  "types": [
+    {
+      "id": "0b8f6a3e-2c1d-4e5f-9a7b-1c2d3e4f5a61",
+      "code": "alfalfa",
+      "name": { "ar": "برسيم", "en": "Alfalfa" }
+    }
+  ],
+  "notes": null,
+  "document": null,
+  "createdAt": "2026-12-26T08:00:00.000Z",
   "decidedAt": "2026-12-26T11:00:00.000Z",
   "decidedBy": {
     "id": "3c4d5e6f-7081-4923-a4b5-c6d7e8f90a1b",
     "name": "عبدالرحمن"
   },
-  "rejectionReasonCode": null,
-  "rejectionNote": null,
+  "rejectionReasonCode": "incomplete_info",
+  "rejectionNote": "صورة السجل غير واضحة",
   "allowedActions": []
 }
 ```
@@ -301,48 +325,64 @@ After approve, the detail reads:
 
 ### 5.3 Admin: listings and buy requests («إشراف الإعلانات», 131-44649)
 
-**`GET /v1/admin/feed/listings?status&group&typeId&cityId&q&from&to&reported&sellerBanned&cursor&limit`** → 200, newest first.
+**`GET /v1/admin/feed/listings?status&group&typeId&city&q&from&to&reported&sellerBanned&cursor&limit`** → 200, newest first.
 
 - **`status`:** one or more of `active,paused,expired,removed`, comma-separated. `deleted` listings are never listed.
 - **`group=removed_or_banned`:** `removed`, or a banned seller (the third tab).
-- **`reported=true`:** the post has an `open` or `in_review` report.
+- **`reported=true`:** the listing has an `open` or `in_review` report.
 - **`sellerBanned=true`:** the seller is banned.
+- **`city`:** an exact free-text city, as in feed.md's browse.
 - **`q`** (1–100 characters) matches the title or the seller name.
-- **`from`/`to`** (Riyadh days) filter on `publishedAt`.
+- **`from`/`to`** (Riyadh days) filter on `createdAt`.
+- An item is feed.md's §3.2 `FeedListing` without `location` and `distanceKm`. Its `seller` gains `feedBanned`, and the item gains `openReports`, `removedAt`, `removedReasonCode` and `removedNote`.
 
 ```json
 {
   "items": [
     {
-      "id": "9e0f1a2b-3c4d-4e5f-8a6b-7c8d9e0f1a2b",
-      "title": "برسيم حجازي درجة أولى",
-      "status": "active",
+      "id": "6c1e2f40-8b3a-4d5e-9f60-7a8b9c0d1e21",
       "type": {
-        "id": "6a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+        "id": "0b8f6a3e-2c1d-4e5f-9a7b-1c2d3e4f5a61",
+        "code": "alfalfa",
         "name": { "ar": "برسيم", "en": "Alfalfa" }
       },
+      "title": "برسيم حجازي درجة أولى",
+      "description": "برسيم نظيف محصود هذا الأسبوع، مكبوس ومحفوظ في مستودع مظلل.",
+      "quantity": 120,
+      "minOrderQuantity": 10,
+      "unit": "bale",
+      "unitWeightKg": 20,
+      "priceHalalasPerUnit": 3800,
+      "pricePerKgHalalas": 190,
+      "city": "الخرج",
+      "images": [
+        {
+          "mediaId": "9a1b2c3d-4e5f-4a6b-8c7d-0e1f2a3b4c51",
+          "url": "https://media.jazla-sa.com/feed/listing/9a1b2c3d.webp"
+        }
+      ],
+      "deliveryAvailable": true,
+      "deliveryNotes": "داخل الخرج والرياض",
+      "status": "active",
+      "expiresAt": "2027-01-24T09:00:00.000Z",
       "seller": {
-        "id": "2b3c4d5e-6f70-4812-9a3b-4c5d6e7f8091",
-        "name": "مؤسسة وادي الخير للأعلاف",
+        "id": "3f2e1d0c-9b8a-4c7d-8e6f-5a4b3c2d1e01",
+        "name": "مؤسسة الواحة للأعلاف",
+        "city": "الخرج",
+        "sellerSince": "2026-03-14T10:12:00.000Z",
         "feedBanned": false
       },
-      "priceHalalasPerUnit": 3800,
-      "unit": { "ar": "حزمة", "en": "bale" },
-      "city": { "ar": "الخرج", "en": "Al Kharj" },
-      "imageUrl": "https://cdn.jazla-sa.com/feed/l1.jpg",
       "openReports": 1,
-      "publishedAt": "2026-12-26T10:00:00.000Z",
-      "expiresAt": "2027-01-25T10:00:00.000Z",
       "removedAt": null,
       "removedReasonCode": null,
-      "removedNote": null
+      "removedNote": null,
+      "createdAt": "2026-12-25T09:00:00.000Z",
+      "updatedAt": "2026-12-25T09:00:00.000Z"
     }
   ],
   "nextCursor": null
 }
 ```
-
-`type`, `unit`, `city`, `priceHalalasPerUnit` and `imageUrl` (the first image) use feed.md's names.
 
 **`GET /v1/admin/feed/listings/counts`** → 200, counted whatever the filters, so the tab counts are fixed:
 
@@ -358,35 +398,47 @@ After approve, the detail reads:
 }
 ```
 
-**`GET /v1/admin/feed/listings/:id`** → 200: every field of the list item, plus the detail fields and `allowedActions`:
+**`GET /v1/admin/feed/listings/:id`** → 200: the list item, plus `seller.phone`, `removedBy`, `reports` and `allowedActions`. After a removal it reads:
 
 ```json
 {
-  "id": "9e0f1a2b-3c4d-4e5f-8a6b-7c8d9e0f1a2b",
-  "title": "برسيم حجازي درجة أولى",
-  "status": "removed",
+  "id": "6c1e2f40-8b3a-4d5e-9f60-7a8b9c0d1e21",
   "type": {
-    "id": "6a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+    "id": "0b8f6a3e-2c1d-4e5f-9a7b-1c2d3e4f5a61",
+    "code": "alfalfa",
     "name": { "ar": "برسيم", "en": "Alfalfa" }
   },
-  "seller": {
-    "id": "2b3c4d5e-6f70-4812-9a3b-4c5d6e7f8091",
-    "name": "مؤسسة وادي الخير للأعلاف",
-    "feedBanned": false
-  },
+  "title": "برسيم حجازي درجة أولى",
+  "description": "برسيم نظيف محصود هذا الأسبوع، مكبوس ومحفوظ في مستودع مظلل.",
+  "quantity": 120,
+  "minOrderQuantity": 10,
+  "unit": "bale",
+  "unitWeightKg": 20,
   "priceHalalasPerUnit": 3800,
-  "unit": { "ar": "حزمة", "en": "bale" },
-  "city": { "ar": "الخرج", "en": "Al Kharj" },
-  "imageUrl": "https://cdn.jazla-sa.com/feed/l1.jpg",
+  "pricePerKgHalalas": 190,
+  "city": "الخرج",
+  "images": [
+    {
+      "mediaId": "9a1b2c3d-4e5f-4a6b-8c7d-0e1f2a3b4c51",
+      "url": "https://media.jazla-sa.com/feed/listing/9a1b2c3d.webp"
+    }
+  ],
+  "deliveryAvailable": true,
+  "deliveryNotes": "داخل الخرج والرياض",
+  "status": "removed",
+  "expiresAt": "2027-01-24T09:00:00.000Z",
+  "seller": {
+    "id": "3f2e1d0c-9b8a-4c7d-8e6f-5a4b3c2d1e01",
+    "name": "مؤسسة الواحة للأعلاف",
+    "city": "الخرج",
+    "sellerSince": "2026-03-14T10:12:00.000Z",
+    "feedBanned": false,
+    "phone": "+966501234567"
+  },
   "openReports": 0,
-  "publishedAt": "2026-12-26T10:00:00.000Z",
-  "expiresAt": "2027-01-25T10:00:00.000Z",
   "removedAt": "2026-12-27T07:00:00.000Z",
   "removedReasonCode": "misleading",
   "removedNote": "السعر لا يطابق الوصف",
-  "description": "برسيم حجازي نظيف، الحزمة 20 كجم",
-  "images": ["https://cdn.jazla-sa.com/feed/l1.jpg"],
-  "availableQuantity": 120,
   "removedBy": {
     "id": "3c4d5e6f-7081-4923-a4b5-c6d7e8f90a1b",
     "name": "عبدالرحمن"
@@ -395,16 +447,18 @@ After approve, the detail reads:
     {
       "id": "c2d3e4f5-a6b7-4c8d-9e0f-1a2b3c4d5e6f",
       "number": 2041,
+      "targetType": "listing",
       "reason": "fraud",
       "status": "actioned",
       "createdAt": "2026-12-27T06:18:00.000Z"
     }
   ],
-  "allowedActions": ["restore"]
+  "allowedActions": ["restore"],
+  "createdAt": "2026-12-25T09:00:00.000Z",
+  "updatedAt": "2026-12-27T07:00:00.000Z"
 }
 ```
 
-- `description`, `images` and `availableQuantity` are feed.md's listing detail fields, under feed.md's names.
 - `reports` holds the newest 20 reports on the listing, including conversation reports whose `context` is this listing.
 
 **`POST /v1/admin/feed/listings/:id/remove`** → 200, the detail. The body is `{ "reasonCode": "misleading", "note": "السعر لا يطابق الوصف" }` (§3.5). The listing leaves browse at once, the cascade runs (§3.2), and the notification `feed_listing_removed` goes out.
@@ -426,7 +480,7 @@ After approve, the detail reads:
 Figma has no frame for these screens. JAZ-DSH builds a list and a detail from the existing dashboard patterns (manager decision).
 
 - **Endpoints:**
-  - `GET /v1/admin/feed/buy-requests?status&typeId&cityId&q&from&to&reported&ownerBanned&cursor&limit`;
+  - `GET /v1/admin/feed/buy-requests?status&typeId&city&q&from&to&reported&ownerBanned&cursor&limit`;
   - `GET /v1/admin/feed/buy-requests/counts`;
   - `GET /v1/admin/feed/buy-requests/:id`;
   - `POST /v1/admin/feed/buy-requests/:id/remove`;
@@ -436,34 +490,41 @@ Figma has no frame for these screens. JAZ-DSH builds a list and a detail from th
   - `status`: one or more of `open,closed,expired,removed`, comma-separated.
   - `reported=true`: the request has an `open` or `in_review` report.
   - `ownerBanned=true`: the owner is banned.
-  - `q` (1–100 characters) matches the title or the owner's name.
-  - `from`/`to` (Riyadh days) filter on `publishedAt`.
+  - `q` (1–100 characters) matches the notes or the owner's name.
+  - `from`/`to` (Riyadh days) filter on `createdAt`.
+- **An item** is feed.md's §3.5 `FeedBuyRequest` without `location` and `distanceKm`. `requester` is replaced by `owner` (`id`, full `name`, `phone`, `feedBanned`), and the item gains `openReports`, `removedAt`, `removedReasonCode` and `removedNote`. The dashboard builds the title as the app does: «مطلوب {quantity} {unit} {type}».
 
 ```json
 {
   "items": [
     {
-      "id": "7a8b9c0d-1e2f-4a3b-8c4d-5e6f7a8b9c0d",
-      "title": "مطلوب 50 حزمة برسيم",
-      "status": "open",
+      "id": "b7c8d9e0-f1a2-4b3c-8d4e-5f6a7b8c9d01",
       "type": {
-        "id": "6a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+        "id": "0b8f6a3e-2c1d-4e5f-9a7b-1c2d3e4f5a61",
+        "code": "alfalfa",
         "name": { "ar": "برسيم", "en": "Alfalfa" }
       },
+      "quantity": 5,
+      "unit": "ton",
+      "unitWeightKg": null,
+      "budgetHalalasPerUnit": 185000,
+      "city": "الرياض",
+      "neededBy": "2027-01-05",
+      "notes": "برسيم حجازي نظيف، الاستلام من المزرعة",
+      "status": "open",
+      "expiresAt": "2027-01-05T20:59:59.000Z",
+      "responsesCount": 3,
       "owner": {
         "id": "4d5e6f70-8192-4a3b-b4c5-d6e7f8091a2b",
-        "name": "سلطان القحطاني",
+        "name": "منصور الحربي",
+        "phone": "+966500000002",
         "feedBanned": false
       },
-      "quantity": 50,
-      "unit": { "ar": "حزمة", "en": "bale" },
-      "city": { "ar": "الرياض", "en": "Riyadh" },
       "openReports": 0,
-      "publishedAt": "2026-12-26T12:00:00.000Z",
-      "expiresAt": "2027-01-25T12:00:00.000Z",
       "removedAt": null,
       "removedReasonCode": null,
-      "removedNote": null
+      "removedNote": null,
+      "createdAt": "2026-12-25T07:00:00.000Z"
     }
   ],
   "nextCursor": null
@@ -476,46 +537,51 @@ Figma has no frame for these screens. JAZ-DSH builds a list and a detail from th
 { "reported": 1, "open": 34, "closed": 10, "expired": 6, "removed": 2 }
 ```
 
-- **The detail** is every field of the list item, plus `description`, `removedBy`, `reports` (the newest 20, as on a listing) and `allowedActions`:
+- **The detail** is the list item, plus `removedBy`, `reports` (the newest 20, as on a listing) and `allowedActions`:
 
 ```json
 {
-  "id": "7a8b9c0d-1e2f-4a3b-8c4d-5e6f7a8b9c0d",
-  "title": "مطلوب 50 حزمة برسيم",
-  "status": "open",
+  "id": "b7c8d9e0-f1a2-4b3c-8d4e-5f6a7b8c9d01",
   "type": {
-    "id": "6a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+    "id": "0b8f6a3e-2c1d-4e5f-9a7b-1c2d3e4f5a61",
+    "code": "alfalfa",
     "name": { "ar": "برسيم", "en": "Alfalfa" }
   },
+  "quantity": 5,
+  "unit": "ton",
+  "unitWeightKg": null,
+  "budgetHalalasPerUnit": 185000,
+  "city": "الرياض",
+  "neededBy": "2027-01-05",
+  "notes": "برسيم حجازي نظيف، الاستلام من المزرعة",
+  "status": "open",
+  "expiresAt": "2027-01-05T20:59:59.000Z",
+  "responsesCount": 3,
   "owner": {
     "id": "4d5e6f70-8192-4a3b-b4c5-d6e7f8091a2b",
-    "name": "سلطان القحطاني",
+    "name": "منصور الحربي",
+    "phone": "+966500000002",
     "feedBanned": false
   },
-  "quantity": 50,
-  "unit": { "ar": "حزمة", "en": "bale" },
-  "city": { "ar": "الرياض", "en": "Riyadh" },
-  "description": "توصيل للرياض خلال أسبوع",
   "openReports": 0,
-  "publishedAt": "2026-12-26T12:00:00.000Z",
-  "expiresAt": "2027-01-25T12:00:00.000Z",
   "removedAt": null,
   "removedReasonCode": null,
   "removedNote": null,
   "removedBy": null,
   "reports": [],
-  "allowedActions": ["remove"]
+  "allowedActions": ["remove"],
+  "createdAt": "2026-12-25T07:00:00.000Z"
 }
 ```
 
 ### 5.4 Admin: reports («بلاغات المحادثات», 131-46679; «تفاصيل البلاغ», 131-48056)
 
-**`GET /v1/admin/feed/reports?status&targetType&reason&cityId&q&from&to&cursor&limit`** → 200, newest first.
+**`GET /v1/admin/feed/reports?status&targetType&reason&city&q&from&to&cursor&limit`** → 200, newest first.
 
 - **`status`:** `open` | `in_review` | `closed`.
 - **`targetType`:** «بلاغات المحادثات» sends `conversation`. Listing and request reports show on the listings screen (`reported=true`) and open the same report detail.
 - **`q`** (1–100 characters) matches the report number (`2041` or `#2041`) or the reporter's or reported user's name.
-- **`cityId`:** the city of the post the report is about.
+- **`city`:** the free-text city of the post the report is about.
 - **`from`/`to`:** Riyadh days on `createdAt`.
 
 ```json
@@ -552,7 +618,7 @@ Figma has no frame for these screens. JAZ-DSH builds a list and a detail from th
   - for a listing or buy-request report, the post itself;
   - for a conversation report, the post the chat is about (chat.md).
 
-  `title` is a snapshot taken when the report was made.
+  `title` is a snapshot taken when the report was made: a listing's `title`, or for a buy request the Arabic card title «مطلوب {quantity} {unit} {type}» (feed.md §3.5).
 
 - The «المحادثة» column («A مع B») is `reporter.name` with `reportedUser.name`.
 
