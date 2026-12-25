@@ -5,15 +5,15 @@
 // ignore_for_file: unused_element
 import 'package:json_annotation/json_annotation.dart';
 
-/// What the conversation is about: a listing («تواصل مع البائع», the caller is the buyer) or a buy request (the caller is the responding seller).
+/// A listing or a buy request.
 enum ConversationContextType {
-          /// What the conversation is about: a listing («تواصل مع البائع», the caller is the buyer) or a buy request (the caller is the responding seller).
+          /// A listing or a buy request.
       @JsonValue(r'feed_listing')
       listing(r'feed_listing'),
-          /// What the conversation is about: a listing («تواصل مع البائع», the caller is the buyer) or a buy request (the caller is the responding seller).
+          /// A listing or a buy request.
       @JsonValue(r'feed_buy_request')
       buyRequest(r'feed_buy_request'),
-          /// What the conversation is about: a listing («تواصل مع البائع», the caller is the buyer) or a buy request (the caller is the responding seller).
+          /// A listing or a buy request.
       @JsonValue(r'unknown_default_open_api')
       unknownDefaultOpenApi(r'unknown_default_open_api');
 
