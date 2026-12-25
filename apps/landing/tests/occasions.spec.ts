@@ -259,7 +259,7 @@ async function mockBase(
     ],
   } = options;
 
-  await page.route("**/bff/settings/client/**", (route) =>
+  await page.route("**/bff/settings/client*", (route) =>
     route.fulfill({
       status: 200,
       contentType: "application/json",
@@ -276,7 +276,7 @@ async function mockBase(
     }),
   );
 
-  await page.route("**/bff/catalog/settings/**", (route) =>
+  await page.route("**/bff/catalog/settings*", (route) =>
     route.fulfill({
       status: 200,
       contentType: "application/json",
@@ -293,7 +293,7 @@ async function mockBase(
     }),
   );
 
-  await page.route("**/bff/me/**", (route) =>
+  await page.route("**/bff/me*", (route) =>
     route.fulfill(
       signedIn
         ? {
@@ -313,7 +313,7 @@ async function mockBase(
     ),
   );
 
-  await page.route("**/bff/catalog/occasions/types/**", (route) =>
+  await page.route("**/bff/catalog/occasions/types*", (route) =>
     route.fulfill({
       status: 200,
       contentType: "application/json",
@@ -321,7 +321,7 @@ async function mockBase(
     }),
   );
 
-  await page.route("**/bff/occasions/products/**", (route) =>
+  await page.route("**/bff/occasions/products*", (route) =>
     route.fulfill({
       status: 200,
       contentType: "application/json",
@@ -329,7 +329,7 @@ async function mockBase(
     }),
   );
 
-  await page.route("**/bff/occasions/availability/**", (route) =>
+  await page.route("**/bff/occasions/availability*", (route) =>
     route.fulfill({
       status: 200,
       contentType: "application/json",
@@ -337,7 +337,7 @@ async function mockBase(
     }),
   );
 
-  await page.route("**/bff/occasions/estimate/**", (route) =>
+  await page.route("**/bff/occasions/estimate*", (route) =>
     route.fulfill({
       status: 200,
       contentType: "application/json",
@@ -345,7 +345,7 @@ async function mockBase(
     }),
   );
 
-  await page.route("**/bff/addresses/**", (route) =>
+  await page.route("**/bff/addresses*", (route) =>
     route.fulfill({
       status: 200,
       contentType: "application/json",
@@ -397,7 +397,7 @@ test.describe("Occasions", () => {
   }) => {
     await mockBase(page, { occasions: true, signedIn: true });
     let estimateCalls = 0;
-    await page.route("**/bff/occasions/estimate/**", (route) => {
+    await page.route("**/bff/occasions/estimate*", (route) => {
       estimateCalls++;
       const body = route.request().postDataJSON() as { notes?: string };
       return route.fulfill({
@@ -406,7 +406,7 @@ test.describe("Occasions", () => {
         body: JSON.stringify(body.notes ? estimateManual : estimateInstant),
       });
     });
-    await page.route("**/bff/occasions/", (route) => {
+    await page.route(/\/bff\/occasions\/?(\?.*)?$/, (route) => {
       if (route.request().method() === "POST") {
         return route.fulfill({
           status: 201,
@@ -420,7 +420,7 @@ test.describe("Occasions", () => {
         body: JSON.stringify({ items: [], nextCursor: null }),
       });
     });
-    await page.route(`**/bff/occasions/${OCC_ID}/**`, (route) =>
+    await page.route(`**/bff/occasions/${OCC_ID}*`, (route) =>
       route.fulfill({
         status: 200,
         contentType: "application/json",
@@ -469,7 +469,7 @@ test.describe("Occasions", () => {
     await main.getByRole("button", { name: occasionsCopy.ar.form.next, exact: true }).click();
     await main.getByRole("button", { name: occasionsCopy.ar.form.next, exact: true }).click();
 
-    await expect(main.getByText(occasionsCopy.ar.form.step3.noAddresses)).toBeVisible();
+    await expect(main.getByText(occasionsCopy.ar.form.step3.noAddresses).first()).toBeVisible();
 
     // Now test uncovered address
     await mockBase(page, {
@@ -487,7 +487,7 @@ test.describe("Occasions", () => {
         },
       ],
     });
-    await page.route("**/bff/occasions/availability/**", (route) =>
+    await page.route("**/bff/occasions/availability*", (route) =>
       route.fulfill({
         status: 200,
         contentType: "application/json",
@@ -513,7 +513,7 @@ test.describe("Occasions", () => {
     await mockBase(page, { occasions: true, wallet: false, signedIn: true });
     let payCalls = 0;
 
-    await page.route(`**/bff/occasions/${OCC_ID}/**`, (route) =>
+    await page.route(`**/bff/occasions/${OCC_ID}*`, (route) =>
       route.fulfill({
         status: 200,
         contentType: "application/json",
@@ -521,7 +521,7 @@ test.describe("Occasions", () => {
       }),
     );
 
-    await page.route(`**/bff/occasions/${OCC_ID}/pay/**`, (route) => {
+    await page.route(`**/bff/occasions/${OCC_ID}/pay*`, (route) => {
       payCalls++;
       return route.fulfill({
         status: 200,
@@ -554,7 +554,7 @@ test.describe("Occasions", () => {
       });
     });
 
-    await page.route(`**/bff/orders/${ORDER_ID}/**`, (route) =>
+    await page.route(`**/bff/orders/${ORDER_ID}*`, (route) =>
       route.fulfill({
         status: 200,
         contentType: "application/json",
@@ -567,7 +567,7 @@ test.describe("Occasions", () => {
       }),
     );
 
-    await page.route(`**/bff/occasions/${OCC_ID}/cancel/**`, (route) =>
+    await page.route(`**/bff/occasions/${OCC_ID}/cancel*`, (route) =>
       route.fulfill({
         status: 409,
         contentType: "application/json",
@@ -606,7 +606,7 @@ test.describe("Occasions", () => {
   }) => {
     await mockBase(page, { occasions: true, signedIn: true });
     let pageCalls = 0;
-    await page.route("**/bff/occasions/**", (route) => {
+    await page.route(/\/bff\/occasions\/?(\?.*)?$/, (route) => {
       const urlStr = route.request().url();
       if (urlStr.includes("cursor=next-1")) {
         return route.fulfill({
