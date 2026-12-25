@@ -91,6 +91,77 @@ class FeedFieldGroup extends StatelessWidget {
 /// Chips in a wrap, gap 8.
 Widget feedChips(List<JChip> chips) => Wrap(spacing: JSpace.s8, runSpacing: JSpace.s8, children: chips);
 
+/// The city of a form (D-3): a chip from `/public/feed/cities`, or «مدينة أخرى» and free text (2–50 characters
+/// after trim, as the API checks).
+class FeedCityPick {
+  String? chip;
+  bool other = false;
+  final text = TextEditingController();
+
+  String? get value => other ? text.text.trim() : chip;
+
+  bool get valid => (value?.length ?? 0) >= 2 && value!.length <= 50;
+
+  /// Null when [valid]; else «اختر المدينة», or the 2–50 message for the free text.
+  String? error(AppLocalizations l10n) => valid ? null : (other ? l10n.feedCityInvalid : l10n.feedCityRequired);
+
+  /// A saved or map-picked city: its chip, or «مدينة أخرى» with the name when it isn't in [cities].
+  void set(String? city, List<String> cities) {
+    if (city == null || city.trim().isEmpty) return;
+    other = !cities.contains(city);
+    chip = other ? null : city;
+    if (other) text.text = city;
+  }
+
+  /// The city chips, then «مدينة أخرى». [onEdit] runs the change (in setState); null disables them.
+  List<JChip> chips(AppLocalizations l10n, List<String> cities, void Function(VoidCallback change)? onEdit) => [
+    for (final c in cities)
+      JChip(
+        label: c,
+        selected: !other && chip == c,
+        onTap: onEdit == null
+            ? null
+            : () => onEdit(() {
+                chip = c;
+                other = false;
+              }),
+      ),
+    JChip(label: l10n.feedCityOther, selected: other, onTap: onEdit == null ? null : () => onEdit(() => other = true)),
+  ];
+
+  /// The «اسم المدينة» field shown under the chips while [other].
+  Widget field(AppLocalizations l10n, {String? error, bool enabled = true, ValueChanged<String>? onChanged}) =>
+      JTextField(
+        controller: text,
+        label: l10n.feedCityOtherLabel,
+        errorText: error,
+        enabled: enabled,
+        inputFormatters: [LengthLimitingTextInputFormatter(50)],
+        onChanged: onChanged,
+      );
+
+  /// The post / apply city group; [error] goes under the text while [other], else under the chips.
+  Widget group(
+    AppLocalizations l10n,
+    List<String> cities, {
+    required void Function(VoidCallback) onEdit,
+    String? error,
+  }) => FeedFieldGroup(
+    label: l10n.feedCityLabel,
+    error: other ? null : error,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: JSpace.s8,
+      children: [
+        feedChips(chips(l10n, cities, onEdit)),
+        if (other) field(l10n, error: error, onChanged: (_) => onEdit(() {})),
+      ],
+    ),
+  );
+
+  void dispose() => text.dispose();
+}
+
 /// The header of the seller screens: Figma's cart circle is at opacity 0, a placeholder keeping the title centred.
 Widget feedPageHeader(BuildContext context, String title, {VoidCallback? onBack}) => JAppHeader.page(
   title: title,
@@ -148,7 +219,7 @@ class _PostListingScreenState extends ConsumerState<PostListingScreen> {
   String? _typeId;
   FeedType? _ownType;
   FeedUnit? _unit;
-  String? _city;
+  final _city = FeedCityPick();
   GeoPoint? _point;
   String? _place;
   bool _delivery = false;
@@ -180,10 +251,11 @@ class _PostListingScreenState extends ConsumerState<PostListingScreen> {
     for (final c in [_title, _description, _quantity, _minOrder, _weight, _price, _deliveryNotes]) {
       c.dispose();
     }
+    _city.dispose();
     super.dispose();
   }
 
-  void _fill(FeedListing l) {
+  void _fill(FeedListing l, List<String> cities) {
     _filled = true;
     _photos.addAll([for (final i in l.images) (src: i.url, mediaId: i.mediaId)]);
     _typeId = l.type.id;
@@ -194,8 +266,9 @@ class _PostListingScreenState extends ConsumerState<PostListingScreen> {
     _minOrder.text = l.minOrderQuantity?.toString() ?? '';
     _unit = l.unit;
     _weight.text = l.unitWeightKg?.toString() ?? '';
-    _price.text = formatHalalas(l.priceHalalasPerUnit);
-    _city = l.city;
+    // formatHalalas groups thousands («1,850.00»), which feedParseHalalas refuses.
+    _price.text = formatHalalas(l.priceHalalasPerUnit).replaceAll(',', '');
+    _city.set(l.city, cities);
     _point = l.location;
     _place = l.city;
     _delivery = l.deliveryAvailable;
@@ -250,7 +323,7 @@ class _PostListingScreenState extends ConsumerState<PostListingScreen> {
         'priceHalalasPerUnit': l10n.feedPriceRequired
       else if (price == null || price < 1 || price > 100000000)
         'priceHalalasPerUnit': l10n.feedPriceInvalid,
-      if (_city == null) 'city': l10n.feedCityRequired,
+      'city': ?_city.error(l10n),
       if (_point == null) 'location': l10n.feedLocationRequired,
     };
   }
@@ -268,7 +341,7 @@ class _PostListingScreenState extends ConsumerState<PostListingScreen> {
     _edit(() {
       _point = place.point;
       _place = line.isNotEmpty ? line : place.address.city;
-      if (cities.contains(place.address.city)) _city = place.address.city;
+      _city.set(place.address.city, cities);
     });
   }
 
@@ -278,6 +351,7 @@ class _PostListingScreenState extends ConsumerState<PostListingScreen> {
     if (_errors(l10n).isNotEmpty) return;
     setState(() => _busy = true);
     final repo = ref.read(feedRepositoryProvider);
+    final container = ProviderScope.containerOf(context, listen: false);
     try {
       for (final (i, p) in _photos.indexed) {
         if (p.mediaId == null) _photos[i] = (src: p.src, mediaId: await repo.uploadListingImage(p.src));
@@ -292,7 +366,7 @@ class _PostListingScreenState extends ConsumerState<PostListingScreen> {
         unit: unit,
         unitWeightKg: unit.hasWeight ? _int(_weight) : null,
         priceHalalasPerUnit: feedParseHalalas(_price.text)!,
-        city: _city!,
+        city: _city.value!,
         location: _point!,
         imageMediaIds: [for (final p in _photos) p.mediaId!],
         deliveryAvailable: _delivery,
@@ -306,8 +380,8 @@ class _PostListingScreenState extends ConsumerState<PostListingScreen> {
       } else {
         await repo.updateListing(id, draft);
       }
+      invalidateFeedReadsIn(container);
       if (!mounted) return;
-      invalidateFeedReads(ref);
       showJToast(context, message: id == null ? l10n.feedListingPublished : l10n.feedChangesSaved);
       context.go(Routes.myFeedListings);
     } on Object catch (e) {
@@ -346,7 +420,8 @@ class _PostListingScreenState extends ConsumerState<PostListingScreen> {
     final types = ref.watch(feedTypesProvider);
     final cities = ref.watch(feedCitiesProvider);
     final listing = _editing ? ref.watch(myFeedListingProvider(widget.editId!)) : null;
-    if (listing?.value case final m? when !_filled) _fill(m.listing);
+    if (listing?.value case final m? when !_filled && cities.hasValue) _fill(m.listing, cities.value!);
+    final editable = listing?.value?.allowedActions.contains(FeedListingAction.edit) ?? true;
 
     void retry() => ref
       ..invalidate(feedMeProvider)
@@ -371,20 +446,40 @@ class _PostListingScreenState extends ConsumerState<PostListingScreen> {
           ),
         ),
       );
+    } else if (!editable) {
+      // Removed, deleted or otherwise not editable (allowedActions): no form to fail on save.
+      final gone = const {
+        FeedListingStatus.removed,
+        FeedListingStatus.deleted,
+      }.contains(listing!.value!.listing.status);
+      body = Center(
+        child: SingleChildScrollView(
+          child: JEmptyState(
+            kind: JEmptyStateKind.removed,
+            title: gone ? l10n.feedListingRemovedTitle : l10n.feedListingUnavailableTitle,
+            body: gone ? l10n.feedListingRemovedBody : l10n.feedListingUnavailableBody,
+            actionLabel: l10n.back,
+            onAction: () => popOrHome(context),
+          ),
+        ),
+      );
     } else if (!me.hasValue || !types.hasValue || !cities.hasValue || (listing != null && !listing.hasValue)) {
       body = const Center(child: CircularProgressIndicator(color: JColors.ember));
     } else {
       body = AbsorbPointer(absorbing: _busy, child: _form(context, types.value!, cities.value!));
     }
 
-    return Scaffold(
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            feedPageHeader(context, _editing ? l10n.feedEditTitle : l10n.feedPostTitle, onBack: _busy ? () {} : null),
-            Expanded(child: body),
-          ],
+    return PopScope(
+      canPop: !_busy,
+      child: Scaffold(
+        body: SafeArea(
+          bottom: false,
+          child: Column(
+            children: [
+              feedPageHeader(context, _editing ? l10n.feedEditTitle : l10n.feedPostTitle, onBack: _busy ? () {} : null),
+              Expanded(child: body),
+            ],
+          ),
         ),
       ),
     );
@@ -398,7 +493,6 @@ class _PostListingScreenState extends ConsumerState<PostListingScreen> {
         (_submitted ? errors[field] : null) ?? (_invalid.contains(field) ? _fieldText(l10n, field) : null);
     final own = _ownType;
     final typeChips = [...types, if (own != null && !types.any((t) => t.id == own.id)) own];
-    final cityChips = [...cities, if (_city != null && !cities.contains(_city)) _city!];
     const digits = [JDigitsFormatter(7)];
 
     return SingleChildScrollView(
@@ -529,18 +623,14 @@ class _PostListingScreenState extends ConsumerState<PostListingScreen> {
             ],
             onChanged: (_) => _edit(() {}),
           ),
-          FeedFieldGroup(
-            label: l10n.feedCityLabel,
-            error: error('city'),
-            child: feedChips([
-              for (final c in cityChips) JChip(label: c, selected: _city == c, onTap: () => _edit(() => _city = c)),
-            ]),
-          ),
+          _city.group(l10n, cities, onEdit: _edit, error: error('city')),
           FeedFieldGroup(
             label: l10n.feedLocationLabel,
             error: error('location'),
             child: _LocationRow(
-              text: _point == null ? null : (_place?.isNotEmpty ?? false ? _place! : _city ?? l10n.feedLocationLabel),
+              text: _point == null
+                  ? null
+                  : (_place?.isNotEmpty ?? false ? _place! : _city.value ?? l10n.feedLocationLabel),
               placeholder: l10n.feedLocationPick,
               onTap: () => _pickLocation(cities),
             ),

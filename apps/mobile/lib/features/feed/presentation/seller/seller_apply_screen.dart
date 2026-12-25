@@ -30,7 +30,10 @@ class _SellerApplyScreenState extends ConsumerState<SellerApplyScreen> {
   final _name = TextEditingController();
   final _cr = TextEditingController();
   final _notes = TextEditingController();
-  String? _city;
+  final _city = FeedCityPick();
+
+  /// The rejected application's city, set on the chips once the city list is read.
+  String? _againCity;
   final Set<String> _typeIds = {};
   ({String path, String name, String size})? _doc;
   String? _docMediaId;
@@ -46,6 +49,7 @@ class _SellerApplyScreenState extends ConsumerState<SellerApplyScreen> {
     for (final c in [_name, _cr, _notes]) {
       c.dispose();
     }
+    _city.dispose();
     super.dispose();
   }
 
@@ -54,7 +58,7 @@ class _SellerApplyScreenState extends ConsumerState<SellerApplyScreen> {
     _name.text = a.businessName;
     _cr.text = a.crNumber ?? '';
     _notes.text = a.notes ?? '';
-    _city = a.city;
+    _againCity = a.city;
     _typeIds
       ..clear()
       ..addAll(a.types.map((t) => t.id));
@@ -66,7 +70,7 @@ class _SellerApplyScreenState extends ConsumerState<SellerApplyScreen> {
       if (_name.text.trim().length < 2) 'businessName': l10n.feedBusinessNameRequired,
       // Optional: checked only once something is typed.
       if (cr.isNotEmpty && !RegExp(r'^\d{10}$').hasMatch(cr)) 'crNumber': l10n.feedCrInvalid,
-      if (_city == null) 'city': l10n.feedCityRequired,
+      'city': ?_city.error(l10n),
       if (_typeIds.isEmpty) 'typeIds': l10n.feedSellerTypesRequired,
     };
   }
@@ -93,6 +97,7 @@ class _SellerApplyScreenState extends ConsumerState<SellerApplyScreen> {
     if (_errors(l10n).isNotEmpty) return;
     setState(() => _busy = true);
     final repo = ref.read(feedRepositoryProvider);
+    final container = ProviderScope.containerOf(context, listen: false);
     try {
       final doc = _doc;
       if (doc != null) _docMediaId ??= await repo.uploadSellerDocument(doc.path);
@@ -102,15 +107,15 @@ class _SellerApplyScreenState extends ConsumerState<SellerApplyScreen> {
         FeedApplicationDraft(
           businessName: _name.text.trim(),
           crNumber: cr.isEmpty ? null : cr,
-          city: _city!,
+          city: _city.value!,
           typeIds: [..._typeIds],
           documentMediaId: doc == null ? null : _docMediaId,
           notes: notes.isEmpty ? null : notes,
         ),
       );
-      if (!mounted) return;
       // The re-read status shows «قيد المراجعة».
-      invalidateFeedReads(ref);
+      invalidateFeedReadsIn(container);
+      if (!mounted) return;
       setState(() => _reapply = false);
     } on Object catch (e) {
       if (!mounted) return;
@@ -213,14 +218,17 @@ class _SellerApplyScreenState extends ConsumerState<SellerApplyScreen> {
       }
     }
 
-    return Scaffold(
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            feedPageHeader(context, l10n.feedSellerTitle, onBack: _busy ? () {} : null),
-            Expanded(child: body),
-          ],
+    return PopScope(
+      canPop: !_busy,
+      child: Scaffold(
+        body: SafeArea(
+          bottom: false,
+          child: Column(
+            children: [
+              feedPageHeader(context, l10n.feedSellerTitle, onBack: _busy ? () {} : null),
+              Expanded(child: body),
+            ],
+          ),
         ),
       ),
     );
@@ -229,7 +237,10 @@ class _SellerApplyScreenState extends ConsumerState<SellerApplyScreen> {
   Widget _form(BuildContext context, List<FeedType> types, List<String> cities) {
     final l10n = AppLocalizations.of(context);
     final errors = _submitted ? _errors(l10n) : const <String, String>{};
-    final cityChips = [...cities, if (_city != null && !cities.contains(_city)) _city!];
+    if (_againCity case final c?) {
+      _city.set(c, cities);
+      _againCity = null;
+    }
     final doc = _doc;
     void edit() => setState(() {});
 
@@ -271,13 +282,7 @@ class _SellerApplyScreenState extends ConsumerState<SellerApplyScreen> {
             inputFormatters: const [JDigitsFormatter(10)],
             onChanged: (_) => edit(),
           ),
-          FeedFieldGroup(
-            label: l10n.feedCityLabel,
-            error: errors['city'],
-            child: feedChips([
-              for (final c in cityChips) JChip(label: c, selected: _city == c, onTap: () => setState(() => _city = c)),
-            ]),
-          ),
+          _city.group(l10n, cities, onEdit: setState, error: errors['city']),
           FeedFieldGroup(
             label: l10n.feedSellerTypesLabel,
             error: errors['typeIds'],

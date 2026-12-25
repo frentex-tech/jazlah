@@ -16,14 +16,13 @@ import 'package:jazlah/features/feed/domain/feed.dart';
 import 'package:jazlah/features/feed/presentation/feed_format.dart';
 import 'package:jazlah/features/feed/presentation/feed_providers.dart';
 import 'package:jazlah/features/feed/presentation/requests/buy_request_card.dart';
+import 'package:jazlah/features/feed/presentation/seller/post_listing_screen.dart';
 import 'package:jazlah/l10n/app_localizations.dart';
 
-/// «1850.00» → 185000 halalas; null when it isn't an amount of at most 2 decimals in the API's range.
+/// «1850.00» / «١٨٥٠٫٥» → halalas; null when it isn't an amount of at most 2 decimals in the API's range.
 int? parseBudgetHalalas(String text) {
-  final m = RegExp(r'^(\d{1,7})(?:\.(\d{1,2}))?$').firstMatch(text.trim());
-  if (m == null) return null;
-  final halalas = int.parse(m[1]!) * 100 + int.parse((m[2] ?? '').padRight(2, '0'));
-  return halalas >= 1 && halalas <= 100000000 ? halalas : null;
+  final halalas = feedParseHalalas(text);
+  return halalas != null && halalas >= 1 && halalas <= 100000000 ? halalas : null;
 }
 
 /// Today in Riyadh (UTC+3, no DST), as a date.
@@ -46,12 +45,11 @@ class _BuyRequestFormScreenState extends ConsumerState<BuyRequestFormScreen> {
 
   String? _typeId;
   FeedUnit? _unit;
-  String? _city;
+  final _city = FeedCityPick();
   DateTime? _neededBy;
   final _quantity = TextEditingController();
   final _weight = TextEditingController();
   final _budget = TextEditingController();
-  final _cityText = TextEditingController();
   final _notes = TextEditingController();
 
   /// One key per content, as the complaint form: a retry of the same body posts once, an edit gets a new key.
@@ -68,7 +66,7 @@ class _BuyRequestFormScreenState extends ConsumerState<BuyRequestFormScreen> {
   @override
   void initState() {
     super.initState();
-    for (final c in [_quantity, _weight, _budget, _cityText, _notes]) {
+    for (final c in [_quantity, _weight, _budget, _notes]) {
       c.addListener(() => setState(() => _invalid = const {}));
     }
     _quantity.addListener(() => _quantityTouched |= _quantity.text.isNotEmpty);
@@ -76,9 +74,10 @@ class _BuyRequestFormScreenState extends ConsumerState<BuyRequestFormScreen> {
 
   @override
   void dispose() {
-    for (final c in [_quantity, _weight, _budget, _cityText, _notes]) {
+    for (final c in [_quantity, _weight, _budget, _notes]) {
       c.dispose();
     }
+    _city.dispose();
     super.dispose();
   }
 
@@ -95,9 +94,8 @@ class _BuyRequestFormScreenState extends ConsumerState<BuyRequestFormScreen> {
 
   bool get _budgetOk => _budget.text.trim().isEmpty || parseBudgetHalalas(_budget.text) != null;
 
-  String get _cityValue => (_city ?? _cityText.text).trim();
-
-  bool get _ready => _typeId != null && _unit != null && _quantity.text.isNotEmpty && _cityValue.length >= 2 && !_busy;
+  bool get _ready =>
+      _typeId != null && _unit != null && _quantity.text.isNotEmpty && (_city.value?.isNotEmpty ?? false) && !_busy;
 
   String? get _quantityError {
     if (_invalid.contains('quantity')) return AppLocalizations.of(context).feedQuantityInvalid;
@@ -119,7 +117,7 @@ class _BuyRequestFormScreenState extends ConsumerState<BuyRequestFormScreen> {
   Future<void> _send() async {
     setState(() => _checked = true);
     final quantity = _quantityValue;
-    if (quantity == null || !_weightOk || !_budgetOk) return;
+    if (quantity == null || !_weightOk || !_budgetOk || !_city.valid) return;
     final notes = _notes.text.trim();
     final draft = FeedBuyRequestDraft(
       typeId: _typeId!,
@@ -127,7 +125,7 @@ class _BuyRequestFormScreenState extends ConsumerState<BuyRequestFormScreen> {
       unit: _unit!,
       unitWeightKg: _weighs && _weight.text.isNotEmpty ? _weightValue : null,
       budgetHalalasPerUnit: _budget.text.trim().isEmpty ? null : parseBudgetHalalas(_budget.text),
-      city: _cityValue,
+      city: _city.value!,
       neededBy: _neededBy == null ? null : DateFormat('yyyy-MM-dd').format(_neededBy!),
       notes: notes.isEmpty ? null : notes,
     );
@@ -135,10 +133,11 @@ class _BuyRequestFormScreenState extends ConsumerState<BuyRequestFormScreen> {
     _sent = draft;
     setState(() => _busy = true);
     final l10n = AppLocalizations.of(context);
+    final container = ProviderScope.containerOf(context, listen: false);
     try {
       await ref.read(feedRepositoryProvider).createBuyRequest(draft, idempotencyKey: _key);
-      invalidateFeedReads(ref);
-      ref.invalidate(feedMyOpenRequestIdsProvider);
+      invalidateFeedReadsIn(container);
+      container.invalidate(feedMyOpenRequestIdsProvider);
       if (!mounted) return;
       showJToast(context, message: l10n.feedRequestPosted);
       context.canPop() ? context.pop() : context.go(Routes.feedRequests);
@@ -254,7 +253,7 @@ class _BuyRequestFormScreenState extends ConsumerState<BuyRequestFormScreen> {
             controller: _quantity,
             enabled: on,
             keyboardType: TextInputType.number,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(7)],
+            inputFormatters: const [JDigitsFormatter(7)],
           ),
           const SizedBox(height: JSpace.s16),
           group(l10n.feedUnitLabel, [
@@ -277,7 +276,7 @@ class _BuyRequestFormScreenState extends ConsumerState<BuyRequestFormScreen> {
               controller: _weight,
               enabled: on,
               keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(4)],
+              inputFormatters: const [JDigitsFormatter(4)],
             ),
           ],
           const SizedBox(height: JSpace.s16),
@@ -292,25 +291,26 @@ class _BuyRequestFormScreenState extends ConsumerState<BuyRequestFormScreen> {
             enabled: on,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             inputFormatters: [
-              FilteringTextInputFormatter.allow(RegExp('[0-9.]')),
+              FilteringTextInputFormatter.allow(RegExp('[0-9٠-٩۰-۹.٫]')),
               LengthLimitingTextInputFormatter(10),
             ],
           ),
           const SizedBox(height: JSpace.s16),
-          if (cities.isNotEmpty)
-            group(l10n.feedCityLabel, [
-              for (final c in cities)
-                JChip(label: c, selected: _city == c, onTap: on ? () => setState(() => _city = c) : null),
-            ], error: _invalid.contains('city') ? l10n.feedCityRequired : null)
-          else
-            // No city list (it failed or is empty): the city is free text (D-3).
-            JTextField(
-              label: l10n.feedCityLabel,
-              controller: _cityText,
+          // The list chips, then «مدينة أخرى» with free text (D-3); with no list, only the free text chip.
+          group(
+            l10n.feedCityLabel,
+            _city.chips(l10n, cities, on ? setState : null),
+            error: !_city.other && _invalid.contains('city') ? l10n.feedCityRequired : null,
+          ),
+          if (_city.other) ...[
+            const SizedBox(height: JSpace.s8),
+            _city.field(
+              l10n,
               enabled: on,
-              errorText: _invalid.contains('city') ? l10n.feedCityRequired : null,
-              inputFormatters: [LengthLimitingTextInputFormatter(50)],
+              error: (_checked && !_city.valid) || _invalid.contains('city') ? l10n.feedCityInvalid : null,
+              onChanged: (_) => setState(() => _invalid = const {}),
             ),
+          ],
           const SizedBox(height: JSpace.s16),
           Text(l10n.feedNeededByLabel, style: JText.labelM.copyWith(color: JColors.ink2)),
           const SizedBox(height: JSpace.s8),
@@ -370,33 +370,36 @@ class _BuyRequestFormScreenState extends ConsumerState<BuyRequestFormScreen> {
       );
     }
 
-    return Scaffold(
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            JAppHeader.page(
-              title: l10n.feedRequestFormTitle,
-              cartLabel: l10n.cart,
-              onBack: _busy ? () {} : () => popOrHome(context),
-            ),
-            Expanded(child: body),
-            if (!banned && types.value != null)
-              Padding(
-                padding: EdgeInsets.fromLTRB(
-                  JSpace.s16,
-                  0,
-                  JSpace.s16,
-                  JSpace.s16 + MediaQuery.viewPaddingOf(context).bottom,
-                ),
-                child: JButton(
-                  label: l10n.feedPostRequest,
-                  expand: true,
-                  loading: _busy,
-                  onPressed: _ready ? _send : null,
-                ),
+    return PopScope(
+      canPop: !_busy,
+      child: Scaffold(
+        body: SafeArea(
+          bottom: false,
+          child: Column(
+            children: [
+              JAppHeader.page(
+                title: l10n.feedRequestFormTitle,
+                cartLabel: l10n.cart,
+                onBack: _busy ? () {} : () => popOrHome(context),
               ),
-          ],
+              Expanded(child: body),
+              if (!banned && types.value != null)
+                Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    JSpace.s16,
+                    0,
+                    JSpace.s16,
+                    JSpace.s16 + MediaQuery.viewPaddingOf(context).bottom,
+                  ),
+                  child: JButton(
+                    label: l10n.feedPostRequest,
+                    expand: true,
+                    loading: _busy,
+                    onPressed: _ready ? _send : null,
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:jazlah/app/router/router.dart';
@@ -110,6 +111,9 @@ Future<void> type(WidgetTester t, String label, String text) async {
   await t.enterText(field(label), text);
   await t.pump();
 }
+
+/// The form's PopScope while busy: system back and swipe can't close it.
+final Finder blockedBack = find.byWidgetPredicate((w) => w is PopScope && !w.canPop);
 
 /// Lets a toast run out, so no timer is left.
 Future<void> drain(WidgetTester t) async {
@@ -223,6 +227,79 @@ void main() {
       await drain(t);
     });
 
+    testWidgets('edit at 1,850.00 SAR: the price is prefilled with no comma and saves', (t) async {
+      final repo = FakeFeed();
+      const id = '6c1e2f40-8b3a-4d5e-9f60-7a8b9c0d1e21';
+      await repo.updateListing(id, await draftOf(repo, id, price: 185000));
+      await pumpSeller(t, const PostListingScreen(editId: id), repo);
+      expect(find.text('1850.00'), findsOneWidget);
+      await type(t, 'عنوان الإعلان', 'برسيم حجازي ممتاز');
+      await tapIn(t, find.text('حفظ التعديلات'));
+      final l = (await repo.myListing(id)).listing;
+      expect(l.title, 'برسيم حجازي ممتاز');
+      expect(l.priceHalalasPerUnit, 185000);
+      await drain(t);
+    });
+
+    testWidgets('edit: a city outside the list opens on «مدينة أخرى» with the name', (t) async {
+      final repo = FakeFeed();
+      const id = '6c1e2f40-8b3a-4d5e-9f60-7a8b9c0d1e21';
+      await repo.updateListing(id, await draftOf(repo, id, city: 'المجمعة'));
+      await pumpSeller(t, const PostListingScreen(editId: id), repo);
+      expect(t.widget<JChip>(find.widgetWithText(JChip, 'مدينة أخرى')).selected, isTrue);
+      expect(find.widgetWithText(JTextField, 'اسم المدينة'), findsOneWidget);
+      expect(find.text('المجمعة'), findsWidgets);
+      await tapIn(t, find.text('حفظ التعديلات'));
+      expect((await repo.myListing(id)).listing.city, 'المجمعة');
+      await drain(t);
+    });
+
+    testWidgets('post: «مدينة أخرى» takes free text, 2–50 characters after trim', (t) async {
+      final repo = FakeFeed();
+      await pumpSeller(t, const PostListingScreen(), repo);
+      await fillPost(t);
+      await tapIn(t, find.widgetWithText(JChip, 'مدينة أخرى'));
+      await type(t, 'اسم المدينة', ' م ');
+      await tapIn(t, find.text('نشر الإعلان'));
+      expect(find.text('أدخل اسم مدينة من 2 إلى 50 حرفًا'), findsOneWidget);
+      expect(repo.created, isEmpty);
+      await type(t, 'اسم المدينة', ' المجمعة ');
+      await tapIn(t, find.text('نشر الإعلان'));
+      expect(repo.created.single.city, 'المجمعة');
+      await drain(t);
+    });
+
+    testWidgets('edit a removed listing: the removed state with a back action, no form', (t) async {
+      await pumpSeller(t, const PostListingScreen(editId: 'l-removed-mine'), FakeFeed());
+      expect(find.text('الإعلان لم يعد متاحًا'), findsOneWidget);
+      expect(find.text('حفظ التعديلات'), findsNothing);
+      expect(find.byType(JTextField), findsNothing);
+      await tapIn(t, find.widgetWithText(JButton, 'رجوع'));
+      expect(find.text('الإعلان لم يعد متاحًا'), findsNothing);
+    });
+
+    testWidgets('posting: back is blocked, and the re-read runs even if the screen is gone', (t) async {
+      final gate = Completer<void>();
+      final repo = _SlowCreate(gate.future);
+      await pumpSeller(t, const PostListingScreen(), repo);
+      await fillPost(t);
+      await t.tap(find.text('نشر الإعلان'));
+      await t.pump();
+      expect(blockedBack, findsOneWidget);
+      final container = ProviderScope.containerOf(t.element(find.byType(PostListingScreen)));
+      final before = await container.read(feedMeProvider.future);
+      expect(before!.listingCounts.active, 1);
+      // The screen goes away mid-post (e.g. a redirect).
+      final keepAlive = container.listen(feedMeProvider, (_, _) {});
+      GoRouter.of(t.element(find.byType(PostListingScreen))).go(Routes.myFeedListings);
+      await t.pumpAndSettle();
+      expect(find.byType(PostListingScreen), findsNothing);
+      gate.complete();
+      await t.pumpAndSettle();
+      expect((await container.read(feedMeProvider.future))!.listingCounts.active, 2);
+      keepAlive.close();
+    });
+
     testWidgets('320×568 at 1.3: no overflow, filled and with errors', (t) async {
       await pumpSeller(t, const PostListingScreen(), FakeFeed());
       await smallScreen(t);
@@ -278,6 +355,51 @@ void main() {
       await tapIn(t, find.text('قدّم مرة أخرى'));
       expect(find.text('مؤسسة الواحة للأعلاف'), findsOneWidget);
       expect(find.text('1010123456'), findsOneWidget);
+      expect(t.widget<JChip>(find.widgetWithText(JChip, 'الخرج')).selected, isTrue);
+    });
+
+    testWidgets('rejected with a city outside the list: «مدينة أخرى» with the name, sent as typed', (t) async {
+      final a = rejectedApplication();
+      final repo = FakeFeed(
+        sellerStatus: FeedSellerStatus.rejected,
+        meValue: FeedMe(
+          sellerStatus: FeedSellerStatus.rejected,
+          application: FeedSellerApplication(
+            id: a.id,
+            businessName: a.businessName,
+            crNumber: a.crNumber,
+            city: 'المجمعة',
+            types: a.types,
+            status: a.status,
+            createdAt: a.createdAt,
+          ),
+          listingCounts: const FeedListingCounts(),
+          maxActiveListings: 20,
+        ),
+      );
+      await pumpSeller(t, const SellerApplyScreen(), repo);
+      await tapIn(t, find.text('قدّم مرة أخرى'));
+      expect(t.widget<JChip>(find.widgetWithText(JChip, 'مدينة أخرى')).selected, isTrue);
+      expect(find.text('المجمعة'), findsOneWidget);
+      await tapIn(t, find.text('إرسال الطلب'));
+      expect(repo.applied.single.city, 'المجمعة');
+    });
+
+    testWidgets('sending: back is blocked', (t) async {
+      final gate = Completer<void>();
+      final repo = _SlowCreate(gate.future, sellerStatus: FeedSellerStatus.none);
+      await pumpSeller(t, const SellerApplyScreen(), repo);
+      await type(t, 'اسم النشاط', 'مؤسسة وادي الخير للأعلاف');
+      await tapIn(t, find.widgetWithText(JChip, 'مدينة أخرى'));
+      await type(t, 'اسم المدينة', 'المجمعة');
+      await tapIn(t, find.widgetWithText(JChip, 'برسيم'));
+      await t.tap(find.text('إرسال الطلب'));
+      await t.pump();
+      expect(blockedBack, findsOneWidget);
+      gate.complete();
+      await t.pumpAndSettle();
+      expect(repo.applied.single.city, 'المجمعة');
+      expect(find.text('طلبك قيد المراجعة'), findsOneWidget);
     });
 
     testWidgets('banned: the banned panel', (t) async {
@@ -398,6 +520,23 @@ void main() {
       expect(t.takeException(), isNull);
     });
   });
+
+  group('my listing card', () {
+    testWidgets('a tab switch mid-action still re-reads the counts', (t) async {
+      final repo = _GatedPause();
+      await pumpSeller(t, const MyListingsScreen(), repo);
+      await t.tap(find.widgetWithText(JButton, 'إيقاف'));
+      await t.pump();
+      // The card goes away while «إيقاف» is in flight.
+      await t.tap(find.text('متوقفة (1)'));
+      await t.pump();
+      repo.gate.complete();
+      await t.pumpAndSettle();
+      expect(find.text('منشورة (0)'), findsOneWidget);
+      expect(find.text('متوقفة (2)'), findsOneWidget);
+      await drain(t);
+    });
+  });
 }
 
 class _SlowMe extends FakeFeed {
@@ -407,4 +546,54 @@ class _SlowMe extends FakeFeed {
 
   @override
   Future<FeedMe> me() => future;
+}
+
+/// «إيقاف» held until [gate] completes, so the card can go away mid-action.
+class _GatedPause extends FakeFeed {
+  final gate = Completer<void>();
+
+  @override
+  Future<MyFeedListing> pauseListing(String id) async {
+    await gate.future;
+    return super.pauseListing(id);
+  }
+}
+
+/// The owner's draft of [id] with the price or city swapped.
+Future<FeedListingDraft> draftOf(FeedRepository repo, String id, {int? price, String? city}) async {
+  final l = (await repo.myListing(id)).listing;
+  return FeedListingDraft(
+    typeId: l.type.id,
+    title: l.title,
+    description: l.description,
+    quantity: l.quantity,
+    minOrderQuantity: l.minOrderQuantity,
+    unit: l.unit,
+    unitWeightKg: l.unitWeightKg,
+    priceHalalasPerUnit: price ?? l.priceHalalasPerUnit,
+    city: city ?? l.city,
+    location: l.location,
+    imageMediaIds: [for (final i in l.images) i.mediaId],
+    deliveryAvailable: l.deliveryAvailable,
+    deliveryNotes: l.deliveryNotes,
+  );
+}
+
+/// Create and apply wait for [gate].
+class _SlowCreate extends FakeFeed {
+  _SlowCreate(this.gate, {super.sellerStatus});
+
+  final Future<void> gate;
+
+  @override
+  Future<MyFeedListing> createListing(FeedListingDraft draft, {required String idempotencyKey}) async {
+    await gate;
+    return super.createListing(draft, idempotencyKey: idempotencyKey);
+  }
+
+  @override
+  Future<FeedSellerApplication> apply(FeedApplicationDraft draft) async {
+    await gate;
+    return super.apply(draft);
+  }
 }
