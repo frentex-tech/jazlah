@@ -39,11 +39,8 @@ function canRespondTo(
     });
   }
   const request = assertVisibleBuyRequest(found, now);
-  // ASSUMPTION: CONVERSATION_SELF comes with chat (#155); until then feed refuses the own request with its own code.
   if (request.requesterId === sellerId) {
-    throw new AppError(ErrorCode.FEED_BUY_REQUEST_ACTION_NOT_ALLOWED, {
-      details: { status, action: 'respond' },
-    });
+    throw new AppError(ErrorCode.CONVERSATION_SELF);
   }
   return request;
 }
@@ -55,7 +52,7 @@ function canRespondTo(
  * FEED_BUY_REQUEST_NOT_FOUND (O-6). A seller who already responded gets their conversation whatever the request's status
  * (chat returns an existing pair). Otherwise the request must be visible (else
  * FEED_BUY_REQUEST_NOT_FOUND), open (else FEED_BUY_REQUEST_CLOSED with the status) and
- * not the caller's own. Then chat opens the conversation (NOT_FOUND while chat is not
+ * not the caller's own (CONVERSATION_SELF). Then chat opens the conversation (NOT_FOUND while chat is not
  * built in), and feed records the pair once: only the first respond raises
  * `responsesCount` and writes the `feed_buy_request_responded` notice.
  */

@@ -146,7 +146,7 @@ class UpdateFeedBuyRequestDto {
   )
 
 
-  final DateTime? neededBy;
+  final String? neededBy;
 
 
 

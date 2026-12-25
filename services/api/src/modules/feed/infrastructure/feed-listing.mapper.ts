@@ -1,3 +1,5 @@
+import { AppError } from '@common/errors/app-error';
+import { ErrorCode } from '@common/errors/error-code.enum';
 import type { FeedListing } from '../domain/feed-listing.type';
 import type { FeedListingRow } from './feed-listing-row.type';
 import type { FeedListingSellerRow } from './feed-listing-seller-row.type';
@@ -8,6 +10,14 @@ export const FeedListingMapper = {
     row: FeedListingRow,
     seller: FeedListingSellerRow | undefined,
   ): FeedListing {
+    if (seller === undefined || seller.decidedAt === null) {
+      // Approval is the only way to become a seller, so this is a broken row, not a state.
+      throw new AppError(ErrorCode.INTERNAL_ERROR, {
+        cause: new Error(
+          `feed seller ${row.sellerId} has no approved application`,
+        ),
+      });
+    }
     return {
       id: row.id,
       sellerId: row.sellerId,
@@ -41,9 +51,9 @@ export const FeedListingMapper = {
           row.seller.disabledAt === null &&
           row.seller.deletedAt === null &&
           !row.seller.feedBanned,
-        name: seller?.businessName ?? null,
-        city: seller?.city ?? null,
-        sellerSince: seller?.decidedAt ?? null,
+        name: seller.businessName,
+        city: seller.city,
+        sellerSince: seller.decidedAt,
       },
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,

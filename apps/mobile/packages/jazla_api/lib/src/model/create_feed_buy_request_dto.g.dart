@@ -33,10 +33,7 @@ CreateFeedBuyRequestDto _$CreateFeedBuyRequestDtoFromJson(
           ? null
           : FeedLocationDto.fromJson(v as Map<String, dynamic>),
     ),
-    neededBy: $checkedConvert(
-      'neededBy',
-      (v) => v == null ? null : DateTime.parse(v as String),
-    ),
+    neededBy: $checkedConvert('neededBy', (v) => v as String?),
     notes: $checkedConvert('notes', (v) => v as String?),
   );
   return val;
@@ -52,7 +49,7 @@ Map<String, dynamic> _$CreateFeedBuyRequestDtoToJson(
   'budgetHalalasPerUnit': ?instance.budgetHalalasPerUnit,
   'city': instance.city,
   'location': ?instance.location?.toJson(),
-  'neededBy': ?instance.neededBy?.toIso8601String(),
+  'neededBy': ?instance.neededBy,
   'notes': ?instance.notes,
 };
 

@@ -59,10 +59,11 @@ function merge(
 }
 
 /**
- * The owner edits an `open` request (feed.md §2.3): it stays open and `expiresAt` is
- * recomputed from the new `neededBy` and the original `createdAt`. Another status is
+ * The owner edits an `open` request (feed.md §2.3): it stays open; `expiresAt` is kept
+ * unless `neededBy` changes, then recomputed from it and the original `createdAt` (§6:
+ * a settings change leaves existing requests alone). Another status is
  * FEED_BUY_REQUEST_ACTION_NOT_ALLOWED; a new type must be visible (FEED_TYPE_HIDDEN), a
- * new `neededBy` today to today + 60 days. A banned customer is refused first (K-11).
+ * new `neededBy` today to today + 60 days. The member and ban checks run first (§4.5, K-11).
  */
 @Injectable()
 export class UpdateMyFeedBuyRequestUseCase {
@@ -76,7 +77,10 @@ export class UpdateMyFeedBuyRequestUseCase {
     private readonly settings: Pick<FeedSettingsRepository, 'get'>,
     @Inject(FEED_FIRST_NAMES) private readonly names: FeedFirstNames,
     @Inject(FeedEligibility)
-    private readonly eligibility: Pick<FeedEligibility, 'assertNotBanned'>,
+    private readonly eligibility: Pick<
+      FeedEligibility,
+      'assertMember' | 'assertNotBanned'
+    >,
     @Inject(TransactionRunner)
     private readonly transactions: Pick<TransactionRunner, 'run'>,
     @Inject(CLOCK) private readonly clock: Clock,
@@ -86,6 +90,7 @@ export class UpdateMyFeedBuyRequestUseCase {
     command: UpdateMyFeedBuyRequestCommand,
   ): Promise<FeedBuyRequestView> {
     const { id, userId, changes } = command;
+    await this.eligibility.assertMember(userId);
     await this.eligibility.assertNotBanned(userId);
     await this.transactions.run(async () => {
       const now = this.clock.now();
@@ -102,12 +107,16 @@ export class UpdateMyFeedBuyRequestUseCase {
       if (fields.typeId !== request.type.id) {
         await checkFeedBuyRequestType(this.requests, fields.typeId);
       }
-      const { buyRequestDays } = await this.settings.get();
-      await this.requests.update(
-        id,
-        fields,
-        buyRequestExpiresAt(request.createdAt, fields.neededBy, buyRequestDays),
-      );
+      // shortcut: a new neededBy uses today's buyRequestDays (the creation cap is not stored); store it if that matters.
+      const expiresAt =
+        changes.neededBy === undefined
+          ? request.expiresAt
+          : buyRequestExpiresAt(
+              request.createdAt,
+              fields.neededBy,
+              (await this.settings.get()).buyRequestDays,
+            );
+      await this.requests.update(id, fields, expiresAt);
     });
     const request = assertMyFeedBuyRequest(
       await this.requests.findById(id),

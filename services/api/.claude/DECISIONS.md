@@ -919,12 +919,6 @@ The contract is `docs/contracts/v11-part3/kitchens.md` (#830, locked), and its �
 - **A vendor cancel is recorded as `cancelledBy: admin`**: the vendor is the platform's staff, and no actor type was added.
 - **Refunds walk the card payments newest first**, one ledger row per payment (`<key>:card:<paymentId>`); a wallet refund is one movement.
 
-## Chat module (CHT-API-1 #155; v1.1 Part 4, 2026-12-25)
-
-- **Chat is promoted to four layers** (listed in `modules.md` and `FOUR_LAYER_MODULES`): conversations, messages and blocks behind ports, Prisma in `infrastructure/`; global so feed and moderation reach its ports and exports without importing it.
-- **Sending is REST only** (chat.md D3): `POST …/messages` under the conversation's row lock, `createdAt` set after the lock and never before the previous message; the socket only pushes `chat.*` to each participant's `user:{id}` room after the commit.
-- **Push is presence-based** (chat.md D9): one `chat-push` job per message (`buildJobId('chat-push', messageId)`), skipped while the recipient has a live socket on any replica (`REALTIME_PRESENCE`; absent counts as offline), while blocked or while `chat` is off. A retried job may push twice; a duplicate stacks in the thread `chat:{id}`.
-
 ## The feed marketplace is four-layer (FED-API-1 #149; v1.1 Part 4, 2026-12-25)
 
 - **Four layers**: listings and buy requests have state machines (active/paused/expired/removed/deleted; open/closed/expired/removed) and expiry jobs. `feed` joins `FOUR_LAYER_MODULES`. The contract is `docs/contracts/v11-part4/feed.md`; its K-1..K-11 and O-1..O-7 rows are the manager's decisions.
@@ -932,7 +926,13 @@ The contract is `docs/contracts/v11-part3/kitchens.md` (#830, locked), and its �
 - **Feed ↔ chat through ports in `src/common/conversation-context/`**, byte for byte with #155: feed provides the context resolver, chat the block, count and opener readers, injected `@Optional` so either merges first. Neither module imports the other.
 - **Moderation (#150) wraps three exported feed services**; feed never imports moderation. `FeedEligibility.assertNotBanned` is the hook #150 fills (K-11: only writes that show content).
 - **The listing point is a generated PostGIS column** (`GENERATED ALWAYS … STORED` from latitude and longitude); browse sorts with `ST_Distance` through `$queryRaw`.
-- **ASSUMPTION:** responding to your own buy request answers `409 FEED_BUY_REQUEST_ACTION_NOT_ALLOWED` until #155 adds `CONVERSATION_SELF`.
+- **ASSUMPTION (review L-2):** respond's "already responded" shortcut reads feed's own row, so a conversation opened without its row (the row's write failed) answers `409 FEED_BUY_REQUEST_CLOSED` once the request closes. Fixed when the opener port says whether it created the conversation (a port change agreed with chat).
+
+## Chat module (CHT-API-1 #155; v1.1 Part 4, 2026-12-25)
+
+- **Chat is promoted to four layers** (listed in `modules.md` and `FOUR_LAYER_MODULES`): conversations, messages and blocks behind ports, Prisma in `infrastructure/`; global so feed and moderation reach its ports and exports without importing it.
+- **Sending is REST only** (chat.md D3): `POST …/messages` under the conversation's row lock, `createdAt` set after the lock and never before the previous message; the socket only pushes `chat.*` to each participant's `user:{id}` room after the commit.
+- **Push is presence-based** (chat.md D9): one `chat-push` job per message (`buildJobId('chat-push', messageId)`), skipped while the recipient has a live socket on any replica (`REALTIME_PRESENCE`; absent counts as offline), while blocked or while `chat` is off. A retried job may push twice; a duplicate stacks in the thread `chat:{id}`.
 
 ## Feed moderation is four-layer and owns the admin desk (FED-API-2 #150; v1.1 Part 4, 2026-12-25)
 

@@ -160,6 +160,7 @@ export class PrismaFeedBuyRequestRepository implements FeedBuyRequestRepository 
     query: FeedBuyRequestBoardQuery,
     now: Date,
   ): Promise<FeedBuyRequestBoardPage> {
+    // shortcut: nearest sorts every match by ST_Distance (no GiST); order by "point" <-> near when the feed grows past a few thousand live posts.
     const distance =
       query.near === null
         ? Prisma.sql`NULL::double precision`
@@ -232,14 +233,16 @@ export class PrismaFeedBuyRequestRepository implements FeedBuyRequestRepository 
     return this.query(
       () =>
         this.db.client.$executeRaw`
-          UPDATE "feed_buy_requests" SET "status" = 'expired', "updated_at" = ${now}::timestamptz
-          WHERE "id" IN (
+          WITH due AS (
             SELECT "id" FROM "feed_buy_requests"
             WHERE "status" = 'open' AND "expires_at" <= ${now}::timestamptz
-            ORDER BY "expires_at"
+            ORDER BY "expires_at", "id"
             LIMIT ${batch}
             FOR UPDATE SKIP LOCKED
-          )`,
+          )
+          UPDATE "feed_buy_requests" r
+          SET "status" = 'expired', "updated_at" = ${now}::timestamptz
+          FROM due WHERE r."id" = due."id"`,
     );
   }
 

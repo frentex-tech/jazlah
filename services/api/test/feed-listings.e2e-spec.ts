@@ -68,10 +68,10 @@ const HOUR_MS = 60 * 60 * 1000;
  * equals the next GET), idempotent posting, the seller check, ownership, the limit,
  * public browse (filters, the four sorts, cursors, `totalCount`, D-5 rounding), expiry
  * on read and by the job, the signed-in detail (phone, `isMine`, `canChat`), a disabled
- * seller (O-6), and the expiring-soon push. Writes the `feed` flag (operations settings)
- * and the feed settings singleton, both restored, so it runs in the serial phase; each
- * listing uses the suite's own city, and the suite deletes its listings, applications,
- * types and outbox facts.
+ * seller (O-6), `conversationsCount` through chat, and the expiring-soon push. Writes the
+ * `feed` and `chat` flags (operations settings) and the feed settings singleton, all
+ * restored, so it runs in the serial phase; each listing uses the suite's own city, and
+ * the suite deletes its listings, conversations, applications, types and outbox facts.
  */
 describe('Feed listings (e2e)', () => {
   const clock = new TestClock();
@@ -86,6 +86,7 @@ describe('Feed listings (e2e)', () => {
   const typeIds: string[] = [];
   const users: TestUser[] = [];
   let savedFlag = false;
+  let savedChat = false;
   let savedSettings: Settings | null = null;
 
   const http = () => request(app.getHttpServer());
@@ -93,6 +94,10 @@ describe('Feed listings (e2e)', () => {
   const setFlag = (on: boolean) => prisma.$executeRaw`
     UPDATE "operations_settings"
     SET "features" = "features" || jsonb_build_object('feed'::text, ${on}::boolean)
+    WHERE "singleton"`;
+  const setChat = (on: boolean) => prisma.$executeRaw`
+    UPDATE "operations_settings"
+    SET "features" = "features" || jsonb_build_object('chat'::text, ${on}::boolean)
     WHERE "singleton"`;
   const setSettings = (changes: Partial<Settings>) =>
     prisma.feedSettings.update({ where: { singleton: true }, data: changes });
@@ -217,6 +222,11 @@ describe('Feed listings (e2e)', () => {
       features !== null &&
       !Array.isArray(features) &&
       features.feed === true;
+    savedChat =
+      typeof features === 'object' &&
+      features !== null &&
+      !Array.isArray(features) &&
+      features.chat === true;
     savedSettings = await prisma.feedSettings.findFirst({
       where: { singleton: true },
       select: {
@@ -251,6 +261,12 @@ describe('Feed listings (e2e)', () => {
         select: { id: true },
       });
       const listingIds = listings.map((listing) => listing.id);
+      // Conversations restrict deleting their users.
+      const theirs = {
+        OR: [{ buyerId: { in: userIds } }, { sellerId: { in: userIds } }],
+      };
+      await prisma.chatMessage.deleteMany({ where: { conversation: theirs } });
+      await prisma.conversation.deleteMany({ where: theirs });
       await prisma.notification.deleteMany({
         where: { feedListingId: { in: listingIds } },
       });
@@ -274,6 +290,7 @@ describe('Feed listings (e2e)', () => {
       });
       if (savedSettings !== null) await setSettings(savedSettings);
       await setFlag(savedFlag);
+      await setChat(savedChat);
       await journey.cleanUp();
     } finally {
       await app.close();
@@ -551,6 +568,32 @@ describe('Feed listings (e2e)', () => {
       expect(await mine(listing.id)).toEqual(edited);
     });
 
+    it('clears the optional fields sent as an explicit null and keeps the ones left out', async () => {
+      const listing = await posted();
+
+      const res = await http()
+        .patch(`/v1/customer/feed/my/listings/${listing.id}`)
+        .set('Authorization', as(seller))
+        .send({
+          description: null,
+          minOrderQuantity: null,
+          unitWeightKg: null,
+          deliveryNotes: null,
+        })
+        .expect(200);
+      const edited = res.body as MyListing;
+
+      expect(edited).toMatchObject({
+        description: null,
+        minOrderQuantity: null,
+        unitWeightKg: null,
+        deliveryNotes: null,
+        title: listing.title,
+        deliveryAvailable: true,
+      });
+      expect(await mine(listing.id)).toEqual(edited);
+    });
+
     it('pauses, resumes, renews and deletes; each answer equals the next GET; repeats are no-ops', async () => {
       const listing = await posted();
 
@@ -816,6 +859,27 @@ describe('Feed listings (e2e)', () => {
         if (views < 2) await new Promise((resolve) => setTimeout(resolve, 20));
       }
       expect(views).toBe(2);
+    });
+
+    it('counts a conversation in conversationsCount once the buyer has sent a message', async () => {
+      const listing = await posted();
+      await setChat(true);
+      const opened = (
+        await http()
+          .post('/v1/customer/conversations')
+          .set('Authorization', as(buyer))
+          .send({ contextType: 'feed_listing', contextId: listing.id })
+          .expect(200)
+      ).body as { id: string };
+      expect((await mine(listing.id)).conversationsCount).toBe(0);
+
+      await http()
+        .post(`/v1/customer/conversations/${opened.id}/messages`)
+        .set('Authorization', as(buyer))
+        .send({ clientMessageId: randomUUID(), type: 'text', body: 'متوفر؟' })
+        .expect(200);
+
+      expect((await mine(listing.id)).conversationsCount).toBe(1);
     });
 
     it("drops a disabled seller's listings from browse and answers their detail with reason null", async () => {

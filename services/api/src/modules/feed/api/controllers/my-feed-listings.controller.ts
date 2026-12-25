@@ -96,12 +96,8 @@ export class MyFeedListingsController {
   })
   @ApiCreatedResponse({
     type: MyFeedListingResponseDto,
-    description: 'The new listing, as the owner sees it.',
-  })
-  @ApiOkResponse({
-    type: MyFeedListingResponseDto,
     description:
-      'A repeat of an earlier request with the same key and body: the listing it made; nothing changed.',
+      'The new listing, as the owner sees it. A repeat with the same key and body answers 200 with the listing it made and changes nothing.',
   })
   @ApiErrorResponses(
     ErrorCode.FEED_BANNED,

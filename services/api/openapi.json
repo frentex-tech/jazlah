@@ -32475,18 +32475,8 @@
           }
         },
         "responses": {
-          "200": {
-            "description": "The application already pending; nothing changed.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FeedSellerApplicationResponseDto"
-                }
-              }
-            }
-          },
           "201": {
-            "description": "The new pending application.",
+            "description": "The new pending application (201). While one is pending, the same request answers 200 with it and changes nothing.",
             "content": {
               "application/json": {
                 "schema": {
@@ -33276,18 +33266,8 @@
           }
         },
         "responses": {
-          "200": {
-            "description": "A repeat of an earlier request with the same key and body: the listing it made; nothing changed.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MyFeedListingResponseDto"
-                }
-              }
-            }
-          },
           "201": {
-            "description": "The new listing, as the owner sees it.",
+            "description": "The new listing, as the owner sees it. A repeat with the same key and body answers 200 with the listing it made and changes nothing.",
             "content": {
               "application/json": {
                 "schema": {
@@ -34696,18 +34676,8 @@
           }
         },
         "responses": {
-          "200": {
-            "description": "A retry with the same key and body: the request it made, unchanged.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MyFeedBuyRequestResponseDto"
-                }
-              }
-            }
-          },
           "201": {
-            "description": "The new request, as the owner sees it.",
+            "description": "The new request, as the owner sees it. A repeat with the same key and body answers 200 with the request it made and changes nothing.",
             "content": {
               "application/json": {
                 "schema": {
@@ -35432,7 +35402,7 @@
     },
     "/v1/customer/feed/buy-requests/{id}/respond": {
       "post": {
-        "description": "Customer app, «أرسل عرضك»: opens (or returns) the seller’s conversation with the requester and answers it in chat’s conversation shape (chat.md §3.1). FEATURE_DISABLED with `details.feature` `chat` while chat is off. FEED_SELLER_REQUIRED before approval. A seller who already responded gets the same conversation whatever the request’s status. Otherwise FEED_BUY_REQUEST_CLOSED (`details.status`: `closed` or `expired`), FEED_BUY_REQUEST_NOT_FOUND (removed or unknown), FEED_BUY_REQUEST_ACTION_NOT_ALLOWED on the caller’s own request (becomes chat’s CONVERSATION_SELF, 409, with #155); chat’s USER_BLOCKED (403) when either side blocked the other. Only the first respond raises `responsesCount` and notifies the requester. NOT_FOUND while chat is not available.",
+        "description": "Customer app, «أرسل عرضك»: opens (or returns) the seller’s conversation with the requester and answers it in chat’s conversation shape (chat.md §3.1). FEATURE_DISABLED with `details.feature` `chat` while chat is off. FEED_SELLER_REQUIRED before approval. A seller who already responded gets the same conversation whatever the request’s status. Otherwise FEED_BUY_REQUEST_CLOSED (`details.status`: `closed` or `expired`), FEED_BUY_REQUEST_NOT_FOUND (removed or unknown), CONVERSATION_SELF on the caller’s own request; USER_BLOCKED (`details.blockedBy`) when either side blocked the other. Only the first respond raises `responsesCount` and notifies the requester. NOT_FOUND while chat is not available.",
         "operationId": "customerRespondToFeedBuyRequest",
         "parameters": [
           {
@@ -35453,7 +35423,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/FeedConversationResponseDto"
+                  "$ref": "#/components/schemas/ConversationResponseDto"
                 }
               }
             }
@@ -35479,7 +35449,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FEED_BANNED, FEED_SELLER_REQUIRED, FORBIDDEN, ACCOUNT_DISABLED.",
+            "description": "Error. code: FEED_BANNED, FEED_SELLER_REQUIRED, USER_BLOCKED, FORBIDDEN, ACCOUNT_DISABLED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -35499,7 +35469,7 @@
             }
           },
           "409": {
-            "description": "Error. code: FEED_BUY_REQUEST_CLOSED, FEED_BUY_REQUEST_ACTION_NOT_ALLOWED, TRANSACTION_CONFLICT.",
+            "description": "Error. code: FEED_BUY_REQUEST_CLOSED, CONVERSATION_SELF, TRANSACTION_CONFLICT.",
             "content": {
               "application/json": {
                 "schema": {
@@ -66260,20 +66230,17 @@
           },
           "name": {
             "type": "string",
-            "nullable": true,
             "example": "مؤسسة الواحة للأعلاف",
-            "description": "The business name of the approved application; null only if it no longer exists."
+            "description": "The business name of the approved application."
           },
           "city": {
             "type": "string",
-            "nullable": true,
             "example": "الخرج",
-            "description": "The city of the approved application; null as `name`."
+            "description": "The city of the approved application."
           },
           "sellerSince": {
             "type": "string",
             "format": "date-time",
-            "nullable": true,
             "example": "2026-03-14T10:12:00.000Z",
             "description": "When the seller was approved: «عضو منذ مارس 2026»."
           }
@@ -66579,7 +66546,7 @@
             "minimum": 1,
             "maximum": 2000,
             "example": 20,
-            "description": "The weight of one bale or bag in kg (D-2); null for none."
+            "description": "The weight of one bale or bag in kg (D-2); null clears it."
           },
           "priceHalalasPerUnit": {
             "type": "integer",
@@ -66641,20 +66608,17 @@
           },
           "name": {
             "type": "string",
-            "nullable": true,
             "example": "مؤسسة الواحة للأعلاف",
-            "description": "The business name of the approved application; null only if it no longer exists."
+            "description": "The business name of the approved application."
           },
           "city": {
             "type": "string",
-            "nullable": true,
             "example": "الخرج",
-            "description": "The city of the approved application; null as `name`."
+            "description": "The city of the approved application."
           },
           "sellerSince": {
             "type": "string",
             "format": "date-time",
-            "nullable": true,
             "example": "2026-03-14T10:12:00.000Z",
             "description": "When the seller was approved: «عضو منذ مارس 2026»."
           },
@@ -67130,7 +67094,7 @@
           "neededBy": {
             "type": "string",
             "nullable": true,
-            "format": "date",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
             "description": "The Riyadh day it is needed by, `yyyy-MM-dd`, today to today + 60 days (VALIDATION_FAILED on `neededBy`, `withinHorizon`). The request expires at its end at the latest.",
             "example": "2027-01-05"
           },
@@ -67421,7 +67385,7 @@
           "neededBy": {
             "type": "string",
             "nullable": true,
-            "format": "date",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
             "description": "A new Riyadh day, today to today + 60 days (`withinHorizon`); null removes it. `expiresAt` is recomputed from it and the original `createdAt`.",
             "example": "2027-01-08"
           },
@@ -67589,85 +67553,106 @@
           "blockedMe"
         ]
       },
-      "FeedConversationContextResponseDto": {
+      "ConversationContextType": {
+        "type": "string",
+        "enum": [
+          "feed_listing",
+          "feed_buy_request"
+        ],
+        "description": "A listing or a buy request."
+      },
+      "LocalizedTypeNameResponseDto": {
+        "type": "object",
+        "properties": {
+          "ar": {
+            "type": "string",
+            "description": "In Arabic.",
+            "example": "برسيم"
+          },
+          "en": {
+            "type": "string",
+            "description": "In English.",
+            "example": "Alfalfa"
+          }
+        },
+        "required": [
+          "ar",
+          "en"
+        ]
+      },
+      "ConversationContextResponseDto": {
         "type": "object",
         "properties": {
           "type": {
-            "type": "string",
-            "enum": [
-              "feed_listing",
-              "feed_buy_request"
-            ],
-            "description": "What the conversation is about.",
-            "example": "feed_buy_request"
+            "example": "feed_listing",
+            "description": "A listing or a buy request.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ConversationContextType"
+              }
+            ]
           },
           "id": {
             "type": "string",
             "format": "uuid",
-            "description": "The listing or buy request id.",
-            "example": "b7c8d9e0-f1a2-4b3c-8d4e-5f6a7b8c9d01"
+            "example": "2a7d4b8e-1f3c-4a9b-8e2d-5c6f7a8b9c0d",
+            "description": "The listing’s or request’s id."
           },
           "title": {
             "type": "string",
             "nullable": true,
-            "description": "The listing title; null for a buy request (the client builds its line).",
-            "example": null
+            "example": "برسيم حجازي درجة أولى",
+            "description": "The listing title as the seller wrote it (not translated); null for a buy request (the client builds «مطلوب 5 طن برسيم» from quantity, unit and typeName) and for a removed context."
           },
           "typeName": {
             "nullable": true,
-            "description": "The feed type’s name; null when the context no longer exists.",
+            "description": "The feed type’s name; null when removed.",
             "type": "object",
             "allOf": [
               {
-                "$ref": "#/components/schemas/LocalizedTextResponseDto"
+                "$ref": "#/components/schemas/LocalizedTypeNameResponseDto"
               }
             ]
           },
           "quantity": {
             "type": "number",
             "nullable": true,
-            "description": "The quantity in `unit`; null when the context no longer exists.",
-            "example": 5
+            "example": 40,
+            "description": "The quantity in `unit`; null when removed."
           },
           "imageUrl": {
             "type": "string",
             "nullable": true,
-            "description": "The listing cover; null for a buy request.",
-            "example": null
+            "example": "https://files.jazla-sa.com/feed/listings/2a7d4b8e/1.webp",
+            "description": "The first listing photo; null for a buy request and when removed."
           },
           "status": {
             "type": "string",
-            "description": "Feed’s raw status of the listing or request.",
-            "example": "open"
+            "example": "active",
+            "description": "Feed’s raw status (feed.md), or `removed`."
           },
           "available": {
             "type": "boolean",
-            "description": "True only for an active listing or an open request.",
-            "example": true
+            "example": true,
+            "description": "True only for an active listing or an open request."
           },
           "priceHalalasPerUnit": {
             "type": "number",
             "nullable": true,
-            "description": "The listing price or the request budget per unit, in halalas.",
-            "example": 185000
+            "example": 3500,
+            "description": "Integer halalas per unit; null without a price."
           },
           "unit": {
             "type": "string",
             "nullable": true,
-            "enum": [
-              "bale",
-              "ton",
-              "kg",
-              "bag"
-            ],
-            "description": "The unit code.",
-            "example": "ton"
+            "example": "bale",
+            "description": "`bale` | `ton` | `kg` | `bag` (feed.md), or null."
           },
           "unitWeightKg": {
             "type": "number",
             "nullable": true,
-            "description": "One bale or bag in kg; null otherwise.",
-            "example": null
+            "example": 20,
+            "description": "One bale or bag in kg, or null."
           }
         },
         "required": [
@@ -67684,20 +67669,28 @@
           "unitWeightKg"
         ]
       },
-      "FeedConversationCounterpartResponseDto": {
+      "ChatRole": {
+        "type": "string",
+        "enum": [
+          "buyer",
+          "seller"
+        ],
+        "description": "The caller’s side."
+      },
+      "ConversationCounterpartResponseDto": {
         "type": "object",
         "properties": {
           "userId": {
             "type": "string",
             "format": "uuid",
-            "description": "The other user.",
-            "example": "9b2e7c4a-6d1f-4e3b-a5c8-7f0d1e2a3b4c"
+            "example": "9b2e7c4a-6d1f-4e3b-a5c8-7f0d1e2a3b4c",
+            "description": "Their user id (block and unblock take it)."
           },
           "name": {
             "type": "string",
             "nullable": true,
-            "description": "Their profile name; null shows «مستخدم جزلة» / \"Jazlah user\".",
-            "example": "منصور العتيبي"
+            "example": "محمد العتيبي",
+            "description": "Their profile name; null: show «مستخدم جزلة» / \"Jazlah user\"."
           }
         },
         "required": [
@@ -67705,40 +67698,48 @@
           "name"
         ]
       },
-      "FeedConversationLastMessageResponseDto": {
+      "ChatMessageType": {
+        "type": "string",
+        "enum": [
+          "text",
+          "image"
+        ],
+        "description": "Text or image."
+      },
+      "ConversationLastMessageResponseDto": {
         "type": "object",
         "properties": {
           "id": {
             "type": "string",
             "format": "uuid",
-            "description": "The message id.",
-            "example": "c3d4e5f6-0718-4a29-b3c4-d5e6f7a8b9c0"
+            "example": "c3d4e5f6-0718-4a29-b3c4-d5e6f7a8b9c0",
+            "description": "The message id."
           },
           "type": {
-            "type": "string",
-            "enum": [
-              "text",
-              "image"
-            ],
-            "description": "The message type.",
-            "example": "text"
+            "example": "text",
+            "description": "Text or image.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ChatMessageType"
+              }
+            ]
           },
           "body": {
             "type": "string",
             "nullable": true,
-            "description": "The text, or an image’s caption (null without one).",
-            "example": "السلام عليكم"
+            "example": "السلام عليكم، هل البرسيم متوفر؟",
+            "description": "The text, or an image’s caption; null for an image without one (show «📷 صورة» / \"📷 Photo\")."
           },
           "sentByMe": {
             "type": "boolean",
-            "description": "Whether the caller sent it.",
-            "example": true
+            "example": true,
+            "description": "Whether the caller sent it."
           },
           "createdAt": {
             "type": "string",
             "format": "date-time",
-            "description": "When it was sent (UTC).",
-            "example": "2026-12-27T09:14:05.120Z"
+            "example": "2026-12-27T09:14:05.120Z",
+            "description": "When the server stored it (UTC)."
           }
         },
         "required": [
@@ -67749,100 +67750,108 @@
           "createdAt"
         ]
       },
-      "FeedConversationResponseDto": {
+      "ConversationReadOnlyReason": {
+        "type": "string",
+        "enum": [
+          "blocked_by_me",
+          "blocked_me",
+          "counterpart_deactivated",
+          "context_unavailable"
+        ],
+        "description": "Why the caller can’t send (chat.md §2.1), the first of this order; null when they can."
+      },
+      "ConversationResponseDto": {
         "type": "object",
         "properties": {
           "id": {
             "type": "string",
             "format": "uuid",
-            "description": "The conversation id.",
-            "example": "6f1c0e2a-3b0d-4c1e-9a43-0c7b2f5d9e11"
+            "example": "6f1c0e2a-3b0d-4c1e-9a43-0c7b2f5d9e11",
+            "description": "The conversation id."
           },
           "context": {
-            "description": "The context card.",
+            "description": "The listing’s or request’s card.",
             "allOf": [
               {
-                "$ref": "#/components/schemas/FeedConversationContextResponseDto"
+                "$ref": "#/components/schemas/ConversationContextResponseDto"
               }
             ]
           },
           "myRole": {
-            "type": "string",
-            "enum": [
-              "buyer",
-              "seller"
-            ],
+            "example": "buyer",
             "description": "The caller’s side.",
-            "example": "seller"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ChatRole"
+              }
+            ]
           },
           "counterpart": {
             "description": "The other participant.",
             "allOf": [
               {
-                "$ref": "#/components/schemas/FeedConversationCounterpartResponseDto"
+                "$ref": "#/components/schemas/ConversationCounterpartResponseDto"
               }
             ]
           },
           "lastMessage": {
             "nullable": true,
-            "description": "Null before the first message.",
+            "description": "The newest message; null before the first.",
             "type": "object",
             "allOf": [
               {
-                "$ref": "#/components/schemas/FeedConversationLastMessageResponseDto"
+                "$ref": "#/components/schemas/ConversationLastMessageResponseDto"
               }
             ]
           },
           "unreadCount": {
             "type": "number",
-            "description": "The other user’s unread messages.",
-            "example": 0
+            "example": 0,
+            "description": "The other user’s messages the caller has not read."
           },
           "counterpartReadUpToMessageId": {
             "type": "string",
             "nullable": true,
             "format": "uuid",
-            "description": "My newest message the other user has read, or null.",
-            "example": null
+            "example": "c3d4e5f6-0718-4a29-b3c4-d5e6f7a8b9c0",
+            "description": "The caller’s newest message the other user has read: ✓✓ on every message of the caller at or before it by (createdAt, id); null for none."
           },
           "blockedByMe": {
             "type": "boolean",
-            "description": "I blocked the other user.",
-            "example": false
+            "example": false,
+            "description": "The caller blocked the other user."
           },
           "blockedMe": {
             "type": "boolean",
-            "description": "The other user blocked me.",
-            "example": false
+            "example": false,
+            "description": "The other user blocked the caller."
           },
           "canSend": {
             "type": "boolean",
-            "description": "Whether the composer is shown.",
-            "example": true
+            "example": true,
+            "description": "Whether the composer shows: true only while `readOnlyReason` is null."
           },
           "readOnlyReason": {
-            "type": "string",
             "nullable": true,
-            "enum": [
-              "blocked_by_me",
-              "blocked_me",
-              "context_unavailable",
-              "counterpart_deactivated"
-            ],
-            "description": "Why the conversation is read-only (chat.md §2.1); null when it is not.",
-            "example": null
+            "example": null,
+            "description": "Why the caller can’t send (chat.md §2.1), the first of this order; null when they can.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ConversationReadOnlyReason"
+              }
+            ]
           },
           "lastMessageAt": {
             "type": "string",
             "format": "date-time",
-            "description": "The last message time, or `createdAt` before any.",
-            "example": "2026-12-27T09:13:40.002Z"
+            "example": "2026-12-27T09:14:05.120Z",
+            "description": "The last message time, or `createdAt` before any; the list sorts on it."
           },
           "createdAt": {
             "type": "string",
             "format": "date-time",
-            "description": "When the conversation was opened (UTC).",
-            "example": "2026-12-27T09:13:40.002Z"
+            "example": "2026-12-27T09:13:40.002Z",
+            "description": "When the conversation was opened (UTC)."
           }
         },
         "required": [
@@ -72305,14 +72314,6 @@
           "days"
         ]
       },
-      "ConversationContextType": {
-        "type": "string",
-        "enum": [
-          "feed_listing",
-          "feed_buy_request"
-        ],
-        "description": "What the conversation is about: a listing («تواصل مع البائع», the caller is the buyer) or a buy request (the caller is the responding seller)."
-      },
       "OpenConversationDto": {
         "type": "object",
         "properties": {
@@ -72335,315 +72336,6 @@
         "required": [
           "contextType",
           "contextId"
-        ]
-      },
-      "LocalizedTypeNameResponseDto": {
-        "type": "object",
-        "properties": {
-          "ar": {
-            "type": "string",
-            "description": "In Arabic.",
-            "example": "برسيم"
-          },
-          "en": {
-            "type": "string",
-            "description": "In English.",
-            "example": "Alfalfa"
-          }
-        },
-        "required": [
-          "ar",
-          "en"
-        ]
-      },
-      "ConversationContextResponseDto": {
-        "type": "object",
-        "properties": {
-          "type": {
-            "example": "feed_listing",
-            "description": "A listing or a buy request.",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/ConversationContextType"
-              }
-            ]
-          },
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "example": "2a7d4b8e-1f3c-4a9b-8e2d-5c6f7a8b9c0d",
-            "description": "The listing’s or request’s id."
-          },
-          "title": {
-            "type": "string",
-            "nullable": true,
-            "example": "برسيم حجازي درجة أولى",
-            "description": "The listing title as the seller wrote it (not translated); null for a buy request (the client builds «مطلوب 5 طن برسيم» from quantity, unit and typeName) and for a removed context."
-          },
-          "typeName": {
-            "nullable": true,
-            "description": "The feed type’s name; null when removed.",
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/LocalizedTypeNameResponseDto"
-              }
-            ]
-          },
-          "quantity": {
-            "type": "number",
-            "nullable": true,
-            "example": 40,
-            "description": "The quantity in `unit`; null when removed."
-          },
-          "imageUrl": {
-            "type": "string",
-            "nullable": true,
-            "example": "https://files.jazla-sa.com/feed/listings/2a7d4b8e/1.webp",
-            "description": "The first listing photo; null for a buy request and when removed."
-          },
-          "status": {
-            "type": "string",
-            "example": "active",
-            "description": "Feed’s raw status (feed.md), or `removed`."
-          },
-          "available": {
-            "type": "boolean",
-            "example": true,
-            "description": "True only for an active listing or an open request."
-          },
-          "priceHalalasPerUnit": {
-            "type": "number",
-            "nullable": true,
-            "example": 3500,
-            "description": "Integer halalas per unit; null without a price."
-          },
-          "unit": {
-            "type": "string",
-            "nullable": true,
-            "example": "bale",
-            "description": "`bale` | `ton` | `kg` | `bag` (feed.md), or null."
-          },
-          "unitWeightKg": {
-            "type": "number",
-            "nullable": true,
-            "example": 20,
-            "description": "One bale or bag in kg, or null."
-          }
-        },
-        "required": [
-          "type",
-          "id",
-          "title",
-          "typeName",
-          "quantity",
-          "imageUrl",
-          "status",
-          "available",
-          "priceHalalasPerUnit",
-          "unit",
-          "unitWeightKg"
-        ]
-      },
-      "ChatRole": {
-        "type": "string",
-        "enum": [
-          "buyer",
-          "seller"
-        ],
-        "description": "The caller’s side."
-      },
-      "ConversationCounterpartResponseDto": {
-        "type": "object",
-        "properties": {
-          "userId": {
-            "type": "string",
-            "format": "uuid",
-            "example": "9b2e7c4a-6d1f-4e3b-a5c8-7f0d1e2a3b4c",
-            "description": "Their user id (block and unblock take it)."
-          },
-          "name": {
-            "type": "string",
-            "nullable": true,
-            "example": "محمد العتيبي",
-            "description": "Their profile name; null: show «مستخدم جزلة» / \"Jazlah user\"."
-          }
-        },
-        "required": [
-          "userId",
-          "name"
-        ]
-      },
-      "ChatMessageType": {
-        "type": "string",
-        "enum": [
-          "text",
-          "image"
-        ],
-        "description": "Text or image."
-      },
-      "ConversationLastMessageResponseDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "example": "c3d4e5f6-0718-4a29-b3c4-d5e6f7a8b9c0",
-            "description": "The message id."
-          },
-          "type": {
-            "example": "text",
-            "description": "Text or image.",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/ChatMessageType"
-              }
-            ]
-          },
-          "body": {
-            "type": "string",
-            "nullable": true,
-            "example": "السلام عليكم، هل البرسيم متوفر؟",
-            "description": "The text, or an image’s caption; null for an image without one (show «📷 صورة» / \"📷 Photo\")."
-          },
-          "sentByMe": {
-            "type": "boolean",
-            "example": true,
-            "description": "Whether the caller sent it."
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time",
-            "example": "2026-12-27T09:14:05.120Z",
-            "description": "When the server stored it (UTC)."
-          }
-        },
-        "required": [
-          "id",
-          "type",
-          "body",
-          "sentByMe",
-          "createdAt"
-        ]
-      },
-      "ConversationReadOnlyReason": {
-        "type": "string",
-        "enum": [
-          "blocked_by_me",
-          "blocked_me",
-          "counterpart_deactivated",
-          "context_unavailable"
-        ],
-        "description": "Why the caller can’t send (chat.md §2.1), the first of this order; null when they can."
-      },
-      "ConversationResponseDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "example": "6f1c0e2a-3b0d-4c1e-9a43-0c7b2f5d9e11",
-            "description": "The conversation id."
-          },
-          "context": {
-            "description": "The listing’s or request’s card.",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/ConversationContextResponseDto"
-              }
-            ]
-          },
-          "myRole": {
-            "example": "buyer",
-            "description": "The caller’s side.",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/ChatRole"
-              }
-            ]
-          },
-          "counterpart": {
-            "description": "The other participant.",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/ConversationCounterpartResponseDto"
-              }
-            ]
-          },
-          "lastMessage": {
-            "nullable": true,
-            "description": "The newest message; null before the first.",
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/ConversationLastMessageResponseDto"
-              }
-            ]
-          },
-          "unreadCount": {
-            "type": "number",
-            "example": 0,
-            "description": "The other user’s messages the caller has not read."
-          },
-          "counterpartReadUpToMessageId": {
-            "type": "string",
-            "nullable": true,
-            "format": "uuid",
-            "example": "c3d4e5f6-0718-4a29-b3c4-d5e6f7a8b9c0",
-            "description": "The caller’s newest message the other user has read: ✓✓ on every message of the caller at or before it by (createdAt, id); null for none."
-          },
-          "blockedByMe": {
-            "type": "boolean",
-            "example": false,
-            "description": "The caller blocked the other user."
-          },
-          "blockedMe": {
-            "type": "boolean",
-            "example": false,
-            "description": "The other user blocked the caller."
-          },
-          "canSend": {
-            "type": "boolean",
-            "example": true,
-            "description": "Whether the composer shows: true only while `readOnlyReason` is null."
-          },
-          "readOnlyReason": {
-            "nullable": true,
-            "example": null,
-            "description": "Why the caller can’t send (chat.md §2.1), the first of this order; null when they can.",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/ConversationReadOnlyReason"
-              }
-            ]
-          },
-          "lastMessageAt": {
-            "type": "string",
-            "format": "date-time",
-            "example": "2026-12-27T09:14:05.120Z",
-            "description": "The last message time, or `createdAt` before any; the list sorts on it."
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time",
-            "example": "2026-12-27T09:13:40.002Z",
-            "description": "When the conversation was opened (UTC)."
-          }
-        },
-        "required": [
-          "id",
-          "context",
-          "myRole",
-          "counterpart",
-          "lastMessage",
-          "unreadCount",
-          "counterpartReadUpToMessageId",
-          "blockedByMe",
-          "blockedMe",
-          "canSend",
-          "readOnlyReason",
-          "lastMessageAt",
-          "createdAt"
         ]
       },
       "ConversationPageResponseDto": {

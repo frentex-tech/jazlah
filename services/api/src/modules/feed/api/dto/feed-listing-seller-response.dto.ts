@@ -10,28 +10,22 @@ export class FeedListingSellerResponseDto {
   id!: string;
 
   @ApiProperty({
-    type: String,
-    nullable: true,
     example: 'مؤسسة الواحة للأعلاف',
-    description:
-      'The business name of the approved application; null only if it no longer exists.',
+    description: 'The business name of the approved application.',
   })
-  name!: string | null;
+  name!: string;
 
   @ApiProperty({
-    type: String,
-    nullable: true,
     example: 'الخرج',
-    description: 'The city of the approved application; null as `name`.',
+    description: 'The city of the approved application.',
   })
-  city!: string | null;
+  city!: string;
 
   @ApiProperty({
     type: String,
     format: 'date-time',
-    nullable: true,
     example: '2026-03-14T10:12:00.000Z',
     description: 'When the seller was approved: «عضو منذ مارس 2026».',
   })
-  sellerSince!: string | null;
+  sellerSince!: string;
 }

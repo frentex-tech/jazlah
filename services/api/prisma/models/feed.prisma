@@ -113,6 +113,8 @@ model FeedSellerApplication {
 
   @@index([userId, createdAt(sort: Desc)])
   @@index([status, createdAt])
+  @@index([decidedBy])
+  @@index([documentMediaId])
   @@map("feed_seller_applications")
 }
 
@@ -125,6 +127,7 @@ model FeedSellerApplicationType {
   type        FeedType              @relation(fields: [typeId], references: [id], onDelete: Restrict)
 
   @@id([applicationId, typeId])
+  @@index([typeId])
   @@map("feed_seller_application_types")
 }
 
@@ -175,6 +178,7 @@ model FeedListing {
   @@index([sellerId, status])
   @@index([status, priceHalalasPerUnit])
   @@index([point], type: Gist)
+  @@index([removedBy])
   @@map("feed_listings")
 }
 
@@ -226,6 +230,8 @@ model FeedBuyRequest {
   @@index([status, expiresAt])
   @@index([requesterId, status])
   @@index([point], type: Gist)
+  @@index([typeId])
+  @@index([removedBy])
   @@map("feed_buy_requests")
 }
 
@@ -239,6 +245,7 @@ model FeedBuyRequestResponse {
   seller  User           @relation("FeedBuyRequestResponder", fields: [sellerId], references: [id], onDelete: Cascade)
 
   @@id([requestId, sellerId])
+  @@index([sellerId])
   @@map("feed_buy_request_responses")
 }
 

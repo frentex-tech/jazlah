@@ -5461,7 +5461,7 @@ export interface paths {
         put?: never;
         /**
          * Respond to a buy request
-         * @description Customer app, «أرسل عرضك»: opens (or returns) the seller’s conversation with the requester and answers it in chat’s conversation shape (chat.md §3.1). FEATURE_DISABLED with `details.feature` `chat` while chat is off. FEED_SELLER_REQUIRED before approval. A seller who already responded gets the same conversation whatever the request’s status. Otherwise FEED_BUY_REQUEST_CLOSED (`details.status`: `closed` or `expired`), FEED_BUY_REQUEST_NOT_FOUND (removed or unknown), FEED_BUY_REQUEST_ACTION_NOT_ALLOWED on the caller’s own request (becomes chat’s CONVERSATION_SELF, 409, with #155); chat’s USER_BLOCKED (403) when either side blocked the other. Only the first respond raises `responsesCount` and notifies the requester. NOT_FOUND while chat is not available.
+         * @description Customer app, «أرسل عرضك»: opens (or returns) the seller’s conversation with the requester and answers it in chat’s conversation shape (chat.md §3.1). FEATURE_DISABLED with `details.feature` `chat` while chat is off. FEED_SELLER_REQUIRED before approval. A seller who already responded gets the same conversation whatever the request’s status. Otherwise FEED_BUY_REQUEST_CLOSED (`details.status`: `closed` or `expired`), FEED_BUY_REQUEST_NOT_FOUND (removed or unknown), CONVERSATION_SELF on the caller’s own request; USER_BLOCKED (`details.blockedBy`) when either side blocked the other. Only the first respond raises `responsesCount` and notifies the requester. NOT_FOUND while chat is not available.
          */
         post: operations["customerRespondToFeedBuyRequest"];
         delete?: never;
@@ -17400,21 +17400,21 @@ export interface components {
              */
             id: string;
             /**
-             * @description The business name of the approved application; null only if it no longer exists.
+             * @description The business name of the approved application.
              * @example مؤسسة الواحة للأعلاف
              */
-            name: string | null;
+            name: string;
             /**
-             * @description The city of the approved application; null as `name`.
+             * @description The city of the approved application.
              * @example الخرج
              */
-            city: string | null;
+            city: string;
             /**
              * Format: date-time
              * @description When the seller was approved: «عضو منذ مارس 2026».
              * @example 2026-03-14T10:12:00.000Z
              */
-            sellerSince: string | null;
+            sellerSince: string;
         };
         /**
          * @description The buttons to show, in this order; no-ops are left out.
@@ -17595,7 +17595,7 @@ export interface components {
              */
             unit?: "bale" | "ton" | "kg" | "bag";
             /**
-             * @description The weight of one bale or bag in kg (D-2); null for none.
+             * @description The weight of one bale or bag in kg (D-2); null clears it.
              * @example 20
              */
             unitWeightKg?: number | null;
@@ -17637,21 +17637,21 @@ export interface components {
              */
             id: string;
             /**
-             * @description The business name of the approved application; null only if it no longer exists.
+             * @description The business name of the approved application.
              * @example مؤسسة الواحة للأعلاف
              */
-            name: string | null;
+            name: string;
             /**
-             * @description The city of the approved application; null as `name`.
+             * @description The city of the approved application.
              * @example الخرج
              */
-            city: string | null;
+            city: string;
             /**
              * Format: date-time
              * @description When the seller was approved: «عضو منذ مارس 2026».
              * @example 2026-03-14T10:12:00.000Z
              */
-            sellerSince: string | null;
+            sellerSince: string;
             /**
              * @description The seller's account phone (E.164); null when the account was deleted.
              * @example +966501234567
@@ -17934,7 +17934,6 @@ export interface components {
             /** @description Where the feed is needed, inside Saudi Arabia. Only the owner sees it exactly; others see it rounded (D-5). */
             location?: components["schemas"]["FeedLocationDto"] | null;
             /**
-             * Format: date
              * @description The Riyadh day it is needed by, `yyyy-MM-dd`, today to today + 60 days (VALIDATION_FAILED on `neededBy`, `withinHorizon`). The request expires at its end at the latest.
              * @example 2027-01-05
              */
@@ -18101,7 +18100,6 @@ export interface components {
             /** @description Where the feed is needed, inside Saudi Arabia; null removes it. */
             location?: components["schemas"]["FeedLocationDto"] | null;
             /**
-             * Format: date
              * @description A new Riyadh day, today to today + 60 days (`withinHorizon`); null removes it. `expiresAt` is recomputed from it and the original `createdAt`.
              * @example 2027-01-08
              */
@@ -18209,39 +18207,55 @@ export interface components {
              */
             blockedMe: boolean;
         };
-        FeedConversationContextResponseDto: {
+        /**
+         * @description A listing or a buy request.
+         * @enum {string}
+         */
+        ConversationContextType: "feed_listing" | "feed_buy_request";
+        LocalizedTypeNameResponseDto: {
             /**
-             * @description What the conversation is about.
-             * @example feed_buy_request
-             * @enum {string}
+             * @description In Arabic.
+             * @example برسيم
              */
-            type: "feed_listing" | "feed_buy_request";
+            ar: string;
+            /**
+             * @description In English.
+             * @example Alfalfa
+             */
+            en: string;
+        };
+        ConversationContextResponseDto: {
+            /**
+             * @description A listing or a buy request.
+             * @example feed_listing
+             */
+            type: components["schemas"]["ConversationContextType"];
             /**
              * Format: uuid
-             * @description The listing or buy request id.
-             * @example b7c8d9e0-f1a2-4b3c-8d4e-5f6a7b8c9d01
+             * @description The listing’s or request’s id.
+             * @example 2a7d4b8e-1f3c-4a9b-8e2d-5c6f7a8b9c0d
              */
             id: string;
             /**
-             * @description The listing title; null for a buy request (the client builds its line).
-             * @example null
+             * @description The listing title as the seller wrote it (not translated); null for a buy request (the client builds «مطلوب 5 طن برسيم» from quantity, unit and typeName) and for a removed context.
+             * @example برسيم حجازي درجة أولى
              */
             title: string | null;
-            /** @description The feed type’s name; null when the context no longer exists. */
-            typeName: components["schemas"]["LocalizedTextResponseDto"] | null;
+            /** @description The feed type’s name; null when removed. */
+            typeName: components["schemas"]["LocalizedTypeNameResponseDto"] | null;
             /**
-             * @description The quantity in `unit`; null when the context no longer exists.
-             * @example 5
+             * @description The quantity in `unit`; null when removed.
+             * @example 40
              */
             quantity: number | null;
             /**
-             * @description The listing cover; null for a buy request.
-             * @example null
+             * @description The first listing photo; null for a buy request and when removed.
+             * @example https://files.jazla-sa.com/feed/listings/2a7d4b8e/1.webp
              */
             imageUrl: string | null;
             /**
-             * @description Feed’s raw status of the listing or request.
-             * @example open
+             * @description Feed’s raw status (feed.md), or `removed`.
+             * @example active
              */
             status: string;
             /**
@@ -18250,36 +18264,45 @@ export interface components {
              */
             available: boolean;
             /**
-             * @description The listing price or the request budget per unit, in halalas.
-             * @example 185000
+             * @description Integer halalas per unit; null without a price.
+             * @example 3500
              */
             priceHalalasPerUnit: number | null;
             /**
-             * @description The unit code.
-             * @example ton
-             * @enum {string|null}
+             * @description `bale` | `ton` | `kg` | `bag` (feed.md), or null.
+             * @example bale
              */
-            unit: "bale" | "ton" | "kg" | "bag" | null;
+            unit: string | null;
             /**
-             * @description One bale or bag in kg; null otherwise.
-             * @example null
+             * @description One bale or bag in kg, or null.
+             * @example 20
              */
             unitWeightKg: number | null;
         };
-        FeedConversationCounterpartResponseDto: {
+        /**
+         * @description The caller’s side.
+         * @enum {string}
+         */
+        ChatRole: "buyer" | "seller";
+        ConversationCounterpartResponseDto: {
             /**
              * Format: uuid
-             * @description The other user.
+             * @description Their user id (block and unblock take it).
              * @example 9b2e7c4a-6d1f-4e3b-a5c8-7f0d1e2a3b4c
              */
             userId: string;
             /**
-             * @description Their profile name; null shows «مستخدم جزلة» / "Jazlah user".
-             * @example منصور العتيبي
+             * @description Their profile name; null: show «مستخدم جزلة» / "Jazlah user".
+             * @example محمد العتيبي
              */
             name: string | null;
         };
-        FeedConversationLastMessageResponseDto: {
+        /**
+         * @description Text or image.
+         * @enum {string}
+         */
+        ChatMessageType: "text" | "image";
+        ConversationLastMessageResponseDto: {
             /**
              * Format: uuid
              * @description The message id.
@@ -18287,14 +18310,13 @@ export interface components {
              */
             id: string;
             /**
-             * @description The message type.
+             * @description Text or image.
              * @example text
-             * @enum {string}
              */
-            type: "text" | "image";
+            type: components["schemas"]["ChatMessageType"];
             /**
-             * @description The text, or an image’s caption (null without one).
-             * @example السلام عليكم
+             * @description The text, or an image’s caption; null for an image without one (show «📷 صورة» / "📷 Photo").
+             * @example السلام عليكم، هل البرسيم متوفر؟
              */
             body: string | null;
             /**
@@ -18304,66 +18326,69 @@ export interface components {
             sentByMe: boolean;
             /**
              * Format: date-time
-             * @description When it was sent (UTC).
+             * @description When the server stored it (UTC).
              * @example 2026-12-27T09:14:05.120Z
              */
             createdAt: string;
         };
-        FeedConversationResponseDto: {
+        /**
+         * @description Why the caller can’t send (chat.md §2.1), the first of this order; null when they can.
+         * @enum {string}
+         */
+        ConversationReadOnlyReason: "blocked_by_me" | "blocked_me" | "counterpart_deactivated" | "context_unavailable";
+        ConversationResponseDto: {
             /**
              * Format: uuid
              * @description The conversation id.
              * @example 6f1c0e2a-3b0d-4c1e-9a43-0c7b2f5d9e11
              */
             id: string;
-            /** @description The context card. */
-            context: components["schemas"]["FeedConversationContextResponseDto"];
+            /** @description The listing’s or request’s card. */
+            context: components["schemas"]["ConversationContextResponseDto"];
             /**
              * @description The caller’s side.
-             * @example seller
-             * @enum {string}
+             * @example buyer
              */
-            myRole: "buyer" | "seller";
+            myRole: components["schemas"]["ChatRole"];
             /** @description The other participant. */
-            counterpart: components["schemas"]["FeedConversationCounterpartResponseDto"];
-            /** @description Null before the first message. */
-            lastMessage: components["schemas"]["FeedConversationLastMessageResponseDto"] | null;
+            counterpart: components["schemas"]["ConversationCounterpartResponseDto"];
+            /** @description The newest message; null before the first. */
+            lastMessage: components["schemas"]["ConversationLastMessageResponseDto"] | null;
             /**
-             * @description The other user’s unread messages.
+             * @description The other user’s messages the caller has not read.
              * @example 0
              */
             unreadCount: number;
             /**
              * Format: uuid
-             * @description My newest message the other user has read, or null.
-             * @example null
+             * @description The caller’s newest message the other user has read: ✓✓ on every message of the caller at or before it by (createdAt, id); null for none.
+             * @example c3d4e5f6-0718-4a29-b3c4-d5e6f7a8b9c0
              */
             counterpartReadUpToMessageId: string | null;
             /**
-             * @description I blocked the other user.
+             * @description The caller blocked the other user.
              * @example false
              */
             blockedByMe: boolean;
             /**
-             * @description The other user blocked me.
+             * @description The other user blocked the caller.
              * @example false
              */
             blockedMe: boolean;
             /**
-             * @description Whether the composer is shown.
+             * @description Whether the composer shows: true only while `readOnlyReason` is null.
              * @example true
              */
             canSend: boolean;
             /**
-             * @description Why the conversation is read-only (chat.md §2.1); null when it is not.
+             * @description Why the caller can’t send (chat.md §2.1), the first of this order; null when they can.
              * @example null
-             * @enum {string|null}
              */
-            readOnlyReason: "blocked_by_me" | "blocked_me" | "context_unavailable" | "counterpart_deactivated" | null;
+            readOnlyReason: components["schemas"]["ConversationReadOnlyReason"] | null;
             /**
              * Format: date-time
-             * @description The last message time, or `createdAt` before any.
-             * @example 2026-12-27T09:13:40.002Z
+             * @description The last message time, or `createdAt` before any; the list sorts on it.
+             * @example 2026-12-27T09:14:05.120Z
              */
             lastMessageAt: string;
             /**
@@ -20928,11 +20953,6 @@ export interface components {
             /** @description The season days, by date. */
             days: components["schemas"]["PublicAdhaVendorDayResponseDto"][];
         };
-        /**
-         * @description What the conversation is about: a listing («تواصل مع البائع», the caller is the buyer) or a buy request (the caller is the responding seller).
-         * @enum {string}
-         */
-        ConversationContextType: "feed_listing" | "feed_buy_request";
         OpenConversationDto: {
             /**
              * @description What the conversation is about: a listing («تواصل مع البائع», the caller is the buyer) or a buy request (the caller is the responding seller).
@@ -20945,192 +20965,6 @@ export interface components {
              * @example 2a7d4b8e-1f3c-4a9b-8e2d-5c6f7a8b9c0d
              */
             contextId: string;
-        };
-        LocalizedTypeNameResponseDto: {
-            /**
-             * @description In Arabic.
-             * @example برسيم
-             */
-            ar: string;
-            /**
-             * @description In English.
-             * @example Alfalfa
-             */
-            en: string;
-        };
-        ConversationContextResponseDto: {
-            /**
-             * @description A listing or a buy request.
-             * @example feed_listing
-             */
-            type: components["schemas"]["ConversationContextType"];
-            /**
-             * Format: uuid
-             * @description The listing’s or request’s id.
-             * @example 2a7d4b8e-1f3c-4a9b-8e2d-5c6f7a8b9c0d
-             */
-            id: string;
-            /**
-             * @description The listing title as the seller wrote it (not translated); null for a buy request (the client builds «مطلوب 5 طن برسيم» from quantity, unit and typeName) and for a removed context.
-             * @example برسيم حجازي درجة أولى
-             */
-            title: string | null;
-            /** @description The feed type’s name; null when removed. */
-            typeName: components["schemas"]["LocalizedTypeNameResponseDto"] | null;
-            /**
-             * @description The quantity in `unit`; null when removed.
-             * @example 40
-             */
-            quantity: number | null;
-            /**
-             * @description The first listing photo; null for a buy request and when removed.
-             * @example https://files.jazla-sa.com/feed/listings/2a7d4b8e/1.webp
-             */
-            imageUrl: string | null;
-            /**
-             * @description Feed’s raw status (feed.md), or `removed`.
-             * @example active
-             */
-            status: string;
-            /**
-             * @description True only for an active listing or an open request.
-             * @example true
-             */
-            available: boolean;
-            /**
-             * @description Integer halalas per unit; null without a price.
-             * @example 3500
-             */
-            priceHalalasPerUnit: number | null;
-            /**
-             * @description `bale` | `ton` | `kg` | `bag` (feed.md), or null.
-             * @example bale
-             */
-            unit: string | null;
-            /**
-             * @description One bale or bag in kg, or null.
-             * @example 20
-             */
-            unitWeightKg: number | null;
-        };
-        /**
-         * @description The caller’s side.
-         * @enum {string}
-         */
-        ChatRole: "buyer" | "seller";
-        ConversationCounterpartResponseDto: {
-            /**
-             * Format: uuid
-             * @description Their user id (block and unblock take it).
-             * @example 9b2e7c4a-6d1f-4e3b-a5c8-7f0d1e2a3b4c
-             */
-            userId: string;
-            /**
-             * @description Their profile name; null: show «مستخدم جزلة» / "Jazlah user".
-             * @example محمد العتيبي
-             */
-            name: string | null;
-        };
-        /**
-         * @description Text or image.
-         * @enum {string}
-         */
-        ChatMessageType: "text" | "image";
-        ConversationLastMessageResponseDto: {
-            /**
-             * Format: uuid
-             * @description The message id.
-             * @example c3d4e5f6-0718-4a29-b3c4-d5e6f7a8b9c0
-             */
-            id: string;
-            /**
-             * @description Text or image.
-             * @example text
-             */
-            type: components["schemas"]["ChatMessageType"];
-            /**
-             * @description The text, or an image’s caption; null for an image without one (show «📷 صورة» / "📷 Photo").
-             * @example السلام عليكم، هل البرسيم متوفر؟
-             */
-            body: string | null;
-            /**
-             * @description Whether the caller sent it.
-             * @example true
-             */
-            sentByMe: boolean;
-            /**
-             * Format: date-time
-             * @description When the server stored it (UTC).
-             * @example 2026-12-27T09:14:05.120Z
-             */
-            createdAt: string;
-        };
-        /**
-         * @description Why the caller can’t send (chat.md §2.1), the first of this order; null when they can.
-         * @enum {string}
-         */
-        ConversationReadOnlyReason: "blocked_by_me" | "blocked_me" | "counterpart_deactivated" | "context_unavailable";
-        ConversationResponseDto: {
-            /**
-             * Format: uuid
-             * @description The conversation id.
-             * @example 6f1c0e2a-3b0d-4c1e-9a43-0c7b2f5d9e11
-             */
-            id: string;
-            /** @description The listing’s or request’s card. */
-            context: components["schemas"]["ConversationContextResponseDto"];
-            /**
-             * @description The caller’s side.
-             * @example buyer
-             */
-            myRole: components["schemas"]["ChatRole"];
-            /** @description The other participant. */
-            counterpart: components["schemas"]["ConversationCounterpartResponseDto"];
-            /** @description The newest message; null before the first. */
-            lastMessage: components["schemas"]["ConversationLastMessageResponseDto"] | null;
-            /**
-             * @description The other user’s messages the caller has not read.
-             * @example 0
-             */
-            unreadCount: number;
-            /**
-             * Format: uuid
-             * @description The caller’s newest message the other user has read: ✓✓ on every message of the caller at or before it by (createdAt, id); null for none.
-             * @example c3d4e5f6-0718-4a29-b3c4-d5e6f7a8b9c0
-             */
-            counterpartReadUpToMessageId: string | null;
-            /**
-             * @description The caller blocked the other user.
-             * @example false
-             */
-            blockedByMe: boolean;
-            /**
-             * @description The other user blocked the caller.
-             * @example false
-             */
-            blockedMe: boolean;
-            /**
-             * @description Whether the composer shows: true only while `readOnlyReason` is null.
-             * @example true
-             */
-            canSend: boolean;
-            /**
-             * @description Why the caller can’t send (chat.md §2.1), the first of this order; null when they can.
-             * @example null
-             */
-            readOnlyReason: components["schemas"]["ConversationReadOnlyReason"] | null;
-            /**
-             * Format: date-time
-             * @description The last message time, or `createdAt` before any; the list sorts on it.
-             * @example 2026-12-27T09:14:05.120Z
-             */
-            lastMessageAt: string;
-            /**
-             * Format: date-time
-             * @description When the conversation was opened (UTC).
-             * @example 2026-12-27T09:13:40.002Z
-             */
-            createdAt: string;
         };
         ConversationPageResponseDto: {
             /** @description The conversations on this page. */
@@ -47134,16 +46968,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The application already pending; nothing changed. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FeedSellerApplicationResponseDto"];
-                };
-            };
-            /** @description The new pending application. */
+            /** @description The new pending application (201). While one is pending, the same request answers 200 with it and changes nothing. */
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -47868,16 +47693,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description A repeat of an earlier request with the same key and body: the listing it made; nothing changed. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MyFeedListingResponseDto"];
-                };
-            };
-            /** @description The new listing, as the owner sees it. */
+            /** @description The new listing, as the owner sees it. A repeat with the same key and body answers 200 with the listing it made and changes nothing. */
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -48895,16 +48711,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description A retry with the same key and body: the request it made, unchanged. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MyFeedBuyRequestResponseDto"];
-                };
-            };
-            /** @description The new request, as the owner sees it. */
+            /** @description The new request, as the owner sees it. A repeat with the same key and body answers 200 with the request it made and changes nothing. */
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -49389,7 +49196,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["FeedConversationResponseDto"];
+                    "application/json": components["schemas"]["ConversationResponseDto"];
                 };
             };
             /** @description Error. code: VALIDATION_FAILED. */
@@ -49410,7 +49217,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: FEED_BANNED, FEED_SELLER_REQUIRED, FORBIDDEN, ACCOUNT_DISABLED. */
+            /** @description Error. code: FEED_BANNED, FEED_SELLER_REQUIRED, USER_BLOCKED, FORBIDDEN, ACCOUNT_DISABLED. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -49428,7 +49235,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: FEED_BUY_REQUEST_CLOSED, FEED_BUY_REQUEST_ACTION_NOT_ALLOWED, TRANSACTION_CONFLICT. */
+            /** @description Error. code: FEED_BUY_REQUEST_CLOSED, CONVERSATION_SELF, TRANSACTION_CONFLICT. */
             409: {
                 headers: {
                     [name: string]: unknown;

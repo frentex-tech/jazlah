@@ -62,6 +62,16 @@ describe('UpdateMyFeedBuyRequestUseCase', () => {
     expect((await edit({ neededBy: null })).request.neededBy).toBeNull();
   });
 
+  it('keeps expiresAt when neededBy is not sent, even after buyRequestDays changed', async () => {
+    const { kit, edit } = setUp();
+    kit.settings.settings = { ...kit.settings.settings, buyRequestDays: 1 };
+
+    const view = await edit({ notes: 'x' });
+
+    expect(view.request.expiresAt).toEqual(REQUEST.expiresAt);
+    expect(view.status).toBe('open');
+  });
+
   it('drops a stored weight when the unit becomes tons', async () => {
     const { edit } = setUp(
       feedBuyRequestFixture({ unit: 'bag', unitWeightKg: 40 }),

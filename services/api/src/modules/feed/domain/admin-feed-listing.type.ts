@@ -5,8 +5,8 @@ import type { FeedUnit } from './feed-unit.type';
 /**
  * A listing on the admin screen (moderation.md §5.3): feed.md's §3.2 listing without
  * `location` and `distanceKm`, the status as of now, the seller with `phone`, and the
- * `removed_*` columns. The seller's name and city are null only when no approved
- * application is left; the phone is null once the account is deleted.
+ * `removed_*` columns. The seller's name, city and approval date come from their
+ * approved application; the phone is null once the account is deleted.
  */
 export type AdminFeedListing = Readonly<{
   id: string;
@@ -28,9 +28,9 @@ export type AdminFeedListing = Readonly<{
   // #150: feedBanned goes in `seller`.
   seller: Readonly<{
     id: string;
-    name: string | null;
-    city: string | null;
-    sellerSince: Date | null;
+    name: string;
+    city: string;
+    sellerSince: Date;
     phone: string | null;
   }>;
   removedAt: Date | null;

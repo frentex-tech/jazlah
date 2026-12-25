@@ -13,12 +13,12 @@ export interface FeedListing extends Omit<FeedListingFields, 'typeId'> {
   /** Set while removed by an admin (moderation.md §3.5). */
   removedReasonCode: string | null;
   removedNote: string | null;
-  /** From the seller's latest approved application (null only if none is left); `active` is false once the account is disabled or deleted (O-6). */
+  /** From the seller's latest approved application, which every seller has (approval is the only way in); `active` is false once the account is disabled or deleted (O-6). */
   seller: {
     active: boolean;
-    name: string | null;
-    city: string | null;
-    sellerSince: Date | null;
+    name: string;
+    city: string;
+    sellerSince: Date;
   };
   createdAt: Date;
   updatedAt: Date;

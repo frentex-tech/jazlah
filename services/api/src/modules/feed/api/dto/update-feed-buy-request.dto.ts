@@ -115,7 +115,7 @@ export class UpdateFeedBuyRequestDto {
   @ApiPropertyOptional({
     type: String,
     nullable: true,
-    format: 'date',
+    pattern: String.raw`^\d{4}-\d{2}-\d{2}$`,
     description:
       'A new Riyadh day, today to today + 60 days (`withinHorizon`); null removes it. `expiresAt` is recomputed from it and the original `createdAt`.',
     example: '2027-01-08',

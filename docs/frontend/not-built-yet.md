@@ -49,7 +49,7 @@ The routes are in `openapi.json` (tags `Public feed`, `Customer feed`, `Admin fe
 - Pre-moderation of listings (D-1): Figma's «قيد المراجعة / مرفوضة» tabs in «إعلاناتي» and the admin «بانتظار المراجعة» tab. «إعلاناتي» has «منشورة / متوقفة / منتهية / محذوفة من الإدارة».
 - A seller avatar (D-11): show initials, as chat does.
 - Payments, orders, delivery booking and commission (FTX #194); saved searches, new-listing alerts and featured listings; a radius or map-area filter (`near` sorts by distance only).
-- Bans, reports and the moderation queue are #150 (moderation.md); chat is #155 (chat.md). Until #155 merges, «رد» on a buy request answers 404 NOT_FOUND and `conversationsCount` is 0.
+- Bans, reports and the moderation queue are #150 (moderation.md); chat is #155 (chat.md): «أرسل عرضك» opens the chat conversation (`CONVERSATION_SELF` on your own request, `USER_BLOCKED` between blocked users).
 
 ## Not built: the order side of the product
 

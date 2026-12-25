@@ -346,6 +346,9 @@ describe('Feed moderation services (e2e)', () => {
             businessName: `طلب ${tag}`,
             city,
             status,
+            ...(status === 'rejected' && {
+              rejectionReasonCode: 'incomplete_info' as const,
+            }),
             createdAt: new Date(at + ms),
           },
           select: { id: true },
