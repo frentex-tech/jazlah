@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:jazlah/app/router/router.dart';
 import 'package:jazlah/app/theme/theme.dart';
+import 'package:jazlah/core/time/relative_time.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
 import 'package:jazlah/features/catalog/presentation/catalog_widgets.dart';
 import 'package:jazlah/features/stories/domain/story.dart';
@@ -11,12 +12,8 @@ import 'package:jazlah/l10n/app_localizations.dart';
 import 'package:video_player/video_player.dart';
 
 /// «قبل ساعتين»: how long ago a story was shared.
-String storyAgo(AppLocalizations l10n, DateTime at, {DateTime? now}) {
-  final d = (now ?? DateTime.now()).difference(at);
-  if (d.inHours < 1) return l10n.storyAgoMinutes(d.inMinutes.clamp(0, 59));
-  if (d.inDays < 1) return l10n.storyAgoHours(d.inHours);
-  return l10n.storyAgoDays(d.inDays);
-}
+String storyAgo(AppLocalizations l10n, DateTime at, {DateTime? now}) =>
+    relativeTime(l10n, at, now: now, yesterday: false);
 
 /// The story's photo, or its [video] once it can play; otherwise a video shows a play mark on the brand ground.
 class StoryMedia extends StatelessWidget {
