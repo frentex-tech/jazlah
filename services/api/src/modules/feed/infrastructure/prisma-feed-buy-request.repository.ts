@@ -19,6 +19,7 @@ import type { NewFeedBuyRequest } from '../domain/new-feed-buy-request.type';
 import type { FeedBuyRequestRepository } from '../domain/ports/feed-buy-request.repository.port';
 import { FEED_BUY_REQUEST_BOARD_ROW_SCHEMA } from './feed-buy-request-board-row.schema';
 import { FEED_BUY_REQUEST_INCLUDE } from './feed-buy-request-include.constants';
+import { feedBuyRequestStatusWhere } from './feed-buy-request-status-where';
 import { FeedBuyRequestMapper } from './feed-buy-request.mapper';
 import { FEED_LISTING_COUNT_ROW_SCHEMA } from './feed-listing-count-row.schema';
 
@@ -139,7 +140,10 @@ export class PrismaFeedBuyRequestRepository implements FeedBuyRequestRepository 
       this.db.client.feedBuyRequest.findMany({
         where: {
           requesterId,
-          AND: [statusAsOf(status, now), keysetAfter(page.cursor)],
+          AND: [
+            feedBuyRequestStatusWhere(status, now),
+            keysetAfter(page.cursor),
+          ],
         },
         include: FEED_BUY_REQUEST_INCLUDE,
         orderBy: [...KEYSET_ORDER],
@@ -245,29 +249,6 @@ export class PrismaFeedBuyRequestRepository implements FeedBuyRequestRepository 
     } catch (error) {
       mapPrismaError(error);
     }
-  }
-}
-
-/** D-7: the stored status that reads as `status` at `now`; every one without it. */
-function statusAsOf(
-  status: FeedBuyRequestStatus | null,
-  now: Date,
-): Prisma.FeedBuyRequestWhereInput {
-  switch (status) {
-    case null:
-      return {};
-    case 'open':
-      return { status: 'open', expiresAt: { gt: now } };
-    case 'expired':
-      return {
-        OR: [
-          { status: 'expired' },
-          { status: 'open', expiresAt: { lte: now } },
-        ],
-      };
-    case 'closed':
-    case 'removed':
-      return { status };
   }
 }
 

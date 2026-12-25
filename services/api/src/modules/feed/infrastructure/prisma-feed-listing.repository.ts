@@ -22,6 +22,7 @@ import { FEED_LISTING_BROWSE_ROW_SCHEMA } from './feed-listing-browse-row.schema
 import { FEED_LISTING_COUNT_ROW_SCHEMA } from './feed-listing-count-row.schema';
 import { FEED_LISTING_DISTANCE_ROW_SCHEMA } from './feed-listing-distance-row.schema';
 import { FEED_LISTING_INCLUDE } from './feed-listing-include.constants';
+import { feedListingStatusWhere } from './feed-listing-status-where';
 import { FeedListingMapper } from './feed-listing.mapper';
 import { FEED_LISTING_NOTICE_ROW_SCHEMA } from './feed-listing-notice-row.schema';
 import type { FeedListingRow } from './feed-listing-row.type';
@@ -180,7 +181,7 @@ export class PrismaFeedListingRepository implements FeedListingRepository {
       this.db.client.feedListing.findMany({
         where: {
           sellerId,
-          AND: [statusAsOf(status, now), keysetAfter(page.cursor)],
+          AND: [feedListingStatusWhere(status, now), keysetAfter(page.cursor)],
         },
         include: FEED_LISTING_INCLUDE,
         orderBy: [...KEYSET_ORDER],
@@ -379,29 +380,6 @@ const BROWSE_FROM = Prisma.sql`
     ORDER BY a."decided_at" DESC NULLS LAST, a."created_at" DESC
     LIMIT 1
   ) s ON TRUE`;
-
-/** D-7: the stored status that reads as `status` at `now`; every one but `deleted` without it. */
-function statusAsOf(
-  status: Exclude<FeedListingStatus, 'deleted'> | undefined,
-  now: Date,
-): Prisma.FeedListingWhereInput {
-  switch (status) {
-    case undefined:
-      return { status: { not: 'deleted' } };
-    case 'active':
-    case 'paused':
-      return { status, expiresAt: { gt: now } };
-    case 'expired':
-      return {
-        OR: [
-          { status: 'expired' },
-          { status: { in: ['active', 'paused'] }, expiresAt: { lte: now } },
-        ],
-      };
-    case 'removed':
-      return { status: 'removed' };
-  }
-}
 
 /** The live listings matching the query's filters (feed.md §4.1). */
 function browseFilters(query: FeedListingBrowseQuery, now: Date): Prisma.Sql {

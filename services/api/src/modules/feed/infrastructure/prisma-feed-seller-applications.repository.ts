@@ -4,8 +4,8 @@ import { mapPrismaError } from '@infra/database/map-prisma-error';
 import type { FeedSellerApplication } from '../domain/feed-seller-application.type';
 import type { NewFeedSellerApplication } from '../domain/new-feed-seller-application.type';
 import type { FeedSellerApplicationsRepository } from '../domain/ports/feed-seller-applications.repository.port';
-
-const WITH_TYPES = { types: { include: { type: true } } } as const;
+import { FEED_SELLER_APPLICATION_INCLUDE } from './feed-seller-application-include.constants';
+import { FeedSellerApplicationMapper } from './feed-seller-application.mapper';
 
 /** `FeedSellerApplicationsRepository` on `feed_seller_applications` and `feed_seller_application_types`. */
 @Injectable()
@@ -17,10 +17,10 @@ export class PrismaFeedSellerApplicationsRepository implements FeedSellerApplica
       this.db.client.feedSellerApplication.findFirst({
         where: { userId },
         orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-        include: WITH_TYPES,
+        include: FEED_SELLER_APPLICATION_INCLUDE,
       }),
     );
-    return row === null ? null : toApplication(row);
+    return row === null ? null : FeedSellerApplicationMapper.toApplication(row);
   }
 
   // skipDuplicates: a second pending one hits the partial unique index and writes nothing.
@@ -55,11 +55,11 @@ export class PrismaFeedSellerApplicationsRepository implements FeedSellerApplica
     const row = await this.query(() =>
       this.db.client.feedSellerApplication.findUnique({
         where: { id: created.id },
-        include: WITH_TYPES,
+        include: FEED_SELLER_APPLICATION_INCLUDE,
       }),
     );
     if (row === null) throw new Error(`Application ${created.id} vanished`);
-    return toApplication(row);
+    return FeedSellerApplicationMapper.toApplication(row);
   }
 
   private async query<T>(run: () => Promise<T>): Promise<T> {
@@ -69,56 +69,4 @@ export class PrismaFeedSellerApplicationsRepository implements FeedSellerApplica
       mapPrismaError(error);
     }
   }
-}
-
-type ApplicationRow = Readonly<{
-  id: string;
-  userId: string;
-  businessName: string;
-  crNumber: string | null;
-  city: string;
-  documentMediaId: string | null;
-  notes: string | null;
-  status: FeedSellerApplication['status'];
-  rejectionReasonCode: string | null;
-  rejectionNote: string | null;
-  createdAt: Date;
-  decidedAt: Date | null;
-  types: readonly Readonly<{
-    type: Readonly<{
-      id: string;
-      code: string;
-      nameAr: string;
-      nameEn: string;
-      sortOrder: number;
-    }>;
-  }>[];
-}>;
-
-function toApplication(row: ApplicationRow): FeedSellerApplication {
-  return {
-    id: row.id,
-    userId: row.userId,
-    businessName: row.businessName,
-    crNumber: row.crNumber,
-    city: row.city,
-    types: row.types
-      .map(({ type }) => type)
-      .sort(
-        (a, b) =>
-          a.sortOrder - b.sortOrder || a.nameAr.localeCompare(b.nameAr, 'ar'),
-      )
-      .map((type) => ({
-        id: type.id,
-        code: type.code,
-        name: { ar: type.nameAr, en: type.nameEn },
-      })),
-    documentMediaId: row.documentMediaId,
-    notes: row.notes,
-    status: row.status,
-    rejectionReasonCode: row.rejectionReasonCode,
-    rejectionNote: row.rejectionNote,
-    createdAt: row.createdAt,
-    decidedAt: row.decidedAt,
-  };
 }
