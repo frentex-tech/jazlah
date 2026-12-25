@@ -2,7 +2,7 @@
 
 The journeys for v1.1 Part 4 are the feed (animal fodder) marketplace, epic #147 (#149 FED-API-1, #150 FED-API-2, #151 FED-DSH-1, #152 FED-MOB-1), and in-app 1:1 chat, epic #154 (#155 CHT-API-1, #156 CHT-MOB-1). Each row gives the expected HTTP status and the resulting entity status after the step. Each API row will be one automated test in `services/api/test/journeys/`, named by its id. Rows in the UI sections are checks on staging. The working rules and the Definition of Done are in the Part 4 playbook (`docs/delivery/v11-part4-playbook.md`, §3 decisions, §5 DoD).
 
-**Status:** this plan is filled from the three merged contracts: `docs/contracts/v11-part4/feed.md` (#934), `moderation.md` (#931) and `chat.md` (#932). Paths, codes, fields, settings, jobs and texts below are the contracts' values. The manager decided the open questions and the contract conflicts on 2026-12-25 (end section); the rows expect those decisions. One cell is still marked `OPEN:` (CMP-03); it does not pass until that answer comes.
+**Status:** this plan is filled from the three merged contracts: `docs/contracts/v11-part4/feed.md` (#934), `moderation.md` (#931) and `chat.md` (#932). Paths, codes, fields, settings, jobs and texts below are the contracts' values. The manager decided the open questions and the contract conflicts on 2026-12-25 (end section); the rows expect those decisions. No cell is open.
 
 ## How to read this plan
 
@@ -339,7 +339,7 @@ Every off answer is **404** `FEATURE_DISABLED` with `details.feature` naming the
 |---|---|---|---|---|
 | CMP-01 | every endpoint 1.0 calls (`part-1-contract.e2e-spec.ts`), flags off | C10 | identical to develop before Part 4, apart from `features.feed` and `features.chat` (false) in `GET /v1/public/settings/client`; `isFeedSeller` / `feedBanned` are in **no** 1.0 response (profile unchanged) | DoD 10; chat §14; feed §10; moderation §11 |
 | CMP-02 | same with flags on | C10 | no new enum value in any field 1.0 parses; nothing new to see; 1.0 socket on `/rt` keeps getting order events, `chat.*` events (customer rooms only) are ignored | DoD 10; chat §14 |
-| CMP-03 | the same account used on 1.1 (seller/requester/chat) also signed in on a 1.0 device: gets a chat message, a `feed_buy_request_responded`, a `feed_banned` | C10 | chat: push only (route `chat`), no inbox row; 1.0 ignores the unknown route (no crash, opens nothing). Feed/moderation kinds: inbox row with a new route (`feed_listing`, `feed_buy_request`, `feed_seller`, `feed`), which 1.0 maps to "no link" (`unknownDefaultOpenApi`); the inbox list renders. `OPEN: is the notification kind an enum 1.0 parses? API-2 is checking the 1.0 app's notification parsing; this row waits on that answer (O-7)` | DoD 10 (risk: new inbox types); chat §14; feed §10; moderation §11 |
+| CMP-03 | the same account used on 1.1 (seller/requester/chat) also signed in on a 1.0 device: gets a chat message, a `feed_buy_request_responded`, a `feed_banned` | C10 | chat: push only (route `chat`), no inbox row; 1.0 ignores the unknown route (no crash, opens nothing). Feed/moderation kinds: inbox row with a new route (`feed_listing`, `feed_buy_request`, `feed_seller`, `feed`), which 1.0 maps to "no link" (`unknownDefaultOpenApi`); the inbox list renders. The kind parses too: in 1.0 `NotificationResponseDto.type` is a `String` and `NotificationDataDto.route` has `unknownEnumValue`. On 1.0 the row text shows, a tap opens nothing (only `order` navigates; `push_routing` returns null otherwise), and nothing crashes (O-7) | DoD 10 (risk: new inbox types); chat §14; feed §10; moderation §11 |
 ## Dashboard `/admin/feed` (DSH, FED-DSH-1, staging)
 
 | ID | Step | Actor | Expected (HTTP + resulting status) | Covers |
@@ -409,7 +409,7 @@ Every off answer is **404** `FEATURE_DISABLED` with `details.feature` naming the
 | #155 AC2 | blocked users can't message each other | BLK-03, BLK-04 |
 | #156 AC1 | messages sent offline are queued and sent on reconnect, or marked failed | CMB-03, CMB-04 |
 
-Every AC has at least one row. No AC is uncovered. Only CMP-03 has an `OPEN:` cell; it cannot pass until O-7 is answered.
+Every AC has at least one row. No AC is uncovered. No row has an `OPEN:` cell.
 
 ### Definition of Done lines (playbook §5)
 
@@ -446,7 +446,7 @@ Every AC has at least one row. No AC is uncovered. Only CMP-03 has an `OPEN:` ce
 
 ## Decided by the manager (2026-12-25)
 
-The manager decided every open question and contract conflict except O-7. The rows expect exactly these decisions.
+The manager decided every open question and contract conflict. The rows expect exactly these decisions.
 
 | # | Decision | Rows changed |
 |---|---|---|
@@ -464,12 +464,8 @@ The manager decided every open question and contract conflict except O-7. The ro
 | K-8 | A conversation whose context is unavailable is read-only; send → 409 `CONVERSATION_READ_ONLY`. | LST-13, CMB-13 (BRQ-09, CHT-27 already) |
 | K-9 | The admin tab «بانتظار المراجعة» is built: reported listings (`reported=true`, `n` = `counts.reported`). | DSH-02 |
 | K-10 | Feed's codes everywhere, chat open included: 404 `FEED_LISTING_NOT_FOUND` / 404 `FEED_BUY_REQUEST_NOT_FOUND`. | LST-13, CHT-05 |
+| O-7 | The 1.0 app parses an unknown notification kind and route (checked by API-2 on tag v1.0.0: `NotificationResponseDto.type` is a `String`, `NotificationDataDto.route` has `unknownEnumValue`). 1.0 shows the row text and opens nothing: only `order` navigates from the inbox, and `push_routing` returns null otherwise. Recorded in feed.md §10 by #149. | CMP-03 |
+| RPT-04 | A report on an unknown or hidden target keeps moderation's generic 404 `NOT_FOUND` (a target can be a listing, a buy request or a conversation); K-10 covers only the feed and chat open paths. | RPT-04 (unchanged) |
 | K-11 | 403 `FEED_BANNED` only on writes that show content to others: apply, create / edit / renew / resume a listing, create / edit a buy request, respond, open a chat, send a message. Pause, delete (listing), close (buy request) and mark-read stay allowed with their normal answers. Every GET is 200. | BAN-04, BAN-05, BAN-06, BAN-12, BAN-13, BAN-14, BAN-15 (new), BRQ-07, CHT-34; actor B5 added |
-
-**Still open:**
-
-| # | Row | Question |
-|---|---|---|
-| O-7 | CMP-03 | Is the notification kind an enum 1.0 parses? (route: answered, feed.md §10: `unknownDefaultOpenApi`, an unknown route → no link). API-2 is checking the 1.0 app's notification parsing; CMP-03 waits on that answer. |
 
 **Settled by the contracts (no action):** browse is public (Q-1, manager 2026-12-25); the playbook's `feed.moderate` is the staff area `feed` (`details.permission: "feed"`); the issue's room `chat:{id}` is `user:{userId}` on `/rt`; realtime CI runs on at least 2 API instances (chat.md §6); moderation §5.5 also bars a banned user from buy requests and opening a conversation, beyond the playbook's list.
