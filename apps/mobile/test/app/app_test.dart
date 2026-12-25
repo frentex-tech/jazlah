@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -65,5 +68,26 @@ void main() {
     expect(direction, TextDirection.ltr);
     expect(container.read(prefsProvider).languageCode, 'en');
     tester.platformDispatcher.clearLocalesTestValue();
+  });
+
+  testWidgets('the status bar icons are dark again after a screen that made them light', (tester) async {
+    await pumpApp(tester);
+    final navigator = tester.state<NavigatorState>(find.byType(Navigator).last);
+    unawaited(
+      navigator.push(
+        MaterialPageRoute<void>(
+          builder: (_) => const AnnotatedRegion<SystemUiOverlayStyle>(
+            value: SystemUiOverlayStyle.light,
+            child: SizedBox.expand(),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(SystemChrome.latestStyle!.statusBarIconBrightness, Brightness.light);
+    navigator.pop();
+    await tester.pumpAndSettle();
+    expect(SystemChrome.latestStyle!.statusBarIconBrightness, Brightness.dark); // Android
+    expect(SystemChrome.latestStyle!.statusBarBrightness, Brightness.light); // iOS: the bar's background
   });
 }
