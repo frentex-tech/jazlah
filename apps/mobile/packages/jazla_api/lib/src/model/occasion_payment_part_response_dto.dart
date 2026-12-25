@@ -50,7 +50,7 @@ class OccasionPaymentPartResponseDto {
 
 
 
-      /// `locked` (not payable yet), `due`, `pending` (a payment is under way), `paid`, `cod` (the balance in cash), `void` (a cash balance of a request cancelled before it was collected: nothing is due), `refunded` (whole; also a payment captured late and refunded to its card).
+      /// `locked` (not payable yet), `due`, `pending` (a payment is under way), `paid`, `cod` (the balance in cash), `void` (a part not paid when the request was cancelled, whatever its method: nothing is due), `refunded` (whole; also a payment captured late and refunded to its card).
   @JsonKey(
     
     name: r'status',

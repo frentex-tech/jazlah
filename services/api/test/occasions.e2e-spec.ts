@@ -3141,6 +3141,51 @@ describe('Occasions (e2e)', () => {
           }),
         ).toEqual([{ amountHalalas: 90_750n, destination: 'original' }]);
       });
+
+      it('QA N-3: voids an unpaid card balance once the request is cancelled, with no due date or next action', async () => {
+        const detail = await acceptedExA(fDay);
+        await capture((await paid(detail.id, 'deposit')).payment.id);
+        const before = (await customerGet(detail.id)) as Parts & {
+          balanceDueAt: string | null;
+        };
+        expect(before).toMatchObject({ balanceStatus: 'due' });
+        expect(before.balanceDueAt).not.toBeNull();
+        const orderId = await orderOf(detail.id);
+        const done = followed(orderId);
+        await cancel(detail.id, randomUUID(), {
+          reason: 'تغيّر موعد المناسبة',
+          refundTo: 'card',
+        }).expect(200);
+        await done;
+        for (const read of [customerGet, adminGet]) {
+          const after = (await read(detail.id)) as Parts & {
+            balanceDueAt: string | null;
+          };
+          expect(after).toMatchObject({
+            status: 'cancelled',
+            balanceStatus: 'void',
+            balanceDueAt: null,
+          });
+          expect(after.payments).toEqual([
+            expect.objectContaining({ part: 'deposit', status: 'refunded' }),
+            expect.objectContaining({
+              part: 'balance',
+              status: 'void',
+              method: null,
+            }),
+          ]);
+        }
+        const list = await http()
+          .get('/v1/customer/occasions')
+          .query({ limit: 50 })
+          .set('Authorization', as(customer))
+          .expect(200);
+        expect(
+          (
+            list.body as { items: { id: string; nextAction: string | null }[] }
+          ).items.find((row) => row.id === detail.id),
+        ).toMatchObject({ nextAction: null });
+      });
     });
   });
 });
