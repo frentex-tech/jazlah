@@ -53,10 +53,10 @@ const CITY = `مدينة-${randomUUID().slice(0, 8)}`;
  * §2.3, §3.5–3.7, §4.1, §4.2, §4.5): the flag, posting with idempotency and the open
  * limit, the owner's list, edit and close (each answer equals the next GET), the public
  * board (filters, `nearest`, the cursor rule, expiry on read, deactivated requesters) and
- * detail, the signed-in detail, and respond's rules up to chat's opener (chat #155 is not
- * built in yet, so a respond that passes them answers NOT_FOUND). Writes the `feed` and
- * `chat` flags (operations settings), restored, so it runs in the serial phase; it
- * deletes its requests and responses.
+ * detail, the signed-in detail, and respond through chat's opener (one conversation, one
+ * count and one push on a double respond; CONVERSATION_SELF, USER_BLOCKED). Writes the
+ * `feed` and `chat` flags (operations settings), restored, so it runs in the serial
+ * phase; it deletes its requests, responses, conversations, blocks and notices.
  */
 describe('Feed buy requests (e2e)', () => {
   const clock = new TestClock();
@@ -124,6 +124,29 @@ describe('Feed buy requests (e2e)', () => {
     http()
       .post(`/v1/customer/feed/buy-requests/${id}/respond`)
       .set('Authorization', as(user));
+  const respondedNotices = (requestId: string) =>
+    prisma.outboxEvent.findMany({
+      where: {
+        topic: 'notifications.transactional',
+        AND: [
+          { payload: { path: ['feedBuyRequestId'], equals: requestId } },
+          { payload: { path: ['kind'], equals: 'feed_buy_request_responded' } },
+        ],
+      },
+    });
+  /** Chat rows of this suite's users: conversations restrict deleting a user. */
+  const deleteChat = async () => {
+    const ids = users.map((user) => user.userId);
+    const mine = { OR: [{ buyerId: { in: ids } }, { sellerId: { in: ids } }] };
+    await prisma.chatMessage.deleteMany({ where: { conversation: mine } });
+    await prisma.conversation.deleteMany({ where: mine });
+    await prisma.userBlock.deleteMany({ where: { blockerId: { in: ids } } });
+    for (const id of ids) {
+      await prisma.outboxEvent.deleteMany({
+        where: { payload: { path: ['userId'], equals: id } },
+      });
+    }
+  };
 
   beforeAll(async () => {
     const sms = new FakeSmsProvider();
@@ -162,6 +185,7 @@ describe('Feed buy requests (e2e)', () => {
   });
 
   afterEach(async () => {
+    await deleteChat();
     await prisma.feedBuyRequest.deleteMany({
       where: { requesterId: { in: users.map((user) => user.userId) } },
     });
@@ -172,6 +196,7 @@ describe('Feed buy requests (e2e)', () => {
   afterAll(async () => {
     if (app === undefined) return;
     try {
+      await deleteChat();
       await prisma.feedBuyRequest.deleteMany({
         where: { requesterId: { in: users.map((user) => user.userId) } },
       });
@@ -568,7 +593,7 @@ describe('Feed buy requests (e2e)', () => {
     });
   });
 
-  describe('respond (the rules before chat’s opener)', () => {
+  describe('respond', () => {
     it('refuses a customer who is not a seller', async () => {
       const { id } = await created(buyer);
       expect(codeOf(await respond(other, id).expect(403))).toBe(
@@ -610,15 +635,41 @@ describe('Feed buy requests (e2e)', () => {
     it('refuses the seller’s own request', async () => {
       const own = await created(seller);
       expect(codeOf(await respond(seller, own.id).expect(409))).toBe(
-        'FEED_BUY_REQUEST_ACTION_NOT_ALLOWED',
+        'CONVERSATION_SELF',
       );
     });
 
-    // shortcut: the happy path (one conversation, responsesCount 1, one push on a double
-    // respond) needs chat's opener; it is added with #155.
-    it('answers NOT_FOUND while chat’s opener is not built in, recording nothing', async () => {
+    it('opens one conversation on a double respond, counts the seller once and writes one push', async () => {
       const { id } = await created(buyer);
-      expect(codeOf(await respond(seller, id).expect(404))).toBe('NOT_FOUND');
+
+      const first = (await respond(seller, id).expect(200)).body as {
+        id: string;
+        myRole: string;
+        counterpart: { userId: string };
+      };
+      const again = (await respond(seller, id).expect(200)).body as {
+        id: string;
+      };
+
+      expect(again.id).toBe(first.id);
+      expect(first).toMatchObject({
+        myRole: 'seller',
+        counterpart: { userId: buyer.userId },
+      });
+      expect((await mine(buyer, id)).responsesCount).toBe(1);
+      expect(await respondedNotices(id)).toHaveLength(1);
+    });
+
+    it('answers USER_BLOCKED once the requester blocked the seller, recording nothing', async () => {
+      const { id } = await created(buyer);
+      await http()
+        .post(`/v1/customer/users/${seller.userId}/block`)
+        .set('Authorization', as(buyer))
+        .expect(200);
+
+      expect(codeOf(await respond(seller, id).expect(403))).toBe(
+        'USER_BLOCKED',
+      );
       expect(
         await prisma.feedBuyRequestResponse.count({ where: { requestId: id } }),
       ).toBe(0);

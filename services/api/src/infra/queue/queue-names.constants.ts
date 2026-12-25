@@ -35,4 +35,6 @@ export const QUEUE_NAMES = {
   campaigns: 'campaigns',
   /** Asks for a rating 2 hours after an order is received (ratings module). */
   ratingRequests: 'rating-requests',
+  /** Pushes a new chat message to a recipient with no open socket (chat module). */
+  chatPush: 'chat-push',
 } as const satisfies Readonly<Record<string, string>>;

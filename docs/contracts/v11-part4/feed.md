@@ -639,7 +639,7 @@ The JSON is chat.md's. If chat.md §3.1 changes, chat.md wins.
    - The request must be visible and `open`, and not the caller's own (`CONVERSATION_SELF`).
    - Then `OpenConversationUseCase.execute({contextType: "feed_buy_request", contextId, initiatorId})` runs.
 5. After it succeeds, feed records `(requestId, sellerId)` with `ON CONFLICT DO NOTHING`. Only a new row raises `responsesCount` and writes the `feed_buy_request_responded` outbox event. So a double tap gives one conversation, one count and one push.
-   - ASSUMPTION (review L-2, manager): the "already responded" shortcut reads feed's row. If the conversation opens and recording the row then fails, and the owner closes the request, the seller's retry answers `409 FEED_BUY_REQUEST_CLOSED`, not the existing conversation. It is fixed once #155's `open` says whether it created the conversation.
+   - ASSUMPTION (review L-2, manager): the "already responded" shortcut reads feed's row. If the conversation opens and recording the row then fails, and the owner closes the request, the seller's retry answers `409 FEED_BUY_REQUEST_CLOSED`, not the existing conversation. It is fixed once the `ConversationOpener` port says whether it created the conversation (a port change agreed with chat; #155 is merged without it).
 
 Errors:
 
@@ -869,7 +869,7 @@ An unchanged 1.0 app, with `feed` off in production:
   - A double apply gives one application.
   - A double post with the same key gives one listing, and the same key with another body gets `IDEMPOTENCY_KEY_REUSED`.
   - A double respond gives one conversation, `responsesCount` 1 and one push.
-- e2e: every POST, PATCH and DELETE answer equals the next GET (owner view). `conversationsCount` is 1 after a buyer opens a chat on the listing and sends a message (once #155 is merged; before that the provider is absent and it is 0). The signed-in detail has `phone`, `isMine` and `canChat`; the public one has no `phone`.
+- e2e: every POST, PATCH and DELETE answer equals the next GET (owner view). `conversationsCount` is 1 after a buyer opens a chat on the listing and sends a message. The signed-in detail has `phone`, `isMine` and `canChat`; the public one has no `phone`.
 - e2e: the expiring-soon push is sent once, and again after a renew.
 - Unit: the §2 transitions and no-ops, `pricePerKgHalalas`, the cursor of each sort, the expiry boundaries (the Riyadh end of `neededBy`), and the settings cross-check.
 

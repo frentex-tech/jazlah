@@ -39,6 +39,7 @@ lib/src/api/customer_account_api.dart
 lib/src/api/customer_addresses_api.dart
 lib/src/api/customer_cart_api.dart
 lib/src/api/customer_charity_api.dart
+lib/src/api/customer_chat_api.dart
 lib/src/api/customer_checkout_api.dart
 lib/src/api/customer_complaints_api.dart
 lib/src/api/customer_content_api.dart
@@ -185,6 +186,12 @@ lib/src/model/charity_sacrifice_response_dto.dart
 lib/src/model/charity_sacrifice_status.dart
 lib/src/model/charity_settings_response_dto.dart
 lib/src/model/charity_stats_response_dto.dart
+lib/src/model/chat_message_image_response_dto.dart
+lib/src/model/chat_message_page_response_dto.dart
+lib/src/model/chat_message_response_dto.dart
+lib/src/model/chat_message_type.dart
+lib/src/model/chat_role.dart
+lib/src/model/chat_unread_response_dto.dart
 lib/src/model/checkout_day_list_response_dto.dart
 lib/src/model/checkout_day_response_dto.dart
 lib/src/model/checkout_slot_response_dto.dart
@@ -203,6 +210,13 @@ lib/src/model/complaint_customer_response_dto.dart
 lib/src/model/complaint_order_response_dto.dart
 lib/src/model/complaint_page_response_dto.dart
 lib/src/model/complaint_response_dto.dart
+lib/src/model/conversation_context_response_dto.dart
+lib/src/model/conversation_context_type.dart
+lib/src/model/conversation_counterpart_response_dto.dart
+lib/src/model/conversation_last_message_response_dto.dart
+lib/src/model/conversation_page_response_dto.dart
+lib/src/model/conversation_read_only_reason.dart
+lib/src/model/conversation_response_dto.dart
 lib/src/model/cook_availability_response_dto.dart
 lib/src/model/cook_option_dto.dart
 lib/src/model/cooking_assigned_by.dart
@@ -348,6 +362,7 @@ lib/src/model/liveness_response_dto.dart
 lib/src/model/localized_description_dto.dart
 lib/src/model/localized_name_dto.dart
 lib/src/model/localized_text_response_dto.dart
+lib/src/model/localized_type_name_response_dto.dart
 lib/src/model/loyalty_settings_response_dto.dart
 lib/src/model/loyalty_summary_response_dto.dart
 lib/src/model/loyalty_tier.dart
@@ -414,6 +429,7 @@ lib/src/model/occasion_type_ref_response_dto.dart
 lib/src/model/occasion_type_response_dto.dart
 lib/src/model/occasion_types_response_dto.dart
 lib/src/model/occasion_with_payment_response_dto.dart
+lib/src/model/open_conversation_dto.dart
 lib/src/model/operations_settings_response_dto.dart
 lib/src/model/optional_localized_text_response_dto.dart
 lib/src/model/order_address_response_dto.dart
@@ -510,6 +526,7 @@ lib/src/model/put_freshness_dto.dart
 lib/src/model/quote_occasion_dto.dart
 lib/src/model/rating_response_dto.dart
 lib/src/model/rating_summary_response_dto.dart
+lib/src/model/read_conversation_dto.dart
 lib/src/model/readiness_checks_dto.dart
 lib/src/model/readiness_response_dto.dart
 lib/src/model/reason_dto.dart
@@ -541,6 +558,7 @@ lib/src/model/role_response_dto.dart
 lib/src/model/sales_report_response_dto.dart
 lib/src/model/sales_report_row_response_dto.dart
 lib/src/model/send_campaign_dto.dart
+lib/src/model/send_chat_message_dto.dart
 lib/src/model/set_cart_fulfilment_dto.dart
 lib/src/model/set_marketing_consent_dto.dart
 lib/src/model/set_ordering_pause_dto.dart
@@ -611,6 +629,8 @@ lib/src/model/update_story_settings_dto.dart
 lib/src/model/update_vendor_profile_as_admin_dto.dart
 lib/src/model/update_vendor_profile_dto.dart
 lib/src/model/upload_ticket_response_dto.dart
+lib/src/model/user_block_page_response_dto.dart
+lib/src/model/user_block_response_dto.dart
 lib/src/model/vat_report_response_dto.dart
 lib/src/model/vat_report_row_response_dto.dart
 lib/src/model/vendor_application_detail_response_dto.dart

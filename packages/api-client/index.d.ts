@@ -674,7 +674,7 @@ export interface paths {
         put?: never;
         /**
          * Get a ticket to upload one file
-         * @description Called by the customer app when a customer applying to sell on the platform attaches the documents of the vendor application (`vendor.document`; the confirmed ids go in the application `documents[].mediaId`), or posts the photo or video of a pickup story (`stories.media`; the confirmed id goes in `POST /v1/customer/stories` `mediaId`).
+         * @description Called by the customer app when a customer applying to sell on the platform attaches the documents of the vendor application (`vendor.document`; the confirmed ids go in the application `documents[].mediaId`), or posts the photo or video of a pickup story (`stories.media`; the confirmed id goes in `POST /v1/customer/stories` `mediaId`), or sends a photo in a chat (`chat.image`; the confirmed id goes in the message `mediaId`). While the `chat` flag is off, a `chat.image` request answers 404 FEATURE_DISABLED (`details.feature: "chat"`) and creates nothing.
          *
          *     Step 1 of 3 of a file upload. The file never passes through this API: this returns a ticket for a direct upload to storage.
          *
@@ -697,6 +697,7 @@ export interface paths {
          *     - `complaint.photo`: image/jpeg, image/png, image/webp, image/heic; 1 byte to 30 MiB (31457280 bytes); private (read only through a short-lived link from the API).
          *     - `feed.listing-image`: image/jpeg, image/png, image/webp; 1 byte to 5 MiB (5242880 bytes); public (anyone can read it at a stable URL).
          *     - `feed.seller-document`: image/jpeg, image/png, image/webp; 1 byte to 10 MiB (10485760 bytes); private (read only through a short-lived link from the API).
+         *     - `chat.image`: image/jpeg, image/png, image/webp; 1 byte to 10 MiB (10485760 bytes); private (read only through a short-lived link from the API); only while the `chat` feature is on (else FEATURE_DISABLED).
          */
         post: operations["customerRequestMediaUpload"];
         delete?: never;
@@ -5460,7 +5461,7 @@ export interface paths {
         put?: never;
         /**
          * Respond to a buy request
-         * @description Customer app, «أرسل عرضك»: opens (or returns) the seller’s conversation with the requester and answers it in chat’s conversation shape (chat.md §3.1). FEATURE_DISABLED with `details.feature` `chat` while chat is off. FEED_SELLER_REQUIRED before approval. A seller who already responded gets the same conversation whatever the request’s status. Otherwise FEED_BUY_REQUEST_CLOSED (`details.status`: `closed` or `expired`), FEED_BUY_REQUEST_NOT_FOUND (removed or unknown), FEED_BUY_REQUEST_ACTION_NOT_ALLOWED on the caller’s own request (becomes chat’s CONVERSATION_SELF, 409, with #155); chat’s USER_BLOCKED (403) when either side blocked the other. Only the first respond raises `responsesCount` and notifies the requester. NOT_FOUND while chat is not available.
+         * @description Customer app, «أرسل عرضك»: opens (or returns) the seller’s conversation with the requester and answers it in chat’s conversation shape (chat.md §3.1). FEATURE_DISABLED with `details.feature` `chat` while chat is off. FEED_SELLER_REQUIRED before approval. A seller who already responded gets the same conversation whatever the request’s status. Otherwise FEED_BUY_REQUEST_CLOSED (`details.status`: `closed` or `expired`), FEED_BUY_REQUEST_NOT_FOUND (removed or unknown), CONVERSATION_SELF on the caller’s own request; USER_BLOCKED (`details.blockedBy`) when either side blocked the other. Only the first respond raises `responsesCount` and notifies the requester. NOT_FOUND while chat is not available.
          */
         post: operations["customerRespondToFeedBuyRequest"];
         delete?: never;
@@ -6649,6 +6650,194 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/customer/conversations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My conversations
+         * @description Customer app, «المحادثات»: the caller’s conversations with at least one message, newest `lastMessageAt` first, as buyer and as seller; blocked and read-only ones stay listed. Re-read after every socket (re)connect.
+         */
+        get: operations["customerListConversations"];
+        put?: never;
+        /**
+         * Open a conversation
+         * @description Customer app, «تواصل مع البائع» on a listing (the caller is the buyer); feed’s respond opens buy-request conversations the same way (the caller is the responding seller). Idempotent: the caller’s existing conversation on that context is answered (200) without the open rules, even after the listing expired. A new one: FEATURE_DISABLED (`chat`, then `feed`, `details.feature`); feed’s own errors from its context check pass through unchanged — 404 FEED_LISTING_NOT_FOUND / FEED_BUY_REQUEST_NOT_FOUND for an unknown listing or request, 409 FEED_LISTING_NOT_AVAILABLE, 409 FEED_BUY_REQUEST_CLOSED, 403 FEED_SELLER_REQUIRED (feed.md); CONVERSATION_SELF on the caller’s own listing or request; USER_BLOCKED (`details.blockedBy`: `me` | `them`). NOT_FOUND only while the feed module is not deployed; 403 FEED_BANNED for a banned caller. The FEED_* codes are feed’s (#149) and FEED_BANNED moderation’s (#150): they are listed below once those modules add them. A new conversation shows in neither list until its first message.
+         */
+        post: operations["customerOpenConversation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer/chat/unread": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Unread chat counts
+         * @description Customer app, the chat tab badge: conversations with unread messages and how many messages. Re-read after every socket (re)connect.
+         */
+        get: operations["customerGetChatUnread"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer/conversations/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A conversation
+         * @description Customer app, the chat screen header and composer state (`canSend`, `readOnlyReason`), the read ticks (`counterpartReadUpToMessageId`); re-read on `chat.conversation`. NOT_FOUND unless the caller is a participant.
+         */
+        get: operations["customerGetConversation"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer/conversations/{id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A conversation’s messages
+         * @description Customer app, the chat screen. Back-scroll (`cursor`, `limit`): newest first, the first page is the latest. Resync (`after`, `limit`): strictly after that message, oldest first, `nextCursor` null; repeat with the last id while a page is full. `cursor` with `after`, or an `after` not in this conversation: VALIDATION_FAILED on `after`. NOT_FOUND unless a participant. Image URLs are signed for each read.
+         */
+        get: operations["customerListChatMessages"];
+        put?: never;
+        /**
+         * Send a message
+         * @description Customer app, the composer and the outbox: a text, or an image uploaded first as `chat.image` (`POST /v1/customer/media/uploads`, upload, confirm). Idempotent on `clientMessageId`: a stored one answers 200 as stored, before every other check, so an outbox retry after a block, an expiry or a burst still succeeds. Then in order: USER_BLOCKED (`details.blockedBy`), CONVERSATION_READ_ONLY (`details.reason`: `counterpart_deactivated` | `context_unavailable`), RATE_LIMITED past 30 messages in 60 s across conversations (Retry-After), VALIDATION_FAILED on `mediaId`. Both participants get `chat.message`; an offline recipient gets a push. NOT_FOUND unless a participant.
+         */
+        post: operations["customerSendChatMessage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer/conversations/{id}/messages/{messageId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One message
+         * @description Customer app: one message with a freshly signed image URL, read when `image.expiresAt` passed or the image load failed with 403. NOT_FOUND unless a participant and the message is in this conversation.
+         */
+        get: operations["customerGetChatMessage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer/conversations/{id}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mark messages read
+         * @description Customer app, while the chat screen shows the newest message: every message of the other user up to and including `upToMessageId` becomes read. Idempotent; allowed read-only or blocked. When something changed both participants get `chat.read`. `upToMessageId` not in this conversation: VALIDATION_FAILED. NOT_FOUND unless a participant.
+         */
+        post: operations["customerReadConversation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer/users/{id}/block": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Block a user
+         * @description Customer app, «حظر» in the chat menu: neither side can open or send to the other, for every context; the history stays readable and the conversations stay listed. Idempotent: a repeat answers the first `blockedAt`. Both get `chat.conversation` for each conversation of the pair. CONVERSATION_SELF for oneself, NOT_FOUND for an unknown user.
+         */
+        post: operations["customerBlockUser"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer/users/{id}/unblock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Unblock a user
+         * @description Customer app, «إلغاء الحظر»: removes the caller’s block only; if the other user also blocked the caller, the pair stays blocked (`blockedMe: true`). Idempotent. Both get `chat.conversation` when something changed. CONVERSATION_SELF for oneself, NOT_FOUND for an unknown user.
+         */
+        post: operations["customerUnblockUser"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer/blocks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Users I blocked
+         * @description Customer app, «المستخدمون المحظورون»: the users the caller blocked, newest first.
+         */
+        get: operations["customerListBlocks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -6702,7 +6891,7 @@ export interface components {
          * @description Stable error code. Clients branch on it; it is never renamed or reused.
          * @enum {string}
          */
-        ErrorCode: "SLAUGHTER_TIME_REQUIRED" | "SLAUGHTER_TIME_INVALID" | "VALIDATION_FAILED" | "BAD_REQUEST" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNAUTHORIZED" | "FORBIDDEN" | "PERMISSION_DENIED" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "UNSUPPORTED_MEDIA_TYPE" | "RATE_LIMITED" | "TRANSACTION_CONFLICT" | "SERVICE_UNAVAILABLE" | "INTERNAL_ERROR" | "MEDIA_CONTENT_TYPE_NOT_ALLOWED" | "MEDIA_NOT_FOUND" | "MEDIA_UPLOAD_EXPIRED" | "MEDIA_UPLOAD_REJECTED" | "MEDIA_NOT_READY" | "OTP_INVALID" | "OTP_EXPIRED" | "REFRESH_TOKEN_INVALID" | "ACCESS_TOKEN_EXPIRED" | "ACCOUNT_DISABLED" | "VENDOR_APPLICATION_ALREADY_PENDING" | "VENDOR_APPLICATION_NOT_PENDING" | "VENDOR_SUSPENDED" | "VENDOR_ACCESS_ALREADY_HELD" | "VENDOR_CR_EXISTS" | "PRODUCT_NOT_EDITABLE" | "PRODUCT_NOT_SUBMITTABLE" | "PRODUCT_CHANGE_REQUEST_SUPERSEDED" | "ADDRESS_LIMIT_REACHED" | "ADDRESS_IN_USE" | "ACCOUNT_HAS_STAFF_ACCESS" | "ACCOUNT_HAS_ACTIVE_ORDERS" | "RECENT_SIGN_IN_REQUIRED" | "INVALID_POLYGON" | "NOT_IMPLEMENTED" | "CART_EMPTY" | "CART_VENDOR_MISMATCH" | "PRODUCT_UNAVAILABLE" | "SIZE_UNAVAILABLE" | "OPTION_NOT_IN_PRODUCT" | "INCOMPATIBLE_CUTTING_PACKAGING" | "OPTION_REQUIRED" | "PRICE_CHANGED" | "ITEM_UNAVAILABLE" | "MIN_ORDER_NOT_MET" | "COUPON_NOT_FOUND" | "COUPON_EXPIRED" | "COUPON_NOT_APPLICABLE" | "COUPON_MIN_ORDER" | "COUPON_LIMIT_REACHED" | "COUPON_CODE_TAKEN" | "FULFILMENT_REQUIRED" | "FULFILMENT_NOT_SUPPORTED" | "ADDRESS_NOT_COVERED" | "DAY_FULL" | "DAY_NOT_AVAILABLE" | "ORDERING_PAUSED" | "PROFILE_INCOMPLETE" | "WALLET_INSUFFICIENT" | "PAYMENT_METHOD_NOT_AVAILABLE" | "ORDER_NOT_PAYABLE" | "PAYMENT_IN_PROGRESS" | "IDEMPOTENCY_KEY_REUSED" | "ORDER_TRANSITION_NOT_ALLOWED" | "ORDER_SHIPMENT_REQUIRED" | "STORY_ORDER_NOT_DELIVERED" | "STORY_ALREADY_EXISTS" | "STORY_ALREADY_REVIEWED" | "STORY_NOT_PUBLISHED" | "STORY_MEDIA_IN_USE" | "FEATURE_DISABLED" | "CHARITY_SHARES_UNAVAILABLE" | "CHARITY_SACRIFICE_NOT_FULL" | "CHARITY_SACRIFICE_ALREADY_EXECUTED" | "POINTS_INSUFFICIENT" | "CANCEL_NOT_ALLOWED" | "COMPLAINT_WINDOW_CLOSED" | "COMPLAINT_NOT_OPEN" | "COMPLAINT_ALREADY_OPEN" | "COMPLAINT_ASSIGNEE_NOT_ALLOWED" | "REFUND_EXCEEDS_PAID" | "PAYMENT_NOT_REFUNDABLE" | "REFUND_NOT_REDIRECTABLE" | "ORDER_NOT_RETURNED" | "STAFF_ALREADY_EXISTS" | "STAFF_PHONE_IS_CUSTOMER" | "ACCOUNT_IS_STAFF" | "STAFF_SELF_CHANGE" | "STAFF_SELF_ROLE_CHANGE" | "ROLE_LOCKED" | "ROLE_SELF_CHANGE" | "PERMISSION_NOT_HELD" | "TARGET_ABOVE_YOU" | "CAMPAIGN_NOT_CANCELLABLE" | "CAMPAIGN_CANCELLED" | "CAMPAIGN_ALREADY_SENT" | "CAMPAIGN_NOT_EDITABLE" | "POINTS_REDEMPTION_OUT_OF_RANGE" | "RATING_ORDER_NOT_RECEIVED" | "RATING_ALREADY_EXISTS" | "PAYOUT_NOT_PAYABLE" | "ORDER_NOT_RESCHEDULABLE" | "RESCHEDULE_SAME_DAY" | "KITCHEN_NAME_TAKEN" | "DISH_NAME_TAKEN" | "KITCHEN_ACCESS_ALREADY_HELD" | "COOKING_CART_ISOLATED" | "COOKING_PLATFORM_ONLY" | "OCCASION_ACTION_NOT_ALLOWED" | "OCCASION_QUOTE_EXPIRED" | "QUOTE_NOT_ALLOWED" | "OCCASION_PRODUCT_NOT_OFFERED" | "COOK_OPTION_INVALID" | "OCCASION_BALANCE_UNPAID" | "OCCASION_COOKING_MIXED" | "ADHA_SLOT_HAS_BOOKINGS" | "ADHA_CAPACITY_BELOW_BOOKED" | "ADHA_SEASON_EMPTIED" | "ADHA_SEASON_NO_DAYS" | "ADHA_SEASON_ENDED" | "COOKING_JOB_TRANSITION_NOT_ALLOWED" | "KITCHEN_FULL" | "KITCHEN_PAUSED" | "KITCHEN_ZONE_NOT_SERVED" | "KITCHEN_DISH_NOT_COOKED" | "ORDER_READY_BY_KITCHEN" | "ADHA_CANCEL_WINDOW_CLOSED" | "ADHA_CART_ISOLATED" | "ADHA_SLOT_REQUIRED" | "ADHA_CUT_NOT_ALLOWED" | "ADHA_COOKING_NOT_ALLOWED" | "FEED_SELLER_REQUIRED" | "FEED_ALREADY_SELLER" | "FEED_TYPE_HIDDEN" | "FEED_TYPE_CODE_TAKEN" | "FEED_LISTING_NOT_FOUND" | "FEED_LISTING_ACTION_NOT_ALLOWED" | "FEED_LISTING_NOT_AVAILABLE" | "FEED_LISTING_LIMIT" | "FEED_BUY_REQUEST_NOT_FOUND" | "FEED_BUY_REQUEST_ACTION_NOT_ALLOWED" | "FEED_BUY_REQUEST_CLOSED" | "FEED_BUY_REQUEST_LIMIT";
+        ErrorCode: "SLAUGHTER_TIME_REQUIRED" | "SLAUGHTER_TIME_INVALID" | "VALIDATION_FAILED" | "BAD_REQUEST" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNAUTHORIZED" | "FORBIDDEN" | "PERMISSION_DENIED" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "UNSUPPORTED_MEDIA_TYPE" | "RATE_LIMITED" | "TRANSACTION_CONFLICT" | "SERVICE_UNAVAILABLE" | "INTERNAL_ERROR" | "MEDIA_CONTENT_TYPE_NOT_ALLOWED" | "MEDIA_NOT_FOUND" | "MEDIA_UPLOAD_EXPIRED" | "MEDIA_UPLOAD_REJECTED" | "MEDIA_NOT_READY" | "OTP_INVALID" | "OTP_EXPIRED" | "REFRESH_TOKEN_INVALID" | "ACCESS_TOKEN_EXPIRED" | "ACCOUNT_DISABLED" | "VENDOR_APPLICATION_ALREADY_PENDING" | "VENDOR_APPLICATION_NOT_PENDING" | "VENDOR_SUSPENDED" | "VENDOR_ACCESS_ALREADY_HELD" | "VENDOR_CR_EXISTS" | "PRODUCT_NOT_EDITABLE" | "PRODUCT_NOT_SUBMITTABLE" | "PRODUCT_CHANGE_REQUEST_SUPERSEDED" | "ADDRESS_LIMIT_REACHED" | "ADDRESS_IN_USE" | "ACCOUNT_HAS_STAFF_ACCESS" | "ACCOUNT_HAS_ACTIVE_ORDERS" | "RECENT_SIGN_IN_REQUIRED" | "INVALID_POLYGON" | "NOT_IMPLEMENTED" | "CART_EMPTY" | "CART_VENDOR_MISMATCH" | "PRODUCT_UNAVAILABLE" | "SIZE_UNAVAILABLE" | "OPTION_NOT_IN_PRODUCT" | "INCOMPATIBLE_CUTTING_PACKAGING" | "OPTION_REQUIRED" | "PRICE_CHANGED" | "ITEM_UNAVAILABLE" | "MIN_ORDER_NOT_MET" | "COUPON_NOT_FOUND" | "COUPON_EXPIRED" | "COUPON_NOT_APPLICABLE" | "COUPON_MIN_ORDER" | "COUPON_LIMIT_REACHED" | "COUPON_CODE_TAKEN" | "FULFILMENT_REQUIRED" | "FULFILMENT_NOT_SUPPORTED" | "ADDRESS_NOT_COVERED" | "DAY_FULL" | "DAY_NOT_AVAILABLE" | "ORDERING_PAUSED" | "PROFILE_INCOMPLETE" | "WALLET_INSUFFICIENT" | "PAYMENT_METHOD_NOT_AVAILABLE" | "ORDER_NOT_PAYABLE" | "PAYMENT_IN_PROGRESS" | "IDEMPOTENCY_KEY_REUSED" | "ORDER_TRANSITION_NOT_ALLOWED" | "ORDER_SHIPMENT_REQUIRED" | "STORY_ORDER_NOT_DELIVERED" | "STORY_ALREADY_EXISTS" | "STORY_ALREADY_REVIEWED" | "STORY_NOT_PUBLISHED" | "STORY_MEDIA_IN_USE" | "FEATURE_DISABLED" | "CHARITY_SHARES_UNAVAILABLE" | "CHARITY_SACRIFICE_NOT_FULL" | "CHARITY_SACRIFICE_ALREADY_EXECUTED" | "POINTS_INSUFFICIENT" | "CANCEL_NOT_ALLOWED" | "COMPLAINT_WINDOW_CLOSED" | "COMPLAINT_NOT_OPEN" | "COMPLAINT_ALREADY_OPEN" | "COMPLAINT_ASSIGNEE_NOT_ALLOWED" | "REFUND_EXCEEDS_PAID" | "PAYMENT_NOT_REFUNDABLE" | "REFUND_NOT_REDIRECTABLE" | "ORDER_NOT_RETURNED" | "STAFF_ALREADY_EXISTS" | "STAFF_PHONE_IS_CUSTOMER" | "ACCOUNT_IS_STAFF" | "STAFF_SELF_CHANGE" | "STAFF_SELF_ROLE_CHANGE" | "ROLE_LOCKED" | "ROLE_SELF_CHANGE" | "PERMISSION_NOT_HELD" | "TARGET_ABOVE_YOU" | "CAMPAIGN_NOT_CANCELLABLE" | "CAMPAIGN_CANCELLED" | "CAMPAIGN_ALREADY_SENT" | "CAMPAIGN_NOT_EDITABLE" | "POINTS_REDEMPTION_OUT_OF_RANGE" | "RATING_ORDER_NOT_RECEIVED" | "RATING_ALREADY_EXISTS" | "PAYOUT_NOT_PAYABLE" | "ORDER_NOT_RESCHEDULABLE" | "RESCHEDULE_SAME_DAY" | "KITCHEN_NAME_TAKEN" | "DISH_NAME_TAKEN" | "KITCHEN_ACCESS_ALREADY_HELD" | "COOKING_CART_ISOLATED" | "COOKING_PLATFORM_ONLY" | "OCCASION_ACTION_NOT_ALLOWED" | "OCCASION_QUOTE_EXPIRED" | "QUOTE_NOT_ALLOWED" | "OCCASION_PRODUCT_NOT_OFFERED" | "COOK_OPTION_INVALID" | "OCCASION_BALANCE_UNPAID" | "OCCASION_COOKING_MIXED" | "ADHA_SLOT_HAS_BOOKINGS" | "ADHA_CAPACITY_BELOW_BOOKED" | "ADHA_SEASON_EMPTIED" | "ADHA_SEASON_NO_DAYS" | "ADHA_SEASON_ENDED" | "COOKING_JOB_TRANSITION_NOT_ALLOWED" | "KITCHEN_FULL" | "KITCHEN_PAUSED" | "KITCHEN_ZONE_NOT_SERVED" | "KITCHEN_DISH_NOT_COOKED" | "ORDER_READY_BY_KITCHEN" | "ADHA_CANCEL_WINDOW_CLOSED" | "ADHA_CART_ISOLATED" | "ADHA_SLOT_REQUIRED" | "ADHA_CUT_NOT_ALLOWED" | "ADHA_COOKING_NOT_ALLOWED" | "FEED_SELLER_REQUIRED" | "FEED_ALREADY_SELLER" | "FEED_TYPE_HIDDEN" | "FEED_TYPE_CODE_TAKEN" | "FEED_LISTING_NOT_FOUND" | "FEED_LISTING_ACTION_NOT_ALLOWED" | "FEED_LISTING_NOT_AVAILABLE" | "FEED_LISTING_LIMIT" | "FEED_BUY_REQUEST_NOT_FOUND" | "FEED_BUY_REQUEST_ACTION_NOT_ALLOWED" | "FEED_BUY_REQUEST_CLOSED" | "FEED_BUY_REQUEST_LIMIT" | "USER_BLOCKED" | "CONVERSATION_SELF" | "CONVERSATION_READ_ONLY";
         ErrorResponseDto: {
             /**
              * @description Stable error code. Clients branch on it; it is never renamed or reused.
@@ -7712,10 +7901,11 @@ export interface components {
              *     - `complaint.photo`: image/jpeg, image/png, image/webp, image/heic; 1 byte to 30 MiB (31457280 bytes); private (read only through a short-lived link from the API).
              *     - `feed.listing-image`: image/jpeg, image/png, image/webp; 1 byte to 5 MiB (5242880 bytes); public (anyone can read it at a stable URL).
              *     - `feed.seller-document`: image/jpeg, image/png, image/webp; 1 byte to 10 MiB (10485760 bytes); private (read only through a short-lived link from the API).
+             *     - `chat.image`: image/jpeg, image/png, image/webp; 1 byte to 10 MiB (10485760 bytes); private (read only through a short-lived link from the API); only while the `chat` feature is on (else FEATURE_DISABLED).
              * @example vendor.document
              * @enum {string}
              */
-            purpose: "vendor.document" | "stories.media" | "complaint.photo" | "feed.listing-image" | "feed.seller-document";
+            purpose: "vendor.document" | "stories.media" | "complaint.photo" | "feed.listing-image" | "feed.seller-document" | "chat.image";
         };
         UploadTicketResponseDto: {
             /**
@@ -17548,39 +17738,55 @@ export interface components {
              */
             blockedMe: boolean;
         };
-        FeedConversationContextResponseDto: {
+        /**
+         * @description A listing or a buy request.
+         * @enum {string}
+         */
+        ConversationContextType: "feed_listing" | "feed_buy_request";
+        LocalizedTypeNameResponseDto: {
             /**
-             * @description What the conversation is about.
-             * @example feed_buy_request
-             * @enum {string}
+             * @description In Arabic.
+             * @example برسيم
              */
-            type: "feed_listing" | "feed_buy_request";
+            ar: string;
+            /**
+             * @description In English.
+             * @example Alfalfa
+             */
+            en: string;
+        };
+        ConversationContextResponseDto: {
+            /**
+             * @description A listing or a buy request.
+             * @example feed_listing
+             */
+            type: components["schemas"]["ConversationContextType"];
             /**
              * Format: uuid
-             * @description The listing or buy request id.
-             * @example b7c8d9e0-f1a2-4b3c-8d4e-5f6a7b8c9d01
+             * @description The listing’s or request’s id.
+             * @example 2a7d4b8e-1f3c-4a9b-8e2d-5c6f7a8b9c0d
              */
             id: string;
             /**
-             * @description The listing title; null for a buy request (the client builds its line).
-             * @example null
+             * @description The listing title as the seller wrote it (not translated); null for a buy request (the client builds «مطلوب 5 طن برسيم» from quantity, unit and typeName) and for a removed context.
+             * @example برسيم حجازي درجة أولى
              */
             title: string | null;
-            /** @description The feed type’s name; null when the context no longer exists. */
-            typeName: components["schemas"]["LocalizedTextResponseDto"] | null;
+            /** @description The feed type’s name; null when removed. */
+            typeName: components["schemas"]["LocalizedTypeNameResponseDto"] | null;
             /**
-             * @description The quantity in `unit`; null when the context no longer exists.
-             * @example 5
+             * @description The quantity in `unit`; null when removed.
+             * @example 40
              */
             quantity: number | null;
             /**
-             * @description The listing cover; null for a buy request.
-             * @example null
+             * @description The first listing photo; null for a buy request and when removed.
+             * @example https://files.jazla-sa.com/feed/listings/2a7d4b8e/1.webp
              */
             imageUrl: string | null;
             /**
-             * @description Feed’s raw status of the listing or request.
-             * @example open
+             * @description Feed’s raw status (feed.md), or `removed`.
+             * @example active
              */
             status: string;
             /**
@@ -17589,36 +17795,45 @@ export interface components {
              */
             available: boolean;
             /**
-             * @description The listing price or the request budget per unit, in halalas.
-             * @example 185000
+             * @description Integer halalas per unit; null without a price.
+             * @example 3500
              */
             priceHalalasPerUnit: number | null;
             /**
-             * @description The unit code.
-             * @example ton
-             * @enum {string|null}
+             * @description `bale` | `ton` | `kg` | `bag` (feed.md), or null.
+             * @example bale
              */
-            unit: "bale" | "ton" | "kg" | "bag" | null;
+            unit: string | null;
             /**
-             * @description One bale or bag in kg; null otherwise.
-             * @example null
+             * @description One bale or bag in kg, or null.
+             * @example 20
              */
             unitWeightKg: number | null;
         };
-        FeedConversationCounterpartResponseDto: {
+        /**
+         * @description The caller’s side.
+         * @enum {string}
+         */
+        ChatRole: "buyer" | "seller";
+        ConversationCounterpartResponseDto: {
             /**
              * Format: uuid
-             * @description The other user.
+             * @description Their user id (block and unblock take it).
              * @example 9b2e7c4a-6d1f-4e3b-a5c8-7f0d1e2a3b4c
              */
             userId: string;
             /**
-             * @description Their profile name; null shows «مستخدم جزلة» / "Jazlah user".
-             * @example منصور العتيبي
+             * @description Their profile name; null: show «مستخدم جزلة» / "Jazlah user".
+             * @example محمد العتيبي
              */
             name: string | null;
         };
-        FeedConversationLastMessageResponseDto: {
+        /**
+         * @description Text or image.
+         * @enum {string}
+         */
+        ChatMessageType: "text" | "image";
+        ConversationLastMessageResponseDto: {
             /**
              * Format: uuid
              * @description The message id.
@@ -17626,14 +17841,13 @@ export interface components {
              */
             id: string;
             /**
-             * @description The message type.
+             * @description Text or image.
              * @example text
-             * @enum {string}
              */
-            type: "text" | "image";
+            type: components["schemas"]["ChatMessageType"];
             /**
-             * @description The text, or an image’s caption (null without one).
-             * @example السلام عليكم
+             * @description The text, or an image’s caption; null for an image without one (show «📷 صورة» / "📷 Photo").
+             * @example السلام عليكم، هل البرسيم متوفر؟
              */
             body: string | null;
             /**
@@ -17643,66 +17857,69 @@ export interface components {
             sentByMe: boolean;
             /**
              * Format: date-time
-             * @description When it was sent (UTC).
+             * @description When the server stored it (UTC).
              * @example 2026-12-27T09:14:05.120Z
              */
             createdAt: string;
         };
-        FeedConversationResponseDto: {
+        /**
+         * @description Why the caller can’t send (chat.md §2.1), the first of this order; null when they can.
+         * @enum {string}
+         */
+        ConversationReadOnlyReason: "blocked_by_me" | "blocked_me" | "counterpart_deactivated" | "context_unavailable";
+        ConversationResponseDto: {
             /**
              * Format: uuid
              * @description The conversation id.
              * @example 6f1c0e2a-3b0d-4c1e-9a43-0c7b2f5d9e11
              */
             id: string;
-            /** @description The context card. */
-            context: components["schemas"]["FeedConversationContextResponseDto"];
+            /** @description The listing’s or request’s card. */
+            context: components["schemas"]["ConversationContextResponseDto"];
             /**
              * @description The caller’s side.
-             * @example seller
-             * @enum {string}
+             * @example buyer
              */
-            myRole: "buyer" | "seller";
+            myRole: components["schemas"]["ChatRole"];
             /** @description The other participant. */
-            counterpart: components["schemas"]["FeedConversationCounterpartResponseDto"];
-            /** @description Null before the first message. */
-            lastMessage: components["schemas"]["FeedConversationLastMessageResponseDto"] | null;
+            counterpart: components["schemas"]["ConversationCounterpartResponseDto"];
+            /** @description The newest message; null before the first. */
+            lastMessage: components["schemas"]["ConversationLastMessageResponseDto"] | null;
             /**
-             * @description The other user’s unread messages.
+             * @description The other user’s messages the caller has not read.
              * @example 0
              */
             unreadCount: number;
             /**
              * Format: uuid
-             * @description My newest message the other user has read, or null.
-             * @example null
+             * @description The caller’s newest message the other user has read: ✓✓ on every message of the caller at or before it by (createdAt, id); null for none.
+             * @example c3d4e5f6-0718-4a29-b3c4-d5e6f7a8b9c0
              */
             counterpartReadUpToMessageId: string | null;
             /**
-             * @description I blocked the other user.
+             * @description The caller blocked the other user.
              * @example false
              */
             blockedByMe: boolean;
             /**
-             * @description The other user blocked me.
+             * @description The other user blocked the caller.
              * @example false
              */
             blockedMe: boolean;
             /**
-             * @description Whether the composer is shown.
+             * @description Whether the composer shows: true only while `readOnlyReason` is null.
              * @example true
              */
             canSend: boolean;
             /**
-             * @description Why the conversation is read-only (chat.md §2.1); null when it is not.
+             * @description Why the caller can’t send (chat.md §2.1), the first of this order; null when they can.
              * @example null
-             * @enum {string|null}
              */
-            readOnlyReason: "blocked_by_me" | "blocked_me" | "context_unavailable" | "counterpart_deactivated" | null;
+            readOnlyReason: components["schemas"]["ConversationReadOnlyReason"] | null;
             /**
              * Format: date-time
-             * @description The last message time, or `createdAt` before any.
-             * @example 2026-12-27T09:13:40.002Z
+             * @description The last message time, or `createdAt` before any; the list sorts on it.
+             * @example 2026-12-27T09:14:05.120Z
              */
             lastMessageAt: string;
             /**
@@ -20267,6 +20484,187 @@ export interface components {
             /** @description The season days, by date. */
             days: components["schemas"]["PublicAdhaVendorDayResponseDto"][];
         };
+        OpenConversationDto: {
+            /**
+             * @description What the conversation is about: a listing («تواصل مع البائع», the caller is the buyer) or a buy request (the caller is the responding seller).
+             * @example feed_listing
+             */
+            contextType: components["schemas"]["ConversationContextType"];
+            /**
+             * Format: uuid
+             * @description The listing’s or buy request’s id.
+             * @example 2a7d4b8e-1f3c-4a9b-8e2d-5c6f7a8b9c0d
+             */
+            contextId: string;
+        };
+        ConversationPageResponseDto: {
+            /** @description The conversations on this page. */
+            items: components["schemas"]["ConversationResponseDto"][];
+            /**
+             * @description Send as `cursor` for the next page; null on the last.
+             * @example null
+             */
+            nextCursor: string | null;
+        };
+        ChatUnreadResponseDto: {
+            /**
+             * @description Conversations with at least one unread message.
+             * @example 2
+             */
+            conversations: number;
+            /**
+             * @description Their unread messages, in total.
+             * @example 5
+             */
+            messages: number;
+        };
+        ChatMessageImageResponseDto: {
+            /**
+             * @description Signed GET URL; past `expiresAt` (or on a 403) re-read `GET …/messages/:messageId`. Cache the image by message id, not by URL.
+             * @example https://storage.jazla-sa.com/jazla-private/chat/image/1d0f6a3e.webp?X-Amz-Expires=300&X-Amz-Signature=…
+             */
+            url: string;
+            /**
+             * Format: date-time
+             * @description When the URL stops working.
+             * @example 2026-12-27T09:19:05.120Z
+             */
+            expiresAt: string | null;
+            /**
+             * @description The file’s type.
+             * @example image/webp
+             */
+            contentType: string;
+        };
+        ChatMessageResponseDto: {
+            /**
+             * Format: uuid
+             * @description The message id.
+             * @example c3d4e5f6-0718-4a29-b3c4-d5e6f7a8b9c0
+             */
+            id: string;
+            /**
+             * Format: uuid
+             * @description Its conversation.
+             * @example 6f1c0e2a-3b0d-4c1e-9a43-0c7b2f5d9e11
+             */
+            conversationId: string;
+            /**
+             * Format: uuid
+             * @description The UUID the sender’s app gave; it swaps its optimistic bubble by it.
+             * @example 1d0f6a3e-8b7c-4e21-9f3a-2b4c6d8e0f12
+             */
+            clientMessageId: string;
+            /**
+             * Format: uuid
+             * @description Who sent it.
+             * @example 4e5f6a7b-8c9d-4e0f-a1b2-c3d4e5f6a7b8
+             */
+            senderId: string;
+            /**
+             * @description Whether the caller sent it.
+             * @example true
+             */
+            sentByMe: boolean;
+            /**
+             * @description Text or image.
+             * @example image
+             */
+            type: components["schemas"]["ChatMessageType"];
+            /**
+             * @description The text (never null), or an image’s caption (null when none).
+             * @example هذي صورة الحزمة
+             */
+            body: string | null;
+            /** @description The image; null for text. */
+            image: components["schemas"]["ChatMessageImageResponseDto"] | null;
+            /**
+             * Format: date-time
+             * @description When the recipient read it: on my message ✓✓ «تمت القراءة», null ✓ «تم الإرسال».
+             * @example null
+             */
+            readAt: string | null;
+            /**
+             * Format: date-time
+             * @description Set by the server; the sort order.
+             * @example 2026-12-27T09:14:05.120Z
+             */
+            createdAt: string;
+        };
+        ChatMessagePageResponseDto: {
+            /** @description The messages on this page. */
+            items: components["schemas"]["ChatMessageResponseDto"][];
+            /**
+             * @description Back-scroll: send as `cursor` for older messages; null on the last page and always with `after`.
+             * @example null
+             */
+            nextCursor: string | null;
+        };
+        SendChatMessageDto: {
+            /**
+             * Format: uuid
+             * @description A UUID the app makes per message; resend the same one on retry and the stored message answers (200).
+             * @example 1d0f6a3e-8b7c-4e21-9f3a-2b4c6d8e0f12
+             */
+            clientMessageId: string;
+            /**
+             * @description Text or image.
+             * @example text
+             */
+            type: components["schemas"]["ChatMessageType"];
+            /**
+             * @description Trimmed. Text: required, 1 to 2,000 characters. Image: an optional caption up to 2,000; blank is none.
+             * @example السلام عليكم، هل البرسيم متوفر؟
+             */
+            body?: string | null;
+            /**
+             * Format: uuid
+             * @description Image only, required: the caller’s confirmed `chat.image` upload, not used by another message (VALIDATION_FAILED on `mediaId` otherwise). Ignored for text.
+             * @example 0e1f2a3b-4c5d-4e6f-8a9b-0c1d2e3f4a5b
+             */
+            mediaId?: string;
+        };
+        ReadConversationDto: {
+            /**
+             * Format: uuid
+             * @description Every message of the other user at or before this one becomes read. Not in this conversation: VALIDATION_FAILED.
+             * @example c3d4e5f6-0718-4a29-b3c4-d5e6f7a8b9c0
+             */
+            upToMessageId: string;
+        };
+        UserBlockResponseDto: {
+            /**
+             * Format: uuid
+             * @description The other user.
+             * @example 9b2e7c4a-6d1f-4e3b-a5c8-7f0d1e2a3b4c
+             */
+            userId: string;
+            /**
+             * @description Their profile name; null: «مستخدم جزلة».
+             * @example محمد العتيبي
+             */
+            name: string | null;
+            /**
+             * @description Whether the caller blocks them now.
+             * @example true
+             */
+            blocked: boolean;
+            /**
+             * Format: date-time
+             * @description The first block’s time; null when not blocked.
+             * @example 2026-12-27T10:00:00.000Z
+             */
+            blockedAt: string | null;
+        };
+        UserBlockPageResponseDto: {
+            /** @description The blocks on this page (`blocked: true`). */
+            items: components["schemas"]["UserBlockResponseDto"][];
+            /**
+             * @description Send as `cursor` for the next page; null on the last.
+             * @example null
+             */
+            nextCursor: string | null;
+        };
     };
     responses: never;
     parameters: never;
@@ -22705,6 +23103,15 @@ export interface operations {
             };
             /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -47027,7 +47434,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["FeedConversationResponseDto"];
+                    "application/json": components["schemas"]["ConversationResponseDto"];
                 };
             };
             /** @description Error. code: VALIDATION_FAILED. */
@@ -47048,7 +47455,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: FEED_SELLER_REQUIRED, FORBIDDEN, ACCOUNT_DISABLED. */
+            /** @description Error. code: FEED_SELLER_REQUIRED, USER_BLOCKED, FORBIDDEN, ACCOUNT_DISABLED. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -47066,7 +47473,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: FEED_BUY_REQUEST_CLOSED, FEED_BUY_REQUEST_ACTION_NOT_ALLOWED, TRANSACTION_CONFLICT. */
+            /** @description Error. code: FEED_BUY_REQUEST_CLOSED, CONVERSATION_SELF, TRANSACTION_CONFLICT. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -53001,6 +53408,998 @@ export interface operations {
             };
             /** @description Error. code: TRANSACTION_CONFLICT. */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerListConversations: {
+        parameters: {
+            query?: {
+                /** @description The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it. */
+                cursor?: string;
+                /** @description How many items to return, 1 to 50. */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A page of conversations. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationPageResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerOpenConversation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OpenConversationDto"];
+            };
+        };
+        responses: {
+            /** @description The conversation. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: USER_BLOCKED, FORBIDDEN, ACCOUNT_DISABLED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: CONVERSATION_SELF. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerGetChatUnread: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The counts. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatUnreadResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerGetConversation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The conversation. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerListChatMessages: {
+        parameters: {
+            query?: {
+                /** @description The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it. */
+                cursor?: string;
+                /** @description How many items to return, 1 to 50. */
+                limit?: number;
+                /** @description Resync: the messages strictly after this one, oldest first, up to `limit`; call again with the last id while a page is full. A message not in this conversation, or `after` with `cursor`, is VALIDATION_FAILED on `after`. */
+                after?: string;
+            };
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A page of messages. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatMessagePageResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerSendChatMessage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SendChatMessageDto"];
+            };
+        };
+        responses: {
+            /** @description The stored message. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatMessageResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: USER_BLOCKED, FORBIDDEN, ACCOUNT_DISABLED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: CONVERSATION_READ_ONLY, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerGetChatMessage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+                /** @description The message id. */
+                messageId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The message. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatMessageResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerReadConversation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReadConversationDto"];
+            };
+        };
+        responses: {
+            /** @description The conversation. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerBlockUser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The block. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserBlockResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: CONVERSATION_SELF. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerUnblockUser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The block, now `blocked: false`. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserBlockResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: CONVERSATION_SELF. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerListBlocks: {
+        parameters: {
+            query?: {
+                /** @description The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it. */
+                cursor?: string;
+                /** @description How many items to return, 1 to 50. */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A page of blocks. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserBlockPageResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

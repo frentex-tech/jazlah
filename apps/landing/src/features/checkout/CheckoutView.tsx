@@ -134,6 +134,9 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
             selectedAddress={c.selectedAddress}
             days={c.days}
             activeDate={c.activeDate}
+            activeSlotId={c.activeSlotId}
+            isAdhaCart={c.isAdhaCart}
+            adhaCarcasses={c.adhaCarcasses}
             canPickDays={c.canPickDays}
             isPending={c.activeDaysQuery.isPending}
             error={c.activeDaysQuery.error}
@@ -141,11 +144,12 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
             patchBusy={c.patchBusy}
             patchError={c.patchError}
             placing={c.placing}
-            onChooseDay={(date) => void c.chooseDay(date)}
+            onChooseDay={(date, slotId) => void c.chooseDay(date, slotId)}
           />
 
           <PaymentSection
             lang={lang}
+            isAdhaCart={c.isAdhaCart}
             isPending={c.paymentMethodsQuery.isPending}
             error={c.paymentMethodsQuery.error}
             onRetry={() => void c.paymentMethodsQuery.refetch()}

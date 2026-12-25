@@ -41,6 +41,7 @@ import { FeedModule } from '@modules/feed';
 import { ComplaintsModule } from '@modules/complaints';
 import { CmsModule } from '@modules/cms';
 import { AdhaModule } from '@modules/adha';
+import { ChatModule } from '@modules/chat';
 import { RatingsModule } from '@modules/ratings';
 import { StaffModule } from '@modules/staff';
 import { KitchensModule } from '@modules/kitchens';
@@ -93,6 +94,7 @@ import { CookingModule } from '@modules/cooking';
     KitchensModule,
     CookingModule,
     AdhaModule,
+    ChatModule,
   ],
   providers: [
     // The realtime gateway, registered here (not in RealtimeModule) because its

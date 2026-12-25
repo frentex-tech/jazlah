@@ -29,6 +29,7 @@
     "<rootDir>/complaints\\.e2e-spec\\.ts$",
     "<rootDir>/ratings\\.e2e-spec\\.ts$",
     "<rootDir>/charity\\.e2e-spec\\.ts$",
+    "<rootDir>/chat\\.e2e-spec\\.ts$",
     "<rootDir>/journeys/occasions\\.e2e-spec\\.ts$",
     "<rootDir>/occasions\\.e2e-spec\\.ts$",
     "<rootDir>/operations-settings\\.e2e-spec\\.ts$",

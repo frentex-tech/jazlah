@@ -208,7 +208,7 @@ Business refusals have their own code, never VALIDATION_FAILED. Until a route's 
 | `FEED_LISTING_NOT_AVAILABLE` | 409 | This listing is not live now, so you can’t start a new chat on it. | Customer app, «تواصل مع البائع»: **toast** and reload the listing. |
 | `FEED_LISTING_LIMIT` | 409 | You have reached the most listings allowed. Delete one to add another. | Customer app, add, resume or renew a listing: **dialog**; `details.max` is the limit. |
 | `FEED_BUY_REQUEST_NOT_FOUND` | 404 | This buy request is not available. | Customer app, request detail: **show** a gone state; `details.reason` is `closed`, `expired`, `removed` or null. |
-| `FEED_BUY_REQUEST_ACTION_NOT_ALLOWED` | 409 | This action is not available for the request now. Reload it. | Customer app, my requests (and «رد» on your own request until chat lands): **toast** and reload the request. |
+| `FEED_BUY_REQUEST_ACTION_NOT_ALLOWED` | 409 | This action is not available for the request now. Reload it. | Customer app, my requests: **toast** and reload the request. |
 | `FEED_BUY_REQUEST_CLOSED` | 409 | This buy request is closed and takes no replies. | Customer app, «رد» on a request: **toast** and reload; `details.status` is `closed` or `expired`. |
 | `FEED_BUY_REQUEST_LIMIT` | 409 | You have the most open buy requests allowed. Close one first. | Customer app, new buy request: **dialog**; `details.max` is the limit. |
 

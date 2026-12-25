@@ -150,8 +150,8 @@ describe('RespondToFeedBuyRequestUseCase', () => {
     ]);
 
     expect(await feedErrorOf(useCase.execute(REQUEST.id, SELLER))).toEqual([
-      'FEED_BUY_REQUEST_ACTION_NOT_ALLOWED',
-      { status: 'open', action: 'respond' },
+      'CONVERSATION_SELF',
+      undefined,
     ]);
     expect(opened).toEqual([]);
   });

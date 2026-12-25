@@ -3,6 +3,8 @@ export type PushMessage = Readonly<{
   destinations: readonly string[];
   title: string;
   body: string;
+  /** Pushes with the same key stack as one thread: Android `tag`, iOS `thread-id` (chat: `chat:{conversationId}`). */
+  threadKey?: string;
   data?: Readonly<{
     route:
       | 'order'
@@ -10,7 +12,8 @@ export type PushMessage = Readonly<{
       | 'campaign'
       | 'occasion'
       | 'feed_listing'
-      | 'feed_buy_request';
+      | 'feed_buy_request'
+      | 'chat';
     id: string;
     /** A campaign's deep link; sent as the string keys `linkKind` and `linkId`. */
     link?: Readonly<{ kind: 'product' | 'category'; id: string }>;

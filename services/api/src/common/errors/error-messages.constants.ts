@@ -608,4 +608,16 @@ export const ERROR_MESSAGES: Readonly<Record<ErrorCode, LocalizedText>> = {
     ar: 'عندك الحد الأعلى من طلبات الشراء المفتوحة، اقفل واحد أول',
     en: 'You have the most open buy requests allowed. Close one first.',
   },
+  [ErrorCode.USER_BLOCKED]: {
+    ar: 'لا يمكنك مراسلة هذا المستخدم',
+    en: "You can't message this user.",
+  },
+  [ErrorCode.CONVERSATION_SELF]: {
+    ar: 'لا يمكنك محادثة نفسك',
+    en: "You can't start a chat with yourself.",
+  },
+  [ErrorCode.CONVERSATION_READ_ONLY]: {
+    ar: 'هذه المحادثة للقراءة فقط',
+    en: 'This chat is read-only.',
+  },
 };

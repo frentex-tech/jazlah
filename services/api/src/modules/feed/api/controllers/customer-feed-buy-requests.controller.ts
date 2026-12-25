@@ -24,7 +24,7 @@ import { RequireFeature } from '@modules/settings';
 import { GetFeedBuyRequestDetailUseCase } from '../../application/get-feed-buy-request-detail.use-case';
 import { RespondToFeedBuyRequestUseCase } from '../../application/respond-to-feed-buy-request.use-case';
 import { FeedBuyRequestDetailResponseDto } from '../dto/feed-buy-request-detail-response.dto';
-import { FeedConversationResponseDto } from '../dto/feed-conversation-response.dto';
+import { ConversationResponseDto } from '@modules/chat';
 import { toFeedBuyRequestDetailResponse } from '../to-feed-buy-request-detail-response';
 
 /** A buy request for a signed-in customer (feed.md §4.2) and the seller's respond (§4.5), behind the `feed` flag. */
@@ -71,10 +71,10 @@ export class CustomerFeedBuyRequestsController {
     operationId: 'customerRespondToFeedBuyRequest',
     summary: 'Respond to a buy request',
     description:
-      'Customer app, «أرسل عرضك»: opens (or returns) the seller’s conversation with the requester and answers it in chat’s conversation shape (chat.md §3.1). FEATURE_DISABLED with `details.feature` `chat` while chat is off. FEED_SELLER_REQUIRED before approval. A seller who already responded gets the same conversation whatever the request’s status. Otherwise FEED_BUY_REQUEST_CLOSED (`details.status`: `closed` or `expired`), FEED_BUY_REQUEST_NOT_FOUND (removed or unknown), FEED_BUY_REQUEST_ACTION_NOT_ALLOWED on the caller’s own request (becomes chat’s CONVERSATION_SELF, 409, with #155); chat’s USER_BLOCKED (403) when either side blocked the other. Only the first respond raises `responsesCount` and notifies the requester. NOT_FOUND while chat is not available.',
+      'Customer app, «أرسل عرضك»: opens (or returns) the seller’s conversation with the requester and answers it in chat’s conversation shape (chat.md §3.1). FEATURE_DISABLED with `details.feature` `chat` while chat is off. FEED_SELLER_REQUIRED before approval. A seller who already responded gets the same conversation whatever the request’s status. Otherwise FEED_BUY_REQUEST_CLOSED (`details.status`: `closed` or `expired`), FEED_BUY_REQUEST_NOT_FOUND (removed or unknown), CONVERSATION_SELF on the caller’s own request; USER_BLOCKED (`details.blockedBy`) when either side blocked the other. Only the first respond raises `responsesCount` and notifies the requester. NOT_FOUND while chat is not available.',
   })
   @ApiOkResponse({
-    type: FeedConversationResponseDto,
+    type: ConversationResponseDto,
     description: 'The conversation, as chat answers it.',
   })
   @ApiErrorResponses(
@@ -82,7 +82,8 @@ export class CustomerFeedBuyRequestsController {
     ErrorCode.FEED_SELLER_REQUIRED,
     ErrorCode.FEED_BUY_REQUEST_CLOSED,
     ErrorCode.FEED_BUY_REQUEST_NOT_FOUND,
-    ErrorCode.FEED_BUY_REQUEST_ACTION_NOT_ALLOWED,
+    ErrorCode.CONVERSATION_SELF,
+    ErrorCode.USER_BLOCKED,
     ErrorCode.NOT_FOUND,
     ErrorCode.FEATURE_DISABLED,
     ErrorCode.SERVICE_UNAVAILABLE,
@@ -92,11 +93,10 @@ export class CustomerFeedBuyRequestsController {
   async customerRespondToFeedBuyRequest(
     @Param() params: IdParamDto,
     @CurrentUser() user: AuthenticatedUser,
-  ): Promise<FeedConversationResponseDto> {
-    // Chat's opener answers chat.md §3.1's JSON, which this DTO declares field by field.
+  ): Promise<ConversationResponseDto> {
     return (await this.respond.execute(
       params.id,
       user.userId,
-    )) as FeedConversationResponseDto;
+    )) as ConversationResponseDto;
   }
 }

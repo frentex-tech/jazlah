@@ -339,4 +339,10 @@ export enum ErrorCode {
   FEED_BUY_REQUEST_CLOSED = 'FEED_BUY_REQUEST_CLOSED',
   /** The customer has the most open buy requests allowed. Details: `{ max }`. Close one first. */
   FEED_BUY_REQUEST_LIMIT = 'FEED_BUY_REQUEST_LIMIT',
+  /** One of the two users blocked the other: no new conversation and no message between them. Details: `{ blockedBy }`: `me` or `them` (chat.md §7). */
+  USER_BLOCKED = 'USER_BLOCKED',
+  /** A conversation with yourself: your own listing or buy request, or blocking yourself (chat.md §4). */
+  CONVERSATION_SELF = 'CONVERSATION_SELF',
+  /** The conversation is read-only: its listing or request is no longer available, or the other account is disabled. Details: `{ reason }`: `context_unavailable` or `counterpart_deactivated` (chat.md §2.1). */
+  CONVERSATION_READ_ONLY = 'CONVERSATION_READ_ONLY',
 }

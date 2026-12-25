@@ -156,4 +156,7 @@ export const ERROR_STATUSES: Readonly<Record<ErrorCode, number>> = {
   [ErrorCode.FEED_BUY_REQUEST_ACTION_NOT_ALLOWED]: 409,
   [ErrorCode.FEED_BUY_REQUEST_CLOSED]: 409,
   [ErrorCode.FEED_BUY_REQUEST_LIMIT]: 409,
+  [ErrorCode.USER_BLOCKED]: 403,
+  [ErrorCode.CONVERSATION_SELF]: 409,
+  [ErrorCode.CONVERSATION_READ_ONLY]: 409,
 };

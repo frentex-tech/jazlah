@@ -5,6 +5,8 @@ import { landing } from "@/content/landing";
 import { Badge, Link, PriceTag } from "@jazlah/ui";
 import { url, type Locale } from "@/site";
 import { products } from "@/content/products";
+import { cookingCopy } from "@/content/cooking";
+import { formatDay } from "@/features/checkout/helpers";
 import { text, type Card } from "@/catalog";
 import { productPath } from "@/links";
 import { ProductImage } from "./ProductImage";
@@ -53,6 +55,16 @@ export function ProductCard({
         <Heading className="mt-s4 line-clamp-2 pb-s8 text-web-lg leading-heading md:text-web-xl">
           <bdi>{name}</bdi>
         </Heading>
+        {product.orderType === "cooked" && (product.servesPeople != null || product.cookReadyDate != null) && (
+          <div className="mb-s6 flex flex-wrap gap-x-s10 gap-y-s4 text-web-xs text-ink-2">
+            {product.servesPeople != null && (
+              <span>{cookingCopy[lang].serves(product.servesPeople)}</span>
+            )}
+            {product.cookReadyDate != null && (
+              <span>{cookingCopy[lang].earliestDelivery(formatDay(lang, product.cookReadyDate))}</span>
+            )}
+          </div>
+        )}
         {!!product.ratingAvg && (
           <p className="mt-s6 flex items-center gap-s4 text-web-sm">
             <StarIcon aria-hidden size={16} weight="fill" className="text-gold-bright" />
