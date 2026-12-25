@@ -180,6 +180,27 @@ class MyFeedListingPages extends PagedNotifier<MyFeedListing> {
   String idOf(MyFeedListing item) => item.listing.id;
 }
 
+/// «طلباتي» per tab (`open`, `closed`, `expired`, `removed`), with load more. No counts: the API has none for requests.
+final AsyncNotifierProviderFamily<MyFeedBuyRequestPages, PagedList<MyFeedBuyRequest>, FeedBuyRequestStatus>
+myFeedBuyRequestsProvider = AsyncNotifierProvider.autoDispose
+    .family<MyFeedBuyRequestPages, PagedList<MyFeedBuyRequest>, FeedBuyRequestStatus>(
+      MyFeedBuyRequestPages.new,
+      retry: (_, _) => null,
+    );
+
+class MyFeedBuyRequestPages extends PagedNotifier<MyFeedBuyRequest> {
+  MyFeedBuyRequestPages(this.status);
+
+  final FeedBuyRequestStatus status;
+
+  @override
+  Future<CatalogPage<MyFeedBuyRequest>> fetch(String? cursor) =>
+      ref.read(feedRepositoryProvider).myBuyRequests(status: status, cursor: cursor);
+
+  @override
+  String idOf(MyFeedBuyRequest item) => item.request.id;
+}
+
 /// One owner listing (the edit form).
 final FutureProviderFamily<MyFeedListing, String> myFeedListingProvider = FutureProvider.autoDispose
     .family<MyFeedListing, String>((ref, id) => ref.watch(feedRepositoryProvider).myListing(id), retry: (_, _) => null);
@@ -206,13 +227,17 @@ final FutureProviderFamily<FeedBuyRequestDetail, String> feedBuyRequestDetailPro
     }, retry: (_, _) => null);
 
 /// After any feed action: every read shows the new state (the action answer = GET rule).
-void invalidateFeedReads(WidgetRef ref) => ref
+void invalidateFeedReads(WidgetRef ref) => invalidateFeedReadsIn(ProviderScope.containerOf(ref.context, listen: false));
+
+/// [invalidateFeedReads] through a container taken before an await, so it still runs if the widget is gone.
+void invalidateFeedReadsIn(ProviderContainer c) => c
   ..invalidate(feedMeProvider)
   ..invalidate(feedListingsProvider)
   ..invalidate(feedNearbyProvider)
   ..invalidate(feedBoardPreviewProvider)
   ..invalidate(feedBuyRequestsProvider)
   ..invalidate(myFeedListingsProvider)
+  ..invalidate(myFeedBuyRequestsProvider)
   ..invalidate(myFeedListingProvider)
   ..invalidate(feedListingDetailProvider)
   ..invalidate(feedBuyRequestDetailProvider);
