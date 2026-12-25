@@ -161,6 +161,7 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
   const [stepError, setStepError] = useState("");
   const [errorField, setErrorField] = useState<string | null>(null);
   const [errorLineIndex, setErrorLineIndex] = useState<number | null>(null);
+  const [errorTick, setErrorTick] = useState(0);
   const [submitting, setSubmitting] = useState(false);
 
   const products = useMemo(
@@ -178,8 +179,31 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
     [addressesQuery.data],
   );
 
-  // Focus & scroll to step heading when step changes
+  // Single post-render effect for focus & scroll: error target takes priority over step heading
   useEffect(() => {
+    if (stepError) {
+      const normalizedField =
+        errorField?.startsWith("window.") ? "window" : errorField;
+      const root = formRootRef.current;
+      if (normalizedField && root) {
+        const container = root.querySelector<HTMLElement>(
+          `[data-error-field="${normalizedField}"]`,
+        );
+        if (container) {
+          container.scrollIntoView({ block: "start" });
+          const focusable = container.querySelector<HTMLElement>(
+            "input:not([disabled]), textarea:not([disabled]), select:not([disabled]), button:not([disabled])",
+          );
+          (focusable ?? container).focus();
+          return;
+        }
+      }
+      if (topErrorRef.current) {
+        topErrorRef.current.scrollIntoView({ block: "start" });
+        topErrorRef.current.focus();
+      }
+      return;
+    }
     if (!didMountRef.current) {
       didMountRef.current = true;
       return;
@@ -189,7 +213,7 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
       heading.focus();
       heading.scrollIntoView({ block: "start" });
     }
-  }, [step]);
+  }, [step, stepError, errorField, errorTick]);
 
   // Initialize first line once products load
   useEffect(() => {
@@ -317,27 +341,15 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
     );
   }
 
-  function focusErrorTarget(field?: string | null) {
-    requestAnimationFrame(() => {
-      const root = formRootRef.current;
-      if (field && root) {
-        const container = root.querySelector<HTMLElement>(
-          `[data-error-field="${field}"]`,
-        );
-        if (container) {
-          container.scrollIntoView({ block: "start" });
-          const focusable = container.querySelector<HTMLElement>(
-            "input:not([disabled]), textarea:not([disabled]), select:not([disabled]), button:not([disabled])",
-          );
-          (focusable ?? container).focus();
-          return;
-        }
-      }
-      if (topErrorRef.current) {
-        topErrorRef.current.scrollIntoView({ block: "start" });
-        topErrorRef.current.focus();
-      }
-    });
+  function reportFormError(
+    message: string,
+    field?: string | null,
+    lineIndex?: number | null,
+  ) {
+    setStepError(message);
+    setErrorField(field ?? null);
+    setErrorLineIndex(lineIndex ?? null);
+    setErrorTick((n) => n + 1);
   }
 
   function validateStep(targetStep: FormStepIndex): {
@@ -407,10 +419,7 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
   function handleNext() {
     const err = validateStep(step);
     if (err) {
-      setStepError(err.message);
-      setErrorField(err.field ?? null);
-      setErrorLineIndex(err.lineIndex ?? null);
-      focusErrorTarget(err.field ?? null);
+      reportFormError(err.message, err.field, err.lineIndex);
       return;
     }
     setStepError("");
@@ -440,10 +449,7 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
       const err = validateStep(s);
       if (err) {
         setStep(s);
-        setStepError(err.message);
-        setErrorField(err.field ?? null);
-        setErrorLineIndex(err.lineIndex ?? null);
-        focusErrorTarget(err.field ?? null);
+        reportFormError(err.message, err.field, err.lineIndex);
         return;
       }
     }
@@ -485,30 +491,54 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
         void availabilityQuery.refetch();
       }
       setStep(mapped.step);
-      setErrorField(mapped.field ?? null);
-      setErrorLineIndex(mapped.lineIndex ?? null);
-      setStepError(occasionErrorMessage(lang, err, "form"));
       setSubmitting(false);
-      focusErrorTarget(mapped.field ?? null);
+      reportFormError(
+        occasionErrorMessage(lang, err, "form"),
+        mapped.field,
+        mapped.lineIndex,
+      );
     }
   }
 
   const selectedType = typesQuery.data?.items.find((x) => x.id === typeId);
   const selectedAddress = addresses.find((a) => a.id === addressId);
+
+  // Single source of truth for whether each field's group is actually rendered
+  const showTypeGroup =
+    !typesQuery.isPending &&
+    !(typesQuery.isError && !typesQuery.data) &&
+    Boolean(typesQuery.data?.items.length);
+  const showAddressGroup =
+    fulfilment === "delivery" &&
+    !addressesQuery.isPending &&
+    !(addressesQuery.isError && !addressesQuery.data) &&
+    addresses.length > 0;
+  const showAvailabilityContent =
+    !availabilityQuery.isLoading &&
+    !(availabilityQuery.isError && !availability) &&
+    Boolean(availability?.covered);
+  const showDaysGroup =
+    showAvailabilityContent && Boolean(availability?.days.length);
+  const showWindowsGroup =
+    showAvailabilityContent && Boolean(availability?.arrivalWindows.length);
+
+  const normalizedErrorField = errorField?.startsWith("window.")
+    ? "window"
+    : errorField;
+
   const fieldErrorVisible = Boolean(
-    errorField &&
+    normalizedErrorField &&
       ((step === 0 &&
-        (errorField === "typeId" ||
-          errorField === "hostName" ||
-          errorField === "guestCount")) ||
+        ((normalizedErrorField === "typeId" && showTypeGroup) ||
+          normalizedErrorField === "hostName" ||
+          normalizedErrorField === "guestCount")) ||
         (step === 2 &&
-          (errorField === "fulfilment" ||
-            errorField === "addressId" ||
-            errorField === "eventDate" ||
-            errorField === "window" ||
-            errorField.startsWith("window.") ||
-            errorField === "locationNote")) ||
-        (step === 3 && errorField === "notes")),
+          (normalizedErrorField === "fulfilment" ||
+            (normalizedErrorField === "addressId" && showAddressGroup) ||
+            (normalizedErrorField === "eventDate" && showDaysGroup) ||
+            (normalizedErrorField === "window" && showWindowsGroup) ||
+            normalizedErrorField === "locationNote")) ||
+        (step === 3 && normalizedErrorField === "notes")),
   );
 
   return (
@@ -959,6 +989,7 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
                   {f.step3.title}
                 </h2>
 
+                <div data-error-field="fulfilment" tabIndex={-1} className="scroll-mt-s160 outline-none">
                 <RadioGroup
                   label={f.step3.fulfilmentLabel}
                   error={errorField === "fulfilment" ? stepError : undefined}
@@ -994,6 +1025,7 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
                     />
                   </div>
                 </RadioGroup>
+                </div>
 
                 {fulfilment === "delivery" && (
                   <div className="grid gap-s12">
@@ -1039,6 +1071,7 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
                         }
                       />
                     ) : (
+                      <div data-error-field="addressId" tabIndex={-1} className="scroll-mt-s160 outline-none">
                       <RadioGroup
                         label={f.step3.addressLabel}
                         labelHidden
@@ -1066,6 +1099,7 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
                           ))}
                         </div>
                       </RadioGroup>
+                      </div>
                     )}
                   </div>
                 )}
@@ -1223,6 +1257,7 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
                   </div>
                 ) : null}
 
+                <div data-error-field="locationNote" tabIndex={-1} className="scroll-mt-s160 outline-none">
                 <TextField
                   label={f.step3.locationNoteLabel}
                   placeholder={f.step3.locationNotePlaceholder}
@@ -1234,6 +1269,7 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
                     setErrorField(null);
                   }}
                 />
+                </div>
               </div>
             </Card>
           )}
@@ -1328,6 +1364,7 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
                   ))}
                 </div>
 
+                <div data-error-field="notes" tabIndex={-1} className="scroll-mt-s160 outline-none">
                 <Textarea
                   label={f.step4.notesLabel}
                   placeholder={f.step4.notesPlaceholder}
@@ -1341,6 +1378,7 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
                     setErrorField(null);
                   }}
                 />
+                </div>
               </div>
             </Card>
           )}

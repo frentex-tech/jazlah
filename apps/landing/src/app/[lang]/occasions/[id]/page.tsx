@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { occasionsCopy } from "@/content/occasions";
@@ -23,7 +24,9 @@ export default async function Page({ params }: Params) {
     <>
       <Header lang={lang} path={`occasions/${id}/`} />
       <main id="main" className="on-light wrap min-h-page py-s32 md:py-s40">
-        <OccasionDetailView lang={lang} id={id} />
+        <Suspense>
+          <OccasionDetailView lang={lang} id={id} />
+        </Suspense>
       </main>
       <Footer lang={lang} />
     </>
