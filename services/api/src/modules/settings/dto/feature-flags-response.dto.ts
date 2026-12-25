@@ -92,4 +92,18 @@ export class FeatureFlagsResponseDto {
       'The Eid al-Adha season: sacrifice orders on the Adha days (ADH-API-1).',
   })
   adha!: boolean;
+
+  @ApiProperty({
+    example: false,
+    description:
+      "The feed marketplace: feed sellers' listings and buyers' requests, agreed off the platform (FED-API-1, FED-API-2).",
+  })
+  feed!: boolean;
+
+  @ApiProperty({
+    example: false,
+    description:
+      'In-app chat between a feed buyer and seller: text, images and read receipts (CHT-API-1).',
+  })
+  chat!: boolean;
 }

@@ -45,6 +45,10 @@ class FeatureFlagsResponseDto {
     required  this.kitchens,
 
     required  this.adha,
+
+    required  this.feed,
+
+    required  this.chat,
   });
 
       /// The customer wallet: balance, history, paying with it (WAL-API-1).
@@ -229,6 +233,32 @@ class FeatureFlagsResponseDto {
 
 
 
+      /// The feed marketplace: feed sellers' listings and buyers' requests, agreed off the platform (FED-API-1, FED-API-2).
+  @JsonKey(
+    
+    name: r'feed',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final bool feed;
+
+
+
+      /// In-app chat between a feed buyer and seller: text, images and read receipts (CHT-API-1).
+  @JsonKey(
+    
+    name: r'chat',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final bool chat;
+
+
+
 
 
     @override
@@ -246,7 +276,9 @@ class FeatureFlagsResponseDto {
       other.content == content &&
       other.occasions == occasions &&
       other.kitchens == kitchens &&
-      other.adha == adha;
+      other.adha == adha &&
+      other.feed == feed &&
+      other.chat == chat;
 
     @override
     int get hashCode =>
@@ -263,7 +295,9 @@ class FeatureFlagsResponseDto {
         content.hashCode +
         occasions.hashCode +
         kitchens.hashCode +
-        adha.hashCode;
+        adha.hashCode +
+        feed.hashCode +
+        chat.hashCode;
 
   factory FeatureFlagsResponseDto.fromJson(Map<String, dynamic> json) => _$FeatureFlagsResponseDtoFromJson(json);
 
