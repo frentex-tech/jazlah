@@ -12,7 +12,7 @@ export interface ChatConversations {
 
   /**
    * One transcript page, oldest first, only messages with `createdAt <= query.until`:
-   * chat's `ReadConversationTranscriptUseCase.execute({ conversationId, until, cursor, limit })`.
+   * chat's `ReadConversationTranscriptUseCase.execute(query)`.
    */
   transcript(query: TranscriptQuery): Promise<Page<TranscriptMessage>>;
 }

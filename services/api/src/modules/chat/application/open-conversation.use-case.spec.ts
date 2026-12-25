@@ -75,6 +75,32 @@ describe('OpenConversationUseCase', () => {
     expect(kit.conversations.rows).toHaveLength(1);
   });
 
+  it('refuses a feed-banned initiator with FEED_BANNED after the flags, opening nothing', async () => {
+    const kit = chatTestKit();
+    kit.participants.feedBanned.add(BUYER);
+    expect(
+      await refusal(
+        kit.open.execute({
+          contextType: 'feed_listing',
+          contextId: LISTING,
+          initiatorId: BUYER,
+        }),
+      ),
+    ).toMatchObject({ code: ErrorCode.FEED_BANNED });
+    expect(kit.conversations.rows).toEqual([]);
+
+    kit.features.chat = false;
+    expect(
+      await refusal(
+        kit.open.execute({
+          contextType: 'feed_listing',
+          contextId: LISTING,
+          initiatorId: BUYER,
+        }),
+      ),
+    ).toMatchObject({ code: ErrorCode.FEATURE_DISABLED });
+  });
+
   it('checks chat, then feed', async () => {
     const kit = chatTestKit();
     kit.features.feed = false;

@@ -7,6 +7,10 @@ import type { OpenConversationInput } from '@common/conversation-context/convers
 import { AppError } from '@common/errors/app-error';
 import { ErrorCode } from '@common/errors/error-code.enum';
 import { assertNotBlocked } from '../domain/assert-not-blocked';
+import {
+  CHAT_PARTICIPANTS,
+  type ChatParticipants,
+} from '../domain/ports/chat-participants.port';
 import type { Conversation } from '../domain/conversation.type';
 import { initiatorRoleOf } from '../domain/initiator-role-of';
 import {
@@ -48,6 +52,8 @@ export class OpenConversationUseCase {
     private readonly blocks: Pick<UserBlockRepository, 'directions'>,
     @Inject(ConversationPresenter)
     private readonly presenter: Pick<ConversationPresenter, 'present'>,
+    @Inject(CHAT_PARTICIPANTS)
+    private readonly participants: Pick<ChatParticipants, 'isFeedBanned'>,
     @Optional()
     @Inject(CONVERSATION_CONTEXT_RESOLVER)
     private readonly resolver:
@@ -63,7 +69,7 @@ export class OpenConversationUseCase {
         });
       }
     }
-    await assertCanChat(initiatorId);
+    await assertCanChat(this.participants, initiatorId);
     const role = initiatorRoleOf(contextType);
     const find = () =>
       this.conversations.findOnContext(

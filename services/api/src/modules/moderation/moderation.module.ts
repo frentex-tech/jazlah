@@ -33,6 +33,7 @@ import { RejectSellerApplicationUseCase } from './application/reject-seller-appl
 import { RemoveFeedPostUseCase } from './application/remove-feed-post.use-case';
 import { RestoreFeedPostUseCase } from './application/restore-feed-post.use-case';
 import { UnbanFeedUserUseCase } from './application/unban-feed-user.use-case';
+import { CHAT_CONVERSATIONS } from './domain/ports/chat-conversations.port';
 import { FEED_BANS } from './domain/ports/feed-bans.port';
 import { FEED_REPORTS } from './domain/ports/feed-report.repository.port';
 import { MODERATION_ACTION_LOG } from './domain/ports/moderation-action-log.port';
@@ -41,6 +42,7 @@ import { OutboxModerationNotices } from './infrastructure/outbox-moderation-noti
 import { PrismaFeedReportRepository } from './infrastructure/prisma-feed-report.repository';
 import { PrismaModerationActionLog } from './infrastructure/prisma-moderation-action-log.repository';
 import { ProfilesAndStaffModerationNames } from './infrastructure/profiles-and-staff-moderation-names';
+import { ChatUseCasesConversations } from './infrastructure/chat-use-cases-conversations';
 import { UsersFeedBans } from './infrastructure/users-feed-bans';
 
 /**
@@ -93,7 +95,8 @@ import { UsersFeedBans } from './infrastructure/users-feed-bans';
     { provide: MODERATION_ACTION_LOG, useClass: PrismaModerationActionLog },
     { provide: FEED_BANS, useClass: UsersFeedBans },
     { provide: MODERATION_NOTICES, useClass: OutboxModerationNotices },
-    // #150: bind FEED_POSTS, FEED_POST_ADMIN_QUERIES, FEED_SELLER_APPLICATIONS and CHAT_CONVERSATIONS to the feed/chat exports when #149/#155 land.
+    { provide: CHAT_CONVERSATIONS, useClass: ChatUseCasesConversations },
+    // #150: bind FEED_POSTS, FEED_POST_ADMIN_QUERIES and FEED_SELLER_APPLICATIONS to the feed exports when #149 lands.
     { provide: CLOCK, useClass: SystemClock },
   ],
 })
