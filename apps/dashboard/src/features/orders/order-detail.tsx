@@ -18,6 +18,7 @@ import { StatusTimeline, type TimelineStep } from '@/components/ui/status-timeli
 import { toast } from '@/components/ui/toast';
 import { useFeatures } from '@/features/flags/context';
 import { Link } from '@/i18n/navigation';
+import { cancelReason } from '@/lib/cancel-reason';
 import { timeOf } from '@/lib/date';
 import { halalasOf, sar, sarInput, weight } from '@/lib/money';
 import { ApiError, failedState, NOT_IMPLEMENTED, ORDER_TRANSITION_NOT_ALLOWED, panelFetch, PERMISSION_DENIED } from '@/lib/panel-fetch';
@@ -67,6 +68,8 @@ export function OrderDetail({ panel, id }: { panel: OrdersPanel; id: string }) {
   const [view, setView] = useState<'detail' | 'label'>('detail');
   const [dialog, setDialog] = useState<Dialog>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  const tr = useTranslations('cancelReasons');
+  const reasonText = (r: string) => { const p = cancelReason(r); return p.code ? [tr(p.code), p.text].filter(Boolean).join(' · ') : r; };
   const [reason, setReason] = useState('');
   const [reasonError, setReasonError] = useState<string>();
   const [refundTo, setRefundTo] = useState<'card' | 'wallet'>('card');
@@ -410,7 +413,7 @@ export function OrderDetail({ panel, id }: { panel: OrdersPanel; id: string }) {
                 <Row label={t('payment.store')} value={[nameOf(o.vendor.name, locale), o.vendor.city].filter(Boolean).join(' · ')} />
                 <Row label={t(o.fulfilment === 'pickup' ? 'payment.pickupSlot' : 'payment.slot')} value={slot} />
                 {o.notes && <Row label={t('payment.notes')} value={o.notes} />}
-                {o.cancelReason && <Row label={t('payment.cancelReason')} value={o.cancelReason} />}
+                {o.cancelReason && <Row label={t('payment.cancelReason')} value={reasonText(o.cancelReason)} />}
               </dl>
               {actionsRow}
             </section>

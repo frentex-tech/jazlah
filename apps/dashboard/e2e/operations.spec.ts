@@ -72,6 +72,14 @@ test('every section edits, saves and reloads', async ({ page, context }) => {
   await expect(page).toHaveURL(/\/admin\/settings\/operations$/);
 });
 
+test('the English delivery preview reads as the app does: «Arrives 3:00 PM – 7:00 PM» (QA r4 Q-1)', async ({ page, context }) => {
+  await signInAs(context, ['admin']);
+  await page.goto('/en/admin/settings/operations');
+  await page.getByLabel('Delivery window start').fill('15:00');
+  await page.getByLabel('Delivery window end').fill('19:00');
+  await expect(page.getByText('Arrives 3:00 PM – 7:00 PM')).toBeVisible(); // nothing saved: the preview only
+});
+
 test('validation on the page and the API errors on their fields', async ({ page, context }) => {
   await signInAs(context, ['admin']);
   await open(page);

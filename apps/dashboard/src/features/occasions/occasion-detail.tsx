@@ -17,6 +17,7 @@ import { toast } from '@/components/ui/toast';
 import { fieldErrors } from '@/features/catalog/client';
 import { hm, nameOf } from '@/features/orders/format';
 import { longDay } from '@/lib/calendar';
+import { cancelReason } from '@/lib/cancel-reason';
 import { dayOf, timeOf } from '@/lib/date';
 import { halalasOf, sar, sarInput } from '@/lib/money';
 import { ApiError, failedState, panelFetch, PERMISSION_DENIED } from '@/lib/panel-fetch';
@@ -80,6 +81,9 @@ export function OccasionDetail({ id }: { id: string }) {
   }, [id]);
   useEffect(() => void load(), [load]);
 
+  const tc = useTranslations('cancelReasons');
+  // The order's cancel note is copied to the request (QA r4 N-7): a code the API wrote reads in words.
+  const said = (r: string) => { const p = cancelReason(r); return p.code ? [tc(p.code), p.text].filter(Boolean).join(' · ') : r; };
   const at = (iso: string) => `${dayOf(iso, locale)} · ${timeOf(iso, locale)}`;
   const range = { min: sarInput(QUOTE.min), max: (QUOTE.max / 100).toLocaleString('en') };
 
@@ -189,7 +193,7 @@ export function OccasionDetail({ id }: { id: string }) {
       <div className="flex w-full flex-col items-start gap-s24 lg:flex-row">
         <div className="flex w-full min-w-0 flex-col gap-s16">
           {cancelled && (
-            <Notice tone="sand" role="status" text={o.cancelReason ? t('detail.cancelled', { by: cancelledBy(o), reason: o.cancelReason }) : t('detail.cancelledNoReason', { by: cancelledBy(o) })} />
+            <Notice tone="sand" role="status" text={o.cancelReason ? t('detail.cancelled', { by: cancelledBy(o), reason: said(o.cancelReason) }) : t('detail.cancelledNoReason', { by: cancelledBy(o) })} />
           )}
           {!cancelled && o.reviewReason && can('quote') && (
             <Notice tone="warning" role="status" text={t(`detail.reviewReason.${o.reviewReason}`, { count: o.carcasses, note: o.changeRequestNote ?? '' })} />
@@ -273,7 +277,7 @@ export function OccasionDetail({ id }: { id: string }) {
             const last = i === o.timeline.length - 1;
             return {
               key: `${e.kind}-${i}`,
-              label: e.note ? `${t(`detail.events.${e.kind}`)}: ${e.note}` : t(`detail.events.${e.kind}`),
+              label: e.note ? `${t(`detail.events.${e.kind}`)}: ${said(e.note)}` : t(`detail.events.${e.kind}`),
               time: `${at(e.at)} · ${e.actor.name ?? t(`detail.actors.${e.actor.type}`)}`,
               state: last && !['fulfilled', 'scheduled'].includes(o.status) ? 'current' : 'done',
               danger: last && ['cancelled', 'expired'].includes(o.status),
