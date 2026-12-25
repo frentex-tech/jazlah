@@ -9140,6 +9140,16 @@ export interface components {
              * @example false
              */
             adha: boolean;
+            /**
+             * @description The feed marketplace: feed sellers' listings and buyers' requests, agreed off the platform (FED-API-1, FED-API-2).
+             * @example false
+             */
+            feed: boolean;
+            /**
+             * @description In-app chat between a feed buyer and seller: text, images and read receipts (CHT-API-1).
+             * @example false
+             */
+            chat: boolean;
         };
         UpdateFeatureFlagsDto: {
             /**
@@ -9212,6 +9222,16 @@ export interface components {
              * @example true
              */
             adha?: boolean;
+            /**
+             * @description The feed marketplace: feed sellers' listings and buyers' requests, agreed off the platform (FED-API-1, FED-API-2).
+             * @example true
+             */
+            feed?: boolean;
+            /**
+             * @description In-app chat between a feed buyer and seller: text, images and read receipts (CHT-API-1).
+             * @example true
+             */
+            chat?: boolean;
         };
         ClientSettingsResponseDto: {
             /** @description The delivery window, Riyadh time. */

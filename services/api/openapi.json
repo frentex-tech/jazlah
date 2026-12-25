@@ -45560,6 +45560,16 @@
             "type": "boolean",
             "example": false,
             "description": "The Eid al-Adha season: sacrifice orders on the Adha days (ADH-API-1)."
+          },
+          "feed": {
+            "type": "boolean",
+            "example": false,
+            "description": "The feed marketplace: feed sellers' listings and buyers' requests, agreed off the platform (FED-API-1, FED-API-2)."
+          },
+          "chat": {
+            "type": "boolean",
+            "example": false,
+            "description": "In-app chat between a feed buyer and seller: text, images and read receipts (CHT-API-1)."
           }
         },
         "required": [
@@ -45576,7 +45586,9 @@
           "content",
           "occasions",
           "kitchens",
-          "adha"
+          "adha",
+          "feed",
+          "chat"
         ]
       },
       "UpdateFeatureFlagsDto": {
@@ -45651,6 +45663,16 @@
             "type": "boolean",
             "example": true,
             "description": "The Eid al-Adha season: sacrifice orders on the Adha days (ADH-API-1)."
+          },
+          "feed": {
+            "type": "boolean",
+            "example": true,
+            "description": "The feed marketplace: feed sellers' listings and buyers' requests, agreed off the platform (FED-API-1, FED-API-2)."
+          },
+          "chat": {
+            "type": "boolean",
+            "example": true,
+            "description": "In-app chat between a feed buyer and seller: text, images and read receipts (CHT-API-1)."
           }
         }
       },
