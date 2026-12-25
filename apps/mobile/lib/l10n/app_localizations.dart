@@ -6931,6 +6931,1386 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'اختر يوم الذبح وطريقة التقطيع ونوصلها لك'**
   String get adhaBannerBody;
+
+  /// No description provided for @feedMarketTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سوق الأعلاف'**
+  String get feedMarketTitle;
+
+  /// No description provided for @feedMarketSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اشترِ وبِع الأعلاف قرب موقعك'**
+  String get feedMarketSubtitle;
+
+  /// No description provided for @feedJoin.
+  ///
+  /// In ar, this message translates to:
+  /// **'{first} · {second}'**
+  String feedJoin(String first, String second);
+
+  /// No description provided for @feedKm.
+  ///
+  /// In ar, this message translates to:
+  /// **'{km} كم'**
+  String feedKm(String km);
+
+  /// No description provided for @feedUnitBale.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{بالة} =2{بالة} few{بالات} many{بالة} other{بالة}}'**
+  String feedUnitBale(int count);
+
+  /// No description provided for @feedUnitTon.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{طن} =2{طن} few{طن} many{طن} other{طن}}'**
+  String feedUnitTon(int count);
+
+  /// No description provided for @feedUnitKg.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{كجم} =2{كجم} few{كجم} many{كجم} other{كجم}}'**
+  String feedUnitKg(int count);
+
+  /// No description provided for @feedUnitBag.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{كيس} =2{كيس} few{أكياس} many{كيسًا} other{كيس}}'**
+  String feedUnitBag(int count);
+
+  /// No description provided for @feedUnitWeight.
+  ///
+  /// In ar, this message translates to:
+  /// **'{unit} {kg} كجم'**
+  String feedUnitWeight(String unit, int kg);
+
+  /// No description provided for @feedPerBale.
+  ///
+  /// In ar, this message translates to:
+  /// **'للبالة'**
+  String get feedPerBale;
+
+  /// No description provided for @feedPerTon.
+  ///
+  /// In ar, this message translates to:
+  /// **'للطن'**
+  String get feedPerTon;
+
+  /// No description provided for @feedPerKg.
+  ///
+  /// In ar, this message translates to:
+  /// **'للكجم'**
+  String get feedPerKg;
+
+  /// No description provided for @feedPerBag.
+  ///
+  /// In ar, this message translates to:
+  /// **'للكيس'**
+  String get feedPerBag;
+
+  /// No description provided for @feedPriceFor.
+  ///
+  /// In ar, this message translates to:
+  /// **'{price} ر.س {per}'**
+  String feedPriceFor(String price, String per);
+
+  /// No description provided for @feedPricePerUnit.
+  ///
+  /// In ar, this message translates to:
+  /// **'{price} ر.س / {unit}'**
+  String feedPricePerUnit(String price, String unit);
+
+  /// No description provided for @feedQuantityUnit.
+  ///
+  /// In ar, this message translates to:
+  /// **'{quantity} {unit}'**
+  String feedQuantityUnit(String quantity, String unit);
+
+  /// No description provided for @feedPriceBySeller.
+  ///
+  /// In ar, this message translates to:
+  /// **'السعر حسب البائع'**
+  String get feedPriceBySeller;
+
+  /// No description provided for @feedTypeLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'نوع العلف'**
+  String get feedTypeLabel;
+
+  /// No description provided for @feedCityLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'المدينة'**
+  String get feedCityLabel;
+
+  /// No description provided for @feedCityRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر المدينة'**
+  String get feedCityRequired;
+
+  /// No description provided for @feedTypeRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر نوع العلف'**
+  String get feedTypeRequired;
+
+  /// No description provided for @feedUnitLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوحدة'**
+  String get feedUnitLabel;
+
+  /// No description provided for @feedUnitRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر الوحدة'**
+  String get feedUnitRequired;
+
+  /// No description provided for @feedQuantityRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكمية مطلوبة'**
+  String get feedQuantityRequired;
+
+  /// No description provided for @feedQuantityInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل كمية صحيحة'**
+  String get feedQuantityInvalid;
+
+  /// No description provided for @feedStatusActive.
+  ///
+  /// In ar, this message translates to:
+  /// **'منشور'**
+  String get feedStatusActive;
+
+  /// No description provided for @feedStatusPaused.
+  ///
+  /// In ar, this message translates to:
+  /// **'متوقف'**
+  String get feedStatusPaused;
+
+  /// No description provided for @feedStatusExpired.
+  ///
+  /// In ar, this message translates to:
+  /// **'منتهي'**
+  String get feedStatusExpired;
+
+  /// No description provided for @feedStatusRemoved.
+  ///
+  /// In ar, this message translates to:
+  /// **'محذوف من الإدارة'**
+  String get feedStatusRemoved;
+
+  /// No description provided for @feedStatusDeleted.
+  ///
+  /// In ar, this message translates to:
+  /// **'محذوف'**
+  String get feedStatusDeleted;
+
+  /// No description provided for @feedStatusOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفتوح'**
+  String get feedStatusOpen;
+
+  /// No description provided for @feedStatusClosed.
+  ///
+  /// In ar, this message translates to:
+  /// **'مغلق'**
+  String get feedStatusClosed;
+
+  /// No description provided for @feedSellerPending.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيد المراجعة'**
+  String get feedSellerPending;
+
+  /// No description provided for @feedSellerRejected.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرفوض'**
+  String get feedSellerRejected;
+
+  /// No description provided for @feedVerifiedSeller.
+  ///
+  /// In ar, this message translates to:
+  /// **'بائع معتمد'**
+  String get feedVerifiedSeller;
+
+  /// No description provided for @feedSellerBanned.
+  ///
+  /// In ar, this message translates to:
+  /// **'محظور'**
+  String get feedSellerBanned;
+
+  /// No description provided for @feedRejectIncompleteInfo.
+  ///
+  /// In ar, this message translates to:
+  /// **'البيانات ناقصة أو غير واضحة'**
+  String get feedRejectIncompleteInfo;
+
+  /// No description provided for @feedRejectInvalidRegistration.
+  ///
+  /// In ar, this message translates to:
+  /// **'السجل التجاري غير صحيح'**
+  String get feedRejectInvalidRegistration;
+
+  /// No description provided for @feedRejectNotFeedBusiness.
+  ///
+  /// In ar, this message translates to:
+  /// **'النشاط غير مناسب لسوق الأعلاف'**
+  String get feedRejectNotFeedBusiness;
+
+  /// No description provided for @feedReasonOther.
+  ///
+  /// In ar, this message translates to:
+  /// **'سبب آخر'**
+  String get feedReasonOther;
+
+  /// No description provided for @feedRemovedProhibitedItem.
+  ///
+  /// In ar, this message translates to:
+  /// **'منتج غير مسموح'**
+  String get feedRemovedProhibitedItem;
+
+  /// No description provided for @feedRemovedMisleading.
+  ///
+  /// In ar, this message translates to:
+  /// **'سعر أو وصف مضلل'**
+  String get feedRemovedMisleading;
+
+  /// No description provided for @feedRemovedOffensive.
+  ///
+  /// In ar, this message translates to:
+  /// **'محتوى مخالف أو مسيء'**
+  String get feedRemovedOffensive;
+
+  /// No description provided for @feedRemovedFraud.
+  ///
+  /// In ar, this message translates to:
+  /// **'احتيال'**
+  String get feedRemovedFraud;
+
+  /// No description provided for @feedRemovedDuplicate.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعلان مكرر'**
+  String get feedRemovedDuplicate;
+
+  /// No description provided for @feedRejectReason.
+  ///
+  /// In ar, this message translates to:
+  /// **'سبب الرفض: {reason}'**
+  String feedRejectReason(String reason);
+
+  /// No description provided for @feedRemovedReason.
+  ///
+  /// In ar, this message translates to:
+  /// **'سبب الحذف: {reason}'**
+  String feedRemovedReason(String reason);
+
+  /// No description provided for @feedErrListingLimit.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصلت للحد الأقصى من الإعلانات ({max})'**
+  String feedErrListingLimit(int max);
+
+  /// No description provided for @feedErrBuyRequestLimit.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصلت للحد الأقصى من طلبات الشراء المفتوحة ({max})'**
+  String feedErrBuyRequestLimit(int max);
+
+  /// No description provided for @feedErrBanned.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إيقافك من سوق الأعلاف'**
+  String get feedErrBanned;
+
+  /// No description provided for @feedErrTypeHidden.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا النوع لم يعد متاحًا، اختر نوعًا آخر.'**
+  String get feedErrTypeHidden;
+
+  /// No description provided for @feedErrRequestClosed.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهى هذا الطلب ولم يعد يقبل عروضًا.'**
+  String get feedErrRequestClosed;
+
+  /// No description provided for @feedErrAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تنفيذ الإجراء، حاول مرة أخرى.'**
+  String get feedErrAction;
+
+  /// No description provided for @feedSignInTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل دخولك للمتابعة'**
+  String get feedSignInTitle;
+
+  /// No description provided for @feedSignInBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل دخولك لتراسل البائعين وتنشر إعلاناتك وطلباتك.'**
+  String get feedSignInBody;
+
+  /// No description provided for @feedNotSellerTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسابك غير معتمد كبائع'**
+  String get feedNotSellerTitle;
+
+  /// No description provided for @feedApply.
+  ///
+  /// In ar, this message translates to:
+  /// **'قدّم طلب التسجيل'**
+  String get feedApply;
+
+  /// No description provided for @feedBannedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يمكنك التسجيل كبائع'**
+  String get feedBannedTitle;
+
+  /// No description provided for @feedBannedBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'قُيّد حسابك بسبب مخالفات سابقة. تواصل مع الدعم لمراجعة الحالة.'**
+  String get feedBannedBody;
+
+  /// No description provided for @feedSearchHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث عن علف أو بائع'**
+  String get feedSearchHint;
+
+  /// No description provided for @feedNearbyListings.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعلانات قريبة منك'**
+  String get feedNearbyListings;
+
+  /// No description provided for @feedFilteredListings.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعلانات {type} في {city}'**
+  String feedFilteredListings(String type, String city);
+
+  /// No description provided for @feedTypeListings.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعلانات {type}'**
+  String feedTypeListings(String type);
+
+  /// No description provided for @feedCityListings.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعلانات في {city}'**
+  String feedCityListings(String city);
+
+  /// No description provided for @feedSearchResults.
+  ///
+  /// In ar, this message translates to:
+  /// **'نتائج البحث'**
+  String get feedSearchResults;
+
+  /// No description provided for @feedBuyRequestsSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلبات شراء'**
+  String get feedBuyRequestsSection;
+
+  /// No description provided for @feedPostListing.
+  ///
+  /// In ar, this message translates to:
+  /// **'انشر إعلانك'**
+  String get feedPostListing;
+
+  /// No description provided for @feedEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد إعلانات قريبة'**
+  String get feedEmptyTitle;
+
+  /// No description provided for @feedEmptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم نجد إعلانات أعلاف قرب موقعك. جرّب مدينة أخرى أو انشر طلب شراء.'**
+  String get feedEmptyBody;
+
+  /// No description provided for @feedErrorTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل الإعلانات'**
+  String get feedErrorTitle;
+
+  /// No description provided for @feedErrorBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدث خطأ أثناء جلب إعلانات الأعلاف. حاول مرة أخرى.'**
+  String get feedErrorBody;
+
+  /// No description provided for @feedNoResults.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد نتائج'**
+  String get feedNoResults;
+
+  /// No description provided for @feedNoResultsBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرّب تغيير التصفية أو البحث بكلمة أخرى.'**
+  String get feedNoResultsBody;
+
+  /// No description provided for @feedFiltersTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصفية الإعلانات'**
+  String get feedFiltersTitle;
+
+  /// No description provided for @feedFilterPrice.
+  ///
+  /// In ar, this message translates to:
+  /// **'السعر'**
+  String get feedFilterPrice;
+
+  /// No description provided for @feedPriceUnder.
+  ///
+  /// In ar, this message translates to:
+  /// **'أقل من {max} ر.س'**
+  String feedPriceUnder(int max);
+
+  /// No description provided for @feedPriceBetween.
+  ///
+  /// In ar, this message translates to:
+  /// **'{min} – {max} ر.س'**
+  String feedPriceBetween(int min, int max);
+
+  /// No description provided for @feedPriceOver.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكثر من {min} ر.س'**
+  String feedPriceOver(int min);
+
+  /// No description provided for @feedDeliveryOnly.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإعلانات التي توفّر التوصيل فقط'**
+  String get feedDeliveryOnly;
+
+  /// No description provided for @feedClearFilters.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح التصفية'**
+  String get feedClearFilters;
+
+  /// No description provided for @feedShowCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{لا توجد نتائج} =1{عرض إعلان واحد} =2{عرض إعلانين} few{عرض {count} إعلانات} many{عرض {count} إعلانًا} other{عرض {count} إعلان}}'**
+  String feedShowCount(int count);
+
+  /// No description provided for @feedCountError.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر حساب عدد النتائج. تحقق من اتصالك.'**
+  String get feedCountError;
+
+  /// No description provided for @feedRequestsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلبات الشراء'**
+  String get feedRequestsTitle;
+
+  /// No description provided for @feedRequestCardTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مطلوب {quantity} {unit} {type}'**
+  String feedRequestCardTitle(String quantity, String unit, String type);
+
+  /// No description provided for @feedResponses.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{لا ردود} =1{رد واحد} =2{ردّان} few{{count} ردود} many{{count} ردًا} other{{count} رد}}'**
+  String feedResponses(int count);
+
+  /// No description provided for @feedCustomerFallback.
+  ///
+  /// In ar, this message translates to:
+  /// **'عميل جزلة'**
+  String get feedCustomerFallback;
+
+  /// No description provided for @feedSendOffer.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرسل عرضك'**
+  String get feedSendOffer;
+
+  /// No description provided for @feedPostRequestCta.
+  ///
+  /// In ar, this message translates to:
+  /// **'انشر طلب شراء'**
+  String get feedPostRequestCta;
+
+  /// No description provided for @feedPostBuyRequest.
+  ///
+  /// In ar, this message translates to:
+  /// **'نشر طلب شراء'**
+  String get feedPostBuyRequest;
+
+  /// No description provided for @feedRequestsEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد طلبات شراء'**
+  String get feedRequestsEmptyTitle;
+
+  /// No description provided for @feedRequestsEmptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم ينشر أحد طلب شراء قرب موقعك بعد. كن أول من ينشر.'**
+  String get feedRequestsEmptyBody;
+
+  /// No description provided for @feedRequestsErrorTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل الطلبات'**
+  String get feedRequestsErrorTitle;
+
+  /// No description provided for @feedRequestsErrorBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدث خطأ أثناء جلب طلبات الشراء. حاول مرة أخرى.'**
+  String get feedRequestsErrorBody;
+
+  /// No description provided for @feedRequestFormTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلب شراء جديد'**
+  String get feedRequestFormTitle;
+
+  /// No description provided for @feedRequestFormHeading.
+  ///
+  /// In ar, this message translates to:
+  /// **'اطلب العلف الذي تحتاجه'**
+  String get feedRequestFormHeading;
+
+  /// No description provided for @feedRequestFormSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'يصلك رد البائعين القريبين في المحادثات.'**
+  String get feedRequestFormSubtitle;
+
+  /// No description provided for @feedRequestQuantityLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكمية المطلوبة'**
+  String get feedRequestQuantityLabel;
+
+  /// No description provided for @feedRequestQuantityPlaceholder.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: 5'**
+  String get feedRequestQuantityPlaceholder;
+
+  /// No description provided for @feedRequestQuantityHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد الوحدات التي تحتاجها'**
+  String get feedRequestQuantityHint;
+
+  /// No description provided for @feedBudgetLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الميزانية للوحدة (اختياري)'**
+  String get feedBudgetLabel;
+
+  /// No description provided for @feedBudgetPlaceholder.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: 1850.00'**
+  String get feedBudgetPlaceholder;
+
+  /// No description provided for @feedBudgetHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'يساعد البائعين على إرسال عرض مناسب'**
+  String get feedBudgetHint;
+
+  /// No description provided for @feedBudgetInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل مبلغًا صحيحًا'**
+  String get feedBudgetInvalid;
+
+  /// No description provided for @feedNeededByLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'موعد الحاجة (اختياري)'**
+  String get feedNeededByLabel;
+
+  /// No description provided for @feedNeededByPlaceholder.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر التاريخ'**
+  String get feedNeededByPlaceholder;
+
+  /// No description provided for @feedNeededByHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'خلال 60 يومًا من اليوم'**
+  String get feedNeededByHint;
+
+  /// No description provided for @feedDetailsLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل إضافية'**
+  String get feedDetailsLabel;
+
+  /// No description provided for @feedDetailsPlaceholder.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب هنا'**
+  String get feedDetailsPlaceholder;
+
+  /// No description provided for @feedDetailsHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثل الجودة وموعد الاستلام'**
+  String get feedDetailsHint;
+
+  /// No description provided for @feedPostRequest.
+  ///
+  /// In ar, this message translates to:
+  /// **'نشر الطلب'**
+  String get feedPostRequest;
+
+  /// No description provided for @feedRequestPosted.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم نشر طلبك'**
+  String get feedRequestPosted;
+
+  /// No description provided for @feedPostingPausedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'النشر موقوف مؤقتًا'**
+  String get feedPostingPausedTitle;
+
+  /// No description provided for @feedPostingPausedBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'أوقفنا نشر الطلبات في حسابك بسبب بلاغات. تواصل مع الدعم لمراجعة الحالة.'**
+  String get feedPostingPausedBody;
+
+  /// No description provided for @feedRequestDetailTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل الطلب'**
+  String get feedRequestDetailTitle;
+
+  /// No description provided for @feedBudgetRow.
+  ///
+  /// In ar, this message translates to:
+  /// **'الميزانية للوحدة'**
+  String get feedBudgetRow;
+
+  /// No description provided for @feedNeededByRow.
+  ///
+  /// In ar, this message translates to:
+  /// **'موعد الحاجة'**
+  String get feedNeededByRow;
+
+  /// No description provided for @feedRequestUnavailableTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلب غير متاح'**
+  String get feedRequestUnavailableTitle;
+
+  /// No description provided for @feedRequestUnavailableBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'أغلقه صاحبه أو انتهت مدته. تصفّح طلبات أخرى.'**
+  String get feedRequestUnavailableBody;
+
+  /// No description provided for @feedBrowseRequests.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصفّح الطلبات'**
+  String get feedBrowseRequests;
+
+  /// No description provided for @feedMyRequestsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلباتي'**
+  String get feedMyRequestsTitle;
+
+  /// No description provided for @feedCloseRequest.
+  ///
+  /// In ar, this message translates to:
+  /// **'إغلاق الطلب'**
+  String get feedCloseRequest;
+
+  /// No description provided for @feedListingTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل الإعلان'**
+  String get feedListingTitle;
+
+  /// No description provided for @feedAvailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'متوفر'**
+  String get feedAvailable;
+
+  /// No description provided for @feedPerUnit.
+  ///
+  /// In ar, this message translates to:
+  /// **'لكل {unit}'**
+  String feedPerUnit(String unit);
+
+  /// No description provided for @feedAvailableQuantity.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكمية المتاحة'**
+  String get feedAvailableQuantity;
+
+  /// No description provided for @feedMinOrder.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحد الأدنى للطلب'**
+  String get feedMinOrder;
+
+  /// No description provided for @feedDelivery.
+  ///
+  /// In ar, this message translates to:
+  /// **'التوصيل'**
+  String get feedDelivery;
+
+  /// No description provided for @feedDeliveryYes.
+  ///
+  /// In ar, this message translates to:
+  /// **'متاح'**
+  String get feedDeliveryYes;
+
+  /// No description provided for @feedDeliveryNo.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير متاح'**
+  String get feedDeliveryNo;
+
+  /// No description provided for @feedPostedAt.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ النشر'**
+  String get feedPostedAt;
+
+  /// No description provided for @feedSellerSince.
+  ///
+  /// In ar, this message translates to:
+  /// **'عضو منذ {month} · {city}'**
+  String feedSellerSince(String month, String city);
+
+  /// No description provided for @feedLocationDistance.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموقع: {city}، يبعد {km} كم عن موقعك'**
+  String feedLocationDistance(String city, String km);
+
+  /// No description provided for @feedLocationCity.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموقع: {city}'**
+  String feedLocationCity(String city);
+
+  /// No description provided for @feedReportListing.
+  ///
+  /// In ar, this message translates to:
+  /// **'إبلاغ عن الإعلان'**
+  String get feedReportListing;
+
+  /// No description provided for @feedCall.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتصال'**
+  String get feedCall;
+
+  /// No description provided for @feedStartChat.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ محادثة'**
+  String get feedStartChat;
+
+  /// No description provided for @feedYourListing.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا إعلانك'**
+  String get feedYourListing;
+
+  /// No description provided for @feedSellerBlockedNotice.
+  ///
+  /// In ar, this message translates to:
+  /// **'قمت بحظر هذا البائع، ولا يمكنك مراسلته.'**
+  String get feedSellerBlockedNotice;
+
+  /// No description provided for @feedUnblock.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء الحظر'**
+  String get feedUnblock;
+
+  /// No description provided for @feedListingRemovedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإعلان لم يعد متاحًا'**
+  String get feedListingRemovedTitle;
+
+  /// No description provided for @feedListingRemovedBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذفه البائع أو انتهت مدته. تصفّح إعلانات مشابهة.'**
+  String get feedListingRemovedBody;
+
+  /// No description provided for @feedListingUnavailableTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإعلان غير متاح'**
+  String get feedListingUnavailableTitle;
+
+  /// No description provided for @feedListingUnavailableBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'أوقفه البائع أو انتهت مدته. تصفّح إعلانات مشابهة.'**
+  String get feedListingUnavailableBody;
+
+  /// No description provided for @feedBrowseListings.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصفّح الإعلانات'**
+  String get feedBrowseListings;
+
+  /// No description provided for @feedListingErrorTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل الإعلان'**
+  String get feedListingErrorTitle;
+
+  /// No description provided for @feedListingErrorBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدث خطأ أثناء جلب تفاصيل الإعلان. حاول مرة أخرى.'**
+  String get feedListingErrorBody;
+
+  /// No description provided for @feedPostTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'نشر إعلان'**
+  String get feedPostTitle;
+
+  /// No description provided for @feedEditTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل الإعلان'**
+  String get feedEditTitle;
+
+  /// No description provided for @feedPhotosLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'صور الإعلان (حتى {max})'**
+  String feedPhotosLabel(int max);
+
+  /// No description provided for @feedAddPhoto.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف صورة'**
+  String get feedAddPhoto;
+
+  /// No description provided for @feedPhotosRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف صورة واحدة على الأقل'**
+  String get feedPhotosRequired;
+
+  /// No description provided for @feedTitleLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'عنوان الإعلان'**
+  String get feedTitleLabel;
+
+  /// No description provided for @feedTitlePlaceholder.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: برسيم حجازي درجة أولى'**
+  String get feedTitlePlaceholder;
+
+  /// No description provided for @feedTitleHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اذكر النوع والجودة'**
+  String get feedTitleHint;
+
+  /// No description provided for @feedTitleInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب عنوانًا من 3 إلى 80 حرفًا'**
+  String get feedTitleInvalid;
+
+  /// No description provided for @feedDescriptionLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوصف (اختياري)'**
+  String get feedDescriptionLabel;
+
+  /// No description provided for @feedDescriptionPlaceholder.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب حالة العلف وطريقة الاستلام'**
+  String get feedDescriptionPlaceholder;
+
+  /// No description provided for @feedQuantityPlaceholder.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: 120'**
+  String get feedQuantityPlaceholder;
+
+  /// No description provided for @feedQuantityHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد الوحدات المتاحة للبيع'**
+  String get feedQuantityHint;
+
+  /// No description provided for @feedMinOrderLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحد الأدنى للطلب (اختياري)'**
+  String get feedMinOrderLabel;
+
+  /// No description provided for @feedMinOrderPlaceholder.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: 10'**
+  String get feedMinOrderPlaceholder;
+
+  /// No description provided for @feedMinOrderInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحد الأدنى من 1 إلى الكمية المتاحة'**
+  String get feedMinOrderInvalid;
+
+  /// No description provided for @feedUnitWeightLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'وزن الوحدة بالكجم (اختياري)'**
+  String get feedUnitWeightLabel;
+
+  /// No description provided for @feedUnitWeightPlaceholder.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: 20'**
+  String get feedUnitWeightPlaceholder;
+
+  /// No description provided for @feedUnitWeightHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'نحسب منه سعر الكيلو للمشتري'**
+  String get feedUnitWeightHint;
+
+  /// No description provided for @feedUnitWeightInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل وزنًا من 1 إلى 2000 كجم'**
+  String get feedUnitWeightInvalid;
+
+  /// No description provided for @feedPriceLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'السعر لكل وحدة (ر.س)'**
+  String get feedPriceLabel;
+
+  /// No description provided for @feedPricePlaceholder.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: 38.00'**
+  String get feedPricePlaceholder;
+
+  /// No description provided for @feedPriceHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'السعر الذي تبيع به الوحدة'**
+  String get feedPriceHint;
+
+  /// No description provided for @feedPriceRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'السعر مطلوب'**
+  String get feedPriceRequired;
+
+  /// No description provided for @feedPriceInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل سعرًا صحيحًا'**
+  String get feedPriceInvalid;
+
+  /// No description provided for @feedLocationLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'موقع العلف'**
+  String get feedLocationLabel;
+
+  /// No description provided for @feedLocationPick.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدّد الموقع على الخريطة'**
+  String get feedLocationPick;
+
+  /// No description provided for @feedLocationRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدّد موقع العلف على الخريطة'**
+  String get feedLocationRequired;
+
+  /// No description provided for @feedOffersDelivery.
+  ///
+  /// In ar, this message translates to:
+  /// **'أوفّر التوصيل'**
+  String get feedOffersDelivery;
+
+  /// No description provided for @feedDeliveryNotesLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل التوصيل (اختياري)'**
+  String get feedDeliveryNotesLabel;
+
+  /// No description provided for @feedDeliveryNotesPlaceholder.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: داخل الخرج والرياض'**
+  String get feedDeliveryNotesPlaceholder;
+
+  /// No description provided for @feedPublish.
+  ///
+  /// In ar, this message translates to:
+  /// **'نشر الإعلان'**
+  String get feedPublish;
+
+  /// No description provided for @feedSaveChanges.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ التعديلات'**
+  String get feedSaveChanges;
+
+  /// No description provided for @feedListingPublished.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم نشر إعلانك'**
+  String get feedListingPublished;
+
+  /// No description provided for @feedChangesSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حفظ التعديلات'**
+  String get feedChangesSaved;
+
+  /// No description provided for @feedNotSellerPostBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'قدّم طلب التسجيل كبائع أعلاف، وبعد موافقة الإدارة تنشر إعلاناتك.'**
+  String get feedNotSellerPostBody;
+
+  /// No description provided for @feedNotSellerListingsBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'قدّم طلب التسجيل كبائع أعلاف لتتمكن من نشر إعلاناتك.'**
+  String get feedNotSellerListingsBody;
+
+  /// No description provided for @feedSellerTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'التسجيل كبائع'**
+  String get feedSellerTitle;
+
+  /// No description provided for @feedSellerHeading.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل كبائع أعلاف'**
+  String get feedSellerHeading;
+
+  /// No description provided for @feedSellerIntro.
+  ///
+  /// In ar, this message translates to:
+  /// **'تراجع الإدارة بيانات نشاطك قبل نشر أي إعلان.'**
+  String get feedSellerIntro;
+
+  /// No description provided for @feedBusinessNameLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم النشاط'**
+  String get feedBusinessNameLabel;
+
+  /// No description provided for @feedBusinessNamePlaceholder.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: مؤسسة الواحة للأعلاف'**
+  String get feedBusinessNamePlaceholder;
+
+  /// No description provided for @feedBusinessNameHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'كما هو في السجل التجاري'**
+  String get feedBusinessNameHint;
+
+  /// No description provided for @feedBusinessNameRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم النشاط مطلوب'**
+  String get feedBusinessNameRequired;
+
+  /// No description provided for @feedCrLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم السجل التجاري (اختياري)'**
+  String get feedCrLabel;
+
+  /// No description provided for @feedCrPlaceholder.
+  ///
+  /// In ar, this message translates to:
+  /// **'10 أرقام'**
+  String get feedCrPlaceholder;
+
+  /// No description provided for @feedCrHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم السجل المكوّن من 10 أرقام'**
+  String get feedCrHint;
+
+  /// No description provided for @feedCrInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل رقم سجل صحيح من 10 أرقام'**
+  String get feedCrInvalid;
+
+  /// No description provided for @feedSellerTypesLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنواع الأعلاف التي تبيعها'**
+  String get feedSellerTypesLabel;
+
+  /// No description provided for @feedSellerTypesRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر نوعًا واحدًا على الأقل'**
+  String get feedSellerTypesRequired;
+
+  /// No description provided for @feedCrPhotoLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورة السجل التجاري (اختياري)'**
+  String get feedCrPhotoLabel;
+
+  /// No description provided for @feedCrUpload.
+  ///
+  /// In ar, this message translates to:
+  /// **'ارفع صورة السجل'**
+  String get feedCrUpload;
+
+  /// No description provided for @feedFileInfo.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} · {size} ميجابايت'**
+  String feedFileInfo(String name, String size);
+
+  /// No description provided for @feedSendApplication.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال الطلب'**
+  String get feedSendApplication;
+
+  /// No description provided for @feedPendingTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلبك قيد المراجعة'**
+  String get feedPendingTitle;
+
+  /// No description provided for @feedPendingBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تراجع الإدارة بيانات نشاطك خلال يومي عمل، ونخطرك عند الموافقة.'**
+  String get feedPendingBody;
+
+  /// No description provided for @feedBackToMarket.
+  ///
+  /// In ar, this message translates to:
+  /// **'العودة لسوق الأعلاف'**
+  String get feedBackToMarket;
+
+  /// No description provided for @feedRejectedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم نتمكن من اعتماد طلبك'**
+  String get feedRejectedTitle;
+
+  /// No description provided for @feedApplyAgain.
+  ///
+  /// In ar, this message translates to:
+  /// **'قدّم مرة أخرى'**
+  String get feedApplyAgain;
+
+  /// No description provided for @feedMyListingsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعلاناتي'**
+  String get feedMyListingsTitle;
+
+  /// No description provided for @feedTabActive.
+  ///
+  /// In ar, this message translates to:
+  /// **'منشورة ({count})'**
+  String feedTabActive(int count);
+
+  /// No description provided for @feedTabPaused.
+  ///
+  /// In ar, this message translates to:
+  /// **'متوقفة ({count})'**
+  String feedTabPaused(int count);
+
+  /// No description provided for @feedTabExpired.
+  ///
+  /// In ar, this message translates to:
+  /// **'منتهية ({count})'**
+  String feedTabExpired(int count);
+
+  /// No description provided for @feedTabRemoved.
+  ///
+  /// In ar, this message translates to:
+  /// **'محذوفة من الإدارة ({count})'**
+  String feedTabRemoved(int count);
+
+  /// No description provided for @feedTabEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد إعلانات هنا'**
+  String get feedTabEmpty;
+
+  /// No description provided for @feedViews.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{0 مشاهدة} =1{مشاهدة واحدة} =2{مشاهدتان} few{{count} مشاهدات} many{{count} مشاهدة} other{{count} مشاهدة}}'**
+  String feedViews(int count);
+
+  /// No description provided for @feedConversations.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{لا محادثات} =1{محادثة واحدة} =2{محادثتان} few{{count} محادثات} many{{count} محادثة} other{{count} محادثة}}'**
+  String feedConversations(int count);
+
+  /// No description provided for @feedExpiresOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'ينتهي {date}'**
+  String feedExpiresOn(String date);
+
+  /// No description provided for @feedExpiredOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهى {date}'**
+  String feedExpiredOn(String date);
+
+  /// No description provided for @feedActionEdit.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل'**
+  String get feedActionEdit;
+
+  /// No description provided for @feedActionPause.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقاف'**
+  String get feedActionPause;
+
+  /// No description provided for @feedActionResume.
+  ///
+  /// In ar, this message translates to:
+  /// **'استئناف'**
+  String get feedActionResume;
+
+  /// No description provided for @feedActionRenew.
+  ///
+  /// In ar, this message translates to:
+  /// **'تجديد'**
+  String get feedActionRenew;
+
+  /// No description provided for @feedDeleteTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف الإعلان؟'**
+  String get feedDeleteTitle;
+
+  /// No description provided for @feedDeleteBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيختفي الإعلان من السوق نهائيًا، ولا يمكن التراجع عن ذلك.'**
+  String get feedDeleteBody;
+
+  /// No description provided for @feedPausedToast.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إيقاف الإعلان'**
+  String get feedPausedToast;
+
+  /// No description provided for @feedResumedToast.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم استئناف الإعلان'**
+  String get feedResumedToast;
+
+  /// No description provided for @feedRenewedToast.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تجديد الإعلان'**
+  String get feedRenewedToast;
+
+  /// No description provided for @feedDeletedToast.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حذف الإعلان'**
+  String get feedDeletedToast;
+
+  /// No description provided for @feedNewListing.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعلان جديد'**
+  String get feedNewListing;
+
+  /// No description provided for @feedMyEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تنشر أي إعلان بعد'**
+  String get feedMyEmptyTitle;
+
+  /// No description provided for @feedMyEmptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'انشر أول إعلان لعلفك ليصل إلى المشترين القريبين منك.'**
+  String get feedMyEmptyBody;
+
+  /// No description provided for @feedMyErrorTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل إعلاناتك'**
+  String get feedMyErrorTitle;
+
+  /// No description provided for @feedMyErrorBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدث خطأ أثناء جلب إعلاناتك. حاول مرة أخرى.'**
+  String get feedMyErrorBody;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

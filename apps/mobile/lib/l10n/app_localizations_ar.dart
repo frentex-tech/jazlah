@@ -3989,4 +3989,844 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get adhaBannerBody => 'اختر يوم الذبح وطريقة التقطيع ونوصلها لك';
+
+  @override
+  String get feedMarketTitle => 'سوق الأعلاف';
+
+  @override
+  String get feedMarketSubtitle => 'اشترِ وبِع الأعلاف قرب موقعك';
+
+  @override
+  String feedJoin(String first, String second) {
+    return '$first · $second';
+  }
+
+  @override
+  String feedKm(String km) {
+    return '$km كم';
+  }
+
+  @override
+  String feedUnitBale(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'بالة',
+      many: 'بالة',
+      few: 'بالات',
+      two: 'بالة',
+      one: 'بالة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String feedUnitTon(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'طن',
+      many: 'طن',
+      few: 'طن',
+      two: 'طن',
+      one: 'طن',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String feedUnitKg(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'كجم',
+      many: 'كجم',
+      few: 'كجم',
+      two: 'كجم',
+      one: 'كجم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String feedUnitBag(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'كيس',
+      many: 'كيسًا',
+      few: 'أكياس',
+      two: 'كيس',
+      one: 'كيس',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String feedUnitWeight(String unit, int kg) {
+    return '$unit $kg كجم';
+  }
+
+  @override
+  String get feedPerBale => 'للبالة';
+
+  @override
+  String get feedPerTon => 'للطن';
+
+  @override
+  String get feedPerKg => 'للكجم';
+
+  @override
+  String get feedPerBag => 'للكيس';
+
+  @override
+  String feedPriceFor(String price, String per) {
+    return '$price ر.س $per';
+  }
+
+  @override
+  String feedPricePerUnit(String price, String unit) {
+    return '$price ر.س / $unit';
+  }
+
+  @override
+  String feedQuantityUnit(String quantity, String unit) {
+    return '$quantity $unit';
+  }
+
+  @override
+  String get feedPriceBySeller => 'السعر حسب البائع';
+
+  @override
+  String get feedTypeLabel => 'نوع العلف';
+
+  @override
+  String get feedCityLabel => 'المدينة';
+
+  @override
+  String get feedCityRequired => 'اختر المدينة';
+
+  @override
+  String get feedTypeRequired => 'اختر نوع العلف';
+
+  @override
+  String get feedUnitLabel => 'الوحدة';
+
+  @override
+  String get feedUnitRequired => 'اختر الوحدة';
+
+  @override
+  String get feedQuantityRequired => 'الكمية مطلوبة';
+
+  @override
+  String get feedQuantityInvalid => 'أدخل كمية صحيحة';
+
+  @override
+  String get feedStatusActive => 'منشور';
+
+  @override
+  String get feedStatusPaused => 'متوقف';
+
+  @override
+  String get feedStatusExpired => 'منتهي';
+
+  @override
+  String get feedStatusRemoved => 'محذوف من الإدارة';
+
+  @override
+  String get feedStatusDeleted => 'محذوف';
+
+  @override
+  String get feedStatusOpen => 'مفتوح';
+
+  @override
+  String get feedStatusClosed => 'مغلق';
+
+  @override
+  String get feedSellerPending => 'قيد المراجعة';
+
+  @override
+  String get feedSellerRejected => 'مرفوض';
+
+  @override
+  String get feedVerifiedSeller => 'بائع معتمد';
+
+  @override
+  String get feedSellerBanned => 'محظور';
+
+  @override
+  String get feedRejectIncompleteInfo => 'البيانات ناقصة أو غير واضحة';
+
+  @override
+  String get feedRejectInvalidRegistration => 'السجل التجاري غير صحيح';
+
+  @override
+  String get feedRejectNotFeedBusiness => 'النشاط غير مناسب لسوق الأعلاف';
+
+  @override
+  String get feedReasonOther => 'سبب آخر';
+
+  @override
+  String get feedRemovedProhibitedItem => 'منتج غير مسموح';
+
+  @override
+  String get feedRemovedMisleading => 'سعر أو وصف مضلل';
+
+  @override
+  String get feedRemovedOffensive => 'محتوى مخالف أو مسيء';
+
+  @override
+  String get feedRemovedFraud => 'احتيال';
+
+  @override
+  String get feedRemovedDuplicate => 'إعلان مكرر';
+
+  @override
+  String feedRejectReason(String reason) {
+    return 'سبب الرفض: $reason';
+  }
+
+  @override
+  String feedRemovedReason(String reason) {
+    return 'سبب الحذف: $reason';
+  }
+
+  @override
+  String feedErrListingLimit(int max) {
+    return 'وصلت للحد الأقصى من الإعلانات ($max)';
+  }
+
+  @override
+  String feedErrBuyRequestLimit(int max) {
+    return 'وصلت للحد الأقصى من طلبات الشراء المفتوحة ($max)';
+  }
+
+  @override
+  String get feedErrBanned => 'تم إيقافك من سوق الأعلاف';
+
+  @override
+  String get feedErrTypeHidden => 'هذا النوع لم يعد متاحًا، اختر نوعًا آخر.';
+
+  @override
+  String get feedErrRequestClosed => 'انتهى هذا الطلب ولم يعد يقبل عروضًا.';
+
+  @override
+  String get feedErrAction => 'تعذّر تنفيذ الإجراء، حاول مرة أخرى.';
+
+  @override
+  String get feedSignInTitle => 'سجّل دخولك للمتابعة';
+
+  @override
+  String get feedSignInBody => 'سجّل دخولك لتراسل البائعين وتنشر إعلاناتك وطلباتك.';
+
+  @override
+  String get feedNotSellerTitle => 'حسابك غير معتمد كبائع';
+
+  @override
+  String get feedApply => 'قدّم طلب التسجيل';
+
+  @override
+  String get feedBannedTitle => 'لا يمكنك التسجيل كبائع';
+
+  @override
+  String get feedBannedBody => 'قُيّد حسابك بسبب مخالفات سابقة. تواصل مع الدعم لمراجعة الحالة.';
+
+  @override
+  String get feedSearchHint => 'ابحث عن علف أو بائع';
+
+  @override
+  String get feedNearbyListings => 'إعلانات قريبة منك';
+
+  @override
+  String feedFilteredListings(String type, String city) {
+    return 'إعلانات $type في $city';
+  }
+
+  @override
+  String feedTypeListings(String type) {
+    return 'إعلانات $type';
+  }
+
+  @override
+  String feedCityListings(String city) {
+    return 'إعلانات في $city';
+  }
+
+  @override
+  String get feedSearchResults => 'نتائج البحث';
+
+  @override
+  String get feedBuyRequestsSection => 'طلبات شراء';
+
+  @override
+  String get feedPostListing => 'انشر إعلانك';
+
+  @override
+  String get feedEmptyTitle => 'لا توجد إعلانات قريبة';
+
+  @override
+  String get feedEmptyBody => 'لم نجد إعلانات أعلاف قرب موقعك. جرّب مدينة أخرى أو انشر طلب شراء.';
+
+  @override
+  String get feedErrorTitle => 'تعذّر تحميل الإعلانات';
+
+  @override
+  String get feedErrorBody => 'حدث خطأ أثناء جلب إعلانات الأعلاف. حاول مرة أخرى.';
+
+  @override
+  String get feedNoResults => 'لا توجد نتائج';
+
+  @override
+  String get feedNoResultsBody => 'جرّب تغيير التصفية أو البحث بكلمة أخرى.';
+
+  @override
+  String get feedFiltersTitle => 'تصفية الإعلانات';
+
+  @override
+  String get feedFilterPrice => 'السعر';
+
+  @override
+  String feedPriceUnder(int max) {
+    return 'أقل من $max ر.س';
+  }
+
+  @override
+  String feedPriceBetween(int min, int max) {
+    return '$min – $max ر.س';
+  }
+
+  @override
+  String feedPriceOver(int min) {
+    return 'أكثر من $min ر.س';
+  }
+
+  @override
+  String get feedDeliveryOnly => 'الإعلانات التي توفّر التوصيل فقط';
+
+  @override
+  String get feedClearFilters => 'مسح التصفية';
+
+  @override
+  String feedShowCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'عرض $count إعلان',
+      many: 'عرض $count إعلانًا',
+      few: 'عرض $count إعلانات',
+      two: 'عرض إعلانين',
+      one: 'عرض إعلان واحد',
+      zero: 'لا توجد نتائج',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get feedCountError => 'تعذّر حساب عدد النتائج. تحقق من اتصالك.';
+
+  @override
+  String get feedRequestsTitle => 'طلبات الشراء';
+
+  @override
+  String feedRequestCardTitle(String quantity, String unit, String type) {
+    return 'مطلوب $quantity $unit $type';
+  }
+
+  @override
+  String feedResponses(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count رد',
+      many: '$count ردًا',
+      few: '$count ردود',
+      two: 'ردّان',
+      one: 'رد واحد',
+      zero: 'لا ردود',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get feedCustomerFallback => 'عميل جزلة';
+
+  @override
+  String get feedSendOffer => 'أرسل عرضك';
+
+  @override
+  String get feedPostRequestCta => 'انشر طلب شراء';
+
+  @override
+  String get feedPostBuyRequest => 'نشر طلب شراء';
+
+  @override
+  String get feedRequestsEmptyTitle => 'لا توجد طلبات شراء';
+
+  @override
+  String get feedRequestsEmptyBody => 'لم ينشر أحد طلب شراء قرب موقعك بعد. كن أول من ينشر.';
+
+  @override
+  String get feedRequestsErrorTitle => 'تعذّر تحميل الطلبات';
+
+  @override
+  String get feedRequestsErrorBody => 'حدث خطأ أثناء جلب طلبات الشراء. حاول مرة أخرى.';
+
+  @override
+  String get feedRequestFormTitle => 'طلب شراء جديد';
+
+  @override
+  String get feedRequestFormHeading => 'اطلب العلف الذي تحتاجه';
+
+  @override
+  String get feedRequestFormSubtitle => 'يصلك رد البائعين القريبين في المحادثات.';
+
+  @override
+  String get feedRequestQuantityLabel => 'الكمية المطلوبة';
+
+  @override
+  String get feedRequestQuantityPlaceholder => 'مثال: 5';
+
+  @override
+  String get feedRequestQuantityHint => 'عدد الوحدات التي تحتاجها';
+
+  @override
+  String get feedBudgetLabel => 'الميزانية للوحدة (اختياري)';
+
+  @override
+  String get feedBudgetPlaceholder => 'مثال: 1850.00';
+
+  @override
+  String get feedBudgetHint => 'يساعد البائعين على إرسال عرض مناسب';
+
+  @override
+  String get feedBudgetInvalid => 'أدخل مبلغًا صحيحًا';
+
+  @override
+  String get feedNeededByLabel => 'موعد الحاجة (اختياري)';
+
+  @override
+  String get feedNeededByPlaceholder => 'اختر التاريخ';
+
+  @override
+  String get feedNeededByHint => 'خلال 60 يومًا من اليوم';
+
+  @override
+  String get feedDetailsLabel => 'تفاصيل إضافية';
+
+  @override
+  String get feedDetailsPlaceholder => 'اكتب هنا';
+
+  @override
+  String get feedDetailsHint => 'مثل الجودة وموعد الاستلام';
+
+  @override
+  String get feedPostRequest => 'نشر الطلب';
+
+  @override
+  String get feedRequestPosted => 'تم نشر طلبك';
+
+  @override
+  String get feedPostingPausedTitle => 'النشر موقوف مؤقتًا';
+
+  @override
+  String get feedPostingPausedBody => 'أوقفنا نشر الطلبات في حسابك بسبب بلاغات. تواصل مع الدعم لمراجعة الحالة.';
+
+  @override
+  String get feedRequestDetailTitle => 'تفاصيل الطلب';
+
+  @override
+  String get feedBudgetRow => 'الميزانية للوحدة';
+
+  @override
+  String get feedNeededByRow => 'موعد الحاجة';
+
+  @override
+  String get feedRequestUnavailableTitle => 'الطلب غير متاح';
+
+  @override
+  String get feedRequestUnavailableBody => 'أغلقه صاحبه أو انتهت مدته. تصفّح طلبات أخرى.';
+
+  @override
+  String get feedBrowseRequests => 'تصفّح الطلبات';
+
+  @override
+  String get feedMyRequestsTitle => 'طلباتي';
+
+  @override
+  String get feedCloseRequest => 'إغلاق الطلب';
+
+  @override
+  String get feedListingTitle => 'تفاصيل الإعلان';
+
+  @override
+  String get feedAvailable => 'متوفر';
+
+  @override
+  String feedPerUnit(String unit) {
+    return 'لكل $unit';
+  }
+
+  @override
+  String get feedAvailableQuantity => 'الكمية المتاحة';
+
+  @override
+  String get feedMinOrder => 'الحد الأدنى للطلب';
+
+  @override
+  String get feedDelivery => 'التوصيل';
+
+  @override
+  String get feedDeliveryYes => 'متاح';
+
+  @override
+  String get feedDeliveryNo => 'غير متاح';
+
+  @override
+  String get feedPostedAt => 'تاريخ النشر';
+
+  @override
+  String feedSellerSince(String month, String city) {
+    return 'عضو منذ $month · $city';
+  }
+
+  @override
+  String feedLocationDistance(String city, String km) {
+    return 'الموقع: $city، يبعد $km كم عن موقعك';
+  }
+
+  @override
+  String feedLocationCity(String city) {
+    return 'الموقع: $city';
+  }
+
+  @override
+  String get feedReportListing => 'إبلاغ عن الإعلان';
+
+  @override
+  String get feedCall => 'اتصال';
+
+  @override
+  String get feedStartChat => 'ابدأ محادثة';
+
+  @override
+  String get feedYourListing => 'هذا إعلانك';
+
+  @override
+  String get feedSellerBlockedNotice => 'قمت بحظر هذا البائع، ولا يمكنك مراسلته.';
+
+  @override
+  String get feedUnblock => 'إلغاء الحظر';
+
+  @override
+  String get feedListingRemovedTitle => 'الإعلان لم يعد متاحًا';
+
+  @override
+  String get feedListingRemovedBody => 'حذفه البائع أو انتهت مدته. تصفّح إعلانات مشابهة.';
+
+  @override
+  String get feedListingUnavailableTitle => 'الإعلان غير متاح';
+
+  @override
+  String get feedListingUnavailableBody => 'أوقفه البائع أو انتهت مدته. تصفّح إعلانات مشابهة.';
+
+  @override
+  String get feedBrowseListings => 'تصفّح الإعلانات';
+
+  @override
+  String get feedListingErrorTitle => 'تعذّر تحميل الإعلان';
+
+  @override
+  String get feedListingErrorBody => 'حدث خطأ أثناء جلب تفاصيل الإعلان. حاول مرة أخرى.';
+
+  @override
+  String get feedPostTitle => 'نشر إعلان';
+
+  @override
+  String get feedEditTitle => 'تعديل الإعلان';
+
+  @override
+  String feedPhotosLabel(int max) {
+    return 'صور الإعلان (حتى $max)';
+  }
+
+  @override
+  String get feedAddPhoto => 'أضف صورة';
+
+  @override
+  String get feedPhotosRequired => 'أضف صورة واحدة على الأقل';
+
+  @override
+  String get feedTitleLabel => 'عنوان الإعلان';
+
+  @override
+  String get feedTitlePlaceholder => 'مثال: برسيم حجازي درجة أولى';
+
+  @override
+  String get feedTitleHint => 'اذكر النوع والجودة';
+
+  @override
+  String get feedTitleInvalid => 'اكتب عنوانًا من 3 إلى 80 حرفًا';
+
+  @override
+  String get feedDescriptionLabel => 'الوصف (اختياري)';
+
+  @override
+  String get feedDescriptionPlaceholder => 'اكتب حالة العلف وطريقة الاستلام';
+
+  @override
+  String get feedQuantityPlaceholder => 'مثال: 120';
+
+  @override
+  String get feedQuantityHint => 'عدد الوحدات المتاحة للبيع';
+
+  @override
+  String get feedMinOrderLabel => 'الحد الأدنى للطلب (اختياري)';
+
+  @override
+  String get feedMinOrderPlaceholder => 'مثال: 10';
+
+  @override
+  String get feedMinOrderInvalid => 'الحد الأدنى من 1 إلى الكمية المتاحة';
+
+  @override
+  String get feedUnitWeightLabel => 'وزن الوحدة بالكجم (اختياري)';
+
+  @override
+  String get feedUnitWeightPlaceholder => 'مثال: 20';
+
+  @override
+  String get feedUnitWeightHint => 'نحسب منه سعر الكيلو للمشتري';
+
+  @override
+  String get feedUnitWeightInvalid => 'أدخل وزنًا من 1 إلى 2000 كجم';
+
+  @override
+  String get feedPriceLabel => 'السعر لكل وحدة (ر.س)';
+
+  @override
+  String get feedPricePlaceholder => 'مثال: 38.00';
+
+  @override
+  String get feedPriceHint => 'السعر الذي تبيع به الوحدة';
+
+  @override
+  String get feedPriceRequired => 'السعر مطلوب';
+
+  @override
+  String get feedPriceInvalid => 'أدخل سعرًا صحيحًا';
+
+  @override
+  String get feedLocationLabel => 'موقع العلف';
+
+  @override
+  String get feedLocationPick => 'حدّد الموقع على الخريطة';
+
+  @override
+  String get feedLocationRequired => 'حدّد موقع العلف على الخريطة';
+
+  @override
+  String get feedOffersDelivery => 'أوفّر التوصيل';
+
+  @override
+  String get feedDeliveryNotesLabel => 'تفاصيل التوصيل (اختياري)';
+
+  @override
+  String get feedDeliveryNotesPlaceholder => 'مثال: داخل الخرج والرياض';
+
+  @override
+  String get feedPublish => 'نشر الإعلان';
+
+  @override
+  String get feedSaveChanges => 'حفظ التعديلات';
+
+  @override
+  String get feedListingPublished => 'تم نشر إعلانك';
+
+  @override
+  String get feedChangesSaved => 'تم حفظ التعديلات';
+
+  @override
+  String get feedNotSellerPostBody => 'قدّم طلب التسجيل كبائع أعلاف، وبعد موافقة الإدارة تنشر إعلاناتك.';
+
+  @override
+  String get feedNotSellerListingsBody => 'قدّم طلب التسجيل كبائع أعلاف لتتمكن من نشر إعلاناتك.';
+
+  @override
+  String get feedSellerTitle => 'التسجيل كبائع';
+
+  @override
+  String get feedSellerHeading => 'سجّل كبائع أعلاف';
+
+  @override
+  String get feedSellerIntro => 'تراجع الإدارة بيانات نشاطك قبل نشر أي إعلان.';
+
+  @override
+  String get feedBusinessNameLabel => 'اسم النشاط';
+
+  @override
+  String get feedBusinessNamePlaceholder => 'مثال: مؤسسة الواحة للأعلاف';
+
+  @override
+  String get feedBusinessNameHint => 'كما هو في السجل التجاري';
+
+  @override
+  String get feedBusinessNameRequired => 'اسم النشاط مطلوب';
+
+  @override
+  String get feedCrLabel => 'رقم السجل التجاري (اختياري)';
+
+  @override
+  String get feedCrPlaceholder => '10 أرقام';
+
+  @override
+  String get feedCrHint => 'رقم السجل المكوّن من 10 أرقام';
+
+  @override
+  String get feedCrInvalid => 'أدخل رقم سجل صحيح من 10 أرقام';
+
+  @override
+  String get feedSellerTypesLabel => 'أنواع الأعلاف التي تبيعها';
+
+  @override
+  String get feedSellerTypesRequired => 'اختر نوعًا واحدًا على الأقل';
+
+  @override
+  String get feedCrPhotoLabel => 'صورة السجل التجاري (اختياري)';
+
+  @override
+  String get feedCrUpload => 'ارفع صورة السجل';
+
+  @override
+  String feedFileInfo(String name, String size) {
+    return '$name · $size ميجابايت';
+  }
+
+  @override
+  String get feedSendApplication => 'إرسال الطلب';
+
+  @override
+  String get feedPendingTitle => 'طلبك قيد المراجعة';
+
+  @override
+  String get feedPendingBody => 'تراجع الإدارة بيانات نشاطك خلال يومي عمل، ونخطرك عند الموافقة.';
+
+  @override
+  String get feedBackToMarket => 'العودة لسوق الأعلاف';
+
+  @override
+  String get feedRejectedTitle => 'لم نتمكن من اعتماد طلبك';
+
+  @override
+  String get feedApplyAgain => 'قدّم مرة أخرى';
+
+  @override
+  String get feedMyListingsTitle => 'إعلاناتي';
+
+  @override
+  String feedTabActive(int count) {
+    return 'منشورة ($count)';
+  }
+
+  @override
+  String feedTabPaused(int count) {
+    return 'متوقفة ($count)';
+  }
+
+  @override
+  String feedTabExpired(int count) {
+    return 'منتهية ($count)';
+  }
+
+  @override
+  String feedTabRemoved(int count) {
+    return 'محذوفة من الإدارة ($count)';
+  }
+
+  @override
+  String get feedTabEmpty => 'لا توجد إعلانات هنا';
+
+  @override
+  String feedViews(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مشاهدة',
+      many: '$count مشاهدة',
+      few: '$count مشاهدات',
+      two: 'مشاهدتان',
+      one: 'مشاهدة واحدة',
+      zero: '0 مشاهدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String feedConversations(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count محادثة',
+      many: '$count محادثة',
+      few: '$count محادثات',
+      two: 'محادثتان',
+      one: 'محادثة واحدة',
+      zero: 'لا محادثات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String feedExpiresOn(String date) {
+    return 'ينتهي $date';
+  }
+
+  @override
+  String feedExpiredOn(String date) {
+    return 'انتهى $date';
+  }
+
+  @override
+  String get feedActionEdit => 'تعديل';
+
+  @override
+  String get feedActionPause => 'إيقاف';
+
+  @override
+  String get feedActionResume => 'استئناف';
+
+  @override
+  String get feedActionRenew => 'تجديد';
+
+  @override
+  String get feedDeleteTitle => 'حذف الإعلان؟';
+
+  @override
+  String get feedDeleteBody => 'سيختفي الإعلان من السوق نهائيًا، ولا يمكن التراجع عن ذلك.';
+
+  @override
+  String get feedPausedToast => 'تم إيقاف الإعلان';
+
+  @override
+  String get feedResumedToast => 'تم استئناف الإعلان';
+
+  @override
+  String get feedRenewedToast => 'تم تجديد الإعلان';
+
+  @override
+  String get feedDeletedToast => 'تم حذف الإعلان';
+
+  @override
+  String get feedNewListing => 'إعلان جديد';
+
+  @override
+  String get feedMyEmptyTitle => 'لم تنشر أي إعلان بعد';
+
+  @override
+  String get feedMyEmptyBody => 'انشر أول إعلان لعلفك ليصل إلى المشترين القريبين منك.';
+
+  @override
+  String get feedMyErrorTitle => 'تعذّر تحميل إعلاناتك';
+
+  @override
+  String get feedMyErrorBody => 'حدث خطأ أثناء جلب إعلاناتك. حاول مرة أخرى.';
 }
