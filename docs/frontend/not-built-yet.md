@@ -275,7 +275,7 @@ Behind `chat` ([chat.md](../contracts/v11-part4/chat.md)): the list, the chat sc
 
 | Not built | Screen | Why | Issue |
 |---|---|---|---|
-| Sending a report | «الإبلاغ عن المحادثة» sheet (131-44053) | `POST /v1/customer/reports` is not in `openapi.json` yet; sending shows «قريبًا» | FED-API-2 #150 |
+| Sending a report | «الإبلاغ عن المحادثة» sheet (131-44053) | No endpoint for reports yet; sending shows «قريبًا» | FED-API-2 #150 |
 | The way into the conversations list, and «تواصل مع البائع» | Account, feed listing and buy request | They belong to the feed screens; until then the list has no entry, and its empty state's button has no page to open | FED-MOB-1 #152 |
 
 When one of these lands, its endpoints appear in `openapi.json`, and this file and the module guides are updated in the same pull request.
