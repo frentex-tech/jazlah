@@ -8,6 +8,7 @@ import 'package:jazlah/app/router/router.dart';
 import 'package:jazlah/app/theme/theme.dart';
 import 'package:jazlah/core/realtime/rt_socket.dart';
 import 'package:jazlah/core/realtime/rt_socket_provider.dart';
+import 'package:jazlah/features/chat/presentation/chat_providers.dart';
 import 'package:jazlah/features/notifications/presentation/push_routing.dart';
 import 'package:jazlah/l10n/app_localizations.dart';
 
@@ -48,7 +49,9 @@ class _JazlahAppState extends ConsumerState<JazlahApp> {
 
   @override
   Widget build(BuildContext context) {
-    ref.watch(pushRoutingProvider);
+    ref
+      ..watch(pushRoutingProvider)
+      ..watch(chatSyncProvider);
     return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context).appName,
       debugShowCheckedModeBanner: false,
