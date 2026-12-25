@@ -55,15 +55,15 @@ function apiBackend(): FeedBackend {
   const api = apiClient();
   // TEMP(#150): moderation isn't in the generated client yet; those calls answer NOT_IMPLEMENTED until the regen.
   const pending = async () => ({ ok: false as const, code: 'NOT_IMPLEMENTED', status: 501 });
-  const moderation = new Proxy({} as FeedBackend, { get: () => pending });
-  return Object.assign(moderation, {
+  const generated: Partial<FeedBackend> = {
     types: (token: string, lang: string) => call(api.GET('/v1/admin/feed/types', { params: { query: { includeHidden: 'true' } }, headers: headers(token, lang) })),
     createType: (token: string, lang: string, body: NewFeedType) => call(api.POST('/v1/admin/feed/types', { body, headers: headers(token, lang) })),
     updateType: (token: string, lang: string, id: string, body: FeedTypePatch) =>
       call(api.PATCH('/v1/admin/feed/types/{id}', { params: { path: { id } }, body, headers: headers(token, lang) })),
     settings: (token: string, lang: string) => call(api.GET('/v1/admin/feed/settings', { headers: headers(token, lang) })),
     updateSettings: (token: string, lang: string, body: FeedSettings) => call(api.PUT('/v1/admin/feed/settings', { body, headers: headers(token, lang) })),
-  } satisfies Partial<FeedBackend>);
+  };
+  return new Proxy(generated as FeedBackend, { get: (t, k: string) => (k in t ? t[k as keyof FeedBackend] : pending) });
 }
 
 export function feedBackend(): FeedBackend {
