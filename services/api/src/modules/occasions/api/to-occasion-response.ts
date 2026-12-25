@@ -82,7 +82,15 @@ export function toOccasionResponse(view: OccasionView): OccasionResponseDto {
     address:
       request.address === null
         ? null
-        : { savedAddressId: request.savedAddressId, ...request.address },
+        : {
+            savedAddressId: request.savedAddressId,
+            label: request.address.label,
+            city: request.address.city,
+            district: request.address.district,
+            text: request.address.text,
+            latitude: request.address.latitude,
+            longitude: request.address.longitude,
+          },
     city: toOccasionCity(request, view.pickupPoint),
     pickupPoint: toOccasionPickupPointResponse(view.pickupPoint),
     locationNote: request.locationNote,

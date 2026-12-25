@@ -517,7 +517,7 @@ class OrderResponseDto {
 
 
 
-      /// Why it was cancelled; for a rejected COD order this is the vendor’s or admin’s required transition note. Null otherwise.
+      /// Why it was cancelled; for a rejected COD order this is the vendor’s or admin’s required transition note; `occasion_cancelled` when the customer cancels an occasion without a reason. Null otherwise.
   @JsonKey(
     
     name: r'cancelReason',
