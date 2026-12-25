@@ -232,6 +232,7 @@ function Menu({ lang, close }: { lang: Locale; close: () => void }) {
     s = store[lang];
   const more = useInfoLinks(lang);
   const charityOn = useFeature("charity") === true;
+  const kitchensOn = useFeature("kitchens") === true;
   return (
     <MenuDrawer label={t.menu} close={close}>
       <div className="site-bar inverse sticky top-0 z-10 flex h-s64 items-center gap-s8 px-s16">
@@ -250,6 +251,12 @@ function Menu({ lang, close }: { lang: Locale; close: () => void }) {
             <StorefrontIcon aria-hidden size={22} className="shrink-0 text-primary" />
             {t.nav.stores}
           </Link>
+          {kitchensOn && (
+            <Link className="nav-item px-s12" href={url(lang, "dishes/")} onClick={close}>
+              <StorefrontIcon aria-hidden size={22} className="shrink-0 text-primary" />
+              {t.nav.dishes}
+            </Link>
+          )}
           {charityOn && (
             <Link className="nav-item px-s12" href={url(lang, "charity/")} onClick={close}>
               <HandHeartIcon aria-hidden size={22} className="shrink-0 text-primary" />
@@ -276,6 +283,7 @@ export function Header({ lang, path }: { lang: Locale; path?: PagePath }) {
     p = products[lang];
   const here = usePathname();
   const charityOn = useFeature("charity") === true;
+  const kitchensOn = useFeature("kitchens") === true;
   const [drawer, setDrawer] = useState(false);
   return (
     <>
@@ -337,7 +345,7 @@ export function Header({ lang, path }: { lang: Locale; path?: PagePath }) {
           </div>
         </div>
       </div>
-      <div className="site-nav wrap hidden items-center gap-s28 text-web-base font-medium lg:flex">
+      <div className="site-nav wrap hidden items-center gap-s16 text-web-base font-medium lg:flex xl:gap-s24">
         <Link className="header-nav-link shrink-0" aria-current={path === "" ? "page" : undefined} href={url(lang)}>
           {t.home}
         </Link>
@@ -356,6 +364,15 @@ export function Header({ lang, path }: { lang: Locale; path?: PagePath }) {
         >
           {t.nav.stores}
         </Link>
+        {kitchensOn && (
+          <Link
+            className="header-nav-link shrink-0"
+            aria-current={path === "dishes/" ? "page" : undefined}
+            href={url(lang, "dishes/")}
+          >
+            {t.nav.dishes}
+          </Link>
+        )}
         {charityOn && (
           <Link
             className="header-nav-link shrink-0"

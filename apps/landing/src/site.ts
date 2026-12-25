@@ -42,6 +42,7 @@ export type PagePath =
   | 'stories/'
   | 'stories/new/'
   | `stores/${string}/`
+  | 'dishes/'
   | 'notifications/';
 
 export const isLocale = (v: string): v is Locale => (LOCALES as readonly string[]).includes(v);

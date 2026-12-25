@@ -51,7 +51,8 @@ export function DaySection({
   const t = checkoutCopy[lang];
 
   return (
-    <CheckoutPart number={2} title={method === "pickup" ? t.day.pickupTitle : t.day.deliveryTitle} done={!!activeDate && !patchBusy}>
+    <div id="checkout-day-section">
+      <CheckoutPart number={2} title={method === "pickup" ? t.day.pickupTitle : t.day.deliveryTitle} done={!!activeDate && !patchBusy}>
       {method === "delivery" && !selectedAddress && (
         <p className="mt-s8 text-web-sm text-ink-2">
           {t.day.chooseAddressFirst}
@@ -133,5 +134,6 @@ export function DaySection({
         </div>
       )}
     </CheckoutPart>
+    </div>
   );
 }

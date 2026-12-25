@@ -85,6 +85,7 @@ export function useCheckout(lang: Locale) {
   const [placeError, setPlaceError] = useState<string | null>(null);
 
   const hasCart = !!cart && cart.lines.length > 0;
+  const isCookedCart = cart?.orderType === "cooked";
 
   const deliveryDaysQuery = useQuery({
     queryKey: ["checkout-days", "delivery", selectedAddress, pickedMethod],
@@ -106,13 +107,14 @@ export function useCheckout(lang: Locale) {
         query: new URLSearchParams({ method: "pickup" }),
         signal,
       }),
-    enabled: hasCart,
+    enabled: hasCart && !isCookedCart,
     retry: false,
   });
 
   const deliveryUnsupported =
     errorCode(deliveryDaysQuery.error) === "FULFILMENT_NOT_SUPPORTED";
   const pickupUnsupported =
+    isCookedCart ||
     errorCode(pickupDaysQuery.error) === "FULFILMENT_NOT_SUPPORTED";
   const offered: Fulfilment[] = [];
   if (!deliveryUnsupported) offered.push("delivery");
@@ -614,7 +616,12 @@ export function useCheckout(lang: Locale) {
         code === "DAY_NOT_AVAILABLE" ||
         code === "FULFILMENT_REQUIRED"
       ) {
+        setPickedDate(null);
+        setPatchError(errorText(lang, error));
         void activeDaysQuery.refetch();
+        document
+          .getElementById("checkout-day-section")
+          ?.scrollIntoView({ behavior: "smooth", block: "start" });
       }
       if (
         code === "CART_EMPTY" ||

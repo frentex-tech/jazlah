@@ -9,6 +9,7 @@ export const common = {
     nav: {
       products: 'كل المنتجات',
       stores: 'المتاجر',
+      dishes: 'أطباق مطبوخة',
       charity: 'سهم الخير',
       about: 'عن جزلة',
       livestock: 'الذبايح',
@@ -53,6 +54,7 @@ export const common = {
     nav: {
       products: 'All products',
       stores: 'Stores',
+      dishes: 'Cooked dishes',
       charity: 'Sahm Al-Khair',
       about: 'About',
       livestock: 'Livestock',

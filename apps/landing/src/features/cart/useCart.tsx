@@ -60,7 +60,7 @@ type CartContextValue = {
     unitPriceSnapshot: number;
     input: GuestCartItemInput;
     replaceCart?: boolean;
-  }) => Promise<{ ok: true } | { ok: false; code: string }>;
+  }) => Promise<{ ok: true } | { ok: false; code: string; message?: string }>;
   updateQuantity: (lineId: string, quantity: number) => Promise<void>;
   removeLine: (lineId: string) => Promise<GuestCartEntry | null>;
   restoreGuestEntry: (entry: GuestCartEntry) => void;
@@ -168,6 +168,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
             cuttingStyleId: e.item.cuttingStyleId,
             packaging: e.item.packaging,
             exclusionItemIds: e.item.exclusionItemIds,
+            cookDishId: e.item.cookDishId ?? undefined,
             notes: e.item.notes || undefined,
             quantity: e.item.quantity,
           })),
@@ -208,6 +209,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
               cuttingStyleId: input.cuttingStyleId,
               packaging: input.packaging,
               exclusionItemIds: input.exclusionItemIds,
+              cookDishId: input.cookDishId ?? undefined,
               notes: input.notes || undefined,
               quantity: input.quantity,
               replaceCart: replaceCart ?? false,
@@ -217,18 +219,24 @@ export function CartProvider({ children }: { children: ReactNode }) {
           window.dispatchEvent(new Event(ADDED));
           return { ok: true };
         } catch (e) {
-          if (e instanceof BffError) return { ok: false, code: e.code };
+          if (e instanceof BffError) return { ok: false, code: e.code, message: e.message };
           return { ok: false, code: 'UNKNOWN_ERROR' };
         }
       }
+      const orderType =
+        product.orderType === 'adha'
+          ? 'adha'
+          : product.orderType === 'cooked' || input.cookDishId
+            ? 'cooked'
+            : 'ready_meat';
       const res = addGuestCartItem(
         guestState,
         product.vendor.id,
         unitPriceSnapshot,
         input,
-        { replaceCart },
+        { replaceCart, orderType },
       );
-      if (!res.ok) return { ok: false, code: CartError.vendorMismatch };
+      if (!res.ok) return { ok: false, code: res.code };
       updateGuest(res.state);
       window.dispatchEvent(new Event(ADDED));
       return { ok: true };
@@ -272,7 +280,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         entry.vendorId,
         entry.unitPriceSnapshot,
         entry.item,
-        { replaceCart: true, entryId: entry.id },
+        { replaceCart: true, entryId: entry.id, orderType: entry.orderType },
       );
       if (res.ok) updateGuest(res.state);
     },
