@@ -32465,18 +32465,8 @@
           }
         },
         "responses": {
-          "200": {
-            "description": "The application already pending; nothing changed.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FeedSellerApplicationResponseDto"
-                }
-              }
-            }
-          },
           "201": {
-            "description": "The new pending application.",
+            "description": "The new pending application (201). While one is pending, the same request answers 200 with it and changes nothing.",
             "content": {
               "application/json": {
                 "schema": {
@@ -33266,18 +33256,8 @@
           }
         },
         "responses": {
-          "200": {
-            "description": "A repeat of an earlier request with the same key and body: the listing it made; nothing changed.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MyFeedListingResponseDto"
-                }
-              }
-            }
-          },
           "201": {
-            "description": "The new listing, as the owner sees it.",
+            "description": "The new listing, as the owner sees it. A repeat with the same key and body answers 200 with the listing it made and changes nothing.",
             "content": {
               "application/json": {
                 "schema": {
@@ -34686,18 +34666,8 @@
           }
         },
         "responses": {
-          "200": {
-            "description": "A retry with the same key and body: the request it made, unchanged.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MyFeedBuyRequestResponseDto"
-                }
-              }
-            }
-          },
           "201": {
-            "description": "The new request, as the owner sees it.",
+            "description": "The new request, as the owner sees it. A repeat with the same key and body answers 200 with the request it made and changes nothing.",
             "content": {
               "application/json": {
                 "schema": {

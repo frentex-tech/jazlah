@@ -92,12 +92,8 @@ export class MyFeedBuyRequestsController {
   })
   @ApiCreatedResponse({
     type: MyFeedBuyRequestResponseDto,
-    description: 'The new request, as the owner sees it.',
-  })
-  @ApiOkResponse({
-    type: MyFeedBuyRequestResponseDto,
     description:
-      'A retry with the same key and body: the request it made, unchanged.',
+      'The new request, as the owner sees it. A repeat with the same key and body answers 200 with the request it made and changes nothing.',
   })
   @ApiErrorResponses(
     ErrorCode.VALIDATION_FAILED,

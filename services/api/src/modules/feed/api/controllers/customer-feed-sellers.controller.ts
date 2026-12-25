@@ -67,11 +67,8 @@ export class CustomerFeedSellersController {
   })
   @ApiCreatedResponse({
     type: FeedSellerApplicationResponseDto,
-    description: 'The new pending application.',
-  })
-  @ApiOkResponse({
-    type: FeedSellerApplicationResponseDto,
-    description: 'The application already pending; nothing changed.',
+    description:
+      'The new pending application (201). While one is pending, the same request answers 200 with it and changes nothing.',
   })
   @ApiErrorResponses(
     ErrorCode.VALIDATION_FAILED,

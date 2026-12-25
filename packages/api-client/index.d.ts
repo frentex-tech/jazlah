@@ -44801,16 +44801,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The application already pending; nothing changed. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FeedSellerApplicationResponseDto"];
-                };
-            };
-            /** @description The new pending application. */
+            /** @description The new pending application (201). While one is pending, the same request answers 200 with it and changes nothing. */
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -45535,16 +45526,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description A repeat of an earlier request with the same key and body: the listing it made; nothing changed. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MyFeedListingResponseDto"];
-                };
-            };
-            /** @description The new listing, as the owner sees it. */
+            /** @description The new listing, as the owner sees it. A repeat with the same key and body answers 200 with the listing it made and changes nothing. */
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -46562,16 +46544,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description A retry with the same key and body: the request it made, unchanged. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MyFeedBuyRequestResponseDto"];
-                };
-            };
-            /** @description The new request, as the owner sees it. */
+            /** @description The new request, as the owner sees it. A repeat with the same key and body answers 200 with the request it made and changes nothing. */
             201: {
                 headers: {
                     [name: string]: unknown;
