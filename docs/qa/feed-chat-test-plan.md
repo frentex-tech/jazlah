@@ -390,6 +390,7 @@ Every off answer is **404** `FEATURE_DISABLED` with `details.feature` naming the
 | CMB-12 | app in background: B1 sends; S1 sees the push (B1's name, message text) and taps it; then returns to the app normally | S1 | the push opens that conversation with the message shown once; no duplicate bubble, no second notification for it | **#155 AC1**; CHT-29 |
 | CMB-13 | read-only states: listing expired/removed/deleted, buy request closed, counterpart deactivated | B1 | «هذا الإعلان لم يعد متاحًا. المحادثة للقراءة فقط.» / «هذا الطلب لم يعد متاحًا. المحادثة للقراءة فقط.» / «هذا الحساب غير متاح» (and EN); history readable, input disabled; a deleted listing shows the "removed" card | DoD 9; chat §2.1; CHT-27/28; K-6; K-8 |
 | CMB-14 | counterpart without a name | B1 | «مستخدم جزلة» / "Jazlah user" with initials or a placeholder (no avatar) | chat §3.1 |
+| CMB-15 | live order tracking on the shared socket (#943 moves orders and chat onto one socket that closes in the background): C10 opens an order's detail, then the orders list; sends the app to the background, the order's vendor moves its status, C10 returns; then C10 stays in the app past the 15-minute access token expiry and the vendor moves the status again | C10 | after resume, the detail and the list show the new status live, with no pull-to-refresh and no app restart; after the token expiry, the socket reconnects with the refreshed token (one authenticated read refreshes it) and the next status change shows live too; no duplicate rows, no error banner; the same with `chat` off | 1.0 order tracking unchanged; #943 shared socket |
 ## Coverage
 
 ### Acceptance criteria
@@ -404,7 +405,7 @@ Every off answer is **404** `FEATURE_DISABLED` with `details.feature` naming the
 | #150 AC1 | actions appear in the audit log | SEL-07, SEL-09, LST-14, RPT-06, RPT-09…11, BAN-01, BAN-08 |
 | #151 AC1 | every action notifies the affected user where relevant | SEL-07, SEL-09, LST-14, RPT-09, RPT-10, BAN-01, BAN-08, DSH-01 (texts in the rows) |
 | #152 AC1 | complete seller and buyer journey on staging, including a report | MOB-01 |
-| #154 | epic, no AC of its own (SRS FR-FED-04) | CHT-01…17, CHT-20…34, CMB-01…14 |
+| #154 | epic, no AC of its own (SRS FR-FED-04) | CHT-01…17, CHT-20…34, CMB-01…15 |
 | #155 AC1 | socket e2e: message to the other participant in < 1 s; offline → push | CHT-20, CHT-21 |
 | #155 AC2 | blocked users can't message each other | BLK-03, BLK-04 |
 | #156 AC1 | messages sent offline are queued and sent on reconnect, or marked failed | CMB-03, CMB-04 |
