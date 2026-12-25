@@ -24,6 +24,9 @@ String? notificationLocation(Object? route, Object? id) {
     'charity' => Routes.myCharitySacrifice(id),
     // Every occasion kind (contract §10) carries the route `occasion` and the request id; the route is flag-gated.
     'occasion' => Routes.occasion(Uri.encodeComponent(id)),
+    // feed.md §8: the owner lists (the id is the listing / request; no owner detail screen yet). FeedGate gates them.
+    'feed_listing' => Routes.myFeedListings,
+    'feed_buy_request' => Routes.myFeedRequests,
     _ => null,
   };
 }

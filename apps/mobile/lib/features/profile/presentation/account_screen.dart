@@ -111,6 +111,12 @@ class _AccountBody extends ConsumerWidget {
                 label: l10n.menuFeedListings,
                 onTap: () => context.push(Routes.myFeedListings),
               ),
+            if (ref.watch(featureOnProvider(Feature.feed)))
+              _MenuItem(
+                icon: JIcons.shoppingCartSimple,
+                label: l10n.menuFeedRequests,
+                onTap: () => context.push(Routes.myFeedRequests),
+              ),
             if (ref.watch(featureOnProvider(Feature.charity)))
               _MenuItem(icon: JIcons.pawPrint, label: l10n.menuCharity, onTap: () => context.push(Routes.myCharity)),
             if (ref.watch(featureOnProvider(Feature.wallet)))
