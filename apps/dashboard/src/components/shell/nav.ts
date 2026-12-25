@@ -5,10 +5,23 @@ import type { Icon, IconWeight } from '@phosphor-icons/react';
 import type { FeatureName } from '@/features/flags/types';
 import type { Panel } from '@/lib/session';
 
+export type NavGroupKey = 'overview' | 'operations' | 'catalog' | 'customers' | 'finance' | 'system';
+
+export const ADMIN_NAV_GROUPS: readonly NavGroupKey[] = [
+  'overview',
+  'operations',
+  'catalog',
+  'customers',
+  'finance',
+  'system',
+];
+
 export type NavItem = {
   key: string;
   href: string;
   icon: Icon;
+  /** Admin side-nav section heading; omitted on partner and kitchen panels. */
+  group?: NavGroupKey;
   /** Weight when not active; active items use `activeWeight` (default fill), as in Figma «Nav item» (16:1140). */
   weight?: IconWeight;
   activeWeight?: IconWeight;
@@ -24,33 +37,27 @@ export type NavItem = {
 // shortcut: vendor «الزيارات» (/vendor/visits, PawPrint) and «الإعدادات» (/vendor/settings, Gear) are left out until their pages are built (QA U-5b).
 export const NAV: Record<Panel, NavItem[]> = {
   admin: [
-    { key: 'overview', href: '/admin', icon: ChartLineUp, activeWeight: 'regular' },
-    { key: 'orders', href: '/admin/orders', icon: Receipt, weight: 'fill' },
+    { key: 'overview', group: 'overview', href: '/admin', icon: ChartLineUp, activeWeight: 'regular' },
+    { key: 'orders', group: 'operations', href: '/admin/orders', icon: Receipt, weight: 'fill' },
+    { key: 'delivery', group: 'operations', href: '/admin/delivery', icon: Truck },
+    { key: 'cooking', group: 'operations', href: '/admin/cooking', icon: Package, flag: 'kitchens' },
+    { key: 'occasions', group: 'operations', href: '/admin/occasions', icon: CalendarCheck, flag: 'occasions' },
+    // The season is under settings, its board under orders, so a role with orders only goes to the board.
+    { key: 'adha', group: 'operations', href: '/admin/adha', orHref: '/admin/adha/board', icon: CalendarStar, flag: 'adha' },
+    { key: 'complaints', group: 'operations', href: '/admin/complaints', icon: ChatCircleText, flag: 'complaints' },
     // The kitchens list (131:77292) marks «المتاجر».
-    { key: 'stores', href: '/admin/vendors', icon: Storefront, also: ['/admin/kitchens'] },
-    { key: 'products', href: '/admin/catalog', icon: Package },
-    { key: 'customers', href: '/admin/customers', icon: Users },
-    { key: 'delivery', href: '/admin/delivery', icon: Truck },
-    // No complaints item in the shell frame (135:46622; the queue 135:52918 marks «العملاء»): added so the queue can be reached.
-    { key: 'complaints', href: '/admin/complaints', icon: ChatCircleText, flag: 'complaints' },
-    { key: 'finance', href: '/admin/finance', icon: Bank, flag: 'finance' },
-    { key: 'stories', href: '/admin/stories', icon: Camera },
-    // No ratings item in the shell frame (135:46622): added for the ratings moderation (RAT-DSH-1).
-    { key: 'ratings', href: '/admin/ratings', icon: ChatCircleText, flag: 'ratings' },
-    { key: 'loyalty', href: '/admin/loyalty', icon: Star, weight: 'fill', flag: 'loyalty' },
-    { key: 'charity', href: '/admin/charity', icon: PawPrint, flag: 'charity' },
-    { key: 'cooking', href: '/admin/cooking', icon: Package, flag: 'kitchens' },
-    // No marketing item in the shell frame (135:46622): added for the coupons (CRT-DSH-1), signoff.md.
-    { key: 'marketing', href: '/admin/marketing', icon: Ticket },
-    // No staff or audit items in the shell frame (135:46622; their pages 135:59822, 135:61502): added with ADM-DSH-1.
-    { key: 'staff', href: '/admin/staff', icon: IdentificationBadge, flag: 'staffRoles' },
-    { key: 'audit', href: '/admin/audit-log', icon: ClipboardText, flag: 'staffRoles' },
-    // No occasions item in the shell frame (135:46622): added with OCC-DSH-1 (#123).
-    { key: 'occasions', href: '/admin/occasions', icon: CalendarCheck, flag: 'occasions' },
-    // No Adha item in the shell frame (135:46622): added with ADH-DSH-1 (#132). The season is under settings, its board
-    // under orders, so a role with orders only goes to the board.
-    { key: 'adha', href: '/admin/adha', orHref: '/admin/adha/board', icon: CalendarStar, flag: 'adha' },
-    { key: 'settings', href: '/admin/settings', icon: Gear },
+    { key: 'stores', group: 'catalog', href: '/admin/vendors', icon: Storefront, also: ['/admin/kitchens'] },
+    { key: 'products', group: 'catalog', href: '/admin/catalog', icon: Package },
+    { key: 'stories', group: 'catalog', href: '/admin/stories', icon: Camera },
+    { key: 'ratings', group: 'catalog', href: '/admin/ratings', icon: ChatCircleText, flag: 'ratings' },
+    { key: 'customers', group: 'customers', href: '/admin/customers', icon: Users },
+    { key: 'loyalty', group: 'customers', href: '/admin/loyalty', icon: Star, weight: 'fill', flag: 'loyalty' },
+    { key: 'charity', group: 'customers', href: '/admin/charity', icon: PawPrint, flag: 'charity' },
+    { key: 'marketing', group: 'customers', href: '/admin/marketing', icon: Ticket },
+    { key: 'finance', group: 'finance', href: '/admin/finance', icon: Bank, flag: 'finance' },
+    { key: 'staff', group: 'system', href: '/admin/staff', icon: IdentificationBadge, flag: 'staffRoles' },
+    { key: 'audit', group: 'system', href: '/admin/audit-log', icon: ClipboardText, flag: 'staffRoles' },
+    { key: 'settings', group: 'system', href: '/admin/settings', icon: Gear },
   ],
   vendor: [
     // No home item in the vendor shell frame (135:39184): added with the store's overview (#371).
@@ -73,6 +80,14 @@ export const reachable = (items: NavItem[], ok: (href: string) => boolean) =>
     const href = ok(i.href) ? i.href : i.orHref && ok(i.orHref) ? i.orHref : null;
     return href ? [{ ...i, href }] : [];
   });
+
+/** Group visible admin items in the canonical section order; empty groups are omitted. */
+export function groupNavItems(items: NavItem[]): { key: NavGroupKey; items: NavItem[] }[] {
+  return ADMIN_NAV_GROUPS.map((key) => ({
+    key,
+    items: items.filter((i) => i.group === key),
+  })).filter((g) => g.items.length > 0);
+}
 
 /** The item with the longest prefix (href or `also`) of the path. The panel root ("/admin") is active on itself only. */
 export function activeKey(panel: Panel, pathname: string): string | undefined {

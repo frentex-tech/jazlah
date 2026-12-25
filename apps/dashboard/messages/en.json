@@ -13,6 +13,14 @@
     "open": "Open menu",
     "close": "Close menu",
     "signOut": "Sign out",
+    "groups": {
+      "overview": "Overview",
+      "operations": "Operations",
+      "catalog": "Stores & products",
+      "customers": "Customers & marketing",
+      "finance": "Finance",
+      "system": "System"
+    },
     "admin": {
       "overview": "Overview",
       "orders": "Orders",
