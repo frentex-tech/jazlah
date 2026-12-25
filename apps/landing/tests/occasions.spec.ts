@@ -533,6 +533,7 @@ test.describe("Occasions", () => {
       name: "VALIDATION_FAILED(hostName) lands on step 1",
       code: "VALIDATION_FAILED",
       status: 400,
+      fields: ["hostName"],
       details: [{ field: "hostName", constraints: ["charLength"] }],
       expectedText: occasionsCopy.ar.errors.VALIDATION_FAILED,
       expectedHeading: occasionsCopy.ar.form.step1.title,
@@ -545,7 +546,11 @@ test.describe("Occasions", () => {
         route.fulfill({
           status: tc.status,
           contentType: "application/json",
-          body: JSON.stringify({ code: tc.code, details: tc.details }),
+          body: JSON.stringify({
+            code: tc.code,
+            fields: "fields" in tc ? tc.fields : undefined,
+            details: tc.details,
+          }),
         }),
       );
       await page.goto(`/ar/occasions/new/?type=${TYPE_AQIQAH}`);
@@ -601,6 +606,7 @@ test.describe("Occasions", () => {
       for (const action of allActions) {
         const btn = page.getByRole("button", {
           name: occasionsCopy.ar.detail.actions[action],
+          exact: true,
         });
         if ((combo.allowedActions as readonly string[]).includes(action)) {
           await expect(btn).toBeVisible();
@@ -703,6 +709,7 @@ test.describe("Occasions", () => {
     await page.goto(`/ar/occasions/${OCC_ID}/`);
     const payBtn = page.getByRole("button", {
       name: occasionsCopy.ar.detail.actions.pay_balance,
+      exact: true,
     });
     await payBtn.click();
     await expect(page.getByText(occasionsCopy.ar.detail.paySection.noRedirectError)).toBeVisible();
@@ -773,7 +780,7 @@ test.describe("Occasions", () => {
     );
 
     await page.goto(`/ar/occasions/${OCC_ID}/`);
-    await page.getByRole("button", { name: occasionsCopy.ar.detail.actions.pay_balance }).dblclick();
+    await page.getByRole("button", { name: occasionsCopy.ar.detail.actions.pay_balance, exact: true }).dblclick();
     await page.waitForURL(new RegExp(`/ar/occasions/${OCC_ID}/\\?fromPayment=1`));
     expect(payCalls).toBe(1);
     await expect(page.getByText(occasionsCopy.ar.detail.paymentReturn.failedTitle)).toBeVisible();
