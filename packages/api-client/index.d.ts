@@ -17064,11 +17064,16 @@ export interface components {
         };
         FeedMeResponseDto: {
             /**
-             * @description `none`: the «طلب التسجيل كبائع» form; `pending`: «قيد المراجعة»; `rejected`: «مرفوض» with the reason and «قدّم مرة أخرى»; `approved`: the seller tools.
+             * @description `none`: the «طلب التسجيل كبائع» form; `pending`: «قيد المراجعة»; `rejected`: «مرفوض» with the reason and «قدّم مرة أخرى»; `approved`: the seller tools; `banned`: «طلب التسجيل كبائع · محظور», no post or respond buttons (wins over the others).
              * @example approved
              * @enum {string}
              */
-            sellerStatus: "none" | "pending" | "rejected" | "approved";
+            sellerStatus: "none" | "pending" | "rejected" | "approved" | "banned";
+            /**
+             * @description Moderation banned the caller from the feed: they can browse and read chats, but posting, responding and sending answer 403 FEED_BANNED.
+             * @example false
+             */
+            feedBanned: boolean;
             /** @description The latest application; null when none. */
             application: components["schemas"]["FeedSellerApplicationResponseDto"] | null;
             /** @description The «إعلاناتي» tab counts; all zeros for a user who isn’t a seller. */
