@@ -49,7 +49,7 @@ export class CustomerMediaController {
     operationId: 'customerRequestMediaUpload',
     summary: 'Get a ticket to upload one file',
     description: [
-      'Called by the customer app when a customer applying to sell on the platform attaches the documents of the vendor application (`vendor.document`; the confirmed ids go in the application `documents[].mediaId`), or posts the photo or video of a pickup story (`stories.media`; the confirmed id goes in `POST /v1/customer/stories` `mediaId`).',
+      'Called by the customer app when a customer applying to sell on the platform attaches the documents of the vendor application (`vendor.document`; the confirmed ids go in the application `documents[].mediaId`), or posts the photo or video of a pickup story (`stories.media`; the confirmed id goes in `POST /v1/customer/stories` `mediaId`), or sends a photo in a chat (`chat.image`; the confirmed id goes in the message `mediaId`). While the `chat` flag is off, a `chat.image` request answers 404 FEATURE_DISABLED (`details.feature: "chat"`) and creates nothing.',
       '',
       MEDIA_OPERATION_DESCRIPTIONS.requestUpload,
       '',
@@ -66,6 +66,7 @@ export class CustomerMediaController {
     ...CUSTOMER_AUTH_ERRORS,
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.MEDIA_CONTENT_TYPE_NOT_ALLOWED,
+    ErrorCode.FEATURE_DISABLED,
     ErrorCode.SERVICE_UNAVAILABLE,
   )
   async requestUpload(

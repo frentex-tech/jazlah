@@ -10,6 +10,7 @@ import { httpConfig } from '@config/http.config';
 import type { HttpConfig } from '@config/http-config.type';
 import { roomOf } from './realtime-rooms';
 import { REALTIME_NAMESPACE } from './realtime.constants';
+import { RealtimePresenceService } from './realtime-presence.service';
 import { RealtimeService } from './realtime.service';
 
 /** The handshake: `Authorization: Bearer <token>` or `{ auth: { token } }`, never the URL. */
@@ -38,7 +39,8 @@ const BEARER = /^Bearer +([^\s]+)$/i;
  * answers the handshake with a CONNECT_ERROR before any connection exists (a plain
  * `disconnect(true)` in `handleConnection` would instead let the client see a
  * completed connect first, and socket.io never reconnects after the server ends it);
- * the token value is never logged.
+ * the token value is never logged. Each joined socket is counted in presence
+ * (`realtime-presence.service.ts`) until it disconnects.
  */
 @WebSocketGateway({ namespace: REALTIME_NAMESPACE })
 export class RealtimeGateway {
@@ -50,6 +52,7 @@ export class RealtimeGateway {
     @Inject(httpConfig.KEY)
     private readonly http: Pick<HttpConfig, 'corsOrigins'>,
     private readonly realtime: RealtimeService,
+    private readonly presence: RealtimePresenceService,
     @Optional()
     @Inject(VENDOR_STATUS_CHECKER)
     private readonly vendors?: VendorStatusChecker,
@@ -130,14 +133,19 @@ export class RealtimeGateway {
       }
     }
     await client.join(room);
+    this.presence.connected(client.id, room);
+    let expiry: NodeJS.Timeout | undefined;
     if (verification.expiresAt !== undefined) {
-      const expiry = setTimeout(
+      expiry = setTimeout(
         () => client.disconnect(true),
         Math.max(0, verification.expiresAt - Date.now()),
       );
       expiry.unref();
-      client.once('disconnect', () => clearTimeout(expiry));
     }
+    client.once('disconnect', () => {
+      clearTimeout(expiry);
+      this.presence.disconnected(client.id);
+    });
     this.logger.debug(
       { room, audience: verification.user.audience },
       'Socket joined its room',
