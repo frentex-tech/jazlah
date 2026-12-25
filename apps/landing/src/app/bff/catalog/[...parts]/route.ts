@@ -109,6 +109,8 @@ export async function GET(request: NextRequest, context: { params: Promise<{ par
     } else if (parts.length === 3 && resource === 'charity' && id === 'sacrifices') {
       if (!UUID.test(sub)) return failure(400, 'VALIDATION_FAILED');
       result = await api.GET('/v1/public/charity/sacrifices/{id}', { params: { path: { id: sub } } });
+    } else if (parts.length === 2 && resource === 'occasions' && id === 'types') {
+      result = await api.GET('/v1/public/occasions/types');
     } else if (parts.length === 1 && resource === 'products') {
       result = await api.GET('/v1/public/products', {
         params: { query: {

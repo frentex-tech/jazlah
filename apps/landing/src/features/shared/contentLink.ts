@@ -16,6 +16,7 @@ export type ResolvedContentLink = {
 export function contentLink(
   lang: Locale,
   link: CmsLink | null | undefined,
+  features?: { occasions?: boolean },
 ): ResolvedContentLink | null {
   if (!link) return null;
 
@@ -49,6 +50,9 @@ export function contentLink(
       }
     }
     case "occasions":
+      return features?.occasions === false
+        ? null
+        : { href: url(lang, "occasions/"), external: false };
     case "visits":
     case "feed":
       return null;

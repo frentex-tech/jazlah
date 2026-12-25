@@ -232,6 +232,7 @@ function Menu({ lang, close }: { lang: Locale; close: () => void }) {
     s = store[lang];
   const more = useInfoLinks(lang);
   const charityOn = useFeature("charity") === true;
+  const occasionsOn = useFeature("occasions") === true;
   return (
     <MenuDrawer label={t.menu} close={close}>
       <div className="site-bar inverse sticky top-0 z-10 flex h-s64 items-center gap-s8 px-s16">
@@ -256,6 +257,12 @@ function Menu({ lang, close }: { lang: Locale; close: () => void }) {
               {t.nav.charity}
             </Link>
           )}
+          {occasionsOn && (
+            <Link className="nav-item px-s12" href={url(lang, "occasions/")} onClick={close}>
+              <StorefrontIcon aria-hidden size={22} className="shrink-0 text-primary" />
+              {t.nav.occasions}
+            </Link>
+          )}
         </nav>
         <CategoriesNav lang={lang} mode="drawer" />
         <nav aria-label={t.footer.company} className="grid grid-cols-2 gap-x-s16 px-s8 text-web-sm">
@@ -276,6 +283,7 @@ export function Header({ lang, path }: { lang: Locale; path?: PagePath }) {
     p = products[lang];
   const here = usePathname();
   const charityOn = useFeature("charity") === true;
+  const occasionsOn = useFeature("occasions") === true;
   const [drawer, setDrawer] = useState(false);
   return (
     <>
@@ -363,6 +371,15 @@ export function Header({ lang, path }: { lang: Locale; path?: PagePath }) {
             href={url(lang, "charity/")}
           >
             {t.nav.charity}
+          </Link>
+        )}
+        {occasionsOn && (
+          <Link
+            className="header-nav-link shrink-0"
+            aria-current={path?.startsWith("occasions/") ? "page" : undefined}
+            href={url(lang, "occasions/")}
+          >
+            {t.nav.occasions}
           </Link>
         )}
         <Link
