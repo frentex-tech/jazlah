@@ -44,10 +44,10 @@ jobs:
       - run: pnpm exec tsx --test scripts/session.test.ts scripts/orders-status.test.ts scripts/seo.test.ts scripts/foundation.test.ts scripts/checkout-totals.test.ts scripts/charity-helpers.test.ts scripts/popups.test.ts
       - run: GALLERY_TEST=1 NEXT_PUBLIC_GOOGLE_MAPS_WEB_KEY=fixture pnpm build
       - run: pnpm exec playwright install --with-deps chromium
-      # Website inner pages (#859): 561 baselines updated.
+      # Filled wide product card (#859): 2 baselines updated.
       - uses: actions/checkout@v4
         with:
-          ref: 14e95339ae31aca3c5d87dbce7169d79e7cca845
+          ref: 4c361a70f814d609b5eabc1a73439e9d86ef56b9
           path: apps/landing/tests/reference
           sparse-checkout: /screens/
           sparse-checkout-cone-mode: false
