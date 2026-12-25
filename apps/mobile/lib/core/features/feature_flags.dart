@@ -19,6 +19,9 @@ enum Feature {
   occasions,
   kitchens,
   adha,
+
+  /// The Part 4 feed marketplace «سوق الأعلاف» (feed.md §1); the flag name is a contract.
+  feed,
 }
 
 /// USE_MOCKS turns every flag on (demos); a seam for tests.
