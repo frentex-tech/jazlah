@@ -32,6 +32,8 @@ const SEGMENT: Record<string, Area> = {
   marketing: 'marketing', content: 'marketing', staff: 'staff', 'audit-log': 'audit', settings: 'settings',
   adha: 'settings', // the season (adha contract §2); its board is under orders, below
   occasions: 'orders', // the queue, detail, quoting and rejecting are under orders (occasions contract §2)
+  // TEMP(#149): the area `feed` (feed.md D-9) isn't in the generated AdminArea yet; at regen this becomes 'feed'.
+  feed: 'settings',
 };
 export function areaOf(pathname: string): Area | null {
   if (/^(?:\/en)?\/admin\/customers\/[^/]+\/points\/?$/.test(pathname)) return 'loyalty'; // a customer's points (QA U-13)

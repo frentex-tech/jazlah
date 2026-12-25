@@ -188,7 +188,7 @@ test('the contract application: CR number, city, feed types and the CR image (si
   const img = m.getByRole('img', { name: UI.document });
   await expect(img).toHaveAttribute('src', /^https:\/\/storage\.jazla-sa\.com\/feed\/seller-document\/.+X-Amz-Expires=/);
   await expect(img).toHaveAttribute('alt', UI.document);
-  const link = m.locator('a', { has: img });
+  const link = img.locator('xpath=ancestor::a[1]');
   await expect(link).toHaveAttribute('target', '_blank');
   await expect(link).toHaveAttribute('href', /storage\.jazla-sa\.com\/feed\/seller-document\//);
   await expect(m).not.toContainText(UI.noDocument);
@@ -197,7 +197,7 @@ test('the contract application: CR number, city, feed types and the CR image (si
 test('reject: a reason is required, «سبب آخر» needs a note, then «مرفوض» with the label and the note', async ({ page, context }) => {
   await signInAs(context, ['admin']);
   expect(await flag(page, true)).toBe(true);
-  const name = 'مزارع الريف للأعلاف';
+  const name = 'تركي العنزي'; // applicant of «مزارع الريف للأعلاف»
   await openApplication(page, name);
   const note = 'الاسم التجاري لا يطابق السجل';
 

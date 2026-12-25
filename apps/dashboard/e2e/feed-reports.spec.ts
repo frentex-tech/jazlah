@@ -64,6 +64,14 @@ const limited = (context: BrowserContext) =>
 const table = (page: Page) => page.getByRole('table').first();
 const rowOf = (page: Page, n: number) => table(page).getByRole('row').filter({ has: page.getByRole('link', { name: `فتح البلاغ #${n}` }) });
 const dataRows = (page: Page) => table(page).getByRole('row').filter({ has: page.getByRole('link') });
+
+/** Every data row contains `text`, retried: right after a tab, filter or search change the old rows are still shown. */
+const everyRow = (page: Page, text: string) =>
+  expect(async () => {
+    const texts = await dataRows(page).allInnerTexts();
+    expect(texts.length).toBeGreaterThan(0);
+    for (const t of texts) expect(t).toContain(text);
+  }).toPass({ timeout: 5_000 });
 const tab = (page: Page, label: string) => page.getByRole('tablist', { name: UI.statusTabs }).getByRole('tab', { name: new RegExp(`^${label}`) });
 const card = (page: Page, title: string) => page.locator('section').filter({ has: page.getByRole('heading', { level: 2, name: title }) });
 const reportOf = async (page: Page, n: number) => (await getJson<{ items: Report[] }>(page, `/api/admin/feed/reports?q=${n}`)).items.find((r) => r.number === n)!;
@@ -114,14 +122,12 @@ test('the list: conversation reports only, جديدة first, tab counts from rep
   // Listing and buy-request reports are not on this page.
   await expect(rowOf(page, 2047)).toHaveCount(0);
   await expect(rowOf(page, 2048)).toHaveCount(0);
-  for (const t of await dataRows(page).allInnerTexts()) expect(t).toContain(STATUS.open);
+  await everyRow(page, STATUS.open);
 
   await tab(page, TAB.closed).click();
-  await expect(dataRows(page).first()).toBeVisible();
-  for (const t of await dataRows(page).allInnerTexts()) expect(t).toContain(STATUS.closed);
+  await everyRow(page, STATUS.closed);
   await tab(page, TAB.in_review).click();
-  await expect(dataRows(page).first()).toBeVisible();
-  for (const t of await dataRows(page).allInnerTexts()) expect(t).toContain(STATUS.in_review);
+  await everyRow(page, STATUS.in_review);
 });
 
 test('search by number (with and without #) and by name; reason filter with chip and clear; the empty state', async ({ page }) => {
@@ -134,13 +140,13 @@ test('search by number (with and without #) and by name; reason filter with chip
   }
   await search.fill('مؤسسة السهل');
   await expect(rowOf(page, 2046)).toBeVisible();
-  for (const t of await dataRows(page).allInnerTexts()) expect(t).toContain('مؤسسة السهل');
+  await everyRow(page, 'مؤسسة السهل');
   await search.fill('');
 
   await pick(page.getByRole('combobox', { name: UI.reason, exact: true }), { label: REASON.harassment });
   await expect(page.getByText(`${UI.reason}: ${REASON.harassment}`)).toBeVisible();
   await expect(dataRows(page).first()).toBeVisible();
-  for (const t of await dataRows(page).allInnerTexts()) expect(t).toContain(REASON.harassment);
+  await everyRow(page, REASON.harassment);
   await page.getByRole('button', { name: UI.clear, exact: true }).click();
   await expect(page.getByText(`${UI.reason}: ${REASON.harassment}`)).toHaveCount(0);
   await expect(rowOf(page, 2046)).toBeVisible();
@@ -182,7 +188,7 @@ test('#2041: the summary, the audit notice, the transcript, and the decisions al
   const d = await detailOf(page, 2041);
   const label: Record<string, string> = { remove_content: UI.removeListing, warn: UI.warn, ban: UI.ban, dismiss: UI.dismiss, close: UI.close };
   const expected = ['remove_content', 'warn', 'ban', 'dismiss', 'close'].filter((a) => d.allowedActions.includes(a)).map((a) => label[a]);
-  expect(await decisions(page)).toEqual(expected);
+  await expect.poll(() => decisions(page)).toEqual(expected);
   if (d.status === 'in_review') {
     expect(d.allowedActions).not.toContain('warn');
     expect(d.allowedActions).toContain('close');

@@ -113,6 +113,8 @@ function seed(): State {
   const rr3At = ago(D + 2 * H);
   const reports = [
     report(2008, 'dismissed', 'conversation', 'harassment', mansour, sahl, l4, '2026-10-05T08:00:00.000Z', [act('dismiss', '2026-10-05T12:00:00.000Z')]),
+    // A second earlier report on «مؤسسة السهل», so #2041's previousReports is the contract's 2.
+    report(2015, 'dismissed', 'conversation', 'other', noura, sahl, l4, '2026-10-20T08:00:00.000Z', [act('dismiss', '2026-10-20T11:00:00.000Z')]),
     report(2019, 'actioned', 'listing', 'fraud', noura, wahah, l1, '2026-10-28T09:00:00.000Z', [act('warn', '2026-10-28T10:00:00.000Z'), act('close', '2026-10-28T10:30:00.000Z')]),
     report(2030, 'actioned', 'conversation', 'fraud', majed, fahad, l6, '2026-12-01T07:30:00.000Z', [act('ban', fahad.ban!.at, fahad.ban!.reason)]),
     structuredClone(REPORT),

@@ -59,6 +59,14 @@ async function flag(page: Page, on: boolean) {
 const nav = (page: Page) => page.getByRole('navigation', { name: 'القائمة الرئيسية' }).first();
 const table = (page: Page) => page.getByRole('table').first();
 const dataRows = (page: Page) => table(page).getByRole('row').filter({ has: page.getByRole('link') });
+
+/** Every data row contains `text`, retried: right after a tab, filter or search change the old rows are still shown. */
+const everyRow = (page: Page, text: string) =>
+  expect(async () => {
+    const texts = await dataRows(page).allInnerTexts();
+    expect(texts.length).toBeGreaterThan(0);
+    for (const t of texts) expect(t).toContain(text);
+  }).toPass({ timeout: 5_000 });
 const row = (page: Page, text: string) => table(page).getByRole('row').filter({ hasText: text });
 const main = (page: Page) => page.getByRole('main');
 const limited = (context: BrowserContext) =>
@@ -69,8 +77,9 @@ async function open(page: Page, list: string, tab: string, title: string) {
   await page.goto(list);
   await page.getByRole('tab', { name: new RegExp(tab) }).click();
   // A retry after a removal finds the post in the last tab (removed) instead.
-  await expect(dataRows(page).first()).toBeVisible();
-  if (!(await row(page, title).count())) await page.getByRole('tab').last().click();
+  // Wait for the tab's own rows: counting right after the click reads the previous tab's.
+  const found = await row(page, title).waitFor({ timeout: 5_000 }).then(() => true, () => false);
+  if (!found) await page.getByRole('tab').last().click();
   await follow(page, row(page, title).getByRole('link', { name: UI.review }), /\/admin\/feed\/(listings|buy-requests)\/.+/);
   await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
 }
@@ -163,7 +172,7 @@ test('search, the status filter with its chip, and «مسح الكل»', async (
   await pick(main(page).getByLabel(UI.status, { exact: true }), { label: BADGE.paused });
   await expect(page.getByText(`الحالة: ${BADGE.paused}`)).toBeVisible();
   await expect(row(page, 'شعير بلدي نظيف')).toBeVisible();
-  for (const t of await dataRows(page).allInnerTexts()) expect(t).toContain(BADGE.paused);
+  await everyRow(page, BADGE.paused);
   await page.getByRole('button', { name: UI.clearAll, exact: true }).click();
   await expect(page.getByText(`الحالة: ${BADGE.paused}`)).toHaveCount(0);
   await expect(row(page, 'شعير مطحون للإبل')).toBeVisible();
