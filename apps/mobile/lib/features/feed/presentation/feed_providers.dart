@@ -122,20 +122,35 @@ final AsyncNotifierProvider<FeedBuyRequestPages, PagedList<FeedBuyRequest>> feed
       retry: (_, _) => null,
     );
 
+/// The board's type chip; null is «الكل».
+final NotifierProvider<FeedBoardTypeController, String?> feedBoardTypeProvider =
+    NotifierProvider.autoDispose<FeedBoardTypeController, String?>(FeedBoardTypeController.new);
+
+class FeedBoardTypeController extends Notifier<String?> {
+  @override
+  String? build() => null;
+
+  String? get typeId => state;
+
+  set typeId(String? value) => state = value;
+}
+
 class FeedBuyRequestPages extends PagedNotifier<FeedBuyRequest> {
   GeoPoint? _point;
+  String? _typeId;
 
   int? totalCount;
 
   @override
   Future<PagedList<FeedBuyRequest>> build() {
     _point = _near(ref);
+    _typeId = ref.watch(feedBoardTypeProvider);
     return super.build();
   }
 
   @override
   Future<CatalogPage<FeedBuyRequest>> fetch(String? cursor) async {
-    final page = await ref.read(feedRepositoryProvider).buyRequests(near: _point, cursor: cursor);
+    final page = await ref.read(feedRepositoryProvider).buyRequests(typeId: _typeId, near: _point, cursor: cursor);
     if (cursor == null) totalCount = page.totalCount;
     return page;
   }

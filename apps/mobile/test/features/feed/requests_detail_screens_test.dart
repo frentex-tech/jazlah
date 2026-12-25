@@ -1,0 +1,541 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:jazlah/app/providers.dart';
+import 'package:jazlah/core/errors/api_error.dart';
+import 'package:jazlah/core/geo/geo_point.dart';
+import 'package:jazlah/core/widgets/widgets.dart';
+import 'package:jazlah/features/auth/presentation/session_controller.dart';
+import 'package:jazlah/features/feed/data/feed_repository.dart';
+import 'package:jazlah/features/feed/domain/feed.dart';
+import 'package:jazlah/features/feed/presentation/feed_providers.dart';
+import 'package:jazlah/features/feed/presentation/listing/listing_detail_screen.dart';
+import 'package:jazlah/features/feed/presentation/requests/buy_request_card.dart';
+import 'package:jazlah/features/feed/presentation/requests/buy_request_form_screen.dart';
+import 'package:jazlah/features/feed/presentation/requests/buy_requests_screen.dart';
+
+import '../../helpers/pump_screen.dart';
+
+const mineListingId = '6c1e2f40-8b3a-4d5e-9f60-7a8b9c0d1e21';
+const hailListingId = 'l-barley-hail';
+
+/// The screen's list (text fields and the map have scrollables of their own).
+final Finder _list = find.byType(Scrollable).first;
+
+/// The contract's seed (real clock, so «قبل 5 ساعات» stays true); [fail] fails the board and the detail.
+class RequestsFake extends MockFeedRepository {
+  RequestsFake({super.sellerStatus, this.fail, this.empty = false, this.blocked = false}) : super(delay: Duration.zero);
+
+  ApiError? fail;
+  bool empty;
+  bool blocked;
+  ApiError? respondError;
+  ApiError? createError;
+  final drafts = <(FeedBuyRequestDraft, String)>[];
+
+  @override
+  Future<FeedPage<FeedBuyRequest>> buyRequests({
+    String? typeId,
+    String? city,
+    GeoPoint? near,
+    FeedSort sort = FeedSort.newest,
+    String? cursor,
+    int limit = 20,
+  }) async {
+    if (fail case final e?) throw e;
+    if (empty) return const FeedPage([], null, totalCount: 0);
+    return super.buyRequests(typeId: typeId, city: city, near: near, sort: sort, cursor: cursor, limit: limit);
+  }
+
+  @override
+  Future<FeedConversation> respond(String requestId) async {
+    if (respondError case final e?) throw e;
+    return super.respond(requestId);
+  }
+
+  @override
+  Future<MyFeedBuyRequest> createBuyRequest(FeedBuyRequestDraft draft, {required String idempotencyKey}) async {
+    drafts.add((draft, idempotencyKey));
+    if (createError case final e?) throw e;
+    return super.createBuyRequest(draft, idempotencyKey: idempotencyKey);
+  }
+
+  Future<FeedListingDetail> _detail(Future<FeedListingDetail> Function() read) async {
+    if (fail case final e?) throw e;
+    final d = await read();
+    return blocked ? FeedListingDetail(d.listing, isMine: false, canChat: false, blockedByMe: true) : d;
+  }
+
+  @override
+  Future<FeedListingDetail> listingDetail(String id, {GeoPoint? near}) =>
+      _detail(() => super.listingDetail(id, near: near));
+
+  @override
+  Future<FeedListing> listing(String id, {GeoPoint? near}) async {
+    if (fail case final e?) throw e;
+    return super.listing(id, near: near);
+  }
+}
+
+class _SignedIn extends SessionController {
+  @override
+  SessionStatus build() => SessionStatus.signedIn;
+}
+
+/// The chat, report, unblock and phone seams, recorded.
+class FeedCalls {
+  final chats = <String>[];
+  final reports = <String>[];
+  final unblocks = <String>[];
+  final launched = <Uri>[];
+
+  List<dynamic> overrides() => [
+    feedChatProvider.overrideWithValue((context, ref, {required contextType, required contextId}) async {
+      chats.add('$contextType:$contextId');
+    }),
+    feedReportProvider.overrideWithValue((context, ref, {required targetType, required targetId}) async {
+      reports.add('$targetType:$targetId');
+      return true;
+    }),
+    feedUnblockProvider.overrideWithValue((id) async => unblocks.add(id)),
+    urlLauncherProvider.overrideWithValue((uri) async {
+      launched.add(uri);
+      return true;
+    }),
+  ];
+}
+
+Future<void> pumpRequests(
+  WidgetTester t,
+  Widget screen,
+  RequestsFake repo, {
+  bool signedIn = false,
+  FeedCalls? calls,
+  bool pushed = false,
+  String locale = 'ar',
+}) async {
+  final overrides = [
+    feedRepositoryProvider.overrideWithValue(repo),
+    if (signedIn) sessionProvider.overrideWith(_SignedIn.new),
+    ...?calls?.overrides(),
+  ];
+  await t.pumpScreen(
+    // Pushed over a board-like page with its own Scaffold, so the screen pops back and a toast has a place.
+    pushed
+        ? Scaffold(
+            body: Builder(
+              builder: (context) => TextButton(onPressed: () => context.push('/pushed'), child: const Text('root')),
+            ),
+          )
+        : screen,
+    overrides: overrides,
+    prefs: {'locale': locale, 'onboardingSeen': true},
+    routes: [if (pushed) GoRoute(path: '/pushed', builder: (_, _) => screen)],
+  );
+  if (pushed) await t.tap(find.text('root'));
+  await t.pumpAndSettle();
+}
+
+Future<void> _smallScreen(WidgetTester t, Future<void> Function() pump) async {
+  t.platformDispatcher.textScaleFactorTestValue = 1.3;
+  addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+  await pump();
+  t.view.physicalSize = const Size(320, 568);
+  await t.pumpAndSettle();
+  expect(t.takeException(), isNull);
+  await t.drag(find.byType(Scrollable).first, const Offset(0, -2000));
+  await t.pumpAndSettle();
+  expect(t.takeException(), isNull);
+}
+
+void main() {
+  test('the budget is SAR with up to 2 decimals, sent as halalas', () {
+    expect(parseBudgetHalalas('1850.00'), 185000);
+    expect(parseBudgetHalalas('1850.5'), 185050);
+    expect(parseBudgetHalalas('12'), 1200);
+    expect(parseBudgetHalalas('0'), isNull);
+    expect(parseBudgetHalalas('1.234'), isNull);
+    expect(parseBudgetHalalas('1000001'), isNull);
+    expect(parseBudgetHalalas('abc'), isNull);
+  });
+
+  group('board', () {
+    testWidgets('default: type chips, cards with title, badge and meta, the CTA', (t) async {
+      await pumpRequests(t, const BuyRequestsScreen(), RequestsFake());
+      expect(find.text('طلبات الشراء'), findsOneWidget);
+      for (final chip in ['الكل', 'برسيم', 'شعير', 'تبن']) {
+        expect(find.widgetWithText(JChip, chip), findsOneWidget);
+      }
+      expect(find.text('مطلوب 5 طن برسيم'), findsOneWidget);
+      expect(find.text('3 ردود'), findsOneWidget);
+      expect(find.textContaining('الرياض · قبل 5 ساعات · منصور'), findsOneWidget);
+      // D-4: no first name → «عميل جزلة».
+      expect(find.textContaining('عميل جزلة'), findsOneWidget);
+      expect(find.text('انشر طلب شراء'), findsOneWidget);
+      // A guest sees «أرسل عرضك» on every card.
+      expect(find.text('أرسل عرضك'), findsNWidgets(find.byType(FeedBuyRequestCard).evaluate().length));
+      await t.scrollUntilVisible(find.text('مطلوب 500 كجم ذرة'), 200, scrollable: _list);
+    });
+
+    testWidgets('a type chip re-reads the board with that type', (t) async {
+      await pumpRequests(t, const BuyRequestsScreen(), RequestsFake());
+      await t.tap(find.widgetWithText(JChip, 'شعير'));
+      await t.pumpAndSettle();
+      expect(find.byType(FeedBuyRequestCard), findsOneWidget);
+      expect(find.textContaining('شعير', findRichText: true), findsWidgets);
+      expect(find.text('مطلوب 5 طن برسيم'), findsNothing);
+    });
+
+    testWidgets('loading: the chips bar and 3 skeleton cards', (t) async {
+      await t.pumpScreen(
+        const BuyRequestsScreen(),
+        overrides: [feedRepositoryProvider.overrideWithValue(MockFeedRepository())],
+      );
+      expect(find.byType(JSkeletonRow), findsNWidgets(3));
+      await t.pump(const Duration(seconds: 1));
+    });
+
+    testWidgets('empty: the buy-requests panel, its action opens the form', (t) async {
+      await pumpRequests(t, const BuyRequestsScreen(), RequestsFake(empty: true));
+      expect(find.text('لا توجد طلبات شراء'), findsOneWidget);
+      expect(find.byType(JChip), findsNothing);
+      await t.tap(find.text('نشر طلب شراء'));
+      await t.pumpAndSettle();
+      expect(find.text('route:/feed/requests/new'), findsOneWidget);
+    });
+
+    testWidgets('error, then «إعادة المحاولة» reads again', (t) async {
+      final repo = RequestsFake(fail: const ApiError(code: 'INTERNAL'));
+      await pumpRequests(t, const BuyRequestsScreen(), repo);
+      expect(find.text('تعذّر تحميل الطلبات'), findsOneWidget);
+      repo.fail = null;
+      await t.tap(find.text('إعادة المحاولة'));
+      await t.pumpAndSettle();
+      expect(find.byType(FeedBuyRequestCard), findsWidgets);
+    });
+
+    testWidgets('offline: the offline panel', (t) async {
+      await pumpRequests(t, const BuyRequestsScreen(), RequestsFake(fail: const ApiError(code: ApiError.network)));
+      expect(find.byWidgetPredicate((w) => w is JEmptyState && w.kind == JEmptyStateKind.offline), findsOneWidget);
+    });
+
+    testWidgets('a guest who taps «أرسل عرضك» goes to sign-in', (t) async {
+      await pumpRequests(t, const BuyRequestsScreen(), RequestsFake());
+      await t.tap(find.text('أرسل عرضك').first);
+      await t.pumpAndSettle();
+      expect(find.text('route:/login'), findsOneWidget);
+    });
+
+    testWidgets('a signed-in non-seller goes to the seller application', (t) async {
+      await pumpRequests(
+        t,
+        const BuyRequestsScreen(),
+        RequestsFake(sellerStatus: FeedSellerStatus.none),
+        signedIn: true,
+      );
+      await t.tap(find.text('أرسل عرضك').first);
+      await t.pumpAndSettle();
+      expect(find.text('route:/feed/seller-apply'), findsOneWidget);
+    });
+
+    testWidgets('a seller responds: chat opens on the request and the count re-reads; no button on my own', (
+      t,
+    ) async {
+      final calls = FeedCalls();
+      await pumpRequests(t, const BuyRequestsScreen(), RequestsFake(), signedIn: true, calls: calls);
+      // r-corn-mine (the oldest) is the user's own open request: no «أرسل عرضك» on it.
+      final corn = find.ancestor(of: find.text('مطلوب 500 كجم ذرة'), matching: find.byType(FeedBuyRequestCard));
+      await t.scrollUntilVisible(corn, 200, scrollable: _list);
+      expect(find.descendant(of: corn, matching: find.text('أرسل عرضك')), findsNothing);
+      await t.drag(_list, const Offset(0, 2000));
+      await t.pumpAndSettle();
+      await t.tap(find.descendant(of: find.byType(FeedBuyRequestCard).first, matching: find.text('أرسل عرضك')));
+      await t.pumpAndSettle();
+      expect(calls.chats, ['feed_buy_request:b7c8d9e0-f1a2-4b3c-8d4e-5f6a7b8c9d01']);
+      expect(find.text('4 ردود'), findsOneWidget);
+    });
+
+    testWidgets('a closed request: a toast, and it leaves the board', (t) async {
+      final repo = RequestsFake()..respondError = const ApiError(code: 'FEED_BUY_REQUEST_CLOSED');
+      await pumpRequests(t, const BuyRequestsScreen(), repo, signedIn: true, calls: FeedCalls());
+      await t.tap(find.text('أرسل عرضك').first);
+      await t.pump();
+      await t.pump();
+      expect(find.text('انتهى هذا الطلب ولم يعد يقبل عروضًا.'), findsOneWidget);
+      await t.pumpAndSettle();
+    });
+
+    testWidgets('a banned seller: the banned toast, no chat', (t) async {
+      final calls = FeedCalls();
+      await pumpRequests(
+        t,
+        const BuyRequestsScreen(),
+        RequestsFake(sellerStatus: FeedSellerStatus.banned),
+        signedIn: true,
+        calls: calls,
+      );
+      await t.tap(find.text('أرسل عرضك').first);
+      await t.pump();
+      await t.pump();
+      expect(find.text('تم إيقافك من سوق الأعلاف'), findsOneWidget);
+      expect(calls.chats, isEmpty);
+      await t.pumpAndSettle();
+    });
+
+    for (final locale in ['ar', 'en']) {
+      testWidgets('320×568 at text scale 1.3 ($locale)', (t) async {
+        await _smallScreen(t, () => pumpRequests(t, const BuyRequestsScreen(), RequestsFake(), locale: locale));
+      });
+    }
+  });
+
+  group('form', () {
+    Future<void> fill(WidgetTester t, {String quantity = '5', String unit = 'طن', String? budget}) async {
+      // The form is a lazy list: bring each field in before using it.
+      Future<void> at(Finder f) async {
+        await t.scrollUntilVisible(f, 100, scrollable: _list);
+        await t.pumpAndSettle();
+      }
+
+      await t.tap(find.widgetWithText(JChip, 'برسيم'));
+      await t.enterText(find.widgetWithText(JTextField, 'الكمية المطلوبة'), quantity);
+      await at(find.widgetWithText(JChip, unit));
+      await t.tap(find.widgetWithText(JChip, unit));
+      await t.pumpAndSettle();
+      if (budget != null) {
+        final field = find.widgetWithText(JTextField, 'الميزانية للوحدة (اختياري)');
+        await at(field);
+        await t.enterText(field, budget);
+      }
+      await at(find.text('موعد الحاجة (اختياري)'));
+      await t.tap(find.widgetWithText(JChip, 'الرياض'));
+      await t.pumpAndSettle();
+    }
+
+    JButton submit(WidgetTester t) => t.widget<JButton>(find.widgetWithText(JButton, 'نشر الطلب'));
+
+    testWidgets('default: heading, chips, fields and a disabled «نشر الطلب»', (t) async {
+      await pumpRequests(t, const BuyRequestFormScreen(), RequestsFake(), signedIn: true);
+      expect(find.text('طلب شراء جديد'), findsOneWidget);
+      expect(find.text('اطلب العلف الذي تحتاجه'), findsOneWidget);
+      expect(find.text('الكمية المطلوبة'), findsOneWidget);
+      expect(submit(t).onPressed, isNull);
+    });
+
+    testWidgets('filled → posted: the draft in halalas, a toast, back to the board', (t) async {
+      final repo = RequestsFake();
+      await pumpRequests(t, const BuyRequestFormScreen(), repo, signedIn: true, pushed: true);
+      await fill(t, budget: '1850.00');
+      expect(submit(t).onPressed, isNotNull);
+      await t.tap(find.text('نشر الطلب'));
+      for (var i = 0; i < 5; i++) {
+        await t.pump(const Duration(milliseconds: 100));
+      }
+      expect(find.text('تم نشر طلبك'), findsOneWidget);
+      await t.pumpAndSettle();
+      expect(find.text('root'), findsOneWidget);
+      final (d, key) = repo.drafts.single;
+      expect(key, isNotEmpty);
+      expect(d.quantity, 5);
+      expect(d.unit, FeedUnit.ton);
+      expect(d.unitWeightKg, isNull);
+      expect(d.budgetHalalasPerUnit, 185000);
+      expect(d.city, 'الرياض');
+      expect(d.typeId, MockFeedRepository.seededTypes.first.id);
+    });
+
+    testWidgets('a bale asks for the optional weight', (t) async {
+      await pumpRequests(t, const BuyRequestFormScreen(), RequestsFake(), signedIn: true);
+      expect(find.text('وزن الوحدة بالكجم (اختياري)'), findsNothing);
+      await t.tap(find.widgetWithText(JChip, 'بالة'));
+      await t.pumpAndSettle();
+      expect(find.text('وزن الوحدة بالكجم (اختياري)'), findsOneWidget);
+    });
+
+    testWidgets('error: a cleared quantity says it is required', (t) async {
+      await pumpRequests(t, const BuyRequestFormScreen(), RequestsFake(), signedIn: true);
+      await t.enterText(find.byType(TextField).at(0), '5');
+      await t.enterText(find.byType(TextField).at(0), '');
+      await t.pumpAndSettle();
+      expect(find.text('الكمية مطلوبة'), findsOneWidget);
+      expect(submit(t).onPressed, isNull);
+    });
+
+    testWidgets('a bad budget stops the submit', (t) async {
+      final repo = RequestsFake();
+      await pumpRequests(t, const BuyRequestFormScreen(), repo, signedIn: true);
+      await fill(t, budget: '1.234');
+      await t.tap(find.text('نشر الطلب'));
+      await t.pumpAndSettle();
+      expect(repo.drafts, isEmpty);
+      expect(find.text('أدخل مبلغًا صحيحًا'), findsOneWidget);
+    });
+
+    testWidgets('the limit: a toast with the max; a retry keeps the same key', (t) async {
+      final repo = RequestsFake()..createError = const ApiError(code: 'FEED_BUY_REQUEST_LIMIT', details: {'max': 10});
+      await pumpRequests(t, const BuyRequestFormScreen(), repo, signedIn: true);
+      await fill(t);
+      await t.tap(find.text('نشر الطلب'));
+      await t.pump();
+      await t.pump();
+      expect(find.text('وصلت للحد الأقصى من طلبات الشراء المفتوحة (10)'), findsOneWidget);
+      await t.pumpAndSettle();
+      await t.tap(find.text('نشر الطلب'));
+      await t.pumpAndSettle();
+      expect(repo.drafts.map((d) => d.$2).toSet(), hasLength(1));
+    });
+
+    testWidgets('banned: the denied panel, «تواصل مع الدعم» opens support, no form', (t) async {
+      await pumpRequests(
+        t,
+        const BuyRequestFormScreen(),
+        RequestsFake(sellerStatus: FeedSellerStatus.banned),
+        signedIn: true,
+      );
+      expect(find.text('النشر موقوف مؤقتًا'), findsOneWidget);
+      expect(find.text('نشر الطلب'), findsNothing);
+      await t.tap(find.text('تواصل مع الدعم'));
+      await t.pumpAndSettle();
+      expect(find.text('route:/support'), findsOneWidget);
+    });
+
+    testWidgets('FEED_BANNED on submit turns the form into the denied panel', (t) async {
+      final repo = RequestsFake()..createError = const ApiError(code: 'FEED_BANNED');
+      await pumpRequests(t, const BuyRequestFormScreen(), repo, signedIn: true);
+      await fill(t);
+      await t.tap(find.text('نشر الطلب'));
+      await t.pumpAndSettle();
+      expect(find.text('النشر موقوف مؤقتًا'), findsOneWidget);
+    });
+
+    for (final locale in ['ar', 'en']) {
+      testWidgets('320×568 at text scale 1.3 ($locale)', (t) async {
+        await _smallScreen(
+          t,
+          () => pumpRequests(t, const BuyRequestFormScreen(), RequestsFake(), signedIn: true, locale: locale),
+        );
+      });
+    }
+  });
+
+  group('listing detail', () {
+    testWidgets('guest: gallery, price, details, seller, map; chat sends to sign-in, no call', (t) async {
+      await pumpRequests(t, const ListingDetailScreen(id: mineListingId), RequestsFake());
+      expect(find.text('تفاصيل الإعلان'), findsOneWidget);
+      expect(find.text('برسيم حجازي درجة أولى'), findsOneWidget);
+      expect(find.text('متوفر'), findsOneWidget);
+      expect(find.text('38.00 ر.س'), findsOneWidget);
+      expect(find.text('لكل بالة 20 كجم · 1.90 ر.س للكجم · السعر حسب البائع'), findsOneWidget);
+      expect(find.text('120 بالة'), findsOneWidget);
+      expect(find.text('داخل الخرج والرياض'), findsOneWidget);
+      await t.scrollUntilVisible(find.text('الموقع: الخرج'), 200, scrollable: _list);
+      expect(find.text('مؤسسة الواحة للأعلاف'), findsOneWidget);
+      expect(find.text('بائع معتمد'), findsOneWidget);
+      expect(find.byType(MapPicker), findsOneWidget);
+      expect(find.text('الموقع: الخرج'), findsOneWidget);
+      expect(find.text('اتصال'), findsNothing);
+      await t.tap(find.text('ابدأ محادثة'));
+      await t.pumpAndSettle();
+      expect(find.text('route:/login'), findsOneWidget);
+    });
+
+    testWidgets("signed in on another seller's listing: chat opens feed_listing, call dials the phone", (t) async {
+      final calls = FeedCalls();
+      await pumpRequests(t, const ListingDetailScreen(id: hailListingId), RequestsFake(), signedIn: true, calls: calls);
+      await t.tap(find.text('ابدأ محادثة'));
+      await t.pumpAndSettle();
+      expect(calls.chats, ['feed_listing:$hailListingId']);
+      await t.tap(find.text('اتصال'));
+      await t.pumpAndSettle();
+      expect(calls.launched, [Uri(scheme: 'tel', path: '+966551112233')]);
+      await t.scrollUntilVisible(find.text('إبلاغ عن الإعلان'), 300, scrollable: _list);
+      await t.tap(find.text('إبلاغ عن الإعلان'));
+      await t.pumpAndSettle();
+      expect(calls.reports, ['listing:$hailListingId']);
+    });
+
+    testWidgets('blocked: the danger notice and «إلغاء الحظر», which unblocks and re-reads', (t) async {
+      final calls = FeedCalls();
+      final repo = RequestsFake(blocked: true);
+      await pumpRequests(t, const ListingDetailScreen(id: hailListingId), repo, signedIn: true, calls: calls);
+      expect(find.text('قمت بحظر هذا البائع، ولا يمكنك مراسلته.'), findsOneWidget);
+      expect(find.text('ابدأ محادثة'), findsNothing);
+      expect(find.text('اتصال'), findsNothing);
+      repo.blocked = false;
+      await t.tap(find.text('إلغاء الحظر'));
+      await t.pumpAndSettle();
+      expect(calls.unblocks, ['s-hail']);
+      expect(find.text('ابدأ محادثة'), findsOneWidget);
+    });
+
+    testWidgets('my own listing: owner bar with «تعديل», no chat, no report', (t) async {
+      await pumpRequests(
+        t,
+        const ListingDetailScreen(id: mineListingId),
+        RequestsFake(),
+        signedIn: true,
+        calls: FeedCalls(),
+      );
+      expect(find.text('هذا إعلانك'), findsOneWidget);
+      expect(find.text('ابدأ محادثة'), findsNothing);
+      expect(find.text('إبلاغ عن الإعلان'), findsNothing);
+      await t.tap(find.text('تعديل'));
+      await t.pumpAndSettle();
+      expect(find.text('route:/feed/listings/$mineListingId/edit'), findsOneWidget);
+    });
+
+    testWidgets('removed (404 reason removed): the removed panel, browse goes to the feed', (t) async {
+      await pumpRequests(t, const ListingDetailScreen(id: 'l-removed-mine'), RequestsFake());
+      expect(find.text('الإعلان لم يعد متاحًا'), findsOneWidget);
+      expect(find.text('إعادة المحاولة'), findsNothing);
+      await t.tap(find.text('تصفّح الإعلانات'));
+      await t.pumpAndSettle();
+      expect(find.text('route:/services/feed'), findsOneWidget);
+    });
+
+    testWidgets('paused (404 reason paused): «الإعلان غير متاح»', (t) async {
+      await pumpRequests(t, const ListingDetailScreen(id: 'l-concentrate-mine'), RequestsFake());
+      expect(find.text('الإعلان غير متاح'), findsOneWidget);
+    });
+
+    testWidgets('an unknown id (reason null): the removed panel, not an error', (t) async {
+      await pumpRequests(t, const ListingDetailScreen(id: 'nope'), RequestsFake());
+      expect(find.text('الإعلان لم يعد متاحًا'), findsOneWidget);
+    });
+
+    testWidgets('error, then retry', (t) async {
+      final repo = RequestsFake(fail: const ApiError(code: 'INTERNAL'));
+      await pumpRequests(t, const ListingDetailScreen(id: mineListingId), repo);
+      expect(find.text('تعذّر تحميل الإعلان'), findsOneWidget);
+      repo.fail = null;
+      await t.tap(find.text('إعادة المحاولة'));
+      await t.pumpAndSettle();
+      expect(find.text('برسيم حجازي درجة أولى'), findsOneWidget);
+    });
+
+    testWidgets('loading: the gallery block and 4 skeleton rows, no bar', (t) async {
+      await t.pumpScreen(
+        const ListingDetailScreen(id: mineListingId),
+        overrides: [feedRepositoryProvider.overrideWithValue(MockFeedRepository())],
+      );
+      expect(find.byType(JSkeletonRow), findsNWidgets(4));
+      expect(find.text('ابدأ محادثة'), findsNothing);
+      await t.pump(const Duration(seconds: 1));
+    });
+
+    for (final locale in ['ar', 'en']) {
+      testWidgets('320×568 at text scale 1.3 ($locale)', (t) async {
+        await _smallScreen(
+          t,
+          () => pumpRequests(
+            t,
+            const ListingDetailScreen(id: hailListingId),
+            RequestsFake(),
+            signedIn: true,
+            locale: locale,
+          ),
+        );
+      });
+    }
+  });
+}

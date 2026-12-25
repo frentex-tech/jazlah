@@ -1,0 +1,120 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:jazlah/app/router/router.dart';
+import 'package:jazlah/app/theme/theme.dart';
+import 'package:jazlah/core/errors/api_error.dart';
+import 'package:jazlah/core/errors/error_text.dart';
+import 'package:jazlah/core/time/relative_time.dart';
+import 'package:jazlah/core/widgets/widgets.dart';
+import 'package:jazlah/features/auth/presentation/session_controller.dart';
+import 'package:jazlah/features/feed/domain/feed.dart';
+import 'package:jazlah/features/feed/presentation/feed_format.dart';
+import 'package:jazlah/features/feed/presentation/feed_providers.dart';
+import 'package:jazlah/l10n/app_localizations.dart';
+
+/// The ids of the signed-in user's open buy requests (at most 10, so one page): the public board has no `isMine`,
+/// and «أرسل عرضك» is hidden on your own request. Empty for a guest.
+// shortcut: one extra read per board; drop it if the public FeedBuyRequest ever carries isMine.
+final FutureProvider<Set<String>> feedMyOpenRequestIdsProvider = FutureProvider.autoDispose<Set<String>>((ref) async {
+  if (ref.watch(sessionProvider) != SessionStatus.signedIn) return const {};
+  final page = await ref.watch(feedRepositoryProvider).myBuyRequests(status: FeedBuyRequestStatus.open, limit: 50);
+  return {for (final r in page.items) r.request.id};
+}, retry: (_, _) => null);
+
+/// Figma 131-50100 request card: «مطلوب 5 طن برسيم» + responses badge, «city · time ago · first name», and
+/// «أرسل عرضك» (hidden when [onRespond] is null or the request is the user's own). Paper, line stroke, no shadow.
+class FeedBuyRequestCard extends ConsumerWidget {
+  const FeedBuyRequestCard({required this.request, super.key, this.onRespond});
+
+  final FeedBuyRequest request;
+  final VoidCallback? onRespond;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final r = request;
+    final mine = ref.watch(feedMyOpenRequestIdsProvider).value?.contains(r.id) ?? false;
+    return Container(
+      padding: const EdgeInsets.all(JSpace.s16),
+      decoration: BoxDecoration(
+        color: JColors.paper,
+        borderRadius: BorderRadius.circular(JRadius.md),
+        border: Border.all(color: JColors.line),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(child: Text(feedRequestTitle(l10n, r), style: JText.h3)),
+              if (r.responsesCount > 0) ...[
+                const SizedBox(width: JSpace.s8),
+                JBadge(label: l10n.feedResponses(r.responsesCount), type: JBadgeType.info, size: JBadgeSize.s),
+              ],
+            ],
+          ),
+          const SizedBox(height: JSpace.s8),
+          Text(
+            [r.city, relativeTime(l10n, r.createdAt), feedRequester(l10n, r)].join(' · '),
+            style: JText.bodyM.copyWith(color: JColors.ink2),
+          ),
+          if (onRespond != null && !mine) ...[
+            const SizedBox(height: JSpace.s8),
+            JButton(
+              label: l10n.feedSendOffer,
+              variant: JButtonVariant.secondary,
+              size: JButtonSize.s,
+              onPressed: onRespond,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// «أرسل عرضك» (feed.md §4.5): a guest goes to sign-in, a non-seller to the seller application; a seller responds
+/// and the returned conversation opens in chat. Refusals become a toast.
+Future<void> respondToBuyRequest(BuildContext context, WidgetRef ref, FeedBuyRequest request) async {
+  final l10n = AppLocalizations.of(context);
+  if (ref.read(sessionProvider) != SessionStatus.signedIn) {
+    final here = GoRouterState.of(context).uri.toString();
+    unawaited(context.push('${Routes.phone}?from=${Uri.encodeComponent(here)}'));
+    return;
+  }
+  void toast(String message) => showJToast(context, message: message, kind: JToastKind.error);
+  try {
+    final me = await ref.read(feedMeProvider.future);
+    if (!context.mounted) return;
+    if (me?.feedBanned ?? false) return toast(l10n.feedErrBanned);
+    if (!(me?.isSeller ?? false)) {
+      unawaited(context.push(Routes.feedSellerApply));
+      return;
+    }
+    final c = await ref.read(feedRepositoryProvider).respond(request.id);
+    invalidateFeedReads(ref);
+    if (!context.mounted) return;
+    await ref.read(feedChatProvider)(context, ref, contextType: c.contextType, contextId: c.contextId);
+  } on Object catch (e) {
+    if (!context.mounted) return;
+    final error = ApiError.from(e);
+    switch (error.code) {
+      case 'FEED_SELLER_REQUIRED':
+        invalidateFeedReads(ref);
+        unawaited(context.push(Routes.feedSellerApply));
+      case 'FEED_BUY_REQUEST_CLOSED' || FeedNotFoundReason.buyRequestNotFound:
+        // The request left the board: re-read it so the card goes.
+        invalidateFeedReads(ref);
+        toast(l10n.feedErrRequestClosed);
+      case 'FEED_BANNED':
+        invalidateFeedReads(ref);
+        toast(l10n.feedErrBanned);
+      default:
+        // USER_BLOCKED and the rest: the API's own localized message.
+        toast(errorText(context, e));
+    }
+  }
+}
