@@ -382,10 +382,11 @@ What each side sees once A blocks B:
 
 ## 9. For moderation (#150, JAZ-API-3)
 
-- `assertCanChat(userId)` in `chat/application/` is called by open and send before anything else. #150 extends it with the `feedBanned` check → `403 FEED_BANNED`.
-- `ReadConversationTranscriptUseCase` is exported from `@modules/chat`.
-  - Its call is `execute({ conversationId, until?, cursor?, limit? })`. `until` (a Date) keeps only messages with `createdAt <= until`: moderation passes the report time, so the admin never reads later messages, and it returns a page of `{ id, senderId, type, body, image: { url, expiresAt, contentType } | null, readAt, createdAt }`, **oldest first**.
-  - Moderation checks the conversation was reported and writes the audit row before calling it. It has no HTTP route of its own here.
+- `assertCanChat(userId)` in `chat/application/` is called by open and send only, at the step §5.7 gives it (after a stored repeat is returned), never by reads, `GET`s or mark-read. #150 extends it with the `feedBanned` check → `403 FEED_BANNED`.
+- Two use cases are exported from `@modules/chat`; moderation wraps them behind its own port, so chat never imports moderation:
+  - `FindModeratedConversationUseCase.execute(conversationId)` → `{ id, participants: [{ id, name }, { id, name }] (buyer first), context: { type, id } } | null`, with no visibility check.
+  - `ReadConversationTranscriptUseCase.execute({ conversationId, until, page })` → a page of `{ id, senderId, type, body, image: { url, expiresAt, contentType } | null, readAt, createdAt }`, **oldest first**. `until` (a Date) keeps only messages with `createdAt <= until`: moderation passes the report time, so the admin never reads later messages. `page` is the shared `PageRequest`; the next page is strictly after its cursor.
+  - Moderation checks the conversation was reported and writes the audit row before calling them. Chat adds no HTTP route for it.
 - Report targets are moderation's (`moderation.md`). The conversation id is the target id.
 
 ## 10. Notifications

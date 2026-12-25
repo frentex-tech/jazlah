@@ -1,6 +1,7 @@
 export { ChatModule } from './chat.module';
 export { OpenConversationUseCase } from './application/open-conversation.use-case';
-export { ChatConversationsForModeration } from './application/chat-conversations-for-moderation';
+export { FindModeratedConversationUseCase } from './application/find-moderated-conversation.use-case';
+export { ReadConversationTranscriptUseCase } from './application/read-conversation-transcript.use-case';
 export type { ModeratedConversation } from './application/moderated-conversation.type';
 export type { ModeratedParticipant } from './application/moderated-participant.type';
 export type { TranscriptMessage } from './application/transcript-message.type';

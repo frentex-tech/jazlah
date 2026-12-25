@@ -19,7 +19,8 @@ import { RecordedChatPushSender } from '../domain/fakes/recorded-chat-push-sende
 import { CHAT_SETTINGS } from '../domain/chat-settings.constants';
 import { contextKey } from './context-key';
 import { BlockUserUseCase } from './block-user.use-case';
-import { ChatConversationsForModeration } from './chat-conversations-for-moderation';
+import { FindModeratedConversationUseCase } from './find-moderated-conversation.use-case';
+import { ReadConversationTranscriptUseCase } from './read-conversation-transcript.use-case';
 import { ChatMessagePresenter } from './chat-message-presenter';
 import { ConversationPresenter } from './conversation-presenter';
 import { GetChatMessageUseCase } from './get-chat-message.use-case';
@@ -258,10 +259,12 @@ export function chatTestKit(options: { withResolver?: boolean } = {}) {
       pushSender,
       presence,
     ),
-    moderation: new ChatConversationsForModeration(
+    findModerated: new FindModeratedConversationUseCase(
       conversations,
-      messages,
       participants,
+    ),
+    transcript: new ReadConversationTranscriptUseCase(
+      messages,
       messagePresenter,
     ),
   };
