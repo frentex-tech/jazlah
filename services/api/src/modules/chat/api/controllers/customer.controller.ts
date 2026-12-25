@@ -101,6 +101,7 @@ export class CustomerChatController {
     description: 'The conversation.',
   })
   @ApiErrorResponses(
+    ErrorCode.FEED_BANNED,
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.NOT_FOUND,
     ErrorCode.CONVERSATION_SELF,
@@ -266,6 +267,7 @@ export class CustomerChatController {
     description: 'The stored message.',
   })
   @ApiErrorResponses(
+    ErrorCode.FEED_BANNED,
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.NOT_FOUND,
     ErrorCode.USER_BLOCKED,

@@ -74,6 +74,7 @@ export class CustomerFeedSellersController {
     description: 'The application already pending; nothing changed.',
   })
   @ApiErrorResponses(
+    ErrorCode.FEED_BANNED,
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.FEED_ALREADY_SELLER,
     ErrorCode.FEED_TYPE_HIDDEN,

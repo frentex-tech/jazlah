@@ -100,6 +100,7 @@ export class MyFeedBuyRequestsController {
       'A retry with the same key and body: the request it made, unchanged.',
   })
   @ApiErrorResponses(
+    ErrorCode.FEED_BANNED,
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.FEED_TYPE_HIDDEN,
     ErrorCode.FEED_BUY_REQUEST_LIMIT,
@@ -189,6 +190,7 @@ export class MyFeedBuyRequestsController {
     description: 'The request after the edit.',
   })
   @ApiErrorResponses(
+    ErrorCode.FEED_BANNED,
     ...READ_ERRORS,
     ErrorCode.FEED_BUY_REQUEST_ACTION_NOT_ALLOWED,
     ErrorCode.FEED_TYPE_HIDDEN,

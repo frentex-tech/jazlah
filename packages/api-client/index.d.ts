@@ -47166,7 +47166,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
+            /** @description Error. code: FEED_BANNED, FORBIDDEN, ACCOUNT_DISABLED. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -47900,7 +47900,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: FEED_SELLER_REQUIRED, FORBIDDEN, ACCOUNT_DISABLED. */
+            /** @description Error. code: FEED_BANNED, FEED_SELLER_REQUIRED, FORBIDDEN, ACCOUNT_DISABLED. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -48189,7 +48189,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: FEED_SELLER_REQUIRED, FORBIDDEN, ACCOUNT_DISABLED. */
+            /** @description Error. code: FEED_BANNED, FEED_SELLER_REQUIRED, FORBIDDEN, ACCOUNT_DISABLED. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -48388,7 +48388,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: FEED_SELLER_REQUIRED, FORBIDDEN, ACCOUNT_DISABLED. */
+            /** @description Error. code: FEED_BANNED, FEED_SELLER_REQUIRED, FORBIDDEN, ACCOUNT_DISABLED. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -48483,7 +48483,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: FEED_SELLER_REQUIRED, FORBIDDEN, ACCOUNT_DISABLED. */
+            /** @description Error. code: FEED_BANNED, FEED_SELLER_REQUIRED, FORBIDDEN, ACCOUNT_DISABLED. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -48927,7 +48927,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
+            /** @description Error. code: FEED_BANNED, FORBIDDEN, ACCOUNT_DISABLED. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -49121,7 +49121,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
+            /** @description Error. code: FEED_BANNED, FORBIDDEN, ACCOUNT_DISABLED. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -49406,7 +49406,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: FEED_SELLER_REQUIRED, FORBIDDEN, ACCOUNT_DISABLED. */
+            /** @description Error. code: FEED_BANNED, FEED_SELLER_REQUIRED, FORBIDDEN, ACCOUNT_DISABLED. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -55523,7 +55523,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: USER_BLOCKED, FORBIDDEN, ACCOUNT_DISABLED. */
+            /** @description Error. code: FEED_BANNED, USER_BLOCKED, FORBIDDEN, ACCOUNT_DISABLED. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -55875,7 +55875,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: USER_BLOCKED, FORBIDDEN, ACCOUNT_DISABLED. */
+            /** @description Error. code: FEED_BANNED, USER_BLOCKED, FORBIDDEN, ACCOUNT_DISABLED. */
             403: {
                 headers: {
                     [name: string]: unknown;

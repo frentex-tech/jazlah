@@ -62,8 +62,9 @@ export class CreateMyFeedListingUseCase {
     fields: FeedListingFields,
     idempotencyKey: string,
   ): Promise<{ listing: MyFeedListingView; created: boolean }> {
-    await this.eligibility.assertSeller(userId);
+    // FEED_BANNED before FEED_SELLER_REQUIRED (moderation.md §5.5).
     await this.eligibility.assertNotBanned(userId);
+    await this.eligibility.assertSeller(userId);
     // Set only when the work runs: a repeat of a committed key returns the stored id (O-1).
     let created = false;
     const { listingId } = await this.transactions.run(() =>

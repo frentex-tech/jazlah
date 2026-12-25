@@ -53,11 +53,12 @@ export class ApplyMyFeedListingActionUseCase {
     id: string,
     action: Exclude<FeedListingAction, 'edit'>,
   ): Promise<MyFeedListingView> {
-    await this.eligibility.assertSeller(userId);
-    // K-11: a banned seller may still take content down (pause, delete), not put it up.
+    // K-11: a banned seller may still take content down (pause, delete), not put it up;
+    // FEED_BANNED before FEED_SELLER_REQUIRED (moderation.md §5.5).
     if (action === 'resume' || action === 'renew') {
       await this.eligibility.assertNotBanned(userId);
     }
+    await this.eligibility.assertSeller(userId);
     await this.transactions.run(async () => {
       const listing = assertMyFeedListing(
         await this.listings.lockForWrite(id),

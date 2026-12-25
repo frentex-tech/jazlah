@@ -43,8 +43,9 @@ export class FeedBuyRequestContexts implements FeedContextSource {
     counterpartUserId: string;
     preview: ConversationContextPreview;
   }> {
-    await this.eligibility.assertSeller(callerId);
+    // FEED_BANNED before FEED_SELLER_REQUIRED (moderation.md §5.5).
     await this.eligibility.assertNotBanned(callerId);
+    await this.eligibility.assertSeller(callerId);
     const now = this.clock.now();
     const request = await this.requests.findById(contextId);
     const status =

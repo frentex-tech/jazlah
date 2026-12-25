@@ -78,6 +78,7 @@ export class CustomerFeedBuyRequestsController {
     description: 'The conversation, as chat answers it.',
   })
   @ApiErrorResponses(
+    ErrorCode.FEED_BANNED,
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.FEED_SELLER_REQUIRED,
     ErrorCode.FEED_BUY_REQUEST_CLOSED,

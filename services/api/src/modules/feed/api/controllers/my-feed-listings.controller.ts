@@ -104,6 +104,7 @@ export class MyFeedListingsController {
       'A repeat of an earlier request with the same key and body: the listing it made; nothing changed.',
   })
   @ApiErrorResponses(
+    ErrorCode.FEED_BANNED,
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.FEED_SELLER_REQUIRED,
     ErrorCode.FEED_TYPE_HIDDEN,
@@ -204,6 +205,7 @@ export class MyFeedListingsController {
     description: 'The listing.',
   })
   @ApiErrorResponses(
+    ErrorCode.FEED_BANNED,
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.FEED_SELLER_REQUIRED,
     ErrorCode.NOT_FOUND,
@@ -264,7 +266,7 @@ export class MyFeedListingsController {
     type: MyFeedListingResponseDto,
     description: 'The listing.',
   })
-  @ApiErrorResponses(...ACTION_ERRORS)
+  @ApiErrorResponses(ErrorCode.FEED_BANNED, ...ACTION_ERRORS)
   async resumeMyFeedListing(
     @Param() params: IdParamDto,
     @CurrentUser() user: AuthenticatedUser,
@@ -286,7 +288,7 @@ export class MyFeedListingsController {
     type: MyFeedListingResponseDto,
     description: 'The listing.',
   })
-  @ApiErrorResponses(...ACTION_ERRORS)
+  @ApiErrorResponses(ErrorCode.FEED_BANNED, ...ACTION_ERRORS)
   async renewMyFeedListing(
     @Param() params: IdParamDto,
     @CurrentUser() user: AuthenticatedUser,
