@@ -3,7 +3,21 @@ import 'package:jazlah/app/theme/theme.dart';
 import 'package:jazlah/core/widgets/j_button.dart';
 import 'package:jazlah/core/widgets/j_icons.dart';
 
-enum JEmptyStateKind { cart, orders, search, error, offline, denied, location }
+/// feed / buyRequests / removed / pending / rejected: the feed's detached State panels (sand disc, ink-2 icon).
+enum JEmptyStateKind {
+  cart,
+  orders,
+  search,
+  error,
+  offline,
+  denied,
+  location,
+  feed,
+  buyRequests,
+  removed,
+  pending,
+  rejected,
+}
 
 /// Figma `State panel`: icon disc, title, body and an optional action, per [kind].
 /// Error and offline use a primary action, the others a secondary one (as in the spec).
@@ -33,6 +47,11 @@ class JEmptyState extends StatelessWidget {
       JEmptyStateKind.offline => (JIcons.wifiSlash, JColors.warning, JColors.warningBg),
       JEmptyStateKind.denied => (JIcons.lockSimple, JColors.ink2, JColors.sand),
       JEmptyStateKind.location => (JIcons.mapPin, JColors.ink2, JColors.sand),
+      JEmptyStateKind.feed => (JIcons.grains, JColors.ink2, JColors.sand),
+      JEmptyStateKind.buyRequests => (JIcons.shoppingCartSimple, JColors.ink2, JColors.sand),
+      JEmptyStateKind.removed => (JIcons.prohibit, JColors.ink2, JColors.sand),
+      JEmptyStateKind.pending => (JIcons.hourglass, JColors.ink2, JColors.sand),
+      JEmptyStateKind.rejected => (JIcons.xCircle, JColors.ink2, JColors.sand),
     };
     final primary = kind == JEmptyStateKind.error || kind == JEmptyStateKind.offline;
     return Padding(
