@@ -9,6 +9,8 @@ void main() {
     JEmptyStateKind.removed: JIcons.prohibit,
     JEmptyStateKind.pending: JIcons.hourglass,
     JEmptyStateKind.rejected: JIcons.xCircle,
+    JEmptyStateKind.chats: JIcons.chatsCircle,
+    JEmptyStateKind.chat: JIcons.chatCircleText,
   };
 
   for (final MapEntry(key: kind, value: icon) in icons.entries) {

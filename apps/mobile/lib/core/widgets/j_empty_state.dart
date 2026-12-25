@@ -3,7 +3,7 @@ import 'package:jazlah/app/theme/theme.dart';
 import 'package:jazlah/core/widgets/j_button.dart';
 import 'package:jazlah/core/widgets/j_icons.dart';
 
-/// feed / buyRequests / removed / pending / rejected: the feed's detached State panels (sand disc, ink-2 icon).
+/// feed … rejected: the feed's State panels; chats / chat: the chat list and an empty conversation (sand disc, ink-2 icon).
 enum JEmptyStateKind {
   cart,
   orders,
@@ -17,6 +17,8 @@ enum JEmptyStateKind {
   removed,
   pending,
   rejected,
+  chats,
+  chat,
 }
 
 /// Figma `State panel`: icon disc, title, body and an optional action, per [kind].
@@ -52,6 +54,8 @@ class JEmptyState extends StatelessWidget {
       JEmptyStateKind.removed => (JIcons.prohibit, JColors.ink2, JColors.sand),
       JEmptyStateKind.pending => (JIcons.hourglass, JColors.ink2, JColors.sand),
       JEmptyStateKind.rejected => (JIcons.xCircle, JColors.ink2, JColors.sand),
+      JEmptyStateKind.chats => (JIcons.chatsCircle, JColors.ink2, JColors.sand),
+      JEmptyStateKind.chat => (JIcons.chatCircleText, JColors.ink2, JColors.sand),
     };
     final primary = kind == JEmptyStateKind.error || kind == JEmptyStateKind.offline;
     return Padding(

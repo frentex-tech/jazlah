@@ -80,4 +80,5 @@ abstract final class JIcons {
   static const hourglass = IconData(0xe2b2, fontFamily: _regular, fontPackage: _package);
   static const fileText = IconData(0xe23a, fontFamily: _regular, fontPackage: _package);
   static const shoppingCartSimple = IconData(0xe420, fontFamily: _regular, fontPackage: _package);
+  static const chatsCircle = IconData(0xe17e, fontFamily: _regular, fontPackage: _package);
 }
