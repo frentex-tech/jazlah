@@ -1,5 +1,6 @@
 // Feed marketplace moderation for the admin (#151) behind one interface: the API (moderation.md §5, feed.md §4.7), or
 // the in-memory mock with the contract's shapes (DASHBOARD_API_MOCK=1).
+import { apiCall as call, apiClient, apiHeaders as headers } from '@/api/client';
 import type { ApiResult } from '@/lib/auth/panel-session';
 import { mockBackends } from '@/lib/mock-backends';
 import type { ApplicationQuery, BannedQuery, ListingQuery, ReportQuery, RequestQuery } from './schema';
@@ -50,11 +51,19 @@ export interface FeedBackend {
   updateSettings(token: string, lang: string, body: FeedSettings): R<FeedSettings>;
 }
 
-// TEMP(#149/#150): the endpoints are not in the generated client yet; the real backend answers NOT_IMPLEMENTED until
-// the client is regenerated from the API PR branches.
 function apiBackend(): FeedBackend {
+  const api = apiClient();
+  // TEMP(#150): moderation isn't in the generated client yet; those calls answer NOT_IMPLEMENTED until the regen.
   const pending = async () => ({ ok: false as const, code: 'NOT_IMPLEMENTED', status: 501 });
-  return new Proxy({} as FeedBackend, { get: () => pending });
+  const moderation = new Proxy({} as FeedBackend, { get: () => pending });
+  return Object.assign(moderation, {
+    types: (token: string, lang: string) => call(api.GET('/v1/admin/feed/types', { params: { query: { includeHidden: 'true' } }, headers: headers(token, lang) })),
+    createType: (token: string, lang: string, body: NewFeedType) => call(api.POST('/v1/admin/feed/types', { body, headers: headers(token, lang) })),
+    updateType: (token: string, lang: string, id: string, body: FeedTypePatch) =>
+      call(api.PATCH('/v1/admin/feed/types/{id}', { params: { path: { id } }, body, headers: headers(token, lang) })),
+    settings: (token: string, lang: string) => call(api.GET('/v1/admin/feed/settings', { headers: headers(token, lang) })),
+    updateSettings: (token: string, lang: string, body: FeedSettings) => call(api.PUT('/v1/admin/feed/settings', { body, headers: headers(token, lang) })),
+  } satisfies Partial<FeedBackend>);
 }
 
 export function feedBackend(): FeedBackend {

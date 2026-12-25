@@ -31,5 +31,5 @@ assert.deepEqual(changedRoles(saved, { o: [], a: ['finance', 'orders'], b: ['fin
 assert.deepEqual([...changedKeys([{ key: 'x', label: '', value: '1' }, { key: 'y', label: '', value: '2' }], [{ key: 'x', label: '', value: '1' }, { key: 'y', label: '', value: '3' }])], ['y']);
 assert.equal(changedKeys(null, null).size, 0);
 console.log('staff: ok');
-assert.equal(areaOf('/admin/feed/reports/abc'), 'settings'); // TEMP(#149): 'feed' at regen
+assert.equal(areaOf('/admin/feed/reports/abc'), 'feed');
 assert.equal(areaOf('/en/admin/settings/feed'), 'settings');

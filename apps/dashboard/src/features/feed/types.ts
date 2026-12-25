@@ -1,5 +1,6 @@
 // Feed marketplace moderation for the admin (#151 FED-DSH-1): docs/contracts/v11-part4/moderation.md (#150) and the
-// admin part of feed.md (#149, §3.1, §4.7). Plain TS: the unit tests run under plain node.
+// admin part of feed.md (#149, §3.1, §4.7). Plain TS: the unit tests run under plain node (type-only imports).
+import type { Schemas } from '../../api/client.ts';
 // TEMP(#149/#150): the shapes below copy the contract JSON until the API PRs exist; at regen they become
 // `Schemas['…']` aliases and this block is deleted (playbook §2: no hand-written types in a ready PR).
 
@@ -156,23 +157,13 @@ export type BanState = Person & {
 };
 export type BanBody = { reason: string };
 
-// ——— Feed types (feed.md §3.1, §4.7) ———
-export type FeedType = {
-  id: string;
-  code: string;
-  name: Loc;
-  sortOrder: number;
-  isHidden: boolean;
-  activeListingsCount: number;
-  createdAt: string;
-  updatedAt: string;
-};
-export type NewFeedType = { code: string; name: Loc; sortOrder: number };
-export type FeedTypePatch = Partial<{ name: Loc; sortOrder: number; isHidden: boolean }>;
-
-// ——— Feed settings (feed.md §6; area `settings`) ———
-export type FeedSettings = { listingDays: number; expiringSoonHours: number; buyRequestDays: number; maxActiveListings: number };
 // END TEMP
+
+// ——— Feed types and settings: generated (#149, feed.md §3.1, §4.7, §6) ———
+export type FeedType = Schemas['AdminFeedTypeResponseDto'];
+export type NewFeedType = Schemas['CreateFeedTypeDto'];
+export type FeedTypePatch = Schemas['UpdateFeedTypeDto'];
+export type FeedSettings = Schemas['FeedSettingsResponseDto'];
 
 /** Bounds from the contracts: notes and reasons (§3.3, §3.5, §5.5), search, type fields (feed.md §4.7), settings (§6). */
 export const NOTE_MAX = 500;

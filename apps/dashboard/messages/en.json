@@ -2615,7 +2615,8 @@
       "marketing": "Marketing campaigns",
       "staff": "Staff & roles",
       "audit": "Audit log",
-      "settings": "Settings"
+      "settings": "Settings",
+      "feed": "Feed marketplace"
     },
     "notHeld": "You can only give access you have yourself.",
     "selfRole": "You cannot change the role you hold. Ask an owner.",
@@ -2925,6 +2926,15 @@
           "activated": "Activated the Eid al-Adha season",
           "deactivated": "Deactivated the Eid al-Adha season"
         }
+      },
+      "feed": {
+        "type": {
+          "created": "Feed type added",
+          "updated": "Feed type changed"
+        },
+        "settings": {
+          "updated": "Feed marketplace settings changed"
+        }
       }
     },
     "system": "System",
@@ -2965,7 +2975,9 @@
       "kitchen": "Kitchen",
       "kitchen_user": "Kitchen user",
       "cooking_job": "Cooking job",
-      "adha_season": "Eid al-Adha season"
+      "adha_season": "Eid al-Adha season",
+      "feed_settings": "Feed marketplace settings",
+      "feed_type": "Feed type"
     },
     "flag": {
       "on": "On",
