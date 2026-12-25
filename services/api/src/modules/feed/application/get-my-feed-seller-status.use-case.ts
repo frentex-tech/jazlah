@@ -31,13 +31,14 @@ const NO_LISTINGS: FeedListingCounts = {
 /**
  * The caller's seller status, latest application, «إعلاناتي» tab counts and listing cap
  * (feed.md §4.3). `approved` follows `users.is_feed_seller`; otherwise the latest
- * application decides (`pending`, `rejected`, else `none`). #150 adds `banned`.
+ * application decides (`pending`, `rejected`, else `none`). A feed ban
+ * reads `banned` over all of them (moderation.md §5.2).
  */
 @Injectable()
 export class GetMyFeedSellerStatusUseCase {
   constructor(
     @Inject(FEED_SELLERS)
-    private readonly sellers: Pick<FeedSellers, 'isSeller'>,
+    private readonly sellers: Pick<FeedSellers, 'isSeller' | 'isBanned'>,
     @Inject(FEED_SELLER_APPLICATIONS)
     private readonly applications: Pick<
       FeedSellerApplicationsRepository,
@@ -51,13 +52,15 @@ export class GetMyFeedSellerStatusUseCase {
   ) {}
 
   async execute(userId: string): Promise<FeedSellerMe> {
-    const [isSeller, application, settings] = await Promise.all([
+    const [isSeller, feedBanned, application, settings] = await Promise.all([
       this.sellers.isSeller(userId),
+      this.sellers.isBanned(userId),
       this.applications.latestOf(userId),
       this.settings.get(),
     ]);
     return {
-      sellerStatus: statusOf(isSeller, application),
+      sellerStatus: feedBanned ? 'banned' : statusOf(isSeller, application),
+      feedBanned,
       application,
       listingCounts: isSeller
         ? await this.counts.countsOf(userId, this.clock.now())

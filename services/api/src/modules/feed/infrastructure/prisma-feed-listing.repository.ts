@@ -364,8 +364,8 @@ export class PrismaFeedListingRepository implements FeedListingRepository {
 }
 
 /**
- * The tables the public listings read: the type, the seller's account (O-6: a disabled
- * or deleted seller's listings leave browse and `totalCount`), and the seller's latest
+ * The tables the public listings read: the type, the seller's account (O-6: a disabled,
+ * deleted or feed-banned seller's listings leave browse and `totalCount`), and the seller's latest
  * approved application, for `q`.
  */
 const BROWSE_FROM = Prisma.sql`
@@ -373,7 +373,7 @@ const BROWSE_FROM = Prisma.sql`
   JOIN "feed_types" t ON t."id" = l."type_id"
   JOIN "users" u ON u."id" = l."seller_id"
     AND u."disabled_at" IS NULL AND u."deleted_at" IS NULL
-    -- #150: AND u.feed_banned = false
+    AND u."feed_banned" = false
   LEFT JOIN LATERAL (
     SELECT a."business_name" FROM "feed_seller_applications" a
     WHERE a."user_id" = l."seller_id" AND a."status" = 'approved'
