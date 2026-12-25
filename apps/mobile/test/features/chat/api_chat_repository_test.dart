@@ -115,6 +115,46 @@ void main() {
     );
   });
 
+  test("a report sends the contract's codes; a second one gets the open report back", () async {
+    var calls = 0;
+    final http = FakeHttp((r) {
+      final body = jsonBody(r);
+      return HttpAnswer(calls++ == 0 ? 201 : 200, {
+        'id': 'rep1',
+        'number': 2041,
+        'targetType': body['targetType'],
+        'targetId': body['targetId'],
+        'reason': body['reason'],
+        'status': 'open',
+        'createdAt': '2026-12-27T06:18:00.000Z',
+      });
+    });
+    final repo = _repo(http);
+    const sent = [
+      ('conversation', 'offensive_content'),
+      ('conversation', 'fraud'),
+      ('listing', 'harassment'),
+      ('buy_request', 'other'),
+    ];
+    for (final (type, reason) in sent) {
+      await repo.report(targetType: type, targetId: 't1', reason: reason);
+    }
+    expect(
+      http.to('/v1/customer/reports').map((r) => (r.method, jsonBody(r))).toList().toString(),
+      [
+        for (final (type, reason) in sent) ('POST', {'targetType': type, 'targetId': 't1', 'reason': reason}),
+      ].toString(),
+    );
+  });
+
+  test('a refused report keeps its code', () async {
+    final repo = _repo(FakeHttp((_) => apiError(409, 'REPORT_OWN_CONTENT')));
+    await expectLater(
+      repo.report(targetType: 'listing', targetId: 'l1', reason: 'fraud'),
+      throwsA(isA<DioException>().having((e) => ApiError.from(e).code, 'code', 'REPORT_OWN_CONTENT')),
+    );
+  });
+
   test('the badge counts messages, not conversations', () async {
     expect(await _repo(FakeHttp((_) => {'conversations': 2, 'messages': 5})).unread(), 5);
   });
