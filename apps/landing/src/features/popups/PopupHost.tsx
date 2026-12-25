@@ -37,6 +37,7 @@ function hasOpenDialog(): boolean {
  * when the `content` feature flag is enabled. Renders nothing otherwise.
  */
 export function PopupHost({ lang }: { lang: Locale }) {
+  const occasionsOn = useFeature("occasions") === true;
   const pathname = usePathname();
   const contentEnabled = useFeature("content");
   const me = useMe();
@@ -106,7 +107,7 @@ export function PopupHost({ lang }: { lang: Locale }) {
 
   const title = (lang === "en" ? active.titleEn : active.titleAr) || active.titleAr;
   const body = (lang === "en" ? active.bodyEn : active.bodyAr) || active.bodyAr;
-  const resolved = contentLink(lang, active.link);
+  const resolved = contentLink(lang, active.link, { occasions: occasionsOn });
 
   const image = active.imageUrl && !imageFailed ? active.imageUrl : null;
 

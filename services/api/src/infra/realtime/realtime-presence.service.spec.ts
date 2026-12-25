@@ -98,7 +98,7 @@ describe('realtime presence', () => {
     presence.disconnected('s1');
     await settle();
     expect(await presence.isConnected('user:1')).toBe(false);
-    presence.onModuleDestroy();
+    await presence.onModuleDestroy();
   });
 
   it('refreshes its live sockets every 30 s, so they keep counting past 90 s', async () => {
@@ -108,7 +108,7 @@ describe('realtime presence', () => {
     await jest.advanceTimersByTimeAsync(200_000);
     expect(await presence.isConnected('user:1')).toBe(true);
     expect(redis.sets.get(KEY)?.get('s1')).toBeGreaterThan(Date.now() + 60_000);
-    presence.onModuleDestroy();
+    await presence.onModuleDestroy();
     expect(jest.getTimerCount()).toBe(0);
   });
 
@@ -120,7 +120,7 @@ describe('realtime presence', () => {
     expect(await presence.isConnected('user:1')).toBe(true);
     jest.setSystemTime(Date.now() + 90_001);
     expect(await presence.isConnected('user:1')).toBe(false);
-    presence.onModuleDestroy();
+    await presence.onModuleDestroy();
   });
 
   it('keeps a room connected while another of its sockets is live', async () => {
@@ -132,7 +132,36 @@ describe('realtime presence', () => {
     presence.disconnected('s1');
     await settle();
     expect(await presence.isConnected('user:1')).toBe(true);
-    presence.onModuleDestroy();
+    await presence.onModuleDestroy();
+  });
+
+  it('drops at the next refresh a socket the namespace no longer holds, which never sent disconnect', async () => {
+    const redis = sortedSets();
+    const presence = start(redis);
+    const live = new Map<string, unknown>([['s1', {}]]);
+    presence.watch(live);
+    presence.connected('s1', 'user:1');
+    presence.connected('s2', 'user:2');
+    await settle();
+    expect(await presence.isConnected('user:2')).toBe(true);
+    await jest.advanceTimersByTimeAsync(30_000);
+    expect(await presence.isConnected('user:1')).toBe(true);
+    expect(await presence.isConnected('user:2')).toBe(false);
+    expect(redis.sets.get('jazla-test:presence:user:2')?.has('s2')).toBe(false);
+    await presence.onModuleDestroy();
+  });
+
+  it("removes this replica's own sockets at shutdown, and only those", async () => {
+    const redis = sortedSets();
+    redis.sets.set(KEY, new Map([['elsewhere', Date.now() + 90_000]]));
+    const presence = start(redis);
+    presence.connected('s1', 'user:1');
+    presence.connected('s2', 'user:2');
+    await settle();
+    await presence.onModuleDestroy();
+    expect([...(redis.sets.get(KEY)?.keys() ?? [])]).toEqual(['elsewhere']);
+    expect(await presence.isConnected('user:2')).toBe(false);
+    expect(jest.getTimerCount()).toBe(0);
   });
 
   it('fails open: says not connected when Redis errors, and never throws on writes', async () => {
@@ -145,6 +174,6 @@ describe('realtime presence', () => {
     expect(() => presence.disconnected('s1')).not.toThrow();
     await settle();
     expect(await presence.isConnected('user:1')).toBe(false);
-    presence.onModuleDestroy();
+    await presence.onModuleDestroy();
   });
 });

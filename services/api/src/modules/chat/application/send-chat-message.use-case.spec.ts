@@ -145,7 +145,21 @@ describe('SendChatMessageUseCase', () => {
     const second = await kit.send.execute(
       text(SELLER, conversation.id, 'ثاني'),
     );
-    expect(second.message.createdAt).toEqual(CHAT_NOW);
+    expect(second.message.createdAt).toEqual(new Date(CHAT_NOW.getTime() + 1));
+  });
+
+  it('never gives two messages the same createdAt, so (createdAt, id) order is send order', async () => {
+    const kit = chatTestKit();
+    const conversation = await openListing(kit);
+    const sent = [];
+    for (const body of ['أول', 'ثاني', 'ثالث']) {
+      sent.push(await kit.send.execute(text(BUYER, conversation.id, body)));
+    }
+    expect(sent.map((view) => view.message.createdAt.getTime())).toEqual([
+      CHAT_NOW.getTime(),
+      CHAT_NOW.getTime() + 1,
+      CHAT_NOW.getTime() + 2,
+    ]);
   });
 
   it('sends an image of the sender and refuses another’s, an unready one and a reused one on mediaId', async () => {
