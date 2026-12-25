@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { addDays, riyadhToday } from '../src/lib/date';
+import { riyadhClock } from '../src/features/kitchens/time';
 import { getJson, kitchensFlag as flag, signInAs } from './helpers';
 
 // KIT-DSH-1 «لوحة المطبخ» on src/features/kitchen-board/backend.mock.ts (مطبخ الريان): today 0042 mandi × 4 with the meat
@@ -17,6 +18,9 @@ const card = (page: Page, n: string) => page.getByRole('tabpanel').getByRole('bu
 const sheet = (page: Page) => page.getByRole('dialog');
 const toast = (page: Page, text: string) => expect(page.getByRole('status').getByText(text).last()).toBeVisible();
 const board = (page: Page) => getJson<Board>(page, `/api/kitchen/jobs?from=${today}&to=${addDays(today, 6)}`);
+// The task path's step time as riyadhClock prints it (the Figma periods: «9:40 صباحًا», «2:34 ظهرًا», «7:40 مساءً»), any hour.
+const CLOCK = '\\d{1,2}:\\d{2} (?:صباحًا|ظهرًا|عصرًا|مساءً)';
+const step = (label: string) => new RegExp(`${label}${CLOCK}$`);
 // A Saudi mobile in any of its forms: +9665…, 9665…, 05….
 const PHONE = /(\+?966|\b0)\s?5\d/;
 
@@ -40,6 +44,13 @@ test('each column shows its count and as many cards', async ({ page }) => {
   }
 });
 
+// The step pattern holds at every Riyadh hour, so the sheet's checks pass morning and afternoon alike (they read the real clock).
+test('the step time pattern matches riyadhClock at every hour of the day', () => {
+  for (let h = 0; h < 24; h++) {
+    for (const m of ['00', '30']) expect(riyadhClock(`2026-12-24T${String(h).padStart(2, '0')}:${m}:00Z`, 'ar')).toMatch(new RegExp(`^${CLOCK}$`));
+  }
+});
+
 test('a card opens its sheet, with the timeline and no customer details; start, ready and courier are replay safe', async ({ page }) => {
   const job = (await board(page)).items.find((j) => j.orderNumber.endsWith('-0042'))!;
   test.skip(job.status !== 'meat_sent', 'the job was moved on by an earlier attempt in this server run');
@@ -55,7 +66,7 @@ test('a card opens its sheet, with the timeline and no customer details; start, 
   await expect(s.getByRole('region', { name: 'ملاحظات العميل' })).toContainText('بدون بهارات حارة، والأرز منفصل عن اللحم.');
   const timeline = s.getByRole('list', { name: 'مسار المهمة' }).getByRole('listitem');
   await expect(timeline).toHaveCount(6);
-  await expect(timeline.nth(0)).toContainText(/أُسندت للمطبخ\d{1,2}:\d{2} [صم]/);
+  await expect(timeline.nth(0)).toContainText(step('أُسندت للمطبخ'));
   await expect(timeline.nth(2)).toHaveText('استلم المطبخ اللحم—');
   // The kitchen never sees the customer: no phone of any kind, no ISO time.
   await expect(s).not.toContainText(PHONE);
@@ -65,8 +76,8 @@ test('a card opens its sheet, with the timeline and no customer details; start, 
   await s.getByRole('button', { name: 'استلمت اللحم — بدء الطبخ' }).dblclick();
   await expect(s).toContainText('قيد الطبخ');
   await toast(page, 'استُلم اللحم وبدأ الطبخ');
-  await expect(timeline.nth(2)).toHaveText(/استلم المطبخ اللحم\d{1,2}:\d{2} [صم]/);
-  await expect(timeline.nth(3)).toHaveText(/قيد الطبخ\d{1,2}:\d{2} [صم]/);
+  await expect(timeline.nth(2)).toHaveText(step('استلم المطبخ اللحم'));
+  await expect(timeline.nth(3)).toHaveText(step('قيد الطبخ'));
   await s.getByRole('button', { name: 'إغلاق' }).click();
   await expect(column(page, 'قيد الطبخ').getByRole('button', { name: /JZ-\d{6}-0042/ })).toBeVisible();
   await expect(column(page, 'جديد').getByRole('button', { name: /JZ-\d{6}-0042/ })).toHaveCount(0);
