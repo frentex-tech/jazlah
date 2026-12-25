@@ -133,6 +133,8 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
 
   const [step, setStep] = useState<FormStepIndex>(0);
   const stepHeadingRef = useRef<HTMLHeadingElement | null>(null);
+  const formRootRef = useRef<HTMLDivElement | null>(null);
+  const topErrorRef = useRef<HTMLDivElement | null>(null);
   const didMountRef = useRef(false);
 
   // Step 1
@@ -315,13 +317,40 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
     );
   }
 
+  function focusErrorTarget(field?: string | null) {
+    requestAnimationFrame(() => {
+      const root = formRootRef.current;
+      if (field && root) {
+        const container = root.querySelector<HTMLElement>(
+          `[data-error-field="${field}"]`,
+        );
+        if (container) {
+          container.scrollIntoView({ block: "start" });
+          const focusable = container.querySelector<HTMLElement>(
+            "input:not([disabled]), textarea:not([disabled]), select:not([disabled]), button:not([disabled])",
+          );
+          (focusable ?? container).focus();
+          return;
+        }
+      }
+      if (topErrorRef.current) {
+        topErrorRef.current.scrollIntoView({ block: "start" });
+        topErrorRef.current.focus();
+      }
+    });
+  }
+
   function validateStep(targetStep: FormStepIndex): {
     message: string;
     field?: string;
     lineIndex?: number;
   } | null {
     if (targetStep === 0) {
-      if (!typeId) return { message: f.validation.typeRequired, field: "typeId" };
+      const loadedTypes = typesQuery.data?.items ?? [];
+      const typeValid = Boolean(
+        typeId && loadedTypes.some((item) => item.id === typeId),
+      );
+      if (!typeValid) return { message: f.validation.typeRequired, field: "typeId" };
       const trimmed = hostName.trim();
       if (trimmed.length < 2 || trimmed.length > 80) {
         return { message: f.validation.hostNameLength, field: "hostName" };
@@ -381,6 +410,7 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
       setStepError(err.message);
       setErrorField(err.field ?? null);
       setErrorLineIndex(err.lineIndex ?? null);
+      focusErrorTarget(err.field ?? null);
       return;
     }
     setStepError("");
@@ -396,18 +426,12 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
     setStep((prev) => (prev > 0 ? ((prev - 1) as FormStepIndex) : prev));
   }
 
-  async function handleAddressSaved() {
-    const before = new Set(addresses.map((a) => a.id));
-    await queryClient.invalidateQueries({ queryKey: ["addresses"] });
-    const refreshed = await addressesQuery.refetch();
-    const nextList = (refreshed.data?.items ?? []) as Address[];
-    const created = nextList.find((a) => !before.has(a.id));
-    if (created) {
-      setAddressId(created.id);
-      setDayClearedNotice(false);
-      setStepError("");
-      setErrorField(null);
-    }
+  function handleAddressSaved(saved: Address) {
+    setAddressId(saved.id);
+    setDayClearedNotice(false);
+    setStepError("");
+    setErrorField(null);
+    void queryClient.invalidateQueries({ queryKey: ["addresses"] });
   }
 
   async function handleSubmit() {
@@ -419,6 +443,7 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
         setStepError(err.message);
         setErrorField(err.field ?? null);
         setErrorLineIndex(err.lineIndex ?? null);
+        focusErrorTarget(err.field ?? null);
         return;
       }
     }
@@ -464,19 +489,30 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
       setErrorLineIndex(mapped.lineIndex ?? null);
       setStepError(occasionErrorMessage(lang, err, "form"));
       setSubmitting(false);
-      // Also bring heading into view if already on mapped.step
-      if (mapped.step === step && stepHeadingRef.current) {
-        stepHeadingRef.current.focus();
-        stepHeadingRef.current.scrollIntoView({ block: "start" });
-      }
+      focusErrorTarget(mapped.field ?? null);
     }
   }
 
   const selectedType = typesQuery.data?.items.find((x) => x.id === typeId);
   const selectedAddress = addresses.find((a) => a.id === addressId);
+  const fieldErrorVisible = Boolean(
+    errorField &&
+      ((step === 0 &&
+        (errorField === "typeId" ||
+          errorField === "hostName" ||
+          errorField === "guestCount")) ||
+        (step === 2 &&
+          (errorField === "fulfilment" ||
+            errorField === "addressId" ||
+            errorField === "eventDate" ||
+            errorField === "window" ||
+            errorField.startsWith("window.") ||
+            errorField === "locationNote")) ||
+        (step === 3 && errorField === "notes")),
+  );
 
   return (
-    <div className="grid gap-s24">
+    <div ref={formRootRef} className="grid gap-s24">
       <div className="flex flex-wrap items-center justify-between gap-s12">
         <h1 className="display text-web-3xl text-ink">{f.title}</h1>
         <Link href={url(lang, "occasions/")} className={BUTTON_QUIET}>
@@ -510,10 +546,12 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
         })}
       </nav>
 
-      {stepError && (
+      {stepError && !fieldErrorVisible && (
         <div
+          ref={topErrorRef}
+          tabIndex={-1}
           role="alert"
-          className="rounded-control border border-danger bg-danger/5 p-s12 text-web-sm text-danger"
+          className="scroll-mt-s160 rounded-control border border-danger bg-danger/5 p-s12 text-web-sm text-danger outline-none"
         >
           {stepError}
         </div>
@@ -527,7 +565,7 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
                 <h2
                   ref={stepHeadingRef}
                   tabIndex={-1}
-                  className="display text-web-2xl text-ink outline-none"
+                  className="scroll-mt-s160 display text-web-2xl text-ink outline-none"
                 >
                   {f.step1.title}
                 </h2>
@@ -554,6 +592,7 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
                     description={f.step1.typeEmpty}
                   />
                 ) : (
+                  <div data-error-field="typeId" tabIndex={-1} className="scroll-mt-s160 outline-none">
                   <RadioGroup
                     label={f.step1.typeLabel}
                     error={errorField === "typeId" ? stepError : undefined}
@@ -580,8 +619,10 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
                       ))}
                     </div>
                   </RadioGroup>
+                  </div>
                 )}
 
+                <div data-error-field="hostName" tabIndex={-1} className="scroll-mt-s160 outline-none">
                 <TextField
                   label={f.step1.hostNameLabel}
                   placeholder={f.step1.hostNamePlaceholder}
@@ -595,7 +636,9 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
                     setErrorField(null);
                   }}
                 />
+                </div>
 
+                <div data-error-field="guestCount" tabIndex={-1} className="scroll-mt-s160 outline-none">
                 <TextField
                   label={f.step1.guestCountLabel}
                   placeholder={f.step1.guestCountPlaceholder}
@@ -611,6 +654,7 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
                     setErrorField(null);
                   }}
                 />
+                </div>
               </div>
             </Card>
           )}
@@ -621,7 +665,7 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
                 <h2
                   ref={stepHeadingRef}
                   tabIndex={-1}
-                  className="display text-web-2xl text-ink outline-none"
+                  className="scroll-mt-s160 display text-web-2xl text-ink outline-none"
                 >
                   {f.step2.title}
                 </h2>
@@ -910,7 +954,7 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
                 <h2
                   ref={stepHeadingRef}
                   tabIndex={-1}
-                  className="display text-web-2xl text-ink outline-none"
+                  className="scroll-mt-s160 display text-web-2xl text-ink outline-none"
                 >
                   {f.step3.title}
                 </h2>
@@ -1096,6 +1140,7 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
                     {availability.days.length === 0 ? (
                       <p className="text-web-sm text-ink-2">{f.step3.noDays}</p>
                     ) : (
+                      <div data-error-field="eventDate" tabIndex={-1} className="scroll-mt-s160 outline-none">
                       <RadioGroup
                         label={f.step3.dayLabel}
                         error={
@@ -1139,9 +1184,11 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
                           })}
                         </div>
                       </RadioGroup>
+                      </div>
                     )}
 
                     {availability.arrivalWindows.length > 0 && (
+                      <div data-error-field="window" tabIndex={-1} className="scroll-mt-s160 outline-none">
                       <RadioGroup
                         label={f.step3.windowLabel}
                         error={
@@ -1171,6 +1218,7 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
                           })}
                         </div>
                       </RadioGroup>
+                      </div>
                     )}
                   </div>
                 ) : null}
@@ -1196,7 +1244,7 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
                 <h2
                   ref={stepHeadingRef}
                   tabIndex={-1}
-                  className="display text-web-2xl text-ink outline-none"
+                  className="scroll-mt-s160 display text-web-2xl text-ink outline-none"
                 >
                   {f.step4.title}
                 </h2>
@@ -1406,7 +1454,7 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
             inSheet
             close={(saved) => {
               setAddingAddress(false);
-              if (saved) void handleAddressSaved();
+              if (saved) handleAddressSaved(saved);
             }}
           />
         </Sheet>
