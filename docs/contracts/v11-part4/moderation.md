@@ -10,7 +10,7 @@ The dashboard (#151), mobile (#152, #156) and the test plan build against this f
 
 Related contracts:
 
-- `docs/contracts/v11-part4/chat.md` (#155) owns `UserBlock`; the block, unblock and blocks-list endpoints; and conversations and messages. This file reuses them and does not define them again.
+- `docs/contracts/v11-part4/chat.md` (#155, PR #932) owns `UserBlock`; the block, unblock and blocks-list endpoints; and conversations and messages. This file reuses them and does not define them again.
 - `docs/contracts/v11-part4/feed.md` (#149) owns:
   - feed types;
   - the customer side of seller applications (`GET /v1/customer/feed/me`);
@@ -611,25 +611,31 @@ After approve, the detail reads:
     {
       "id": "8a9b0c1d-2e3f-4a5b-9c6d-7e8f9a0b1c2d",
       "senderId": "2b3c4d5e-6f70-4812-9a3b-4c5d6e7f8091",
-      "kind": "text",
-      "text": "السعر 148.00 ﷼ للكيس، حوّل عربونًا 500.00 ﷼ على الحساب قبل الشحن.",
-      "imageUrl": null,
-      "sentAt": "2026-11-11T06:02:00.000Z"
+      "type": "text",
+      "body": "السعر 148.00 ﷼ للكيس، حوّل عربونًا 500.00 ﷼ على الحساب قبل الشحن.",
+      "image": null,
+      "readAt": "2026-11-11T06:03:00.000Z",
+      "createdAt": "2026-11-11T06:02:00.000Z"
     },
     {
       "id": "9b0c1d2e-3f4a-4b5c-8d6e-7f8a9b0c1d2e",
       "senderId": "2b3c4d5e-6f70-4812-9a3b-4c5d6e7f8091",
-      "kind": "image",
-      "text": "التحويل أولًا ثم نرسل الصورة.",
-      "imageUrl": "https://storage.jazla-sa.com/chat/c1/m2.jpg?X-Amz-Expires=300&X-Amz-Signature=…",
-      "sentAt": "2026-11-11T06:06:00.000Z"
+      "type": "image",
+      "body": "التحويل أولًا ثم نرسل الصورة.",
+      "image": {
+        "url": "https://storage.jazla-sa.com/chat/c1/m2.jpg?X-Amz-Expires=300&X-Amz-Signature=…",
+        "expiresAt": "2026-12-27T06:23:00.000Z",
+        "contentType": "image/jpeg"
+      },
+      "readAt": null,
+      "createdAt": "2026-11-11T06:06:00.000Z"
     }
   ],
   "nextCursor": null
 }
 ```
 
-- The message fields (`kind`, `text`, `imageUrl`) are chat.md's. `imageUrl` is a signed URL with chat.md's lifetime. Chat's `ReadConversationTranscriptUseCase` reads the messages, and moderation checks the report and writes the audit row first.
+- Each item is chat.md's message shape (§9 there): `{ id, senderId, type, body, image { url, expiresAt, contentType } | null, readAt, createdAt }`. `image.url` is a private-bucket signed URL with chat.md's lifetime. Chat's `ReadConversationTranscriptUseCase.execute({ conversationId, cursor, limit, until })` reads the messages (`until` = the report's `createdAt`). Moderation checks the report and writes the audit row first.
 - **Every call writes an audit row**, including every later page: `feed.conversation.transcript_viewed`, entity `conversation`, metadata `{ reportId, reportNumber, cursor }`. The dashboard shows «الرسائل ظاهرة لك لأن المحادثة مُبلّغ عنها، ويُسجل هذا الاطلاع».
 - A conversation's transcript can be read only through one of its reports, whatever that report's status. There is no other admin path to chat messages.
 - Errors: `404 NOT_FOUND`, `404 FEATURE_DISABLED` (`chat`).
