@@ -222,7 +222,7 @@ The app then shows the «تم الإرسال» state (131-44435). It doesn't sho
 
 ### 5.2 Admin: seller applications
 
-There is no seller-applications screen in the Figma exports. The endpoints exist so approved sellers can be made, and the screen goes to not-built-yet unless DSH finds a frame.
+Figma has no frame for this screen. JAZ-DSH builds it from the existing dashboard list and detail patterns (manager decision).
 
 **`GET /v1/admin/feed/seller-applications?status&q&cursor&limit`** → 200.
 
@@ -423,13 +423,60 @@ After approve, the detail reads:
 
 **Buy requests:**
 
+Figma has no frame for these screens. JAZ-DSH builds a list and a detail from the existing dashboard patterns (manager decision).
+
 - **Endpoints:**
+  - `GET /v1/admin/feed/buy-requests?status&typeId&cityId&q&from&to&reported&ownerBanned&cursor&limit`;
+  - `GET /v1/admin/feed/buy-requests/counts`;
   - `GET /v1/admin/feed/buy-requests/:id`;
   - `POST /v1/admin/feed/buy-requests/:id/remove`;
   - `POST /v1/admin/feed/buy-requests/:id/restore`.
 - **Rules:** the same as for listings. A restored request goes back to `open` if `expiresAt` is still ahead, else to `expired`.
-- **Figma:** there is no buy-request list screen, so the dashboard reaches a request only from a report, and the list endpoint is left out.
-- **The detail:**
+- **The list** is newest first.
+  - `status`: one or more of `open,closed,expired,removed`, comma-separated.
+  - `reported=true`: the request has an `open` or `in_review` report.
+  - `ownerBanned=true`: the owner is banned.
+  - `q` (1–100 characters) matches the title or the owner's name.
+  - `from`/`to` (Riyadh days) filter on `publishedAt`.
+
+```json
+{
+  "items": [
+    {
+      "id": "7a8b9c0d-1e2f-4a3b-8c4d-5e6f7a8b9c0d",
+      "title": "مطلوب 50 حزمة برسيم",
+      "status": "open",
+      "type": {
+        "id": "6a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+        "name": { "ar": "برسيم", "en": "Alfalfa" }
+      },
+      "owner": {
+        "id": "4d5e6f70-8192-4a3b-b4c5-d6e7f8091a2b",
+        "name": "سلطان القحطاني",
+        "feedBanned": false
+      },
+      "quantity": 50,
+      "unit": { "ar": "حزمة", "en": "bale" },
+      "city": { "ar": "الرياض", "en": "Riyadh" },
+      "openReports": 0,
+      "publishedAt": "2026-12-26T12:00:00.000Z",
+      "expiresAt": "2027-01-25T12:00:00.000Z",
+      "removedAt": null,
+      "removedReasonCode": null,
+      "removedNote": null
+    }
+  ],
+  "nextCursor": null
+}
+```
+
+- **Counts**, whatever the filters:
+
+```json
+{ "reported": 1, "open": 34, "closed": 10, "expired": 6, "removed": 2 }
+```
+
+- **The detail** is every field of the list item, plus `description`, `removedBy`, `reports` (the newest 20, as on a listing) and `allowedActions`:
 
 ```json
 {
@@ -663,7 +710,29 @@ After approve, the detail reads:
 
 When the user isn't banned, `feedBanned` is false and `feedBannedAt`, `feedBanReason`, `bannedBy` and `reportId` are null.
 
-**`GET /v1/admin/feed/banned-users?q&cursor&limit`** → 200, newest ban first. Each item has the body above, and `q` matches the name or mobile number.
+**`GET /v1/admin/feed/banned-users?q&cursor&limit`** → 200, newest ban first. Figma has no frame for this screen. JAZ-DSH builds it from the existing dashboard list pattern, with an «رفع الإيقاف» (Unban) action per row (manager decision). `q` (1–100 characters) matches the name or the mobile number. Each item is the ban state above:
+
+```json
+{
+  "items": [
+    {
+      "id": "2b3c4d5e-6f70-4812-9a3b-4c5d6e7f8091",
+      "name": "مؤسسة السهل للأعلاف",
+      "phone": "+966500000001",
+      "isFeedSeller": true,
+      "feedBanned": true,
+      "feedBannedAt": "2026-11-11T07:10:00.000Z",
+      "feedBanReason": "احتيال متكرر",
+      "bannedBy": {
+        "id": "3c4d5e6f-7081-4923-a4b5-c6d7e8f90a1b",
+        "name": "عبدالرحمن"
+      },
+      "reportId": "c2d3e4f5-a6b7-4c8d-9e0f-1a2b3c4d5e6f"
+    }
+  ],
+  "nextCursor": null
+}
+```
 
 **`POST /v1/admin/feed/users/:id/ban`** → 200, the ban state. The body is `{ "reason": "احتيال متكرر" }`, 1–500 characters. This is a ban without a report, so `reportId` is null. Notification `feed_banned`.
 
@@ -823,7 +892,6 @@ These go to `docs/frontend/not-built-yet.md` (DSH/MOB):
 - reporting a user directly (a user is reported through their listing, request or conversation)
 - a timed ban (a ban lasts until an unban)
 - telling the reporter the outcome
-- admin screens for seller applications, buy requests and banned users (the endpoints exist; Figma has no screen)
 - deleting chat messages (`remove_content` never touches chat)
 
 ## 13. Notes for the test plan
