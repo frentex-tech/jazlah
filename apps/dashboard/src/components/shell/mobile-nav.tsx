@@ -28,12 +28,12 @@ export function MobileNav({ children }: { children: React.ReactNode }) {
         <List size={22} aria-hidden />
       </Dialog.Trigger>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-40 bg-scrim/55 transition-opacity duration-200 motion-reduce:transition-none lg:hidden" />
+        <Dialog.Overlay className="fixed inset-0 z-40 bg-scrim/55 data-[state=closed]:animate-overlay-out data-[state=open]:animate-overlay-in motion-reduce:animate-none lg:hidden" />
         <Dialog.Content
           aria-describedby={undefined}
           // A link to the page already open changes no pathname, so the tap itself closes the drawer.
           onClick={(e) => (e.target as Element).closest('a') && setOpen(false)}
-          className="fixed inset-y-0 start-0 z-50 flex shadow-float transition-transform duration-200 motion-reduce:transition-none lg:hidden"
+          className="fixed inset-y-0 start-0 z-50 flex shadow-float ltr:data-[state=closed]:animate-drawer-out-ltr ltr:data-[state=open]:animate-drawer-in-ltr rtl:data-[state=closed]:animate-drawer-out-rtl rtl:data-[state=open]:animate-drawer-in-rtl motion-reduce:animate-none lg:hidden"
         >
           <Dialog.Title className="sr-only">{t('label')}</Dialog.Title>
           {children}

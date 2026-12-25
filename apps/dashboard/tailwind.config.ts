@@ -40,6 +40,22 @@ export default {
         card: 'none',
         float: '0 8px 24px -8px rgba(42,18,21,0.16), 0 2px 6px -1px rgba(42,18,21,0.08)',
       },
+      keyframes: {
+        'overlay-in': { from: { opacity: '0' }, to: { opacity: '1' } },
+        'overlay-out': { from: { opacity: '1' }, to: { opacity: '0' } },
+        'drawer-in-ltr': { from: { transform: 'translateX(-100%)' }, to: { transform: 'translateX(0)' } },
+        'drawer-out-ltr': { from: { transform: 'translateX(0)' }, to: { transform: 'translateX(-100%)' } },
+        'drawer-in-rtl': { from: { transform: 'translateX(100%)' }, to: { transform: 'translateX(0)' } },
+        'drawer-out-rtl': { from: { transform: 'translateX(0)' }, to: { transform: 'translateX(100%)' } },
+      },
+      animation: {
+        'overlay-in': 'overlay-in 180ms ease-out forwards',
+        'overlay-out': 'overlay-out 150ms ease-in forwards',
+        'drawer-in-ltr': 'drawer-in-ltr 180ms ease-out forwards',
+        'drawer-out-ltr': 'drawer-out-ltr 150ms ease-in forwards',
+        'drawer-in-rtl': 'drawer-in-rtl 180ms ease-out forwards',
+        'drawer-out-rtl': 'drawer-out-rtl 150ms ease-in forwards',
+      },
     },
   },
 } satisfies Config;
