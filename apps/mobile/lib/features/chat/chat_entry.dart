@@ -32,3 +32,13 @@ Future<void> openConversation(
     if (context.mounted) showJToast(context, message: errorText(context, e), kind: JToastKind.error);
   }
 }
+
+/// Unblocks a user from outside their chat (the listing's page), and re-reads the chats that may show the block. Throws
+/// when refused or offline, for the caller to say so; the caller re-reads its own page.
+Future<void> unblockUser(WidgetRef ref, String userId) async {
+  final app = ProviderScope.containerOf(ref.context, listen: false); // the page may close meanwhile
+  await ref.read(chatRepositoryProvider).unblock(userId);
+  app
+    ..invalidate(conversationsProvider)
+    ..invalidate(chatProvider);
+}

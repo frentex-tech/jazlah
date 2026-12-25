@@ -452,6 +452,50 @@ void main() {
     }
   });
 
+  group('unblockUser', () {
+    testWidgets('unblocks, and the chats that show it are read again without any push', (tester) async {
+      final repo = _Repo()..silent = true;
+      await repo.block('u-c1');
+      late WidgetRef page;
+      final app = await tester.pumpScreen(
+        Consumer(
+          builder: (_, ref, _) {
+            page = ref;
+            return const SizedBox();
+          },
+        ),
+        overrides: overrides(repo),
+        flags: {Feature.chat},
+      );
+      app
+        ..listen(chatProvider('c1'), (_, _) {})
+        ..listen(conversationsProvider, (_, _) {});
+      await tester.pumpAndSettle();
+      bool open() => app.read(chatProvider('c1')).requireValue.conversation.canSend;
+      bool row() => app.read(conversationsProvider).requireValue.items.firstWhere((c) => c.id == 'c1').canSend;
+      expect((open(), row()), (false, false));
+
+      await unblockUser(page, 'u-c1');
+      await tester.pumpAndSettle();
+      expect((open(), row()), (true, true));
+    });
+
+    testWidgets('a failure reaches the caller', (tester) async {
+      final repo = _Repo()..failWith = const ApiError(code: ApiError.network);
+      late WidgetRef page;
+      await tester.pumpScreen(
+        Consumer(
+          builder: (_, ref, _) {
+            page = ref;
+            return const SizedBox();
+          },
+        ),
+        overrides: overrides(repo),
+      );
+      await expectLater(unblockUser(page, 'u-c1'), throwsA(isA<ApiError>()));
+    });
+  });
+
   group('openConversation', () {
     /// A listing page at /feed/l9?src=home with the "chat with the seller" button, pressed.
     Future<void> press(
@@ -460,6 +504,7 @@ void main() {
       SessionStatus session = SessionStatus.signedIn,
       String contextType = 'feed_listing',
       String locale = 'ar',
+      VoidCallback? onDone,
     }) async {
       await tester.pumpScreen(
         Builder(
@@ -478,7 +523,10 @@ void main() {
             builder: (_, _) => Scaffold(
               body: Consumer(
                 builder: (context, ref, _) => TextButton(
-                  onPressed: () => openConversation(context, ref, contextType: contextType, contextId: 'l9'),
+                  onPressed: () async {
+                    await openConversation(context, ref, contextType: contextType, contextId: 'l9');
+                    onDone?.call();
+                  },
                   child: const Text('chat'),
                 ),
               ),
@@ -507,6 +555,25 @@ void main() {
         expect(find.text('chat'), findsOneWidget);
       });
     }
+
+    testWidgets('completes once the chat is on screen, not when it closes', (tester) async {
+      var done = 0;
+      final repo = _Repo();
+      await press(tester, repo, onDone: () => done++);
+      expect(find.text('route:/services/chats/c5'), findsOneWidget);
+      expect(done, 1); // a button's loading state ends while the chat is still open
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(done, 1);
+    });
+
+    testWidgets('a guest: completes with the sign-in on screen', (tester) async {
+      var done = 0;
+      await press(tester, _Repo(), session: SessionStatus.guest, onDone: () => done++);
+      expect(find.text('login from=/feed/l9?src=home'), findsOneWidget);
+      expect(done, 1);
+    });
 
     testWidgets('a guest signs in first and comes back to the page', (tester) async {
       final repo = _Repo();
@@ -788,6 +855,14 @@ class _Repo extends MockChatRepository {
 
   final List<Conversation>? items;
   final opened = <(ChatContextType, String)>[];
+
+  /// No push arrives (the socket is down).
+  bool silent = false;
+
+  @override
+  void emit(ChatEvent e) {
+    if (!silent) super.emit(e);
+  }
 
   /// Holds the list and the report until it completes.
   Completer<void>? gate;
