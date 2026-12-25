@@ -551,6 +551,32 @@ describe('Feed listings (e2e)', () => {
       expect(await mine(listing.id)).toEqual(edited);
     });
 
+    it('clears the optional fields sent as an explicit null and keeps the ones left out', async () => {
+      const listing = await posted();
+
+      const res = await http()
+        .patch(`/v1/customer/feed/my/listings/${listing.id}`)
+        .set('Authorization', as(seller))
+        .send({
+          description: null,
+          minOrderQuantity: null,
+          unitWeightKg: null,
+          deliveryNotes: null,
+        })
+        .expect(200);
+      const edited = res.body as MyListing;
+
+      expect(edited).toMatchObject({
+        description: null,
+        minOrderQuantity: null,
+        unitWeightKg: null,
+        deliveryNotes: null,
+        title: listing.title,
+        deliveryAvailable: true,
+      });
+      expect(await mine(listing.id)).toEqual(edited);
+    });
+
     it('pauses, resumes, renews and deletes; each answer equals the next GET; repeats are no-ops', async () => {
       const listing = await posted();
 

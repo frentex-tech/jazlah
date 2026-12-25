@@ -54,6 +54,10 @@ Not in v1.1: #253 (the public page; the landing site is Kerolles') and the post-
 
 ## Log
 
+### 2026-12-26 — Feed API ready for review (#149)
+
+- **#937 (FED-API-1):** the `feed` module (seller applications, types, settings, listings, buy requests, public browse, expiry and expiring-soon pushes), migrations `20261226000100` and `20261226000400`, OpenAPI and the three clients. Moderation hooks are left for #150, and the chat ports for #155. Follow-up #953 (replaced listing images).
+
 ### 2026-12-25 (evening) — Part 4 contracts merged
 
 - **Contracts:** `docs/contracts/v11-part4/feed.md` (#934), `moderation.md` (#931) and `chat.md` (#932) are merged; clients build on them.

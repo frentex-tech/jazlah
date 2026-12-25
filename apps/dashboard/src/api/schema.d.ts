@@ -16741,21 +16741,21 @@ export interface components {
              */
             id: string;
             /**
-             * @description The business name of the approved application; null only if it no longer exists.
+             * @description The business name of the approved application.
              * @example مؤسسة الواحة للأعلاف
              */
-            name: string | null;
+            name: string;
             /**
-             * @description The city of the approved application; null as `name`.
+             * @description The city of the approved application.
              * @example الخرج
              */
-            city: string | null;
+            city: string;
             /**
              * Format: date-time
              * @description When the seller was approved: «عضو منذ مارس 2026».
              * @example 2026-03-14T10:12:00.000Z
              */
-            sellerSince: string | null;
+            sellerSince: string;
         };
         /**
          * @description The buttons to show, in this order; no-ops are left out.
@@ -16936,7 +16936,7 @@ export interface components {
              */
             unit?: "bale" | "ton" | "kg" | "bag";
             /**
-             * @description The weight of one bale or bag in kg (D-2); null for none.
+             * @description The weight of one bale or bag in kg (D-2); null clears it.
              * @example 20
              */
             unitWeightKg?: number | null;
@@ -16978,21 +16978,21 @@ export interface components {
              */
             id: string;
             /**
-             * @description The business name of the approved application; null only if it no longer exists.
+             * @description The business name of the approved application.
              * @example مؤسسة الواحة للأعلاف
              */
-            name: string | null;
+            name: string;
             /**
-             * @description The city of the approved application; null as `name`.
+             * @description The city of the approved application.
              * @example الخرج
              */
-            city: string | null;
+            city: string;
             /**
              * Format: date-time
              * @description When the seller was approved: «عضو منذ مارس 2026».
              * @example 2026-03-14T10:12:00.000Z
              */
-            sellerSince: string | null;
+            sellerSince: string;
             /**
              * @description The seller's account phone (E.164); null when the account was deleted.
              * @example +966501234567
@@ -17275,7 +17275,6 @@ export interface components {
             /** @description Where the feed is needed, inside Saudi Arabia. Only the owner sees it exactly; others see it rounded (D-5). */
             location?: components["schemas"]["FeedLocationDto"] | null;
             /**
-             * Format: date
              * @description The Riyadh day it is needed by, `yyyy-MM-dd`, today to today + 60 days (VALIDATION_FAILED on `neededBy`, `withinHorizon`). The request expires at its end at the latest.
              * @example 2027-01-05
              */
@@ -17442,7 +17441,6 @@ export interface components {
             /** @description Where the feed is needed, inside Saudi Arabia; null removes it. */
             location?: components["schemas"]["FeedLocationDto"] | null;
             /**
-             * Format: date
              * @description A new Riyadh day, today to today + 60 days (`withinHorizon`); null removes it. `expiresAt` is recomputed from it and the original `createdAt`.
              * @example 2027-01-08
              */

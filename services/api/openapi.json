@@ -61761,20 +61761,17 @@
           },
           "name": {
             "type": "string",
-            "nullable": true,
             "example": "مؤسسة الواحة للأعلاف",
-            "description": "The business name of the approved application; null only if it no longer exists."
+            "description": "The business name of the approved application."
           },
           "city": {
             "type": "string",
-            "nullable": true,
             "example": "الخرج",
-            "description": "The city of the approved application; null as `name`."
+            "description": "The city of the approved application."
           },
           "sellerSince": {
             "type": "string",
             "format": "date-time",
-            "nullable": true,
             "example": "2026-03-14T10:12:00.000Z",
             "description": "When the seller was approved: «عضو منذ مارس 2026»."
           }
@@ -62080,7 +62077,7 @@
             "minimum": 1,
             "maximum": 2000,
             "example": 20,
-            "description": "The weight of one bale or bag in kg (D-2); null for none."
+            "description": "The weight of one bale or bag in kg (D-2); null clears it."
           },
           "priceHalalasPerUnit": {
             "type": "integer",
@@ -62142,20 +62139,17 @@
           },
           "name": {
             "type": "string",
-            "nullable": true,
             "example": "مؤسسة الواحة للأعلاف",
-            "description": "The business name of the approved application; null only if it no longer exists."
+            "description": "The business name of the approved application."
           },
           "city": {
             "type": "string",
-            "nullable": true,
             "example": "الخرج",
-            "description": "The city of the approved application; null as `name`."
+            "description": "The city of the approved application."
           },
           "sellerSince": {
             "type": "string",
             "format": "date-time",
-            "nullable": true,
             "example": "2026-03-14T10:12:00.000Z",
             "description": "When the seller was approved: «عضو منذ مارس 2026»."
           },
@@ -62631,7 +62625,7 @@
           "neededBy": {
             "type": "string",
             "nullable": true,
-            "format": "date",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
             "description": "The Riyadh day it is needed by, `yyyy-MM-dd`, today to today + 60 days (VALIDATION_FAILED on `neededBy`, `withinHorizon`). The request expires at its end at the latest.",
             "example": "2027-01-05"
           },
@@ -62922,7 +62916,7 @@
           "neededBy": {
             "type": "string",
             "nullable": true,
-            "format": "date",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
             "description": "A new Riyadh day, today to today + 60 days (`withinHorizon`); null removes it. `expiresAt` is recomputed from it and the original `createdAt`.",
             "example": "2027-01-08"
           },

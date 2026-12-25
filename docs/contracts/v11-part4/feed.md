@@ -543,6 +543,7 @@ Every route here first runs `FeedEligibility.assertSeller` (`403 FEED_SELLER_REQ
 **`PATCH /v1/customer/feed/my/listings/:id`** → 200 `MyFeedListing`
 
 - It takes any subset of the POST fields; `imageMediaIds` replaces the gallery.
+- A field left out keeps its value. `description`, `minOrderQuantity`, `unitWeightKg` and `deliveryNotes` sent as an explicit `null` clear it (docs/frontend/conventions.md, "null clears it"). Null on any other field is `400 VALIDATION_FAILED`. The generated Dart client leaves out a null optional field, so the app sends these clears in the request body itself (MOB, manager 2026-12-26).
 - Errors: those of the POST without the idempotency codes, plus `404 NOT_FOUND` and `409 FEED_LISTING_ACTION_NOT_ALLOWED`.
 
 **`POST /v1/customer/feed/my/listings/:id/pause`**, **`/resume`**, **`/renew`**, and **`DELETE /v1/customer/feed/my/listings/:id`** → 200 `MyFeedListing` (§2.2)
@@ -619,6 +620,7 @@ Posting and editing run `FeedEligibility.assertMember` and `assertNotBanned` (K-
   },
   "lastMessage": null,
   "unreadCount": 0,
+  "counterpartReadUpToMessageId": null,
   "blockedByMe": false,
   "blockedMe": false,
   "canSend": true,

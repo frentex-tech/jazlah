@@ -107,7 +107,7 @@ export class CreateFeedBuyRequestDto {
   @ApiPropertyOptional({
     type: String,
     nullable: true,
-    format: 'date',
+    pattern: String.raw`^\d{4}-\d{2}-\d{2}$`,
     description:
       'The Riyadh day it is needed by, `yyyy-MM-dd`, today to today + 60 days (VALIDATION_FAILED on `neededBy`, `withinHorizon`). The request expires at its end at the latest.',
     example: '2027-01-05',

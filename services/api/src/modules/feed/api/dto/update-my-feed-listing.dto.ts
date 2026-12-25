@@ -106,7 +106,7 @@ export class UpdateMyFeedListingDto {
     minimum: 1,
     maximum: 2000,
     example: 20,
-    description: 'The weight of one bale or bag in kg (D-2); null for none.',
+    description: 'The weight of one bale or bag in kg (D-2); null clears it.',
   })
   @IsOptional()
   @IsInt()
