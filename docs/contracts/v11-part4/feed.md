@@ -39,13 +39,13 @@ This contract also decides the following. The manager reviews these with the con
 | D-1  | **No review of each listing** (manager). Figma's «إعلاناتي» tabs «قيد المراجعة / مرفوضة» and the admin tab «بانتظار المراجعة» are not built. They go in `docs/frontend/not-built-yet.md`. «إعلاناتي» has the tabs «منشورة / متوقفة / منتهية / محذوفة من الإدارة».                              | The seller was vetted at the application, and moderation removes listings after the fact (#150).                                             |
 | D-2  | **A unit can carry a weight.** `unit` is `bale`, `ton`, `kg` or `bag` (manager). `unitWeightKg` is optional (1–2000) for `bale` and `bag`, and always null for `ton` and `kg`. The API computes `pricePerKgHalalas` when the weight is known. Figma's «حزمة 20 كجم» is shown as «بالة 20 كجم». | Figma shows «بالة 15 كجم» and «1.90 ﷼ للكجم». The clients hold the unit labels and plurals.                                                  |
 | D-3  | **City is free text** (2–50 characters, Arabic expected), as in coverage zones and kitchens. `GET /public/feed/cities` reuses the coverage cities and adds the cities that listings already use.                                                                                               | No city lookup exists. Coverage cities are delivery zones, and feed sellers are anywhere in Saudi Arabia (Figma shows حائل).                 |
-| D-4  | **The buy-request board shows the requester's first name only**: the first word of `CustomerProfile.fullName`. It is null with no name, and the client then shows «عميل جزلة» / "Jazlah customer". **Q-3.**                                                                                    | The board is public, and a full name would show a customer to guests (PDPL). Figma's full name («منصور العتيبي») goes on the design-QA list. |
+| D-4  | **The buy-request board shows the requester's first name only**: the first word of `CustomerProfile.fullName`. It is null with no name, and the client then shows «عميل جزلة» / "Jazlah customer".                                                                                             | The board is public, and a full name would show a customer to guests (PDPL). Figma's full name («منصور العتيبي») goes on the design-QA list. |
 | D-5  | **Public location is rounded** to 2 decimals (about 1 km). Only the owner sees the exact point. `distanceKm` uses the exact point.                                                                                                                                                             | A listing point can be a farm or a home.                                                                                                     |
 | D-6  | **The seller deletes with status `deleted`** (terminal, hidden everywhere). It is not a row delete.                                                                                                                                                                                            | Conversations and reports keep their context.                                                                                                |
 | D-7  | **Status is read as of now.** An `active` or `paused` listing whose `expiresAt` has passed reads `expired` on every route, before the job writes it. So does an `open` buy request.                                                                                                            | "Expired listings leave browse at once" (acceptance), whatever the job's cadence.                                                            |
 | D-8  | **Renewing doesn't bump the listing in `newest`**, which sorts by `createdAt`.                                                                                                                                                                                                                 | Otherwise sellers renew daily to stay on top.                                                                                                |
-| D-9  | **New admin area `feed`.** `ADMIN_PERMISSIONS` only has single-word areas, so the playbook's `feed.moderate` is the area `feed`. #149 adds it for feed types; #150 uses it for moderation. **Q-2.**                                                                                            | It is the existing permission model. The staff-role screen needs one label, «سوق الأعلاف / Feed marketplace».                                |
-| D-10 | **«N محادثات» on «إعلاناتي» is not built** (`not-built-yet.md`). «N مشاهدة» is built (`viewsCount`).                                                                                                                                                                                           | The conversation count lives in chat. Adding it later is one batch method on the shared port.                                                |
+| D-9  | **New admin area `feed`.** `ADMIN_PERMISSIONS` only has single-word areas, so the playbook's `feed.moderate` is the area `feed`. #149 adds it for feed types; #150 uses it for moderation.                                                                                                     | It is the existing permission model. The staff-role screen needs one label, «سوق الأعلاف / Feed marketplace».                                |
+| D-10 | **«N محادثات» on «إعلاناتي» is built** (manager): `conversationsCount` on the owner view comes from chat's `ConversationCountReader` (§4.6). «N مشاهدة» is `viewsCount`.                                                                                                                       | Figma 100%. Chat owns conversations; a shared port keeps the modules apart.                                                                  |
 | D-11 | **«بائع معتمد» is not a field.** Every listing's seller is approved, so the client always shows the badge on a listing. The seller card has no avatar: the client shows initials, as chat does.                                                                                                | DoD: no field that always has the same value.                                                                                                |
 | D-12 | **Price copy:** «السعر حسب البائع / Price set by the seller», with no VAT line. The post form's helper text is «السعر الذي تبيع به الوحدة / Your price per unit», replacing Figma's «بدون ضريبة».                                                                                              | No VAT math in the feed.                                                                                                                     |
 
@@ -263,6 +263,7 @@ This is `FeedListing` with the exact `location`, `distanceKm: null`, and:
 ```json
 {
   "viewsCount": 42,
+  "conversationsCount": 6,
   "allowedActions": ["edit", "pause", "renew", "delete"],
   "removedReasonCode": null,
   "removedNote": null
@@ -270,6 +271,7 @@ This is `FeedListing` with the exact `location`, `distanceKm: null`, and:
 ```
 
 - `viewsCount` counts the reads of the public detail and the signed-in detail. The owner's own reads aren't counted on the signed-in route. The count is approximate.
+- `conversationsCount` is the number of conversations on the listing (every buyer who opened one), from `ConversationCountReader.countByContexts` in one batch per page. It is 0 with no provider. The client shows «محادثة واحدة» / «6 محادثات» (Arabic plurals).
 - `removedReasonCode` and `removedNote` are set when the listing is `removed`. The labels are in moderation.md §3.5.
 - The owner card shows the city only, since there is no distance.
 
@@ -600,7 +602,10 @@ Posting runs `FeedEligibility.assertMember`. Every signed-in customer passes tod
     "status": "open",
     "available": true,
     "priceHalalasPerUnit": 185000,
-    "unit": "ton"
+    "unit": "ton",
+    "unitWeightKg": null,
+    "typeName": { "ar": "برسيم", "en": "Alfalfa" },
+    "quantity": 5
   },
   "myRole": "seller",
   "counterpart": {
@@ -644,7 +649,8 @@ Errors:
 - The shared ports are copied byte for byte from chat.md §4:
   - `src/common/conversation-context/conversation-context.port.ts` (`CONVERSATION_CONTEXT_RESOLVER`, `ConversationContextResolver`, `ConversationContextType`, `ConversationContextRef`, `ConversationContextPreview`)
   - `src/common/conversation-context/user-block-reader.port.ts` (`USER_BLOCK_READER`, `UserBlockReader`)
-  - Both go in `.claude/REGISTRY.md`.
+  - `src/common/conversation-context/conversation-count-reader.port.ts` (`CONVERSATION_COUNT_READER`, `ConversationCountReader`)
+  - All three go in `.claude/REGISTRY.md`.
 - Feed **provides** `ConversationContextResolver`:
   - `open(ref, callerId)` → `{counterpartUserId, preview}`, only for a new conversation:
     - `feed_listing`:
@@ -662,7 +668,9 @@ Errors:
     - `available`: `active` and not expired, or `open` and not expired.
     - `priceHalalasPerUnit`: the listing price or the request's budget.
     - `unit`: the unit code.
+    - `typeName` (`{ar, en}`), `quantity` and `unitWeightKg`: so the client builds a buy request's title («مطلوب {quantity} {unit} {type}») in AR and EN (chat.md §4).
 - Feed **consumes** `UserBlockReader` with `@Optional()` for the block flags in §3.3 and §3.6. With no provider, both are false.
+- Feed **consumes** `ConversationCountReader` with `@Optional()` for `conversationsCount` (§3.4). With no provider, it is 0.
 - An existing conversation stays readable and writable whatever its context's status; only a new conversation needs an available context.
 
 ### 4.7 Admin
@@ -833,7 +841,6 @@ An unchanged 1.0 app, with `feed` off in production:
 ## 11. Out of scope (goes in `docs/frontend/not-built-yet.md`)
 
 - Pre-moderation of listings (D-1).
-- «N محادثات» on «إعلاناتي» (D-10).
 - A seller avatar (D-11).
 - Payments, orders, delivery booking and commission (FTX #194).
 - Saved searches, new-listing alerts, and featured listings.
@@ -854,12 +861,14 @@ An unchanged 1.0 app, with `feed` off in production:
   - A double apply gives one application.
   - A double post with the same key gives one listing, and the same key with another body gets `IDEMPOTENCY_KEY_REUSED`.
   - A double respond gives one conversation, `responsesCount` 1 and one push.
-- e2e: every POST, PATCH and DELETE answer equals the next GET (owner view). The signed-in detail has `phone`, `isMine` and `canChat`; the public one has no `phone`.
+- e2e: every POST, PATCH and DELETE answer equals the next GET (owner view). `conversationsCount` is 1 after a buyer opens a chat on the listing (once #155 is merged; before that the provider is absent and it is 0). The signed-in detail has `phone`, `isMine` and `canChat`; the public one has no `phone`.
 - e2e: the expiring-soon push is sent once, and again after a renew.
 - Unit: the §2 transitions and no-ops, `pricePerKgHalalas`, the cursor of each sort, the expiry boundaries (the Riyadh end of `neededBy`), and the settings cross-check.
 
-## 13. Questions for the manager
+## 13. Manager decisions (2026-12-25 review)
 
-- **Q-2:** is the admin area `feed` right for "feed.moderate" (D-9)?
-- **Q-3:** first name only on the public buy-request board (D-4)?
-- **Q-5:** Figma's «حزمة 20 كجم» shown as «بالة 20 كجم», with the 4 fixed units and an optional weight (D-2)?
+- Q-2 yes: the admin area `feed` (D-9).
+- Q-3 yes: first name only on the public board (D-4).
+- Q-5 yes: 4 units and an optional `unitWeightKg`, «بالة 20 كجم» (D-2).
+- D-5 rounding: yes.
+- D-10 changed: «N محادثات» is built through `ConversationCountReader`.
