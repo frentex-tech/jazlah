@@ -28,8 +28,12 @@ class _JazlahAppState extends ConsumerState<JazlahApp> {
     // The admin may have turned a feature on or off while the app was away: read the flags again.
     _life = AppLifecycleListener(
       // No socket in the background, so the server sends the chat pushes (chat.md §10). Never opened just to close it.
-      onPause: () => _openSocket?.pause(),
+      onPause: () {
+        ref.read(appPausedProvider.notifier).set(paused: true);
+        _openSocket?.pause();
+      },
       onResume: () {
+        ref.read(appPausedProvider.notifier).set(paused: false);
         ref.read(settingsRefreshProvider.notifier).fire();
         _openSocket?.resume();
       },

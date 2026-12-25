@@ -247,6 +247,17 @@ void main() {
       expect(app.server.connections, 0);
     });
 
+    _test('a socket first needed in the background waits for the return', const SizedBox(), (app) async {
+      app.background();
+      app.container.read(rtSocketProvider);
+      await app.settle();
+      expect(app.server.connections, 0);
+
+      app.foreground();
+      await app.until('the connection', () => app.live);
+      expect(app.server.connections, 1);
+    });
+
     _test('signed in with nothing listening: the lifecycle opens no socket', const SizedBox(), (app) async {
       app
         ..background()

@@ -16,7 +16,9 @@ class _Server {
       ws.add('0{"sid":"s","upgrades":[],"pingInterval":25000,"pingTimeout":20000,"maxPayload":1000000}');
       open.add(ws);
       ws.listen((m) {
-        if (m is String && m.startsWith('40/rt')) ws.add('40/rt,{"sid":"n"}');
+        if (m is! String || !m.startsWith('40/rt')) return;
+        final refused = expired.any((t) => request.headers.value('authorization') == 'Bearer $t');
+        ws.add(refused ? '44/rt,{"message":"the access token could not be verified"}' : '40/rt,{"sid":"n"}');
       }, onDone: () => open.remove(ws));
     });
   }
@@ -24,6 +26,9 @@ class _Server {
   final HttpServer _http;
   final open = <WebSocket>[];
   final tokens = <String?>[];
+
+  /// The tokens refused at the handshake, as the API refuses an expired one.
+  final expired = <String>{};
 
   static Future<_Server> start() async => _Server(await HttpServer.bind(InternetAddress.loopbackIPv4, 0));
 
@@ -81,6 +86,68 @@ void main() {
     expect(server.tokens, ['Bearer one', 'Bearer two']);
     expect(orders, [null, 'o-1', null]); // a reconnect: the orders screens re-read
   });
+
+  test('a token that expires with no other call in the app is renewed at once', () async {
+    final server = await _Server.start();
+    var token = 'old';
+    var renewals = 0;
+    final socket = RtSocket(
+      server.url,
+      () async => AuthTokens(accessToken: token, refreshToken: 'r'),
+      renew: () async {
+        renewals++;
+        token = 'new';
+      },
+    );
+    addTearDown(() async {
+      socket.dispose();
+      await server.close();
+    });
+    await _until(() => socket.live);
+
+    // The server's expiry timer: the namespace ends, and the old token is refused from now on.
+    server.expired.add('old');
+    for (final ws in [...server.open]) {
+      ws.add('41/rt,');
+    }
+    await _until(() => server.tokens.length == 2 && socket.live);
+    expect(server.tokens, ['Bearer old', 'Bearer new']);
+    expect(renewals, 1);
+  });
+
+  test(
+    'a token already expired at the handshake is renewed too, and a failed renewal is not repeated at once',
+    () async {
+      final server = await _Server.start();
+      server.expired.add('old');
+      var token = 'old';
+      var renewals = 0;
+      var online = false;
+      final socket = RtSocket(
+        server.url,
+        () async => AuthTokens(accessToken: token, refreshToken: 'r'),
+        renew: () async {
+          renewals++;
+          if (!online) throw const SocketException('offline');
+          token = 'new';
+        },
+      );
+      addTearDown(() async {
+        socket.dispose();
+        await server.close();
+      });
+      await _until(() => renewals == 1);
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+      expect((renewals, server.tokens.length, socket.live), (1, 1, false));
+
+      online = true;
+      socket
+        ..pause()
+        ..resume();
+      await _until(() => socket.live);
+      expect(server.tokens.last, 'Bearer new');
+    },
+  );
 
   test('a paused socket stays closed, and a disposed one never comes back', () async {
     final server = await _Server.start();

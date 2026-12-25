@@ -12,18 +12,22 @@ typedef RtEvent = ({String? name, Object? data});
 /// refreshed by an HTTP call reconnects with the fresh one) and never travels outside the handshake header.
 ///
 /// Two failure kinds are told apart: a transport drop is left to socket.io's own reconnection, while the server
-/// ending the handshake (a token that expired) never reconnects by itself: the keychain is re-read at once and the
-/// fresh token reconnects, or the same token is retried on a bounded schedule while [live] stays false.
+/// refusing the token (it expired) never reconnects by itself: the keychain is re-read at once and the fresh token
+/// reconnects. When it still holds the refused one, an authenticated read makes the API client refresh it, since a
+/// chat may sit open with no other call; failing that, it is retried on a bounded schedule while [live] stays false.
 ///
 /// [pause] closes it while the app is in the background: the server sends a chat push only to a user with no open
 /// socket (chat.md §10). [resume] connects again, which is a reconnect for the listeners.
 class RtSocket {
-  RtSocket(this._base, this._tokens) {
+  RtSocket(this._base, this._tokens, {this._renew}) {
     unawaited(_start());
   }
 
   final String _base;
   final Future<AuthTokens?> Function() _tokens;
+
+  /// Any authenticated read: it refreshes an expired token on its way.
+  final Future<void> Function()? _renew;
   final StreamController<RtEvent> _events = StreamController<RtEvent>.broadcast();
 
   static const _retryEvery = Duration(seconds: 15);
@@ -63,7 +67,8 @@ class RtSocket {
           )
           ..onConnect(_onConnect)
           ..onDisconnect(_onDisconnect)
-          ..onConnectError((_) => unawaited(_refused()))
+          // The server's refusal is a map; anything else is the transport (no network).
+          ..onConnectError((e) => unawaited(_refused(byServer: e is Map)))
           ..onAny((name, [data]) => _add((name: name, data: data)));
     _socket = socket;
     socket.connect();
@@ -86,16 +91,25 @@ class RtSocket {
     // The server ended the handshake (a token it refuses): socket.io will not
     // reconnect on its own after this, so the keychain decides what happens next.
     if (reason.toString() != 'io server disconnect') return; // a transport drop: its own reconnection
-    unawaited(_refused());
+    unawaited(_refused(byServer: true));
   }
 
-  /// A refused handshake: reconnect at once with the fresh token, or retry the same
-  /// one on a bounded schedule (the refresh may not have happened yet).
-  Future<void> _refused() async {
+  /// A refused handshake: reconnect at once with the fresh token, or retry the same one on a bounded schedule.
+  Future<void> _refused({required bool byServer}) async {
     if (_stopped) return;
     _live = false;
-    final tokens = await _tokens();
-    if (_stopped || tokens == null) return;
+    final socket = _socket;
+    var tokens = await _tokens();
+    if (byServer && tokens != null && tokens.accessToken == _usedToken) {
+      try {
+        await _renew?.call();
+      } on Object {
+        // Offline or refused: the schedule below tries again.
+      }
+      tokens = await _tokens();
+    }
+    // A pause and resume meanwhile has already made its own connection.
+    if (_stopped || tokens == null || !identical(socket, _socket)) return;
     if (tokens.accessToken != _usedToken) {
       _connect(tokens.accessToken);
       return;
