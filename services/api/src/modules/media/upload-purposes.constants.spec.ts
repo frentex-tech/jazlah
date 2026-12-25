@@ -28,6 +28,15 @@ describe('UPLOAD_PURPOSES', () => {
     expect(UPLOAD_PURPOSES['stories.media'].maxVideoDurationMs).toBe(30_000);
   });
 
+  it('keeps a chat image private, images only, at most 10 MiB, behind the chat flag', () => {
+    expect(UPLOAD_PURPOSES['chat.image']).toEqual({
+      visibility: 'private',
+      contentTypes: ['image/jpeg', 'image/png', 'image/webp'],
+      maxSizeBytes: 10 * 1024 * 1024,
+      feature: 'chat',
+    });
+  });
+
   it('accepts no 3GP type anywhere', () => {
     const types = Object.values(UPLOAD_PURPOSES).flatMap(
       (policy) => policy.contentTypes as readonly string[],

@@ -3061,7 +3061,7 @@
     },
     "/v1/customer/media/uploads": {
       "post": {
-        "description": "Called by the customer app when a customer applying to sell on the platform attaches the documents of the vendor application (`vendor.document`; the confirmed ids go in the application `documents[].mediaId`), or posts the photo or video of a pickup story (`stories.media`; the confirmed id goes in `POST /v1/customer/stories` `mediaId`).\n\nStep 1 of 3 of a file upload. The file never passes through this API: this returns a ticket for a direct upload to storage.\n\n1. Call this with the purpose, the file Content-Type and, optionally, its name. Nothing is uploaded yet.\n2. Before `expiresAt` (5 minutes after the request by default), send `POST` to `url` as `multipart/form-data`: first one text part for every entry of `fields`, name and value exactly as given (add none, change none), then the file itself as the **last** part, named `file`. Send no Authorization header to the storage. The storage answers 204 with no body when it stored the file. It refuses an empty file, a file larger than the purpose allows, a changed field or an expired ticket with an error status (4xx) and an XML body of its own, not this API error format. Until `expiresAt` the same ticket can be used again (after a network failure): the last upload replaces the earlier one.\n3. Only after the storage answered 204, and before `confirmBy` (1 hour after the request by default), confirm the file: `POST .../media/{mediaId}/confirm`. Only a confirmed file can be used, and only by the user who uploaded it.\n\nRead both times from the response: they are server settings and may change.\n\nLimits: 30 ticket requests a minute per client address and 100 an hour per user; over them, 429 RATE_LIMITED with Retry-After.\n\nErrors:\n- MEDIA_CONTENT_TYPE_NOT_ALLOWED (415): the purpose does not accept this `contentType`; `details.allowed` lists the types it accepts. Nothing was created.\n- VALIDATION_FAILED (400): a purpose this app may not upload, or a missing or too long `contentType` or `fileName`.\n- SERVICE_UNAVAILABLE (503): the storage or the database cannot be reached, or the upload limits cannot be counted right now (uploads are then refused). Nothing was created; try again shortly.\n\nPurposes accepted here (accepted types; size; who can read the file):\n- `vendor.document`: application/pdf, image/jpeg, image/png; 1 byte to 10 MiB (10485760 bytes); private (read only through a short-lived link from the API).\n- `stories.media`: image/jpeg, image/png, image/webp, video/mp4, video/quicktime; 1 byte to 30 MiB (31457280 bytes); public (anyone can read it at a stable URL).\n- `complaint.photo`: image/jpeg, image/png, image/webp, image/heic; 1 byte to 30 MiB (31457280 bytes); private (read only through a short-lived link from the API).",
+        "description": "Called by the customer app when a customer applying to sell on the platform attaches the documents of the vendor application (`vendor.document`; the confirmed ids go in the application `documents[].mediaId`), or posts the photo or video of a pickup story (`stories.media`; the confirmed id goes in `POST /v1/customer/stories` `mediaId`), or sends a photo in a chat (`chat.image`; the confirmed id goes in the message `mediaId`). While the `chat` flag is off, a `chat.image` request answers 404 FEATURE_DISABLED (`details.feature: \"chat\"`) and creates nothing.\n\nStep 1 of 3 of a file upload. The file never passes through this API: this returns a ticket for a direct upload to storage.\n\n1. Call this with the purpose, the file Content-Type and, optionally, its name. Nothing is uploaded yet.\n2. Before `expiresAt` (5 minutes after the request by default), send `POST` to `url` as `multipart/form-data`: first one text part for every entry of `fields`, name and value exactly as given (add none, change none), then the file itself as the **last** part, named `file`. Send no Authorization header to the storage. The storage answers 204 with no body when it stored the file. It refuses an empty file, a file larger than the purpose allows, a changed field or an expired ticket with an error status (4xx) and an XML body of its own, not this API error format. Until `expiresAt` the same ticket can be used again (after a network failure): the last upload replaces the earlier one.\n3. Only after the storage answered 204, and before `confirmBy` (1 hour after the request by default), confirm the file: `POST .../media/{mediaId}/confirm`. Only a confirmed file can be used, and only by the user who uploaded it.\n\nRead both times from the response: they are server settings and may change.\n\nLimits: 30 ticket requests a minute per client address and 100 an hour per user; over them, 429 RATE_LIMITED with Retry-After.\n\nErrors:\n- MEDIA_CONTENT_TYPE_NOT_ALLOWED (415): the purpose does not accept this `contentType`; `details.allowed` lists the types it accepts. Nothing was created.\n- VALIDATION_FAILED (400): a purpose this app may not upload, or a missing or too long `contentType` or `fileName`.\n- SERVICE_UNAVAILABLE (503): the storage or the database cannot be reached, or the upload limits cannot be counted right now (uploads are then refused). Nothing was created; try again shortly.\n\nPurposes accepted here (accepted types; size; who can read the file):\n- `vendor.document`: application/pdf, image/jpeg, image/png; 1 byte to 10 MiB (10485760 bytes); private (read only through a short-lived link from the API).\n- `stories.media`: image/jpeg, image/png, image/webp, video/mp4, video/quicktime; 1 byte to 30 MiB (31457280 bytes); public (anyone can read it at a stable URL).\n- `complaint.photo`: image/jpeg, image/png, image/webp, image/heic; 1 byte to 30 MiB (31457280 bytes); private (read only through a short-lived link from the API).\n- `chat.image`: image/jpeg, image/png, image/webp; 1 byte to 10 MiB (10485760 bytes); private (read only through a short-lived link from the API); only while the `chat` feature is on (else FEATURE_DISABLED).",
         "operationId": "customerRequestMediaUpload",
         "parameters": [],
         "requestBody": {
@@ -3107,6 +3107,16 @@
           },
           "403": {
             "description": "Error. code: FORBIDDEN, ACCOUNT_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: FEATURE_DISABLED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -39982,6 +39992,1317 @@
         ],
         "security": []
       }
+    },
+    "/v1/customer/conversations": {
+      "post": {
+        "description": "Customer app, «تواصل مع البائع» on a listing (the caller is the buyer); feed’s respond opens buy-request conversations the same way (the caller is the responding seller). Idempotent: the caller’s existing conversation on that context is answered (200) without the open rules, even after the listing expired. A new one: FEATURE_DISABLED (`chat`, then `feed`, `details.feature`); feed’s own errors from its context check pass through unchanged — 404 FEED_LISTING_NOT_FOUND / FEED_BUY_REQUEST_NOT_FOUND for an unknown listing or request, 409 FEED_LISTING_NOT_AVAILABLE, 409 FEED_BUY_REQUEST_CLOSED, 403 FEED_SELLER_REQUIRED (feed.md); CONVERSATION_SELF on the caller’s own listing or request; USER_BLOCKED (`details.blockedBy`: `me` | `them`). NOT_FOUND only while the feed module is not deployed. A new conversation shows in neither list until its first message.",
+        "operationId": "customerOpenConversation",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OpenConversationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The conversation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: USER_BLOCKED, FORBIDDEN, ACCOUNT_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: NOT_FOUND, FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: CONVERSATION_SELF.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Open a conversation",
+        "tags": [
+          "Customer chat"
+        ]
+      },
+      "get": {
+        "description": "Customer app, «المحادثات»: the caller’s conversations with at least one message, newest `lastMessageAt` first, as buyer and as seller; blocked and read-only ones stay listed. Re-read after every socket (re)connect.",
+        "operationId": "customerListConversations",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it.",
+            "schema": {
+              "example": "WyIyMDI2LTExLTE1VDEwOjAwOjAwLjAwMFoiLCI3ZjNhIl0",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "How many items to return, 1 to 50.",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20,
+              "example": 20,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of conversations.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationPageResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, ACCOUNT_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "My conversations",
+        "tags": [
+          "Customer chat"
+        ]
+      }
+    },
+    "/v1/customer/chat/unread": {
+      "get": {
+        "description": "Customer app, the chat tab badge: conversations with unread messages and how many messages. Re-read after every socket (re)connect.",
+        "operationId": "customerGetChatUnread",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The counts.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatUnreadResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, ACCOUNT_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Unread chat counts",
+        "tags": [
+          "Customer chat"
+        ]
+      }
+    },
+    "/v1/customer/conversations/{id}": {
+      "get": {
+        "description": "Customer app, the chat screen header and composer state (`canSend`, `readOnlyReason`), the read ticks (`counterpartReadUpToMessageId`); re-read on `chat.conversation`. NOT_FOUND unless the caller is a participant.",
+        "operationId": "customerGetConversation",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
+            "schema": {
+              "format": "uuid",
+              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The conversation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, ACCOUNT_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: NOT_FOUND, FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A conversation",
+        "tags": [
+          "Customer chat"
+        ]
+      }
+    },
+    "/v1/customer/conversations/{id}/messages": {
+      "get": {
+        "description": "Customer app, the chat screen. Back-scroll (`cursor`, `limit`): newest first, the first page is the latest. Resync (`after`, `limit`): strictly after that message, oldest first, `nextCursor` null; repeat with the last id while a page is full. `cursor` with `after`, or an `after` not in this conversation: VALIDATION_FAILED on `after`. NOT_FOUND unless a participant. Image URLs are signed for each read.",
+        "operationId": "customerListChatMessages",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
+            "schema": {
+              "format": "uuid",
+              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it.",
+            "schema": {
+              "example": "WyIyMDI2LTExLTE1VDEwOjAwOjAwLjAwMFoiLCI3ZjNhIl0",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "How many items to return, 1 to 50.",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20,
+              "example": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "after",
+            "required": false,
+            "in": "query",
+            "description": "Resync: the messages strictly after this one, oldest first, up to `limit`; call again with the last id while a page is full. A message not in this conversation, or `after` with `cursor`, is VALIDATION_FAILED on `after`.",
+            "schema": {
+              "format": "uuid",
+              "example": "c3d4e5f6-0718-4a29-b3c4-d5e6f7a8b9c0",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of messages.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatMessagePageResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, ACCOUNT_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: NOT_FOUND, FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A conversation’s messages",
+        "tags": [
+          "Customer chat"
+        ]
+      },
+      "post": {
+        "description": "Customer app, the composer and the outbox: a text, or an image uploaded first as `chat.image` (`POST /v1/customer/media/uploads`, upload, confirm). Idempotent on `clientMessageId`: a stored one answers 200 as stored, before every other check, so an outbox retry after a block, an expiry or a burst still succeeds. Then in order: USER_BLOCKED (`details.blockedBy`), CONVERSATION_READ_ONLY (`details.reason`: `counterpart_deactivated` | `context_unavailable`), RATE_LIMITED past 30 messages in 60 s across conversations (Retry-After), VALIDATION_FAILED on `mediaId`. Both participants get `chat.message`; an offline recipient gets a push. NOT_FOUND unless a participant.",
+        "operationId": "customerSendChatMessage",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
+            "schema": {
+              "format": "uuid",
+              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendChatMessageDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The stored message.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatMessageResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: USER_BLOCKED, FORBIDDEN, ACCOUNT_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: NOT_FOUND, FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: CONVERSATION_READ_ONLY, TRANSACTION_CONFLICT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Send a message",
+        "tags": [
+          "Customer chat"
+        ]
+      }
+    },
+    "/v1/customer/conversations/{id}/messages/{messageId}": {
+      "get": {
+        "description": "Customer app: one message with a freshly signed image URL, read when `image.expiresAt` passed or the image load failed with 403. NOT_FOUND unless a participant and the message is in this conversation.",
+        "operationId": "customerGetChatMessage",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
+            "schema": {
+              "format": "uuid",
+              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+              "type": "string"
+            }
+          },
+          {
+            "name": "messageId",
+            "required": true,
+            "in": "path",
+            "description": "The message id.",
+            "schema": {
+              "format": "uuid",
+              "example": "c3d4e5f6-0718-4a29-b3c4-d5e6f7a8b9c0",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The message.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatMessageResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, ACCOUNT_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: NOT_FOUND, FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "One message",
+        "tags": [
+          "Customer chat"
+        ]
+      }
+    },
+    "/v1/customer/conversations/{id}/read": {
+      "post": {
+        "description": "Customer app, while the chat screen shows the newest message: every message of the other user up to and including `upToMessageId` becomes read. Idempotent; allowed read-only or blocked. When something changed both participants get `chat.read`. `upToMessageId` not in this conversation: VALIDATION_FAILED. NOT_FOUND unless a participant.",
+        "operationId": "customerReadConversation",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
+            "schema": {
+              "format": "uuid",
+              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReadConversationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The conversation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, ACCOUNT_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: NOT_FOUND, FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Mark messages read",
+        "tags": [
+          "Customer chat"
+        ]
+      }
+    },
+    "/v1/customer/users/{id}/block": {
+      "post": {
+        "description": "Customer app, «حظر» in the chat menu: neither side can open or send to the other, for every context; the history stays readable and the conversations stay listed. Idempotent: a repeat answers the first `blockedAt`. Both get `chat.conversation` for each conversation of the pair. CONVERSATION_SELF for oneself, NOT_FOUND for an unknown user.",
+        "operationId": "customerBlockUser",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
+            "schema": {
+              "format": "uuid",
+              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The block.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserBlockResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, ACCOUNT_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: NOT_FOUND, FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: CONVERSATION_SELF.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Block a user",
+        "tags": [
+          "Customer chat"
+        ]
+      }
+    },
+    "/v1/customer/users/{id}/unblock": {
+      "post": {
+        "description": "Customer app, «إلغاء الحظر»: removes the caller’s block only; if the other user also blocked the caller, the pair stays blocked (`blockedMe: true`). Idempotent. Both get `chat.conversation` when something changed. CONVERSATION_SELF for oneself, NOT_FOUND for an unknown user.",
+        "operationId": "customerUnblockUser",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
+            "schema": {
+              "format": "uuid",
+              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The block, now `blocked: false`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserBlockResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, ACCOUNT_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: NOT_FOUND, FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: CONVERSATION_SELF.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Unblock a user",
+        "tags": [
+          "Customer chat"
+        ]
+      }
+    },
+    "/v1/customer/blocks": {
+      "get": {
+        "description": "Customer app, «المستخدمون المحظورون»: the users the caller blocked, newest first.",
+        "operationId": "customerListBlocks",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it.",
+            "schema": {
+              "example": "WyIyMDI2LTExLTE1VDEwOjAwOjAwLjAwMFoiLCI3ZjNhIl0",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "How many items to return, 1 to 50.",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20,
+              "example": 20,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of blocks.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserBlockPageResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, ACCOUNT_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Users I blocked",
+        "tags": [
+          "Customer chat"
+        ]
+      }
     }
   },
   "info": {
@@ -40154,6 +41475,10 @@
     {
       "name": "Customer occasions",
       "description": "Occasion requests (ذبائح المناسبات): the products, days and windows, the estimate, sending a request, the customer’s requests, accepting a quote, asking for a change and cancelling. Customer app."
+    },
+    {
+      "name": "Customer chat",
+      "description": "Chat between a feed buyer and seller (المحادثات): opening a conversation, the list and unread badge, messages (sent over REST), reading, and blocking users. Customer app."
     },
     {
       "name": "Customer loyalty",
@@ -40521,12 +41846,9 @@
           "ADHA_SLOT_REQUIRED",
           "ADHA_CUT_NOT_ALLOWED",
           "ADHA_COOKING_NOT_ALLOWED",
-          "FEED_BANNED",
-          "REPORT_OWN_CONTENT",
-          "REPORT_ACTION_NOT_ALLOWED",
-          "SELLER_APPLICATION_NOT_PENDING",
-          "LISTING_ACTION_NOT_ALLOWED",
-          "FEED_BAN_UNCHANGED"
+          "USER_BLOCKED",
+          "CONVERSATION_SELF",
+          "CONVERSATION_READ_ONLY"
         ],
         "description": "Stable error code. Clients branch on it; it is never renamed or reused."
       },
@@ -42254,10 +43576,11 @@
             "enum": [
               "vendor.document",
               "stories.media",
-              "complaint.photo"
+              "complaint.photo",
+              "chat.image"
             ],
             "example": "vendor.document",
-            "description": "Why the file is uploaded: decides the accepted types, the size limit and who can read the file. Accepted here:\n\n- `vendor.document`: application/pdf, image/jpeg, image/png; 1 byte to 10 MiB (10485760 bytes); private (read only through a short-lived link from the API).\n- `stories.media`: image/jpeg, image/png, image/webp, video/mp4, video/quicktime; 1 byte to 30 MiB (31457280 bytes); public (anyone can read it at a stable URL).\n- `complaint.photo`: image/jpeg, image/png, image/webp, image/heic; 1 byte to 30 MiB (31457280 bytes); private (read only through a short-lived link from the API)."
+            "description": "Why the file is uploaded: decides the accepted types, the size limit and who can read the file. Accepted here:\n\n- `vendor.document`: application/pdf, image/jpeg, image/png; 1 byte to 10 MiB (10485760 bytes); private (read only through a short-lived link from the API).\n- `stories.media`: image/jpeg, image/png, image/webp, video/mp4, video/quicktime; 1 byte to 30 MiB (31457280 bytes); public (anyone can read it at a stable URL).\n- `complaint.photo`: image/jpeg, image/png, image/webp, image/heic; 1 byte to 30 MiB (31457280 bytes); private (read only through a short-lived link from the API).\n- `chat.image`: image/jpeg, image/png, image/webp; 1 byte to 10 MiB (10485760 bytes); private (read only through a short-lived link from the API); only while the `chat` feature is on (else FEATURE_DISABLED)."
           }
         },
         "required": [
@@ -61882,6 +63205,630 @@
           "vendorId",
           "phase",
           "days"
+        ]
+      },
+      "ConversationContextType": {
+        "type": "string",
+        "enum": [
+          "feed_listing",
+          "feed_buy_request"
+        ],
+        "description": "What the conversation is about: a listing («تواصل مع البائع», the caller is the buyer) or a buy request (the caller is the responding seller)."
+      },
+      "OpenConversationDto": {
+        "type": "object",
+        "properties": {
+          "contextType": {
+            "example": "feed_listing",
+            "description": "What the conversation is about: a listing («تواصل مع البائع», the caller is the buyer) or a buy request (the caller is the responding seller).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ConversationContextType"
+              }
+            ]
+          },
+          "contextId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "2a7d4b8e-1f3c-4a9b-8e2d-5c6f7a8b9c0d",
+            "description": "The listing’s or buy request’s id."
+          }
+        },
+        "required": [
+          "contextType",
+          "contextId"
+        ]
+      },
+      "LocalizedTypeNameResponseDto": {
+        "type": "object",
+        "properties": {
+          "ar": {
+            "type": "string",
+            "description": "In Arabic.",
+            "example": "برسيم"
+          },
+          "en": {
+            "type": "string",
+            "description": "In English.",
+            "example": "Alfalfa"
+          }
+        },
+        "required": [
+          "ar",
+          "en"
+        ]
+      },
+      "ConversationContextResponseDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "example": "feed_listing",
+            "description": "A listing or a buy request.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ConversationContextType"
+              }
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "2a7d4b8e-1f3c-4a9b-8e2d-5c6f7a8b9c0d",
+            "description": "The listing’s or request’s id."
+          },
+          "title": {
+            "type": "string",
+            "nullable": true,
+            "example": "برسيم حجازي درجة أولى",
+            "description": "The listing title as the seller wrote it (not translated); null for a buy request (the client builds «مطلوب 5 طن برسيم» from quantity, unit and typeName) and for a removed context."
+          },
+          "typeName": {
+            "nullable": true,
+            "description": "The feed type’s name; null when removed.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedTypeNameResponseDto"
+              }
+            ]
+          },
+          "quantity": {
+            "type": "number",
+            "nullable": true,
+            "example": 40,
+            "description": "The quantity in `unit`; null when removed."
+          },
+          "imageUrl": {
+            "type": "string",
+            "nullable": true,
+            "example": "https://files.jazla-sa.com/feed/listings/2a7d4b8e/1.webp",
+            "description": "The first listing photo; null for a buy request and when removed."
+          },
+          "status": {
+            "type": "string",
+            "example": "active",
+            "description": "Feed’s raw status (feed.md), or `removed`."
+          },
+          "available": {
+            "type": "boolean",
+            "example": true,
+            "description": "True only for an active listing or an open request."
+          },
+          "priceHalalasPerUnit": {
+            "type": "number",
+            "nullable": true,
+            "example": 3500,
+            "description": "Integer halalas per unit; null without a price."
+          },
+          "unit": {
+            "type": "string",
+            "nullable": true,
+            "example": "bale",
+            "description": "`bale` | `ton` | `kg` | `bag` (feed.md), or null."
+          },
+          "unitWeightKg": {
+            "type": "number",
+            "nullable": true,
+            "example": 20,
+            "description": "One bale or bag in kg, or null."
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "title",
+          "typeName",
+          "quantity",
+          "imageUrl",
+          "status",
+          "available",
+          "priceHalalasPerUnit",
+          "unit",
+          "unitWeightKg"
+        ]
+      },
+      "ChatRole": {
+        "type": "string",
+        "enum": [
+          "buyer",
+          "seller"
+        ],
+        "description": "The caller’s side."
+      },
+      "ConversationCounterpartResponseDto": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "9b2e7c4a-6d1f-4e3b-a5c8-7f0d1e2a3b4c",
+            "description": "Their user id (block and unblock take it)."
+          },
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "example": "محمد العتيبي",
+            "description": "Their profile name; null: show «مستخدم جزلة» / \"Jazlah user\"."
+          }
+        },
+        "required": [
+          "userId",
+          "name"
+        ]
+      },
+      "ChatMessageType": {
+        "type": "string",
+        "enum": [
+          "text",
+          "image"
+        ],
+        "description": "Text or image."
+      },
+      "ConversationLastMessageResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "c3d4e5f6-0718-4a29-b3c4-d5e6f7a8b9c0",
+            "description": "The message id."
+          },
+          "type": {
+            "example": "text",
+            "description": "Text or image.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ChatMessageType"
+              }
+            ]
+          },
+          "body": {
+            "type": "string",
+            "nullable": true,
+            "example": "السلام عليكم، هل البرسيم متوفر؟",
+            "description": "The text, or an image’s caption; null for an image without one (show «📷 صورة» / \"📷 Photo\")."
+          },
+          "sentByMe": {
+            "type": "boolean",
+            "example": true,
+            "description": "Whether the caller sent it."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-27T09:14:05.120Z",
+            "description": "When the server stored it (UTC)."
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "body",
+          "sentByMe",
+          "createdAt"
+        ]
+      },
+      "ConversationReadOnlyReason": {
+        "type": "string",
+        "enum": [
+          "blocked_by_me",
+          "blocked_me",
+          "counterpart_deactivated",
+          "context_unavailable"
+        ],
+        "description": "Why the caller can’t send (chat.md §2.1), the first of this order; null when they can."
+      },
+      "ConversationResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "6f1c0e2a-3b0d-4c1e-9a43-0c7b2f5d9e11",
+            "description": "The conversation id."
+          },
+          "context": {
+            "description": "The listing’s or request’s card.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ConversationContextResponseDto"
+              }
+            ]
+          },
+          "myRole": {
+            "example": "buyer",
+            "description": "The caller’s side.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ChatRole"
+              }
+            ]
+          },
+          "counterpart": {
+            "description": "The other participant.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ConversationCounterpartResponseDto"
+              }
+            ]
+          },
+          "lastMessage": {
+            "nullable": true,
+            "description": "The newest message; null before the first.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ConversationLastMessageResponseDto"
+              }
+            ]
+          },
+          "unreadCount": {
+            "type": "number",
+            "example": 0,
+            "description": "The other user’s messages the caller has not read."
+          },
+          "counterpartReadUpToMessageId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid",
+            "example": "c3d4e5f6-0718-4a29-b3c4-d5e6f7a8b9c0",
+            "description": "The caller’s newest message the other user has read: ✓✓ on every message of the caller at or before it by (createdAt, id); null for none."
+          },
+          "blockedByMe": {
+            "type": "boolean",
+            "example": false,
+            "description": "The caller blocked the other user."
+          },
+          "blockedMe": {
+            "type": "boolean",
+            "example": false,
+            "description": "The other user blocked the caller."
+          },
+          "canSend": {
+            "type": "boolean",
+            "example": true,
+            "description": "Whether the composer shows: true only while `readOnlyReason` is null."
+          },
+          "readOnlyReason": {
+            "nullable": true,
+            "example": null,
+            "description": "Why the caller can’t send (chat.md §2.1), the first of this order; null when they can.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ConversationReadOnlyReason"
+              }
+            ]
+          },
+          "lastMessageAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-27T09:14:05.120Z",
+            "description": "The last message time, or `createdAt` before any; the list sorts on it."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-27T09:13:40.002Z",
+            "description": "When the conversation was opened (UTC)."
+          }
+        },
+        "required": [
+          "id",
+          "context",
+          "myRole",
+          "counterpart",
+          "lastMessage",
+          "unreadCount",
+          "counterpartReadUpToMessageId",
+          "blockedByMe",
+          "blockedMe",
+          "canSend",
+          "readOnlyReason",
+          "lastMessageAt",
+          "createdAt"
+        ]
+      },
+      "ConversationPageResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "The conversations on this page.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConversationResponseDto"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "example": null,
+            "description": "Send as `cursor` for the next page; null on the last."
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
+      "ChatUnreadResponseDto": {
+        "type": "object",
+        "properties": {
+          "conversations": {
+            "type": "number",
+            "example": 2,
+            "description": "Conversations with at least one unread message."
+          },
+          "messages": {
+            "type": "number",
+            "example": 5,
+            "description": "Their unread messages, in total."
+          }
+        },
+        "required": [
+          "conversations",
+          "messages"
+        ]
+      },
+      "ChatMessageImageResponseDto": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "example": "https://storage.jazla-sa.com/jazla-private/chat/image/1d0f6a3e.webp?X-Amz-Expires=300&X-Amz-Signature=…",
+            "description": "Signed GET URL; past `expiresAt` (or on a 403) re-read `GET …/messages/:messageId`. Cache the image by message id, not by URL."
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "example": "2026-12-27T09:19:05.120Z",
+            "description": "When the URL stops working."
+          },
+          "contentType": {
+            "type": "string",
+            "example": "image/webp",
+            "description": "The file’s type."
+          }
+        },
+        "required": [
+          "url",
+          "expiresAt",
+          "contentType"
+        ]
+      },
+      "ChatMessageResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "c3d4e5f6-0718-4a29-b3c4-d5e6f7a8b9c0",
+            "description": "The message id."
+          },
+          "conversationId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "6f1c0e2a-3b0d-4c1e-9a43-0c7b2f5d9e11",
+            "description": "Its conversation."
+          },
+          "clientMessageId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "1d0f6a3e-8b7c-4e21-9f3a-2b4c6d8e0f12",
+            "description": "The UUID the sender’s app gave; it swaps its optimistic bubble by it."
+          },
+          "senderId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "4e5f6a7b-8c9d-4e0f-a1b2-c3d4e5f6a7b8",
+            "description": "Who sent it."
+          },
+          "sentByMe": {
+            "type": "boolean",
+            "example": true,
+            "description": "Whether the caller sent it."
+          },
+          "type": {
+            "example": "image",
+            "description": "Text or image.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ChatMessageType"
+              }
+            ]
+          },
+          "body": {
+            "type": "string",
+            "nullable": true,
+            "example": "هذي صورة الحزمة",
+            "description": "The text (never null), or an image’s caption (null when none)."
+          },
+          "image": {
+            "nullable": true,
+            "description": "The image; null for text.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ChatMessageImageResponseDto"
+              }
+            ]
+          },
+          "readAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "example": null,
+            "description": "When the recipient read it: on my message ✓✓ «تمت القراءة», null ✓ «تم الإرسال»."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-27T09:14:05.120Z",
+            "description": "Set by the server; the sort order."
+          }
+        },
+        "required": [
+          "id",
+          "conversationId",
+          "clientMessageId",
+          "senderId",
+          "sentByMe",
+          "type",
+          "body",
+          "image",
+          "readAt",
+          "createdAt"
+        ]
+      },
+      "ChatMessagePageResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "The messages on this page.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChatMessageResponseDto"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "example": null,
+            "description": "Back-scroll: send as `cursor` for older messages; null on the last page and always with `after`."
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
+      "SendChatMessageDto": {
+        "type": "object",
+        "properties": {
+          "clientMessageId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "1d0f6a3e-8b7c-4e21-9f3a-2b4c6d8e0f12",
+            "description": "A UUID the app makes per message; resend the same one on retry and the stored message answers (200)."
+          },
+          "type": {
+            "example": "text",
+            "description": "Text or image.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ChatMessageType"
+              }
+            ]
+          },
+          "body": {
+            "type": "string",
+            "nullable": true,
+            "minLength": 1,
+            "maxLength": 2000,
+            "example": "السلام عليكم، هل البرسيم متوفر؟",
+            "description": "Trimmed. Text: required, 1 to 2,000 characters. Image: an optional caption up to 2,000; blank is none."
+          },
+          "mediaId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "0e1f2a3b-4c5d-4e6f-8a9b-0c1d2e3f4a5b",
+            "description": "Image only, required: the caller’s confirmed `chat.image` upload, not used by another message (VALIDATION_FAILED on `mediaId` otherwise). Ignored for text."
+          }
+        },
+        "required": [
+          "clientMessageId",
+          "type"
+        ]
+      },
+      "ReadConversationDto": {
+        "type": "object",
+        "properties": {
+          "upToMessageId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "c3d4e5f6-0718-4a29-b3c4-d5e6f7a8b9c0",
+            "description": "Every message of the other user at or before this one becomes read. Not in this conversation: VALIDATION_FAILED."
+          }
+        },
+        "required": [
+          "upToMessageId"
+        ]
+      },
+      "UserBlockResponseDto": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "9b2e7c4a-6d1f-4e3b-a5c8-7f0d1e2a3b4c",
+            "description": "The other user."
+          },
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "example": "محمد العتيبي",
+            "description": "Their profile name; null: «مستخدم جزلة»."
+          },
+          "blocked": {
+            "type": "boolean",
+            "example": true,
+            "description": "Whether the caller blocks them now."
+          },
+          "blockedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "example": "2026-12-27T10:00:00.000Z",
+            "description": "The first block’s time; null when not blocked."
+          }
+        },
+        "required": [
+          "userId",
+          "name",
+          "blocked",
+          "blockedAt"
+        ]
+      },
+      "UserBlockPageResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "The blocks on this page (`blocked: true`).",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UserBlockResponseDto"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "example": null,
+            "description": "Send as `cursor` for the next page; null on the last."
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
         ]
       }
     }

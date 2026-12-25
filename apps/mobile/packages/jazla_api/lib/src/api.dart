@@ -42,6 +42,7 @@ import 'package:jazla_api/src/api/customer_account_api.dart';
 import 'package:jazla_api/src/api/customer_addresses_api.dart';
 import 'package:jazla_api/src/api/customer_cart_api.dart';
 import 'package:jazla_api/src/api/customer_charity_api.dart';
+import 'package:jazla_api/src/api/customer_chat_api.dart';
 import 'package:jazla_api/src/api/customer_checkout_api.dart';
 import 'package:jazla_api/src/api/customer_complaints_api.dart';
 import 'package:jazla_api/src/api/customer_content_api.dart';
@@ -342,6 +343,12 @@ class JazlaApi {
   /// by doing that all interceptors will not be executed
   CustomerCharityApi getCustomerCharityApi() {
     return CustomerCharityApi(dio);
+  }
+
+  /// Get CustomerChatApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  CustomerChatApi getCustomerChatApi() {
+    return CustomerChatApi(dio);
   }
 
   /// Get CustomerCheckoutApi instance, base route and serializer can be overridden by a given but be careful,

@@ -181,7 +181,7 @@ export interface ConversationContextResolver {
   /**
    * Checks that `callerId` may open a NEW conversation on this context and names the other
    * participant. Throws feed's errors (FEED_LISTING_NOT_AVAILABLE, FEED_BUY_REQUEST_CLOSED,
-   * FEED_SELLER_REQUIRED, NOT_FOUND).
+   * FEED_SELLER_REQUIRED, FEED_LISTING_NOT_FOUND, FEED_BUY_REQUEST_NOT_FOUND).
    */
   open(
     ref: ConversationContextRef,
@@ -228,7 +228,7 @@ export const CONVERSATION_COUNT_READER = Symbol('CONVERSATION_COUNT_READER');
 
 - Chat injects the resolver with `@Optional()`. With no provider (feed module absent), open answers `404 NOT_FOUND`.
 - "Chat with seller" on a listing calls `POST /v1/customer/conversations` directly.
-- "Respond" on a buy request is feed's `POST /v1/customer/feed/buy-requests/:id/respond`. Feed checks its own rules, then calls chat's exported `OpenConversationUseCase.execute({ contextType: 'feed_buy_request', contextId, initiatorId })`. It answers 200 with this file's conversation (§3.1).
+- "Respond" on a buy request is feed's `POST /v1/customer/feed/buy-requests/:id/respond`. Feed checks its own rules, then calls chat's `ConversationOpener.open({ contextType: 'feed_buy_request', contextId, initiatorId })` (port `src/common/conversation-context/conversation-opener.port.ts`, token `CONVERSATION_OPENER`, provided by the global `ChatModule`, so feed never imports chat; feed injects it with `@Optional()` and answers `404 NOT_FOUND` without it). It answers 200 with this file's conversation (§3.1).
   - Calling `POST /conversations` directly with `feed_buy_request` applies the same rules, through `resolver.open`.
 - `CONVERSATION_SELF` (409) is chat's: it is thrown when `counterpartUserId === callerId`. Feed's respond checks it first, with the same code.
 
@@ -250,7 +250,7 @@ Idempotent (D2). An existing conversation is returned **without** the open rules
 | Code | HTTP | When |
 |---|---|---|
 | `FEATURE_DISABLED` | 404 | `chat` off, then `feed` off (`details.feature`) |
-| `NOT_FOUND` | 404 | no such listing or buy request |
+| `FEED_LISTING_NOT_FOUND` / `FEED_BUY_REQUEST_NOT_FOUND` | 404 | no such listing or buy request (feed's codes, thrown by `resolver.open`, `details.reason` as in `feed.md`). `NOT_FOUND` is only for a conversation the caller isn't in, and for open when the feed module is absent |
 | `FEED_LISTING_NOT_AVAILABLE` | 409 | new conversation on a listing that isn't active (feed's code) |
 | `FEED_BUY_REQUEST_CLOSED` | 409 | new conversation on a request that isn't open (feed's code) |
 | `FEED_SELLER_REQUIRED` | 403 | `feed_buy_request` and the caller isn't an approved, non-banned seller (feed's code) |
@@ -434,7 +434,7 @@ Media gets the `chat.image` purpose (a code constant, not a column change).
 | `CONVERSATION_SELF` | 409 | chat |
 | `CONVERSATION_READ_ONLY` | 409 | chat (`details.reason`) |
 | `FEED_BANNED` | 403 | moderation (#150) |
-| `FEED_LISTING_NOT_AVAILABLE`, `FEED_BUY_REQUEST_CLOSED`, `FEED_SELLER_REQUIRED` | 409, 409, 403 | feed (#149) |
+| `FEED_LISTING_NOT_AVAILABLE`, `FEED_BUY_REQUEST_CLOSED`, `FEED_SELLER_REQUIRED`, `FEED_LISTING_NOT_FOUND`, `FEED_BUY_REQUEST_NOT_FOUND` | 409, 409, 403, 404, 404 | feed (#149); chat passes them through from `resolver.open` |
 
 `RATE_LIMITED` (429), `NOT_FOUND`, `FEATURE_DISABLED` and `VALIDATION_FAILED` already exist.
 

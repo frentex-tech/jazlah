@@ -209,6 +209,11 @@ export const API_TAGS = {
     description:
       'Occasion requests (ذبائح المناسبات): the products, days and windows, the estimate, sending a request, the customer’s requests, accepting a quote, asking for a change and cancelling. Customer app.',
   },
+  customerChat: {
+    name: 'Customer chat',
+    description:
+      'Chat between a feed buyer and seller (المحادثات): opening a conversation, the list and unread badge, messages (sent over REST), reading, and blocking users. Customer app.',
+  },
   customerLoyalty: {
     name: 'Customer loyalty',
     description:

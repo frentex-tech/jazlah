@@ -76,6 +76,7 @@ The storage must accept the browser's origin (CORS on the bucket). Locally, MinI
 |---|---|---|---|---|---|
 | `vendor.document` | customer (`POST /v1/customer/media/uploads`) | `application/pdf`, `image/jpeg`, `image/png` | 10 MiB | private | a vendor application's `documents[].mediaId` |
 | `stories.media` | customer (`POST /v1/customer/media/uploads`) | `image/jpeg`, `image/png`, `image/webp`, `video/mp4` | 30 MiB | public | a pickup story's `mediaId` ([stories.md](stories.md)) |
+| `chat.image` | customer (`POST /v1/customer/media/uploads`), only while the `chat` flag is on | `image/jpeg`, `image/png`, `image/webp` | 10 MiB | private | a chat message's `mediaId` |
 | `vendor.logo` | vendor (`POST /v1/vendor/media/uploads`), admin (`POST /v1/admin/media/uploads`) | `image/jpeg`, `image/png`, `image/webp` | 2 MiB | public | the vendor profile's `logoMediaId` |
 | `vendor.cover` | vendor (`POST /v1/vendor/media/uploads`), admin (`POST /v1/admin/media/uploads`) | `image/jpeg`, `image/png`, `image/webp` | 2 MiB | public | the vendor profile's `coverMediaId` |
 | `catalog.category-image` | admin (`POST /v1/admin/media/uploads`) | `image/jpeg`, `image/png`, `image/webp` | 2 MiB | public | a category's `imageMediaId` |
@@ -103,6 +104,7 @@ Over a limit, the answer is `RATE_LIMITED` with `Retry-After`. While the limits 
 | Code | When | Do |
 |---|---|---|
 | `MEDIA_CONTENT_TYPE_NOT_ALLOWED` (415) | ticket: the purpose does not accept `contentType` (`details.allowed` lists what it does) | tell the user the file type is not accepted |
+| `FEATURE_DISABLED` (404) | ticket: a `chat.image` request while the `chat` flag is off (`details.feature: "chat"`); nothing was created | hide photo sending in chat |
 | `VALIDATION_FAILED` (400) | ticket: a purpose this app may not upload, a missing or too long `contentType` or `fileName`; confirm: the id is not a UUID | bug in the app |
 | `MEDIA_NOT_FOUND` (404) | confirm: unknown id, another user's file, or an unconfirmed upload already removed | start again from step 1 |
 | `MEDIA_UPLOAD_EXPIRED` (410) | confirm: `confirmBy` has passed | start again from step 1 |

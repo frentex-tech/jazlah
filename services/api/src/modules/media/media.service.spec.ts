@@ -80,14 +80,20 @@ function setup(scope: MediaCleanupScope | null = null) {
         : Promise.reject(limits.refuseWith);
     },
   };
+  // Every flag on unless a test turns one off.
+  const flagsOff = new Set<string>();
+  const flags = {
+    isEnabled: (flag: string) => Promise.resolve(!flagsOff.has(flag)),
+  };
   const service = new MediaService(
     { client } as unknown as DbContext,
     new StorageService(storage, STORAGE_CONFIG),
     MEDIA_CONFIG,
     scope,
     rateLimiter as unknown as RateLimiter,
+    flags,
   );
-  return { service, client, storage, limits };
+  return { service, client, storage, limits, flagsOff };
 }
 
 type Context = ReturnType<typeof setup>;
@@ -224,6 +230,41 @@ describe('MediaService', () => {
           contentType: 'image/png',
         }),
       ).toEqual({ accepted: true });
+    });
+
+    it('refuses a chat image while the chat flag is off, before anything else, creating nothing', async () => {
+      const context = setup();
+      context.flagsOff.add('chat');
+
+      const error = await errorOf(
+        context.service.requestUpload({
+          purpose: 'chat.image',
+          // Even a type it would refuse: the flag answers first.
+          contentType: 'application/pdf',
+          ownerId: 'user-1',
+        }),
+      );
+
+      expect(error.code).toBe(ErrorCode.FEATURE_DISABLED);
+      expect(error.details).toEqual({ feature: 'chat' });
+      expect(context.client.rows.size).toBe(0);
+      expect(context.storage.calls).toEqual([]);
+      expect(context.limits.counted).toEqual([]);
+    });
+
+    it('accepts a chat image once the chat flag is on, into a private key', async () => {
+      const context = setup();
+
+      const ticket = await context.service.requestUpload({
+        purpose: 'chat.image',
+        contentType: 'image/webp',
+        ownerId: 'user-1',
+      });
+
+      expect(context.client.rows.get(ticket.mediaId)).toMatchObject({
+        purpose: 'chat.image',
+        visibility: 'private',
+      });
     });
 
     it('refuses a declared type the purpose does not accept, creating nothing', async () => {

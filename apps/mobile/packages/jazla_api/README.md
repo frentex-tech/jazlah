@@ -285,6 +285,17 @@ Class | Method | HTTP request | Description
 [*CustomerCharityApi*](doc/CustomerCharityApi.md) | [**customerCreateCharityContribution**](doc/CustomerCharityApi.md#customercreatecharitycontribution) | **POST** /v1/customer/charity/contributions | Buy charity shares
 [*CustomerCharityApi*](doc/CustomerCharityApi.md) | [**customerGetCharityContribution**](doc/CustomerCharityApi.md#customergetcharitycontribution) | **GET** /v1/customer/charity/contributions/{id} | A charity contribution
 [*CustomerCharityApi*](doc/CustomerCharityApi.md) | [**customerListCharityContributions**](doc/CustomerCharityApi.md#customerlistcharitycontributions) | **GET** /v1/customer/charity/contributions | My charity contributions
+[*CustomerChatApi*](doc/CustomerChatApi.md) | [**customerBlockUser**](doc/CustomerChatApi.md#customerblockuser) | **POST** /v1/customer/users/{id}/block | Block a user
+[*CustomerChatApi*](doc/CustomerChatApi.md) | [**customerGetChatMessage**](doc/CustomerChatApi.md#customergetchatmessage) | **GET** /v1/customer/conversations/{id}/messages/{messageId} | One message
+[*CustomerChatApi*](doc/CustomerChatApi.md) | [**customerGetChatUnread**](doc/CustomerChatApi.md#customergetchatunread) | **GET** /v1/customer/chat/unread | Unread chat counts
+[*CustomerChatApi*](doc/CustomerChatApi.md) | [**customerGetConversation**](doc/CustomerChatApi.md#customergetconversation) | **GET** /v1/customer/conversations/{id} | A conversation
+[*CustomerChatApi*](doc/CustomerChatApi.md) | [**customerListBlocks**](doc/CustomerChatApi.md#customerlistblocks) | **GET** /v1/customer/blocks | Users I blocked
+[*CustomerChatApi*](doc/CustomerChatApi.md) | [**customerListChatMessages**](doc/CustomerChatApi.md#customerlistchatmessages) | **GET** /v1/customer/conversations/{id}/messages | A conversation’s messages
+[*CustomerChatApi*](doc/CustomerChatApi.md) | [**customerListConversations**](doc/CustomerChatApi.md#customerlistconversations) | **GET** /v1/customer/conversations | My conversations
+[*CustomerChatApi*](doc/CustomerChatApi.md) | [**customerOpenConversation**](doc/CustomerChatApi.md#customeropenconversation) | **POST** /v1/customer/conversations | Open a conversation
+[*CustomerChatApi*](doc/CustomerChatApi.md) | [**customerReadConversation**](doc/CustomerChatApi.md#customerreadconversation) | **POST** /v1/customer/conversations/{id}/read | Mark messages read
+[*CustomerChatApi*](doc/CustomerChatApi.md) | [**customerSendChatMessage**](doc/CustomerChatApi.md#customersendchatmessage) | **POST** /v1/customer/conversations/{id}/messages | Send a message
+[*CustomerChatApi*](doc/CustomerChatApi.md) | [**customerUnblockUser**](doc/CustomerChatApi.md#customerunblockuser) | **POST** /v1/customer/users/{id}/unblock | Unblock a user
 [*CustomerCheckoutApi*](doc/CustomerCheckoutApi.md) | [**customerCreateOrderPayment**](doc/CustomerCheckoutApi.md#customercreateorderpayment) | **POST** /v1/customer/orders/{id}/payments | Pay an unpaid order again
 [*CustomerCheckoutApi*](doc/CustomerCheckoutApi.md) | [**customerListPaymentMethods**](doc/CustomerCheckoutApi.md#customerlistpaymentmethods) | **GET** /v1/customer/checkout/payment-methods | How I can pay
 [*CustomerCheckoutApi*](doc/CustomerCheckoutApi.md) | [**customerPlaceOrder**](doc/CustomerCheckoutApi.md#customerplaceorder) | **POST** /v1/customer/orders | Place my order
@@ -512,6 +523,12 @@ Class | Method | HTTP request | Description
  - [CharitySacrificeStatus](doc/CharitySacrificeStatus.md)
  - [CharitySettingsResponseDto](doc/CharitySettingsResponseDto.md)
  - [CharityStatsResponseDto](doc/CharityStatsResponseDto.md)
+ - [ChatMessageImageResponseDto](doc/ChatMessageImageResponseDto.md)
+ - [ChatMessagePageResponseDto](doc/ChatMessagePageResponseDto.md)
+ - [ChatMessageResponseDto](doc/ChatMessageResponseDto.md)
+ - [ChatMessageType](doc/ChatMessageType.md)
+ - [ChatRole](doc/ChatRole.md)
+ - [ChatUnreadResponseDto](doc/ChatUnreadResponseDto.md)
  - [CheckoutDayListResponseDto](doc/CheckoutDayListResponseDto.md)
  - [CheckoutDayResponseDto](doc/CheckoutDayResponseDto.md)
  - [CheckoutSlotResponseDto](doc/CheckoutSlotResponseDto.md)
@@ -530,6 +547,13 @@ Class | Method | HTTP request | Description
  - [ComplaintOrderResponseDto](doc/ComplaintOrderResponseDto.md)
  - [ComplaintPageResponseDto](doc/ComplaintPageResponseDto.md)
  - [ComplaintResponseDto](doc/ComplaintResponseDto.md)
+ - [ConversationContextResponseDto](doc/ConversationContextResponseDto.md)
+ - [ConversationContextType](doc/ConversationContextType.md)
+ - [ConversationCounterpartResponseDto](doc/ConversationCounterpartResponseDto.md)
+ - [ConversationLastMessageResponseDto](doc/ConversationLastMessageResponseDto.md)
+ - [ConversationPageResponseDto](doc/ConversationPageResponseDto.md)
+ - [ConversationReadOnlyReason](doc/ConversationReadOnlyReason.md)
+ - [ConversationResponseDto](doc/ConversationResponseDto.md)
  - [CookAvailabilityResponseDto](doc/CookAvailabilityResponseDto.md)
  - [CookOptionDto](doc/CookOptionDto.md)
  - [CookingAssignedBy](doc/CookingAssignedBy.md)
@@ -642,6 +666,7 @@ Class | Method | HTTP request | Description
  - [LocalizedDescriptionDto](doc/LocalizedDescriptionDto.md)
  - [LocalizedNameDto](doc/LocalizedNameDto.md)
  - [LocalizedTextResponseDto](doc/LocalizedTextResponseDto.md)
+ - [LocalizedTypeNameResponseDto](doc/LocalizedTypeNameResponseDto.md)
  - [LoyaltySettingsResponseDto](doc/LoyaltySettingsResponseDto.md)
  - [LoyaltySummaryResponseDto](doc/LoyaltySummaryResponseDto.md)
  - [LoyaltyTier](doc/LoyaltyTier.md)
@@ -704,6 +729,7 @@ Class | Method | HTTP request | Description
  - [OccasionTypeResponseDto](doc/OccasionTypeResponseDto.md)
  - [OccasionTypesResponseDto](doc/OccasionTypesResponseDto.md)
  - [OccasionWithPaymentResponseDto](doc/OccasionWithPaymentResponseDto.md)
+ - [OpenConversationDto](doc/OpenConversationDto.md)
  - [OperationsSettingsResponseDto](doc/OperationsSettingsResponseDto.md)
  - [OptionalLocalizedTextResponseDto](doc/OptionalLocalizedTextResponseDto.md)
  - [OrderAddressResponseDto](doc/OrderAddressResponseDto.md)
@@ -800,6 +826,7 @@ Class | Method | HTTP request | Description
  - [QuoteOccasionDto](doc/QuoteOccasionDto.md)
  - [RatingResponseDto](doc/RatingResponseDto.md)
  - [RatingSummaryResponseDto](doc/RatingSummaryResponseDto.md)
+ - [ReadConversationDto](doc/ReadConversationDto.md)
  - [ReadinessChecksDto](doc/ReadinessChecksDto.md)
  - [ReadinessResponseDto](doc/ReadinessResponseDto.md)
  - [ReasonDto](doc/ReasonDto.md)
@@ -831,6 +858,7 @@ Class | Method | HTTP request | Description
  - [SalesReportResponseDto](doc/SalesReportResponseDto.md)
  - [SalesReportRowResponseDto](doc/SalesReportRowResponseDto.md)
  - [SendCampaignDto](doc/SendCampaignDto.md)
+ - [SendChatMessageDto](doc/SendChatMessageDto.md)
  - [SetCartFulfilmentDto](doc/SetCartFulfilmentDto.md)
  - [SetMarketingConsentDto](doc/SetMarketingConsentDto.md)
  - [SetOrderingPauseDto](doc/SetOrderingPauseDto.md)
@@ -897,6 +925,8 @@ Class | Method | HTTP request | Description
  - [UpdateVendorProfileAsAdminDto](doc/UpdateVendorProfileAsAdminDto.md)
  - [UpdateVendorProfileDto](doc/UpdateVendorProfileDto.md)
  - [UploadTicketResponseDto](doc/UploadTicketResponseDto.md)
+ - [UserBlockPageResponseDto](doc/UserBlockPageResponseDto.md)
+ - [UserBlockResponseDto](doc/UserBlockResponseDto.md)
  - [VatReportResponseDto](doc/VatReportResponseDto.md)
  - [VatReportRowResponseDto](doc/VatReportRowResponseDto.md)
  - [VendorApplicationDetailResponseDto](doc/VendorApplicationDetailResponseDto.md)
