@@ -16,7 +16,7 @@ export type ResolvedContentLink = {
 export function contentLink(
   lang: Locale,
   link: CmsLink | null | undefined,
-  features?: { occasions?: boolean },
+  features: { occasions: boolean },
 ): ResolvedContentLink | null {
   if (!link) return null;
 
