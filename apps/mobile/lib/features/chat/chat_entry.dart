@@ -1,0 +1,34 @@
+import 'dart:async';
+
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:jazlah/app/router/router.dart';
+import 'package:jazlah/core/errors/error_text.dart';
+import 'package:jazlah/core/widgets/widgets.dart';
+import 'package:jazlah/features/auth/presentation/session_controller.dart';
+import 'package:jazlah/features/chat/domain/chat.dart';
+import 'package:jazlah/features/chat/presentation/chat_providers.dart';
+
+/// Opens the customer's conversation about a listing (`feed_listing`) or a buy request (`feed_buy_request`), making it
+/// if there is none (chat.md §5.1). A guest signs in first; a refusal shows as a toast. Completes once the chat is
+/// open or refused, so the caller's button can show its loading state meanwhile.
+Future<void> openConversation(
+  BuildContext context,
+  WidgetRef ref, {
+  required String contextType,
+  required String contextId,
+}) async {
+  if (ref.read(sessionProvider) != SessionStatus.signedIn) {
+    final here = GoRouterState.of(context).uri.toString();
+    unawaited(context.push('${Routes.phone}?from=${Uri.encodeComponent(here)}'));
+    return;
+  }
+  final type = ChatContextType.values.firstWhere((t) => t.code == contextType);
+  try {
+    final c = await ref.read(chatRepositoryProvider).open(type, contextId);
+    if (context.mounted) unawaited(context.push(Routes.chat(c.id)));
+  } on Object catch (e) {
+    if (context.mounted) showJToast(context, message: errorText(context, e), kind: JToastKind.error);
+  }
+}
