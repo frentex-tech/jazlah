@@ -1,19 +1,18 @@
-/* Preserve next/font/google's fallback metrics to avoid changing layout during font loading.
-   Values from Next.js 15.5.29's bundled Google font metrics. */
+/* Fallback font metrics for IBM Plex Sans Arabic and Changa to reduce layout shift during font loading. */
 @font-face {
-  font-family: 'Readex Pro Fallback';
+  font-family: 'IBM Plex Sans Arabic Fallback';
   src: local('Arial');
-  ascent-override: 92.30%;
-  descent-override: 23.07%;
+  ascent-override: 103.00%;
+  descent-override: 47.00%;
   line-gap-override: 0.00%;
-  size-adjust: 108.34%;
+  size-adjust: 100.00%;
 }
 
 @font-face {
-  font-family: 'El Messiri Fallback';
+  font-family: 'Changa Fallback';
   src: local('Arial');
-  ascent-override: 106.39%;
-  descent-override: 56.80%;
+  ascent-override: 105.00%;
+  descent-override: 50.00%;
   line-gap-override: 0.00%;
-  size-adjust: 95.78%;
+  size-adjust: 102.00%;
 }
