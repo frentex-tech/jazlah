@@ -332,8 +332,9 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
               ]),
             ),
           ],
-          // The earliest day matters only for a cooking order (a cooked dish or a chosen «اطبخها لي» dish).
-          if (p.cookAvailability != null && (p.dish != null || s.cookDishId != null))
+          // The earliest day matters only for a cooking order (a cooked dish or a chosen «اطبخها لي» dish). Not for
+          // Adha: the booking card shows the chosen season day, and the cooking earliest day may be no season day (N-1).
+          if (p.cookAvailability != null && p.orderType != 'adha' && (p.dish != null || s.cookDishId != null))
             gap(
               Row(
                 children: [

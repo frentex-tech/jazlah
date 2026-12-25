@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart' show DateFormat;
 
+import 'package:jazlah/core/time/time_range.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
 import 'package:jazlah/features/catalog/presentation/catalog_widgets.dart';
 import 'package:jazlah/features/checkout/domain/fulfilment.dart';
@@ -27,13 +28,6 @@ JBadge orderStatusBadge(AppLocalizations l10n, String status) {
     _ => (status, JBadgeType.neutral),
   };
   return JBadge(label: label, type: type, size: JBadgeSize.s);
-}
-
-/// «4:00 م» from a Riyadh `HH:mm`, shown as is.
-String clock12(AppLocalizations l10n, String hhmm) {
-  final [h, m] = hhmm.split(':');
-  final hour = int.parse(h) % 12 == 0 ? 12 : int.parse(h) % 12;
-  return '$hour:$m ${int.parse(h) >= 12 ? l10n.clockPmShort : l10n.clockAmShort}';
 }
 
 /// Today's Riyadh `yyyy-MM-dd` for [now] (UTC+3, no daylight saving).

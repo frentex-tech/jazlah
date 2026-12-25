@@ -149,7 +149,7 @@ void main() {
       ],
     );
     expect(find.text('ملحمة النخبة · الياسمين'), findsOneWidget);
-    expect(find.text('الاستلام من 10 ص إلى 11 م'), findsOneWidget);
+    expect(find.text('الاستلام من 10:00 ص إلى 11:00 م'), findsOneWidget);
     await t.ensureVisible(find.text('اتصال بالمتجر'));
     await t.tap(find.text('اتصال بالمتجر'));
     await t.pump();

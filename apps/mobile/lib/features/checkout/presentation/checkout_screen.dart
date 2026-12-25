@@ -4,13 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show DateFormat;
-
 import 'package:jazlah/app/providers.dart';
 import 'package:jazlah/app/router/router.dart';
 import 'package:jazlah/app/theme/theme.dart';
 import 'package:jazlah/core/errors/api_error.dart';
 import 'package:jazlah/core/errors/error_text.dart';
 import 'package:jazlah/core/geo/geo_point.dart';
+import 'package:jazlah/core/time/time_range.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
 import 'package:jazlah/features/addresses/domain/address.dart';
 import 'package:jazlah/features/addresses/presentation/address_providers.dart';
@@ -599,10 +599,7 @@ class _PickupCard extends ConsumerWidget {
                           const SizedBox(width: JSpace.s8),
                           Expanded(
                             child: Text(
-                              l10n.checkoutPickupHours(
-                                clockText(l10n, pickup.opensAt!, short: true),
-                                clockText(l10n, pickup.closesAt!, short: true),
-                              ),
+                              l10n.checkoutPickupHours(timeRange(l10n, pickup.opensAt!, pickup.closesAt!)),
                               style: JText.bodyM.copyWith(color: JColors.ink2),
                             ),
                           ),
@@ -666,24 +663,8 @@ Uri directionsUri(GeoPoint p) => Uri.https('www.google.com', '/maps/dir/', {
   'destination': '${p.latitude},${p.longitude}',
 });
 
-/// «4» or «6 مساءً» (or «9 ص» when [short]) from a Riyadh `HH:mm`, shown as is.
-String clockText(AppLocalizations l10n, String hhmm, {bool period = true, bool short = false}) {
-  final [h, m] = [for (final p in hhmm.split(':')) int.parse(p)];
-  final hour = h % 12 == 0 ? 12 : h % 12;
-  final time = m == 0 ? '$hour' : '$hour:${m.toString().padLeft(2, '0')}';
-  if (!period) return time;
-  final pm = h % 24 >= 12;
-  return '$time ${switch ((pm, short)) {
-    (true, true) => l10n.clockPmShort,
-    (true, false) => l10n.clockPm,
-    (false, true) => l10n.clockAmShort,
-    (false, false) => l10n.clockAm,
-  }}';
-}
-
-/// «من 7 ص إلى 11 ص»: an Adha slot's Riyadh `HH:mm` bounds.
-String adhaSlotText(AppLocalizations l10n, String start, String end) =>
-    l10n.adhaSlot(clockText(l10n, start, short: true), clockText(l10n, end, short: true));
+/// An Adha slot's Riyadh `HH:mm` bounds, in the app's one window format.
+String adhaSlotText(AppLocalizations l10n, String start, String end) => timeRange(l10n, start, end);
 
 /// A slot can take [carcasses] more (adha.md §4.3: DAY_FULL otherwise).
 bool adhaSlotFits(AdhaSlot s, int carcasses) => s.isAvailable && s.remaining >= carcasses;
@@ -852,15 +833,11 @@ class _WindowCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final w = window ?? day.window!; // shown only with a window
-    bool pm(String t) => int.parse(t.split(':').first) >= 12;
-    final start = clockText(l10n, w.start, period: pm(w.start) != pm(w.end));
-    final end = clockText(l10n, w.end);
+    final range = timeRange(l10n, w.start, w.end);
     return _InfoCard(
       icon: JIcons.clock,
       iconColor: JColors.ember,
-      title: method == Fulfilment.delivery
-          ? l10n.checkoutDeliveryWindow(start, end)
-          : l10n.checkoutPickupWindow(start, end),
+      title: method == Fulfilment.delivery ? l10n.checkoutDeliveryWindow(range) : l10n.checkoutPickupWindow(range),
       titleStyle: JText.bodyL,
       body: l10n.checkoutRiyadhTime(dayText(context, day.day)),
     );

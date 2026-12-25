@@ -131,6 +131,32 @@ Future<void> _pickDay(WidgetTester tester, String day) async {
 }
 
 void main() {
+  // QA N-6: at 320×568 with the keyboard up, step 2 overflowed (151px on the simulator, whose keyboard is taller: 400
+  // here) and step 3 opened at step 2's scroll offset, so it looked as if Next did nothing.
+  for (final keyboard in [260.0, 336.0, 400.0]) {
+    testWidgets('details at 320×568, keyboard $keyboard: no overflow, and Next reaches step 3', (tester) async {
+      await _pump(tester, _Repo());
+      tester.view.physicalSize = const Size(320, 568);
+      await tester.pumpAndSettle();
+      await _toLines(tester);
+      await _scrollTo(tester, find.widgetWithText(JTextField, _ar.occHostName));
+      await tester.enterText(find.widgetWithText(JTextField, _ar.occHostName), 'أبو خالد');
+      tester.view
+        ..viewInsets = FakeViewPadding(bottom: keyboard)
+        ..padding = const FakeViewPadding(top: 47, bottom: 34); // a notched phone's safe area
+      addTearDown(tester.view.resetViewInsets);
+      addTearDown(tester.view.resetPadding);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+
+      await _scrollTo(tester, _button(_ar.occNext));
+      await tester.tap(_button(_ar.occNext));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.text(_ar.occStep(3, 3, _ar.occStepDate)), findsOneWidget);
+    });
+  }
+
   testWidgets('type step: Next is disabled until a type is chosen', (tester) async {
     await _pump(tester, _Repo());
     await tester.pumpAndSettle();
