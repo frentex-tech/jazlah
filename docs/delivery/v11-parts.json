@@ -1,7 +1,7 @@
 {
   "_source": "docs/delivery/STATUS.md, table \"Update v1.1 — Parts 1–6\". Keep the two in sync.",
   "_current": "The part being built now; set it by hand when the next part starts.",
-  "current": "3",
+  "current": "4",
   "1": {
     "title_ar": "الأساس: المحفظة والإلغاء والفريق والحملات",
     "title_en": "Foundations: wallet, cancellation, staff, campaigns",
