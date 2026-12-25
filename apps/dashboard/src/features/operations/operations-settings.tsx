@@ -17,6 +17,7 @@ import { Switch } from '@/components/ui/switch';
 import { toast } from '@/components/ui/toast';
 import { fieldErrors } from '@/features/catalog/client';
 import { useFeatures } from '@/features/flags/context';
+import { hm } from '@/features/orders/format';
 import { riyadhToday } from '@/lib/date';
 import { ApiError, failedState, NOT_IMPLEMENTED, panelFetch, PERMISSION_DENIED } from '@/lib/panel-fetch';
 import { cn } from '@/lib/utils';
@@ -28,13 +29,6 @@ import { CUTOFF_KEY, ORDER_TYPES, type OperationsSettings, type Paused } from '.
 
 const URL = '/api/admin/settings/operations';
 const grid = 'grid grid-cols-[repeat(2,342px)] max-xl:grid-cols-2 max-md:grid-cols-1 gap-x-s24 gap-y-s20';
-
-/** «8:00 ص» / «8:00 AM», as the frame writes times. */
-export function clock(hhmm: string, locale: string) {
-  const [h, m] = hhmm.split(':').map(Number) as [number, number];
-  const day = h < 12;
-  return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${locale === 'en' ? (day ? 'AM' : 'PM') : day ? 'ص' : 'م'}`;
-}
 
 const get = (o: unknown, path: string) => path.split('.').reduce<unknown>((a, k) => (a as Record<string, unknown> | undefined)?.[k], o);
 function set<T>(o: T, path: string, value: unknown): T {
@@ -162,8 +156,7 @@ export function OperationsSettingsPage() {
   const preview = (() => {
     const s = fromDraft(d).deliveryWindow;
     if (!/^\d\d:\d\d$/.test(s.start) || !/^\d\d:\d\d$/.test(s.end)) return '—';
-    const short = (v: string) => clock(v, locale).split(' ')[0]!.replace(':00', '');
-    return t('delivery.previewText', { from: short(s.start), to: short(s.end), period: Number(s.end.slice(0, 2)) < 12 ? 'am' : 'pm' });
+    return t('delivery.previewText', { from: hm(s.start, locale), to: hm(s.end, locale) });
   })();
 
   return (

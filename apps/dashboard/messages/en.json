@@ -1565,7 +1565,7 @@
       "horizon": "Days open for booking",
       "horizonHint": "Shown to the customer in the days strip",
       "preview": "What the customer sees",
-      "previewText": "Arrives between {from} and {to} {period, select, am {AM} other {PM}}"
+      "previewText": "Arrives from {from} to {to}"
     },
     "fees": {
       "title": "Minimum order and delivery fee",
@@ -3328,8 +3328,8 @@
       "bodyPlaceholder": "The message shows here.",
       "reach": "Reaches {count, plural, one {{n} customer} other {{n} customers}} who accepted marketing notifications."
     },
-    "rules": "Only customers who accepted marketing messages get it, at most one campaign per customer a day. Sends between 23:00 and 09:00 wait until 09:00.",
-    "quietShift": "This time is in the quiet hours (23:00–09:00); the campaign goes out at 09:00.",
+    "rules": "Only customers who accepted marketing messages get it, at most one campaign per customer a day. Sends from 11:00 PM to 9:00 AM wait until 9:00 AM.",
+    "quietShift": "This time is in the quiet hours (11:00 PM to 9:00 AM); the campaign goes out at 9:00 AM.",
     "noAudience": "This audience reaches no customer. Change the segment before sending or scheduling.",
     "saveDraft": "Save as draft",
     "send": "Send campaign",

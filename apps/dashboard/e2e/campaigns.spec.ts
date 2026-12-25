@@ -59,7 +59,7 @@ test('compose with a live count, schedule, then cancel the schedule', async ({ p
 
   await pickDate(page.getByLabel('موعد الإرسال'), tomorrow());
   await page.getByLabel('الوقت').fill('23:30');
-  await expect(page.getByText('هذا الموعد في ساعات الهدوء (23:00–09:00)، وسيُرسل الإعلان الساعة 09:00 صباحًا.')).toBeVisible();
+  await expect(page.getByText('هذا الموعد في ساعات الهدوء (من 11:00 م إلى 9:00 ص)، وسيُرسل الإعلان الساعة 9:00 ص.')).toBeVisible();
   await page.getByLabel('الوقت').fill('10:00');
   await page.getByRole('button', { name: 'جدولة الحملة' }).click();
   await toast(page, 'تمت جدولة الحملة إلى 480 عميلًا');
