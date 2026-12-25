@@ -210,6 +210,23 @@ test('an admin cancels with a partial refund to the card: the contract body, the
   await toast(page, 'الإلغاء مع الاسترداد غير مفعّل. فعّله من الإعدادات ← المزايا.');
 });
 
+test('a cancel reason the system wrote reads in words; an unknown code is never shown raw; typed text shows as is (QA r4 N-7)', async ({ page, context, api }) => {
+  await signInAs(context, ['admin']);
+  api.on('get', '/v1/admin/orders', 200, page1(summary()));
+  for (const [path, reason, label, text] of [
+    ['', 'occasion_cancelled', 'سبب الإلغاء', 'ألغى العميل طلب المناسبة'],
+    ['', 'changed_mind: بغيت أغيّر الموعد', 'سبب الإلغاء', 'غيّر العميل رأيه · بغيت أغيّر الموعد'],
+    ['', 'other', 'سبب الإلغاء', 'سبب آخر'],
+    ['', 'payment_timeout', 'سبب الإلغاء', 'أُلغي تلقائيًا من النظام'],
+    ['', 'تغيّرت الخطة', 'سبب الإلغاء', 'تغيّرت الخطة'],
+    ['/en', 'occasion_cancelled', 'Cancellation reason', 'Customer cancelled the occasion request'], // last: /en sets NEXT_LOCALE
+  ] as const) {
+    api.on('get', '/v1/admin/orders/{id}', 200, order({ status: 'cancelled', allowedTransitions: [], canCancel: false, cancelReason: reason }));
+    await page.goto(`${path}/admin/orders/${ORDER_ID}`);
+    await expect(page.getByRole('term').filter({ hasText: label }).locator('xpath=following-sibling::dd[1]')).toHaveText(text);
+  }
+});
+
 test('a delivered order cannot be cancelled: the button is off with its reason (QA F-4)', async ({ page, context, api }) => {
   await signInAs(context, ['admin']);
   api.on('get', '/v1/admin/orders', 200, page1(summary()));

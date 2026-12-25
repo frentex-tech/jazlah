@@ -760,8 +760,8 @@
     "hours": {
       "title": "Working hours",
       "body": "When you receive and prepare orders.",
-      "weekdays": "Saturday to Thursday · 8:00 AM to 11:00 PM",
-      "friday": "Friday · 1:00 PM to 11:00 PM",
+      "weekdays": "Saturday to Thursday · 8:00 AM – 11:00 PM",
+      "friday": "Friday · 1:00 PM – 11:00 PM",
       "holidays": "Public holidays"
     },
     "bank": {
@@ -1565,7 +1565,7 @@
       "horizon": "Days open for booking",
       "horizonHint": "Shown to the customer in the days strip",
       "preview": "What the customer sees",
-      "previewText": "Arrives from {from} to {to}"
+      "previewText": "Arrives {from} – {to}"
     },
     "fees": {
       "title": "Minimum order and delivery fee",
@@ -1847,7 +1847,7 @@
       "store": "Store",
       "slot": "Delivery slot",
       "pickupSlot": "Pickup day",
-      "slotValue": "{date}, {start} to {end}",
+      "slotValue": "{date}, {start} – {end}",
       "notes": "Customer notes",
       "cancelReason": "Cancellation reason",
       "refund": {
@@ -1930,7 +1930,7 @@
     },
     "rescheduleDialog": {
       "title": "Reschedule delivery",
-      "body": "The customer will be told the new slot: {date}, {start} to {end}.",
+      "body": "The customer will be told the new slot: {date}, {start} – {end}.",
       "pick": "Choose an available day",
       "day": "New day",
       "current": "current slot",
@@ -1947,7 +1947,7 @@
       },
       "slot": "Slot",
       "pickSlot": "Choose a slot",
-      "slotOption": "{start} to {end} · {remaining} left"
+      "slotOption": "{start} – {end} · {remaining} left"
     },
     "location": {
       "delivery": "Delivery location",
@@ -3328,8 +3328,8 @@
       "bodyPlaceholder": "The message shows here.",
       "reach": "Reaches {count, plural, one {{n} customer} other {{n} customers}} who accepted marketing notifications."
     },
-    "rules": "Only customers who accepted marketing messages get it, at most one campaign per customer a day. Sends from 11:00 PM to 9:00 AM wait until 9:00 AM.",
-    "quietShift": "This time is in the quiet hours (11:00 PM to 9:00 AM); the campaign goes out at 9:00 AM.",
+    "rules": "Only customers who accepted marketing messages get it, at most one campaign per customer a day. Sends in the quiet hours (11:00 PM – 9:00 AM) wait until 9:00 AM.",
+    "quietShift": "This time is in the quiet hours (11:00 PM – 9:00 AM); the campaign goes out at 9:00 AM.",
     "noAudience": "This audience reaches no customer. Change the segment before sending or scheduling.",
     "saveDraft": "Save as draft",
     "send": "Send campaign",
@@ -4533,7 +4533,7 @@
       "vendor": "Store",
       "allVendors": "All stores",
       "percent": "{value}%",
-      "period": "{start} to {end}",
+      "period": "{start} – {end}",
       "slotsTitle": "{day} · Slots",
       "vendorsTitle": "{count, plural, one {Stores · # store} other {Stores · # stores}}",
       "cols": {
@@ -4627,7 +4627,7 @@
       "occasion": "Occasion",
       "occasionValue": "{type} · {guests, plural, one {# guest} other {# guests}}",
       "day": "Date",
-      "dayValue": "{day} · {from} to {to}",
+      "dayValue": "{day} · {from} – {to}",
       "fulfilment": "Fulfilment",
       "address": "Address",
       "locationNote": "Location note",
@@ -4802,5 +4802,14 @@
       "title": "The occasions feature is switched off in the settings.",
       "body": "Switch it on in Settings → Features to see occasion requests."
     }
+  },
+  "cancelReasons": {
+    "occasion_cancelled": "Customer cancelled the occasion request",
+    "changed_mind": "The customer changed their mind",
+    "change_address_or_time": "The customer wants to change the address or delivery time",
+    "better_price": "The customer found a better price",
+    "preparation_delay": "The order took too long to prepare",
+    "other": "Another reason",
+    "system": "Cancelled automatically by the system"
   }
 }
