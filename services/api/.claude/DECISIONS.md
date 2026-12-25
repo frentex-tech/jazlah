@@ -925,6 +925,15 @@ The contract is `docs/contracts/v11-part3/kitchens.md` (#830, locked), and its �
 - **Sending is REST only** (chat.md D3): `POST …/messages` under the conversation's row lock, `createdAt` set after the lock and never before the previous message; the socket only pushes `chat.*` to each participant's `user:{id}` room after the commit.
 - **Push is presence-based** (chat.md D9): one `chat-push` job per message (`buildJobId('chat-push', messageId)`), skipped while the recipient has a live socket on any replica (`REALTIME_PRESENCE`; absent counts as offline), while blocked or while `chat` is off. A retried job may push twice; a duplicate stacks in the thread `chat:{id}`.
 
+## The feed marketplace is four-layer (FED-API-1 #149; v1.1 Part 4, 2026-12-25)
+
+- **Four layers**: listings and buy requests have state machines (active/paused/expired/removed/deleted; open/closed/expired/removed) and expiry jobs. `feed` joins `FOUR_LAYER_MODULES`. The contract is `docs/contracts/v11-part4/feed.md`; its K-1..K-11 and O-1..O-7 rows are the manager's decisions.
+- **`FeedModule` is `@Global`** and its controllers and providers are split by area into `feed-<area>.parts.ts`, so one module file does not carry five areas.
+- **Feed ↔ chat through ports in `src/common/conversation-context/`**, byte for byte with #155: feed provides the context resolver, chat the block, count and opener readers, injected `@Optional` so either merges first. Neither module imports the other.
+- **Moderation (#150) wraps three exported feed services**; feed never imports moderation. `FeedEligibility.assertNotBanned` is the hook #150 fills (K-11: only writes that show content).
+- **The listing point is a generated PostGIS column** (`GENERATED ALWAYS … STORED` from latitude and longitude); browse sorts with `ST_Distance` through `$queryRaw`.
+- **ASSUMPTION:** responding to your own buy request answers `409 FEED_BUY_REQUEST_ACTION_NOT_ALLOWED` until #155 adds `CONVERSATION_SELF`.
+
 ## Feed moderation is four-layer and owns the admin desk (FED-API-2 #150; v1.1 Part 4, 2026-12-25)
 
 - **Four layers**, approved by the v1.1 manager session on 2026-12-25: a report has its own status machine (open → in_review → actioned, or dismissed, plus the cascade close). `moderation` joins `FOUR_LAYER_MODULES` and modules.md's list. The contract is `docs/contracts/v11-part4/moderation.md`.

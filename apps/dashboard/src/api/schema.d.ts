@@ -674,7 +674,7 @@ export interface paths {
         put?: never;
         /**
          * Get a ticket to upload one file
-         * @description Called by the customer app when a customer applying to sell on the platform attaches the documents of the vendor application (`vendor.document`; the confirmed ids go in the application `documents[].mediaId`), or posts the photo or video of a pickup story (`stories.media`; the confirmed id goes in `POST /v1/customer/stories` `mediaId`), or sends a photo in a chat (`chat.image`; the confirmed id goes in the message `mediaId`). While the `chat` flag is off, a `chat.image` request answers 404 FEATURE_DISABLED (`details.feature: "chat"`) and creates nothing.
+         * @description Called by the customer app when a customer applying to sell on the platform attaches the documents of the vendor application (`vendor.document`; the confirmed ids go in the application `documents[].mediaId`), or posts the photo or video of a pickup story (`stories.media`; the confirmed id goes in `POST /v1/customer/stories` `mediaId`).
          *
          *     Step 1 of 3 of a file upload. The file never passes through this API: this returns a ticket for a direct upload to storage.
          *
@@ -695,7 +695,8 @@ export interface paths {
          *     - `vendor.document`: application/pdf, image/jpeg, image/png; 1 byte to 10 MiB (10485760 bytes); private (read only through a short-lived link from the API).
          *     - `stories.media`: image/jpeg, image/png, image/webp, video/mp4, video/quicktime; 1 byte to 30 MiB (31457280 bytes); public (anyone can read it at a stable URL).
          *     - `complaint.photo`: image/jpeg, image/png, image/webp, image/heic; 1 byte to 30 MiB (31457280 bytes); private (read only through a short-lived link from the API).
-         *     - `chat.image`: image/jpeg, image/png, image/webp; 1 byte to 10 MiB (10485760 bytes); private (read only through a short-lived link from the API); only while the `chat` feature is on (else FEATURE_DISABLED).
+         *     - `feed.listing-image`: image/jpeg, image/png, image/webp; 1 byte to 5 MiB (5242880 bytes); public (anyone can read it at a stable URL).
+         *     - `feed.seller-document`: image/jpeg, image/png, image/webp; 1 byte to 10 MiB (10485760 bytes); private (read only through a short-lived link from the API).
          */
         post: operations["customerRequestMediaUpload"];
         delete?: never;
@@ -5040,6 +5041,474 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/customer/feed/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My feed seller status
+         * @description Customer app, «سوق الأعلاف»: which seller screen to show (`sellerStatus`), the latest application, the «إعلاناتي» tab counts and the listing cap. A listing whose end passed counts as expired at once. FEATURE_DISABLED while the `feed` flag is off.
+         */
+        get: operations["customerGetFeedMe"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer/feed/seller-applications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Apply to sell feed
+         * @description Customer app, «طلب التسجيل كبائع»: sends the application (201). While one is pending, answers it with 200 and changes nothing, so a double tap gives one application; after a rejection a new one may be sent. Errors: VALIDATION_FAILED (also `isFeedType` on `typeIds` for an unknown type); FEED_ALREADY_SELLER; FEED_TYPE_HIDDEN (`details.typeId`); MEDIA_NOT_FOUND (`details.mediaId`): no `feed.seller-document` file uploaded by this user with that id; MEDIA_NOT_READY: the upload was not confirmed; TRANSACTION_CONFLICT: send again.
+         */
+        post: operations["customerApplyFeedSeller"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/public/feed/types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Feed types
+         * @description Customer app, «سوق الأعلاف»: the type chips and filters, guests included. Hidden types are left out. FEATURE_DISABLED while the `feed` flag is off.
+         */
+        get: operations["publicListFeedTypes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/public/feed/cities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Feed cities
+         * @description Customer app, the city filter and the post form’s city picker: the coverage cities first, then the other cities live listings and open buy requests use. Cached for 60 seconds. FEATURE_DISABLED while the `feed` flag is off.
+         */
+        get: operations["publicListFeedCities"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/feed/types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Feed types
+         * @description Admin dashboard, «سوق الأعلاف» › «أنواع الأعلاف»: the types by display order with their live listings count; hidden ones with `includeHidden=true`.
+         */
+        get: operations["adminListFeedTypes"];
+        put?: never;
+        /**
+         * Add a feed type
+         * @description Admin dashboard: adds a visible type, audited (`feed.type.created`). FEED_TYPE_CODE_TAKEN when the code exists; TRANSACTION_CONFLICT: send again.
+         */
+        post: operations["adminCreateFeedType"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/feed/types/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Change a feed type
+         * @description Admin dashboard: renames, reorders, hides or shows a type, audited (`feed.type.updated`). A hidden type takes no new listing, request or application; its old ones stay readable. NOT_FOUND for an unknown id; TRANSACTION_CONFLICT: send again.
+         */
+        patch: operations["adminUpdateFeedType"];
+        trace?: never;
+    };
+    "/v1/admin/feed/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The feed rules
+         * @description Admin dashboard, «سوق الأعلاف» › settings: listing life, the expiring-soon push, buy request life and the listing cap. Open while the `feed` flag is off.
+         */
+        get: operations["adminGetFeedSettings"];
+        /**
+         * Replace the feed rules
+         * @description Admin dashboard: saves every rule at once, audited (`feed.settings.updated`). A change applies to new and renewed listings; existing ends stay. VALIDATION_FAILED for a value out of range, or `lessThanListingHours` on `expiringSoonHours` unless it is under `listingDays × 24`; TRANSACTION_CONFLICT: send again.
+         */
+        put: operations["adminUpdateFeedSettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer/feed/my/listings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My listings
+         * @description Customer app, «إعلاناتي»: newest first; `status` picks a tab (as of now, so a listing past `expiresAt` is under `expired`); without it every listing but deleted ones. FEED_SELLER_REQUIRED before approval.
+         */
+        get: operations["customerListMyFeedListings"];
+        put?: never;
+        /**
+         * Post a listing
+         * @description Customer app, «انشر إعلانك»: a new `active` listing, live for `listingDays` (no review, D-1). VALIDATION_FAILED also for a weight on ton or kg (`unitWeightKg`), `minOrderQuantity` over `quantity`, delivery notes without delivery, or an unknown type (`typeId`). FEED_TYPE_HIDDEN (`details.typeId`), MEDIA_NOT_FOUND / MEDIA_NOT_READY (`details.mediaId`: not the caller's `feed.listing-image`, another listing's photo, or not confirmed), FEED_LISTING_LIMIT (`details.max`) at `maxActiveListings` active plus paused listings. FEED_SELLER_REQUIRED before approval.
+         */
+        post: operations["customerCreateFeedListing"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer/feed/my/listings/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One of my listings
+         * @description Customer app, the owner's listing in any status, `deleted` included. NOT_FOUND for another user's. FEED_SELLER_REQUIRED before approval.
+         */
+        get: operations["customerGetMyFeedListing"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete my listing
+         * @description Customer app, «حذف»: `active`, `paused` or `expired` → `deleted` (D-6: hidden everywhere, the row stays for conversations and reports); already deleted answers the listing unchanged. A removed listing: FEED_LISTING_ACTION_NOT_ALLOWED.
+         */
+        delete: operations["customerDeleteMyFeedListing"];
+        options?: never;
+        head?: never;
+        /**
+         * Edit my listing
+         * @description Customer app, «تعديل»: any subset of the POST fields on an `active`, `paused` or `expired` listing; the status and `expiresAt` stay. `imageMediaIds` replaces the gallery. The errors of the POST without the idempotency ones, plus NOT_FOUND and FEED_LISTING_ACTION_NOT_ALLOWED (`details: {status, action}`) for a removed or deleted listing.
+         */
+        patch: operations["customerUpdateMyFeedListing"];
+        trace?: never;
+    };
+    "/v1/customer/feed/my/listings/{id}/pause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Pause my listing
+         * @description Customer app, «إيقاف»: `active` → `paused` (the clock keeps running); already paused answers the listing unchanged. Otherwise FEED_LISTING_ACTION_NOT_ALLOWED (`details: {status, action}`).
+         */
+        post: operations["customerPauseMyFeedListing"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer/feed/my/listings/{id}/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Resume my listing
+         * @description Customer app, «تفعيل»: `paused` → `active`, within `maxActiveListings` (FEED_LISTING_LIMIT, `details.max`); already active answers the listing unchanged. Otherwise FEED_LISTING_ACTION_NOT_ALLOWED.
+         */
+        post: operations["customerResumeMyFeedListing"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer/feed/my/listings/{id}/renew": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Renew my listing
+         * @description Customer app, «تجديد»: `expiresAt = now + listingDays`, so the expiring-soon push warns again. `active` and `paused` keep their status; `expired` becomes `active` within `maxActiveListings` (FEED_LISTING_LIMIT). The listing keeps its place in `newest` (D-8). Otherwise FEED_LISTING_ACTION_NOT_ALLOWED.
+         */
+        post: operations["customerRenewMyFeedListing"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer/feed/listings/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A feed listing, signed in
+         * @description Customer app, «تفاصيل الإعلان»: the public listing plus the seller's phone («اتصال»), `isMine`, the block flags and `canChat` («ابدأ محادثة» only when true). A live listing only, as the public detail (FEED_LISTING_NOT_FOUND with `details.reason`), except that the owner reads it in any status but `deleted`. Others' reads count a view.
+         */
+        get: operations["customerGetFeedListing"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/public/feed/listings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Browse feed listings
+         * @description Customer app, «سوق الأعلاف» and «إعلانات قريبة منك» (`sort=nearest&limit=3`): live listings only (`active`, not past `expiresAt`), filtered and sorted, with `totalCount` for «عرض 24 إعلانًا». The location is rounded (D-5). VALIDATION_FAILED for a bad filter, `priceMin > priceMax` (`priceMax`), `nearest` without `near` (`near`), or a cursor of another query (`cursor`).
+         */
+        get: operations["publicListFeedListings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/public/feed/listings/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A feed listing
+         * @description Customer app, «تفاصيل الإعلان» for a guest: a live listing only, without the seller's phone. Otherwise FEED_LISTING_NOT_FOUND with `details.reason`: `removed` or `deleted` (show «تفاصيل الإعلان · محذوف»), `expired` or `paused` («الإعلان غير متاح»), or null for an unknown id. Each answer counts a view.
+         */
+        get: operations["publicGetFeedListing"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer/feed/my/buy-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My buy requests
+         * @description Customer app, «طلباتي»: newest first; `status` picks a tab as of now (an open request past `expiresAt` is under `expired`); without it, all.
+         */
+        get: operations["customerListMyFeedBuyRequests"];
+        put?: never;
+        /**
+         * Post a buy request
+         * @description Customer app, «اطلب علف»: a new `open` request on the board, expiring at the earlier of the end of `neededBy` (23:59:59 Riyadh) and `buyRequestDays` after now. VALIDATION_FAILED also for a weight on ton or kg (`unitWeightKg`, `onlyForBaleOrBag`), a `neededBy` outside today to today + 60 days (`withinHorizon`) or an unknown type (`typeId`, `isFeedType`). A retry with the same `Idempotency-Key` and body answers the stored request with 200. FEED_TYPE_HIDDEN (`details.typeId`); FEED_BUY_REQUEST_LIMIT (`details.max`: 10) at 10 open requests.
+         */
+        post: operations["customerCreateFeedBuyRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer/feed/my/buy-requests/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One of my buy requests
+         * @description Customer app, «طلباتي» › the request: any status, with the exact location, `allowedActions` and, while removed, the admin’s reason. Another customer’s request is NOT_FOUND.
+         */
+        get: operations["customerGetMyFeedBuyRequest"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Edit a buy request
+         * @description Customer app, «تعديل الطلب»: any subset of the POST fields, only while `open` (else FEED_BUY_REQUEST_ACTION_NOT_ALLOWED with `{status, action: "edit"}`). `expiresAt` is recomputed from the new `neededBy` and the original `createdAt`. The POST’s validation applies; FEED_TYPE_HIDDEN for a change to a hidden type.
+         */
+        patch: operations["customerUpdateMyFeedBuyRequest"];
+        trace?: never;
+    };
+    "/v1/customer/feed/my/buy-requests/{id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Close a buy request
+         * @description Customer app, «إغلاق الطلب»: `open` becomes `closed` and leaves the board; closing a closed request answers it unchanged. An expired or removed one is FEED_BUY_REQUEST_ACTION_NOT_ALLOWED with `{status, action: "close"}`. There is no reopen.
+         */
+        post: operations["customerCloseMyFeedBuyRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer/feed/buy-requests/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A buy request (signed in)
+         * @description Customer app, «تفاصيل الطلب»: as the public detail, plus `isMine`, `canRespond` (show «أرسل عرضك» only when true) and the block flags. The owner reads theirs in any status; others get FEED_BUY_REQUEST_NOT_FOUND with `details.reason` (`closed`, `expired`, `removed`, or null) unless it is open.
+         */
+        get: operations["customerGetFeedBuyRequest"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer/feed/buy-requests/{id}/respond": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Respond to a buy request
+         * @description Customer app, «أرسل عرضك»: opens (or returns) the seller’s conversation with the requester and answers it in chat’s conversation shape (chat.md §3.1). FEATURE_DISABLED with `details.feature` `chat` while chat is off. FEED_SELLER_REQUIRED before approval. A seller who already responded gets the same conversation whatever the request’s status. Otherwise FEED_BUY_REQUEST_CLOSED (`details.status`: `closed` or `expired`), FEED_BUY_REQUEST_NOT_FOUND (removed or unknown), FEED_BUY_REQUEST_ACTION_NOT_ALLOWED on the caller’s own request (becomes chat’s CONVERSATION_SELF, 409, with #155); chat’s USER_BLOCKED (403) when either side blocked the other. Only the first respond raises `responsesCount` and notifies the requester. NOT_FOUND while chat is not available.
+         */
+        post: operations["customerRespondToFeedBuyRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/public/feed/buy-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The buy-request board
+         * @description Customer app, «طلبات الشراء» (the home screen’s with `limit=2`): open requests that are not expired, filtered, newest first or `nearest` to `near` (requests without a location last), with `totalCount`. The location is rounded (D-5) and the requester shows by first name (D-4). VALIDATION_FAILED for a bad filter, `nearest` without `near` (`near`), or a cursor of another query (`cursor`).
+         */
+        get: operations["publicListFeedBuyRequests"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/public/feed/buy-requests/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A buy request
+         * @description Customer app, «تفاصيل الطلب» for a guest: an open request that is not expired. Otherwise FEED_BUY_REQUEST_NOT_FOUND with `details.reason`: `closed`, `expired`, `removed`, or null for an unknown id.
+         */
+        get: operations["publicGetFeedBuyRequest"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/customer/orders/{id}/complaints": {
         parameters: {
             query?: never;
@@ -6180,194 +6649,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/customer/conversations": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * My conversations
-         * @description Customer app, «المحادثات»: the caller’s conversations with at least one message, newest `lastMessageAt` first, as buyer and as seller; blocked and read-only ones stay listed. Re-read after every socket (re)connect.
-         */
-        get: operations["customerListConversations"];
-        put?: never;
-        /**
-         * Open a conversation
-         * @description Customer app, «تواصل مع البائع» on a listing (the caller is the buyer); feed’s respond opens buy-request conversations the same way (the caller is the responding seller). Idempotent: the caller’s existing conversation on that context is answered (200) without the open rules, even after the listing expired. A new one: FEATURE_DISABLED (`chat`, then `feed`, `details.feature`); feed’s own errors from its context check pass through unchanged — 404 FEED_LISTING_NOT_FOUND / FEED_BUY_REQUEST_NOT_FOUND for an unknown listing or request, 409 FEED_LISTING_NOT_AVAILABLE, 409 FEED_BUY_REQUEST_CLOSED, 403 FEED_SELLER_REQUIRED (feed.md); CONVERSATION_SELF on the caller’s own listing or request; USER_BLOCKED (`details.blockedBy`: `me` | `them`). NOT_FOUND only while the feed module is not deployed. A new conversation shows in neither list until its first message.
-         */
-        post: operations["customerOpenConversation"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/customer/chat/unread": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Unread chat counts
-         * @description Customer app, the chat tab badge: conversations with unread messages and how many messages. Re-read after every socket (re)connect.
-         */
-        get: operations["customerGetChatUnread"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/customer/conversations/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * A conversation
-         * @description Customer app, the chat screen header and composer state (`canSend`, `readOnlyReason`), the read ticks (`counterpartReadUpToMessageId`); re-read on `chat.conversation`. NOT_FOUND unless the caller is a participant.
-         */
-        get: operations["customerGetConversation"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/customer/conversations/{id}/messages": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * A conversation’s messages
-         * @description Customer app, the chat screen. Back-scroll (`cursor`, `limit`): newest first, the first page is the latest. Resync (`after`, `limit`): strictly after that message, oldest first, `nextCursor` null; repeat with the last id while a page is full. `cursor` with `after`, or an `after` not in this conversation: VALIDATION_FAILED on `after`. NOT_FOUND unless a participant. Image URLs are signed for each read.
-         */
-        get: operations["customerListChatMessages"];
-        put?: never;
-        /**
-         * Send a message
-         * @description Customer app, the composer and the outbox: a text, or an image uploaded first as `chat.image` (`POST /v1/customer/media/uploads`, upload, confirm). Idempotent on `clientMessageId`: a stored one answers 200 as stored, before every other check, so an outbox retry after a block, an expiry or a burst still succeeds. Then in order: USER_BLOCKED (`details.blockedBy`), CONVERSATION_READ_ONLY (`details.reason`: `counterpart_deactivated` | `context_unavailable`), RATE_LIMITED past 30 messages in 60 s across conversations (Retry-After), VALIDATION_FAILED on `mediaId`. Both participants get `chat.message`; an offline recipient gets a push. NOT_FOUND unless a participant.
-         */
-        post: operations["customerSendChatMessage"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/customer/conversations/{id}/messages/{messageId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * One message
-         * @description Customer app: one message with a freshly signed image URL, read when `image.expiresAt` passed or the image load failed with 403. NOT_FOUND unless a participant and the message is in this conversation.
-         */
-        get: operations["customerGetChatMessage"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/customer/conversations/{id}/read": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Mark messages read
-         * @description Customer app, while the chat screen shows the newest message: every message of the other user up to and including `upToMessageId` becomes read. Idempotent; allowed read-only or blocked. When something changed both participants get `chat.read`. `upToMessageId` not in this conversation: VALIDATION_FAILED. NOT_FOUND unless a participant.
-         */
-        post: operations["customerReadConversation"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/customer/users/{id}/block": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Block a user
-         * @description Customer app, «حظر» in the chat menu: neither side can open or send to the other, for every context; the history stays readable and the conversations stay listed. Idempotent: a repeat answers the first `blockedAt`. Both get `chat.conversation` for each conversation of the pair. CONVERSATION_SELF for oneself, NOT_FOUND for an unknown user.
-         */
-        post: operations["customerBlockUser"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/customer/users/{id}/unblock": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Unblock a user
-         * @description Customer app, «إلغاء الحظر»: removes the caller’s block only; if the other user also blocked the caller, the pair stays blocked (`blockedMe: true`). Idempotent. Both get `chat.conversation` when something changed. CONVERSATION_SELF for oneself, NOT_FOUND for an unknown user.
-         */
-        post: operations["customerUnblockUser"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/customer/blocks": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Users I blocked
-         * @description Customer app, «المستخدمون المحظورون»: the users the caller blocked, newest first.
-         */
-        get: operations["customerListBlocks"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -6421,7 +6702,7 @@ export interface components {
          * @description Stable error code. Clients branch on it; it is never renamed or reused.
          * @enum {string}
          */
-        ErrorCode: "SLAUGHTER_TIME_REQUIRED" | "SLAUGHTER_TIME_INVALID" | "VALIDATION_FAILED" | "BAD_REQUEST" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNAUTHORIZED" | "FORBIDDEN" | "PERMISSION_DENIED" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "UNSUPPORTED_MEDIA_TYPE" | "RATE_LIMITED" | "TRANSACTION_CONFLICT" | "SERVICE_UNAVAILABLE" | "INTERNAL_ERROR" | "MEDIA_CONTENT_TYPE_NOT_ALLOWED" | "MEDIA_NOT_FOUND" | "MEDIA_UPLOAD_EXPIRED" | "MEDIA_UPLOAD_REJECTED" | "MEDIA_NOT_READY" | "OTP_INVALID" | "OTP_EXPIRED" | "REFRESH_TOKEN_INVALID" | "ACCESS_TOKEN_EXPIRED" | "ACCOUNT_DISABLED" | "VENDOR_APPLICATION_ALREADY_PENDING" | "VENDOR_APPLICATION_NOT_PENDING" | "VENDOR_SUSPENDED" | "VENDOR_ACCESS_ALREADY_HELD" | "VENDOR_CR_EXISTS" | "PRODUCT_NOT_EDITABLE" | "PRODUCT_NOT_SUBMITTABLE" | "PRODUCT_CHANGE_REQUEST_SUPERSEDED" | "ADDRESS_LIMIT_REACHED" | "ADDRESS_IN_USE" | "ACCOUNT_HAS_STAFF_ACCESS" | "ACCOUNT_HAS_ACTIVE_ORDERS" | "RECENT_SIGN_IN_REQUIRED" | "INVALID_POLYGON" | "NOT_IMPLEMENTED" | "CART_EMPTY" | "CART_VENDOR_MISMATCH" | "PRODUCT_UNAVAILABLE" | "SIZE_UNAVAILABLE" | "OPTION_NOT_IN_PRODUCT" | "INCOMPATIBLE_CUTTING_PACKAGING" | "OPTION_REQUIRED" | "PRICE_CHANGED" | "ITEM_UNAVAILABLE" | "MIN_ORDER_NOT_MET" | "COUPON_NOT_FOUND" | "COUPON_EXPIRED" | "COUPON_NOT_APPLICABLE" | "COUPON_MIN_ORDER" | "COUPON_LIMIT_REACHED" | "COUPON_CODE_TAKEN" | "FULFILMENT_REQUIRED" | "FULFILMENT_NOT_SUPPORTED" | "ADDRESS_NOT_COVERED" | "DAY_FULL" | "DAY_NOT_AVAILABLE" | "ORDERING_PAUSED" | "PROFILE_INCOMPLETE" | "WALLET_INSUFFICIENT" | "PAYMENT_METHOD_NOT_AVAILABLE" | "ORDER_NOT_PAYABLE" | "PAYMENT_IN_PROGRESS" | "IDEMPOTENCY_KEY_REUSED" | "ORDER_TRANSITION_NOT_ALLOWED" | "ORDER_SHIPMENT_REQUIRED" | "STORY_ORDER_NOT_DELIVERED" | "STORY_ALREADY_EXISTS" | "STORY_ALREADY_REVIEWED" | "STORY_NOT_PUBLISHED" | "STORY_MEDIA_IN_USE" | "FEATURE_DISABLED" | "CHARITY_SHARES_UNAVAILABLE" | "CHARITY_SACRIFICE_NOT_FULL" | "CHARITY_SACRIFICE_ALREADY_EXECUTED" | "POINTS_INSUFFICIENT" | "CANCEL_NOT_ALLOWED" | "COMPLAINT_WINDOW_CLOSED" | "COMPLAINT_NOT_OPEN" | "COMPLAINT_ALREADY_OPEN" | "COMPLAINT_ASSIGNEE_NOT_ALLOWED" | "REFUND_EXCEEDS_PAID" | "PAYMENT_NOT_REFUNDABLE" | "REFUND_NOT_REDIRECTABLE" | "ORDER_NOT_RETURNED" | "STAFF_ALREADY_EXISTS" | "STAFF_PHONE_IS_CUSTOMER" | "ACCOUNT_IS_STAFF" | "STAFF_SELF_CHANGE" | "STAFF_SELF_ROLE_CHANGE" | "ROLE_LOCKED" | "ROLE_SELF_CHANGE" | "PERMISSION_NOT_HELD" | "TARGET_ABOVE_YOU" | "CAMPAIGN_NOT_CANCELLABLE" | "CAMPAIGN_CANCELLED" | "CAMPAIGN_ALREADY_SENT" | "CAMPAIGN_NOT_EDITABLE" | "POINTS_REDEMPTION_OUT_OF_RANGE" | "RATING_ORDER_NOT_RECEIVED" | "RATING_ALREADY_EXISTS" | "PAYOUT_NOT_PAYABLE" | "ORDER_NOT_RESCHEDULABLE" | "RESCHEDULE_SAME_DAY" | "KITCHEN_NAME_TAKEN" | "DISH_NAME_TAKEN" | "KITCHEN_ACCESS_ALREADY_HELD" | "COOKING_CART_ISOLATED" | "COOKING_PLATFORM_ONLY" | "OCCASION_ACTION_NOT_ALLOWED" | "OCCASION_QUOTE_EXPIRED" | "QUOTE_NOT_ALLOWED" | "OCCASION_PRODUCT_NOT_OFFERED" | "COOK_OPTION_INVALID" | "OCCASION_BALANCE_UNPAID" | "OCCASION_COOKING_MIXED" | "ADHA_SLOT_HAS_BOOKINGS" | "ADHA_CAPACITY_BELOW_BOOKED" | "ADHA_SEASON_EMPTIED" | "ADHA_SEASON_NO_DAYS" | "ADHA_SEASON_ENDED" | "COOKING_JOB_TRANSITION_NOT_ALLOWED" | "KITCHEN_FULL" | "KITCHEN_PAUSED" | "KITCHEN_ZONE_NOT_SERVED" | "KITCHEN_DISH_NOT_COOKED" | "ORDER_READY_BY_KITCHEN" | "ADHA_CANCEL_WINDOW_CLOSED" | "ADHA_CART_ISOLATED" | "ADHA_SLOT_REQUIRED" | "ADHA_CUT_NOT_ALLOWED" | "ADHA_COOKING_NOT_ALLOWED" | "USER_BLOCKED" | "CONVERSATION_SELF" | "CONVERSATION_READ_ONLY";
+        ErrorCode: "SLAUGHTER_TIME_REQUIRED" | "SLAUGHTER_TIME_INVALID" | "VALIDATION_FAILED" | "BAD_REQUEST" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNAUTHORIZED" | "FORBIDDEN" | "PERMISSION_DENIED" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "UNSUPPORTED_MEDIA_TYPE" | "RATE_LIMITED" | "TRANSACTION_CONFLICT" | "SERVICE_UNAVAILABLE" | "INTERNAL_ERROR" | "MEDIA_CONTENT_TYPE_NOT_ALLOWED" | "MEDIA_NOT_FOUND" | "MEDIA_UPLOAD_EXPIRED" | "MEDIA_UPLOAD_REJECTED" | "MEDIA_NOT_READY" | "OTP_INVALID" | "OTP_EXPIRED" | "REFRESH_TOKEN_INVALID" | "ACCESS_TOKEN_EXPIRED" | "ACCOUNT_DISABLED" | "VENDOR_APPLICATION_ALREADY_PENDING" | "VENDOR_APPLICATION_NOT_PENDING" | "VENDOR_SUSPENDED" | "VENDOR_ACCESS_ALREADY_HELD" | "VENDOR_CR_EXISTS" | "PRODUCT_NOT_EDITABLE" | "PRODUCT_NOT_SUBMITTABLE" | "PRODUCT_CHANGE_REQUEST_SUPERSEDED" | "ADDRESS_LIMIT_REACHED" | "ADDRESS_IN_USE" | "ACCOUNT_HAS_STAFF_ACCESS" | "ACCOUNT_HAS_ACTIVE_ORDERS" | "RECENT_SIGN_IN_REQUIRED" | "INVALID_POLYGON" | "NOT_IMPLEMENTED" | "CART_EMPTY" | "CART_VENDOR_MISMATCH" | "PRODUCT_UNAVAILABLE" | "SIZE_UNAVAILABLE" | "OPTION_NOT_IN_PRODUCT" | "INCOMPATIBLE_CUTTING_PACKAGING" | "OPTION_REQUIRED" | "PRICE_CHANGED" | "ITEM_UNAVAILABLE" | "MIN_ORDER_NOT_MET" | "COUPON_NOT_FOUND" | "COUPON_EXPIRED" | "COUPON_NOT_APPLICABLE" | "COUPON_MIN_ORDER" | "COUPON_LIMIT_REACHED" | "COUPON_CODE_TAKEN" | "FULFILMENT_REQUIRED" | "FULFILMENT_NOT_SUPPORTED" | "ADDRESS_NOT_COVERED" | "DAY_FULL" | "DAY_NOT_AVAILABLE" | "ORDERING_PAUSED" | "PROFILE_INCOMPLETE" | "WALLET_INSUFFICIENT" | "PAYMENT_METHOD_NOT_AVAILABLE" | "ORDER_NOT_PAYABLE" | "PAYMENT_IN_PROGRESS" | "IDEMPOTENCY_KEY_REUSED" | "ORDER_TRANSITION_NOT_ALLOWED" | "ORDER_SHIPMENT_REQUIRED" | "STORY_ORDER_NOT_DELIVERED" | "STORY_ALREADY_EXISTS" | "STORY_ALREADY_REVIEWED" | "STORY_NOT_PUBLISHED" | "STORY_MEDIA_IN_USE" | "FEATURE_DISABLED" | "CHARITY_SHARES_UNAVAILABLE" | "CHARITY_SACRIFICE_NOT_FULL" | "CHARITY_SACRIFICE_ALREADY_EXECUTED" | "POINTS_INSUFFICIENT" | "CANCEL_NOT_ALLOWED" | "COMPLAINT_WINDOW_CLOSED" | "COMPLAINT_NOT_OPEN" | "COMPLAINT_ALREADY_OPEN" | "COMPLAINT_ASSIGNEE_NOT_ALLOWED" | "REFUND_EXCEEDS_PAID" | "PAYMENT_NOT_REFUNDABLE" | "REFUND_NOT_REDIRECTABLE" | "ORDER_NOT_RETURNED" | "STAFF_ALREADY_EXISTS" | "STAFF_PHONE_IS_CUSTOMER" | "ACCOUNT_IS_STAFF" | "STAFF_SELF_CHANGE" | "STAFF_SELF_ROLE_CHANGE" | "ROLE_LOCKED" | "ROLE_SELF_CHANGE" | "PERMISSION_NOT_HELD" | "TARGET_ABOVE_YOU" | "CAMPAIGN_NOT_CANCELLABLE" | "CAMPAIGN_CANCELLED" | "CAMPAIGN_ALREADY_SENT" | "CAMPAIGN_NOT_EDITABLE" | "POINTS_REDEMPTION_OUT_OF_RANGE" | "RATING_ORDER_NOT_RECEIVED" | "RATING_ALREADY_EXISTS" | "PAYOUT_NOT_PAYABLE" | "ORDER_NOT_RESCHEDULABLE" | "RESCHEDULE_SAME_DAY" | "KITCHEN_NAME_TAKEN" | "DISH_NAME_TAKEN" | "KITCHEN_ACCESS_ALREADY_HELD" | "COOKING_CART_ISOLATED" | "COOKING_PLATFORM_ONLY" | "OCCASION_ACTION_NOT_ALLOWED" | "OCCASION_QUOTE_EXPIRED" | "QUOTE_NOT_ALLOWED" | "OCCASION_PRODUCT_NOT_OFFERED" | "COOK_OPTION_INVALID" | "OCCASION_BALANCE_UNPAID" | "OCCASION_COOKING_MIXED" | "ADHA_SLOT_HAS_BOOKINGS" | "ADHA_CAPACITY_BELOW_BOOKED" | "ADHA_SEASON_EMPTIED" | "ADHA_SEASON_NO_DAYS" | "ADHA_SEASON_ENDED" | "COOKING_JOB_TRANSITION_NOT_ALLOWED" | "KITCHEN_FULL" | "KITCHEN_PAUSED" | "KITCHEN_ZONE_NOT_SERVED" | "KITCHEN_DISH_NOT_COOKED" | "ORDER_READY_BY_KITCHEN" | "ADHA_CANCEL_WINDOW_CLOSED" | "ADHA_CART_ISOLATED" | "ADHA_SLOT_REQUIRED" | "ADHA_CUT_NOT_ALLOWED" | "ADHA_COOKING_NOT_ALLOWED" | "FEED_SELLER_REQUIRED" | "FEED_ALREADY_SELLER" | "FEED_TYPE_HIDDEN" | "FEED_TYPE_CODE_TAKEN" | "FEED_LISTING_NOT_FOUND" | "FEED_LISTING_ACTION_NOT_ALLOWED" | "FEED_LISTING_NOT_AVAILABLE" | "FEED_LISTING_LIMIT" | "FEED_BUY_REQUEST_NOT_FOUND" | "FEED_BUY_REQUEST_ACTION_NOT_ALLOWED" | "FEED_BUY_REQUEST_CLOSED" | "FEED_BUY_REQUEST_LIMIT";
         ErrorResponseDto: {
             /**
              * @description Stable error code. Clients branch on it; it is never renamed or reused.
@@ -6707,7 +6988,7 @@ export interface components {
          * @description The areas they may open; every area for an owner. Hide the others; their routes answer PERMISSION_DENIED.
          * @enum {string}
          */
-        AdminArea: "overview" | "orders" | "vendors" | "catalog" | "customers" | "complaints" | "delivery" | "kitchens" | "finance" | "stories" | "ratings" | "loyalty" | "charity" | "marketing" | "staff" | "audit" | "settings";
+        AdminArea: "overview" | "orders" | "vendors" | "catalog" | "customers" | "complaints" | "delivery" | "kitchens" | "finance" | "stories" | "ratings" | "loyalty" | "charity" | "feed" | "marketing" | "staff" | "audit" | "settings";
         AdminMeResponseDto: {
             /**
              * Format: uuid
@@ -7429,11 +7710,12 @@ export interface components {
              *     - `vendor.document`: application/pdf, image/jpeg, image/png; 1 byte to 10 MiB (10485760 bytes); private (read only through a short-lived link from the API).
              *     - `stories.media`: image/jpeg, image/png, image/webp, video/mp4, video/quicktime; 1 byte to 30 MiB (31457280 bytes); public (anyone can read it at a stable URL).
              *     - `complaint.photo`: image/jpeg, image/png, image/webp, image/heic; 1 byte to 30 MiB (31457280 bytes); private (read only through a short-lived link from the API).
-             *     - `chat.image`: image/jpeg, image/png, image/webp; 1 byte to 10 MiB (10485760 bytes); private (read only through a short-lived link from the API); only while the `chat` feature is on (else FEATURE_DISABLED).
+             *     - `feed.listing-image`: image/jpeg, image/png, image/webp; 1 byte to 5 MiB (5242880 bytes); public (anyone can read it at a stable URL).
+             *     - `feed.seller-document`: image/jpeg, image/png, image/webp; 1 byte to 10 MiB (10485760 bytes); private (read only through a short-lived link from the API).
              * @example vendor.document
              * @enum {string}
              */
-            purpose: "vendor.document" | "stories.media" | "complaint.photo" | "chat.image";
+            purpose: "vendor.document" | "stories.media" | "complaint.photo" | "feed.listing-image" | "feed.seller-document";
         };
         UploadTicketResponseDto: {
             /**
@@ -9786,14 +10068,14 @@ export interface components {
         };
         NotificationDataDto: {
             /**
-             * @description Allowlisted route key: `order` opens the authenticated order detail, `charity` one Sahm Al-Khair batch, `campaign` a marketing message (its `link`, if any), `occasion` the customer’s occasion request detail. Show an unknown route as a plain message.
+             * @description Allowlisted route key: `order` opens the authenticated order detail, `charity` one Sahm Al-Khair batch, `campaign` a marketing message (its `link`, if any), `occasion` the customer’s occasion request detail, `feed_listing` the seller’s own feed listing (My listings), `feed_buy_request` the customer’s own feed buy request (My requests). Show an unknown route as a plain message.
              * @example order
              * @enum {string}
              */
-            route: "order" | "charity" | "campaign" | "occasion";
+            route: "order" | "charity" | "campaign" | "occasion" | "feed_listing" | "feed_buy_request";
             /**
              * Format: uuid
-             * @description Order id for `order`, charity sacrifice id for `charity`, campaign id for `campaign`, occasion request id for `occasion`; never empty. The target endpoint still enforces ownership.
+             * @description Order id for `order`, charity sacrifice id for `charity`, campaign id for `campaign`, occasion request id for `occasion`, feed listing id for `feed_listing`, feed buy request id for `feed_buy_request`; never empty. The target endpoint still enforces ownership.
              * @example bbbbbbbb-bbbb-4bbb-bbbb-bbbbbbbbbbbb
              */
             id: string;
@@ -16024,6 +16306,1507 @@ export interface components {
              */
             note?: string;
         };
+        FeedTypeRefResponseDto: {
+            /**
+             * Format: uuid
+             * @description The type (UUID): a `typeId` filter or field.
+             * @example 0b8f6a3e-2c1d-4e5f-9a7b-1c2d3e4f5a61
+             */
+            id: string;
+            /**
+             * @description A stable code, `[a-z0-9-]`; never changes.
+             * @example alfalfa
+             */
+            code: string;
+            /** @description The name, e.g. «برسيم». */
+            name: components["schemas"]["LocalizedTextResponseDto"];
+        };
+        FeedSellerApplicationResponseDto: {
+            /**
+             * Format: uuid
+             * @description The application (UUID).
+             * @example d1e2f3a4-b5c6-4d7e-8f9a-0b1c2d3e4f51
+             */
+            id: string;
+            /**
+             * @description The business name.
+             * @example مؤسسة الواحة للأعلاف
+             */
+            businessName: string;
+            /**
+             * @description The CR number; null when not given.
+             * @example 1010123456
+             */
+            crNumber: string | null;
+            /**
+             * @description The seller’s city.
+             * @example الخرج
+             */
+            city: string;
+            /** @description The feed types sold, by display order. */
+            types: components["schemas"]["FeedTypeRefResponseDto"][];
+            /**
+             * Format: uuid
+             * @description The CR document (a `feed.seller-document` file); null when none.
+             * @example 4b5c6d7e-8f9a-4b1c-9d2e-3f4a5b6c7d81
+             */
+            documentMediaId: string | null;
+            /**
+             * @description The applicant’s note; null when none.
+             * @example null
+             */
+            notes: string | null;
+            /**
+             * @description «قيد المراجعة» / «بائع معتمد» / «مرفوض».
+             * @example rejected
+             * @enum {string}
+             */
+            status: "pending" | "approved" | "rejected";
+            /**
+             * @description Why it was rejected (moderation.md §3.5); null unless `rejected`.
+             * @example invalid_registration
+             * @enum {string|null}
+             */
+            rejectionReasonCode: "incomplete_info" | "invalid_registration" | "not_feed_business" | "other" | null;
+            /**
+             * @description The admin’s note to the applicant; null when none.
+             * @example رقم السجل لا يطابق اسم النشاط
+             */
+            rejectionNote: string | null;
+            /**
+             * Format: date-time
+             * @description When it was sent (UTC).
+             * @example 2026-12-25T08:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * Format: date-time
+             * @description When an admin decided (UTC); null while pending.
+             * @example 2026-12-25T11:30:00.000Z
+             */
+            decidedAt: string | null;
+        };
+        FeedListingCountsResponseDto: {
+            /**
+             * @description «منشورة»: live now.
+             * @example 3
+             */
+            active: number;
+            /**
+             * @description «متوقفة»: paused, not yet ended.
+             * @example 1
+             */
+            paused: number;
+            /**
+             * @description «منتهية»: ended, also those whose end passed before the job ran.
+             * @example 0
+             */
+            expired: number;
+            /**
+             * @description «محذوفة من الإدارة».
+             * @example 0
+             */
+            removed: number;
+        };
+        FeedMeResponseDto: {
+            /**
+             * @description `none`: the «طلب التسجيل كبائع» form; `pending`: «قيد المراجعة»; `rejected`: «مرفوض» with the reason and «قدّم مرة أخرى»; `approved`: the seller tools.
+             * @example approved
+             * @enum {string}
+             */
+            sellerStatus: "none" | "pending" | "rejected" | "approved";
+            /** @description The latest application; null when none. */
+            application: components["schemas"]["FeedSellerApplicationResponseDto"] | null;
+            /** @description The «إعلاناتي» tab counts; all zeros for a user who isn’t a seller. */
+            listingCounts: components["schemas"]["FeedListingCountsResponseDto"];
+            /**
+             * @description How many listings may be active or paused at once.
+             * @example 20
+             */
+            maxActiveListings: number;
+        };
+        ApplyFeedSellerDto: {
+            /**
+             * @description The business name, 2 to 100 characters; trimmed. Shown as the seller name on listings.
+             * @example مؤسسة الواحة للأعلاف
+             */
+            businessName: string;
+            /**
+             * @description The commercial registration number, exactly 10 digits; optional (null or left out: none).
+             * @example 1010123456
+             */
+            crNumber?: string | null;
+            /**
+             * @description The seller’s city, free text, 2 to 50 characters; trimmed.
+             * @example الخرج
+             */
+            city: string;
+            /**
+             * @description The feed types sold, 1 to 10, no repeats. An unknown id is VALIDATION_FAILED `isFeedType`; a hidden one FEED_TYPE_HIDDEN.
+             * @example [
+             *       "0b8f6a3e-2c1d-4e5f-9a7b-1c2d3e4f5a61"
+             *     ]
+             */
+            typeIds: string[];
+            /**
+             * Format: uuid
+             * @description The CR document: a `feed.seller-document` image the caller uploaded and confirmed (MEDIA_NOT_FOUND, MEDIA_NOT_READY otherwise). Optional.
+             * @example 4b5c6d7e-8f9a-4b1c-9d2e-3f4a5b6c7d81
+             */
+            documentMediaId?: string | null;
+            /**
+             * @description A note for the reviewer, up to 500 characters; blank is none.
+             * @example null
+             */
+            notes?: string | null;
+        };
+        FeedTypeResponseDto: {
+            /**
+             * Format: uuid
+             * @description The type (UUID): a `typeId` filter or field.
+             * @example 0b8f6a3e-2c1d-4e5f-9a7b-1c2d3e4f5a61
+             */
+            id: string;
+            /**
+             * @description A stable code, `[a-z0-9-]`; never changes.
+             * @example alfalfa
+             */
+            code: string;
+            /** @description The name, e.g. «برسيم». */
+            name: components["schemas"]["LocalizedTextResponseDto"];
+            /**
+             * @description The display order, lowest first.
+             * @example 1
+             */
+            sortOrder: number;
+        };
+        FeedTypesResponseDto: {
+            /** @description By `sortOrder`, then the Arabic name. */
+            items: components["schemas"]["FeedTypeResponseDto"][];
+        };
+        FeedCitiesResponseDto: {
+            /**
+             * @description The coverage cities first in their order, then the other cities of live listings and open buy requests by Arabic name.
+             * @example [
+             *       "الرياض",
+             *       "جدة",
+             *       "الدمام",
+             *       "بريدة",
+             *       "الخرج",
+             *       "حائل"
+             *     ]
+             */
+            cities: string[];
+        };
+        AdminFeedTypeResponseDto: {
+            /**
+             * Format: uuid
+             * @description The type (UUID): a `typeId` filter or field.
+             * @example 0b8f6a3e-2c1d-4e5f-9a7b-1c2d3e4f5a61
+             */
+            id: string;
+            /**
+             * @description A stable code, `[a-z0-9-]`; never changes.
+             * @example alfalfa
+             */
+            code: string;
+            /** @description The name, e.g. «برسيم». */
+            name: components["schemas"]["LocalizedTextResponseDto"];
+            /**
+             * @description The display order, lowest first.
+             * @example 1
+             */
+            sortOrder: number;
+            /**
+             * @description Hidden: no new listing, request or application may use it; its old ones stay readable.
+             * @example false
+             */
+            isHidden: boolean;
+            /**
+             * @description Its listings that are live now (`active` and not expired).
+             * @example 12
+             */
+            activeListingsCount: number;
+            /**
+             * Format: date-time
+             * @description When it was added (UTC).
+             * @example 2026-12-26T00:01:00.000Z
+             */
+            createdAt: string;
+            /**
+             * Format: date-time
+             * @description When it last changed (UTC).
+             * @example 2026-12-26T00:01:00.000Z
+             */
+            updatedAt: string;
+        };
+        AdminFeedTypesResponseDto: {
+            /** @description By `sortOrder`, then the Arabic name. */
+            items: components["schemas"]["AdminFeedTypeResponseDto"][];
+        };
+        FeedTypeNameDto: {
+            /**
+             * @description The name in Arabic, 2 to 40 characters; trimmed.
+             * @example تبن قمح
+             */
+            ar: string;
+            /**
+             * @description The name in English, 2 to 40 characters; trimmed.
+             * @example Wheat straw
+             */
+            en: string;
+        };
+        CreateFeedTypeDto: {
+            /**
+             * @description A stable code, 2 to 40 characters of `a-z`, `0-9` and `-`; unique (FEED_TYPE_CODE_TAKEN) and never changes.
+             * @example wheat-straw
+             */
+            code: string;
+            /** @description The name. */
+            name: components["schemas"]["FeedTypeNameDto"];
+            /**
+             * @description The display order, 0 to 999, lowest first.
+             * @example 6
+             */
+            sortOrder: number;
+        };
+        UpdateFeedTypeDto: {
+            /** @description The new name. */
+            name?: components["schemas"]["FeedTypeNameDto"];
+            /**
+             * @description The display order, 0 to 999.
+             * @example 6
+             */
+            sortOrder?: number;
+            /**
+             * @description `true` hides the type from new listings, requests and applications; its old ones stay readable.
+             * @example true
+             */
+            isHidden?: boolean;
+        };
+        FeedSettingsResponseDto: {
+            /**
+             * @description Life of a new or renewed listing, in days.
+             * @example 30
+             */
+            listingDays: number;
+            /**
+             * @description The expiring-soon push goes this many hours before a listing ends.
+             * @example 48
+             */
+            expiringSoonHours: number;
+            /**
+             * @description The longest life of a buy request, in days.
+             * @example 14
+             */
+            buyRequestDays: number;
+            /**
+             * @description Active plus paused listings a seller may have.
+             * @example 20
+             */
+            maxActiveListings: number;
+        };
+        UpdateFeedSettingsDto: {
+            /**
+             * @description Life of a new or renewed listing, 7 to 90 days. Existing listings keep their end.
+             * @example 30
+             */
+            listingDays: number;
+            /**
+             * @description Hours before a listing ends that the expiring-soon push goes, 6 to 168, and under `listingDays × 24` (VALIDATION_FAILED `lessThanListingHours` otherwise).
+             * @example 48
+             */
+            expiringSoonHours: number;
+            /**
+             * @description The longest life of a buy request, 1 to 60 days.
+             * @example 14
+             */
+            buyRequestDays: number;
+            /**
+             * @description Active plus paused listings per seller, 1 to 200.
+             * @example 20
+             */
+            maxActiveListings: number;
+        };
+        FeedLocationDto: {
+            /**
+             * @description Latitude in decimal degrees (WGS 84), 16 to 33.
+             * @example 24.7136
+             */
+            latitude: number;
+            /**
+             * @description Longitude in decimal degrees (WGS 84), 34 to 56.
+             * @example 46.6753
+             */
+            longitude: number;
+        };
+        CreateMyFeedListingDto: {
+            /**
+             * Format: uuid
+             * @description A visible feed type (GET /v1/public/feed/types).
+             * @example 0b8f6a3e-2c1d-4e5f-9a7b-1c2d3e4f5a61
+             */
+            typeId: string;
+            /**
+             * @description The title, 3 to 80 characters.
+             * @example برسيم حجازي درجة أولى
+             */
+            title: string;
+            /**
+             * @description Up to 1000 characters.
+             * @example برسيم نظيف محصود هذا الأسبوع.
+             */
+            description?: string | null;
+            /**
+             * @description How many units are for sale.
+             * @example 120
+             */
+            quantity: number;
+            /**
+             * @description The smallest order, 1 to `quantity`.
+             * @example 10
+             */
+            minOrderQuantity?: number | null;
+            /**
+             * @description The unit (D-2).
+             * @example bale
+             * @enum {string}
+             */
+            unit: "bale" | "ton" | "kg" | "bag";
+            /**
+             * @description The weight of one bale or bag in kg (D-2), 1 to 2000; null (or left out) for ton and kg.
+             * @example 20
+             */
+            unitWeightKg?: number | null;
+            /**
+             * @description The price of one unit in halalas, as the seller sets it (no VAT math).
+             * @example 3800
+             */
+            priceHalalasPerUnit: number;
+            /**
+             * @description The city, free text (D-3), 2 to 50 characters.
+             * @example الخرج
+             */
+            city: string;
+            /** @description Where the feed is, inside Saudi Arabia. Only the owner sees it exactly (D-5). */
+            location: components["schemas"]["FeedLocationDto"];
+            /**
+             * @description 1 to 5 different ready `feed.listing-image` uploads of the caller, in display order; the first is the cover.
+             * @example [
+             *       "9a1b2c3d-4e5f-4a6b-8c7d-0e1f2a3b4c51"
+             *     ]
+             */
+            imageMediaIds: string[];
+            /**
+             * @description Whether the seller delivers.
+             * @example true
+             */
+            deliveryAvailable: boolean;
+            /**
+             * @description Up to 200 characters, only with `deliveryAvailable`.
+             * @example داخل الخرج والرياض
+             */
+            deliveryNotes?: string | null;
+        };
+        FeedLocationResponseDto: {
+            /**
+             * @description Latitude in decimal degrees.
+             * @example 24.71
+             */
+            latitude: number;
+            /**
+             * @description Longitude in decimal degrees.
+             * @example 46.68
+             */
+            longitude: number;
+        };
+        FeedListingImageResponseDto: {
+            /**
+             * Format: uuid
+             * @description The upload (UUID), as `imageMediaIds` names it.
+             * @example 9a1b2c3d-4e5f-4a6b-8c7d-0e1f2a3b4c51
+             */
+            mediaId: string;
+            /**
+             * @description Its stable public URL.
+             * @example https://media.jazla-sa.com/feed/listing/9a1b2c3d.webp
+             */
+            url: string;
+        };
+        FeedListingSellerResponseDto: {
+            /**
+             * Format: uuid
+             * @description The seller (user id).
+             * @example 3f2e1d0c-9b8a-4c7d-8e6f-5a4b3c2d1e01
+             */
+            id: string;
+            /**
+             * @description The business name of the approved application; null only if it no longer exists.
+             * @example مؤسسة الواحة للأعلاف
+             */
+            name: string | null;
+            /**
+             * @description The city of the approved application; null as `name`.
+             * @example الخرج
+             */
+            city: string | null;
+            /**
+             * Format: date-time
+             * @description When the seller was approved: «عضو منذ مارس 2026».
+             * @example 2026-03-14T10:12:00.000Z
+             */
+            sellerSince: string | null;
+        };
+        /**
+         * @description The buttons to show, in this order; no-ops are left out.
+         * @enum {string}
+         */
+        FeedListingAction: "edit" | "pause" | "resume" | "renew" | "delete";
+        MyFeedListingResponseDto: {
+            /**
+             * Format: uuid
+             * @description The listing (UUID).
+             * @example 6c1e2f40-8b3a-4d5e-9f60-7a8b9c0d1e21
+             */
+            id: string;
+            /** @description Its feed type. */
+            type: components["schemas"]["FeedTypeRefResponseDto"];
+            /**
+             * @description The title as the seller wrote it.
+             * @example برسيم حجازي درجة أولى
+             */
+            title: string;
+            /**
+             * @description The description, or null.
+             * @example برسيم نظيف محصود هذا الأسبوع.
+             */
+            description: string | null;
+            /**
+             * @description Units for sale.
+             * @example 120
+             */
+            quantity: number;
+            /**
+             * @description The smallest order, or null.
+             * @example 10
+             */
+            minOrderQuantity: number | null;
+            /**
+             * @description The unit; the client holds its labels and plurals.
+             * @example bale
+             * @enum {string}
+             */
+            unit: "bale" | "ton" | "kg" | "bag";
+            /**
+             * @description The weight of one bale or bag in kg (D-2); null for ton and kg or when not given.
+             * @example 20
+             */
+            unitWeightKg: number | null;
+            /**
+             * @description The price of one unit in halalas, as the seller set it.
+             * @example 3800
+             */
+            priceHalalasPerUnit: number;
+            /**
+             * @description The unit price over the unit's weight in kg, rounded half up; null for a bale or bag with no weight.
+             * @example 190
+             */
+            pricePerKgHalalas: number | null;
+            /**
+             * @description The city.
+             * @example الخرج
+             */
+            city: string;
+            /** @description Where the feed is: rounded to 2 decimals here (D-5), exact for the owner. */
+            location: components["schemas"]["FeedLocationResponseDto"];
+            /**
+             * @description Kilometres from `near` to the exact point, to 0.1; null without `near` (always null for the owner).
+             * @example 12.4
+             */
+            distanceKm: number | null;
+            /** @description 1 to 5 photos in the seller's order; the first is the cover. */
+            images: components["schemas"]["FeedListingImageResponseDto"][];
+            /**
+             * @description Whether the seller delivers.
+             * @example true
+             */
+            deliveryAvailable: boolean;
+            /**
+             * @description Delivery notes, or null.
+             * @example داخل الخرج والرياض
+             */
+            deliveryNotes: string | null;
+            /**
+             * @description The status as of now (feed.md §2.2, D-7); always `active` in browse and the public detail.
+             * @example active
+             * @enum {string}
+             */
+            status: "active" | "paused" | "expired" | "removed" | "deleted";
+            /**
+             * Format: date-time
+             * @description When the listing ends unless renewed.
+             * @example 2027-01-24T09:00:00.000Z
+             */
+            expiresAt: string;
+            /** @description The seller (always approved: the client shows «بائع معتمد»). */
+            seller: components["schemas"]["FeedListingSellerResponseDto"];
+            /**
+             * Format: date-time
+             * @description When it was posted; a renew does not change it (D-8).
+             * @example 2026-12-25T09:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * Format: date-time
+             * @description When it last changed.
+             * @example 2026-12-25T09:00:00.000Z
+             */
+            updatedAt: string;
+            /**
+             * @description Reads of the public and signed-in detail by others; approximate.
+             * @example 42
+             */
+            viewsCount: number;
+            /**
+             * @description Conversations on the listing with at least one message («6 محادثات»).
+             * @example 6
+             */
+            conversationsCount: number;
+            /**
+             * @description The buttons to show, in this order; no-ops are left out.
+             * @example [
+             *       "edit",
+             *       "pause",
+             *       "renew",
+             *       "delete"
+             *     ]
+             */
+            allowedActions: components["schemas"]["FeedListingAction"][];
+            /**
+             * @description Why an admin removed it (moderation.md §3.5), while `removed`.
+             * @example null
+             */
+            removedReasonCode: string | null;
+            /**
+             * @description The admin's note, while `removed`.
+             * @example null
+             */
+            removedNote: string | null;
+        };
+        MyFeedListingPageResponseDto: {
+            /** @description The listings. */
+            items: components["schemas"]["MyFeedListingResponseDto"][];
+            /**
+             * @description The next page's `cursor`; null on the last page.
+             * @example null
+             */
+            nextCursor: string | null;
+        };
+        UpdateMyFeedListingDto: {
+            /**
+             * Format: uuid
+             * @description A visible feed type; keeping a now hidden type is allowed.
+             * @example 0b8f6a3e-2c1d-4e5f-9a7b-1c2d3e4f5a61
+             */
+            typeId?: string;
+            /**
+             * @description 3 to 80 characters.
+             * @example برسيم حجازي درجة أولى
+             */
+            title?: string;
+            /**
+             * @description Up to 1000 characters; null clears it.
+             * @example برسيم نظيف محصود هذا الأسبوع.
+             */
+            description?: string | null;
+            /**
+             * @description How many units are for sale.
+             * @example 120
+             */
+            quantity?: number;
+            /**
+             * @description The smallest order, 1 to `quantity`; null clears it.
+             * @example 10
+             */
+            minOrderQuantity?: number | null;
+            /**
+             * @description The unit (D-2); moving to ton or kg drops the weight unless it is sent.
+             * @example bale
+             * @enum {string}
+             */
+            unit?: "bale" | "ton" | "kg" | "bag";
+            /**
+             * @description The weight of one bale or bag in kg (D-2); null for none.
+             * @example 20
+             */
+            unitWeightKg?: number | null;
+            /**
+             * @description The price of one unit in halalas.
+             * @example 3800
+             */
+            priceHalalasPerUnit?: number;
+            /**
+             * @description The city, 2 to 50 characters.
+             * @example الخرج
+             */
+            city?: string;
+            /** @description Where the feed is, inside Saudi Arabia. */
+            location?: components["schemas"]["FeedLocationDto"];
+            /**
+             * @description The new gallery, 1 to 5 ready `feed.listing-image` uploads of the caller, in order.
+             * @example [
+             *       "9a1b2c3d-4e5f-4a6b-8c7d-0e1f2a3b4c51"
+             *     ]
+             */
+            imageMediaIds?: string[];
+            /**
+             * @description Whether the seller delivers; turning it off drops the notes unless they are sent.
+             * @example true
+             */
+            deliveryAvailable?: boolean;
+            /**
+             * @description Up to 200 characters, only with delivery; null clears them.
+             * @example داخل الخرج والرياض
+             */
+            deliveryNotes?: string | null;
+        };
+        FeedListingSellerDetailResponseDto: {
+            /**
+             * Format: uuid
+             * @description The seller (user id).
+             * @example 3f2e1d0c-9b8a-4c7d-8e6f-5a4b3c2d1e01
+             */
+            id: string;
+            /**
+             * @description The business name of the approved application; null only if it no longer exists.
+             * @example مؤسسة الواحة للأعلاف
+             */
+            name: string | null;
+            /**
+             * @description The city of the approved application; null as `name`.
+             * @example الخرج
+             */
+            city: string | null;
+            /**
+             * Format: date-time
+             * @description When the seller was approved: «عضو منذ مارس 2026».
+             * @example 2026-03-14T10:12:00.000Z
+             */
+            sellerSince: string | null;
+            /**
+             * @description The seller's account phone (E.164); null when the account was deleted.
+             * @example +966501234567
+             */
+            phone: string | null;
+        };
+        FeedListingDetailResponseDto: {
+            /**
+             * Format: uuid
+             * @description The listing (UUID).
+             * @example 6c1e2f40-8b3a-4d5e-9f60-7a8b9c0d1e21
+             */
+            id: string;
+            /** @description Its feed type. */
+            type: components["schemas"]["FeedTypeRefResponseDto"];
+            /**
+             * @description The title as the seller wrote it.
+             * @example برسيم حجازي درجة أولى
+             */
+            title: string;
+            /**
+             * @description The description, or null.
+             * @example برسيم نظيف محصود هذا الأسبوع.
+             */
+            description: string | null;
+            /**
+             * @description Units for sale.
+             * @example 120
+             */
+            quantity: number;
+            /**
+             * @description The smallest order, or null.
+             * @example 10
+             */
+            minOrderQuantity: number | null;
+            /**
+             * @description The unit; the client holds its labels and plurals.
+             * @example bale
+             * @enum {string}
+             */
+            unit: "bale" | "ton" | "kg" | "bag";
+            /**
+             * @description The weight of one bale or bag in kg (D-2); null for ton and kg or when not given.
+             * @example 20
+             */
+            unitWeightKg: number | null;
+            /**
+             * @description The price of one unit in halalas, as the seller set it.
+             * @example 3800
+             */
+            priceHalalasPerUnit: number;
+            /**
+             * @description The unit price over the unit's weight in kg, rounded half up; null for a bale or bag with no weight.
+             * @example 190
+             */
+            pricePerKgHalalas: number | null;
+            /**
+             * @description The city.
+             * @example الخرج
+             */
+            city: string;
+            /** @description Where the feed is: rounded to 2 decimals here (D-5), exact for the owner. */
+            location: components["schemas"]["FeedLocationResponseDto"];
+            /**
+             * @description Kilometres from `near` to the exact point, to 0.1; null without `near` (always null for the owner).
+             * @example 12.4
+             */
+            distanceKm: number | null;
+            /** @description 1 to 5 photos in the seller's order; the first is the cover. */
+            images: components["schemas"]["FeedListingImageResponseDto"][];
+            /**
+             * @description Whether the seller delivers.
+             * @example true
+             */
+            deliveryAvailable: boolean;
+            /**
+             * @description Delivery notes, or null.
+             * @example داخل الخرج والرياض
+             */
+            deliveryNotes: string | null;
+            /**
+             * @description The status as of now (feed.md §2.2, D-7); always `active` in browse and the public detail.
+             * @example active
+             * @enum {string}
+             */
+            status: "active" | "paused" | "expired" | "removed" | "deleted";
+            /**
+             * Format: date-time
+             * @description When the listing ends unless renewed.
+             * @example 2027-01-24T09:00:00.000Z
+             */
+            expiresAt: string;
+            /**
+             * Format: date-time
+             * @description When it was posted; a renew does not change it (D-8).
+             * @example 2026-12-25T09:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * Format: date-time
+             * @description When it last changed.
+             * @example 2026-12-25T09:00:00.000Z
+             */
+            updatedAt: string;
+            /** @description The seller, with the phone. */
+            seller: components["schemas"]["FeedListingSellerDetailResponseDto"];
+            /**
+             * @description The caller is the seller.
+             * @example false
+             */
+            isMine: boolean;
+            /**
+             * @description Show «ابدأ محادثة»: not mine, `active`, and no block either way.
+             * @example true
+             */
+            canChat: boolean;
+            /**
+             * @description The caller blocked the seller (chat): show the blocked state with «إلغاء الحظر».
+             * @example false
+             */
+            blockedByMe: boolean;
+            /**
+             * @description The seller blocked the caller (chat).
+             * @example false
+             */
+            blockedMe: boolean;
+        };
+        FeedListingResponseDto: {
+            /**
+             * Format: uuid
+             * @description The listing (UUID).
+             * @example 6c1e2f40-8b3a-4d5e-9f60-7a8b9c0d1e21
+             */
+            id: string;
+            /** @description Its feed type. */
+            type: components["schemas"]["FeedTypeRefResponseDto"];
+            /**
+             * @description The title as the seller wrote it.
+             * @example برسيم حجازي درجة أولى
+             */
+            title: string;
+            /**
+             * @description The description, or null.
+             * @example برسيم نظيف محصود هذا الأسبوع.
+             */
+            description: string | null;
+            /**
+             * @description Units for sale.
+             * @example 120
+             */
+            quantity: number;
+            /**
+             * @description The smallest order, or null.
+             * @example 10
+             */
+            minOrderQuantity: number | null;
+            /**
+             * @description The unit; the client holds its labels and plurals.
+             * @example bale
+             * @enum {string}
+             */
+            unit: "bale" | "ton" | "kg" | "bag";
+            /**
+             * @description The weight of one bale or bag in kg (D-2); null for ton and kg or when not given.
+             * @example 20
+             */
+            unitWeightKg: number | null;
+            /**
+             * @description The price of one unit in halalas, as the seller set it.
+             * @example 3800
+             */
+            priceHalalasPerUnit: number;
+            /**
+             * @description The unit price over the unit's weight in kg, rounded half up; null for a bale or bag with no weight.
+             * @example 190
+             */
+            pricePerKgHalalas: number | null;
+            /**
+             * @description The city.
+             * @example الخرج
+             */
+            city: string;
+            /** @description Where the feed is: rounded to 2 decimals here (D-5), exact for the owner. */
+            location: components["schemas"]["FeedLocationResponseDto"];
+            /**
+             * @description Kilometres from `near` to the exact point, to 0.1; null without `near` (always null for the owner).
+             * @example 12.4
+             */
+            distanceKm: number | null;
+            /** @description 1 to 5 photos in the seller's order; the first is the cover. */
+            images: components["schemas"]["FeedListingImageResponseDto"][];
+            /**
+             * @description Whether the seller delivers.
+             * @example true
+             */
+            deliveryAvailable: boolean;
+            /**
+             * @description Delivery notes, or null.
+             * @example داخل الخرج والرياض
+             */
+            deliveryNotes: string | null;
+            /**
+             * @description The status as of now (feed.md §2.2, D-7); always `active` in browse and the public detail.
+             * @example active
+             * @enum {string}
+             */
+            status: "active" | "paused" | "expired" | "removed" | "deleted";
+            /**
+             * Format: date-time
+             * @description When the listing ends unless renewed.
+             * @example 2027-01-24T09:00:00.000Z
+             */
+            expiresAt: string;
+            /** @description The seller (always approved: the client shows «بائع معتمد»). */
+            seller: components["schemas"]["FeedListingSellerResponseDto"];
+            /**
+             * Format: date-time
+             * @description When it was posted; a renew does not change it (D-8).
+             * @example 2026-12-25T09:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * Format: date-time
+             * @description When it last changed.
+             * @example 2026-12-25T09:00:00.000Z
+             */
+            updatedAt: string;
+        };
+        FeedListingPageResponseDto: {
+            /** @description The listings. */
+            items: components["schemas"]["FeedListingResponseDto"][];
+            /**
+             * @description The next page's `cursor`, for the same filters and sort; null on the last page.
+             * @example null
+             */
+            nextCursor: string | null;
+            /**
+             * @description Every listing matching the filters, ignoring the cursor: «عرض 24 إعلانًا».
+             * @example 24
+             */
+            totalCount: number;
+        };
+        /**
+         * @description The unit: `bale`, `ton`, `kg` or `bag`.
+         * @enum {string}
+         */
+        FeedUnit: "bale" | "ton" | "kg" | "bag";
+        CreateFeedBuyRequestDto: {
+            /**
+             * Format: uuid
+             * @description A visible feed type. Unknown: VALIDATION_FAILED on `typeId` (`isFeedType`); hidden: FEED_TYPE_HIDDEN.
+             * @example 0b8f6a3e-2c1d-4e5f-9a7b-1c2d3e4f5a61
+             */
+            typeId: string;
+            /**
+             * @description How many units, 1 to 1000000.
+             * @example 5
+             */
+            quantity: number;
+            /**
+             * @description The unit: `bale`, `ton`, `kg` or `bag`.
+             * @example ton
+             */
+            unit: components["schemas"]["FeedUnit"];
+            /**
+             * @description The weight of one bale or bag in kg, 1 to 2000 (D-2). With `ton` or `kg`: VALIDATION_FAILED on `unitWeightKg` (`onlyForBaleOrBag`).
+             * @example null
+             */
+            unitWeightKg?: number | null;
+            /**
+             * @description The budget per unit in halalas, 1 to 100000000.
+             * @example 185000
+             */
+            budgetHalalasPerUnit?: number | null;
+            /**
+             * @description The city, 2 to 50 characters (free text, D-3).
+             * @example الرياض
+             */
+            city: string;
+            /** @description Where the feed is needed, inside Saudi Arabia. Only the owner sees it exactly; others see it rounded (D-5). */
+            location?: components["schemas"]["FeedLocationDto"] | null;
+            /**
+             * Format: date
+             * @description The Riyadh day it is needed by, `yyyy-MM-dd`, today to today + 60 days (VALIDATION_FAILED on `neededBy`, `withinHorizon`). The request expires at its end at the latest.
+             * @example 2027-01-05
+             */
+            neededBy?: string | null;
+            /**
+             * @description Notes for sellers, up to 500 characters; blank is none.
+             * @example برسيم حجازي نظيف، الاستلام من المزرعة
+             */
+            notes?: string | null;
+        };
+        /**
+         * @description As of now (D-7): an open request past `expiresAt` reads `expired`. AR/EN labels in feed.md §2.3.
+         * @enum {string}
+         */
+        FeedBuyRequestStatus: "open" | "closed" | "expired" | "removed";
+        FeedBuyRequesterResponseDto: {
+            /**
+             * @description The first word of the requester’s profile name; null without one (the client shows «عميل جزلة» / "Jazlah customer").
+             * @example منصور
+             */
+            firstName: string | null;
+        };
+        /**
+         * @description The buttons to show, in this order: `edit`, `close` while open; none after.
+         * @enum {string}
+         */
+        FeedBuyRequestAction: "edit" | "close";
+        MyFeedBuyRequestResponseDto: {
+            /**
+             * Format: uuid
+             * @description The request id.
+             * @example b7c8d9e0-f1a2-4b3c-8d4e-5f6a7b8c9d01
+             */
+            id: string;
+            /** @description The feed type. */
+            type: components["schemas"]["FeedTypeRefResponseDto"];
+            /**
+             * @description How many units are wanted.
+             * @example 5
+             */
+            quantity: number;
+            /**
+             * @description The unit.
+             * @example ton
+             */
+            unit: components["schemas"]["FeedUnit"];
+            /**
+             * @description One bale or bag in kg (D-2); null otherwise or when not given.
+             * @example null
+             */
+            unitWeightKg: number | null;
+            /**
+             * @description The budget per unit in halalas; null when not given.
+             * @example 185000
+             */
+            budgetHalalasPerUnit: number | null;
+            /**
+             * @description The city.
+             * @example الرياض
+             */
+            city: string;
+            /** @description Where it is needed, rounded to 2 decimals (D-5; exact for the owner); null when not given. */
+            location: components["schemas"]["FeedLocationResponseDto"] | null;
+            /**
+             * @description Kilometres from `near` (exact point, 0.1 km); null without `near` or a location.
+             * @example null
+             */
+            distanceKm: number | null;
+            /**
+             * Format: date
+             * @description The Riyadh day it is needed by; null when not given.
+             * @example 2027-01-05
+             */
+            neededBy: string | null;
+            /**
+             * @description Notes for sellers; null when none.
+             * @example برسيم حجازي نظيف، الاستلام من المزرعة
+             */
+            notes: string | null;
+            /**
+             * @description As of now (D-7): an open request past `expiresAt` reads `expired`. AR/EN labels in feed.md §2.3.
+             * @example open
+             */
+            status: components["schemas"]["FeedBuyRequestStatus"];
+            /**
+             * Format: date-time
+             * @description When it stops taking responses: the earlier of the end of `neededBy` (23:59:59 Riyadh) and `createdAt + buyRequestDays`.
+             * @example 2027-01-05T20:59:59.000Z
+             */
+            expiresAt: string;
+            /**
+             * @description How many distinct sellers responded («رد واحد» / «3 ردود»).
+             * @example 3
+             */
+            responsesCount: number;
+            /** @description Who posted it (first name only, D-4). */
+            requester: components["schemas"]["FeedBuyRequesterResponseDto"];
+            /**
+             * Format: date-time
+             * @description When it was posted (UTC).
+             * @example 2026-12-25T07:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description The buttons to show, in this order: `edit`, `close` while open; none after.
+             * @example [
+             *       "edit",
+             *       "close"
+             *     ]
+             */
+            allowedActions: components["schemas"]["FeedBuyRequestAction"][];
+            /**
+             * @description Why an admin removed it while `removed` (moderation.md §3.5: `prohibited_item`, `misleading`, `offensive_content`, `fraud`, `duplicate`, `other`); null otherwise.
+             * @example null
+             */
+            removedReasonCode: string | null;
+            /**
+             * @description The admin’s note while `removed`; null otherwise.
+             * @example null
+             */
+            removedNote: string | null;
+        };
+        MyFeedBuyRequestPageResponseDto: {
+            /** @description The requests. */
+            items: components["schemas"]["MyFeedBuyRequestResponseDto"][];
+            /**
+             * @description The cursor of the next page; null on the last page.
+             * @example null
+             */
+            nextCursor: string | null;
+        };
+        UpdateFeedBuyRequestDto: {
+            /**
+             * Format: uuid
+             * @description A new visible feed type (FEED_TYPE_HIDDEN for a hidden one).
+             * @example 0b8f6a3e-2c1d-4e5f-9a7b-1c2d3e4f5a61
+             */
+            typeId?: string;
+            /**
+             * @description How many units, 1 to 1000000.
+             * @example 8
+             */
+            quantity?: number;
+            /**
+             * @description The unit: `bale`, `ton`, `kg` or `bag`.
+             * @example ton
+             */
+            unit?: components["schemas"]["FeedUnit"];
+            /**
+             * @description The weight of one bale or bag in kg, 1 to 2000; null removes it.
+             * @example 20
+             */
+            unitWeightKg?: number | null;
+            /**
+             * @description The budget per unit in halalas, 1 to 100000000; null removes it.
+             * @example 185000
+             */
+            budgetHalalasPerUnit?: number | null;
+            /**
+             * @description The city, 2 to 50 characters.
+             * @example الرياض
+             */
+            city?: string;
+            /** @description Where the feed is needed, inside Saudi Arabia; null removes it. */
+            location?: components["schemas"]["FeedLocationDto"] | null;
+            /**
+             * Format: date
+             * @description A new Riyadh day, today to today + 60 days (`withinHorizon`); null removes it. `expiresAt` is recomputed from it and the original `createdAt`.
+             * @example 2027-01-08
+             */
+            neededBy?: string | null;
+            /**
+             * @description Notes for sellers, up to 500 characters; null or blank removes them.
+             * @example الاستلام من المزرعة
+             */
+            notes?: string | null;
+        };
+        FeedBuyRequestDetailResponseDto: {
+            /**
+             * Format: uuid
+             * @description The request id.
+             * @example b7c8d9e0-f1a2-4b3c-8d4e-5f6a7b8c9d01
+             */
+            id: string;
+            /** @description The feed type. */
+            type: components["schemas"]["FeedTypeRefResponseDto"];
+            /**
+             * @description How many units are wanted.
+             * @example 5
+             */
+            quantity: number;
+            /**
+             * @description The unit.
+             * @example ton
+             */
+            unit: components["schemas"]["FeedUnit"];
+            /**
+             * @description One bale or bag in kg (D-2); null otherwise or when not given.
+             * @example null
+             */
+            unitWeightKg: number | null;
+            /**
+             * @description The budget per unit in halalas; null when not given.
+             * @example 185000
+             */
+            budgetHalalasPerUnit: number | null;
+            /**
+             * @description The city.
+             * @example الرياض
+             */
+            city: string;
+            /** @description Where it is needed, rounded to 2 decimals (D-5; exact for the owner); null when not given. */
+            location: components["schemas"]["FeedLocationResponseDto"] | null;
+            /**
+             * @description Kilometres from `near` (exact point, 0.1 km); null without `near` or a location.
+             * @example null
+             */
+            distanceKm: number | null;
+            /**
+             * Format: date
+             * @description The Riyadh day it is needed by; null when not given.
+             * @example 2027-01-05
+             */
+            neededBy: string | null;
+            /**
+             * @description Notes for sellers; null when none.
+             * @example برسيم حجازي نظيف، الاستلام من المزرعة
+             */
+            notes: string | null;
+            /**
+             * @description As of now (D-7): an open request past `expiresAt` reads `expired`. AR/EN labels in feed.md §2.3.
+             * @example open
+             */
+            status: components["schemas"]["FeedBuyRequestStatus"];
+            /**
+             * Format: date-time
+             * @description When it stops taking responses: the earlier of the end of `neededBy` (23:59:59 Riyadh) and `createdAt + buyRequestDays`.
+             * @example 2027-01-05T20:59:59.000Z
+             */
+            expiresAt: string;
+            /**
+             * @description How many distinct sellers responded («رد واحد» / «3 ردود»).
+             * @example 3
+             */
+            responsesCount: number;
+            /** @description Who posted it (first name only, D-4). */
+            requester: components["schemas"]["FeedBuyRequesterResponseDto"];
+            /**
+             * Format: date-time
+             * @description When it was posted (UTC).
+             * @example 2026-12-25T07:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Whether the viewer posted it.
+             * @example false
+             */
+            isMine: boolean;
+            /**
+             * @description Whether to show «أرسل عرضك»: the viewer is an approved seller, not the owner, the request is open, and neither side blocked the other.
+             * @example true
+             */
+            canRespond: boolean;
+            /**
+             * @description The viewer blocked the requester (chat); the client shows «إلغاء الحظر».
+             * @example false
+             */
+            blockedByMe: boolean;
+            /**
+             * @description The requester blocked the viewer (chat).
+             * @example false
+             */
+            blockedMe: boolean;
+        };
+        FeedConversationContextResponseDto: {
+            /**
+             * @description What the conversation is about.
+             * @example feed_buy_request
+             * @enum {string}
+             */
+            type: "feed_listing" | "feed_buy_request";
+            /**
+             * Format: uuid
+             * @description The listing or buy request id.
+             * @example b7c8d9e0-f1a2-4b3c-8d4e-5f6a7b8c9d01
+             */
+            id: string;
+            /**
+             * @description The listing title; null for a buy request (the client builds its line).
+             * @example null
+             */
+            title: string | null;
+            /** @description The feed type’s name; null when the context no longer exists. */
+            typeName: components["schemas"]["LocalizedTextResponseDto"] | null;
+            /**
+             * @description The quantity in `unit`; null when the context no longer exists.
+             * @example 5
+             */
+            quantity: number | null;
+            /**
+             * @description The listing cover; null for a buy request.
+             * @example null
+             */
+            imageUrl: string | null;
+            /**
+             * @description Feed’s raw status of the listing or request.
+             * @example open
+             */
+            status: string;
+            /**
+             * @description True only for an active listing or an open request.
+             * @example true
+             */
+            available: boolean;
+            /**
+             * @description The listing price or the request budget per unit, in halalas.
+             * @example 185000
+             */
+            priceHalalasPerUnit: number | null;
+            /**
+             * @description The unit code.
+             * @example ton
+             * @enum {string|null}
+             */
+            unit: "bale" | "ton" | "kg" | "bag" | null;
+            /**
+             * @description One bale or bag in kg; null otherwise.
+             * @example null
+             */
+            unitWeightKg: number | null;
+        };
+        FeedConversationCounterpartResponseDto: {
+            /**
+             * Format: uuid
+             * @description The other user.
+             * @example 9b2e7c4a-6d1f-4e3b-a5c8-7f0d1e2a3b4c
+             */
+            userId: string;
+            /**
+             * @description Their profile name; null shows «مستخدم جزلة» / "Jazlah user".
+             * @example منصور العتيبي
+             */
+            name: string | null;
+        };
+        FeedConversationLastMessageResponseDto: {
+            /**
+             * Format: uuid
+             * @description The message id.
+             * @example c3d4e5f6-0718-4a29-b3c4-d5e6f7a8b9c0
+             */
+            id: string;
+            /**
+             * @description The message type.
+             * @example text
+             * @enum {string}
+             */
+            type: "text" | "image";
+            /**
+             * @description The text, or an image’s caption (null without one).
+             * @example السلام عليكم
+             */
+            body: string | null;
+            /**
+             * @description Whether the caller sent it.
+             * @example true
+             */
+            sentByMe: boolean;
+            /**
+             * Format: date-time
+             * @description When it was sent (UTC).
+             * @example 2026-12-27T09:14:05.120Z
+             */
+            createdAt: string;
+        };
+        FeedConversationResponseDto: {
+            /**
+             * Format: uuid
+             * @description The conversation id.
+             * @example 6f1c0e2a-3b0d-4c1e-9a43-0c7b2f5d9e11
+             */
+            id: string;
+            /** @description The context card. */
+            context: components["schemas"]["FeedConversationContextResponseDto"];
+            /**
+             * @description The caller’s side.
+             * @example seller
+             * @enum {string}
+             */
+            myRole: "buyer" | "seller";
+            /** @description The other participant. */
+            counterpart: components["schemas"]["FeedConversationCounterpartResponseDto"];
+            /** @description Null before the first message. */
+            lastMessage: components["schemas"]["FeedConversationLastMessageResponseDto"] | null;
+            /**
+             * @description The other user’s unread messages.
+             * @example 0
+             */
+            unreadCount: number;
+            /**
+             * Format: uuid
+             * @description My newest message the other user has read, or null.
+             * @example null
+             */
+            counterpartReadUpToMessageId: string | null;
+            /**
+             * @description I blocked the other user.
+             * @example false
+             */
+            blockedByMe: boolean;
+            /**
+             * @description The other user blocked me.
+             * @example false
+             */
+            blockedMe: boolean;
+            /**
+             * @description Whether the composer is shown.
+             * @example true
+             */
+            canSend: boolean;
+            /**
+             * @description Why the conversation is read-only (chat.md §2.1); null when it is not.
+             * @example null
+             * @enum {string|null}
+             */
+            readOnlyReason: "blocked_by_me" | "blocked_me" | "context_unavailable" | "counterpart_deactivated" | null;
+            /**
+             * Format: date-time
+             * @description The last message time, or `createdAt` before any.
+             * @example 2026-12-27T09:13:40.002Z
+             */
+            lastMessageAt: string;
+            /**
+             * Format: date-time
+             * @description When the conversation was opened (UTC).
+             * @example 2026-12-27T09:13:40.002Z
+             */
+            createdAt: string;
+        };
+        /** @enum {string} */
+        FeedBuyRequestSort: "newest" | "nearest";
+        FeedBuyRequestResponseDto: {
+            /**
+             * Format: uuid
+             * @description The request id.
+             * @example b7c8d9e0-f1a2-4b3c-8d4e-5f6a7b8c9d01
+             */
+            id: string;
+            /** @description The feed type. */
+            type: components["schemas"]["FeedTypeRefResponseDto"];
+            /**
+             * @description How many units are wanted.
+             * @example 5
+             */
+            quantity: number;
+            /**
+             * @description The unit.
+             * @example ton
+             */
+            unit: components["schemas"]["FeedUnit"];
+            /**
+             * @description One bale or bag in kg (D-2); null otherwise or when not given.
+             * @example null
+             */
+            unitWeightKg: number | null;
+            /**
+             * @description The budget per unit in halalas; null when not given.
+             * @example 185000
+             */
+            budgetHalalasPerUnit: number | null;
+            /**
+             * @description The city.
+             * @example الرياض
+             */
+            city: string;
+            /** @description Where it is needed, rounded to 2 decimals (D-5; exact for the owner); null when not given. */
+            location: components["schemas"]["FeedLocationResponseDto"] | null;
+            /**
+             * @description Kilometres from `near` (exact point, 0.1 km); null without `near` or a location.
+             * @example null
+             */
+            distanceKm: number | null;
+            /**
+             * Format: date
+             * @description The Riyadh day it is needed by; null when not given.
+             * @example 2027-01-05
+             */
+            neededBy: string | null;
+            /**
+             * @description Notes for sellers; null when none.
+             * @example برسيم حجازي نظيف، الاستلام من المزرعة
+             */
+            notes: string | null;
+            /**
+             * @description As of now (D-7): an open request past `expiresAt` reads `expired`. AR/EN labels in feed.md §2.3.
+             * @example open
+             */
+            status: components["schemas"]["FeedBuyRequestStatus"];
+            /**
+             * Format: date-time
+             * @description When it stops taking responses: the earlier of the end of `neededBy` (23:59:59 Riyadh) and `createdAt + buyRequestDays`.
+             * @example 2027-01-05T20:59:59.000Z
+             */
+            expiresAt: string;
+            /**
+             * @description How many distinct sellers responded («رد واحد» / «3 ردود»).
+             * @example 3
+             */
+            responsesCount: number;
+            /** @description Who posted it (first name only, D-4). */
+            requester: components["schemas"]["FeedBuyRequesterResponseDto"];
+            /**
+             * Format: date-time
+             * @description When it was posted (UTC).
+             * @example 2026-12-25T07:00:00.000Z
+             */
+            createdAt: string;
+        };
+        FeedBuyRequestBoardResponseDto: {
+            /** @description The requests. */
+            items: components["schemas"]["FeedBuyRequestResponseDto"][];
+            /**
+             * @description The cursor of the next page with the same query; null on the last page.
+             * @example null
+             */
+            nextCursor: string | null;
+            /**
+             * @description Every request matching the filters, whatever the cursor.
+             * @example 2
+             */
+            totalCount: number;
+        };
         CreateComplaintDto: {
             /**
              * @description What it is about.
@@ -18486,378 +20269,6 @@ export interface components {
             /** @description The season days, by date. */
             days: components["schemas"]["PublicAdhaVendorDayResponseDto"][];
         };
-        /**
-         * @description What the conversation is about: a listing («تواصل مع البائع», the caller is the buyer) or a buy request (the caller is the responding seller).
-         * @enum {string}
-         */
-        ConversationContextType: "feed_listing" | "feed_buy_request";
-        OpenConversationDto: {
-            /**
-             * @description What the conversation is about: a listing («تواصل مع البائع», the caller is the buyer) or a buy request (the caller is the responding seller).
-             * @example feed_listing
-             */
-            contextType: components["schemas"]["ConversationContextType"];
-            /**
-             * Format: uuid
-             * @description The listing’s or buy request’s id.
-             * @example 2a7d4b8e-1f3c-4a9b-8e2d-5c6f7a8b9c0d
-             */
-            contextId: string;
-        };
-        LocalizedTypeNameResponseDto: {
-            /**
-             * @description In Arabic.
-             * @example برسيم
-             */
-            ar: string;
-            /**
-             * @description In English.
-             * @example Alfalfa
-             */
-            en: string;
-        };
-        ConversationContextResponseDto: {
-            /**
-             * @description A listing or a buy request.
-             * @example feed_listing
-             */
-            type: components["schemas"]["ConversationContextType"];
-            /**
-             * Format: uuid
-             * @description The listing’s or request’s id.
-             * @example 2a7d4b8e-1f3c-4a9b-8e2d-5c6f7a8b9c0d
-             */
-            id: string;
-            /**
-             * @description The listing title as the seller wrote it (not translated); null for a buy request (the client builds «مطلوب 5 طن برسيم» from quantity, unit and typeName) and for a removed context.
-             * @example برسيم حجازي درجة أولى
-             */
-            title: string | null;
-            /** @description The feed type’s name; null when removed. */
-            typeName: components["schemas"]["LocalizedTypeNameResponseDto"] | null;
-            /**
-             * @description The quantity in `unit`; null when removed.
-             * @example 40
-             */
-            quantity: number | null;
-            /**
-             * @description The first listing photo; null for a buy request and when removed.
-             * @example https://files.jazla-sa.com/feed/listings/2a7d4b8e/1.webp
-             */
-            imageUrl: string | null;
-            /**
-             * @description Feed’s raw status (feed.md), or `removed`.
-             * @example active
-             */
-            status: string;
-            /**
-             * @description True only for an active listing or an open request.
-             * @example true
-             */
-            available: boolean;
-            /**
-             * @description Integer halalas per unit; null without a price.
-             * @example 3500
-             */
-            priceHalalasPerUnit: number | null;
-            /**
-             * @description `bale` | `ton` | `kg` | `bag` (feed.md), or null.
-             * @example bale
-             */
-            unit: string | null;
-            /**
-             * @description One bale or bag in kg, or null.
-             * @example 20
-             */
-            unitWeightKg: number | null;
-        };
-        /**
-         * @description The caller’s side.
-         * @enum {string}
-         */
-        ChatRole: "buyer" | "seller";
-        ConversationCounterpartResponseDto: {
-            /**
-             * Format: uuid
-             * @description Their user id (block and unblock take it).
-             * @example 9b2e7c4a-6d1f-4e3b-a5c8-7f0d1e2a3b4c
-             */
-            userId: string;
-            /**
-             * @description Their profile name; null: show «مستخدم جزلة» / "Jazlah user".
-             * @example محمد العتيبي
-             */
-            name: string | null;
-        };
-        /**
-         * @description Text or image.
-         * @enum {string}
-         */
-        ChatMessageType: "text" | "image";
-        ConversationLastMessageResponseDto: {
-            /**
-             * Format: uuid
-             * @description The message id.
-             * @example c3d4e5f6-0718-4a29-b3c4-d5e6f7a8b9c0
-             */
-            id: string;
-            /**
-             * @description Text or image.
-             * @example text
-             */
-            type: components["schemas"]["ChatMessageType"];
-            /**
-             * @description The text, or an image’s caption; null for an image without one (show «📷 صورة» / "📷 Photo").
-             * @example السلام عليكم، هل البرسيم متوفر؟
-             */
-            body: string | null;
-            /**
-             * @description Whether the caller sent it.
-             * @example true
-             */
-            sentByMe: boolean;
-            /**
-             * Format: date-time
-             * @description When the server stored it (UTC).
-             * @example 2026-12-27T09:14:05.120Z
-             */
-            createdAt: string;
-        };
-        /**
-         * @description Why the caller can’t send (chat.md §2.1), the first of this order; null when they can.
-         * @enum {string}
-         */
-        ConversationReadOnlyReason: "blocked_by_me" | "blocked_me" | "counterpart_deactivated" | "context_unavailable";
-        ConversationResponseDto: {
-            /**
-             * Format: uuid
-             * @description The conversation id.
-             * @example 6f1c0e2a-3b0d-4c1e-9a43-0c7b2f5d9e11
-             */
-            id: string;
-            /** @description The listing’s or request’s card. */
-            context: components["schemas"]["ConversationContextResponseDto"];
-            /**
-             * @description The caller’s side.
-             * @example buyer
-             */
-            myRole: components["schemas"]["ChatRole"];
-            /** @description The other participant. */
-            counterpart: components["schemas"]["ConversationCounterpartResponseDto"];
-            /** @description The newest message; null before the first. */
-            lastMessage: components["schemas"]["ConversationLastMessageResponseDto"] | null;
-            /**
-             * @description The other user’s messages the caller has not read.
-             * @example 0
-             */
-            unreadCount: number;
-            /**
-             * Format: uuid
-             * @description The caller’s newest message the other user has read: ✓✓ on every message of the caller at or before it by (createdAt, id); null for none.
-             * @example c3d4e5f6-0718-4a29-b3c4-d5e6f7a8b9c0
-             */
-            counterpartReadUpToMessageId: string | null;
-            /**
-             * @description The caller blocked the other user.
-             * @example false
-             */
-            blockedByMe: boolean;
-            /**
-             * @description The other user blocked the caller.
-             * @example false
-             */
-            blockedMe: boolean;
-            /**
-             * @description Whether the composer shows: true only while `readOnlyReason` is null.
-             * @example true
-             */
-            canSend: boolean;
-            /**
-             * @description Why the caller can’t send (chat.md §2.1), the first of this order; null when they can.
-             * @example null
-             */
-            readOnlyReason: components["schemas"]["ConversationReadOnlyReason"] | null;
-            /**
-             * Format: date-time
-             * @description The last message time, or `createdAt` before any; the list sorts on it.
-             * @example 2026-12-27T09:14:05.120Z
-             */
-            lastMessageAt: string;
-            /**
-             * Format: date-time
-             * @description When the conversation was opened (UTC).
-             * @example 2026-12-27T09:13:40.002Z
-             */
-            createdAt: string;
-        };
-        ConversationPageResponseDto: {
-            /** @description The conversations on this page. */
-            items: components["schemas"]["ConversationResponseDto"][];
-            /**
-             * @description Send as `cursor` for the next page; null on the last.
-             * @example null
-             */
-            nextCursor: string | null;
-        };
-        ChatUnreadResponseDto: {
-            /**
-             * @description Conversations with at least one unread message.
-             * @example 2
-             */
-            conversations: number;
-            /**
-             * @description Their unread messages, in total.
-             * @example 5
-             */
-            messages: number;
-        };
-        ChatMessageImageResponseDto: {
-            /**
-             * @description Signed GET URL; past `expiresAt` (or on a 403) re-read `GET …/messages/:messageId`. Cache the image by message id, not by URL.
-             * @example https://storage.jazla-sa.com/jazla-private/chat/image/1d0f6a3e.webp?X-Amz-Expires=300&X-Amz-Signature=…
-             */
-            url: string;
-            /**
-             * Format: date-time
-             * @description When the URL stops working.
-             * @example 2026-12-27T09:19:05.120Z
-             */
-            expiresAt: string | null;
-            /**
-             * @description The file’s type.
-             * @example image/webp
-             */
-            contentType: string;
-        };
-        ChatMessageResponseDto: {
-            /**
-             * Format: uuid
-             * @description The message id.
-             * @example c3d4e5f6-0718-4a29-b3c4-d5e6f7a8b9c0
-             */
-            id: string;
-            /**
-             * Format: uuid
-             * @description Its conversation.
-             * @example 6f1c0e2a-3b0d-4c1e-9a43-0c7b2f5d9e11
-             */
-            conversationId: string;
-            /**
-             * Format: uuid
-             * @description The UUID the sender’s app gave; it swaps its optimistic bubble by it.
-             * @example 1d0f6a3e-8b7c-4e21-9f3a-2b4c6d8e0f12
-             */
-            clientMessageId: string;
-            /**
-             * Format: uuid
-             * @description Who sent it.
-             * @example 4e5f6a7b-8c9d-4e0f-a1b2-c3d4e5f6a7b8
-             */
-            senderId: string;
-            /**
-             * @description Whether the caller sent it.
-             * @example true
-             */
-            sentByMe: boolean;
-            /**
-             * @description Text or image.
-             * @example image
-             */
-            type: components["schemas"]["ChatMessageType"];
-            /**
-             * @description The text (never null), or an image’s caption (null when none).
-             * @example هذي صورة الحزمة
-             */
-            body: string | null;
-            /** @description The image; null for text. */
-            image: components["schemas"]["ChatMessageImageResponseDto"] | null;
-            /**
-             * Format: date-time
-             * @description When the recipient read it: on my message ✓✓ «تمت القراءة», null ✓ «تم الإرسال».
-             * @example null
-             */
-            readAt: string | null;
-            /**
-             * Format: date-time
-             * @description Set by the server; the sort order.
-             * @example 2026-12-27T09:14:05.120Z
-             */
-            createdAt: string;
-        };
-        ChatMessagePageResponseDto: {
-            /** @description The messages on this page. */
-            items: components["schemas"]["ChatMessageResponseDto"][];
-            /**
-             * @description Back-scroll: send as `cursor` for older messages; null on the last page and always with `after`.
-             * @example null
-             */
-            nextCursor: string | null;
-        };
-        SendChatMessageDto: {
-            /**
-             * Format: uuid
-             * @description A UUID the app makes per message; resend the same one on retry and the stored message answers (200).
-             * @example 1d0f6a3e-8b7c-4e21-9f3a-2b4c6d8e0f12
-             */
-            clientMessageId: string;
-            /**
-             * @description Text or image.
-             * @example text
-             */
-            type: components["schemas"]["ChatMessageType"];
-            /**
-             * @description Trimmed. Text: required, 1 to 2,000 characters. Image: an optional caption up to 2,000; blank is none.
-             * @example السلام عليكم، هل البرسيم متوفر؟
-             */
-            body?: string | null;
-            /**
-             * Format: uuid
-             * @description Image only, required: the caller’s confirmed `chat.image` upload, not used by another message (VALIDATION_FAILED on `mediaId` otherwise). Ignored for text.
-             * @example 0e1f2a3b-4c5d-4e6f-8a9b-0c1d2e3f4a5b
-             */
-            mediaId?: string;
-        };
-        ReadConversationDto: {
-            /**
-             * Format: uuid
-             * @description Every message of the other user at or before this one becomes read. Not in this conversation: VALIDATION_FAILED.
-             * @example c3d4e5f6-0718-4a29-b3c4-d5e6f7a8b9c0
-             */
-            upToMessageId: string;
-        };
-        UserBlockResponseDto: {
-            /**
-             * Format: uuid
-             * @description The other user.
-             * @example 9b2e7c4a-6d1f-4e3b-a5c8-7f0d1e2a3b4c
-             */
-            userId: string;
-            /**
-             * @description Their profile name; null: «مستخدم جزلة».
-             * @example محمد العتيبي
-             */
-            name: string | null;
-            /**
-             * @description Whether the caller blocks them now.
-             * @example true
-             */
-            blocked: boolean;
-            /**
-             * Format: date-time
-             * @description The first block’s time; null when not blocked.
-             * @example 2026-12-27T10:00:00.000Z
-             */
-            blockedAt: string | null;
-        };
-        UserBlockPageResponseDto: {
-            /** @description The blocks on this page (`blocked: true`). */
-            items: components["schemas"]["UserBlockResponseDto"][];
-            /**
-             * @description Send as `cursor` for the next page; null on the last.
-             * @example null
-             */
-            nextCursor: string | null;
-        };
     };
     responses: never;
     parameters: never;
@@ -21296,15 +22707,6 @@ export interface operations {
             };
             /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
             403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: FEATURE_DISABLED. */
-            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -43312,6 +44714,2571 @@ export interface operations {
             };
         };
     };
+    customerGetFeedMe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The seller state. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeedMeResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerApplyFeedSeller: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApplyFeedSellerDto"];
+            };
+        };
+        responses: {
+            /** @description The application already pending; nothing changed. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeedSellerApplicationResponseDto"];
+                };
+            };
+            /** @description The new pending application. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeedSellerApplicationResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: MEDIA_NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEED_ALREADY_SELLER, MEDIA_NOT_READY, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEED_TYPE_HIDDEN. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    publicListFeedTypes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The visible types. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeedTypesResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    publicListFeedCities: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The cities. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeedCitiesResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminListFeedTypes: {
+        parameters: {
+            query?: {
+                /** @description `true`: hidden types too. Left out or `false`: visible ones only. */
+                includeHidden?: "true" | "false";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The types. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminFeedTypesResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminCreateFeedType: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateFeedTypeDto"];
+            };
+        };
+        responses: {
+            /** @description The new type. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminFeedTypeResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEED_TYPE_CODE_TAKEN, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminUpdateFeedType: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateFeedTypeDto"];
+            };
+        };
+        responses: {
+            /** @description The type after the change. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminFeedTypeResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminGetFeedSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The rules. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeedSettingsResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminUpdateFeedSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateFeedSettingsDto"];
+            };
+        };
+        responses: {
+            /** @description The rules saved. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeedSettingsResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerListMyFeedListings: {
+        parameters: {
+            query?: {
+                /** @description The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it. */
+                cursor?: string;
+                /** @description How many items to return, 1 to 50. */
+                limit?: number;
+                /** @description Only this status as of now (an `active` or `paused` listing past `expiresAt` is `expired`); every status but `deleted` without it. */
+                status?: "active" | "paused" | "expired" | "removed";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyFeedListingPageResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEED_SELLER_REQUIRED, FORBIDDEN, ACCOUNT_DISABLED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerCreateFeedListing: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID made once per attempt and sent again on a retry of it: the same key with the same body answers the first listing with 200 (the first answer is 201). A different body gives IDEMPOTENCY_KEY_REUSED. Missing or not a UUID: VALIDATION_FAILED on `Idempotency-Key`. */
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateMyFeedListingDto"];
+            };
+        };
+        responses: {
+            /** @description A repeat of an earlier request with the same key and body: the listing it made; nothing changed. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyFeedListingResponseDto"];
+                };
+            };
+            /** @description The new listing, as the owner sees it. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyFeedListingResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEED_SELLER_REQUIRED, FORBIDDEN, ACCOUNT_DISABLED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: MEDIA_NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: MEDIA_NOT_READY, FEED_LISTING_LIMIT, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEED_TYPE_HIDDEN, IDEMPOTENCY_KEY_REUSED. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerGetMyFeedListing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The listing. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyFeedListingResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEED_SELLER_REQUIRED, FORBIDDEN, ACCOUNT_DISABLED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerDeleteMyFeedListing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The listing. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyFeedListingResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEED_SELLER_REQUIRED, FORBIDDEN, ACCOUNT_DISABLED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEED_LISTING_ACTION_NOT_ALLOWED, FEED_LISTING_LIMIT, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerUpdateMyFeedListing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateMyFeedListingDto"];
+            };
+        };
+        responses: {
+            /** @description The listing. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyFeedListingResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEED_SELLER_REQUIRED, FORBIDDEN, ACCOUNT_DISABLED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, MEDIA_NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEED_LISTING_ACTION_NOT_ALLOWED, MEDIA_NOT_READY, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEED_TYPE_HIDDEN. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerPauseMyFeedListing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The listing. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyFeedListingResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEED_SELLER_REQUIRED, FORBIDDEN, ACCOUNT_DISABLED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEED_LISTING_ACTION_NOT_ALLOWED, FEED_LISTING_LIMIT, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerResumeMyFeedListing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The listing. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyFeedListingResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEED_SELLER_REQUIRED, FORBIDDEN, ACCOUNT_DISABLED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEED_LISTING_ACTION_NOT_ALLOWED, FEED_LISTING_LIMIT, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerRenewMyFeedListing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The listing. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyFeedListingResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEED_SELLER_REQUIRED, FORBIDDEN, ACCOUNT_DISABLED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEED_LISTING_ACTION_NOT_ALLOWED, FEED_LISTING_LIMIT, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerGetFeedListing: {
+        parameters: {
+            query?: {
+                /** @description The caller's point as `lat,lng` in degrees, inside Saudi Arabia (lat 16–33, lng 34–56): adds `distanceKm`. VALIDATION_FAILED (`isFeedNear`) otherwise. */
+                near?: string;
+            };
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The listing. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeedListingDetailResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEED_LISTING_NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    publicListFeedListings: {
+        parameters: {
+            query?: {
+                /** @description The caller's point as `lat,lng` in degrees, inside Saudi Arabia (lat 16–33, lng 34–56): adds `distanceKm`. VALIDATION_FAILED (`isFeedNear`) otherwise. */
+                near?: string;
+                /** @description Only this type. */
+                typeId?: string;
+                /** @description Only this city, exactly. */
+                city?: string;
+                /** @description The lowest unit price in halalas, inclusive. */
+                priceMin?: number;
+                /** @description The highest unit price in halalas, inclusive; not below `priceMin`. */
+                priceMax?: number;
+                /** @description `true`: only listings with delivery. */
+                deliveryAvailable?: "true";
+                /** @description Words in the title, description, seller name or type name (AR or EN), any case. */
+                q?: string;
+                /** @description `newest` (default), `nearest` (needs `near`), `price_asc` or `price_desc`; ties by id. */
+                sort?: "newest" | "nearest" | "price_asc" | "price_desc";
+                /** @description The `nextCursor` of the previous page, with the same filters and sort; VALIDATION_FAILED on `cursor` otherwise. */
+                cursor?: string;
+                /** @description How many items to return, 1 to 50. */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeedListingPageResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    publicGetFeedListing: {
+        parameters: {
+            query?: {
+                /** @description The caller's point as `lat,lng` in degrees, inside Saudi Arabia (lat 16–33, lng 34–56): adds `distanceKm`. VALIDATION_FAILED (`isFeedNear`) otherwise. */
+                near?: string;
+            };
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The listing. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeedListingResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEED_LISTING_NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerListMyFeedBuyRequests: {
+        parameters: {
+            query?: {
+                /** @description The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it. */
+                cursor?: string;
+                /** @description How many items to return, 1 to 50. */
+                limit?: number;
+                /** @description Only this status, as of now (an open request past `expiresAt` is `expired`). Without it, all. */
+                status?: components["schemas"]["FeedBuyRequestStatus"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyFeedBuyRequestPageResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerCreateFeedBuyRequest: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID made once per attempt and sent again on a retry of it: the same key with the same body answers the first request. A different body gives IDEMPOTENCY_KEY_REUSED. Missing or not a UUID: VALIDATION_FAILED on `Idempotency-Key`. */
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateFeedBuyRequestDto"];
+            };
+        };
+        responses: {
+            /** @description A retry with the same key and body: the request it made, unchanged. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyFeedBuyRequestResponseDto"];
+                };
+            };
+            /** @description The new request, as the owner sees it. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyFeedBuyRequestResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEED_BUY_REQUEST_LIMIT, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEED_TYPE_HIDDEN, IDEMPOTENCY_KEY_REUSED. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerGetMyFeedBuyRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The request. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyFeedBuyRequestResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerUpdateMyFeedBuyRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateFeedBuyRequestDto"];
+            };
+        };
+        responses: {
+            /** @description The request after the edit. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyFeedBuyRequestResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEED_BUY_REQUEST_ACTION_NOT_ALLOWED, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEED_TYPE_HIDDEN. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerCloseMyFeedBuyRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The closed request. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyFeedBuyRequestResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEED_BUY_REQUEST_ACTION_NOT_ALLOWED, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerGetFeedBuyRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The request. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeedBuyRequestDetailResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEED_BUY_REQUEST_NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerRespondToFeedBuyRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The conversation, as chat answers it. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeedConversationResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEED_SELLER_REQUIRED, FORBIDDEN, ACCOUNT_DISABLED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEED_BUY_REQUEST_NOT_FOUND, NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEED_BUY_REQUEST_CLOSED, FEED_BUY_REQUEST_ACTION_NOT_ALLOWED, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    publicListFeedBuyRequests: {
+        parameters: {
+            query?: {
+                /** @description The caller's point as `lat,lng` in degrees, inside Saudi Arabia (lat 16–33, lng 34–56): adds `distanceKm`. VALIDATION_FAILED (`isFeedNear`) otherwise. */
+                near?: string;
+                /** @description Only this feed type. */
+                typeId?: string;
+                /** @description Only this city, exactly as written. */
+                city?: string;
+                /** @description `newest` (default) by `createdAt`, or `nearest` to `near` (VALIDATION_FAILED on `near` without it); requests without a location sort last. Ties by id. */
+                sort?: components["schemas"]["FeedBuyRequestSort"];
+                /** @description The `nextCursor` of the previous page, with the same filters and sort (another query’s cursor is VALIDATION_FAILED on `cursor`). Opaque. */
+                cursor?: string;
+                /** @description How many items to return, 1 to 50. */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeedBuyRequestBoardResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    publicGetFeedBuyRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The request. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeedBuyRequestResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEED_BUY_REQUEST_NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
     customerCreateComplaint: {
         parameters: {
             query?: never;
@@ -49063,998 +53030,6 @@ export interface operations {
             };
             /** @description Error. code: TRANSACTION_CONFLICT. */
             409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: RATE_LIMITED. */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: INTERNAL_ERROR. */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: SERVICE_UNAVAILABLE. */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-        };
-    };
-    customerListConversations: {
-        parameters: {
-            query?: {
-                /** @description The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it. */
-                cursor?: string;
-                /** @description How many items to return, 1 to 50. */
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description A page of conversations. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ConversationPageResponseDto"];
-                };
-            };
-            /** @description Error. code: VALIDATION_FAILED. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: FEATURE_DISABLED. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: RATE_LIMITED. */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: INTERNAL_ERROR. */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: SERVICE_UNAVAILABLE. */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-        };
-    };
-    customerOpenConversation: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["OpenConversationDto"];
-            };
-        };
-        responses: {
-            /** @description The conversation. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ConversationResponseDto"];
-                };
-            };
-            /** @description Error. code: VALIDATION_FAILED. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: USER_BLOCKED, FORBIDDEN, ACCOUNT_DISABLED. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: CONVERSATION_SELF. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: RATE_LIMITED. */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: INTERNAL_ERROR. */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: SERVICE_UNAVAILABLE. */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-        };
-    };
-    customerGetChatUnread: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description The counts. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ChatUnreadResponseDto"];
-                };
-            };
-            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: FEATURE_DISABLED. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: RATE_LIMITED. */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: INTERNAL_ERROR. */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: SERVICE_UNAVAILABLE. */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-        };
-    };
-    customerGetConversation: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description The conversation. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ConversationResponseDto"];
-                };
-            };
-            /** @description Error. code: VALIDATION_FAILED. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: RATE_LIMITED. */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: INTERNAL_ERROR. */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: SERVICE_UNAVAILABLE. */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-        };
-    };
-    customerListChatMessages: {
-        parameters: {
-            query?: {
-                /** @description The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it. */
-                cursor?: string;
-                /** @description How many items to return, 1 to 50. */
-                limit?: number;
-                /** @description Resync: the messages strictly after this one, oldest first, up to `limit`; call again with the last id while a page is full. A message not in this conversation, or `after` with `cursor`, is VALIDATION_FAILED on `after`. */
-                after?: string;
-            };
-            header?: never;
-            path: {
-                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description A page of messages. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ChatMessagePageResponseDto"];
-                };
-            };
-            /** @description Error. code: VALIDATION_FAILED. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: RATE_LIMITED. */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: INTERNAL_ERROR. */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: SERVICE_UNAVAILABLE. */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-        };
-    };
-    customerSendChatMessage: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SendChatMessageDto"];
-            };
-        };
-        responses: {
-            /** @description The stored message. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ChatMessageResponseDto"];
-                };
-            };
-            /** @description Error. code: VALIDATION_FAILED. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: USER_BLOCKED, FORBIDDEN, ACCOUNT_DISABLED. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: CONVERSATION_READ_ONLY, TRANSACTION_CONFLICT. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: RATE_LIMITED. */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: INTERNAL_ERROR. */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: SERVICE_UNAVAILABLE. */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-        };
-    };
-    customerGetChatMessage: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
-                id: string;
-                /** @description The message id. */
-                messageId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description The message. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ChatMessageResponseDto"];
-                };
-            };
-            /** @description Error. code: VALIDATION_FAILED. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: RATE_LIMITED. */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: INTERNAL_ERROR. */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: SERVICE_UNAVAILABLE. */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-        };
-    };
-    customerReadConversation: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ReadConversationDto"];
-            };
-        };
-        responses: {
-            /** @description The conversation. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ConversationResponseDto"];
-                };
-            };
-            /** @description Error. code: VALIDATION_FAILED. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: RATE_LIMITED. */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: INTERNAL_ERROR. */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: SERVICE_UNAVAILABLE. */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-        };
-    };
-    customerBlockUser: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description The block. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserBlockResponseDto"];
-                };
-            };
-            /** @description Error. code: VALIDATION_FAILED. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: CONVERSATION_SELF. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: RATE_LIMITED. */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: INTERNAL_ERROR. */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: SERVICE_UNAVAILABLE. */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-        };
-    };
-    customerUnblockUser: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description The block, now `blocked: false`. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserBlockResponseDto"];
-                };
-            };
-            /** @description Error. code: VALIDATION_FAILED. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: CONVERSATION_SELF. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: RATE_LIMITED. */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: INTERNAL_ERROR. */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: SERVICE_UNAVAILABLE. */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-        };
-    };
-    customerListBlocks: {
-        parameters: {
-            query?: {
-                /** @description The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it. */
-                cursor?: string;
-                /** @description How many items to return, 1 to 50. */
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description A page of blocks. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserBlockPageResponseDto"];
-                };
-            };
-            /** @description Error. code: VALIDATION_FAILED. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: FEATURE_DISABLED. */
-            404: {
                 headers: {
                     [name: string]: unknown;
                 };

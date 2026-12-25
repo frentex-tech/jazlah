@@ -27,7 +27,7 @@ describe('notificationTargetOf', () => {
       notificationTargetOf({ ...NONE, occasionRequestId: 'occasion-1' }),
     ).toEqual({ route: 'occasion', id: 'occasion-1' });
   });
-  it('opens the feed targets of the moderation notices (moderation.md §9)', () => {
+  it('opens the feed listing or buy request (feed.md §7) and the moderation targets (moderation.md §9)', () => {
     expect(
       notificationTargetOf({ ...NONE, feedListingId: 'listing-1' }),
     ).toEqual({ route: 'feed_listing', id: 'listing-1' });

@@ -335,6 +335,37 @@ export class UsersService {
     }
   }
 
+  /** Those of `ids` who are approved feed sellers (`is_feed_seller`), deleted accounts left out (feed.md §2.1). */
+  async feedSellersAmong(ids: readonly string[]): Promise<string[]> {
+    if (ids.length === 0) return [];
+    try {
+      const rows = await this.db.client.user.findMany({
+        where: { id: { in: [...ids] }, deletedAt: null, isFeedSeller: true },
+        select: { id: true },
+      });
+      return rows.map((row) => row.id);
+    } catch (error) {
+      mapPrismaError(error);
+    }
+  }
+
+  /**
+   * Makes the user an approved feed seller (an admin approved their application, #150);
+   * false when there is no such live user. A repeat changes nothing. Database only,
+   * inside the caller's transaction.
+   */
+  async markFeedSeller(id: string): Promise<boolean> {
+    try {
+      const { count } = await this.db.client.user.updateMany({
+        where: { id, deletedAt: null },
+        data: { isFeedSeller: true },
+      });
+      return count === 1;
+    } catch (error) {
+      mapPrismaError(error);
+    }
+  }
+
   /** Whether this phone is a customer's: a user with no access (as `findCustomer`). */
   async isCustomerPhone(phone: string): Promise<boolean> {
     try {

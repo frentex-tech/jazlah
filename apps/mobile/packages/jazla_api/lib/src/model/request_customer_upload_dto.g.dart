@@ -37,7 +37,10 @@ const _$RequestCustomerUploadDtoPurposeEnumEnumMap = {
   RequestCustomerUploadDtoPurposeEnum.vendorPeriodDocument: 'vendor.document',
   RequestCustomerUploadDtoPurposeEnum.storiesPeriodMedia: 'stories.media',
   RequestCustomerUploadDtoPurposeEnum.complaintPeriodPhoto: 'complaint.photo',
-  RequestCustomerUploadDtoPurposeEnum.chatPeriodImage: 'chat.image',
+  RequestCustomerUploadDtoPurposeEnum.feedPeriodListingImage:
+      'feed.listing-image',
+  RequestCustomerUploadDtoPurposeEnum.feedPeriodSellerDocument:
+      'feed.seller-document',
   RequestCustomerUploadDtoPurposeEnum.unknownDefaultOpenApi:
       'unknown_default_open_api',
 };

@@ -47,9 +47,10 @@ export class MaterializeNotificationUseCase {
           windowEnd: z.iso.time({ precision: -1 }).optional(),
           // Producers cap reasons in code points (500 emoji are 1000 UTF-16 units): never drop one.
           reason: z.string().max(2000).optional(),
-          // A feed post's `{title}`, Arabic and English (moderation.md §9).
-          title: z.string().max(500).optional(),
-          titleEn: z.string().max(500).optional(),
+          // A feed listing's title (≤ 80 code points, so ≤ 160 UTF-16 units); a post's or a buy request's built AR/EN titles (feed.md §7, moderation.md §9).
+          title: z.string().max(160).optional(),
+          titleAr: z.string().max(400).optional(),
+          titleEn: z.string().max(400).optional(),
         })
         .and(
           z.union([
@@ -85,10 +86,12 @@ export class MaterializeNotificationUseCase {
         windowEnd,
         reason,
         title,
+        titleAr,
         titleEn,
       } = parsed.data;
       const params = (language: 'ar' | 'en') => {
-        const postTitle = language === 'en' ? (titleEn ?? title) : title;
+        const postTitle =
+          language === 'en' ? (titleEn ?? title) : (titleAr ?? title);
         return {
           ...(courierName === undefined ? {} : { courierName }),
           ...(date === undefined
@@ -105,6 +108,8 @@ export class MaterializeNotificationUseCase {
           ...(windowStart === undefined ? {} : { windowStart }),
           ...(windowEnd === undefined ? {} : { windowEnd }),
           ...(postTitle === undefined ? {} : { title: postTitle }),
+          ...(titleAr === undefined ? {} : { titleAr }),
+          ...(titleEn === undefined ? {} : { titleEn }),
         };
       };
       const target = notificationTargetOf({
