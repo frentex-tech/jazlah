@@ -157,4 +157,6 @@ export const AUDIT_FIELD_LABELS: Readonly<Record<string, LocalizedText>> = {
   occasions: { ar: 'المناسبات', en: 'Occasions' },
   kitchens: { ar: 'المطابخ والطبخ', en: 'Kitchens & cooking' },
   adha: { ar: 'الأضحى', en: 'Eid al-Adha' },
+  feed: { ar: 'سوق الأعلاف', en: 'Feed marketplace' },
+  chat: { ar: 'المحادثات', en: 'Chat' },
 };

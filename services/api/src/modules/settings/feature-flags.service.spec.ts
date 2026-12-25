@@ -52,6 +52,8 @@ describe('FeatureFlagsService', () => {
       occasions: false,
       kitchens: false,
       adha: false,
+      feed: false,
+      chat: false,
     });
   });
 
