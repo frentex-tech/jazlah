@@ -145,7 +145,12 @@ class ChatOutbox extends Notifier<List<OutboxMessage>> {
   /// A picked photo lives in the system's temporary folder, which may be emptied before a late retry.
   static bool _photoGone(OutboxMessage m) => m.photoPath != null && !File(m.photoPath!).existsSync();
 
+  /// The customer gives up on a message that wasn't sent.
+  void discard(String id) => _remove(id);
+
   /// Sends what waits, in order.
+  // shortcut: one queue for every chat, so a photo that keeps timing out holds up the others for up to [giveUpAfter];
+  // skip only its own conversation if customers run into it.
   Future<void> flush() async {
     if (_running || _limited) return;
     _running = true;
@@ -164,6 +169,11 @@ class ChatOutbox extends Notifier<List<OutboxMessage>> {
   /// False when the queue has to wait.
   Future<bool> _send(OutboxMessage m) async {
     if (_photoGone(m)) {
+      _mark(m.id, OutboxStatus.failed);
+      return true;
+    }
+    // The app was closed or the queue held up meanwhile.
+    if (ref.read(chatClockProvider)().toUtc().difference(m.createdAt) >= giveUpAfter) {
       _mark(m.id, OutboxStatus.failed);
       return true;
     }

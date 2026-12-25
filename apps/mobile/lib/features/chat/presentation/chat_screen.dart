@@ -73,6 +73,21 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     unawaited(_chat.markSeen());
   }
 
+  /// Counted as the server may count at most (UTF-16), so an accepted text is never refused for its length: Flutter's own
+  /// formatter takes a letter with its tashkeel, or a joined emoji, as one.
+  static TextEditingValue _limit(TextEditingValue old, TextEditingValue now) {
+    if (now.text.length <= maxChatBody) return now;
+    final kept = StringBuffer();
+    for (final c in now.text.characters) {
+      if (kept.length + c.length > maxChatBody) break;
+      kept.write(c);
+    }
+    return TextEditingValue(
+      text: '$kept',
+      selection: TextSelection.collapsed(offset: kept.length),
+    );
+  }
+
   void _send() {
     final text = _text.text.trim();
     if (text.isEmpty && _photo == null) return;
@@ -430,7 +445,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               minLines: 1,
               maxLines: 5,
               textCapitalization: TextCapitalization.sentences,
-              inputFormatters: [LengthLimitingTextInputFormatter(maxChatBody)],
+              inputFormatters: const [TextInputFormatter.withFunction(_limit)],
               style: JText.bodyM,
               decoration: InputDecoration.collapsed(
                 hintText: l10n.chatPlaceholder,

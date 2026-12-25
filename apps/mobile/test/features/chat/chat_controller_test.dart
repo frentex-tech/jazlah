@@ -334,6 +334,21 @@ void main() {
       expect(app.queue.single.status, OutboxStatus.failed);
     });
 
+    _test('a message found older than an hour after a restart is not sent by itself', (app) async {
+      app.server.fail('send', _network);
+      await app.send('hi');
+      app
+        ..now = app.now.add(const Duration(days: 3))
+        ..restart();
+      await app.settle();
+      expect(app.queue.single.status, OutboxStatus.failed);
+      expect(app.server.callsOf('send'), hasLength(1)); // the first try only
+
+      app.container.read(chatOutboxProvider.notifier).retry(app.queue.single.id);
+      await app.settle();
+      expect(app.queue, isEmpty);
+    });
+
     _test('the queue survives a restart and is sent under the same id', (app) async {
       app.server.hold('send'); // killed in the middle of the send
       final id = await app.send('one');

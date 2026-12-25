@@ -68,6 +68,21 @@ class OutboxBubble extends ConsumerWidget {
 
   final OutboxMessage message;
 
+  /// A refused message would fail on every retry: a long press removes it (no Figma frame for it).
+  Future<void> _discard(BuildContext context, WidgetRef ref) async {
+    final outbox = ref.read(chatOutboxProvider.notifier);
+    final sure = await showJBottomSheet<bool>(
+      context,
+      builder: (context) => JButton(
+        label: AppLocalizations.of(context).delete,
+        variant: JButtonVariant.secondary,
+        expand: true,
+        onPressed: () => Navigator.pop(context, true),
+      ),
+    );
+    if (sure ?? false) outbox.discard(message.id);
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
@@ -102,6 +117,7 @@ class OutboxBubble extends ConsumerWidget {
       button: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
+        onLongPress: () => unawaited(_discard(context, ref)),
         onTap: () {
           if (!ref.read(chatOutboxProvider.notifier).retry(message.id)) {
             showJToast(context, message: l10n.chatPhotoGone, kind: JToastKind.error);
