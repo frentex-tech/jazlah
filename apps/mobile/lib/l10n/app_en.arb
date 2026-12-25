@@ -642,7 +642,7 @@
   "storyVisitStore": "Visit store",
   "storyViewProduct": "View product",
   "storyVideoSoon": "Video: playing in the next update",
-  "relativeYesterday": "yesterday",
+  "relativeYesterday": "Yesterday",
   "storyAgoMinutes": "{count, plural, =0{just now} =1{1 minute ago} other{{count} minutes ago}}",
   "storyAgoHours": "{count, plural, =1{1 hour ago} other{{count} hours ago}}",
   "storyAgoDays": "{count, plural, =1{1 day ago} other{{count} days ago}}",
