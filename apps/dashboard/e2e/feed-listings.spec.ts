@@ -1,0 +1,284 @@
+import { expect, test, type BrowserContext, type Page } from '@playwright/test';
+import { follow, getJson, signInAs } from './helpers';
+import { pick } from './pickers';
+
+// #151 FED-DSH-1 «إشراف الإعلانات» and «طلبات الشراء», written from docs/contracts/v11-part4/moderation.md §3.4, §3.5,
+// §5.3, §5.5 (not from the code). The mock keeps the contract's ids: listing 9e0f… «برسيم حجازي درجة أولى», buy request
+// 7a8b… «مطلوب 50 حزمة برسيم». Other seeds: «شعير مطحون للإبل» (active), «شعير بلدي نظيف» (paused, same seller
+// «مزارع النخيل للأعلاف»). One mock store for the run: each mutating test owns its post and acts only while the action is
+// still offered, so a retry finds the state its first try left and checks it the same way. `feed` is off after each test.
+
+// §3.4 / §3.5, exactly.
+const BADGE = { reported: 'مُبلّغ عنه', active: 'منشور', paused: 'موقوف', removed: 'محذوف', banned: 'محظور' } as const;
+const REMOVAL = { other: 'سبب آخر', duplicate: 'إعلان مكرر' } as const;
+// UI text the contract doesn't fix (Figma 53-FED-DES-1 copy where it has a frame). Align these with the screens if they differ.
+const UI = {
+  nav: 'سوق الأعلاف',
+  title: 'إشراف الإعلانات',
+  titleEn: 'Listings moderation',
+  requestsTitle: 'طلبات الشراء',
+  search: 'ابحث بعنوان الإعلان أو اسم البائع',
+  status: 'حالة الإعلان',
+  tabReported: 'بانتظار المراجعة',
+  tabPublished: 'منشورة',
+  tabRemoved: 'مرفوضة ومحظورة',
+  tabReportedEn: 'Needs review',
+  reqTabReported: 'بحاجة لمراجعة',
+  reqTabOpen: 'منشورة',
+  reqTabClosed: 'مغلقة ومنتهية',
+  reqTabRemoved: 'محذوفة',
+  clearAll: 'مسح الكل',
+  review: /مراجعة/,
+  remove: 'إزالة الإعلان',
+  removeEn: 'Remove listing',
+  removeRequest: 'إزالة الطلب',
+  restore: 'استعادة الإعلان',
+  restoreRequest: 'استعادة الطلب',
+  note: 'ملاحظة للبائع',
+  noteRequired: 'اكتب ملاحظة عند اختيار «سبب آخر»',
+  ban: 'حظر البائع',
+  banReason: 'سبب الحظر',
+  banConfirm: 'حظر المستخدم',
+  unban: 'رفع الإيقاف',
+  admin: 'عبدالرحمن', // removedBy in the contract's JSON
+  denied: 'ليست لديك صلاحية لإشراف الإعلانات',
+  error: 'تعذّر تحميل الإعلانات',
+  retry: 'إعادة المحاولة',
+  emptyTitle: 'لا توجد إعلانات مطابقة',
+  clearFilters: 'مسح التصفية',
+  notFound: 'الصفحة غير موجودة', // existing convention (occasions)
+} as const;
+const ID = { listing: '9e0f1a2b-3c4d-4e5f-8a6b-7c8d9e0f1a2b', request: '7a8b9c0d-1e2f-4a3b-8c4d-5e6f7a8b9c0d' };
+const ISO_DAY = /\d{4}-\d{2}-\d{2}/;
+
+async function flag(page: Page, on: boolean) {
+  if (!page.url().includes('/admin')) await page.goto('/admin');
+  return page.evaluate(async (v) => (await fetch('/api/admin/settings/features', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ feed: v }) })).ok, on);
+}
+const nav = (page: Page) => page.getByRole('navigation', { name: 'القائمة الرئيسية' }).first();
+const table = (page: Page) => page.getByRole('table').first();
+const dataRows = (page: Page) => table(page).getByRole('row').filter({ has: page.getByRole('link') });
+const row = (page: Page, text: string) => table(page).getByRole('row').filter({ hasText: text });
+const main = (page: Page) => page.getByRole('main');
+const limited = (context: BrowserContext) =>
+  context.addCookies([{ url: `http://localhost:${process.env.PORT ?? 3001}`, httpOnly: true, name: 'jz_at_admin', value: 'mock-at-admin-limited' }]);
+
+/** A list, a tab, then the post's «مراجعة» link (never a bare row click). */
+async function open(page: Page, list: string, tab: string, title: string) {
+  await page.goto(list);
+  await page.getByRole('tab', { name: new RegExp(tab) }).click();
+  // A retry after a removal finds the post in the last tab (removed) instead.
+  await expect(dataRows(page).first()).toBeVisible();
+  if (!(await row(page, title).count())) await page.getByRole('tab').last().click();
+  await follow(page, row(page, title).getByRole('link', { name: UI.review }), /\/admin\/feed\/(listings|buy-requests)\/.+/);
+  await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
+}
+
+test.afterEach(async ({ page, context }) => {
+  await context.clearCookies();
+  await signInAs(context, ['admin']);
+  expect(await flag(page, false)).toBe(true);
+});
+
+test('flag off: the nav item opens the feed types, the listings and buy requests are not found', async ({ page, context }) => {
+  await signInAs(context, ['admin']);
+  expect(await flag(page, false)).toBe(true);
+  await page.goto('/admin');
+  await follow(page, nav(page).getByRole('link', { name: UI.nav }), /\/admin\/feed\/types$/);
+  await page.goto('/admin/feed/listings');
+  await expect(page.getByText(UI.notFound).first()).toBeVisible();
+  await expect(page.getByText('برسيم حجازي درجة أولى')).toHaveCount(0);
+  await page.goto(`/admin/feed/listings/${ID.listing}`);
+  await expect(page.getByText(UI.notFound).first()).toBeVisible();
+  await page.goto('/admin/feed/buy-requests');
+  await expect(page.getByText(UI.notFound).first()).toBeVisible();
+
+  expect(await flag(page, true)).toBe(true);
+  await page.goto('/admin');
+  await follow(page, nav(page).getByRole('link', { name: UI.nav }), /\/admin\/feed\/listings$/);
+  await expect(page.getByRole('heading', { level: 1, name: UI.title })).toBeVisible();
+});
+
+test('the listings tabs carry the counts, reported rows come first with «مُبلّغ عنه», and the rows use the contract labels', async ({ page, context }) => {
+  await signInAs(context, ['admin']);
+  expect(await flag(page, true)).toBe(true);
+  await page.goto('/admin/feed/listings');
+  await expect(page.getByRole('heading', { level: 1, name: UI.title })).toBeVisible();
+  const counts = await getJson<{ reported: number; published: number; removedOrBanned: number }>(page, '/api/admin/feed/listings/counts');
+  await expect(page.getByRole('tab', { name: `${UI.tabReported} (${counts.reported})` })).toBeVisible();
+  await expect(page.getByRole('tab', { name: `${UI.tabPublished} (${counts.published})` })).toBeVisible();
+  await expect(page.getByRole('tab', { name: `${UI.tabRemoved} (${counts.removedOrBanned})` })).toBeVisible();
+
+  // «بانتظار المراجعة» is the first tab: every row has an open report, its badge before the status.
+  await expect(page.getByRole('tab', { name: new RegExp(UI.tabReported) })).toHaveAttribute('aria-selected', 'true');
+  await expect(dataRows(page).first()).toBeVisible();
+  for (const t of await dataRows(page).allInnerTexts()) {
+    expect(t).toContain(BADGE.reported);
+    expect(t).not.toMatch(ISO_DAY);
+  }
+
+  await page.getByRole('tab', { name: new RegExp(UI.tabPublished) }).click();
+  const r = row(page, 'شعير مطحون للإبل');
+  await expect(r).toContainText('مزارع النخيل للأعلاف');
+  await expect(r).toContainText('شعير');
+  await expect(r).toContainText('92.00');
+  await expect(r).toContainText('الرياض');
+});
+
+test('search, the status filter with its chip, and «مسح الكل»', async ({ page, context }) => {
+  await signInAs(context, ['admin']);
+  expect(await flag(page, true)).toBe(true);
+  await page.goto('/admin/feed/listings');
+  await page.getByRole('tab', { name: new RegExp(UI.tabPublished) }).click();
+
+  await main(page).getByRole('searchbox', { name: UI.search }).fill('شعير مطحون');
+  await expect(dataRows(page)).toHaveCount(1);
+  await expect(row(page, 'شعير مطحون للإبل')).toBeVisible();
+  await main(page).getByRole('searchbox', { name: UI.search }).fill('لا يوجد إعلان بهذا الاسم');
+  await expect(page.getByText(UI.emptyTitle)).toBeVisible();
+  await page.getByRole('button', { name: UI.clearFilters, exact: true }).click();
+  await expect(main(page).getByRole('searchbox', { name: UI.search })).toHaveValue('');
+
+  await pick(main(page).getByLabel(UI.status, { exact: true }), { label: BADGE.paused });
+  await expect(page.getByText(`الحالة: ${BADGE.paused}`)).toBeVisible();
+  await expect(row(page, 'شعير بلدي نظيف')).toBeVisible();
+  for (const t of await dataRows(page).allInnerTexts()) expect(t).toContain(BADGE.paused);
+  await page.getByRole('button', { name: UI.clearAll, exact: true }).click();
+  await expect(page.getByText(`الحالة: ${BADGE.paused}`)).toHaveCount(0);
+  await expect(row(page, 'شعير مطحون للإبل')).toBeVisible();
+});
+
+test('remove a listing (a note is required with «سبب آخر»), then restore it', async ({ page, context }) => {
+  await signInAs(context, ['admin']);
+  expect(await flag(page, true)).toBe(true);
+  await open(page, '/admin/feed/listings', UI.tabPublished, 'شعير مطحون للإبل');
+
+  const remove = page.getByRole('button', { name: UI.remove });
+  if (await remove.count()) {
+    await remove.click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toContainText('مزارع النخيل للأعلاف');
+    await dialog.getByRole('button', { name: REMOVAL.other }).click();
+    await dialog.getByRole('button', { name: UI.remove }).click();
+    await expect(dialog.getByText(UI.noteRequired)).toBeVisible();
+    await dialog.getByLabel(UI.note).fill('الصور لا تطابق المنتج');
+    await dialog.getByRole('button', { name: UI.remove }).click();
+    await expect(dialog).toBeHidden();
+  }
+  for (const pass of ['answer', 'reload']) {
+    if (pass === 'reload') await page.reload();
+    await expect(main(page).getByText(BADGE.removed).first()).toBeVisible();
+    await expect(main(page)).toContainText(REMOVAL.other);
+    await expect(main(page)).toContainText('الصور لا تطابق المنتج');
+    await expect(main(page)).toContainText(UI.admin);
+    await expect(page.getByRole('button', { name: UI.remove })).toHaveCount(0);
+  }
+
+  await page.getByRole('button', { name: UI.restore }).click();
+  await page.getByRole('dialog').getByRole('button', { name: UI.restore }).click();
+  await expect(main(page).getByText(BADGE.active).first()).toBeVisible();
+  await expect(page.getByRole('button', { name: UI.remove })).toBeVisible();
+  await expect(main(page)).not.toContainText('الصور لا تطابق المنتج');
+});
+
+test('ban the seller from a listing, then lift the ban', async ({ page, context }) => {
+  await signInAs(context, ['admin']);
+  expect(await flag(page, true)).toBe(true);
+  await open(page, '/admin/feed/listings', UI.tabPublished, 'شعير بلدي نظيف');
+
+  const ban = page.getByRole('button', { name: UI.ban });
+  if (await ban.count()) {
+    await ban.click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByRole('button', { name: UI.banConfirm }).click(); // the reason is required
+    await expect(dialog.getByLabel(UI.banReason)).toHaveAttribute('aria-invalid', 'true');
+    await dialog.getByLabel(UI.banReason).fill('إعلانات مضللة متكررة');
+    await dialog.getByRole('button', { name: UI.banConfirm }).click();
+    await expect(dialog).toBeHidden();
+  }
+  await expect(main(page).getByText(BADGE.banned).first()).toBeVisible();
+  const state = await getJson<{ feedBanned: boolean }>(page, `/api/admin/feed/users/${await sellerId(page)}/ban`);
+  expect(state.feedBanned).toBe(true);
+
+  await page.getByRole('button', { name: UI.unban }).click();
+  await page.getByRole('dialog').getByRole('button', { name: UI.unban }).click();
+  await expect(page.getByRole('button', { name: UI.ban })).toBeVisible();
+  await expect(main(page).getByText(BADGE.banned)).toHaveCount(0);
+});
+
+/** The listing's seller id, from its GET. */
+async function sellerId(page: Page) {
+  const id = page.url().split('/').pop()!;
+  return (await getJson<{ seller: { id: string } }>(page, `/api/admin/feed/listings/${id}`)).seller.id;
+}
+
+test('an admin without the feed area gets the denied state', async ({ page, context }) => {
+  await signInAs(context, ['admin']);
+  expect(await flag(page, true)).toBe(true);
+  await limited(context);
+  await page.goto('/admin/feed/listings');
+  await expect(page.getByText(UI.denied)).toBeVisible();
+  await expect(page.getByRole('table')).toHaveCount(0);
+  await expect(page.getByText('برسيم حجازي درجة أولى')).toHaveCount(0);
+});
+
+test('a failed list shows the error state, and «إعادة المحاولة» loads it', async ({ page, context }) => {
+  await signInAs(context, ['admin']);
+  expect(await flag(page, true)).toBe(true);
+  await page.route(/\/api\/admin\/feed\/listings\?/, (r) => r.fulfill({ status: 500, json: { code: 'INTERNAL_ERROR' } }));
+  await page.goto('/admin/feed/listings');
+  await expect(page.getByText(UI.error)).toBeVisible();
+  await page.unroute(/\/api\/admin\/feed\/listings\?/);
+  await page.getByRole('button', { name: UI.retry }).click();
+  await expect(dataRows(page).first()).toBeVisible();
+});
+
+test('buy requests: tabs with counts, the detail, remove and restore', async ({ page, context }) => {
+  await signInAs(context, ['admin']);
+  expect(await flag(page, true)).toBe(true);
+  await page.goto('/admin/feed/listings');
+  await follow(page, page.getByRole('navigation', { name: 'صفحات سوق الأعلاف' }).getByRole('link', { name: UI.requestsTitle }), /\/admin\/feed\/buy-requests$/);
+  await expect(page.getByRole('heading', { level: 1, name: UI.requestsTitle })).toBeVisible();
+  const n = await getJson<{ reported: number; open: number; closed: number; expired: number; removed: number }>(page, '/api/admin/feed/buy-requests/counts');
+  await expect(page.getByRole('tab', { name: `${UI.reqTabReported} (${n.reported})` })).toBeVisible();
+  await expect(page.getByRole('tab', { name: `${UI.reqTabClosed} (${n.closed + n.expired})` })).toBeVisible();
+  await expect(page.getByRole('tab', { name: `${UI.reqTabRemoved} (${n.removed})` })).toBeVisible();
+
+  await page.getByRole('tab', { name: new RegExp(UI.reqTabOpen) }).click();
+  const r = row(page, 'مطلوب 50 حزمة برسيم');
+  await expect(r).toContainText('سلطان القحطاني');
+  await expect(r).toContainText('50 حزمة');
+  await follow(page, r.getByRole('link', { name: UI.review }), new RegExp(`/admin/feed/buy-requests/${ID.request}$`));
+  await expect(page.getByRole('heading', { level: 1, name: 'مطلوب 50 حزمة برسيم' })).toBeVisible();
+  await expect(main(page)).toContainText('توصيل للرياض خلال أسبوع');
+
+  const remove = page.getByRole('button', { name: UI.removeRequest });
+  if (await remove.count()) {
+    await remove.click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByRole('button', { name: REMOVAL.duplicate }).click();
+    await dialog.getByRole('button', { name: UI.removeRequest }).click();
+    await expect(dialog).toBeHidden();
+  }
+  await expect(main(page).getByText(BADGE.removed).first()).toBeVisible();
+  await expect(main(page)).toContainText(REMOVAL.duplicate);
+
+  await page.getByRole('button', { name: UI.restoreRequest }).click();
+  await page.getByRole('dialog').getByRole('button', { name: UI.restoreRequest }).click();
+  await expect(main(page).getByText(BADGE.active).first()).toBeVisible();
+  await expect(page.getByRole('button', { name: UI.removeRequest })).toBeVisible();
+});
+
+test('English: the listings page and the detail', async ({ page, context }) => {
+  await signInAs(context, ['admin']);
+  expect(await flag(page, true)).toBe(true);
+  await page.goto('/en/admin/feed/listings');
+  await expect(page.getByRole('heading', { level: 1, name: UI.titleEn })).toBeVisible();
+  await expect(page.getByRole('tab', { name: new RegExp(UI.tabReportedEn) })).toBeVisible();
+  await page.goto(`/en/admin/feed/listings/${ID.listing}`);
+  await expect(page.getByRole('heading', { level: 1, name: 'برسيم حجازي درجة أولى' })).toBeVisible();
+  await expect(main(page)).toContainText('SAR 38.00');
+  await expect(main(page)).toContainText('Alfalfa');
+  expect(await main(page).innerText()).not.toMatch(ISO_DAY);
+  for (const l of Object.values(BADGE)) await expect(main(page).getByText(l, { exact: true })).toHaveCount(0);
+});

@@ -270,3 +270,18 @@ Behind `kitchens` ([kitchens.md](../contracts/v11-part3/kitchens.md) §5.5): the
 | «يُطبخ يوميًا… اطلب قبل الساعة» info banner | «الأطباق الجاهزة» | No list-level cutoff field (only `cookAvailability` on the product detail) | KIT-API-1 #126 |
 
 When one of these lands, its endpoints appear in `openapi.json`, and this file and the module guides are updated in the same pull request.
+
+### #151 FED-DSH-1
+
+| Not built | Screen | Why | Issue |
+|---|---|---|---|
+| «الرسالة المُبلَّغ عنها» mark on one message | «تفاصيل البلاغ»: transcript | A whole conversation is reported, never one message (moderation.md §12) | FED-API-2 #150 |
+| «تصدير القائمة» | «بلاغات المحادثات»: page action | No export endpoint | FED-API-2 #150 |
+| «المدينة» filter | «بلاغات المحادثات»: filters bar | The API takes `cityId`, but there is no admin cities endpoint to fill the select (city is free text, feed.md D-3) | FED-API-1 #149 |
+| «حالة البلاغ» select | «بلاغات المحادثات»: filters bar | The status is the tab bar already; a second control would repeat it | — |
+| «تصدير القائمة» | «إشراف الإعلانات»: page action | No export endpoint | FED-API-2 #150 |
+| «المدينة» filter | «إشراف الإعلانات» and «طلبات الشراء»: filters bar | The API takes `cityId`, but there is no admin cities endpoint to fill the select (city is free text, feed.md D-3) | FED-API-1 #149 |
+| Badge «قيد المراجعة» | «إشراف الإعلانات»: status column | Posts go live without a review (moderation.md §3.4); «بانتظار المراجعة» lists the reported ones | — |
+| The commercial registration document (image) | «طلب بائع»: business card | The admin application shape (moderation.md §5.2) has no document URL yet; `feed.seller-document` is admin-read by signed URL (feed.md §5) | FED-API-2 #150 |
+| Counts on the status tabs | «طلبات البائعين»: tabs | No counts endpoint for seller applications (§5.2) | FED-API-2 #150 |
+| Drag-to-reorder | «أنواع الأعلاف» | The order is each type's `sortOrder`, edited in the type dialog; the API has no bulk reorder (feed.md §4.7) | — |
