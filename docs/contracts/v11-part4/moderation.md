@@ -139,6 +139,32 @@ Listings go live as soon as an approved seller posts them, and an admin removes 
 
 Buy requests use the same badges, with `open` = منشور, `closed` = مغلق / Closed, and `expired` and `removed` as above.
 
+### 3.5 Decision reasons (what the user is told)
+
+A seller rejection and a post removal each carry a reason code and an optional note (0–500 characters, trimmed, empty → null). The note is required with `other`. The app shows the label in the user's language, then the note when there is one.
+
+Seller rejection (`rejectionReasonCode`):
+
+| Code                   | AR                            | EN                                            |
+| ---------------------- | ----------------------------- | --------------------------------------------- |
+| `incomplete_info`      | البيانات ناقصة أو غير واضحة   | The details are missing or unclear            |
+| `invalid_registration` | السجل التجاري غير صحيح        | The commercial registration isn't valid       |
+| `not_feed_business`    | النشاط غير مناسب لسوق الأعلاف | The business doesn't fit the feed marketplace |
+| `other`                | سبب آخر                       | Other reason                                  |
+
+Post removal (`removedReasonCode`, listings and buy requests):
+
+| Code                | AR                  | EN                          |
+| ------------------- | ------------------- | --------------------------- |
+| `prohibited_item`   | منتج غير مسموح      | Item not allowed            |
+| `misleading`        | سعر أو وصف مضلل     | Misleading price or details |
+| `offensive_content` | محتوى مخالف أو مسيء | Offensive content           |
+| `fraud`             | احتيال              | Fraud                       |
+| `duplicate`         | إعلان مكرر          | Duplicate post              |
+| `other`             | سبب آخر             | Other reason                |
+
+The columns are feed.md's (its `20261226000100`): `feed_seller_applications.rejection_reason_code` + `rejection_note`, and `removed_reason_code` + `removed_note` on listings and buy requests. The customer-side responses in feed.md (`/feed/me`, «إعلاناتي») show the same two fields.
+
 ## 4. Who is reported
 
 `reportedUser` is worked out when the report is made and stored, so it doesn't change later:
@@ -192,7 +218,7 @@ The app then shows the «تم الإرسال» state (131-44435). It doesn't sho
 
 **Block and unblock:** `POST /v1/customer/users/:id/block`, `POST /v1/customer/users/:id/unblock` and `GET /v1/customer/blocks` are defined in chat.md. «حظر المستخدم» in the chat menu (131-43965) is that block. It is neither a report nor a feed ban.
 
-**The ban state in the app:** #150 adds `feedBanned: boolean` at the top level of feed.md's `GET /v1/customer/feed/me` (`{ isSeller, application, feedBanned }`). The app uses it to show «طلب التسجيل كبائع · محظور» (131-51961) and to hide the post and respond buttons. Feed and chat writes answer `403 FEED_BANNED` (§5.5).
+**The ban state in the app:** #150 adds `feedBanned: boolean` at the top level of feed.md's `GET /v1/customer/feed/me` (`{ isSeller, application, feedBanned }`). While `feedBanned` is true, feed.md's seller `status` on `/me` reads `banned`, which wins over every other status. The app uses it to show «طلب التسجيل كبائع · محظور» (131-51961) and to hide the post and respond buttons. Feed and chat writes answer `403 FEED_BANNED` (§5.5).
 
 ### 5.2 Admin: seller applications
 
@@ -203,7 +229,7 @@ There is no seller-applications screen in the Figma exports. The endpoints exist
 - `status`: `pending` | `approved` | `rejected`.
 - Without `status`, `pending` comes first (oldest first), then the rest newest first. The cursor carries the position.
 - `q` (1–100 characters) matches the applicant name, the mobile number or the business name.
-- The fields of each item other than `applicant`, `decidedBy`, `rejectionReason` and `allowedActions` follow feed.md's application shape. A list item is the same object as the detail.
+- The fields of each item other than `applicant`, `decidedBy`, `rejectionReasonCode`, `rejectionNote` and `allowedActions` follow feed.md's application shape. A list item is the same object as the detail.
 
 ```json
 {
@@ -224,7 +250,8 @@ There is no seller-applications screen in the Figma exports. The endpoints exist
       "createdAt": "2026-12-26T09:00:00.000Z",
       "decidedAt": null,
       "decidedBy": null,
-      "rejectionReason": null,
+      "rejectionReasonCode": null,
+      "rejectionNote": null,
       "allowedActions": ["approve", "reject"]
     }
   ],
@@ -236,7 +263,7 @@ There is no seller-applications screen in the Figma exports. The endpoints exist
 
 **`POST /v1/admin/feed/seller-applications/:id/approve`** → 200, the detail. The body is `{}`. In one transaction it sets the application to `approved` and `user.isFeedSeller = true`. Notification `feed_seller_approved`.
 
-**`POST /v1/admin/feed/seller-applications/:id/reject`** → 200, the detail. The body is `{ "reason": "السجل التجاري غير واضح" }`, 1–500 characters. Notification `feed_seller_rejected`.
+**`POST /v1/admin/feed/seller-applications/:id/reject`** → 200, the detail. The body is `{ "reasonCode": "incomplete_info", "note": "صورة السجل غير واضحة" }` (§3.5). Notification `feed_seller_rejected`.
 
 After approve, the detail reads:
 
@@ -260,7 +287,8 @@ After approve, the detail reads:
     "id": "3c4d5e6f-7081-4923-a4b5-c6d7e8f90a1b",
     "name": "عبدالرحمن"
   },
-  "rejectionReason": null,
+  "rejectionReasonCode": null,
+  "rejectionNote": null,
   "allowedActions": []
 }
 ```
@@ -306,7 +334,8 @@ After approve, the detail reads:
       "publishedAt": "2026-12-26T10:00:00.000Z",
       "expiresAt": "2027-01-25T10:00:00.000Z",
       "removedAt": null,
-      "removedReason": null
+      "removedReasonCode": null,
+      "removedNote": null
     }
   ],
   "nextCursor": null
@@ -353,7 +382,8 @@ After approve, the detail reads:
   "publishedAt": "2026-12-26T10:00:00.000Z",
   "expiresAt": "2027-01-25T10:00:00.000Z",
   "removedAt": "2026-12-27T07:00:00.000Z",
-  "removedReason": "سعر مضلل",
+  "removedReasonCode": "misleading",
+  "removedNote": "السعر لا يطابق الوصف",
   "description": "برسيم حجازي نظيف، الحزمة 20 كجم",
   "images": ["https://cdn.jazla-sa.com/feed/l1.jpg"],
   "availableQuantity": 120,
@@ -377,7 +407,7 @@ After approve, the detail reads:
 - `description`, `images` and `availableQuantity` are feed.md's listing detail fields, under feed.md's names.
 - `reports` holds the newest 20 reports on the listing, including conversation reports whose `context` is this listing.
 
-**`POST /v1/admin/feed/listings/:id/remove`** → 200, the detail. The body is `{ "reason": "سعر مضلل" }`, 1–500 characters. The listing leaves browse at once, the cascade runs (§3.2), and the notification `feed_listing_removed` goes out.
+**`POST /v1/admin/feed/listings/:id/remove`** → 200, the detail. The body is `{ "reasonCode": "misleading", "note": "السعر لا يطابق الوصف" }` (§3.5). The listing leaves browse at once, the cascade runs (§3.2), and the notification `feed_listing_removed` goes out.
 
 **`POST /v1/admin/feed/listings/:id/restore`** → 200, the detail. The body is `{}`.
 
@@ -423,7 +453,8 @@ After approve, the detail reads:
   "publishedAt": "2026-12-26T12:00:00.000Z",
   "expiresAt": "2027-01-25T12:00:00.000Z",
   "removedAt": null,
-  "removedReason": null,
+  "removedReasonCode": null,
+  "removedNote": null,
   "removedBy": null,
   "reports": [],
   "allowedActions": ["remove"]
@@ -542,12 +573,13 @@ After approve, the detail reads:
 **`POST /v1/admin/feed/reports/:id/actions`** → 200, the detail.
 
 ```json
-{ "action": "ban", "note": "احتيال متكرر" }
+{ "action": "remove_content", "reasonCode": "fraud", "note": null }
 ```
 
 - **`action`:** `remove_content` | `warn` | `ban` | `close` | `dismiss` (§3.2).
 - **`note`:**
-  - required (1–500 characters) for `remove_content` and `ban`, where it becomes the removal or ban reason the user is told;
+  - `reasonCode` (§3.5 removal codes) is required for `remove_content` and not allowed with the other actions;
+  - `note` is required (1–500 characters) for `ban`, where it becomes the ban reason the user is told, and for `remove_content` with `other`;
   - optional (0–500 characters) for the other actions.
 - **What each action does:**
   - `remove_content` does the §5.3 removal of the context post.
@@ -732,7 +764,7 @@ It goes on top of `20261226000100` (feed) and `20261226000200` (chat).
 - **`notifications`:**
   - add `feed_seller_application_id uuid null` (FK) and `feed_user_id uuid null` (FK → users);
   - re-create `notifications_one_target_check` as `num_nonnulls(…)` = 1 over every target column, including feed.md's `feed_listing_id` and `feed_buy_request_id`, the way the occasions migration did.
-- Listing and buy-request removal (`removed_at`, `removed_reason`, `removed_by` and the `removed` status) is in feed.md's `20261226000100`. This migration doesn't touch those tables.
+- Listing and buy-request removal (`removed_at`, `removed_reason_code`, `removed_note`, `removed_by` and the `removed` status) and the seller rejection columns are in feed.md's `20261226000100`. This migration doesn't touch those tables.
 
 The migration adds tables and nullable or defaulted columns. The only constraint change widens `notifications_one_target_check`, which every existing row still passes. Nothing is dropped, and no existing row changes meaning.
 
@@ -743,8 +775,8 @@ These go out as push + inbox through the notifications module. SMS stays `log` a
 | Kind                    | When                 | To            | Title AR / EN                        | Body AR                                                           | Body EN                                                                                          | Opens                                |
 | ----------------------- | -------------------- | ------------- | ------------------------------------ | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------ |
 | `feed_seller_approved`  | Application approved | Applicant     | تم قبولك كبائع / You're a seller now | تمت الموافقة على طلبك كبائع، تقدر تنشر إعلاناتك الآن              | Your seller application is approved. You can post listings now                                   | `feed_seller`                        |
-| `feed_seller_rejected`  | Application rejected | Applicant     | طلب البائع / Seller application      | تعذّر قبول طلبك كبائع: {reason}                                    | We couldn't approve your seller application: {reason}                                            | `feed_seller`                        |
-| `feed_listing_removed`  | A post removed       | Owner         | تم حذف إعلان / Post removed          | تم حذف إعلانك «{title}»: {reason}                                 | Your post "{title}" was removed: {reason}                                                        | `feed_listing` or `feed_buy_request` |
+| `feed_seller_rejected`  | Application rejected | Applicant     | طلب البائع / Seller application      | تعذّر قبول طلبك كبائع، افتح الطلب لمعرفة السبب                     | We couldn't approve your seller application. Open it to see why                                  | `feed_seller`                        |
+| `feed_listing_removed`  | A post removed       | Owner         | تم حذف إعلان / Post removed          | تم حذف إعلانك «{title}»، افتحه لمعرفة السبب                       | Your post "{title}" was removed. Open it to see why                                              | `feed_listing` or `feed_buy_request` |
 | `feed_listing_restored` | A post restored      | Owner         | رجع إعلانك / Post restored           | رجع إعلانك «{title}» للظهور                                       | Your post "{title}" is visible again                                                             | `feed_listing` or `feed_buy_request` |
 | `feed_warning`          | Report action `warn` | Reported user | تنبيه / Warning                      | وصلنا بلاغ عن نشاطك في سوق الأعلاف، نرجو الالتزام بشروط الاستخدام | We received a report about your activity in the feed marketplace. Please follow the terms of use | `feed`                               |
 | `feed_banned`           | Ban                  | The user      | تم إيقافك / Suspended                | تم إيقافك من سوق الأعلاف: {reason}                                | You've been suspended from the feed marketplace: {reason}                                        | `feed`                               |
