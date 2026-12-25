@@ -8,6 +8,7 @@ import type { Banners } from "@/catalog";
 import { landing } from "@/content/landing";
 import { store } from "@/content/store";
 import { contentLink } from "@/features/shared/contentLink";
+import { useFeature } from "@/features/settings/useFeatures";
 import { url, type Locale } from "@/site";
 import { usePublicList } from "../catalog/usePublicList";
 
@@ -22,6 +23,7 @@ const SWIPE = 48;
 /** Finished 3:1 designs across the whole page; phones have their own 4:3 size. The dashboard's banners replace the built-in ones as soon as there are any. */
 export function HeroSlider({ lang }: { lang: Locale }) {
   const t = landing[lang];
+  const occasionsOn = useFeature("occasions") === true;
   const track = useRef<HTMLDivElement>(null);
   const drag = useRef({ x: 0, by: 0, on: false });
   // Runs one past either end, onto a copy, before it comes back to the real slide.
@@ -41,7 +43,7 @@ export function HeroSlider({ lang }: { lang: Locale }) {
         src: (lang === "en" && b.imageEnUrl) || b.imageArUrl,
         // The phone image in the same language as the wide one, so no visitor gets a mix.
         phone: (lang === "en" && b.imageEnUrl ? b.phoneImageEnUrl : b.phoneImageArUrl) ?? undefined,
-        href: contentLink(lang, b.link)?.href ?? null,
+        href: contentLink(lang, b.link, { occasions: occasionsOn })?.href ?? null,
         label: t.slide(formatNumber(i + 1)),
       }))
     : (["points", "cut", "stores"] as const).map((key) => ({

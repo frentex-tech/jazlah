@@ -44,7 +44,11 @@ export type PagePath =
   | `stores/${string}/`
   | 'dishes/'
   | 'adha/'
-  | 'notifications/';
+  | 'notifications/'
+  | 'occasions/'
+  | 'occasions/new/'
+  | 'occasions/requests/'
+  | `occasions/${string}/`;
 
 export const isLocale = (v: string): v is Locale => (LOCALES as readonly string[]).includes(v);
 export const url = (lang: Locale, path: PagePath = '') => `/${lang}/${path}`;

@@ -68,10 +68,15 @@ function OrderStatus({ lang, id }: Props) {
   const { data: o, error, refetch, isFetching, dataUpdatedAt } = useOrder(id);
   const [start, setStart] = useState(() => Date.now());
   const [done, finish] = useState(false);
-  const paid = o && accepted(o);
+  const occasionId = o?.occasionRequestId ?? null;
+  const paid = o && !occasionId && accepted(o);
   const failed =
     o?.payment.status === "failed" || o?.payment.status === "cancelled";
   useEffect(() => {
+    if (occasionId) {
+      location.replace(`${url(lang, `occasions/${occasionId}/`)}?fromPayment=1`);
+      return;
+    }
     if (paid) {
       location.replace(url(lang, `orders/${id}/placed/`));
       return;
@@ -103,6 +108,7 @@ function OrderStatus({ lang, id }: Props) {
     );
     return () => clearTimeout(timer);
   }, [
+    occasionId,
     paid,
     o,
     failed,
@@ -125,7 +131,7 @@ function OrderStatus({ lang, id }: Props) {
         </Button>
       </Card>
     );
-  if (!o || paid) return <Skeleton />;
+  if (!o || paid || occasionId) return <Skeleton />;
   if (o.status === "cancelled")
     return (
       <Card>

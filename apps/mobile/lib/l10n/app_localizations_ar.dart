@@ -2140,6 +2140,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get storyVideoSoon => 'فيديو: يُعرض في التحديث القادم';
 
   @override
+  String get relativeYesterday => 'أمس';
+
+  @override
   String storyAgoMinutes(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

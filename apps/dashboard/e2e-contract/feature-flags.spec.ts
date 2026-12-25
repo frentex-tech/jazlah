@@ -5,7 +5,7 @@ import { error, expect, signInAs, test } from './stub';
 // The feature flags (#501) on the real build: GET/PATCH /v1/admin/settings/features, and the side nav reading `features`
 // from GET /v1/public/settings/client.
 
-const off: Schemas['FeatureFlagsResponseDto'] = { wallet: false, complaints: false, charity: false, loyalty: false, campaigns: false, staffRoles: false, vendorStories: false, cancellation: false, ratings: false, finance: false, content: false, occasions: false, kitchens: false, adha: false };
+const off: Schemas['FeatureFlagsResponseDto'] = { wallet: false, complaints: false, charity: false, loyalty: false, campaigns: false, staffRoles: false, vendorStories: false, cancellation: false, ratings: false, finance: false, content: false, occasions: false, kitchens: false, adha: false, feed: false, chat: false };
 const nav = (page: import('@playwright/test').Page) => page.getByRole('navigation', { name: 'القائمة الرئيسية' }).first();
 
 test.beforeEach(async ({ context, api }) => {
@@ -29,7 +29,7 @@ test('a switch sends UpdateFeatureFlagsDto with that flag alone; every contract 
   await page.goto('/admin/settings/features');
   await expect(page.getByRole('switch', { name: 'إلغاء الطلب من العميل' })).toHaveAttribute('aria-checked', 'false'); // `cancellation` is in the contract now
   await expect(page.getByRole('main').getByRole('switch')).toHaveCount(Object.keys(off).length);
-  for (const name of ['المناسبات', 'المطابخ', 'موسم الأضاحي']) await expect(page.getByRole('switch', { name, exact: true })).toHaveAttribute('aria-checked', 'false'); // Part 3, with their texts
+  for (const name of ['المناسبات', 'المطابخ', 'موسم الأضاحي', 'سوق الأعلاف', 'المحادثات']) await expect(page.getByRole('switch', { name, exact: true })).toHaveAttribute('aria-checked', 'false'); // Parts 3-4, with their texts
   await page.getByRole('switch', { name: 'الولاء والنقاط' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'تفعيل' }).click();
   await expect(page.getByRole('switch', { name: 'الولاء والنقاط' })).toHaveAttribute('aria-checked', 'true');

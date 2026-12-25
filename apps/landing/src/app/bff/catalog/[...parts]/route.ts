@@ -136,6 +136,8 @@ export async function GET(request: NextRequest, context: { params: Promise<{ par
       result = await api.GET('/v1/public/adha-season/days', {
         params: { query: { vendorId, productId } },
       });
+    } else if (parts.length === 2 && resource === 'occasions' && id === 'types') {
+      result = await api.GET('/v1/public/occasions/types');
     } else if (parts.length === 1 && resource === 'products') {
       const orderType = parseOrderType(query);
       const dishId = parseUuidParam(query, 'dishId');
