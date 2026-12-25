@@ -84,7 +84,7 @@ test("ordinary orders keep original dayReason and errorText while Adha gets Adha
 });
 
 test("cancelRule handles 0, 1, 2, 3-10, and 11+ hours in Arabic", () => {
-  assert.match(adhaCopy.ar.cancelRule(0), /لا يمكن إلغاء/);
+  assert.match(adhaCopy.ar.cancelRule(0), /حتى بداية الفترة المختارة/);
   assert.match(adhaCopy.ar.cancelRule(1), /ساعة واحدة/);
   assert.match(adhaCopy.ar.cancelRule(2), /ساعتين/);
   assert.match(adhaCopy.ar.cancelRule(5), /5 ساعات/);

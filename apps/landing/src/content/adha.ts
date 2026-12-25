@@ -15,7 +15,7 @@ export function countCarcassesEn(n: number): string {
 }
 
 function cancelRuleAr(hours: number): string {
-  if (hours <= 0) return 'لا يمكن إلغاء طلب الأضحية بعد تأكيده.';
+  if (hours <= 0) return 'يمكنك إلغاء طلب الأضحية حتى بداية الفترة المختارة.';
   const num = formatNumber(hours);
   if (hours === 1) return 'يمكنك إلغاء طلب الأضحية حتى ساعة واحدة قبل موعد الفترة المختارة.';
   if (hours === 2) return 'يمكنك إلغاء طلب الأضحية حتى ساعتين قبل موعد الفترة المختارة.';
@@ -24,7 +24,7 @@ function cancelRuleAr(hours: number): string {
 }
 
 function cancelRuleEn(hours: number): string {
-  if (hours <= 0) return 'Adha orders cannot be cancelled once placed.';
+  if (hours <= 0) return 'You can cancel your Adha order until your chosen slot starts.';
   const num = formatNumber(hours);
   return hours === 1
     ? 'You can cancel your Adha order up to 1 hour before your chosen slot.'
