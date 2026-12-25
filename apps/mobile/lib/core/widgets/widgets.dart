@@ -13,6 +13,7 @@ export 'j_digits.dart';
 export 'j_empty_state.dart';
 export 'j_icons.dart';
 export 'j_map_pin.dart';
+export 'j_notice.dart';
 export 'j_otp_field.dart';
 export 'j_phone_field.dart';
 export 'j_product_card.dart';
