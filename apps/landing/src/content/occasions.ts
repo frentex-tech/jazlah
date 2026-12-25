@@ -20,6 +20,16 @@ export function formatGuestsCount(lang: Locale, count: number): string {
   return `${count} ضيف`;
 }
 
+export function formatDaysCount(lang: Locale, days: number): string {
+  if (lang === "en") {
+    return days === 1 ? "1 day" : `${days} days`;
+  }
+  if (days === 1) return "يوم";
+  if (days === 2) return "يومان";
+  if (days >= 3 && days <= 10) return `${days} أيام`;
+  return `${days} يومًا`;
+}
+
 export const occasionsCopy = {
   ar: {
     meta: {
@@ -95,23 +105,20 @@ export const occasionsCopy = {
         addLine: "إضافة صنف آخر",
         removeLine: "حذف الصنف",
         lineHeading: (n: number) => `الصنف ${n}`,
-        maxLinesHint: "الحد الأقصى 10 أصناف في الطلب الواحد.",
         productLabel: "الذبيحة",
         sizeLabel: "الحجم",
+        noAvailableSize: "لا يوجد حجم متاح لهذا المنتج حالياً.",
         quantityLabel: "الكمية",
-        quantityHint: "من 1 إلى 100",
         cuttingLabel: "التقطيع (اختياري)",
         packagingLabel: "التغليف (اختياري)",
         exclusionsLabel: "الإضافات المستبعدة (اختياري)",
         cookLabel: "الطبخ (اختياري)",
         defaultOption: "الافتراضي",
         noCookOption: "بدون طبخ (نيء)",
-        incompatibleHint: "هذا التغليف غير متوافق مع التقطيع المختار.",
         cookingMixedNotice:
           "يجب أن تكون كل الأصناف مطبوخة أو كلها بدون طبخ في نفس الطلب.",
         cookingDeliveryNotice:
           "الطلب الذي يحتوي على طبخ متاح للتوصيل فقط ولا يدعم الاستلام من الفرع.",
-        extraFree: "مجاناً",
       },
       step3: {
         title: "الموقع والموعد",
@@ -122,7 +129,6 @@ export const occasionsCopy = {
         addressLabel: "اختر العنوان",
         noAddresses: "ما عندك عناوين محفوظة بعد.",
         addAddress: "إضافة عنوان جديد",
-        manageAddresses: "إدارة العناوين",
         notCoveredTitle: "هذا العنوان خارج نطاق التغطية حالياً",
         notCoveredBody: "اختر عنواناً آخر داخل نطاق التغطية أو حوّل للاستلام من الفرع.",
         pickupPointTitle: "نقطة الاستلام",
@@ -161,7 +167,6 @@ export const occasionsCopy = {
         total: "الإجمالي",
         deposit: (pct: number) => `العربون (${pct}%)`,
         balance: "المتبقي",
-        vatIncluded: "شامل ضريبة القيمة المضافة 15%",
       },
       validation: {
         typeRequired: "اختر نوع المناسبة.",
@@ -169,7 +174,7 @@ export const occasionsCopy = {
         guestCountRange: "عدد الضيوف يجب أن يكون بين 1 و 5000.",
         linesRequired: "أضف ذبيحة واحدة على الأقل.",
         lineProductRequired: "اختر الذبيحة.",
-        lineSizeRequired: "اختر الحجم.",
+        lineSizeRequired: "اختر حجماً متاحاً.",
         lineQtyRange: "الكمية يجب أن تكون بين 1 و 100.",
         cookingMixed: "إما أن تكون كل الأصناف مطبوخة أو كلها بدون طبخ.",
         addressRequired: "اختر عنوان التوصيل.",
@@ -193,9 +198,7 @@ export const occasionsCopy = {
     },
     detail: {
       backToList: "العودة لطلبات المناسبات",
-      requestNumber: "رقم الطلب",
       orderNumber: "رقم الطلب المرتبط",
-      viewOrder: "عرض الطلب",
       eventSection: "تفاصيل المناسبة",
       placeSection: "الموقع والموعد",
       linesSection: "الذبائح المطلوبة",
@@ -216,14 +219,12 @@ export const occasionsCopy = {
       locationNote: "ملاحظات الموقع",
       notes: "ملاحظاتك",
       changeRequestNote: "ملاحظة طلب التعديل",
-      cancelReason: "سبب الإلغاء",
       cancelledBy: {
         customer: "ألغاه العميل",
         admin: "ألغته الإدارة",
         system: "ألغاه النظام",
       },
       quoteExpiresIn: "ينتهي العرض خلال",
-      quoteExpiresAt: "ينتهي العرض في",
       quoteExpiredNow: "انتهت صلاحية العرض، جاري التحديث...",
       quoteNote: "ملاحظة العرض",
       total: "الإجمالي",
@@ -268,6 +269,12 @@ export const occasionsCopy = {
         pendingStillBody: "يمكنك تحديث الصفحة بعد لحظات للتحقق من الحالة.",
         failedTitle: "لم تكتمل عملية الدفع",
         failedBody: "لم يتم خصم المبلغ. يمكنك المحاولة مرة أخرى باستخدام طريقة الدفع المناسبة.",
+        refundedTitle: "تم استرداد المبلغ",
+        refundedBody: "تمت إعادة مبلغ هذه الدفعة. راجع تفاصيل الدفعات أدناه.",
+        unknownTitle: "راجع حالة الدفعات أدناه",
+        unknownBody: "تُظهر قائمة الدفعات أدناه الحالة الحالية لكل دفعة في طلبك.",
+        otherTitle: "تغيّرت حالة الدفعة",
+        otherBody: "هذه الدفعة لم تعد مستحقة حالياً. راجع تفاصيل الطلب أدناه.",
         refresh: "تحديث الحالة",
       },
       actions: {
@@ -283,12 +290,11 @@ export const occasionsCopy = {
         methodLegend: "اختر طريقة الدفع",
         mada: "مدى",
         card: "بطاقة ائتمانية",
-        cod: "الدفع عند الاستلام",
         processing: "جاري التحويل لبوابة الدفع...",
+        noRedirectError: "تعذّر فتح صفحة الدفع. حاول مرة أخرى.",
       },
       dialogs: {
         close: "إغلاق",
-        confirm: "تأكيد",
         requestChangeTitle: "طلب تعديل على العرض",
         requestChangeLabel: "ماذا تود تعديله؟",
         requestChangePlaceholder: "اكتب التعديل المطلوب (من 1 إلى 500 حرف)",
@@ -303,6 +309,7 @@ export const occasionsCopy = {
         cancelRefundToLabel: "وجهة استرداد المبلغ",
         cancelRefundCard: "إرجاع للبطاقة",
         cancelRefundWallet: "إرجاع للمحفظة",
+        cancelRefundToCardOnly: "سيتم إرجاع المبلغ إلى البطاقة المستخدمة في الدفع.",
         cancelRefundNotice: (amount: string) =>
           `سيتم استرداد مبلغ ${amount} عند الإلغاء.`,
         cancelNoRefundNotice: "لا يوجد مبلغ مدفوع للاسترداد.",
@@ -322,11 +329,6 @@ export const occasionsCopy = {
         fulfilled: "تم التسليم",
         cancelled: "تم إلغاء الطلب",
         rejected: "تم رفض الطلب",
-      },
-      actors: {
-        customer: "العميل",
-        admin: "الإدارة",
-        system: "النظام",
       },
     },
     statuses: {
@@ -450,23 +452,20 @@ export const occasionsCopy = {
         addLine: "Add another item",
         removeLine: "Remove item",
         lineHeading: (n: number) => `Item ${n}`,
-        maxLinesHint: "Up to 10 items per request.",
         productLabel: "Animal",
         sizeLabel: "Size",
+        noAvailableSize: "No size is currently available for this product.",
         quantityLabel: "Quantity",
-        quantityHint: "1 to 100",
         cuttingLabel: "Cutting (optional)",
         packagingLabel: "Packaging (optional)",
         exclusionsLabel: "Exclusions (optional)",
         cookLabel: "Cooking (optional)",
         defaultOption: "Default",
         noCookOption: "No cooking (raw)",
-        incompatibleHint: "This packaging is not compatible with the selected cut.",
         cookingMixedNotice:
           "Either every item in the request is cooked or none of them is.",
         cookingDeliveryNotice:
           "Cooked requests are available for delivery only and cannot be picked up.",
-        extraFree: "Free",
       },
       step3: {
         title: "Place and day",
@@ -477,7 +476,6 @@ export const occasionsCopy = {
         addressLabel: "Select address",
         noAddresses: "You have no saved addresses yet.",
         addAddress: "Add a new address",
-        manageAddresses: "Manage addresses",
         notCoveredTitle: "This address is outside our delivery area",
         notCoveredBody: "Choose another covered address or switch to branch pickup.",
         pickupPointTitle: "Pickup point",
@@ -516,7 +514,6 @@ export const occasionsCopy = {
         total: "Total",
         deposit: (pct: number) => `Deposit (${pct}%)`,
         balance: "Balance",
-        vatIncluded: "Includes 15% VAT",
       },
       validation: {
         typeRequired: "Choose an occasion type.",
@@ -524,7 +521,7 @@ export const occasionsCopy = {
         guestCountRange: "Guest count must be between 1 and 5000.",
         linesRequired: "Add at least one animal.",
         lineProductRequired: "Choose an animal.",
-        lineSizeRequired: "Choose a size.",
+        lineSizeRequired: "Choose an available size.",
         lineQtyRange: "Quantity must be between 1 and 100.",
         cookingMixed: "Cook every animal in the request or none of them.",
         addressRequired: "Choose a delivery address.",
@@ -548,9 +545,7 @@ export const occasionsCopy = {
     },
     detail: {
       backToList: "Back to occasion requests",
-      requestNumber: "Request number",
       orderNumber: "Linked order",
-      viewOrder: "View order",
       eventSection: "Occasion details",
       placeSection: "Place & schedule",
       linesSection: "Requested animals",
@@ -571,14 +566,12 @@ export const occasionsCopy = {
       locationNote: "Location note",
       notes: "Your notes",
       changeRequestNote: "Change request note",
-      cancelReason: "Cancellation reason",
       cancelledBy: {
         customer: "Cancelled by customer",
         admin: "Cancelled by admin",
         system: "Cancelled by system",
       },
       quoteExpiresIn: "Quote expires in",
-      quoteExpiresAt: "Quote expires at",
       quoteExpiredNow: "Quote expired, refreshing...",
       quoteNote: "Quote note",
       total: "Total",
@@ -623,6 +616,12 @@ export const occasionsCopy = {
         pendingStillBody: "Please refresh in a moment to check the latest status.",
         failedTitle: "Payment was not completed",
         failedBody: "Nothing was charged. You can try again with an available payment method.",
+        refundedTitle: "Payment refunded",
+        refundedBody: "This payment was returned. Review the payment parts below.",
+        unknownTitle: "Review the payment parts below",
+        unknownBody: "The payment parts below show the current status of each payment.",
+        otherTitle: "Payment status changed",
+        otherBody: "This payment part is no longer due. Review the request details below.",
         refresh: "Refresh status",
       },
       actions: {
@@ -638,12 +637,11 @@ export const occasionsCopy = {
         methodLegend: "Choose payment method",
         mada: "mada",
         card: "Credit / debit card",
-        cod: "Cash on delivery",
         processing: "Redirecting to payment...",
+        noRedirectError: "Could not open the payment page. Please try again.",
       },
       dialogs: {
         close: "Close",
-        confirm: "Confirm",
         requestChangeTitle: "Request a quote change",
         requestChangeLabel: "What would you like to change?",
         requestChangePlaceholder: "Describe your change (1 to 500 characters)",
@@ -658,6 +656,7 @@ export const occasionsCopy = {
         cancelRefundToLabel: "Refund destination",
         cancelRefundCard: "Refund to card",
         cancelRefundWallet: "Refund to wallet",
+        cancelRefundToCardOnly: "The refund will be returned to the card used for payment.",
         cancelRefundNotice: (amount: string) =>
           `${amount} will be refunded when you cancel.`,
         cancelNoRefundNotice: "Nothing has been paid, so no refund is needed.",
@@ -677,11 +676,6 @@ export const occasionsCopy = {
         fulfilled: "Delivered",
         cancelled: "Request cancelled",
         rejected: "Request rejected",
-      },
-      actors: {
-        customer: "Customer",
-        admin: "Admin",
-        system: "System",
       },
     },
     statuses: {

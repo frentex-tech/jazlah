@@ -1,6 +1,7 @@
 import type { components, paths } from "@jazlah/api-client";
 import { BffError } from "@/client";
-import { occasionsCopy } from "@/content/occasions";
+import { formatDaysCount, occasionsCopy } from "@/content/occasions";
+import { products as productsCopy } from "@/content/products";
 import type { Locale } from "@/site";
 
 type Schema = components["schemas"];
@@ -21,6 +22,7 @@ export type OccasionRequestStatus = Schema["OccasionRequestStatus"];
 export type OccasionCustomerAction = Schema["OccasionCustomerAction"];
 export type OccasionPaymentMethod = Schema["OccasionPaymentMethod"];
 export type OccasionPaymentPart = Schema["OccasionPaymentPartResponseDto"];
+export type OccasionPaymentPartKind = Schema["OccasionPaymentPartKind"];
 export type OccasionRefund = Schema["OccasionRefundResponseDto"];
 export type OccasionTimelineEntry = Schema["OccasionTimelineEntryResponseDto"];
 
@@ -40,6 +42,11 @@ export type FormLineDraft = {
   exclusionItemIds: string[];
   cookDishId: string | null;
 };
+
+export function packagingLabel(lang: Locale, packaging: string): string {
+  const map = productsCopy[lang].packaging as Record<string, string>;
+  return map[packaging] ?? packaging;
+}
 
 export function totalCarcasses(lines: readonly Pick<FormLineDraft, "quantity">[]): number {
   let sum = 0;
@@ -202,73 +209,76 @@ export function occasionErrorMessage(
   return t.generic;
 }
 
-export type PaymentReturnState = "paid" | "pending" | "failed" | null;
+const ATTEMPTED_PART_PREFIX = "jazla:web:occasion-pay-part:";
 
-/**
- * Determines what to show when returning from a payment redirect (`?fromPayment=1`).
- * Never assumes success from status alone: checks payment parts directly.
- */
-export function derivePaymentReturnState(
-  occasion: Pick<OccasionDetail, "status" | "payments" | "allowedActions">,
-  fromPayment: boolean,
-): PaymentReturnState {
-  if (!fromPayment) return null;
-
-  const hasPending = occasion.payments.some((p) => p.status === "pending");
-  if (hasPending) return "pending";
-
-  const hasDuePayable =
-    occasion.payments.some((p) => p.status === "due") &&
-    occasion.allowedActions.some(
-      (a) => a === "pay_deposit" || a === "pay_full" || a === "pay_balance",
-    );
-
-  // If the customer returned from payment and the balance or deposit is still due (not pending, not paid),
-  // the payment attempt did not succeed.
-  if (hasDuePayable) {
-    // However, if deposit is paid and balance is due, could they have just paid the deposit?
-    // When returning from deposit payment, deposit is now "paid" and status is "deposit_paid".
-    // When returning from a failed balance payment, deposit is "paid" and balance is still "due".
-    // We can distinguish if we know which part was attempted, or if status is "accepted" (deposit/full failed).
-    if (occasion.status === "accepted") return "failed";
-    // For deposit_paid with balance still due: if they came from a balance payment attempt,
-    // the caller can pass the part or we check whether any part is due while deposit is paid.
-    return "paid";
+export function saveAttemptedPaymentPart(
+  id: string,
+  part: OccasionPaymentPartKind,
+): void {
+  try {
+    sessionStorage.setItem(`${ATTEMPTED_PART_PREFIX}${id}`, part);
+  } catch {
+    // Ignore storage errors (private browsing / disabled storage)
   }
-
-  if (
-    occasion.status === "deposit_paid" ||
-    occasion.status === "scheduled" ||
-    occasion.status === "fulfilled"
-  ) {
-    return "paid";
-  }
-
-  if (occasion.status === "cancelled" || occasion.status === "expired") {
-    return "failed";
-  }
-
-  return null;
 }
 
-export function derivePaymentReturnStateForPart(
-  occasion: Pick<OccasionDetail, "status" | "payments" | "allowedActions">,
+export function readAttemptedPaymentPart(
+  id: string,
+): OccasionPaymentPartKind | null {
+  try {
+    const val = sessionStorage.getItem(`${ATTEMPTED_PART_PREFIX}${id}`);
+    if (val === "deposit" || val === "balance" || val === "full") return val;
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+export function clearAttemptedPaymentPart(id: string): void {
+  try {
+    sessionStorage.removeItem(`${ATTEMPTED_PART_PREFIX}${id}`);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export type PaymentReturnState =
+  | "paid"
+  | "pending"
+  | "failed"
+  | "refunded"
+  | "other"
+  | "unknown"
+  | null;
+
+export function derivePaymentReturnState(
+  occasion: Pick<OccasionDetail, "payments">,
   fromPayment: boolean,
-  part?: "deposit" | "balance" | "full" | null,
+  attemptedPart: OccasionPaymentPartKind | null,
 ): PaymentReturnState {
   if (!fromPayment) return null;
 
-  if (part) {
-    const target = occasion.payments.find((p) => p.part === part);
+  if (attemptedPart) {
+    const target = occasion.payments.find((p) => p.part === attemptedPart);
     if (target) {
       if (target.status === "paid") return "paid";
       if (target.status === "pending") return "pending";
-      if (target.status === "due" || target.status === "void") return "failed";
+      if (target.status === "due") return "failed";
+      if (target.status === "refunded") return "refunded";
+      return "other";
     }
-    if (part === "full" && occasion.status === "scheduled") return "paid";
+    // If full was attempted and payments array only has deposit/balance, fall back to pending/failed check
+    if (attemptedPart === "full") {
+      if (occasion.payments.some((p) => p.status === "pending")) return "pending";
+      if (occasion.payments.some((p) => p.status === "due")) return "failed";
+      if (occasion.payments.some((p) => p.status === "refunded")) return "refunded";
+      return "other";
+    }
+    return "other";
   }
 
-  return derivePaymentReturnState(occasion, fromPayment);
+  if (occasion.payments.some((p) => p.status === "pending")) return "pending";
+  return "unknown";
 }
 
 export type BadgeTone = "neutral" | "info" | "success" | "warning" | "danger";
@@ -279,7 +289,6 @@ export function statusTone(status: OccasionRequestStatus): BadgeTone {
       return "warning";
     case "quoted":
     case "accepted":
-      return "info";
     case "deposit_paid":
       return "info";
     case "scheduled":
@@ -293,7 +302,7 @@ export function statusTone(status: OccasionRequestStatus): BadgeTone {
   }
 }
 
-export function formatCountdown(remainingMs: number): string {
+export function formatCountdown(lang: Locale, remainingMs: number): string {
   const totalSeconds = Math.max(0, Math.floor(remainingMs / 1000));
   const days = Math.floor(totalSeconds / 86400);
   const hours = Math.floor((totalSeconds % 86400) / 3600);
@@ -302,7 +311,8 @@ export function formatCountdown(remainingMs: number): string {
   const hh = String(hours).padStart(2, "0");
   const mm = String(minutes).padStart(2, "0");
   const ss = String(seconds).padStart(2, "0");
-  return days > 0 ? `${days}d ${hh}:${mm}:${ss}` : `${hh}:${mm}:${ss}`;
+  const clock = `${hh}:${mm}:${ss}`;
+  return days > 0 ? `${formatDaysCount(lang, days)} ${clock}` : clock;
 }
 
 export function onlinePaymentMethods(

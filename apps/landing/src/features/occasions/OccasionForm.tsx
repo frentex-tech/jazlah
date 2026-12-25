@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useSearchParams } from "next/navigation";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Badge,
   Button,
@@ -14,14 +15,16 @@ import {
   RadioCard,
   RadioGroup,
   Select,
+  Sheet,
   Skeleton,
   Textarea,
   TextField,
 } from "@jazlah/ui";
 import { PlusIcon, TrashIcon, WarningCircleIcon } from "@jazlah/icons";
 import { text } from "@/catalog";
-import { useBff } from "@/client";
+import { BffError, useBff } from "@/client";
 import { BUTTON, BUTTON_QUIET } from "@/components/catalog/StatePanel";
+import { customer } from "@/content/customer";
 import {
   formatCarcassesCount,
   formatGuestsCount,
@@ -34,6 +37,7 @@ import {
   formatWindow,
   type Address,
 } from "@/features/checkout/helpers";
+import { AddressForm } from "@/features/customer/Addresses";
 import { Guard } from "@/features/customer/session";
 import { FeatureGate } from "@/features/settings/FeatureGate";
 import { loadErrorText } from "@/features/shared/display";
@@ -50,6 +54,7 @@ import {
   isIncompatiblePair,
   mapSubmitErrorToStep,
   occasionErrorMessage,
+  packagingLabel,
   totalCarcasses,
   type CreateOccasionBody,
   type EstimateOccasionBody,
@@ -61,15 +66,21 @@ import {
   type OccasionProduct,
 } from "./helpers";
 
+function pickAvailableSizeId(product?: OccasionProduct): string {
+  if (!product) return "";
+  const def = product.sizes.find(
+    (s) => s.id === product.defaultSizeId && s.isAvailable,
+  );
+  if (def) return def.id;
+  const first = product.sizes.find((s) => s.isAvailable);
+  return first?.id ?? "";
+}
+
 function createDraftLine(product?: OccasionProduct): FormLineDraft {
-  const defaultSize =
-    product?.sizes.find((s) => s.id === product.defaultSizeId && s.isAvailable) ??
-    product?.sizes.find((s) => s.isAvailable) ??
-    product?.sizes[0];
   return {
     key: crypto.randomUUID(),
     productId: product?.id ?? "",
-    sizeId: defaultSize?.id ?? "",
+    sizeId: pickAvailableSizeId(product),
     quantity: 1,
     cuttingStyleId: null,
     packaging: null,
@@ -84,7 +95,9 @@ function toLineInput(line: FormLineDraft): OccasionLineInput {
     sizeId: line.sizeId,
     quantity: line.quantity,
     ...(line.cuttingStyleId ? { cuttingStyleId: line.cuttingStyleId } : {}),
-    ...(line.packaging ? { packaging: line.packaging as OccasionLineInput["packaging"] } : {}),
+    ...(line.packaging
+      ? { packaging: line.packaging as OccasionLineInput["packaging"] }
+      : {}),
     ...(line.exclusionItemIds.length > 0
       ? { exclusionItemIds: line.exclusionItemIds }
       : {}),
@@ -103,7 +116,11 @@ export function OccasionForm({ lang }: { lang: Locale }) {
 function OccasionFormInner({ lang }: { lang: Locale }) {
   const t = occasionsCopy[lang];
   const f = t.form;
+  const ct = customer[lang];
   const request = useBff();
+  const queryClient = useQueryClient();
+  const searchParams = useSearchParams();
+  const initialTypeParam = searchParams.get("type") ?? "";
 
   const typesQuery = useOccasionTypes(true);
   const productsQuery = useOccasionProducts(true);
@@ -115,9 +132,11 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
   });
 
   const [step, setStep] = useState<FormStepIndex>(0);
+  const stepHeadingRef = useRef<HTMLHeadingElement | null>(null);
+  const didMountRef = useRef(false);
 
   // Step 1
-  const [typeId, setTypeId] = useState("");
+  const [typeId, setTypeId] = useState(initialTypeParam);
   const [hostName, setHostName] = useState("");
   const [guestCountRaw, setGuestCountRaw] = useState("");
 
@@ -127,6 +146,7 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
   // Step 3
   const [fulfilment, setFulfilment] = useState<OccasionFulfilment>("delivery");
   const [addressId, setAddressId] = useState<string | null>(null);
+  const [addingAddress, setAddingAddress] = useState(false);
   const [eventDate, setEventDate] = useState("");
   const [windowKey, setWindowKey] = useState("");
   const [locationNote, setLocationNote] = useState("");
@@ -137,14 +157,9 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
 
   // Errors & submission
   const [stepError, setStepError] = useState("");
+  const [errorField, setErrorField] = useState<string | null>(null);
   const [errorLineIndex, setErrorLineIndex] = useState<number | null>(null);
   const [submitting, setSubmitting] = useState(false);
-
-  // Estimate state
-  const [estimate, setEstimate] = useState<OccasionEstimate | null>(null);
-  const [estimateLoading, setEstimateLoading] = useState(false);
-  const [estimateError, setEstimateError] = useState("");
-  const estimateAbortRef = useRef<AbortController | null>(null);
 
   const products = useMemo(
     () => productsQuery.data?.items ?? [],
@@ -160,6 +175,19 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
     () => (addressesQuery.data?.items ?? []) as Address[],
     [addressesQuery.data],
   );
+
+  // Focus & scroll to step heading when step changes
+  useEffect(() => {
+    if (!didMountRef.current) {
+      didMountRef.current = true;
+      return;
+    }
+    const heading = stepHeadingRef.current;
+    if (heading) {
+      heading.focus();
+      heading.scrollIntoView({ block: "start" });
+    }
+  }, [step]);
 
   // Initialize first line once products load
   useEffect(() => {
@@ -216,145 +244,170 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
     );
   }, [availability, windowKey]);
 
-  const validLines = useMemo(
-    () =>
-      lines.filter(
-        (l) => l.productId && l.sizeId && l.quantity >= 1 && l.quantity <= 100,
-      ),
-    [lines],
+  const allLinesPricable = useMemo(() => {
+    if (lines.length === 0 || mixedCooked) return false;
+    return lines.every((l) => {
+      if (!l.productId || !l.sizeId || l.quantity < 1 || l.quantity > 100) {
+        return false;
+      }
+      const prod = productMap.get(l.productId);
+      if (!prod) return false;
+      const size = prod.sizes.find((s) => s.id === l.sizeId);
+      return Boolean(size?.isAvailable);
+    });
+  }, [lines, mixedCooked, productMap]);
+
+  // Estimate body: ONLY lines, fulfilment, notes (never hostName/guests/type/addressId/day/window)
+  const liveEstimateBody = useMemo<EstimateOccasionBody | null>(() => {
+    if (!allLinesPricable) return null;
+    const trimmedNotes = notes.trim();
+    return {
+      lines: lines.map(toLineInput),
+      fulfilment,
+      ...(trimmedNotes ? { notes: trimmedNotes } : {}),
+    };
+  }, [allLinesPricable, lines, fulfilment, notes]);
+
+  const liveEstimateKey = useMemo(
+    () => (liveEstimateBody ? JSON.stringify(liveEstimateBody) : null),
+    [liveEstimateBody],
   );
 
-  // Debounced live estimate from POST /v1/customer/occasions/estimate with AbortController
+  const [debouncedEstimate, setDebouncedEstimate] = useState<{
+    key: string | null;
+    body: EstimateOccasionBody | null;
+  }>({ key: null, body: null });
+
   useEffect(() => {
-    if (validLines.length === 0 || mixedCooked) {
-      estimateAbortRef.current?.abort();
-      setEstimate(null);
-      setEstimateLoading(false);
-      setEstimateError("");
+    if (!liveEstimateKey || !liveEstimateBody) {
+      setDebouncedEstimate({ key: null, body: null });
       return;
     }
-
-    const body: EstimateOccasionBody = {
-      lines: validLines.map(toLineInput),
-      fulfilment,
-      ...(fulfilment === "delivery" && addressId ? { addressId } : {}),
-      ...(eventDate ? { eventDate } : {}),
-      ...(selectedWindow ? { window: selectedWindow } : {}),
-      ...(typeId ? { typeId } : {}),
-      ...(hostName.trim().length >= 2 ? { hostName: hostName.trim() } : {}),
-      ...(guestCountRaw.trim() && Number.isInteger(Number(guestCountRaw))
-        ? { guestCount: Number(guestCountRaw) }
-        : {}),
-      ...(locationNote.trim() ? { locationNote: locationNote.trim() } : {}),
-      ...(notes.trim() ? { notes: notes.trim() } : {}),
-    };
-
     const timer = setTimeout(() => {
-      estimateAbortRef.current?.abort();
-      const controller = new AbortController();
-      estimateAbortRef.current = controller;
-      setEstimateLoading(true);
-      setEstimateError("");
-
-      void request("/v1/customer/occasions/estimate", "post", {
-        body,
-        signal: controller.signal,
-      })
-        .then((res) => {
-          if (controller.signal.aborted) return;
-          setEstimate(res);
-          setEstimateLoading(false);
-        })
-        .catch((err: unknown) => {
-          if (controller.signal.aborted) return;
-          if (err instanceof Error && err.name === "AbortError") return;
-          setEstimateLoading(false);
-          setEstimateError(occasionErrorMessage(lang, err, "form"));
-        });
+      setDebouncedEstimate({ key: liveEstimateKey, body: liveEstimateBody });
     }, 300);
+    return () => clearTimeout(timer);
+  }, [liveEstimateKey, liveEstimateBody]);
 
-    return () => {
-      clearTimeout(timer);
-      estimateAbortRef.current?.abort();
-    };
-  }, [
-    validLines,
-    mixedCooked,
-    fulfilment,
-    addressId,
-    eventDate,
-    selectedWindow,
-    typeId,
-    hostName,
-    guestCountRaw,
-    locationNote,
-    notes,
-    request,
-    lang,
-  ]);
+  const estimateQuery = useQuery<OccasionEstimate>({
+    queryKey: ["customer", "occasions", "estimate", debouncedEstimate.key],
+    enabled: Boolean(debouncedEstimate.body),
+    retry: false,
+    refetchOnWindowFocus: false,
+    queryFn: ({ signal }) =>
+      request("/v1/customer/occasions/estimate", "post", {
+        body: debouncedEstimate.body!,
+        signal,
+      }),
+  });
+
+  const isEstimateStale =
+    Boolean(liveEstimateKey) &&
+    (liveEstimateKey !== debouncedEstimate.key || estimateQuery.isFetching);
+  const estimate = isEstimateStale ? null : (estimateQuery.data ?? null);
 
   function updateLine(index: number, patch: Partial<FormLineDraft>) {
     setErrorLineIndex(null);
+    setErrorField(null);
     setStepError("");
     setLines((prev) =>
       prev.map((line, i) => (i === index ? { ...line, ...patch } : line)),
     );
   }
 
-  function validateStep(targetStep: FormStepIndex): string {
+  function validateStep(targetStep: FormStepIndex): {
+    message: string;
+    field?: string;
+    lineIndex?: number;
+  } | null {
     if (targetStep === 0) {
-      if (!typeId) return f.validation.typeRequired;
+      if (!typeId) return { message: f.validation.typeRequired, field: "typeId" };
       const trimmed = hostName.trim();
       if (trimmed.length < 2 || trimmed.length > 80) {
-        return f.validation.hostNameLength;
+        return { message: f.validation.hostNameLength, field: "hostName" };
       }
       if (guestCountRaw.trim()) {
         const g = Number(guestCountRaw);
         if (!Number.isInteger(g) || g < 1 || g > 5000) {
-          return f.validation.guestCountRange;
+          return { message: f.validation.guestCountRange, field: "guestCount" };
         }
       }
     } else if (targetStep === 1) {
-      if (lines.length === 0) return f.validation.linesRequired;
-      for (const line of lines) {
-        if (!line.productId) return f.validation.lineProductRequired;
-        if (!line.sizeId) return f.validation.lineSizeRequired;
+      if (lines.length === 0) return { message: f.validation.linesRequired };
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        if (!line.productId) {
+          return { message: f.validation.lineProductRequired, lineIndex: i };
+        }
+        const prod = productMap.get(line.productId);
+        const chosenSize = prod?.sizes.find((s) => s.id === line.sizeId);
+        if (!line.sizeId || !chosenSize?.isAvailable) {
+          return { message: f.validation.lineSizeRequired, lineIndex: i };
+        }
         if (line.quantity < 1 || line.quantity > 100) {
-          return f.validation.lineQtyRange;
+          return { message: f.validation.lineQtyRange, lineIndex: i };
         }
       }
-      if (mixedCooked) return f.validation.cookingMixed;
+      if (mixedCooked) return { message: f.validation.cookingMixed };
     } else if (targetStep === 2) {
       if (fulfilment === "delivery") {
-        if (!addressId) return f.validation.addressRequired;
+        if (!addressId) {
+          return { message: f.validation.addressRequired, field: "addressId" };
+        }
         if (availability && !availability.covered) {
-          return f.validation.addressNotCovered;
+          return { message: f.validation.addressNotCovered, field: "addressId" };
         }
       }
-      if (!eventDate) return f.validation.dayRequired;
-      if (!selectedWindow) return f.validation.windowRequired;
+      if (!eventDate) {
+        return { message: f.validation.dayRequired, field: "eventDate" };
+      }
+      if (!selectedWindow) {
+        return { message: f.validation.windowRequired, field: "window" };
+      }
       if (locationNote.trim().length > 300) {
-        return f.validation.locationNoteLength;
+        return { message: f.validation.locationNoteLength, field: "locationNote" };
       }
     } else if (targetStep === 3) {
-      if (notes.trim().length > 500) return f.validation.notesLength;
+      if (notes.trim().length > 500) {
+        return { message: f.validation.notesLength, field: "notes" };
+      }
     }
-    return "";
+    return null;
   }
 
   function handleNext() {
     const err = validateStep(step);
     if (err) {
-      setStepError(err);
+      setStepError(err.message);
+      setErrorField(err.field ?? null);
+      setErrorLineIndex(err.lineIndex ?? null);
       return;
     }
     setStepError("");
+    setErrorField(null);
+    setErrorLineIndex(null);
     setStep((prev) => (prev < 3 ? ((prev + 1) as FormStepIndex) : prev));
   }
 
   function handleBack() {
     setStepError("");
+    setErrorField(null);
+    setErrorLineIndex(null);
     setStep((prev) => (prev > 0 ? ((prev - 1) as FormStepIndex) : prev));
+  }
+
+  async function handleAddressSaved() {
+    const before = new Set(addresses.map((a) => a.id));
+    await queryClient.invalidateQueries({ queryKey: ["addresses"] });
+    const refreshed = await addressesQuery.refetch();
+    const nextList = (refreshed.data?.items ?? []) as Address[];
+    const created = nextList.find((a) => !before.has(a.id));
+    if (created) {
+      setAddressId(created.id);
+      setDayClearedNotice(false);
+      setStepError("");
+      setErrorField(null);
+    }
   }
 
   async function handleSubmit() {
@@ -363,7 +416,9 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
       const err = validateStep(s);
       if (err) {
         setStep(s);
-        setStepError(err);
+        setStepError(err.message);
+        setErrorField(err.field ?? null);
+        setErrorLineIndex(err.lineIndex ?? null);
         return;
       }
     }
@@ -384,6 +439,7 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
 
     setSubmitting(true);
     setStepError("");
+    setErrorField(null);
     setErrorLineIndex(null);
 
     try {
@@ -396,10 +452,23 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
       location.assign(url(lang, `occasions/${created.id}/`));
     } catch (err) {
       const mapped = mapSubmitErrorToStep(err);
+      if (
+        err instanceof BffError &&
+        (err.code === "DAY_FULL" || err.code === "DAY_NOT_AVAILABLE")
+      ) {
+        setEventDate("");
+        void availabilityQuery.refetch();
+      }
       setStep(mapped.step);
+      setErrorField(mapped.field ?? null);
       setErrorLineIndex(mapped.lineIndex ?? null);
       setStepError(occasionErrorMessage(lang, err, "form"));
       setSubmitting(false);
+      // Also bring heading into view if already on mapped.step
+      if (mapped.step === step && stepHeadingRef.current) {
+        stepHeadingRef.current.focus();
+        stepHeadingRef.current.scrollIntoView({ block: "start" });
+      }
     }
   }
 
@@ -415,7 +484,10 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
         </Link>
       </div>
 
-      <nav aria-label={f.stepsNavLabel} className="grid grid-cols-2 gap-s8 sm:grid-cols-4">
+      <nav
+        aria-label={f.stepsNavLabel}
+        className="grid grid-cols-2 gap-s8 sm:grid-cols-4"
+      >
         {f.steps.map((s, idx) => {
           const current = idx === step;
           const done = idx < step;
@@ -452,7 +524,13 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
           {step === 0 && (
             <Card>
               <div className="grid gap-s20">
-                <h2 className="display text-web-2xl text-ink">{f.step1.title}</h2>
+                <h2
+                  ref={stepHeadingRef}
+                  tabIndex={-1}
+                  className="display text-web-2xl text-ink outline-none"
+                >
+                  {f.step1.title}
+                </h2>
                 {typesQuery.isPending ? (
                   <Skeleton />
                 ) : typesQuery.isError && !typesQuery.data ? (
@@ -476,7 +554,10 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
                     description={f.step1.typeEmpty}
                   />
                 ) : (
-                  <RadioGroup label={f.step1.typeLabel}>
+                  <RadioGroup
+                    label={f.step1.typeLabel}
+                    error={errorField === "typeId" ? stepError : undefined}
+                  >
                     <div className="grid gap-s8 sm:grid-cols-2">
                       {typesQuery.data.items.map((item) => (
                         <RadioCard
@@ -487,10 +568,13 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
                           onChange={() => {
                             setTypeId(item.id);
                             setStepError("");
+                            setErrorField(null);
                           }}
                           label={text(item.name, lang)}
                           detail={
-                            item.description ? text(item.description, lang) : undefined
+                            item.description
+                              ? text(item.description, lang)
+                              : undefined
                           }
                         />
                       ))}
@@ -502,11 +586,13 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
                   label={f.step1.hostNameLabel}
                   placeholder={f.step1.hostNamePlaceholder}
                   hint={f.step1.hostNameHint}
+                  error={errorField === "hostName" ? stepError : undefined}
                   value={hostName}
                   maxLength={80}
                   onChange={(e) => {
                     setHostName(e.target.value);
                     setStepError("");
+                    setErrorField(null);
                   }}
                 />
 
@@ -514,6 +600,7 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
                   label={f.step1.guestCountLabel}
                   placeholder={f.step1.guestCountPlaceholder}
                   hint={f.step1.guestCountHint}
+                  error={errorField === "guestCount" ? stepError : undefined}
                   type="number"
                   min={1}
                   max={5000}
@@ -521,6 +608,7 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
                   onChange={(e) => {
                     setGuestCountRaw(e.target.value);
                     setStepError("");
+                    setErrorField(null);
                   }}
                 />
               </div>
@@ -530,10 +618,13 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
           {step === 1 && (
             <Card>
               <div className="grid gap-s20">
-                <div className="flex flex-wrap items-center justify-between gap-s8">
-                  <h2 className="display text-web-2xl text-ink">{f.step2.title}</h2>
-                  <span className="text-web-xs text-ink-2">{f.step2.maxLinesHint}</span>
-                </div>
+                <h2
+                  ref={stepHeadingRef}
+                  tabIndex={-1}
+                  className="display text-web-2xl text-ink outline-none"
+                >
+                  {f.step2.title}
+                </h2>
 
                 {mixedCooked && (
                   <p
@@ -576,6 +667,9 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
                   <div className="grid gap-s16">
                     {lines.map((line, idx) => {
                       const product = productMap.get(line.productId);
+                      const availableSizes = (product?.sizes ?? []).filter(
+                        (s) => s.isAvailable,
+                      );
                       const cookOptions = product?.cookOptions ?? [];
                       const isLineError = errorLineIndex === idx;
                       return (
@@ -595,7 +689,9 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
                               <Button
                                 className={BUTTON_QUIET}
                                 onClick={() =>
-                                  setLines((prev) => prev.filter((_, i) => i !== idx))
+                                  setLines((prev) =>
+                                    prev.filter((_, i) => i !== idx),
+                                  )
                                 }
                               >
                                 <span className="flex items-center gap-s4">
@@ -612,15 +708,9 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
                               value={line.productId}
                               onChange={(e) => {
                                 const nextProd = productMap.get(e.target.value);
-                                const nextSize =
-                                  nextProd?.sizes.find(
-                                    (s) => s.id === nextProd.defaultSizeId && s.isAvailable,
-                                  ) ??
-                                  nextProd?.sizes.find((s) => s.isAvailable) ??
-                                  nextProd?.sizes[0];
                                 updateLine(idx, {
                                   productId: e.target.value,
-                                  sizeId: nextSize?.id ?? "",
+                                  sizeId: pickAvailableSizeId(nextProd),
                                   cuttingStyleId: null,
                                   packaging: null,
                                   exclusionItemIds: [],
@@ -635,23 +725,32 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
                               ))}
                             </Select>
 
-                            <Select
-                              label={f.step2.sizeLabel}
-                              value={line.sizeId}
-                              onChange={(e) =>
-                                updateLine(idx, { sizeId: e.target.value })
-                              }
-                            >
-                              {(product?.sizes ?? []).map((s) => (
-                                <option
-                                  key={s.id}
-                                  value={s.id}
-                                  disabled={!s.isAvailable}
-                                >
-                                  {text(s.tag, lang)}
-                                </option>
-                              ))}
-                            </Select>
+                            {availableSizes.length === 0 ? (
+                              <p
+                                role="alert"
+                                className="self-end text-web-sm text-danger"
+                              >
+                                {f.step2.noAvailableSize}
+                              </p>
+                            ) : (
+                              <Select
+                                label={f.step2.sizeLabel}
+                                value={line.sizeId}
+                                onChange={(e) =>
+                                  updateLine(idx, { sizeId: e.target.value })
+                                }
+                              >
+                                {(product?.sizes ?? []).map((s) => (
+                                  <option
+                                    key={s.id}
+                                    value={s.id}
+                                    disabled={!s.isAvailable}
+                                  >
+                                    {text(s.tag, lang)}
+                                  </option>
+                                ))}
+                              </Select>
+                            )}
                           </div>
 
                           <QuantityStepper
@@ -719,7 +818,7 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
                                       value={pk.packaging}
                                       disabled={blocked}
                                     >
-                                      {pk.packaging}
+                                      {packagingLabel(lang, pk.packaging)}
                                     </option>
                                   );
                                 })}
@@ -753,7 +852,9 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
                               </span>
                               <div className="flex flex-wrap gap-s12">
                                 {(product?.exclusions ?? []).map((ex) => {
-                                  const checked = line.exclusionItemIds.includes(ex.id);
+                                  const checked = line.exclusionItemIds.includes(
+                                    ex.id,
+                                  );
                                   return (
                                     <CheckboxField
                                       key={ex.id}
@@ -765,7 +866,9 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
                                           : line.exclusionItemIds.filter(
                                               (id) => id !== ex.id,
                                             );
-                                        updateLine(idx, { exclusionItemIds: next });
+                                        updateLine(idx, {
+                                          exclusionItemIds: next,
+                                        });
                                       }}
                                     />
                                   );
@@ -804,9 +907,18 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
           {step === 2 && (
             <Card>
               <div className="grid gap-s20">
-                <h2 className="display text-web-2xl text-ink">{f.step3.title}</h2>
+                <h2
+                  ref={stepHeadingRef}
+                  tabIndex={-1}
+                  className="display text-web-2xl text-ink outline-none"
+                >
+                  {f.step3.title}
+                </h2>
 
-                <RadioGroup label={f.step3.fulfilmentLabel}>
+                <RadioGroup
+                  label={f.step3.fulfilmentLabel}
+                  error={errorField === "fulfilment" ? stepError : undefined}
+                >
                   <div className="grid gap-s8 sm:grid-cols-2">
                     <RadioCard
                       name="occasion-fulfilment"
@@ -816,6 +928,7 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
                         setFulfilment("delivery");
                         setDayClearedNotice(false);
                         setStepError("");
+                        setErrorField(null);
                       }}
                       label={f.step3.delivery}
                     />
@@ -828,9 +941,12 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
                         setFulfilment("pickup");
                         setDayClearedNotice(false);
                         setStepError("");
+                        setErrorField(null);
                       }}
                       label={f.step3.pickup}
-                      detail={anyCooked ? f.step3.pickupDisabledByCook : undefined}
+                      detail={
+                        anyCooked ? f.step3.pickupDisabledByCook : undefined
+                      }
                     />
                   </div>
                 </RadioGroup>
@@ -838,28 +954,44 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
                 {fulfilment === "delivery" && (
                   <div className="grid gap-s12">
                     <div className="flex flex-wrap items-center justify-between gap-s8">
-                      <span className="font-medium text-ink">{f.step3.addressLabel}</span>
-                      <Link
-                        href={url(lang, "account/addresses/")}
-                        className="text-web-sm font-medium text-primary underline"
+                      <span className="font-medium text-ink">
+                        {f.step3.addressLabel}
+                      </span>
+                      <Button
+                        className={BUTTON_QUIET}
+                        onClick={() => setAddingAddress(true)}
                       >
-                        {f.step3.manageAddresses}
-                      </Link>
+                        {f.step3.addAddress}
+                      </Button>
                     </div>
                     {addressesQuery.isPending ? (
                       <Skeleton />
+                    ) : addressesQuery.isError && !addressesQuery.data ? (
+                      <ErrorState
+                        icon={<WarningCircleIcon size={32} />}
+                        title={t.errors.title}
+                        description={loadErrorText(t.errors, addressesQuery.error)}
+                        action={
+                          <Button
+                            className={BUTTON_QUIET}
+                            onClick={() => void addressesQuery.refetch()}
+                          >
+                            {t.errors.retry}
+                          </Button>
+                        }
+                      />
                     ) : addresses.length === 0 ? (
                       <EmptyState
                         icon={<WarningCircleIcon size={32} />}
                         title={f.step3.noAddresses}
                         description={f.step3.noAddresses}
                         action={
-                          <Link
-                            href={url(lang, "account/addresses/")}
+                          <Button
                             className={BUTTON_QUIET}
+                            onClick={() => setAddingAddress(true)}
                           >
                             {f.step3.addAddress}
-                          </Link>
+                          </Button>
                         }
                       />
                     ) : (
@@ -867,6 +999,9 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
                         label={f.step3.addressLabel}
                         labelHidden
                         hiddenReason="Section label shown above"
+                        error={
+                          errorField === "addressId" ? stepError : undefined
+                        }
                       >
                         <div className="grid gap-s8">
                           {addresses.map((addr) => (
@@ -879,6 +1014,7 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
                                 setAddressId(addr.id);
                                 setDayClearedNotice(false);
                                 setStepError("");
+                                setErrorField(null);
                               }}
                               label={addr.label}
                               detail={addressLine(addr, lang)}
@@ -892,7 +1028,9 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
 
                 {fulfilment === "pickup" && availability?.pickupPoint && (
                   <div className="rounded-control border border-border bg-surface p-s12 text-web-sm">
-                    <p className="font-semibold text-ink">{f.step3.pickupPointTitle}</p>
+                    <p className="font-semibold text-ink">
+                      {f.step3.pickupPointTitle}
+                    </p>
                     <p className="mt-s4 text-ink">
                       {text(availability.pickupPoint.name, lang)}
                     </p>
@@ -902,7 +1040,7 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
                   </div>
                 )}
 
-                {availabilityQuery.isPending ? (
+                {availabilityQuery.isLoading ? (
                   <Skeleton />
                 ) : availabilityQuery.isError && !availability ? (
                   <ErrorState
@@ -928,12 +1066,12 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
                     </p>
                     <p className="text-ink-2">{f.step3.notCoveredBody}</p>
                     <div className="flex flex-wrap gap-s8">
-                      <Link
-                        href={url(lang, "account/addresses/")}
+                      <Button
                         className={BUTTON_QUIET}
+                        onClick={() => setAddingAddress(true)}
                       >
                         {f.step3.addAddress}
-                      </Link>
+                      </Button>
                       {!anyCooked && (
                         <Button
                           className={BUTTON_QUIET}
@@ -958,10 +1096,18 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
                     {availability.days.length === 0 ? (
                       <p className="text-web-sm text-ink-2">{f.step3.noDays}</p>
                     ) : (
-                      <RadioGroup label={f.step3.dayLabel}>
+                      <RadioGroup
+                        label={f.step3.dayLabel}
+                        error={
+                          errorField === "eventDate" ? stepError : undefined
+                        }
+                      >
                         <div className="grid gap-s8 sm:grid-cols-2">
                           {availability.days.map((day) => {
-                            const selectable = isDaySelectable(day, neededCarcasses);
+                            const selectable = isDaySelectable(
+                              day,
+                              neededCarcasses,
+                            );
                             const detail =
                               day.status === "closed"
                                 ? f.step3.dayClosed
@@ -984,6 +1130,7 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
                                   setEventDate(day.date);
                                   setDayClearedNotice(false);
                                   setStepError("");
+                                  setErrorField(null);
                                 }}
                                 label={formatDay(lang, day.date)}
                                 detail={detail}
@@ -995,7 +1142,15 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
                     )}
 
                     {availability.arrivalWindows.length > 0 && (
-                      <RadioGroup label={f.step3.windowLabel}>
+                      <RadioGroup
+                        label={f.step3.windowLabel}
+                        error={
+                          errorField === "window" ||
+                          errorField?.startsWith("window.")
+                            ? stepError
+                            : undefined
+                        }
+                      >
                         <div className="grid gap-s8 sm:grid-cols-3">
                           {availability.arrivalWindows.map((w) => {
                             const key = `${w.start}-${w.end}`;
@@ -1008,6 +1163,7 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
                                 onChange={() => {
                                   setWindowKey(key);
                                   setStepError("");
+                                  setErrorField(null);
                                 }}
                                 label={formatWindow(lang, w)}
                               />
@@ -1022,9 +1178,13 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
                 <TextField
                   label={f.step3.locationNoteLabel}
                   placeholder={f.step3.locationNotePlaceholder}
+                  error={errorField === "locationNote" ? stepError : undefined}
                   value={locationNote}
                   maxLength={300}
-                  onChange={(e) => setLocationNote(e.target.value)}
+                  onChange={(e) => {
+                    setLocationNote(e.target.value);
+                    setErrorField(null);
+                  }}
                 />
               </div>
             </Card>
@@ -1033,7 +1193,13 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
           {step === 3 && (
             <Card>
               <div className="grid gap-s20">
-                <h2 className="display text-web-2xl text-ink">{f.step4.title}</h2>
+                <h2
+                  ref={stepHeadingRef}
+                  tabIndex={-1}
+                  className="display text-web-2xl text-ink outline-none"
+                >
+                  {f.step4.title}
+                </h2>
 
                 {estimate && (
                   <div
@@ -1061,7 +1227,8 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
                     {f.step4.occasionSummary}
                   </h3>
                   <p>
-                    {selectedType ? text(selectedType.name, lang) : ""} · {hostName.trim()}
+                    {selectedType ? text(selectedType.name, lang) : ""} ·{" "}
+                    {hostName.trim()}
                     {guestCountRaw.trim()
                       ? ` · ${formatGuestsCount(lang, Number(guestCountRaw))}`
                       : ""}
@@ -1073,7 +1240,9 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
                     {f.step4.placeSummary}
                   </h3>
                   <p>
-                    {fulfilment === "delivery" ? f.step3.delivery : f.step3.pickup}
+                    {fulfilment === "delivery"
+                      ? f.step3.delivery
+                      : f.step3.pickup}
                     {fulfilment === "delivery" && selectedAddress
                       ? ` · ${addressLine(selectedAddress, lang)}`
                       : ""}
@@ -1081,7 +1250,9 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
                   {eventDate && (
                     <p>
                       {formatDay(lang, eventDate)}
-                      {selectedWindow ? ` · ${formatWindow(lang, selectedWindow)}` : ""}
+                      {selectedWindow
+                        ? ` · ${formatWindow(lang, selectedWindow)}`
+                        : ""}
                     </p>
                   )}
                   {locationNote.trim() && (
@@ -1091,7 +1262,8 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
 
                 <div className="grid gap-s8 border-b border-border pb-s16 text-web-sm">
                   <h3 className="display text-web-lg text-ink">
-                    {f.step4.linesSummary} ({formatCarcassesCount(lang, neededCarcasses)})
+                    {f.step4.linesSummary} (
+                    {formatCarcassesCount(lang, neededCarcasses)})
                   </h3>
                   {estimate?.lines.map((el, i) => (
                     <div
@@ -1099,7 +1271,8 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
                       className="flex flex-wrap items-center justify-between gap-s8"
                     >
                       <span>
-                        {el.quantity} × {text(el.name, lang)} ({text(el.size.tag, lang)})
+                        {el.quantity} × {text(el.name, lang)} (
+                        {text(el.size.tag, lang)})
                         {el.cookDish ? ` · ${text(el.cookDish.name, lang)}` : ""}
                       </span>
                       <PriceTag lang={lang} halalas={el.totalHalalas} />
@@ -1111,10 +1284,14 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
                   label={f.step4.notesLabel}
                   placeholder={f.step4.notesPlaceholder}
                   hint={f.step4.notesHint}
+                  error={errorField === "notes" ? stepError : undefined}
                   value={notes}
                   maxLength={500}
                   rows={3}
-                  onChange={(e) => setNotes(e.target.value)}
+                  onChange={(e) => {
+                    setNotes(e.target.value);
+                    setErrorField(null);
+                  }}
                 />
               </div>
             </Card>
@@ -1153,20 +1330,22 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
           <Card>
             <div className="grid gap-s12">
               <div className="flex items-center justify-between gap-s8">
-                <h2 className="display text-web-xl text-ink">{f.estimate.title}</h2>
+                <h2 className="display text-web-xl text-ink">
+                  {f.estimate.title}
+                </h2>
                 {estimate?.needsQuote && (
                   <Badge tone="warning">{t.statuses.needs_quote}</Badge>
                 )}
               </div>
 
-              {estimateLoading ? (
+              {isEstimateStale ? (
                 <div className="grid gap-s8" aria-busy="true">
                   <p className="text-web-sm text-ink-2">{f.estimate.loading}</p>
                   <Skeleton />
                 </div>
-              ) : estimateError ? (
+              ) : estimateQuery.isError && !estimate ? (
                 <p role="alert" className="text-web-sm text-danger">
-                  {estimateError}
+                  {occasionErrorMessage(lang, estimateQuery.error, "form")}
                 </p>
               ) : !estimate ? (
                 <p className="text-web-sm text-ink-2">{f.estimate.empty}</p>
@@ -1197,10 +1376,16 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
                       <span>{f.estimate.deposit(estimate.depositPct)}</span>
                       <PriceTag lang={lang} halalas={estimate.depositHalalas} />
                     </div>
-                    <div className="flex items-center justify-between gap-s8 text-ink-2">
-                      <span>{f.estimate.balance}</span>
-                      <PriceTag lang={lang} halalas={estimate.balanceHalalas} />
-                    </div>
+                    {estimate.depositPct < 100 &&
+                      estimate.balanceHalalas > 0 && (
+                        <div className="flex items-center justify-between gap-s8 text-ink-2">
+                          <span>{f.estimate.balance}</span>
+                          <PriceTag
+                            lang={lang}
+                            halalas={estimate.balanceHalalas}
+                          />
+                        </div>
+                      )}
                   </div>
                 </div>
               )}
@@ -1208,6 +1393,24 @@ function OccasionFormInner({ lang }: { lang: Locale }) {
           </Card>
         </aside>
       </div>
+
+      {addingAddress && (
+        <Sheet
+          label={f.step3.addAddress}
+          close={ct.cancel}
+          onDismiss={() => setAddingAddress(false)}
+        >
+          <AddressForm
+            address={null}
+            t={ct}
+            inSheet
+            close={(saved) => {
+              setAddingAddress(false);
+              if (saved) void handleAddressSaved();
+            }}
+          />
+        </Sheet>
+      )}
     </div>
   );
 }
