@@ -18,8 +18,9 @@ import { Link, useRouter } from '@/i18n/navigation';
 import { sar } from '@/lib/money';
 import { ApiError, failedState, panelFetch } from '@/lib/panel-fetch';
 import { FeedTabs } from './feed-tabs';
+import { searchOf } from './sellers-list';
 import {
-  FEATURE_DISABLED, type FeedT, type FeedType, LISTING_STATUSES, type ListingRow, type ListingStatus, type Owner, type Page, Q_MAX, type RequestStatus, type TypeRef, postBadges,
+  FEATURE_DISABLED, type FeedT, type FeedType, LISTING_STATUSES, type ListingRow, type ListingStatus, type Owner, type Page, type RequestStatus, type TypeRef, postBadges,
 } from './types';
 
 type PostRow = { id: string; status: ListingStatus | RequestStatus; type: TypeRef; city: string; openReports: number };
@@ -59,7 +60,7 @@ export function PostsList<R extends PostRow>({ config: c }: { config: PostsConfi
   const [data, setData] = useState<{ rows: R[]; next: string | null } | 'loading' | 'error' | 'denied' | 'soon' | 'missing'>('loading');
 
   useEffect(() => {
-    const id = setTimeout(() => setQ(search.trim().slice(0, Q_MAX)), 300);
+    const id = setTimeout(() => setQ(searchOf(search)), 300);
     return () => clearTimeout(id);
   }, [search]);
   useEffect(() => {

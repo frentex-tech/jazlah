@@ -8,6 +8,8 @@ export const timeOf = (iso: string, locale: string) =>
 export const riyadhToday = (now = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh' }).format(now);
 /** `YYYY-MM-DD` plus n days (calendar arithmetic, no time zone involved). */
 export const addDays = (date: string, n: number) => new Date(Date.parse(`${date}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
+/** «12 أكتوبر 2026 · 2:00 م»: the day and the time of a moment, Riyadh time. */
+export const at = (iso: string, locale: string) => `${dayOf(iso, locale)} · ${timeOf(iso, locale)}`;
 /** «قبل 12 دقيقة» / «12 minutes ago»: how long ago, in the largest whole unit (minutes, hours, days); the one relative formatter. */
 export function since(iso: string, locale: string, now = Date.now()) {
   const fmt = new Intl.RelativeTimeFormat(locale === 'en' ? 'en' : 'ar', { numeric: 'auto', style: 'long' });

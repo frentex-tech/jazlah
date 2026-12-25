@@ -61,7 +61,7 @@ export function FeedTypes() {
       toast('success', t(next.isHidden ? 'types.toast.hidden' : 'types.toast.shown', { name: nameOf(next.name, locale) }));
     } catch (e) {
       if (e instanceof ApiError && e.code === PERMISSION_DENIED) setData('denied');
-      else toast('error', t('types.toast.failed'));
+      else toast('error', (e instanceof ApiError && e.serverMessage) || t('types.toast.failed'));
     } finally {
       setToggling(null);
     }
@@ -131,6 +131,7 @@ export function FeedTypes() {
 
 function TypeDialog({ editing, onChange, onClose, onSaved }: { editing: Editing; onChange: (e: Editing) => void; onClose: () => void; onSaved: (x: FeedType) => void }) {
   const t = useTranslations('feed.types');
+  const locale = useLocale();
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
   const [busy, setBusy] = useState(false);
   const { item } = editing;
@@ -160,7 +161,7 @@ function TypeDialog({ editing, onChange, onClose, onSaved }: { editing: Editing;
         : { code: editing.code.trim(), name: { ar, en }, sortOrder: Number(order) };
       if (item && Object.keys(body).length === 0) return onClose();
       const saved = await panelFetch<FeedType>('admin', item ? `${URL_TYPES}/${item.id}` : URL_TYPES, { method: item ? 'PATCH' : 'POST', body: JSON.stringify(body) });
-      toast('success', t('toast.saved', { name: ar }));
+      toast('success', t('toast.saved', { name: nameOf(saved.name, locale) }));
       onSaved(saved);
     } catch (err) {
       const f = fieldErrors(err);
@@ -173,7 +174,7 @@ function TypeDialog({ editing, onChange, onClose, onSaved }: { editing: Editing;
         });
       }
       if (err instanceof ApiError && err.code === 'FEED_TYPE_CODE_TAKEN') return setErrors({ code: err.serverMessage ?? t('errors.codeTaken') });
-      toast('error', t('toast.saveFailed'));
+      toast('error', (err instanceof ApiError && err.serverMessage) || t('toast.saveFailed'));
     } finally {
       setBusy(false);
     }
@@ -188,7 +189,7 @@ function TypeDialog({ editing, onChange, onClose, onSaved }: { editing: Editing;
       wide
       open
       onOpenChange={(o) => !o && !busy && onClose()}
-      title={item ? t('editTitle', { name: item.name.ar }) : t('addTitle')}
+      title={item ? t('editTitle', { name: nameOf(item.name, locale) }) : t('addTitle')}
       confirmLabel={t('save')}
       loading={busy}
       onConfirm={() => void save()}

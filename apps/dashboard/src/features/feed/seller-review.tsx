@@ -17,8 +17,9 @@ import { toast } from '@/components/ui/toast';
 import { fieldErrors } from '@/features/catalog/client';
 import { nameOf } from '@/features/orders/format';
 import { Link } from '@/i18n/navigation';
-import { dayOf, timeOf } from '@/lib/date';
+import { at, dayOf } from '@/lib/date';
 import { ApiError, PERMISSION_DENIED, failedState, panelFetch } from '@/lib/panel-fetch';
+import { Kv } from './kv';
 import { APPLICATION_BADGE, Phone } from './sellers-list';
 import { FEATURE_DISABLED, NOTE_MAX, REJECTION_CODES, noteFor, type RejectionCode, type SellerApplication } from './types';
 
@@ -30,7 +31,7 @@ export function SellerReview({ id }: { id: string }) {
   const t = useTranslations('feed');
   const ts = useTranslations('state');
   const locale = useLocale();
-  const [data, setData] = useState<SellerApplication | 'loading' | 'error' | 'denied' | 'soon' | 'notFound' | 'disabled'>('loading');
+  const [data, setData] = useState<SellerApplication | 'loading' | 'error' | 'denied' | 'soon' | 'notFound' | 'missing'>('loading');
   const [dialog, setDialog] = useState<Dialog>(null);
   const [busy, setBusy] = useState(false);
   const [code, setCode] = useState<RejectionCode | null>(null);
@@ -43,7 +44,7 @@ export function SellerReview({ id }: { id: string }) {
       setData(await panelFetch<SellerApplication>('admin', `/api/admin/feed/seller-applications/${id}`));
     } catch (e) {
       const c = e instanceof ApiError ? e.code : '';
-      setData(c === 'NOT_FOUND' ? 'notFound' : c === FEATURE_DISABLED ? 'disabled' : failedState(e));
+      setData(c === 'NOT_FOUND' ? 'notFound' : c === FEATURE_DISABLED ? 'missing' : failedState(e));
     }
   }, [id]);
   useEffect(() => void load(), [load]);
@@ -64,7 +65,7 @@ export function SellerReview({ id }: { id: string }) {
         {data === 'error' && <StateCard kind="error" title={t('sellers.reviewError.title')} body={t('sellers.reviewError.body')} action={<Button onClick={() => void load()}>{t('retry')}</Button>} />}
         {data === 'denied' && <StateCard kind="denied" title={t('sellers.denied.title')} body={t('sellers.denied.body')} action={<BackButton label={ts('denied.action')} panel="admin" />} />}
         {data === 'soon' && <StateCard kind="soon" title={ts('soon.title')} body={ts('soon.body')} />}
-        {data === 'disabled' && <StateCard kind="soon" title={t('sellers.disabled.title')} body={t('sellers.disabled.body')} />}
+        {data === 'missing' && <StateCard kind="search" title={ts('notFound.title')} body={ts('notFound.body')} />}
         {data === 'notFound' && (
           <StateCard kind="search" title={t('sellers.notFound.title')} body={t('sellers.notFound.body')}
             action={<Link href="/admin/feed/sellers" className={buttonVariants({ variant: 'secondary' })}>{t('sellers.notFound.action')}</Link>} />
@@ -102,9 +103,9 @@ export function SellerReview({ id }: { id: string }) {
       setDialog(null);
       const c = e instanceof ApiError ? e.code : '';
       if (c === PERMISSION_DENIED) return setData('denied');
-      if (c === FEATURE_DISABLED) return setData('disabled');
+      if (c === FEATURE_DISABLED) return setData('missing');
       // SELLER_APPLICATION_NOT_PENDING: someone decided first; the API's message, then what it holds now.
-      toast('error', c === 'SELLER_APPLICATION_NOT_PENDING' ? ((e as ApiError).serverMessage ?? t('sellers.toast.notPending')) : t('sellers.toast.failed'));
+      toast('error', c === 'SELLER_APPLICATION_NOT_PENDING' ? ((e as ApiError).serverMessage ?? t('sellers.toast.notPending')) : (e instanceof ApiError && e.serverMessage) || t('sellers.toast.failed'));
       if (c === 'SELLER_APPLICATION_NOT_PENDING' || c === 'NOT_FOUND') void load(true);
     } finally {
       setBusy(false);
@@ -122,9 +123,9 @@ export function SellerReview({ id }: { id: string }) {
           <section className={card}>
             <h2 className="text-h2 text-ink">{t('sellers.applicant')}</h2>
             <dl className="flex flex-col gap-s12">
-              <Row label={t('sellers.name')} value={name} />
-              <Row label={t('sellers.phone')} value={<Phone value={a.applicant.phone} />} />
-              <Row label={t('sellers.isSeller')} value={<Badge type={a.applicant.isFeedSeller ? 'success' : 'neutral'}>{t(a.applicant.isFeedSeller ? 'sellers.yes' : 'sellers.no')}</Badge>} />
+              <Kv k={t('sellers.name')} v={name} />
+              <Kv k={t('sellers.phone')} v={<Phone value={a.applicant.phone} />} />
+              <Kv k={t('sellers.isSeller')} v={<Badge type={a.applicant.isFeedSeller ? 'success' : 'neutral'}>{t(a.applicant.isFeedSeller ? 'sellers.yes' : 'sellers.no')}</Badge>} />
             </dl>
             {a.applicant.feedBanned && (
               <p className="flex flex-wrap items-center gap-s8 rounded-sm bg-danger-bg px-s12 py-s8 text-body-m text-danger">
@@ -136,13 +137,13 @@ export function SellerReview({ id }: { id: string }) {
           <section className={card}>
             <h2 className="text-h2 text-ink">{t('sellers.business')}</h2>
             <dl className="flex flex-col gap-s12">
-              <Row label={t('sellers.cols.business')} value={a.businessName} />
-              <Row label={t('sellers.cols.cr')} value={a.crNumber ? <bdi dir="ltr">{a.crNumber}</bdi> : t('sellers.noCr')} />
-              <Row label={t('sellers.cols.city')} value={a.city} />
-              <Row label={t('sellers.types')} value={
+              <Kv k={t('sellers.cols.business')} v={a.businessName} />
+              <Kv k={t('sellers.cols.cr')} v={a.crNumber ? <bdi dir="ltr">{a.crNumber}</bdi> : t('sellers.noCr')} />
+              <Kv k={t('sellers.cols.city')} v={a.city} />
+              <Kv k={t('sellers.types')} v={
                 <span className="flex flex-wrap justify-end gap-s4">{a.types.map((x) => <Badge key={x.id} type="neutral">{nameOf(x.name, locale)}</Badge>)}</span>
               } />
-              <Row label={t('sellers.cols.date')} value={dayOf(a.createdAt, locale)} />
+              <Kv k={t('sellers.cols.date')} v={dayOf(a.createdAt, locale)} />
             </dl>
             {a.notes && (
               <div className="flex flex-col gap-s8">
@@ -153,7 +154,7 @@ export function SellerReview({ id }: { id: string }) {
           </section>
           <section className={card}>
             <h2 className="text-h2 text-ink">{t('sellers.document')}</h2>
-            {a.document ? (
+            {a.document && /^https:\/\//.test(a.document.url) ? (
               // A short-lived signed URL (moderation.md §5.2), signed again on every read: opened as is, never cached.
               <a href={a.document.url} target="_blank" rel="noopener noreferrer" aria-label={t('sellers.openDocument')} className="self-start">
                 {/* eslint-disable-next-line @next/next/no-img-element -- a private-bucket signed URL, not for next/image */}
@@ -169,11 +170,11 @@ export function SellerReview({ id }: { id: string }) {
           <section className={card} aria-label={t('sellers.decision')}>
             <h2 className="text-h2 text-ink">{t('sellers.decision')}</h2>
             <dl className="flex flex-col gap-s12">
-              <Row label={t('sellers.cols.status')} value={<Badge type={APPLICATION_BADGE[a.status]}>{t(`applicationStatus.${a.status}`)}</Badge>} />
-              {a.decidedAt && <Row label={t('sellers.decidedAt')} value={`${dayOf(a.decidedAt, locale)} ${timeOf(a.decidedAt, locale)}`} />}
-              {a.decidedBy && <Row label={t('sellers.decidedBy')} value={a.decidedBy.name} />}
-              {a.rejectionReasonCode && <Row label={t('sellers.rejectionReason')} value={t(`rejection.${a.rejectionReasonCode}`)} />}
-              {a.rejectionNote && <Row label={t('sellers.rejectionNote')} value={a.rejectionNote} />}
+              <Kv k={t('sellers.cols.status')} v={<Badge type={APPLICATION_BADGE[a.status]}>{t(`applicationStatus.${a.status}`)}</Badge>} />
+              {a.decidedAt && <Kv k={t('sellers.decidedAt')} v={at(a.decidedAt, locale)} />}
+              {a.decidedBy && <Kv k={t('sellers.decidedBy')} v={a.decidedBy.name} />}
+              {a.rejectionReasonCode && <Kv k={t('sellers.rejectionReason')} v={t(`rejection.${a.rejectionReasonCode}`)} />}
+              {a.rejectionNote && <Kv k={t('sellers.rejectionNote')} v={a.rejectionNote} />}
             </dl>
             {canApprove && <Button className="w-full" onClick={() => open('approve')}>{t('sellers.approve')}</Button>}
             {canReject && <Button variant="secondary" className="w-full" onClick={() => open('reject')}>{t('sellers.reject')}</Button>}
@@ -216,14 +217,5 @@ export function SellerReview({ id }: { id: string }) {
         )}
       </ConfirmDialog>
     </>
-  );
-}
-
-function Row({ label, value }: { label: string; value: React.ReactNode }) {
-  return (
-    <div className="flex items-start justify-between gap-s12">
-      <dt className="text-body-m text-ink-2">{label}</dt>
-      <dd className="min-w-0 text-end text-label-m text-ink [overflow-wrap:anywhere]">{value}</dd>
-    </div>
   );
 }

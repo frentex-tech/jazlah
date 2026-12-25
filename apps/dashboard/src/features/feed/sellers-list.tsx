@@ -38,7 +38,7 @@ export function SellersList() {
   const [search, setSearch] = useState('');
   const [q, setQ] = useState('');
   const [paging, setPaging] = useState<{ key: string; cursors: (string | undefined)[] }>({ key: '', cursors: [undefined] });
-  const [data, setData] = useState<{ rows: SellerApplication[]; next: string | null } | 'loading' | 'error' | 'denied' | 'soon' | 'disabled'>('loading');
+  const [data, setData] = useState<{ rows: SellerApplication[]; next: string | null } | 'loading' | 'error' | 'denied' | 'soon' | 'missing'>('loading');
 
   useEffect(() => {
     const id = setTimeout(() => setQ(searchOf(search)), 300);
@@ -58,7 +58,7 @@ export function SellersList() {
       const p = await panelFetch<Page<SellerApplication>>('admin', `/api/admin/feed/seller-applications?${query}`);
       if (req === latest.current) setData({ rows: p.items, next: p.nextCursor });
     } catch (e) {
-      if (req === latest.current) setData(e instanceof ApiError && e.code === FEATURE_DISABLED ? 'disabled' : failedState(e));
+      if (req === latest.current) setData(e instanceof ApiError && e.code === FEATURE_DISABLED ? 'missing' : failedState(e));
     }
   }, [tab, q, cursor]);
   useEffect(() => void load(), [load]);
@@ -115,8 +115,8 @@ export function SellersList() {
       <FeedTabs current="sellers" />
       {data === 'denied' ? (
         <StateCard kind="denied" className={card} title={t('sellers.denied.title')} body={t('sellers.denied.body')} action={<BackButton label={ts('denied.action')} panel="admin" />} />
-      ) : data === 'disabled' ? (
-        <StateCard kind="soon" className={card} title={t('sellers.disabled.title')} body={t('sellers.disabled.body')} />
+      ) : data === 'missing' ? (
+        <StateCard kind="search" className={card} title={ts('notFound.title')} body={ts('notFound.body')} />
       ) : (
         <>
           <FiltersBar search={search} onSearch={setSearch} searchLabel={t('sellers.search')} searchPlaceholder={t('sellers.search')} clearLabel={t('clear')} />

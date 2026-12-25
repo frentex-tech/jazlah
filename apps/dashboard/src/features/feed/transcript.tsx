@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/ui/notice';
 import { Skeleton } from '@/components/ui/skeleton';
 import { StateCard } from '@/components/ui/state-card';
-import { timeOf } from '@/lib/date';
+import { dayOf, riyadhToday, timeOf } from '@/lib/date';
 import { ApiError, panelFetch } from '@/lib/panel-fetch';
 import { FEATURE_DISABLED, type Person, type Transcript as Data, type TranscriptMessage } from './types';
 
@@ -60,15 +60,24 @@ export function Transcript({ reportId }: { reportId: string }) {
           <Notice tone="sand" icon={Info} text={t('audit')} />
           {items.length === 0 && <p className="text-body-m text-ink-2">{t('empty')}</p>}
           <ol className="flex flex-col gap-s16">
-            {items.map((m) => {
+            {items.map((m, i) => {
               const who = nameOf(m.senderId);
-              return (
+              const day = dayOf(m.createdAt, locale);
+              // A Riyadh-day divider before the first message and wherever the day changes.
+              const divider = (i === 0 || dayOf(items[i - 1]!.createdAt, locale) !== day) && (
+                <li key={`day-${m.id}`} className="flex items-center gap-s12 text-caption text-ink-2">
+                  <span aria-hidden className="h-px flex-1 bg-line" />
+                  <time dateTime={riyadhToday(new Date(m.createdAt))}>{day}</time>
+                  <span aria-hidden className="h-px flex-1 bg-line" />
+                </li>
+              );
+              return [divider,
                 <li key={m.id} className="flex flex-col items-start gap-s4">
                   <div className="flex items-center gap-s8">
                     <span className="text-label-m text-ink">{who}</span>
                     <time dateTime={m.createdAt} className="text-caption text-ink-2">{timeOf(m.createdAt, locale)}</time>
                   </div>
-                  {m.type === 'image' && m.image ? (
+                  {m.type === 'image' && m.image && /^https:\/\//.test(m.image.url) ? (
                     <div className="flex max-w-full flex-col gap-s8 rounded-md bg-sand p-s4">
                       {/* A short-lived signed URL from a private bucket: next/image would cache it past its expiry. */}
                       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -78,8 +87,8 @@ export function Transcript({ reportId }: { reportId: string }) {
                   ) : (
                     <p className="max-w-[640px] whitespace-pre-line rounded-md bg-sand p-s12 text-body-m text-ink">{m.body}</p>
                   )}
-                </li>
-              );
+                </li>,
+              ];
             })}
           </ol>
           {state === 'error' && <Notice tone="warning" role="alert" text={t('errorBody')} />}

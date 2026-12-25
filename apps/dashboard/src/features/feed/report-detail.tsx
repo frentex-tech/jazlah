@@ -12,10 +12,11 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { StateCard } from '@/components/ui/state-card';
 import { toast } from '@/components/ui/toast';
 import { Link } from '@/i18n/navigation';
-import { dayOf, since, timeOf } from '@/lib/date';
+import { at as atOf, since } from '@/lib/date';
 import { ApiError, failedState, panelFetch, PERMISSION_DENIED } from '@/lib/panel-fetch';
 import { cn } from '@/lib/utils';
 import { BanDialog } from './ban-dialog';
+import { Kv } from './kv';
 import { RemoveDialog } from './remove-dialog';
 import { Transcript } from './transcript';
 import { NOTE_MAX, type RemoveBody, type Report, type ReportAction, type ReportActionBody, reportBadge } from './types';
@@ -24,15 +25,6 @@ const box = 'flex w-full flex-col gap-s16 rounded-md border border-line bg-paper
 /** The API's «not now» answers: its message is shown and the report re-read (§3.2 concurrency). */
 const STALE = ['REPORT_ACTION_NOT_ALLOWED', 'LISTING_ACTION_NOT_ALLOWED', 'FEED_BAN_UNCHANGED'];
 type Noted = 'warn' | 'dismiss' | 'close';
-
-function Kv({ k, v }: { k: string; v: React.ReactNode }) {
-  return (
-    <div className="flex items-start justify-between gap-s12">
-      <dt className="shrink-0 text-body-m text-ink-2">{k}</dt>
-      <dd className="flex flex-wrap items-center justify-end gap-s4 text-end text-label-m text-ink">{v}</dd>
-    </div>
-  );
-}
 
 /** «تفاصيل البلاغ» (131-48056) on moderation.md §5.4: the transcript (conversations only), the summary, the decisions `allowedActions` offers, the history. */
 export function ReportDetail({ id }: { id: string }) {
@@ -58,7 +50,7 @@ export function ReportDetail({ id }: { id: string }) {
   }, [id]);
   useEffect(() => void load(), [load]);
 
-  const at = (iso: string) => `${dayOf(iso, locale)} · ${timeOf(iso, locale)}`;
+  const at = (iso: string) => atOf(iso, locale);
 
   async function act(body: ReportActionBody) {
     if (busy) return;
@@ -202,7 +194,8 @@ export function ReportDetail({ id }: { id: string }) {
           open={dialog === 'remove_content'}
           kind={request ? 'request' : 'listing'}
           title={r.context.title}
-          owner={reported.name}
+          // A conversation's reported user may not own the post, so no name then.
+          owner={r.targetType === 'conversation' ? undefined : reported.name}
           busy={busy === 'remove_content'}
           onConfirm={(b: RemoveBody) => void act({ action: 'remove_content', reasonCode: b.reasonCode, note: b.note })}
           onClose={() => setDialog(null)}

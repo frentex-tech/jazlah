@@ -19,6 +19,7 @@ import { useRouter } from '@/i18n/navigation';
 import { since } from '@/lib/date';
 import { ApiError, failedState, panelFetch } from '@/lib/panel-fetch';
 import { FeedTabs } from './feed-tabs';
+import { searchOf } from './sellers-list';
 import { FEATURE_DISABLED, type Page, REPORT_REASONS, REPORT_TABS, type ReportCounts, type ReportReason, type ReportRow, type ReportTab, reportBadge } from './types';
 
 /**
@@ -39,10 +40,10 @@ export function ReportsList() {
   const [to, setTo] = useState('');
   const [counts, setCounts] = useState<ReportCounts['conversation'] | null>(null);
   const [paging, setPaging] = useState<{ key: string; cursors: (string | undefined)[] }>({ key: '', cursors: [undefined] });
-  const [data, setData] = useState<{ rows: ReportRow[]; next: string | null } | 'loading' | 'error' | 'denied' | 'soon' | 'disabled'>('loading');
+  const [data, setData] = useState<{ rows: ReportRow[]; next: string | null } | 'loading' | 'error' | 'denied' | 'soon' | 'missing'>('loading');
 
   useEffect(() => {
-    const id = setTimeout(() => setQ(search.trim().slice(0, 100)), 300);
+    const id = setTimeout(() => setQ(searchOf(search)), 300);
     return () => clearTimeout(id);
   }, [search]);
 
@@ -59,7 +60,7 @@ export function ReportsList() {
       const p = await panelFetch<Page<ReportRow>>('admin', `/api/admin/feed/reports?${query}`);
       if (req === latest.current) setData({ rows: p.items, next: p.nextCursor });
     } catch (e) {
-      if (req === latest.current) setData(e instanceof ApiError && e.code === FEATURE_DISABLED ? 'disabled' : failedState(e));
+      if (req === latest.current) setData(e instanceof ApiError && e.code === FEATURE_DISABLED ? 'missing' : failedState(e));
     }
   }, [tab, q, reason, from, to, cursor]);
   useEffect(() => void load(), [load]);
@@ -124,8 +125,8 @@ export function ReportsList() {
       <FeedTabs current="reports" />
       {data === 'denied' ? (
         <StateCard kind="denied" title={t('denied.title')} body={t('denied.body')} action={<BackButton label={ts('denied.action')} panel="admin" />} />
-      ) : data === 'disabled' ? (
-        <StateCard kind="soon" title={t('disabled.title')} body={t('disabled.body')} />
+      ) : data === 'missing' ? (
+        <StateCard kind="search" title={ts('notFound.title')} body={ts('notFound.body')} />
       ) : data === 'soon' ? (
         <StateCard kind="soon" title={ts('soon.title')} body={ts('soon.body')} />
       ) : (

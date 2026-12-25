@@ -14,10 +14,11 @@ import { StateCard } from '@/components/ui/state-card';
 import { toast } from '@/components/ui/toast';
 import { nameOf } from '@/features/orders/format';
 import { Link } from '@/i18n/navigation';
-import { dayOf, timeOf } from '@/lib/date';
+import { at as atOf } from '@/lib/date';
 import { ApiError, failedState, panelFetch, PERMISSION_DENIED } from '@/lib/panel-fetch';
 import { BanDialog } from './ban-dialog';
 import { FeedTabs } from './feed-tabs';
+import { Kv } from './kv';
 import { unitPrice } from './listings-list';
 import { RemoveDialog } from './remove-dialog';
 import { Phone } from './sellers-list';
@@ -60,15 +61,6 @@ export type PostDetailConfig<D extends PostDetailBase> = {
   imagesOf?: (d: D) => string[];
 };
 
-function Kv({ k, v }: { k: string; v: React.ReactNode }) {
-  return (
-    <div className="flex items-start justify-between gap-s12">
-      <dt className="shrink-0 text-body-m text-ink-2">{k}</dt>
-      <dd className="min-w-0 text-end text-body-m text-ink">{v}</dd>
-    </div>
-  );
-}
-
 type Dialog = 'remove' | 'restore' | 'ban' | 'unban' | null;
 
 /** A feed post for the moderator: details, the owner and their ban, the removal, the reports, and `allowedActions` only. */
@@ -93,16 +85,17 @@ export function PostDetail<D extends PostDetailBase>({ id, config: c }: { id: st
   }, [c.api, id]);
   useEffect(() => void load(), [load]);
 
-  const at = (iso: string) => `${dayOf(iso, locale)} · ${timeOf(iso, locale)}`;
+  const at = (iso: string) => atOf(iso, locale);
 
   /** Not allowed now (409): the API's words, then the page re-reads; denied or the flag gone: the page says why. */
-  function failed(e: unknown) {
+  function failed(e: unknown, user: boolean) {
     setDialog(null);
     const code = e instanceof ApiError ? e.code : '';
     if (code === PERMISSION_DENIED) return setD('denied');
-    if (code === FEATURE_DISABLED || code === 'NOT_FOUND') return setD('missing');
+    // A NOT_FOUND from ban/unban is the user, not the post: the API's words and a re-read, the post page stays.
+    if (code === FEATURE_DISABLED || (code === 'NOT_FOUND' && !user)) return setD('missing');
     toast('error', (e instanceof ApiError && e.serverMessage) || t('detail.failed'));
-    if (code === 'LISTING_ACTION_NOT_ALLOWED' || code === 'FEED_BAN_UNCHANGED') void load(true);
+    if (code === 'LISTING_ACTION_NOT_ALLOWED' || code === 'FEED_BAN_UNCHANGED' || code === 'NOT_FOUND') void load(true);
   }
 
   /** Every action; the post's own answer equals its GET, a ban answers the ban state so the post is read again. */
@@ -116,7 +109,7 @@ export function PostDetail<D extends PostDetailBase>({ id, config: c }: { id: st
       else await load(true);
       toast('success', done);
     } catch (e) {
-      failed(e);
+      failed(e, !own);
     } finally {
       setBusy(false);
     }
@@ -191,9 +184,9 @@ export function PostDetail<D extends PostDetailBase>({ id, config: c }: { id: st
             <section aria-labelledby="post-images" className={box}>
               <h2 id="post-images" className="text-h3 text-ink">{t('detail.images')}</h2>
               <div className="grid grid-cols-3 gap-s12 max-sm:grid-cols-2">
-                {images.map((src) => (
+                {images.map((src, i) => (
                   // eslint-disable-next-line @next/next/no-img-element -- the API's public CDN URL, shown as is
-                  <img key={src} src={src} alt="" className="h-[150px] w-full rounded-md object-cover max-sm:h-24" />
+                  <img key={src} src={src} alt={t('detail.imageAlt', { title: c.titleOf(p, tf, locale), n: i + 1 })} className="h-[150px] w-full rounded-md object-cover max-sm:h-24" />
                 ))}
               </div>
             </section>

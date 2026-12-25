@@ -29,7 +29,7 @@ export function BannedList() {
   const [search, setSearch] = useState('');
   const [q, setQ] = useState('');
   const [paging, setPaging] = useState<{ key: string; cursors: (string | undefined)[] }>({ key: '', cursors: [undefined] });
-  const [data, setData] = useState<{ rows: BanState[]; next: string | null } | 'loading' | 'error' | 'denied' | 'soon' | 'disabled'>('loading');
+  const [data, setData] = useState<{ rows: BanState[]; next: string | null } | 'loading' | 'error' | 'denied' | 'soon' | 'missing'>('loading');
   const [unban, setUnban] = useState<BanState | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -49,7 +49,7 @@ export function BannedList() {
       const p = await panelFetch<Page<BanState>>('admin', `/api/admin/feed/banned-users?${query}`);
       if (req === latest.current) setData({ rows: p.items, next: p.nextCursor });
     } catch (e) {
-      if (req === latest.current) setData(e instanceof ApiError && e.code === FEATURE_DISABLED ? 'disabled' : failedState(e));
+      if (req === latest.current) setData(e instanceof ApiError && e.code === FEATURE_DISABLED ? 'missing' : failedState(e));
     }
   }, [q, cursor]);
   useEffect(() => void load(), [load]);
@@ -60,16 +60,17 @@ export function BannedList() {
     try {
       await panelFetch<BanState>('admin', `/api/admin/feed/users/${unban.id}/unban`, { method: 'POST', body: '{}' });
       toast('success', t('banned.toast.unbanned', { name: unban.name }));
+      void load(true);
     } catch (e) {
       const c = e instanceof ApiError ? e.code : '';
       if (c === PERMISSION_DENIED) return setData('denied');
-      if (c === FEATURE_DISABLED) return setData('disabled');
+      if (c === FEATURE_DISABLED) return setData('missing');
       // FEED_BAN_UNCHANGED: already lifted elsewhere; the API's message, and the list as it is now.
       toast('error', c === 'FEED_BAN_UNCHANGED' ? ((e as ApiError).serverMessage ?? t('banned.toast.unchanged')) : t('banned.toast.failed'));
+      if (c === 'FEED_BAN_UNCHANGED') void load(true);
     } finally {
       setBusy(false);
       setUnban(null);
-      void load(true);
     }
   }
 
@@ -132,8 +133,8 @@ export function BannedList() {
       <FeedTabs current="banned" />
       {data === 'denied' ? (
         <StateCard kind="denied" className={card} title={t('banned.denied.title')} body={t('banned.denied.body')} action={<BackButton label={ts('denied.action')} panel="admin" />} />
-      ) : data === 'disabled' ? (
-        <StateCard kind="soon" className={card} title={t('sellers.disabled.title')} body={t('sellers.disabled.body')} />
+      ) : data === 'missing' ? (
+        <StateCard kind="search" className={card} title={ts('notFound.title')} body={ts('notFound.body')} />
       ) : (
         <>
           <FiltersBar search={search} onSearch={setSearch} searchLabel={t('banned.search')} searchPlaceholder={t('banned.search')} clearLabel={t('clear')} />

@@ -4871,7 +4871,6 @@
     "system": "Cancelled automatically by the system"
   },
   "feed": {
-    "section": "Feed marketplace",
     "tabs": {
       "label": "Feed marketplace pages",
       "listings": "Listings",
@@ -4968,10 +4967,6 @@
       "denied": {
         "title": "You don't have access to the reports",
         "body": "Conversation content is for content moderators only."
-      },
-      "disabled": {
-        "title": "The feed marketplace is off",
-        "body": "Turn the feed marketplace on in the settings to see the reports."
       }
     },
     "report": {
@@ -4979,7 +4974,7 @@
       "title": "Report {number}",
       "transcript": {
         "title": "Conversation",
-        "audit": "You can see these messages because the conversation was reported, and this view is logged",
+        "audit": "You can see these messages because the conversation was reported, and this view is logged.",
         "more": "Show more",
         "empty": "No messages before the report time.",
         "imageAlt": "Photo sent by {name}",
@@ -5123,6 +5118,7 @@
         "expires": "Expires",
         "description": "Description",
         "images": "Photos",
+        "imageAlt": "Photo {n} of “{title}”",
         "removal": "Removal",
         "removalReason": "Reason",
         "removalNote": "Note",
@@ -5244,6 +5240,7 @@
       "remove": {
         "title": "{kind, select, request {Remove the request \"{title}\"} other {Remove the listing \"{title}\"}}",
         "body": "{kind, select, request {The request won't show in the marketplace, and {owner} will get the reason.} other {The listing won't show in the marketplace, and {owner} will get the reason.}}",
+        "bodyNoOwner": "{kind, select, request {The request won't show in the marketplace, and its owner will get the reason.} other {The listing won't show in the marketplace, and its owner will get the reason.}}",
         "reasons": "Removal reason",
         "note": "{kind, select, request {Note to the requester} other {Note to the seller}}",
         "noteHint": "{kind, select, request {The requester sees it as written} other {The seller sees it as written}}",
@@ -5292,10 +5289,6 @@
       "denied": {
         "title": "You don't have access to seller applications",
         "body": "This page is for feed marketplace moderators and the platform admin only."
-      },
-      "disabled": {
-        "title": "The feed marketplace is off",
-        "body": "Turn on the feed marketplace in the feature settings to manage this page."
       },
       "notFound": {
         "title": "Application not found",

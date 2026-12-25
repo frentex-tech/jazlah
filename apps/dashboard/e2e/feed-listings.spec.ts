@@ -1,5 +1,5 @@
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
-import { follow, getJson, signInAs } from './helpers';
+import { everyRow, follow, getJson, signInAs } from './helpers';
 import { pick } from './pickers';
 
 // #151 FED-DSH-1 «إشراف الإعلانات» and «طلبات الشراء», written from docs/contracts/v11-part4/moderation.md §3.4, §3.5,
@@ -60,13 +60,6 @@ const nav = (page: Page) => page.getByRole('navigation', { name: 'القائمة
 const table = (page: Page) => page.getByRole('table').first();
 const dataRows = (page: Page) => table(page).getByRole('row').filter({ has: page.getByRole('link') });
 
-/** Every data row contains `text`, retried: right after a tab, filter or search change the old rows are still shown. */
-const everyRow = (page: Page, text: string) =>
-  expect(async () => {
-    const texts = await dataRows(page).allInnerTexts();
-    expect(texts.length).toBeGreaterThan(0);
-    for (const t of texts) expect(t).toContain(text);
-  }).toPass({ timeout: 5_000 });
 const row = (page: Page, text: string) => table(page).getByRole('row').filter({ hasText: text });
 const main = (page: Page) => page.getByRole('main');
 const limited = (context: BrowserContext) =>
@@ -172,7 +165,7 @@ test('search, the status filter with its chip, and «مسح الكل»', async (
   await pick(main(page).getByLabel(UI.status, { exact: true }), { label: BADGE.paused });
   await expect(page.getByText(`الحالة: ${BADGE.paused}`)).toBeVisible();
   await expect(row(page, 'شعير بلدي نظيف')).toBeVisible();
-  await everyRow(page, BADGE.paused);
+  await everyRow(dataRows(page), BADGE.paused);
   await page.getByRole('button', { name: UI.clearAll, exact: true }).click();
   await expect(page.getByText(`الحالة: ${BADGE.paused}`)).toHaveCount(0);
   await expect(row(page, 'شعير مطحون للإبل')).toBeVisible();

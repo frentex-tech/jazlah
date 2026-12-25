@@ -454,6 +454,11 @@ export const mockFeed: FeedBackend = {
     if (refused) return refused;
     const r = reportFind(id);
     if (!r) return notFound(lang);
+    // §5.4: a live report's remove_content on a post removed (or deleted) since the GET is the post's 409, not the report's.
+    const postStatus = postOf(r.context)?.status ?? 'deleted';
+    if (action === 'remove_content' && isLive(r.status) && (postStatus === 'removed' || postStatus === 'deleted')) {
+      return conflict(lang, 'LISTING_ACTION_NOT_ALLOWED', { status: postStatus, action: 'remove' });
+    }
     if (!reportView(r).allowedActions.includes(action)) return conflict(lang, 'REPORT_ACTION_NOT_ALLOWED', { status: r.status, action });
     const n = note ?? null;
     if (action === 'remove_content') remove(postOf(r.context)!, r.context.type, { reasonCode: reasonCode!, note: n }, r);

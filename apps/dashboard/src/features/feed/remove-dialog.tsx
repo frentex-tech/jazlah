@@ -16,7 +16,8 @@ export function RemoveDialog({ open, kind, title, owner, busy, onConfirm, onClos
   open: boolean;
   kind: 'listing' | 'request';
   title: string;
-  owner: string;
+  /** Left out when the owner isn't known (a conversation report): the body then says «صاحب الإعلان». */
+  owner?: string;
   busy?: boolean;
   onConfirm: (body: RemoveBody) => void;
   onClose: () => void;
@@ -42,7 +43,7 @@ export function RemoveDialog({ open, kind, title, owner, busy, onConfirm, onClos
   };
 
   return (
-    <ConfirmDialog wide destructive open={open} onOpenChange={(v) => !v && !busy && onClose()} title={t('title', { kind, title })} body={t('body', { kind, owner })}
+    <ConfirmDialog wide destructive open={open} onOpenChange={(v) => !v && !busy && onClose()} title={t('title', { kind, title })} body={owner ? t('body', { kind, owner }) : t('bodyNoOwner', { kind })}
       confirmLabel={t('confirm', { kind })} cancelLabel={t('cancel')} loading={busy} disabled={!code} onConfirm={confirm}>
       <div role="group" aria-label={t('reasons')} className="flex flex-wrap gap-s8">
         {REMOVAL_CODES.map((c) => (
