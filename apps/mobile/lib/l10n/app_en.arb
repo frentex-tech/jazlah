@@ -1197,7 +1197,7 @@
   "adhaBannerTitle": "Book your Adha for Eid al-Adha {year}",
   "adhaBannerBody": "Pick the slaughter day and the cut, and we deliver it",
   "feedMarketTitle": "Feed marketplace",
-  "feedMarketSubtitle": "Buy and sell feed near you",
+  "feedMarketSubtitle": "Alfalfa · Barley · Concentrates",
   "feedJoin": "{first} · {second}",
   "feedKm": "{km} km",
   "feedUnitBale": "{count, plural, =1{bale} other{bales}}",
@@ -1425,5 +1425,8 @@
   "feedMyEmptyTitle": "You haven't posted any listing yet",
   "feedMyEmptyBody": "Post your first feed listing to reach buyers near you.",
   "feedMyErrorTitle": "Couldn't load your listings",
+  "feedFormErrorTitle": "Couldn't load the form",
+  "feedSellerNotesLabel": "Notes (optional)",
+  "feedSellerNotesPlaceholder": "Anything that helps us review your application",
   "feedMyErrorBody": "Something went wrong loading your listings. Try again."
 }

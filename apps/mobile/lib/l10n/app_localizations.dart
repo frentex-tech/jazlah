@@ -6941,7 +6941,7 @@ abstract class AppLocalizations {
   /// No description provided for @feedMarketSubtitle.
   ///
   /// In ar, this message translates to:
-  /// **'اشترِ وبِع الأعلاف قرب موقعك'**
+  /// **'برسيم · شعير · مركّزات'**
   String get feedMarketSubtitle;
 
   /// No description provided for @feedJoin.
@@ -8305,6 +8305,24 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تعذّر تحميل إعلاناتك'**
   String get feedMyErrorTitle;
+
+  /// No description provided for @feedFormErrorTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل النموذج'**
+  String get feedFormErrorTitle;
+
+  /// No description provided for @feedSellerNotesLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظات (اختياري)'**
+  String get feedSellerNotesLabel;
+
+  /// No description provided for @feedSellerNotesPlaceholder.
+  ///
+  /// In ar, this message translates to:
+  /// **'أي معلومات تساعدنا في مراجعة طلبك'**
+  String get feedSellerNotesPlaceholder;
 
   /// No description provided for @feedMyErrorBody.
   ///

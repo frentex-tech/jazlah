@@ -1811,7 +1811,7 @@
   "@adhaBannerTitle": {"placeholders": {"year": {"type": "int"}}},
   "adhaBannerBody": "اختر يوم الذبح وطريقة التقطيع ونوصلها لك",
   "feedMarketTitle": "سوق الأعلاف",
-  "feedMarketSubtitle": "اشترِ وبِع الأعلاف قرب موقعك",
+  "feedMarketSubtitle": "برسيم · شعير · مركّزات",
   "feedJoin": "{first} · {second}",
   "@feedJoin": {"placeholders": {"first": {"type": "String"}, "second": {"type": "String"}}},
   "feedKm": "{km} كم",
@@ -2076,5 +2076,8 @@
   "feedMyEmptyTitle": "لم تنشر أي إعلان بعد",
   "feedMyEmptyBody": "انشر أول إعلان لعلفك ليصل إلى المشترين القريبين منك.",
   "feedMyErrorTitle": "تعذّر تحميل إعلاناتك",
+  "feedFormErrorTitle": "تعذّر تحميل النموذج",
+  "feedSellerNotesLabel": "ملاحظات (اختياري)",
+  "feedSellerNotesPlaceholder": "أي معلومات تساعدنا في مراجعة طلبك",
   "feedMyErrorBody": "حدث خطأ أثناء جلب إعلاناتك. حاول مرة أخرى."
 }

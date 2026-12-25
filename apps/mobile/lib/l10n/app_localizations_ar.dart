@@ -3994,7 +3994,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get feedMarketTitle => 'سوق الأعلاف';
 
   @override
-  String get feedMarketSubtitle => 'اشترِ وبِع الأعلاف قرب موقعك';
+  String get feedMarketSubtitle => 'برسيم · شعير · مركّزات';
 
   @override
   String feedJoin(String first, String second) {
@@ -4826,6 +4826,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get feedMyErrorTitle => 'تعذّر تحميل إعلاناتك';
+
+  @override
+  String get feedFormErrorTitle => 'تعذّر تحميل النموذج';
+
+  @override
+  String get feedSellerNotesLabel => 'ملاحظات (اختياري)';
+
+  @override
+  String get feedSellerNotesPlaceholder => 'أي معلومات تساعدنا في مراجعة طلبك';
 
   @override
   String get feedMyErrorBody => 'حدث خطأ أثناء جلب إعلاناتك. حاول مرة أخرى.';

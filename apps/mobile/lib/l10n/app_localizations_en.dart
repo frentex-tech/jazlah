@@ -3945,7 +3945,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get feedMarketTitle => 'Feed marketplace';
 
   @override
-  String get feedMarketSubtitle => 'Buy and sell feed near you';
+  String get feedMarketSubtitle => 'Alfalfa · Barley · Concentrates';
 
   @override
   String feedJoin(String first, String second) {
@@ -4753,6 +4753,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get feedMyErrorTitle => 'Couldn\'t load your listings';
+
+  @override
+  String get feedFormErrorTitle => 'Couldn\'t load the form';
+
+  @override
+  String get feedSellerNotesLabel => 'Notes (optional)';
+
+  @override
+  String get feedSellerNotesPlaceholder => 'Anything that helps us review your application';
 
   @override
   String get feedMyErrorBody => 'Something went wrong loading your listings. Try again.';
