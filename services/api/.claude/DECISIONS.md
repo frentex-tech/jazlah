@@ -918,3 +918,10 @@ The contract is `docs/contracts/v11-part3/kitchens.md` (#830, locked), and its �
 - **Lock order is order → request → payment** in every path (manager, M3).
 - **A vendor cancel is recorded as `cancelledBy: admin`**: the vendor is the platform's staff, and no actor type was added.
 - **Refunds walk the card payments newest first**, one ledger row per payment (`<key>:card:<paymentId>`); a wallet refund is one movement.
+
+## Feed moderation is four-layer and owns the admin desk (FED-API-2 #150; v1.1 Part 4, 2026-12-25)
+
+- **Four layers**, approved by the v1.1 manager session on 2026-12-25: a report has its own status machine (open → in_review → actioned, or dismissed, plus the cascade close). `moderation` joins `FOUR_LAYER_MODULES` and modules.md's list. The contract is `docs/contracts/v11-part4/moderation.md`.
+- **Every admin endpoint of moderation.md §5.2–§5.5 and the customer report live in `src/modules/moderation/`**, not in `feed/controllers/admin.controller.ts` as the issue's "Where" says (manager, 2026-12-25). Moderation reaches feed and chat only through its own ports, which their exports implement, so the dependency is one-way: feed and chat never import moderation. Feed's own part of #150 is the ban check (`FEED_BANNED` on writes only), the browse filter and `feedBanned` on `/me`, read from `users.feed_banned` like `is_feed_seller`.
+- **The ban lives on `users`** (`feed_banned` and its four columns, one check keeps them consistent), written only by moderation, as `is_feed_seller` is written only by feed.
+- **Every moderation step is a `feed_moderation_actions` row**, the key of its notification (`feed-moderation:<id>`) and the parent of the reports its cascade closes.
