@@ -171,11 +171,16 @@ export class InMemoryFeedReports implements FeedReportRepository {
 
   closeOpenAbout(
     ref: FeedPostRef,
+    ownerId: string,
     exceptId: string | null,
     at: Date,
   ): Promise<readonly string[]> {
     return Promise.resolve(
-      this.closeWhere((r) => isAbout(r, ref), exceptId, at),
+      this.closeWhere(
+        (r) => isAbout(r, ref) && r.reportedUserId === ownerId,
+        exceptId,
+        at,
+      ),
     );
   }
 

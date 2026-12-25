@@ -28,7 +28,7 @@ function setup() {
 it('restores a removed listing to active; closed reports stay closed; audited and notified', async () => {
   const { kit, useCase, remove } = setup();
   const report = await kit.report('buyer-1', 'listing', 'listing-1');
-  await kit.reports.closeOpenAbout(LISTING, null, kit.clock.now());
+  await kit.reports.closeOpenAbout(LISTING, 'seller-1', null, kit.clock.now());
   await remove();
   const stored = await useCase.execute('admin-1', LISTING);
   expect(stored.status).toBe('active');

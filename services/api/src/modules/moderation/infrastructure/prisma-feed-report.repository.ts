@@ -68,6 +68,7 @@ export class PrismaFeedReportRepository implements FeedReportRepository {
       return { report: ModerationMapper.toReport(row), created: true };
     } catch (error) {
       // A parallel insert won the index (outside a transaction, so this query can follow).
+      // shortcut: if an admin closed the winner in between, the conflict is mapped as is and the client retries; loop here if that shows up.
       const raced = isConflictOn(error, OPEN_KEY)
         ? await this.findOpen(report)
         : null;
@@ -213,10 +214,15 @@ export class PrismaFeedReportRepository implements FeedReportRepository {
 
   closeOpenAbout(
     ref: FeedPostRef,
+    ownerId: string,
     exceptId: string | null,
     at: Date,
   ): Promise<readonly string[]> {
-    return this.closeOpen(about(ref), exceptId, at);
+    return this.closeOpen(
+      { AND: [about(ref), { reportedUserId: ownerId }] },
+      exceptId,
+      at,
+    );
   }
 
   private async closeOpen(

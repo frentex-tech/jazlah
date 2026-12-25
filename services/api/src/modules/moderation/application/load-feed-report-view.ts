@@ -32,8 +32,11 @@ export async function loadFeedReportView(
       status: report.status,
       hasWarned: actions.some((step) => step.kind === 'report_warned'),
       reportedUserBanned: report.reportedUser.feedBanned,
+      // A conversation report against the buyer cannot remove the seller's post (§3.2).
       contextRemovable:
-        post !== null && allowedPostActions(post.status).includes('remove'),
+        post !== null &&
+        post.ownerId === report.reportedUserId &&
+        allowedPostActions(post.status).includes('remove'),
     }),
   };
 }

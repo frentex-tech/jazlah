@@ -64,6 +64,68 @@ it('removes a conversation report’s context post, moves it to in_review and cl
   ]);
 });
 
+it('keeps a harassment report against a buyer on the removed post open (the cascade is the owner’s reports only)', async () => {
+  const { kit, useCase } = setup();
+  const report = await kit.report('buyer-2', 'listing', 'listing-1');
+  const harassment = await kit.report(
+    'seller-1',
+    'conversation',
+    'conversation-1',
+    { reportedUserId: 'buyer-1' },
+  );
+  await useCase.execute(
+    'admin-1',
+    report.id,
+    act('remove_content', { reasonCode: 'fraud' }),
+  );
+  expect((await kit.reports.find(harassment.id))?.status).toBe('open');
+  expect(kit.log.steps.map((s) => s.kind)).toEqual(['post_removed']);
+});
+
+it('refuses remove_content on a seller’s conversation report against the buyer, changing nothing', async () => {
+  const { kit, useCase } = setup();
+  const report = await kit.report(
+    'seller-1',
+    'conversation',
+    'conversation-1',
+    { reportedUserId: 'buyer-1' },
+  );
+  expect(
+    await codeOf(
+      useCase.execute(
+        'admin-1',
+        report.id,
+        act('remove_content', { reasonCode: 'fraud' }),
+      ),
+    ),
+  ).toEqual([
+    ErrorCode.REPORT_ACTION_NOT_ALLOWED,
+    { status: 'open', action: 'remove_content' },
+  ]);
+  expect(
+    (await kit.posts.find({ type: 'feed_listing', id: 'listing-1' }))?.status,
+  ).toBe('active');
+  expect((await kit.reports.find(report.id))?.status).toBe('open');
+  expect(kit.log.steps).toEqual([]);
+});
+
+it('answers NOT_FOUND, changing nothing, for a ban of a user gone and a removal of a post gone', async () => {
+  const { kit, useCase } = setup();
+  const report = await kit.report('buyer-1', 'listing', 'listing-1');
+  kit.bans.users = kit.bans.users.filter((u) => u.id !== 'seller-1');
+  kit.posts.posts = kit.posts.posts.filter((p) => p.id !== 'listing-1');
+  for (const input of [
+    act('ban', { note: 'x' }),
+    act('remove_content', { reasonCode: 'fraud' }),
+  ])
+    expect(await codeOf(useCase.execute('admin-1', report.id, input))).toEqual([
+      ErrorCode.NOT_FOUND,
+      undefined,
+    ]);
+  expect((await kit.reports.find(report.id))?.status).toBe('open');
+  expect(kit.log.steps).toEqual([]);
+});
+
 it('warns once: in_review, feed_warning to the reported user, then warn is no longer offered', async () => {
   const { kit, useCase } = setup();
   const report = await kit.report('buyer-1', 'listing', 'listing-1');
@@ -224,6 +286,7 @@ it('refuses a removal of a post removed since the GET with LISTING_ACTION_NOT_AL
     ErrorCode.LISTING_ACTION_NOT_ALLOWED,
     { status: 'removed', action: 'remove' },
   ]);
+  expect((await kit.reports.find(report.id))?.status).toBe('open');
   expect(kit.log.steps).toEqual([]);
 });
 

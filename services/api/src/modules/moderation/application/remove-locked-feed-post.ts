@@ -15,7 +15,7 @@ import { closeByCascade } from './close-by-cascade';
  * `remove_content`): LISTING_ACTION_NOT_ALLOWED when it is already `removed` (or
  * `deleted`); then the `post_removed` step, the audit row (`reportId` when from a report),
  * `feed_listing_removed` to the owner, and the cascade over every other open report about
- * the post. In the caller's transaction.
+ * the post against its owner. In the caller's transaction.
  */
 export async function removeLockedFeedPost(
   sources: Readonly<{
@@ -69,6 +69,7 @@ export async function removeLockedFeedPost(
   await sources.notices.postRemoved({ actionId: step.id, post: stored });
   const closed = await sources.reports.closeOpenAbout(
     post,
+    post.ownerId,
     report?.id ?? null,
     at,
   );

@@ -74,9 +74,14 @@ export interface FeedReportRepository {
     at: Date,
   ): Promise<readonly string[]>;
 
-  /** Closes as `actioned` every open report about the post but `exceptId`; the ids closed (the removal cascade, §3.2). */
+  /**
+   * Closes as `actioned` every open report about the post against its owner (`ownerId`)
+   * but `exceptId`; the ids closed (the removal cascade, §3.2). A report against someone
+   * else, as a buyer reported in a chat about the post, stays open.
+   */
   closeOpenAbout(
     ref: FeedPostRef,
+    ownerId: string,
     exceptId: string | null,
     at: Date,
   ): Promise<readonly string[]>;

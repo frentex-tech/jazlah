@@ -46,6 +46,22 @@ it('does not offer remove_content once the post is gone, nor ban for a banned us
   expect(view.allowedActions).toEqual(['warn', 'dismiss']);
 });
 
+it('does not offer remove_content on a seller’s conversation report against the buyer', async () => {
+  const kit = moderationTestKit();
+  const report = await kit.report(
+    'seller-1',
+    'conversation',
+    'conversation-1',
+    { reportedUserId: 'buyer-1' },
+  );
+  const view = await new GetFeedReportUseCase(
+    kit.reports,
+    kit.log,
+    kit.posts,
+  ).execute(report.id);
+  expect(view.allowedActions).toEqual(['warn', 'ban', 'dismiss']);
+});
+
 it('answers NOT_FOUND for an unknown report', async () => {
   const kit = moderationTestKit();
   expect(

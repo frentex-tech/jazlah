@@ -50,6 +50,11 @@ describe('checkReportActionInput', () => {
       [{ field: 'reasonCode', constraints: ['isDefined'] }],
     ],
     [
+      'remove_content with a code §3.5 does not list',
+      { action: 'remove_content', reasonCode: 'spam', note: null },
+      [{ field: 'reasonCode', constraints: ['isIn'] }],
+    ],
+    [
       'remove_content with other and no note',
       { action: 'remove_content', reasonCode: 'other', note: ' ' },
       [{ field: 'note', constraints: ['isNotEmpty'] }],
