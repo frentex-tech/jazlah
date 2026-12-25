@@ -340,7 +340,7 @@ What each side sees once A blocks B:
 
 - `assertCanChat(userId)` in `chat/application/` is called by open and send before anything else. #150 extends it with the `feedBanned` check → `403 FEED_BANNED`.
 - `ReadConversationTranscriptUseCase` is exported from `@modules/chat`.
-  - Its call is `execute({ conversationId, cursor?, limit? })`, and it returns a page of `{ id, senderId, type, body, image: { url, expiresAt, contentType } | null, readAt, createdAt }`, **oldest first**.
+  - Its call is `execute({ conversationId, until?, cursor?, limit? })`. `until` (a Date) keeps only messages with `createdAt <= until`: moderation passes the report time, so the admin never reads later messages, and it returns a page of `{ id, senderId, type, body, image: { url, expiresAt, contentType } | null, readAt, createdAt }`, **oldest first**.
   - Moderation checks the conversation was reported and writes the audit row before calling it. It has no HTTP route of its own here.
 - Report targets are moderation's (`moderation.md`). The conversation id is the target id.
 
