@@ -74,6 +74,11 @@ model User {
   ledgerEntriesCreated VendorLedgerEntry[]   @relation("VendorLedgerEntryCreator")
   payoutsPaid          VendorPayout[]        @relation("VendorPayoutPaidBy")
   adhaSeasonsUpdated   AdhaSeason[]          @relation("AdhaSeasonUpdater")
+  buyerConversations   Conversation[]        @relation("ConversationBuyer")
+  sellerConversations  Conversation[]        @relation("ConversationSeller")
+  chatMessagesSent     ChatMessage[]         @relation("ChatMessageSender")
+  blocksMade           UserBlock[]           @relation("UserBlocker")
+  blocksReceived       UserBlock[]           @relation("UserBlocked")
 
   feedSellerApplications        FeedSellerApplication[]  @relation("FeedSellerApplicant")
   decidedFeedSellerApplications FeedSellerApplication[]  @relation("FeedSellerApplicationDecider")
