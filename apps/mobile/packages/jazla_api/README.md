@@ -161,6 +161,29 @@ Class | Method | HTTP request | Description
 [*AdminFeedApi*](doc/AdminFeedApi.md) | [**adminListFeedTypes**](doc/AdminFeedApi.md#adminlistfeedtypes) | **GET** /v1/admin/feed/types | Feed types
 [*AdminFeedApi*](doc/AdminFeedApi.md) | [**adminUpdateFeedSettings**](doc/AdminFeedApi.md#adminupdatefeedsettings) | **PUT** /v1/admin/feed/settings | Replace the feed rules
 [*AdminFeedApi*](doc/AdminFeedApi.md) | [**adminUpdateFeedType**](doc/AdminFeedApi.md#adminupdatefeedtype) | **PATCH** /v1/admin/feed/types/{id} | Change a feed type
+[*AdminFeedModerationApi*](doc/AdminFeedModerationApi.md) | [**adminActOnFeedReport**](doc/AdminFeedModerationApi.md#adminactonfeedreport) | **POST** /v1/admin/feed/reports/{id}/actions | Act on a feed report
+[*AdminFeedModerationApi*](doc/AdminFeedModerationApi.md) | [**adminApproveFeedSellerApplication**](doc/AdminFeedModerationApi.md#adminapprovefeedsellerapplication) | **POST** /v1/admin/feed/seller-applications/{id}/approve | Approve a feed seller
+[*AdminFeedModerationApi*](doc/AdminFeedModerationApi.md) | [**adminBanFeedUser**](doc/AdminFeedModerationApi.md#adminbanfeeduser) | **POST** /v1/admin/feed/users/{id}/ban | Ban a customer from the feed
+[*AdminFeedModerationApi*](doc/AdminFeedModerationApi.md) | [**adminCountFeedBuyRequests**](doc/AdminFeedModerationApi.md#admincountfeedbuyrequests) | **GET** /v1/admin/feed/buy-requests/counts | Feed buy request counts
+[*AdminFeedModerationApi*](doc/AdminFeedModerationApi.md) | [**adminCountFeedListings**](doc/AdminFeedModerationApi.md#admincountfeedlistings) | **GET** /v1/admin/feed/listings/counts | Feed listing tab counts
+[*AdminFeedModerationApi*](doc/AdminFeedModerationApi.md) | [**adminCountFeedReports**](doc/AdminFeedModerationApi.md#admincountfeedreports) | **GET** /v1/admin/feed/reports/counts | Feed report counts
+[*AdminFeedModerationApi*](doc/AdminFeedModerationApi.md) | [**adminGetFeedBan**](doc/AdminFeedModerationApi.md#admingetfeedban) | **GET** /v1/admin/feed/users/{id}/ban | A customer’s feed ban state
+[*AdminFeedModerationApi*](doc/AdminFeedModerationApi.md) | [**adminGetFeedBuyRequest**](doc/AdminFeedModerationApi.md#admingetfeedbuyrequest) | **GET** /v1/admin/feed/buy-requests/{id} | A feed buy request
+[*AdminFeedModerationApi*](doc/AdminFeedModerationApi.md) | [**adminGetFeedListing**](doc/AdminFeedModerationApi.md#admingetfeedlisting) | **GET** /v1/admin/feed/listings/{id} | A feed listing
+[*AdminFeedModerationApi*](doc/AdminFeedModerationApi.md) | [**adminGetFeedReport**](doc/AdminFeedModerationApi.md#admingetfeedreport) | **GET** /v1/admin/feed/reports/{id} | A feed report
+[*AdminFeedModerationApi*](doc/AdminFeedModerationApi.md) | [**adminGetFeedSellerApplication**](doc/AdminFeedModerationApi.md#admingetfeedsellerapplication) | **GET** /v1/admin/feed/seller-applications/{id} | A feed seller application
+[*AdminFeedModerationApi*](doc/AdminFeedModerationApi.md) | [**adminListFeedBannedUsers**](doc/AdminFeedModerationApi.md#adminlistfeedbannedusers) | **GET** /v1/admin/feed/banned-users | Customers banned from the feed
+[*AdminFeedModerationApi*](doc/AdminFeedModerationApi.md) | [**adminListFeedBuyRequests**](doc/AdminFeedModerationApi.md#adminlistfeedbuyrequests) | **GET** /v1/admin/feed/buy-requests | Feed buy requests
+[*AdminFeedModerationApi*](doc/AdminFeedModerationApi.md) | [**adminListFeedListings**](doc/AdminFeedModerationApi.md#adminlistfeedlistings) | **GET** /v1/admin/feed/listings | Feed listings
+[*AdminFeedModerationApi*](doc/AdminFeedModerationApi.md) | [**adminListFeedReports**](doc/AdminFeedModerationApi.md#adminlistfeedreports) | **GET** /v1/admin/feed/reports | Feed reports
+[*AdminFeedModerationApi*](doc/AdminFeedModerationApi.md) | [**adminListFeedSellerApplications**](doc/AdminFeedModerationApi.md#adminlistfeedsellerapplications) | **GET** /v1/admin/feed/seller-applications | Feed seller applications
+[*AdminFeedModerationApi*](doc/AdminFeedModerationApi.md) | [**adminReadFeedReportTranscript**](doc/AdminFeedModerationApi.md#adminreadfeedreporttranscript) | **GET** /v1/admin/feed/reports/{id}/transcript | A reported conversation’s transcript
+[*AdminFeedModerationApi*](doc/AdminFeedModerationApi.md) | [**adminRejectFeedSellerApplication**](doc/AdminFeedModerationApi.md#adminrejectfeedsellerapplication) | **POST** /v1/admin/feed/seller-applications/{id}/reject | Reject a feed seller application
+[*AdminFeedModerationApi*](doc/AdminFeedModerationApi.md) | [**adminRemoveFeedBuyRequest**](doc/AdminFeedModerationApi.md#adminremovefeedbuyrequest) | **POST** /v1/admin/feed/buy-requests/{id}/remove | Remove a feed buy request
+[*AdminFeedModerationApi*](doc/AdminFeedModerationApi.md) | [**adminRemoveFeedListing**](doc/AdminFeedModerationApi.md#adminremovefeedlisting) | **POST** /v1/admin/feed/listings/{id}/remove | Remove a feed listing
+[*AdminFeedModerationApi*](doc/AdminFeedModerationApi.md) | [**adminRestoreFeedBuyRequest**](doc/AdminFeedModerationApi.md#adminrestorefeedbuyrequest) | **POST** /v1/admin/feed/buy-requests/{id}/restore | Restore a feed buy request
+[*AdminFeedModerationApi*](doc/AdminFeedModerationApi.md) | [**adminRestoreFeedListing**](doc/AdminFeedModerationApi.md#adminrestorefeedlisting) | **POST** /v1/admin/feed/listings/{id}/restore | Restore a feed listing
+[*AdminFeedModerationApi*](doc/AdminFeedModerationApi.md) | [**adminUnbanFeedUser**](doc/AdminFeedModerationApi.md#adminunbanfeeduser) | **POST** /v1/admin/feed/users/{id}/unban | Lift a feed ban
 [*AdminFinanceApi*](doc/AdminFinanceApi.md) | [**adminExportPayouts**](doc/AdminFinanceApi.md#adminexportpayouts) | **GET** /v1/admin/payouts/export | Export payouts as CSV
 [*AdminFinanceApi*](doc/AdminFinanceApi.md) | [**adminExportSalesReport**](doc/AdminFinanceApi.md#adminexportsalesreport) | **GET** /v1/admin/reports/sales/export | Export the sales report as CSV
 [*AdminFinanceApi*](doc/AdminFinanceApi.md) | [**adminExportVatReport**](doc/AdminFinanceApi.md#adminexportvatreport) | **GET** /v1/admin/reports/vat/export | Export the output VAT report as CSV
@@ -356,6 +379,7 @@ Class | Method | HTTP request | Description
 [*CustomerProfileApi*](doc/CustomerProfileApi.md) | [**customerUpdateProfile**](doc/CustomerProfileApi.md#customerupdateprofile) | **PATCH** /v1/customer/profile | Update my profile
 [*CustomerRatingsApi*](doc/CustomerRatingsApi.md) | [**customerGetOrderRating**](doc/CustomerRatingsApi.md#customergetorderrating) | **GET** /v1/customer/orders/{id}/rating | My rating of an order
 [*CustomerRatingsApi*](doc/CustomerRatingsApi.md) | [**customerRateOrder**](doc/CustomerRatingsApi.md#customerrateorder) | **POST** /v1/customer/orders/{id}/rating | Rate a received order
+[*CustomerReportsApi*](doc/CustomerReportsApi.md) | [**customerCreateReport**](doc/CustomerReportsApi.md#customercreatereport) | **POST** /v1/customer/reports | Report a listing, a buy request or a conversation
 [*CustomerSchedulingApi*](doc/CustomerSchedulingApi.md) | [**customerListCheckoutDays**](doc/CustomerSchedulingApi.md#customerlistcheckoutdays) | **GET** /v1/customer/checkout/days | Days I can choose
 [*CustomerStoriesApi*](doc/CustomerStoriesApi.md) | [**customerCreateStory**](doc/CustomerStoriesApi.md#customercreatestory) | **POST** /v1/customer/stories | Post a pickup story
 [*CustomerStoriesApi*](doc/CustomerStoriesApi.md) | [**customerListStories**](doc/CustomerStoriesApi.md#customerliststories) | **GET** /v1/customer/stories | My stories
@@ -457,6 +481,7 @@ Class | Method | HTTP request | Description
 
 ## Documentation For Models
 
+ - [ActOnFeedReportDto](doc/ActOnFeedReportDto.md)
  - [AddCartItemDto](doc/AddCartItemDto.md)
  - [AdhaBoardDayResponseDto](doc/AdhaBoardDayResponseDto.md)
  - [AdhaBoardMeatTypeResponseDto](doc/AdhaBoardMeatTypeResponseDto.md)
@@ -491,6 +516,23 @@ Class | Method | HTTP request | Description
  - [AdminCustomerSummaryResponseDto](doc/AdminCustomerSummaryResponseDto.md)
  - [AdminDashboardKpisResponseDto](doc/AdminDashboardKpisResponseDto.md)
  - [AdminDashboardOverviewResponseDto](doc/AdminDashboardOverviewResponseDto.md)
+ - [AdminFeedBuyRequestCountsResponseDto](doc/AdminFeedBuyRequestCountsResponseDto.md)
+ - [AdminFeedBuyRequestDetailResponseDto](doc/AdminFeedBuyRequestDetailResponseDto.md)
+ - [AdminFeedBuyRequestOwnerResponseDto](doc/AdminFeedBuyRequestOwnerResponseDto.md)
+ - [AdminFeedBuyRequestPageResponseDto](doc/AdminFeedBuyRequestPageResponseDto.md)
+ - [AdminFeedBuyRequestResponseDto](doc/AdminFeedBuyRequestResponseDto.md)
+ - [AdminFeedBuyRequestStatus](doc/AdminFeedBuyRequestStatus.md)
+ - [AdminFeedListingCountsResponseDto](doc/AdminFeedListingCountsResponseDto.md)
+ - [AdminFeedListingDetailResponseDto](doc/AdminFeedListingDetailResponseDto.md)
+ - [AdminFeedListingGroup](doc/AdminFeedListingGroup.md)
+ - [AdminFeedListingPageResponseDto](doc/AdminFeedListingPageResponseDto.md)
+ - [AdminFeedListingResponseDto](doc/AdminFeedListingResponseDto.md)
+ - [AdminFeedListingSellerDetailResponseDto](doc/AdminFeedListingSellerDetailResponseDto.md)
+ - [AdminFeedListingSellerResponseDto](doc/AdminFeedListingSellerResponseDto.md)
+ - [AdminFeedListingStatus](doc/AdminFeedListingStatus.md)
+ - [AdminFeedReportDetailResponseDto](doc/AdminFeedReportDetailResponseDto.md)
+ - [AdminFeedReportPageResponseDto](doc/AdminFeedReportPageResponseDto.md)
+ - [AdminFeedReportResponseDto](doc/AdminFeedReportResponseDto.md)
  - [AdminFeedTypeResponseDto](doc/AdminFeedTypeResponseDto.md)
  - [AdminFeedTypesResponseDto](doc/AdminFeedTypesResponseDto.md)
  - [AdminMeResponseDto](doc/AdminMeResponseDto.md)
@@ -504,6 +546,8 @@ Class | Method | HTTP request | Description
  - [AdminRatingPageResponseDto](doc/AdminRatingPageResponseDto.md)
  - [AdminRatingResponseDto](doc/AdminRatingResponseDto.md)
  - [AdminRefundReturnedOrderDto](doc/AdminRefundReturnedOrderDto.md)
+ - [AdminSellerApplicationPageResponseDto](doc/AdminSellerApplicationPageResponseDto.md)
+ - [AdminSellerApplicationResponseDto](doc/AdminSellerApplicationResponseDto.md)
  - [AdminVendorPageResponseDto](doc/AdminVendorPageResponseDto.md)
  - [AdminVendorResponseDto](doc/AdminVendorResponseDto.md)
  - [ApplyCouponDto](doc/ApplyCouponDto.md)
@@ -622,6 +666,7 @@ Class | Method | HTTP request | Description
  - [CreateCuttingPackagingIncompatibilityDto](doc/CreateCuttingPackagingIncompatibilityDto.md)
  - [CreateDishDto](doc/CreateDishDto.md)
  - [CreateFeedBuyRequestDto](doc/CreateFeedBuyRequestDto.md)
+ - [CreateFeedReportDto](doc/CreateFeedReportDto.md)
  - [CreateFeedTypeDto](doc/CreateFeedTypeDto.md)
  - [CreateKitchenDto](doc/CreateKitchenDto.md)
  - [CreateKitchenUserDto](doc/CreateKitchenUserDto.md)
@@ -640,6 +685,7 @@ Class | Method | HTTP request | Description
  - [CustomerAddressResponseDto](doc/CustomerAddressResponseDto.md)
  - [CustomerMeResponseDto](doc/CustomerMeResponseDto.md)
  - [CustomerProfileResponseDto](doc/CustomerProfileResponseDto.md)
+ - [CustomerReportResponseDto](doc/CustomerReportResponseDto.md)
  - [CutoffRuleDto](doc/CutoffRuleDto.md)
  - [CutoffsDto](doc/CutoffsDto.md)
  - [CuttingPackagingIncompatibilityPageResponseDto](doc/CuttingPackagingIncompatibilityPageResponseDto.md)
@@ -665,6 +711,8 @@ Class | Method | HTTP request | Description
  - [EstimateOccasionDto](doc/EstimateOccasionDto.md)
  - [ExecuteCharitySacrificeDto](doc/ExecuteCharitySacrificeDto.md)
  - [FeatureFlagsResponseDto](doc/FeatureFlagsResponseDto.md)
+ - [FeedBanPageResponseDto](doc/FeedBanPageResponseDto.md)
+ - [FeedBanResponseDto](doc/FeedBanResponseDto.md)
  - [FeedBuyRequestAction](doc/FeedBuyRequestAction.md)
  - [FeedBuyRequestBoardResponseDto](doc/FeedBuyRequestBoardResponseDto.md)
  - [FeedBuyRequestDetailResponseDto](doc/FeedBuyRequestDetailResponseDto.md)
@@ -688,7 +736,21 @@ Class | Method | HTTP request | Description
  - [FeedLocationDto](doc/FeedLocationDto.md)
  - [FeedLocationResponseDto](doc/FeedLocationResponseDto.md)
  - [FeedMeResponseDto](doc/FeedMeResponseDto.md)
+ - [FeedPostAction](doc/FeedPostAction.md)
+ - [FeedPostRemovalReason](doc/FeedPostRemovalReason.md)
+ - [FeedPostType](doc/FeedPostType.md)
+ - [FeedReportAction](doc/FeedReportAction.md)
+ - [FeedReportActionEntry](doc/FeedReportActionEntry.md)
+ - [FeedReportCountsResponseDto](doc/FeedReportCountsResponseDto.md)
+ - [FeedReportReason](doc/FeedReportReason.md)
+ - [FeedReportStatus](doc/FeedReportStatus.md)
+ - [FeedReportTab](doc/FeedReportTab.md)
+ - [FeedReportTabCountsResponseDto](doc/FeedReportTabCountsResponseDto.md)
+ - [FeedReportTargetType](doc/FeedReportTargetType.md)
+ - [FeedSellerApplicationAction](doc/FeedSellerApplicationAction.md)
  - [FeedSellerApplicationResponseDto](doc/FeedSellerApplicationResponseDto.md)
+ - [FeedSellerApplicationStatus](doc/FeedSellerApplicationStatus.md)
+ - [FeedSellerRejectionReason](doc/FeedSellerRejectionReason.md)
  - [FeedSettingsResponseDto](doc/FeedSettingsResponseDto.md)
  - [FeedTypeNameDto](doc/FeedTypeNameDto.md)
  - [FeedTypeRefResponseDto](doc/FeedTypeRefResponseDto.md)
@@ -743,6 +805,7 @@ Class | Method | HTTP request | Description
  - [MediaFileResponseDto](doc/MediaFileResponseDto.md)
  - [MergeCartDto](doc/MergeCartDto.md)
  - [MergeCartResponseDto](doc/MergeCartResponseDto.md)
+ - [ModerationUserResponseDto](doc/ModerationUserResponseDto.md)
  - [MyFeedBuyRequestPageResponseDto](doc/MyFeedBuyRequestPageResponseDto.md)
  - [MyFeedBuyRequestResponseDto](doc/MyFeedBuyRequestResponseDto.md)
  - [MyFeedListingPageResponseDto](doc/MyFeedListingPageResponseDto.md)
@@ -851,6 +914,7 @@ Class | Method | HTTP request | Description
  - [PointsTransactionType](doc/PointsTransactionType.md)
  - [PopupListResponseDto](doc/PopupListResponseDto.md)
  - [PopupResponseDto](doc/PopupResponseDto.md)
+ - [PostReportResponseDto](doc/PostReportResponseDto.md)
  - [PreviewCampaignAudienceDto](doc/PreviewCampaignAudienceDto.md)
  - [PrincipalResponseDto](doc/PrincipalResponseDto.md)
  - [ProductCardPageResponseDto](doc/ProductCardPageResponseDto.md)
@@ -905,8 +969,14 @@ Class | Method | HTTP request | Description
  - [RegisterDeviceDto](doc/RegisterDeviceDto.md)
  - [RejectComplaintDto](doc/RejectComplaintDto.md)
  - [RejectProductDto](doc/RejectProductDto.md)
+ - [RejectSellerApplicationDto](doc/RejectSellerApplicationDto.md)
+ - [RemoveFeedPostDto](doc/RemoveFeedPostDto.md)
  - [ReplaceAdhaSeasonDto](doc/ReplaceAdhaSeasonDto.md)
  - [ReplaceProductCookingDto](doc/ReplaceProductCookingDto.md)
+ - [ReportActionEntryResponseDto](doc/ReportActionEntryResponseDto.md)
+ - [ReportContextDetailResponseDto](doc/ReportContextDetailResponseDto.md)
+ - [ReportContextResponseDto](doc/ReportContextResponseDto.md)
+ - [ReportedUserResponseDto](doc/ReportedUserResponseDto.md)
  - [RequestAdminUploadDto](doc/RequestAdminUploadDto.md)
  - [RequestCustomerUploadDto](doc/RequestCustomerUploadDto.md)
  - [RequestOccasionChangeDto](doc/RequestOccasionChangeDto.md)
@@ -926,6 +996,7 @@ Class | Method | HTTP request | Description
  - [RoleResponseDto](doc/RoleResponseDto.md)
  - [SalesReportResponseDto](doc/SalesReportResponseDto.md)
  - [SalesReportRowResponseDto](doc/SalesReportRowResponseDto.md)
+ - [SellerApplicantResponseDto](doc/SellerApplicantResponseDto.md)
  - [SendCampaignDto](doc/SendCampaignDto.md)
  - [SendChatMessageDto](doc/SendChatMessageDto.md)
  - [SetCartFulfilmentDto](doc/SetCartFulfilmentDto.md)
@@ -941,6 +1012,7 @@ Class | Method | HTTP request | Description
  - [ShipmentPageResponseDto](doc/ShipmentPageResponseDto.md)
  - [ShipmentResponseDto](doc/ShipmentResponseDto.md)
  - [ShipmentStatus](doc/ShipmentStatus.md)
+ - [SignedFileResponseDto](doc/SignedFileResponseDto.md)
  - [SignedInResponseDto](doc/SignedInResponseDto.md)
  - [SizeAvailabilityDto](doc/SizeAvailabilityDto.md)
  - [SizePriceDto](doc/SizePriceDto.md)
@@ -964,6 +1036,9 @@ Class | Method | HTTP request | Description
  - [SupportContactsDto](doc/SupportContactsDto.md)
  - [SupportContactsResponseDto](doc/SupportContactsResponseDto.md)
  - [TimeWindowDto](doc/TimeWindowDto.md)
+ - [TranscriptMessageResponseDto](doc/TranscriptMessageResponseDto.md)
+ - [TranscriptMessageType](doc/TranscriptMessageType.md)
+ - [TranscriptPageResponseDto](doc/TranscriptPageResponseDto.md)
  - [TransitionOrderDto](doc/TransitionOrderDto.md)
  - [UnreadCountDto](doc/UnreadCountDto.md)
  - [UpdateBannerDto](doc/UpdateBannerDto.md)

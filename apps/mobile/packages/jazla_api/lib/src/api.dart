@@ -23,6 +23,7 @@ import 'package:jazla_api/src/api/admin_dashboard_api.dart';
 import 'package:jazla_api/src/api/admin_delivery_api.dart';
 import 'package:jazla_api/src/api/admin_dishes_api.dart';
 import 'package:jazla_api/src/api/admin_feed_api.dart';
+import 'package:jazla_api/src/api/admin_feed_moderation_api.dart';
 import 'package:jazla_api/src/api/admin_finance_api.dart';
 import 'package:jazla_api/src/api/admin_kitchens_api.dart';
 import 'package:jazla_api/src/api/admin_loyalty_api.dart';
@@ -55,6 +56,7 @@ import 'package:jazla_api/src/api/customer_occasions_api.dart';
 import 'package:jazla_api/src/api/customer_orders_api.dart';
 import 'package:jazla_api/src/api/customer_profile_api.dart';
 import 'package:jazla_api/src/api/customer_ratings_api.dart';
+import 'package:jazla_api/src/api/customer_reports_api.dart';
 import 'package:jazla_api/src/api/customer_scheduling_api.dart';
 import 'package:jazla_api/src/api/customer_stories_api.dart';
 import 'package:jazla_api/src/api/customer_vendor_applications_api.dart';
@@ -232,6 +234,12 @@ class JazlaApi {
   /// by doing that all interceptors will not be executed
   AdminFeedApi getAdminFeedApi() {
     return AdminFeedApi(dio);
+  }
+
+  /// Get AdminFeedModerationApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  AdminFeedModerationApi getAdminFeedModerationApi() {
+    return AdminFeedModerationApi(dio);
   }
 
   /// Get AdminFinanceApi instance, base route and serializer can be overridden by a given but be careful,
@@ -424,6 +432,12 @@ class JazlaApi {
   /// by doing that all interceptors will not be executed
   CustomerRatingsApi getCustomerRatingsApi() {
     return CustomerRatingsApi(dio);
+  }
+
+  /// Get CustomerReportsApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  CustomerReportsApi getCustomerReportsApi() {
+    return CustomerReportsApi(dio);
   }
 
   /// Get CustomerSchedulingApi instance, base route and serializer can be overridden by a given but be careful,
