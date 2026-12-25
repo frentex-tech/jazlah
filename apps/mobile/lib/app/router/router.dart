@@ -30,6 +30,14 @@ import 'package:jazlah/features/cms/presentation/content_page_screen.dart';
 import 'package:jazlah/features/complaints/presentation/complaints_screen.dart';
 import 'package:jazlah/features/complaints/presentation/new_complaint_screen.dart';
 import 'package:jazlah/features/cooking/presentation/cooked_dishes_screen.dart';
+import 'package:jazlah/features/feed/presentation/browse/feed_home_screen.dart';
+import 'package:jazlah/features/feed/presentation/feed_gate.dart';
+import 'package:jazlah/features/feed/presentation/listing/listing_detail_screen.dart';
+import 'package:jazlah/features/feed/presentation/requests/buy_request_form_screen.dart';
+import 'package:jazlah/features/feed/presentation/requests/buy_requests_screen.dart';
+import 'package:jazlah/features/feed/presentation/seller/my_listings_screen.dart';
+import 'package:jazlah/features/feed/presentation/seller/post_listing_screen.dart';
+import 'package:jazlah/features/feed/presentation/seller/seller_apply_screen.dart';
 import 'package:jazlah/features/home/presentation/categories_screen.dart';
 import 'package:jazlah/features/home/presentation/home_screen.dart';
 import 'package:jazlah/features/home/presentation/stores_screen.dart';
@@ -102,6 +110,16 @@ abstract final class Routes {
     path: adhaDays,
     queryParameters: {'vendorId': vendorId, 'productId': ?productId, 'quantity': ?quantity?.toString()},
   ).toString();
+
+  /// The feed marketplace (FED-MOB-1 #152): browse, the board and a listing in the shell; posting full screen.
+  static const feed = '/services/feed';
+  static const feedRequests = '/services/feed/requests';
+  static String feedListing(String id) => '/services/feed/listings/$id';
+  static const myFeedListings = '/account/feed-listings';
+  static const feedPost = '/feed/post';
+  static String feedEdit(String id) => '/feed/listings/$id/edit';
+  static const feedRequestNew = '/feed/requests/new';
+  static const feedSellerApply = '/feed/seller-apply';
   static const charity = '/charity';
   static const charityChoose = '/charity/choose';
   static const charityIntention = '/charity/intention';
@@ -253,6 +271,27 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
         ),
       ),
+      // The feed's forms (the `feed` flag): full screen, signed in only (a guest goes to sign-in and comes back).
+      GoRoute(
+        path: Routes.feedPost,
+        redirect: (_, state) => signedInOnly(ref, state),
+        builder: (_, _) => const FeedGate(child: PostListingScreen()),
+      ),
+      GoRoute(
+        path: '/feed/listings/:id/edit',
+        redirect: (_, state) => signedInOnly(ref, state),
+        builder: (_, state) => FeedGate(child: PostListingScreen(editId: state.pathParameters['id'])),
+      ),
+      GoRoute(
+        path: Routes.feedRequestNew,
+        redirect: (_, state) => signedInOnly(ref, state),
+        builder: (_, _) => const FeedGate(child: BuyRequestFormScreen()),
+      ),
+      GoRoute(
+        path: Routes.feedSellerApply,
+        redirect: (_, state) => signedInOnly(ref, state),
+        builder: (_, _) => const FeedGate(child: SellerApplyScreen()),
+      ),
       // Sahm Al-Khair (the `charity` flag): from the Services tab and the account menu. Full screen.
       GoRoute(path: Routes.charity, builder: (_, _) => const CharityScreen()),
       GoRoute(path: Routes.charityChoose, builder: (_, _) => const CharityChooseScreen()),
@@ -335,6 +374,24 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: Routes.services,
             builder: (_, _) => const ServicesTab(),
           ),
+          // The feed (the `feed` flag): with the tab bar, Services active. Guests browse.
+          GoRoute(
+            path: Routes.feed,
+            builder: (_, _) => const FeedGate(child: FeedHomeScreen()),
+          ),
+          GoRoute(
+            path: Routes.feedRequests,
+            builder: (_, _) => const FeedGate(child: BuyRequestsScreen()),
+          ),
+          GoRoute(
+            path: '/services/feed/listings/:id',
+            builder: (_, state) => FeedGate(child: ListingDetailScreen(id: state.pathParameters['id']!)),
+          ),
+          // A guest is sent to the account tab, like every /account/ page.
+          GoRoute(
+            path: Routes.myFeedListings,
+            builder: (_, _) => const FeedGate(child: MyListingsScreen()),
+          ),
           GoRoute(path: Routes.orders, builder: (_, _) => const OrdersScreen()),
           GoRoute(path: Routes.account, builder: (_, _) => const AccountScreen()),
           GoRoute(path: Routes.settings, builder: (_, _) => const SettingsScreen()),
@@ -358,6 +415,11 @@ void popOrHome(BuildContext context) => context.canPop() ? context.pop() : conte
 
 /// Back to the previous page (the cart, below checkout), or the cart when the page was opened by a link.
 void popOrCart(BuildContext context) => context.canPop() ? context.pop() : context.go(Routes.cart);
+
+/// A route only a signed-in customer opens: anyone else goes to sign-in and comes back to it.
+String? signedInOnly(Ref ref, GoRouterState state) => ref.read(sessionProvider) == SessionStatus.signedIn
+    ? null
+    : '${Routes.phone}?from=${Uri.encodeComponent(state.uri.toString())}';
 
 /// Only in-app paths may be a redirect target (no `//host` or scheme).
 String? safeNext(String? from) => from != null && from.startsWith('/') && !from.startsWith('//') ? from : null;
