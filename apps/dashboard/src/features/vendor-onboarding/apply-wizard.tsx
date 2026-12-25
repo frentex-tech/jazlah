@@ -386,7 +386,7 @@ export function ApplyWizard({ phone, owner, reapply }: { phone: string; owner: s
             <>
               <div className={cn('relative h-[300px] overflow-hidden rounded-[16px] bg-sand', errors.location && 'ring-2 ring-danger')}>
                 <PinMap value={v.location} onChange={(p) => set('location', p)} label={t('location.mapLabel')} />
-                <span className="pointer-events-none absolute inset-x-0 top-s16 mx-auto w-fit rounded-pill bg-paper px-s12 py-[6px] text-[12px] font-medium text-ink shadow-card">
+                <span className="pointer-events-none absolute inset-x-0 top-s16 mx-auto w-fit rounded-pill bg-paper px-s12 py-[6px] text-[12px] font-medium text-ink shadow-float">
                   {t('location.drag')}
                 </span>
               </div>

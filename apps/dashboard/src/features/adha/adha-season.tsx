@@ -241,7 +241,7 @@ export function AdhaSeason() {
                           </FormField>
                         ))}
                         <InputField label={t('season.days.capacity')} inputMode="numeric" dir="ltr" className="rtl:text-end" value={s.capacity} error={err(`${p}.slots.${j}.capacity`)} onChange={(e) => setSlot(i, j, { capacity: e.target.value }, `${p}.slots.${j}.capacity`)} />
-                        <Button variant="ghost" size="S" aria-label={t('season.days.removeSlot')} className="mt-[30px] h-[52px] px-s12" onClick={() => removeSlot(i, j)}>
+                        <Button variant="ghost" size="S" aria-label={t('season.days.removeSlot')} className="mt-[28px] h-11 px-s12" onClick={() => removeSlot(i, j)}>
                           <Trash size={20} aria-hidden />
                         </Button>
                       </div>

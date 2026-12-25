@@ -65,7 +65,7 @@ export function Overview({ panel }: { panel: 'admin' | 'vendor' }) {
         actions={
           <>
             <Button disabled={!ready} onClick={() => ready && download(ready, t)}>{t('export')}</Button>
-            <Select aria-label={t('range')} value={range} onChange={(e) => setRange(e.target.value as Range)} className="h-[52px] w-[140px] text-h3">
+            <Select aria-label={t('range')} value={range} onChange={(e) => setRange(e.target.value as Range)} className="h-11 w-[140px] text-label-m">
               {RANGES.map((r) => <option key={r} value={r}>{t('lastDays', { n: Number(r.slice(0, -1)) })}</option>)}
             </Select>
           </>

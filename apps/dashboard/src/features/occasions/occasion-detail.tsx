@@ -245,7 +245,7 @@ export function OccasionDetail({ id }: { id: string }) {
                 {field('unit', t('detail.carcassUnit'))}
                 <div className="flex flex-col gap-s8">
                   <span className="text-label-m text-ink-2">{t('detail.carcasses')}</span>
-                  <span className="flex h-[52px] items-center text-body-l text-ink">{o.carcasses}</span>
+                  <span className="flex h-11 items-center text-body-m text-ink">{o.carcasses}</span>
                 </div>
                 {field('services', t('detail.services'))}
                 {field('delivery', t('detail.delivery'))}

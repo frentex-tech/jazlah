@@ -183,7 +183,7 @@ export function OrdersBoard({ panel, live }: { panel: OrdersPanel; live: boolean
               </h2>
               {lanes![lane].map((o) => (
                 <article key={o.id} aria-label={t('open', { number: o.number })}
-                  className={cn('flex flex-col gap-s8 rounded-md border bg-paper p-s12 shadow-card', ringing.some((r) => r.id === o.id) ? 'border-brand' : 'border-line')}>
+                  className={cn('flex flex-col gap-s8 rounded-md border bg-paper p-s12', ringing.some((r) => r.id === o.id) ? 'border-brand' : 'border-line')}>
                   <div className="flex items-center justify-between gap-s8">
                     <Link href={`/${panel}/orders/${o.id}`} onClick={() => ack(o.id)} className="whitespace-nowrap text-body-m font-bold text-ink"><bdi dir="ltr">{o.number}</bdi></Link>
                     <Badge type={BADGE[o.status]}>{t(`statuses.${o.status}`)}</Badge>
