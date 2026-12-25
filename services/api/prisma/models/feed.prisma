@@ -105,10 +105,11 @@ model FeedSellerApplication {
   decidedBy           String?                     @map("decided_by") @db.Uuid
   createdAt           DateTime                    @default(now()) @map("created_at") @db.Timestamptz(3)
 
-  user     User                        @relation("FeedSellerApplicant", fields: [userId], references: [id], onDelete: Cascade)
-  decider  User?                       @relation("FeedSellerApplicationDecider", fields: [decidedBy], references: [id], onDelete: SetNull)
-  document Media?                      @relation("FeedSellerDocument", fields: [documentMediaId], references: [id], onDelete: SetNull)
-  types    FeedSellerApplicationType[]
+  user          User                        @relation("FeedSellerApplicant", fields: [userId], references: [id], onDelete: Cascade)
+  decider       User?                       @relation("FeedSellerApplicationDecider", fields: [decidedBy], references: [id], onDelete: SetNull)
+  document      Media?                      @relation("FeedSellerDocument", fields: [documentMediaId], references: [id], onDelete: SetNull)
+  types         FeedSellerApplicationType[]
+  notifications Notification[]
 
   @@index([userId, createdAt(sort: Desc)])
   @@index([status, createdAt])
