@@ -50,9 +50,9 @@ export function contentLink(
       }
     }
     case "occasions":
-      return features?.occasions === false
-        ? null
-        : { href: url(lang, "occasions/"), external: false };
+      return features?.occasions === true
+        ? { href: url(lang, "occasions/"), external: false }
+        : null;
     case "visits":
     case "feed":
       return null;
