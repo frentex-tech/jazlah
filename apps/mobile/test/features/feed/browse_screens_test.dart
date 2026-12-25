@@ -181,7 +181,8 @@ void main() {
       expect(find.text('route:${Routes.feedPost}'), findsOneWidget);
     });
 
-    for (final s in [FeedSellerStatus.none, FeedSellerStatus.pending, FeedSellerStatus.banned]) {
+    // Banned: no «انشر إعلانك» at all (group 'banned' below).
+    for (final s in [FeedSellerStatus.none, FeedSellerStatus.pending]) {
       testWidgets('${s.code} applies first', (t) async {
         await post(t, FeedFake(sellerStatus: s));
         expect(find.text('route:${Routes.feedSellerApply}'), findsOneWidget);
@@ -293,4 +294,28 @@ void main() {
       expect(t.takeException(), isNull);
     });
   }
+
+  group('banned (moderation §5.1)', () {
+    testWidgets('no «أرسل عرضك» on the board preview and no «انشر إعلانك»', (t) async {
+      await pumpFeedHome(t, FeedFake(sellerStatus: FeedSellerStatus.banned), signedIn: true);
+      await t.drag(find.byType(Scrollable).first, const Offset(0, -2000));
+      await t.pumpAndSettle();
+      expect(find.byType(FeedBuyRequestCard), findsNWidgets(2));
+      expect(find.text('أرسل عرضك'), findsNothing);
+      expect(find.text('انشر إعلانك'), findsNothing);
+    });
+
+    testWidgets('empty: the panel without «نشر طلب شراء»', (t) async {
+      await pumpFeedHome(t, FeedFake(sellerStatus: FeedSellerStatus.banned, empty: true), signedIn: true);
+      expect(find.text('نشر طلب شراء'), findsNothing);
+    });
+
+    testWidgets('a seller who is not banned still sees both', (t) async {
+      await pumpFeedHome(t, FeedFake(), signedIn: true);
+      await t.drag(find.byType(Scrollable).first, const Offset(0, -2000));
+      await t.pumpAndSettle();
+      expect(find.text('أرسل عرضك'), findsWidgets);
+      expect(find.text('انشر إعلانك'), findsOneWidget);
+    });
+  });
 }

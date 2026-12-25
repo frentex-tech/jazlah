@@ -141,6 +141,7 @@ class _FeedHomeScreenState extends ConsumerState<FeedHomeScreen> {
     final typesAsync = ref.watch(feedTypesProvider);
     final types = typesAsync.value ?? const <FeedType>[];
     final list = _all || !filters.isEmpty;
+    final banned = feedBannedOf(ref);
 
     Widget cards(List<FeedListing> items) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -233,8 +234,8 @@ class _FeedHomeScreenState extends ConsumerState<FeedHomeScreen> {
                     kind: JEmptyStateKind.feed,
                     title: l10n.feedEmptyTitle,
                     body: l10n.feedEmptyBody,
-                    actionLabel: l10n.feedPostBuyRequest,
-                    onAction: () => _open(Routes.feedRequestNew),
+                    actionLabel: banned ? null : l10n.feedPostBuyRequest,
+                    onAction: banned ? null : () => _open(Routes.feedRequestNew),
                   ),
                 )
               else
@@ -256,9 +257,12 @@ class _FeedHomeScreenState extends ConsumerState<FeedHomeScreen> {
                       onAction: () => unawaited(context.push(Routes.feedRequests)),
                     ),
                     for (final r in board)
-                      FeedBuyRequestCard(request: r, onRespond: () => unawaited(respondToBuyRequest(context, ref, r))),
+                      FeedBuyRequestCard(
+                        request: r,
+                        onRespond: banned ? null : () => unawaited(respondToBuyRequest(context, ref, r)),
+                      ),
                   ],
-                  JButton(label: l10n.feedPostListing, expand: true, onPressed: _post),
+                  if (!banned) JButton(label: l10n.feedPostListing, expand: true, onPressed: _post),
                 ]),
             ],
           ),

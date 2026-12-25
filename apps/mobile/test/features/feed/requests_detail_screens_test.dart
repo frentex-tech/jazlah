@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -31,6 +33,16 @@ class RequestsFake extends MockFeedRepository {
   bool blocked;
   ApiError? respondError;
   ApiError? createError;
+
+  /// Holds a create in flight until completed.
+  Completer<void>? createGate;
+
+  /// Holds `respond` until completed (a double tap lands while it is in flight).
+  Completer<void>? respondGate;
+  int responds = 0;
+
+  /// Requests the server has closed: they leave the board on the next read.
+  final closed = <String>{};
   final drafts = <(FeedBuyRequestDraft, String)>[];
 
   @override
@@ -44,11 +56,28 @@ class RequestsFake extends MockFeedRepository {
   }) async {
     if (fail case final e?) throw e;
     if (empty) return const FeedPage([], null, totalCount: 0);
-    return super.buyRequests(typeId: typeId, city: city, near: near, sort: sort, cursor: cursor, limit: limit);
+    final page = await super.buyRequests(
+      typeId: typeId,
+      city: city,
+      near: near,
+      sort: sort,
+      cursor: cursor,
+      limit: limit,
+    );
+    return FeedPage(
+      [
+        for (final r in page.items)
+          if (!closed.contains(r.id)) r,
+      ],
+      page.nextCursor,
+      totalCount: page.totalCount,
+    );
   }
 
   @override
   Future<FeedConversation> respond(String requestId) async {
+    responds++;
+    await respondGate?.future;
     if (respondError case final e?) throw e;
     return super.respond(requestId);
   }
@@ -56,6 +85,7 @@ class RequestsFake extends MockFeedRepository {
   @override
   Future<MyFeedBuyRequest> createBuyRequest(FeedBuyRequestDraft draft, {required String idempotencyKey}) async {
     drafts.add((draft, idempotencyKey));
+    await createGate?.future;
     if (createError case final e?) throw e;
     return super.createBuyRequest(draft, idempotencyKey: idempotencyKey);
   }
@@ -157,6 +187,7 @@ void main() {
     expect(parseBudgetHalalas('1.234'), isNull);
     expect(parseBudgetHalalas('1000001'), isNull);
     expect(parseBudgetHalalas('abc'), isNull);
+    expect(parseBudgetHalalas('١٢٠٠٫٥٠'), 120050);
   });
 
   group('board', () {
@@ -258,28 +289,61 @@ void main() {
     testWidgets('a closed request: a toast, and it leaves the board', (t) async {
       final repo = RequestsFake()..respondError = const ApiError(code: 'FEED_BUY_REQUEST_CLOSED');
       await pumpRequests(t, const BuyRequestsScreen(), repo, signedIn: true, calls: FeedCalls());
+      expect(find.text('مطلوب 5 طن برسيم'), findsOneWidget);
+      // Closed on the server since the board was read.
+      repo.closed.add('b7c8d9e0-f1a2-4b3c-8d4e-5f6a7b8c9d01');
       await t.tap(find.text('أرسل عرضك').first);
       await t.pump();
       await t.pump();
       expect(find.text('انتهى هذا الطلب ولم يعد يقبل عروضًا.'), findsOneWidget);
       await t.pumpAndSettle();
+      expect(find.text('مطلوب 5 طن برسيم'), findsNothing);
+      expect(find.byType(FeedBuyRequestCard), findsWidgets);
     });
 
-    testWidgets('a banned seller: the banned toast, no chat', (t) async {
-      final calls = FeedCalls();
+    testWidgets('a banned seller (moderation §5.1): no «أرسل عرضك» and no «انشر طلب شراء»', (t) async {
       await pumpRequests(
         t,
         const BuyRequestsScreen(),
         RequestsFake(sellerStatus: FeedSellerStatus.banned),
         signedIn: true,
-        calls: calls,
+        calls: FeedCalls(),
       );
-      await t.tap(find.text('أرسل عرضك').first);
+      expect(find.byType(FeedBuyRequestCard), findsWidgets);
+      expect(find.text('أرسل عرضك'), findsNothing);
+      expect(find.text('انشر طلب شراء'), findsNothing);
+    });
+
+    testWidgets('a banned user on an empty board: the panel without «نشر طلب شراء»', (t) async {
+      await pumpRequests(
+        t,
+        const BuyRequestsScreen(),
+        RequestsFake(sellerStatus: FeedSellerStatus.banned, empty: true),
+        signedIn: true,
+      );
+      expect(find.text('لا توجد طلبات شراء'), findsOneWidget);
+      expect(find.text('نشر طلب شراء'), findsNothing);
+    });
+
+    testWidgets('a double tap on «أرسل عرضك» responds once and opens one chat; the button spins meanwhile', (
+      t,
+    ) async {
+      final calls = FeedCalls();
+      final repo = RequestsFake()..respondGate = Completer<void>();
+      await pumpRequests(t, const BuyRequestsScreen(), repo, signedIn: true, calls: calls);
+      final send = find.descendant(of: find.byType(FeedBuyRequestCard).first, matching: find.text('أرسل عرضك'));
+      await t.tap(send);
+      await t.tap(send);
       await t.pump();
-      await t.pump();
-      expect(find.text('تم إيقافك من سوق الأعلاف'), findsOneWidget);
-      expect(calls.chats, isEmpty);
+      expect(
+        t.widget<JButton>(find.ancestor(of: send, matching: find.byType(JButton))).loading,
+        isTrue,
+      );
+      await t.tap(send, warnIfMissed: false);
+      repo.respondGate!.complete();
       await t.pumpAndSettle();
+      expect(repo.responds, 1);
+      expect(calls.chats, ['feed_buy_request:b7c8d9e0-f1a2-4b3c-8d4e-5f6a7b8c9d01']);
     });
 
     for (final locale in ['ar', 'en']) {
@@ -344,6 +408,64 @@ void main() {
       expect(d.typeId, MockFeedRepository.seededTypes.first.id);
     });
 
+    testWidgets('Arabic-Indic digits: quantity, weight and budget are read', (t) async {
+      final repo = RequestsFake();
+      await pumpRequests(t, const BuyRequestFormScreen(), repo, signedIn: true);
+      await fill(t, quantity: '٥', unit: 'بالة', budget: '١٢٠٠٫٥٠');
+      final weight = find.widgetWithText(JTextField, 'وزن الوحدة بالكجم (اختياري)');
+      await t.scrollUntilVisible(weight, -100, scrollable: _list);
+      await t.enterText(weight, '٢٠');
+      await t.pumpAndSettle();
+      await t.tap(find.text('نشر الطلب'));
+      await t.pumpAndSettle();
+      final (d, _) = repo.drafts.single;
+      expect(d.quantity, 5);
+      expect(d.unitWeightKg, 20);
+      expect(d.budgetHalalasPerUnit, 120050);
+    });
+
+    testWidgets('a quantity over the range stays refused with Arabic digits', (t) async {
+      final repo = RequestsFake();
+      await pumpRequests(t, const BuyRequestFormScreen(), repo, signedIn: true);
+      await fill(t, quantity: '٢٠٠٠٠٠٠');
+      await t.tap(find.text('نشر الطلب'));
+      await t.pumpAndSettle();
+      expect(repo.drafts, isEmpty);
+    });
+
+    testWidgets('«مدينة أخرى»: free text, 2–50 characters after trim', (t) async {
+      final repo = RequestsFake();
+      await pumpRequests(t, const BuyRequestFormScreen(), repo, signedIn: true);
+      await fill(t);
+      await t.tap(find.widgetWithText(JChip, 'مدينة أخرى'));
+      await t.pumpAndSettle();
+      final city = find.widgetWithText(JTextField, 'اسم المدينة');
+      await t.scrollUntilVisible(city, 100, scrollable: _list);
+      await t.enterText(city, ' م ');
+      await t.pumpAndSettle();
+      await t.tap(find.text('نشر الطلب'));
+      await t.pumpAndSettle();
+      expect(find.text('أدخل اسم مدينة من 2 إلى 50 حرفًا'), findsOneWidget);
+      expect(repo.drafts, isEmpty);
+      await t.enterText(city, ' المجمعة ');
+      await t.pumpAndSettle();
+      await t.tap(find.text('نشر الطلب'));
+      await t.pumpAndSettle();
+      expect(repo.drafts.single.$1.city, 'المجمعة');
+    });
+
+    testWidgets('posting: back is blocked until the answer', (t) async {
+      final repo = RequestsFake()..createGate = Completer<void>();
+      await pumpRequests(t, const BuyRequestFormScreen(), repo, signedIn: true);
+      await fill(t);
+      await t.tap(find.text('نشر الطلب'));
+      await t.pump();
+      expect(find.byWidgetPredicate((w) => w is PopScope && !w.canPop), findsOneWidget);
+      repo.createGate!.complete();
+      await t.pumpAndSettle();
+      expect(find.byWidgetPredicate((w) => w is PopScope && !w.canPop), findsNothing);
+    });
+
     testWidgets('a bale asks for the optional weight', (t) async {
       await pumpRequests(t, const BuyRequestFormScreen(), RequestsFake(), signedIn: true);
       expect(find.text('وزن الوحدة بالكجم (اختياري)'), findsNothing);
@@ -380,8 +502,11 @@ void main() {
       await t.pump();
       expect(find.text('وصلت للحد الأقصى من طلبات الشراء المفتوحة (10)'), findsOneWidget);
       await t.pumpAndSettle();
-      await t.tap(find.text('نشر الطلب'));
+      // The toast's overlay sits over the button: press it directly.
+      submit(t).onPressed!();
       await t.pumpAndSettle();
+      // Two posts, one key.
+      expect(repo.drafts, hasLength(2));
       expect(repo.drafts.map((d) => d.$2).toSet(), hasLength(1));
     });
 
@@ -496,6 +621,17 @@ void main() {
     testWidgets('paused (404 reason paused): «الإعلان غير متاح»', (t) async {
       await pumpRequests(t, const ListingDetailScreen(id: 'l-concentrate-mine'), RequestsFake());
       expect(find.text('الإعلان غير متاح'), findsOneWidget);
+    });
+
+    testWidgets('seller banned (404 reason seller_banned): the «محظور» copy, not the removed one', (t) async {
+      final repo = RequestsFake(
+        fail: const ApiError(code: FeedNotFoundReason.listingNotFound, details: {'reason': 'seller_banned'}),
+      );
+      await pumpRequests(t, const ListingDetailScreen(id: hailListingId), repo);
+      expect(find.text('هذا البائع محظور'), findsOneWidget);
+      expect(find.text('الإعلان لم يعد متاحًا'), findsNothing);
+      expect(find.text('إعادة المحاولة'), findsNothing);
+      expect(find.text('تصفّح الإعلانات'), findsOneWidget);
     });
 
     testWidgets('an unknown id (reason null): the removed panel, not an error', (t) async {

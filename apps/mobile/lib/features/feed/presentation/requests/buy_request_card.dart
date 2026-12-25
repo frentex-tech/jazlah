@@ -24,6 +24,15 @@ final FutureProvider<Set<String>> feedMyOpenRequestIdsProvider = FutureProvider.
   return {for (final r in page.items) r.request.id};
 }, retry: (_, _) => null);
 
+/// moderation.md §5.1: while the user is feed-banned, «أرسل عرضك», «انشر إعلانك» and «انشر طلب شراء» are hidden.
+bool feedBannedOf(WidgetRef ref) {
+  final me = ref.watch(feedMeProvider).value;
+  return (me?.feedBanned ?? false) || me?.sellerStatus == FeedSellerStatus.banned;
+}
+
+/// The requests with a «أرسل عرضك» in flight: a second tap is ignored and the card's button spins.
+final _responding = ValueNotifier<Set<String>>(const {});
+
 /// Figma 131-50100 request card: «مطلوب 5 طن برسيم» + responses badge, «city · time ago · first name», and
 /// «أرسل عرضك» (hidden when [onRespond] is null or the request is the user's own). Paper, line stroke, no shadow.
 class FeedBuyRequestCard extends ConsumerWidget {
@@ -63,11 +72,15 @@ class FeedBuyRequestCard extends ConsumerWidget {
           ),
           if (onRespond != null && !mine) ...[
             const SizedBox(height: JSpace.s8),
-            JButton(
-              label: l10n.feedSendOffer,
-              variant: JButtonVariant.secondary,
-              size: JButtonSize.s,
-              onPressed: onRespond,
+            ValueListenableBuilder(
+              valueListenable: _responding,
+              builder: (_, busy, _) => JButton(
+                label: l10n.feedSendOffer,
+                variant: JButtonVariant.secondary,
+                size: JButtonSize.s,
+                loading: busy.contains(r.id),
+                onPressed: onRespond,
+              ),
             ),
           ],
         ],
@@ -85,6 +98,9 @@ Future<void> respondToBuyRequest(BuildContext context, WidgetRef ref, FeedBuyReq
     unawaited(context.push('${Routes.phone}?from=${Uri.encodeComponent(here)}'));
     return;
   }
+  // One conversation per request, however fast the taps (DoD §5).
+  if (_responding.value.contains(request.id)) return;
+  _responding.value = {..._responding.value, request.id};
   void toast(String message) => showJToast(context, message: message, kind: JToastKind.error);
   try {
     final me = await ref.read(feedMeProvider.future);
@@ -116,5 +132,7 @@ Future<void> respondToBuyRequest(BuildContext context, WidgetRef ref, FeedBuyReq
         // USER_BLOCKED and the rest: the API's own localized message.
         toast(errorText(context, e));
     }
+  } finally {
+    _responding.value = {..._responding.value}..remove(request.id);
   }
 }

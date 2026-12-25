@@ -46,6 +46,8 @@ class _MyListingCardState extends ConsumerState<MyListingCard> {
     }
     setState(() => _busy = action);
     final repo = ref.read(feedRepositoryProvider);
+    // Taken now: a tab switch mid-action unmounts the card, and the re-read must still happen.
+    final container = ProviderScope.containerOf(context, listen: false);
     try {
       final (Future<MyFeedListing> call, String done) = switch (action) {
         FeedListingAction.pause => (repo.pauseListing(id), l10n.feedPausedToast),
@@ -70,10 +72,8 @@ class _MyListingCardState extends ConsumerState<MyListingCard> {
       showJToast(context, message: message, kind: JToastKind.error);
     } finally {
       // Success or a refusal (409: the state moved on): every list and count shows the server's state.
-      if (mounted) {
-        invalidateFeedReads(ref);
-        setState(() => _busy = null);
-      }
+      invalidateFeedReadsIn(container);
+      if (mounted) setState(() => _busy = null);
     }
   }
 

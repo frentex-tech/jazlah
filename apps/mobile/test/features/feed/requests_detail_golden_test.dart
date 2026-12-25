@@ -13,6 +13,7 @@ import 'package:jazlah/features/feed/presentation/requests/buy_requests_screen.d
 
 import '../../helpers/golden_fonts.dart';
 import '../../helpers/pump_screen.dart';
+import 'my_buy_requests_test.dart' show MyRequestsFake, pumpMine, tab;
 import 'requests_detail_screens_test.dart' show RequestsFake, hailListingId, mineListingId, pumpRequests;
 
 /// Figma 131-50100 … 131-51160 in AR and EN. The seed's times are relative to the clock and «عضو منذ» is a fixed
@@ -132,4 +133,20 @@ void main() {
       await golden('listing_error');
     });
   }
+
+  // «طلباتي» (pattern, no Figma frame): the open tab and the removed tab.
+  group('my buy requests', () {
+    for (final lang in ['ar', 'en']) {
+      testWidgets('open ($lang)', skip: !Platform.isLinux, (t) async {
+        await pumpMine(t, MyRequestsFake(), locale: lang);
+        await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/feed_my_requests_$lang.png'));
+      });
+
+      testWidgets('removed ($lang)', skip: !Platform.isLinux, (t) async {
+        await pumpMine(t, MyRequestsFake(), locale: lang);
+        await tab(t, lang == 'ar' ? 'محذوفة من الإدارة' : 'Removed by admin');
+        await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/feed_my_requests_removed_$lang.png'));
+      });
+    }
+  });
 }

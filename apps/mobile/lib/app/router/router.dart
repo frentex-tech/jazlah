@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:jazlah/app/providers.dart';
 import 'package:jazlah/app/shell/main_shell.dart';
+import 'package:jazlah/core/features/feature_flags.dart';
 import 'package:jazlah/core/geo/geo_point.dart';
 import 'package:jazlah/core/widgets/gallery/gallery_screen.dart';
 import 'package:jazlah/features/addresses/domain/address.dart';
@@ -35,6 +36,7 @@ import 'package:jazlah/features/feed/presentation/feed_gate.dart';
 import 'package:jazlah/features/feed/presentation/listing/listing_detail_screen.dart';
 import 'package:jazlah/features/feed/presentation/requests/buy_request_form_screen.dart';
 import 'package:jazlah/features/feed/presentation/requests/buy_requests_screen.dart';
+import 'package:jazlah/features/feed/presentation/requests/my_buy_requests_screen.dart';
 import 'package:jazlah/features/feed/presentation/seller/my_listings_screen.dart';
 import 'package:jazlah/features/feed/presentation/seller/post_listing_screen.dart';
 import 'package:jazlah/features/feed/presentation/seller/seller_apply_screen.dart';
@@ -116,6 +118,7 @@ abstract final class Routes {
   static const feedRequests = '/services/feed/requests';
   static String feedListing(String id) => '/services/feed/listings/$id';
   static const myFeedListings = '/account/feed-listings';
+  static const myFeedRequests = '/account/feed-requests';
   static const feedPost = '/feed/post';
   static String feedEdit(String id) => '/feed/listings/$id/edit';
   static const feedRequestNew = '/feed/requests/new';
@@ -271,25 +274,26 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
         ),
       ),
-      // The feed's forms (the `feed` flag): full screen, signed in only (a guest goes to sign-in and comes back).
+      // The feed's forms (the `feed` flag): full screen, signed in only (a guest goes to sign-in and comes back);
+      // with the flag off, home first.
       GoRoute(
         path: Routes.feedPost,
-        redirect: (_, state) => signedInOnly(ref, state),
+        redirect: (_, state) => feedSignedInOnly(ref, state),
         builder: (_, _) => const FeedGate(child: PostListingScreen()),
       ),
       GoRoute(
         path: '/feed/listings/:id/edit',
-        redirect: (_, state) => signedInOnly(ref, state),
+        redirect: (_, state) => feedSignedInOnly(ref, state),
         builder: (_, state) => FeedGate(child: PostListingScreen(editId: state.pathParameters['id'])),
       ),
       GoRoute(
         path: Routes.feedRequestNew,
-        redirect: (_, state) => signedInOnly(ref, state),
+        redirect: (_, state) => feedSignedInOnly(ref, state),
         builder: (_, _) => const FeedGate(child: BuyRequestFormScreen()),
       ),
       GoRoute(
         path: Routes.feedSellerApply,
-        redirect: (_, state) => signedInOnly(ref, state),
+        redirect: (_, state) => feedSignedInOnly(ref, state),
         builder: (_, _) => const FeedGate(child: SellerApplyScreen()),
       ),
       // Sahm Al-Khair (the `charity` flag): from the Services tab and the account menu. Full screen.
@@ -392,6 +396,10 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: Routes.myFeedListings,
             builder: (_, _) => const FeedGate(child: MyListingsScreen()),
           ),
+          GoRoute(
+            path: Routes.myFeedRequests,
+            builder: (_, _) => const FeedGate(child: MyBuyRequestsScreen()),
+          ),
           GoRoute(path: Routes.orders, builder: (_, _) => const OrdersScreen()),
           GoRoute(path: Routes.account, builder: (_, _) => const AccountScreen()),
           GoRoute(path: Routes.settings, builder: (_, _) => const SettingsScreen()),
@@ -420,6 +428,11 @@ void popOrCart(BuildContext context) => context.canPop() ? context.pop() : conte
 String? signedInOnly(Ref ref, GoRouterState state) => ref.read(sessionProvider) == SessionStatus.signedIn
     ? null
     : '${Routes.phone}?from=${Uri.encodeComponent(state.uri.toString())}';
+
+/// [signedInOnly] for the feed's forms: with `feed` known off, home first (no sign-in for a hidden feature). While
+/// the flags load, the sign-in rule alone; FeedGate then waits for them.
+String? feedSignedInOnly(Ref ref, GoRouterState state) =>
+    ref.read(featureFlagsProvider).value?.contains(Feature.feed) == false ? Routes.home : signedInOnly(ref, state);
 
 /// Only in-app paths may be a redirect target (no `//host` or scheme).
 String? safeNext(String? from) => from != null && from.startsWith('/') && !from.startsWith('//') ? from : null;

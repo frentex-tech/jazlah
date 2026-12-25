@@ -92,11 +92,19 @@ class _ListingDetailScreenState extends ConsumerState<ListingDetailScreen> {
       final Widget panel;
       if (FeedNotFoundReason.matches(error)) {
         final reason = FeedNotFoundReason.of(error);
-        final unavailable = reason == FeedNotFoundReason.expired || reason == FeedNotFoundReason.paused;
+        final (title, text) = switch (reason) {
+          FeedNotFoundReason.expired || FeedNotFoundReason.paused => (
+            l10n.feedListingUnavailableTitle,
+            l10n.feedListingUnavailableBody,
+          ),
+          // feed.md §4.1: the seller is banned → «محظور», not the removed copy.
+          FeedNotFoundReason.sellerBanned => (l10n.feedListingSellerBannedTitle, l10n.feedListingSellerBannedBody),
+          _ => (l10n.feedListingRemovedTitle, l10n.feedListingRemovedBody),
+        };
         panel = JEmptyState(
           kind: JEmptyStateKind.removed,
-          title: unavailable ? l10n.feedListingUnavailableTitle : l10n.feedListingRemovedTitle,
-          body: unavailable ? l10n.feedListingUnavailableBody : l10n.feedListingRemovedBody,
+          title: title,
+          body: text,
           actionLabel: l10n.feedBrowseListings,
           onAction: () => context.go(Routes.feed),
         );

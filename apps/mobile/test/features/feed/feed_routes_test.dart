@@ -1,15 +1,25 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:jazlah/app/providers.dart';
 import 'package:jazlah/app/router/router.dart';
 import 'package:jazlah/app/shell/main_shell.dart';
+import 'package:jazlah/app/theme/theme.dart';
+import 'package:jazlah/core/config/env.dart';
 import 'package:jazlah/core/features/feature_flags.dart';
+import 'package:jazlah/core/storage/prefs.dart';
 import 'package:jazlah/features/auth/presentation/session_controller.dart';
 import 'package:jazlah/features/feed/presentation/feed_gate.dart';
 import 'package:jazlah/features/profile/domain/customer_profile.dart';
 import 'package:jazlah/features/profile/presentation/account_screen.dart';
 import 'package:jazlah/features/profile/presentation/profile_providers.dart';
+import 'package:jazlah/l10n/app_localizations.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../helpers/catalog_fakes.dart';
 import '../../helpers/pump_screen.dart';
 
 const _row = 'سوق الأعلاف';
@@ -18,6 +28,11 @@ const _mine = 'إعلاناتي في سوق الأعلاف';
 class _SignedIn extends SessionController {
   @override
   SessionStatus build() => SessionStatus.signedIn;
+}
+
+class _Guest extends SessionController {
+  @override
+  SessionStatus build() => SessionStatus.guest;
 }
 
 void main() {
@@ -114,6 +129,64 @@ void main() {
       await deepLink(t, on);
       await settle(t);
       expect(find.text('feed'), findsOneWidget);
+    });
+  });
+
+  group('the real router: the feed forms', () {
+    const forms = [Routes.feedPost, Routes.feedRequestNew, Routes.feedSellerApply, '/feed/listings/l-1/edit'];
+
+    /// Opens [path] on the app's router and answers where it landed.
+    Future<String> land(
+      WidgetTester t,
+      String path, {
+      required bool user,
+      required Future<Set<Feature>> Function() flags,
+    }) async {
+      SharedPreferences.setMockInitialValues({'locale': 'ar', 'onboardingSeen': true});
+      final c = ProviderContainer(
+        overrides: [
+          envProvider.overrideWithValue(const Env(Flavor.dev)),
+          prefsProvider.overrideWithValue(await Prefs.load()),
+          if (user) ...signedIn().cast() else sessionProvider.overrideWith(_Guest.new),
+          featureFlagsProvider.overrideWith((_) => flags()),
+          ...catalogOverrides(FakeCatalog()).cast(),
+        ],
+      );
+      addTearDown(c.dispose);
+      final router = c.read(routerProvider);
+      await t.pumpWidget(
+        UncontrolledProviderScope(
+          container: c,
+          child: MaterialApp.router(
+            theme: buildJazlahTheme(),
+            locale: const Locale('ar'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            routerConfig: router,
+          ),
+        ),
+      );
+      await t.pump();
+      router.go(path);
+      await t.pump(const Duration(seconds: 1));
+      await t.pump(const Duration(seconds: 1));
+      return router.routerDelegate.currentConfiguration.uri.path;
+    }
+
+    for (final path in forms) {
+      testWidgets('flag off: a guest link to $path goes home, not to sign-in', (t) async {
+        expect(await land(t, path, user: false, flags: () async => const {}), Routes.home);
+      });
+    }
+
+    testWidgets('flag on: a guest still goes to sign-in', (t) async {
+      expect(await land(t, Routes.feedPost, user: false, flags: () async => const {Feature.feed}), Routes.phone);
+    });
+
+    testWidgets('flags still loading (cold start): a signed-in user stays, FeedGate waits', (t) async {
+      final never = Completer<Set<Feature>>();
+      expect(await land(t, Routes.feedPost, user: true, flags: () => never.future), Routes.feedPost);
+      expect(find.byType(FeedGate), findsOneWidget);
     });
   });
 }

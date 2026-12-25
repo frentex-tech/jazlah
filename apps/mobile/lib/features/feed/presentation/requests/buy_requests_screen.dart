@@ -23,6 +23,7 @@ class BuyRequestsScreen extends ConsumerWidget {
     final typeId = ref.watch(feedBoardTypeProvider);
     // The form route is signed-in only: a guest goes to sign-in and comes back to it.
     void post() => unawaited(context.push(Routes.feedRequestNew));
+    final banned = feedBannedOf(ref);
 
     final types = ref.watch(feedTypesProvider).value ?? const [];
     final chips = Wrap(
@@ -87,8 +88,8 @@ class BuyRequestsScreen extends ConsumerWidget {
             kind: JEmptyStateKind.buyRequests,
             title: l10n.feedRequestsEmptyTitle,
             body: l10n.feedRequestsEmptyBody,
-            actionLabel: l10n.feedPostBuyRequest,
-            onAction: post,
+            actionLabel: banned ? null : l10n.feedPostBuyRequest,
+            onAction: banned ? null : post,
           ),
         ),
       );
@@ -111,7 +112,10 @@ class BuyRequestsScreen extends ConsumerWidget {
                 ),
               for (final r in list.items) ...[
                 const SizedBox(height: JSpace.s16),
-                FeedBuyRequestCard(request: r, onRespond: () => unawaited(respondToBuyRequest(context, ref, r))),
+                FeedBuyRequestCard(
+                  request: r,
+                  onRespond: banned ? null : () => unawaited(respondToBuyRequest(context, ref, r)),
+                ),
               ],
               PagedFooter(
                 list: list,
@@ -130,7 +134,7 @@ class BuyRequestsScreen extends ConsumerWidget {
           children: [
             JAppHeader.page(title: l10n.feedRequestsTitle, cartLabel: l10n.cart, onBack: () => popOrHome(context)),
             Expanded(child: body),
-            if (list != null && (list.items.isNotEmpty || typeId != null))
+            if (!banned && list != null && (list.items.isNotEmpty || typeId != null))
               Padding(
                 padding: const EdgeInsets.all(JSpace.s16),
                 child: JButton(label: l10n.feedPostRequestCta, expand: true, onPressed: post),
