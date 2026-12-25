@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import type { components } from "@jazlah/api-client";
-import { Button, Card, EmptyState, ErrorState, Link, Skeleton } from "@jazlah/ui";
+import { Button, Card, EmptyState, ErrorState, Link } from "@jazlah/ui";
 import { StorefrontIcon, WarningCircleIcon } from "@jazlah/icons";
 import { catalog, text, type CardPage } from "@/catalog";
 import { CardSkeletons, GRID, ProductCard } from "@/components/catalog/ProductCard";
@@ -14,6 +14,12 @@ import { loadErrorText } from "@/features/shared/display";
 import { url, type Locale } from "@/site";
 
 type DishList = components["schemas"]["PublicDishListResponseDto"];
+
+function chipClass(active: boolean) {
+  return active
+    ? "min-h-touch rounded-control bg-primary px-s16 text-web-sm font-semibold text-white"
+    : "min-h-touch rounded-control border border-border bg-white px-s16 text-web-sm font-medium text-ink hover:border-primary";
+}
 
 function DishesContent({ lang }: { lang: Locale }) {
   const t = cookingCopy[lang];
@@ -44,16 +50,26 @@ function DishesContent({ lang }: { lang: Locale }) {
   return (
     <div className="space-y-s24">
       <header className="space-y-s8">
-        <p className="text-web-sm font-semibold text-primary">{t.eyebrow}</p>
         <h1 className="display text-web-3xl text-ink md:text-web-4xl">{t.title}</h1>
         <p className="max-w-s62ch text-web-base text-ink-2">{t.subtitle}</p>
       </header>
 
       {dishesQuery.isPending ? (
-        <div className="flex gap-s8" aria-busy="true">
-          <Skeleton />
-          <Skeleton />
-          <Skeleton />
+        <div className="flex flex-wrap gap-s8" aria-busy="true">
+          <span aria-hidden className="h-touch w-s88 rounded-control bg-surface-muted motion-safe:animate-pulse" />
+          <span aria-hidden className="h-touch w-s88 rounded-control bg-surface-muted motion-safe:animate-pulse" />
+          <span aria-hidden className="h-touch w-s88 rounded-control bg-surface-muted motion-safe:animate-pulse" />
+        </div>
+      ) : dishesQuery.isError && !dishesQuery.data ? (
+        <div role="alert" className="flex flex-wrap items-center gap-s12 text-web-sm text-danger">
+          <span>{t.dishesLoadError}</span>
+          <Button
+            type="button"
+            className={`${BUTTON_QUIET} px-s12 py-s6 text-web-sm`}
+            onClick={() => void dishesQuery.refetch()}
+          >
+            {t.error.retry}
+          </Button>
         </div>
       ) : dishes.length > 0 ? (
         <div
@@ -65,11 +81,7 @@ function DishesContent({ lang }: { lang: Locale }) {
             type="button"
             aria-pressed={selectedDishId === null}
             onClick={() => setSelectedDishId(null)}
-            className={
-              selectedDishId === null
-                ? "min-h-touch rounded-control bg-primary px-s16 text-web-sm font-semibold text-white"
-                : "min-h-touch rounded-control border border-border bg-white px-s16 text-web-sm font-medium text-ink hover:border-primary"
-            }
+            className={chipClass(selectedDishId === null)}
           >
             {t.allDishes}
           </Button>
@@ -81,11 +93,7 @@ function DishesContent({ lang }: { lang: Locale }) {
                 type="button"
                 aria-pressed={active}
                 onClick={() => setSelectedDishId(active ? null : dish.id)}
-                className={
-                  active
-                    ? "min-h-touch rounded-control bg-primary px-s16 text-web-sm font-semibold text-white"
-                    : "min-h-touch rounded-control border border-border bg-white px-s16 text-web-sm font-medium text-ink hover:border-primary"
-                }
+                className={chipClass(active)}
               >
                 {text(dish.name, lang)}
               </Button>
