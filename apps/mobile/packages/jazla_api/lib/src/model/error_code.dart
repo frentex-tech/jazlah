@@ -419,6 +419,42 @@ enum ErrorCode {
       @JsonValue(r'ADHA_COOKING_NOT_ALLOWED')
       ADHA_COOKING_NOT_ALLOWED(r'ADHA_COOKING_NOT_ALLOWED'),
           /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'FEED_SELLER_REQUIRED')
+      FEED_SELLER_REQUIRED(r'FEED_SELLER_REQUIRED'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'FEED_ALREADY_SELLER')
+      FEED_ALREADY_SELLER(r'FEED_ALREADY_SELLER'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'FEED_TYPE_HIDDEN')
+      FEED_TYPE_HIDDEN(r'FEED_TYPE_HIDDEN'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'FEED_TYPE_CODE_TAKEN')
+      FEED_TYPE_CODE_TAKEN(r'FEED_TYPE_CODE_TAKEN'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'FEED_LISTING_NOT_FOUND')
+      FEED_LISTING_NOT_FOUND(r'FEED_LISTING_NOT_FOUND'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'FEED_LISTING_ACTION_NOT_ALLOWED')
+      FEED_LISTING_ACTION_NOT_ALLOWED(r'FEED_LISTING_ACTION_NOT_ALLOWED'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'FEED_LISTING_NOT_AVAILABLE')
+      FEED_LISTING_NOT_AVAILABLE(r'FEED_LISTING_NOT_AVAILABLE'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'FEED_LISTING_LIMIT')
+      FEED_LISTING_LIMIT(r'FEED_LISTING_LIMIT'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'FEED_BUY_REQUEST_NOT_FOUND')
+      FEED_BUY_REQUEST_NOT_FOUND(r'FEED_BUY_REQUEST_NOT_FOUND'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'FEED_BUY_REQUEST_ACTION_NOT_ALLOWED')
+      FEED_BUY_REQUEST_ACTION_NOT_ALLOWED(r'FEED_BUY_REQUEST_ACTION_NOT_ALLOWED'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'FEED_BUY_REQUEST_CLOSED')
+      FEED_BUY_REQUEST_CLOSED(r'FEED_BUY_REQUEST_CLOSED'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'FEED_BUY_REQUEST_LIMIT')
+      FEED_BUY_REQUEST_LIMIT(r'FEED_BUY_REQUEST_LIMIT'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
       @JsonValue(r'unknown_default_open_api')
       unknownDefaultOpenApi(r'unknown_default_open_api');
 
