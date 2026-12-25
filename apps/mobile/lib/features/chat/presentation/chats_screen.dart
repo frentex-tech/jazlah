@@ -104,7 +104,8 @@ class _ConversationRow extends ConsumerWidget {
     final last = item.lastMessage;
     final caption = last?.body?.trim() ?? '';
     final unread = item.unreadCount > 0;
-    Widget line(String text, TextStyle style) => Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: style);
+    Widget line(String text, TextStyle style) =>
+        Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, textDirection: writtenDirection(text), style: style);
     return Semantics(
       button: true,
       child: GestureDetector(

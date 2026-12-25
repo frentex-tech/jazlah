@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart' show Bidi;
 import 'package:jazlah/app/router/router.dart';
 import 'package:jazlah/app/theme/theme.dart';
 import 'package:jazlah/core/features/feature_flags.dart';
@@ -64,6 +65,10 @@ String chatName(AppLocalizations l10n, Conversation c) => switch (c.counterpartN
   final String name when name.isNotEmpty => name,
   _ => l10n.chatUnknownUser,
 };
+
+/// What a user wrote reads in its own language's direction, not the app's (so «…» comes at its end).
+TextDirection writtenDirection(String text) =>
+    Bidi.detectRtlDirectionality(text) ? TextDirection.rtl : TextDirection.ltr;
 
 /// The card's title: the listing's own, «مطلوب 5 أطنان برسيم» for a buy request, or that it was removed.
 String chatContextTitle(AppLocalizations l10n, ChatContext c) {

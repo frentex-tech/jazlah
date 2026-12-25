@@ -485,6 +485,7 @@ class _ContextCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final title = chatContextTitle(l10n, conversation.context);
     final price = chatContextPrice(l10n, conversation.context);
     return Container(
       padding: const EdgeInsets.all(JSpace.s12),
@@ -502,8 +503,9 @@ class _ContextCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  chatContextTitle(l10n, conversation.context),
+                  title,
                   maxLines: 1,
+                  textDirection: writtenDirection(title),
                   overflow: TextOverflow.ellipsis,
                   style: JText.labelM,
                 ),

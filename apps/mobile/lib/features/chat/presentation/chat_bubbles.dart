@@ -3,13 +3,13 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart' show Bidi;
 import 'package:jazlah/app/theme/theme.dart';
 import 'package:jazlah/core/time/relative_time.dart';
 import 'package:jazlah/core/time/time_range.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
 import 'package:jazlah/features/chat/domain/chat.dart';
 import 'package:jazlah/features/chat/presentation/chat_providers.dart';
+import 'package:jazlah/features/chat/presentation/chat_widgets.dart';
 import 'package:jazlah/l10n/app_localizations.dart';
 
 DateTime _riyadh(DateTime t) => t.toUtc().add(const Duration(hours: 3));
@@ -168,8 +168,7 @@ class _Bubble extends StatelessWidget {
         ? null
         : Text(
             body!,
-            // The writer's language decides the direction, not the app's.
-            textDirection: Bidi.detectRtlDirectionality(body!) ? TextDirection.rtl : TextDirection.ltr,
+            textDirection: writtenDirection(body!),
             style: JText.bodyM.copyWith(color: color),
           );
     final time = Row(
