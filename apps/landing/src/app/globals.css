@@ -121,7 +121,17 @@
   }
   @container (20rem <= width < 44rem) {
     .collection > :last-child:nth-child(odd) { grid-column: 1 / -1; }
-    .collection > :last-child:nth-child(odd) > .product-link { @apply grid grid-cols-2 gap-s12; }
+    .collection > :last-child:nth-child(odd) > .product-link { @apply grid grid-cols-2; }
+    .collection > :last-child:nth-child(odd) > .product-link > .zoom-media {
+      aspect-ratio: auto;
+      block-size: 100%;
+    }
+    .collection > :last-child:nth-child(odd) > .product-link > .zoom-media > :is(img, .photo-missing) {
+      position: absolute;
+      inset: 0;
+      inline-size: 100%;
+      block-size: 100%;
+    }
   }
   @container (width >= 44rem) {
     .collection[data-count="3"] { @apply mx-auto grid-cols-3; }
