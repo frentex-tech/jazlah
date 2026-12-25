@@ -40,29 +40,29 @@ class FeedListingSellerResponseDto {
 
 
 
-      /// The business name of the approved application; null only if it no longer exists.
+      /// The business name of the approved application.
   @JsonKey(
     
     name: r'name',
     required: true,
-    includeIfNull: true,
+    includeIfNull: false,
   )
 
 
-  final String? name;
+  final String name;
 
 
 
-      /// The city of the approved application; null as `name`.
+      /// The city of the approved application.
   @JsonKey(
     
     name: r'city',
     required: true,
-    includeIfNull: true,
+    includeIfNull: false,
   )
 
 
-  final String? city;
+  final String city;
 
 
 
@@ -71,11 +71,11 @@ class FeedListingSellerResponseDto {
     
     name: r'sellerSince',
     required: true,
-    includeIfNull: true,
+    includeIfNull: false,
   )
 
 
-  final DateTime? sellerSince;
+  final DateTime sellerSince;
 
 
 
@@ -91,9 +91,9 @@ class FeedListingSellerResponseDto {
     @override
     int get hashCode =>
         id.hashCode +
-        (name == null ? 0 : name.hashCode) +
-        (city == null ? 0 : city.hashCode) +
-        (sellerSince == null ? 0 : sellerSince.hashCode);
+        name.hashCode +
+        city.hashCode +
+        sellerSince.hashCode;
 
   factory FeedListingSellerResponseDto.fromJson(Map<String, dynamic> json) => _$FeedListingSellerResponseDtoFromJson(json);
 
