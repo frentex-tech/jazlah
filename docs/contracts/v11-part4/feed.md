@@ -271,7 +271,7 @@ This is `FeedListing` with the exact `location`, `distanceKm: null`, and:
 ```
 
 - `viewsCount` counts the reads of the public detail and the signed-in detail. The owner's own reads aren't counted on the signed-in route. The count is approximate.
-- `conversationsCount` is the number of conversations on the listing (every buyer who opened one), from `ConversationCountReader.countByContexts` in one batch per page. It is 0 with no provider. The client shows «محادثة واحدة» / «6 محادثات» (Arabic plurals).
+- `conversationsCount` is the number of conversations on the listing that have at least one message (an empty opened conversation is in no chat list, chat.md §5.2; blocked ones count), from `ConversationCountReader.countByContexts` in one batch per page. It is 0 with no provider. The client shows «محادثة واحدة» / «6 محادثات» (Arabic plurals).
 - `removedReasonCode` and `removedNote` are set when the listing is `removed`. The labels are in moderation.md §3.5.
 - The owner card shows the city only, since there is no distance.
 
@@ -861,7 +861,7 @@ An unchanged 1.0 app, with `feed` off in production:
   - A double apply gives one application.
   - A double post with the same key gives one listing, and the same key with another body gets `IDEMPOTENCY_KEY_REUSED`.
   - A double respond gives one conversation, `responsesCount` 1 and one push.
-- e2e: every POST, PATCH and DELETE answer equals the next GET (owner view). `conversationsCount` is 1 after a buyer opens a chat on the listing (once #155 is merged; before that the provider is absent and it is 0). The signed-in detail has `phone`, `isMine` and `canChat`; the public one has no `phone`.
+- e2e: every POST, PATCH and DELETE answer equals the next GET (owner view). `conversationsCount` is 1 after a buyer opens a chat on the listing and sends a message (once #155 is merged; before that the provider is absent and it is 0). The signed-in detail has `phone`, `isMine` and `canChat`; the public one has no `phone`.
 - e2e: the expiring-soon push is sent once, and again after a renew.
 - Unit: the §2 transitions and no-ops, `pricePerKgHalalas`, the cursor of each sort, the expiry boundaries (the Riyadh end of `neededBy`), and the settings cross-check.
 
