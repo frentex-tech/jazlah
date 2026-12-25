@@ -3884,6 +3884,12 @@ abstract class AppLocalizations {
   /// **'فيديو: يُعرض في التحديث القادم'**
   String get storyVideoSoon;
 
+  /// No description provided for @relativeYesterday.
+  ///
+  /// In ar, this message translates to:
+  /// **'أمس'**
+  String get relativeYesterday;
+
   /// No description provided for @storyAgoMinutes.
   ///
   /// In ar, this message translates to:

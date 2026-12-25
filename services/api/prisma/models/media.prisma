@@ -92,6 +92,8 @@ model Media {
   productImages              ProductImage[]
   categoryImages             Category[]
   stories                    Story[]
+  feedSellerDocuments        FeedSellerApplication[]     @relation("FeedSellerDocument")
+  feedListingImages          FeedListingImage[]          @relation("FeedListingImage")
 
   @@unique([bucket, objectKey], map: "media_bucket_object_key_key")
   @@index([status, expiresAt])

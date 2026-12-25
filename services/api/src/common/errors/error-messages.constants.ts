@@ -584,4 +584,52 @@ export const ERROR_MESSAGES: Readonly<Record<ErrorCode, LocalizedText>> = {
     ar: 'حالة الإيقاف لم تتغير',
     en: 'The suspension is already in that state.',
   },
+  [ErrorCode.FEED_SELLER_REQUIRED]: {
+    ar: 'هالخطوة للبائعين المعتمدين بس، قدّم طلب تسجيل كبائع أول',
+    en: 'Only approved feed sellers can do this. Apply as a seller first.',
+  },
+  [ErrorCode.FEED_ALREADY_SELLER]: {
+    ar: 'أنت بائع معتمد من قبل',
+    en: 'You are already an approved seller.',
+  },
+  [ErrorCode.FEED_TYPE_HIDDEN]: {
+    ar: 'نوع العلف هذا غير متاح الحين، اختر نوع ثاني',
+    en: 'This feed type is not available now. Choose another one.',
+  },
+  [ErrorCode.FEED_TYPE_CODE_TAKEN]: {
+    ar: 'فيه نوع علف بنفس الرمز، اختر رمز ثاني',
+    en: 'A feed type with this code already exists.',
+  },
+  [ErrorCode.FEED_LISTING_NOT_FOUND]: {
+    ar: 'الإعلان غير متاح',
+    en: 'This listing is not available.',
+  },
+  [ErrorCode.FEED_LISTING_ACTION_NOT_ALLOWED]: {
+    ar: 'ما يمديك تسوي هالخطوة على الإعلان الحين، حدّث الصفحة',
+    en: 'This action is not available for the listing now. Reload it.',
+  },
+  [ErrorCode.FEED_LISTING_NOT_AVAILABLE]: {
+    ar: 'الإعلان غير متاح الحين، ما يمديك تبدأ محادثة جديدة عليه',
+    en: 'This listing is not live now, so you can’t start a new chat on it.',
+  },
+  [ErrorCode.FEED_LISTING_LIMIT]: {
+    ar: 'وصلت الحد الأعلى للإعلانات، احذف أو أنهِ إعلان عشان تضيف جديد',
+    en: 'You have reached the most listings allowed. Delete one to add another.',
+  },
+  [ErrorCode.FEED_BUY_REQUEST_NOT_FOUND]: {
+    ar: 'طلب الشراء غير متاح',
+    en: 'This buy request is not available.',
+  },
+  [ErrorCode.FEED_BUY_REQUEST_ACTION_NOT_ALLOWED]: {
+    ar: 'ما يمديك تسوي هالخطوة على الطلب الحين، حدّث الصفحة',
+    en: 'This action is not available for the request now. Reload it.',
+  },
+  [ErrorCode.FEED_BUY_REQUEST_CLOSED]: {
+    ar: 'طلب الشراء انتهى أو انقفل، ما يستقبل ردود',
+    en: 'This buy request is closed and takes no replies.',
+  },
+  [ErrorCode.FEED_BUY_REQUEST_LIMIT]: {
+    ar: 'عندك الحد الأعلى من طلبات الشراء المفتوحة، اقفل واحد أول',
+    en: 'You have the most open buy requests allowed. Close one first.',
+  },
 };

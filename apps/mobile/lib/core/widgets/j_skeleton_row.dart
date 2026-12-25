@@ -3,8 +3,23 @@ import 'package:jazlah/app/theme/theme.dart';
 
 /// Figma `Skeleton row`: loading placeholder for a list row.
 /// The spec packs the thumb and lines toward the end (left in Arabic); reproduced as is.
+/// Feed loading cards use `thumb: 96, bars: [180, 140, 100], crossAxisAlignment: CrossAxisAlignment.start`.
 class JSkeletonRow extends StatelessWidget {
-  const JSkeletonRow({super.key});
+  const JSkeletonRow({
+    super.key,
+    this.thumb = 64,
+    this.bars = const [160, 110],
+    this.crossAxisAlignment = CrossAxisAlignment.center,
+  });
+
+  /// Square thumb side.
+  final double thumb;
+
+  /// Bar widths, top to bottom; each shrinks if the row is too narrow.
+  final List<double> bars;
+
+  /// Vertical alignment of thumb and bars (Figma `Skeleton row` centers; feed cards align top).
+  final CrossAxisAlignment crossAxisAlignment;
 
   @override
   Widget build(BuildContext context) {
@@ -23,10 +38,11 @@ class JSkeletonRow extends StatelessWidget {
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.end,
+        crossAxisAlignment: crossAxisAlignment,
         children: [
           Container(
-            width: 64,
-            height: 64,
+            width: thumb,
+            height: thumb,
             decoration: BoxDecoration(color: JColors.sand, borderRadius: BorderRadius.circular(JRadius.sm)),
           ),
           const SizedBox(width: JSpace.s12),
@@ -36,9 +52,7 @@ class JSkeletonRow extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                bar(160),
-                const SizedBox(height: JSpace.s8),
-                bar(110),
+                for (final (i, w) in bars.indexed) ...[if (i > 0) const SizedBox(height: JSpace.s8), bar(w)],
               ],
             ),
           ),
