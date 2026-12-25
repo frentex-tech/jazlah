@@ -5,7 +5,8 @@
  */
 export type AdminFeedBuyRequestFilter = Readonly<{
   statuses?: readonly ('open' | 'closed' | 'expired' | 'removed')[];
-  // #150: feedBanned filter `ownerBanned`.
+  /** The owner is (true) or isn't (false) feed-banned now. */
+  ownerBanned?: boolean;
   typeId?: string;
   city?: string;
   q?: string;

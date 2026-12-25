@@ -27,15 +27,12 @@ export class FeedExportPostAdminQueries implements FeedPostAdminQueries {
     filter: AdminFeedListingFilter,
     page: PageRequest,
   ): Promise<Page<AdminFeedListing>> {
-    // TEMP (#150 draft): removedOrBanned and sellerBanned are not applied yet.
     const found = await this.feed.listListings(filter, page);
     return { ...found, items: await this.listings(found.items) };
   }
 
-  async countListings(): Promise<AdminFeedListingCounts> {
-    const counts = await this.feed.countListings();
-    // TEMP (#150 draft): banned sellers' listings are not counted yet.
-    return { ...counts, removedOrBanned: counts.removed };
+  countListings(): Promise<AdminFeedListingCounts> {
+    return this.feed.countListings();
   }
 
   async findListing(id: string): Promise<AdminFeedListing | null> {
@@ -47,7 +44,6 @@ export class FeedExportPostAdminQueries implements FeedPostAdminQueries {
     filter: AdminFeedBuyRequestFilter,
     page: PageRequest,
   ): Promise<Page<AdminFeedBuyRequest>> {
-    // TEMP (#150 draft): ownerBanned is not applied yet.
     const found = await this.feed.listBuyRequests(filter, page);
     return { ...found, items: await this.buyRequests(found.items) };
   }

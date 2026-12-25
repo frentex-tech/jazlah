@@ -35,6 +35,11 @@ type Common = Readonly<{
 }>;
 
 /** `FeedPostAdminRows` on `feed_listings` and `feed_buy_requests` (moderation.md §5.3). */
+/** A removed listing, or a feed-banned seller's (the third tab, moderation.md §5.3). */
+const REMOVED_OR_BANNED: Prisma.FeedListingWhereInput = {
+  OR: [{ status: 'removed' }, { seller: { feedBanned: true } }],
+};
+
 @Injectable()
 export class PrismaFeedPostAdminRows implements FeedPostAdminRows {
   constructor(private readonly db: DbContext) {}
@@ -55,6 +60,9 @@ export class PrismaFeedPostAdminRows implements FeedPostAdminRows {
           feedListingStatusWhere(status, now),
         ),
       });
+    if (filter.removedOrBanned === true) and.push(REMOVED_OR_BANNED);
+    if (filter.sellerBanned !== undefined)
+      and.push({ seller: { feedBanned: filter.sellerBanned } });
     if (filter.q !== undefined) {
       const contains = escapeLikePattern(filter.q);
       const named = await this.query(() =>
@@ -101,6 +109,8 @@ export class PrismaFeedPostAdminRows implements FeedPostAdminRows {
           feedBuyRequestStatusWhere(status, now),
         ),
       });
+    if (filter.ownerBanned !== undefined)
+      and.push({ requester: { feedBanned: filter.ownerBanned } });
     if (filter.q !== undefined)
       and.push({
         OR: [
@@ -143,6 +153,15 @@ export class PrismaFeedPostAdminRows implements FeedPostAdminRows {
       ]),
     );
     return asOfNow(stored, lapsed);
+  }
+
+  /** Listings removed or of a feed-banned seller (moderation.md §5.3 `removedOrBanned`). */
+  removedOrBannedCount(): Promise<number> {
+    return this.query(() =>
+      this.db.client.feedListing.count({
+        where: { AND: [{ status: { not: 'deleted' } }, REMOVED_OR_BANNED] },
+      }),
+    );
   }
 
   async buyRequestCounts(now: Date): Promise<ReadonlyMap<string, number>> {

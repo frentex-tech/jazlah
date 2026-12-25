@@ -24,6 +24,8 @@ export interface FeedPostAdminRows {
   ): Promise<Page<FeedPostAdminRow>>;
   /** Listings (not `deleted`) per status as of `now`. */
   listingCounts(now: Date): Promise<ReadonlyMap<string, number>>;
+  /** Listings (not `deleted`) removed or of a feed-banned seller. */
+  removedOrBannedCount(): Promise<number>;
   /** Buy requests per status as of `now`. */
   buyRequestCounts(now: Date): Promise<ReadonlyMap<string, number>>;
   /** Every listing and buy request whose city is exactly `city`, any status. */
