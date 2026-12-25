@@ -218,7 +218,7 @@ The app then shows the «تم الإرسال» state (131-44435). It doesn't sho
 
 **Block and unblock:** `POST /v1/customer/users/:id/block`, `POST /v1/customer/users/:id/unblock` and `GET /v1/customer/blocks` are defined in chat.md. «حظر المستخدم» in the chat menu (131-43965) is that block. It is neither a report nor a feed ban.
 
-**The ban state in the app:** #150 adds `feedBanned: boolean` at the top level of feed.md's `GET /v1/customer/feed/me` (`{ isSeller, application, feedBanned }`). While `feedBanned` is true, feed.md's seller `status` on `/me` reads `banned`, which wins over every other status. The app uses it to show «طلب التسجيل كبائع · محظور» (131-51961) and to hide the post and respond buttons. Feed and chat writes answer `403 FEED_BANNED` (§5.5).
+**The ban state in the app:** `GET /v1/customer/feed/me` keeps feed.md's §4.3 shape (`sellerStatus`, `application`, `listingCounts`, `maxActiveListings`), and #150 adds `"feedBanned": true | false` at its top level. While `feedBanned` is true, `sellerStatus` reads `banned`, which wins over every other value. The app uses it to show «طلب التسجيل كبائع · محظور» (131-51961) and to hide the post and respond buttons. Feed and chat writes answer `403 FEED_BANNED` (§5.5).
 
 ### 5.2 Admin: seller applications
 
@@ -509,10 +509,10 @@ Figma has no frame for these screens. JAZ-DSH builds a list and a detail from th
       "unitWeightKg": null,
       "budgetHalalasPerUnit": 185000,
       "city": "الرياض",
-      "neededBy": "2027-01-05",
+      "neededBy": null,
       "notes": "برسيم حجازي نظيف، الاستلام من المزرعة",
       "status": "open",
-      "expiresAt": "2027-01-05T20:59:59.000Z",
+      "expiresAt": "2027-01-08T07:00:00.000Z",
       "responsesCount": 3,
       "owner": {
         "id": "4d5e6f70-8192-4a3b-b4c5-d6e7f8091a2b",
@@ -552,10 +552,10 @@ Figma has no frame for these screens. JAZ-DSH builds a list and a detail from th
   "unitWeightKg": null,
   "budgetHalalasPerUnit": 185000,
   "city": "الرياض",
-  "neededBy": "2027-01-05",
+  "neededBy": null,
   "notes": "برسيم حجازي نظيف، الاستلام من المزرعة",
   "status": "open",
-  "expiresAt": "2027-01-05T20:59:59.000Z",
+  "expiresAt": "2027-01-08T07:00:00.000Z",
   "responsesCount": 3,
   "owner": {
     "id": "4d5e6f70-8192-4a3b-b4c5-d6e7f8091a2b",
@@ -815,16 +815,19 @@ When the user isn't banned, `feedBanned` is false and `feedBannedAt`, `feedBanRe
 - **The user row:** `feed_banned = true`, plus `feed_banned_at`, `feed_ban_reason`, `feed_banned_by` and `feed_ban_report_id`.
 - **The cascade** (§3.2).
 - **Browse:** browse, search, "near me" and the buy-request board skip every listing and buy request of a banned user. This is a read-time join filter in feed.md's repository, so an unban restores the posts without touching their status.
-- **Writes:** a banned user gets `403 FEED_BANNED` on:
-  - creating, editing and renewing a listing;
+- **Writes:** a banned user gets `403 FEED_BANNED` on every write that puts content in front of others:
+  - applying as a seller;
+  - creating, editing, renewing and resuming a listing;
   - creating and editing a buy request;
   - responding to a buy request;
   - opening a conversation;
   - sending a message.
 
+  Writes that only hide their own content stay allowed: pausing or deleting a listing, closing a buy request, and marking messages read.
+
   The check sits in feed.md's `FeedEligibility.assertSeller` / `assertMember` and in chat.md's `assertCanChat`, and it runs before `FEED_SELLER_REQUIRED`.
 
-- **Reads:** reading the feed, their own posts and their conversations still works.
+- **Reads:** every `GET` answers 200 as for anyone else: browse, `/me`, their own listings and buy requests, their conversations and messages. `FEED_BANNED` is never returned on a `GET`.
 - **The other side:** conversations with a banned user stay readable for the other participant, and that participant can still send to them. Only the banned user can't send.
 
 ## 6. Error codes (new)
