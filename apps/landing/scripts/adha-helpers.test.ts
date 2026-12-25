@@ -18,6 +18,10 @@ import {
   CartError,
   emptyGuestCart,
 } from "../src/features/cart/guestCart";
+import { dayReason, errorText } from "../src/features/checkout/helpers";
+import { BffError } from "../src/client";
+import { adhaCopy } from "../src/content/adha";
+import { checkoutCopy } from "../src/content/checkout";
 import type { Product } from "../src/catalog";
 
 test("slotHasRoom checks remaining against total carcasses in cart", () => {
@@ -52,17 +56,39 @@ test("seasonPhaseLabel distinguishes early, direct, upcoming closed, and ended",
   );
 });
 
-test("saveAdhaChoice and loadAdhaChoice round-trip and clear", () => {
+test("saveAdhaChoice and loadAdhaChoice round-trip with vendorId/productId and clear", () => {
   const store = new Map<string, string>();
   const storage = {
     getItem: (k: string) => store.get(k) ?? null,
     setItem: (k: string, v: string) => { store.set(k, v); },
     removeItem: (k: string) => { store.delete(k); },
   };
-  saveAdhaChoice({ date: "2027-05-16", slotId: "slot-1" }, storage);
-  assert.deepEqual(loadAdhaChoice(storage), { date: "2027-05-16", slotId: "slot-1" });
+  const choice = { vendorId: "v1", productId: "p1", date: "2027-05-16", slotId: "slot-1" };
+  saveAdhaChoice(choice, storage);
+  assert.deepEqual(loadAdhaChoice(storage), choice);
   saveAdhaChoice(null, storage);
   assert.equal(loadAdhaChoice(storage), null);
+});
+
+test("ordinary orders keep original dayReason and errorText while Adha gets Adha copy", () => {
+  assert.equal(dayReason("ar", "FULL"), checkoutCopy.ar.day.reasons.FULL);
+  assert.equal(dayReason("ar", "FULL", true), adhaCopy.ar.dayReasons.FULL);
+  assert.equal(dayReason("ar", "CUT_NOT_ALLOWED"), adhaCopy.ar.dayReasons.CUT_NOT_ALLOWED);
+
+  const dayFullErr = new BffError("DAY_FULL", 409, null);
+  assert.equal(errorText("ar", dayFullErr), checkoutCopy.ar.errors.DAY_FULL);
+  assert.equal(errorText("ar", dayFullErr, true), adhaCopy.ar.errors.DAY_FULL);
+
+  const adhaCutErr = new BffError("ADHA_CUT_NOT_ALLOWED", 422, null);
+  assert.equal(errorText("ar", adhaCutErr), adhaCopy.ar.errors.ADHA_CUT_NOT_ALLOWED);
+});
+
+test("cancelRule handles 0, 1, 2, 3-10, and 11+ hours in Arabic", () => {
+  assert.match(adhaCopy.ar.cancelRule(0), /لا يمكن إلغاء/);
+  assert.match(adhaCopy.ar.cancelRule(1), /ساعة واحدة/);
+  assert.match(adhaCopy.ar.cancelRule(2), /ساعتين/);
+  assert.match(adhaCopy.ar.cancelRule(5), /5 ساعات/);
+  assert.match(adhaCopy.ar.cancelRule(48), /48 ساعة/);
 });
 
 test("priceLine includes cookDishId extra price and rejects unknown dish", () => {
@@ -105,27 +131,22 @@ test("guestCart enforces ADHA_CART_ISOLATED before COOKING_CART_ISOLATED and CAR
     quantity: 1,
   };
 
-  // Start with a ready_meat item
   const s1 = addGuestCartItem(emptyGuestCart("m1"), "v1", 10000, item, { orderType: "ready_meat" });
   assert.equal(s1.ok, true);
   if (!s1.ok) return;
 
-  // Adding cooked item triggers COOKING_CART_ISOLATED
   const cookedFail = addGuestCartItem(s1.state, "v1", 20000, { ...item, productId: "p2" }, { orderType: "cooked" });
   assert.equal(cookedFail.ok, false);
   if (!cookedFail.ok) assert.equal(cookedFail.code, CartError.cookingIsolated);
 
-  // Adding Adha item from DIFFERENT vendor triggers ADHA_CART_ISOLATED (checked before vendor mismatch)
   const adhaFail = addGuestCartItem(s1.state, "v2", 165000, { ...item, productId: "p3" }, { orderType: "adha" });
   assert.equal(adhaFail.ok, false);
   if (!adhaFail.ok) assert.equal(adhaFail.code, CartError.adhaIsolated);
 
-  // Replacing with Adha succeeds
   const adhaOk = addGuestCartItem(s1.state, "v2", 165000, { ...item, productId: "p3" }, { orderType: "adha", replaceCart: true });
   assert.equal(adhaOk.ok, true);
   if (!adhaOk.ok) return;
 
-  // Adding ready_meat into Adha cart triggers ADHA_CART_ISOLATED
   const reverseFail = addGuestCartItem(adhaOk.state, "v2", 10000, item, { orderType: "ready_meat" });
   assert.equal(reverseFail.ok, false);
   if (!reverseFail.ok) assert.equal(reverseFail.code, CartError.adhaIsolated);

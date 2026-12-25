@@ -14,16 +14,31 @@ export function countCarcassesEn(n: number): string {
   return n === 1 ? '1 carcass' : `${num} carcasses`;
 }
 
+function cancelRuleAr(hours: number): string {
+  if (hours <= 0) return 'لا يمكن إلغاء طلب الأضحية بعد تأكيده.';
+  const num = formatNumber(hours);
+  if (hours === 1) return 'يمكنك إلغاء طلب الأضحية حتى ساعة واحدة قبل موعد الفترة المختارة.';
+  if (hours === 2) return 'يمكنك إلغاء طلب الأضحية حتى ساعتين قبل موعد الفترة المختارة.';
+  if (hours >= 3 && hours <= 10) return `يمكنك إلغاء طلب الأضحية حتى ${num} ساعات قبل موعد الفترة المختارة.`;
+  return `يمكنك إلغاء طلب الأضحية حتى ${num} ساعة قبل موعد الفترة المختارة.`;
+}
+
+function cancelRuleEn(hours: number): string {
+  if (hours <= 0) return 'Adha orders cannot be cancelled once placed.';
+  const num = formatNumber(hours);
+  return hours === 1
+    ? 'You can cancel your Adha order up to 1 hour before your chosen slot.'
+    : `You can cancel your Adha order up to ${num} hours before your chosen slot.`;
+}
+
 export const adhaCopy = {
   ar: {
     title: 'موسم الأضاحي',
-    description: 'احجز أضحيتك مبكراً واختر اليوم والفترة المناسبة في عيد الأضحى.',
-    eyebrow: 'عيد الأضحى المبارك',
+    description: 'احجز أضحيتك مبكرًا واختر اليوم والفترة المناسبة في عيد الأضحى.',
     hijriYear: (year: number) => `موسم أضاحي ${formatNumber(year)} هـ`,
     phases: {
       early: 'الحجز المبكر متاح',
       direct: 'الحجز متاح',
-      closed: 'الحجز مغلق',
       opensAt: (date: string) => `يبدأ الحجز ${date}`,
       ended: 'انتهى الحجز',
     },
@@ -33,11 +48,11 @@ export const adhaCopy = {
       earlyEnds: 'نهاية الحجز المبكر',
       lastBooking: 'آخر موعد للحجز',
     },
-    cancelRule: (hours: number) =>
-      `يمكنك إلغاء طلب الأضحية حتى ${formatNumber(hours)} ساعة قبل موعد الفترة المختارة.`,
+    cancelRule: cancelRuleAr,
     daysHeading: 'أيام وفترات الحجز',
     productsHeading: 'الأضاحي المتاحة',
     slotsHeading: 'اختر اليوم والفترة',
+    noDaysOpen: 'لا توجد أيام متاحة للحجز حاليًا.',
     remaining: (n: number) => `متبقي ${countCarcassesAr(n)}`,
     full: 'مكتمل',
     notEnoughRoom: (needed: number) => `السعة المتبقية لا تكفي لـ ${countCarcassesAr(needed)}`,
@@ -45,12 +60,12 @@ export const adhaCopy = {
     cutUnavailableHeading: 'تقطيعات غير متاحة في هذا اليوم',
     isolation: {
       title: 'الأضحية تحتاج سلة منفصلة',
-      fallbackMessage: 'الأضحية لازم تكون في سلة لحالها، فرّغ السلة عشان تكمل',
+      message: 'الأضحية لازم تكون في سلة لحالها، فرّغ السلة عشان تكمل',
       confirm: 'تفريغ السلة والمتابعة',
       cancel: 'إلغاء',
     },
     payment: {
-      noCodNote: 'الدفع عند الاستلام غير متاح لطلبات الأضاحي؛ يتم السداد إلكترونياً أو عبر المحفظة.',
+      noCodNote: 'الدفع عند الاستلام غير متاح لطلبات الأضاحي؛ يتم السداد إلكترونيًا أو عبر المحفظة.',
     },
     dayReasons: {
       FULL: 'مكتمل في هذا اليوم',
@@ -61,10 +76,10 @@ export const adhaCopy = {
     },
     errors: {
       ADHA_SLOT_REQUIRED: 'اختر إحدى الفترات المتاحة للأضحية.',
-      DAY_NOT_AVAILABLE: 'هذا اليوم غير متاح للحجز الآن. اختر يوماً آخر.',
-      DAY_FULL: 'اكتملت الفترة المختارة. اختر فترة أو يوماً آخر.',
-      ADHA_CUT_NOT_ALLOWED: 'التقطيع المختار غير متاح في هذا اليوم. اختر يوماً آخر أو عدّل التقطيع من السلة.',
-      ADHA_COOKING_NOT_ALLOWED: 'الطبخ غير متاح في هذا اليوم. اختر يوماً آخر أو أزل خيار الطبخ من السلة.',
+      DAY_NOT_AVAILABLE: 'هذا اليوم غير متاح للحجز الآن. اختر يومًا آخر.',
+      DAY_FULL: 'اكتملت الفترة المختارة. اختر فترة أو يومًا آخر.',
+      ADHA_CUT_NOT_ALLOWED: 'التقطيع المختار غير متاح في هذا اليوم. اختر يومًا آخر أو عدّل التقطيع من السلة.',
+      ADHA_COOKING_NOT_ALLOWED: 'الطبخ غير متاح في هذا اليوم. اختر يومًا آخر أو أزل خيار الطبخ من السلة.',
     },
     order: {
       slotLabel: 'فترة الأضحية',
@@ -72,18 +87,18 @@ export const adhaCopy = {
       cancelWindowClosed: 'انتهت مدة إلغاء الأضحية، تواصل مع خدمة العملاء للمساعدة.',
     },
     noSeason: {
-      title: 'لا يوجد موسم أضاحي نشط حالياً',
-      body: 'سيتم فتح حجز الأضاحي عند بدء الموسم القادم. يمكنك تصفح منتجاتنا المتاحة الآن.',
-      browseProducts: 'تصفح المنتجات',
+      title: 'لا يوجد موسم أضاحي نشط حاليًا',
+      body: 'سيتم فتح حجز الأضاحي عند بدء الموسم القادم. يمكنك تصفّح منتجاتنا المتاحة الآن.',
+      browseProducts: 'تصفّح المنتجات',
     },
     emptyProducts: {
-      title: 'لا توجد أضاحي متاحة حالياً',
-      body: 'تحقق لاحقاً أو تصفح بقية المنتجات.',
+      title: 'لا توجد أضاحي متاحة حاليًا',
+      body: 'تحقّق لاحقًا أو تصفّح بقية المنتجات.',
     },
     error: {
       title: 'تعذّر تحميل بيانات موسم الأضاحي',
-      description: 'حدث خطأ أثناء التحميل. حاول مرة أخرى.',
-      rateLimited: (seconds: string) => `طلبات كثيرة. حاول مجدداً بعد ${seconds} ثانية.`,
+      description: 'حدث خطأ أثناء التحميل. حاول مرة ثانية.',
+      rateLimited: (seconds: string) => `طلبات كثيرة. حاول مجددًا بعد ${seconds} ثانية.`,
       retry: 'إعادة المحاولة',
     },
     loadMore: 'عرض المزيد',
@@ -92,12 +107,10 @@ export const adhaCopy = {
   en: {
     title: 'Eid al-Adha Season',
     description: 'Book your Eid al-Adha sacrifice early and choose your preferred day and time slot.',
-    eyebrow: 'Eid al-Adha',
     hijriYear: (year: number) => `Adha Season ${formatNumber(year)} AH`,
     phases: {
       early: 'Early booking open',
       direct: 'Booking open',
-      closed: 'Booking closed',
       opensAt: (date: string) => `Booking opens ${date}`,
       ended: 'Booking ended',
     },
@@ -107,11 +120,11 @@ export const adhaCopy = {
       earlyEnds: 'Early booking ends',
       lastBooking: 'Last booking date',
     },
-    cancelRule: (hours: number) =>
-      `You can cancel your Adha order up to ${formatNumber(hours)} hours before your chosen slot.`,
+    cancelRule: cancelRuleEn,
     daysHeading: 'Season days and slots',
     productsHeading: 'Available sacrifices',
     slotsHeading: 'Choose day and time slot',
+    noDaysOpen: 'No booking days are open right now.',
     remaining: (n: number) => `${countCarcassesEn(n)} remaining`,
     full: 'Full',
     notEnoughRoom: (needed: number) => `Not enough room for ${countCarcassesEn(needed)}`,
@@ -119,7 +132,7 @@ export const adhaCopy = {
     cutUnavailableHeading: 'Cuts not available on this day',
     isolation: {
       title: 'Adha orders need their own cart',
-      fallbackMessage: 'An Adha order needs its own cart. Empty your cart to continue.',
+      message: 'An Adha order needs its own cart. Empty your cart to continue.',
       confirm: 'Empty cart and continue',
       cancel: 'Cancel',
     },

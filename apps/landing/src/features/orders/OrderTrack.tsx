@@ -53,7 +53,7 @@ export function OrderTrack({
         <Badge tone={statusBadgeTone(order.status)}>{statusLabel(lang, order.status)}</Badge>
       </div>
       <p className="max-w-s62ch md:text-web-lg">{t.track.now(order.status, pickup)}</p>
-      {cookingJob ? (
+      {stage !== undefined && cookingJob ? (
         <ol className="track" aria-label={kt.order.heading}>
           {cookingJob.stages.map((s, i) => {
             const done =

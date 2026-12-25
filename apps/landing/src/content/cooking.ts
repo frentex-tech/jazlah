@@ -3,10 +3,10 @@ import type { Locale } from '@/site';
 
 function servesAr(n: number): string {
   const num = formatNumber(n);
-  if (n === 1) return 'يكفي شخصاً واحداً';
+  if (n === 1) return 'يكفي شخصًا واحدًا';
   if (n === 2) return 'يكفي شخصين';
   if (n >= 3 && n <= 10) return `يكفي ${num} أشخاص`;
-  return `يكفي ${num} شخصاً`;
+  return `يكفي ${num} شخصًا`;
 }
 
 function servesEn(n: number): string {
@@ -17,11 +17,11 @@ function servesEn(n: number): string {
 export const cookingCopy = {
   ar: {
     title: 'أطباق مطبوخة',
-    description: 'أطباق لحم مطبوخة وجاهزة للتوصيل من مطابخ جزلة الشريكة.',
-    eyebrow: 'مطابخ جزلة',
-    subtitle: 'اختر طبقك المطبوخ الجاهز للتوصيل، محضّر من ذبائح جزلة الطازجة.',
+    description: 'أطباق لحم مطبوخة جاهزة للتوصيل من مطابخ جزلة الشريكة.',
+    subtitle: 'اختر طبقك المطبوخ الجاهز للتوصيل من مطابخ جزلة الشريكة.',
     allDishes: 'الكل',
     dishesFilterLabel: 'تصفية حسب الطبق',
+    dishesLoadError: 'تعذّر تحميل قائمة الأطباق.',
     serves: servesAr,
     earliestDelivery: (day: string) => `أقرب توصيل: ${day}`,
     cookForMe: {
@@ -29,13 +29,13 @@ export const cookingCopy = {
       optional: 'اختياري',
       hint: 'يمكنك طلب طبخ الذبيحة في أحد مطابخ جزلة الشريكة وتوصيلها جاهزة.',
       none: 'بدون طبخ',
-      noneDetail: 'توصيل أو استلام لحم طازج بدون طبخ',
+      noneDetail: 'توصيل أو استلام لحم بدون طبخ',
       deliveryOnlyNote: 'الطلبات المطبوخة متاحة للتوصيل فقط.',
     },
     lineLabel: 'الطبخ',
     isolation: {
       title: 'تحتاج الأطباق المطبوخة سلة منفصلة',
-      fallbackMessage: 'الأطباق المطبوخة لازم تكون في سلة لحالها، فرّغ السلة عشان تكمل',
+      message: 'الأطباق المطبوخة لازم تكون في سلة لحالها، فرّغ السلة عشان تكمل',
       confirm: 'تفريغ السلة والمتابعة',
       cancel: 'إلغاء',
     },
@@ -52,15 +52,15 @@ export const cookingCopy = {
       },
     },
     empty: {
-      title: 'لا توجد أطباق مطبوخة متاحة حالياً',
-      body: 'جرّب اختيار طبق آخر أو تصفح كل المنتجات.',
+      title: 'لا توجد أطباق مطبوخة متاحة حاليًا',
+      body: 'جرّب اختيار طبق آخر أو تصفّح كل المنتجات.',
       allProducts: 'كل المنتجات',
       clearFilter: 'عرض كل الأطباق',
     },
     error: {
       title: 'تعذّر تحميل الأطباق المطبوخة',
-      description: 'حدث خطأ أثناء تحميل القائمة. حاول مرة أخرى.',
-      rateLimited: (seconds: string) => `طلبات كثيرة. حاول مجدداً بعد ${seconds} ثانية.`,
+      description: 'حدث خطأ أثناء تحميل القائمة. حاول مرة ثانية.',
+      rateLimited: (seconds: string) => `طلبات كثيرة. حاول مجددًا بعد ${seconds} ثانية.`,
       retry: 'إعادة المحاولة',
     },
     loadMore: 'عرض المزيد',
@@ -68,11 +68,11 @@ export const cookingCopy = {
   },
   en: {
     title: 'Cooked dishes',
-    description: 'Freshly cooked meat dishes ready for delivery from Jazla partner kitchens.',
-    eyebrow: 'Jazla Kitchens',
-    subtitle: 'Choose a cooked dish prepared from fresh Jazla meat and delivered ready to serve.',
+    description: 'Cooked meat dishes ready for delivery from Jazla partner kitchens.',
+    subtitle: 'Choose a cooked dish from Jazla partner kitchens, delivered ready to serve.',
     allDishes: 'All',
     dishesFilterLabel: 'Filter by dish',
+    dishesLoadError: 'Could not load dish filters.',
     serves: servesEn,
     earliestDelivery: (day: string) => `Earliest delivery: ${day}`,
     cookForMe: {
@@ -80,13 +80,13 @@ export const cookingCopy = {
       optional: 'Optional',
       hint: 'Have your order cooked at a Jazla partner kitchen and delivered ready to serve.',
       none: 'Without cooking',
-      noneDetail: 'Fresh raw meat for delivery or pickup',
+      noneDetail: 'Raw meat for delivery or pickup',
       deliveryOnlyNote: 'Cooked orders are available for delivery only.',
     },
     lineLabel: 'Cooking',
     isolation: {
       title: 'Cooked dishes need their own cart',
-      fallbackMessage: 'Cooked dishes need their own cart. Empty your cart to continue.',
+      message: 'Cooked dishes need their own cart. Empty your cart to continue.',
       confirm: 'Empty cart and continue',
       cancel: 'Cancel',
     },

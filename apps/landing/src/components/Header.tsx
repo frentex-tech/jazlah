@@ -354,7 +354,7 @@ export function Header({ lang, path }: { lang: Locale; path?: PagePath }) {
           </div>
         </div>
       </div>
-      <div className="site-nav wrap hidden items-center gap-s16 text-web-base font-medium lg:flex xl:gap-s24">
+      <div className="site-nav wrap hidden items-center gap-s28 text-web-base font-medium lg:flex">
         <Link className="header-nav-link shrink-0" aria-current={path === "" ? "page" : undefined} href={url(lang)}>
           {t.home}
         </Link>

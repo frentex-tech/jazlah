@@ -1,33 +1,58 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Button, RadioCard, RadioGroup, Skeleton } from "@jazlah/ui";
 import { catalog, text } from "@/catalog";
 import { BUTTON_QUIET } from "@/components/catalog/StatePanel";
 import { adhaCopy } from "@/content/adha";
-import { formatDay, formatWindow } from "@/features/checkout/helpers";
+import { dayReason, formatDay, formatWindow } from "@/features/checkout/helpers";
 import { loadErrorText } from "@/features/shared/display";
 import type { Locale } from "@/site";
 import {
   loadAdhaChoice,
   saveAdhaChoice,
+  slotHasRoom,
+  type AdhaChoice,
   type PublicAdhaVendorDays,
 } from "./helpers";
+
+function dayButtonClass(active: boolean) {
+  return active
+    ? "min-h-touch w-full rounded-control bg-primary px-s12 py-s8 text-web-sm font-semibold text-white"
+    : "min-h-touch w-full rounded-control border border-border bg-white px-s12 py-s8 text-web-sm font-medium text-ink hover:border-primary";
+}
 
 export function AdhaProductPicker({
   lang,
   vendorId,
   productId,
   selectedCutId,
+  quantity,
+  hasCookOption,
+  onBlockedChange,
 }: {
   lang: Locale;
   vendorId: string;
   productId: string;
   selectedCutId: string | null;
+  quantity: number;
+  hasCookOption: boolean;
+  onBlockedChange?: (reason: string | null) => void;
 }) {
   const t = adhaCopy[lang];
-  const [choice, setChoice] = useState(() => loadAdhaChoice());
+  const [selectedDate, setSelectedDate] = useState<string | null>(() => {
+    const stored = loadAdhaChoice();
+    return stored && stored.vendorId === vendorId && stored.productId === productId
+      ? stored.date
+      : null;
+  });
+  const [choice, setChoice] = useState<AdhaChoice | null>(() => {
+    const stored = loadAdhaChoice();
+    return stored && stored.vendorId === vendorId && stored.productId === productId
+      ? stored
+      : null;
+  });
 
   const query = useQuery({
     queryKey: ["public-adha-days", vendorId, productId],
@@ -37,6 +62,43 @@ export function AdhaProductPicker({
     },
     staleTime: 0,
   });
+
+  const days = query.data?.days ?? [];
+  const activeDay =
+    days.find((d) => d.date === (selectedDate ?? choice?.date)) ??
+    days.find((d) => d.isAvailable) ??
+    days[0] ??
+    null;
+
+  const unavailableCuts = activeDay ? activeDay.cuts.filter((c) => !c.available) : [];
+  const selectedCutBlocked = selectedCutId
+    ? unavailableCuts.find((c) => c.cutId === selectedCutId)
+    : undefined;
+  const cookingBlocked = !!activeDay && hasCookOption && !activeDay.cookingAllowed;
+
+  const blockedReason =
+    !query.isPending && !query.isError && days.length === 0
+      ? t.noDaysOpen
+      : selectedCutBlocked
+        ? text(selectedCutBlocked.unavailableReason, lang) || t.dayReasons.CUT_NOT_ALLOWED
+        : cookingBlocked
+          ? t.noCookingOnDay
+          : null;
+
+  useEffect(() => {
+    onBlockedChange?.(blockedReason);
+  }, [blockedReason, onBlockedChange]);
+
+  // Clear stored choice if the chosen slot no longer has room for the current quantity or day is unavailable.
+  useEffect(() => {
+    if (!choice || days.length === 0) return;
+    const day = days.find((d) => d.date === choice.date);
+    const slot = day?.isAvailable ? day.slots.find((s) => s.id === choice.slotId) : undefined;
+    if (!slot || !slotHasRoom(slot, quantity)) {
+      setChoice(null);
+      saveAdhaChoice(null);
+    }
+  }, [choice, days, quantity]);
 
   if (query.isPending) {
     return (
@@ -65,20 +127,20 @@ export function AdhaProductPicker({
     );
   }
 
-  const days = query.data?.days ?? [];
-  if (days.length === 0) return null;
-
-  const activeDay =
-    days.find((d) => d.date === choice?.date) ??
-    days.find((d) => d.isAvailable) ??
-    days[0];
-  const unavailableCuts = activeDay.cuts.filter((c) => !c.available);
-  const selectedCutBlocked = selectedCutId
-    ? unavailableCuts.find((c) => c.cutId === selectedCutId)
-    : undefined;
+  if (days.length === 0 || !activeDay) {
+    return (
+      <section aria-labelledby="adha-picker-heading" className="space-y-s8 border-t border-border pt-s24">
+        <h2 id="adha-picker-heading" className="display text-web-xl text-ink">
+          {t.slotsHeading}
+        </h2>
+        <p className="text-web-sm text-ink-2">{t.noDaysOpen}</p>
+      </section>
+    );
+  }
 
   const pickSlot = (date: string, slotId: string) => {
-    const next = { date, slotId };
+    const next: AdhaChoice = { vendorId, productId, date, slotId };
+    setSelectedDate(date);
     setChoice(next);
     saveAdhaChoice(next);
   };
@@ -89,7 +151,11 @@ export function AdhaProductPicker({
         {t.slotsHeading}
       </h2>
 
-      <div className="flex flex-wrap gap-s8" role="group" aria-label={t.daysHeading}>
+      <div
+        className="grid grid-cols-2 gap-s8 sm:grid-cols-4"
+        role="group"
+        aria-label={t.daysHeading}
+      >
         {days.map((day) => {
           const active = day.date === activeDay.date;
           return (
@@ -98,22 +164,31 @@ export function AdhaProductPicker({
               type="button"
               aria-pressed={active}
               onClick={() => {
-                const firstAvailable = day.slots.find((s) => s.isAvailable);
-                const next = { date: day.date, slotId: firstAvailable?.id ?? "" };
-                setChoice(next);
-                if (firstAvailable) saveAdhaChoice(next);
+                setSelectedDate(day.date);
+                const firstFit = day.isAvailable
+                  ? day.slots.find((s) => slotHasRoom(s, quantity))
+                  : undefined;
+                if (firstFit) {
+                  pickSlot(day.date, firstFit.id);
+                } else {
+                  setChoice(null);
+                  saveAdhaChoice(null);
+                }
               }}
-              className={
-                active
-                  ? "min-h-touch rounded-control bg-primary px-s14 text-web-sm font-semibold text-white"
-                  : "min-h-touch rounded-control border border-border bg-white px-s14 text-web-sm font-medium text-ink hover:border-primary"
-              }
+              className={dayButtonClass(active)}
             >
-              {text(day.label, lang)} · {formatDay(lang, day.date)}
+              <span className="block truncate">{text(day.label, lang)}</span>
+              <span className="block text-web-xs opacity-85">{formatDay(lang, day.date)}</span>
             </Button>
           );
         })}
       </div>
+
+      {!activeDay.isAvailable && (
+        <p role="status" className="text-web-sm text-danger">
+          {dayReason(lang, "PAST_CUTOFF", true)}
+        </p>
+      )}
 
       <RadioGroup
         label={t.slotsHeading}
@@ -122,17 +197,23 @@ export function AdhaProductPicker({
       >
         <div className="option-grid">
           {activeDay.slots.map((slot) => {
-            const full = !slot.isAvailable || slot.remaining <= 0;
+            const fits = activeDay.isAvailable && slotHasRoom(slot, quantity);
+            const detail =
+              !slot.isAvailable || slot.remaining <= 0
+                ? t.full
+                : slot.remaining < quantity
+                  ? t.notEnoughRoom(quantity)
+                  : t.remaining(slot.remaining);
             return (
               <RadioCard
                 key={slot.id}
                 name="product-adha-slot"
                 value={slot.id}
                 checked={choice?.date === activeDay.date && choice?.slotId === slot.id}
-                disabled={full}
+                disabled={!fits}
                 onChange={() => pickSlot(activeDay.date, slot.id)}
                 label={formatWindow(lang, slot)}
-                detail={full ? t.full : t.remaining(slot.remaining)}
+                detail={detail}
               />
             );
           })}
@@ -142,6 +223,12 @@ export function AdhaProductPicker({
       {selectedCutBlocked && (
         <p role="alert" className="text-web-sm text-danger">
           {text(selectedCutBlocked.unavailableReason, lang) || t.dayReasons.CUT_NOT_ALLOWED}
+        </p>
+      )}
+
+      {cookingBlocked && (
+        <p role="alert" className="text-web-sm text-danger">
+          {t.noCookingOnDay}
         </p>
       )}
 

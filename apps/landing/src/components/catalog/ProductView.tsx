@@ -78,8 +78,9 @@ export function ProductView({
   const [notes, setNotes] = useState('');
   const [adding, setAdding] = useState(false);
   const [replacePrompt, setReplacePrompt] = useState<
-    null | { kind: 'vendor' } | { kind: 'cooking'; message: string } | { kind: 'adha'; message: string }
+    null | 'vendor' | 'cooking' | 'adha'
   >(null);
+  const [adhaBlockedReason, setAdhaBlockedReason] = useState<string | null>(null);
   const [addError, setAddError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -160,7 +161,7 @@ export function ProductView({
   const available = product.isAvailable;
   const missingSize = !selection.sizeId;
   const missingCut = priced.onlyMissingChoice || (product.cuttings.length > 0 && !selection.cutId);
-  const canAdd = available && priced.ok;
+  const canAdd = available && priced.ok && !adhaBlockedReason;
 
   const missingReason = !available
     ? t.unavailable
@@ -168,7 +169,9 @@ export function ProductView({
       ? t.chooseSize
       : missingCut
         ? t.chooseCut
-        : null;
+        : adhaBlockedReason
+          ? adhaBlockedReason
+          : null;
 
   // Never show 0: show configured total when valid (or only cut missing with a size chosen),
   // otherwise show "from X" using minPriceHalalas.
@@ -213,13 +216,13 @@ export function ProductView({
         setReplacePrompt(null);
         toast({ text: t.added, link: { label: t.viewCart, href: url(lang, 'cart/') } });
       } else if (res.code === CartError.vendorMismatch) {
-        setReplacePrompt({ kind: 'vendor' });
+        setReplacePrompt('vendor');
       } else if (res.code === CartError.cookingIsolated) {
-        setReplacePrompt({ kind: 'cooking', message: res.message || kt.isolation.fallbackMessage });
+        setReplacePrompt('cooking');
       } else if (res.code === CartError.adhaIsolated) {
-        setReplacePrompt({ kind: 'adha', message: res.message || at.isolation.fallbackMessage });
+        setReplacePrompt('adha');
       } else {
-        setAddError(res.message || t.error.body);
+        setAddError(t.error.body);
       }
     } finally {
       setAdding(false);
@@ -528,6 +531,9 @@ export function ProductView({
                 vendorId={product.vendor.id}
                 productId={product.id}
                 selectedCutId={selection.cutId}
+                quantity={selection.quantity}
+                hasCookOption={!!selection.cookDishId}
+                onBlockedChange={setAdhaBlockedReason}
               />
             )}
 
@@ -600,7 +606,7 @@ export function ProductView({
                   <Button
                     type="button"
                     loading={adding}
-                    disabled={!available}
+                    disabled={!available || !!adhaBlockedReason}
                     onClick={() => void submitAdd(false)}
                     className={`${BUTTON} flex-1 whitespace-nowrap px-s20 py-s10 lg:px-s40 lg:text-web-lg`}
                   >
@@ -620,34 +626,36 @@ export function ProductView({
       {replacePrompt && (
         <Dialog
           label={
-            replacePrompt.kind === 'vendor'
+            replacePrompt === 'vendor'
               ? ct.vendorSwitch.title
-              : replacePrompt.kind === 'adha'
+              : replacePrompt === 'adha'
                 ? at.isolation.title
                 : kt.isolation.title
           }
           close={
-            replacePrompt.kind === 'vendor'
+            replacePrompt === 'vendor'
               ? ct.vendorSwitch.cancel
-              : replacePrompt.kind === 'adha'
+              : replacePrompt === 'adha'
                 ? at.isolation.cancel
                 : kt.isolation.cancel
           }
           onDismiss={() => setReplacePrompt(null)}
           action={
             <Button type="button" loading={adding} onClick={() => void submitAdd(true)} className={BUTTON}>
-              {replacePrompt.kind === 'vendor'
+              {replacePrompt === 'vendor'
                 ? ct.vendorSwitch.confirm
-                : replacePrompt.kind === 'adha'
+                : replacePrompt === 'adha'
                   ? at.isolation.confirm
                   : kt.isolation.confirm}
             </Button>
           }
         >
           <p className="text-ink-2">
-            {replacePrompt.kind === 'vendor'
+            {replacePrompt === 'vendor'
               ? ct.vendorSwitch.body
-              : replacePrompt.message}
+              : replacePrompt === 'adha'
+                ? at.isolation.message
+                : kt.isolation.message}
           </p>
         </Dialog>
       )}

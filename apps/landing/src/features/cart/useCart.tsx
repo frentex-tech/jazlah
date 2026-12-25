@@ -13,6 +13,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { components } from '@jazlah/api-client';
 import { BffError, useBff } from '@/client';
 import { catalog, type Product } from '@/catalog';
+import { saveAdhaChoice } from '@/features/adha/helpers';
 import { useClientSettings } from '@/features/settings/useFeatures';
 import {
   addGuestCartItem,
@@ -60,7 +61,7 @@ type CartContextValue = {
     unitPriceSnapshot: number;
     input: GuestCartItemInput;
     replaceCart?: boolean;
-  }) => Promise<{ ok: true } | { ok: false; code: string; message?: string }>;
+  }) => Promise<{ ok: true } | { ok: false; code: string }>;
   updateQuantity: (lineId: string, quantity: number) => Promise<void>;
   removeLine: (lineId: string) => Promise<GuestCartEntry | null>;
   restoreGuestEntry: (entry: GuestCartEntry) => void;
@@ -216,10 +217,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
             },
           });
           queryClient.setQueryData(['cart'], cart);
+          if (replaceCart && product.orderType !== 'adha') saveAdhaChoice(null);
           window.dispatchEvent(new Event(ADDED));
           return { ok: true };
         } catch (e) {
-          if (e instanceof BffError) return { ok: false, code: e.code, message: e.message };
+          if (e instanceof BffError) return { ok: false, code: e.code };
           return { ok: false, code: 'UNKNOWN_ERROR' };
         }
       }
@@ -237,6 +239,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         { replaceCart, orderType },
       );
       if (!res.ok) return { ok: false, code: res.code };
+      if (replaceCart && product.orderType !== 'adha') saveAdhaChoice(null);
       updateGuest(res.state);
       window.dispatchEvent(new Event(ADDED));
       return { ok: true };
@@ -288,6 +291,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   );
 
   const clearCart = useCallback(async () => {
+    saveAdhaChoice(null);
     if (isAuthenticated) {
       const cart = await request('/v1/customer/cart', 'delete');
       queryClient.setQueryData(['cart'], cart);

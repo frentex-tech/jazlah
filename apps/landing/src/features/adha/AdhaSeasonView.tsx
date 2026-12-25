@@ -96,14 +96,13 @@ function AdhaSeasonContent({ lang }: { lang: Locale }) {
     <div className="space-y-s32">
       <header className="space-y-s12">
         <div className="flex flex-wrap items-center gap-s12">
-          <p className="text-web-sm font-semibold text-primary">{t.eyebrow}</p>
+          <h1 className="display text-web-3xl text-ink md:text-web-4xl">
+            {t.hijriYear(season.hijriYear)}
+          </h1>
           <Badge tone={season.phase === "closed" ? "neutral" : "success"}>
             {phaseText}
           </Badge>
         </div>
-        <h1 className="display text-web-3xl text-ink md:text-web-4xl">
-          {t.hijriYear(season.hijriYear)}
-        </h1>
         <p className="max-w-s62ch text-web-base text-ink-2">
           {t.cancelRule(season.cancelUntilHoursBefore)}
         </p>

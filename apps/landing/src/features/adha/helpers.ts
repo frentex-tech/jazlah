@@ -10,6 +10,8 @@ export type AdhaSlot = PublicAdhaVendorDays['days'][number]['slots'][number];
 export const ADHA_CHOICE_STORAGE_KEY = 'jazla:web:adha-choice:v1';
 
 export type AdhaChoice = {
+  vendorId: string;
+  productId: string;
   date: string;
   slotId: string;
 };
@@ -19,7 +21,7 @@ export function saveAdhaChoice(
   storage: Pick<Storage, 'setItem' | 'removeItem'> | null = typeof window !== 'undefined' ? window.sessionStorage : null,
 ): void {
   if (!storage) return;
-  if (!choice) {
+  if (!choice || !choice.date || !choice.slotId) {
     storage.removeItem(ADHA_CHOICE_STORAGE_KEY);
     return;
   }
@@ -34,8 +36,20 @@ export function loadAdhaChoice(
     const raw = storage.getItem(ADHA_CHOICE_STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<AdhaChoice>;
-    if (typeof parsed.date === 'string' && typeof parsed.slotId === 'string') {
-      return { date: parsed.date, slotId: parsed.slotId };
+    if (
+      typeof parsed.vendorId === 'string' &&
+      typeof parsed.productId === 'string' &&
+      typeof parsed.date === 'string' &&
+      typeof parsed.slotId === 'string' &&
+      parsed.date.length > 0 &&
+      parsed.slotId.length > 0
+    ) {
+      return {
+        vendorId: parsed.vendorId,
+        productId: parsed.productId,
+        date: parsed.date,
+        slotId: parsed.slotId,
+      };
     }
     return null;
   } catch {

@@ -1,6 +1,12 @@
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import type { components } from "@jazlah/api-client";
 import { cookingCopy } from "../src/content/cooking";
+import { products } from "../src/content/products";
+import { systemCopy } from "../src/content/system";
+
+type OrderDto = components["schemas"]["OrderResponseDto"];
+type MeDto = components["schemas"]["CustomerMeResponseDto"];
 
 const DISH_MANDI = "11111111-1111-4111-8111-111111111101";
 const DISH_KABSA = "11111111-1111-4111-8111-111111111102";
@@ -10,6 +16,19 @@ const PROD_COOKED = "44444444-4444-4444-8444-444444444401";
 const PROD_RAW = "44444444-4444-4444-8444-444444444402";
 const SIZE_ID = "55555555-5555-4555-8555-555555555501";
 const ORDER_ID = "66666666-6666-4666-8666-666666666601";
+
+const meFixture: MeDto = {
+  userId: "u1",
+  phone: "+966500000001",
+  audience: "customer",
+  organisationId: null,
+  sessionId: "sess-1",
+  fullName: "أحمد العتيبي",
+  email: null,
+  preferredLanguage: "ar",
+  profileComplete: true,
+  marketingConsent: { granted: false, changedAt: null },
+};
 
 const cookedCard = {
   id: PROD_COOKED,
@@ -73,6 +92,98 @@ const rawProduct = {
   incompatiblePairs: [],
 };
 
+const cookingOrderFixture: OrderDto = {
+  id: ORDER_ID,
+  number: "JZ-261224-0042",
+  status: "preparing",
+  orderType: "cooked",
+  fulfilment: "delivery",
+  fulfilmentDate: "2026-12-26",
+  window: { start: "16:00", end: "20:00" },
+  vendor: { id: VENDOR_ID, name: { ar: "جزلة", en: "Jazla" }, phone: null, location: null, city: null },
+  customer: { id: "u1", name: "أحمد العتيبي", phone: "+966500000001" },
+  address: {
+    label: "المنزل",
+    location: { latitude: 24.7136, longitude: 46.6753 },
+    city: "الرياض",
+    district: "النرجس",
+    street: "شارع 1",
+    building: "12",
+    shortNationalAddress: null,
+    driverInstructions: null,
+  },
+  pickupPoint: null,
+  courier: null,
+  items: [
+    {
+      id: "item-1",
+      productId: PROD_RAW,
+      name: { ar: "نعيمي بلدي", en: "Local Naeemi" },
+      imageUrl: null,
+      quantity: 1,
+      unitPriceHalalas: 156000,
+      totalHalalas: 156000,
+      size: { id: SIZE_ID, tag: { ar: "وسط", en: "Medium" }, approxWeightGrams: 18000 },
+      cutting: null,
+      packaging: null,
+      exclusions: [],
+      cook: { id: DISH_KABSA, name: { ar: "كبسة", en: "Kabsa" } },
+      notes: null,
+    },
+  ],
+  subtotalHalalas: 156000,
+  discountHalalas: 0,
+  pointsDiscountHalalas: 0,
+  serviceFeeHalalas: 0,
+  deliveryFeeHalalas: 2500,
+  totalHalalas: 158500,
+  paidHalalas: 158500,
+  cashToCollectHalalas: 0,
+  vatHalalas: 20674,
+  couponCode: null,
+  internalNote: null,
+  expiresAt: null,
+  occasionRequestId: null,
+  allowedTransitions: [],
+  paymentMethod: "mada",
+  payment: {
+    paymentId: "pay-1",
+    method: "mada",
+    status: "captured",
+    walletHalalas: 0,
+    walletRestoredHalalas: 0,
+    walletPaidHalalas: 0,
+    cardOrCashPaidHalalas: 158500,
+    walletGivenBackHalalas: 0,
+    cardLast4: "4242",
+  },
+  refunds: [],
+  refundableHalalas: 158500,
+  refundableCardHalalas: 158500,
+  canCancel: false,
+  canComplain: false,
+  cancelReason: null,
+  notes: null,
+  history: [],
+  timeline: [],
+  freshness: null,
+  adha: null,
+  createdAt: "2026-12-25T10:00:00.000Z",
+  cookingJob: {
+    stage: "cooking",
+    kitchenName: { ar: "مطبخ الريان", en: "Al Rayyan Kitchen" },
+    dueAt: "2026-12-26T13:00:00.000Z",
+    stages: [
+      { stage: "preparing", at: "2026-12-26T06:10:00.000Z" },
+      { stage: "at_kitchen", at: "2026-12-26T08:05:00.000Z" },
+      { stage: "cooking", at: "2026-12-26T09:40:00.000Z" },
+      { stage: "ready", at: null },
+      { stage: "on_the_way", at: null },
+    ],
+    job: null,
+  },
+};
+
 async function mockBase(page: Page, kitchensEnabled: boolean) {
   await page.route("**/bff/settings/client/**", (route) =>
     route.fulfill({
@@ -115,7 +226,7 @@ test.describe("Kitchens & cooked dishes", () => {
     await mockBase(page, false);
     await page.goto("/ar/dishes/");
     await expect(page.getByRole("link", { name: "أطباق مطبوخة" })).toHaveCount(0);
-    await expect(page.locator("main")).toContainText("404");
+    await expect(page.getByRole("heading", { name: systemCopy.ar.notFound.title })).toBeVisible();
   });
 
   test("dishes page lists chips, filters by dish, shows card details, and passes axe", async ({ page }) => {
@@ -158,14 +269,10 @@ test.describe("Kitchens & cooked dishes", () => {
     expect(axe.violations).toEqual([]);
   });
 
-  test("cook it for me updates price and handles COOKING_CART_ISOLATED dialog", async ({ page }) => {
+  test("cook it for me updates price and handles code-only COOKING_CART_ISOLATED dialog", async ({ page }) => {
     await mockBase(page, true);
     await page.route("**/bff/me/**", (route) =>
-      route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({ id: "u1", name: "أحمد", phone: "+966500000001", profileComplete: true }),
-      }),
+      route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(meFixture) }),
     );
     await page.route("**/bff/cart/**", (route) => {
       if (route.request().method() === "GET") {
@@ -192,11 +299,7 @@ test.describe("Kitchens & cooked dishes", () => {
       return route.continue();
     });
     await page.route(`**/bff/catalog/products/${PROD_RAW}/**`, (route) =>
-      route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify(rawProduct),
-      }),
+      route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(rawProduct) }),
     );
 
     const bodies: Array<Record<string, unknown>> = [];
@@ -207,10 +310,7 @@ test.describe("Kitchens & cooked dishes", () => {
         return route.fulfill({
           status: 409,
           contentType: "application/json",
-          body: JSON.stringify({
-            code: "COOKING_CART_ISOLATED",
-            message: "الأطباق المطبوخة لازم تكون في سلة لحالها، فرّغ السلة عشان تكمل",
-          }),
+          body: JSON.stringify({ code: "COOKING_CART_ISOLATED" }),
         });
       }
       return route.fulfill({
@@ -239,8 +339,8 @@ test.describe("Kitchens & cooked dishes", () => {
     await page.getByText("كبسة").click();
     await expect(page.getByTestId("product-display-price")).toContainText("1,560");
 
-    await page.getByRole("button", { name: "أضف إلى السلة" }).click();
-    await expect(page.getByRole("dialog")).toContainText("الأطباق المطبوخة لازم تكون في سلة لحالها");
+    await page.getByRole("button", { name: products.ar.addToCart }).click();
+    await expect(page.getByRole("dialog")).toContainText(cookingCopy.ar.isolation.message);
     await page.getByRole("button", { name: cookingCopy.ar.isolation.confirm }).click();
 
     await expect.poll(() => bodies.length).toBe(2);
@@ -250,74 +350,13 @@ test.describe("Kitchens & cooked dishes", () => {
     expect(bodies[1]?.replaceCart).toBe(true);
   });
 
-  test("order page shows cookingJob five stages and kitchen name", async ({ page }) => {
+  test("order page shows cookingJob five stages and kitchen name, and hides them when cancelled", async ({ page }) => {
     await mockBase(page, true);
     await page.route("**/bff/me/**", (route) =>
-      route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({ id: "u1", name: "أحمد", phone: "+966500000001", profileComplete: true }),
-      }),
+      route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(meFixture) }),
     );
     await page.route(`**/bff/orders/${ORDER_ID}/**`, (route) =>
-      route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({
-          id: ORDER_ID,
-          number: "JZ-261224-0042",
-          status: "preparing",
-          orderType: "cooked",
-          fulfilment: "delivery",
-          fulfilmentDate: "2026-12-26",
-          window: { start: "16:00", end: "20:00" },
-          vendor: { id: VENDOR_ID, name: { ar: "جزلة", en: "Jazla" } },
-          items: [
-            {
-              id: "item-1",
-              productId: PROD_RAW,
-              name: { ar: "نعيمي بلدي", en: "Local Naeemi" },
-              imageUrl: null,
-              quantity: 1,
-              unitPriceHalalas: 156000,
-              totalHalalas: 156000,
-              size: { id: SIZE_ID, tag: { ar: "وسط", en: "Medium" } },
-              cutting: null,
-              packaging: null,
-              exclusions: [],
-              cook: { id: DISH_KABSA, name: { ar: "كبسة", en: "Kabsa" } },
-              notes: null,
-            },
-          ],
-          subtotalHalalas: 156000,
-          discountHalalas: 0,
-          deliveryFeeHalalas: 2500,
-          totalHalalas: 158500,
-          vatHalalas: 20674,
-          paymentMethod: "mada",
-          payment: { status: "paid" },
-          canCancel: false,
-          canComplain: false,
-          cancelReason: null,
-          history: [],
-          timeline: [],
-          freshness: null,
-          adha: null,
-          cookingJob: {
-            stage: "cooking",
-            kitchenName: { ar: "مطبخ الريان", en: "Al Rayyan Kitchen" },
-            dueAt: "2026-12-26T13:00:00.000Z",
-            stages: [
-              { stage: "preparing", at: "2026-12-26T06:10:00.000Z" },
-              { stage: "at_kitchen", at: "2026-12-26T08:05:00.000Z" },
-              { stage: "cooking", at: "2026-12-26T09:40:00.000Z" },
-              { stage: "ready", at: null },
-              { stage: "on_the_way", at: null },
-            ],
-            job: null,
-          },
-        }),
-      }),
+      route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(cookingOrderFixture) }),
     );
 
     await page.goto(`/ar/orders/${ORDER_ID}/`);
@@ -325,5 +364,19 @@ test.describe("Kitchens & cooked dishes", () => {
     await expect(page.getByText(cookingCopy.ar.order.stages.preparing)).toBeVisible();
     await expect(page.getByText(cookingCopy.ar.order.stages.cooking)).toBeVisible();
     await expect(page.getByText("كبسة")).toBeVisible();
+
+    await page.route(`**/bff/orders/${ORDER_ID}/**`, (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          ...cookingOrderFixture,
+          status: "cancelled",
+          cookingJob: { ...cookingOrderFixture.cookingJob!, stage: "cancelled" },
+        }),
+      }),
+    );
+    await page.reload();
+    await expect(page.getByRole("list", { name: cookingCopy.ar.order.heading })).toHaveCount(0);
   });
 });
