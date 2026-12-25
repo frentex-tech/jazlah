@@ -9,6 +9,8 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const CURSOR = /^[A-Za-z0-9+/=_-]{1,512}$/;
 const CHARITY_STATUSES = ['open', 'full', 'executed'] as const;
 type CharityStatus = (typeof CHARITY_STATUSES)[number];
+const ORDER_TYPES = ['ready_meat', 'cooked', 'adha'] as const;
+type OrderType = (typeof ORDER_TYPES)[number];
 const INVALID = Symbol('invalid');
 
 function parseCursor(params: URLSearchParams): string | undefined | typeof INVALID {
@@ -29,6 +31,18 @@ function parseCharityStatus(params: URLSearchParams): CharityStatus | undefined 
   if (!params.has('status')) return undefined;
   const raw = params.get('status') ?? '';
   return (CHARITY_STATUSES as readonly string[]).includes(raw) ? (raw as CharityStatus) : INVALID;
+}
+
+function parseOrderType(params: URLSearchParams): OrderType | undefined | typeof INVALID {
+  if (!params.has('orderType')) return undefined;
+  const raw = params.get('orderType') ?? '';
+  return (ORDER_TYPES as readonly string[]).includes(raw) ? (raw as OrderType) : INVALID;
+}
+
+function parseUuidParam(params: URLSearchParams, key: string): string | undefined | typeof INVALID {
+  if (!params.has(key)) return undefined;
+  const raw = params.get(key) ?? '';
+  return UUID.test(raw) ? raw : INVALID;
 }
 
 function failure(status: number, code: string, retry?: string | null) {
@@ -109,14 +123,32 @@ export async function GET(request: NextRequest, context: { params: Promise<{ par
     } else if (parts.length === 3 && resource === 'charity' && id === 'sacrifices') {
       if (!UUID.test(sub)) return failure(400, 'VALIDATION_FAILED');
       result = await api.GET('/v1/public/charity/sacrifices/{id}', { params: { path: { id: sub } } });
+    } else if (parts.length === 1 && resource === 'dishes') {
+      result = await api.GET('/v1/public/dishes');
+    } else if (parts.length === 1 && resource === 'adha-season') {
+      result = await api.GET('/v1/public/adha-season');
+    } else if (parts.length === 2 && resource === 'adha-season' && id === 'days') {
+      const vendorId = parseUuidParam(query, 'vendorId');
+      const productId = parseUuidParam(query, 'productId');
+      if (!vendorId || vendorId === INVALID || productId === INVALID) {
+        return failure(400, 'VALIDATION_FAILED');
+      }
+      result = await api.GET('/v1/public/adha-season/days', {
+        params: { query: { vendorId, productId } },
+      });
     } else if (parts.length === 2 && resource === 'occasions' && id === 'types') {
       result = await api.GET('/v1/public/occasions/types');
     } else if (parts.length === 1 && resource === 'products') {
+      const orderType = parseOrderType(query);
+      const dishId = parseUuidParam(query, 'dishId');
+      if (orderType === INVALID || dishId === INVALID) return failure(400, 'VALIDATION_FAILED');
       result = await api.GET('/v1/public/products', {
         params: { query: {
           q: query.get('q') ?? undefined,
           categoryId: query.get('categoryId') ?? undefined,
           vendorId: query.get('vendorId') ?? undefined,
+          orderType,
+          dishId,
           cursor: query.get('cursor') ?? undefined,
           limit: query.has('limit') ? Number(query.get('limit')) : undefined,
         } },

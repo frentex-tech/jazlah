@@ -9,7 +9,9 @@ import {
   orderAddressLine,
   type Order,
 } from "@/features/checkout/helpers";
+import { adhaCopy } from "@/content/adha";
 import { ordersCopy } from "@/content/orders";
+import { formatRiyadhDateTime } from "@/features/shared/display";
 import type { Locale } from "@/site";
 
 export function OrderDeliveryCard({
@@ -20,7 +22,10 @@ export function OrderDeliveryCard({
   order: Order;
 }) {
   const t = ordersCopy[lang];
-  const slot = order.window ?? order.pickupPoint?.hours ?? null;
+  const at = adhaCopy[lang];
+  const slot = order.adha
+    ? { start: order.adha.slotStart, end: order.adha.slotEnd }
+    : (order.window ?? order.pickupPoint?.hours ?? null);
 
   return (
     <Card>
@@ -37,7 +42,13 @@ export function OrderDeliveryCard({
           </p>
           {slot && (
             <p className="mt-s4 text-web-sm text-ink-2">
+              {order.adha ? `${at.order.slotLabel}: ` : ""}
               {formatWindow(lang, slot)}
+            </p>
+          )}
+          {order.adha?.cancelUntil && (
+            <p className="mt-s6 text-web-xs text-ink-2">
+              {at.order.cancelUntil(formatRiyadhDateTime(lang, order.adha.cancelUntil))}
             </p>
           )}
         </div>

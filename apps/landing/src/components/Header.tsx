@@ -29,6 +29,7 @@ import { categoryPath } from "@/links";
 import { ProductImage } from "./catalog/ProductImage";
 
 import { useFeature } from "@/features/settings/useFeatures";
+import { useAdhaSeason } from "@/features/adha/api";
 import { LanguageLink } from "./LanguageLink";
 import { NoticeStrip } from "./NoticeStrip";
 import { TabBar } from "./TabBar";
@@ -232,6 +233,8 @@ function Menu({ lang, close }: { lang: Locale; close: () => void }) {
     s = store[lang];
   const more = useInfoLinks(lang);
   const charityOn = useFeature("charity") === true;
+  const kitchensOn = useFeature("kitchens") === true;
+  const adhaOpen = useAdhaSeason().isOpen;
   const occasionsOn = useFeature("occasions") === true;
   return (
     <MenuDrawer label={t.menu} close={close}>
@@ -251,6 +254,18 @@ function Menu({ lang, close }: { lang: Locale; close: () => void }) {
             <StorefrontIcon aria-hidden size={22} className="shrink-0 text-primary" />
             {t.nav.stores}
           </Link>
+          {kitchensOn && (
+            <Link className="nav-item px-s12" href={url(lang, "dishes/")} onClick={close}>
+              <StorefrontIcon aria-hidden size={22} className="shrink-0 text-primary" />
+              {t.nav.dishes}
+            </Link>
+          )}
+          {adhaOpen && (
+            <Link className="nav-item px-s12" href={url(lang, "adha/")} onClick={close}>
+              <StorefrontIcon aria-hidden size={22} className="shrink-0 text-primary" />
+              {t.nav.adha}
+            </Link>
+          )}
           {charityOn && (
             <Link className="nav-item px-s12" href={url(lang, "charity/")} onClick={close}>
               <HandHeartIcon aria-hidden size={22} className="shrink-0 text-primary" />
@@ -283,6 +298,8 @@ export function Header({ lang, path }: { lang: Locale; path?: PagePath }) {
     p = products[lang];
   const here = usePathname();
   const charityOn = useFeature("charity") === true;
+  const kitchensOn = useFeature("kitchens") === true;
+  const adhaOpen = useAdhaSeason().isOpen;
   const occasionsOn = useFeature("occasions") === true;
   const [drawer, setDrawer] = useState(false);
   return (
@@ -364,6 +381,24 @@ export function Header({ lang, path }: { lang: Locale; path?: PagePath }) {
         >
           {t.nav.stores}
         </Link>
+        {kitchensOn && (
+          <Link
+            className="header-nav-link shrink-0"
+            aria-current={path === "dishes/" ? "page" : undefined}
+            href={url(lang, "dishes/")}
+          >
+            {t.nav.dishes}
+          </Link>
+        )}
+        {adhaOpen && (
+          <Link
+            className="header-nav-link shrink-0"
+            aria-current={path === "adha/" ? "page" : undefined}
+            href={url(lang, "adha/")}
+          >
+            {t.nav.adha}
+          </Link>
+        )}
         {charityOn && (
           <Link
             className="header-nav-link shrink-0"

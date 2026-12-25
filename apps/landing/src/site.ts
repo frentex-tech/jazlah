@@ -42,6 +42,8 @@ export type PagePath =
   | 'stories/'
   | 'stories/new/'
   | `stores/${string}/`
+  | 'dishes/'
+  | 'adha/'
   | 'notifications/'
   | 'occasions/'
   | 'occasions/new/'
