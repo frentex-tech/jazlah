@@ -175,6 +175,8 @@ The columns are feed.md's (its `20261226000100`): `feed_seller_applications.reje
 
 ## 5. Endpoints
 
+**Names, phones and cities that can be null.** A person's `name` is null when they have no profile name. This applies to `applicant`, `owner`, the listing's `seller`, `reporter`, `reportedUser`, the transcript's participants, and `decidedBy` / `removedBy` / `bannedBy` / `by`. A `phone` is null when the account behind it is gone (deleted): `applicant.phone`, `owner.phone` and the listing detail's `seller.phone`. A listing's `seller.city` is null when the seller has no approved application left. The ban state (§5.5) is the exception: its `phone` is never null, because a deleted account has no ban state (`404 NOT_FOUND`). The examples below show the usual non-null values.
+
 ### 5.1 Customer
 
 **`POST /v1/customer/reports`** (`feed`, or `chat` for a conversation) → 201, or 200 when it already exists.
@@ -276,7 +278,7 @@ Figma has no frame for this screen. JAZ-DSH builds it from the existing dashboar
 
 **`GET /v1/admin/feed/seller-applications/:id`** → 200, the object above. Errors: `404 NOT_FOUND`.
 
-**`POST /v1/admin/feed/seller-applications/:id/approve`** → 200, the detail. The body is `{}`. In one transaction it sets the application to `approved` and `user.isFeedSeller = true`. Notification `feed_seller_approved`.
+**`POST /v1/admin/feed/seller-applications/:id/approve`** → 200, the detail. No request body. In one transaction it sets the application to `approved` and `user.isFeedSeller = true`. Notification `feed_seller_approved`.
 
 **`POST /v1/admin/feed/seller-applications/:id/reject`** → 200, the detail. The body is `{ "reasonCode": "incomplete_info", "note": "صورة السجل غير واضحة" }` (§3.5). Notification `feed_seller_rejected`.
 
@@ -463,7 +465,7 @@ After reject, the detail reads:
 
 **`POST /v1/admin/feed/listings/:id/remove`** → 200, the detail. The body is `{ "reasonCode": "misleading", "note": "السعر لا يطابق الوصف" }` (§3.5). The listing leaves browse at once, the cascade runs (§3.2), and the notification `feed_listing_removed` goes out.
 
-**`POST /v1/admin/feed/listings/:id/restore`** → 200, the detail. The body is `{}`.
+**`POST /v1/admin/feed/listings/:id/restore`** → 200, the detail. No request body.
 
 - The listing goes back to `active` if its `expiresAt` is still ahead; otherwise it goes to `expired`, which the seller can renew (feed.md's rule).
 - A listing paused before the removal also comes back as `active`, and the seller can pause it again.
@@ -677,7 +679,7 @@ Figma has no frame for these screens. JAZ-DSH builds a list and a detail from th
 ```
 
 - **`previousReports`** («بلاغات سابقة») counts the reports against the same `reportedUser` made before this one, whatever their status.
-- **`context.status`** is the post's status now, so the dashboard shows «الإعلان محذوف» after a removal.
+- **`context.status`** is the post's status now, so the dashboard shows «الإعلان محذوف» after a removal. It is null when the post is gone (no row).
 - **`actions`** are listed oldest first:
   - `action` is `remove_content` | `warn` | `ban` | `close` | `dismiss` | `closed_by_cascade`;
   - `by` is null for `closed_by_cascade`;
@@ -801,7 +803,7 @@ When the user isn't banned, `feedBanned` is false and `feedBannedAt`, `feedBanRe
 
 **`POST /v1/admin/feed/users/:id/ban`** → 200, the ban state. The body is `{ "reason": "احتيال متكرر" }`, 1–500 characters. This is a ban without a report, so `reportId` is null. Notification `feed_banned`.
 
-**`POST /v1/admin/feed/users/:id/unban`** → 200, the ban state, now not banned. The body is `{}`. Notification `feed_unbanned`.
+**`POST /v1/admin/feed/users/:id/unban`** → 200, the ban state, now not banned. No request body. Notification `feed_unbanned`.
 
 - **After an unban:** the user's posts come back to browse if they are still `active` (listings) or `open` (requests). Posts that were removed one by one stay removed.
 - **Errors:**

@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { FEED_UNITS } from '@modules/feed';
 import { POST_REMOVAL_REASONS } from '../../domain/post-removal-reasons.constants';
 import { AdminFeedBuyRequestOwnerResponseDto } from './admin-feed-buy-request-owner-response.dto';
 import { FeedTypeRefResponseDto } from './feed-type-ref-response.dto';
@@ -25,7 +26,11 @@ export class AdminFeedBuyRequestResponseDto {
   })
   quantity!: number;
 
-  @ApiProperty({ example: 'ton', description: 'The unit (feed.md).' })
+  @ApiProperty({
+    enum: FEED_UNITS,
+    example: 'ton',
+    description: 'The unit (feed.md D-2); the client holds its labels.',
+  })
   unit!: string;
 
   @ApiProperty({

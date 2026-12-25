@@ -73457,8 +73457,14 @@
           },
           "unit": {
             "type": "string",
+            "enum": [
+              "bale",
+              "ton",
+              "kg",
+              "bag"
+            ],
             "example": "bale",
-            "description": "The unit (feed.md)."
+            "description": "The unit (feed.md D-2); the client holds its labels."
           },
           "unitWeightKg": {
             "type": "number",
@@ -73820,8 +73826,14 @@
           },
           "unit": {
             "type": "string",
+            "enum": [
+              "bale",
+              "ton",
+              "kg",
+              "bag"
+            ],
             "example": "bale",
-            "description": "The unit (feed.md)."
+            "description": "The unit (feed.md D-2); the client holds its labels."
           },
           "unitWeightKg": {
             "type": "number",
@@ -74091,8 +74103,14 @@
           },
           "unit": {
             "type": "string",
+            "enum": [
+              "bale",
+              "ton",
+              "kg",
+              "bag"
+            ],
             "example": "ton",
-            "description": "The unit (feed.md)."
+            "description": "The unit (feed.md D-2); the client holds its labels."
           },
           "unitWeightKg": {
             "type": "number",
@@ -74295,8 +74313,14 @@
           },
           "unit": {
             "type": "string",
+            "enum": [
+              "bale",
+              "ton",
+              "kg",
+              "bag"
+            ],
             "example": "ton",
-            "description": "The unit (feed.md)."
+            "description": "The unit (feed.md D-2); the client holds its labels."
           },
           "unitWeightKg": {
             "type": "number",

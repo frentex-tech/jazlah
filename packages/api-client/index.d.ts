@@ -21608,10 +21608,11 @@ export interface components {
              */
             minOrderQuantity: number | null;
             /**
-             * @description The unit (feed.md).
+             * @description The unit (feed.md D-2); the client holds its labels.
              * @example bale
+             * @enum {string}
              */
-            unit: string;
+            unit: "bale" | "ton" | "kg" | "bag";
             /**
              * @description The weight of one unit in kg; null when not given.
              * @example 20
@@ -21841,10 +21842,11 @@ export interface components {
              */
             minOrderQuantity: number | null;
             /**
-             * @description The unit (feed.md).
+             * @description The unit (feed.md D-2); the client holds its labels.
              * @example bale
+             * @enum {string}
              */
-            unit: string;
+            unit: "bale" | "ton" | "kg" | "bag";
             /**
              * @description The weight of one unit in kg; null when not given.
              * @example 20
@@ -21996,10 +21998,11 @@ export interface components {
              */
             quantity: number;
             /**
-             * @description The unit (feed.md).
+             * @description The unit (feed.md D-2); the client holds its labels.
              * @example ton
+             * @enum {string}
              */
-            unit: string;
+            unit: "bale" | "ton" | "kg" | "bag";
             /**
              * @description The weight of one unit in kg; null when not given.
              * @example null
@@ -22124,10 +22127,11 @@ export interface components {
              */
             quantity: number;
             /**
-             * @description The unit (feed.md).
+             * @description The unit (feed.md D-2); the client holds its labels.
              * @example ton
+             * @enum {string}
              */
-            unit: string;
+            unit: "bale" | "ton" | "kg" | "bag";
             /**
              * @description The weight of one unit in kg; null when not given.
              * @example null
