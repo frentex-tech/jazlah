@@ -3186,6 +3186,47 @@ describe('Occasions (e2e)', () => {
           ).items.find((row) => row.id === detail.id),
         ).toMatchObject({ nextAction: null });
       });
+
+      it('QA N-8 copies the saved address into the order once: its own street and building, district and city', async () => {
+        const res = await http()
+          .post('/v1/customer/addresses')
+          .set('Authorization', as(customer))
+          .send({
+            label: 'البيت',
+            location: INSIDE,
+            city: 'الرياض',
+            district: 'الملقا',
+            street: 'طريق أنس بن مالك',
+            building: '12',
+          })
+          .expect(201);
+        const detail = await created(
+          exA({
+            notes: null,
+            eventDate: fDay,
+            addressId: (res.body as { id: string }).id,
+          }),
+        );
+        await accept(detail.id).expect(200);
+        await capture((await paid(detail.id, 'deposit')).payment.id);
+        const { addressSnapshot } = await prisma.order.findUniqueOrThrow({
+          where: { id: await orderOf(detail.id) },
+          select: { addressSnapshot: true },
+        });
+        expect(addressSnapshot).toEqual({
+          label: 'البيت',
+          location: INSIDE,
+          city: 'الرياض',
+          district: 'الملقا',
+          street: 'طريق أنس بن مالك',
+          building: '12',
+          shortNationalAddress: null,
+          driverInstructions: 'استراحة الياسمين، البوابة الشرقية',
+        });
+        const text = JSON.stringify(addressSnapshot);
+        expect(text.split('الرياض')).toHaveLength(2);
+        expect(text.split('الملقا')).toHaveLength(2);
+      });
     });
   });
 });
