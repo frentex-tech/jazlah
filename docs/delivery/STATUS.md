@@ -54,6 +54,12 @@ Not in v1.1: #253 (the public page; the landing site is Kerolles') and the post-
 
 ## Log
 
+### 2026-12-25 (evening) — Part 4 contracts merged
+
+- **Contracts:** `docs/contracts/v11-part4/feed.md` (#934), `moderation.md` (#931) and `chat.md` (#932) are merged; clients build on them.
+- **Merged code:** the `feed` and `chat` flags (#935, off by default) and the shared mobile widgets and relative time for feed and chat (#933).
+- **Test plan:** `docs/qa/feed-chat-test-plan.md` (#928, #929) is filled from the contracts. Browse and listing detail are public (manager, Q-1). The open questions and the contract conflicts are listed at its end for the manager.
+
 ### 2026-12-25 (later) — 1.1.0 submitted; Part 4 started (manager)
 
 - **Production deploy:** production now runs develop `957c48f0` (Part 3). Migrations are applied through `20261224000200`.
