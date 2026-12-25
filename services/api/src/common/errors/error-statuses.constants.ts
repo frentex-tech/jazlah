@@ -144,4 +144,10 @@ export const ERROR_STATUSES: Readonly<Record<ErrorCode, number>> = {
   [ErrorCode.ADHA_SLOT_REQUIRED]: 422,
   [ErrorCode.ADHA_CUT_NOT_ALLOWED]: 422,
   [ErrorCode.ADHA_COOKING_NOT_ALLOWED]: 422,
+  [ErrorCode.FEED_BANNED]: 403,
+  [ErrorCode.REPORT_OWN_CONTENT]: 409,
+  [ErrorCode.REPORT_ACTION_NOT_ALLOWED]: 409,
+  [ErrorCode.SELLER_APPLICATION_NOT_PENDING]: 409,
+  [ErrorCode.LISTING_ACTION_NOT_ALLOWED]: 409,
+  [ErrorCode.FEED_BAN_UNCHANGED]: 409,
 };

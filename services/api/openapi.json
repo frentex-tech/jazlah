@@ -40520,7 +40520,13 @@
           "ADHA_CART_ISOLATED",
           "ADHA_SLOT_REQUIRED",
           "ADHA_CUT_NOT_ALLOWED",
-          "ADHA_COOKING_NOT_ALLOWED"
+          "ADHA_COOKING_NOT_ALLOWED",
+          "FEED_BANNED",
+          "REPORT_OWN_CONTENT",
+          "REPORT_ACTION_NOT_ALLOWED",
+          "SELLER_APPLICATION_NOT_PENDING",
+          "LISTING_ACTION_NOT_ALLOWED",
+          "FEED_BAN_UNCHANGED"
         ],
         "description": "Stable error code. Clients branch on it; it is never renamed or reused."
       },

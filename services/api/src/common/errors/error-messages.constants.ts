@@ -560,4 +560,28 @@ export const ERROR_MESSAGES: Readonly<Record<ErrorCode, LocalizedText>> = {
     ar: 'الطبخ غير متاح في هاليوم، اختر يوم ثاني أو شيل الطبخ',
     en: 'Cooking is not available on this day. Choose another day or remove the cooking.',
   },
+  [ErrorCode.FEED_BANNED]: {
+    ar: 'تم إيقافك من سوق الأعلاف',
+    en: "You've been suspended from the feed marketplace.",
+  },
+  [ErrorCode.REPORT_OWN_CONTENT]: {
+    ar: 'ما تقدر تبلّغ عن إعلانك',
+    en: "You can't report your own post.",
+  },
+  [ErrorCode.REPORT_ACTION_NOT_ALLOWED]: {
+    ar: 'هذا الإجراء غير متاح لهذا البلاغ',
+    en: "This action isn't available for this report.",
+  },
+  [ErrorCode.SELLER_APPLICATION_NOT_PENDING]: {
+    ar: 'تمت مراجعة الطلب مسبقًا',
+    en: 'This application was already decided.',
+  },
+  [ErrorCode.LISTING_ACTION_NOT_ALLOWED]: {
+    ar: 'هذا الإجراء غير متاح لهذا الإعلان',
+    en: "This action isn't available for this post.",
+  },
+  [ErrorCode.FEED_BAN_UNCHANGED]: {
+    ar: 'حالة الإيقاف لم تتغير',
+    en: 'The suspension is already in that state.',
+  },
 };
