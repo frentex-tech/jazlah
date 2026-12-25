@@ -24,7 +24,7 @@ abstract interface class ChatRepository {
   Future<CatalogPage<ChatMessage>> messages(String conversationId, {String? cursor});
 
   /// The messages after [messageId], oldest first; fewer than [limit] means there are no more.
-  Future<List<ChatMessage>> messagesAfter(String conversationId, String messageId, {int limit = 50});
+  Future<List<ChatMessage>> messagesAfter(String conversationId, String messageId, {required int limit});
 
   /// One message, with a fresh image link.
   Future<ChatMessage> message(String conversationId, String messageId);

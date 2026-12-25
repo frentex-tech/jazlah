@@ -231,7 +231,7 @@ class MockChatRepository implements ChatRepository {
   }
 
   @override
-  Future<List<ChatMessage>> messagesAfter(String conversationId, String messageId, {int limit = 50}) async {
+  Future<List<ChatMessage>> messagesAfter(String conversationId, String messageId, {required int limit}) async {
     await _call();
     final all = _chat(conversationId).messages;
     final i = all.indexWhere((m) => m.id == messageId);

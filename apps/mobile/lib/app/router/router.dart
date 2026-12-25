@@ -332,7 +332,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '${Routes.chats}/:id',
         builder: (_, state) => ChatGate(
           location: state.uri.toString(),
-          child: ChatScreen(key: ValueKey(state.pathParameters['id']), id: state.pathParameters['id']!),
+          child: ChatScreen(
+            key: ValueKey(state.pathParameters['id']),
+            id: state.pathParameters['id']!,
+            name: state.extra as String?,
+          ),
         ),
       ),
       ShellRoute(

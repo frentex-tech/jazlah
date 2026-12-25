@@ -27,7 +27,7 @@ Future<void> openConversation(
   final type = ChatContextType.values.firstWhere((t) => t.code == contextType);
   try {
     final c = await ref.read(chatRepositoryProvider).open(type, contextId);
-    if (context.mounted) unawaited(context.push(Routes.chat(c.id)));
+    if (context.mounted) unawaited(context.push(Routes.chat(c.id), extra: c.counterpartName));
   } on Object catch (e) {
     if (context.mounted) showJToast(context, message: errorText(context, e), kind: JToastKind.error);
   }

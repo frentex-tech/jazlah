@@ -109,7 +109,7 @@ class _ConversationRow extends ConsumerWidget {
       button: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: () => unawaited(context.push(Routes.chat(item.id))),
+        onTap: () => unawaited(context.push(Routes.chat(item.id), extra: item.counterpartName)),
         child: Container(
           padding: const EdgeInsets.all(JSpace.s12),
           decoration: BoxDecoration(
@@ -138,7 +138,7 @@ class _ConversationRow extends ConsumerWidget {
               ),
               const SizedBox(width: JSpace.s12),
               Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     conversationTime(l10n, item.lastMessageAt, now: ref.watch(chatClockProvider)()),

@@ -61,6 +61,7 @@ class ChatOutbox extends Notifier<List<OutboxMessage>> {
 
   Timer? _retry;
   bool _running = false;
+  bool _limited = false;
 
   @override
   List<OutboxMessage> build() {
@@ -74,7 +75,10 @@ class ChatOutbox extends Notifier<List<OutboxMessage>> {
     });
     ref
       ..onDispose(sub.cancel)
-      ..onDispose(() => _retry?.cancel());
+      ..onDispose(() {
+        _retry?.cancel();
+        _limited = false;
+      });
     final stored = _load();
     if (on && stored.isNotEmpty) scheduleMicrotask(() => unawaited(flush()));
     return stored;
@@ -143,7 +147,7 @@ class ChatOutbox extends Notifier<List<OutboxMessage>> {
 
   /// Sends what waits, in order.
   Future<void> flush() async {
-    if (_running) return;
+    if (_running || _limited) return;
     _running = true;
     _retry?.cancel();
     try {
@@ -173,13 +177,18 @@ class ChatOutbox extends Notifier<List<OutboxMessage>> {
       _remove(m.id);
       return true;
     } on Object catch (e) {
-      if (!ref.mounted || account != ref.read(accountDataClearedProvider)) return false;
+      if (!ref.mounted) return false;
+      if (account != ref.read(accountDataClearedProvider)) return true;
       final error = ApiError.from(e);
       if (error.code == 'RATE_LIMITED' || error.code == ApiError.network) {
         final old = ref.read(chatClockProvider)().toUtc().difference(m.createdAt) >= giveUpAfter;
         _mark(m.id, old ? OutboxStatus.failed : OutboxStatus.queued);
         if (old) return true;
-        _retry = Timer(error.retryAfter ?? retryEvery, () => unawaited(flush()));
+        _limited = error.code == 'RATE_LIMITED';
+        _retry = Timer(error.retryAfter ?? retryEvery, () {
+          _limited = false;
+          unawaited(flush());
+        });
         return false;
       }
       _mark(m.id, OutboxStatus.failed);
@@ -224,7 +233,11 @@ class ConversationPages extends PagedNotifier<Conversation> {
 
   void _row(String id) => unawaited(_refresh(() async => [await ref.read(chatRepositoryProvider).conversation(id)]));
 
-  Future<void> _refresh(Future<List<Conversation>> Function() read) async {
+  Future<void> _last = Future.value();
+
+  Future<void> _refresh(Future<List<Conversation>> Function() read) => _last = _last.then((_) => _apply(read));
+
+  Future<void> _apply(Future<List<Conversation>> Function() read) async {
     try {
       await future; // the first page: an event during its load is applied after it
       final fresh = [...(await read()).where((c) => c.lastMessage != null)];
@@ -412,6 +425,9 @@ class ChatController extends AsyncNotifier<ChatState> {
       while (_gap && ref.mounted) {
         _gap = false;
         await _readGap();
+        final c = await _repo.conversation(id);
+        final s = ref.mounted ? state.value : null;
+        if (s != null) state = AsyncData(s._with(conversation: c, messages: _sorted(s.messages, c)));
       }
     } on Object {
       if (!ref.mounted) return;
@@ -420,14 +436,26 @@ class ChatController extends AsyncNotifier<ChatState> {
     } finally {
       _resyncing = false;
     }
-    if (ref.mounted) await refreshConversation();
   }
 
   Future<void> _readGap() async {
     const limit = 50;
     // Pushes that arrive meanwhile are newer than the gap: they show at once, and the pages below cover them too.
     final anchor = _anchor;
-    if (anchor == null) return ref.invalidateSelf(); // it was empty: the first page is the whole gap
+    if (anchor == null) {
+      final page = await _repo.messages(id);
+      final s = ref.mounted ? state.value : null;
+      if (s == null) return;
+      state = AsyncData(
+        ChatState(
+          conversation: s.conversation,
+          messages: _sorted([...page.items, ...s.messages], s.conversation),
+          nextCursor: page.nextCursor,
+        ),
+      );
+      page.items.forEach(_moveAnchor);
+      return;
+    }
     var after = anchor.id;
     while (true) {
       final page = await _repo.messagesAfter(id, after, limit: limit);
