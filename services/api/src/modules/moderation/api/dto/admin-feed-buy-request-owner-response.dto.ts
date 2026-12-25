@@ -18,10 +18,13 @@ export class AdminFeedBuyRequestOwnerResponseDto {
   name!: string | null;
 
   @ApiProperty({
+    type: String,
+    nullable: true,
     example: '+966500000002',
-    description: 'Their mobile number, E.164.',
+    description:
+      'Their mobile number, E.164. Null when the account has none (deleted).',
   })
-  phone!: string;
+  phone!: string | null;
 
   @ApiProperty({
     example: false,

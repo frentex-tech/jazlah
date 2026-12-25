@@ -110,7 +110,9 @@ export class ActOnFeedReportUseCase {
           details: { status: report.status, action: input.action },
         });
       const note = toModerationNote(input.note);
-      if (post !== null) {
+      // post and user were checked non-null for their action above.
+      if (input.action === 'remove_content') {
+        if (post === null) throw new AppError(ErrorCode.INTERNAL_ERROR);
         const reasonCode = POST_REMOVAL_REASONS.find(
           (code) => code === input.reasonCode,
         );
@@ -124,7 +126,8 @@ export class ActOnFeedReportUseCase {
           report,
           at: now,
         });
-      } else if (input.action === 'ban' && user !== null) {
+      } else if (input.action === 'ban') {
+        if (user === null) throw new AppError(ErrorCode.INTERNAL_ERROR);
         await banLockedFeedUser(this.sources(), user, {
           // Never empty: checkReportActionInput requires a ban's note.
           reason: note ?? '',

@@ -99,7 +99,7 @@ export class OutboxModerationNotices implements ModerationNotices {
 function postValues(post: FeedPost): Readonly<Record<string, string>> {
   return {
     [POST_TARGET[post.type]]: post.id,
-    title: post.title,
+    titleAr: post.title,
     titleEn: post.titleEn,
   };
 }

@@ -14,7 +14,7 @@ export type AdminSellerApplication = Readonly<{
   applicant: Readonly<{
     id: string;
     name: string | null;
-    phone: string;
+    phone: string | null;
     isFeedSeller: boolean;
     feedBanned: boolean;
   }>;

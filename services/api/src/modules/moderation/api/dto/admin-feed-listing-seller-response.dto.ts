@@ -10,13 +10,20 @@ export class AdminFeedListingSellerResponseDto {
   id!: string;
 
   @ApiProperty({
+    type: String,
+    nullable: true,
     example: 'مؤسسة الواحة للأعلاف',
-    description: 'The seller’s name.',
+    description: 'The seller’s name; null when they have none.',
   })
-  name!: string;
+  name!: string | null;
 
-  @ApiProperty({ example: 'الخرج', description: 'The seller’s city.' })
-  city!: string;
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    example: 'الخرج',
+    description: 'The seller’s city; null when their profile has none.',
+  })
+  city!: string | null;
 
   @ApiProperty({
     type: String,

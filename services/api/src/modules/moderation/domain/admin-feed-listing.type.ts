@@ -25,11 +25,11 @@ export type AdminFeedListing = Readonly<{
   expiresAt: Date;
   seller: Readonly<{
     id: string;
-    name: string;
-    city: string;
+    name: string | null;
+    city: string | null;
     sellerSince: Date | null;
     feedBanned: boolean;
-    phone: string;
+    phone: string | null;
   }>;
   removedAt: Date | null;
   removedReasonCode: string | null;

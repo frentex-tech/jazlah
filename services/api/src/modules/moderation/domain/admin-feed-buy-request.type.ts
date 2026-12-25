@@ -23,7 +23,7 @@ export type AdminFeedBuyRequest = Readonly<{
   owner: Readonly<{
     id: string;
     name: string | null;
-    phone: string;
+    phone: string | null;
     feedBanned: boolean;
   }>;
   removedAt: Date | null;

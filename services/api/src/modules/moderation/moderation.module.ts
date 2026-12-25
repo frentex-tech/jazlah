@@ -46,9 +46,9 @@ import { PrismaFeedReportRepository } from './infrastructure/prisma-feed-report.
 import { PrismaModerationActionLog } from './infrastructure/prisma-moderation-action-log.repository';
 import { ProfilesAndStaffModerationNames } from './infrastructure/profiles-and-staff-moderation-names';
 import { ChatUseCasesConversations } from './infrastructure/chat-use-cases-conversations';
-import { UnwiredFeedPostAdminQueries } from './infrastructure/unwired-feed-post-admin-queries';
-import { UnwiredFeedPosts } from './infrastructure/unwired-feed-posts';
-import { UnwiredFeedSellerApplications } from './infrastructure/unwired-feed-seller-applications';
+import { FeedExportPostAdminQueries } from './infrastructure/feed-export-post-admin-queries';
+import { FeedExportFeedPosts } from './infrastructure/feed-export-feed-posts';
+import { FeedExportSellerApplications } from './infrastructure/feed-export-seller-applications';
 import { UsersFeedBans } from './infrastructure/users-feed-bans';
 
 /**
@@ -56,7 +56,7 @@ import { UsersFeedBans } from './infrastructure/users-feed-bans';
  * reports, feed bans and the admin desk over seller applications, listings, buy requests,
  * reports and the audited chat transcript. Four layers; behind the `feed` flag (`chat` for
  * conversation reports and the transcript), admin area `feed`. Notices go through the
- * notifications outbox. Feed's three ports are TEMP stand-ins until #149 exports land.
+ * notifications outbox. Feed and chat are reached through their exported services.
  */
 @Module({
   imports: [
@@ -102,12 +102,11 @@ import { UsersFeedBans } from './infrastructure/users-feed-bans';
     { provide: FEED_BANS, useClass: UsersFeedBans },
     { provide: MODERATION_NOTICES, useClass: OutboxModerationNotices },
     { provide: CHAT_CONVERSATIONS, useClass: ChatUseCasesConversations },
-    // TEMP (#150 draft): feed's exports replace these when #149 pushes them.
-    { provide: FEED_POSTS, useClass: UnwiredFeedPosts },
-    { provide: FEED_POST_ADMIN_QUERIES, useClass: UnwiredFeedPostAdminQueries },
+    { provide: FEED_POSTS, useClass: FeedExportFeedPosts },
+    { provide: FEED_POST_ADMIN_QUERIES, useClass: FeedExportPostAdminQueries },
     {
       provide: FEED_SELLER_APPLICATIONS,
-      useClass: UnwiredFeedSellerApplications,
+      useClass: FeedExportSellerApplications,
     },
     { provide: CLOCK, useClass: SystemClock },
   ],
