@@ -410,3 +410,67 @@ Map<String, Object?> paymentJson(String id, {String method = 'mada', int amount 
   },
   'createdAt': '2026-11-10T10:00:00.000Z',
 };
+
+/// openapi: ConversationResponseDto.
+Map<String, Object?> conversationJson(
+  String id, {
+  Map<String, Object?>? context,
+  Map<String, Object?>? lastMessage,
+  int unread = 0,
+  String? name = 'مؤسسة وادي الخير للأعلاف',
+  String? readUpTo,
+  String? readOnlyReason,
+}) => {
+  'id': id,
+  'context':
+      context ??
+      {
+        'type': 'feed_listing',
+        'id': 'l1',
+        'title': 'برسيم حجازي درجة أولى',
+        'typeName': ar('برسيم', 'Alfalfa'),
+        'quantity': 120,
+        'imageUrl': null,
+        'status': 'active',
+        'available': true,
+        'priceHalalasPerUnit': 3800,
+        'unit': 'bale',
+        'unitWeightKg': 20,
+      },
+  'myRole': 'buyer',
+  'counterpart': {'userId': 'u2', 'name': name},
+  'lastMessage': lastMessage,
+  'unreadCount': unread,
+  'counterpartReadUpToMessageId': readUpTo,
+  'blockedByMe': readOnlyReason == 'blocked_by_me',
+  'blockedMe': readOnlyReason == 'blocked_me',
+  'canSend': readOnlyReason == null,
+  'readOnlyReason': readOnlyReason,
+  'lastMessageAt': '2026-12-27T07:42:00.000Z',
+  'createdAt': '2026-12-27T07:30:00.000Z',
+};
+
+/// openapi: ChatMessageResponseDto, also the `chat.message` push's `message`.
+Map<String, Object?> chatMessageJson(
+  String id, {
+  String conversationId = 'c1',
+  String? clientMessageId,
+  bool mine = false,
+  String? body = 'هل التوصيل متاح؟',
+  String? imageUrl,
+  String? readAt,
+  String createdAt = '2026-12-27T07:42:00.000Z',
+}) => {
+  'id': id,
+  'conversationId': conversationId,
+  'clientMessageId': clientMessageId ?? 'client-$id',
+  'senderId': mine ? 'u1' : 'u2',
+  'sentByMe': mine,
+  'type': imageUrl == null ? 'text' : 'image',
+  'body': body,
+  'image': imageUrl == null
+      ? null
+      : {'url': imageUrl, 'expiresAt': '2026-12-27T07:47:00.000Z', 'contentType': 'image/jpeg'},
+  'readAt': readAt,
+  'createdAt': createdAt,
+};

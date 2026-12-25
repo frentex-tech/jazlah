@@ -17,8 +17,6 @@ import 'package:jazlah/core/storage/token_storage.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
 import 'package:jazlah/features/auth/data/auth_repository.dart';
 import 'package:jazlah/features/auth/presentation/session_controller.dart';
-import 'package:jazlah/features/chat/data/mock_chat_repository.dart';
-import 'package:jazlah/features/chat/domain/chat.dart';
 import 'package:jazlah/features/chat/presentation/chat_providers.dart';
 import 'package:jazlah/features/chat/presentation/chat_screen.dart';
 import 'package:jazlah/features/orders/presentation/order_detail_screen.dart';
@@ -85,9 +83,23 @@ class _Orders {
         ],
         'nextCursor': null,
       },
+      '/v1/customer/conversations/c1' => conversationJson('c1'),
+      '/v1/customer/conversations/c1/messages' => _chatPage(r.queryParameters['after'] as String?),
+      '/v1/customer/conversations/c1/read' => conversationJson('c1'),
+      '/v1/customer/chat/unread' => {'conversations': 0, 'messages': 0},
       _ => null,
     },
   );
+
+  /// c1's messages on the server, oldest first.
+  final List<Map<String, Object?>> chat = [
+    chatMessageJson('m1', body: 'before', createdAt: '2026-12-27T07:01:00.000Z'),
+  ];
+
+  Map<String, Object?> _chatPage(String? after) => {
+    'items': after == null ? chat.reversed.toList() : chat.skip(chat.indexWhere((m) => m['id'] == after) + 1).toList(),
+    'nextCursor': null,
+  };
 
   Map<String, Object?> get _order => orderJson('o1', status: status, paymentStatus: 'captured', paymentId: 'pay1');
 
@@ -137,7 +149,7 @@ void _test(
   Widget screen,
   Future<void> Function(_App app) body, {
   bool signedIn = true,
-  MockChatRepository Function()? chat,
+  bool chat = false,
 }) {
   testWidgets(name, (t) async {
     SharedPreferences.setMockInitialValues({'locale': 'ar', 'onboardingSeen': true});
@@ -157,8 +169,7 @@ void _test(
         tokenStorageProvider.overrideWithValue(tokens),
         authRepositoryProvider.overrideWithValue(MockAuthRepository(tokens)),
         apiAdapterProvider.overrideWithValue(orders.http),
-        featureFlagsProvider.overrideWith((_) async => {if (chat != null) Feature.chat}),
-        if (chat != null) chatRepositoryProvider.overrideWithValue(chat()),
+        featureFlagsProvider.overrideWith((_) async => {if (chat) Feature.chat}),
         routerProvider.overrideWithValue(
           GoRouter(
             routes: [GoRoute(path: '/', builder: (_, _) => screen)],
@@ -327,44 +338,56 @@ void main() {
   });
 
   group('the open chat after a return', () {
-    // TEMP(#156): no code turns the socket's events into ChatEvents yet, so ChatReconnected is emitted by hand. Once
-    // the real repository exists, drop that line and let the server's handshake cause it.
-    late MockChatRepository chat;
     _test(
       'shows the messages it missed after the reconnection, each once',
       const ChatScreen(id: 'c1'),
-      chat: () => chat = MockChatRepository(delay: Duration.zero),
+      chat: true,
       (app) async {
+        final chat = app.orders.chat;
         List<String> ids() => [for (final m in app.container.read(chatProvider('c1')).requireValue.messages) m.id];
-        const before = 'هل التوصيل متاح إلى الرياض غدًا؟';
-        await app.until('the chat', () => _shows(before));
-        final held = ids();
+        await app.until('the chat', () => _shows('before') && app.live);
 
         app.background();
-        final first = chat.receive('c1', 'missed one', notify: false);
-        final second = chat.receive('c1', 'missed two', notify: false);
+        await app.until('the server to see it closed', () => app.server.open.isEmpty);
+        chat
+          ..add(chatMessageJson('m2', body: 'missed one', createdAt: '2026-12-27T07:02:00.000Z'))
+          ..add(chatMessageJson('m3', body: 'missed two', createdAt: '2026-12-27T07:03:00.000Z'));
+        final handshake = app.server.handshake = Completer<void>();
         app.foreground();
+        await app.until('the new connection', () => app.server.open.length == 1);
         await app.settle();
         expect(_shows('missed one'), isFalse); // only the reconnection says something was missed
 
-        chat
-          ..emit(const ChatReconnected())
-          ..emit(ChatMessageArrived(second)); // pushed as well, right after the reconnection
+        handshake.complete();
         await app.until('the missed messages', () => _shows('missed one') && _shows('missed two'));
+        app.server.emit('chat.message', {'conversationId': 'c1', 'message': chat.last}); // pushed as well
         await app.settle();
-        for (final text in [before, 'missed one', 'missed two']) {
-          expect(find.text(text), findsOneWidget);
-        }
-        expect(ids(), [second.id, first.id, ...held]);
+        expect(ids(), ['m3', 'm2', 'm1']);
 
-        // A second trip with nothing missed repeats nothing.
-        app
-          ..background()
-          ..foreground();
-        chat.emit(const ChatReconnected());
-        await app.settle();
-        expect(ids(), [second.id, first.id, ...held]);
-        expect(find.text('missed two'), findsOneWidget);
+        // The live messages go on over the new connection.
+        app.server.emit('chat.message', {
+          'conversationId': 'c1',
+          'message': chatMessageJson('m4', body: 'live', createdAt: '2026-12-27T07:04:00.000Z'),
+        });
+        await app.until('the live message', () => _shows('live'));
+        expect(ids(), ['m4', 'm3', 'm2', 'm1']);
+      },
+    );
+
+    _test('chat off: a signed-in app opens no socket for it', const SizedBox(), (app) async {
+      await app.settle();
+      expect(app.server.connections, 0);
+    });
+
+    _test(
+      'chat on: the socket opens with the app, for the badge and the unsent messages',
+      const SizedBox(),
+      chat: true,
+      (
+        app,
+      ) async {
+        await app.until('the socket', () => app.live);
+        expect(app.server.connections, 1);
       },
     );
   });

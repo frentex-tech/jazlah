@@ -1315,7 +1315,7 @@ class _Repo extends MockChatRepository {
       type: m.type,
       createdAt: m.createdAt,
       body: m.body,
-      image: ChatImage(url: freshLink ?? m.image!.url, expiresAt: m.image!.expiresAt),
+      image: ChatImage(url: freshLink ?? m.image!.url),
       readAt: m.readAt,
     );
   }

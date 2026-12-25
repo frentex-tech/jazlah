@@ -103,12 +103,11 @@ class Conversation {
   final DateTime lastMessageAt;
 }
 
-/// A private image: [url] is signed and stops working at [expiresAt] (§8).
+/// A private image: [url] is signed and stops working after minutes (§8); a failed load asks for a fresh one.
 class ChatImage {
-  const ChatImage({required this.url, required this.expiresAt});
+  const ChatImage({required this.url});
 
   final String url;
-  final DateTime expiresAt;
 }
 
 class ChatMessage {

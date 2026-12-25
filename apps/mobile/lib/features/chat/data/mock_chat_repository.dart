@@ -94,7 +94,7 @@ class MockChatRepository implements ChatRepository {
       sentByMe: mine,
       type: photo == null ? ChatMessageType.text : ChatMessageType.image,
       body: body,
-      image: photo == null ? null : ChatImage(url: photo, expiresAt: at.add(const Duration(minutes: 5))),
+      image: photo == null ? null : ChatImage(url: photo),
       readAt: read ? at : null,
       createdAt: at,
     );

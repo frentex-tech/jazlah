@@ -5,20 +5,23 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:jazlah/app/providers.dart';
+import 'package:jazlah/core/config/env.dart';
 import 'package:jazlah/core/errors/api_error.dart';
 import 'package:jazlah/core/features/feature_flags.dart';
+import 'package:jazlah/core/realtime/rt_socket_provider.dart';
 import 'package:jazlah/features/auth/presentation/session_controller.dart';
 import 'package:jazlah/features/catalog/domain/catalog.dart' show CatalogPage;
 import 'package:jazlah/features/catalog/presentation/catalog_providers.dart';
+import 'package:jazlah/features/chat/data/api_chat_repository.dart';
 import 'package:jazlah/features/chat/data/chat_repository.dart';
 import 'package:jazlah/features/chat/data/mock_chat_repository.dart';
 import 'package:jazlah/features/chat/domain/chat.dart';
 import 'package:jazlah/features/checkout/data/order_repository.dart' show newIdempotencyKey;
 
-/// TEMP(#156): the mock everywhere until the client is regenerated from #155's openapi.json.
+/// The API's chat on the session's shared socket: read it only while chat is on, since that opens the socket.
 final chatRepositoryProvider = Provider<ChatRepository>((ref) {
   ref.watch(accountDataClearedProvider);
-  return MockChatRepository();
+  return Env.useMocks ? MockChatRepository() : ApiChatRepository(ref.watch(apiProvider), ref.watch(rtSocketProvider));
 });
 
 /// "Now", for the times on screen and the age of an unsent message (a seam for tests).
