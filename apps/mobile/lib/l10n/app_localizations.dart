@@ -6380,12 +6380,6 @@ abstract class AppLocalizations {
   /// **'طلب التعديل'**
   String get occChangeNote;
 
-  /// No description provided for @occTimeline.
-  ///
-  /// In ar, this message translates to:
-  /// **'سجل الطلب'**
-  String get occTimeline;
-
   /// No description provided for @occCancel.
   ///
   /// In ar, this message translates to:
@@ -6505,102 +6499,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ادفع العربون'**
   String get occPayDepositShort;
-
-  /// No description provided for @occActorCustomer.
-  ///
-  /// In ar, this message translates to:
-  /// **'أنت'**
-  String get occActorCustomer;
-
-  /// No description provided for @occActorAdmin.
-  ///
-  /// In ar, this message translates to:
-  /// **'فريق جزلة'**
-  String get occActorAdmin;
-
-  /// No description provided for @occActorSystem.
-  ///
-  /// In ar, this message translates to:
-  /// **'تلقائي'**
-  String get occActorSystem;
-
-  /// No description provided for @occEventCreated.
-  ///
-  /// In ar, this message translates to:
-  /// **'أُرسل الطلب'**
-  String get occEventCreated;
-
-  /// No description provided for @occEventQuoted.
-  ///
-  /// In ar, this message translates to:
-  /// **'وصل عرض السعر'**
-  String get occEventQuoted;
-
-  /// No description provided for @occEventChangeRequested.
-  ///
-  /// In ar, this message translates to:
-  /// **'طُلب تعديل'**
-  String get occEventChangeRequested;
-
-  /// No description provided for @occEventAccepted.
-  ///
-  /// In ar, this message translates to:
-  /// **'قُبل العرض'**
-  String get occEventAccepted;
-
-  /// No description provided for @occEventExpired.
-  ///
-  /// In ar, this message translates to:
-  /// **'انتهى العرض'**
-  String get occEventExpired;
-
-  /// No description provided for @occEventDepositPaid.
-  ///
-  /// In ar, this message translates to:
-  /// **'دُفع العربون'**
-  String get occEventDepositPaid;
-
-  /// No description provided for @occEventBalancePaid.
-  ///
-  /// In ar, this message translates to:
-  /// **'دُفع المتبقي'**
-  String get occEventBalancePaid;
-
-  /// No description provided for @occEventPaidFull.
-  ///
-  /// In ar, this message translates to:
-  /// **'دُفع المبلغ كاملًا'**
-  String get occEventPaidFull;
-
-  /// No description provided for @occEventBalanceCod.
-  ///
-  /// In ar, this message translates to:
-  /// **'المتبقي عند الاستلام'**
-  String get occEventBalanceCod;
-
-  /// No description provided for @occEventBalanceOverdue.
-  ///
-  /// In ar, this message translates to:
-  /// **'تأخر دفع المتبقي'**
-  String get occEventBalanceOverdue;
-
-  /// No description provided for @occEventFulfilled.
-  ///
-  /// In ar, this message translates to:
-  /// **'تم التسليم'**
-  String get occEventFulfilled;
-
-  /// No description provided for @occEventCancelled.
-  ///
-  /// In ar, this message translates to:
-  /// **'أُلغي الطلب'**
-  String get occEventCancelled;
-
-  /// No description provided for @occEventRejected.
-  ///
-  /// In ar, this message translates to:
-  /// **'اعتذر فريق جزلة عن الطلب'**
-  String get occEventRejected;
 
   /// No description provided for @occErrDayFull.
   ///

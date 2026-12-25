@@ -3677,9 +3677,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get occChangeNote => 'طلب التعديل';
 
   @override
-  String get occTimeline => 'سجل الطلب';
-
-  @override
   String get occCancel => 'إلغاء الطلب';
 
   @override
@@ -3742,54 +3739,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get occPayDepositShort => 'ادفع العربون';
-
-  @override
-  String get occActorCustomer => 'أنت';
-
-  @override
-  String get occActorAdmin => 'فريق جزلة';
-
-  @override
-  String get occActorSystem => 'تلقائي';
-
-  @override
-  String get occEventCreated => 'أُرسل الطلب';
-
-  @override
-  String get occEventQuoted => 'وصل عرض السعر';
-
-  @override
-  String get occEventChangeRequested => 'طُلب تعديل';
-
-  @override
-  String get occEventAccepted => 'قُبل العرض';
-
-  @override
-  String get occEventExpired => 'انتهى العرض';
-
-  @override
-  String get occEventDepositPaid => 'دُفع العربون';
-
-  @override
-  String get occEventBalancePaid => 'دُفع المتبقي';
-
-  @override
-  String get occEventPaidFull => 'دُفع المبلغ كاملًا';
-
-  @override
-  String get occEventBalanceCod => 'المتبقي عند الاستلام';
-
-  @override
-  String get occEventBalanceOverdue => 'تأخر دفع المتبقي';
-
-  @override
-  String get occEventFulfilled => 'تم التسليم';
-
-  @override
-  String get occEventCancelled => 'أُلغي الطلب';
-
-  @override
-  String get occEventRejected => 'اعتذر فريق جزلة عن الطلب';
 
   @override
   String get occErrDayFull => 'اكتمل هذا اليوم، اختر يومًا آخر.';
