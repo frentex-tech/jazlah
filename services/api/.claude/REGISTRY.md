@@ -6,7 +6,7 @@ What exists, by area. Before writing anything, read this index, then open the ar
 
 **Lookup tables** (error codes, queue names, upload purposes, rate limits, audiences, the environment schema, SMS providers): extend, never duplicate; their lines are in the area files.
 
-**Reserved names** (decided, not built; create them only under these names and record the path): **the realtime publishing port** in `src/infra/realtime/` (beside the gateway modules never import); **the masking helper** (phones and addresses in logs; the phone part is `maskPhoneNumber`, area phone).
+**Reserved name** (decided, not built; create it only under this name and record the path): **the masking helper** (phones and addresses in logs; the phone part is `maskPhoneNumber`, area phone).
 
 **Reference implementations** (the first of each kind, which later ones copy): ARCHITECTURE.md, "Reference implementations".
 
