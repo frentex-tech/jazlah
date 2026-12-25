@@ -7,6 +7,7 @@ const PRIVATE_PREFIXES = [
   'cart/',
   'checkout/',
   'orders/',
+  'track/',
   'account/',
   'notifications/',
   'login/',

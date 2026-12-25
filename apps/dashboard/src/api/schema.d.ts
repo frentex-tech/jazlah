@@ -1499,6 +1499,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/vendor/schedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The store’s schedule
+         * @description Vendor dashboard, schedule: the weekdays the store does not work, the orders it takes a day, and every day of the booking horizon with whether it is open and what is booked. The store comes from the token.
+         */
+        get: operations["vendorGetSchedule"];
+        /**
+         * Set the store’s week
+         * @description Vendor dashboard, schedule: replaces the weekdays off and the orders a day. Customers see it at once; orders already booked and days set by themselves stay. `ordersPerDay` above `maxOrdersPerDay`: VALIDATION_FAILED `max`. Audited.
+         */
+        put: operations["vendorSetSchedule"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/vendor/schedule/days/{date}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Open or close one day
+         * @description Vendor dashboard, schedule: one day against the week, such as a holiday; set back to what the week says, it follows the week again. Orders already booked stay. A day before today or past the booking horizon: VALIDATION_FAILED `withinHorizon` on `date`. Audited.
+         */
+        put: operations["vendorSetScheduleDay"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/settings/operations": {
         parameters: {
             query?: never;
@@ -8666,6 +8710,11 @@ export interface components {
              * @example 3
              */
             carcassesBooked: number;
+            /**
+             * @description Whether the vendor closed this day itself, from its own schedule: customers cannot choose it.
+             * @example false
+             */
+            isVendorClosed: boolean;
         };
         VendorCapacityResponseDto: {
             /**
@@ -8684,6 +8733,11 @@ export interface components {
              * @example null
              */
             carcassesPerDay: number | null;
+            /**
+             * @description The orders a day the vendor set for itself (`vendorSetSchedule`); the lower of this and the admin’s limit applies. Null: it set none.
+             * @example 20
+             */
+            vendorOrdersPerDay: number | null;
             /** @description Every day of the booking horizon from today, with its own limits and bookings. */
             days: components["schemas"]["VendorCapacityDayResponseDto"][];
         };
@@ -8710,6 +8764,81 @@ export interface components {
              * @example null
              */
             carcassesLimit: number | null;
+        };
+        VendorScheduleDayResponseDto: {
+            /**
+             * @description The day, Riyadh calendar `yyyy-MM-dd`.
+             * @example 2026-12-25
+             */
+            date: string;
+            /**
+             * @description Whether the store works that day, as the store set it.
+             * @example true
+             */
+            isOpen: boolean;
+            /**
+             * @description Whether the day was set by itself, against the week.
+             * @example false
+             */
+            isException: boolean;
+            /**
+             * @description What the platform itself closed that day, whatever the store set; null: nothing.
+             * @example null
+             * @enum {string|null}
+             */
+            platformClosed: "delivery" | "pickup" | "both" | null;
+            /**
+             * @description Orders already booked for the day.
+             * @example 3
+             */
+            ordersBooked: number;
+            /**
+             * @description The most orders the day takes: the lower of the store’s own limit and the admin’s.
+             * @example 20
+             */
+            ordersLimit: number;
+        };
+        VendorScheduleResponseDto: {
+            /**
+             * @description The weekdays the store does not work, 0 Sunday to 6 Saturday.
+             * @example [
+             *       5
+             *     ]
+             */
+            closedWeekdays: number[];
+            /**
+             * @description The orders a day the store set for itself; null: up to `maxOrdersPerDay`.
+             * @example 20
+             */
+            ordersPerDay: number | null;
+            /**
+             * @description The most `ordersPerDay` can be: the limit the admin set.
+             * @example 50
+             */
+            maxOrdersPerDay: number;
+            /** @description Every day of the booking horizon from today. */
+            days: components["schemas"]["VendorScheduleDayResponseDto"][];
+        };
+        SetVendorScheduleDto: {
+            /**
+             * @description The weekdays the store does not work, 0 Sunday to 6 Saturday, each once; empty: it works every day.
+             * @example [
+             *       5
+             *     ]
+             */
+            closedWeekdays: number[];
+            /**
+             * @description The most orders the store takes a day, from 1 to `maxOrdersPerDay`; null: up to `maxOrdersPerDay`.
+             * @example 20
+             */
+            ordersPerDay: number | null;
+        };
+        SetVendorScheduleDayDto: {
+            /**
+             * @description Whether the store takes orders for that day.
+             * @example false
+             */
+            isOpen: boolean;
         };
         CutoffRuleDto: {
             /**
@@ -24384,6 +24513,248 @@ export interface operations {
             };
             /** @description Error. code: NOT_FOUND. */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    vendorGetSchedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The schedule. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorScheduleResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, VENDOR_SUSPENDED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    vendorSetSchedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetVendorScheduleDto"];
+            };
+        };
+        responses: {
+            /** @description The schedule after the change. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorScheduleResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, VENDOR_SUSPENDED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    vendorSetScheduleDay: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The day, Riyadh calendar `yyyy-MM-dd`; a past day is VALIDATION_FAILED `notPast` when setting it. */
+                date: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetVendorScheduleDayDto"];
+            };
+        };
+        responses: {
+            /** @description The schedule after the change. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorScheduleResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, VENDOR_SUSPENDED. */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

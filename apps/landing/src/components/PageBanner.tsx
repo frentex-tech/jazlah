@@ -11,18 +11,21 @@ export function PageBanner({
   title,
   lead,
   image = "/images/board-dark.webp",
+  short = false,
   children,
 }: {
   lang: Locale;
   title: string;
-  lead?: string;
+  lead?: ReactNode;
   image?: string;
+  /** Leaves more of the first screen to what follows. */
+  short?: boolean;
   children?: ReactNode;
 }) {
   const t = common[lang];
   return (
     <div className="relative isolate meets-page overflow-hidden bg-dune text-ink">
-      <div className="wrap pb-shore pt-s24 md:pt-s48">
+      <div className={"wrap " + (short ? "pb-s64 pt-s16 md:pb-s112 md:pt-s28" : "pb-shore pt-s24 md:pt-s48")}>
         <Image src={image} alt="" fill priority sizes="100vw" className="-z-10 object-cover rtl:-scale-x-100" />
         <span aria-hidden className="photo-fade absolute inset-0 -z-10" />
         <nav aria-label={t.home} className="flex items-center gap-s8 text-web-sm">

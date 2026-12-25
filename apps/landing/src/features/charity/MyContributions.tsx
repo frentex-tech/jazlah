@@ -48,65 +48,63 @@ function ContributionCard({
         : "text-ink-2";
 
   return (
-    <Card>
-      <article className="grid grid-cols-1 gap-s16">
-        <div className="flex flex-wrap items-start justify-between gap-s12">
-          <div className="min-w-0">
-            <h2 className="display text-web-xl text-ink break-words">
-              {batchTitle}
-            </h2>
-            <p className={`mt-s4 text-web-sm font-medium ${statusClass}`}>
-              {t.contributionStatuses[contribution.status]}
-            </p>
-          </div>
-          <div className="sm:text-end">
-            <p className="text-web-lg font-bold text-ink">
-              <PriceTag lang={lang} halalas={contribution.amountHalalas} />
-            </p>
-            <p className="text-web-xs text-ink-2">
-              {t.contributions.sharesAndAmount(contribution.shares)}
-            </p>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 gap-s4 text-web-sm text-ink-2">
-          <p>
-            {t.intentions[contribution.intention]}
-            {contribution.onBehalfOf
-              ? ` · ${t.contributions.forName(contribution.onBehalfOf)}`
-              : ""}
+    <article className="grid grid-cols-1 gap-s16 rounded-card border border-border bg-surface p-s16 md:p-s20">
+      <div className="flex flex-wrap items-start justify-between gap-s12">
+        <div className="min-w-0">
+          <h2 className="display text-web-xl text-ink break-words">
+            {batchTitle}
+          </h2>
+          <p className={`mt-s4 text-web-sm font-medium ${statusClass}`}>
+            {t.contributionStatuses[contribution.status]}
           </p>
-          <p>{formatRiyadhDateTime(lang, contribution.createdAt)}</p>
-          {contribution.status === "paid" &&
-            contribution.sacrifice.status === "open" && (
-              <p>
-                {t.contributions.waitingShares(
-                  contribution.sacrifice.remainingShares,
-                )}
-              </p>
-            )}
-          {contribution.status === "paid" &&
-            contribution.sacrifice.status === "full" && (
-              <p>{t.contributions.waitingExecution}</p>
-            )}
         </div>
-
-        {contribution.sacrifice.status === "executed" && (
-          <div className="border-t border-border pt-s16">
-            <ProofMedia lang={lang} sacrifice={contribution.sacrifice} compact />
-          </div>
-        )}
-
-        <div>
-          <Link
-            href={url(lang, `charity/${contribution.sacrifice.number}/`)}
-            className="action-link text-web-sm"
-          >
-            {t.contributions.viewSacrifice}
-          </Link>
+        <div className="sm:text-end">
+          <p className="display text-web-xl text-ink">
+            <PriceTag lang={lang} halalas={contribution.amountHalalas} />
+          </p>
+          <p className="text-web-xs text-ink-2">
+            {t.contributions.sharesAndAmount(contribution.shares)}
+          </p>
         </div>
-      </article>
-    </Card>
+      </div>
+
+      <div className="grid grid-cols-1 gap-s4 text-web-sm text-ink-2">
+        <p>
+          {t.intentions[contribution.intention]}
+          {contribution.onBehalfOf
+            ? ` · ${t.contributions.forName(contribution.onBehalfOf)}`
+            : ""}
+        </p>
+        <p>{formatRiyadhDateTime(lang, contribution.createdAt)}</p>
+        {contribution.status === "paid" &&
+          contribution.sacrifice.status === "open" && (
+            <p>
+              {t.contributions.waitingShares(
+                contribution.sacrifice.remainingShares,
+              )}
+            </p>
+          )}
+        {contribution.status === "paid" &&
+          contribution.sacrifice.status === "full" && (
+            <p>{t.contributions.waitingExecution}</p>
+          )}
+      </div>
+
+      {contribution.sacrifice.status === "executed" && (
+        <div className="border-t border-border pt-s16">
+          <ProofMedia lang={lang} sacrifice={contribution.sacrifice} compact />
+        </div>
+      )}
+
+      <div>
+        <Link
+          href={url(lang, `charity/${contribution.sacrifice.number}/`)}
+          className="action-link text-web-sm"
+        >
+          {t.contributions.viewSacrifice}
+        </Link>
+      </div>
+    </article>
   );
 }
 

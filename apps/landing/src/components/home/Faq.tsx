@@ -1,10 +1,11 @@
 import { Link } from "@jazlah/ui";
+import { CitiesText } from "@/components/Cities";
 import { landing } from "@/content/landing";
 import { url, type Locale } from "@/site";
 import { Forward } from "@/components/SectionHeader";
 
 /** Native, keyboard-friendly questions. */
-export function FaqList({ items }: { items: { q: string; a: string }[] }) {
+export function FaqList({ lang, items }: { lang: Locale; items: { q: string; a: string }[] }) {
   return (
     <div className="divide-y divide-border-strong border-y border-border-strong">
       {items.map((item, i) => (
@@ -13,7 +14,7 @@ export function FaqList({ items }: { items: { q: string; a: string }[] }) {
             <span>{item.q}</span>
             <span aria-hidden className="faq-sign" />
           </summary>
-          <p className="faq-body max-w-s62ch pb-s20 text-ink-2 md:text-web-lg">{item.a}</p>
+          <p className="faq-body max-w-s62ch pb-s20 text-ink-2 md:text-web-lg"><CitiesText lang={lang} text={item.a} /></p>
         </details>
       ))}
     </div>
@@ -33,7 +34,7 @@ export function Faq({ lang }: { lang: Locale }) {
         </Link>
       </div>
       <div data-reveal>
-        <FaqList items={t.faq.slice(0, 4)} />
+        <FaqList lang={lang} items={t.faq.slice(0, 4)} />
       </div>
     </section>
   );

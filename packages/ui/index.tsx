@@ -480,9 +480,9 @@ export function Switch(p: Input) {
   return <CheckboxField {...p} role="switch" />;
 }
 export function RadioCard(
-  p: Input & { detail?: string; trailing?: ReactNode },
+  p: Input & { detail?: string; trailing?: ReactNode; tile?: boolean },
 ) {
-  const { detail, trailing, ...rest } = p;
+  const { detail, trailing, tile, ...rest } = p;
   const key = useId();
   const name = rest.id ?? key;
   const disabled = !!(rest.disabled || rest.loading);
@@ -491,12 +491,12 @@ export function RadioCard(
       .filter(Boolean)
       .join(" ") || undefined;
   return (
-    <div className="choice-row rounded-control border border-border bg-surface py-s12 pe-s16 ps-s4">
+    <div className={"choice-row rounded-control border border-border bg-surface " + (tile ? "choice-tile" : "py-s12 pe-s16 ps-s4")}>
       <label
         htmlFor={name}
-        className="flex min-h-touch min-w-touch cursor-pointer flex-wrap items-center gap-s8"
+        className={tile ? "choice-tile-label" : "flex min-h-touch min-w-touch cursor-pointer flex-wrap items-center gap-s8"}
       >
-        <span className="grid size-touch shrink-0 place-items-center">
+        <span className={tile ? "absolute end-s12 top-s12" : "grid size-touch shrink-0 place-items-center"}>
           <input
             {...split(rest)}
             id={name}
@@ -508,14 +508,14 @@ export function RadioCard(
             className="radio"
           />
         </span>
-        <span className="min-w-0 flex-1 basis-s112 break-words">
+        <span className={tile ? "min-w-0 break-words pe-s36" : "min-w-0 flex-1 basis-s112 break-words"}>
           <span className="block font-medium text-ink">{rest.label}</span>
           {detail && (
             <span className="mt-s2 block text-web-sm text-ink-2">{detail}</span>
           )}
         </span>
         {trailing && (
-          <span className="ms-auto max-w-full font-medium text-ink">
+          <span className={tile ? "mt-auto max-w-full font-bold text-ink" : "ms-auto max-w-full font-medium text-ink"}>
             {trailing}
           </span>
         )}

@@ -1,3 +1,4 @@
+import { formatNumber } from '@jazlah/ui/format';
 import type { Locale } from '@/site';
 
 export const storesCopy = {
@@ -14,6 +15,10 @@ export const storesCopy = {
     lead: 'اختر متجرك من الملاحم وتجار المواشي في جزلة، وتصفّح منتجاته.',
     breadcrumbs: 'مسار التنقل',
     home: 'الرئيسية',
+    cityFilter: 'المدينة',
+    allCities: 'كل المدن',
+    productCount: (n: number) =>
+      n === 1 ? 'منتج واحد' : n === 2 ? 'منتجان' : n % 100 >= 3 && n % 100 <= 10 ? `${formatNumber(n)} منتجات` : `${formatNumber(n)} منتج`,
     searchRegion: 'البحث في المتاجر',
     searchLabel: 'ابحث عن متجر',
     searchPlaceholder: 'ابحث باسم المتجر',
@@ -44,7 +49,7 @@ export const storesCopy = {
     },
     noMatch: {
       title: 'ما لقينا متجر بهذا الاسم',
-      description: 'جرّب كلمة ثانية أو امسح البحث لعرض كل المتاجر.',
+      description: 'جرّب كلمة أو مدينة ثانية، أو اعرض كل المتاجر.',
       clear: 'عرض كل المتاجر',
     },
     productsHeading: 'منتجات المتجر',
@@ -75,6 +80,9 @@ export const storesCopy = {
     lead: 'Choose from the butchers and livestock traders on Jazla and explore each store’s products.',
     breadcrumbs: 'Breadcrumb',
     home: 'Home',
+    cityFilter: 'City',
+    allCities: 'All cities',
+    productCount: (n: number) => (n === 1 ? '1 product' : `${formatNumber(n)} products`),
     searchRegion: 'Search stores',
     searchLabel: 'Search for a store',
     searchPlaceholder: 'Search by store name',
@@ -105,7 +113,7 @@ export const storesCopy = {
     },
     noMatch: {
       title: 'No stores match your search',
-      description: 'Try a different name or clear the search to view all stores.',
+      description: 'Try another name or city, or view all stores.',
       clear: 'Show all stores',
     },
     productsHeading: 'Store products',

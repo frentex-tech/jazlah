@@ -11,7 +11,7 @@ import { SMS_PORTS } from '@integrations/sms';
 import { FakeSmsProvider } from '@integrations/sms/testing';
 import { STORAGE_PORT } from '@integrations/storage';
 import { FakeStorageProvider } from '@integrations/storage/testing';
-import { CapacityService } from '@modules/scheduling';
+import { CapacityService, SchedulingService } from '@modules/scheduling';
 import { OperationsSettingsService } from '@modules/settings';
 import { createHttpApp } from './support/create-http-app';
 import { type TestUser, VendorJourney } from './support/vendor-journey';
@@ -151,6 +151,7 @@ describe('Capacity (e2e)', () => {
           carcassesBooked: 0,
           ordersLimit: 3,
           carcassesLimit: 10,
+          isClosedByVendor: null,
         },
       ],
     ]);
@@ -253,6 +254,7 @@ describe('Capacity (e2e)', () => {
         carcassesLimit: null,
         ordersBooked: 0,
         carcassesBooked: 0,
+        isVendorClosed: false,
       });
       expect(body.days.at(-1)?.date).toBe(
         RiyadhCalendar.addDays(today, horizon - 1),
@@ -362,6 +364,7 @@ describe('Capacity (e2e)', () => {
         carcassesLimit: 2,
         ordersBooked: 1,
         carcassesBooked: 0,
+        isVendorClosed: false,
       });
 
       const partly = await asAdmin(http().put(path(routeVendorId, date)))
@@ -438,6 +441,7 @@ describe('Capacity (e2e)', () => {
         carcassesLimit: null,
         ordersBooked: 1,
         carcassesBooked: 0,
+        isVendorClosed: false,
       });
       expect((await auditActions()).at(-1)).toEqual([
         'scheduling.day_capacity.cleared',
@@ -453,6 +457,163 @@ describe('Capacity (e2e)', () => {
 
       expect(again.body).toMatchObject({ code: 'NOT_FOUND' });
       expect(never.body).toMatchObject({ code: 'NOT_FOUND' });
+    });
+  });
+
+  describe('the vendor’s own schedule', () => {
+    let owner: TestUser;
+    let admin: TestUser;
+    let customer: TestUser;
+    let ownVendorId: string;
+    const today = RiyadhCalendar.dateOf(NOW);
+
+    beforeAll(async () => {
+      const approved = await vendors.approvedVendor('capacity-schedule-vendor');
+      ownVendorId = approved.vendorId;
+      owner = approved.owner;
+      admin = approved.admin;
+      customer = await vendors.customer();
+    });
+
+    type Schedule = {
+      closedWeekdays: number[];
+      ordersPerDay: number | null;
+      maxOrdersPerDay: number;
+      days: { date: string; isOpen: boolean; isException: boolean }[];
+    };
+    const http = () => request(app.getHttpServer());
+    const as = (user: TestUser, call: request.Test) =>
+      call.set('Authorization', `Bearer ${user.accessToken}`);
+    const setWeek = (body: object) =>
+      as(owner, http().put('/v1/vendor/schedule')).send(body);
+    const setDay = (date: string, isOpen: boolean) =>
+      as(owner, http().put(`/v1/vendor/schedule/days/${date}`)).send({
+        isOpen,
+      });
+    const dayOf = (body: unknown, date: string) =>
+      (body as Schedule).days.find((day) => day.date === date);
+    const take = (date: string) =>
+      outcome(
+        transactions.run(() =>
+          capacity.reserve({ vendorId: ownVendorId, date, carcasses: 0 }),
+        ),
+      );
+    /** What a customer's checkout sees of the day. */
+    const reasonOf = async (date: string) =>
+      (
+        await app.get(SchedulingService).availableDays({
+          vendorId: ownVendorId,
+          method: 'delivery',
+          orderTypes: ['ready_meat'],
+        })
+      ).find((day) => day.date === date)?.reason;
+
+    it('refuses no token (401), a customer and an admin (403)', async () => {
+      await http().get('/v1/vendor/schedule').expect(401);
+      await as(customer, http().get('/v1/vendor/schedule')).expect(403);
+      await as(admin, http().put('/v1/vendor/schedule')).expect(403);
+    });
+
+    it('starts open every day, up to the admin’s limit', async () => {
+      const res = await as(owner, http().get('/v1/vendor/schedule')).expect(
+        200,
+      );
+      const body = res.body as Schedule;
+
+      expect(body).toMatchObject({ closedWeekdays: [], ordersPerDay: null });
+      expect(body.days[0]?.date).toBe(today);
+      expect(body.days.every((day) => day.isOpen && !day.isException)).toBe(
+        true,
+      );
+    });
+
+    it('closes a weekday to customers and to reservations; one day can open against it', async () => {
+      const date = RiyadhCalendar.addDays(today, 2);
+      const weekday = RiyadhCalendar.dayOfWeek(date);
+
+      const closed = await setWeek({
+        closedWeekdays: [weekday],
+        ordersPerDay: null,
+      }).expect(200);
+
+      expect(dayOf(closed.body, date)).toMatchObject({ isOpen: false });
+      expect(await reasonOf(date)).toBe('VENDOR_CLOSED');
+      expect(await take(date)).toBe('DAY_FULL');
+
+      const opened = await setDay(date, true).expect(200);
+
+      expect(dayOf(opened.body, date)).toMatchObject({
+        isOpen: true,
+        isException: true,
+      });
+      expect(await reasonOf(date)).toBeNull();
+      expect(await take(date)).toBe('reserved');
+      await setWeek({ closedWeekdays: [], ordersPerDay: null }).expect(200);
+    });
+
+    it('closes one day, shown to the admin; opened again it follows the week', async () => {
+      const date = RiyadhCalendar.addDays(today, 3);
+      await setDay(date, false).expect(200);
+
+      expect(await reasonOf(date)).toBe('VENDOR_CLOSED');
+      expect(await take(date)).toBe('DAY_FULL');
+      const seen = await as(
+        admin,
+        http().get(`/v1/admin/vendors/${ownVendorId}/capacity`),
+      ).expect(200);
+      expect(dayOf(seen.body, date)).toMatchObject({ isVendorClosed: true });
+
+      const opened = await setDay(date, true).expect(200);
+      expect(dayOf(opened.body, date)).toMatchObject({
+        isOpen: true,
+        isException: false,
+      });
+      expect(await take(date)).toBe('reserved');
+    });
+
+    it('takes no more than the vendor’s own orders a day, nor the admin’s when lower', async () => {
+      const date = RiyadhCalendar.addDays(today, 4);
+      await setWeek({ closedWeekdays: [], ordersPerDay: 1 }).expect(200);
+
+      expect(await take(date)).toBe('reserved');
+      expect(await take(date)).toBe('DAY_FULL');
+      expect(await reasonOf(date)).toBe('FULL');
+
+      await as(admin, http().put(`/v1/admin/vendors/${ownVendorId}/capacity`))
+        .send({ ordersPerDay: 3, carcassesPerDay: null })
+        .expect(200);
+      const over = await setWeek({
+        closedWeekdays: [],
+        ordersPerDay: 4,
+      }).expect(400);
+      expect(over.body).toMatchObject({
+        code: 'VALIDATION_FAILED',
+        details: [{ field: 'ordersPerDay', constraints: ['max'] }],
+      });
+      await setWeek({ closedWeekdays: [], ordersPerDay: 3 }).expect(200);
+      expect(await take(date)).toBe('reserved');
+      expect(await take(date)).toBe('reserved');
+      expect(await take(date)).toBe('DAY_FULL');
+    });
+
+    it.each([
+      { closedWeekdays: [7], ordersPerDay: null },
+      { closedWeekdays: [5, 5], ordersPerDay: null },
+      { closedWeekdays: [], ordersPerDay: 0 },
+    ])('refuses %j', async (body) => {
+      const res = await setWeek(body).expect(400);
+
+      expect(res.body).toMatchObject({ code: 'VALIDATION_FAILED' });
+    });
+
+    it('refuses a past day', async () => {
+      const res = await setDay(RiyadhCalendar.addDays(today, -1), false).expect(
+        400,
+      );
+
+      expect(res.body).toMatchObject({
+        details: [{ field: 'date', constraints: ['withinHorizon'] }],
+      });
     });
   });
 });

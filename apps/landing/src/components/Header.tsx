@@ -20,6 +20,7 @@ import { store } from "@/content/store";
 import { AccountMenu, useMe } from "@/features/customer/session";
 import { customer } from "@/content/customer";
 import { landing } from "@/content/landing";
+import { ordersCopy } from "@/content/orders";
 import { DeliveryLocation } from "@/features/customer/DeliveryLocation";
 import { CartBadgeLink } from "@/features/cart/useCart";
 import { NotificationsBell } from "@/features/notifications/Notifications";
@@ -167,9 +168,11 @@ function useInfoLinks(lang: Locale) {
   const t = common[lang],
     me = useMe();
   const links: { path: PagePath; label: string }[] = [
+    { path: "track/", label: ordersCopy[lang].track.title },
     { path: "about/", label: t.nav.about },
     { path: "faq/", label: t.nav.faq },
     { path: "contact/", label: t.nav.contact },
+    { path: "partners/", label: t.joinVendor },
     { path: "privacy/", label: t.footer.privacy },
     { path: "terms/", label: t.footer.terms },
   ];

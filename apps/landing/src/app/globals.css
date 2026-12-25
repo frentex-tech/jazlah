@@ -60,8 +60,10 @@
     max-width: var(--jz-maxWidth-article);
   }
   .prose-legal h2 {
-    @apply display mt-s48 text-web-2xl text-ink;
+    @apply display mt-s40 border-t border-border-strong pt-s32 text-web-2xl text-ink;
+    scroll-margin-top: var(--jz-spacing-anchor-lg);
   }
+  .prose-legal > h2:first-child { @apply mt-0 border-0 pt-0; }
   .prose-legal h3 {
     @apply mt-s32 text-web-lg font-bold text-ink;
   }
@@ -250,15 +252,15 @@
   }
   .faq-item summary { @apply flex min-h-touch cursor-pointer list-none items-center justify-between gap-s16 py-s20 text-web-lg font-semibold; }
   .faq-item summary::-webkit-details-marker { display: none; }
-  .faq-item .faq-sign { @apply relative size-s20 shrink-0; }
-  .faq-item .faq-sign::before, .faq-item .faq-sign::after {
+  .faq-sign { @apply relative size-s20 shrink-0; }
+  .faq-sign::before, .faq-sign::after {
     content: "";
     @apply absolute start-0 top-1/2 h-px w-s20 bg-current;
     height: 2px;
     transition: transform var(--jz-transitionDuration-slow) var(--jz-transitionTimingFunction-emphasized);
   }
-  .faq-item .faq-sign::after { transform: rotate(90deg); }
-  .faq-item[open] .faq-sign::after { transform: rotate(0deg); }
+  .faq-sign::after { transform: rotate(90deg); }
+  [open] > summary .faq-sign::after { transform: rotate(0deg); }
   .faq-item[open] summary { @apply text-primary; }
 }
 
@@ -344,7 +346,8 @@
 @layer components {
   .dunes { @apply pointer-events-none absolute inset-x-0 z-10 h-dune w-full; bottom: -1px; }
   /* The last pixels are already the colour of the next section, so no line shows where the two meet. */
-  .meets-page { background-image: linear-gradient(to top, var(--jz-colors-white) 3px, transparent 0); }
+  .meets-page { @apply bg-clip-padding; border-bottom: 2px solid var(--jz-colors-white); }
+  .meets-page::after { content: ""; @apply pointer-events-none absolute inset-x-0 z-10 h-s4 bg-white; bottom: -1px; }
   .dunes-above { bottom: calc(100% - 1px); }
 }
 
@@ -448,6 +451,19 @@
   :dir(rtl) .group:hover .step-arrow { translate: -4px 0; }
 }
 
+/* A store's own page: its photo comes out of the maroon it shares with the header. */
+@layer components {
+  .store-hero { @apply relative isolate overflow-hidden bg-primary-deep text-white; }
+  .store-hero-photo { @apply absolute inset-x-0 top-0 -z-10 h-s256; mask-image: linear-gradient(to bottom, black 25%, transparent 88%); }
+  .store-hero-text { @apply pb-s80 pt-s160; }
+  @media (width >= 768px) {
+    .store-hero-photo { @apply start-auto end-0 h-full; width: 58%; mask-image: linear-gradient(to var(--fade-to, right), transparent, black 45%); }
+    :dir(rtl) .store-hero-photo { --fade-to: left; }
+    .store-hero-text { @apply flex flex-col justify-center pb-s112 pt-s40; min-height: 25rem; }
+    .store-hero-text > * { max-width: 56%; }
+  }
+}
+
 /* ── The app, standing on the edge of the footer ───────────────── */
 @layer components {
   .app-band { @apply relative z-10 -mb-s96 pt-s96; }
@@ -471,6 +487,121 @@
   .story-bar[data-state="done"] > span { width: 100%; }
 }
 
+/* ── Choosing a product ───────────────────────────────────────── */
+@layer components {
+  .filter-bar { @apply mt-s16 grid grid-cols-2 items-center gap-s12; }
+  @media (width >= 768px) { .filter-bar { grid-template-columns: repeat(3, minmax(0, 15rem)) auto; justify-content: start; } }
+  /* The large photo takes the whole column; on a short screen it gets less tall, never narrower. */
+  .photo-frame { @apply relative aspect-square w-full overflow-hidden rounded-card bg-primary-deep; }
+  .photo-track { @apply flex h-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain; scrollbar-width: none; }
+  .photo-track::-webkit-scrollbar { display: none; }
+  .photo-track > * { @apply shrink-0 basis-full snap-start snap-always; }
+  .photo-frame img { object-position: center 30%; }
+  .photo-arrows { @apply absolute bottom-s12 end-s12 hidden gap-s8 md:flex; }
+  .photo-arrows button { @apply grid size-touch place-items-center rounded-control bg-primary-deep text-white hover:bg-primary; }
+  .photo-thumbs { @apply mt-s12 grid grid-cols-4 gap-s12; }
+  .photo-thumb { @apply relative block aspect-square w-full overflow-hidden rounded-control bg-surface-muted p-0; }
+  .photo-thumb::after { content: ""; @apply absolute inset-0 rounded-control border border-border-strong; }
+  .photo-thumb:hover::after { @apply border-primary; }
+  .photo-thumb[aria-current="true"]::after { @apply border-primary; border-width: 3px; }
+  @media (width >= 768px) {
+    .product-photo { @apply sticky top-anchor-lg; }
+    .photo-frame { min-height: 20rem; max-height: calc(100dvh - var(--jz-spacing-anchor-lg) - var(--jz-spacing-s32)); }
+    .product-photo[data-many] .photo-frame { max-height: calc(100dvh - var(--jz-spacing-anchor-lg) - var(--jz-spacing-s160)); }
+  }
+  @media (width >= 1024px) {
+    /* The small photos stand beside the large one, from its top. */
+    .product-photo[data-many] { @apply grid items-start gap-s16; grid-template-columns: 5.5rem minmax(0, 1fr); }
+    .product-photo[data-many] .photo-frame { @apply order-2; max-height: calc(100dvh - var(--jz-spacing-anchor-lg) - var(--jz-spacing-s32)); }
+    .photo-thumbs { @apply mt-0 grid-cols-1; }
+  }
+  @media (width >= 768px) { .product-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (width >= 1024px) { .product-columns { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); } }
+  .option-grid { @apply grid grid-cols-2 gap-s12; }
+  @media (width < 360px) { .option-grid { @apply grid-cols-1; } }
+  @media (width >= 1024px) { .option-grid { grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)); } }
+  .choice-tile { @apply relative h-full; }
+  .choice-tile-label { @apply flex h-full cursor-pointer flex-col gap-s10 p-s12; }
+  .seller { @apply flex items-center gap-s12 rounded-card border border-border p-s12 motion-safe:transition-colors motion-safe:duration-base hover:border-primary; }
+  /* Nothing reached by keyboard ends up under the bar. */
+  html:has(.buy-bar) { scroll-padding-bottom: var(--jz-spacing-s160); }
+  .buy-bar { @apply fixed inset-x-0 bottom-0 z-20 grid gap-s8 border-t border-border bg-surface p-s12 shadow-bar; }
+  @media (width >= 768px) {
+    .buy-bar { @apply sticky inset-x-auto bottom-s16 flex flex-wrap items-center gap-s16 rounded-card border p-s16 shadow-pop; }
+    /* In a narrow column the total takes its own row, so the stepper never covers it. */
+    .buy-bar > * { flex: 1 1 max-content; }
+  }
+  /* A tablet keeps the tab bar, so this one floats above it. */
+  @media (768px <= width < 1024px) {
+    html:has(.buy-bar) { scroll-padding-bottom: calc(var(--jz-spacing-tabs) + var(--jz-spacing-s160)); }
+    .buy-bar { bottom: calc(var(--jz-spacing-tabs) + var(--jz-spacing-s16)); }
+    body:has(.buy-bar) .contact-corner { display: none; }
+    body:has(.buy-bar) .to-top { bottom: calc(var(--jz-spacing-tabs) + var(--jz-spacing-s160) + var(--jz-spacing-s28)); }
+  }
+  /* One row however many there are; with a mouse the thin scrollbar shows there is more. */
+  @media (width >= 1024px) { .chip-rail { scrollbar-width: thin; } }
+  .catalog-frame .photo-missing { @apply bg-dune; }
+}
+
+/* ── Account and orders ───────────────────────────────────────── */
+@layer components {
+  .account-side { @apply overflow-hidden lg:rounded-card lg:border lg:border-border lg:bg-surface; }
+  .account-name { @apply hidden items-center gap-s12 bg-primary-deep p-s20 text-web-lg font-bold text-white lg:flex; }
+  .account-nav { @apply -mx-s4 flex gap-s8 overflow-x-auto p-s4 lg:mx-0 lg:grid lg:gap-s4 lg:p-s12; scrollbar-width: none; }
+  .account-nav::-webkit-scrollbar { display: none; }
+  /* The account page itself shows every section at once. */
+  @media (width < 1024px) {
+    .account-nav[data-home="true"] { @apply grid grid-cols-2 md:grid-cols-3; }
+    .account-nav[data-home="true"] > .account-link { @apply min-w-0 whitespace-normal px-s12; }
+  }
+  .account-link { @apply flex min-h-touch shrink-0 items-center justify-start gap-s8 whitespace-nowrap rounded-control border border-border bg-surface px-s14 font-semibold text-ink hover:bg-primary-soft lg:gap-s12 lg:whitespace-normal lg:border-transparent lg:px-s12; }
+  .account-link > span[aria-hidden] { @apply text-ink-2; }
+  .account-link[aria-current="page"] { @apply border-primary bg-primary-soft text-primary lg:border-transparent; }
+  .account-link[aria-current="page"] > span[aria-hidden] { @apply text-primary; }
+  .place-option { @apply w-full rounded-control border border-border bg-surface px-s16 py-s12 text-start text-ink hover:border-primary aria-pressed:border-primary aria-pressed:bg-primary-soft; }
+  .add-tile { @apply flex min-h-s160 w-full flex-col items-center justify-center gap-s8 rounded-card border border-dashed border-border-strong bg-surface p-s16 font-semibold text-primary hover:border-primary hover:bg-primary-soft; }
+  .balance-card { @apply flex flex-wrap items-center gap-s20 rounded-card bg-primary-deep p-s20 text-white md:p-s32; }
+  .balance-side { @apply w-full border-t border-white/20 pt-s16 md:ms-auto md:w-auto md:border-s md:border-t-0 md:ps-s32 md:pt-0; }
+  .order-card { @apply flex flex-wrap gap-s16 rounded-card border border-border bg-surface p-s16 md:p-s20; }
+  .order-card-foot { @apply flex w-full flex-wrap items-center justify-between gap-x-s24 gap-y-s16 border-t border-border pt-s16; }
+  .order-card-foot > .order-progress { @apply w-full md:w-auto md:flex-1; }
+  .order-progress { @apply flex gap-s4; }
+  .order-progress > span { @apply h-s6 flex-1 rounded-control bg-border; }
+  .order-progress > [data-on="true"] { @apply bg-primary; }
+  .hub-band { @apply grid gap-s24 rounded-card bg-primary-deep p-s20 text-white md:p-s48; }
+  .order-head { @apply grid gap-s20 rounded-card bg-primary-deep p-s20 text-white md:p-s32; }
+  .track { @apply grid text-web-sm text-white/85 md:grid-cols-5 md:text-center; }
+  .track > li { @apply relative flex min-h-s52 items-start gap-s12 md:flex-col md:items-center md:gap-s8; }
+  .track > li:last-child { min-height: 0; }
+  .track > li:not(:last-child)::after { content: ""; @apply absolute bottom-0 start-s14 top-s28 w-px bg-white/30; }
+  @media (width >= 768px) {
+    .track > li:not(:last-child)::after { @apply bottom-auto top-s14 h-px w-auto; inset-inline: calc(50% + var(--jz-spacing-s18)) calc(-50% + var(--jz-spacing-s18)); }
+  }
+  .track > [data-state="done"]::after { @apply bg-gold-bright; }
+  .track-dot { @apply grid size-s28 shrink-0 place-items-center rounded-full border-2 border-white/40 bg-primary-deep text-primary-night; }
+  .track > [data-state="done"] > .track-dot { @apply border-gold-bright bg-gold-bright; }
+  .track > [data-state="now"] { @apply font-bold text-gold-bright; }
+  .track > [data-state="now"] > .track-dot { @apply border-gold-bright; box-shadow: inset 0 0 0 5px var(--jz-colors-primary-deep), inset 0 0 0 14px var(--jz-colors-gold-bright); }
+}
+
+/* ── From the basket to the placed order ──────────────────────── */
+@layer components {
+  .buy-steps { @apply flex items-center text-web-sm text-ink-2; }
+  .buy-steps > li { @apply flex items-center gap-s8; }
+  .buy-steps > li + li::before { content: ""; @apply mx-s8 h-hair w-s16 bg-border-strong md:mx-s12 md:w-s40; }
+  @media (width < 480px) { .buy-steps > li:not([aria-current]) > :not(.step-dot) { @apply sr-only; } }
+  .buy-steps > [aria-current] { @apply font-bold text-ink; }
+  .step-dot { @apply grid size-s28 shrink-0 place-items-center rounded-full border border-border-strong text-web-sm font-bold; }
+  [data-state="now"] > .step-dot, .step-dot[data-done="false"] { @apply border-primary-deep bg-primary-deep text-white; }
+  [data-state="past"] > .step-dot, .step-dot[data-done="true"] { @apply border-gold-bright bg-gold-bright text-primary-night; }
+  .day-grid { @apply grid grid-cols-2 gap-s8 md:grid-cols-3; }
+  @media (width < 360px) { .day-grid { @apply grid-cols-1; } }
+  /* On a phone the total and the button stay at hand; from a tablet up they close the summary. */
+  .pay-bar { @apply fixed inset-x-0 bottom-0 z-20 flex items-center justify-between gap-s12 border-t border-border bg-surface p-s12 shadow-bar; }
+  @media (width < 480px) { .pay-bar > :not(p) { @apply px-s12 text-web-sm leading-normal; } }
+  @media (width >= 768px) { .pay-bar { @apply static mt-s20 block border-0 p-0; box-shadow: none; } }
+}
+
 /* ── Product shelf and signposts ──────────────────────────────── */
 @layer components {
   .shelf { @apply relative flex snap-x gap-s12 overflow-x-auto md:gap-s16; scrollbar-width: none; }
@@ -486,9 +617,69 @@
 
 /* ── Back to top: above whichever bar sits at the bottom ───────── */
 @layer components {
-  .to-top { @apply fixed end-s16 z-10 lg:end-s32; bottom: var(--jz-spacing-s32); }
-  @media (width < 1024px) { .to-top { bottom: calc(var(--jz-spacing-tabs) + var(--jz-spacing-s8)); } }
+  /* The contact button keeps the corner; back to top sits above it. */
+  .contact-corner { @apply fixed end-s16 z-10 lg:end-s32; bottom: var(--jz-spacing-s32); }
+  .contact-button { @apply grid size-s56 place-items-center rounded-card border border-white/40 bg-primary text-white shadow-pop hover:bg-primary-hover; }
+  .contact-choices { @apply absolute bottom-full end-0 flex w-max flex-col-reverse items-end gap-s8 pb-s12; }
+  .contact-choice { transform-origin: bottom; }
+  .contact-choice a { @apply flex min-h-touch items-center gap-s12 rounded-card border border-border bg-surface px-s16 py-s10 font-bold text-ink shadow-pop hover:bg-primary-soft; }
+  .contact-choice svg { @apply shrink-0 text-primary; }
+  body:has(.contact-choices) .to-top { visibility: hidden; }
+  .to-top { @apply fixed end-s20 z-10 lg:end-s36; bottom: calc(var(--jz-spacing-s32) + var(--jz-spacing-s72)); }
+  @media (width < 1024px) {
+    .contact-corner { bottom: calc(var(--jz-spacing-tabs) + var(--jz-spacing-s8)); }
+    .to-top { bottom: calc(var(--jz-spacing-tabs) + var(--jz-spacing-s72)); }
+  }
+  @media (width < 768px) { body:has([data-sticky-bar]) .contact-corner { display: none; } }
+  @media (prefers-reduced-motion: no-preference) {
+    .contact-choice { animation: contact-out var(--jz-transitionDuration-slow) var(--jz-transitionTimingFunction-emphasized) both; animation-delay: calc(var(--i, 0) * 50ms); }
+  }
+  @keyframes contact-out { from { opacity: 0; transform: translateY(24px) rotate(var(--turn, 6deg)) scale(0.8); } }
   @media (width < 768px) { body:has([data-sticky-bar]) .to-top { bottom: var(--jz-spacing-s160); } }
+}
+
+/* ── About, contact and the text pages ────────────────────────── */
+@layer components {
+  .about-animals { @apply grid grid-cols-3 items-start gap-s12 md:gap-s20; }
+  @media (width >= 1024px) { .about-animals > li:nth-child(2) { margin-top: var(--jz-spacing-s40); } }
+  .about-promise { @apply grid overflow-hidden rounded-card bg-primary-deep text-white lg:grid-cols-2; }
+  .contact-band { @apply flex flex-wrap items-center justify-between gap-s20 rounded-card bg-primary-deep p-s24 text-white md:p-s32; }
+  .contact-panel { @apply relative isolate overflow-hidden rounded-card bg-primary-deep p-s20 text-white md:p-s32; }
+  .contact-ram { @apply absolute -bottom-s20 -end-s28 -z-10 h-s160 w-auto max-w-none ltr:-scale-x-100; }
+  .contact-row { @apply flex min-h-touch items-center gap-s16 rounded-card border border-white/20 bg-primary-night p-s16 motion-safe:transition-colors motion-safe:duration-base hover:border-gold-bright; }
+  .contact-tip { @apply mt-s28 max-w-xs pe-s96 md:pe-0; }
+  .topic-row { @apply flex items-center justify-between gap-s16 py-s20 hover:text-primary; }
+  .toc { @apply mt-s8 text-web-sm; }
+  .toc a { @apply flex items-center py-s8 text-ink-2 hover:text-primary hover:underline; }
+  .toc-side { @apply sticky hidden self-start rounded-card border border-border-strong p-s24 lg:block; top: var(--jz-spacing-anchor-lg); }
+  .toc-phone { @apply mb-s28 rounded-card border border-border-strong px-s16 lg:hidden; }
+  .toc-phone summary { @apply flex min-h-touch cursor-pointer list-none items-center justify-between font-bold; }
+  .toc-phone summary::-webkit-details-marker { display: none; }
+  .toc-phone .toc { @apply mb-s12 border-t border-border pt-s8; }
+}
+
+/* ── Partners ─────────────────────────────────────────────────── */
+@layer components {
+  .partner-hero { @apply relative isolate overflow-hidden bg-primary-deep text-white; }
+  .partner-photo { @apply relative h-s256; }
+  .partner-photo::after { content: ""; @apply absolute inset-0 bg-gradient-to-t from-primary-deep to-transparent; }
+  .partner-say { @apply pb-shore pt-s8; }
+  @media (width >= 1024px) {
+    .partner-photo { @apply absolute inset-y-0 end-0 -z-10 h-auto w-1/2; }
+    .partner-photo::after { @apply -inset-x-hair rtl:bg-gradient-to-l ltr:bg-gradient-to-r; }
+    .partner-say { @apply w-1/2 pe-s56 pt-section; }
+  }
+  .tour { @apply mt-s24 grid gap-s32 lg:grid-cols-story lg:gap-s64; }
+  .tour-screen { @apply overflow-hidden rounded-card border border-border-strong bg-surface-muted shadow-pop; }
+  .tour-bar { @apply flex min-h-s56 items-center bg-primary-deep px-s16 text-white; }
+  .tour-switch { @apply flex h-s22 w-s40 rounded-control bg-border-strong p-hair; }
+  .tour-switch::after { content: ""; @apply h-full w-s16 rounded-control bg-white; }
+  .tour-switch[data-on="true"] { @apply justify-end bg-success; }
+  .partner-join { @apply grid gap-s40 rounded-card bg-primary-deep p-s24 text-white md:p-s48 lg:grid-cols-hero lg:gap-s64; }
+  .partner-steps { @apply mt-s28 grid gap-s28; }
+  .partner-steps > li { @apply relative flex gap-s20; }
+  .partner-steps > li:not(:last-child)::after { content: ""; @apply absolute start-s22 top-touch w-px bg-white/30; bottom: calc(-1 * var(--jz-spacing-s28)); }
+  .partner-step { @apply display grid size-touch shrink-0 place-items-center rounded-full border border-gold-bright text-web-xl text-gold-bright; }
 }
 
 /* ── Phone and tablet tab bar ─────────────────────────────────── */
@@ -506,6 +697,11 @@
   .site-footer { @apply relative bg-primary-night text-white; margin-top: var(--jz-spacing-section); }
   .footer-ground { @apply relative flex h-dune-foot items-end; }
   .footer-ground .dunes { height: 100%; z-index: 0; }
+  /* On narrow screens the drawn sand is thinner than a line of text: a flat strip under it keeps the words off the wave. */
+  @media (width < 1024px) {
+    .footer-ground { height: calc(var(--jz-spacing-dune-foot) + var(--jz-spacing-s16)); border-bottom: var(--jz-spacing-s16) solid var(--jz-colors-dune); }
+    .footer-ground > p { @apply -mb-s16; }
+  }
   .palm { @apply absolute w-auto text-gold-bright; bottom: 62%; height: 78%; inset-inline-end: 9%; }
   .palm-small { bottom: 60%; height: 50%; inset-inline-end: 17%; }
   .footer-link { @apply inline-flex min-h-touch items-center text-white/85 motion-safe:transition-colors motion-safe:duration-base hover:text-gold-bright; }

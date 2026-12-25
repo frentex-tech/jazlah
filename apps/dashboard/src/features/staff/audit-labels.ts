@@ -29,6 +29,7 @@ export const AUDIT_ACTIONS = [
   'ratings.rating.hidden', 'ratings.rating.unhidden',
   'refunds.refund.created', 'refunds.card_refund.refused', 'refunds.card_refund.failed', 'refunds.card_refund.to_wallet',
   'scheduling.vendor_capacity.updated', 'scheduling.day_capacity.updated', 'scheduling.day_capacity.cleared',
+  'scheduling.vendor_schedule.updated', 'scheduling.vendor_schedule_day.updated',
   'seed.coverage-zone.seeded',
   'settings.operations.updated', 'settings.features.updated', 'settings.ordering.paused', 'settings.ordering.resumed',
   'staff.member.added', 'staff.member.changed', 'staff.role.added', 'staff.role.changed',

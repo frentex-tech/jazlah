@@ -17,6 +17,7 @@ VendorCapacityDayResponseDto _$VendorCapacityDayResponseDtoFromJson(
       'carcassesLimit',
       'ordersBooked',
       'carcassesBooked',
+      'isVendorClosed',
     ],
   );
   final val = VendorCapacityDayResponseDto(
@@ -31,6 +32,7 @@ VendorCapacityDayResponseDto _$VendorCapacityDayResponseDtoFromJson(
       'carcassesBooked',
       (v) => (v as num).toInt(),
     ),
+    isVendorClosed: $checkedConvert('isVendorClosed', (v) => v as bool),
   );
   return val;
 });
@@ -43,4 +45,5 @@ Map<String, dynamic> _$VendorCapacityDayResponseDtoToJson(
   'carcassesLimit': instance.carcassesLimit,
   'ordersBooked': instance.ordersBooked,
   'carcassesBooked': instance.carcassesBooked,
+  'isVendorClosed': instance.isVendorClosed,
 };

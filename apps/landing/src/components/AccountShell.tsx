@@ -1,6 +1,6 @@
 "use client";
-import { useState, type ReactNode } from "react";
-import { Button, Card, Dialog, Link, ListRow, Skeleton } from "@jazlah/ui";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Button, Dialog, Link, Skeleton } from "@jazlah/ui";
 import {
   BellIcon,
   ChatCircleTextIcon,
@@ -123,74 +123,69 @@ export function AccountShell({
     }
   }
 
-  function renderNavList() {
-    return (
-      <nav aria-label={a.navLabel} className="grid gap-s4">
-        {entries.map((item) => {
-          const isCurrent =
-            path === item.path ||
-            (!!item.matchPrefix && path.startsWith(item.matchPrefix));
-          return (
-            <ListRow
-              key={item.path}
-              icon={item.icon}
-              title={item.label}
-              href={url(lang, item.path)}
-              current={isCurrent}
-            />
-          );
-        })}
-        <div className="mt-s8 border-t border-border pt-s8">
-          <ListRow
-            icon={<SignOutIcon size={20} />}
-            title={c.logout}
-            onClick={() => {
-              setLogoutError("");
-              setLogoutOpen(true);
-            }}
-          />
-        </div>
-      </nav>
-    );
-  }
-
-  function renderNavSkeleton() {
-    return (
-      <div className="grid gap-s8" aria-busy="true">
-        <Skeleton />
-        <Skeleton />
-        <Skeleton />
-        <Skeleton />
-      </div>
-    );
-  }
+  const nav = useRef<HTMLElement>(null);
+  // On a phone the sections sit in one row, so bring the open one into sight.
+  useEffect(() => {
+    const row = nav.current;
+    const open = row?.querySelector("[aria-current]");
+    if (!row || !open || row.scrollWidth <= row.clientWidth) return;
+    const a = open.getBoundingClientRect();
+    const b = row.getBoundingClientRect();
+    row.scrollLeft += a.left + a.width / 2 - (b.left + b.width / 2);
+  }, [signedIn, entries.length]);
 
   return (
     <main id="main" className="on-light wrap min-h-page py-s32 md:py-s40">
-      {signedIn && path !== "account/" && (
-        <div className="mb-s12 lg:hidden">
-          <Link
-            className="action-link text-web-sm"
-            href={url(lang, "account/")}
-          >
-            {a.backToAccount}
-          </Link>
-        </div>
-      )}
-      <h1 className="display mb-s24 text-web-3xl text-ink">{title}</h1>
-      <div className="grid gap-s24 lg:grid-cols-12 lg:items-start">
+      <h1 className="display mb-s20 text-web-4xl text-ink md:mb-s28">{title}</h1>
+      <div className="grid gap-s20 lg:grid-cols-12 lg:items-start lg:gap-s32">
         {(signedIn || authLoading) && (
-          <aside className="hidden lg:col-span-3 lg:block">
-            <Card>{signedIn ? renderNavList() : renderNavSkeleton()}</Card>
+          <aside className="min-w-0 lg:sticky lg:top-anchor-lg lg:col-span-3">
+            {me.data ? (
+              <div className="account-side">
+                <p className="account-name">
+                  <UserIcon aria-hidden size={24} className="shrink-0 text-gold-bright" />
+                  <bdi className="min-w-0 truncate">{me.data.fullName || a.navLabel}</bdi>
+                </p>
+                <nav ref={nav} aria-label={a.navLabel} className="account-nav" data-home={path === "account/"}>
+                  {entries.map((item) => (
+                    <Link
+                      key={item.path}
+                      href={url(lang, item.path)}
+                      className="account-link"
+                      aria-current={
+                        path === item.path ||
+                        (!!item.matchPrefix && path.startsWith(item.matchPrefix))
+                          ? "page"
+                          : undefined
+                      }
+                    >
+                      <span aria-hidden>{item.icon}</span>
+                      {item.label}
+                    </Link>
+                  ))}
+                  <Button
+                    className="account-link"
+                    onClick={() => {
+                      setLogoutError("");
+                      setLogoutOpen(true);
+                    }}
+                  >
+                    <span className="flex items-center gap-s8 lg:gap-s12">
+                      <SignOutIcon aria-hidden size={20} />
+                      {c.logout}
+                    </span>
+                  </Button>
+                </nav>
+              </div>
+            ) : (
+              <div className="grid gap-s8" aria-busy="true">
+                <Skeleton />
+              </div>
+            )}
           </aside>
         )}
         <div className={signedIn || authLoading ? "min-w-0 lg:col-span-9" : "min-w-0 lg:col-span-12"}>
           {children}
-          {(signedIn || authLoading) && path === "account/" && (
-            <div className="mt-s24 lg:hidden">
-              <Card>{signedIn ? renderNavList() : renderNavSkeleton()}</Card>
-            </div>
-          )}
         </div>
       </div>
       {logoutOpen && (

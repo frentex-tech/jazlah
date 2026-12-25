@@ -5,7 +5,9 @@ import { store } from "@/content/store";
 import { landing } from "@/content/landing";
 import { common } from "@/content/common";
 import { customer } from "@/content/customer";
-import { CONTACT_EMAIL, VENDOR_APPLY_URL, url, type Locale } from "@/site";
+import { ordersCopy } from "@/content/orders";
+import { CONTACT_EMAIL, url, type Locale } from "@/site";
+import { CitiesText } from "./Cities";
 import { LanguageLink } from "./LanguageLink";
 import { BackToTop } from "./BackToTop";
 import { StoreBadges } from "./home/AppDownload";
@@ -28,6 +30,7 @@ export function Footer({ lang }: { lang: Locale }) {
         { href: url(lang, "products/"), label: t.nav.products },
         { href: url(lang, "stores/"), label: t.nav.stores },
         { href: url(lang, "orders/"), label: store[lang].orders },
+        { href: url(lang, "track/"), label: ordersCopy[lang].track.title },
         { href: url(lang, "account/"), label: customer[lang].account },
       ],
     },
@@ -44,7 +47,7 @@ export function Footer({ lang }: { lang: Locale }) {
       title: f.company,
       links: [
         { href: url(lang, "about/"), label: t.nav.about },
-        { href: VENDOR_APPLY_URL, label: t.joinVendor },
+        { href: url(lang, "partners/"), label: t.joinVendor },
         { href: url(lang, "delete-account/"), label: f.deleteAccount },
       ],
     },
@@ -55,7 +58,7 @@ export function Footer({ lang }: { lang: Locale }) {
         <div className="grid gap-s40 lg:grid-cols-footer lg:gap-s64">
           <div>
             <Logo aria-label={t.siteName} role="img" width={88} height={87} className="h-s88 w-auto" />
-            <p className="mt-s20 max-w-sm text-web-lg text-white/90">{l.footerSay}</p>
+            <p className="mt-s20 max-w-sm text-web-lg text-white/90"><CitiesText lang={lang} text={l.footerSay} /></p>
             <ul className="mt-s16">
               <li>
                 <Link className="footer-link gap-s10" href={`mailto:${CONTACT_EMAIL}`}>
@@ -66,7 +69,7 @@ export function Footer({ lang }: { lang: Locale }) {
               <SupportContacts lang={lang} variant="footer" />
               <li className="flex min-h-touch items-center gap-s10 text-white/85">
                 <MapPinIcon aria-hidden size={22} className="shrink-0 text-gold-bright" />
-                {f.coverage}
+                <CitiesText lang={lang} text={f.coverage} />
               </li>
             </ul>
           </div>

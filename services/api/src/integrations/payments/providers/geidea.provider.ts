@@ -41,7 +41,13 @@ export interface GeideaProviderConfig {
    * amount. Never the keys or the signature.
    */
   sessionDiagnostics?: boolean;
+  /** Our logo on the hosted page, a public PNG; absent until the website's origin is set. */
+  logoUrl?: string;
 }
+
+/** The brand maroon (`primary-deep` of the design tokens), behind the gold logo. */
+const HEADER_COLOR = '#4A0D18';
+const MERCHANT_NAME = { ar: 'جزلة', en: 'Jazla' } as const;
 
 export type GeideaFetch = (url: string, init: RequestInit) => Promise<Response>;
 
@@ -236,6 +242,14 @@ export class GeideaPaymentProvider implements PaymentProvider {
       language: request.lang,
       callbackUrl: request.callbackUrl,
       returnUrl: request.returnUrl,
+      // The hosted page in our colours, for the website and the app's webview alike.
+      appearance: {
+        merchant: {
+          name: MERCHANT_NAME[request.lang],
+          ...(this.config.logoUrl ? { logoUrl: this.config.logoUrl } : {}),
+        },
+        styles: { headerColor: HEADER_COLOR },
+      },
     };
     const diagnostics =
       this.config.sessionDiagnostics === true

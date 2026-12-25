@@ -7,18 +7,20 @@
 /// a conditional update that keeps them within the limit, so two reservations cannot both
 /// take the last place.
 model DayCapacity {
-  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  vendorId        String   @map("vendor_id") @db.Uuid
-  date            DateTime @db.Date
-  ordersBooked    Int      @default(0) @map("orders_booked")
-  carcassesBooked Int      @default(0) @map("carcasses_booked")
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  vendorId         String   @map("vendor_id") @db.Uuid
+  date             DateTime @db.Date
+  ordersBooked     Int      @default(0) @map("orders_booked")
+  carcassesBooked  Int      @default(0) @map("carcasses_booked")
   /// Null: the default of the operations settings.
-  ordersLimit     Int?     @map("orders_limit")
+  ordersLimit      Int?     @map("orders_limit")
   /// Null: the default of the operations settings.
-  carcassesLimit  Int?     @map("carcasses_limit")
-  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
-  vendor          Vendor   @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  carcassesLimit   Int?     @map("carcasses_limit")
+  /// The vendor's own word on this one day: true closed, false open. Null: its week decides.
+  isClosedByVendor Boolean? @map("is_closed_by_vendor")
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  vendor           Vendor   @relation(fields: [vendorId], references: [id], onDelete: Cascade)
 
   @@unique([vendorId, date], map: "day_capacities_vendor_id_date_key")
   @@map("day_capacities")
@@ -27,15 +29,19 @@ model DayCapacity {
 /// A vendor's own daily limits (SCH-API-2, admin capacity tab), used on every day without
 /// its own limits; no row, or a null limit, means the operations settings' default.
 model VendorCapacity {
-  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  vendorId        String   @unique(map: "vendor_capacities_vendor_id_key") @map("vendor_id") @db.Uuid
+  id                 String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  vendorId           String   @unique(map: "vendor_capacities_vendor_id_key") @map("vendor_id") @db.Uuid
   /// Null: the default of the operations settings.
-  ordersPerDay    Int?     @map("orders_per_day")
+  ordersPerDay       Int?     @map("orders_per_day")
   /// Null: the default of the operations settings.
-  carcassesPerDay Int?     @map("carcasses_per_day")
-  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
-  vendor          Vendor   @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  carcassesPerDay    Int?     @map("carcasses_per_day")
+  /// The weekdays the vendor itself does not work, 0 Sunday to 6 Saturday.
+  closedWeekdays     Int[]    @default([]) @map("closed_weekdays")
+  /// The orders a day the vendor itself takes, never above the admin's limit. Null: the admin's limit.
+  vendorOrdersPerDay Int?     @map("vendor_orders_per_day")
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  vendor             Vendor   @relation(fields: [vendorId], references: [id], onDelete: Cascade)
 
   @@map("vendor_capacities")
 }

@@ -206,7 +206,7 @@ function InboxContent({ lang }: { lang: Locale }) {
           </Button>
         </div>
       )}
-      <div className="grid gap-s12">
+      <div className="divide-y divide-border overflow-hidden rounded-card border border-border bg-surface">
         {items.map((item) => {
           const unread = !item.readAt;
           const title = lang === "ar" ? item.titleAr : item.titleEn;
@@ -243,11 +243,11 @@ function InboxContent({ lang }: { lang: Locale }) {
           );
 
           return (
-            <Card key={item.id}>
+            <div key={item.id} className={unread ? "bg-primary-soft/50" : undefined}>
               {targetHref ? (
                 <Link
                   href={targetHref}
-                  className="block"
+                  className="block p-s16 hover:bg-primary-soft md:px-s20"
                   onClick={() => {
                     if (unread) markRead.mutate(item.id);
                   }}
@@ -256,7 +256,7 @@ function InboxContent({ lang }: { lang: Locale }) {
                 </Link>
               ) : (
                 <Button
-                  className="block w-full bg-transparent p-0 text-start font-normal text-ink"
+                  className="block w-full rounded-none bg-transparent p-s16 text-start font-normal text-ink hover:bg-primary-soft md:px-s20"
                   onClick={() => {
                     if (unread) markRead.mutate(item.id);
                   }}
@@ -264,7 +264,7 @@ function InboxContent({ lang }: { lang: Locale }) {
                   {inner}
                 </Button>
               )}
-            </Card>
+            </div>
           );
         })}
       </div>

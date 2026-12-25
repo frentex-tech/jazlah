@@ -7,18 +7,18 @@ import { useVendors } from "./catalog/usePublicList";
 import { CollectionState } from "./catalog/CollectionState";
 import { store } from "@/content/store";
 import { landing } from "@/content/landing";
-import { VENDOR_APPLY_URL, url, type Locale } from "@/site";
+import { url, type Locale } from "@/site";
 import { SectionHeader, Forward } from "./SectionHeader";
 /** The last card on the shelf: an invitation for the next butcher. */
-function JoinCard({ lang, after }: { lang: Locale; after: number }) {
+export function JoinCard({ lang, after, heading: Heading = "h3" }: { lang: Locale; after: number; heading?: "h2" | "h3" }) {
   const t = landing[lang].join;
   return (
     <div className={"join-card inverse " + (after % 2 ? "" : "md:col-span-2 ") + ["lg:col-span-3", "lg:col-span-2", "lg:col-span-1"][after % 3]}>
       <div>
-        <h3 className="text-web-2xl leading-heading">{t.title}</h3>
+        <Heading className="text-web-2xl leading-heading">{t.title}</Heading>
         <p className="mt-s4 max-w-s62ch text-white/90">{t.text}</p>
       </div>
-      <Link className="action-gold" href={VENDOR_APPLY_URL}>
+      <Link className="action-gold" href={url(lang, "partners/")}>
         {t.cta}
         <Forward />
       </Link>

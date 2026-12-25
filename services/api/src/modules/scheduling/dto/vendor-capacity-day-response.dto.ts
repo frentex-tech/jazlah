@@ -40,4 +40,11 @@ export class VendorCapacityDayResponseDto {
       'Carcasses already booked for the day (unpaid orders past their `expiresAt` no longer count).',
   })
   carcassesBooked!: number;
+
+  @ApiProperty({
+    example: false,
+    description:
+      'Whether the vendor closed this day itself, from its own schedule: customers cannot choose it.',
+  })
+  isVendorClosed!: boolean;
 }

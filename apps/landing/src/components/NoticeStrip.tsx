@@ -2,8 +2,9 @@
 import { useEffect, useState } from "react";
 import { Button, Link } from "@jazlah/ui";
 import { CaretLeftIcon, CaretRightIcon } from "@jazlah/icons";
+import { CitiesText } from "@/components/Cities";
 import { landing } from "@/content/landing";
-import { VENDOR_APPLY_URL, type Locale } from "@/site";
+import { url, type Locale } from "@/site";
 
 /** The thin strip above the header: one short fact at a time. */
 export function NoticeStrip({ lang }: { lang: Locale }) {
@@ -32,9 +33,9 @@ export function NoticeStrip({ lang }: { lang: Locale }) {
         </Button>
         <p key={index} className="strip-in min-w-0 truncate text-center text-web-sm font-medium">
           {index < t.notices.length ? (
-            t.notices[index]
+            <CitiesText lang={lang} text={t.notices[index]} />
           ) : (
-            <Link className="inline-flex items-center underline underline-offset-4" href={VENDOR_APPLY_URL}>
+            <Link className="inline-flex items-center underline underline-offset-4" href={url(lang, "partners/")}>
               {t.vendorNotice}
             </Link>
           )}

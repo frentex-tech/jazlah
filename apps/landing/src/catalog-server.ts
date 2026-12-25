@@ -2,6 +2,7 @@ import { cache } from 'react';
 import createClient from 'openapi-fetch';
 import type { paths } from '@jazlah/api-client';
 import type { Card, CardPage, Category, CmsPage, CmsPageSlug, Product, Vendor } from '@/catalog';
+import { DEFAULT_CITIES } from '@/cities';
 import { canBeSlug, findBySlug, isId } from '@/links';
 import type { Locale } from '@/site';
 import type { InitialCatalog } from '@/components/catalog/ProductsBrowser';
@@ -111,6 +112,16 @@ const fetchPage = cache(async function fetchPage(slug: CmsPageSlug): Promise<Cms
     return res?.data ?? null;
   } catch {
     return null;
+  }
+});
+
+/** The cities an active delivery zone names today. Every page waits for this, so it gives up quickly. */
+export const fetchCities = cache(async function fetchCities(): Promise<readonly string[]> {
+  try {
+    const res = await serverApi()?.GET('/v1/public/coverage/cities', { signal: AbortSignal.timeout(3000) });
+    return res?.data?.cities.length ? res.data.cities : DEFAULT_CITIES;
+  } catch {
+    return DEFAULT_CITIES;
   }
 });
 

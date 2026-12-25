@@ -1,26 +1,14 @@
-// Home page copy. Facts only: coverage is Makkah and Taif, ordering happens in the app, no invented numbers.
+// Home page copy. Facts only: the cities come from the server, ordering happens in the app, no invented numbers.
 const ar = {
   meta: {
-    title: 'جزلة | ذبايح ومواشي طازجة في مكة المكرمة والطائف',
+    title: 'جزلة | ذبايح ومواشي طازجة في {cities}',
     description:
-      'اطلب ذبيحتك من تجار المواشي والملاحم الشريكة عبر تطبيق جزلة: اختر النوع والحجم، حدد التقطيع والتغليف، ادفع بالبطاقة أو عند الاستلام، وتابع طلبك لين باب بيتك. متوفر في مكة المكرمة والطائف.',
+      'اطلب ذبيحتك من تجار المواشي والملاحم الشريكة عبر تطبيق جزلة: اختر النوع والحجم، حدد التقطيع والتغليف، ادفع بالبطاقة أو عند الاستلام، وتابع طلبك لين باب بيتك. متوفر في {cities}.',
   },
   hero: {
     title: 'ذبيحتك الجزلة، من الحلال لين سفرتك',
     lead: 'في جزلة تختار ذبيحتك من تجار وملاحم شريكة، وتقول لنا كيف تبيها تتقطع وتتغلف، وتتابعها خطوة بخطوة لين توصلك. كل هذا من جوالك، بدون مشوار للسوق ولا زحمة المسالخ.',
-    coverage: 'متوفر الآن في مكة المكرمة والطائف',
     imageAlt: 'لحم ضأن طازج مقطّع على لوح التقطيع',
-  },
-  about: {
-    title: 'عن جزلة',
-    lead: 'بدأنا جزلة بفكرة بسيطة: نريّحك من عناء أسواق المواشي، ونجيب لك الذبيحة اللي تبيها لين بيتك وأنت مطمّن.',
-    body: [
-      'جزلة منصة سعودية تربطك مباشرة بتجار مواشي وملاحم شريكة في مدينتك. كل تاجر يعرض ذبايحه بأسعارها وأحجامها، وأنت تقارن وتختار براحتك.',
-      'نهتم بالتفاصيل اللي تفرق معك: وضوح السعر قبل ما تطلب، خيارات تقطيع وتغليف تناسب مطبخك، ومتابعة للطلب من لحظة تأكيده لين يوصلك.',
-      'وإذا عندك ملحمة أو حلال، جزلة تفتح لك باب توصل منه لعملاء جدد في مدينتك، بلوحة تحكم تدير منها منتجاتك وطلباتك.',
-    ],
-    quote: 'الذبيحة الجزلة مو مجرد طلب، هي أمانة نوصلها لكل بيت.',
-    imageAlt: 'ضلع لحم طازج على طاولة التقطيع في ملحمة',
   },
   livestock: {
     title: 'الذبايح والمواشي',
@@ -107,11 +95,6 @@ const ar = {
       { title: 'دفع مرن وآمن', text: 'ادفع بالبطاقة عبر جيديا أو كاش عند الاستلام. ما نحفظ بيانات بطاقتك عندنا.' },
     ],
   },
-  coverage: {
-    title: 'وين نوصّل؟',
-    lead: 'نبدأ من مكة المكرمة والطائف. التطبيق يتحقق من عنوانك قبل الطلب، وإذا توسعنا لمدن جديدة بتعرف من التطبيق.',
-    cities: ['مكة المكرمة', 'الطائف'],
-  },
   vendor: {
     title: 'عندك ملحمة أو حلال؟',
     text: 'انضم لجزلة كتاجر شريك، واعرض ذبايحك لعملاء في مدينتك. تدير منتجاتك وأسعارك وطلباتك من لوحة التحكم.',
@@ -127,26 +110,14 @@ export type HomeContent = typeof ar;
 
 const en: HomeContent = {
   meta: {
-    title: 'Jazla | Fresh livestock and meat in Makkah and Taif',
+    title: 'Jazla | Fresh livestock and meat in {cities}',
     description:
-      'Order your animal from partner livestock traders and butchers in the Jazla app: pick the type and size, choose how it is cut and packed, pay by card or cash on delivery, and follow your order to your door. Available in Makkah and Taif.',
+      'Order your animal from partner livestock traders and butchers in the Jazla app: pick the type and size, choose how it is cut and packed, pay by card or cash on delivery, and follow your order to your door. Available in {cities}.',
   },
   hero: {
     title: 'Your whole animal, from the farm to your table',
     lead: 'With Jazla you choose your animal from partner traders and butchers, tell them how to cut and pack it, and follow every step until it arrives. All from your phone, without a trip to the livestock market.',
-    coverage: 'Now available in Makkah and Taif',
     imageAlt: 'Fresh raw lamb on a cutting board',
-  },
-  about: {
-    title: 'About Jazla',
-    lead: 'We started Jazla with a simple idea: spare you the trip to the livestock market, and bring the animal you want to your door with peace of mind.',
-    body: [
-      'Jazla is a Saudi platform that connects you directly with partner livestock traders and butchers in your city. Each one lists their animals with prices and sizes, and you compare and choose at your own pace.',
-      'We care about the details that matter to you: a clear price before you order, cutting and packing options that suit your kitchen, and order tracking from confirmation to delivery.',
-      'If you run a butcher shop or sell livestock, Jazla opens a door to new customers in your city, with a dashboard to manage your products and orders.',
-    ],
-    quote: 'A Jazla order is more than a delivery. It is a trust we carry to every home.',
-    imageAlt: 'A fresh rib cut on a butcher block',
   },
   livestock: {
     title: 'Livestock',
@@ -232,11 +203,6 @@ const en: HomeContent = {
       { title: 'Follow your order live', text: 'Your order status updates in the app, and notifications tell you what is new.' },
       { title: 'Flexible, secure payment', text: 'Pay by card through Geidea or cash on delivery. We do not store your card details.' },
     ],
-  },
-  coverage: {
-    title: 'Where we deliver',
-    lead: 'We start with Makkah and Taif. The app checks your address before you order, and you will hear about new cities in the app.',
-    cities: ['Makkah', 'Taif'],
   },
   vendor: {
     title: 'Run a butcher shop or sell livestock?',

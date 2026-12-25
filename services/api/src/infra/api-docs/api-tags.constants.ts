@@ -239,6 +239,11 @@ export const API_TAGS = {
     description:
       'Delivery window, cut-offs, closed days, capacity, minimum order, fees, cash on delivery and the pause. Admin dashboard.',
   },
+  vendorSchedule: {
+    name: 'Vendor schedule',
+    description:
+      'The store’s own working days and orders a day, and one day closed or opened. Vendor dashboard.',
+  },
   adminVendorCapacity: {
     name: 'Admin vendor capacity',
     description:

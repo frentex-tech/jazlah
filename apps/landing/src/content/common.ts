@@ -25,11 +25,11 @@ export const common = {
     googlePlay: { small: 'احصل عليه من', big: 'Google Play' },
     appStore: { small: 'حمّله من', big: 'App Store' },
     soon: 'قريبًا على',
-    joinVendor: 'انضم كتاجر',
+    joinVendor: 'انضم كشريك',
     footer: {
       about:
         'جزلة تطبيق سعودي يجمع لك تجار المواشي والملاحم الشريكة في مكان واحد: تختار ذبيحتك، تحدد التقطيع والتغليف، وتتابع طلبك لين يوصلك.',
-      coverage: 'نخدم حاليًا مكة المكرمة والطائف.',
+      coverage: 'نخدم حاليًا {cities}.',
       app: 'التطبيق',
       company: 'جزلة',
       legal: 'السياسات',
@@ -43,6 +43,7 @@ export const common = {
       country: 'المملكة العربية السعودية',
     },
     updated: 'آخر تحديث',
+    contents: 'محتويات الصفحة',
     home: 'الرئيسية',
   },
   en: {
@@ -68,11 +69,11 @@ export const common = {
     googlePlay: { small: 'Get it on', big: 'Google Play' },
     appStore: { small: 'Download on the', big: 'App Store' },
     soon: 'Coming soon on',
-    joinVendor: 'Join as a vendor',
+    joinVendor: 'Become a partner',
     footer: {
       about:
         'Jazla is a Saudi app that brings partner livestock traders and butchers together in one place: pick your animal, choose how it is cut and packed, and follow your order to your door.',
-      coverage: 'We currently serve Makkah and Taif.',
+      coverage: 'We currently serve {cities}.',
       app: 'App',
       company: 'Jazla',
       legal: 'Policies',
@@ -86,6 +87,7 @@ export const common = {
       country: 'Kingdom of Saudi Arabia',
     },
     updated: 'Last updated',
+    contents: 'On this page',
     home: 'Home',
   },
 } satisfies Record<Locale, unknown>;

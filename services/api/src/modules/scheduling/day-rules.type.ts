@@ -3,6 +3,7 @@ import type { ClosedDay, Cutoffs, TimeWindow } from '@modules/settings';
 import type { FULFILMENT_METHODS } from '@modules/orders';
 import type { DayBooking } from './day-booking.type';
 import type { SchedulingOrderType } from './scheduling-order-type.type';
+import type { VendorWeek } from './vendor-week.type';
 
 /** Everything `computeCheckoutDays` decides from: the moment, the settings, the bookings. */
 export type DayRules = Readonly<{
@@ -20,6 +21,8 @@ export type DayRules = Readonly<{
   window: TimeWindow;
   /** The vendor's bookings by day; a day missing has none. */
   bookings: ReadonlyMap<CalendarDate, DayBooking>;
+  /** The vendor's own week and daily orders. */
+  vendorWeek: VendorWeek;
   /** The orders a vendor takes on a day without its own limit. */
   defaultOrdersLimit: number;
 }>;

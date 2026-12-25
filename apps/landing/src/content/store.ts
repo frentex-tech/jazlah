@@ -12,7 +12,6 @@ export const store = {
     partners: "المتاجر الشريكة",
 
     headline: "من الذبيحة إلى آخر قطعة",
-    lead: "اختر من ملاحم مكة والطائف وحدّد التقطيع والتغليف المتاح لطلبك.",
     options: "اختر التفاصيل",
     details: "عرض التفاصيل",
     viewAll: "عرض الكل",
@@ -44,7 +43,6 @@ export const store = {
     partners: "Partner stores",
 
     headline: "Whole lamb. Your choice of cut.",
-    lead: "Shop butchers in Makkah and Taif. Choose your meat, cut and packaging.",
     options: "Choose options",
     details: "View details",
     viewAll: "View all",

@@ -92,7 +92,7 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
   return (
     <>
       <CheckoutHeading lang={lang} vendorName={vendorName} />
-      <div className="grid items-start gap-s20 lg:grid-cols-detail">
+      <div className="grid items-start gap-s20 lg:grid-cols-cart lg:gap-s32">
         <div className="grid gap-s16">
           {c.paused && (
             <div
@@ -122,7 +122,7 @@ function CheckoutFlow({ lang }: { lang: Locale }) {
             addressesError={!!c.addressesQuery.error}
             onRetryAddresses={() => void c.addressesQuery.refetch()}
             selectedAddress={c.selectedAddress}
-            onSelectAddress={c.setPickedAddressId}
+            onSelectAddress={c.chooseAddress}
             onAddAddress={() => c.setAddingAddress(true)}
             pickupPoint={pickupPoint}
             disabled={c.placing || c.patchBusy}

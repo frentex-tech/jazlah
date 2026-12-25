@@ -79,6 +79,7 @@ import 'package:jazla_api/src/api/vendor_media_api.dart';
 import 'package:jazla_api/src/api/vendor_orders_api.dart';
 import 'package:jazla_api/src/api/vendor_products_api.dart';
 import 'package:jazla_api/src/api/vendor_profile_api.dart';
+import 'package:jazla_api/src/api/vendor_schedule_api.dart';
 import 'package:jazla_api/src/api/vendor_stories_api.dart';
 import 'package:jazla_api/src/api/webhooks_payments_api.dart';
 
@@ -563,6 +564,12 @@ class JazlaApi {
   /// by doing that all interceptors will not be executed
   VendorProfileApi getVendorProfileApi() {
     return VendorProfileApi(dio);
+  }
+
+  /// Get VendorScheduleApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  VendorScheduleApi getVendorScheduleApi() {
+    return VendorScheduleApi(dio);
   }
 
   /// Get VendorStoriesApi instance, base route and serializer can be overridden by a given but be careful,

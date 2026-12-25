@@ -1,3 +1,5 @@
+import { fetchCities } from "@/catalog-server";
+import { withCities } from "@/cities";
 import { CategoriesNav } from "@/components/Header";
 import { PartnerStores } from "@/components/PartnerStores";
 import { home } from "@/content/home";
@@ -18,20 +20,17 @@ import { FeaturedProducts } from "@/components/catalog/FeaturedProducts";
 
 export async function generateMetadata({ params }: LangParams) {
   const lang = await langOf(params);
-  return pageMetadata(
-    lang,
-    "",
-    home[lang].meta.title,
-    home[lang].meta.description,
-  );
+  const cities = await fetchCities();
+  const { title, description } = home[lang].meta;
+  return pageMetadata(lang, "", withCities(title, cities, lang), withCities(description, cities, lang));
 }
 
 export default async function HomePage({ params }: LangParams) {
   const lang = await langOf(params);
-  const t = home[lang];
+  const cities = await fetchCities();
   return (
     <>
-      <JsonLd data={jsonLd(lang, t.meta.description)} />
+      <JsonLd data={jsonLd(lang, withCities(home[lang].meta.description, cities, lang), cities)} />
       <Header lang={lang} path="" />
       <main id="main">
         <HeroSlider lang={lang} />

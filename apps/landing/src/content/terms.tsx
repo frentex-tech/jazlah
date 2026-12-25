@@ -1,4 +1,5 @@
 import { Link } from '@jazlah/ui';
+import { CitiesText } from '@/components/Cities';
 import { CONTACT_EMAIL, url } from '@/site';
 
 // Draft for legal review. shortcut: no company legal name or CR number yet, add them to section 1 once the client sends them.
@@ -21,7 +22,7 @@ export const terms = {
         <p>
           جزلة منصة إلكترونية تعرض ذبايح ومواشي ومنتجات لحوم من <strong>تجار وملاحم شريكة</strong>، وتمكّنك من طلبها وتحديد طريقة تقطيعها وتغليفها ودفع قيمتها ومتابعة توصيلها. كل تاجر مسؤول عن منتجاته وعن تجهيز الطلبات التي يستلمها، وقد تبيع جزلة بعض المنتجات بنفسها، ويظهر اسم البائع في صفحة كل منتج.
         </p>
-        <p>تتوفر الخدمة حاليًا في <strong>مكة المكرمة والطائف</strong> فقط، ويتحقق التطبيق من أن عنوانك داخل نطاق التوصيل قبل إتمام الطلب.</p>
+        <p>تتوفر الخدمة حاليًا في <strong><CitiesText lang="ar" /></strong> فقط، ويتحقق التطبيق من أن عنوانك داخل نطاق التوصيل قبل إتمام الطلب.</p>
 
         <h2>3. الحساب</h2>
         <ul>
@@ -111,7 +112,7 @@ export const terms = {
         <p>
           Jazla is an online platform that lists livestock and meat products from <strong>partner vendors and butchers</strong>, and lets you order them, choose how they are cut and packed, pay for them and follow their delivery. Each vendor is responsible for their products and for preparing the orders they receive. Jazla may also sell some products itself; the seller is shown on each product page.
         </p>
-        <p>The Service is currently available in <strong>Makkah and Taif</strong> only, and the app checks that your address is inside the delivery area before you order.</p>
+        <p>The Service is currently available in <strong><CitiesText lang="en" /></strong> only, and the app checks that your address is inside the delivery area before you order.</p>
 
         <h2>3. Your account</h2>
         <ul>

@@ -1,3 +1,5 @@
+import { Link } from "@jazlah/ui";
+import { url } from "@/site";
 import { langOf } from "@/seo";
 import { ordersCopy } from "@/content/orders";
 import { Header } from "@/components/Header";
@@ -21,12 +23,15 @@ export default async function Page({ params }: Props) {
     <>
       <Header lang={lang} path={`orders/${id}/`} />
       <main id="main" className="on-light wrap min-h-page py-s40">
-        <div className="mx-auto max-w-s70ch">
-          <h1 className="display mb-s24 text-web-3xl text-ink">
+        <div className="mb-s20 flex flex-wrap items-center justify-between gap-x-s24 gap-y-s8">
+          <h1 className="display text-web-4xl text-ink">
             {ordersCopy[lang].detailTitle}
           </h1>
-          <OrderDetail lang={lang} id={id} />
+          <Link className="action-link text-web-sm" href={url(lang, "orders/")}>
+            {ordersCopy[lang].notFound.back}
+          </Link>
         </div>
+        <OrderDetail lang={lang} id={id} />
       </main>
       <Footer lang={lang} />
     </>

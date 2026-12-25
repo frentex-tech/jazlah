@@ -12,6 +12,7 @@ import { OperationsSettingsService } from '@modules/settings';
 import { VendorDirectory } from '@modules/vendors';
 import { CapacityService } from './capacity.service';
 import type { DayLimits } from './day-limits.type';
+import { isClosedByVendor } from './is-closed-by-vendor';
 import { SCHEDULING_AUDIT } from './scheduling-audit-actions.constants';
 import type { VendorCapacity } from './vendor-capacity.type';
 import type { VendorDailyLimits } from './vendor-daily-limits.type';
@@ -52,8 +53,9 @@ export class VendorCapacityService {
     const settings = await this.settings.current();
     const today = RiyadhCalendar.dateOf(this.clock.now());
     const horizon = Math.max(settings.bookingHorizonDays, 1);
-    const [own, bookings] = await Promise.all([
+    const [own, week, bookings] = await Promise.all([
       this.capacity.dailyLimitsOf(vendorId),
+      this.capacity.vendorWeekOf(vendorId),
       this.capacity.bookingsOf(
         vendorId,
         today,
@@ -62,16 +64,17 @@ export class VendorCapacityService {
     ]);
     const days = Array.from({ length: horizon }, (_, index) => {
       const date = RiyadhCalendar.addDays(today, index);
+      const booking = bookings.get(date);
       return {
         date,
-        ordersBooked: 0,
-        carcassesBooked: 0,
-        ordersLimit: null,
-        carcassesLimit: null,
-        ...bookings.get(date),
+        ordersBooked: booking?.ordersBooked ?? 0,
+        carcassesBooked: booking?.carcassesBooked ?? 0,
+        ordersLimit: booking?.ordersLimit ?? null,
+        carcassesLimit: booking?.carcassesLimit ?? null,
+        isVendorClosed: isClosedByVendor(week, date, booking),
       };
     });
-    return { vendorId, ...own, days };
+    return { vendorId, ...own, vendorOrdersPerDay: week.ordersPerDay, days };
   }
 
   /** Sets the vendor's own daily limits (null: back to the platform default). */

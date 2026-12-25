@@ -88,35 +88,33 @@ function ComplaintsListContent({ lang }: { lang: Locale }) {
   return (
     <div className="grid gap-s16">
       {query.items.map((complaint) => (
-        <Card key={complaint.id}>
-          <div className="flex flex-wrap items-start justify-between gap-s12 border-b border-border pb-s12">
-            <div className="min-w-0">
-              <p className="font-bold text-ink">{complaint.number}</p>
-              <p className="mt-s4 text-web-sm text-ink-2">
-                {t.orderLabel}: {complaint.orderNumber}
-              </p>
-            </div>
-            <Badge tone={complaintStatusBadgeTone(complaint.status)}>
-              {complaintStatusLabel(lang, complaint.status)}
-            </Badge>
-          </div>
-          <div className="mt-s12 flex flex-wrap items-center justify-between gap-s12">
-            <div className="min-w-0">
-              <p className="text-web-sm font-semibold text-ink">
+        <article key={complaint.id} className="order-card items-center">
+          <div className="min-w-0 flex-1 basis-s256">
+            <div className="flex flex-wrap items-center gap-x-s12 gap-y-s8">
+              <h2 className="display text-web-xl text-ink">
                 {complaintTypeLabel(lang, complaint.type)}
-              </p>
-              <p className="mt-s4 text-web-xs text-ink-2">
-                {formatRiyadhDateTime(lang, complaint.createdAt)}
-              </p>
+              </h2>
+              <Badge tone={complaintStatusBadgeTone(complaint.status)}>
+                {complaintStatusLabel(lang, complaint.status)}
+              </Badge>
             </div>
-            <Link
-              className={BUTTON_QUIET}
-              href={url(lang, `complaints/${complaint.number}/`)}
-            >
-              {t.details}
-            </Link>
+            <p className="mt-s8 flex flex-wrap gap-x-s12 text-web-sm text-ink-2">
+              <span className="font-semibold text-ink">{complaint.number}</span>
+              <span>
+                {t.orderLabel}: {complaint.orderNumber}
+              </span>
+            </p>
+            <p className="mt-s4 text-web-sm text-ink-2">
+              {formatRiyadhDateTime(lang, complaint.createdAt)}
+            </p>
           </div>
-        </Card>
+          <Link
+            className={BUTTON_QUIET}
+            href={url(lang, `complaints/${complaint.number}/`)}
+          >
+            {t.details}
+          </Link>
+        </article>
       ))}
       <LoadMore
         hasMore={query.hasNextPage}

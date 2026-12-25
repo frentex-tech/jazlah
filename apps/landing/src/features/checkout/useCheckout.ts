@@ -8,6 +8,8 @@ import { BffError, useBff } from "@/client";
 import { toastNext } from "@/components/toast";
 import { checkoutCopy } from "@/content/checkout";
 import { useCart } from "@/features/cart/useCart";
+import { deliverTo } from "@/features/customer/deliverTo";
+import { useAddresses, useDeliveryChoice } from "@/features/customer/deliveryChoice";
 import { useClientSettings } from "@/features/settings/useFeatures";
 import { url, type Locale } from "@/site";
 import {
@@ -51,17 +53,19 @@ export function useCheckout(lang: Locale) {
   const walletEnabled = settings?.features?.wallet === true;
   const loyaltyEnabled = settings?.features?.loyalty === true;
 
-  const addressesQuery = useQuery({
-    queryKey: ["addresses"],
-    queryFn: ({ signal }) =>
-      request("/v1/customer/addresses", "get", { signal }),
-    retry: false,
-  });
+  const addressesQuery = useAddresses();
   const addresses = addressesQuery.data?.items ?? [];
   const covered = addresses.filter((a) => a.isCovered);
 
   const [pickedMethod, setPickedMethod] = useState<Fulfilment | null>(null);
-  const [pickedAddressId, setPickedAddressId] = useState<string | null>(null);
+  // The place chosen here or in the header, then the one this basket was saved with.
+  const { value: chosenPlace, choose: chooseAddress } = useDeliveryChoice();
+  const selectedAddress =
+    deliverTo(
+      addresses,
+      chosenPlace,
+      cart?.fulfilment?.method === "delivery" ? cart.fulfilment.addressId : null,
+    )?.id ?? null;
   const [pickedDate, setPickedDate] = useState<string | null>(null);
   const [patchBusy, setPatchBusy] = useState(false);
   const [patchError, setPatchError] = useState<string | null>(null);
@@ -81,16 +85,18 @@ export function useCheckout(lang: Locale) {
   const [placeError, setPlaceError] = useState<string | null>(null);
 
   const hasCart = !!cart && cart.lines.length > 0;
-  const daysBase = { enabled: hasCart };
 
   const deliveryDaysQuery = useQuery({
-    queryKey: ["checkout-days", "delivery", pickedAddressId, pickedMethod],
+    queryKey: ["checkout-days", "delivery", selectedAddress, pickedMethod],
     queryFn: ({ signal }) =>
       request("/v1/customer/checkout/days", "get", {
-        query: new URLSearchParams({ method: "delivery" }),
+        query: new URLSearchParams({
+          method: "delivery",
+          ...(selectedAddress ? { deliveryAddressId: selectedAddress } : {}),
+        }),
         signal,
       }),
-    ...daysBase,
+    enabled: hasCart && !addressesQuery.isPending,
     retry: false,
   });
   const pickupDaysQuery = useQuery({
@@ -100,7 +106,7 @@ export function useCheckout(lang: Locale) {
         query: new URLSearchParams({ method: "pickup" }),
         signal,
       }),
-    ...daysBase,
+    enabled: hasCart,
     retry: false,
   });
 
@@ -118,33 +124,6 @@ export function useCheckout(lang: Locale) {
       : savedMethod && offered.includes(savedMethod)
         ? savedMethod
         : (offered[0] ?? null);
-
-  useEffect(() => {
-    if (!addressesQuery.data) return;
-    const items = addressesQuery.data.items;
-    const coveredItems = items.filter((a) => a.isCovered);
-    const saved =
-      cart?.fulfilment?.method === "delivery"
-        ? cart.fulfilment.addressId
-        : null;
-    setPickedAddressId((prev) => {
-      if (prev && coveredItems.some((a) => a.id === prev)) return prev;
-      const savedMatch = coveredItems.find((a) => a.id === saved);
-      if (savedMatch) return savedMatch.id;
-      return (
-        coveredItems.find((a) => a.isDefault)?.id ?? coveredItems[0]?.id ?? null
-      );
-    });
-  }, [
-    addressesQuery.data,
-    cart?.fulfilment?.method,
-    cart?.fulfilment?.addressId,
-  ]);
-
-  const selectedAddress =
-    pickedAddressId && covered.some((a) => a.id === pickedAddressId)
-      ? pickedAddressId
-      : null;
 
   const activeDaysQuery =
     method === "pickup" ? pickupDaysQuery : deliveryDaysQuery;
@@ -338,7 +317,7 @@ export function useCheckout(lang: Locale) {
       const added = result.data?.items.find(
         (a) => a.isCovered && !before.has(a.id),
       );
-      if (added) setPickedAddressId(added.id);
+      if (added) chooseAddress(added.id);
     } catch {
       /* the address panel shows the reload error */
     }
@@ -665,7 +644,7 @@ export function useCheckout(lang: Locale) {
     method,
     setPickedMethod,
     selectedAddress,
-    setPickedAddressId,
+    chooseAddress,
     activeDaysQuery,
     days,
     activeDate,

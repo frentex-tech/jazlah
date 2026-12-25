@@ -13,7 +13,6 @@ import {
   LoadMore,
   PriceTag,
   Skeleton,
-  StatCard,
 } from "@jazlah/ui";
 import { formatNumber, sar as formatMoney } from "@jazlah/ui/format";
 import {
@@ -161,25 +160,28 @@ function PointsContent({ lang }: { lang: Locale }) {
 
   return (
     <div className="grid gap-s24">
-      <div className="grid gap-s12 sm:grid-cols-2">
-        <StatCard
-          icon={<CoinsIcon size={24} />}
-          label={t.balanceLabel}
-          value={t.pointsCount(formatNumber(data.balancePoints))}
-          hint={
-            data.expiringPoints > 0 && data.expiringAt
+      <div className="balance-card">
+        <CoinsIcon aria-hidden size={40} className="shrink-0 text-gold-bright" />
+        <div className="min-w-0">
+          <p className="font-medium">{t.balanceLabel}</p>
+          <p className="display mt-s4 text-web-4xl tabular-nums">
+            {t.pointsCount(formatNumber(data.balancePoints))}
+          </p>
+          <p className="mt-s8 text-web-sm">
+            {data.expiringPoints > 0 && data.expiringAt
               ? t.expiringNotice(
                   formatNumber(data.expiringPoints),
                   formatRiyadhDate(lang, data.expiringAt),
                 )
-              : t.expiringNone
-          }
-        />
-        <StatCard
-          icon={<ReceiptIcon size={24} />}
-          label={t.valueLabel}
-          value={<PriceTag lang={lang} halalas={data.balanceValueHalalas} />}
-        />
+              : t.expiringNone}
+          </p>
+        </div>
+        <div className="balance-side">
+          <p className="text-web-sm">{t.valueLabel}</p>
+          <p className="display mt-s4 text-web-2xl text-gold-bright tabular-nums">
+            <PriceTag lang={lang} halalas={data.balanceValueHalalas} />
+          </p>
+        </div>
       </div>
 
       <Card>

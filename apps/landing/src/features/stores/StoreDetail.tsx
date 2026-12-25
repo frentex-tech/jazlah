@@ -1,8 +1,10 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import { Button, Link, LoadMore } from '@jazlah/ui';
-import { MapPinIcon } from '@jazlah/icons';
+import { Button, Link, LoadMore, Select } from '@jazlah/ui';
+import { Dunes } from '@jazlah/ui/dunes';
+import { formatNumber } from '@jazlah/ui/format';
+import { MapPinIcon, PackageIcon, StarIcon } from '@jazlah/icons';
 import {
   NotFoundError,
   catalog,
@@ -14,9 +16,12 @@ import {
 import { CategoryChips } from '@/components/catalog/CategoryChips';
 import { CardSkeletons, GRID, ProductCard } from '@/components/catalog/ProductCard';
 import { BUTTON, BUTTON_QUIET, StatePanel } from '@/components/catalog/StatePanel';
+import { SORTS, sorted, type Sort } from '@/components/catalog/sort';
+import { cityName } from '@/cities';
+import { landing } from '@/content/landing';
+import { products } from '@/content/products';
 import { storesCopy } from '@/content/stores';
 import { StoreCover, StoreLogo } from './StorePhoto';
-import { Rating } from '@/features/reviews/Rating';
 import { ReviewsSection } from '@/features/reviews/ReviewsSection';
 import { loadErrorText } from '@/features/shared/display';
 import { url, type Locale } from '@/site';
@@ -35,7 +40,9 @@ export function StoreDetail({
   initialProducts: CardPage | null;
 }) {
   const t = storesCopy[lang];
+  const sortCopy = products[lang];
   const [selectedCategory, setSelectedCategory] = useState<string>('');
+  const [sort, setSort] = useState<Sort>('default');
 
   // The server renders the store. The browser asks again only when the server could not reach the API.
   const vendorQuery = useQuery<Vendor>({
@@ -70,6 +77,13 @@ export function StoreDetail({
     },
     getNextPageParam: (page) => page.nextCursor ?? undefined,
   });
+
+  // Sorting needs the whole stock, so the pages that are not here yet are read first.
+  const { hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage } = productsQuery;
+  const readingRest = sort !== 'default' && hasNextPage && !isFetchNextPageError;
+  useEffect(() => {
+    if (readingRest && !isFetchingNextPage) void fetchNextPage();
+  }, [readingRest, isFetchingNextPage, fetchNextPage]);
 
   const vendor = vendorQuery.data;
   if (!vendor) {
@@ -112,136 +126,168 @@ export function StoreDetail({
   const categories = stocked
     ? initialCategories.filter((c) => stocked.has(c.id))
     : initialCategories;
+  const stockCount = stocked ? initialProducts?.items.length : undefined;
   const name = text(vendor.name, lang);
   const description = text(vendor.description, lang);
   const productItems = productsQuery.data?.pages.flatMap((p) => p.items) ?? [];
 
   return (
-    <div className="wrap space-y-s40 pb-s64 pt-s20 md:pt-s32">
-      <nav aria-label={t.breadcrumbs} className="text-caption-web text-ink-2">
-        <Link href={url(lang, '')} className="inline-flex items-center hover:text-primary hover:underline">
-          {t.home}
-        </Link>
-        <span aria-hidden="true" className="mx-s8">/</span>
-        <Link href={url(lang, 'stores/')} className="inline-flex items-center hover:text-primary hover:underline">
-          {t.title}
-        </Link>
-        <span aria-hidden="true" className="mx-s8">/</span>
-        <span className="text-ink" aria-current="page">
-          <bdi>{name}</bdi>
-        </span>
-      </nav>
-
-      {/* Store header */}
-      <section className="overflow-hidden rounded-card border border-border bg-surface">
-        <div className="relative aspect-cover w-full bg-primary-deep lg:aspect-auto lg:h-s256">
+    <>
+      <div className="store-hero inverse meets-page">
+        <div className="store-hero-photo">
           <StoreCover src={vendor.coverUrl} />
         </div>
-        <div className="px-s20 pb-s24 md:px-s32">
-          <StoreLogo src={vendor.logoUrl} />
-          <div className="mt-s16 space-y-s8">
-            <h1 className="display text-web-3xl text-ink md:text-web-4xl">
-              <bdi>{name}</bdi>
-            </h1>
-            <div className="flex flex-wrap items-center gap-s16 text-web-sm text-ink-2">
-              {vendor.city && (
-                <span className="inline-flex items-center gap-s4">
-                  <MapPinIcon aria-hidden size={18} className="shrink-0" />
-                  <bdi>{vendor.city}</bdi>
-                </span>
-              )}
-              <Rating lang={lang} avg={vendor.ratingAvg} count={vendor.ratingCount} />
+        <div className="wrap store-hero-text">
+          <nav aria-label={t.breadcrumbs} className="flex flex-wrap items-center gap-x-s8 text-web-sm text-white/85">
+            <Link href={url(lang, '')} className="inline-flex items-center hover:underline">
+              {t.home}
+            </Link>
+            <span aria-hidden="true">/</span>
+            <Link href={url(lang, 'stores/')} className="inline-flex items-center hover:underline">
+              {t.title}
+            </Link>
+          </nav>
+          <div className="mt-s16 flex items-center gap-s16">
+            <StoreLogo src={vendor.logoUrl} large />
+            <div className="min-w-0">
+              <h1 className="display text-section">
+                <bdi>{name}</bdi>
+              </h1>
+              <ul className="mt-s8 flex flex-wrap items-center gap-x-s20 gap-y-s6 text-white/90">
+                {vendor.city && (
+                  <li className="inline-flex items-center gap-s6">
+                    <MapPinIcon aria-hidden size={18} weight="fill" className="shrink-0 text-gold-bright" />
+                    <bdi>{cityName(vendor.city, lang)}</bdi>
+                  </li>
+                )}
+                {!!vendor.ratingCount && vendor.ratingAvg != null && (
+                  <li className="inline-flex items-center gap-s6">
+                    <StarIcon aria-hidden size={18} weight="fill" className="shrink-0 text-gold-bright" />
+                    <span className="sr-only">{landing[lang].rating}</span>
+                    <span className="font-semibold">{vendor.ratingAvg.toFixed(1)}</span>
+                    <span>({formatNumber(vendor.ratingCount)})</span>
+                  </li>
+                )}
+                {!!stockCount && (
+                  <li className="inline-flex items-center gap-s6">
+                    <PackageIcon aria-hidden size={18} weight="fill" className="shrink-0 text-gold-bright" />
+                    {t.productCount(stockCount)}
+                  </li>
+                )}
+              </ul>
             </div>
-            {description && (
-              <p className="max-w-s62ch whitespace-pre-line text-web-base text-ink-2">
-                <bdi>{description}</bdi>
-              </p>
+          </div>
+          {description && (
+            <p className="mt-s16 max-w-lg whitespace-pre-line text-white/90 md:text-web-lg">
+              <bdi>{description}</bdi>
+            </p>
+          )}
+        </div>
+        <Dunes ridge="light" />
+      </div>
+      <div className="wrap space-y-s40 pb-s64 pt-s24 md:pt-s32">
+        {/* Store products */}
+        <section aria-labelledby="store-products-heading" className="space-y-s20">
+          <div className="flex flex-wrap items-center justify-between gap-s12">
+            <h2 id="store-products-heading" className="display text-web-2xl text-ink md:text-web-3xl">
+              {t.productsHeading}
+            </h2>
+            {productItems.length > 1 && (
+              <div className="w-full sm:w-1/3 lg:w-1/4">
+                <Select
+                  label={sortCopy.sort}
+                  labelHidden
+                  hiddenReason="The chosen value already says the order"
+                  className="min-h-touch"
+                  value={sort}
+                  onChange={(e) => setSort(SORTS.find((s) => s === e.target.value) ?? 'default')}
+                >
+                  {SORTS.map((s) => (
+                    <option key={s} value={s}>
+                      {sortCopy.sorts[s]}
+                    </option>
+                  ))}
+                </Select>
+              </div>
             )}
           </div>
-        </div>
-      </section>
 
-      {/* Store products */}
-      <section aria-labelledby="store-products-heading" className="space-y-s20">
-        <h2 id="store-products-heading" className="display text-web-2xl text-ink">
-          {t.productsHeading}
-        </h2>
+          {categories.length > 1 && (
+            <nav aria-label={t.categoriesLabel}>
+              <CategoryChips
+                lang={lang}
+                categories={categories}
+                value={selectedCategory}
+                all=""
+                allLabel={t.allCategories}
+                onChange={setSelectedCategory}
+              />
+            </nav>
+          )}
 
-        {categories.length > 1 && (
-          <nav aria-label={t.categoriesLabel}>
-            <CategoryChips
-              lang={lang}
-              categories={categories}
-              value={selectedCategory}
-              all=""
-              allLabel={t.allCategories}
-              onChange={setSelectedCategory}
-            />
-          </nav>
-        )}
-
-        <div className="catalog-frame">
-        {productsQuery.isPending && !productsQuery.data ? (
-          <ul className={GRID} aria-busy="true">
-            <CardSkeletons count={6} />
-          </ul>
-        ) : productsQuery.isError && !productsQuery.data ? (
-          <StatePanel
-            alert
-            title={t.productsError}
-            body={loadErrorText(t.storeError, productsQuery.error)}
-          >
-            <Button type="button" className={BUTTON} onClick={() => void productsQuery.refetch()}>
-              {t.retry}
-            </Button>
-          </StatePanel>
-        ) : productItems.length === 0 ? (
-          selectedCategory ? (
-            <StatePanel title={t.noCategoryProducts.title} body={t.noCategoryProducts.description}>
-              <Button
-                type="button"
-                className={BUTTON_QUIET}
-                onClick={() => setSelectedCategory('')}
-              >
-                {t.noCategoryProducts.showAll}
+          <div className="catalog-frame">
+          {(productsQuery.isPending && !productsQuery.data) || readingRest ? (
+            <ul className={GRID} aria-busy="true">
+              <CardSkeletons count={6} />
+            </ul>
+          ) : productsQuery.isError && !productsQuery.data ? (
+            <StatePanel
+              alert
+              title={t.productsError}
+              body={loadErrorText(t.storeError, productsQuery.error)}
+            >
+              <Button type="button" className={BUTTON} onClick={() => void productsQuery.refetch()}>
+                {t.retry}
               </Button>
             </StatePanel>
+          ) : productItems.length === 0 ? (
+            selectedCategory ? (
+              <StatePanel title={t.noCategoryProducts.title} body={t.noCategoryProducts.description}>
+                <Button
+                  type="button"
+                  className={BUTTON_QUIET}
+                  onClick={() => setSelectedCategory('')}
+                >
+                  {t.noCategoryProducts.showAll}
+                </Button>
+              </StatePanel>
+            ) : (
+              <StatePanel title={t.noProducts.title} body={t.noProducts.description}>
+                <Link href={url(lang, 'products/')} className={BUTTON_QUIET}>
+                  {t.noProducts.browseAll}
+                </Link>
+              </StatePanel>
+            )
           ) : (
-            <StatePanel title={t.noProducts.title} body={t.noProducts.description}>
-              <Link href={url(lang, 'products/')} className={BUTTON_QUIET}>
-                {t.noProducts.browseAll}
-              </Link>
-            </StatePanel>
-          )
-        ) : (
-          <>
-            <ul className={GRID} data-count={productItems.length}>
-              {productItems.map((product) => (
-                <li key={product.id}>
-                  <ProductCard lang={lang} product={product} />
-                </li>
-              ))}
-            </ul>
-            <LoadMore
-              hasMore={Boolean(productsQuery.hasNextPage)}
-              loading={productsQuery.isFetchingNextPage}
-              error={
-                productsQuery.isFetchNextPageError
-                  ? loadErrorText(t.storeError, productsQuery.error)
-                  : undefined
-              }
-              label={t.loadMoreProducts}
-              loadingLabel={t.loadingMore}
-              retryLabel={t.retry}
-              onLoadMore={() => void productsQuery.fetchNextPage()}
-            />
-          </>
-        )}
-        </div>
-      </section>
+            <>
+              <ul className={GRID} data-count={productItems.length}>
+                {sorted(productItems, sort).map((product) => (
+                  <li key={product.id}>
+                    <ProductCard lang={lang} product={product} inStore />
+                  </li>
+                ))}
+              </ul>
+              <LoadMore
+                hasMore={Boolean(productsQuery.hasNextPage)}
+                loading={productsQuery.isFetchingNextPage}
+                error={
+                  productsQuery.isFetchNextPageError
+                    ? loadErrorText(t.storeError, productsQuery.error)
+                    : undefined
+                }
+                label={t.loadMoreProducts}
+                loadingLabel={t.loadingMore}
+                retryLabel={t.retry}
+                onLoadMore={() => void productsQuery.fetchNextPage()}
+              />
+            </>
+          )}
+          </div>
+        </section>
 
-      {/* Store reviews */}
-      <ReviewsSection lang={lang} target="vendor" targetId={vendor.id} />
-    </div>
+        {/* Store reviews */}
+        <ReviewsSection lang={lang} target="vendor" targetId={vendor.id} />
+      </div>
+    </>
   );
 }

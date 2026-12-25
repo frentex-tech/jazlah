@@ -1,4 +1,4 @@
-/** The audit actions of the scheduling module (AuditLogWriter): every admin change to a vendor's capacity, entity the vendor. */
+/** The audit actions of the scheduling module (AuditLogWriter): every change to a vendor's capacity (admin) or schedule (the vendor itself), entity the vendor. */
 export const SCHEDULING_AUDIT = {
   dailyLimitsSet: {
     action: 'scheduling.vendor_capacity.updated',
@@ -10,6 +10,14 @@ export const SCHEDULING_AUDIT = {
   },
   dayLimitsCleared: {
     action: 'scheduling.day_capacity.cleared',
+    entity: 'vendor',
+  },
+  vendorWeekSet: {
+    action: 'scheduling.vendor_schedule.updated',
+    entity: 'vendor',
+  },
+  vendorDaySet: {
+    action: 'scheduling.vendor_schedule_day.updated',
     entity: 'vendor',
   },
 } as const;

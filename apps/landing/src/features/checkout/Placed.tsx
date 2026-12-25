@@ -2,6 +2,7 @@
 import { useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Card, Button, Link, PriceTag, Skeleton } from "@jazlah/ui";
+import { CheckCircleIcon } from "@jazlah/icons";
 import { Guard } from "@/features/customer/session";
 import { BUTTON, BUTTON_QUIET } from "@/components/catalog/StatePanel";
 import { url, CONTACT_EMAIL, type Locale } from "@/site";
@@ -59,8 +60,13 @@ function Receipt({ lang, id }: Props) {
   return (
     <div className="grid gap-s16">
       <Card>
-        <h2 className="display text-web-2xl text-ink">{t.title}</h2>
-        <p className="mt-s8 font-bold">{t.number(o.number)}</p>
+        <div className="mb-s16 flex items-center gap-s16 border-b border-border pb-s16">
+          <CheckCircleIcon aria-hidden size={56} weight="fill" className="shrink-0 text-success" />
+          <div>
+            <h2 className="display text-web-3xl leading-heading text-ink">{t.title}</h2>
+            <p className="mt-s4 font-bold text-primary">{t.number(o.number)}</p>
+          </div>
+        </div>
         <p>{o.status === "new" ? t.codReview : t.confirmed}</p>
         <div className="mt-s16 grid gap-s12 border-t border-border/40 pt-s16 sm:grid-cols-2">
           <div>

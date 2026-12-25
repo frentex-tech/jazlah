@@ -12,7 +12,6 @@ import {
   LoadMore,
   PriceTag,
   Skeleton,
-  StatCard,
 } from "@jazlah/ui";
 import { sar as formatMoney } from "@jazlah/ui/format";
 import {
@@ -107,12 +106,16 @@ function WalletContent({ lang }: { lang: Locale }) {
 
   return (
     <div className="grid gap-s24">
-      <StatCard
-        icon={<WalletIcon size={24} />}
-        label={t.balanceLabel}
-        value={<PriceTag lang={lang} halalas={balanceHalalas} />}
-        hint={t.balanceSource}
-      />
+      <div className="balance-card">
+        <WalletIcon aria-hidden size={40} className="shrink-0 text-gold-bright" />
+        <div className="min-w-0">
+          <p className="font-medium">{t.balanceLabel}</p>
+          <p className="display mt-s4 text-web-4xl tabular-nums">
+            <PriceTag lang={lang} halalas={balanceHalalas} />
+          </p>
+          <p className="mt-s8 text-web-sm">{t.balanceSource}</p>
+        </div>
+      </div>
 
       <section aria-labelledby="wallet-history-heading" className="grid gap-s12">
         <h2

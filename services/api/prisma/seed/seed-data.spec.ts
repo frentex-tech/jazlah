@@ -18,7 +18,7 @@ import { SEED_INCOMPATIBILITIES } from './data/incompatibilities.constants';
 import { SEED_MEAT_TYPES } from './data/meat-types.constants';
 import { SEED_PARTNER_VENDORS } from './data/partner-vendors.constants';
 import { RETIRED_VENDOR_LOCATIONS } from './data/retired-vendor-locations.constants';
-import { PRODUCT_PHOTOS } from './data/product-photos.constants';
+import { productPhotos } from './data/product-photos.constants';
 import { SEED_PRODUCTS } from './data/products.constants';
 import { SEED_STORIES } from './data/stories.constants';
 import type { SeedReferenceItem } from './data/seed-reference-item.type';
@@ -231,9 +231,9 @@ describe('the seed data', () => {
         expect(
           product.meatType === null || meatTypes.has(product.meatType),
         ).toBe(true);
-        expect(
-          product.meatType === null || product.meatType in PRODUCT_PHOTOS,
-        ).toBe(true);
+        expect(productPhotos(product).length).toBeGreaterThanOrEqual(
+          product.images,
+        );
         for (const name of [product.name.ar, product.name.en]) {
           expect(chars(name)).toBeGreaterThanOrEqual(2);
           expect(chars(name)).toBeLessThanOrEqual(100);

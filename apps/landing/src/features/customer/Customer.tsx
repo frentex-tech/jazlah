@@ -22,11 +22,17 @@ export function Customer({ lang, page }: Props) {
   const path = page === "addresses" ? "account/addresses/" : "account/";
   return (
     <AccountShell lang={lang} path={path} title={t[page]}>
-      <Card>
-        <Guard lang={lang}>
-          {(me) => (page === "addresses" ? <Addresses lang={lang} /> : <Profile me={me} lang={lang} />)}
-        </Guard>
-      </Card>
+      <Guard lang={lang}>
+        {(me) =>
+          page === "addresses" ? (
+            <Addresses lang={lang} />
+          ) : (
+            <Card>
+              <Profile me={me} lang={lang} />
+            </Card>
+          )
+        }
+      </Guard>
     </AccountShell>
   );
 }

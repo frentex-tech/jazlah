@@ -6,5 +6,8 @@ import type { VendorDailyLimits } from './vendor-daily-limits.type';
 export type VendorCapacity = VendorDailyLimits &
   Readonly<{
     vendorId: string;
-    days: (DayBooking & Readonly<{ date: CalendarDate }>)[];
+    /** What the vendor set for itself. */
+    vendorOrdersPerDay: number | null;
+    days: (Omit<DayBooking, 'isClosedByVendor'> &
+      Readonly<{ date: CalendarDate; isVendorClosed: boolean }>)[];
   }>;

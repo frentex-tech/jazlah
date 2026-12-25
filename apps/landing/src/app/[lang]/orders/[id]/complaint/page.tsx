@@ -24,7 +24,7 @@ export default async function Page({ params }: Props) {
       <main id="main" className="on-light wrap min-h-page py-s40">
         <FeatureGate name="complaints" lang={lang}>
           <div className="mx-auto max-w-s70ch">
-            <h1 className="display mb-s24 text-web-3xl text-ink">
+            <h1 className="display mb-s24 text-web-4xl text-ink">
               {complaintsCopy[lang].formTitle}
             </h1>
             <ComplaintForm lang={lang} orderId={id} />
