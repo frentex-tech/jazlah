@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { ErrorCode } from '@common/errors/error-code.enum';
 import type { Page } from '@common/pagination/page.type';
 import type { PageRequest } from '@common/pagination/page-request.type';
 import { toPage } from '@common/pagination/to-page';
@@ -6,7 +7,7 @@ import { DbContext } from '@infra/database/db-context';
 import { Prisma } from '@infra/database/generated/prisma/client';
 import { keysetAfter } from '@infra/database/keyset-after';
 import { KEYSET_ORDER } from '@infra/database/keyset-order.constants';
-import { mapPrismaError } from '@infra/database/map-prisma-error';
+import { mapConstraintViolation } from '@infra/database/map-constraint-violation';
 import { pointFromLatLng } from '@infra/database/point-from-lat-lng';
 import type { ExpiredFeedListing } from '../domain/expired-feed-listing.type';
 import type { FeedListingBrowseQuery } from '../domain/feed-listing-browse-query.type';
@@ -200,6 +201,7 @@ export class PrismaFeedListingRepository implements FeedListingRepository {
       query.near === undefined
         ? null
         : Prisma.sql`${pointFromLatLng(query.near.latitude, query.near.longitude)}::geography`;
+    // shortcut: nearest sorts every match by ST_Distance (no GiST); order by "point" <-> near when the feed grows past a few thousand live posts.
     const distance =
       near === null
         ? Prisma.sql`NULL::double precision`
@@ -358,7 +360,10 @@ export class PrismaFeedListingRepository implements FeedListingRepository {
     try {
       return await run();
     } catch (error) {
-      mapPrismaError(error);
+      // Two writes racing past mediaInUse with one image: the same answer as the check.
+      mapConstraintViolation(error, {
+        feed_listing_images_media_id_key: ErrorCode.MEDIA_NOT_FOUND,
+      });
     }
   }
 }

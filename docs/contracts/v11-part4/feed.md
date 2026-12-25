@@ -8,7 +8,7 @@ Conventions are the API's existing ones:
 - Names are `{ar, en}`.
 - Timestamps are UTC ISO strings. Clients show them in Riyadh time in the agreed format (`2:00 م`, never ISO), and relative times ("منذ 5 دقائق") come from the one shared formatter.
 - A day (`neededBy`) is a Riyadh calendar day, `yyyy-MM-dd`.
-- Lists are keyset pages `{items, nextCursor}` (`cursor`, `limit` 1–50, default 20) unless the endpoint says otherwise. The cursor is opaque. A cursor read with other filters or another sort answers `400 VALIDATION_FAILED` on `cursor`.
+- Lists are keyset pages `{items, nextCursor}` (`cursor`, `limit` 1–50, default 20) unless the endpoint says otherwise. The cursor is opaque. A cursor read with other filters or another sort answers `400 VALIDATION_FAILED` on `cursor`. The owner lists (`my/listings`, `my/buy-requests`) use the project's standard page cursor, which is not tied to `status`: the client drops the cursor when the tab changes (manager, review L-3).
 - Errors are `{code, message, details?, requestId}`. Validation is `400 VALIDATION_FAILED` with `details: [{field, constraints}]`.
 - **Browse is public** (no sign-in): `/v1/public/feed/*`. Everything else is `/v1/customer/feed/*` and needs a customer token. Without one the answer is `401 UNAUTHORIZED`; the app sends a guest who taps «ابدأ محادثة», «أرسل عرضك» or «انشر إعلانك» to sign-in.
 - Every action answers the same body as the next `GET` for that audience.
@@ -637,6 +637,7 @@ The JSON is chat.md's. If chat.md §3.1 changes, chat.md wins.
    - The request must be visible and `open`, and not the caller's own (`CONVERSATION_SELF`).
    - Then `OpenConversationUseCase.execute({contextType: "feed_buy_request", contextId, initiatorId})` runs.
 5. After it succeeds, feed records `(requestId, sellerId)` with `ON CONFLICT DO NOTHING`. Only a new row raises `responsesCount` and writes the `feed_buy_request_responded` outbox event. So a double tap gives one conversation, one count and one push.
+   - ASSUMPTION (review L-2, manager): the "already responded" shortcut reads feed's row. If the conversation opens and recording the row then fails, and the owner closes the request, the seller's retry answers `409 FEED_BUY_REQUEST_CLOSED`, not the existing conversation. It is fixed once #155's `open` says whether it created the conversation.
 
 Errors:
 
