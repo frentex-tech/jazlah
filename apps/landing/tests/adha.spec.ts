@@ -198,6 +198,9 @@ async function mockBase(page: Page, adhaEnabled: boolean) {
   await page.route("**/bff/me/**", (route) =>
     route.fulfill({ status: 401, contentType: "application/json", body: JSON.stringify({ code: "UNAUTHORIZED" }) }),
   );
+  await page.route("**/bff/session/**", (route) =>
+    route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ csrfToken: "test-csrf" }) }),
+  );
 }
 
 test.describe("Eid al-Adha season", () => {
@@ -291,6 +294,9 @@ test.describe("Eid al-Adha season", () => {
     );
     await page.route(`**/bff/catalog/products/${PROD_ADHA}/**`, (route) =>
       route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(adhaProduct) }),
+    );
+    await page.route("**/bff/catalog/adha-season/**", (route) =>
+      route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(seasonFixture) }),
     );
     await page.route(/\/bff\/catalog\/adha-season\/days\//, (route) =>
       route.fulfill({

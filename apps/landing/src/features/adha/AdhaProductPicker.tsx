@@ -60,6 +60,7 @@ export function AdhaProductPicker({
       const qs = new URLSearchParams({ vendorId, productId });
       return catalog<PublicAdhaVendorDays>(`/adha-season/days/?${qs.toString()}`, signal);
     },
+    retry: false,
     staleTime: 0,
   });
 

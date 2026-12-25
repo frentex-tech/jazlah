@@ -219,6 +219,9 @@ async function mockBase(page: Page, kitchensEnabled: boolean) {
   await page.route("**/bff/me/**", (route) =>
     route.fulfill({ status: 401, contentType: "application/json", body: JSON.stringify({ code: "UNAUTHORIZED" }) }),
   );
+  await page.route("**/bff/session/**", (route) =>
+    route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ csrfToken: "test-csrf" }) }),
+  );
 }
 
 test.describe("Kitchens & cooked dishes", () => {
