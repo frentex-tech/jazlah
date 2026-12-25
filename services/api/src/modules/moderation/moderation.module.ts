@@ -35,6 +35,9 @@ import { RestoreFeedPostUseCase } from './application/restore-feed-post.use-case
 import { UnbanFeedUserUseCase } from './application/unban-feed-user.use-case';
 import { CHAT_CONVERSATIONS } from './domain/ports/chat-conversations.port';
 import { FEED_BANS } from './domain/ports/feed-bans.port';
+import { FEED_POST_ADMIN_QUERIES } from './domain/ports/feed-post-admin-queries.port';
+import { FEED_POSTS } from './domain/ports/feed-posts.port';
+import { FEED_SELLER_APPLICATIONS } from './domain/ports/feed-seller-applications.port';
 import { FEED_REPORTS } from './domain/ports/feed-report.repository.port';
 import { MODERATION_ACTION_LOG } from './domain/ports/moderation-action-log.port';
 import { MODERATION_NOTICES } from './domain/ports/moderation-notices.port';
@@ -43,6 +46,9 @@ import { PrismaFeedReportRepository } from './infrastructure/prisma-feed-report.
 import { PrismaModerationActionLog } from './infrastructure/prisma-moderation-action-log.repository';
 import { ProfilesAndStaffModerationNames } from './infrastructure/profiles-and-staff-moderation-names';
 import { ChatUseCasesConversations } from './infrastructure/chat-use-cases-conversations';
+import { UnwiredFeedPostAdminQueries } from './infrastructure/unwired-feed-post-admin-queries';
+import { UnwiredFeedPosts } from './infrastructure/unwired-feed-posts';
+import { UnwiredFeedSellerApplications } from './infrastructure/unwired-feed-seller-applications';
 import { UsersFeedBans } from './infrastructure/users-feed-bans';
 
 /**
@@ -50,7 +56,7 @@ import { UsersFeedBans } from './infrastructure/users-feed-bans';
  * reports, feed bans and the admin desk over seller applications, listings, buy requests,
  * reports and the audited chat transcript. Four layers; behind the `feed` flag (`chat` for
  * conversation reports and the transcript), admin area `feed`. Notices go through the
- * notifications outbox. Not yet in AppModule: the outside ports below are unbound.
+ * notifications outbox. Feed's three ports are TEMP stand-ins until #149 exports land.
  */
 @Module({
   imports: [
@@ -96,7 +102,13 @@ import { UsersFeedBans } from './infrastructure/users-feed-bans';
     { provide: FEED_BANS, useClass: UsersFeedBans },
     { provide: MODERATION_NOTICES, useClass: OutboxModerationNotices },
     { provide: CHAT_CONVERSATIONS, useClass: ChatUseCasesConversations },
-    // #150: bind FEED_POSTS, FEED_POST_ADMIN_QUERIES and FEED_SELLER_APPLICATIONS to the feed exports when #149 lands.
+    // TEMP (#150 draft): feed's exports replace these when #149 pushes them.
+    { provide: FEED_POSTS, useClass: UnwiredFeedPosts },
+    { provide: FEED_POST_ADMIN_QUERIES, useClass: UnwiredFeedPostAdminQueries },
+    {
+      provide: FEED_SELLER_APPLICATIONS,
+      useClass: UnwiredFeedSellerApplications,
+    },
     { provide: CLOCK, useClass: SystemClock },
   ],
 })

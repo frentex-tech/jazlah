@@ -2,7 +2,6 @@ import { Body, Controller, HttpStatus, Post, Res } from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiCreatedResponse,
-  ApiOkResponse,
   ApiOperation,
   ApiTags,
 } from '@nestjs/swagger';
@@ -41,13 +40,11 @@ export class CustomerReportsController {
     description:
       'Customer app, «الإبلاغ عن الإعلان» / «الإبلاغ عن المحادثة»: 201 with a new report, or 200 with the one already open for the same target (a double tap is safe). FEATURE_DISABLED while `feed` is off (listing, buy request) or `chat` is off (conversation). NOT_FOUND for a post the caller can’t see or a conversation they aren’t in; REPORT_OWN_CONTENT for their own post. A banned customer can still report.',
   })
+  // One documented success per operation (openapi-document.spec): the 200 repeat has the same body.
   @ApiCreatedResponse({
     type: CustomerReportResponseDto,
-    description: 'The new report.',
-  })
-  @ApiOkResponse({
-    type: CustomerReportResponseDto,
-    description: 'The report already open for this target.',
+    description:
+      'The new report; 200 with the same body when one was already open for this target.',
   })
   @ApiErrorResponses(
     ErrorCode.FEATURE_DISABLED,
