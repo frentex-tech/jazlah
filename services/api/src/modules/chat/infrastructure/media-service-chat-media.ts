@@ -24,8 +24,10 @@ export class MediaServiceChatMedia implements ChatMedia {
   async links(
     ids: readonly string[],
   ): Promise<ReadonlyMap<string, ChatImageLink>> {
+    // A ready file always has its detected type; the check narrows it for the compiler.
     const ready = (await this.media.findFiles([...new Set(ids)])).filter(
-      (file) => file.status === 'ready',
+      (file): file is typeof file & { contentType: string } =>
+        file.status === 'ready' && file.contentType !== null,
     );
     const links = await Promise.all(
       ready.map((file) => this.media.getDownloadLink(file.id)),

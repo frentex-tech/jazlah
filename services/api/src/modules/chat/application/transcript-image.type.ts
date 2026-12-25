@@ -2,5 +2,5 @@
 export type TranscriptImage = Readonly<{
   url: string;
   expiresAt: Date;
-  contentType: string | null;
+  contentType: string;
 }>;

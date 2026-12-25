@@ -21,9 +21,8 @@ export class ChatMessageImageResponseDto {
 
   @ApiProperty({
     type: String,
-    nullable: true,
     example: 'image/webp',
     description: 'The file’s type.',
   })
-  contentType!: string | null;
+  contentType!: string;
 }

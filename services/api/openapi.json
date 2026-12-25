@@ -63606,7 +63606,6 @@
           },
           "contentType": {
             "type": "string",
-            "nullable": true,
             "example": "image/webp",
             "description": "The file’s type."
           }

@@ -13,7 +13,7 @@ export type ChatMessagePayload = {
   image: {
     url: string;
     expiresAt: string | null;
-    contentType: string | null;
+    contentType: string;
   } | null;
   readAt: string | null;
   createdAt: string;
