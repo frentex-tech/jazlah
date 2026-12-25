@@ -2131,6 +2131,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storyVideoSoon => 'Video: playing in the next update';
 
   @override
+  String get relativeYesterday => 'Yesterday';
+
+  @override
   String storyAgoMinutes(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

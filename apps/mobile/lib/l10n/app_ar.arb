@@ -1222,6 +1222,7 @@
   "storyVisitStore": "زيارة المتجر",
   "storyViewProduct": "عرض المنتج",
   "storyVideoSoon": "فيديو: يُعرض في التحديث القادم",
+  "relativeYesterday": "أمس",
   "storyAgoMinutes": "{count, plural, =0{الآن} =1{قبل دقيقة} =2{قبل دقيقتين} few{قبل {count} دقائق} other{قبل {count} دقيقة}}",
   "@storyAgoMinutes": {"placeholders": {"count": {"type": "int"}}},
   "storyAgoHours": "{count, plural, =1{قبل ساعة} =2{قبل ساعتين} few{قبل {count} ساعات} other{قبل {count} ساعة}}",
