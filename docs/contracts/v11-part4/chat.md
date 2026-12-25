@@ -182,6 +182,21 @@ export interface ConversationContextResolver {
 export const CONVERSATION_CONTEXT_RESOLVER = Symbol('CONVERSATION_CONTEXT_RESOLVER');
 ```
 
+The block reader is the other way round: chat provides it and feed consumes it. It lives in the sibling file `services/api/src/common/conversation-context/user-block-reader.port.ts`, which #149 and #155 add byte for byte, like the port above.
+
+```ts
+/** Whether two users blocked each other (chat.md §7). Chat provides it on UserBlock; feed consumes it. */
+export interface UserBlockReader {
+  /** The block direction as seen by `viewerId`; both false when neither blocked the other. */
+  between(viewerId: string, otherId: string): Promise<{ blockedByMe: boolean; blockedMe: boolean }>;
+}
+
+export const USER_BLOCK_READER = Symbol('USER_BLOCK_READER');
+```
+
+- Feed injects it with `@Optional()`. With no provider, both flags are `false`.
+- On the signed-in listing and buy-request detail, feed shows `blockedByMe` / `blockedMe` from it. Its `canChat` / `canRespond` are `false` when either is `true`. Chat still answers `USER_BLOCKED` on open and send.
+
 - Chat injects the resolver with `@Optional()`. With no provider (feed module absent), open answers `404 NOT_FOUND`.
 - "Chat with seller" on a listing calls `POST /v1/customer/conversations` directly.
 - "Respond" on a buy request is feed's `POST /v1/customer/feed/buy-requests/:id/respond`. Feed checks its own rules, then calls chat's exported `OpenConversationUseCase.execute({ contextType: 'feed_buy_request', contextId, initiatorId })`. It answers 200 with this file's conversation (§3.1).
