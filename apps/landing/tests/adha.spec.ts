@@ -292,7 +292,7 @@ test.describe("Eid al-Adha season", () => {
     await page.route(`**/bff/catalog/products/${PROD_ADHA}/**`, (route) =>
       route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(adhaProduct) }),
     );
-    await page.route("**/bff/catalog/adha-season/days*", (route) =>
+    await page.route(/\/bff\/catalog\/adha-season\/days\//, (route) =>
       route.fulfill({
         status: 200,
         contentType: "application/json",
