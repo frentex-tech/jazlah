@@ -19,7 +19,7 @@ The journeys for v1.1 Part 4 are the feed (animal fodder) marketplace, epic #147
 - **No payments (playbook §3).** Nothing in this plan creates an order, payment, commission, ledger row or wallet movement. NOP rows assert this. The price is the seller's `priceHalalasPerUnit` (integer halalas), shown as entered: no VAT math, no fee.
 - **Action answer = GET (DoD 1).** After every POST/PATCH in this plan, the next GET (for every audience that can read it) returns the same body. This is checked on every row; it is not repeated in each cell.
 - **Frozen time.** Same `FixedClock` on `CLOCK` as `docs/qa/scheduling-test-plan.md`. D0 = **2027-03-10 09:00** Riyadh (UTC+3). Jobs (listing expiry, expiring-soon push, buy request expiry) run by calling their use case at the frozen time. Job names and times: `TBD-C`.
-- **Open question for the manager (Q-1).** #149 names the browse path `/v1/public/feed/listings` (public = no sign-in), and playbook §3 says "anyone signed in can browse". BRW-10 tests the signed-out case; its expected result is `TBD-C` until the contract decides.
+- **Browse is public (manager, 2026-12-25, Q-1).** `GET /v1/public/feed/listings` and the listing detail need no sign-in, like the 1.0 catalog. Signing in is needed to apply as a seller, post a listing, post a buy request, respond, chat, report and block. The playbook line "anyone signed in can browse" means signed-in users can do everything else. The feed contract states this; BRW-10 tests it.
 
 ## Environments and flags
 
@@ -124,7 +124,7 @@ Units `bale | ton | kg | bag` are from #149. Cities and the zone filter field: `
 
 | ID | Step | Actor | Expected (HTTP + resulting status) | Covers |
 |---|---|---|---|---|
-| BRW-01 | browse with no filter | B1 | 200; `active` listings only: L1, L2, L3, L4 (not paused L5); cursor page shape `TBD-C` | FR-FED-03; P§3 "anyone signed in browses" |
+| BRW-01 | browse with no filter | B1 | 200; `active` listings only: L1, L2, L3, L4 (not paused L5); cursor page shape `TBD-C` | FR-FED-03; Q-1 browse is public |
 | BRW-02 | `near=P0&sort=nearest` | B1 | 200; order L1 (2 km), L4 (5 km), L2 (15 km), L3 (40 km); distance field name `TBD-C` | **#149 AC1** "nearest sort returns by distance" |
 | BRW-03 | `sort=newest`; `sort=price` | B1 | 200; by `createdAt` desc; by `priceHalalasPerUnit` (direction `TBD-C`) | FR-FED-03 |
 | BRW-04 | `type=T1` | B1 | 200; L1, L4 only | FR-FED-03 |
@@ -133,7 +133,7 @@ Units `bale | ton | kg | bag` are from #149. Cities and the zone filter field: `
 | BRW-07 | pagination: page size 2, follow the cursor to the end; insert a new listing between pages | B1 | 200; every listing exactly once, no gaps or duplicates; last page has no next cursor | P§2 cursor lists |
 | BRW-08 | admin hides T5 (path `TBD-C`) | M | 200; T5 gone from the type list for new posts; L3 (T5) detail still 200 and readable; L3 in browse `TBD-C` | P§3 "hidden type keeps old listings readable" |
 | BRW-09 | admin adds, renames and reorders types | M | 200 each; type list returns the new order and AR/EN names; existing listings show the new name | P§3 types |
-| BRW-10 | browse signed out | — | `TBD-C` (Q-1: 200 if public, 401 if signed-in only) | P§3 vs #149 path |
+| BRW-10 | signed out: browse, then open L1's detail; then try apply, post a listing, post a buy request, respond, open a conversation, report, block | — | browse 200 (same list as BRW-01) and detail 200, no sign-in; every write → 401 (code `TBD-C`), nothing created | Q-1 (manager): browse is public |
 | BRW-11 | listing detail of L1 | B2 | 200; gallery, price per unit, unit, delivery availability, seller card; no phone field unless the contract says so `TBD-C` | FR-FED-02; #152 detail |
 | BRW-12 | detail of an expired / removed listing | B2 | `TBD-C` (404 or 200 with status) — the client shows the removed state either way | DoD 9 |
 | BRW-13 | invalid `near`, `sort`, `priceMin > priceMax` | B1 | 400 `VALIDATION_FAILED` | DoD 12 |
@@ -375,7 +375,7 @@ Every AC has at least one row. No AC is uncovered. Rows whose expected result de
 
 1. Feed: apply, application status, approve/reject, listing CRUD, renew, pause, resume, buy request CRUD/browse/close, feed type admin, admin listing remove/restore paths.
 2. Feed: not-a-seller and banned error codes and HTTP status; renew-expired rule; resume resets `expiresAt` or not; restore target status; seller delete = `removed` or hard delete; re-apply = new row or same row; double-apply rule.
-3. Feed: browse page/cursor shape, distance field, radius/zone/city parameter, price bound inclusivity, price sort direction, signed-out browse (Q-1), expired/removed detail response, hidden type in browse.
+3. Feed: browse page/cursor shape, distance field, radius/zone/city parameter, price bound inclusivity, price sort direction, expired/removed detail response, hidden type in browse.
 4. Feed: listing expiry job time, expiring-soon lead time and job time, buy request expiry rule, push texts AR/EN, listing lifetime settings key.
 5. Feed: EN names of the five seeded types; seed vs migration.
 6. Chat: rate-limit 429 code, key name, per user or per conversation; client message id field; image purpose, types, size, signed URL lifetime; socket payloads, auth refusal, ordering rule, reconnect resync rule; self-chat and chat-on-removed-listing rules; history order.
