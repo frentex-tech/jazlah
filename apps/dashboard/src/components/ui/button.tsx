@@ -8,11 +8,12 @@ const variants = cva(
   'inline-flex shrink-0 items-center justify-center gap-s8 whitespace-nowrap border border-transparent transition-colors disabled:pointer-events-none',
   {
     variants: {
+      // The disabled colours skip a loading button: it is disabled too (#908) but keeps its variant's look.
       variant: {
-        primary: 'bg-ember text-paper active:bg-ember-2 disabled:bg-sand disabled:text-muted-soft',
-        secondary: 'border-ember bg-paper text-ember active:bg-sand disabled:border-line disabled:text-muted-soft',
-        ghost: 'text-ember active:bg-sand disabled:text-muted-soft',
-        danger: 'bg-danger text-paper active:bg-danger-pressed disabled:bg-sand disabled:text-muted-soft',
+        primary: 'bg-ember text-paper active:bg-ember-2 [&:disabled:not([aria-busy])]:bg-sand [&:disabled:not([aria-busy])]:text-muted-soft',
+        secondary: 'border-ember bg-paper text-ember active:bg-sand [&:disabled:not([aria-busy])]:border-line [&:disabled:not([aria-busy])]:text-muted-soft',
+        ghost: 'text-ember active:bg-sand [&:disabled:not([aria-busy])]:text-muted-soft',
+        danger: 'bg-danger text-paper active:bg-danger-pressed [&:disabled:not([aria-busy])]:bg-sand [&:disabled:not([aria-busy])]:text-muted-soft',
       },
       size: {
         L: 'h-[52px] rounded-md px-s24 text-h3',
@@ -36,7 +37,8 @@ export const Button = forwardRef<HTMLButtonElement, Props>(function Button(
       ref={ref}
       type={type}
       className={cn(buttonVariants({ variant, size }), loading && 'pointer-events-none', className)}
-      disabled={disabled}
+      // Loading is disabled: a second click, or Enter's implicit submit, cannot send the write again (#908).
+      disabled={disabled || loading}
       aria-busy={loading || undefined}
       {...props}
     >

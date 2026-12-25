@@ -63,12 +63,22 @@ test('draw and save: the zone persists in the API and renders on reload; the tes
   expect((await testPointMatchesApi(page, 40, 40)).covered).toBe(false);
   await page.getByRole('button', { name: 'إنهاء الاختبار' }).click();
 
-  // Clean up through the UI, which also checks DELETE.
+  // Clean up through the UI, which also checks DELETE. #908: exactly one zone by this name (two = a double create),
+  // the DELETE's own answer, and the API's list printed if the row comes back after the reload.
+  await expect(page.getByRole('cell', { name, exact: true })).toHaveCount(1);
   await page.getByRole('button', { name: `تعديل ${name}` }).click();
   await page.getByRole('button', { name: 'حذف المنطقة' }).click();
+  const deleted = page.waitForResponse((r) => r.request().method() === 'DELETE' && /\/api\/coverage\/zones\/[^/]+$/.test(r.url()));
   await page.getByRole('dialog').getByRole('button', { name: 'حذف' }).click();
+  const answer = await deleted;
+  console.log(`[#908] DELETE ${answer.url().split('/').at(-1)} → ${answer.status()}`);
+  expect(answer.ok()).toBe(true);
   await expect(page.getByRole('cell', { name, exact: true })).toHaveCount(0);
   await page.reload();
   await expect(page.getByRole('cell', { name: 'وسط وشمال الرياض', exact: true })).toBeVisible();
+  if (await page.getByRole('cell', { name, exact: true }).count()) {
+    const list = (await page.evaluate(async () => (await fetch('/api/coverage/zones')).json())) as { id: string; name: { ar: string } }[];
+    console.log(`[#908] after the reload: ${JSON.stringify(list.map((z) => [z.id, z.name.ar]))}`);
+  }
   await expect(page.getByRole('cell', { name, exact: true })).toHaveCount(0);
 });
