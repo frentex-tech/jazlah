@@ -1,6 +1,5 @@
 import 'dart:math' as math;
 
-import 'package:jazla_api/jazla_api.dart';
 import 'package:jazlah/core/errors/api_error.dart';
 import 'package:jazlah/core/geo/geo_point.dart';
 import 'package:jazlah/features/catalog/domain/catalog.dart';
@@ -58,74 +57,6 @@ abstract interface class FeedRepository {
   /// §5: the media id of an uploaded local image (`feed.listing-image` / `feed.seller-document`).
   Future<String> uploadListingImage(String path);
   Future<String> uploadSellerDocument(String path);
-}
-
-// shortcut: the generated client has no feed endpoints until #149's OpenAPI lands; regenerate and map, then delete this line.
-class ApiFeedRepository implements FeedRepository {
-  ApiFeedRepository(this.api);
-
-  final JazlaApi api;
-
-  @override
-  Future<List<FeedType>> types() => throw UnimplementedError();
-  @override
-  Future<List<String>> cities() => throw UnimplementedError();
-  @override
-  Future<FeedPage<FeedListing>> listings(FeedListingFilters filters, {String? cursor, int limit = 20}) =>
-      throw UnimplementedError();
-  @override
-  Future<FeedListing> listing(String id, {GeoPoint? near}) => throw UnimplementedError();
-  @override
-  Future<FeedPage<FeedBuyRequest>> buyRequests({
-    String? typeId,
-    String? city,
-    GeoPoint? near,
-    FeedSort sort = FeedSort.newest,
-    String? cursor,
-    int limit = 20,
-  }) => throw UnimplementedError();
-  @override
-  Future<FeedBuyRequest> buyRequest(String id) => throw UnimplementedError();
-  @override
-  Future<FeedListingDetail> listingDetail(String id, {GeoPoint? near}) => throw UnimplementedError();
-  @override
-  Future<FeedBuyRequestDetail> buyRequestDetail(String id) => throw UnimplementedError();
-  @override
-  Future<FeedMe> me() => throw UnimplementedError();
-  @override
-  Future<FeedSellerApplication> apply(FeedApplicationDraft draft) => throw UnimplementedError();
-  @override
-  Future<FeedPage<MyFeedListing>> myListings({FeedListingStatus? status, String? cursor, int limit = 20}) =>
-      throw UnimplementedError();
-  @override
-  Future<MyFeedListing> myListing(String id) => throw UnimplementedError();
-  @override
-  Future<MyFeedListing> createListing(FeedListingDraft draft, {required String idempotencyKey}) =>
-      throw UnimplementedError();
-  @override
-  Future<MyFeedListing> updateListing(String id, FeedListingDraft draft) => throw UnimplementedError();
-  @override
-  Future<MyFeedListing> pauseListing(String id) => throw UnimplementedError();
-  @override
-  Future<MyFeedListing> resumeListing(String id) => throw UnimplementedError();
-  @override
-  Future<MyFeedListing> renewListing(String id) => throw UnimplementedError();
-  @override
-  Future<MyFeedListing> deleteListing(String id) => throw UnimplementedError();
-  @override
-  Future<MyFeedBuyRequest> createBuyRequest(FeedBuyRequestDraft draft, {required String idempotencyKey}) =>
-      throw UnimplementedError();
-  @override
-  Future<FeedPage<MyFeedBuyRequest>> myBuyRequests({FeedBuyRequestStatus? status, String? cursor, int limit = 20}) =>
-      throw UnimplementedError();
-  @override
-  Future<MyFeedBuyRequest> closeBuyRequest(String id) => throw UnimplementedError();
-  @override
-  Future<FeedConversation> respond(String requestId) => throw UnimplementedError();
-  @override
-  Future<String> uploadListingImage(String path) => throw UnimplementedError();
-  @override
-  Future<String> uploadSellerDocument(String path) => throw UnimplementedError();
 }
 
 const _alfalfa = FeedType(

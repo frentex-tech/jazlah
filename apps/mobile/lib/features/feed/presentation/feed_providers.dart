@@ -7,6 +7,7 @@ import 'package:jazlah/core/geo/geo_point.dart';
 import 'package:jazlah/features/auth/presentation/session_controller.dart';
 import 'package:jazlah/features/catalog/domain/catalog.dart';
 import 'package:jazlah/features/catalog/presentation/catalog_providers.dart';
+import 'package:jazlah/features/feed/data/api_feed_repository.dart';
 import 'package:jazlah/features/feed/data/feed_repository.dart';
 import 'package:jazlah/features/feed/domain/feed.dart';
 import 'package:jazlah/features/location/presentation/location_providers.dart';

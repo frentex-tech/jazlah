@@ -401,6 +401,30 @@ void main() {
       );
     });
 
+    test('the inbox maps the API routes feed_listing and feed_buy_request to the owner lists (feed.md §8)', () async {
+      final http = FakeHttp(
+        (_) => {
+          'items': [
+            {
+              ...entry('n1'),
+              'data': {'route': 'feed_listing', 'id': 'l-1'},
+            },
+            {
+              ...entry('n2'),
+              'data': {'route': 'feed_buy_request', 'id': 'r-1'},
+            },
+          ],
+          'nextCursor': null,
+        },
+      );
+      final items = (await repository(http).list()).items;
+      expect([for (final n in items) n.route], ['feed_listing', 'feed_buy_request']);
+      expect(
+        [for (final n in items) notificationLocation(n.route, n.targetId)],
+        [Routes.myFeedListings, Routes.myFeedRequests],
+      );
+    });
+
     testWidgets('tapping it opens my charity', (tester) async {
       final repo = await pumpWith(tester, [item('n1', route: 'charity', target: 's-118')]);
       await tapVisible(tester, find.text('تم ذبح n1'));
