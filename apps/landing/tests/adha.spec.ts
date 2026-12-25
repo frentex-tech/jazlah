@@ -163,8 +163,8 @@ const adhaOrderFixture: OrderDto = {
   },
 };
 
-async function mockBase(page: Page, adhaEnabled: boolean) {
-  await page.route("**/bff/settings/client/**", (route) =>
+async function mockBase(page: Page, adhaEnabled: boolean, signedIn = false) {
+  await page.route(/\/bff\/settings\/client\/?(\?|$)/, (route) =>
     route.fulfill({
       status: 200,
       contentType: "application/json",
@@ -189,17 +189,23 @@ async function mockBase(page: Page, adhaEnabled: boolean) {
       }),
     }),
   );
-  await page.route("**/bff/catalog/categories/**", (route) =>
+  await page.route(/\/bff\/catalog\/categories\/?(\?|$)/, (route) =>
     route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ items: [] }) }),
   );
-  await page.route("**/bff/catalog/vendors/**", (route) =>
+  await page.route(/\/bff\/catalog\/vendors\/?(\?|$)/, (route) =>
     route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ items: [], nextCursor: null }) }),
   );
-  await page.route("**/bff/me/**", (route) =>
-    route.fulfill({ status: 401, contentType: "application/json", body: JSON.stringify({ code: "UNAUTHORIZED" }) }),
+  await page.route(/\/bff\/session\/?(\?|$)/, (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ authenticated: signedIn, csrf: "test-csrf-token" }),
+    }),
   );
-  await page.route("**/bff/session/**", (route) =>
-    route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ csrfToken: "test-csrf" }) }),
+  await page.route(/\/bff\/me\/?(\?|$)/, (route) =>
+    signedIn
+      ? route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(meFixture) })
+      : route.fulfill({ status: 401, contentType: "application/json", body: JSON.stringify({ code: "UNAUTHORIZED" }) }),
   );
 }
 
@@ -267,11 +273,8 @@ test.describe("Eid al-Adha season", () => {
   });
 
   test("Adha product page blocks disallowed cut, disables full slot, and handles code-only ADHA_CART_ISOLATED", async ({ page }) => {
-    await mockBase(page, true);
-    await page.route("**/bff/me/**", (route) =>
-      route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(meFixture) }),
-    );
-    await page.route("**/bff/cart/**", (route) =>
+    await mockBase(page, true, true);
+    await page.route(/\/bff\/cart\/?(\?|$)/, (route) =>
       route.fulfill({
         status: 200,
         contentType: "application/json",
@@ -292,13 +295,13 @@ test.describe("Eid al-Adha season", () => {
         }),
       }),
     );
-    await page.route(`**/bff/catalog/products/${PROD_ADHA}/**`, (route) =>
+    await page.route(new RegExp(`/bff/catalog/products/${PROD_ADHA}/?(\\?|$)`), (route) =>
       route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(adhaProduct) }),
     );
-    await page.route("**/bff/catalog/adha-season/**", (route) =>
+    await page.route(/\/bff\/catalog\/adha-season\/?(\?|$)/, (route) =>
       route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(seasonFixture) }),
     );
-    await page.route(/\/bff\/catalog\/adha-season\/days\//, (route) =>
+    await page.route(/\/bff\/catalog\/adha-season\/days\/?(\?|$)/, (route) =>
       route.fulfill({
         status: 200,
         contentType: "application/json",
@@ -335,7 +338,7 @@ test.describe("Eid al-Adha season", () => {
     );
 
     const bodies: Array<Record<string, unknown>> = [];
-    await page.route("**/bff/cart/items/**", async (route) => {
+    await page.route(/\/bff\/cart\/items\/?(\?|$)/, async (route) => {
       const body = route.request().postDataJSON() as Record<string, unknown>;
       bodies.push(body);
       if (!body.replaceCart) {
@@ -386,14 +389,11 @@ test.describe("Eid al-Adha season", () => {
   });
 
   test("Adha order page shows slot, cancelUntil, and handles ADHA_CANCEL_WINDOW_CLOSED", async ({ page }) => {
-    await mockBase(page, true);
-    await page.route("**/bff/me/**", (route) =>
-      route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(meFixture) }),
-    );
-    await page.route(`**/bff/orders/${ORDER_ID}/**`, (route) =>
+    await mockBase(page, true, true);
+    await page.route(new RegExp(`/bff/orders/${ORDER_ID}/?(\\?|$)`), (route) =>
       route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(adhaOrderFixture) }),
     );
-    await page.route(`**/bff/orders/${ORDER_ID}/cancellation-quote/**`, (route) =>
+    await page.route(new RegExp(`/bff/orders/${ORDER_ID}/cancellation-quote/?(\\?|$)`), (route) =>
       route.fulfill({
         status: 409,
         contentType: "application/json",

@@ -184,8 +184,8 @@ const cookingOrderFixture: OrderDto = {
   },
 };
 
-async function mockBase(page: Page, kitchensEnabled: boolean) {
-  await page.route("**/bff/settings/client/**", (route) =>
+async function mockBase(page: Page, kitchensEnabled: boolean, signedIn = false) {
+  await page.route(/\/bff\/settings\/client\/?(\?|$)/, (route) =>
     route.fulfill({
       status: 200,
       contentType: "application/json",
@@ -210,17 +210,23 @@ async function mockBase(page: Page, kitchensEnabled: boolean) {
       }),
     }),
   );
-  await page.route("**/bff/catalog/categories/**", (route) =>
+  await page.route(/\/bff\/catalog\/categories\/?(\?|$)/, (route) =>
     route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ items: [] }) }),
   );
-  await page.route("**/bff/catalog/vendors/**", (route) =>
+  await page.route(/\/bff\/catalog\/vendors\/?(\?|$)/, (route) =>
     route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ items: [], nextCursor: null }) }),
   );
-  await page.route("**/bff/me/**", (route) =>
-    route.fulfill({ status: 401, contentType: "application/json", body: JSON.stringify({ code: "UNAUTHORIZED" }) }),
+  await page.route(/\/bff\/session\/?(\?|$)/, (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ authenticated: signedIn, csrf: "test-csrf-token" }),
+    }),
   );
-  await page.route("**/bff/session/**", (route) =>
-    route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ csrfToken: "test-csrf" }) }),
+  await page.route(/\/bff\/me\/?(\?|$)/, (route) =>
+    signedIn
+      ? route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(meFixture) })
+      : route.fulfill({ status: 401, contentType: "application/json", body: JSON.stringify({ code: "UNAUTHORIZED" }) }),
   );
 }
 
@@ -273,11 +279,8 @@ test.describe("Kitchens & cooked dishes", () => {
   });
 
   test("cook it for me updates price and handles code-only COOKING_CART_ISOLATED dialog", async ({ page }) => {
-    await mockBase(page, true);
-    await page.route("**/bff/me/**", (route) =>
-      route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(meFixture) }),
-    );
-    await page.route("**/bff/cart/**", (route) => {
+    await mockBase(page, true, true);
+    await page.route(/\/bff\/cart\/?(\?|$)/, (route) => {
       if (route.request().method() === "GET") {
         return route.fulfill({
           status: 200,
@@ -301,12 +304,12 @@ test.describe("Kitchens & cooked dishes", () => {
       }
       return route.continue();
     });
-    await page.route(`**/bff/catalog/products/${PROD_RAW}/**`, (route) =>
+    await page.route(new RegExp(`/bff/catalog/products/${PROD_RAW}/?(\\?|$)`), (route) =>
       route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(rawProduct) }),
     );
 
     const bodies: Array<Record<string, unknown>> = [];
-    await page.route("**/bff/cart/items/**", async (route) => {
+    await page.route(/\/bff\/cart\/items\/?(\?|$)/, async (route) => {
       const body = route.request().postDataJSON() as Record<string, unknown>;
       bodies.push(body);
       if (!body.replaceCart) {
@@ -354,11 +357,8 @@ test.describe("Kitchens & cooked dishes", () => {
   });
 
   test("order page shows cookingJob five stages and kitchen name, and hides them when cancelled", async ({ page }) => {
-    await mockBase(page, true);
-    await page.route("**/bff/me/**", (route) =>
-      route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(meFixture) }),
-    );
-    await page.route(`**/bff/orders/${ORDER_ID}/**`, (route) =>
+    await mockBase(page, true, true);
+    await page.route(new RegExp(`/bff/orders/${ORDER_ID}/?(\\?|$)`), (route) =>
       route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(cookingOrderFixture) }),
     );
 
@@ -368,7 +368,7 @@ test.describe("Kitchens & cooked dishes", () => {
     await expect(page.getByText(cookingCopy.ar.order.stages.cooking)).toBeVisible();
     await expect(page.getByText("كبسة")).toBeVisible();
 
-    await page.route(`**/bff/orders/${ORDER_ID}/**`, (route) =>
+    await page.route(new RegExp(`/bff/orders/${ORDER_ID}/?(\\?|$)`), (route) =>
       route.fulfill({
         status: 200,
         contentType: "application/json",
