@@ -23,4 +23,19 @@ export const REALTIME_EVENTS = {
    * kitchen, picked up, delivered), to room `kitchen:{id}`. Payload: `{ jobId }` only.
    */
   kitchenJobUpdated: 'kitchen.job.updated',
+  /**
+   * A new chat message, to room `user:{id}` of each participant (chat.md §6). Payload:
+   * `{ conversationId, message }`, the message as that user's GET returns it.
+   */
+  chatMessage: 'chat.message',
+  /**
+   * A participant read messages up to one, to both participants' rooms. Payload:
+   * `{ conversationId, readerId, upToMessageId, readAt }`.
+   */
+  chatRead: 'chat.read',
+  /**
+   * A block or unblock between the pair changed a conversation's send state, to both
+   * rooms. Payload: `{ conversationId }`; the client re-reads the conversation.
+   */
+  chatConversation: 'chat.conversation',
 } as const satisfies Readonly<Record<string, string>>;

@@ -1,0 +1,79 @@
+// Domain: chat. Owned by the chat module (src/modules/chat/): 1:1 conversations between
+// a feed buyer and a feed seller about one feed listing or buy request, their messages,
+// and the blocks between users (CHT-API-1, #155; docs/contracts/v11-part4/chat.md).
+
+/// One conversation per (context, buyer, seller) (`conversations_context_pair_key`). The
+/// context is a feed listing or buy request, referenced by id only: chat never reads feed's
+/// tables. The checks of `context_type` and buyer ≠ seller are in the migration.
+model Conversation {
+  id            String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  /// `feed_listing` | `feed_buy_request` (`conversations_context_type_check`).
+  contextType   String        @map("context_type")
+  /// The listing or buy request id (no foreign key: feed owns it).
+  contextId     String        @map("context_id") @db.Uuid
+  buyerId       String        @map("buyer_id") @db.Uuid
+  sellerId      String        @map("seller_id") @db.Uuid
+  /// Nullable: null until the first message. Bumped under the row lock with each message.
+  lastMessageAt DateTime?     @map("last_message_at") @db.Timestamptz(3)
+  createdAt     DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+  buyer         User          @relation("ConversationBuyer", fields: [buyerId], references: [id], onDelete: Restrict)
+  seller        User          @relation("ConversationSeller", fields: [sellerId], references: [id], onDelete: Restrict)
+  messages      ChatMessage[]
+
+  @@unique([contextType, contextId, buyerId, sellerId], map: "conversations_context_pair_key")
+  /// Each side's list, newest message first.
+  @@index([buyerId, lastMessageAt(sort: Desc)], map: "conversations_buyer_id_last_message_at_idx")
+  @@index([sellerId, lastMessageAt(sort: Desc)], map: "conversations_seller_id_last_message_at_idx")
+  /// Feed's «N محادثات» per context.
+  @@index([contextType, contextId], map: "conversations_context_idx")
+  @@map("conversations")
+}
+
+/// A text or image message; never edited or deleted by the API. One per (conversation,
+/// sender, client message id) (`chat_messages_client_message_key`): a retry returns it.
+model ChatMessage {
+  id              String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  conversationId  String       @map("conversation_id") @db.Uuid
+  senderId        String       @map("sender_id") @db.Uuid
+  /// The UUID the sender's app made for this message.
+  clientMessageId String       @map("client_message_id") @db.Uuid
+  /// `text` | `image` (`chat_messages_type_check`).
+  type            String
+  /// Nullable: the text (never null for `text`), or an image's optional caption.
+  body            String?
+  /// Nullable: the `chat.image` file of an image message, null for text
+  /// (`chat_messages_content_check`); used by one message only.
+  mediaId         String?      @map("media_id") @db.Uuid
+  /// Nullable: null until the recipient reads it.
+  readAt          DateTime?    @map("read_at") @db.Timestamptz(3)
+  /// Set by the server under the conversation's row lock: commit order is sort order.
+  createdAt       DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  conversation    Conversation @relation(fields: [conversationId], references: [id], onDelete: Restrict)
+  sender          User         @relation("ChatMessageSender", fields: [senderId], references: [id], onDelete: Restrict)
+  media           Media?       @relation(fields: [mediaId], references: [id], onDelete: Restrict)
+
+  @@unique([conversationId, senderId, clientMessageId], map: "chat_messages_client_message_key")
+  @@unique([mediaId], map: "chat_messages_media_id_key")
+  /// The keyset order of a conversation's messages.
+  @@index([conversationId, createdAt(sort: Desc), id(sort: Desc)], map: "chat_messages_conversation_id_created_at_id_idx")
+  @@index([senderId])
+  @@map("chat_messages")
+}
+
+/// A user blocked another; the pair can't open conversations or send messages in either
+/// direction while it exists. Unblocking deletes the row. One per pair and direction.
+model UserBlock {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  blockerId String   @map("blocker_id") @db.Uuid
+  blockedId String   @map("blocked_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  blocker   User     @relation("UserBlocker", fields: [blockerId], references: [id], onDelete: Cascade)
+  blocked   User     @relation("UserBlocked", fields: [blockedId], references: [id], onDelete: Cascade)
+
+  @@unique([blockerId, blockedId], map: "user_blocks_blocker_id_blocked_id_key")
+  /// My blocks list, newest first.
+  @@index([blockerId, createdAt(sort: Desc), id(sort: Desc)], map: "user_blocks_blocker_id_created_at_id_idx")
+  @@index([blockedId])
+  @@map("user_blocks")
+}
