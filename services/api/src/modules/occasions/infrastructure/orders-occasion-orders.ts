@@ -25,7 +25,7 @@ const SEARCH_LIMIT = 200;
 /**
  * `OccasionOrders` on the orders module (the order), payments (its payments; one captured
  * late is marked `late`: refunded whole by the provider or being refunded, `Refund`
- * reason `late_capture`) and refunds (its refunds).
+ * reason `late_capture`) and refunds (its refunds, with the late captures' own refunds).
  */
 @Injectable()
 export class OrdersOccasionOrders implements OccasionOrders {
@@ -36,7 +36,7 @@ export class OrdersOccasionOrders implements OccasionOrders {
     @Inject(PAYMENT_REPOSITORY)
     private readonly payments: Pick<
       PaymentRepository,
-      'listOfOrder' | 'hasPendingRefund'
+      'listOfOrder' | 'lateRefundOf'
     >,
     private readonly refunds: ListOrderRefundsUseCase,
     private readonly numberedOrders: FindOccasionOrdersNumberedUseCase,
@@ -80,31 +80,57 @@ export class OrdersOccasionOrders implements OccasionOrders {
       this.payments.listOfOrder(order.id),
       this.refunds.execute(order.id),
     ]);
+    const read = await Promise.all(
+      payments.map(async (payment) => {
+        const lateRefund =
+          payment.status === 'captured' || payment.status === 'refunded'
+            ? await this.payments.lateRefundOf(payment.id)
+            : null;
+        return {
+          payment,
+          lateRefund,
+          // Only a late capture's provider refund moves a payment to `refunded`.
+          late:
+            payment.status === 'refunded' || lateRefund?.status === 'pending',
+        };
+      }),
+    );
+    const lateRefunds = read.flatMap(({ lateRefund, late }) =>
+      late && lateRefund !== null
+        ? [
+            {
+              id: lateRefund.id,
+              amount: lateRefund.amount,
+              destination: 'original' as const,
+              status:
+                lateRefund.status === 'refunded'
+                  ? ('succeeded' as const)
+                  : ('pending' as const),
+              paymentId: lateRefund.paymentId,
+              createdAt: lateRefund.createdAt,
+            },
+          ]
+        : [],
+    );
     return {
       id: order.id,
       number: order.number,
       status: order.status,
-      payments: (
-        await Promise.all(
-          payments.map(async (payment) =>
-            toOccasionPayment(
-              payment,
-              // Only a late capture's provider refund moves a payment to `refunded`.
-              payment.status === 'refunded' ||
-                (payment.status === 'captured' &&
-                  (await this.payments.hasPendingRefund(payment.id))),
-            ),
-          ),
-        )
-      ).flat(),
-      refunds: refunds.map((refund) => ({
-        id: refund.id,
-        amount: refund.amount,
-        destination: refund.destination,
-        status: refund.status,
-        paymentId: refund.paymentId,
-        createdAt: refund.createdAt,
-      })),
+      payments: read.flatMap(({ payment, late }) =>
+        toOccasionPayment(payment, late),
+      ),
+      // The order's refunds and the late captures' own (§5.3), oldest first.
+      refunds: [
+        ...refunds.map((refund) => ({
+          id: refund.id,
+          amount: refund.amount,
+          destination: refund.destination,
+          status: refund.status,
+          paymentId: refund.paymentId,
+          createdAt: refund.createdAt,
+        })),
+        ...lateRefunds,
+      ].sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime()),
     };
   }
 }

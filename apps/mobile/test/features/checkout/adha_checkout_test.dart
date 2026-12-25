@@ -146,16 +146,16 @@ void main() {
       expect(find.text('أول أيام التشريق'), findsOneWidget);
       expect(find.text('11 ذو الحجة'), findsOneWidget);
       // Eid day is chosen first: its morning slot is full, its afternoon has 40 left.
-      expect(_chip(t, 'من 7 ص إلى 11 ص · مكتمل').onTap, isNull);
-      expect(_chip(t, 'من 1 م إلى 5 م · 40 موعدًا متبقيًا').onTap, isNotNull);
+      expect(_chip(t, 'من 7:00 ص إلى 11:00 ص · مكتمل').onTap, isNull);
+      expect(_chip(t, 'من 1:00 م إلى 5:00 م · 40 موعدًا متبقيًا').onTap, isNotNull);
     });
 
     testWidgets('no continue without a slot; the PATCH carries the slotId', (t) async {
       await _pump(t);
       expect(_continue(t), isNull);
-      await t.tap(find.text('من 1 م إلى 5 م · 40 موعدًا متبقيًا'));
+      await t.tap(find.text('من 1:00 م إلى 5:00 م · 40 موعدًا متبقيًا'));
       await t.pump();
-      expect(find.text('يصل بين 1 و 5 مساءً'), findsOneWidget, reason: "the window is the slot's");
+      expect(find.text('يصل من 1:00 م إلى 5:00 م'), findsOneWidget, reason: "the window is the slot's");
       expect(_continue(t), isNotNull);
       await t.tap(find.text('متابعة إلى الدفع'));
       await _settle(t);
@@ -227,7 +227,11 @@ void main() {
             slotEnd: '14:00',
           ),
         );
-        expect(find.text('من 1 م إلى 5 م · 40 موعدًا متبقيًا'), findsOneWidget, reason: 'Eid day, the first open one');
+        expect(
+          find.text('من 1:00 م إلى 5:00 م · 40 موعدًا متبقيًا'),
+          findsOneWidget,
+          reason: 'Eid day, the first open one',
+        );
         expect(_continue(t), isNull);
       });
     }
@@ -245,7 +249,7 @@ void main() {
         ),
         slots: const {_eidAfternoon: 1},
       );
-      expect(_chip(t, 'من 1 م إلى 5 م · موعد واحد متبقٍ').onTap, isNull);
+      expect(_chip(t, 'من 1:00 م إلى 5:00 م · موعد واحد متبقٍ').onTap, isNull);
       expect(_continue(t), isNull);
     });
 
@@ -259,17 +263,17 @@ void main() {
           slotId: _eidAfternoon,
         ),
       );
-      expect(_chip(t, 'من 1 م إلى 5 م · 40 موعدًا متبقيًا').selected, isTrue);
+      expect(_chip(t, 'من 1:00 م إلى 5:00 م · 40 موعدًا متبقيًا').selected, isTrue);
       _checkout.failNext = const ApiError(code: FulfilmentError.dayFull, details: {'slotId': _eidAfternoon});
       await t.tap(find.text('متابعة إلى الدفع'));
       await _settle(t);
-      expect(_chip(t, 'من 1 م إلى 5 م · 40 موعدًا متبقيًا').selected, isFalse);
+      expect(_chip(t, 'من 1:00 م إلى 5:00 م · 40 موعدًا متبقيًا').selected, isFalse);
       expect(_continue(t), isNull);
     });
 
     testWidgets('DAY_FULL on the slot: the slot text, the days read again, the slot chosen again', (t) async {
       await _pump(t);
-      await t.tap(find.text('من 1 م إلى 5 م · 40 موعدًا متبقيًا'));
+      await t.tap(find.text('من 1:00 م إلى 5:00 م · 40 موعدًا متبقيًا'));
       await t.pump();
       final before = _checkout.asked;
       _checkout.failNext = const ApiError(

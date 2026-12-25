@@ -3,13 +3,22 @@ import {
   Injectable,
   ValidationPipe,
 } from '@nestjs/common';
+import { plainToInstance } from 'class-transformer';
+import { validate } from 'class-validator';
 import { AppError } from '../errors/app-error';
 import { ErrorCode } from '../errors/error-code.enum';
+import {
+  DEFERRED_FIELD_ERRORS,
+  DEFERRING_DTOS,
+} from './deferred-field-errors.constants';
 import { findNulCharacterFields } from './find-nul-character-fields';
 import { toFieldErrors } from './to-field-errors';
 
 /** The constraint a field holding a NUL character fails. */
 const NO_NUL_CONSTRAINT = 'hasNoNulCharacter';
+
+/** Unknown properties are refused, never stripped silently. */
+const VALIDATOR_OPTIONS = { whitelist: true, forbidNonWhitelisted: true };
 
 /** The request inputs the pipe checks: what the client sends. */
 const CLIENT_INPUTS: ReadonlySet<ArgumentMetadata['type']> = new Set([
@@ -28,13 +37,15 @@ const CLIENT_INPUTS: ReadonlySet<ArgumentMetadata['type']> = new Set([
  * constraint `hasNoNulCharacter` on each such field: PostgreSQL cannot store one, so it
  * would otherwise fail in a query as a 500. This holds for every endpoint, with or
  * without a DTO; values from custom decorators (the signed-in user) are not input.
+ *
+ * A DTO marked `DeferFieldErrors` is not refused here: its instance goes on with its field
+ * errors, for the service to answer with its own rule errors in one pass.
  */
 @Injectable()
 export class AppValidationPipe extends ValidationPipe {
   constructor() {
     super({
-      whitelist: true,
-      forbidNonWhitelisted: true,
+      ...VALIDATOR_OPTIONS,
       transform: true,
       exceptionFactory: (errors) =>
         new AppError(ErrorCode.VALIDATION_FAILED, {
@@ -56,6 +67,25 @@ export class AppValidationPipe extends ValidationPipe {
             constraints: [NO_NUL_CONSTRAINT],
           })),
         });
+      }
+    }
+    const { metatype } = metadata;
+    if (
+      metatype !== undefined &&
+      DEFERRING_DTOS.has(metatype) &&
+      typeof value === 'object' &&
+      value !== null &&
+      // A top-level array has no field to name: refused at once, as any DTO.
+      !Array.isArray(value)
+    ) {
+      const instance = plainToInstance<object, object>(
+        metatype as new () => object,
+        value,
+      );
+      const errors = await validate(instance, VALIDATOR_OPTIONS);
+      if (errors.length > 0) {
+        DEFERRED_FIELD_ERRORS.set(instance, toFieldErrors(errors));
+        return instance;
       }
     }
     return (await super.transform(value, metadata)) as unknown;

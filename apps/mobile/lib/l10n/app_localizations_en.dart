@@ -1464,8 +1464,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkoutPickupPlace => 'Pickup location';
 
   @override
-  String checkoutPickupHours(String open, String close) {
-    return 'Pickup from $open to $close';
+  String checkoutPickupHours(String window) {
+    return 'Pickup $window';
   }
 
   @override
@@ -1478,13 +1478,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkoutCalendar => 'Calendar';
 
   @override
-  String checkoutDeliveryWindow(String start, String end) {
-    return 'Arrives between $start and $end';
+  String checkoutDeliveryWindow(String window) {
+    return 'Arrives $window';
   }
 
   @override
-  String checkoutPickupWindow(String start, String end) {
-    return 'Ready for pickup between $start and $end';
+  String checkoutPickupWindow(String window) {
+    return 'Ready for pickup $window';
   }
 
   @override
@@ -1541,12 +1541,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get checkoutNextMonth => 'Next month';
-
-  @override
-  String get clockAm => 'AM';
-
-  @override
-  String get clockPm => 'PM';
 
   @override
   String get clockAmShort => 'AM';
@@ -1657,13 +1651,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String placedDeliveryWindow(String start, String end) {
-    return 'Delivery between $start and $end';
+  String placedDeliveryWindow(String window) {
+    return 'Delivery $window';
   }
 
   @override
-  String placedPickupWindow(String start, String end) {
-    return 'Pickup between $start and $end';
+  String placedPickupWindow(String window) {
+    return 'Pickup $window';
   }
 
   @override
@@ -1812,13 +1806,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get orderDeniedBody => 'This order belongs to another account.';
 
   @override
-  String orderLineDelivery(String vendor, String day, String start, String end, String place) {
-    return '$vendor · delivery $day between $start and $end to $place';
+  String orderLineDelivery(String vendor, String day, String window, String place) {
+    return '$vendor · delivery $day, $window, to $place';
   }
 
   @override
-  String orderLinePickup(String vendor, String day, String start, String end, String place) {
-    return '$vendor · pickup $day between $start and $end at $place';
+  String orderLinePickup(String vendor, String day, String window, String place) {
+    return '$vendor · pickup $day, $window, at $place';
   }
 
   @override
@@ -3391,13 +3385,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get occDayClosed => 'Closed';
 
   @override
-  String occArrivalWindow(String start, String end) {
-    return 'We arrive between $start and $end';
+  String occArrivalWindow(String window) {
+    return 'We arrive $window';
   }
 
   @override
-  String occPickupWindow(String start, String end) {
-    return 'Pick up between $start and $end';
+  String occPickupWindow(String window) {
+    return 'Pick up $window';
   }
 
   @override
@@ -3561,6 +3555,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get occPartRefunded => 'Refunded';
+
+  @override
+  String get occPartVoid => 'Cancelled';
 
   @override
   String get occPartLocked => 'Not open yet';
@@ -3740,7 +3737,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get occEventCancelled => 'Request cancelled';
 
   @override
-  String get occEventRejected => 'The store declined the request';
+  String get occEventRejected => 'The Jazlah team declined the request';
 
   @override
   String get occErrDayFull => 'This day is fully booked. Choose another day.';
@@ -3853,8 +3850,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adhaFull => 'Full';
 
   @override
-  String adhaSlot(String start, String end) {
-    return '$start to $end';
+  String timeRange(String start, String end) {
+    return '$start – $end';
   }
 
   @override

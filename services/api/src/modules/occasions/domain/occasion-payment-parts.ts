@@ -26,6 +26,8 @@ const PAID_KIND: Readonly<Record<Kind, OccasionTimelineKind>> = {
  * payment captured late counts as none), `pending` while an attempt of it is under
  * `attemptWindowMs` old, `cod` for a balance in cash (`paid`, method `cod`, once the order
  * is delivered or collected: the cash is collected, §6.2), `due` while it can be paid now,
+ * `refunded` when its only capture came late (refunded whole to its card, §6.1), `void`
+ * when the request was cancelled before it was paid, whatever its method (nothing is due),
  * else `locked`. `paidAt` is the capture's timeline row (the cash's: `fulfilled`); the
  * balance `opensAt` the deposit's capture.
  */
@@ -74,24 +76,39 @@ export function occasionPaymentParts(
       paidAt: null,
       opensAt,
     };
-    if (kind === 'balance' && request.balanceMethod === 'cod')
-      return OCCASION_CASH_COLLECTED_AT.includes(order?.status ?? '')
-        ? {
+    const cod = kind === 'balance' && request.balanceMethod === 'cod';
+    if (cod && OCCASION_CASH_COLLECTED_AT.includes(order?.status ?? ''))
+      return {
+        ...base,
+        status: 'paid',
+        method: 'cod',
+        paidAt:
+          request.events.find((event) => event.kind === 'fulfilled')
+            ?.createdAt ?? null,
+      };
+    const late = payments.find((p) => p.part === kind && p.late);
+    const lateRefund: OccasionPaymentPart | null =
+      late === undefined
+        ? null
+        : {
             ...base,
-            status: 'paid',
-            method: 'cod',
-            paidAt:
-              request.events.find((event) => event.kind === 'fulfilled')
-                ?.createdAt ?? null,
-          }
-        : { ...base, status: 'cod', method: 'cod' };
+            status: 'refunded',
+            refunded: late.amount,
+            method: late.method,
+          };
+    if (request.status === 'cancelled')
+      return (
+        lateRefund ?? { ...base, status: 'void', method: cod ? 'cod' : null }
+      );
+    if (cod) return { ...base, status: 'cod', method: 'cod' };
     if (
       payments.some(
         (p) => p.part === kind && isPaymentUnderWay(p, now, attemptWindowMs),
       )
     )
       return { ...base, status: 'pending' };
-    return { ...base, status: payable ? 'due' : 'locked' };
+    if (payable) return { ...base, status: 'due' };
+    return lateRefund ?? { ...base, status: 'locked' };
   };
   if (captured('full') !== undefined)
     return [part('full', request.quoted, false)];

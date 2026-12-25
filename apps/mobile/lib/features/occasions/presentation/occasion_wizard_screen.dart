@@ -17,8 +17,9 @@ import 'package:jazlah/features/addresses/presentation/addresses_screen.dart' sh
 import 'package:jazlah/features/catalog/presentation/catalog_widgets.dart';
 import 'package:jazlah/features/checkout/data/order_repository.dart' show newIdempotencyKey;
 import 'package:jazlah/features/checkout/domain/fulfilment.dart' show calendarDate;
-import 'package:jazlah/features/checkout/presentation/checkout_screen.dart' show CheckoutSteps, clockText, dayText;
+import 'package:jazlah/features/checkout/presentation/checkout_screen.dart' show CheckoutSteps, dayText;
 import 'package:jazlah/features/occasions/domain/occasion.dart';
+import 'package:jazlah/features/occasions/presentation/occasion_detail_widgets.dart' show occasionWindowText;
 import 'package:jazlah/features/occasions/presentation/occasion_wizard_widgets.dart';
 import 'package:jazlah/features/occasions/presentation/occasions_providers.dart';
 import 'package:jazlah/features/product/domain/product.dart';
@@ -264,6 +265,13 @@ class _OccasionWizardScreenState extends ConsumerState<OccasionWizardScreen> {
       2 => _detailsStep(l10n, products),
       _ => _dateStep(l10n),
     };
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom > 0;
+    final ctaPadding = EdgeInsets.fromLTRB(
+      JSpace.s16,
+      0,
+      JSpace.s16,
+      JSpace.s16 + (keyboard ? 0 : MediaQuery.viewPaddingOf(context).bottom),
+    );
     return PopScope(
       canPop: _step == 1,
       onPopInvokedWithResult: (didPop, _) {
@@ -276,35 +284,41 @@ class _OccasionWizardScreenState extends ConsumerState<OccasionWizardScreen> {
             children: [
               JAppHeader.page(title: l10n.occTitle, cartLabel: l10n.cart, onBack: _back),
               Expanded(
-                child: ListView(
-                  padding: const EdgeInsets.all(JSpace.s16),
-                  children: _gap([
-                    Text(
-                      l10n.occStep(
-                        _step,
-                        CheckoutSteps.total,
-                        [
-                          l10n.occStepType,
-                          l10n.occStepDetails,
-                          l10n.occStepDate,
-                        ][_step - 1],
+                // With the keyboard up the button scrolls with the step, so a short screen does not overflow (QA N-6).
+                // Keyed by step: the next step opens at its top, not at the previous step's offset.
+                child: CustomScrollView(
+                  key: ValueKey(_step),
+                  slivers: [
+                    SliverPadding(
+                      padding: const EdgeInsets.all(JSpace.s16),
+                      sliver: SliverList.list(
+                        children: _gap([
+                          Text(
+                            l10n.occStep(
+                              _step,
+                              CheckoutSteps.total,
+                              [
+                                l10n.occStepType,
+                                l10n.occStepDetails,
+                                l10n.occStepDate,
+                              ][_step - 1],
+                            ),
+                            style: JText.labelM.copyWith(color: JColors.ink2),
+                          ),
+                          CheckoutSteps(step: _step),
+                          ...body,
+                        ]),
                       ),
-                      style: JText.labelM.copyWith(color: JColors.ink2),
                     ),
-                    CheckoutSteps(step: _step),
-                    ...body,
-                  ]),
+                    if (keyboard)
+                      SliverPadding(
+                        padding: ctaPadding,
+                        sliver: SliverToBoxAdapter(child: cta),
+                      ),
+                  ],
                 ),
               ),
-              Padding(
-                padding: EdgeInsets.fromLTRB(
-                  JSpace.s16,
-                  0,
-                  JSpace.s16,
-                  JSpace.s16 + MediaQuery.viewPaddingOf(context).bottom,
-                ),
-                child: cta,
-              ),
+              if (!keyboard) Padding(padding: ctaPadding, child: cta),
             ],
           ),
         ),
@@ -520,12 +534,7 @@ class _OccasionWizardScreenState extends ConsumerState<OccasionWizardScreen> {
       _fulfilment = f;
       _resetDay();
     });
-    String window(ArrivalWindow w) {
-      bool pm(String t) => int.parse(t.split(':').first) >= 12;
-      final start = clockText(l10n, w.start, period: pm(w.start) != pm(w.end));
-      final end = clockText(l10n, w.end);
-      return delivery ? l10n.occArrivalWindow(start, end) : l10n.occPickupWindow(start, end);
-    }
+    String window(ArrivalWindow w) => occasionWindowText(l10n, w.start, w.end, delivery: delivery);
 
     void retry() => ref.invalidate(availabilityProvider);
     return (

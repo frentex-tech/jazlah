@@ -1,3 +1,5 @@
+import { mergeFieldErrors } from '@common/errors/merge-field-errors';
+import { deferredFieldErrorsOf } from '@common/pipes/deferred-field-errors-of';
 import { Inject, Injectable } from '@nestjs/common';
 import { AppError } from '@common/errors/app-error';
 import { ErrorCode } from '@common/errors/error-code.enum';
@@ -12,6 +14,7 @@ import {
   ListVendorPickerItemsUseCase,
   ReadCatalogNamesUseCase,
 } from '@modules/catalog';
+import { ReleaseCancelledAdhaOrdersUseCase } from '@modules/orders';
 import { AdhaSlotBookingsService } from '@modules/scheduling';
 import { StaffMembersService } from '@modules/staff';
 import type { AdhaActor } from './adha-actor.type';
@@ -48,6 +51,7 @@ export class AdhaSeasonService {
     private readonly transactions: Pick<TransactionRunner, 'run'>,
     private readonly audit: AuditLogWriter,
     private readonly bookings: AdhaSlotBookingsService,
+    private readonly cancelledOrders: ReleaseCancelledAdhaOrdersUseCase,
     private readonly pickerItems: ListVendorPickerItemsUseCase,
     private readonly catalogNames: ReadCatalogNamesUseCase,
     private readonly invalidateCatalog: InvalidatePublicCatalogUseCase,
@@ -87,13 +91,19 @@ export class AdhaSeasonService {
       const saved = await this.readRow();
       if (saved !== null) await this.lockSlots(saved.id);
       const activeCuts = await this.pickerItems.execute('cutting_styles');
-      const errors = checkAdhaSeason(body, {
-        today: RiyadhCalendar.dateOf(this.clock.now()),
-        savedDates: new Set(
-          (saved?.days ?? []).map((day) => toCalendarDate(day.date)),
-        ),
-        activeCutIds: new Set(activeCuts.map((cut) => cut.id)),
-      });
+      // The DTO's field errors and the rules answer together (QA ADH-F5).
+      const fieldErrors = deferredFieldErrorsOf(body);
+      const errors = mergeFieldErrors(
+        fieldErrors,
+        checkAdhaSeason(body, {
+          today: RiyadhCalendar.dateOf(this.clock.now()),
+          savedDates: new Set(
+            (saved?.days ?? []).map((day) => toCalendarDate(day.date)),
+          ),
+          activeCutIds: new Set(activeCuts.map((cut) => cut.id)),
+          invalidFields: fieldErrors.map((error) => error.field),
+        }),
+      );
       if (errors.length > 0)
         throw new AppError(ErrorCode.VALIDATION_FAILED, { details: errors });
       if (saved?.isActive === true && body.days.length === 0)
@@ -109,6 +119,8 @@ export class AdhaSeasonService {
       const seasonId = await this.saveSeason(saved, body, actor.userId);
       const droppedIds = plan.dropped.map((slot) => slot.id);
       await this.bookings.removeEmpty(droppedIds);
+      // Only a live order keeps a slot (§2.2): a cancelled one lets go (QA ADH-F2).
+      await this.cancelledOrders.execute(droppedIds);
       const keptIds = new Map(
         plan.kept.map((slot) => [`${slot.date} ${slot.start}`, slot.id]),
       );
@@ -320,9 +332,9 @@ export class AdhaSeasonService {
   }
 
   /**
-   * Deletes one removed slot. An order still referring to it (any status: the FK is
-   * RESTRICT) refuses it as a booking would, ADHA_SLOT_HAS_BOOKINGS; the transaction
-   * then rolls back.
+   * Deletes one removed slot. A live order still referring to it (the FK is RESTRICT;
+   * cancelled ones were let go first) refuses it as a booking would,
+   * ADHA_SLOT_HAS_BOOKINGS; the transaction then rolls back.
    */
   private async deleteSlot(
     slot: AdhaSlotPlan['dropped'][number],

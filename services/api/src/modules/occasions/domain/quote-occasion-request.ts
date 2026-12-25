@@ -37,6 +37,8 @@ export function quoteOccasionRequest(
     request: {
       ...request,
       status: 'quoted',
+      // An expired request's order was cancelled at expiry; the next first payment makes a new one.
+      orderId: null,
       lines,
       quoted: total,
       carcassUnit: quote.carcassUnit,

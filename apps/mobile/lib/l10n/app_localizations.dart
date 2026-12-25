@@ -2717,8 +2717,8 @@ abstract class AppLocalizations {
   /// No description provided for @checkoutPickupHours.
   ///
   /// In ar, this message translates to:
-  /// **'الاستلام من {open} إلى {close}'**
-  String checkoutPickupHours(String open, String close);
+  /// **'الاستلام {window}'**
+  String checkoutPickupHours(String window);
 
   /// No description provided for @checkoutDeliveryDay.
   ///
@@ -2741,14 +2741,14 @@ abstract class AppLocalizations {
   /// No description provided for @checkoutDeliveryWindow.
   ///
   /// In ar, this message translates to:
-  /// **'يصل بين {start} و {end}'**
-  String checkoutDeliveryWindow(String start, String end);
+  /// **'يصل {window}'**
+  String checkoutDeliveryWindow(String window);
 
   /// No description provided for @checkoutPickupWindow.
   ///
   /// In ar, this message translates to:
-  /// **'جاهز للاستلام بين {start} و {end}'**
-  String checkoutPickupWindow(String start, String end);
+  /// **'جاهز للاستلام {window}'**
+  String checkoutPickupWindow(String window);
 
   /// No description provided for @checkoutRiyadhTime.
   ///
@@ -2851,18 +2851,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الشهر التالي'**
   String get checkoutNextMonth;
-
-  /// No description provided for @clockAm.
-  ///
-  /// In ar, this message translates to:
-  /// **'صباحًا'**
-  String get clockAm;
-
-  /// No description provided for @clockPm.
-  ///
-  /// In ar, this message translates to:
-  /// **'مساءً'**
-  String get clockPm;
 
   /// No description provided for @clockAmShort.
   ///
@@ -3041,14 +3029,14 @@ abstract class AppLocalizations {
   /// No description provided for @placedDeliveryWindow.
   ///
   /// In ar, this message translates to:
-  /// **'توصيل بين {start} و{end}'**
-  String placedDeliveryWindow(String start, String end);
+  /// **'توصيل {window}'**
+  String placedDeliveryWindow(String window);
 
   /// No description provided for @placedPickupWindow.
   ///
   /// In ar, this message translates to:
-  /// **'استلام بين {start} و{end}'**
-  String placedPickupWindow(String start, String end);
+  /// **'استلام {window}'**
+  String placedPickupWindow(String window);
 
   /// No description provided for @placedTotal.
   ///
@@ -3305,14 +3293,14 @@ abstract class AppLocalizations {
   /// No description provided for @orderLineDelivery.
   ///
   /// In ar, this message translates to:
-  /// **'{vendor} · توصيل {day} بين {start} و{end} إلى {place}'**
-  String orderLineDelivery(String vendor, String day, String start, String end, String place);
+  /// **'{vendor} · توصيل {day}، {window}، إلى {place}'**
+  String orderLineDelivery(String vendor, String day, String window, String place);
 
   /// No description provided for @orderLinePickup.
   ///
   /// In ar, this message translates to:
-  /// **'{vendor} · استلام {day} بين {start} و{end} من {place}'**
-  String orderLinePickup(String vendor, String day, String start, String end, String place);
+  /// **'{vendor} · استلام {day}، {window}، من {place}'**
+  String orderLinePickup(String vendor, String day, String window, String place);
 
   /// No description provided for @orderStatusTitle.
   ///
@@ -5957,14 +5945,14 @@ abstract class AppLocalizations {
   /// No description provided for @occArrivalWindow.
   ///
   /// In ar, this message translates to:
-  /// **'نصل بين {start} و{end}'**
-  String occArrivalWindow(String start, String end);
+  /// **'نصل {window}'**
+  String occArrivalWindow(String window);
 
   /// No description provided for @occPickupWindow.
   ///
   /// In ar, this message translates to:
-  /// **'استلم بين {start} و{end}'**
-  String occPickupWindow(String start, String end);
+  /// **'استلم {window}'**
+  String occPickupWindow(String window);
 
   /// No description provided for @occChooseDayFirst.
   ///
@@ -6253,6 +6241,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مسترد'**
   String get occPartRefunded;
+
+  /// No description provided for @occPartVoid.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملغي'**
+  String get occPartVoid;
 
   /// No description provided for @occPartLocked.
   ///
@@ -6599,7 +6593,7 @@ abstract class AppLocalizations {
   /// No description provided for @occEventRejected.
   ///
   /// In ar, this message translates to:
-  /// **'اعتذر المتجر عن الطلب'**
+  /// **'اعتذر فريق جزلة عن الطلب'**
   String get occEventRejected;
 
   /// No description provided for @occErrDayFull.
@@ -6776,11 +6770,11 @@ abstract class AppLocalizations {
   /// **'مكتمل'**
   String get adhaFull;
 
-  /// No description provided for @adhaSlot.
+  /// No description provided for @timeRange.
   ///
   /// In ar, this message translates to:
   /// **'من {start} إلى {end}'**
-  String adhaSlot(String start, String end);
+  String timeRange(String start, String end);
 
   /// No description provided for @adhaDaysNoteTitle.
   ///

@@ -153,7 +153,7 @@ void main() {
     expect(find.text('الدفع والمراجعة'), findsOneWidget);
     expect(find.text('منتج واحد من مجازر الفلاح'), findsOneWidget);
     expect(find.textContaining('× 3'), findsOneWidget);
-    expect(find.text('الأربعاء 11 نوفمبر · 4:00 – 10:00 م'), findsOneWidget);
+    expect(find.text('الأربعاء 11 نوفمبر · من 4:00 م إلى 10:00 م'), findsOneWidget);
     expect(find.text('توصيل إلى حي الملقا، الرياض'), findsOneWidget);
     expect(find.text('108.00 ر.س'), findsOneWidget);
     expect(find.text('15.00 ر.س'), findsOneWidget);
@@ -196,7 +196,7 @@ void main() {
     expect(find.text('رقم الطلب JZ-261110-0001'), findsOneWidget);
     expect(find.text('ذبح وتجهيز طازج صباح الأربعاء'), findsOneWidget);
     expect(find.text('11 نوفمبر 2026 · بإشراف مجازر الفلاح'), findsOneWidget);
-    expect(find.text('توصيل بين 4:00 و10:00 م'), findsOneWidget);
+    expect(find.text('توصيل من 4:00 م إلى 10:00 م'), findsOneWidget);
     expect(find.text('حي الملقا، الرياض'), findsOneWidget);
     expect(find.text('123.00 ر.س شامل الضريبة'), findsOneWidget);
     expect(find.text('الدفع عند الاستلام'), findsOneWidget);

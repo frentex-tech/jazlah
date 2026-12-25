@@ -399,8 +399,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
             when: () {
               final day = dayText(context, calendarDate(o.deliveryDate));
               if (o.window == null) return day;
-              final (start, end) = windowText(l10n, o.window!);
-              return '$day · $start – $end';
+              return '$day · ${windowText(l10n, o.window!)}';
             }(),
             where: o.fulfilment == Fulfilment.delivery
                 ? (o.addressSnapshot == null ? null : l10n.reviewDeliveryTo(addressPlace(context, o.addressSnapshot!)))

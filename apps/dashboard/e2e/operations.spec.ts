@@ -28,9 +28,12 @@ test('every section edits, saves and reloads', async ({ page, context }) => {
   await page.getByLabel('آخر وقت للطلب: ذبيحة').fill('13:00');
   await page.getByLabel('أيام التجهيز المسبق: مناسبة').fill('4');
   // Delivery window and horizon; the preview follows.
+  await page.getByLabel('بداية فترة التوصيل').fill('09:00');
+  await page.getByLabel('نهاية فترة التوصيل').fill('12:00');
+  await expect(page.getByText('يصل من 9:00 ص إلى 12:00 م')).toBeVisible(); // noon is «12:00 م» (QA N-2)
   await page.getByLabel('بداية فترة التوصيل').fill('15:00');
   await page.getByLabel('نهاية فترة التوصيل').fill('19:00');
-  await expect(page.getByText('يصل بين 3 و 7 مساءً')).toBeVisible();
+  await expect(page.getByText('يصل من 3:00 م إلى 7:00 م')).toBeVisible(); // an afternoon window says «م», not «صباحًا»
   await page.getByLabel('عدد الأيام المتاحة للحجز').fill('10');
   // Fees, COD and complaints.
   await page.getByLabel('الحد الأدنى للطلب (ر.س)').fill('120');
@@ -67,6 +70,14 @@ test('every section edits, saves and reloads', async ({ page, context }) => {
   await expect(page).toHaveURL(/\/admin\/settings\/coverage$/);
   await page.getByRole('link', { name: 'التشغيل' }).click();
   await expect(page).toHaveURL(/\/admin\/settings\/operations$/);
+});
+
+test('the English delivery preview reads as the app does: «Arrives 3:00 PM – 7:00 PM» (QA r4 Q-1)', async ({ page, context }) => {
+  await signInAs(context, ['admin']);
+  await page.goto('/en/admin/settings/operations');
+  await page.getByLabel('Delivery window start').fill('15:00');
+  await page.getByLabel('Delivery window end').fill('19:00');
+  await expect(page.getByText('Arrives 3:00 PM – 7:00 PM')).toBeVisible(); // nothing saved: the preview only
 });
 
 test('validation on the page and the API errors on their fields', async ({ page, context }) => {

@@ -18,6 +18,7 @@ One line per building block: name, path, purpose; the detail is in that file's d
 - **IsInSaudiArabia** — `src/common/decorators/is-in-saudi-arabia.decorator.ts` — a `{ lat, lng }` property inside Saudi Arabia's box (`src/common/decorators/saudi-arabia-bounds.constants.ts`; constraint `isInSaudiArabia` on the property).
 - **CharLength** — `src/common/decorators/char-length.decorator.ts` — a string length in code points, as PostgreSQL's `char_length` counts it (constraint `charLength`): for every length a check constraint also limits.
 - **IsCalendarDate** — `src/common/decorators/is-calendar-date.decorator.ts` — a real `yyyy-MM-dd` day (constraint `isCalendarDate`; `@Matches` with that message reports `matches`).
+- **IsInstant** — `src/common/decorators/is-instant.decorator.ts` — an ISO 8601 instant with its time and zone, never a date alone (constraint `isISO8601`).
 - **IsTimeOfDay** — `src/common/decorators/is-time-of-day.decorator.ts` — an `HH:mm` time of day, 24 hours (constraint `isTimeOfDay`).
 - **GeoPointDto** — `src/common/dto/geo-point.dto.ts` — a `{ latitude, longitude }` point in degrees, request and response, numbers only (vendors, customers' addresses).
 - **TimeWindowDto** — `src/common/dto/time-window.dto.ts` — a Riyadh `HH:mm` to `HH:mm` window, request and response (delivery window, store hours, checkout days).

@@ -784,13 +784,10 @@
   "checkoutNoCoveredTitle": "لا يوجد عنوان داخل التغطية",
   "checkoutNoCoveredBody": "أضف عنوانًا داخل نطاق التغطية لنوصّل لك، أو اختر الاستلام من المتجر.",
   "checkoutPickupPlace": "موقع الاستلام",
-  "checkoutPickupHours": "الاستلام من {open} إلى {close}",
+  "checkoutPickupHours": "الاستلام {window}",
   "@checkoutPickupHours": {
     "placeholders": {
-      "open": {
-        "type": "String"
-      },
-      "close": {
+      "window": {
         "type": "String"
       }
     }
@@ -798,24 +795,18 @@
   "checkoutDeliveryDay": "يوم التوصيل",
   "checkoutPickupDay": "يوم الاستلام",
   "checkoutCalendar": "التقويم",
-  "checkoutDeliveryWindow": "يصل بين {start} و {end}",
+  "checkoutDeliveryWindow": "يصل {window}",
   "@checkoutDeliveryWindow": {
     "placeholders": {
-      "start": {
-        "type": "String"
-      },
-      "end": {
+      "window": {
         "type": "String"
       }
     }
   },
-  "checkoutPickupWindow": "جاهز للاستلام بين {start} و {end}",
+  "checkoutPickupWindow": "جاهز للاستلام {window}",
   "@checkoutPickupWindow": {
     "placeholders": {
-      "start": {
-        "type": "String"
-      },
-      "end": {
+      "window": {
         "type": "String"
       }
     }
@@ -851,8 +842,6 @@
   "checkoutConfirmDay": "تأكيد اليوم",
   "checkoutPreviousMonth": "الشهر السابق",
   "checkoutNextMonth": "الشهر التالي",
-  "clockAm": "صباحًا",
-  "clockPm": "مساءً",
   "clockAmShort": "ص",
   "clockPmShort": "م",
   "errOrderingPaused": "الطلبات متوقفة مؤقتًا، حاول لاحقًا.",
@@ -937,24 +926,18 @@
       }
     }
   },
-  "placedDeliveryWindow": "توصيل بين {start} و{end}",
+  "placedDeliveryWindow": "توصيل {window}",
   "@placedDeliveryWindow": {
     "placeholders": {
-      "start": {
-        "type": "String"
-      },
-      "end": {
+      "window": {
         "type": "String"
       }
     }
   },
-  "placedPickupWindow": "استلام بين {start} و{end}",
+  "placedPickupWindow": "استلام {window}",
   "@placedPickupWindow": {
     "placeholders": {
-      "start": {
-        "type": "String"
-      },
-      "end": {
+      "window": {
         "type": "String"
       }
     }
@@ -1064,7 +1047,7 @@
   "orderErrorTitle": "تعذّر تحميل الطلب",
   "orderDeniedTitle": "لا يمكنك عرض هذا الطلب",
   "orderDeniedBody": "هذا الطلب مرتبط بحساب آخر.",
-  "orderLineDelivery": "{vendor} · توصيل {day} بين {start} و{end} إلى {place}",
+  "orderLineDelivery": "{vendor} · توصيل {day}، {window}، إلى {place}",
   "@orderLineDelivery": {
     "placeholders": {
       "vendor": {
@@ -1073,10 +1056,7 @@
       "day": {
         "type": "String"
       },
-      "start": {
-        "type": "String"
-      },
-      "end": {
+      "window": {
         "type": "String"
       },
       "place": {
@@ -1084,7 +1064,7 @@
       }
     }
   },
-  "orderLinePickup": "{vendor} · استلام {day} بين {start} و{end} من {place}",
+  "orderLinePickup": "{vendor} · استلام {day}، {window}، من {place}",
   "@orderLinePickup": {
     "placeholders": {
       "vendor": {
@@ -1093,10 +1073,7 @@
       "day": {
         "type": "String"
       },
-      "start": {
-        "type": "String"
-      },
-      "end": {
+      "window": {
         "type": "String"
       },
       "place": {
@@ -1642,10 +1619,10 @@
   "occEventDay": "يوم المناسبة",
   "occDayFull": "مكتمل",
   "occDayClosed": "مغلق",
-  "occArrivalWindow": "نصل بين {start} و{end}",
-  "@occArrivalWindow": {"placeholders": {"start": {"type": "String"}, "end": {"type": "String"}}},
-  "occPickupWindow": "استلم بين {start} و{end}",
-  "@occPickupWindow": {"placeholders": {"start": {"type": "String"}, "end": {"type": "String"}}},
+  "occArrivalWindow": "نصل {window}",
+  "@occArrivalWindow": {"placeholders": {"window": {"type": "String"}}},
+  "occPickupWindow": "استلم {window}",
+  "@occPickupWindow": {"placeholders": {"window": {"type": "String"}}},
   "occChooseDayFirst": "اختر يومًا لعرض وقت الوصول",
   "occRiyadhTime": "{date} · بتوقيت الرياض",
   "@occRiyadhTime": {"placeholders": {"date": {"type": "String"}}},
@@ -1703,6 +1680,7 @@
   "occPartPending": "قيد الدفع",
   "occPartCod": "عند الاستلام",
   "occPartRefunded": "مسترد",
+  "occPartVoid": "ملغي",
   "occPartLocked": "لم يُفتح بعد",
   "occStatusNeedsQuote": "بانتظار التسعير",
   "occStatusQuoted": "أُرسل العرض",
@@ -1763,7 +1741,7 @@
   "occEventBalanceOverdue": "تأخر دفع المتبقي",
   "occEventFulfilled": "تم التسليم",
   "occEventCancelled": "أُلغي الطلب",
-  "occEventRejected": "اعتذر المتجر عن الطلب",
+  "occEventRejected": "اعتذر فريق جزلة عن الطلب",
   "occErrDayFull": "اكتمل هذا اليوم، اختر يومًا آخر.",
   "occErrDayNotAvailable": "هذا اليوم غير متاح للحجز، اختر يومًا آخر.",
   "occErrQuoteExpired": "انتهت صلاحية العرض، اطلب عرضًا جديدًا.",
@@ -1801,8 +1779,8 @@
   "adhaRemaining": "{count, plural, =0{مكتمل} =1{موعد واحد متبقٍ} =2{موعدان متبقيان} few{{count} مواعيد متبقية} many{{count} موعدًا متبقيًا} other{{count} موعد متبقٍ}}",
   "@adhaRemaining": {"placeholders": {"count": {"type": "int"}}},
   "adhaFull": "مكتمل",
-  "adhaSlot": "من {start} إلى {end}",
-  "@adhaSlot": {"placeholders": {"start": {"type": "String"}, "end": {"type": "String"}}},
+  "timeRange": "من {start} إلى {end}",
+  "@timeRange": {"placeholders": {"start": {"type": "String"}, "end": {"type": "String"}}},
   "adhaDaysNoteTitle": "تتأكد الأيام بعد رؤية الهلال",
   "adhaDaysNoteBody": "ننقل حجزك تلقائيًا إذا تغيّر التاريخ.",
   "adhaDaysEmptyTitle": "لم تُعلن الأيام بعد",

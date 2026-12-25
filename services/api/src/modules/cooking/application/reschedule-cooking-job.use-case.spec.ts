@@ -350,7 +350,7 @@ describe('RescheduleCookingJobUseCase', () => {
     await useCase.execute('job-1', '2026-12-26', 'admin-1', 'slot-2');
 
     expect(steps[1]).toBe(
-      'move order-1 to 2026-12-26 slot-2 {"vendorId":"vendor-1","method":"delivery","orderTypes":["adha"],"adha":{"carcasses":2,"lines":[],"rescheduling":true}}',
+      'move order-1 to 2026-12-26 slot-2 {"vendorId":"vendor-1","method":"delivery","orderTypes":["adha"],"adha":{"carcasses":2,"lines":[{"lineId":"item-1","cuttingStyleId":null,"cooked":true}],"rescheduling":true}}',
     );
     expect(jobs.jobs.get('job-1')?.dueDate).toBe('2026-12-26');
   });

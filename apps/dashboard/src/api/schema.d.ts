@@ -3762,7 +3762,7 @@ export interface paths {
         put?: never;
         /**
          * Reschedule an open delivery
-         * @description Ready or failed delivery only (ORDER_NOT_RESCHEDULABLE otherwise, with `details.status` and `details.fulfilment`; RESCHEDULE_SAME_DAY for the order’s current day): atomically moves capacity (an Eid al-Adha order: from its slot to `slotId`, required, a slot of a season day; DAY_NOT_AVAILABLE `NOT_SEASON_DAY` for another day, DAY_FULL `details.slotId`, `details.remaining` when full, RESCHEDULE_SAME_DAY for its own slot), cancels the previous shipment, and creates its replacement. The order status is preserved. Provider work occurs after commit.
+         * @description Ready or failed delivery only (ORDER_NOT_RESCHEDULABLE otherwise, with `details.status` and `details.fulfilment`; RESCHEDULE_SAME_DAY for the order’s current day): atomically moves capacity (an Eid al-Adha order: from its slot to `slotId`, required, a slot of a season day; DAY_NOT_AVAILABLE `NOT_SEASON_DAY` for another day, DAY_FULL `details.slotId`, `details.remaining` when full, RESCHEDULE_SAME_DAY for its own slot; the day must allow its lines as at checkout: ADHA_CUT_NOT_ALLOWED `{date, lineIds, allowedCutIds}`, ADHA_COOKING_NOT_ALLOWED `{date, lineIds}`), cancels the previous shipment, and creates its replacement. The order status is preserved. Provider work occurs after commit.
          */
         post: operations["adminRescheduleDelivery"];
         delete?: never;
@@ -5764,7 +5764,7 @@ export interface paths {
         };
         /**
          * Days a cooking job can move to
-         * @description Admin dashboard, «إعادة جدولة» day picker: the days `adminRescheduleCookingJob` accepts, by the same checks and request (an available day passes it, a FULL day is DAY_FULL there): the order’s days for its cooked delivery (a non-Adha order without its current day), and before the meat is sent every open day without a kitchen that can take the job is FULL. An Eid al-Adha order: the season days, its own day kept, each with its `slots`. COOKING_JOB_TRANSITION_NOT_ALLOWED (`action` `reschedule`) for a job the move refuses; NOT_FOUND for an unknown job.
+         * @description Admin dashboard, «إعادة جدولة» day picker: the days `adminRescheduleCookingJob` accepts, by the same checks and request (an available day passes it, a FULL day is DAY_FULL there): the order’s days for its cooked delivery (a non-Adha order without its current day), and before the meat is sent every open day without a kitchen that can take the job is FULL. An Eid al-Adha order: the season days, its own day kept, each with its `slots`; a day that refuses its lines is CUT_NOT_ALLOWED or COOKING_NOT_ALLOWED, as at checkout. COOKING_JOB_TRANSITION_NOT_ALLOWED (`action` `reschedule`) for a job the move refuses; NOT_FOUND for an unknown job.
          */
         get: operations["adminListCookingJobRescheduleDays"];
         put?: never;
@@ -5846,7 +5846,7 @@ export interface paths {
         put?: never;
         /**
          * Move a cooking job and its order to another day
-         * @description Admin dashboard, «إعادة جدولة»: moves a job from `unassigned` up to `cooking`, and its order’s delivery day, to `date` in one transaction (the day capacity and the kitchen’s day load move with it). Before the meat is sent, a kitchen must be able to take the job that day: it stays at its own kitchen if that one still fits, else it moves to the nearest other fitting kitchen (`assignedBy` `auto`; an `unassigned` job gets a kitchen this way); if none fits, DAY_FULL and nothing changes. A reschedule never makes a job `unassigned`. From `meat_sent` on the meat is at the kitchen, so the job stays there even over its capacity. An Eid al-Adha order moves to `slotId` (required for it, refused for any other: ADHA_SLOT_REQUIRED `missing`, `notAdhaCart`, `notOnDate`), its own day allowed in another slot; its own slot again is RESCHEDULE_SAME_DAY. DAY_NOT_AVAILABLE: the day is not open for the order (cutoff, a closed day, a non-Adha order’s current day). DAY_FULL: the day capacity, or every kitchen, is full. COOKING_JOB_TRANSITION_NOT_ALLOWED: the job is `ready`, `picked_up` or `cancelled` (`details: {status, action}`). NOT_FOUND for an unknown job. The order’s own reschedule route is unchanged.
+         * @description Admin dashboard, «إعادة جدولة»: moves a job from `unassigned` up to `cooking`, and its order’s delivery day, to `date` in one transaction (the day capacity and the kitchen’s day load move with it). Before the meat is sent, a kitchen must be able to take the job that day: it stays at its own kitchen if that one still fits, else it moves to the nearest other fitting kitchen (`assignedBy` `auto`; an `unassigned` job gets a kitchen this way); if none fits, DAY_FULL and nothing changes. A reschedule never makes a job `unassigned`. From `meat_sent` on the meat is at the kitchen, so the job stays there even over its capacity. An Eid al-Adha order moves to `slotId` (required for it, refused for any other: ADHA_SLOT_REQUIRED `missing`, `notAdhaCart`, `notOnDate`), its own day allowed in another slot; its own slot again is RESCHEDULE_SAME_DAY. ADHA_CUT_NOT_ALLOWED (`details: {date, lineIds, allowedCutIds}`) or ADHA_COOKING_NOT_ALLOWED (`details: {date, lineIds}`): the season day refuses a line’s cut or cooking, as at checkout. DAY_NOT_AVAILABLE: the day is not open for the order (cutoff, a closed day, a non-Adha order’s current day). DAY_FULL: the day capacity, or every kitchen, is full. COOKING_JOB_TRANSITION_NOT_ALLOWED: the job is `ready`, `picked_up` or `cancelled` (`details: {status, action}`). NOT_FOUND for an unknown job. The order’s own reschedule route is unchanged.
          */
         post: operations["adminRescheduleCookingJob"];
         delete?: never;
@@ -8568,7 +8568,7 @@ export interface components {
              */
             internalNote: string | null;
             /**
-             * @description Why it was cancelled; for a rejected COD order this is the vendor’s or admin’s required transition note. Null otherwise.
+             * @description Why it was cancelled; for a rejected COD order this is the vendor’s or admin’s required transition note; `occasion_cancelled` when the customer cancels an occasion without a reason. Null otherwise.
              * @example null
              */
             cancelReason: string | null;
@@ -14843,10 +14843,10 @@ export interface components {
          */
         OccasionPaymentPartKind: "deposit" | "balance" | "full";
         /**
-         * @description `locked` (not payable yet), `due`, `pending` (a payment is under way), `paid`, `cod` (the balance in cash), `refunded` (whole).
+         * @description `locked` (not payable yet), `due`, `pending` (a payment is under way), `paid`, `cod` (the balance in cash), `void` (a part not paid when the request was cancelled, whatever its method: nothing is due), `refunded` (whole; also a payment captured late and refunded to its card).
          * @enum {string}
          */
-        OccasionPaymentPartStatus: "locked" | "due" | "pending" | "paid" | "cod" | "refunded";
+        OccasionPaymentPartStatus: "locked" | "due" | "pending" | "paid" | "cod" | "void" | "refunded";
         /**
          * @description How it was paid, or `cod`; null until then.
          * @enum {string}
@@ -14859,7 +14859,7 @@ export interface components {
              */
             part: components["schemas"]["OccasionPaymentPartKind"];
             /**
-             * @description `locked` (not payable yet), `due`, `pending` (a payment is under way), `paid`, `cod` (the balance in cash), `refunded` (whole).
+             * @description `locked` (not payable yet), `due`, `pending` (a payment is under way), `paid`, `cod` (the balance in cash), `void` (a part not paid when the request was cancelled, whatever its method: nothing is due), `refunded` (whole; also a payment captured late and refunded to its card).
              * @example due
              */
             status: components["schemas"]["OccasionPaymentPartStatus"];
@@ -15106,7 +15106,7 @@ export interface components {
             balanceOpensAt: string | null;
             /**
              * Format: date-time
-             * @description When the balance is due (UTC); null before the deposit.
+             * @description When the balance is due (UTC); null before the deposit and once the request is cancelled.
              * @example null
              */
             balanceDueAt: string | null;
@@ -15135,7 +15135,7 @@ export interface components {
              *     ]
              */
             paymentMethods: components["schemas"]["OccasionPaymentMethod"][];
-            /** @description The order’s refunds; empty while nothing is paid. */
+            /** @description The order’s refunds, and the whole refund of a payment captured late (to its card), oldest first; empty while nothing is paid. */
             refunds: components["schemas"]["OccasionRefundResponseDto"][];
             /**
              * @description What cancelling now would refund, halalas: 0 before any payment; null when the customer can’t cancel.
@@ -15722,7 +15722,7 @@ export interface components {
             balanceOpensAt: string | null;
             /**
              * Format: date-time
-             * @description When the balance is due (UTC); null before the deposit.
+             * @description When the balance is due (UTC); null before the deposit and once the request is cancelled.
              * @example null
              */
             balanceDueAt: string | null;
@@ -15743,7 +15743,7 @@ export interface components {
              * @example locked
              */
             balanceStatus: components["schemas"]["OccasionPaymentPartStatus"] | null;
-            /** @description The order’s refunds; empty while nothing is paid. */
+            /** @description The order’s refunds, and the whole refund of a payment captured late (to its card), oldest first; empty while nothing is paid. */
             refunds: components["schemas"]["OccasionRefundResponseDto"][];
             /**
              * Format: uuid
@@ -36416,7 +36416,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: ADHA_SLOT_REQUIRED, FULFILMENT_NOT_SUPPORTED. */
+            /** @description Error. code: ADHA_SLOT_REQUIRED, ADHA_CUT_NOT_ALLOWED, ADHA_COOKING_NOT_ALLOWED, FULFILMENT_NOT_SUPPORTED. */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -47009,7 +47009,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: ADHA_SLOT_REQUIRED. */
+            /** @description Error. code: ADHA_SLOT_REQUIRED, ADHA_CUT_NOT_ALLOWED, ADHA_COOKING_NOT_ALLOWED. */
             422: {
                 headers: {
                     [name: string]: unknown;

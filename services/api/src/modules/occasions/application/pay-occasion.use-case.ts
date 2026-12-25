@@ -182,6 +182,7 @@ export class PayOccasionUseCase {
     command: PayOccasionCommand,
     key: string,
     fingerprint: string,
+    again = false,
   ): Promise<{ paymentId: string }> {
     const before = await this.requests.findForUser(
       command.requestId,
@@ -192,14 +193,27 @@ export class PayOccasionUseCase {
       before?.orderId ?? null,
       RIVALS[command.part],
     );
-    return this.transactions.run(() =>
-      this.idempotency.runOnce(
-        OPERATION,
-        key,
-        () => this.start(command, checked),
-        fingerprint,
-      ),
-    );
+    try {
+      return await this.transactions.run(() =>
+        this.idempotency.runOnce(
+          OPERATION,
+          key,
+          () => this.start(command, checked),
+          fingerprint,
+        ),
+      );
+    } catch (error) {
+      // A rival first payment made the order meanwhile (`lockRequestAndOrder`): read again
+      // with that order, so its attempt answers PAYMENT_IN_PROGRESS or is reused (§6.1).
+      if (
+        !again &&
+        before?.orderId === null &&
+        error instanceof AppError &&
+        error.code === ErrorCode.TRANSACTION_CONFLICT
+      )
+        return this.firstRun(command, key, fingerprint, true);
+      throw error;
+    }
   }
 
   private async start(

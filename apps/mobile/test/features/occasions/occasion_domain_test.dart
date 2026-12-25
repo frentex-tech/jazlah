@@ -138,6 +138,10 @@ void main() {
     });
   });
 
+  test("a part's `void` (a cancelled COD balance, OCC-F5) is its own status, not `locked`", () {
+    expect(OccasionPartStatus.from('void'), OccasionPartStatus.voided);
+  });
+
   test('halfUp mirrors the API rounding (§4)', () {
     expect(halfUp(998567 * 15, 115), 130248); // VAT of 998,567
     expect(halfUp(998567 * 30, 100), 299570); // 30% deposit, balance 698,997

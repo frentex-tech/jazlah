@@ -874,8 +874,9 @@ class MockOccasionsRepository implements OccasionsRepository {
       ),
       part(
         'balance',
-        r.balanceMethod == 'cod'
-            ? 'cod'
+        r.balanceMethod == 'cod' && r.balancePaidAt == null
+            // OCC-F5: cash not collected when the request is cancelled: nothing is due.
+            ? (r.status == OccasionStatus.cancelled ? 'void' : 'cod')
             : r.pendingPart == OccasionPaymentPartKind.balance
             ? 'pending'
             : done(r.balancePaidAt, r.status == OccasionStatus.depositPaid ? 'due' : 'locked'),

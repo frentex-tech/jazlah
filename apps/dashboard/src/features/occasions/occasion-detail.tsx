@@ -17,6 +17,7 @@ import { toast } from '@/components/ui/toast';
 import { fieldErrors } from '@/features/catalog/client';
 import { hm, nameOf } from '@/features/orders/format';
 import { longDay } from '@/lib/calendar';
+import { cancelReason } from '@/lib/cancel-reason';
 import { dayOf, timeOf } from '@/lib/date';
 import { halalasOf, sar, sarInput } from '@/lib/money';
 import { ApiError, failedState, panelFetch, PERMISSION_DENIED } from '@/lib/panel-fetch';
@@ -80,6 +81,9 @@ export function OccasionDetail({ id }: { id: string }) {
   }, [id]);
   useEffect(() => void load(), [load]);
 
+  const tc = useTranslations('cancelReasons');
+  // The order's cancel note is copied to the request (QA r4 N-7): a code the API wrote reads in words.
+  const said = (r: string) => { const p = cancelReason(r); return p.code ? [tc(p.code), p.text].filter(Boolean).join(' · ') : r; };
   const at = (iso: string) => `${dayOf(iso, locale)} · ${timeOf(iso, locale)}`;
   const range = { min: sarInput(QUOTE.min), max: (QUOTE.max / 100).toLocaleString('en') };
 
@@ -189,7 +193,7 @@ export function OccasionDetail({ id }: { id: string }) {
       <div className="flex w-full flex-col items-start gap-s24 lg:flex-row">
         <div className="flex w-full min-w-0 flex-col gap-s16">
           {cancelled && (
-            <Notice tone="sand" role="status" text={o.cancelReason ? t('detail.cancelled', { by: cancelledBy(o), reason: o.cancelReason }) : t('detail.cancelledNoReason', { by: cancelledBy(o) })} />
+            <Notice tone="sand" role="status" text={o.cancelReason ? t('detail.cancelled', { by: cancelledBy(o), reason: said(o.cancelReason) }) : t('detail.cancelledNoReason', { by: cancelledBy(o) })} />
           )}
           {!cancelled && o.reviewReason && can('quote') && (
             <Notice tone="warning" role="status" text={t(`detail.reviewReason.${o.reviewReason}`, { count: o.carcasses, note: o.changeRequestNote ?? '' })} />
@@ -220,7 +224,7 @@ export function OccasionDetail({ id }: { id: string }) {
                   <div className="flex min-w-0 flex-col gap-[2px]">
                     <span className="text-label-m text-ink">{nameOf(l.name, locale)}</span>
                     <span className="text-caption text-ink-2">
-                      {[t('detail.lineSize', { tag: l.size.tag ? nameOf(l.size.tag, locale) : '—', kg: Math.round(l.size.approxWeightGrams / 1000) }), l.cutting && nameOf(l.cutting.name, locale), l.packaging && tp(l.packaging)].filter(Boolean).join(' · ')}
+                      {[l.size.tag && nameOf(l.size.tag, locale), t('detail.lineKg', { kg: Math.round(l.size.approxWeightGrams / 1000) }), l.cutting && nameOf(l.cutting.name, locale), l.packaging && tp(l.packaging)].filter(Boolean).join(' · ')}
                     </span>
                     {l.exclusions.length > 0 && <span className="text-caption text-ink-2">{t('detail.exclusions', { items: l.exclusions.map((x) => nameOf(x.name, locale)).join('، ') })}</span>}
                     {l.cookDish && <span className="text-caption text-ink-2">{t('detail.cookDish', { name: nameOf(l.cookDish.name, locale), price: sar(l.cookDish.extraHalalas, locale) })}</span>}
@@ -273,7 +277,7 @@ export function OccasionDetail({ id }: { id: string }) {
             const last = i === o.timeline.length - 1;
             return {
               key: `${e.kind}-${i}`,
-              label: e.note ? `${t(`detail.events.${e.kind}`)}: ${e.note}` : t(`detail.events.${e.kind}`),
+              label: e.note ? `${t(`detail.events.${e.kind}`)}: ${said(e.note)}` : t(`detail.events.${e.kind}`),
               time: `${at(e.at)} · ${e.actor.name ?? t(`detail.actors.${e.actor.type}`)}`,
               state: last && !['fulfilled', 'scheduled'].includes(o.status) ? 'current' : 'done',
               danger: last && ['cancelled', 'expired'].includes(o.status),
@@ -304,14 +308,14 @@ export function OccasionDetail({ id }: { id: string }) {
               {o.payments.map((p) => (
                 <Kv key={p.part} k={`${t(`detail.payment.parts.${p.part}`)} · ${sar(p.amountHalalas, locale)}`}
                   v={<span className="flex flex-col items-end gap-[2px]">
-                    <Badge type={p.status === 'paid' ? 'success' : p.status === 'refunded' ? 'neutral' : p.status === 'locked' ? 'neutral' : 'warning'}>{t(`detail.payment.status.${p.status}`)}</Badge>
+                    <Badge type={p.status === 'paid' ? 'success' : p.status === 'refunded' || p.status === 'locked' || p.status === 'void' ? 'neutral' : 'warning'}>{t(`detail.payment.status.${p.status}`)}</Badge>
                     {p.paidAt && <span className="text-caption text-ink-2">{at(p.paidAt)}</span>}
                     {p.refundedHalalas > 0 && <span className="text-caption text-ink-2">{t('detail.payment.refunded', { amount: sar(p.refundedHalalas, locale) })}</span>}
                   </span>} />
               ))}
               <Kv strong k={t('detail.payment.paid')} v={sar(o.paidHalalas, locale)} />
               {o.balanceStatus && <Kv k={t('detail.payment.balanceStatus')} v={t(`detail.payment.status.${o.balanceStatus}`)} />}
-              {o.balanceDueAt && <Kv k={t('detail.payment.balanceDue')} v={at(o.balanceDueAt)} />}
+              {o.balanceDueAt && o.balanceStatus !== 'void' && <Kv k={t('detail.payment.balanceDue')} v={at(o.balanceDueAt)} />}
               {o.balanceMethod && <Kv k={t('detail.payment.balanceMethod')} v={t(`detail.payment.methods.${o.balanceMethod}`)} />}
               <Kv k={t('detail.payment.order')} v={o.orderId ? (
                 <RowLink href={`/admin/orders/${o.orderId}`} className="text-label-m text-ember">{t('detail.payment.viewOrder', { number: `\u2066${o.orderNumber ?? ''}\u2069` })}</RowLink>

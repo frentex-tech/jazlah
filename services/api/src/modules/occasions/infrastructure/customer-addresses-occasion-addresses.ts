@@ -26,6 +26,8 @@ export class CustomerAddressesOccasionAddresses implements OccasionAddresses {
         label: found.label,
         city: found.city,
         district: found.district,
+        street: found.street,
+        building: found.building,
         text: parts
           .filter((part): part is string => part !== null && part !== '')
           .join('، '),

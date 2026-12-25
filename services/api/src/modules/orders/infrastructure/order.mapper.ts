@@ -44,6 +44,7 @@ export const OrderMapper = {
           ? null
           : { start: row.windowStart, end: row.windowEnd },
       adhaSlotId: row.adhaSlotId,
+      adhaCancelHoursBefore: row.adhaCancelHoursBefore,
       address:
         row.addressSnapshot === null
           ? null
@@ -174,6 +175,7 @@ export const OrderMapper = {
       windowStart: request.window?.start ?? null,
       windowEnd: request.window?.end ?? null,
       adhaSlotId: request.adhaSlotId,
+      adhaCancelHoursBefore: request.adhaCancelHoursBefore ?? null,
       paymentMethod: request.paymentMethod,
       subtotalHalalas: BigInt(pricing.subtotal.halalas),
       discountHalalas: BigInt(pricing.discount.halalas),

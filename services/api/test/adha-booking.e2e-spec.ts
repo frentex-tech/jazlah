@@ -307,40 +307,7 @@ describe('Adha booking (e2e)', () => {
       await catalog.http
         .put('/v1/admin/adha-season')
         .set(...bearer(admin))
-        .send({
-          hijriYear: 1448,
-          bookingOpensAt: '2027-04-25T21:00:00.000Z',
-          earlyBookingEndsAt: '2027-05-05T20:59:59.000Z',
-          lastBookingDate: '2027-05-15',
-          eidDate: EID,
-          cancelUntilHoursBefore: 48,
-          days: [
-            {
-              date: EID,
-              methods: 'both',
-              cookingAllowed: false,
-              allowedCutIds: [quarters, fridge],
-              slots: [
-                { start: '07:00', end: '11:00', capacity: 2 },
-                { start: '13:00', end: '17:00', capacity: 5 },
-              ],
-            },
-            {
-              date: TASHREEQ_1,
-              methods: 'delivery',
-              cookingAllowed: true,
-              allowedCutIds: [quarters, minced],
-              slots: [{ start: '08:00', end: '14:00', capacity: 3 }],
-            },
-            {
-              date: TASHREEQ_2,
-              methods: 'pickup',
-              cookingAllowed: false,
-              allowedCutIds: [quarters, fridge, minced],
-              slots: [{ start: '08:00', end: '12:00', capacity: 1 }],
-            },
-          ],
-        })
+        .send(seasonBody())
         .expect(200)
     ).body as SeasonBody;
     await activate();
@@ -456,6 +423,42 @@ describe('Adha booking (e2e)', () => {
       .post('/v1/admin/adha-season/deactivate')
       .set(...bearer(admin))
       .expect(200);
+
+  /** The suite's season, as saved in beforeAll; `cancelUntilHoursBefore` changed only by the ADH-F4 test, which puts 48 back. */
+  const seasonBody = (cancelUntilHoursBefore = 48) => ({
+    hijriYear: 1448,
+    bookingOpensAt: '2027-04-25T21:00:00.000Z',
+    earlyBookingEndsAt: '2027-05-05T20:59:59.000Z',
+    lastBookingDate: '2027-05-15',
+    eidDate: EID,
+    cancelUntilHoursBefore,
+    days: [
+      {
+        date: EID,
+        methods: 'both',
+        cookingAllowed: false,
+        allowedCutIds: [quarters, fridge],
+        slots: [
+          { start: '07:00', end: '11:00', capacity: 2 },
+          { start: '13:00', end: '17:00', capacity: 5 },
+        ],
+      },
+      {
+        date: TASHREEQ_1,
+        methods: 'delivery',
+        cookingAllowed: true,
+        allowedCutIds: [quarters, minced],
+        slots: [{ start: '08:00', end: '14:00', capacity: 3 }],
+      },
+      {
+        date: TASHREEQ_2,
+        methods: 'pickup',
+        cookingAllowed: false,
+        allowedCutIds: [quarters, fridge, minced],
+        slots: [{ start: '08:00', end: '12:00', capacity: 1 }],
+      },
+    ],
+  });
 
   const slotId = (date: string, start: string): string => {
     const id = season.days
@@ -1029,6 +1032,14 @@ describe('Adha booking (e2e)', () => {
   });
 
   describe('vendor days (§3.2)', () => {
+    it('answers no day for an active vendor with no Adha product (QA ADH-F6)', async () => {
+      const plain = await vendors.approvedVendor('days-no-adha');
+      vendorIds.push(plain.vendorId);
+
+      const res = await vendorDays({ vendorId: plain.vendorId }).expect(200);
+      expect(res.body).toMatchObject({ vendorId: plain.vendorId, days: [] });
+    });
+
     it('answers the remaining carcasses of this vendor per slot and day, with the cuts each day allows', async () => {
       const vendor = await adhaVendor('days-vendor');
       const other = await adhaVendor('days-other');
@@ -1630,6 +1641,48 @@ describe('Adha booking (e2e)', () => {
       });
     });
 
+    it('keeps an order’s cancelUntil when the season’s hours change after it was placed, and fixes the new hours on the next order (QA ADH-F4)', async () => {
+      const vendor = await adhaVendor('window-fixed');
+      const first = await booked('window-fixed', vendor, EID, '07:00');
+      const before = await paidOrder(first);
+      const putHours = (hours: number) =>
+        catalog.http
+          .put('/v1/admin/adha-season')
+          .set(...bearer(admin))
+          .send(seasonBody(hours))
+          .expect(200);
+      try {
+        await putHours(74);
+        const kept = await orderOf(first, before.id);
+        expect(kept).toMatchObject({
+          adha: { cancelUntil: EID_MORNING_CANCEL_UNTIL },
+        });
+
+        const next = await booked('window-fixed-next', vendor, EID, '07:00');
+        const after = await paidOrder(next);
+        expect(await orderOf(next, after.id)).toMatchObject({
+          adha: {
+            cancelUntil: new Date(
+              Date.parse(EID_MORNING_CANCEL_UNTIL) - 26 * 3_600_000,
+            ).toISOString(),
+          },
+        });
+        // The fixed clock places both at one instant: compare by id, not by order.
+        const hours = new Map(
+          (
+            await prisma.order.findMany({
+              where: { id: { in: [before.id, after.id] } },
+              select: { id: true, adhaCancelHoursBefore: true },
+            })
+          ).map((row) => [row.id, row.adhaCancelHoursBefore]),
+        );
+        expect(hours.get(before.id)).toBe(48);
+        expect(hours.get(after.id)).toBe(74);
+      } finally {
+        await putHours(48);
+      }
+    });
+
     it('refuses the customer after cancelUntil (ADHA_CANCEL_WINDOW_CLOSED), while an admin still cancels', async () => {
       const vendor = await adhaVendor('window-closed');
       const user = await booked('window-closed', vendor, EID, '07:00');
@@ -1741,6 +1794,34 @@ describe('Adha booking (e2e)', () => {
       fulfilmentDate: EID,
       window: { start: '13:00', end: '17:00' },
       adha: { slotId: slotId(EID, '13:00'), slotStart: '13:00' },
+    });
+  });
+
+  it('refuses a reschedule to a day whose cuts exclude the order’s, as checkout (ADH-F3)', async () => {
+    const vendor = await adhaVendor('reschedule-cut');
+    // Fridge is cut on Eid only; TASHREEQ_1 (delivery) does not allow it.
+    const user = await booked('reschedule-cut', vendor, EID, '07:00', {
+      method: 'delivery',
+      cut: fridge,
+    });
+    const order = await paidOrder(user);
+    await moveOrder(vendor.owner, order.id, 'preparing');
+    await moveOrder(vendor.owner, order.id, 'ready');
+
+    const res = await catalog.http
+      .post(`/v1/admin/orders/${order.id}/reschedule`)
+      .set(...bearer(admin))
+      .send({ date: TASHREEQ_1, slotId: slotId(TASHREEQ_1, '08:00') })
+      .expect(422);
+
+    expect(res.body).toMatchObject({
+      code: 'ADHA_CUT_NOT_ALLOWED',
+      details: { date: TASHREEQ_1 },
+    });
+    expect(await bookedRaw(vendor, EID, '07:00')).toBe(1);
+    expect(await bookedRaw(vendor, TASHREEQ_1, '08:00')).toBe(0);
+    expect(await orderOf(user, order.id)).toMatchObject({
+      adha: { slotId: slotId(EID, '07:00') },
     });
   });
 

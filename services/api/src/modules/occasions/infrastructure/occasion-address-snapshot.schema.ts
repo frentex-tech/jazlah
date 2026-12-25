@@ -9,6 +9,8 @@ export const OCCASION_ADDRESS_SNAPSHOT_SCHEMA = z.object({
   city: z.string().nullable(),
   district: z.string().nullable(),
   text: z.string(),
+  street: z.string().nullable().optional(),
+  building: z.string().nullable().optional(),
   latitude: z.number(),
   longitude: z.number(),
 });

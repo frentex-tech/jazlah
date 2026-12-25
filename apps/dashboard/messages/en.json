@@ -1249,7 +1249,8 @@
         "isSizeOfProduct": "This size is no longer on the product; reload the page",
         "NO_SIZE": "Add at least one size before publishing",
         "NO_IMAGE": "Add at least one image before publishing",
-        "MEDIA_NOT_READY": "An image did not finish uploading; upload it again"
+        "MEDIA_NOT_READY": "An image did not finish uploading; upload it again",
+        "adhaNeedsCutting": "An Adha product needs at least one cutting style"
       }
     }
   },
@@ -1422,6 +1423,7 @@
       "vendor": "Store",
       "category": "Category",
       "price": "Price from",
+      "orderType": "Order type",
       "sizes": "Sizes",
       "cuts": "Cuts",
       "packs": "Packaging",
@@ -1434,7 +1436,8 @@
         "sizes": "Sizes",
         "cuts": "Cuts",
         "packs": "Packaging",
-        "exclusions": "“Without” options"
+        "exclusions": "“Without” options",
+        "orderType": "Order type"
       },
       "presets": "Ready reasons",
       "preset": {
@@ -1561,7 +1564,7 @@
       "horizon": "Days open for booking",
       "horizonHint": "Shown to the customer in the days strip",
       "preview": "What the customer sees",
-      "previewText": "Arrives between {from} and {to} {period, select, am {AM} other {PM}}"
+      "previewText": "Arrives {from} – {to}"
     },
     "fees": {
       "title": "Minimum order and delivery fee",
@@ -1829,6 +1832,7 @@
       "qty": "Qty",
       "price": "Price",
       "cut": "Cut: {value}",
+      "cook": "Dish: {value}",
       "packaging": "Packaging: {value}",
       "without": "Without: {value}"
     },
@@ -1844,7 +1848,7 @@
       "store": "Store",
       "slot": "Delivery slot",
       "pickupSlot": "Pickup day",
-      "slotValue": "{date}, {start} to {end}",
+      "slotValue": "{date}, {start} – {end}",
       "notes": "Customer notes",
       "cancelReason": "Cancellation reason",
       "refund": {
@@ -1927,7 +1931,7 @@
     },
     "rescheduleDialog": {
       "title": "Reschedule delivery",
-      "body": "The customer will be told the new slot: {date}, {start} to {end}.",
+      "body": "The customer will be told the new slot: {date}, {start} – {end}.",
       "pick": "Choose an available day",
       "day": "New day",
       "current": "current slot",
@@ -1944,7 +1948,7 @@
       },
       "slot": "Slot",
       "pickSlot": "Choose a slot",
-      "slotOption": "{start} to {end} · {remaining} left"
+      "slotOption": "{start} – {end} · {remaining} left"
     },
     "location": {
       "delivery": "Delivery location",
@@ -3331,8 +3335,8 @@
       "bodyPlaceholder": "The message shows here.",
       "reach": "Reaches {count, plural, one {{n} customer} other {{n} customers}} who accepted marketing notifications."
     },
-    "rules": "Only customers who accepted marketing messages get it, at most one campaign per customer a day. Sends between 23:00 and 09:00 wait until 09:00.",
-    "quietShift": "This time is in the quiet hours (23:00–09:00); the campaign goes out at 09:00.",
+    "rules": "Only customers who accepted marketing messages get it, at most one campaign per customer a day. Sends in the quiet hours (11:00 PM – 9:00 AM) wait until 9:00 AM.",
+    "quietShift": "This time is in the quiet hours (11:00 PM – 9:00 AM); the campaign goes out at 9:00 AM.",
     "noAudience": "This audience reaches no customer. Change the segment before sending or scheduling.",
     "saveDraft": "Save as draft",
     "send": "Send campaign",
@@ -4071,9 +4075,11 @@
     "cooking": {
       "breadcrumb": "Kitchens / Cooking jobs",
       "title": "Cooking jobs",
+      "titleOn": "Cooking jobs · {day}",
       "assign": "Assign manually",
       "export": "Export",
       "daysLabel": "Job days",
+      "pickDay": "Pick another day",
       "today": "Today · {day}",
       "tomorrow": "Tomorrow",
       "kpi": {
@@ -4239,12 +4245,18 @@
       "type": {
         "title": "Order type",
         "body": "Ready meat ordered as it is, or a cooked dish one of the kitchens prepares.",
+        "bodyAdha": "Ready meat ordered as it is, or an Adha sacrifice booked in the Adha season.",
+        "bodyAll": "Ready meat ordered as it is, a cooked dish one of the kitchens prepares, or an Adha sacrifice booked in the Adha season.",
         "label": "Type",
         "ready_meat": "Ready meat",
         "cooked": "Cooked dish",
-        "readyHint": "The meat is ordered as it is; cook options can be added after saving.",
+        "adha": "Adha sacrifice",
+        "ready_meatHint": "The meat is ordered as it is; cook options can be added after saving.",
+        "ready_meatVendorHint": "The meat is ordered as it is.",
         "cookedHint": "A cooked dish is delivery only, never picked up from the store.",
-        "adha": "Adha sacrifice: its type and options are managed in Adha."
+        "adhaHint": "Shown in the Adha season only and booked on its days and slots. It needs at least one cutting style.",
+        "cookedOff": "The cooking service is off right now.",
+        "adhaOff": "The Adha service is off right now, so the product cannot be saved as Adha. Choose another type."
       },
       "dish": {
         "label": "Dish",
@@ -4256,17 +4268,16 @@
         "platformOnly": "Cooked dishes are for Jazlah products only.",
         "notFound": "This dish no longer exists. Choose another.",
         "dishRequired": "Choose the dish.",
-        "invalid": "This order type is not valid."
+        "invalid": "This order type is not valid.",
+        "adhaOff": "The Adha service is off right now. Choose another type."
       },
       "cook": {
         "title": "Cook options",
         "body": "The dishes customers pick in “Cook it for me”, and the extra cooking price of each.",
-        "bodyAdha": "The sacrifice’s cook options, edited in Adha.",
+        "bodyAdha": "The dishes the customer picks in “Cook it for me” for the sacrifice, with each dish’s extra price. Cooked on the season days that allow cooking.",
         "soon": "Cook options are coming soon.",
         "loadFailed": "Couldn’t load the cook options.",
         "retry": "Try again",
-        "extra": "Extra {amount}",
-        "inactive": "Inactive",
         "none": "No cook options.",
         "dish": "Option {n} dish",
         "price": "Option {n} cooking price",
@@ -4529,7 +4540,7 @@
       "vendor": "Store",
       "allVendors": "All stores",
       "percent": "{value}%",
-      "period": "{start} to {end}",
+      "period": "{start} – {end}",
       "slotsTitle": "{day} · Slots",
       "vendorsTitle": "{count, plural, one {Stores · # store} other {Stores · # stores}}",
       "cols": {
@@ -4623,14 +4634,14 @@
       "occasion": "Occasion",
       "occasionValue": "{type} · {guests, plural, one {# guest} other {# guests}}",
       "day": "Date",
-      "dayValue": "{day} · {from} to {to}",
+      "dayValue": "{day} · {from} – {to}",
       "fulfilment": "Fulfilment",
       "address": "Address",
       "locationNote": "Location note",
       "notes": "Customer notes",
       "lines": "Items",
       "quantity": "× {count}",
-      "lineSize": "{tag} · about {kg} kg",
+      "lineKg": "about {kg} kg",
       "unitPrice": "Carcass price: {price}",
       "estimateUnit": "Estimate: {price}",
       "pricing": "Pricing",
@@ -4699,6 +4710,7 @@
           "pending": "Payment in progress",
           "paid": "Paid",
           "cod": "Cash on delivery",
+          "void": "Cancelled",
           "refunded": "Refunded"
         },
         "none": "No payments before the quote.",
@@ -4838,5 +4850,14 @@
       "body": "Check your connection and try again.",
       "action": "Try again"
     }
+  },
+  "cancelReasons": {
+    "occasion_cancelled": "Customer cancelled the occasion request",
+    "changed_mind": "The customer changed their mind",
+    "change_address_or_time": "The customer wants to change the address or delivery time",
+    "better_price": "The customer found a better price",
+    "preparation_delay": "The order took too long to prepare",
+    "other": "Another reason",
+    "system": "Cancelled automatically by the system"
   }
 }

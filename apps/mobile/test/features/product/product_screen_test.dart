@@ -73,6 +73,13 @@ void main() {
       expect(find.textContaining('أقرب يوم للتوصيل'), findsNothing);
     });
 
+    testWidgets('a free dish reads «مجاني», not «0.00 ر.س للوحدة» (QA F-7)', (t) async {
+      const free = CookOption(dishId: 'mandi', name: LocalizedText('مندي', 'Mandi'), extraHalalas: 0, servesPeople: 5);
+      await _pump(t, repo: _Repo(() async => carcass(cook: const [free])));
+      expect(find.text('يكفي 5 أشخاص · مجاني'), findsOneWidget);
+      expect(find.textContaining('0.00'), findsNothing);
+    });
+
     testWidgets('a dish adds its extra × quantity; «بدون طبخ» (the default) resets', (t) async {
       await _pump(t, repo: _Repo(() async => carcass()));
       expect(find.text('اطبخها لي'), findsOneWidget);

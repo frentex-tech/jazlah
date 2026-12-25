@@ -82,7 +82,11 @@ describe('ListRescheduleDaysUseCase', () => {
       vendorId: kit.order.vendorId,
       method: 'delivery',
       orderTypes: ['adha'],
-      adha: { carcasses: 2, lines: [], rescheduling: true },
+      adha: {
+        carcasses: 2,
+        lines: [{ lineId: 'item-1', cuttingStyleId: null, cooked: false }],
+        rescheduling: true,
+      },
     });
   });
 

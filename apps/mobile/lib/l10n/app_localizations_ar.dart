@@ -1472,8 +1472,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get checkoutPickupPlace => 'موقع الاستلام';
 
   @override
-  String checkoutPickupHours(String open, String close) {
-    return 'الاستلام من $open إلى $close';
+  String checkoutPickupHours(String window) {
+    return 'الاستلام $window';
   }
 
   @override
@@ -1486,13 +1486,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get checkoutCalendar => 'التقويم';
 
   @override
-  String checkoutDeliveryWindow(String start, String end) {
-    return 'يصل بين $start و $end';
+  String checkoutDeliveryWindow(String window) {
+    return 'يصل $window';
   }
 
   @override
-  String checkoutPickupWindow(String start, String end) {
-    return 'جاهز للاستلام بين $start و $end';
+  String checkoutPickupWindow(String window) {
+    return 'جاهز للاستلام $window';
   }
 
   @override
@@ -1549,12 +1549,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get checkoutNextMonth => 'الشهر التالي';
-
-  @override
-  String get clockAm => 'صباحًا';
-
-  @override
-  String get clockPm => 'مساءً';
 
   @override
   String get clockAmShort => 'ص';
@@ -1667,13 +1661,13 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String placedDeliveryWindow(String start, String end) {
-    return 'توصيل بين $start و$end';
+  String placedDeliveryWindow(String window) {
+    return 'توصيل $window';
   }
 
   @override
-  String placedPickupWindow(String start, String end) {
-    return 'استلام بين $start و$end';
+  String placedPickupWindow(String window) {
+    return 'استلام $window';
   }
 
   @override
@@ -1821,13 +1815,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get orderDeniedBody => 'هذا الطلب مرتبط بحساب آخر.';
 
   @override
-  String orderLineDelivery(String vendor, String day, String start, String end, String place) {
-    return '$vendor · توصيل $day بين $start و$end إلى $place';
+  String orderLineDelivery(String vendor, String day, String window, String place) {
+    return '$vendor · توصيل $day، $window، إلى $place';
   }
 
   @override
-  String orderLinePickup(String vendor, String day, String start, String end, String place) {
-    return '$vendor · استلام $day بين $start و$end من $place';
+  String orderLinePickup(String vendor, String day, String window, String place) {
+    return '$vendor · استلام $day، $window، من $place';
   }
 
   @override
@@ -3440,13 +3434,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get occDayClosed => 'مغلق';
 
   @override
-  String occArrivalWindow(String start, String end) {
-    return 'نصل بين $start و$end';
+  String occArrivalWindow(String window) {
+    return 'نصل $window';
   }
 
   @override
-  String occPickupWindow(String start, String end) {
-    return 'استلم بين $start و$end';
+  String occPickupWindow(String window) {
+    return 'استلم $window';
   }
 
   @override
@@ -3610,6 +3604,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get occPartRefunded => 'مسترد';
+
+  @override
+  String get occPartVoid => 'ملغي';
 
   @override
   String get occPartLocked => 'لم يُفتح بعد';
@@ -3789,7 +3786,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get occEventCancelled => 'أُلغي الطلب';
 
   @override
-  String get occEventRejected => 'اعتذر المتجر عن الطلب';
+  String get occEventRejected => 'اعتذر فريق جزلة عن الطلب';
 
   @override
   String get occErrDayFull => 'اكتمل هذا اليوم، اختر يومًا آخر.';
@@ -3905,7 +3902,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get adhaFull => 'مكتمل';
 
   @override
-  String adhaSlot(String start, String end) {
+  String timeRange(String start, String end) {
     return 'من $start إلى $end';
   }
 

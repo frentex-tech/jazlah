@@ -118,14 +118,16 @@ enum OccasionPaymentPartKind {
   static OccasionPaymentPartKind from(String? code) => values.firstWhere((p) => p.code == code, orElse: () => full);
 }
 
-/// `locked` (not payable yet), `due`, `pending` (an attempt is open), `paid`, `cod` (balance in cash), `refunded`.
+/// `locked` (not payable yet), `due`, `pending` (an attempt is open), `paid`, `cod` (balance in cash), `refunded`, `void` (a
+/// COD balance of a cancelled request: nothing to collect).
 enum OccasionPartStatus {
   locked('locked'),
   due('due'),
   pending('pending'),
   paid('paid'),
   cod('cod'),
-  refunded('refunded');
+  refunded('refunded'),
+  voided('void');
 
   const OccasionPartStatus(this.code);
 

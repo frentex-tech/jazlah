@@ -72,4 +72,11 @@ describe('AdhaAvailabilityService.days', () => {
       code: 'NOT_FOUND',
     });
   });
+
+  it('answers no day for an active vendor with no visible Adha product (QA ADH-F6)', async () => {
+    for (const products of [[], [{ ...PRODUCT, isVisible: false }]]) {
+      const days = await service(OPEN, products).days('v1');
+      expect(days).toMatchObject({ vendorId: 'v1', phase: 'direct', days: [] });
+    }
+  });
 });

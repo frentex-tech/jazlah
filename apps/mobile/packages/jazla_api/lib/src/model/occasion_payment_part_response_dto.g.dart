@@ -88,6 +88,7 @@ const _$OccasionPaymentPartStatusEnumMap = {
   OccasionPaymentPartStatus.pending: 'pending',
   OccasionPaymentPartStatus.paid: 'paid',
   OccasionPaymentPartStatus.cod: 'cod',
+  OccasionPaymentPartStatus.void_: 'void',
   OccasionPaymentPartStatus.refunded: 'refunded',
   OccasionPaymentPartStatus.unknownDefaultOpenApi: 'unknown_default_open_api',
 };

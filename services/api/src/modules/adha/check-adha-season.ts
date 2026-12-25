@@ -6,7 +6,8 @@ import type { ReplaceAdhaSeasonDto } from './dto/replace-adha-season.dto';
 /**
  * The rules of a season save beyond its DTO (contract §2.2), as VALIDATION_FAILED details;
  * empty when it passes. Instants are compared with the end of `lastBookingDate` in
- * Riyadh (the next day's midnight, excluded).
+ * Riyadh (the next day's midnight, excluded). A rule reading a field the DTO refused
+ * (`context.invalidFields`) is skipped, so both kinds answer in one pass (QA ADH-F5).
  */
 export function checkAdhaSeason(
   season: ReplaceAdhaSeasonDto,
@@ -18,42 +19,75 @@ export function checkAdhaSeason(
     if (!constraints.includes(constraint)) constraints.push(constraint);
     failed.set(field, constraints);
   };
+  const invalid = context.invalidFields ?? [];
+  const usable = (...fields: string[]) =>
+    fields.every(
+      (field) =>
+        !invalid.some((bad) => field === bad || field.startsWith(`${bad}.`)),
+    );
 
-  const bookingEnds = RiyadhCalendar.startOf(
-    RiyadhCalendar.addDays(season.lastBookingDate, 1),
-  );
-  const opensAt = new Date(season.bookingOpensAt);
-  if (opensAt >= bookingEnds) add('bookingOpensAt', 'afterLastBookingDate');
-  if (season.earlyBookingEndsAt !== null) {
+  const lastBooking = usable('lastBookingDate');
+  const bookingEnds = lastBooking
+    ? RiyadhCalendar.startOf(RiyadhCalendar.addDays(season.lastBookingDate, 1))
+    : null;
+  const opensAt = usable('bookingOpensAt')
+    ? new Date(season.bookingOpensAt)
+    : null;
+  if (opensAt !== null && bookingEnds !== null && opensAt >= bookingEnds)
+    add('bookingOpensAt', 'afterLastBookingDate');
+  if (season.earlyBookingEndsAt !== null && usable('earlyBookingEndsAt')) {
     const earlyEnds = new Date(season.earlyBookingEndsAt);
-    if (earlyEnds < opensAt) add('earlyBookingEndsAt', 'beforeBookingOpens');
-    if (earlyEnds >= bookingEnds)
+    if (opensAt !== null && earlyEnds < opensAt)
+      add('earlyBookingEndsAt', 'beforeBookingOpens');
+    if (bookingEnds !== null && earlyEnds >= bookingEnds)
       add('earlyBookingEndsAt', 'afterLastBookingDate');
   }
 
-  const dates = season.days.map((day) => day.date);
-  if (dates.length > 0 && season.lastBookingDate > dates.reduce(latest))
+  if (!usable('days')) return toFieldErrorList(failed);
+  const dates = season.days.map((day, i) =>
+    usable(`days.${i}.date`) ? day.date : null,
+  );
+  const known = dates.filter((date): date is string => date !== null);
+  if (
+    lastBooking &&
+    usable(...season.days.map((_day, i) => `days.${i}.date`)) &&
+    known.length > 0 &&
+    season.lastBookingDate > known.reduce(latest)
+  )
     add('lastBookingDate', 'afterLastDay');
 
-  const lastEidDay = RiyadhCalendar.addDays(season.eidDate, 3);
+  const lastEidDay = usable('eidDate')
+    ? RiyadhCalendar.addDays(season.eidDate, 3)
+    : null;
   season.days.forEach((day, i) => {
     const at = `days.${i}`;
-    if (day.date < season.eidDate || day.date > lastEidDay)
-      add(`${at}.date`, 'outsideEidDays');
-    if (dates.indexOf(day.date) < i) add(`${at}.date`, 'isNotRepeated');
-    if (day.date < context.today && !context.savedDates.has(day.date))
-      add(`${at}.date`, 'notPast');
+    const date = dates[i];
+    if (date !== null) {
+      if (lastEidDay !== null && (date < season.eidDate || date > lastEidDay))
+        add(`${at}.date`, 'outsideEidDays');
+      if (dates.indexOf(date) < i) add(`${at}.date`, 'isNotRepeated');
+      if (date < context.today && !context.savedDates.has(date))
+        add(`${at}.date`, 'notPast');
+    }
 
-    if (new Set(day.allowedCutIds).size < day.allowedCutIds.length)
-      add(`${at}.allowedCutIds`, 'isNotRepeated');
-    if (day.allowedCutIds.some((id) => !context.activeCutIds.has(id)))
-      add(`${at}.allowedCutIds`, 'unknownCut');
+    if (usable(`${at}.allowedCutIds`)) {
+      if (new Set(day.allowedCutIds).size < day.allowedCutIds.length)
+        add(`${at}.allowedCutIds`, 'isNotRepeated');
+      if (day.allowedCutIds.some((id) => !context.activeCutIds.has(id)))
+        add(`${at}.allowedCutIds`, 'unknownCut');
+    }
 
-    const minutes = day.slots.map((slot) => ({
-      start: RiyadhCalendar.minutesOf(slot.start),
-      end: RiyadhCalendar.minutesOf(slot.end),
-    }));
+    if (!usable(`${at}.slots`)) return;
+    const minutes = day.slots.map((slot, j) =>
+      usable(`${at}.slots.${j}.start`, `${at}.slots.${j}.end`)
+        ? {
+            start: RiyadhCalendar.minutesOf(slot.start),
+            end: RiyadhCalendar.minutesOf(slot.end),
+          }
+        : null,
+    );
     minutes.forEach((slot, j) => {
+      if (slot === null) return;
       if (slot.end <= slot.start) {
         add(`${at}.slots.${j}.end`, 'endBeforeStart');
         return;
@@ -62,6 +96,7 @@ export function checkAdhaSeason(
         .slice(0, j)
         .some(
           (other) =>
+            other !== null &&
             other.end > other.start &&
             slot.start < other.end &&
             other.start < slot.end,
@@ -69,6 +104,10 @@ export function checkAdhaSeason(
       if (overlaps) add(`${at}.slots.${j}`, 'overlaps');
     });
   });
+  return toFieldErrorList(failed);
+}
+
+function toFieldErrorList(failed: Map<string, string[]>): FieldError[] {
   return [...failed].map(([field, constraints]) => ({ field, constraints }));
 }
 

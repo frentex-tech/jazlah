@@ -523,7 +523,7 @@ class OccasionResponseDto {
 
 
 
-      /// When the balance is due (UTC); null before the deposit.
+      /// When the balance is due (UTC); null before the deposit and once the request is cancelled.
   @JsonKey(
     
     name: r'balanceDueAt',
@@ -603,7 +603,7 @@ class OccasionResponseDto {
 
 
 
-      /// The order’s refunds; empty while nothing is paid.
+      /// The order’s refunds, and the whole refund of a payment captured late (to its card), oldest first; empty while nothing is paid.
   @JsonKey(
     
     name: r'refunds',

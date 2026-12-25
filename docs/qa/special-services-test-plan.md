@@ -18,6 +18,20 @@ The journeys for v1.1 Part 3 are occasions (#119 #121–#124), cooking and kitch
 - **No new `OrderStatus` values.** Occasion requests and cooking jobs have their own status fields. The order moves through the normal states.
 - **Frozen time** works as in `docs/qa/scheduling-test-plan.md`. All times are in Riyadh time.
 
+## Test data: the suite creates it, the seed is not enough
+
+Every zone, vendor, product, cut, kitchen, dish and actor in the fixture tables below is **test data**. The suite (or the tester, on a QA or staging database) creates it through the admin routes before the cases run, with the values the tables give. The development seed (`services/api/prisma/seed`) is a demo set, and the final Part 3 QA (P3-F1, 2026-12-24) found that it differs from this plan:
+
+| The plan uses | The seed has | What to create |
+|---|---|---|
+| a served customer zone (Z1, Riyadh in the examples) | only Makkah and Taif active; the Riyadh zone is **inactive** | an active zone holding the customer's address. Activate Riyadh, or use another zone, e.g. Makkah |
+| V1 commission **1,000 bp** (ADH ledger rows W1, W2, ADH-47) | seeded vendors at **1,250 bp** | set V1 to 1,000 bp with `PUT /v1/admin/vendors/:id/commission`. With 1,250 bp, recompute: commission = round half up of net of VAT × 1,250 / 10,000 |
+| a minced cut «مفروم» (ADH E2, ADH-11, P-ADH-1) | **no minced cut** in the cutting list | add «مفروم» through `POST /v1/admin/lists/:list` (the cutting list) and attach it to P-ADH-1 at +0 |
+| the product prices of each fixture table (P1 120,000, P-ADH-1 165,000, «خروف نعيمي» 140,000, …) | **different prices** | create the fixture products at the given prices. Don't reuse seeded products, or every amount must be recalculated from their real prices |
+| a pickup point with an address and coordinates | the platform vendor (Jazlah) has **no location**, so a pickup `pickupPoint` has a null address and null coordinates | set the platform vendor's location before the pickup rows, or expect nulls in `pickupPoint` |
+
+Fixture values that this plan marks "seed", such as COD `allowedOrderTypes` and the delivery fee of 0 before the suite writes 2,500, are the real seed values.
+
 ## Occasions (OCC)
 
 Occasion journeys from request to fulfilment: estimate, quote, deposit (عربون), balance (باقي), and cancellation at every stage. Proves #121 OCC-API-1, #122 OCC-API-2, #123 OCC-DSH-1, #124 OCC-MOB-1 and the occasion journey of #136 SVC-QA-1 (epic #119, SVC epic #134). Each row is one test in `services/api/test/journeys/occasions.e2e-spec.ts`, named by its id. Dashboard and mobile rows (OCC-8x) are UI checks on staging.
@@ -427,7 +441,7 @@ The customer may cancel only before `preparing`; an admin may cancel until deliv
 | KIT-F06 | 1.0 enums (not e2e) | flag on, all journeys | OpenAPI diff vs v1.0.0: `OrderStatus`, `OrderType`, `ShipmentStatus` | — | no new values (`prisma/models/orders.prisma:6-33`; `cooked` already in 1.0's `OrderType`); new enums only in new fields; new fields optional and additive | §9 |
 | KIT-F07 | 1.0 app parse (not e2e) | 1.0 generated client | parse every order of the journeys (list, detail, tracking) | totals as above | parses; normal states; pickup `kind=kitchen` already in the snapshot schema (`delivery/infrastructure/shipment-snapshots.schema.ts:4`) | 1.0 compat |
 | KIT-F08 | 1.0 flag off (not e2e) | prod-like, flags off | the 1.0 app's endpoints | same prices and totals | equal to the v1.0 snapshot except the additive fields of §9: products `orderType: ready_meat`, `dish: null`, `dishId: null`, `cookOptions: []`, nulls; cart `orderType: ready_meat`, lines `cook: null`; orders `cookingJob: null`, items `cook: null`; `features.kitchens: false` | §9 |
-| KIT-F09 | sign out with flag off | off, K1 user signed in | `GET /v1/kitchen/me`; `POST /v1/kitchen/auth/logout-all` | — | 200 `kitchen: null`; 200, sessions ended | D-10 |
+| KIT-F09 | sign out with flag off | off, K1 user signed in | `GET /v1/kitchen/me`; `POST /v1/kitchen/auth/logout-all` | — | 200 `kitchen: null`; 204, sessions ended (as logout-all answers for every audience) | D-10 |
 
 ### Decided by the manager (2026-12-23)
 
@@ -461,7 +475,7 @@ Covers #130 (epic), #131 ADH-API-1, #132 ADH-DSH-1, #133 ADH-MOB-1 and the Adha 
 | COD | on, no cap, `allowedOrderTypes` = seed (`ready_meat, carcass, cooked, occasion, mixed`: no `adha`; `adha` is refused, §4.5) |
 | delivery fee | **2 500** (the seed has 0; 2 500 is the contract's example value, §6) |
 | loyalty | defaults: 1 point = 1 halala, minimum 500 points, at most 50% of items |
-| vendors | V1 (commission 1 000 bp, fixture value; Adha uses the vendor's normal rate, §6 "today's rules"), V2 (another vendor, same settings) |
+| vendors | V1 (commission 1 000 bp, a fixture value the suite writes: the seed has 1 250 bp, see "Test data"; Adha uses the vendor's normal rate, §6 "today's rules"), V2 (another vendor, same settings) |
 | season | active; days E1–E4; every slot cap **2** for each vendor; E1 `methods: both`, `cookingAllowed: false`, `allowedCutIds` = {quarters «أرباع», fridge cut «تفصيل ثلاجة»} (no minced); E2 `methods: delivery`, `cookingAllowed: true`, cuts {quarters, minced «مفروم»}; E3, E4 `both`, cuts {quarters} |
 | products | P-ADH-J the same as P-ADH-1 by JAZLA (ADH-16 only); P-ADH-1 "Naeemi sheep" (size كبير, meat type Naeemi) by V1, `orderType=adha`, **165 000** (VAT inclusive), cuts quarters +0, fridge cut +1 500, minced +0; P-ADH-2 the same by V2; P-REG regular ready meat by V1, 10 000 |
 | actors | customer C1 (wallet 400 000, points 20 000), customer C2, vendor V1 staff, V2 staff, admin A (all permissions), admin S (`settings` only), admin O (`orders` only), a staff member deactivated through `PATCH /v1/admin/staff/:userId`, and a blocked customer (ADH-61) |

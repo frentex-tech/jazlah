@@ -266,7 +266,8 @@ export class OccasionResponseDto {
     format: 'date-time',
     nullable: true,
     example: null,
-    description: 'When the balance is due (UTC); null before the deposit.',
+    description:
+      'When the balance is due (UTC); null before the deposit and once the request is cancelled.',
   })
   balanceDueAt!: string | null;
 
@@ -317,7 +318,8 @@ export class OccasionResponseDto {
 
   @ApiProperty({
     type: [OccasionRefundResponseDto],
-    description: 'The order’s refunds; empty while nothing is paid.',
+    description:
+      'The order’s refunds, and the whole refund of a payment captured late (to its card), oldest first; empty while nothing is paid.',
   })
   refunds!: OccasionRefundResponseDto[];
 

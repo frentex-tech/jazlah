@@ -93,8 +93,8 @@ class OrderPlacedScreen extends StatelessWidget {
                           ),
                           fact(
                             switch ((delivery, window)) {
-                              (true, (final s, final e)?) => l10n.placedDeliveryWindow(s, e),
-                              (false, (final s, final e)?) => l10n.placedPickupWindow(s, e),
+                              (true, final w?) => l10n.placedDeliveryWindow(w),
+                              (false, final w?) => l10n.placedPickupWindow(w),
                               (true, null) => l10n.checkoutDelivery,
                               (false, null) => l10n.checkoutPickup,
                             },

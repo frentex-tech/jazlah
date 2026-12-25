@@ -108,7 +108,7 @@ function SheetBody({ job: j, busy, onAct, onPrint }: { job: KitchenJob; busy: bo
         <h3 className="text-label-m text-ink">{t('details.timeline')}</h3>
         <StatusTimeline
           label={t('details.timeline')}
-          steps={stepsOf(j).map((s) => ({ key: s.key, label: t(`details.steps.${s.key}`), time: s.at ? riyadhClock(s.at, l, false) : '—', state: s.at ? 'done' : 'todo' }))}
+          steps={stepsOf(j).map((s) => ({ key: s.key, label: t(`details.steps.${s.key}`), time: s.at ? riyadhClock(s.at, l) : '—', state: s.at ? 'done' : 'todo' }))}
         />
       </section>
       {!action && (j.status === 'assigned' || j.status === 'meat_preparing') && <Notice tone="info" icon={Hourglass} text={t('details.waitingMeat')} />}

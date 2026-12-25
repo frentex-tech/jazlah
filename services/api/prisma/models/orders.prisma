@@ -83,6 +83,8 @@ model Order {
   windowEnd              String?              @map("window_end")
   /// Null unless the order is an Eid al-Adha order: its slot (the window is the slot's).
   adhaSlotId             String?              @map("adha_slot_id") @db.Uuid
+  /// Null unless the order is an Eid al-Adha order: the season's `cancelUntilHoursBefore` when it was placed, so a later season save never moves its cancel deadline (QA ADH-F4).
+  adhaCancelHoursBefore  Int?                 @map("adha_cancel_hours_before")
   paymentMethod          OrderPaymentMethod   @map("payment_method")
   subtotalHalalas        BigInt               @map("subtotal_halalas")
   discountHalalas        BigInt               @default(0) @map("discount_halalas")
@@ -105,7 +107,9 @@ model Order {
   serviceFeeHalalas      Int                  @default(0) @map("service_fee_halalas")
   /// The cash part of a card-paid order (an occasion balance chosen as cash on delivery); 0 for every other order, whose cash part is worked out from the total.
   codHalalas             BigInt               @default(0) @map("cod_halalas")
-  /// Null unless the order was made for an occasion request.
+  /// Null unless the order was made for an occasion request. A request has at most one order that
+  /// is not cancelled (partial unique index `orders_occasion_request_id_live_key`); an expired
+  /// request quoted again gets a new order beside its cancelled one (OCC-F1).
   occasionRequestId      String?              @map("occasion_request_id") @db.Uuid
   /// Whole carcasses the order holds, as booked against the day's capacity (0 until products have an order type).
   carcasses              Int                  @default(0)
@@ -152,7 +156,7 @@ model Order {
   cookingJob CookingJob?
 
   @@unique([number], map: "orders_number_key")
-  @@unique([occasionRequestId], map: "orders_occasion_request_id_key")
+  @@index([occasionRequestId], map: "orders_occasion_request_id_idx")
   @@index([vendorId, status])
   @@index([savedAddressId], map: "orders_saved_address_id_idx")
   @@index([adhaSlotId], map: "orders_adha_slot_id_idx")

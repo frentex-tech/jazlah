@@ -54,6 +54,7 @@ describe('QuoteOrderCancellationUseCase', () => {
       slotId: 'slot-1',
       slotStart: '07:00',
       slotEnd: '11:00',
+      cancelHoursBefore: 48,
       cancelUntil: new Date('2026-12-20T09:00:00.000Z'),
     };
     kit.adhaTerms.set('slot-1', terms);

@@ -237,6 +237,7 @@ export function ProductForm({ product, options, upload, setRule, actions, delete
             />
           </div>
         ))}
+        {message('cuttings') && <p role="alert" className="text-body-m text-danger">{message('cuttings')}</p>}
       </FormSection>
 
       <FormSection title={t('packs.title')} body={t('packs.body')} invalid={invalid('packs')}>

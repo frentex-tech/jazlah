@@ -2,9 +2,11 @@ import { AppError } from '@common/errors/app-error';
 import { ErrorCode } from '@common/errors/error-code.enum';
 import {
   assertCookingJobAction,
+  cookingJobOnAssign,
   cookingJobOnOrder,
   kitchenStepTarget,
 } from './cooking-job.state-machine';
+import { InMemoryCookingJobs } from './fakes/in-memory-cooking-jobs.fake';
 
 const at = new Date('2026-12-24T09:00:00.000Z');
 
@@ -56,5 +58,25 @@ describe('cooking job state machine', () => {
     expect(
       cookingJobOnOrder({ status: 'assigned' }, 'accepted', at),
     ).toBeNull();
+  });
+
+  it('stamps a late assignment’s meat at the order’s move to preparing, else now (QA KIT-2)', () => {
+    const preparingAt = new Date('2026-12-24T06:00:00.000Z');
+    const job = (orderPreparingAt: Date | null) => ({
+      status: 'unassigned' as const,
+      order: InMemoryCookingJobs.order({
+        status: 'preparing',
+        preparingAt: orderPreparingAt,
+      }),
+      timestamps: InMemoryCookingJobs.emptyTimestamps(),
+    });
+    expect(cookingJobOnAssign(job(preparingAt), at)).toEqual({
+      status: 'meat_preparing',
+      meatPreparingAt: preparingAt,
+    });
+    expect(cookingJobOnAssign(job(null), at)).toEqual({
+      status: 'meat_preparing',
+      meatPreparingAt: at,
+    });
   });
 });
