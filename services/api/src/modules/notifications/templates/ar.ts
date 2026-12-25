@@ -90,4 +90,16 @@ export const AR_TEMPLATES = {
     title: 'مناسبتك بكرة',
     body: 'مناسبتك بكرة، نوصل بين {windowStart} و{windowEnd}',
   },
+  feed_listing_expiring: {
+    title: 'إعلانك قارب على الانتهاء',
+    body: '«{title}» ينتهي {expiresAt}، جدّده ليبقى ظاهرًا',
+  },
+  feed_listing_expired: {
+    title: 'انتهى إعلانك',
+    body: '«{title}» لم يعد ظاهرًا، تقدر تجدّده من إعلاناتي',
+  },
+  feed_buy_request_responded: {
+    title: 'رد جديد على طلبك',
+    body: 'بائع رد على طلبك «{titleAr}»، افتح المحادثة',
+  },
 } as const satisfies Record<NotificationKind, NotificationCopy>;

@@ -1,5 +1,8 @@
+import { CONVERSATION_CONTEXT_RESOLVER } from '@common/conversation-context/conversation-context.port';
 import { Global, Module } from '@nestjs/common';
 import { AuditModule } from '@infra/audit/audit.module';
+import { QueueRegistrationModule } from '@infra/queue/queue-registration.module';
+import { QUEUE_NAMES } from '@infra/queue/queue-names.constants';
 import { CoverageModule } from '@modules/coverage';
 import { CustomersModule } from '@modules/customers';
 import { MediaModule } from '@modules/media';
@@ -35,8 +38,11 @@ const PARTS = [
     CustomersModule,
     CoverageModule,
     MediaModule,
+    QueueRegistrationModule.register({ name: QUEUE_NAMES.feedExpiry }),
+    QueueRegistrationModule.register({ name: QUEUE_NAMES.feedExpiringSoon }),
   ],
   controllers: PARTS.flatMap((part) => part.controllers),
   providers: [FeedEligibility, ...PARTS.flatMap((part) => part.providers)],
+  exports: [CONVERSATION_CONTEXT_RESOLVER],
 })
 export class FeedModule {}

@@ -4,7 +4,13 @@ export type PushMessage = Readonly<{
   title: string;
   body: string;
   data?: Readonly<{
-    route: 'order' | 'charity' | 'campaign' | 'occasion';
+    route:
+      | 'order'
+      | 'charity'
+      | 'campaign'
+      | 'occasion'
+      | 'feed_listing'
+      | 'feed_buy_request';
     id: string;
     /** A campaign's deep link; sent as the string keys `linkKind` and `linkId`. */
     link?: Readonly<{ kind: 'product' | 'category'; id: string }>;
