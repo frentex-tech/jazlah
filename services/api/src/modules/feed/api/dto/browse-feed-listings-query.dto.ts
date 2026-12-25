@@ -89,7 +89,6 @@ export class BrowseFeedListingsQueryDto extends FeedNearQueryDto {
 
   @ApiPropertyOptional({
     enum: FEED_LISTING_SORTS,
-    default: 'newest',
     example: 'nearest',
     description:
       '`newest` (default), `nearest` (needs `near`), `price_asc` or `price_desc`; ties by id.',

@@ -42,6 +42,15 @@ The routes are in `openapi.json` (tags `Public charity`, `Customer charity`, `Ad
 
 `/v1/admin/campaigns` (tag `Admin campaigns`, flag `campaigns`): drafts (create, `PATCH`, `DELETE`), `POST …/{id}/send` (now or `scheduledAt`; the quiet hours 23:00–09:00 Riyadh move it to 09:00), `POST …/{id}/cancel` (scheduled only), `POST …/audience-preview` and list/detail with `stats` (`targeted`, `sent`, `failed`, `readCount`, and `skipped` `{ dailyCap, noConsent }`: customers left out because they already had a campaign that Riyadh day, or withdrew marketing consent after sending started; show these so "0 sent" explains itself). A campaign reaches customers as a push and an inbox item with `type` `campaign` and `data` `{ route: 'campaign', id, link? }`; `link` is `{ kind: 'product' | 'category', id }`, in the push data as `linkKind` and `linkId`. Open the link when the app knows its kind, otherwise just the inbox.
 
+## Feed marketplace (v1.1 Part 4, #149)
+
+The routes are in `openapi.json` (tags `Public feed`, `Customer feed`, `Admin feed`, flag `feed`; contract [feed.md](../contracts/v11-part4/feed.md)). Customer routes answer FEATURE_DISABLED while `features.feed` is off: hide every entry point then. Not built (feed.md §11):
+
+- Pre-moderation of listings (D-1): Figma's «قيد المراجعة / مرفوضة» tabs in «إعلاناتي» and the admin «بانتظار المراجعة» tab. «إعلاناتي» has «منشورة / متوقفة / منتهية / محذوفة من الإدارة».
+- A seller avatar (D-11): show initials, as chat does.
+- Payments, orders, delivery booking and commission (FTX #194); saved searches, new-listing alerts and featured listings; a radius or map-area filter (`near` sorts by distance only).
+- Bans, reports and the moderation queue are #150 (moderation.md); chat is #155 (chat.md). Until #155 merges, «رد» on a buy request answers 404 NOT_FOUND and `conversationsCount` is 0.
+
 ## Not built: the order side of the product
 
 The Sprint 3 contract (cart, checkout, payments, orders, settings, coupons, wallet) is in `openapi.json` and [orders.md](orders.md); its routes answer NOT_IMPLEMENTED until each task lands. The rows below say what is still missing beyond it.

@@ -23,6 +23,7 @@ export class MyFeedListingResponseDto extends FeedListingResponseDto {
 
   @ApiProperty({
     enum: FEED_LISTING_ACTIONS,
+    enumName: 'FeedListingAction',
     isArray: true,
     example: ['edit', 'pause', 'renew', 'delete'],
     description: 'The buttons to show, in this order; no-ops are left out.',

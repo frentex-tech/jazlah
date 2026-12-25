@@ -46,7 +46,6 @@ export class BrowseFeedBuyRequestsQueryDto extends FeedNearQueryDto {
   @ApiPropertyOptional({
     enum: SORTS,
     enumName: 'FeedBuyRequestSort',
-    default: 'newest',
     description:
       '`newest` (default) by `createdAt`, or `nearest` to `near` (VALIDATION_FAILED on `near` without it); requests without a location sort last. Ties by id.',
     example: 'newest',

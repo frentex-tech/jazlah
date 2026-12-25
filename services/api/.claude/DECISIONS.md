@@ -918,3 +918,12 @@ The contract is `docs/contracts/v11-part3/kitchens.md` (#830, locked), and its �
 - **Lock order is order → request → payment** in every path (manager, M3).
 - **A vendor cancel is recorded as `cancelledBy: admin`**: the vendor is the platform's staff, and no actor type was added.
 - **Refunds walk the card payments newest first**, one ledger row per payment (`<key>:card:<paymentId>`); a wallet refund is one movement.
+
+## The feed marketplace is four-layer (FED-API-1 #149; v1.1 Part 4, 2026-12-25)
+
+- **Four layers**: listings and buy requests have state machines (active/paused/expired/removed/deleted; open/closed/expired/removed) and expiry jobs. `feed` joins `FOUR_LAYER_MODULES`. The contract is `docs/contracts/v11-part4/feed.md`; its K-1..K-11 and O-1..O-7 rows are the manager's decisions.
+- **`FeedModule` is `@Global`** and its controllers and providers are split by area into `feed-<area>.parts.ts`, so one module file does not carry five areas.
+- **Feed ↔ chat through ports in `src/common/conversation-context/`**, byte for byte with #155: feed provides the context resolver, chat the block, count and opener readers, injected `@Optional` so either merges first. Neither module imports the other.
+- **Moderation (#150) wraps three exported feed services**; feed never imports moderation. `FeedEligibility.assertNotBanned` is the hook #150 fills (K-11: only writes that show content).
+- **The listing point is a generated PostGIS column** (`GENERATED ALWAYS … STORED` from latitude and longitude); browse sorts with `ST_Distance` through `$queryRaw`.
+- **ASSUMPTION:** responding to your own buy request answers `409 FEED_BUY_REQUEST_ACTION_NOT_ALLOWED` until #155 adds `CONVERSATION_SELF`.
