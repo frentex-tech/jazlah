@@ -89,7 +89,7 @@ Dashboard tabs (131-46679):
   - for a listing or buy-request report, that is the target;
   - for a conversation report, it is the listing or request the chat is about (`context`), as «إزالة الإعلان» does in 131-48056.
 
-  It is offered only while that post is not `removed` or `deleted`. Chat messages are never removed.
+  It is offered only while that post is not `removed` or `deleted`, and, on a conversation report, only when the post's owner is the reported user (a seller who reports a buyer in a chat about the seller's own listing gets no «إزالة الإعلان»). Chat messages are never removed.
 
 - `warn` is offered once per report. `ban` is not offered while the reported user is banned.
 - **The fourth Figma button:**
@@ -100,7 +100,7 @@ Dashboard tabs (131-46679):
 
 - **Cascade:**
   - A ban, from a report or from §5.5, closes every other `open` or `in_review` report whose `reportedUser` is that user.
-  - A removal, from a report or from §5.3, closes every other `open` or `in_review` report on that post, and every conversation report whose `context` is that post.
+  - A removal, from a report or from §5.3, closes every other `open` or `in_review` report about that post (the target, or the `context` of a conversation report) whose `reportedUser` is the post's owner. A report against someone else, such as a harassment report against a buyer in a chat about the post, stays open.
 
   Each closed report gets a `closed_by_cascade` action row pointing at the action that caused it. No notification goes out for a cascade.
 
@@ -681,7 +681,7 @@ Figma has no frame for these screens. JAZ-DSH builds a list and a detail from th
 - **`actions`** are listed oldest first:
   - `action` is `remove_content` | `warn` | `ban` | `close` | `dismiss` | `closed_by_cascade`;
   - `by` is null for `closed_by_cascade`;
-  - the note of `closed_by_cascade` is the action that caused it (`ban #2050`, `remove`).
+  - the note of `closed_by_cascade` is the action that caused it (`ban #2050`, `remove #2041`; plain `ban` or `remove` when it came from §5.3 or §5.5).
 
 **`POST /v1/admin/feed/reports/:id/actions`** → 200, the detail.
 
@@ -702,7 +702,6 @@ Figma has no frame for these screens. JAZ-DSH builds a list and a detail from th
   - `404 NOT_FOUND`;
   - `409 REPORT_ACTION_NOT_ALLOWED`;
   - `409 LISTING_ACTION_NOT_ALLOWED`: the post was removed elsewhere since the GET;
-  - `409 FEED_BAN_UNCHANGED`;
   - `400 VALIDATION_FAILED`.
 
 **`GET /v1/admin/feed/reports/:id/transcript?cursor&limit`** (`feed` and `chat`) → 200, oldest first.
