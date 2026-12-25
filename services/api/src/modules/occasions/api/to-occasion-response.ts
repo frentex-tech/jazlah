@@ -118,7 +118,11 @@ export function toOccasionResponse(view: OccasionView): OccasionResponseDto {
     depositHalalas: split?.deposit.halalas ?? null,
     balanceHalalas: split?.balance.halalas ?? null,
     balanceOpensAt: request.depositPaidAt?.toISOString() ?? null,
-    balanceDueAt: request.balanceDueAt?.toISOString() ?? null,
+    // A cancelled request owes nothing (QA N-3).
+    balanceDueAt:
+      request.status === 'cancelled'
+        ? null
+        : (request.balanceDueAt?.toISOString() ?? null),
     balanceMethod: request.balanceMethod,
     payments,
     paidHalalas: paid.halalas,

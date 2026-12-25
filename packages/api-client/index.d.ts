@@ -14714,7 +14714,7 @@ export interface components {
          */
         OccasionPaymentPartKind: "deposit" | "balance" | "full";
         /**
-         * @description `locked` (not payable yet), `due`, `pending` (a payment is under way), `paid`, `cod` (the balance in cash), `void` (a cash balance of a request cancelled before it was collected: nothing is due), `refunded` (whole; also a payment captured late and refunded to its card).
+         * @description `locked` (not payable yet), `due`, `pending` (a payment is under way), `paid`, `cod` (the balance in cash), `void` (a part not paid when the request was cancelled, whatever its method: nothing is due), `refunded` (whole; also a payment captured late and refunded to its card).
          * @enum {string}
          */
         OccasionPaymentPartStatus: "locked" | "due" | "pending" | "paid" | "cod" | "void" | "refunded";
@@ -14730,7 +14730,7 @@ export interface components {
              */
             part: components["schemas"]["OccasionPaymentPartKind"];
             /**
-             * @description `locked` (not payable yet), `due`, `pending` (a payment is under way), `paid`, `cod` (the balance in cash), `void` (a cash balance of a request cancelled before it was collected: nothing is due), `refunded` (whole; also a payment captured late and refunded to its card).
+             * @description `locked` (not payable yet), `due`, `pending` (a payment is under way), `paid`, `cod` (the balance in cash), `void` (a part not paid when the request was cancelled, whatever its method: nothing is due), `refunded` (whole; also a payment captured late and refunded to its card).
              * @example due
              */
             status: components["schemas"]["OccasionPaymentPartStatus"];
@@ -14977,7 +14977,7 @@ export interface components {
             balanceOpensAt: string | null;
             /**
              * Format: date-time
-             * @description When the balance is due (UTC); null before the deposit.
+             * @description When the balance is due (UTC); null before the deposit and once the request is cancelled.
              * @example null
              */
             balanceDueAt: string | null;
@@ -15593,7 +15593,7 @@ export interface components {
             balanceOpensAt: string | null;
             /**
              * Format: date-time
-             * @description When the balance is due (UTC); null before the deposit.
+             * @description When the balance is due (UTC); null before the deposit and once the request is cancelled.
              * @example null
              */
             balanceDueAt: string | null;

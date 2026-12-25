@@ -523,7 +523,7 @@ class OccasionResponseDto {
 
 
 
-      /// When the balance is due (UTC); null before the deposit.
+      /// When the balance is due (UTC); null before the deposit and once the request is cancelled.
   @JsonKey(
     
     name: r'balanceDueAt',

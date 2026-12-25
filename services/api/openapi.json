@@ -55350,7 +55350,7 @@
           "void",
           "refunded"
         ],
-        "description": "`locked` (not payable yet), `due`, `pending` (a payment is under way), `paid`, `cod` (the balance in cash), `void` (a cash balance of a request cancelled before it was collected: nothing is due), `refunded` (whole; also a payment captured late and refunded to its card)."
+        "description": "`locked` (not payable yet), `due`, `pending` (a payment is under way), `paid`, `cod` (the balance in cash), `void` (a part not paid when the request was cancelled, whatever its method: nothing is due), `refunded` (whole; also a payment captured late and refunded to its card)."
       },
       "OccasionPaymentMethod": {
         "type": "string",
@@ -55375,7 +55375,7 @@
           },
           "status": {
             "example": "due",
-            "description": "`locked` (not payable yet), `due`, `pending` (a payment is under way), `paid`, `cod` (the balance in cash), `void` (a cash balance of a request cancelled before it was collected: nothing is due), `refunded` (whole; also a payment captured late and refunded to its card).",
+            "description": "`locked` (not payable yet), `due`, `pending` (a payment is under way), `paid`, `cod` (the balance in cash), `void` (a part not paid when the request was cancelled, whatever its method: nothing is due), `refunded` (whole; also a payment captured late and refunded to its card).",
             "allOf": [
               {
                 "$ref": "#/components/schemas/OccasionPaymentPartStatus"
@@ -55813,7 +55813,7 @@
             "format": "date-time",
             "nullable": true,
             "example": null,
-            "description": "When the balance is due (UTC); null before the deposit."
+            "description": "When the balance is due (UTC); null before the deposit and once the request is cancelled."
           },
           "balanceMethod": {
             "nullable": true,
@@ -56925,7 +56925,7 @@
             "format": "date-time",
             "nullable": true,
             "example": null,
-            "description": "When the balance is due (UTC); null before the deposit."
+            "description": "When the balance is due (UTC); null before the deposit and once the request is cancelled."
           },
           "balanceMethod": {
             "nullable": true,
