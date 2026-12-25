@@ -181,7 +181,7 @@ export interface ConversationContextResolver {
   /**
    * Checks that `callerId` may open a NEW conversation on this context and names the other
    * participant. Throws feed's errors (FEED_LISTING_NOT_AVAILABLE, FEED_BUY_REQUEST_CLOSED,
-   * FEED_SELLER_REQUIRED, NOT_FOUND).
+   * FEED_SELLER_REQUIRED, FEED_LISTING_NOT_FOUND, FEED_BUY_REQUEST_NOT_FOUND).
    */
   open(
     ref: ConversationContextRef,
