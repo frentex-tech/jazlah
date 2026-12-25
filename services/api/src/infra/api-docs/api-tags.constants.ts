@@ -48,10 +48,20 @@ export const API_TAGS = {
     description:
       'The occasion types (wedding, aqiqah…) an occasion request can be for. Public.',
   },
+  publicFeed: {
+    name: 'Public feed',
+    description:
+      'The feed marketplace: feed types, cities, listings (filters and the nearest sort) and the buy-request board. Public.',
+  },
   customerAccount: {
     name: 'Customer account',
     description:
       'The signed-in customer: who they are, signing out everywhere, and deleting the account. Customer app.',
+  },
+  customerFeed: {
+    name: 'Customer feed',
+    description:
+      'The feed marketplace for a signed-in customer: seller status and application, my listings, my buy requests, responding, listing and request details. Customer app.',
   },
   customerProfile: {
     name: 'Customer profile',
@@ -268,6 +278,10 @@ export const API_TAGS = {
     name: 'Admin occasions',
     description:
       'Occasion requests: the queue and counts, the detail, quoting and rejecting, and the occasion settings. Admin dashboard.',
+  },
+  adminFeed: {
+    name: 'Admin feed',
+    description: 'Feed types and the feed settings. Admin dashboard.',
   },
   adminLoyalty: {
     name: 'Admin loyalty',
