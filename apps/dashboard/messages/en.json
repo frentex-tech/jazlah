@@ -31,6 +31,7 @@
       "staff": "Staff & roles",
       "audit": "Audit log",
       "adha": "Eid al-Adha",
+      "feed": "Feed marketplace",
       "settings": "Settings",
       "occasions": "Occasions"
     },
@@ -1473,7 +1474,8 @@
       "coverage": "Coverage zones",
       "features": "Features",
       "charity": "Sahm Al-Khair",
-      "occasions": "Occasions"
+      "occasions": "Occasions",
+      "feed": "Feed marketplace"
     },
     "pause": {
       "section": "Taking orders",
@@ -4867,5 +4869,60 @@
     "preparation_delay": "The order took too long to prepare",
     "other": "Another reason",
     "system": "Cancelled automatically by the system"
+  },
+  "feed": {
+    "section": "Feed marketplace",
+    "tabs": {
+      "label": "Feed marketplace pages",
+      "listings": "Listings",
+      "requests": "Buy requests",
+      "reports": "Reports",
+      "sellers": "Seller applications",
+      "banned": "Suspended users",
+      "types": "Feed types"
+    },
+    "badge": {
+      "reported": "Reported",
+      "active": "Published",
+      "open": "Published",
+      "paused": "Paused",
+      "closed": "Closed",
+      "expired": "Expired",
+      "removed": "Removed",
+      "banned": "Seller banned"
+    },
+    "reportStatus": {
+      "open": "New",
+      "in_review": "In progress",
+      "closed": "Closed"
+    },
+    "reasons": {
+      "offensive_content": "Offensive or prohibited content",
+      "fraud": "Fraud or misleading price",
+      "harassment": "Harassment or spam",
+      "other": "Other reason"
+    },
+    "removal": {
+      "prohibited_item": "Item not allowed",
+      "misleading": "Misleading price or details",
+      "offensive_content": "Offensive content",
+      "fraud": "Fraud",
+      "duplicate": "Duplicate post",
+      "other": "Other reason"
+    },
+    "rejection": {
+      "incomplete_info": "The details are missing or unclear",
+      "invalid_registration": "The commercial registration isn't valid",
+      "not_feed_business": "The business doesn't fit the feed marketplace",
+      "other": "Other reason"
+    },
+    "applicationStatus": {
+      "pending": "Pending review",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    },
+    "clear": "Clear all",
+    "retry": "Try again",
+    "noteRequired": "Write a note when you choose \"Other reason\""
   }
 }

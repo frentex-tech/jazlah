@@ -31,6 +31,7 @@
       "staff": "الموظفون والصلاحيات",
       "audit": "سجل التدقيق",
       "adha": "الأضحى",
+      "feed": "سوق الأعلاف",
       "settings": "الإعدادات",
       "occasions": "المناسبات"
     },
@@ -1473,7 +1474,8 @@
       "coverage": "مناطق التغطية",
       "features": "الميزات",
       "charity": "سهم الخير",
-      "occasions": "المناسبات"
+      "occasions": "المناسبات",
+      "feed": "سوق الأعلاف"
     },
     "pause": {
       "section": "استقبال الطلبات",
@@ -4867,5 +4869,60 @@
     "preparation_delay": "تأخر تجهيز الطلب",
     "other": "سبب آخر",
     "system": "أُلغي تلقائيًا من النظام"
+  },
+  "feed": {
+    "section": "سوق الأعلاف",
+    "tabs": {
+      "label": "صفحات سوق الأعلاف",
+      "listings": "الإعلانات",
+      "requests": "طلبات الشراء",
+      "reports": "البلاغات",
+      "sellers": "طلبات البائعين",
+      "banned": "الموقوفون",
+      "types": "أنواع الأعلاف"
+    },
+    "badge": {
+      "reported": "مُبلّغ عنه",
+      "active": "منشور",
+      "open": "منشور",
+      "paused": "موقوف",
+      "closed": "مغلق",
+      "expired": "منتهي",
+      "removed": "محذوف",
+      "banned": "محظور"
+    },
+    "reportStatus": {
+      "open": "جديد",
+      "in_review": "قيد المعالجة",
+      "closed": "مغلق"
+    },
+    "reasons": {
+      "offensive_content": "محتوى مخالف أو مسيء",
+      "fraud": "احتيال أو سعر مضلل",
+      "harassment": "إزعاج أو تحرش",
+      "other": "سبب آخر"
+    },
+    "removal": {
+      "prohibited_item": "منتج غير مسموح",
+      "misleading": "سعر أو وصف مضلل",
+      "offensive_content": "محتوى مخالف أو مسيء",
+      "fraud": "احتيال",
+      "duplicate": "إعلان مكرر",
+      "other": "سبب آخر"
+    },
+    "rejection": {
+      "incomplete_info": "البيانات ناقصة أو غير واضحة",
+      "invalid_registration": "السجل التجاري غير صحيح",
+      "not_feed_business": "النشاط غير مناسب لسوق الأعلاف",
+      "other": "سبب آخر"
+    },
+    "applicationStatus": {
+      "pending": "بانتظار المراجعة",
+      "approved": "مقبول",
+      "rejected": "مرفوض"
+    },
+    "clear": "مسح الكل",
+    "retry": "إعادة المحاولة",
+    "noteRequired": "اكتب ملاحظة عند اختيار «سبب آخر»"
   }
 }
