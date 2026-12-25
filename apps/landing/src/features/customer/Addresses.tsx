@@ -182,7 +182,7 @@ export function AddressForm({
 }) {
   const request = useBff();
   const cities = useQuery({
-    queryKey: ["cities"],
+    queryKey: ["public", "cities"],
     queryFn: ({ signal }) =>
       request("/v1/public/coverage/cities", "get", { signal }),
   });

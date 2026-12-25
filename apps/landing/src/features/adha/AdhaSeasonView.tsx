@@ -20,7 +20,7 @@ function AdhaSeasonContent({ lang }: { lang: Locale }) {
   const season = seasonQuery.season;
 
   const productsQuery = useInfiniteQuery({
-    queryKey: ["adha-products"],
+    queryKey: ["public", "adha", "products"],
     enabled: !!season && season.phase !== "closed",
     initialPageParam: undefined as string | undefined,
     queryFn: ({ pageParam, signal }) => {
