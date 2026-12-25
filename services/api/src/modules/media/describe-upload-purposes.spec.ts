@@ -22,6 +22,12 @@ describe('describeUploadPurposes', () => {
     );
   });
 
+  it('names the feature flag a chat image needs', () => {
+    expect(describeUploadPurposes(['chat.image'])).toBe(
+      '- `chat.image`: image/jpeg, image/png, image/webp; 1 byte to 10 MiB (10485760 bytes); private (read only through a short-lived link from the API); only while the `chat` feature is on (else FEATURE_DISABLED).',
+    );
+  });
+
   it('is empty for no purpose', () => {
     expect(describeUploadPurposes([])).toBe('');
   });

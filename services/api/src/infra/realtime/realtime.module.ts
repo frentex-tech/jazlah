@@ -1,4 +1,6 @@
 import { Global, Module } from '@nestjs/common';
+import { RealtimePresenceService } from './realtime-presence.service';
+import { REALTIME_PRESENCE } from './realtime-presence.token';
 import { RealtimeService } from './realtime.service';
 import { REALTIME } from './realtime.token';
 
@@ -13,7 +15,8 @@ import { REALTIME } from './realtime.token';
  *
  * Each process has its own socket server; a notification reaches the sockets of every
  * process through Redis publish/subscribe (`realtime.service.ts`), so API replicas and
- * the worker can all publish. Domain events themselves stay in-process: the process
+ * the worker can all publish. Presence (`realtime-presence.service.ts`) is shared the
+ * same way, in Redis, so any process can ask whether a room has a socket anywhere. Domain events themselves stay in-process: the process
  * where the order changed runs the subscriber that publishes.
  */
 @Global()
@@ -21,9 +24,18 @@ import { REALTIME } from './realtime.token';
   providers: [
     RealtimeService,
     { provide: REALTIME, useExisting: RealtimeService },
+    RealtimePresenceService,
+    { provide: REALTIME_PRESENCE, useExisting: RealtimePresenceService },
   ],
   // The service class itself too: the gateway (an AppModule provider, R3) attaches the
-  // namespace to it in afterInit, which the REALTIME port alone cannot express.
-  exports: [REALTIME, RealtimeService],
+  // namespace to it in afterInit, which the REALTIME port alone cannot express. The
+  // presence class likewise: the gateway records connects and disconnects on it, while
+  // modules (and the worker, which has no gateway) only read through REALTIME_PRESENCE.
+  exports: [
+    REALTIME,
+    RealtimeService,
+    REALTIME_PRESENCE,
+    RealtimePresenceService,
+  ],
 })
 export class RealtimeModule {}

@@ -918,3 +918,9 @@ The contract is `docs/contracts/v11-part3/kitchens.md` (#830, locked), and its �
 - **Lock order is order → request → payment** in every path (manager, M3).
 - **A vendor cancel is recorded as `cancelledBy: admin`**: the vendor is the platform's staff, and no actor type was added.
 - **Refunds walk the card payments newest first**, one ledger row per payment (`<key>:card:<paymentId>`); a wallet refund is one movement.
+
+## Chat module (CHT-API-1 #155; v1.1 Part 4, 2026-12-25)
+
+- **Chat is promoted to four layers** (listed in `modules.md` and `FOUR_LAYER_MODULES`): conversations, messages and blocks behind ports, Prisma in `infrastructure/`; global so feed and moderation reach its ports and exports without importing it.
+- **Sending is REST only** (chat.md D3): `POST …/messages` under the conversation's row lock, `createdAt` set after the lock and never before the previous message; the socket only pushes `chat.*` to each participant's `user:{id}` room after the commit.
+- **Push is presence-based** (chat.md D9): one `chat-push` job per message (`buildJobId('chat-push', messageId)`), skipped while the recipient has a live socket on any replica (`REALTIME_PRESENCE`; absent counts as offline), while blocked or while `chat` is off. A retried job may push twice; a duplicate stacks in the thread `chat:{id}`.

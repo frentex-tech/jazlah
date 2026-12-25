@@ -137,6 +137,14 @@ for (const lang of ["ar", "en"]) {
       await page.goto("/" + lang + "/products/?category=all");
       if (!count) await expect(page.locator("main h2").first()).toBeVisible();
       await expect(page.locator(".product-link")).toHaveCount(count);
+      if (count === 3) {
+        const lastCard = page.locator(".collection > :last-child > .product-link");
+        const cardBox = await lastCard.boundingBox();
+        const mediaBox = await lastCard.locator(".zoom-media").boundingBox();
+        expect(cardBox).not.toBeNull();
+        expect(mediaBox).not.toBeNull();
+        expect(Math.abs(cardBox!.height - mediaBox!.height)).toBeLessThanOrEqual(2);
+      }
       if (count === 12 || count === 24)
         await page.screenshot({
           path: "screens/" + lang + "-listing-" + count + ".png",

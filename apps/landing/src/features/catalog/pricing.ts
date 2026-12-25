@@ -10,7 +10,7 @@ export const PriceError = {
 
 export type PriceErrorCode = (typeof PriceError)[keyof typeof PriceError];
 
-export type PriceKind = 'size' | 'cut' | 'packaging';
+export type PriceKind = 'size' | 'cut' | 'packaging' | 'cook';
 
 export type PriceComponent = {
   kind: PriceKind;
@@ -34,6 +34,7 @@ export type ProductSelection = {
   cutId: string | null;
   packaging: PackagingCode | null;
   exclusionIds: string[];
+  cookDishId?: string | null;
   quantity: number;
 };
 
@@ -72,6 +73,7 @@ export function initialSelection(product: Pick<Product, 'sizes' | 'defaultSizeId
     cutId: null,
     packaging: null,
     exclusionIds: [],
+    cookDishId: null,
     quantity: 1,
   };
 }
@@ -116,6 +118,10 @@ export function withQuantity(s: ProductSelection, quantity: number): ProductSele
   return { ...s, quantity: clamped };
 }
 
+export function withCook(s: ProductSelection, cookDishId: string | null): ProductSelection {
+  return { ...s, cookDishId };
+}
+
 /**
  * Exact port of apps/mobile/lib/features/product/domain/price.dart:
  * unit = size + cut extra + packaging extra, line = unit * quantity, VAT included, exclusions free.
@@ -140,6 +146,11 @@ export function priceLine(product: Product, selection: ProductSelection): PriceL
     ? product.packagings.find((o) => o.packaging === selection.packaging)
     : undefined;
   if (selection.packaging && !packaging) errors.add(PriceError.optionNotInProduct);
+
+  const cook = selection.cookDishId
+    ? (product.cookOptions ?? []).find((o) => o.dishId === selection.cookDishId)
+    : undefined;
+  if (selection.cookDishId && !cook) errors.add(PriceError.optionNotInProduct);
 
   for (const id of selection.exclusionIds) {
     if (!product.exclusions.some((e) => e.id === id)) {
@@ -171,6 +182,7 @@ export function priceLine(product: Product, selection: ProductSelection): PriceL
   if (size) breakdown.push({ kind: 'size', optionId: size.id, halalas: size.priceHalalas });
   if (cut) breakdown.push({ kind: 'cut', optionId: cut.cuttingStyleId, halalas: cut.extraPriceHalalas });
   if (packaging) breakdown.push({ kind: 'packaging', optionId: packaging.packaging, halalas: packaging.extraPriceHalalas });
+  if (cook) breakdown.push({ kind: 'cook', optionId: cook.dishId, halalas: cook.extraPriceHalalas });
 
   const unitPrice = breakdown.reduce((sum, c) => sum + c.halalas, 0);
   const qty = Math.max(1, Math.min(MAX_QUANTITY, Math.trunc(selection.quantity)));

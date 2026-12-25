@@ -12,6 +12,7 @@ import {
 import { CoinsIcon, CreditCardIcon, WalletIcon } from "@jazlah/icons";
 import { formatNumber, sar as formatMoney } from "@jazlah/ui/format";
 import { BUTTON_QUIET } from "@/components/catalog/StatePanel";
+import { adhaCopy } from "@/content/adha";
 import { checkoutCopy } from "@/content/checkout";
 import type { Locale } from "@/site";
 import { CheckoutPart } from "./Steps";
@@ -49,6 +50,7 @@ export function PaymentSection({
   onChangePoints,
   onBlurPoints,
   disabled,
+  isAdhaCart = false,
 }: {
   lang: Locale;
   isPending: boolean;
@@ -74,11 +76,17 @@ export function PaymentSection({
   onChangePoints: (value: string) => void;
   onBlurPoints: () => void;
   disabled: boolean;
+  isAdhaCart?: boolean;
 }) {
   const t = checkoutCopy[lang];
 
   return (
     <CheckoutPart number={3} title={t.payment.title} done={!!chosen}>
+      {isAdhaCart && (
+        <p className="mt-s8 text-web-xs text-ink-2">
+          {adhaCopy[lang].payment.noCodNote}
+        </p>
+      )}
 
       {loyaltyEnabled && (
         <div

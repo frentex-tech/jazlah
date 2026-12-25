@@ -315,4 +315,10 @@ export enum ErrorCode {
   ADHA_CUT_NOT_ALLOWED = 'ADHA_CUT_NOT_ALLOWED',
   /** A line with a cook option, on a season day without cooking. Details: `{ date, lineIds }`. */
   ADHA_COOKING_NOT_ALLOWED = 'ADHA_COOKING_NOT_ALLOWED',
+  /** One of the two users blocked the other: no new conversation and no message between them. Details: `{ blockedBy }`: `me` or `them` (chat.md §7). */
+  USER_BLOCKED = 'USER_BLOCKED',
+  /** A conversation with yourself: your own listing or buy request, or blocking yourself (chat.md §4). */
+  CONVERSATION_SELF = 'CONVERSATION_SELF',
+  /** The conversation is read-only: its listing or request is no longer available, or the other account is disabled. Details: `{ reason }`: `context_unavailable` or `counterpart_deactivated` (chat.md §2.1). */
+  CONVERSATION_READ_ONLY = 'CONVERSATION_READ_ONLY',
 }

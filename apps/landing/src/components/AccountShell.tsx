@@ -16,6 +16,7 @@ import { useBff } from "@/client";
 import { toastNext } from "@/components/toast";
 import { accountCopy } from "@/content/account";
 import { customer } from "@/content/customer";
+import { occasionsCopy } from "@/content/occasions";
 import { message, useMe } from "@/features/customer/session";
 import { useFeature, type Feature } from "@/features/settings/useFeatures";
 import { url, type Locale, type PagePath } from "@/site";
@@ -50,6 +51,7 @@ export function AccountShell({
   const loyaltyOn = useFeature("loyalty") === true;
   const complaintsOn = useFeature("complaints") === true;
   const charityOn = useFeature("charity") === true;
+  const occasionsOn = useFeature("occasions") === true;
 
   const [logoutOpen, setLogoutOpen] = useState(false);
   const [pending, setPending] = useState(false);
@@ -60,6 +62,7 @@ export function AccountShell({
     loyalty: loyaltyOn,
     complaints: complaintsOn,
     charity: charityOn,
+    occasions: occasionsOn,
   };
 
   const allEntries: NavEntry[] = [
@@ -94,6 +97,13 @@ export function AccountShell({
       label: a.charityContributions,
       icon: <HandHeartIcon size={20} />,
       flag: "charity",
+    },
+    {
+      path: "occasions/requests/",
+      label: occasionsCopy[lang].nav.requests,
+      icon: <ReceiptIcon size={20} />,
+      flag: "occasions",
+      matchPrefix: "occasions/",
     },
     {
       path: "account/addresses/",
