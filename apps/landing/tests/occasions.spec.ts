@@ -428,46 +428,48 @@ test.describe("Occasions", () => {
       }),
     );
 
+    const main = page.locator("main");
     await page.goto(`/ar/occasions/new/?type=${TYPE_AQIQAH}`);
-    await page.getByLabel(occasionsCopy.ar.form.step1.hostNameLabel).fill("أبو خالد");
-    await page.getByLabel(occasionsCopy.ar.form.step1.guestCountLabel).fill("60");
-    await page.getByRole("button", { name: occasionsCopy.ar.form.next }).click();
+    await main.getByLabel(occasionsCopy.ar.form.step1.hostNameLabel).fill("أبو خالد");
+    await main.getByLabel(occasionsCopy.ar.form.step1.guestCountLabel).fill("60");
+    await main.getByRole("button", { name: occasionsCopy.ar.form.next, exact: true }).click();
 
     // Step 2: estimate appears and stays bounded
-    await expect(page.getByText("1,525")).toBeVisible();
+    await expect(main.getByText("1,525")).toBeVisible();
     await page.waitForTimeout(500);
     expect(estimateCalls).toBeLessThanOrEqual(3);
 
     // Going back keeps values
-    await page.getByRole("button", { name: occasionsCopy.ar.form.back }).click();
-    await expect(page.getByLabel(occasionsCopy.ar.form.step1.hostNameLabel)).toHaveValue("أبو خالد");
-    await page.getByRole("button", { name: occasionsCopy.ar.form.next }).click();
-    await page.getByRole("button", { name: occasionsCopy.ar.form.next }).click();
+    await main.getByRole("button", { name: occasionsCopy.ar.form.back, exact: true }).click();
+    await expect(main.getByLabel(occasionsCopy.ar.form.step1.hostNameLabel)).toHaveValue("أبو خالد");
+    await main.getByRole("button", { name: occasionsCopy.ar.form.next, exact: true }).click();
+    await main.getByRole("button", { name: occasionsCopy.ar.form.next, exact: true }).click();
 
     // Step 3: pick day & window
-    await page.getByText("11 يناير").click();
-    await page.getByText("12:00").click();
-    await page.getByRole("button", { name: occasionsCopy.ar.form.next }).click();
+    await main.getByText("11 يناير").click();
+    await main.getByText("12:00").click();
+    await main.getByRole("button", { name: occasionsCopy.ar.form.next, exact: true }).click();
 
     // Step 4: review & axe
-    await expect(page.getByText(occasionsCopy.ar.form.step4.autoQuoteTitle)).toBeVisible();
+    await expect(main.getByText(occasionsCopy.ar.form.step4.autoQuoteTitle)).toBeVisible();
     const axe = await new AxeBuilder({ page }).analyze();
     expect(axe.violations).toEqual([]);
 
-    await page.getByRole("button", { name: occasionsCopy.ar.form.submit }).click();
+    await main.getByRole("button", { name: occasionsCopy.ar.form.submit, exact: true }).click();
     await page.waitForURL(new RegExp(`/ar/occasions/${OCC_ID}/`));
   });
 
   test("form handles no-address without endless skeleton, uncovered address, and submit DAY_FULL", async ({
     page,
   }) => {
+    const main = page.locator("main");
     await mockBase(page, { occasions: true, signedIn: true, addresses: [] });
     await page.goto(`/ar/occasions/new/?type=${TYPE_AQIQAH}`);
-    await page.getByLabel(occasionsCopy.ar.form.step1.hostNameLabel).fill("أبو خالد");
-    await page.getByRole("button", { name: occasionsCopy.ar.form.next }).click();
-    await page.getByRole("button", { name: occasionsCopy.ar.form.next }).click();
+    await main.getByLabel(occasionsCopy.ar.form.step1.hostNameLabel).fill("أبو خالد");
+    await main.getByRole("button", { name: occasionsCopy.ar.form.next, exact: true }).click();
+    await main.getByRole("button", { name: occasionsCopy.ar.form.next, exact: true }).click();
 
-    await expect(page.getByText(occasionsCopy.ar.form.step3.noAddresses)).toBeVisible();
+    await expect(main.getByText(occasionsCopy.ar.form.step3.noAddresses)).toBeVisible();
 
     // Now test uncovered address
     await mockBase(page, {
@@ -499,10 +501,10 @@ test.describe("Occasions", () => {
       }),
     );
     await page.goto(`/ar/occasions/new/?type=${TYPE_AQIQAH}`);
-    await page.getByLabel(occasionsCopy.ar.form.step1.hostNameLabel).fill("أبو خالد");
-    await page.getByRole("button", { name: occasionsCopy.ar.form.next }).click();
-    await page.getByRole("button", { name: occasionsCopy.ar.form.next }).click();
-    await expect(page.getByText(occasionsCopy.ar.form.step3.notCoveredTitle)).toBeVisible();
+    await main.getByLabel(occasionsCopy.ar.form.step1.hostNameLabel).fill("أبو خالد");
+    await main.getByRole("button", { name: occasionsCopy.ar.form.next, exact: true }).click();
+    await main.getByRole("button", { name: occasionsCopy.ar.form.next, exact: true }).click();
+    await expect(main.getByText(occasionsCopy.ar.form.step3.notCoveredTitle)).toBeVisible();
   });
 
   test("pay balance -> real /checkout/result/ return shows failed (not paid), and cancel dialog shows error inside", async ({
@@ -510,6 +512,14 @@ test.describe("Occasions", () => {
   }) => {
     await mockBase(page, { occasions: true, wallet: false, signedIn: true });
     let payCalls = 0;
+
+    await page.route(`**/bff/occasions/${OCC_ID}/**`, (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(makeDetail()),
+      }),
+    );
 
     await page.route(`**/bff/occasions/${OCC_ID}/pay/**`, (route) => {
       payCalls++;
@@ -525,12 +535,22 @@ test.describe("Occasions", () => {
             amountHalalas: 106750,
             nextAction: {
               type: "redirect",
-              redirectUrl: `http://localhost:3000/ar/checkout/result/?orderId=${ORDER_ID}`,
+              redirectUrl: "https://pay.example.test/session/1",
               returnUrl: "",
             },
             createdAt: "2027-01-04T09:05:00.000Z",
           },
         }),
+      });
+    });
+
+    await page.route("https://pay.example.test/**", (route) => {
+      const origin = new URL(page.url()).origin;
+      return route.fulfill({
+        status: 302,
+        headers: {
+          location: `${origin}/ar/checkout/result/?orderId=${ORDER_ID}`,
+        },
       });
     });
 
@@ -552,14 +572,6 @@ test.describe("Occasions", () => {
         status: 409,
         contentType: "application/json",
         body: JSON.stringify({ code: "CANCEL_NOT_ALLOWED" }),
-      }),
-    );
-
-    await page.route(`**/bff/occasions/${OCC_ID}/**`, (route) =>
-      route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify(makeDetail()),
       }),
     );
 
