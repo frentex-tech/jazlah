@@ -97,6 +97,20 @@ for (const path of ['/admin/cooking', '/en/admin/cooking']) {
       expect(b.x).toBeGreaterThanOrEqual(box.x);
       expect(b.x + b.width).toBeLessThanOrEqual(box.x + box.width);
     }
+    // N-4: each status badge stays inside its own cell, so it never runs into the first action.
+    const rows = table.getByRole('row').filter({ has: page.getByRole('cell') });
+    for (let i = 0; i < (await rows.count()); i++) {
+      const cell = rows.nth(i).getByRole('cell').nth(5);
+      const c = (await cell.boundingBox())!;
+      for (const badge of await cell.locator('span span').all()) {
+        const b = (await badge.boundingBox())!;
+        expect(b.x).toBeGreaterThanOrEqual(c.x);
+        expect(b.x + b.width).toBeLessThanOrEqual(c.x + c.width);
+      }
+    }
+    // N-5: the day picker's placeholder shows in full.
+    const picker = page.getByRole('button', { name: path.startsWith('/en') ? 'Pick another day' : 'اختر يومًا آخر' }).locator('span');
+    expect(await picker.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
   });
 }
 

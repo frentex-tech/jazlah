@@ -4,6 +4,7 @@ import { riyadhClock } from './time.ts';
 // Riyadh is UTC+3.
 assert.equal(riyadhClock('2026-12-24T02:30:00Z', 'ar'), '5:30 صباحًا');
 assert.equal(riyadhClock('2026-12-24T08:30:00Z', 'ar'), '11:30 صباحًا');
+assert.equal(riyadhClock('2026-12-24T09:00:00Z', 'ar'), '12:00 ظهرًا'); // noon is «ظهرًا», never «مساءً» (QA N-2)
 assert.equal(riyadhClock('2026-12-24T09:30:00Z', 'ar'), '12:30 ظهرًا');
 assert.equal(riyadhClock('2026-12-24T10:00:00Z', 'ar'), '1:00 ظهرًا');
 assert.equal(riyadhClock('2026-12-24T13:15:00Z', 'ar'), '4:15 عصرًا');
