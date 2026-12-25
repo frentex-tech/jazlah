@@ -12,6 +12,8 @@ export interface RefundRepository {
   listOf(orderId: string): Promise<RefundRecord[]>;
   /** Card refunds waiting for the provider, oldest first. */
   pendingCard(limit: number): Promise<RefundRecord[]>;
+  /** Card refunds that failed or have been pending past `overdueBefore`, oldest first. */
+  listStuckCard(overdueBefore: Date, limit: number): Promise<RefundRecord[]>;
   /** Moves a pending refund to succeeded; false when it was no longer pending. */
   markSucceeded(id: string): Promise<boolean>;
   /** A pending refund as `failed`, once: false when it was no longer pending. */

@@ -65,13 +65,37 @@ export class SendCardRefundsUseCase {
   ) {}
 
   async execute(limit: number, signal?: AbortSignal): Promise<number> {
+    const { sent, failures } = await this.runPass(limit, signal);
+    if (failures.length > 0) {
+      throw new AggregateError(failures, 'Card refunds not sent');
+    }
+    return sent;
+  }
+
+  /** Runs one pass without throwing on partial failures, returning `{ sent, failed }` (#748). */
+  async executeWithSummary(
+    limit: number,
+    signal?: AbortSignal,
+  ): Promise<{ sent: number; failed: number }> {
+    const { sent, failed } = await this.runPass(limit, signal);
+    return { sent, failed };
+  }
+
+  private async runPass(
+    limit: number,
+    signal?: AbortSignal,
+  ): Promise<{ sent: number; failed: number; failures: unknown[] }> {
     const pending = await this.refunds.pendingCard(limit);
     const failures: unknown[] = [];
+    let sent = 0;
+    let failed = 0;
     for (const refund of pending) {
       if (signal?.aborted === true) break;
       try {
         await this.send(refund);
+        sent += 1;
       } catch (error) {
+        failed += 1;
         const permanent =
           error instanceof AppError &&
           (error.code === ErrorCode.PAYMENT_NOT_REFUNDABLE ||
@@ -84,10 +108,7 @@ export class SendCardRefundsUseCase {
         ).catch((auditError: unknown) => failures.push(auditError));
       }
     }
-    if (failures.length > 0) {
-      throw new AggregateError(failures, 'Card refunds not sent');
-    }
-    return pending.length;
+    return { sent, failed, failures };
   }
 
   private recordFailure(refund: RefundRecord, error: AppError): Promise<void> {

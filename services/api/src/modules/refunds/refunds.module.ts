@@ -18,6 +18,7 @@ import { CustomerRefundsController } from './api/controllers/customer.controller
 import { CancelOrderUseCase } from './application/cancel-order.use-case';
 import { RefundReturnedOrderUseCase } from './application/refund-returned-order.use-case';
 import { ListOrderRefundsUseCase } from './application/list-order-refunds.use-case';
+import { ListStuckCardRefundsUseCase } from './application/list-stuck-card-refunds.use-case';
 import { QuoteOrderCancellationUseCase } from './application/quote-order-cancellation.use-case';
 import { ReadRefundableUseCase } from './application/read-refundable.use-case';
 import { RefundOrderByChoiceUseCase } from './application/refund-order-by-choice.use-case';
@@ -58,6 +59,7 @@ import { RefundsOrderRefundTotals } from './infrastructure/refunds-order-refund-
     RefundOrderUseCase,
     RefundOrderByChoiceUseCase,
     ListOrderRefundsUseCase,
+    ListStuckCardRefundsUseCase,
     CancelOrderUseCase,
     RefundReturnedOrderUseCase,
     QuoteOrderCancellationUseCase,

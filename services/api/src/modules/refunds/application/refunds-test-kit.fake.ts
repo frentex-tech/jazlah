@@ -264,6 +264,7 @@ export function refundsTestKit(
       outboxWriter,
       clock,
       refundPending,
+      readRefundable,
     ),
     cancel: new CancelOrderUseCase(
       transactions,

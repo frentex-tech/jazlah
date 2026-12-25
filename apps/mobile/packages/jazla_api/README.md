@@ -204,11 +204,13 @@ Class | Method | HTTP request | Description
 [*AdminOrdersApi*](doc/AdminOrdersApi.md) | [**adminGetOrder**](doc/AdminOrdersApi.md#admingetorder) | **GET** /v1/admin/orders/{id} | One order
 [*AdminOrdersApi*](doc/AdminOrdersApi.md) | [**adminGetOrderBoard**](doc/AdminOrdersApi.md#admingetorderboard) | **GET** /v1/admin/orders/board | The orders board
 [*AdminOrdersApi*](doc/AdminOrdersApi.md) | [**adminListOrders**](doc/AdminOrdersApi.md#adminlistorders) | **GET** /v1/admin/orders | Orders
+[*AdminOrdersApi*](doc/AdminOrdersApi.md) | [**adminListStuckRefunds**](doc/AdminOrdersApi.md#adminliststuckrefunds) | **GET** /v1/admin/refunds/stuck | List failed or overdue (&gt;24h) card refunds
 [*AdminOrdersApi*](doc/AdminOrdersApi.md) | [**adminMarkOrderCollected**](doc/AdminOrdersApi.md#adminmarkordercollected) | **POST** /v1/admin/orders/{id}/mark-collected | Confirm pickup collection
 [*AdminOrdersApi*](doc/AdminOrdersApi.md) | [**adminMarkOrderReady**](doc/AdminOrdersApi.md#adminmarkorderready) | **POST** /v1/admin/orders/{id}/mark-ready | Mark prepared order ready
 [*AdminOrdersApi*](doc/AdminOrdersApi.md) | [**adminPutOrderFreshness**](doc/AdminOrdersApi.md#adminputorderfreshness) | **PUT** /v1/admin/orders/{id}/freshness | Replace freshness proof
 [*AdminOrdersApi*](doc/AdminOrdersApi.md) | [**adminRefundReturnedOrder**](doc/AdminOrdersApi.md#adminrefundreturnedorder) | **POST** /v1/admin/orders/{id}/refund | Refund a returned order, or the rest of a cancelled one
 [*AdminOrdersApi*](doc/AdminOrdersApi.md) | [**adminRequestOrderCourier**](doc/AdminOrdersApi.md#adminrequestordercourier) | **POST** /v1/admin/orders/{id}/request-courier | Request courier assistance
+[*AdminOrdersApi*](doc/AdminOrdersApi.md) | [**adminRetryPendingCardRefunds**](doc/AdminOrdersApi.md#adminretrypendingcardrefunds) | **POST** /v1/admin/refunds/retry-pending | Retry pending card refunds now
 [*AdminOrdersApi*](doc/AdminOrdersApi.md) | [**adminSendCardRefundToWallet**](doc/AdminOrdersApi.md#adminsendcardrefundtowallet) | **POST** /v1/admin/refunds/{id}/to-wallet | Send a stuck card refund to the wallet instead
 [*AdminOrdersApi*](doc/AdminOrdersApi.md) | [**adminStartPreparingOrder**](doc/AdminOrdersApi.md#adminstartpreparingorder) | **POST** /v1/admin/orders/{id}/start-preparing | Start preparation
 [*AdminOrdersApi*](doc/AdminOrdersApi.md) | [**adminTransitionOrder**](doc/AdminOrdersApi.md#admintransitionorder) | **POST** /v1/admin/orders/{id}/transition | Move an order to another status
@@ -820,6 +822,7 @@ Class | Method | HTTP request | Description
  - [RescheduleDayListResponseDto](doc/RescheduleDayListResponseDto.md)
  - [RescheduleDeliveryDto](doc/RescheduleDeliveryDto.md)
  - [ResolveComplaintDto](doc/ResolveComplaintDto.md)
+ - [RetryPendingRefundsResponseDto](doc/RetryPendingRefundsResponseDto.md)
  - [ReviewPageResponseDto](doc/ReviewPageResponseDto.md)
  - [ReviewQueueItemResponseDto](doc/ReviewQueueItemResponseDto.md)
  - [ReviewQueuePageResponseDto](doc/ReviewQueuePageResponseDto.md)
@@ -863,6 +866,7 @@ Class | Method | HTTP request | Description
  - [StoryResponseDto](doc/StoryResponseDto.md)
  - [StorySettingsResponseDto](doc/StorySettingsResponseDto.md)
  - [StoryVendorResponseDto](doc/StoryVendorResponseDto.md)
+ - [StuckRefundResponseDto](doc/StuckRefundResponseDto.md)
  - [SubmitVendorApplicationDto](doc/SubmitVendorApplicationDto.md)
  - [SupportContactsDto](doc/SupportContactsDto.md)
  - [SupportContactsResponseDto](doc/SupportContactsResponseDto.md)
