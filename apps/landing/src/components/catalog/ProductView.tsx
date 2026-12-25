@@ -19,6 +19,8 @@ import { url, type Locale } from '@/site';
 import { products } from '@/content/products';
 import { cartCopy } from '@/content/cart';
 import { cookingCopy } from '@/content/cooking';
+import { adhaCopy } from '@/content/adha';
+import { AdhaProductPicker } from '@/features/adha/AdhaProductPicker';
 import { NotFoundError, catalog, text, type Product } from '@/catalog';
 import { categoryPath, storePath } from '@/links';
 import {
@@ -61,6 +63,7 @@ export function ProductView({
   const t = products[lang];
   const ct = cartCopy[lang];
   const kt = cookingCopy[lang];
+  const at = adhaCopy[lang];
   const { addItem } = useCart();
   const stores = useVendors().items;
   const settings = useClientSettings().data;
@@ -214,7 +217,7 @@ export function ProductView({
       } else if (res.code === CartError.cookingIsolated) {
         setReplacePrompt({ kind: 'cooking', message: res.message || kt.isolation.fallbackMessage });
       } else if (res.code === CartError.adhaIsolated) {
-        setReplacePrompt({ kind: 'adha', message: res.message || '' });
+        setReplacePrompt({ kind: 'adha', message: res.message || at.isolation.fallbackMessage });
       } else {
         setAddError(res.message || t.error.body);
       }
@@ -518,6 +521,16 @@ export function ProductView({
               </section>
             )}
 
+            {/* 4c. Adha day & slot picker (Adha products) */}
+            {product.orderType === 'adha' && (
+              <AdhaProductPicker
+                lang={lang}
+                vendorId={product.vendor.id}
+                productId={product.id}
+                selectedCutId={selection.cutId}
+              />
+            )}
+
             {/* 6. Price breakdown */}
             <section className="border-t border-border pt-s24">
               <h2 className="display text-web-xl text-ink">{t.breakdown}</h2>
@@ -609,19 +622,25 @@ export function ProductView({
           label={
             replacePrompt.kind === 'vendor'
               ? ct.vendorSwitch.title
-              : kt.isolation.title
+              : replacePrompt.kind === 'adha'
+                ? at.isolation.title
+                : kt.isolation.title
           }
           close={
             replacePrompt.kind === 'vendor'
               ? ct.vendorSwitch.cancel
-              : kt.isolation.cancel
+              : replacePrompt.kind === 'adha'
+                ? at.isolation.cancel
+                : kt.isolation.cancel
           }
           onDismiss={() => setReplacePrompt(null)}
           action={
             <Button type="button" loading={adding} onClick={() => void submitAdd(true)} className={BUTTON}>
               {replacePrompt.kind === 'vendor'
                 ? ct.vendorSwitch.confirm
-                : kt.isolation.confirm}
+                : replacePrompt.kind === 'adha'
+                  ? at.isolation.confirm
+                  : kt.isolation.confirm}
             </Button>
           }
         >

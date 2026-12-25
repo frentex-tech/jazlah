@@ -13,6 +13,7 @@ import { SupportContacts } from "@/features/settings/SupportContacts";
 import { loadErrorText } from "@/features/shared/display";
 import { useNumberInAddress } from "@/features/shared/RecordId";
 import { OrderId } from "./OrderId";
+import { adhaCopy } from "@/content/adha";
 import { ordersCopy } from "@/content/orders";
 import { CONTACT_EMAIL, url, type Locale } from "@/site";
 import { orderPollInterval } from "./status";
@@ -55,7 +56,7 @@ function OrderDetailContent({ lang, id }: { lang: Locale; id: string }) {
   const visible = useTabVisible();
   const t = ordersCopy[lang];
   const [cancelOpen, setCancelOpen] = useState(false);
-  const [cancelNotAllowed, setCancelNotAllowed] = useState(false);
+  const [cancelNotAllowed, setCancelNotAllowed] = useState<false | "general" | "adha">(false);
 
   const cancellationOn = useFeature("cancellation") === true;
   const complaintsOn = useFeature("complaints") === true;
@@ -73,8 +74,8 @@ function OrderDetailContent({ lang, id }: { lang: Locale; id: string }) {
 
   useNumberInAddress(id, query.data?.number);
 
-  const handleCancelNotAllowed = useCallback(() => {
-    setCancelNotAllowed(true);
+  const handleCancelNotAllowed = useCallback((adhaClosed = false) => {
+    setCancelNotAllowed(adhaClosed ? "adha" : "general");
     void queryClient.invalidateQueries({ queryKey: ["order", id] });
   }, [queryClient, id]);
 
@@ -205,9 +206,17 @@ function OrderDetailContent({ lang, id }: { lang: Locale; id: string }) {
           lang={lang}
           order={order}
           canCancel={showCancel}
-          cancelNotAllowed={cancelNotAllowed}
+          cancelNotAllowed={cancelNotAllowed === "general"}
           onOpenCancel={() => setCancelOpen(true)}
         />
+        {cancelNotAllowed === "adha" && (
+          <p
+            role="alert"
+            className="rounded-control border border-border bg-surface-muted p-s12 text-web-sm text-danger"
+          >
+            {adhaCopy[lang].order.cancelWindowClosed}
+          </p>
+        )}
       <p className="text-web-sm text-ink-2">
         {t.sections.support}{" "}
         <Link className="text-ink underline" href={"mailto:" + CONTACT_EMAIL}>

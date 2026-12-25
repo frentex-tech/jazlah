@@ -1,0 +1,359 @@
+import { test, expect, type Page } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+import { adhaCopy } from "../src/content/adha";
+
+const VENDOR_ID = "22222222-2222-4222-8222-222222222201";
+const CATEGORY_ID = "33333333-3333-4333-8333-333333333301";
+const PROD_ADHA = "77777777-7777-4777-8777-777777777701";
+const SIZE_ID = "55555555-5555-4555-8555-555555555501";
+const CUT_ALLOWED = "88888888-8888-4888-8888-888888888801";
+const CUT_BLOCKED = "88888888-8888-4888-8888-888888888802";
+const SLOT_FULL = "a1b2c3d4-0000-4000-8000-000000000001";
+const SLOT_OPEN = "a1b2c3d4-0000-4000-8000-000000000002";
+const ORDER_ID = "99999999-9999-4999-8999-999999999901";
+
+const seasonFixture = {
+  hijriYear: 1448,
+  phase: "early",
+  bookingOpensAt: "2027-04-25T21:00:00.000Z",
+  earlyBookingEndsAt: "2027-05-05T20:59:59.000Z",
+  lastBookingDate: "2027-05-15",
+  eidDate: "2027-05-16",
+  cancelUntilHoursBefore: 48,
+  days: [
+    {
+      date: "2027-05-16",
+      label: { ar: "يوم العيد", en: "Eid day" },
+      hijriDay: 10,
+      methods: "both",
+      cookingAllowed: false,
+      slots: [
+        { start: "07:00", end: "11:00" },
+        { start: "13:00", end: "17:00" },
+      ],
+    },
+  ],
+};
+
+const adhaProduct = {
+  id: PROD_ADHA,
+  name: { ar: "أضحية نعيمي", en: "Naeemi Adha" },
+  description: { ar: "أضحية مطابقة للشروط الشرعية", en: "Sharia-compliant sacrifice" },
+  images: [],
+  minPriceHalalas: 165000,
+  isAvailable: true,
+  fulfilment: "both",
+  orderType: "adha",
+  dishId: null,
+  dish: null,
+  servesPeople: null,
+  cookReadyDate: null,
+  readyInMinutes: null,
+  cookOptions: [],
+  cookAvailability: null,
+  ratingAvg: null,
+  ratingCount: 0,
+  vendor: { id: VENDOR_ID, name: { ar: "جزلة", en: "Jazla" } },
+  category: { id: CATEGORY_ID, name: { ar: "الأضاحي", en: "Adha" }, slug: "adha" },
+  defaultSizeId: SIZE_ID,
+  sizes: [
+    {
+      id: SIZE_ID,
+      tag: { ar: "كبير", en: "Large" },
+      approxWeightGrams: 24000,
+      priceHalalas: 165000,
+      isAvailable: true,
+    },
+  ],
+  cuttings: [
+    { cuttingStyleId: CUT_ALLOWED, name: { ar: "أرباع", en: "Quarters" }, extraPriceHalalas: 0 },
+    { cuttingStyleId: CUT_BLOCKED, name: { ar: "مفروم", en: "Minced" }, extraPriceHalalas: 0 },
+  ],
+  packagings: [],
+  exclusions: [],
+  incompatiblePairs: [],
+};
+
+async function mockBase(page: Page, adhaEnabled: boolean) {
+  await page.route("**/bff/settings/client/**", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        features: {
+          kitchens: false,
+          adha: adhaEnabled,
+          charity: false,
+          wallet: true,
+          loyalty: false,
+          cancellation: true,
+          complaints: false,
+          ratings: false,
+        },
+        paused: { isPaused: false, messageAr: null, messageEn: null },
+        deliveryWindow: { start: "16:00", end: "20:00" },
+        bookingHorizonDays: 7,
+        minOrderHalalas: 0,
+        deliveryFeeHalalas: 2500,
+        codEnabled: true,
+        codMaxOrderHalalas: null,
+      }),
+    }),
+  );
+  await page.route("**/bff/catalog/categories/**", (route) =>
+    route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ items: [] }) }),
+  );
+  await page.route("**/bff/catalog/vendors/**", (route) =>
+    route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ items: [], nextCursor: null }) }),
+  );
+  await page.route("**/bff/me/**", (route) =>
+    route.fulfill({ status: 401, contentType: "application/json", body: JSON.stringify({ code: "UNAUTHORIZED" }) }),
+  );
+}
+
+test.describe("Eid al-Adha season", () => {
+  test("flag off hides /adha/ and shows not-found", async ({ page }) => {
+    await mockBase(page, false);
+    await page.goto("/ar/adha/");
+    await expect(page.getByRole("link", { name: "الأضاحي" })).toHaveCount(0);
+    await expect(page.locator("main")).toContainText("404");
+  });
+
+  test("NOT_FOUND season shows calm empty state and no header link", async ({ page }) => {
+    await mockBase(page, true);
+    await page.route("**/bff/catalog/adha-season/**", (route) =>
+      route.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ code: "NOT_FOUND" }) }),
+    );
+    await page.goto("/ar/adha/");
+    await expect(page.getByText(adhaCopy.ar.noSeason.title)).toBeVisible();
+    await expect(page.getByRole("link", { name: "الأضاحي" })).toHaveCount(0);
+  });
+
+  test("active season page shows year, phase, dates, slots, products, and passes axe", async ({ page }) => {
+    await mockBase(page, true);
+    await page.route("**/bff/catalog/adha-season/**", (route) =>
+      route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(seasonFixture) }),
+    );
+    await page.route("**/bff/catalog/products/**", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          items: [
+            {
+              id: PROD_ADHA,
+              name: adhaProduct.name,
+              coverUrl: null,
+              minPriceHalalas: 165000,
+              isAvailable: true,
+              fulfilment: "both",
+              orderType: "adha",
+              dishId: null,
+              dish: null,
+              servesPeople: null,
+              cookReadyDate: null,
+              readyInMinutes: null,
+              ratingAvg: null,
+              ratingCount: 0,
+              vendor: adhaProduct.vendor,
+              category: adhaProduct.category,
+            },
+          ],
+          nextCursor: null,
+        }),
+      }),
+    );
+
+    await page.goto("/ar/adha/");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("1448");
+    await expect(page.getByText(adhaCopy.ar.phases.early)).toBeVisible();
+    await expect(page.getByText("يوم العيد")).toBeVisible();
+    await expect(page.getByText("أضحية نعيمي")).toBeVisible();
+
+    const axe = await new AxeBuilder({ page }).analyze();
+    expect(axe.violations).toEqual([]);
+  });
+
+  test("Adha product page shows slots, disables full slot, explains blocked cut, and handles ADHA_CART_ISOLATED", async ({ page }) => {
+    await mockBase(page, true);
+    await page.route("**/bff/me/**", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ id: "u1", name: "أحمد", phone: "+966500000001", profileComplete: true }),
+      }),
+    );
+    await page.route("**/bff/cart/**", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          vendor: null,
+          orderType: "ready_meat",
+          lines: [],
+          subtotalHalalas: 0,
+          discountHalalas: 0,
+          deliveryFeeHalalas: 0,
+          totalHalalas: 0,
+          vatHalalas: 0,
+          minOrderRemainingHalalas: 0,
+          issues: [],
+          canCheckout: false,
+          coupon: null,
+          fulfilment: null,
+        }),
+      }),
+    );
+    await page.route(`**/bff/catalog/products/${PROD_ADHA}/**`, (route) =>
+      route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(adhaProduct) }),
+    );
+    await page.route("**/bff/catalog/adha-season/days/**", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          vendorId: VENDOR_ID,
+          phase: "direct",
+          days: [
+            {
+              date: "2027-05-16",
+              label: { ar: "يوم العيد", en: "Eid day" },
+              hijriDay: 10,
+              methods: "both",
+              cookingAllowed: false,
+              capacity: 50,
+              remaining: 12,
+              isAvailable: true,
+              slots: [
+                { id: SLOT_FULL, start: "07:00", end: "11:00", capacity: 30, remaining: 0, isAvailable: false },
+                { id: SLOT_OPEN, start: "13:00", end: "17:00", capacity: 20, remaining: 12, isAvailable: true },
+              ],
+              cuts: [
+                { cutId: CUT_ALLOWED, name: { ar: "أرباع", en: "Quarters" }, available: true, unavailableReason: null },
+                {
+                  cutId: CUT_BLOCKED,
+                  name: { ar: "مفروم", en: "Minced" },
+                  available: false,
+                  unavailableReason: { ar: "هذا التقطيع غير متاح في هذا اليوم", en: "This cut is not available on this day" },
+                },
+              ],
+            },
+          ],
+        }),
+      }),
+    );
+
+    const bodies: Array<Record<string, unknown>> = [];
+    await page.route("**/bff/cart/items/**", async (route) => {
+      const body = route.request().postDataJSON() as Record<string, unknown>;
+      bodies.push(body);
+      if (!body.replaceCart) {
+        return route.fulfill({
+          status: 409,
+          contentType: "application/json",
+          body: JSON.stringify({
+            code: "ADHA_CART_ISOLATED",
+            message: "الأضحية لازم تكون في سلة لحالها، فرّغ السلة عشان تكمل",
+          }),
+        });
+      }
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          vendor: adhaProduct.vendor,
+          orderType: "adha",
+          lines: [],
+          subtotalHalalas: 165000,
+          discountHalalas: 0,
+          deliveryFeeHalalas: 0,
+          totalHalalas: 165000,
+          vatHalalas: 21522,
+          minOrderRemainingHalalas: 0,
+          issues: [],
+          canCheckout: true,
+          coupon: null,
+          fulfilment: null,
+        }),
+      });
+    });
+
+    await page.goto(`/ar/products/item/?id=${PROD_ADHA}`);
+    await expect(page.getByText("هذا التقطيع غير متاح في هذا اليوم")).toBeVisible();
+    await expect(page.locator(`input[value="${SLOT_FULL}"]`)).toBeDisabled();
+
+    await page.getByText("أرباع").click();
+    await page.locator(`input[value="${SLOT_OPEN}"]`).check({ force: true });
+    await page.getByRole("button", { name: "أضف إلى السلة" }).click();
+
+    await expect(page.getByRole("dialog")).toContainText("الأضحية لازم تكون في سلة لحالها");
+    await page.getByRole("button", { name: adhaCopy.ar.isolation.confirm }).click();
+    await expect.poll(() => bodies.length).toBe(2);
+    expect(bodies[1]?.replaceCart).toBe(true);
+  });
+
+  test("Adha order page shows slot, cancelUntil, and handles ADHA_CANCEL_WINDOW_CLOSED", async ({ page }) => {
+    await mockBase(page, true);
+    await page.route("**/bff/me/**", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ id: "u1", name: "أحمد", phone: "+966500000001", profileComplete: true }),
+      }),
+    );
+    await page.route(`**/bff/orders/${ORDER_ID}/**`, (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          id: ORDER_ID,
+          number: "JZ-270510-0042",
+          status: "confirmed",
+          orderType: "adha",
+          fulfilment: "delivery",
+          fulfilmentDate: "2027-05-16",
+          window: { start: "13:00", end: "17:00" },
+          vendor: adhaProduct.vendor,
+          items: [],
+          subtotalHalalas: 165000,
+          discountHalalas: 0,
+          deliveryFeeHalalas: 2500,
+          totalHalalas: 167500,
+          vatHalalas: 21848,
+          paymentMethod: "mada",
+          payment: { status: "paid" },
+          canCancel: true,
+          canComplain: false,
+          cancelReason: null,
+          history: [],
+          timeline: [],
+          freshness: null,
+          cookingJob: null,
+          adha: {
+            slotId: SLOT_OPEN,
+            slotStart: "13:00",
+            slotEnd: "17:00",
+            cancelUntil: "2027-05-14T10:00:00.000Z",
+          },
+        }),
+      }),
+    );
+    await page.route(`**/bff/orders/${ORDER_ID}/cancellation-quote/**`, (route) =>
+      route.fulfill({
+        status: 409,
+        contentType: "application/json",
+        body: JSON.stringify({
+          code: "ADHA_CANCEL_WINDOW_CLOSED",
+          message: "انتهت مدة إلغاء الأضحية، تواصل مع خدمة العملاء",
+        }),
+      }),
+    );
+
+    await page.goto(`/ar/orders/${ORDER_ID}/`);
+    await expect(page.getByText(adhaCopy.ar.order.slotLabel)).toBeVisible();
+    await expect(page.getByText(/يمكنك الإلغاء حتى/)).toBeVisible();
+
+    await page.getByRole("button", { name: "إلغاء الطلب" }).click();
+    await expect(page.getByText(adhaCopy.ar.order.cancelWindowClosed)).toBeVisible();
+  });
+});
