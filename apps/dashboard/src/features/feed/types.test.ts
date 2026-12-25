@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createTranslator } from 'next-intl';
 import { isLive, postAllowedActions, reportAllowedActions, reportMatches, reportStatusAfter, restoredStatus, riyadhDay } from './rules.mock.ts';
-import { type FeedT, noteFor, postBadges, reportBadge, requestTitle, settingsError } from './types.ts';
+import { type FeedT, nameOr, noteFor, postBadges, reportBadge, requestTitle, settingsError } from './types.ts';
 
 // Badges: reported first, then the status, then banned.
 assert.deepEqual(postBadges({ status: 'active', openReports: 2 }, true), [{ key: 'reported', type: 'warning' }, { key: 'active', type: 'success' }, { key: 'banned', type: 'danger' }]);
@@ -29,7 +29,7 @@ assert.deepEqual(reportAllowedActions({ status: 'open', actions: [] }, live), ['
 // The contract's #2041: warned, in review.
 assert.deepEqual(reportAllowedActions({ status: 'in_review', actions: [{ action: 'warn' }] }, live), ['remove_content', 'ban', 'close']);
 assert.deepEqual(reportAllowedActions({ status: 'open', actions: [] }, { postStatus: 'removed', userBanned: true }), ['warn', 'dismiss']);
-assert.deepEqual(reportAllowedActions({ status: 'in_review', actions: [{ action: 'warn' }] }, { postStatus: 'deleted', userBanned: true }), ['close']);
+assert.deepEqual(reportAllowedActions({ status: 'in_review', actions: [{ action: 'warn' }] }, { postStatus: null, userBanned: true }), ['close']);
 assert.deepEqual(reportAllowedActions({ status: 'actioned', actions: [] }, live), []);
 assert.deepEqual(reportAllowedActions({ status: 'dismissed', actions: [] }, live), []);
 assert.equal(reportStatusAfter('remove_content'), 'in_review');
@@ -67,5 +67,11 @@ assert.equal(title('ar', 200, 'bag'), 'مطلوب 200 كيس برسيم');
 assert.equal(title('ar', 50, 'kg'), 'مطلوب 50 كجم برسيم');
 assert.equal(title('en', 5, 'ton'), 'Wanted: 5 tons Alfalfa');
 assert.equal(title('en', 1, 'bale'), 'Wanted: 1 bale Alfalfa');
+
+// A null name (the API's) reads as the fallback, never «null».
+assert.equal(nameOr(tr('ar'), null, true), 'بائع جزلة');
+assert.equal(nameOr(tr('en'), null), 'Jazlah user');
+assert.equal(nameOr(tr('en'), 'Noura'), 'Noura');
+assert.ok(reportMatches({ number: 1, reporter: { name: null }, reportedUser: { name: 'السهل' } }, 'السهل'));
 
 console.log('feed: ok');

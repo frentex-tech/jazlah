@@ -21,7 +21,7 @@ import { at, dayOf } from '@/lib/date';
 import { ApiError, PERMISSION_DENIED, failedState, panelFetch } from '@/lib/panel-fetch';
 import { Kv } from './kv';
 import { APPLICATION_BADGE, Phone } from './sellers-list';
-import { FEATURE_DISABLED, NOTE_MAX, REJECTION_CODES, noteFor, type RejectionCode, type SellerApplication } from './types';
+import { FEATURE_DISABLED, NOTE_MAX, REJECTION_CODES, nameOr, noteFor, type RejectionCode, type SellerApplication } from './types';
 
 const card = 'flex w-full flex-col gap-s16 rounded-md border border-line bg-paper p-s24 max-md:p-s16';
 type Dialog = 'approve' | 'reject' | null;
@@ -50,7 +50,7 @@ export function SellerReview({ id }: { id: string }) {
   useEffect(() => void load(), [load]);
 
   const a = typeof data === 'object' ? data : null;
-  const header = <PageHeader breadcrumb={a ? t('sellers.reviewBreadcrumb', { name: a.applicant.name }) : t('sellers.breadcrumb')} title={a ? a.applicant.name : t('sellers.reviewTitle')} />;
+  const header = <PageHeader breadcrumb={a ? t('sellers.reviewBreadcrumb', { name: nameOr(t, a.applicant.name) }) : t('sellers.breadcrumb')} title={a ? nameOr(t, a.applicant.name) : t('sellers.reviewTitle')} />;
 
   if (!a) {
     return (
@@ -74,7 +74,7 @@ export function SellerReview({ id }: { id: string }) {
     );
   }
 
-  const name = a.applicant.name;
+  const name = nameOr(t, a.applicant.name);
   const open = (d: Dialog) => {
     setCode(null);
     setNote('');
@@ -172,7 +172,7 @@ export function SellerReview({ id }: { id: string }) {
             <dl className="flex flex-col gap-s12">
               <Kv k={t('sellers.cols.status')} v={<Badge type={APPLICATION_BADGE[a.status]}>{t(`applicationStatus.${a.status}`)}</Badge>} />
               {a.decidedAt && <Kv k={t('sellers.decidedAt')} v={at(a.decidedAt, locale)} />}
-              {a.decidedBy && <Kv k={t('sellers.decidedBy')} v={a.decidedBy.name} />}
+              {a.decidedBy && <Kv k={t('sellers.decidedBy')} v={nameOr(t, a.decidedBy.name)} />}
               {a.rejectionReasonCode && <Kv k={t('sellers.rejectionReason')} v={t(`rejection.${a.rejectionReasonCode}`)} />}
               {a.rejectionNote && <Kv k={t('sellers.rejectionNote')} v={a.rejectionNote} />}
             </dl>

@@ -39,11 +39,11 @@ type State = { users: User[]; types: Omit<FeedType, 'activeListingsCount'>[]; ap
 const g = globalThis as { __feed?: State };
 
 function seed(): State {
-  const user = (id: string, name: string, phone: string, isFeedSeller: boolean, city: string, ban: User['ban'] = null): User => ({ id, name, phone, isFeedSeller, city, ban });
+  const user = (id: string, name: string | null, phone: string, isFeedSeller: boolean, city: string, ban: User['ban'] = null): User => ({ id, name, phone, isFeedSeller, city, ban });
   // The contract's sections reuse ids under other names (2b3c4d5e… is «مؤسسة السهل» in the report and ban, «سلطان
   // القحطاني» in the application; 4d5e6f70… is «سلطان» as reporter, «منصور الحربي» as request owner): one account each here,
   // the posts and applications keep the contract's names.
-  const sahl = user(REPORT.reportedUser.id, REPORT.reportedUser.name, APPLICATION.applicant.phone, false, CITY.ahsa);
+  const sahl = user(REPORT.reportedUser.id, REPORT.reportedUser.name, APPLICATION.applicant.phone!, false, CITY.ahsa);
   const sultan = user(REPORT.reporter.id, REPORT.reporter.name, '+966500000002', true, CITY.buraydah);
   const palms = user(uid('e1000000', 3), 'مزارع النخيل للأعلاف', '+966500000003', true, CITY.riyadh);
   const shammari = user(uid('e1000000', 4), 'عبدالله الشمري', '+966500000004', true, CITY.hail);
@@ -55,7 +55,7 @@ function seed(): State {
   const turki = user(uid('e1000000', 10), 'تركي العنزي', '+966500000010', false, CITY.buraydah);
   const saad = user(uid('e1000000', 11), 'سعد الغامدي', '+966500000011', false, CITY.kharj);
   const wadi = user(uid('e1000000', 12), 'مؤسسة وادي الخير للأعلاف', '+966500000012', false, CITY.kharj);
-  const wahah = user(LISTING_REMOVED.seller.id, LISTING_REMOVED.seller.name, LISTING_REMOVED.seller.phone, true, LISTING_REMOVED.seller.city);
+  const wahah = user(LISTING_REMOVED.seller.id, LISTING_REMOVED.seller.name, LISTING_REMOVED.seller.phone!, true, CITY.kharj);
   const person = ({ id, name }: Person): Person => ({ id, name });
   const owner = (u: User) => ({ ...person(u), feedBanned: false });
   const seller = (u: User) => ({ ...person(u), city: u.city, sellerSince: '2026-06-01T09:00:00.000Z', feedBanned: false, phone: u.phone });
@@ -136,7 +136,7 @@ function seed(): State {
   const applications = [
     { ...structuredClone(APPLICATION), document: document(1) },
     // The v1 contract's example, kept for its id: no CR number and no document.
-    { ...application(1, wadi, wadi.name, null, ['alfalfa'], '2026-12-26T09:00:00.000Z'), id: '1b2c3d4e-5f60-4718-8293-a4b5c6d7e8f9', document: null },
+    { ...application(1, wadi, 'مؤسسة وادي الخير للأعلاف', null, ['alfalfa'], '2026-12-26T09:00:00.000Z'), id: '1b2c3d4e-5f60-4718-8293-a4b5c6d7e8f9', document: null },
     application(2, turki, 'مزارع الريف للأعلاف', '1131234567', ['straw', 'barley'], ago(D), { notes: 'نورّد التبن والشعير من مزارعنا في القصيم' }),
     application(3, palms, 'مزارع النخيل للأعلاف', '1010456789', ['barley'], '2026-11-01T08:00:00.000Z', { status: 'approved', ...decided('2026-11-02T09:00:00.000Z') }),
     application(4, saad, 'محل البركة للأعلاف', '4030111222', ['concentrate'], '2026-11-20T08:00:00.000Z', {
@@ -217,7 +217,7 @@ const listingRow = ({ seller: { phone: _p, ...seller }, removedBy: _b, reports: 
 const requestRow = ({ removedBy: _b, reports: _r, allowedActions: _a, ...row }: BuyRequest): RequestRow => row;
 
 const reportView = (r: Report): Report => {
-  const postStatus = postOf(r.context)?.status ?? 'deleted';
+  const postStatus = postOf(r.context)?.status ?? null;
   const userBanned = banned(r.reportedUser.id);
   return {
     ...r,
@@ -332,7 +332,7 @@ export const mockFeed: FeedBackend = {
       .filter((l) =>
         (!statuses || statuses.includes(l.status)) && (group !== 'removed_or_banned' || l.status === 'removed' || l.seller.feedBanned) && (!typeId || l.type.id === typeId) &&
         isCity(l.city, city) && has([l.title, l.seller.name], q) && inDays(l.createdAt, from, to) &&
-        (!reported || l.openReports > 0 === (reported === 'true')) && (!sellerBanned || l.seller.feedBanned === (sellerBanned === 'true')))
+        (reported === undefined || l.openReports > 0 === reported) && (sellerBanned === undefined || l.seller.feedBanned === sellerBanned))
       .sort(byNewest)
       .map(listingRow);
     return ok(page(rows, cursor));
@@ -383,7 +383,7 @@ export const mockFeed: FeedBackend = {
       .map(requestView)
       .filter((b) =>
         (!statuses || statuses.includes(b.status)) && (!typeId || b.type.id === typeId) && isCity(b.city, city) && has([b.notes, b.owner.name], q) &&
-        inDays(b.createdAt, from, to) && (!reported || b.openReports > 0 === (reported === 'true')) && (!ownerBanned || b.owner.feedBanned === (ownerBanned === 'true')))
+        inDays(b.createdAt, from, to) && (reported === undefined || b.openReports > 0 === reported) && (ownerBanned === undefined || b.owner.feedBanned === ownerBanned))
       .sort(byNewest)
       .map(requestRow);
     return ok(page(rows, cursor));
@@ -455,8 +455,8 @@ export const mockFeed: FeedBackend = {
     const r = reportFind(id);
     if (!r) return notFound(lang);
     // §5.4: a live report's remove_content on a post removed (or deleted) since the GET is the post's 409, not the report's.
-    const postStatus = postOf(r.context)?.status ?? 'deleted';
-    if (action === 'remove_content' && isLive(r.status) && (postStatus === 'removed' || postStatus === 'deleted')) {
+    const postStatus = postOf(r.context)?.status ?? null;
+    if (action === 'remove_content' && isLive(r.status) && (postStatus === 'removed' || postStatus === null)) {
       return conflict(lang, 'LISTING_ACTION_NOT_ALLOWED', { status: postStatus, action: 'remove' });
     }
     if (!reportView(r).allowedActions.includes(action)) return conflict(lang, 'REPORT_ACTION_NOT_ALLOWED', { status: r.status, action });

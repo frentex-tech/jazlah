@@ -20,7 +20,7 @@ import { ApiError, failedState, panelFetch } from '@/lib/panel-fetch';
 import { FeedTabs } from './feed-tabs';
 import { searchOf } from './sellers-list';
 import {
-  FEATURE_DISABLED, type FeedT, type FeedType, LISTING_STATUSES, type ListingRow, type ListingStatus, type Owner, type Page, type RequestStatus, type TypeRef, postBadges,
+  FEATURE_DISABLED, type FeedT, type FeedType, LISTING_STATUSES, type ListingRow, type ListingStatus, type Owner, type Page, type RequestStatus, type TypeRef, nameOr, postBadges,
 } from './types';
 
 type PostRow = { id: string; status: ListingStatus | RequestStatus; type: TypeRef; city: string; openReports: number };
@@ -112,7 +112,7 @@ export function PostsList<R extends PostRow>({ config: c }: { config: PostsConfi
           );
         },
       },
-      { id: 'owner', header: t('cols.owner'), meta: { width: 210, skeleton: 120 }, cell: ({ row }) => c.ownerOf(row.original).name },
+      { id: 'owner', header: t('cols.owner'), meta: { width: 210, skeleton: 120 }, cell: ({ row }) => nameOr(tf, c.ownerOf(row.original).name, c.section === 'listings') },
       { id: 'type', header: t('cols.type'), meta: { width: 90, skeleton: 50 }, cell: ({ row }) => nameOf(row.original.type.name, locale) },
       { id: 'amount', header: t('cols.amount'), meta: { width: 130, skeleton: 70 }, cell: ({ row }) => c.amount(row.original, tf, locale) },
       { id: 'city', header: t('cols.city'), meta: { width: 100, skeleton: 60 }, cell: ({ row }) => row.original.city },

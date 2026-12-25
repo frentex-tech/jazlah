@@ -8,7 +8,8 @@ const cursor = z.string().max(200).optional();
 const day = z.iso.date().optional();
 /** D-3: a free-text city, matched exactly. */
 const city = z.string().trim().min(1).max(50).optional();
-const bool = z.enum(['true', 'false']).optional();
+/** A `true`/`false` query string, passed on as the boolean the generated client takes. */
+const bool = z.enum(['true', 'false']).optional().transform((v) => (v === undefined ? undefined : v === 'true'));
 /** A comma-separated subset of `values`, passed on as the API takes it. */
 const csv = <T extends readonly [string, ...string[]]>(values: T) =>
   z.string().refine((s) => s.split(',').every((v) => (values as readonly string[]).includes(v)), 'status').optional();

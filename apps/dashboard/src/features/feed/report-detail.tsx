@@ -19,7 +19,7 @@ import { BanDialog } from './ban-dialog';
 import { Kv } from './kv';
 import { RemoveDialog } from './remove-dialog';
 import { Transcript } from './transcript';
-import { NOTE_MAX, type RemoveBody, type Report, type ReportAction, type ReportActionBody, reportBadge } from './types';
+import { NOTE_MAX, type RemoveBody, type Report, type ReportAction, type ReportActionBody, nameOr, reportBadge } from './types';
 
 const box = 'flex w-full flex-col gap-s16 rounded-md border border-line bg-paper p-s24 max-md:p-s16';
 /** The API's «not now» answers: its message is shown and the report re-read (§3.2 concurrency). */
@@ -110,11 +110,13 @@ export function ReportDetail({ id }: { id: string }) {
     const can = (a: ReportAction) => r.allowedActions.includes(a);
     const request = r.context.type === 'feed_buy_request';
     const postHref = `${request ? '/admin/feed/buy-requests' : '/admin/feed/listings'}/${r.context.id}`;
-    const gone = r.context.status === 'removed' || r.context.status === 'deleted';
+    // `context.status` null: the post is gone (deleted), so no link.
+    const deleted = r.context.status === null;
+    const gone = deleted || r.context.status === 'removed';
     const badge = reportBadge(r.status);
     const post = (
       <>
-        {r.context.status === 'deleted' ? r.context.title : <RowLink href={postHref} className="text-ember underline-offset-2 hover:underline">{r.context.title}</RowLink>}
+        {deleted ? r.context.title : <RowLink href={postHref} className="text-ember underline-offset-2 hover:underline">{r.context.title}</RowLink>}
         {gone && <Badge type="danger">{t(request ? 'summary.removedRequest' : 'summary.removedListing')}</Badge>}
       </>
     );
@@ -125,7 +127,7 @@ export function ReportDetail({ id }: { id: string }) {
         </Button>
       );
     const noted = (a: Noted) => () => { setNote(''); setDialog(a); };
-    const reported = r.reportedUser;
+    const reported = { ...r.reportedUser, name: nameOr(tf, r.reportedUser.name) };
     return (
       <div className="flex w-full flex-col items-start gap-s24 lg:flex-row">
         <div className="flex w-full min-w-0 flex-col gap-s24 lg:max-w-[748px] lg:flex-1">
@@ -137,7 +139,7 @@ export function ReportDetail({ id }: { id: string }) {
               <dl className="flex flex-col gap-s12">
                 <Kv k={t(`target.${r.context.type}`)} v={post} />
               </dl>
-              {r.context.status !== 'deleted' && (
+              {!deleted && (
                 <RowLink href={postHref} className="self-start text-label-m text-ember">{t(request ? 'target.openRequest' : 'target.openListing')}</RowLink>
               )}
             </section>
@@ -148,7 +150,7 @@ export function ReportDetail({ id }: { id: string }) {
               <ol className="flex flex-col gap-s12">
                 {r.actions.map((a, i) => (
                   <li key={`${a.action}-${a.at}-${i}`} className="flex flex-col gap-[2px]">
-                    <span className="text-label-m text-ink">{t(`history.actions.${a.action}`)} · {a.by?.name ?? t('history.system')}</span>
+                    <span className="text-label-m text-ink">{t(`history.actions.${a.action}`)} · {a.by ? nameOr(tf, a.by.name) : t('history.system')}</span>
                     <time dateTime={a.at} title={at(a.at)} className="text-caption text-ink-2">{since(a.at, locale)} · {at(a.at)}</time>
                     {a.note && <span className="text-body-m text-ink-2">{a.note}</span>}
                   </li>
@@ -165,7 +167,7 @@ export function ReportDetail({ id }: { id: string }) {
             </div>
             <dl className="flex flex-col gap-s12">
               <Kv k={t('summary.reason')} v={tf(`reasons.${r.reason}`)} />
-              <Kv k={t('summary.reporter')} v={r.reporter.name} />
+              <Kv k={t('summary.reporter')} v={nameOr(tf, r.reporter.name)} />
               <Kv k={t('summary.reported')} v={<>{reported.name}{reported.feedBanned && <Badge type="danger">{tf('badge.banned')}</Badge>}</>} />
               <Kv k={t(`summary.${r.context.type}`)} v={post} />
               <Kv k={t('summary.createdAt')} v={at(r.createdAt)} />

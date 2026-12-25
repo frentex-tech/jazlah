@@ -19,12 +19,16 @@ import { dayOf } from '@/lib/date';
 import { ApiError, failedState, panelFetch } from '@/lib/panel-fetch';
 import { formatNational, toLatin } from '@/lib/phone';
 import { FeedTabs } from './feed-tabs';
-import { APPLICATION_STATUSES, FEATURE_DISABLED, Q_MAX, type ApplicationStatus, type Page, type SellerApplication } from './types';
+import { APPLICATION_STATUSES, FEATURE_DISABLED, Q_MAX, type ApplicationStatus, type Page, type SellerApplication, nameOr } from './types';
 
 export const APPLICATION_BADGE: Record<ApplicationStatus, BadgeType> = { pending: 'warning', approved: 'success', rejected: 'danger' };
 /** «+966 50 000 0001», as the login screen shows a number; anything else as it came. */
 export const phoneOf = (p: string) => (p.startsWith('+966') ? `+966 ${formatNational(p.slice(4))}` : p);
-export const Phone = ({ value, className }: { value: string; className?: string }) => <bdi dir="ltr" className={className}>{phoneOf(value)}</bdi>;
+/** A mobile number, or «غير مضاف» when the API has none (`phone: null`). */
+export function Phone({ value, className }: { value: string | null; className?: string }) {
+  const t = useTranslations('feed');
+  return value ? <bdi dir="ltr" className={className}>{phoneOf(value)}</bdi> : <span className={className}>{t('fallback.notAdded')}</span>;
+}
 /** A search as the API matches it: Latin digits, at most Q_MAX characters. */
 export const searchOf = (s: string) => toLatin(s.trim()).slice(0, Q_MAX);
 
@@ -71,7 +75,7 @@ export function SellersList() {
         meta: { width: 240, skeleton: 120 },
         cell: ({ row: { original: a } }) => (
           <span className="flex flex-col">
-            <span className="text-label-m text-ink">{a.applicant.name}</span>
+            <span className="text-label-m text-ink">{nameOr(t, a.applicant.name)}</span>
             <Phone value={a.applicant.phone} className="text-caption text-ink-2" />
           </span>
         ),
@@ -96,7 +100,7 @@ export function SellersList() {
         header: t('sellers.cols.action'),
         meta: { width: 110, skeleton: 70 },
         cell: ({ row: { original: a } }) => (
-          <RowLink href={`/admin/feed/sellers/${a.id}`} aria-label={t('sellers.open', { name: a.applicant.name })} className="text-label-m text-ember">
+          <RowLink href={`/admin/feed/sellers/${a.id}`} aria-label={t('sellers.open', { name: nameOr(t, a.applicant.name) })} className="text-label-m text-ember">
             {t('sellers.review')}
           </RowLink>
         ),

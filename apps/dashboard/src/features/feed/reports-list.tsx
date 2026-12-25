@@ -20,7 +20,7 @@ import { since } from '@/lib/date';
 import { ApiError, failedState, panelFetch } from '@/lib/panel-fetch';
 import { FeedTabs } from './feed-tabs';
 import { searchOf } from './sellers-list';
-import { FEATURE_DISABLED, type Page, REPORT_REASONS, REPORT_TABS, type ReportCounts, type ReportReason, type ReportRow, type ReportTab, reportBadge } from './types';
+import { FEATURE_DISABLED, type Page, REPORT_REASONS, REPORT_TABS, type ReportCounts, type ReportReason, type ReportRow, type ReportTab, nameOr, reportBadge } from './types';
 
 /**
  * «بلاغات المحادثات» (131-46679) on moderation.md §5.4: conversation reports only, the status as tabs (جديدة first),
@@ -76,10 +76,10 @@ export function ReportsList() {
         id: 'conversation',
         header: t('cols.conversation'),
         meta: { width: 230, skeleton: 140 },
-        cell: ({ row: { original: r } }) => t('between', { reporter: r.reporter.name, reported: r.reportedUser.name }),
+        cell: ({ row: { original: r } }) => t('between', { reporter: nameOr(tf, r.reporter.name), reported: nameOr(tf, r.reportedUser.name) }),
       },
       { id: 'post', header: t('cols.post'), meta: { width: 210, skeleton: 110 }, cell: ({ row }) => row.original.context.title },
-      { id: 'reporter', header: t('cols.reporter'), meta: { width: 140, skeleton: 90 }, cell: ({ row }) => row.original.reporter.name },
+      { id: 'reporter', header: t('cols.reporter'), meta: { width: 140, skeleton: 90 }, cell: ({ row }) => nameOr(tf, row.original.reporter.name) },
       { id: 'time', header: t('cols.time'), meta: { width: 100, skeleton: 60 }, cell: ({ row }) => since(row.original.createdAt, locale) },
       {
         id: 'status',

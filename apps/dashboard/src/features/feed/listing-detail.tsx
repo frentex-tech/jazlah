@@ -24,7 +24,7 @@ import { RemoveDialog } from './remove-dialog';
 import { Phone } from './sellers-list';
 import {
   FEATURE_DISABLED, type FeedT, type Listing, type ListingStatus, type Owner, type Person, type PostAction, type RemovalCode, type RemoveBody, type ReportRef, type RequestStatus,
-  type TypeRef, postBadges, reportBadge,
+  type TypeRef, nameOr, postBadges, reportBadge,
 } from './types';
 
 const box = 'flex w-full flex-col gap-s12 rounded-md border border-line bg-paper p-s24 max-md:p-s16';
@@ -117,6 +117,7 @@ export function PostDetail<D extends PostDetailBase>({ id, config: c }: { id: st
 
   const post = typeof d === 'object' ? d : null;
   const owner = post ? c.ownerOf(post) : null;
+  const ownerName = owner ? nameOr(tf, owner.name, c.kind === 'listing') : '';
   const title = post ? c.titleOf(post, tf, locale) : '';
   const card = 'h-[360px]';
   return (
@@ -138,14 +139,14 @@ export function PostDetail<D extends PostDetailBase>({ id, config: c }: { id: st
       )}
       {post && owner && (
         <>
-          <RemoveDialog open={dialog === 'remove'} kind={c.kind} title={title} owner={owner.name} busy={busy} onClose={() => setDialog(null)}
+          <RemoveDialog open={dialog === 'remove'} kind={c.kind} title={title} owner={ownerName} busy={busy} onClose={() => setDialog(null)}
             onConfirm={(b: RemoveBody) => void act(`${c.api}/${id}/remove`, b, t('detail.removed'), true)} />
           <ConfirmDialog wide open={dialog === 'restore'} onOpenChange={(v) => !v && !busy && setDialog(null)} title={t('detail.restoreTitle', { title })} body={t('detail.restoreBody')}
             confirmLabel={t('detail.restore')} cancelLabel={t('detail.cancel')} loading={busy} onConfirm={() => void act(`${c.api}/${id}/restore`, {}, t('detail.restored'), true)} />
-          <BanDialog open={dialog === 'ban'} name={owner.name} busy={busy} onClose={() => setDialog(null)}
-            onConfirm={(reason) => void act(`/api/admin/feed/users/${owner.id}/ban`, { reason }, t('detail.bannedToast', { name: owner.name }), false)} />
-          <ConfirmDialog wide open={dialog === 'unban'} onOpenChange={(v) => !v && !busy && setDialog(null)} title={t('detail.unbanTitle', { name: owner.name })} body={t('detail.unbanBody')}
-            confirmLabel={t('detail.unban')} cancelLabel={t('detail.cancel')} loading={busy} onConfirm={() => void act(`/api/admin/feed/users/${owner.id}/unban`, {}, t('detail.unbannedToast', { name: owner.name }), false)} />
+          <BanDialog open={dialog === 'ban'} name={ownerName} busy={busy} onClose={() => setDialog(null)}
+            onConfirm={(reason) => void act(`/api/admin/feed/users/${owner.id}/ban`, { reason }, t('detail.bannedToast', { name: ownerName }), false)} />
+          <ConfirmDialog wide open={dialog === 'unban'} onOpenChange={(v) => !v && !busy && setDialog(null)} title={t('detail.unbanTitle', { name: ownerName })} body={t('detail.unbanBody')}
+            confirmLabel={t('detail.unban')} cancelLabel={t('detail.cancel')} loading={busy} onConfirm={() => void act(`/api/admin/feed/users/${owner.id}/unban`, {}, t('detail.unbannedToast', { name: ownerName }), false)} />
         </>
       )}
     </>
@@ -197,7 +198,7 @@ export function PostDetail<D extends PostDetailBase>({ id, config: c }: { id: st
               <dl className="flex flex-col gap-s12">
                 {p.removedReasonCode && <Kv k={t('detail.removalReason')} v={tf(`removal.${p.removedReasonCode}`)} />}
                 {p.removedNote && <Kv k={t('detail.removalNote')} v={p.removedNote} />}
-                {p.removedBy && <Kv k={t('detail.removedBy')} v={p.removedBy.name} />}
+                {p.removedBy && <Kv k={t('detail.removedBy')} v={nameOr(tf, p.removedBy.name)} />}
                 {p.removedAt && <Kv k={t('detail.removedAt')} v={at(p.removedAt)} />}
               </dl>
             </section>
@@ -230,7 +231,7 @@ export function PostDetail<D extends PostDetailBase>({ id, config: c }: { id: st
               <h2 id="post-owner" className="text-h3 text-ink">{t('detail.owner')}</h2>
               {o.feedBanned && <Badge type="danger">{tf('badge.banned')}</Badge>}
             </div>
-            <p className="text-label-m text-ink">{o.name}</p>
+            <p className="text-label-m text-ink">{ownerName}</p>
             <dl className="flex flex-col gap-s12">{rows(c.ownerFacts(p, tf, locale))}</dl>
             {o.feedBanned ? (
               <Button variant="secondary" disabled={busy} onClick={() => setDialog('unban')}>{t('detail.unban')}</Button>
@@ -272,8 +273,8 @@ const LISTING: PostDetailConfig<Listing> = {
   ],
   ownerFacts: (l, t, locale) => [
     ['phone', <Phone key="phone" value={l.seller.phone} />],
-    ['sellerCity', l.seller.city],
-    ['sellerSince', t('listings.detail.sellerSince', { date: monthOf(l.seller.sellerSince, locale) })],
+    ['sellerCity', l.seller.city ?? t('fallback.notAdded')],
+    ['sellerSince', l.seller.sellerSince && t('listings.detail.sellerSince', { date: monthOf(l.seller.sellerSince, locale) })],
   ],
   textOf: (l) => ({ key: 'description', value: l.description }),
   imagesOf: (l) => l.images.map((i) => i.url),

@@ -1,5 +1,5 @@
-// Feed marketplace moderation for the admin (#151) behind one interface: the API (moderation.md §5, feed.md §4.7), or
-// the in-memory mock with the contract's shapes (DASHBOARD_API_MOCK=1).
+// Feed marketplace moderation for the admin (#151) behind one interface: the generated API client (moderation.md §5,
+// feed.md §4.7), or the in-memory mock with the contract's shapes (DASHBOARD_API_MOCK=1).
 import { apiCall as call, apiClient, apiHeaders as headers } from '@/api/client';
 import type { ApiResult } from '@/lib/auth/panel-session';
 import { mockBackends } from '@/lib/mock-backends';
@@ -53,17 +53,43 @@ export interface FeedBackend {
 
 function apiBackend(): FeedBackend {
   const api = apiClient();
-  // TEMP(#150): moderation isn't in the generated client yet; those calls answer NOT_IMPLEMENTED until the regen.
-  const pending = async () => ({ ok: false as const, code: 'NOT_IMPLEMENTED', status: 501 });
-  const generated: Partial<FeedBackend> = {
-    types: (token: string, lang: string) => call(api.GET('/v1/admin/feed/types', { params: { query: { includeHidden: 'true' } }, headers: headers(token, lang) })),
-    createType: (token: string, lang: string, body: NewFeedType) => call(api.POST('/v1/admin/feed/types', { body, headers: headers(token, lang) })),
-    updateType: (token: string, lang: string, id: string, body: FeedTypePatch) =>
-      call(api.PATCH('/v1/admin/feed/types/{id}', { params: { path: { id } }, body, headers: headers(token, lang) })),
-    settings: (token: string, lang: string) => call(api.GET('/v1/admin/feed/settings', { headers: headers(token, lang) })),
-    updateSettings: (token: string, lang: string, body: FeedSettings) => call(api.PUT('/v1/admin/feed/settings', { body, headers: headers(token, lang) })),
+  const id = (id: string) => ({ path: { id } });
+  return {
+    applications: (token, lang, query) => call(api.GET('/v1/admin/feed/seller-applications', { params: { query }, headers: headers(token, lang) })),
+    application: (token, lang, i) => call(api.GET('/v1/admin/feed/seller-applications/{id}', { params: id(i), headers: headers(token, lang) })),
+    approve: (token, lang, i) => call(api.POST('/v1/admin/feed/seller-applications/{id}/approve', { params: id(i), headers: headers(token, lang) })),
+    reject: (token, lang, i, body) => call(api.POST('/v1/admin/feed/seller-applications/{id}/reject', { params: id(i), body, headers: headers(token, lang) })),
+
+    listings: (token, lang, query) => call(api.GET('/v1/admin/feed/listings', { params: { query }, headers: headers(token, lang) })),
+    listingCounts: (token, lang) => call(api.GET('/v1/admin/feed/listings/counts', { headers: headers(token, lang) })),
+    listing: (token, lang, i) => call(api.GET('/v1/admin/feed/listings/{id}', { params: id(i), headers: headers(token, lang) })),
+    removeListing: (token, lang, i, body) => call(api.POST('/v1/admin/feed/listings/{id}/remove', { params: id(i), body, headers: headers(token, lang) })),
+    restoreListing: (token, lang, i) => call(api.POST('/v1/admin/feed/listings/{id}/restore', { params: id(i), headers: headers(token, lang) })),
+
+    requests: (token, lang, query) => call(api.GET('/v1/admin/feed/buy-requests', { params: { query }, headers: headers(token, lang) })),
+    requestCounts: (token, lang) => call(api.GET('/v1/admin/feed/buy-requests/counts', { headers: headers(token, lang) })),
+    request: (token, lang, i) => call(api.GET('/v1/admin/feed/buy-requests/{id}', { params: id(i), headers: headers(token, lang) })),
+    removeRequest: (token, lang, i, body) => call(api.POST('/v1/admin/feed/buy-requests/{id}/remove', { params: id(i), body, headers: headers(token, lang) })),
+    restoreRequest: (token, lang, i) => call(api.POST('/v1/admin/feed/buy-requests/{id}/restore', { params: id(i), headers: headers(token, lang) })),
+
+    reports: (token, lang, query) => call(api.GET('/v1/admin/feed/reports', { params: { query }, headers: headers(token, lang) })),
+    reportCounts: (token, lang) => call(api.GET('/v1/admin/feed/reports/counts', { headers: headers(token, lang) })),
+    report: (token, lang, i) => call(api.GET('/v1/admin/feed/reports/{id}', { params: id(i), headers: headers(token, lang) })),
+    act: (token, lang, i, body) => call(api.POST('/v1/admin/feed/reports/{id}/actions', { params: id(i), body, headers: headers(token, lang) })),
+    transcript: (token, lang, i, cursor) =>
+      call(api.GET('/v1/admin/feed/reports/{id}/transcript', { params: { path: { id: i }, query: { cursor } }, headers: headers(token, lang) })),
+
+    banned: (token, lang, query) => call(api.GET('/v1/admin/feed/banned-users', { params: { query }, headers: headers(token, lang) })),
+    banState: (token, lang, i) => call(api.GET('/v1/admin/feed/users/{id}/ban', { params: id(i), headers: headers(token, lang) })),
+    ban: (token, lang, i, body) => call(api.POST('/v1/admin/feed/users/{id}/ban', { params: id(i), body, headers: headers(token, lang) })),
+    unban: (token, lang, i) => call(api.POST('/v1/admin/feed/users/{id}/unban', { params: id(i), headers: headers(token, lang) })),
+
+    types: (token, lang) => call(api.GET('/v1/admin/feed/types', { params: { query: { includeHidden: 'true' } }, headers: headers(token, lang) })),
+    createType: (token, lang, body) => call(api.POST('/v1/admin/feed/types', { body, headers: headers(token, lang) })),
+    updateType: (token, lang, i, body) => call(api.PATCH('/v1/admin/feed/types/{id}', { params: id(i), body, headers: headers(token, lang) })),
+    settings: (token, lang) => call(api.GET('/v1/admin/feed/settings', { headers: headers(token, lang) })),
+    updateSettings: (token, lang, body) => call(api.PUT('/v1/admin/feed/settings', { body, headers: headers(token, lang) })),
   };
-  return new Proxy(generated as FeedBackend, { get: (t, k: string) => (k in t ? t[k as keyof FeedBackend] : pending) });
 }
 
 export function feedBackend(): FeedBackend {

@@ -1,163 +1,64 @@
 // Feed marketplace moderation for the admin (#151 FED-DSH-1): docs/contracts/v11-part4/moderation.md (#150) and the
-// admin part of feed.md (#149, §3.1, §4.7). Plain TS: the unit tests run under plain node (type-only imports).
+// admin part of feed.md (#149, §3.1, §4.7), all generated. Plain TS: the unit tests run under plain node (type-only imports).
 import type { Schemas } from '../../api/client.ts';
-// TEMP(#149/#150): the shapes below copy the contract JSON until the API PRs exist; at regen they become
-// `Schemas['…']` aliases and this block is deleted (playbook §2: no hand-written types in a ready PR).
 
-export type Loc = { ar: string; en: string };
-export type Person = { id: string; name: string };
 export type Page<T> = { items: T[]; nextCursor: string | null };
+/** A staff member or user as moderation shows them; `name` is null when the account has none. */
+export type Person = Schemas['ModerationUserResponseDto'];
+export type Owner = Schemas['ReportedUserResponseDto'];
+export type TypeRef = Schemas['FeedTypeRefResponseDto'];
 
-// ——— Seller applications (§5.2: feed.md §3.8 fields + applicant, decidedBy, document, allowedActions) ———
-export const APPLICATION_STATUSES = ['pending', 'approved', 'rejected'] as const;
-export type ApplicationStatus = (typeof APPLICATION_STATUSES)[number];
-export const REJECTION_CODES = ['incomplete_info', 'invalid_registration', 'not_feed_business', 'other'] as const;
-export type RejectionCode = (typeof REJECTION_CODES)[number];
-export type TypeRef = { id: string; code: string; name: Loc };
-/** A private-bucket file as a short-lived signed URL, signed again on every read. */
-export type SignedFile = { url: string; expiresAt: string; contentType: string };
-export type SellerApplication = {
-  id: string;
-  status: ApplicationStatus;
-  applicant: Person & { phone: string; isFeedSeller: boolean; feedBanned: boolean };
-  businessName: string;
-  crNumber: string | null;
-  city: string;
-  types: TypeRef[];
-  notes: string | null;
-  document: SignedFile | null;
-  createdAt: string;
-  decidedAt: string | null;
-  decidedBy: Person | null;
-  rejectionReasonCode: RejectionCode | null;
-  rejectionNote: string | null;
-  allowedActions: ('approve' | 'reject')[];
-};
+// ——— Seller applications (§5.2) ———
+export const APPLICATION_STATUSES = ['pending', 'approved', 'rejected'] as const satisfies readonly Schemas['FeedSellerApplicationStatus'][];
+export type ApplicationStatus = Schemas['FeedSellerApplicationStatus'];
+export const REJECTION_CODES = ['incomplete_info', 'invalid_registration', 'not_feed_business', 'other'] as const satisfies readonly Schemas['FeedSellerRejectionReason'][];
+export type RejectionCode = Schemas['FeedSellerRejectionReason'];
+export type SellerApplication = Schemas['AdminSellerApplicationResponseDto'];
 
-// ——— Listings and buy requests (§3.4, §5.3: feed.md §3.2 / §3.5 + moderation fields) ———
-export const LISTING_STATUSES = ['active', 'paused', 'expired', 'removed'] as const;
-export type ListingStatus = (typeof LISTING_STATUSES)[number];
-export const REQUEST_STATUSES = ['open', 'closed', 'expired', 'removed'] as const;
-export type RequestStatus = (typeof REQUEST_STATUSES)[number];
-export const UNITS = ['bale', 'ton', 'kg', 'bag'] as const;
-export type Unit = (typeof UNITS)[number];
-export const REMOVAL_CODES = ['prohibited_item', 'misleading', 'offensive_content', 'fraud', 'duplicate', 'other'] as const;
-export type RemovalCode = (typeof REMOVAL_CODES)[number];
-type Removal = { openReports: number; removedAt: string | null; removedReasonCode: RemovalCode | null; removedNote: string | null };
-export type ReportRef = { id: string; number: number; targetType: TargetType; reason: ReportReason; status: ReportStatus; createdAt: string };
-export type PostAction = 'remove' | 'restore';
-export type Owner = Person & { feedBanned: boolean };
+// ——— Listings and buy requests (§3.4, §5.3) ———
+export const LISTING_STATUSES = ['active', 'paused', 'expired', 'removed'] as const satisfies readonly Schemas['AdminFeedListingStatus'][];
+export type ListingStatus = Schemas['AdminFeedListingStatus'];
+export const REQUEST_STATUSES = ['open', 'closed', 'expired', 'removed'] as const satisfies readonly Schemas['AdminFeedBuyRequestStatus'][];
+export type RequestStatus = Schemas['AdminFeedBuyRequestStatus'];
+export type Unit = Schemas['FeedUnit'];
+export const REMOVAL_CODES = ['prohibited_item', 'misleading', 'offensive_content', 'fraud', 'duplicate', 'other'] as const satisfies readonly Schemas['FeedPostRemovalReason'][];
+export type RemovalCode = Schemas['FeedPostRemovalReason'];
+export type ReportRef = Schemas['PostReportResponseDto'];
+export type PostAction = Schemas['FeedPostAction'];
 
-export type ListingRow = {
-  id: string;
-  type: TypeRef;
-  title: string;
-  description: string;
-  quantity: number;
-  minOrderQuantity: number | null;
-  unit: Unit;
-  unitWeightKg: number | null;
-  priceHalalasPerUnit: number;
-  pricePerKgHalalas: number | null;
-  city: string;
-  images: { mediaId: string; url: string }[];
-  deliveryAvailable: boolean;
-  deliveryNotes: string | null;
-  status: ListingStatus;
-  expiresAt: string;
-  seller: Person & { city: string; sellerSince: string; feedBanned: boolean };
-  createdAt: string;
-  updatedAt: string;
-} & Removal;
-export type Listing = Omit<ListingRow, 'seller'> & {
-  seller: ListingRow['seller'] & { phone: string };
-  removedBy: Person | null;
-  reports: ReportRef[];
-  allowedActions: PostAction[];
-};
-export type ListingCounts = { reported: number; published: number; removedOrBanned: number; active: number; paused: number; expired: number; removed: number };
-
-export type RequestRow = {
-  id: string;
-  type: TypeRef;
-  quantity: number;
-  unit: Unit;
-  unitWeightKg: number | null;
-  budgetHalalasPerUnit: number | null;
-  city: string;
-  neededBy: string | null;
-  notes: string | null;
-  status: RequestStatus;
-  expiresAt: string;
-  responsesCount: number;
-  owner: Person & { phone: string; feedBanned: boolean };
-  createdAt: string;
-} & Removal;
-export type BuyRequest = RequestRow & { removedBy: Person | null; reports: ReportRef[]; allowedActions: PostAction[] };
-export type RequestCounts = { reported: number; open: number; closed: number; expired: number; removed: number };
-export type RemoveBody = { reasonCode: RemovalCode; note: string | null };
-export type RejectBody = { reasonCode: RejectionCode; note: string | null };
+export type ListingRow = Schemas['AdminFeedListingResponseDto'];
+export type Listing = Schemas['AdminFeedListingDetailResponseDto'];
+export type ListingCounts = Schemas['AdminFeedListingCountsResponseDto'];
+export type RequestRow = Schemas['AdminFeedBuyRequestResponseDto'];
+export type BuyRequest = Schemas['AdminFeedBuyRequestDetailResponseDto'];
+export type RequestCounts = Schemas['AdminFeedBuyRequestCountsResponseDto'];
+export type RemoveBody = Schemas['RemoveFeedPostDto'];
+export type RejectBody = Schemas['RejectSellerApplicationDto'];
 
 // ——— Reports (§3.1–§3.3, §5.4) ———
-export const REPORT_STATUSES = ['open', 'in_review', 'actioned', 'dismissed'] as const;
-export type ReportStatus = (typeof REPORT_STATUSES)[number];
+export const REPORT_STATUSES = ['open', 'in_review', 'actioned', 'dismissed'] as const satisfies readonly Schemas['FeedReportStatus'][];
+export type ReportStatus = Schemas['FeedReportStatus'];
 /** The list's `status` query: «مغلقة» is `closed` (actioned + dismissed). */
-export const REPORT_TABS = ['open', 'in_review', 'closed'] as const;
-export type ReportTab = (typeof REPORT_TABS)[number];
-export const REPORT_REASONS = ['offensive_content', 'fraud', 'harassment', 'other'] as const;
-export type ReportReason = (typeof REPORT_REASONS)[number];
-export const TARGET_TYPES = ['listing', 'buy_request', 'conversation'] as const;
-export type TargetType = (typeof TARGET_TYPES)[number];
-export const REPORT_ACTIONS = ['remove_content', 'warn', 'ban', 'close', 'dismiss'] as const;
-export type ReportAction = (typeof REPORT_ACTIONS)[number];
-export type ReportContext = { type: 'feed_listing' | 'feed_buy_request'; id: string; title: string };
+export const REPORT_TABS = ['open', 'in_review', 'closed'] as const satisfies readonly Schemas['FeedReportTab'][];
+export type ReportTab = Schemas['FeedReportTab'];
+export const REPORT_REASONS = ['offensive_content', 'fraud', 'harassment', 'other'] as const satisfies readonly Schemas['FeedReportReason'][];
+export type ReportReason = Schemas['FeedReportReason'];
+export const TARGET_TYPES = ['listing', 'buy_request', 'conversation'] as const satisfies readonly Schemas['FeedReportTargetType'][];
+export type TargetType = Schemas['FeedReportTargetType'];
+export const REPORT_ACTIONS = ['remove_content', 'warn', 'ban', 'close', 'dismiss'] as const satisfies readonly Schemas['FeedReportAction'][];
+export type ReportAction = Schemas['FeedReportAction'];
+export type ReportContext = Schemas['ReportContextResponseDto'];
 
-export type ReportRow = {
-  id: string;
-  number: number;
-  status: ReportStatus;
-  targetType: TargetType;
-  reason: ReportReason;
-  reporter: Person;
-  reportedUser: Owner;
-  context: ReportContext;
-  createdAt: string;
-};
-export type Report = Omit<ReportRow, 'context'> & {
-  targetId: string;
-  note: string | null;
-  context: ReportContext & { status: ListingStatus | RequestStatus | 'deleted' };
-  previousReports: number;
-  actions: { action: ReportAction | 'closed_by_cascade'; note: string | null; at: string; by: Person | null }[];
-  allowedActions: ReportAction[];
-  closedAt: string | null;
-};
-export type ReportCounts = Record<TargetType, Record<ReportTab, number>>;
-export type ReportActionBody = { action: ReportAction; reasonCode?: RemovalCode; note?: string | null };
-export type TranscriptMessage = {
-  id: string;
-  senderId: string;
-  type: 'text' | 'image';
-  body: string | null;
-  image: { url: string; expiresAt: string; contentType: string } | null;
-  readAt: string | null;
-  createdAt: string;
-};
-export type Transcript = Page<TranscriptMessage> & { conversationId: string; participants: Person[] };
+export type ReportRow = Schemas['AdminFeedReportResponseDto'];
+export type Report = Schemas['AdminFeedReportDetailResponseDto'];
+export type ReportCounts = Schemas['FeedReportCountsResponseDto'];
+export type ReportActionBody = Schemas['ActOnFeedReportDto'];
+export type TranscriptMessage = Schemas['TranscriptMessageResponseDto'];
+export type Transcript = Schemas['TranscriptPageResponseDto'];
 
 // ——— Bans (§5.5) ———
-export type BanState = Person & {
-  phone: string;
-  isFeedSeller: boolean;
-  feedBanned: boolean;
-  feedBannedAt: string | null;
-  feedBanReason: string | null;
-  bannedBy: Person | null;
-  reportId: string | null;
-};
-export type BanBody = { reason: string };
-
-// END TEMP
+export type BanState = Schemas['FeedBanResponseDto'];
+export type BanBody = Schemas['ReasonDto'];
 
 // ——— Feed types and settings: generated (#149, feed.md §3.1, §4.7, §6) ———
 export type FeedType = Schemas['AdminFeedTypeResponseDto'];
@@ -199,6 +100,8 @@ export function postBadges(p: { status: ListingStatus | RequestStatus; openRepor
 
 /** A translator scoped to `feed` (next-intl's `t`, or `createTranslator` in the mock). */
 export type FeedT = (key: string, values?: Record<string, string | number>) => string;
+/** A user's name, which the API may not have (`name: null`): «مستخدم جزلة», or «بائع جزلة» for a listing's seller. */
+export const nameOr = (t: FeedT, name: string | null | undefined, seller = false) => name || t(seller ? 'fallback.seller' : 'fallback.user');
 /**
  * The buy request's card title, built as the app does (moderation.md §5.3, feed.md §3.5): «مطلوب 5 أطنان برسيم» /
  * "Wanted: 5 tons Alfalfa", the unit in the right plural (`feed.units`, `feed.requests.requestTitle`).

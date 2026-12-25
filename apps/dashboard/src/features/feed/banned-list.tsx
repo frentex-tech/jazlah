@@ -19,7 +19,7 @@ import { dayOf } from '@/lib/date';
 import { ApiError, PERMISSION_DENIED, failedState, panelFetch } from '@/lib/panel-fetch';
 import { FeedTabs } from './feed-tabs';
 import { Phone, searchOf } from './sellers-list';
-import { FEATURE_DISABLED, type BanState, type Page } from './types';
+import { FEATURE_DISABLED, type BanState, type Page, nameOr } from './types';
 
 /** «المستخدمون الموقوفون»: GET /v1/admin/feed/banned-users, newest ban first; «رفع الإيقاف» posts the unban. */
 export function BannedList() {
@@ -59,7 +59,7 @@ export function BannedList() {
     setBusy(true);
     try {
       await panelFetch<BanState>('admin', `/api/admin/feed/users/${unban.id}/unban`, { method: 'POST', body: '{}' });
-      toast('success', t('banned.toast.unbanned', { name: unban.name }));
+      toast('success', t('banned.toast.unbanned', { name: nameOr(t, unban.name) }));
       void load(true);
     } catch (e) {
       const c = e instanceof ApiError ? e.code : '';
@@ -82,7 +82,7 @@ export function BannedList() {
         meta: { width: 230, skeleton: 120 },
         cell: ({ row: { original: u } }) => (
           <span className="flex flex-col">
-            <span className="text-label-m text-ink">{u.name}</span>
+            <span className="text-label-m text-ink">{nameOr(t, u.name)}</span>
             <Phone value={u.phone} className="text-caption text-ink-2" />
           </span>
         ),
@@ -94,7 +94,7 @@ export function BannedList() {
         cell: ({ row }) => <Badge type={row.original.isFeedSeller ? 'success' : 'neutral'}>{t(row.original.isFeedSeller ? 'sellers.yes' : 'sellers.no')}</Badge>,
       },
       { id: 'reason', header: t('banned.cols.reason'), meta: { width: 200, skeleton: 110 }, cell: ({ row }) => row.original.feedBanReason ?? t('banned.noReason') },
-      { id: 'by', header: t('banned.cols.by'), meta: { width: 130, skeleton: 80 }, cell: ({ row }) => row.original.bannedBy?.name ?? t('banned.unknown') },
+      { id: 'by', header: t('banned.cols.by'), meta: { width: 130, skeleton: 80 }, cell: ({ row }) => (row.original.bannedBy ? nameOr(t, row.original.bannedBy.name) : t('banned.unknown')) },
       { id: 'date', header: t('banned.cols.date'), meta: { width: 140, skeleton: 90 }, cell: ({ row }) => (row.original.feedBannedAt ? dayOf(row.original.feedBannedAt, locale) : t('banned.unknown')) },
       {
         id: 'report',
@@ -102,7 +102,7 @@ export function BannedList() {
         meta: { width: 120, skeleton: 70 },
         cell: ({ row: { original: u } }) =>
           u.reportId ? (
-            <Link href={`/admin/feed/reports/${u.reportId}`} aria-label={t('banned.openReportOf', { name: u.name })} className="text-label-m text-ember">
+            <Link href={`/admin/feed/reports/${u.reportId}`} aria-label={t('banned.openReportOf', { name: nameOr(t, u.name) })} className="text-label-m text-ember">
               {t('banned.openReport')}
             </Link>
           ) : (
@@ -114,7 +114,7 @@ export function BannedList() {
         header: t('banned.cols.action'),
         meta: { width: 130, skeleton: 80 },
         cell: ({ row: { original: u } }) => (
-          <Button size="S" variant="secondary" aria-label={t('banned.unbanOf', { name: u.name })} onClick={() => setUnban(u)}>
+          <Button size="S" variant="secondary" aria-label={t('banned.unbanOf', { name: nameOr(t, u.name) })} onClick={() => setUnban(u)}>
             {t('banned.unban')}
           </Button>
         ),
@@ -169,7 +169,7 @@ export function BannedList() {
       <ConfirmDialog
         open={unban !== null}
         onOpenChange={(o) => !o && !busy && setUnban(null)}
-        title={unban ? t('banned.dialog.title', { name: unban.name }) : ''}
+        title={unban ? t('banned.dialog.title', { name: nameOr(t, unban.name) }) : ''}
         body={t('banned.dialog.body')}
         confirmLabel={t('banned.unban')}
         loading={busy}
