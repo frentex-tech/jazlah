@@ -259,7 +259,9 @@ void main() {
 
         expect(find.text(title), findsOneWidget);
         expect(find.text(body), findsOneWidget);
-        expect(find.widgetWithText(JButton, action), findsOneWidget);
+        await tester.tap(find.widgetWithText(JButton, action));
+        await tester.pumpAndSettle();
+        expect(find.text('route:/services/feed'), findsOneWidget);
       });
     }
 

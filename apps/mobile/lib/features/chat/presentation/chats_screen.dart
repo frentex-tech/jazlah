@@ -53,8 +53,8 @@ class ChatsScreen extends ConsumerWidget {
             title: l10n.chatEmptyTitle,
             body: l10n.chatEmptyBody,
             actionLabel: l10n.chatEmptyAction,
-            // TEMP(#156): Routes.feed once JAZ-MOB's route is on develop.
-            onAction: () => context.go(Routes.services),
+            // shortcut: the literal opens nothing until #152 adds the route; use Routes.feed once #152 is on develop.
+            onAction: () => context.go('/services/feed'),
           ),
         ),
       );
