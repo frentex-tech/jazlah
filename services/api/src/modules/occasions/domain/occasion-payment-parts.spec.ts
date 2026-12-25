@@ -328,7 +328,7 @@ describe('occasionPaymentParts', () => {
     );
     expect(rows(parts)).toEqual([
       ['deposit', 'refunded', 90_750, 90_750],
-      ['balance', 'locked', 211_750, 0],
+      ['balance', 'void', 211_750, 0],
     ]);
     expect(parts[0]).toMatchObject({ method: 'mada', paidAt: null });
   });
@@ -347,5 +347,17 @@ describe('occasionPaymentParts', () => {
         WINDOW,
       )[1],
     ).toMatchObject({ status: 'void', method: 'cod', paidAt: null });
+  });
+
+  it('voids an unpaid card balance once the request is cancelled (QA N-3)', async () => {
+    const cancelled = await seed({ status: 'cancelled', orderId: 'order-1' });
+    expect(
+      occasionPaymentParts(
+        cancelled,
+        order({ status: 'cancelled', payments: [pay({ part: 'deposit' })] }),
+        NOW,
+        WINDOW,
+      )[1],
+    ).toMatchObject({ status: 'void', method: null, paidAt: null });
   });
 });

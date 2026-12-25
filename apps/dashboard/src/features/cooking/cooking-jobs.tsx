@@ -160,7 +160,7 @@ export function CookingJobs() {
       {
         id: 'status',
         header: t('cols.status'),
-        meta: { width: 140, skeleton: 90 },
+        meta: { width: 170, skeleton: 90 },
         // F-10: the kitchen's lateness as the kitchen panel's «المنتهية» tab shows it (`lateMinutes`, null until ready).
         cell: ({ row: { original: j } }) => {
           const late = lateOf(j);
@@ -175,7 +175,7 @@ export function CookingJobs() {
       {
         id: 'actions',
         header: t('cols.actions'),
-        meta: { width: 284, skeleton: 90 },
+        meta: { width: 254, skeleton: 90 },
         cell: ({ row: { original: j } }) => (
           <span className="flex min-w-0 flex-wrap items-center gap-x-s8 gap-y-s4">
             {rowActions(j.status).map((a) =>
@@ -271,7 +271,7 @@ export function CookingJobs() {
               ))}
             </div>
             {/* F-5: any other day (bookings reach 14 days ahead); the title names the day shown. */}
-            <DatePicker aria-label={t('pickDay')} placeholder={t('pickDay')} value={tabs.some((x) => x.date === day) ? '' : day} onChange={(d) => d && setDay(d)} className="shrink-0" />
+            <DatePicker aria-label={t('pickDay')} placeholder={t('pickDay')} value={tabs.some((x) => x.date === day) ? '' : day} onChange={(d) => d && setDay(d)} className="w-auto min-w-[160px] shrink-0" />
           </div>
           <div role="group" aria-label={t('kpi.label')} className="grid w-full grid-cols-1 gap-s16 sm:grid-cols-2 xl:grid-cols-4">
             {KPI_ORDER.map(({ key, tone }) => (

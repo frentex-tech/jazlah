@@ -266,7 +266,8 @@ export class OccasionResponseDto {
     format: 'date-time',
     nullable: true,
     example: null,
-    description: 'When the balance is due (UTC); null before the deposit.',
+    description:
+      'When the balance is due (UTC); null before the deposit and once the request is cancelled.',
   })
   balanceDueAt!: string | null;
 

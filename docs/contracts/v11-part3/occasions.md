@@ -495,7 +495,7 @@ Ex A, after the deposit:
 Field rules:
 - `quote` is null while `needs_quote`. `carcassUnitHalalas` is null on an automatic quote.
 - `payments[]` holds `[deposit, balance]`, `[deposit]` when the balance is 0 (`depositPct` 100), or `[full]` once paid in full.
-  - A part's `status` is `locked` (not payable yet), `due`, `pending` (an attempt is `initiated`), `paid`, `cod` (balance in cash, until the order is `delivered` or `collected`; then `paid`, with `method: cod` and `paidAt` the `fulfilled` row; `void` once the request is cancelled before the cash was collected: nothing is due, OCC-F5), or `refunded` (refunded whole; a part whose only capture came late, §6.1, shows `refunded` with `refundedHalalas` its amount, OCC-F2). `refundedHalalas` shows a partial refund: Ex B after the admin refund shows the balance `paid` with `refundedHalalas: 500000`.
+  - A part's `status` is `locked` (not payable yet), `due`, `pending` (an attempt is `initiated`), `paid`, `cod` (balance in cash, until the order is `delivered` or `collected`; then `paid`, with `method: cod` and `paidAt` the `fulfilled` row), `void` (any part not paid when the request was cancelled, whatever its method: nothing is due, OCC-F5 and QA N-3), or `refunded` (refunded whole; a part whose only capture came late, §6.1, shows `refunded` with `refundedHalalas` its amount, OCC-F2). `refundedHalalas` shows a partial refund: Ex B after the admin refund shows the balance `paid` with `refundedHalalas: 500000`.
   - `method` is the method that paid, or `cod`.
 - `paymentMethods` lists the methods for the next payable part: `mada` and `card` for the deposit or full, plus `cod` for the balance when §4.3 allows it. Clients filter nothing.
 - `refunds[]` has the order's refund rows, plus the whole refund of each payment captured late (§6.1, `destination: "original"`), oldest first: `{ id, amountHalalas, destination: "original" | "wallet", status: "pending" | "succeeded" | "failed", createdAt }`.
@@ -503,7 +503,7 @@ Field rules:
   - `actor.type` is `customer`, `admin` or `system`.
   - Money movements are **not** repeated here: they stay in the order's money timeline (§6.5).
 - `city` (`{ar, en}`) has the same value and shape in the list row and the detail: the address snapshot's city (the same text in both languages, since saved addresses hold one), or the pickup point's city for pickup.
-- `paidHalalas` = Σ of the `paid` parts' amounts minus their `refundedHalalas` (0 until a payment is captured). `balanceStatus` is the `balance` part's `status`, or null when there is no balance part (paid in full, or a balance of 0). `balanceDueAt` is null before the deposit and when the balance is 0. Both are in the customer and the admin detail.
+- `paidHalalas` = Σ of the `paid` parts' amounts minus their `refundedHalalas` (0 until a payment is captured). `balanceStatus` is the `balance` part's `status`, or null when there is no balance part (paid in full, or a balance of 0). `balanceDueAt` is null before the deposit, when the balance is 0, and once the request is cancelled (QA N-3). Both are in the customer and the admin detail.
 - `cookDish` on a line is `{ id, name: {ar, en}, extraHalalas }`. `extraHalalas` is the extra per animal, and the line's `cookExtraHalalas` = `extraHalalas` × quantity.
 - `address.text` is the snapshot made at `POST`. Editing the saved address later changes nothing.
 
