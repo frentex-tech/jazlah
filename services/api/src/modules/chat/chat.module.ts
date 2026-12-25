@@ -26,7 +26,8 @@ import { ListBlocksUseCase } from './application/list-blocks.use-case';
 import { ListChatMessagesUseCase } from './application/list-chat-messages.use-case';
 import { ListConversationsUseCase } from './application/list-conversations.use-case';
 import { OpenConversationUseCase } from './application/open-conversation.use-case';
-import { ChatConversationsForModeration } from './application/chat-conversations-for-moderation';
+import { FindModeratedConversationUseCase } from './application/find-moderated-conversation.use-case';
+import { ReadConversationTranscriptUseCase } from './application/read-conversation-transcript.use-case';
 import { ReadConversationUseCase } from './application/read-conversation.use-case';
 import { SendChatMessageUseCase } from './application/send-chat-message.use-case';
 import { SendChatPushUseCase } from './application/send-chat-push.use-case';
@@ -61,7 +62,7 @@ import { UsersChatParticipants } from './infrastructure/users-chat-participants'
  * Behind the `chat` flag. Feed is reached only through the optional
  * CONVERSATION_CONTEXT_RESOLVER. Global so feed injects USER_BLOCK_READER,
  * CONVERSATION_COUNT_READER and CONVERSATION_OPENER without importing chat, and
- * moderation gets ChatConversationsForModeration.
+ * moderation gets FindModeratedConversationUseCase and ReadConversationTranscriptUseCase.
  */
 @Global()
 @Module({
@@ -91,7 +92,8 @@ import { UsersChatParticipants } from './infrastructure/users-chat-participants'
     UnblockUserUseCase,
     ListBlocksUseCase,
     SendChatPushUseCase,
-    ChatConversationsForModeration,
+    FindModeratedConversationUseCase,
+    ReadConversationTranscriptUseCase,
     { provide: CONVERSATIONS, useClass: PrismaConversationRepository },
     { provide: CHAT_MESSAGES, useClass: PrismaChatMessageRepository },
     { provide: USER_BLOCKS, useClass: PrismaUserBlockRepository },
@@ -115,7 +117,8 @@ import { UsersChatParticipants } from './infrastructure/users-chat-participants'
     CONVERSATION_COUNT_READER,
     CONVERSATION_OPENER,
     OpenConversationUseCase,
-    ChatConversationsForModeration,
+    FindModeratedConversationUseCase,
+    ReadConversationTranscriptUseCase,
   ],
 })
 export class ChatModule {}

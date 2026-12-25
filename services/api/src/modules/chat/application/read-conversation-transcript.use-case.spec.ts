@@ -7,21 +7,7 @@ import {
   text,
 } from './chat-test-kit.fake';
 
-describe('ChatConversationsForModeration', () => {
-  it('finds a conversation with its participants, buyer first, and null for none', async () => {
-    const kit = chatTestKit();
-    const conversation = await openListing(kit);
-    expect(await kit.moderation.find(conversation.id)).toEqual({
-      id: conversation.id,
-      participants: [
-        { id: BUYER, name: 'محمد العتيبي' },
-        { id: SELLER, name: null },
-      ],
-      context: { type: 'feed_listing', id: conversation.contextId },
-    });
-    expect(await kit.moderation.find('nope')).toBeNull();
-  });
-
+describe('ReadConversationTranscriptUseCase', () => {
   it('reads oldest first, only up to `until`, the next page strictly after the cursor', async () => {
     const kit = chatTestKit();
     const conversation = await openListing(kit);
@@ -37,7 +23,7 @@ describe('ChatConversationsForModeration', () => {
       );
     }
     const until = new Date(CHAT_NOW.getTime() + 1000);
-    const first = await kit.moderation.transcript({
+    const first = await kit.transcript.execute({
       conversationId: conversation.id,
       until,
       page: { cursor: null, limit: 1 },
@@ -53,7 +39,7 @@ describe('ChatConversationsForModeration', () => {
         createdAt: CHAT_NOW,
       },
     ]);
-    const second = await kit.moderation.transcript({
+    const second = await kit.transcript.execute({
       conversationId: conversation.id,
       until,
       page: { cursor: first.nextCursor, limit: 1 },
