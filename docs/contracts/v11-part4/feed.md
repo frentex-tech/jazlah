@@ -256,7 +256,7 @@ This is `FeedListing` plus:
 ```
 
 - `seller.phone` is the seller's account phone (E.164), behind «اتصال». Calling is allowed (playbook §3).
-- `canChat` = not `isMine`, the listing is `active`, and neither block flag is set. The client shows «ابدأ محادثة» only when it is true.
+- `canChat` = not `isMine`, the listing is `active`, the caller is not banned from the feed (opening a chat answers `FEED_BANNED`; #993), and neither block flag is set. The client shows «ابدأ محادثة» only when it is true.
 - `blockedByMe` and `blockedMe` come from chat's `UserBlockReader` (chat.md §4). With `blockedByMe`, the client shows the Figma blocked state with «إلغاء الحظر».
 
 ### 3.4 `MyFeedListing` (owner)
@@ -311,7 +311,7 @@ This is `FeedListing` with the exact `location`, `distanceKm: null`, and:
 
 ### 3.6 `FeedBuyRequestDetail` (signed-in viewer)
 
-This is `FeedBuyRequest` plus `"isMine": false, "canRespond": true, "blockedByMe": false, "blockedMe": false`. `canRespond` = the caller is an approved seller (and, after #150, not banned), not `isMine`, the request is `open`, and neither block flag is set.
+This is `FeedBuyRequest` plus `"isMine": false, "canRespond": true, "blockedByMe": false, "blockedMe": false`. `canRespond` = the caller is an approved seller not banned from the feed (#993), not `isMine`, the request is `open`, and neither block flag is set.
 
 ### 3.7 `MyFeedBuyRequest` (owner)
 

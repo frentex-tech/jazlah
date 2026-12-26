@@ -42,4 +42,14 @@ describe('BlockUserUseCase', () => {
       code: ErrorCode.NOT_FOUND,
     });
   });
+
+  it('answers a staff account exactly like an unknown id (NOT_FOUND), creating no block', async () => {
+    const kit = chatTestKit();
+    kit.participants.staff.add(SELLER);
+
+    expect(await refusal(kit.block.execute(BUYER, SELLER))).toEqual(
+      await refusal(kit.block.execute(BUYER, 'nobody')),
+    );
+    expect(await kit.blocks.find(BUYER, SELLER)).toBeNull();
+  });
 });

@@ -875,6 +875,32 @@ describe('Feed listings (e2e)', () => {
       expect(views).toBe(2);
     });
 
+    it('gives a viewer banned from the feed the detail without canChat (#993)', async () => {
+      const listing = await posted();
+      await prisma.user.update({
+        where: { id: buyer.userId },
+        data: {
+          feedBanned: true,
+          feedBannedAt: new Date(),
+          feedBanReason: 'e2e',
+        },
+      });
+      try {
+        const banned = (
+          await http()
+            .get(`/v1/customer/feed/listings/${listing.id}`)
+            .set('Authorization', as(buyer))
+            .expect(200)
+        ).body as Detail;
+        expect(banned).toMatchObject({ isMine: false, canChat: false });
+      } finally {
+        await prisma.user.update({
+          where: { id: buyer.userId },
+          data: { feedBanned: false, feedBannedAt: null, feedBanReason: null },
+        });
+      }
+    });
+
     it('counts a conversation in conversationsCount once the buyer has sent a message', async () => {
       const listing = await posted();
       await setChat(true);
