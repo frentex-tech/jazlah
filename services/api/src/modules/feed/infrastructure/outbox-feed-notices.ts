@@ -47,6 +47,7 @@ export class OutboxFeedNotices implements FeedNotices {
       {
         userId: request.requesterId,
         feedBuyRequestId: request.requestId,
+        conversationId: request.conversationId,
         kind: 'feed_buy_request_responded',
         titleAr: request.titleAr,
         titleEn: request.titleEn,

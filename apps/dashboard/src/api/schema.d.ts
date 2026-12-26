@@ -6699,7 +6699,7 @@ export interface paths {
         };
         /**
          * My conversations
-         * @description Customer app, «المحادثات»: the caller’s conversations with at least one message, newest `lastMessageAt` first, as buyer and as seller; blocked and read-only ones stay listed. Re-read after every socket (re)connect.
+         * @description Customer app, «المحادثات»: the caller’s conversations with at least one message, newest `lastMessageAt` first, as buyer and as seller; blocked and read-only ones stay listed. Re-read after every socket (re)connect. With `contextType` and `contextId` (#998): only the caller’s conversations on that listing or buy request, empty ones included, newest `createdAt` first (find the conversation a seller opened before any message).
          */
         get: operations["customerListConversations"];
         put?: never;
@@ -10795,6 +10795,11 @@ export interface components {
             id: string;
             /** @description Only with `campaign`, when it has a deep link; push sends it as `linkKind` and `linkId`. */
             link?: components["schemas"]["NotificationLinkDto"];
+            /**
+             * Format: uuid
+             * @description Only with `feed_buy_request`, when a seller responded: the conversation to open (#998); push sends it as `conversationId`. Absent on older notices or once the conversation is gone: open the request.
+             */
+            conversationId?: string;
         };
         NotificationResponseDto: {
             /**
@@ -55496,6 +55501,10 @@ export interface operations {
                 cursor?: string;
                 /** @description How many items to return, 1 to 50. */
                 limit?: number;
+                /** @description With `contextId`: only the caller’s conversations on this listing or buy request, empty ones included, newest first. Without `contextId` it is VALIDATION_FAILED on `contextId`. */
+                contextType?: components["schemas"]["ConversationContextType"];
+                /** @description The listing’s or buy request’s id; only with `contextType` (else VALIDATION_FAILED on `contextType`). */
+                contextId?: string;
             };
             header?: never;
             path?: never;

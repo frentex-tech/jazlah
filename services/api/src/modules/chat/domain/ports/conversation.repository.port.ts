@@ -35,6 +35,16 @@ export interface ConversationRepository {
    */
   listFor(userId: string, page: PageRequest): Promise<Page<Conversation>>;
 
+  /**
+   * `userId`'s conversations on one context, empty ones included (#998), newest `createdAt`
+   * first, then id.
+   */
+  listOnContext(
+    userId: string,
+    context: Readonly<{ contextType: ChatContextType; contextId: string }>,
+    page: PageRequest,
+  ): Promise<Page<Conversation>>;
+
   /** Every conversation between the two users, either side. */
   between(userId: string, otherId: string): Promise<Conversation[]>;
 }

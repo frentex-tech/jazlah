@@ -266,6 +266,8 @@ Idempotent (D2). An existing conversation is returned **without** the open rules
 
 The caller's conversations **that have at least one message**, newest `lastMessageAt` first. An opened conversation with no messages shows in neither side's list; the opener reaches it again from the listing or the request.
 
+**`?contextType=feed_listing|feed_buy_request&contextId=<uuid>`** (#998), both or neither: only the caller's conversations on that listing or buy request, **empty ones included**, newest `createdAt` first, the same page shape. A requester uses it to find the conversations sellers opened on a request before any message. One without the other is `400 VALIDATION_FAILED` on the missing field.
+
 ### 5.3 `GET /v1/customer/conversations/:id` → conversation
 
 A caller who isn't a participant gets `404 NOT_FOUND`. That also covers another user's conversation.

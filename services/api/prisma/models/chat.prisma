@@ -6,20 +6,21 @@
 /// context is a feed listing or buy request, referenced by id only: chat never reads feed's
 /// tables. The checks of `context_type` and buyer ≠ seller are in the migration.
 model Conversation {
-  id            String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id            String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   /// `feed_listing` | `feed_buy_request` (`conversations_context_type_check`).
-  contextType   String        @map("context_type")
+  contextType   String         @map("context_type")
   /// The listing or buy request id (no foreign key: feed owns it).
-  contextId     String        @map("context_id") @db.Uuid
-  buyerId       String        @map("buyer_id") @db.Uuid
-  sellerId      String        @map("seller_id") @db.Uuid
+  contextId     String         @map("context_id") @db.Uuid
+  buyerId       String         @map("buyer_id") @db.Uuid
+  sellerId      String         @map("seller_id") @db.Uuid
   /// Nullable: null until the first message. Bumped under the row lock with each message.
-  lastMessageAt DateTime?     @map("last_message_at") @db.Timestamptz(3)
-  createdAt     DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt     DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
-  buyer         User          @relation("ConversationBuyer", fields: [buyerId], references: [id], onDelete: Restrict)
-  seller        User          @relation("ConversationSeller", fields: [sellerId], references: [id], onDelete: Restrict)
+  lastMessageAt DateTime?      @map("last_message_at") @db.Timestamptz(3)
+  createdAt     DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+  buyer         User           @relation("ConversationBuyer", fields: [buyerId], references: [id], onDelete: Restrict)
+  seller        User           @relation("ConversationSeller", fields: [sellerId], references: [id], onDelete: Restrict)
   messages      ChatMessage[]
+  notifications Notification[]
 
   @@unique([contextType, contextId, buyerId, sellerId], map: "conversations_context_pair_key")
   /// Each side's list, newest message first.

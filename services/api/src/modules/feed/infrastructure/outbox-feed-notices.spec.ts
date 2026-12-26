@@ -27,6 +27,7 @@ const listing = {
 const request = {
   requestId: 'request-1',
   requesterId: 'buyer-1',
+  conversationId: 'conversation-1',
   titleAr: 'مطلوب 5 طن برسيم',
   titleEn: 'Wanted: 5 ton Alfalfa',
 };
@@ -78,6 +79,7 @@ it('keys a respond by request and seller, to the requester', async () => {
       payload: {
         userId: 'buyer-1',
         feedBuyRequestId: 'request-1',
+        conversationId: 'conversation-1',
         kind: 'feed_buy_request_responded',
         titleAr: 'مطلوب 5 طن برسيم',
         titleEn: 'Wanted: 5 ton Alfalfa',

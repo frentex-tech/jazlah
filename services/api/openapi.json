@@ -43876,7 +43876,7 @@
         ]
       },
       "get": {
-        "description": "Customer app, «المحادثات»: the caller’s conversations with at least one message, newest `lastMessageAt` first, as buyer and as seller; blocked and read-only ones stay listed. Re-read after every socket (re)connect.",
+        "description": "Customer app, «المحادثات»: the caller’s conversations with at least one message, newest `lastMessageAt` first, as buyer and as seller; blocked and read-only ones stay listed. Re-read after every socket (re)connect. With `contextType` and `contextId` (#998): only the caller’s conversations on that listing or buy request, empty ones included, newest `createdAt` first (find the conversation a seller opened before any message).",
         "operationId": "customerListConversations",
         "parameters": [
           {
@@ -43900,6 +43900,25 @@
               "default": 20,
               "example": 20,
               "type": "number"
+            }
+          },
+          {
+            "name": "contextType",
+            "required": false,
+            "in": "query",
+            "description": "With `contextId`: only the caller’s conversations on this listing or buy request, empty ones included, newest first. Without `contextId` it is VALIDATION_FAILED on `contextId`.",
+            "schema": {
+              "$ref": "#/components/schemas/ConversationContextType"
+            }
+          },
+          {
+            "name": "contextId",
+            "required": false,
+            "in": "query",
+            "description": "The listing’s or buy request’s id; only with `contextType` (else VALIDATION_FAILED on `contextType`).",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
             }
           }
         ],
@@ -54702,6 +54721,11 @@
                 "$ref": "#/components/schemas/NotificationLinkDto"
               }
             ]
+          },
+          "conversationId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Only with `feed_buy_request`, when a seller responded: the conversation to open (#998); push sends it as `conversationId`. Absent on older notices or once the conversation is gone: open the request."
           }
         },
         "required": [

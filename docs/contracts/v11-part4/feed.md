@@ -769,6 +769,7 @@ Delivery is push plus inbox, with no SMS. Templates have a title and a body in A
 - **Routes:**
   - `feed_listing` (id = listing): the app opens the owner listing in «إعلاناتي».
   - `feed_buy_request` (id = request): the app opens «طلباتي» › the request.
+  - `feed_buy_request_responded` also carries `conversationId` (#998), the responding seller's conversation: in the inbox `data` and as the push data key `conversationId`. The app opens that conversation («افتح المحادثة»). It is absent on notices from before #998 or once the conversation is gone; then open the request.
   - #150 adds `feed_seller` and `feed` (moderation.md).
 - **Jobs** (BullMQ schedulers, the occasions pattern):
   - `feed-expiry` runs every 5 minutes, batch 200. It expires `active`/`paused` listings and `open` requests past `expiresAt`, with `FOR UPDATE SKIP LOCKED`, and sends `feed_listing_expired` for listings that were `active`.

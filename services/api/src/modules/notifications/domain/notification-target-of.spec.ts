@@ -42,6 +42,33 @@ describe('notificationTargetOf', () => {
       id: 'user-1',
     });
   });
+  it('adds the conversation only to a buy request target, and only when set (#998)', () => {
+    expect(
+      notificationTargetOf({
+        ...NONE,
+        feedBuyRequestId: 'request-1',
+        conversationId: 'conversation-1',
+      }),
+    ).toEqual({
+      route: 'feed_buy_request',
+      id: 'request-1',
+      conversationId: 'conversation-1',
+    });
+    expect(
+      notificationTargetOf({
+        ...NONE,
+        feedBuyRequestId: 'request-1',
+        conversationId: null,
+      }),
+    ).toEqual({ route: 'feed_buy_request', id: 'request-1' });
+    expect(
+      notificationTargetOf({
+        ...NONE,
+        orderId: 'order-1',
+        conversationId: 'conversation-1',
+      }),
+    ).toEqual({ route: 'order', id: 'order-1' });
+  });
   it('opens a campaign, with its deep link when it has one', () => {
     expect(notificationTargetOf({ ...NONE, campaignId: 'campaign-1' })).toEqual(
       { route: 'campaign', id: 'campaign-1' },
