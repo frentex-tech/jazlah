@@ -83,6 +83,17 @@ export class PrismaUserBlockRepository implements UserBlockRepository {
     );
   }
 
+  async blockedIdsBy(blockerId: string): Promise<string[]> {
+    // shortcut: every block of one user in one read (a person blocks a handful); cap or page it if lists ever grow past a few hundred.
+    const rows = await this.query(() =>
+      this.db.client.userBlock.findMany({
+        where: { blockerId },
+        select: { blockedId: true },
+      }),
+    );
+    return rows.map((row) => row.blockedId);
+  }
+
   async listBy(blockerId: string, page: PageRequest): Promise<Page<UserBlock>> {
     const rows = await this.query(() =>
       this.db.client.userBlock.findMany({

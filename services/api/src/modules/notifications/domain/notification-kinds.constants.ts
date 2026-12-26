@@ -24,4 +24,15 @@ export const NOTIFICATION_KINDS = [
   'occasion_balance_overdue',
   'occasion_reminder_d3',
   'occasion_reminder_d1',
+  'feed_listing_expiring',
+  'feed_listing_expired',
+  'feed_buy_request_responded',
+  // Contract v11-part4/moderation.md §9.
+  'feed_seller_approved',
+  'feed_seller_rejected',
+  'feed_listing_removed',
+  'feed_listing_restored',
+  'feed_warning',
+  'feed_banned',
+  'feed_unbanned',
 ] as const;

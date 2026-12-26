@@ -1,6 +1,7 @@
 import { ErrorCode } from '@common/errors/error-code.enum';
 import {
   BUYER,
+  CHAT_NOW,
   chatTestKit,
   openListing,
   refusal,
@@ -43,5 +44,20 @@ describe('UnblockUserUseCase', () => {
     expect(await refusal(kit.unblock.execute(BUYER, 'nobody'))).toMatchObject({
       code: ErrorCode.NOT_FOUND,
     });
+  });
+
+  it('answers a staff account like an unknown id, but still removes a block already held on one', async () => {
+    const kit = chatTestKit();
+    kit.participants.staff.add(SELLER);
+    expect(await refusal(kit.unblock.execute(BUYER, SELLER))).toEqual(
+      await refusal(kit.unblock.execute(BUYER, 'nobody')),
+    );
+
+    await kit.blocks.create(BUYER, SELLER, CHAT_NOW);
+    expect(await kit.unblock.execute(BUYER, SELLER)).toMatchObject({
+      userId: SELLER,
+      blocked: false,
+    });
+    expect(await kit.blocks.find(BUYER, SELLER)).toBeNull();
   });
 });

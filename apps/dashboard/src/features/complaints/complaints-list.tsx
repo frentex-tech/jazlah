@@ -18,21 +18,13 @@ import type { Vendor } from '@/features/admin-vendors/types';
 import { loadAll } from '@/features/catalog/client';
 import { dateOf, nameOf } from '@/features/orders/format';
 import { useRouter } from '@/i18n/navigation';
+import { since } from '@/lib/date';
 import { failedState, panelFetch } from '@/lib/panel-fetch';
 import { COMPLAINT_STATUSES, type Complaint, type ComplaintPage, type ComplaintStatus, type Priority } from './types';
 import { useCan } from '@/features/staff/me-context';
 
 export const STATUS_BADGE: Record<ComplaintStatus, BadgeType> = { pending: 'warning', resolved: 'success', rejected: 'neutral' };
 export const PRIORITY_BADGE: Record<Priority, BadgeType> = { urgent: 'danger', normal: 'neutral' };
-
-/** «ساعتان» / «2 hours»: how long ago, in the largest whole unit. */
-export function since(iso: string, locale: string, now = Date.now()) {
-  const fmt = new Intl.RelativeTimeFormat(locale === 'en' ? 'en' : 'ar', { numeric: 'auto', style: 'long' });
-  const minutes = Math.round((Date.parse(iso) - now) / 60_000);
-  if (Math.abs(minutes) < 60) return fmt.format(minutes, 'minute');
-  const hours = Math.round(minutes / 60);
-  return Math.abs(hours) < 24 ? fmt.format(hours, 'hour') : fmt.format(Math.round(hours / 24), 'day');
-}
 
 /**
  * CAN-DSH-1: «الشكاوى» queue (135:52705 and its states 135:52918 filled, 135:53191 loading, 135:53388 empty, 135:53630

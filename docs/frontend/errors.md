@@ -199,6 +199,29 @@ Business refusals have their own code, never VALIDATION_FAILED. Until a route's 
 | `OCCASION_BALANCE_UNPAID` | 409 | The occasion balance is not paid yet. Preparing can start once it is paid. | Admin and vendor dashboards: **toast** on «بدء التجهيز» and reload the order: the balance is neither paid online nor set to cash. |
 | `OCCASION_COOKING_MIXED` | 409 | Cook every animal in the request or none of them. Change your request. | Customer app: **inline** on the occasion form, at the line `details.lineIndex`: every line has a cook dish or none has. Admin dashboard: **toast** on «تسعير الطلب» (a request made before the rule): reject it. |
 | `COOK_OPTION_INVALID` | 422 | This cooking option is not available for this product. Choose another one. | Customer app: **show** on the line; let the customer pick another dish or none. |
+| `FEED_SELLER_REQUIRED` | 403 | Only approved feed sellers can do this. Apply as a seller first. | Customer app, feed: **dialog** with «سجّل كبائع» to the seller application. |
+| `FEED_ALREADY_SELLER` | 409 | You are already an approved seller. | Customer app, seller application: **reload** `GET /v1/customer/feed/me` and open the seller screens. |
+| `FEED_TYPE_HIDDEN` | 422 | This feed type is not available now. Choose another one. | Customer app, listing, buy request or application form: **inline** at the type (`details.typeId`); reload the types. |
+| `FEED_TYPE_CODE_TAKEN` | 409 | A feed type with this code already exists. | Admin dashboard, feed types: **inline** at the code. |
+| `FEED_LISTING_NOT_FOUND` | 404 | This listing is not available. | Customer app, listing detail: **show** a gone state; `details.reason` is `expired`, `paused`, `removed`, `deleted` or null. |
+| `FEED_LISTING_ACTION_NOT_ALLOWED` | 409 | This action is not available for the listing now. Reload it. | Customer app, my listings: **toast** and reload the listing (its `allowedActions`). |
+| `FEED_LISTING_NOT_AVAILABLE` | 409 | This listing is not live now, so you can’t start a new chat on it. | Customer app, «تواصل مع البائع»: **toast** and reload the listing. |
+| `FEED_LISTING_LIMIT` | 409 | You have reached the most listings allowed. Delete one to add another. | Customer app, add, resume or renew a listing: **dialog**; `details.max` is the limit. |
+| `FEED_BUY_REQUEST_NOT_FOUND` | 404 | This buy request is not available. | Customer app, request detail: **show** a gone state; `details.reason` is `closed`, `expired`, `removed` or null. |
+| `FEED_BUY_REQUEST_ACTION_NOT_ALLOWED` | 409 | This action is not available for the request now. Reload it. | Customer app, my requests: **toast** and reload the request. |
+| `FEED_BUY_REQUEST_CLOSED` | 409 | This buy request is closed and takes no replies. | Customer app, «رد» on a request: **toast** and reload; `details.status` is `closed` or `expired`. |
+| `FEED_BUY_REQUEST_LIMIT` | 409 | You have the most open buy requests allowed. Close one first. | Customer app, new buy request: **dialog**; `details.max` is the limit. |
+
+### Feed moderation (v1.1 Part 4)
+
+| Code | Status | English message | The app should |
+|---|---|---|---|
+| `FEED_BANNED` | 403 | You've been suspended from the feed marketplace | Customer app: **show** the `message` and hide the post, respond and send buttons; the feed profile now reads `feedBanned: true`. Reading the feed, your posts and your chats still works. |
+| `REPORT_OWN_CONTENT` | 409 | You can't report your own post | Customer app, report sheet: **toast**; hide «إبلاغ» on your own listing or request. |
+| `REPORT_ACTION_NOT_ALLOWED` | 409 | This action isn't available for this report | Admin dashboard, report detail: **toast** and **reload** the report; `details.status` is its status now and `details.action` the refused action. Show buttons only from `allowedActions`. |
+| `SELLER_APPLICATION_NOT_PENDING` | 409 | This application was already decided | Admin dashboard, seller application: **toast** and **reload** it; `details.status` is its status now. |
+| `LISTING_ACTION_NOT_ALLOWED` | 409 | This action isn't available for this post | Admin dashboard, listing, buy request or report detail: **toast** and **reload**; `details.status` is the post's status now and `details.action` the refused action. |
+| `FEED_BAN_UNCHANGED` | 409 | The suspension is already in that state | Admin dashboard, ban or unban: **toast** and **reload** the user's ban state; `details.feedBanned` is the state now. |
 
 ## Which codes an endpoint returns
 

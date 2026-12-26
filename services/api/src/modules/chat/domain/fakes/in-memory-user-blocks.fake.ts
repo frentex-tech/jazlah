@@ -64,6 +64,14 @@ export class InMemoryUserBlocks implements UserBlockRepository {
     );
   }
 
+  blockedIdsBy(blockerId: string): Promise<string[]> {
+    return Promise.resolve(
+      this.rows
+        .filter((row) => row.blockerId === blockerId)
+        .map((row) => row.blockedId),
+    );
+  }
+
   listBy(blockerId: string, page: PageRequest): Promise<Page<UserBlock>> {
     return Promise.resolve(
       keysetPage(

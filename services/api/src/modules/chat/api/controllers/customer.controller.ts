@@ -47,6 +47,7 @@ import { ChatUnreadResponseDto } from '../dto/chat-unread-response.dto';
 import { ConversationPageResponseDto } from '../dto/conversation-page-response.dto';
 import { ConversationResponseDto } from '../dto/conversation-response.dto';
 import { ListChatMessagesQueryDto } from '../dto/list-chat-messages-query.dto';
+import { ListConversationsQueryDto } from '../dto/list-conversations-query.dto';
 import { MessageParamDto } from '../dto/message-param.dto';
 import { OpenConversationDto } from '../dto/open-conversation.dto';
 import { ReadConversationDto } from '../dto/read-conversation.dto';
@@ -94,15 +95,19 @@ export class CustomerChatController {
     operationId: 'customerOpenConversation',
     summary: 'Open a conversation',
     description:
-      'Customer app, «تواصل مع البائع» on a listing (the caller is the buyer); feed’s respond opens buy-request conversations the same way (the caller is the responding seller). Idempotent: the caller’s existing conversation on that context is answered (200) without the open rules, even after the listing expired. A new one: FEATURE_DISABLED (`chat`, then `feed`, `details.feature`); feed’s own errors from its context check pass through unchanged — 404 FEED_LISTING_NOT_FOUND / FEED_BUY_REQUEST_NOT_FOUND for an unknown listing or request, 409 FEED_LISTING_NOT_AVAILABLE, 409 FEED_BUY_REQUEST_CLOSED, 403 FEED_SELLER_REQUIRED (feed.md); CONVERSATION_SELF on the caller’s own listing or request; USER_BLOCKED (`details.blockedBy`: `me` | `them`). NOT_FOUND only while the feed module is not deployed; 403 FEED_BANNED for a banned caller. The FEED_* codes are feed’s (#149) and FEED_BANNED moderation’s (#150): they are listed below once those modules add them. A new conversation shows in neither list until its first message.',
+      'Customer app, «تواصل مع البائع» on a listing (the caller is the buyer); feed’s respond opens buy-request conversations the same way (the caller is the responding seller). Idempotent: the caller’s existing conversation on that context is answered (200) without the open rules, even after the listing expired. A new one: FEATURE_DISABLED (`chat`, then `feed`, `details.feature`); feed’s own errors from its context check pass through unchanged — 404 FEED_LISTING_NOT_FOUND / FEED_BUY_REQUEST_NOT_FOUND for an unknown listing or request, 409 FEED_LISTING_NOT_AVAILABLE, 409 FEED_BUY_REQUEST_CLOSED, 403 FEED_SELLER_REQUIRED (feed.md); CONVERSATION_SELF on the caller’s own listing or request; USER_BLOCKED (`details.blockedBy`: `me` | `them`). NOT_FOUND only while the feed module is not deployed; 403 FEED_BANNED for a banned caller opening a new conversation (an existing one is still returned). A new conversation shows in neither list until its first message.',
   })
   @ApiOkResponse({
     type: ConversationResponseDto,
     description: 'The conversation.',
   })
-  // The FEED_* codes (feed, #149) and FEED_BANNED (moderation, #150) are not in ErrorCode
-  // yet; the module that adds each one adds it here (chat.md §5.1, §13).
   @ApiErrorResponses(
+    ErrorCode.FEED_BANNED,
+    ErrorCode.FEED_LISTING_NOT_FOUND,
+    ErrorCode.FEED_BUY_REQUEST_NOT_FOUND,
+    ErrorCode.FEED_LISTING_NOT_AVAILABLE,
+    ErrorCode.FEED_BUY_REQUEST_CLOSED,
+    ErrorCode.FEED_SELLER_REQUIRED,
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.NOT_FOUND,
     ErrorCode.CONVERSATION_SELF,
@@ -127,7 +132,7 @@ export class CustomerChatController {
     operationId: 'customerListConversations',
     summary: 'My conversations',
     description:
-      'Customer app, «المحادثات»: the caller’s conversations with at least one message, newest `lastMessageAt` first, as buyer and as seller; blocked and read-only ones stay listed. Re-read after every socket (re)connect.',
+      'Customer app, «المحادثات»: the caller’s conversations with at least one message, newest `lastMessageAt` first, as buyer and as seller; blocked and read-only ones stay listed. Re-read after every socket (re)connect. With `contextType` and `contextId` (#998): only the caller’s conversations on that listing or buy request, empty ones included, newest `createdAt` first (find the conversation a seller opened before any message).',
   })
   @ApiOkResponse({
     type: ConversationPageResponseDto,
@@ -136,11 +141,15 @@ export class CustomerChatController {
   @ApiErrorResponses(ErrorCode.VALIDATION_FAILED, ...BASE_ERRORS)
   async list(
     @CurrentUser() user: AuthenticatedUser,
-    @Query() query: PageQueryDto,
+    @Query() query: ListConversationsQueryDto,
   ): Promise<ConversationPageResponseDto> {
+    const { contextType, contextId } = query;
     const page = await this.listConversations.execute(
       user.userId,
       toPageRequest(query),
+      contextType === undefined || contextId === undefined
+        ? undefined
+        : { contextType, contextId },
     );
     return {
       items: page.items.map(toConversationResponse),
@@ -268,6 +277,7 @@ export class CustomerChatController {
     description: 'The stored message.',
   })
   @ApiErrorResponses(
+    ErrorCode.FEED_BANNED,
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.NOT_FOUND,
     ErrorCode.USER_BLOCKED,

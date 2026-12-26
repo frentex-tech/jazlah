@@ -47,6 +47,9 @@ enum AdminArea {
       @JsonValue(r'charity')
       charity(r'charity'),
           /// The areas they may open; every area for an owner. Hide the others; their routes answer PERMISSION_DENIED.
+      @JsonValue(r'feed')
+      feed(r'feed'),
+          /// The areas they may open; every area for an owner. Hide the others; their routes answer PERMISSION_DENIED.
       @JsonValue(r'marketing')
       marketing(r'marketing'),
           /// The areas they may open; every area for an owner. Hide the others; their routes answer PERMISSION_DENIED.

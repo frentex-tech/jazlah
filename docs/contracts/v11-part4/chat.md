@@ -42,12 +42,14 @@ Chat has no status machine of its own. Two derived states are shown:
 |---|---|---|---|
 | `null` | normal | `true` | the composer |
 | `blocked_by_me` | I blocked the other user | `false` | «قمت بحظر هذا المستخدم، ولا يمكنك مراسلته.» + button «إلغاء الحظر» / "You blocked this user and can't message them." + "Unblock" (Figma) |
+| `feed_banned` | I am banned from the feed (#150; #998) | `false` | «حسابك موقوف من سوق الأعلاف، وما تقدر ترسل رسائل.» / "Your feed account is suspended, so you can't send messages." |
 | `blocked_me` | the other user blocked me | `false` | «لا يمكنك إرسال رسائل في هذه المحادثة» / "You can't send messages in this conversation" (the other side is not named as the blocker) |
 | `context_unavailable` | listing expired or removed, buy request closed (`context.available = false`) | `false` | listing: «هذا الإعلان لم يعد متاحًا. المحادثة للقراءة فقط.» / "This listing is no longer available. The chat is read-only." (Figma); buy request: «هذا الطلب لم يعد متاحًا. المحادثة للقراءة فقط.» / "This request is no longer available. The chat is read-only." |
 | `counterpart_deactivated` | the other user's account is disabled | `false` | «هذا الحساب غير متاح» / "This account is unavailable" |
 
-When more than one applies, the first in this order wins: `blocked_by_me`, `blocked_me`, `counterpart_deactivated`, `context_unavailable`.
-A banned sender (#150) gets `FEED_BANNED` on send; `readOnlyReason` gains no value for it in Part 4.
+When more than one applies, the first in this order wins: `blocked_by_me`, `feed_banned`, `blocked_me`, `counterpart_deactivated`, `context_unavailable`.
+`blocked_by_me` stays first so a banned user who blocked someone still sees «إلغاء الحظر».
+A banned sender (#150) also gets `FEED_BANNED` on send. Since #998 the conversation says so: `readOnlyReason: feed_banned`, `canSend: false` (only to the banned side; the other side sees its own reason, or none).
 
 ### 2.2 Message read state (`readAt`)
 
@@ -102,7 +104,7 @@ The same object is returned by the list, the detail, open, read, and block/unblo
 
 | Field | Meaning |
 |---|---|
-| `context` | The context card, read fresh from feed on every read (`ConversationContextResolver.previews`, §4). `type`: `feed_listing` \| `feed_buy_request`. `title`: the listing title as the seller wrote it (not translated); `null` for a buy request, whose card the client builds from `quantity`, `unit` and `typeName` with its own plurals: «مطلوب 5 طن برسيم» / "Wanted: 5 tons of alfalfa". `typeName`: `{ ar, en }` of the feed type. `quantity`: in `unit`. `imageUrl`: the first listing photo, or `null` (buy requests have none). `status`: feed's raw status, passed through (listing and buy-request statuses are in `feed.md`). `available`: `true` only for an active listing or an open request. `priceHalalasPerUnit`: integer halalas, or `null` (a buy request without a price). `unit`: `bale` \| `ton` \| `kg` \| `bag` (`feed.md`), or `null`. `unitWeightKg`: one bale or bag in kg, or `null`; the header shows «38.00 ر.س / بالة 20 كجم» / "SAR 38.00 / bale 20 kg". `title: null` alone never means "gone": `status: "removed"` and `available: false` do. When feed can't find the context at all (deleted), the card is `{ type, id, title: null, typeName: null, quantity: null, imageUrl: null, status: "removed", available: false, priceHalalasPerUnit: null, unit: null, unitWeightKg: null }`. |
+| `context` | The context card, read fresh from feed on every read (`ConversationContextResolver.previews`, §4). `type`: `feed_listing` \| `feed_buy_request`. `title`: the listing title as the seller wrote it (not translated); `null` for a buy request, whose card the client builds from `quantity`, `unit` and `typeName` with its own plurals: «مطلوب 5 طن برسيم» / "Wanted: 5 tons of alfalfa". `typeName`: `{ ar, en }` of the feed type. `quantity`: in `unit`. `imageUrl`: the first listing photo, or `null` (buy requests have none, and a moderation-removed listing drops its photo, since it may be why it was removed). `status`: feed's raw status, passed through (listing and buy-request statuses are in `feed.md`). `available`: `true` only for an active listing or an open request. `priceHalalasPerUnit`: integer halalas, or `null` (a buy request without a price). `unit`: `bale` \| `ton` \| `kg` \| `bag` (`feed.md`), or `null`. `unitWeightKg`: one bale or bag in kg, or `null`; the header shows «38.00 ر.س / بالة 20 كجم» / "SAR 38.00 / bale 20 kg". `title: null` alone never means "gone": `status: "removed"` and `available: false` do. When feed can't find the context at all (deleted), the card is `{ type, id, title: null, typeName: null, quantity: null, imageUrl: null, status: "removed", available: false, priceHalalasPerUnit: null, unit: null, unitWeightKg: null }`. |
 | `myRole` | `buyer` \| `seller`: the caller's side in this conversation. |
 | `counterpart.name` | The other user's `CustomerProfile.fullName`, or `null`. With `null` the client shows «مستخدم جزلة» / "Jazlah user". No avatar exists, so the client shows initials or a placeholder. |
 | `lastMessage` | `null` before the first message. An image's `body` is its caption or `null`, and the list shows «📷 صورة» / "📷 Photo" when it has no caption. |
@@ -229,7 +231,7 @@ export const CONVERSATION_COUNT_READER = Symbol('CONVERSATION_COUNT_READER');
 - Chat injects the resolver with `@Optional()`. With no provider (feed module absent), open answers `404 NOT_FOUND`.
 - "Chat with seller" on a listing calls `POST /v1/customer/conversations` directly.
 - "Respond" on a buy request is feed's `POST /v1/customer/feed/buy-requests/:id/respond`. Feed checks its own rules, then calls chat's `ConversationOpener.open({ contextType: 'feed_buy_request', contextId, initiatorId })` (port `src/common/conversation-context/conversation-opener.port.ts`, token `CONVERSATION_OPENER`, provided by the global `ChatModule`, so feed never imports chat; feed injects it with `@Optional()` and answers `404 NOT_FOUND` without it). It answers 200 with this file's conversation (§3.1).
-  - Calling `POST /conversations` directly with `feed_buy_request` applies the same rules, through `resolver.open`.
+  - Calling `POST /conversations` directly with `feed_buy_request` applies the same rules, through `resolver.open`. Once the conversation is created, `resolver.opened` records the response as respond does (count and push once per seller, #975).
 - `CONVERSATION_SELF` (409) is chat's: it is thrown when `counterpartUserId === callerId`. Feed's respond checks it first, with the same code.
 
 ## 5. Endpoints (customer, `chat` flag)
@@ -263,6 +265,8 @@ Idempotent (D2). An existing conversation is returned **without** the open rules
 `{ "items": [ <conversation §3.1> ], "nextCursor": null }`
 
 The caller's conversations **that have at least one message**, newest `lastMessageAt` first. An opened conversation with no messages shows in neither side's list; the opener reaches it again from the listing or the request.
+
+**`?contextType=feed_listing|feed_buy_request&contextId=<uuid>`** (#998), both or neither: only the caller's conversations on that listing or buy request, **empty ones included**, newest `createdAt` first, the same page shape. A requester uses it to find the conversations sellers opened on a request before any message. One without the other is `400 VALIDATION_FAILED` on the missing field.
 
 ### 5.3 `GET /v1/customer/conversations/:id` → conversation
 
@@ -351,7 +355,7 @@ This marks read every message from the other user up to and including that one. 
 { "userId": "9b2e7c4a-6d1f-4e3b-a5c8-7f0d1e2a3b4c", "name": "محمد العتيبي", "blocked": true, "blockedAt": "2026-12-27T10:00:00.000Z" }
 ```
 
-Idempotent: a second block returns the first `blockedAt`. Blocking yourself → `409 CONVERSATION_SELF`, and an unknown user → `404 NOT_FOUND`.
+Idempotent: a second block returns the first `blockedAt`. Blocking yourself → `409 CONVERSATION_SELF`. An unknown user and a user who isn't a customer (staff) → the same `404 NOT_FOUND` (#993): only customers can be blocked.
 
 ### 7.2 `POST /v1/customer/users/:id/unblock` → 200 block
 

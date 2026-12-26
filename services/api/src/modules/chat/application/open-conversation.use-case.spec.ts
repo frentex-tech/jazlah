@@ -55,6 +55,36 @@ describe('OpenConversationUseCase', () => {
       sellerId: STRANGER,
     });
     expect(view.myRole).toBe('seller');
+    expect(kit.created).toEqual([
+      {
+        ref: { contextType: 'feed_buy_request', contextId: REQUEST },
+        callerId: STRANGER,
+      },
+    ]);
+  });
+
+  it('tells the resolver about a new conversation once: not for the existing one, nor a parallel loser', async () => {
+    const kit = chatTestKit();
+    const input = {
+      contextType: 'feed_buy_request',
+      contextId: REQUEST,
+      initiatorId: STRANGER,
+    } as const;
+    await Promise.all([kit.open.execute(input), kit.open.execute(input)]);
+    await kit.open.execute(input);
+    expect(kit.created).toHaveLength(1);
+  });
+
+  it('tells the resolver nothing when the open is refused', async () => {
+    const kit = chatTestKit();
+    await refusal(
+      kit.open.execute({
+        contextType: 'feed_listing',
+        contextId: LISTING,
+        initiatorId: SELLER,
+      }),
+    );
+    expect(kit.created).toEqual([]);
   });
 
   it('reads the winner of a parallel open', async () => {
@@ -72,6 +102,48 @@ describe('OpenConversationUseCase', () => {
       }),
     ]);
     expect(a.conversation.id).toBe(b.conversation.id);
+    expect(kit.conversations.rows).toHaveLength(1);
+  });
+
+  it('refuses a feed-banned initiator with FEED_BANNED after the flags, opening nothing', async () => {
+    const kit = chatTestKit();
+    kit.participants.feedBanned.add(BUYER);
+    expect(
+      await refusal(
+        kit.open.execute({
+          contextType: 'feed_listing',
+          contextId: LISTING,
+          initiatorId: BUYER,
+        }),
+      ),
+    ).toMatchObject({ code: ErrorCode.FEED_BANNED });
+    expect(kit.conversations.rows).toEqual([]);
+
+    kit.features.chat = false;
+    expect(
+      await refusal(
+        kit.open.execute({
+          contextType: 'feed_listing',
+          contextId: LISTING,
+          initiatorId: BUYER,
+        }),
+      ),
+    ).toMatchObject({ code: ErrorCode.FEATURE_DISABLED });
+  });
+
+  it('returns the existing conversation to an initiator banned after it was opened', async () => {
+    const kit = chatTestKit();
+    const input = {
+      contextType: 'feed_listing' as const,
+      contextId: LISTING,
+      initiatorId: BUYER,
+    };
+    const first = await kit.open.execute(input);
+    kit.participants.feedBanned.add(BUYER);
+
+    expect((await kit.open.execute(input)).conversation.id).toBe(
+      first.conversation.id,
+    );
     expect(kit.conversations.rows).toHaveLength(1);
   });
 

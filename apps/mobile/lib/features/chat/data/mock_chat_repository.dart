@@ -257,11 +257,11 @@ class MockChatRepository implements ChatRepository {
     if (stored != null) return stored;
     switch (_view(chat).readOnly) {
       case ChatReadOnly.blockedByMe || ChatReadOnly.blockedMe:
-        throw const ApiError(code: 'USER_BLOCKED');
+        throw const ApiError(code: 'USER_BLOCKED', message: 'لا يمكنك مراسلة هذا المستخدم');
       case null:
         break;
       case _:
-        throw const ApiError(code: 'CONVERSATION_READ_ONLY');
+        throw const ApiError(code: 'CONVERSATION_READ_ONLY', message: 'هذه المحادثة للقراءة فقط');
     }
     final body = message.body?.trim() ?? '';
     if (body.length > maxChatBody || (body.isEmpty && message.photoPath == null)) {

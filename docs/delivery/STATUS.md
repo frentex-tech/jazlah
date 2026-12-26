@@ -7,7 +7,7 @@
 | Item           | Value                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Phase          | **iOS 1.1.0 live on the App Store since 2026-12-25 (Parts 1–3); production live on our server. Building the rest of update v1.1 (Parts 4–6, see "Update v1.1 — Parts 1–6")** |
-| Current work   | **v1.1 Part 4 in progress** (feed marketplace, in-app chat; 49% on the progress page on 2026-12-26, board 79%). Chat is merged: API #936 (closes #155) and mobile #943 (#156). The feed API #937 (#149), moderation #952 (#150), dashboard #151 and mobile feed #958 (#152) are open. Working rules are in `docs/delivery/v11-part4-playbook.md`. Parts 1, 2 and 3 are closed. iOS 1.1.0 is live on the App Store; production has all 14 `features.*` flags on, and the new `feed` and `chat` flags ship off with Part 4 |
+| Current work   | **v1.1 Part 4 in progress** (feed marketplace, in-app chat; 53% on the progress page on 2026-12-26, board 80%). Done: chat API #936 (closes #155), the feed API #937 (closes #149) with follow-ups #976 (closes #975), moderation #952 (#150, closed by the manager) and dashboard feed moderation #955 (closes #151). Merged, issue still open: mobile feed #958 (#152) and chat mobile #943 (#156, waiting for the reports wiring). The isolated Part 4 QA (API and dashboard) is running. Working rules are in `docs/delivery/v11-part4-playbook.md`. Parts 1, 2 and 3 are closed. iOS 1.1.0 is live on the App Store; production has all 14 `features.*` flags on, and the new `feed` and `chat` flags ship off with Part 4 |
 | Last release   | iOS 1.1.0 approved by Apple and released on the App Store 2026-12-25 (READY_FOR_SALE). The TestFlight external beta of build 5 still shows "waiting for review", which no longer matters. Production: `api.jazla-sa.com`, `dashboard.jazla-sa.com`, at develop `957c48f0` since the third deploy on 2026-12-25 (Part 3, all 14 flags on, Part 3 demo content seeded) |
 | Feature flags  | Every v1.1 feature ships behind a `features.<name>` setting, **off by default**, so build 4 sees no change until the admin turns it on                                                                                                                                                                                                                                                                                                                                                                    |
 | Scope baseline | SRS v1.0 (approved 2026-11-09), 44 client decisions (`docs/decisions/`)                                                                                                                                                                                                                                                                                                                                                                                                                                   |
@@ -54,6 +54,50 @@ Not in v1.1: #253 (the public page; the landing site is Kerolles') and the post-
 
 ## Log
 
+### 2026-12-26 — Mobile feed and feed follow-ups merged; Part 4 QA started (manager)
+
+- **Mobile feed:** #958 (FED-MOB-1) is merged into develop. It says Refs #152, so #152 stays open until the manager closes it on its acceptance criteria.
+- **Feed follow-ups:** #976 is merged and closes #975.
+  - A buy-request conversation opened through chat counts as a response.
+  - The `feed.*` upload purposes are off with the `feed` flag.
+  - A forged price cursor gets 400.
+  - `feed-expiring-soon` claims nothing while `feed` is off.
+  - `distanceKm` is measured from the rounded point (D-5).
+- **Tests:**
+  - #979 (Refs #150) checks `FEED_BANNED` with the real eligibility.
+  - #981 closes #980, the CHT-6 push flake: the test now pauses the queue, not the worker.
+- **Test plan:** BRQ-05, FLG-01, BRW-02, BRQ-03, BRW-07 and FLG-10 are aligned with #976.
+- **QA:** the isolated Part 4 QA of the API and dashboard has started.
+- **Still open in Part 4:**
+  - the epics #147 and #154;
+  - #152 (merged, waiting to be closed);
+  - #156, which closes with MOB-2's reports PR.
+- **Progress (2026-12-26):** Part 4 53% (4/8 done: #149, #150, #151, #155), board 80% (127/162). It went down from 64% because #152 is open with no open PR linked to it, so it no longer counts as in review.
+
+### 2026-12-26 — Dashboard feed moderation merged; #150 closed (manager)
+
+- **Dashboard:** #955 (FED-DSH-1) is merged into develop at `4682eebf` and closes #151. It adds «إشراف الإعلانات» (listings and buy requests), seller applications, «بلاغات المحادثات» with the transcript, and bans, behind the `feed` flag.
+- **#150 closed:** the manager closed it on its acceptance criteria, which are the ban wiring from #952 and `moderation.e2e`.
+- **Still open in Part 4:** the epics #147 and #154, feed review follow-ups #976 (#975), mobile feed #958 (#152), and mobile chat #156, which closes with MOB-2's reports PR.
+- **Progress (2026-12-26):** Part 4 64% (4/8 done: #149, #150, #151, #155), board 80% (127/162).
+
+### 2026-12-26 — Moderation API merged (manager)
+
+- **Moderation API:** #952 (FED-API-2) is merged into develop at `89fbed48`. It adds reports, user blocks, admin moderation of seller applications, listings and buy requests, the conversation-report transcript, and feed bans. It says Refs #150, so #150 stays open until the manager closes it on its acceptance criteria.
+- **Chat mobile:** #156 closes with MOB-2's reports PR, which can now go on develop.
+- **Test plan:** checked against develop's OpenAPI and error codes. Every endpoint and error code the plan names is now on develop. Added LST-21, an API row for buy-request moderation (moderation.md §5.3), which only the dashboard row DSH-11 covered before.
+- **Still open in Part 4:** #150 (waiting to be closed), feed review follow-ups #976 (#975), dashboard feed moderation #955 (#151), mobile feed #958 (#152), mobile chat #156.
+- **Progress (2026-12-26):** Part 4 44% (2/8 done: #149, #155), board 79% (125/162). Part 4 went down from 49% because #150 is open with no open PR linked to it, so it no longer counts as in review. It goes up when #150 is closed.
+
+### 2026-12-26 — Feed API merged (manager)
+
+- **Feed API:** #937 is merged into develop at `8db87395` and closes #149 (FED-API-1).
+- **Geidea e2e flake:** #970 is merged with it and closes #969. The e2e stub now makes a new order id on each run, so stored webhook idempotency keys no longer repeat.
+- **Leak:** #968 (the e2e suites leak about 75 MB of heap per test file) is on the Post-launch board, not in v1.1.
+- **Test plan:** every TBD-C cell was already filled from the contracts (#938, #939). Checked against develop's OpenAPI and error codes: the only endpoints missing from develop are moderation's, which come with #952. Added BRQ-16 for the public buy-request detail.
+- **Still open in Part 4:** moderation #952 (#150), dashboard feed moderation (#151), mobile feed #958 (#152) and mobile chat #156 (it closes with MOB-2's reports PR after #952).
+- **Progress (2026-12-26):** Part 4 49% (2/8 done: #149, #155), board 79% (125/162). It did not move, because #149 already counted as in review before the merge.
+
 ### 2026-12-26 — Part 4 chat merged; 1.1 client fixes (manager)
 
 - **Chat API:** #936 is merged and closes #155 (CHT-API-1). It adds conversations, messages, blocks and the realtime gateway.
@@ -64,6 +108,10 @@ Not in v1.1: #253 (the public page; the landing site is Kerolles') and the post-
   - #963 closes #961: dark status bar icons on light screens after sign-in.
 - **Still open in Part 4:** feed API #937 (#149), moderation #952 (#150), dashboard feed moderation (#151) and mobile feed #958 (#152).
 - **Progress (2026-12-26):** Part 4 49%, board 79% (125/162).
+
+### 2026-12-26 — Feed API ready for review (#149)
+
+- **#937 (FED-API-1):** the `feed` module (seller applications, types, settings, listings, buy requests, public browse, expiry and expiring-soon pushes), migrations `20261226000100` and `20261226000400`, OpenAPI and the three clients. Moderation hooks are left for #150, and the chat ports for #155. Follow-up #953 (replaced listing images).
 
 ### 2026-12-25 (night) — iOS 1.1.0 live on the App Store (manager)
 
@@ -76,7 +124,7 @@ Not in v1.1: #253 (the public page; the landing site is Kerolles') and the post-
 - **Contracts:** `docs/contracts/v11-part4/feed.md` (#934), `moderation.md` (#931) and `chat.md` (#932) are merged; clients build on them.
 - **Merged code:** the `feed` and `chat` flags (#935, off by default) and the shared mobile widgets and relative time for feed and chat (#933).
 - **Chat API (#155, PR #936):** conversations, text and image messages, read receipts, blocks, realtime across replicas and a push when the recipient has no socket, behind the `chat` flag (migration `20261226000200_chat`).
-- **Mobile chat (#156, PR #943):** the conversations list, the chat screen on the shared orders socket, photos, read receipts, block and unblock, the offline queue and the push link, behind the `chat` flag. Sending a report waits for #150, and the entry points from the feed for #152.
+- **Mobile chat (#156, PR #943):** the conversations list, the chat screen on the shared orders socket, photos, read receipts, block and unblock, the offline queue and the push link, behind the `chat` flag. Reports go to #150's API (#982), and the feed screens (#958) open chats and reports. A message the server refuses for good (feed ban, block, closed chat) shows the reason instead of «أعد المحاولة».
 - **Test plan:** `docs/qa/feed-chat-test-plan.md` (#928, #929) is filled from the contracts. Browse and listing detail are public (manager, Q-1). The open questions and the contract conflicts are listed at its end for the manager.
 
 ### 2026-12-25 (later) — 1.1.0 submitted; Part 4 started (manager)

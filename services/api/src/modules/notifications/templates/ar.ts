@@ -90,4 +90,44 @@ export const AR_TEMPLATES = {
     title: 'مناسبتك بكرة',
     body: 'مناسبتك بكرة، نوصل بين {windowStart} و{windowEnd}',
   },
+  feed_listing_expiring: {
+    title: 'إعلانك قارب على الانتهاء',
+    body: '«{title}» ينتهي {expiresAt}، جدّده ليبقى ظاهرًا',
+  },
+  feed_listing_expired: {
+    title: 'انتهى إعلانك',
+    body: '«{title}» لم يعد ظاهرًا، تقدر تجدّده من إعلاناتي',
+  },
+  feed_buy_request_responded: {
+    title: 'رد جديد على طلبك',
+    body: 'بائع رد على طلبك «{titleAr}»، افتح المحادثة',
+  },
+  feed_seller_approved: {
+    title: 'تم قبولك كبائع',
+    body: 'تمت الموافقة على طلبك كبائع، تقدر تنشر إعلاناتك الآن',
+  },
+  feed_seller_rejected: {
+    title: 'طلب البائع',
+    body: 'تعذّر قبول طلبك كبائع، افتح الطلب لمعرفة السبب',
+  },
+  feed_listing_removed: {
+    title: 'تم حذف إعلان',
+    body: 'تم حذف إعلانك «{title}»، افتحه لمعرفة السبب',
+  },
+  feed_listing_restored: {
+    title: 'رجع إعلانك',
+    body: 'رجع إعلانك «{title}» للظهور',
+  },
+  feed_warning: {
+    title: 'تنبيه',
+    body: 'وصلنا بلاغ عن نشاطك في سوق الأعلاف، نرجو الالتزام بشروط الاستخدام',
+  },
+  feed_banned: {
+    title: 'تم إيقافك',
+    body: 'تم إيقافك من سوق الأعلاف: {reason}',
+  },
+  feed_unbanned: {
+    title: 'تم رفع الإيقاف',
+    body: 'تم رفع الإيقاف، تقدر تستخدم سوق الأعلاف من جديد',
+  },
 } as const satisfies Record<NotificationKind, NotificationCopy>;

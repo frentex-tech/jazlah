@@ -1,6 +1,8 @@
 /// In-app chat (CHT-MOB-1 #156), the app's models of docs/contracts/v11-part4/chat.md.
 library;
 
+import 'package:jazlah/core/errors/api_error.dart';
+
 enum ChatContextType {
   listing('feed_listing'),
   buyRequest('feed_buy_request');
@@ -202,6 +204,7 @@ class OutboxMessage {
     this.body,
     this.photoPath,
     this.status = OutboxStatus.queued,
+    this.refusal,
   });
 
   /// Null when the stored entry can't be read.
@@ -218,6 +221,10 @@ class OutboxMessage {
         body: json['body'] as String?,
         photoPath: json['photoPath'] as String?,
         status: json['failed'] == true ? OutboxStatus.failed : OutboxStatus.queued,
+        refusal: switch (json['refusal']) {
+          {'code': final String code, 'message': final String? message} => ApiError(code: code, message: message),
+          _ => null,
+        },
       );
     }
     return null;
@@ -234,13 +241,21 @@ class OutboxMessage {
   final DateTime createdAt;
   final OutboxStatus status;
 
-  OutboxMessage withStatus(OutboxStatus status, {DateTime? createdAt}) => OutboxMessage(
+  /// Why the server refused a failed message for good; null when trying again may work.
+  final ApiError? refusal;
+
+  /// The refusal still stands. A block or a closed listing is over once the chat [canSend] again; a feed ban
+  /// doesn't show in the conversation (chat.md §3.1).
+  ApiError? standingRefusal({required bool canSend}) => canSend && refusal?.code != 'FEED_BANNED' ? null : refusal;
+
+  OutboxMessage withStatus(OutboxStatus status, {DateTime? createdAt, ApiError? refusal}) => OutboxMessage(
     id: id,
     conversationId: conversationId,
     createdAt: createdAt ?? this.createdAt,
     body: body,
     photoPath: photoPath,
     status: status,
+    refusal: refusal,
   );
 
   Map<String, Object?> toJson() => {
@@ -250,5 +265,6 @@ class OutboxMessage {
     'body': ?body,
     'photoPath': ?photoPath,
     if (status == OutboxStatus.failed) 'failed': true,
+    if (refusal case final r?) 'refusal': {'code': r.code, 'message': r.message},
   };
 }

@@ -104,6 +104,24 @@ describe('SendChatMessageUseCase', () => {
     expect(kit.messages.rows).toEqual([]);
   });
 
+  it('refuses a feed-banned sender with FEED_BANNED, storing nothing, but still answers a repeat', async () => {
+    const kit = chatTestKit();
+    const conversation = await openListing(kit);
+    const first = await kit.send.execute(
+      text(BUYER, conversation.id, 'أول', CLIENT_ID),
+    );
+    kit.participants.feedBanned.add(BUYER);
+
+    expect(
+      await refusal(kit.send.execute(text(BUYER, conversation.id, 'x'))),
+    ).toMatchObject({ code: ErrorCode.FEED_BANNED });
+    expect(kit.messages.rows).toHaveLength(1);
+    expect(
+      (await kit.send.execute(text(BUYER, conversation.id, 'أول', CLIENT_ID)))
+        .message,
+    ).toEqual(first.message);
+  });
+
   it('refuses the 31st message within the window with RATE_LIMITED', async () => {
     const kit = chatTestKit();
     const conversation = await openListing(kit);

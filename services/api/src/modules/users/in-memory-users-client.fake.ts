@@ -5,6 +5,7 @@ type UserRow = {
   phone: string | null;
   disabledAt: Date | null;
   deletedAt: Date | null;
+  isFeedSeller?: boolean;
 };
 
 type AccessRow = {
@@ -90,10 +91,24 @@ export class InMemoryUsersClient {
       );
       return Promise.resolve(row === undefined ? null : { ...row });
     },
-    /** markDeleted's conditional update: `where: { id, deletedAt: null }`. */
+    /** feedSellersAmong: `where: { id: { in }, deletedAt: null, isFeedSeller: true }`. */
+    findMany: (args: {
+      where: { id: { in: string[] }; deletedAt: null; isFeedSeller: true };
+    }): Promise<{ id: string }[]> =>
+      Promise.resolve(
+        this.users
+          .filter(
+            (user) =>
+              args.where.id.in.includes(user.id) &&
+              user.deletedAt === null &&
+              user.isFeedSeller === true,
+          )
+          .map(({ id }) => ({ id })),
+      ),
+    /** markDeleted's and markFeedSeller's conditional update: `where: { id, deletedAt: null }`. */
     updateMany: (args: {
       where: { id: string; deletedAt: null };
-      data: { phone: null; deletedAt: Date };
+      data: { phone: null; deletedAt: Date } | { isFeedSeller: true };
     }): Promise<{ count: number }> => {
       const row = this.users.find(
         (user) => user.id === args.where.id && user.deletedAt === null,
@@ -101,8 +116,7 @@ export class InMemoryUsersClient {
       if (row === undefined) {
         return Promise.resolve({ count: 0 });
       }
-      row.phone = args.data.phone;
-      row.deletedAt = args.data.deletedAt;
+      Object.assign(row, args.data);
       return Promise.resolve({ count: 1 });
     },
   };

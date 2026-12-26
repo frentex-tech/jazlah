@@ -161,16 +161,17 @@ class ConversationContextResponseDto {
 
 
 
-      /// `bale` | `ton` | `kg` | `bag` (feed.md), or null.
+      /// Feed’s unit (feed.md D-2), or null.
   @JsonKey(
     
     name: r'unit',
     required: true,
     includeIfNull: true,
+  unknownEnumValue: ConversationContextResponseDtoUnitEnum.unknownDefaultOpenApi,
   )
 
 
-  final String? unit;
+  final ConversationContextResponseDtoUnitEnum? unit;
 
 
 
@@ -227,4 +228,31 @@ class ConversationContextResponseDto {
   }
 
 }
+
+/// Feed’s unit (feed.md D-2), or null.
+enum ConversationContextResponseDtoUnitEnum {
+    /// Feed’s unit (feed.md D-2), or null.
+@JsonValue(r'bale')
+bale(r'bale'),
+    /// Feed’s unit (feed.md D-2), or null.
+@JsonValue(r'ton')
+ton(r'ton'),
+    /// Feed’s unit (feed.md D-2), or null.
+@JsonValue(r'kg')
+kg(r'kg'),
+    /// Feed’s unit (feed.md D-2), or null.
+@JsonValue(r'bag')
+bag(r'bag'),
+    /// Feed’s unit (feed.md D-2), or null.
+@JsonValue(r'unknown_default_open_api')
+unknownDefaultOpenApi(r'unknown_default_open_api');
+
+const ConversationContextResponseDtoUnitEnum(this.value);
+
+final String value;
+
+@override
+String toString() => value;
+}
+
 

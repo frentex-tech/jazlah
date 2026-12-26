@@ -20,6 +20,7 @@ pnpm lint           # ESLint, incl. the RTL rule: physical utilities (ml-, pr-, 
 pnpm typecheck
 pnpm build
 pnpm test:e2e       # Playwright suite on the mocks; starts `pnpm start`, so run `DASHBOARD_TEST_BUILD=1 pnpm build` first
+E2E_SERVERS=3 pnpm test:e2e  # the same with 3 workers, each on its own server (PORT, PORT+1, …) and its own mock store
 pnpm test:e2e:api   # acceptance checks against a running, freshly seeded API (API_URL); CI job "api-e2e"
 pnpm test:e2e:contract  # the production build against a stub API whose replies are typed from schema.d.ts (e2e-contract/): Sprint 3 screens, 501 and error codes
 pnpm test:unit      # the *.test.ts self-checks

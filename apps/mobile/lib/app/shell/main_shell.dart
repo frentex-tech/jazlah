@@ -8,14 +8,15 @@ import 'package:jazlah/core/widgets/widgets.dart';
 import 'package:jazlah/features/adha/presentation/adha_providers.dart';
 import 'package:jazlah/features/cart/presentation/cart_screen.dart' show CartCard;
 import 'package:jazlah/features/charity/presentation/charity_screens.dart';
+import 'package:jazlah/features/chat/presentation/chat_providers.dart';
 import 'package:jazlah/features/cms/presentation/cms_popup.dart';
 import 'package:jazlah/features/occasions/presentation/occasions_gate.dart';
 import 'package:jazlah/l10n/app_localizations.dart';
 
 enum MainTab { home, services, orders, account }
 
-/// The tabs (Figma `Bottom tab bar`, home at the start). Services shows only with `kitchens` or `occasions` on, or an
-/// Adha season to show («موسم الأضحى»), so with the flags off the bar is the 1.0 one.
+/// The tabs (Figma `Bottom tab bar`, home at the start). Services shows only with `kitchens`, `occasions` or `feed`
+/// on, or an Adha season to show («موسم الأضحى»), so with the flags off the bar is the 1.0 one.
 class MainShell extends ConsumerWidget {
   const MainShell({required this.location, required this.child, super.key});
 
@@ -37,6 +38,8 @@ class MainShell extends ConsumerWidget {
         if (t != MainTab.services ||
             ref.watch(featureOnProvider(Feature.kitchens)) ||
             ref.watch(featureOnProvider(Feature.occasions)) ||
+            ref.watch(featureOnProvider(Feature.feed)) ||
+            ref.watch(featureOnProvider(Feature.chat)) ||
             ref.watch(adhaVisibleProvider))
           t,
     ];
@@ -106,7 +109,8 @@ class PlaceholderTab extends StatelessWidget {
 
 /// The Services tab: build 4's "coming soon", with «موسم الأضحى» first while there is an Adha season to show, then
 /// «ذبائح المناسبات» (and «مناسباتي») once `occasions` is on,
-/// «الأطباق الجاهزة» once `kitchens` is on and the Sahm Al-Khair card once `charity` is on.
+/// «الأطباق الجاهزة» once `kitchens` is on, «سوق الأعلاف» once `feed` is on and the Sahm Al-Khair card once
+/// `charity` is on.
 class ServicesTab extends ConsumerWidget {
   const ServicesTab({super.key});
 
@@ -116,10 +120,14 @@ class ServicesTab extends ConsumerWidget {
     final kitchens = ref.watch(featureOnProvider(Feature.kitchens));
     final occasions = ref.watch(featureOnProvider(Feature.occasions));
     final adha = ref.watch(adhaVisibleProvider);
+    final feed = ref.watch(featureOnProvider(Feature.feed));
+    final chat = ref.watch(featureOnProvider(Feature.chat));
     final tiles = [
       if (adha) const AdhaServiceCard(),
       if (occasions) ...const [OccasionsServiceCard(), MyOccasionsLink()],
       if (kitchens) const CookedDishesServiceCard(),
+      if (feed) const FeedServiceCard(),
+      if (chat) const ChatsServiceCard(),
       if (charity) const CharityServiceCard(),
     ];
     if (tiles.isEmpty) return const PlaceholderTab(tab: MainTab.services);
@@ -192,13 +200,49 @@ class CookedDishesServiceCard extends StatelessWidget {
   );
 }
 
+/// The «سوق الأعلاف» row on the Services tab, into the feed's browse.
+class FeedServiceCard extends StatelessWidget {
+  const FeedServiceCard({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return _ServiceRow(
+      icon: JIcons.grains,
+      title: l10n.feedMarketTitle,
+      subtitle: l10n.feedMarketSubtitle,
+      route: Routes.feed,
+    );
+  }
+}
+
+/// The «المحادثات» row (Figma 227-43938 `chat row`, the `chat` flag): the conversations list, with the unread count.
+class ChatsServiceCard extends ConsumerWidget {
+  const ChatsServiceCard({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    return _ServiceRow(
+      icon: JIcons.chatsCircle,
+      title: l10n.chatTitle,
+      subtitle: l10n.chatServiceSubtitle,
+      route: Routes.chats,
+      badge: ref.watch(chatUnreadProvider),
+    );
+  }
+}
+
 class _ServiceRow extends StatelessWidget {
-  const _ServiceRow({required this.icon, required this.title, required this.route, this.subtitle});
+  const _ServiceRow({required this.icon, required this.title, required this.route, this.subtitle, this.badge = 0});
 
   final IconData icon;
   final String title;
   final String? subtitle;
   final String route;
+
+  /// An unread count beside the caret; hidden at 0.
+  final int badge;
 
   @override
   Widget build(BuildContext context) {
@@ -229,6 +273,20 @@ class _ServiceRow extends StatelessWidget {
                     ],
                   ),
                 ),
+                if (badge > 0) ...[
+                  Container(
+                    constraints: const BoxConstraints(minWidth: 21),
+                    height: 18,
+                    padding: const EdgeInsets.symmetric(horizontal: JSpace.s4),
+                    alignment: Alignment.center,
+                    decoration: const BoxDecoration(
+                      color: JColors.ember,
+                      borderRadius: BorderRadius.all(Radius.circular(JRadius.pill)),
+                    ),
+                    child: Text(badge > 99 ? '99+' : '$badge', style: JText.caption.copyWith(color: JColors.paper)),
+                  ),
+                  const SizedBox(width: JSpace.s8),
+                ],
                 Icon(
                   Directionality.of(context) == TextDirection.rtl ? JIcons.caretLeft : JIcons.caretRight,
                   size: 16,

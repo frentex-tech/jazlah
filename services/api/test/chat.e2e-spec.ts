@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { AddressInfo } from 'node:net';
-import { Global, type INestApplication, Module } from '@nestjs/common';
+import type { INestApplication } from '@nestjs/common';
 import { getQueueToken } from '@nestjs/bullmq';
 import type { Job, Queue } from 'bullmq';
 import { io, type Socket } from 'socket.io-client';
@@ -60,13 +60,6 @@ const resolver: ConversationContextResolver = {
     return Promise.resolve(found);
   },
 };
-
-@Global()
-@Module({
-  providers: [{ provide: CONVERSATION_CONTEXT_RESOLVER, useValue: resolver }],
-  exports: [CONVERSATION_CONTEXT_RESOLVER],
-})
-class TestFeedResolverModule {}
 
 const ACTIVE: ConversationContextPreview = {
   title: 'برسيم حجازي درجة أولى',
@@ -140,6 +133,7 @@ describe('Chat (e2e)', () => {
   const storage = new FakeStorageProvider();
   const sockets: Socket[] = [];
   const userIds: string[] = [];
+  const pushQueue = () => app.get<Queue>(getQueueToken(QUEUE_NAMES.chatPush));
   /** Push jobs the worker finished (completed or failed), by message id. */
   const pushJobsDone = new Set<string>();
 
@@ -149,14 +143,14 @@ describe('Chat (e2e)', () => {
       { provide: SMS_PORTS, useValue: [sms] },
       { provide: STORAGE_PORT, useValue: storage },
       { provide: NOTIFICATION_PROVIDER, useValue: push },
+      // Feed's own resolver is in the app (#937); the suite's contexts replace it.
+      { provide: CONVERSATION_CONTEXT_RESOLVER, useValue: resolver },
     ];
     app = await createHttpApp({
-      imports: [TestFeedResolverModule],
       overrides,
       workers: [ChatPushProcessor],
     });
     replica = await createHttpApp({
-      imports: [TestFeedResolverModule],
       overrides,
     });
     prisma = app.get(PrismaService);
@@ -183,16 +177,16 @@ describe('Chat (e2e)', () => {
 
   afterEach(async () => {
     for (const socket of sockets.splice(0)) socket.disconnect();
-    if (worker?.isPaused()) void worker.resume();
+    if (app !== undefined && (await pushQueue().isPaused())) {
+      await pushQueue().resume();
+    }
     await setFlags({ chat: true, feed: true });
   });
 
   afterAll(async () => {
     if (app === undefined) return;
     await worker.close();
-    await app
-      .get<Queue>(getQueueToken(QUEUE_NAMES.chatPush))
-      .obliterate({ force: true });
+    await pushQueue().obliterate({ force: true });
     const mine = {
       OR: [{ buyerId: { in: userIds } }, { sellerId: { in: userIds } }],
     };
@@ -585,6 +579,28 @@ describe('Chat (e2e)', () => {
     expect(unknown.body).toMatchObject({ code: 'NOT_FOUND' });
   });
 
+  it('CHT-3: a staff account answers block and unblock exactly like an unknown id (404), creating no row (#993)', async () => {
+    const { buyer } = await pair('cht3-staff');
+    const admin = await journey.admin();
+    const body = (res: { body: unknown }) => {
+      const { code, message, details } = res.body as Record<string, unknown>;
+      return { code, message, details };
+    };
+
+    for (const action of ['block', 'unblock'] as const) {
+      const staff = await blockAction(buyer, admin.userId, action).expect(404);
+      const unknown = await blockAction(buyer, randomUUID(), action).expect(
+        404,
+      );
+      expect(body(staff)).toEqual(body(unknown));
+    }
+    expect(
+      await prisma.userBlock.count({
+        where: { blockerId: buyer.userId, blockedId: admin.userId },
+      }),
+    ).toBe(0);
+  });
+
   it('CHT-4: the 31st message within 60 s is RATE_LIMITED with Retry-After; repeats are not counted', async () => {
     const { buyer, id } = await pair('cht4');
     const first = await sent(buyer, id, { body: 'الأولى' });
@@ -689,8 +705,10 @@ describe('Chat (e2e)', () => {
     await disconnect(sellerSocket, seller);
     const watcher = await listen(buyer);
 
-    // A push job queued before the flag went off is skipped when it runs.
-    await worker.pause(true);
+    // A push job queued before the flag went off is skipped when it runs. The queue
+    // pauses in Redis: `worker.pause()` lets a fetch already blocked in Redis take the
+    // next job anyway, which ran it before the flag went off (the flake).
+    await pushQueue().pause();
     const queued = await sent(buyer, id);
     await setFlags({ chat: false });
     const auth = ['Authorization', as(buyer)] as const;
@@ -734,7 +752,7 @@ describe('Chat (e2e)', () => {
         details: { feature: 'chat' },
       });
     }
-    void worker.resume();
+    await pushQueue().resume();
     await until(() => pushJobsDone.has(queued.id), 10_000);
     expect(pushesOf(queued.id)).toHaveLength(0);
     expect(named(watcher, 'chat.message')).toHaveLength(1);
@@ -1190,6 +1208,42 @@ describe('Chat (e2e)', () => {
       lastMessageAt: message.createdAt,
     });
     expect(await unread(seller)).toEqual({ conversations: 1, messages: 1 });
+  });
+
+  it('lists one context’s conversations, empty ones included, only with both filters (#998)', async () => {
+    const { buyer, seller, listingId, id } = await pair('on-context');
+    const onContext = (user: TestUser, query: Record<string, string>) =>
+      http()
+        .get('/v1/customer/conversations')
+        .set('Authorization', as(user))
+        .query(query);
+    const ids = async (user: TestUser) =>
+      (
+        (
+          await onContext(user, {
+            contextType: 'feed_listing',
+            contextId: listingId,
+          }).expect(200)
+        ).body as Page<ConversationBody>
+      ).items.map((item) => item.id);
+
+    expect(await listed(seller)).not.toContain(id);
+    expect(await ids(seller)).toEqual([id]);
+    expect(await ids(buyer)).toEqual([id]);
+    const stranger = await customer('on-context-stranger');
+    expect(await ids(stranger)).toEqual([]);
+    for (const [query, field] of [
+      [{ contextType: 'feed_listing' }, 'contextId'],
+      [{ contextId: listingId }, 'contextType'],
+      [{ contextType: 'order', contextId: listingId }, 'contextType'],
+    ] as const) {
+      const res = await onContext(seller, query);
+      expect(res.status).toBe(400);
+      expect(res.body).toMatchObject({
+        code: 'VALIDATION_FAILED',
+        details: [expect.objectContaining({ field })],
+      });
+    }
   });
 
   it('validates cursor with after, and an after outside the conversation', async () => {

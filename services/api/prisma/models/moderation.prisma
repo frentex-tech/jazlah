@@ -1,0 +1,116 @@
+// Domain: moderation. Owned by the moderation module (src/modules/moderation/): customer
+// reports, feed bans and every admin moderation step (FED-API-2, contract
+// docs/contracts/v11-part4/moderation.md).
+
+/// What a report points at (moderation.md §5.1).
+enum FeedReportTarget {
+  listing
+  buy_request
+  conversation
+
+  @@map("feed_report_target")
+}
+
+/// moderation.md §3.3: one list for every target.
+enum FeedReportReason {
+  offensive_content
+  fraud
+  harassment
+  other
+
+  @@map("feed_report_reason")
+}
+
+/// moderation.md §3.1. `actioned` and `dismissed` are final.
+enum FeedReportStatus {
+  open
+  in_review
+  actioned
+  dismissed
+
+  @@map("feed_report_status")
+}
+
+/// One admin moderation step, or a report closed by another step's cascade (§3.2, §8).
+enum FeedModerationAction {
+  seller_approved
+  seller_rejected
+  post_removed
+  post_restored
+  report_warned
+  report_closed
+  report_dismissed
+  user_banned
+  user_unbanned
+  closed_by_cascade
+
+  @@map("feed_moderation_action")
+}
+
+/// A customer's report of a listing, a buy request or a conversation. One open report per
+/// reporter and target (partial unique index `feed_reports_open_key`).
+model FeedReport {
+  id             String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  /// Shown as `#<number>`; starts at 2001.
+  number         Int              @default(autoincrement())
+  reporterId     String           @map("reporter_id") @db.Uuid
+  targetType     FeedReportTarget @map("target_type")
+  targetId       String           @map("target_id") @db.Uuid
+  /// Worked out at report time: the seller, the request owner or the other participant (§4).
+  reportedUserId String           @map("reported_user_id") @db.Uuid
+  reason         FeedReportReason
+  /// 1–500 characters when given (check `feed_reports_note_check`).
+  note           String?
+  status         FeedReportStatus @default(open)
+  /// The post the report is about: the target itself, or the conversation's context.
+  contextType    String           @map("context_type")
+  contextId      String           @map("context_id") @db.Uuid
+  /// A snapshot taken at report time (§5.4).
+  contextTitle   String           @map("context_title")
+  /// Set exactly when the status is `actioned` or `dismissed` (check `feed_reports_closed_check`).
+  closedAt       DateTime?        @map("closed_at") @db.Timestamptz(3)
+  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  reporter     User                      @relation("FeedReporter", fields: [reporterId], references: [id], onDelete: Cascade)
+  reportedUser User                      @relation("FeedReportedUser", fields: [reportedUserId], references: [id], onDelete: Cascade)
+  actions      FeedModerationActionLog[]
+  bans         User[]                    @relation("FeedBanReport")
+
+  @@unique([number], map: "feed_reports_number_key")
+  @@index([status, createdAt(sort: Desc), id(sort: Desc)])
+  @@index([targetType, status, createdAt(sort: Desc)])
+  @@index([reportedUserId, createdAt])
+  @@index([targetType, targetId])
+  @@index([contextType, contextId])
+  @@map("feed_reports")
+}
+
+/// Every admin moderation step (and each cascade close), the source of a report's `actions`
+/// and of the notification keys (§9). A report is warned once (`feed_moderation_actions_warn_key`).
+model FeedModerationActionLog {
+  id          String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  action      FeedModerationAction
+  /// The report the step was taken on, or null (a ban or removal from §5.3/§5.5).
+  reportId    String?              @map("report_id") @db.Uuid
+  /// `feed_seller_application`, `feed_listing`, `feed_buy_request`, `user` or `feed_report`.
+  subjectType String               @map("subject_type")
+  subjectId   String               @map("subject_id") @db.Uuid
+  /// For `closed_by_cascade`: the step that caused it.
+  causedById  String?              @map("caused_by_id") @db.Uuid
+  /// Null only for `closed_by_cascade`.
+  actorId     String?              @map("actor_id") @db.Uuid
+  note        String?
+  createdAt   DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  report   FeedReport?               @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  causedBy FeedModerationActionLog?  @relation("FeedModerationCascade", fields: [causedById], references: [id], onDelete: SetNull)
+  caused   FeedModerationActionLog[] @relation("FeedModerationCascade")
+  actor    User?                     @relation("FeedModerator", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([reportId, createdAt])
+  @@index([subjectType, subjectId, createdAt])
+  @@index([causedById])
+  @@index([actorId])
+  @@map("feed_moderation_actions")
+}

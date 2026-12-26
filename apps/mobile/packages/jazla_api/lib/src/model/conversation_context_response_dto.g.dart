@@ -50,7 +50,15 @@ ConversationContextResponseDto _$ConversationContextResponseDtoFromJson(
       'priceHalalasPerUnit',
       (v) => v as num?,
     ),
-    unit: $checkedConvert('unit', (v) => v as String?),
+    unit: $checkedConvert(
+      'unit',
+      (v) => $enumDecodeNullable(
+        _$ConversationContextResponseDtoUnitEnumEnumMap,
+        v,
+        unknownValue:
+            ConversationContextResponseDtoUnitEnum.unknownDefaultOpenApi,
+      ),
+    ),
     unitWeightKg: $checkedConvert('unitWeightKg', (v) => v as num?),
   );
   return val;
@@ -68,7 +76,7 @@ Map<String, dynamic> _$ConversationContextResponseDtoToJson(
   'status': instance.status,
   'available': instance.available,
   'priceHalalasPerUnit': instance.priceHalalasPerUnit,
-  'unit': instance.unit,
+  'unit': _$ConversationContextResponseDtoUnitEnumEnumMap[instance.unit],
   'unitWeightKg': instance.unitWeightKg,
 };
 
@@ -76,4 +84,13 @@ const _$ConversationContextTypeEnumMap = {
   ConversationContextType.listing: 'feed_listing',
   ConversationContextType.buyRequest: 'feed_buy_request',
   ConversationContextType.unknownDefaultOpenApi: 'unknown_default_open_api',
+};
+
+const _$ConversationContextResponseDtoUnitEnumEnumMap = {
+  ConversationContextResponseDtoUnitEnum.bale: 'bale',
+  ConversationContextResponseDtoUnitEnum.ton: 'ton',
+  ConversationContextResponseDtoUnitEnum.kg: 'kg',
+  ConversationContextResponseDtoUnitEnum.bag: 'bag',
+  ConversationContextResponseDtoUnitEnum.unknownDefaultOpenApi:
+      'unknown_default_open_api',
 };

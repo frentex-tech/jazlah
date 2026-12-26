@@ -39,6 +39,17 @@ export interface ConversationContextResolver {
     counterpartUserId: string;
     preview: ConversationContextPreview;
   }>;
+  /**
+   * Called once chat has created `callerId`'s NEW conversation on this context (not for an
+   * existing one, nor the loser of a parallel open): feed records a buy request's
+   * response here, with `conversationId` for its notice (#998). Optional: a resolver with
+   * nothing to record leaves it out.
+   */
+  opened?(
+    ref: ConversationContextRef,
+    callerId: string,
+    conversationId: string,
+  ): Promise<void>;
   /** Cards for many contexts, without rule checks; a missing context is absent from the map. Key: `${contextType}:${contextId}`. */
   previews(
     refs: readonly ConversationContextRef[],

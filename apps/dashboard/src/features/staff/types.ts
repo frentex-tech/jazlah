@@ -5,7 +5,7 @@ import type { Schemas } from '../../api/client.ts';
 /** A permission is an area: having it means seeing and changing that area. Owners have every area. */
 export const AREAS = [
   'overview', 'orders', 'vendors', 'catalog', 'customers', 'complaints', 'delivery', 'kitchens',
-  'finance', 'stories', 'ratings', 'loyalty', 'charity', 'marketing', 'staff', 'audit', 'settings',
+  'finance', 'stories', 'ratings', 'loyalty', 'charity', 'feed', 'marketing', 'staff', 'audit', 'settings',
 ] as const satisfies readonly Schemas['AdminArea'][];
 export type Area = Schemas['AdminArea'];
 
@@ -32,6 +32,7 @@ const SEGMENT: Record<string, Area> = {
   marketing: 'marketing', content: 'marketing', staff: 'staff', 'audit-log': 'audit', settings: 'settings',
   adha: 'settings', // the season (adha contract §2); its board is under orders, below
   occasions: 'orders', // the queue, detail, quoting and rejecting are under orders (occasions contract §2)
+  feed: 'feed', // moderation and the feed types (feed.md D-9); the feed settings are under /admin/settings
 };
 export function areaOf(pathname: string): Area | null {
   if (/^(?:\/en)?\/admin\/customers\/[^/]+\/points\/?$/.test(pathname)) return 'loyalty'; // a customer's points (QA U-13)

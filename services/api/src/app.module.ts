@@ -36,7 +36,9 @@ import { OrderOperationsModule } from '@modules/orders';
 import { FreshnessModule } from '@modules/freshness';
 import { CharityModule } from '@modules/charity';
 import { LoyaltyModule } from '@modules/loyalty';
+import { ModerationModule } from '@modules/moderation';
 import { OccasionsModule } from '@modules/occasions';
+import { FeedModule } from '@modules/feed';
 import { ComplaintsModule } from '@modules/complaints';
 import { CmsModule } from '@modules/cms';
 import { AdhaModule } from '@modules/adha';
@@ -84,6 +86,7 @@ import { CookingModule } from '@modules/cooking';
     NotificationsModule,
     CharityModule,
     OccasionsModule,
+    FeedModule,
     LoyaltyModule,
     ComplaintsModule,
     CmsModule,
@@ -93,6 +96,7 @@ import { CookingModule } from '@modules/cooking';
     CookingModule,
     AdhaModule,
     ChatModule,
+    ModerationModule,
   ],
   providers: [
     // The realtime gateway, registered here (not in RealtimeModule) because its

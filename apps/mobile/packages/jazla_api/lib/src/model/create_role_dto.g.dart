@@ -46,6 +46,7 @@ const _$AdminAreaEnumMap = {
   AdminArea.ratings: 'ratings',
   AdminArea.loyalty: 'loyalty',
   AdminArea.charity: 'charity',
+  AdminArea.feed: 'feed',
   AdminArea.marketing: 'marketing',
   AdminArea.staff: 'staff',
   AdminArea.audit: 'audit',

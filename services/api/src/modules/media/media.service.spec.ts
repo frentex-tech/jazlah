@@ -252,6 +252,27 @@ describe('MediaService', () => {
       expect(context.limits.counted).toEqual([]);
     });
 
+    it.each(['feed.listing-image', 'feed.seller-document'] as const)(
+      'refuses %s while the feed flag is off, creating nothing',
+      async (purpose) => {
+        const context = setup();
+        context.flagsOff.add('feed');
+
+        const error = await errorOf(
+          context.service.requestUpload({
+            purpose,
+            contentType: 'image/png',
+            ownerId: 'user-1',
+          }),
+        );
+
+        expect(error.code).toBe(ErrorCode.FEATURE_DISABLED);
+        expect(error.details).toEqual({ feature: 'feed' });
+        expect(context.client.rows.size).toBe(0);
+        expect(context.storage.calls).toEqual([]);
+      },
+    );
+
     it('accepts a chat image once the chat flag is on, into a private key', async () => {
       const context = setup();
 

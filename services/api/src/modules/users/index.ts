@@ -6,3 +6,5 @@ export type { StaffAccount } from './staff-account.type';
 export type { KitchenAccess } from './kitchen-access.type';
 export type { CustomerAccount } from './customer-account.type';
 export type { CustomerAccountFilter } from './customer-account-filter.type';
+export type { CustomerFeedBan } from './customer-feed-ban.type';
+export type { CustomerFeedBanChange } from './customer-feed-ban-change.type';

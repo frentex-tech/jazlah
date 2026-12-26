@@ -1,5 +1,5 @@
 import {
-  Bank, CalendarCheck, CalendarStar, ChatCircleText, ClipboardText, IdentificationBadge, Camera, ChartLineUp, CookingPot, Gear, ListChecks, Package, PawPrint, Receipt, Star, Storefront, Ticket, Truck, Users, Wallet,
+  Bank, CalendarCheck, Grains, CalendarStar, ChatCircleText, ClipboardText, IdentificationBadge, Camera, ChartLineUp, CookingPot, Gear, ListChecks, Package, PawPrint, Receipt, Star, Storefront, Ticket, Truck, Users, Wallet,
 } from '@phosphor-icons/react/dist/ssr';
 import type { Icon, IconWeight } from '@phosphor-icons/react';
 import type { FeatureName } from '@/features/flags/types';
@@ -48,6 +48,8 @@ export const NAV: Record<Panel, NavItem[]> = {
     // The kitchens list (131:77292) marks «المتاجر».
     { key: 'stores', group: 'catalog', href: '/admin/vendors', icon: Storefront, also: ['/admin/kitchens'] },
     { key: 'products', group: 'catalog', href: '/admin/catalog', icon: Package },
+    // Not flagged: the feed types stay open before launch (feed.md §1); /admin/feed opens them while `feed` is off.
+    { key: 'feed', group: 'catalog', href: '/admin/feed', icon: Grains },
     { key: 'stories', group: 'catalog', href: '/admin/stories', icon: Camera },
     { key: 'ratings', group: 'catalog', href: '/admin/ratings', icon: ChatCircleText, flag: 'ratings' },
     { key: 'customers', group: 'customers', href: '/admin/customers', icon: Users },

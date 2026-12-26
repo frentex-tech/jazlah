@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:jazlah/app/providers.dart';
+import 'package:jazlah/app/theme/theme.dart';
 import 'package:jazlah/core/errors/api_error.dart';
 import 'package:jazlah/core/features/feature_flags.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
@@ -508,6 +509,14 @@ void main() {
       });
     }
 
+    testWidgets('scrolled messages stop a gap below the listing card', (tester) async {
+      final repo = _Repo();
+      history(repo, 30);
+      await pump(tester, repo);
+      final card = tester.getRect(find.ancestor(of: optionsButton, matching: find.byType(Container)).first);
+      expect(tester.getTopLeft(find.byType(ListView)).dy - card.bottom, JSpace.s16);
+    });
+
     testWidgets('a long press on a failed message removes it for good', (tester) async {
       final repo = _Repo()..sendError = _internal;
       await pump(tester, repo);
@@ -528,7 +537,31 @@ void main() {
       expect(repo.sent, hasLength(1));
     });
 
-    testWidgets('USER_BLOCKED: the message fails and the bar shows why', (tester) async {
+    for (final (locale, reason) in [
+      ('ar', 'تم إيقافك من سوق الأعلاف'),
+      ('en', "You've been suspended from the feed marketplace."),
+    ]) {
+      testWidgets('FEED_BANNED: the bubble says why, and a tap does not send again ($locale)', (tester) async {
+        final repo = _Repo()..sendError = ApiError(code: 'FEED_BANNED', message: reason);
+        await pump(tester, repo, locale: locale);
+        await tapSend(tester, 'مرحبًا');
+        await tester.pumpAndSettle();
+        expect(find.text(reason), findsOneWidget);
+        expect(find.text(_l10n(locale).chatFailed), findsNothing);
+
+        await tester.tap(find.text(reason), warnIfMissed: false);
+        await tester.pumpAndSettle();
+        expect(repo.sent, hasLength(1));
+
+        await tester.longPress(find.text('مرحبًا'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(_l10n(locale).delete));
+        await tester.pumpAndSettle();
+        expect(find.byType(OutboxBubble), findsNothing);
+      });
+    }
+
+    testWidgets('USER_BLOCKED: the bubble and the bar say why; once the block is over it can be sent', (tester) async {
       final repo = _Repo();
       await pump(tester, repo);
       repo
@@ -539,9 +572,17 @@ void main() {
       await tapSend(tester, 'مرحبًا');
       await tester.pumpAndSettle();
 
-      expect(find.text(_ar.chatFailed), findsOneWidget);
+      expect(find.text('لا يمكنك مراسلة هذا المستخدم'), findsOneWidget);
+      expect(find.text(_ar.chatFailed), findsNothing);
       expect(find.text(_ar.chatBlockedMe), findsOneWidget);
       expect(field, findsNothing);
+
+      repo.setReadOnly('c1', null);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(_ar.chatFailed));
+      await tester.pumpAndSettle();
+      expect(repo.stored, ['مرحبًا']);
+      expect(find.byType(OutboxBubble), findsNothing);
     });
   });
 

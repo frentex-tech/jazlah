@@ -88,6 +88,20 @@ export const UPLOAD_PURPOSES = {
     contentTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/heic'],
     maxSizeBytes: 30 * MEGABYTE,
   },
+  // A feed listing's photos (feed.md §5): public, the stable URL in `images[].url`.
+  'feed.listing-image': {
+    visibility: 'public',
+    contentTypes: ['image/jpeg', 'image/png', 'image/webp'],
+    maxSizeBytes: 5 * MEGABYTE,
+    feature: 'feed',
+  },
+  // A feed seller application's CR document, an image; only admins read it (signed URL).
+  'feed.seller-document': {
+    visibility: 'private',
+    contentTypes: ['image/jpeg', 'image/png', 'image/webp'],
+    maxSizeBytes: 10 * MEGABYTE,
+    feature: 'feed',
+  },
   'freshness.vet-stamp': {
     visibility: 'private',
     contentTypes: ['image/jpeg', 'image/png', 'image/webp'],
