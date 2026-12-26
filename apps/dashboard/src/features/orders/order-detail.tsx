@@ -24,7 +24,8 @@ import { halalasOf, sar, sarInput, weight } from '@/lib/money';
 import { ApiError, failedState, NOT_IMPLEMENTED, ORDER_TRANSITION_NOT_ALLOWED, panelFetch, PERMISSION_DENIED } from '@/lib/panel-fetch';
 import type { OrdersPanel } from './backend';
 import { code39 } from './barcode';
-import { dateOf, hm, mapsDirections, nameOf } from './format';
+import { Badge } from '@/components/ui/badge';
+import { BADGE, dateOf, hm, mapsDirections, nameOf } from './format';
 import { SlotField } from './slot-field';
 import { InternalNoteCard, OrderTimelineCard } from './admin-cards';
 import { CourierCard } from './courier-card';
@@ -119,8 +120,7 @@ export function OrderDetail({ panel, id }: { panel: OrdersPanel; id: string }) {
       actions={
         o && (
           <>
-            {/* 135:49134: the primary sits beside the title, the secondary outside it. */}
-            <Button onClick={openLabel}>{t('printLabel')}</Button>
+            <Button variant="secondary" onClick={openLabel}>{t('printLabel')}</Button>
             {admin && (
               <Button variant="secondary" disabled={!cancellable} onClick={() => openDialog('cancel')}>
                 {t('cancelRefund')}
@@ -318,11 +318,11 @@ export function OrderDetail({ panel, id }: { panel: OrdersPanel; id: string }) {
   const actionsRow = (
     <div className="flex flex-col gap-s8">
       <div className="flex flex-wrap gap-s12">
-        <Button size="S" onClick={openLabel}>{t('printLabelA6')}</Button>
+        <Button variant="secondary" onClick={openLabel}>{t('printLabelA6')}</Button>
         {admin && (
           <>
             <Button size="S" variant="secondary" disabled={!reschedulable} aria-describedby={whyNot.length ? 'order-why-not' : undefined} onClick={() => openDialog('reschedule')}>{t('reschedule')}</Button>
-            <Button size="S" variant="danger" disabled={!cancellable} aria-describedby={whyNot.length ? 'order-why-not' : undefined} onClick={() => openDialog('cancel')}>{t('cancelRefund')}</Button>
+            <Button size="S" variant="ghost" className="min-h-11 text-danger" disabled={!cancellable} aria-describedby={whyNot.length ? 'order-why-not' : undefined} onClick={() => openDialog('cancel')}>{t('cancelRefund')}</Button>
             {refundable && <Button size="S" onClick={() => openDialog('refund')}>{t('refund.action')}</Button>}
           </>
         )}
@@ -337,154 +337,165 @@ export function OrderDetail({ panel, id }: { panel: OrdersPanel; id: string }) {
       {view === 'label' ? (
         <OrderLabel order={o} slot={slot} onBack={() => setView('detail')} />
       ) : (
-        <div className="flex w-full items-start gap-s24 max-lg:flex-col max-lg:items-stretch">
-          <div className="flex min-w-0 flex-1 flex-col gap-s24">
-            <section className={card}>
-              <h2 className="text-h3 text-ink">{t('items.title', { count: o.items.length })}</h2>
-              <div role="table" aria-label={t('items.title', { count: o.items.length })} className="overflow-hidden rounded-md border border-line">
-                <div role="row" className="flex h-12 items-center bg-sand px-s24 text-label-m text-ink max-md:px-s8">
-                  <span role="columnheader" aria-label={t('items.image')} className="w-16 shrink-0 px-s8 max-md:w-auto" />
-                  <span role="columnheader" className="min-w-0 flex-1 px-s8">{t('items.product')}</span>
-                  <span role="columnheader" className="w-[90px] shrink-0 px-s8 max-md:w-auto">{t('items.qty')}</span>
-                  <span role="columnheader" className="w-[140px] shrink-0 px-s8 max-md:w-auto">{t('items.price')}</span>
-                </div>
-                {o.items.map((i) => {
-                  const opts = [
-                    i.size.tag ? nameOf(i.size.tag, locale) : i.size.approxWeightGrams > 0 && weight(i.size.approxWeightGrams, locale),
-                    i.cutting && t('items.cut', { value: nameOf(i.cutting.name, locale) }),
-                    i.cook && t('items.cook', { value: nameOf(i.cook.name, locale) }),
-                    i.packaging && i.packaging !== 'none' && t('items.packaging', { value: tc(`packaging.${i.packaging}`) }),
-                    i.exclusions.length > 0 && t('items.without', { value: i.exclusions.map((x) => nameOf(x.name, locale)).join('، ') }),
-                  ].filter(Boolean);
-                  return (
-                    <div key={i.id} role="row" className="flex min-h-16 items-center border-t border-line px-s24 text-body-m text-ink max-md:px-s8">
-                      <span role="cell" className="w-16 shrink-0 px-s8 max-md:w-auto">
-                        {i.imageUrl ? (
-                          // eslint-disable-next-line @next/next/no-img-element -- the API's public CDN URL, shown as is
-                          <img src={i.imageUrl} alt="" className="size-10 rounded-sm object-cover" />
-                        ) : (
-                          <span aria-hidden className="block size-10 rounded-sm bg-sand" />
-                        )}
-                      </span>
-                      <span role="cell" className="flex min-w-0 flex-1 flex-col px-s8 py-s8">
-                        {nameOf(i.name, locale)}
-                        {opts.length > 0 && <span className="text-caption text-ink-2">{opts.join(' · ')}</span>}
-                      </span>
-                      <span role="cell" className="w-[90px] shrink-0 px-s8 max-md:w-auto">{i.quantity}</span>
-                      <span role="cell" className="w-[140px] shrink-0 px-s8 max-md:w-auto">{sar(i.totalHalalas, locale)}</span>
-                    </div>
-                  );
-                })}
-              </div>
-            </section>
-
-            <section className={card}>
-              <h2 className="text-h3 text-ink">{t('payment.title')}</h2>
-              <dl className="flex flex-col gap-s16">
-                <Row label={t('payment.subtotal')} value={sar(o.subtotalHalalas, locale)} />
-                {o.discountHalalas > 0 && <Row label={t('payment.discount')} value={`- ${sar(o.discountHalalas, locale)}`} />}
-                {o.fulfilment === 'delivery' && <Row label={t('payment.delivery')} value={sar(o.deliveryFeeHalalas, locale)} />}
-                {o.serviceFeeHalalas > 0 && <Row label={t('payment.serviceFee')} value={sar(o.serviceFeeHalalas, locale)} />}
-                <Row label={t('payment.total')} value={sar(o.totalHalalas, locale)} />
-                {/* An occasion is paid in parts (deposit, balance): what is paid and what is left in cash, straight from the API. */}
-                {o.occasionRequestId && <Row label={t('payment.paid')} value={sar(o.paidHalalas, locale)} />}
-                {o.occasionRequestId && o.cashToCollectHalalas > 0 && <Row label={t('payment.cashToCollect')} value={sar(o.cashToCollectHalalas, locale)} />}
-                {admin && o.occasionRequestId && (
-                  <Row label={t('payment.occasion')} value={<Link href={`/admin/occasions/${o.occasionRequestId}`} className="text-ember underline-offset-2 hover:underline">{t('payment.openOccasion')}</Link>} />
-                )}
-                <Row label={t('payment.method')} value={methodName} />
-                {walletPaidOf(o) > 0 && o.paymentMethod !== 'wallet' && <Row label={t('payment.fromWallet')} value={sar(walletPaidOf(o), locale)} />}
-                {o.payment.walletGivenBackHalalas > 0 && <Row label={t('payment.walletGivenBack')} value={sar(o.payment.walletGivenBackHalalas, locale)} />}
-                {refundable && <Row label={t('payment.held')} value={sar(o.refundableHalalas, locale)} />}
-                {o.refunds.map((r) => (
-                  <Row key={r.id} label={t(`payment.refund.${r.destination}`)} value={`${sar(r.amountHalalas, locale)} · ${t(`payment.refundStatus.${r.status}`)}`} />
-                ))}
+        <div className="flex flex-col gap-s24 tabular-nums">
+          <section className="grid items-center gap-s12 border-b border-line pb-s16 lg:grid-cols-2 lg:gap-s24">
+            <div>
+              <Badge type={BADGE[o.status]} size="M">{to(`statuses.${o.status}`)}</Badge>
+              <dl>
                 <Row
                   label={t('payment.customer')}
                   value={
                     <>
                       {o.customer.name ?? '—'} ·{' '}
-                      <a href={`tel:${o.customer.phone.replace(/\s/g, '')}`} className="underline-offset-2 hover:underline">
+                      <a href={`tel:${o.customer.phone.replace(/\s/g, '')}`} className="inline-flex min-h-11 items-center font-bold text-ember underline-offset-2 hover:underline">
                         <bdi dir="ltr">{o.customer.phone}</bdi>
                       </a>
                     </>
                   }
                 />
-                <Row label={t('payment.store')} value={[nameOf(o.vendor.name, locale), o.vendor.city].filter(Boolean).join(' · ')} />
-                <Row label={t(o.fulfilment === 'pickup' ? 'payment.pickupSlot' : 'payment.slot')} value={slot} />
-                {o.notes && <Row label={t('payment.notes')} value={o.notes} />}
-                {o.cancelReason && <Row label={t('payment.cancelReason')} value={reasonText(o.cancelReason)} />}
               </dl>
-              {actionsRow}
-            </section>
-          </div>
-
-          <aside className="flex w-[378px] shrink-0 flex-col gap-s24 max-lg:w-full">
-            <section className={card}>
-              <h2 className="text-h3 text-ink">{t('status.title')}</h2>
-              <StatusTimeline label={t('status.title')} steps={stepsOf(o, (k) => to(`statuses.${k}`), (k) => t(`status.steps.${k}`), locale)} />
+            </div>
+            <div className="flex flex-col gap-s12">
               {(canConfirm || canReject) && (
                 <>
                   <Notice tone="sand" role="status" text={t('cod.notice')} />
                   <div className="flex gap-s12">
-                    {canConfirm && <Button size="S" className="flex-1" loading={busy === 'confirmed'} disabled={!!busy} onClick={() => void move('confirmed')}>{t('cod.confirm')}</Button>}
-                    {canReject && <Button size="S" variant="secondary" className="flex-1" disabled={!!busy} onClick={() => openDialog('codReject')}>{t('cod.reject')}</Button>}
+                    {canConfirm && <Button size="S" className="min-h-11 flex-1" loading={busy === 'confirmed'} disabled={!!busy} onClick={() => void move('confirmed')}>{t('cod.confirm')}</Button>}
+                    {canReject && <Button size="S" variant="secondary" className="min-h-11 flex-1" disabled={!!busy} onClick={() => openDialog('codReject')}>{t('cod.reject')}</Button>}
                   </div>
                 </>
               )}
               {(transitions.length > 0 || canRequestCourier) && (
                 <div role="group" aria-label={t('status.actions')} className="flex flex-wrap gap-s12">
                   {transitions.map((s, i) => (
-                    <Button key={s} size="S" variant={i === 0 ? 'primary' : 'secondary'} className="flex-1" loading={busy === s} disabled={!!busy} onClick={() => void move(s)}>
+                    <Button key={s} size="S" variant={i === 0 ? 'primary' : 'secondary'} className="min-h-11 flex-1" loading={busy === s} disabled={!!busy} onClick={() => void move(s)}>
                       {t(`next.${s}`)}
                     </Button>
                   ))}
                   {canRequestCourier && (
-                    <Button size="S" variant="secondary" className="flex-1" loading={busy === 'request-courier'} disabled={!!busy}
+                    <Button size="S" variant="secondary" className="min-h-11 flex-1" loading={busy === 'request-courier'} disabled={!!busy}
                       onClick={() => void act('request-courier', actionUrl('request-courier'), {}, t('toast.courierRequested'))}>
                       {t('requestCourier')}
                     </Button>
                   )}
                 </div>
               )}
-            </section>
-
-            {admin && kitchens && job && <OrderCookingCard job={job} className={card} />}
-            {admin && o.fulfilment === 'delivery' && <CourierCard order={o} className={card} onAssigned={() => void fetchOrder(true)} />}
-
-            {admin && <InternalNoteCard key={o.id} order={o} className={card} onSaved={setOrder} />}
-            {admin && <OrderTimelineCard order={o} className={card} />}
-
-            {(!admin || o.vendor.id === platformVendorId) && (o.status === 'preparing' || o.status === 'ready') && (
-              <section className={card}>
-                <FreshnessForm key={o.id} panel={panel} order={o} />
-              </section>
-            )}
-
-            {place && (
-              <section className={card}>
-                <h2 className="text-h3 text-ink">{t(o.fulfilment === 'pickup' ? 'location.pickup' : 'location.delivery')}</h2>
-                {place.location && (
-                  <div className="h-40 overflow-hidden rounded-md bg-sand">
-                    <PinMap value={place.location} label={t(o.fulfilment === 'pickup' ? 'location.pickup' : 'location.delivery')} pin="address" />
+            </div>
+          </section>
+          <div className="flex w-full items-start gap-s24 max-lg:flex-col max-lg:items-stretch">
+            <div className="flex min-w-0 flex-1 flex-col gap-s24">
+              <section className="flex flex-col gap-s12">
+                <h2 className="text-h3 text-ink">{t('items.title', { count: o.items.length })}</h2>
+                <div role="table" aria-label={t('items.title', { count: o.items.length })} className="overflow-hidden rounded-md border border-line">
+                  <div role="row" className="flex h-12 items-center bg-sand px-s24 text-label-m text-ink max-md:px-s8">
+                    <span role="columnheader" aria-label={t('items.image')} className="w-16 shrink-0 px-s8 max-md:w-auto" />
+                    <span role="columnheader" className="min-w-0 flex-1 px-s8">{t('items.product')}</span>
+                    <span role="columnheader" className="w-[90px] shrink-0 px-s8 max-md:w-auto">{t('items.qty')}</span>
+                    <span role="columnheader" className="w-[140px] shrink-0 px-s8 max-md:w-auto">{t('items.price')}</span>
                   </div>
-                )}
-                {/* The order's saved point (delivery address or pickup store), as the pin shows it. */}
-                {place.location && (
-                  <a
-                    href={mapsDirections(place.location)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={buttonVariants({ variant: 'secondary', size: 'S' })}
-                  >
-                    {t('location.openMaps')}
-                  </a>
-                )}
-                <p className="text-body-m text-ink-2">{placeText}</p>
-                {o.address?.driverInstructions && <p className="text-body-m text-ink-2">{t('location.notes', { value: o.address.driverInstructions })}</p>}
+                  {o.items.map((i) => {
+                    const opts = [
+                      i.size.tag ? nameOf(i.size.tag, locale) : i.size.approxWeightGrams > 0 && weight(i.size.approxWeightGrams, locale),
+                      i.cutting && t('items.cut', { value: nameOf(i.cutting.name, locale) }),
+                      i.cook && t('items.cook', { value: nameOf(i.cook.name, locale) }),
+                      i.packaging && i.packaging !== 'none' && t('items.packaging', { value: tc(`packaging.${i.packaging}`) }),
+                      i.exclusions.length > 0 && t('items.without', { value: i.exclusions.map((x) => nameOf(x.name, locale)).join('، ') }),
+                    ].filter(Boolean);
+                    return (
+                      <div key={i.id} role="row" className="flex min-h-16 items-center border-t border-line px-s24 text-body-m text-ink max-md:px-s8">
+                        <span role="cell" className="w-16 shrink-0 px-s8 max-md:w-auto">
+                          {i.imageUrl ? (
+                            // eslint-disable-next-line @next/next/no-img-element -- the API's public CDN URL, shown as is
+                            <img src={i.imageUrl} alt="" className="size-10 rounded-sm object-cover" />
+                          ) : (
+                            <span aria-hidden className="block size-10 rounded-sm bg-sand" />
+                          )}
+                        </span>
+                        <span role="cell" className="flex min-w-0 flex-1 flex-col px-s8 py-s8">
+                          {nameOf(i.name, locale)}
+                          {opts.length > 0 && <span className="text-caption text-ink-2">{opts.join(' · ')}</span>}
+                        </span>
+                        <span role="cell" className="w-[90px] shrink-0 px-s8 max-md:w-auto">{i.quantity}</span>
+                        <span role="cell" className="w-[140px] shrink-0 px-s8 max-md:w-auto">{sar(i.totalHalalas, locale)}</span>
+                      </div>
+                    );
+                  })}
+                </div>
               </section>
-            )}
-          </aside>
+
+              <section className={card}>
+                <h2 className="text-h3 text-ink">{t('payment.title')}</h2>
+                <dl className="flex flex-col gap-s16">
+                  <Row label={t('payment.subtotal')} value={sar(o.subtotalHalalas, locale)} />
+                  {o.discountHalalas > 0 && <Row label={t('payment.discount')} value={`- ${sar(o.discountHalalas, locale)}`} />}
+                  {o.fulfilment === 'delivery' && <Row label={t('payment.delivery')} value={sar(o.deliveryFeeHalalas, locale)} />}
+                  {o.serviceFeeHalalas > 0 && <Row label={t('payment.serviceFee')} value={sar(o.serviceFeeHalalas, locale)} />}
+                  <Row label={t('payment.total')} value={sar(o.totalHalalas, locale)} />
+                  {/* An occasion is paid in parts (deposit, balance): what is paid and what is left in cash, straight from the API. */}
+                  {o.occasionRequestId && <Row label={t('payment.paid')} value={sar(o.paidHalalas, locale)} />}
+                  {o.occasionRequestId && o.cashToCollectHalalas > 0 && <Row label={t('payment.cashToCollect')} value={sar(o.cashToCollectHalalas, locale)} />}
+                  {admin && o.occasionRequestId && (
+                    <Row label={t('payment.occasion')} value={<Link href={`/admin/occasions/${o.occasionRequestId}`} className="text-ember underline-offset-2 hover:underline">{t('payment.openOccasion')}</Link>} />
+                  )}
+                  <Row label={t('payment.method')} value={methodName} />
+                  {walletPaidOf(o) > 0 && o.paymentMethod !== 'wallet' && <Row label={t('payment.fromWallet')} value={sar(walletPaidOf(o), locale)} />}
+                  {o.payment.walletGivenBackHalalas > 0 && <Row label={t('payment.walletGivenBack')} value={sar(o.payment.walletGivenBackHalalas, locale)} />}
+                  {refundable && <Row label={t('payment.held')} value={sar(o.refundableHalalas, locale)} />}
+                  {o.refunds.map((r) => (
+                    <Row key={r.id} label={t(`payment.refund.${r.destination}`)} value={`${sar(r.amountHalalas, locale)} · ${t(`payment.refundStatus.${r.status}`)}`} />
+                  ))}
+                  <Row label={t('payment.store')} value={[nameOf(o.vendor.name, locale), o.vendor.city].filter(Boolean).join(' · ')} />
+                  <Row label={t(o.fulfilment === 'pickup' ? 'payment.pickupSlot' : 'payment.slot')} value={slot} />
+                  {o.notes && <Row label={t('payment.notes')} value={o.notes} />}
+                  {o.cancelReason && <Row label={t('payment.cancelReason')} value={reasonText(o.cancelReason)} />}
+                </dl>
+                {actionsRow}
+              </section>
+            </div>
+
+            <aside className="flex w-[378px] shrink-0 flex-col gap-s24 max-lg:w-full">
+              <section className={card}>
+                <h2 className="text-h3 text-ink">{t('status.title')}</h2>
+                <StatusTimeline label={t('status.title')} steps={stepsOf(o, (k) => to(`statuses.${k}`), (k) => t(`status.steps.${k}`), locale)} />
+              </section>
+
+              {admin && kitchens && job && <OrderCookingCard job={job} className={card} />}
+              {admin && o.fulfilment === 'delivery' && <CourierCard order={o} className={card} onAssigned={() => void fetchOrder(true)} />}
+
+              {admin && <InternalNoteCard key={o.id} order={o} className={card} onSaved={setOrder} />}
+              {admin && <OrderTimelineCard order={o} className={card} />}
+
+              {(!admin || o.vendor.id === platformVendorId) && (o.status === 'preparing' || o.status === 'ready') && (
+                <section className={card}>
+                  <FreshnessForm key={o.id} panel={panel} order={o} />
+                </section>
+              )}
+
+              {place && (
+                <section className={card}>
+                  <h2 className="text-h3 text-ink">{t(o.fulfilment === 'pickup' ? 'location.pickup' : 'location.delivery')}</h2>
+                  {place.location && (
+                    <div className="h-40 overflow-hidden rounded-md bg-sand">
+                      <PinMap value={place.location} label={t(o.fulfilment === 'pickup' ? 'location.pickup' : 'location.delivery')} pin="address" />
+                    </div>
+                  )}
+                  {/* The order's saved point (delivery address or pickup store), as the pin shows it. */}
+                  {place.location && (
+                    <a
+                      href={mapsDirections(place.location)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={buttonVariants({ variant: 'secondary', size: 'S' })}
+                    >
+                      {t('location.openMaps')}
+                    </a>
+                  )}
+                  <p className="text-body-m text-ink-2">{placeText}</p>
+                  {o.address?.driverInstructions && <p className="text-body-m text-ink-2">{t('location.notes', { value: o.address.driverInstructions })}</p>}
+                </section>
+              )}
+            </aside>
+          </div>
         </div>
       )}
 

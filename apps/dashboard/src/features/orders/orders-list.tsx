@@ -163,7 +163,7 @@ export function OrdersList({ panel, live }: { panel: OrdersPanel; live: boolean 
       { id: 'amount', header: t('cols.amount'), meta: { width: 130, skeleton: 80 }, cell: ({ row }) => sar(row.original.totalHalalas, locale) },
       // What is still owed back, in the «بانتظار الاسترداد» view only (QA7 V-2).
       ...(refund
-        ? [{ id: 'refundLeft', header: t('cols.refundLeft'), meta: { width: 150, skeleton: 80 }, cell: ({ row }) => sar(row.original.refundPendingHalalas ?? 0, locale) } as ColumnDef<OrderSummary, unknown>]
+        ? [{ id: 'refundLeft', header: t('cols.refundLeft'), meta: { width: 150, skeleton: 80 }, cell: ({ row }) => <span><span className="lg:hidden">{t('cols.refundLeft')} </span>{sar(row.original.refundPendingHalalas ?? 0, locale)}</span> } as ColumnDef<OrderSummary, unknown>]
         : []),
       { id: 'date', header: t('cols.date'), meta: { width: 150, skeleton: 100 }, cell: ({ row }) => dateOf(row.original.fulfilmentDate, locale) },
     ],
@@ -261,6 +261,16 @@ export function OrdersList({ panel, live }: { panel: OrdersPanel; live: boolean 
             <StateCard kind="orders" title={t('empty.title')} body={t('empty.body')} action={<Button variant="secondary" onClick={clear}>{t('empty.action')}</Button>} />
           ) : (
             <DataTable
+              mobileCells={{
+                number: 'max-lg:order-1 max-lg:text-label-m',
+                status: 'max-lg:order-2 max-lg:justify-end',
+                customer: 'max-lg:order-3 max-lg:text-body-m max-lg:font-bold max-lg:text-ink',
+                amount: 'max-lg:order-4 max-lg:justify-end max-lg:text-label-m max-lg:text-ink tabular-nums',
+                vendor: 'max-lg:order-5',
+                payment: 'max-lg:order-6 max-lg:justify-end',
+                date: 'max-lg:order-7',
+                refundLeft: 'max-lg:order-8 max-lg:justify-end tabular-nums',
+              }}
               inset
               label={t('title')}
               columns={columns}

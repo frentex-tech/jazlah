@@ -60,6 +60,8 @@ type Props<T> = {
   /** The orders frames (135:47501): 56px rows with the 24px side padding of `tall`. */
   inset?: boolean;
   /** Extra classes for a row, e.g. the highlight of a row that just arrived. */
+  /** Compact mobile rows retain desktop column order in the accessibility tree. */
+  mobileCells?: Record<string, string>;
   rowClassName?: (row: T) => string | undefined;
   /** Opens something when a click lands on the row but not on one of its interactive cells (a link, a
    *  button, an input). Those cells keep their own behaviour; the row stays out of the tab order, so the
@@ -69,7 +71,7 @@ type Props<T> = {
 
 // Figma DS «Data table» (16:1564): states default, loading, empty, error. Paging, sorting and filters are the caller's.
 export function DataTable<T>({
-  columns, data, status, label, hasPrev, hasNext, onPrev, onNext, loadingRows = 10, sorting = [], onSortingChange, columnVisibility, onRetry, empty, rowActions, tall, inset, rowClassName, onRowClick,
+  columns, data, status, label, hasPrev, hasNext, onPrev, onNext, loadingRows = 10, sorting = [], onSortingChange, columnVisibility, onRetry, empty, rowActions, tall, inset, mobileCells, rowClassName, onRowClick,
 }: Props<T>) {
   const t = useTranslations();
   const table = useReactTable({
@@ -137,7 +139,7 @@ export function DataTable<T>({
             <div
               key={r.id}
               role="row"
-              className={cn(row, rowH, mobileCard, 'border-b border-line text-body-m text-ink transition-colors duration-150 motion-reduce:transition-none hover:bg-sand/50', rowClassName?.(r.original), onRowClick && 'cursor-pointer')}
+              className={cn(row, rowH, mobileCard, 'border-b border-line text-body-m text-ink transition-colors duration-150 motion-reduce:transition-none hover:bg-sand/50', mobileCells && 'max-lg:grid max-lg:grid-cols-2 max-lg:gap-x-s8', rowClassName?.(r.original), onRowClick && 'cursor-pointer')}
               onClick={
                 onRowClick
                   ? (e) => {
@@ -150,7 +152,7 @@ export function DataTable<T>({
               }
             >
               {r.getVisibleCells().map((c, j) => (
-                <div key={c.id} role="cell" data-label={j === 0 ? undefined : titleOf(c.column)} className={cn(cell, rowH, mobileCardCell, j === 0 && cn('max-lg:font-bold', rowActions && 'max-lg:pe-[48px]'))} style={width(j, c.column.columnDef.meta?.width)}>
+                <div key={c.id} role="cell" data-label={mobileCells || j === 0 ? undefined : titleOf(c.column)} className={cn(cell, rowH, mobileCardCell, j === 0 && cn('max-lg:font-bold', rowActions && 'max-lg:pe-[48px]'), mobileCells && 'max-lg:min-w-0 max-lg:break-words max-lg:text-caption max-lg:text-ink-2', mobileCells?.[c.column.id])} style={width(j, c.column.columnDef.meta?.width)}>
                   {flexRender(c.column.columnDef.cell, c.getContext())}
                 </div>
               ))}
