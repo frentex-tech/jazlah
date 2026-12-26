@@ -10,7 +10,10 @@ import {
 export class RepositoryUserBlockReader implements UserBlockReader {
   constructor(
     @Inject(USER_BLOCKS)
-    private readonly blocks: Pick<UserBlockRepository, 'directions'>,
+    private readonly blocks: Pick<
+      UserBlockRepository,
+      'directions' | 'blockedIdsBy'
+    >,
   ) {}
 
   async between(
@@ -23,5 +26,9 @@ export class RepositoryUserBlockReader implements UserBlockReader {
         blockedMe: false,
       }
     );
+  }
+
+  blockedBy(viewerId: string): Promise<readonly string[]> {
+    return this.blocks.blockedIdsBy(viewerId);
   }
 }

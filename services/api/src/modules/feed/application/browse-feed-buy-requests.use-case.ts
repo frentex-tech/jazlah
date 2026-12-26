@@ -1,4 +1,8 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
+import {
+  USER_BLOCK_READER,
+  type UserBlockReader,
+} from '@common/conversation-context/user-block-reader.port';
 import { AppError } from '@common/errors/app-error';
 import { ErrorCode } from '@common/errors/error-code.enum';
 import { CLOCK, type Clock } from '@common/time/clock.port';
@@ -31,10 +35,14 @@ export class BrowseFeedBuyRequestsUseCase {
     private readonly requests: Pick<FeedBuyRequestRepository, 'board'>,
     @Inject(FEED_FIRST_NAMES) private readonly names: FeedFirstNames,
     @Inject(CLOCK) private readonly clock: Clock,
+    @Optional()
+    @Inject(USER_BLOCK_READER)
+    private readonly blocks?: Pick<UserBlockReader, 'blockedBy'>,
   ) {}
 
   async execute(
     query: BrowseFeedBuyRequestsQuery,
+    viewerId?: string,
   ): Promise<FeedBuyRequestBoardView> {
     const { typeId, city, near, sort, cursor, limit } = query;
     if (sort === 'nearest' && near === null) {
@@ -56,7 +64,15 @@ export class BrowseFeedBuyRequestsUseCase {
     );
     const now = this.clock.now();
     const page = await this.requests.board(
-      { typeId, city, near, sort, after, limit },
+      {
+        typeId,
+        city,
+        near,
+        sort,
+        after,
+        limit,
+        hiddenUserIds: await this.hidden(viewerId),
+      },
       now,
     );
     const items = await loadFeedBuyRequestViews(
@@ -81,5 +97,12 @@ export class BrowseFeedBuyRequestsUseCase {
           : null,
       totalCount: page.totalCount,
     };
+  }
+
+  /** The users the signed-in viewer blocked (#998); none for a guest or without chat. */
+  private async hidden(viewerId?: string): Promise<readonly string[]> {
+    return viewerId === undefined || this.blocks === undefined
+      ? []
+      : this.blocks.blockedBy(viewerId);
   }
 }

@@ -1481,6 +1481,7 @@ describe('Feed and chat journeys (e2e)', () => {
 
       expect(await me(A.B1)).toEqual({
         sellerStatus: 'none',
+        isSeller: false,
         application: null,
         listingCounts: { active: 0, paused: 0, expired: 0, removed: 0 },
         maxActiveListings: 20,
@@ -1499,6 +1500,7 @@ describe('Feed and chat journeys (e2e)', () => {
       });
       expect(await me(A.S1)).toMatchObject({
         sellerStatus: 'approved',
+        isSeller: true,
         listingCounts: { active: 1, paused: 0, expired: 0, removed: 0 },
         maxActiveListings: 20,
         feedBanned: false,

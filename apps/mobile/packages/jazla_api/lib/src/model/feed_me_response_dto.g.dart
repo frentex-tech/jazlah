@@ -13,6 +13,7 @@ FeedMeResponseDto _$FeedMeResponseDtoFromJson(Map<String, dynamic> json) =>
         requiredKeys: const [
           'sellerStatus',
           'feedBanned',
+          'isSeller',
           'application',
           'listingCounts',
           'maxActiveListings',
@@ -29,6 +30,7 @@ FeedMeResponseDto _$FeedMeResponseDtoFromJson(Map<String, dynamic> json) =>
           ),
         ),
         feedBanned: $checkedConvert('feedBanned', (v) => v as bool),
+        isSeller: $checkedConvert('isSeller', (v) => v as bool),
         application: $checkedConvert(
           'application',
           (v) => v == null
@@ -55,6 +57,7 @@ Map<String, dynamic> _$FeedMeResponseDtoToJson(FeedMeResponseDto instance) =>
       'sellerStatus':
           _$FeedMeResponseDtoSellerStatusEnumEnumMap[instance.sellerStatus]!,
       'feedBanned': instance.feedBanned,
+      'isSeller': instance.isSeller,
       'application': instance.application?.toJson(),
       'listingCounts': instance.listingCounts.toJson(),
       'maxActiveListings': instance.maxActiveListings,

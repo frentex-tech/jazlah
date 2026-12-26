@@ -5,6 +5,7 @@ import {
   HttpStatus,
   Param,
   Post,
+  Query,
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
@@ -21,22 +22,60 @@ import { IdParamDto } from '@common/dto/id-param.dto';
 import { ErrorCode } from '@common/errors/error-code.enum';
 import { API_TAGS } from '@infra/api-docs/api-tags.constants';
 import { RequireFeature } from '@modules/settings';
+import { BrowseFeedBuyRequestsUseCase } from '../../application/browse-feed-buy-requests.use-case';
 import { GetFeedBuyRequestDetailUseCase } from '../../application/get-feed-buy-request-detail.use-case';
 import { RespondToFeedBuyRequestUseCase } from '../../application/respond-to-feed-buy-request.use-case';
+import { BrowseFeedBuyRequestsQueryDto } from '../dto/browse-feed-buy-requests-query.dto';
+import { FeedBuyRequestBoardResponseDto } from '../dto/feed-buy-request-board-response.dto';
 import { FeedBuyRequestDetailResponseDto } from '../dto/feed-buy-request-detail-response.dto';
 import { ConversationResponseDto } from '@modules/chat';
+import { toBrowseFeedBuyRequestsQuery } from '../to-browse-feed-buy-requests-query';
 import { toFeedBuyRequestDetailResponse } from '../to-feed-buy-request-detail-response';
+import { toFeedBuyRequestResponse } from '../to-feed-buy-request-response';
 
-/** A buy request for a signed-in customer (feed.md §4.2) and the seller's respond (§4.5), behind the `feed` flag. */
+/** The board (§4.1) and a buy request for a signed-in customer (feed.md §4.2) and the seller's respond (§4.5), behind the `feed` flag. */
 @ApiBearerAuth(BEARER_AUTH_SCHEME)
 @ApiTags(API_TAGS.customerFeed.name)
 @RequireFeature('feed')
 @Controller('customer/feed/buy-requests')
 export class CustomerFeedBuyRequestsController {
   constructor(
+    private readonly browse: BrowseFeedBuyRequestsUseCase,
     private readonly getDetail: GetFeedBuyRequestDetailUseCase,
     private readonly respond: RespondToFeedBuyRequestUseCase,
   ) {}
+
+  @Get()
+  @ApiOperation({
+    operationId: 'customerListFeedBuyRequests',
+    summary: 'The buy-request board, signed in',
+    description:
+      'Customer app, «طلبات الشراء» when signed in: as `publicListFeedBuyRequests` (same query, page and errors), without the requests of users the caller blocked (`totalCount` too). A guest calls the public board.',
+  })
+  @ApiOkResponse({
+    type: FeedBuyRequestBoardResponseDto,
+    description: 'One page.',
+  })
+  @ApiErrorResponses(
+    ErrorCode.VALIDATION_FAILED,
+    ErrorCode.FEATURE_DISABLED,
+    ErrorCode.SERVICE_UNAVAILABLE,
+    ...CUSTOMER_AUTH_ERRORS,
+  )
+  async customerListFeedBuyRequests(
+    @Query() query: BrowseFeedBuyRequestsQueryDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ): Promise<FeedBuyRequestBoardResponseDto> {
+    const page = await this.browse.execute(
+      toBrowseFeedBuyRequestsQuery(query),
+      user.userId,
+    );
+    return {
+      items: page.items.map((view) => toFeedBuyRequestResponse(view)),
+      nextCursor: page.nextCursor,
+      totalCount: page.totalCount,
+    };
+  }
 
   @Get(':id')
   @ApiOperation({

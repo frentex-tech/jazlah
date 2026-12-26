@@ -5,6 +5,8 @@ export interface UserBlockReader {
     viewerId: string,
     otherId: string,
   ): Promise<{ blockedByMe: boolean; blockedMe: boolean }>;
+  /** The users `viewerId` blocked (not those who blocked them): feed's signed-in lists leave their posts out. */
+  blockedBy(viewerId: string): Promise<readonly string[]>;
 }
 
 export const USER_BLOCK_READER = Symbol('USER_BLOCK_READER');

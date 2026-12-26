@@ -15,4 +15,6 @@ export interface FeedBuyRequestBoardQuery {
    */
   after: { sortValue: string | number; id: string } | null;
   limit: number;
+  /** Users whose posts stay out (those a signed-in viewer blocked, #998); none when absent. */
+  hiddenUserIds?: readonly string[];
 }

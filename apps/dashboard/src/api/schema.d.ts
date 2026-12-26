@@ -5302,6 +5302,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/customer/feed/listings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Browse feed listings, signed in
+         * @description Customer app, «سوق الأعلاف» when signed in: as `publicListFeedListings` (same query, page and errors), without the listings of sellers the caller blocked (`totalCount` too). A guest calls the public list.
+         */
+        get: operations["customerListFeedListings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/customer/feed/listings/{id}": {
         parameters: {
             query?: never;
@@ -5424,6 +5444,26 @@ export interface paths {
          * @description Customer app, «إغلاق الطلب»: `open` becomes `closed` and leaves the board; closing a closed request answers it unchanged. An expired or removed one is FEED_BUY_REQUEST_ACTION_NOT_ALLOWED with `{status, action: "close"}`. There is no reopen.
          */
         post: operations["customerCloseMyFeedBuyRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer/feed/buy-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The buy-request board, signed in
+         * @description Customer app, «طلبات الشراء» when signed in: as `publicListFeedBuyRequests` (same query, page and errors), without the requests of users the caller blocked (`totalCount` too). A guest calls the public board.
+         */
+        get: operations["customerListFeedBuyRequests"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -17094,6 +17134,11 @@ export interface components {
              * @example false
              */
             feedBanned: boolean;
+            /**
+             * @description An approved seller, banned or not. With `feedBanned` the app keeps «إعلاناتي» and «طلباتي» readable (list, detail, the removal reason, pause, delete, close) without the post and respond buttons; `sellerStatus` alone says `banned` for a seller and a non-seller alike.
+             * @example true
+             */
+            isSeller: boolean;
             /** @description The latest application; null when none. */
             application: components["schemas"]["FeedSellerApplicationResponseDto"] | null;
             /** @description The «إعلاناتي» tab counts; all zeros for a user who isn’t a seller. */
@@ -17649,6 +17694,121 @@ export interface components {
              */
             deliveryNotes?: string | null;
         };
+        FeedListingResponseDto: {
+            /**
+             * Format: uuid
+             * @description The listing (UUID).
+             * @example 6c1e2f40-8b3a-4d5e-9f60-7a8b9c0d1e21
+             */
+            id: string;
+            /** @description Its feed type. */
+            type: components["schemas"]["FeedTypeRefResponseDto"];
+            /**
+             * @description The title as the seller wrote it.
+             * @example برسيم حجازي درجة أولى
+             */
+            title: string;
+            /**
+             * @description The description, or null.
+             * @example برسيم نظيف محصود هذا الأسبوع.
+             */
+            description: string | null;
+            /**
+             * @description Units for sale.
+             * @example 120
+             */
+            quantity: number;
+            /**
+             * @description The smallest order, or null.
+             * @example 10
+             */
+            minOrderQuantity: number | null;
+            /**
+             * @description The unit; the client holds its labels and plurals.
+             * @example bale
+             * @enum {string}
+             */
+            unit: "bale" | "ton" | "kg" | "bag";
+            /**
+             * @description The weight of one bale or bag in kg (D-2); null for ton and kg or when not given.
+             * @example 20
+             */
+            unitWeightKg: number | null;
+            /**
+             * @description The price of one unit in halalas, as the seller set it.
+             * @example 3800
+             */
+            priceHalalasPerUnit: number;
+            /**
+             * @description The unit price over the unit's weight in kg, rounded half up; null for a bale or bag with no weight.
+             * @example 190
+             */
+            pricePerKgHalalas: number | null;
+            /**
+             * @description The city.
+             * @example الخرج
+             */
+            city: string;
+            /** @description Where the feed is: rounded to 2 decimals here (D-5), exact for the owner. */
+            location: components["schemas"]["FeedLocationResponseDto"];
+            /**
+             * @description Kilometres from `near` to the exact point, to 0.1; null without `near` (always null for the owner).
+             * @example 12.4
+             */
+            distanceKm: number | null;
+            /** @description 1 to 5 photos in the seller's order; the first is the cover. */
+            images: components["schemas"]["FeedListingImageResponseDto"][];
+            /**
+             * @description Whether the seller delivers.
+             * @example true
+             */
+            deliveryAvailable: boolean;
+            /**
+             * @description Delivery notes, or null.
+             * @example داخل الخرج والرياض
+             */
+            deliveryNotes: string | null;
+            /**
+             * @description The status as of now (feed.md §2.2, D-7); always `active` in browse and the public detail.
+             * @example active
+             * @enum {string}
+             */
+            status: "active" | "paused" | "expired" | "removed" | "deleted";
+            /**
+             * Format: date-time
+             * @description When the listing ends unless renewed.
+             * @example 2027-01-24T09:00:00.000Z
+             */
+            expiresAt: string;
+            /** @description The seller (always approved: the client shows «بائع معتمد»). */
+            seller: components["schemas"]["FeedListingSellerResponseDto"];
+            /**
+             * Format: date-time
+             * @description When it was posted; a renew does not change it (D-8).
+             * @example 2026-12-25T09:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * Format: date-time
+             * @description When it last changed.
+             * @example 2026-12-25T09:00:00.000Z
+             */
+            updatedAt: string;
+        };
+        FeedListingPageResponseDto: {
+            /** @description The listings. */
+            items: components["schemas"]["FeedListingResponseDto"][];
+            /**
+             * @description The next page's `cursor`, for the same filters and sort; null on the last page.
+             * @example null
+             */
+            nextCursor: string | null;
+            /**
+             * @description Every listing matching the filters, ignoring the cursor: «عرض 24 إعلانًا».
+             * @example 24
+             */
+            totalCount: number;
+        };
         FeedListingSellerDetailResponseDto: {
             /**
              * Format: uuid
@@ -17798,121 +17958,6 @@ export interface components {
              * @example false
              */
             blockedMe: boolean;
-        };
-        FeedListingResponseDto: {
-            /**
-             * Format: uuid
-             * @description The listing (UUID).
-             * @example 6c1e2f40-8b3a-4d5e-9f60-7a8b9c0d1e21
-             */
-            id: string;
-            /** @description Its feed type. */
-            type: components["schemas"]["FeedTypeRefResponseDto"];
-            /**
-             * @description The title as the seller wrote it.
-             * @example برسيم حجازي درجة أولى
-             */
-            title: string;
-            /**
-             * @description The description, or null.
-             * @example برسيم نظيف محصود هذا الأسبوع.
-             */
-            description: string | null;
-            /**
-             * @description Units for sale.
-             * @example 120
-             */
-            quantity: number;
-            /**
-             * @description The smallest order, or null.
-             * @example 10
-             */
-            minOrderQuantity: number | null;
-            /**
-             * @description The unit; the client holds its labels and plurals.
-             * @example bale
-             * @enum {string}
-             */
-            unit: "bale" | "ton" | "kg" | "bag";
-            /**
-             * @description The weight of one bale or bag in kg (D-2); null for ton and kg or when not given.
-             * @example 20
-             */
-            unitWeightKg: number | null;
-            /**
-             * @description The price of one unit in halalas, as the seller set it.
-             * @example 3800
-             */
-            priceHalalasPerUnit: number;
-            /**
-             * @description The unit price over the unit's weight in kg, rounded half up; null for a bale or bag with no weight.
-             * @example 190
-             */
-            pricePerKgHalalas: number | null;
-            /**
-             * @description The city.
-             * @example الخرج
-             */
-            city: string;
-            /** @description Where the feed is: rounded to 2 decimals here (D-5), exact for the owner. */
-            location: components["schemas"]["FeedLocationResponseDto"];
-            /**
-             * @description Kilometres from `near` to the exact point, to 0.1; null without `near` (always null for the owner).
-             * @example 12.4
-             */
-            distanceKm: number | null;
-            /** @description 1 to 5 photos in the seller's order; the first is the cover. */
-            images: components["schemas"]["FeedListingImageResponseDto"][];
-            /**
-             * @description Whether the seller delivers.
-             * @example true
-             */
-            deliveryAvailable: boolean;
-            /**
-             * @description Delivery notes, or null.
-             * @example داخل الخرج والرياض
-             */
-            deliveryNotes: string | null;
-            /**
-             * @description The status as of now (feed.md §2.2, D-7); always `active` in browse and the public detail.
-             * @example active
-             * @enum {string}
-             */
-            status: "active" | "paused" | "expired" | "removed" | "deleted";
-            /**
-             * Format: date-time
-             * @description When the listing ends unless renewed.
-             * @example 2027-01-24T09:00:00.000Z
-             */
-            expiresAt: string;
-            /** @description The seller (always approved: the client shows «بائع معتمد»). */
-            seller: components["schemas"]["FeedListingSellerResponseDto"];
-            /**
-             * Format: date-time
-             * @description When it was posted; a renew does not change it (D-8).
-             * @example 2026-12-25T09:00:00.000Z
-             */
-            createdAt: string;
-            /**
-             * Format: date-time
-             * @description When it last changed.
-             * @example 2026-12-25T09:00:00.000Z
-             */
-            updatedAt: string;
-        };
-        FeedListingPageResponseDto: {
-            /** @description The listings. */
-            items: components["schemas"]["FeedListingResponseDto"][];
-            /**
-             * @description The next page's `cursor`, for the same filters and sort; null on the last page.
-             * @example null
-             */
-            nextCursor: string | null;
-            /**
-             * @description Every listing matching the filters, ignoring the cursor: «عرض 24 إعلانًا».
-             * @example 24
-             */
-            totalCount: number;
         };
         /**
          * @description The unit: `bale`, `ton`, `kg` or `bag`.
@@ -18129,6 +18174,99 @@ export interface components {
              * @example الاستلام من المزرعة
              */
             notes?: string | null;
+        };
+        /** @enum {string} */
+        FeedBuyRequestSort: "newest" | "nearest";
+        FeedBuyRequestResponseDto: {
+            /**
+             * Format: uuid
+             * @description The request id.
+             * @example b7c8d9e0-f1a2-4b3c-8d4e-5f6a7b8c9d01
+             */
+            id: string;
+            /** @description The feed type. */
+            type: components["schemas"]["FeedTypeRefResponseDto"];
+            /**
+             * @description How many units are wanted.
+             * @example 5
+             */
+            quantity: number;
+            /**
+             * @description The unit.
+             * @example ton
+             */
+            unit: components["schemas"]["FeedUnit"];
+            /**
+             * @description One bale or bag in kg (D-2); null otherwise or when not given.
+             * @example null
+             */
+            unitWeightKg: number | null;
+            /**
+             * @description The budget per unit in halalas; null when not given.
+             * @example 185000
+             */
+            budgetHalalasPerUnit: number | null;
+            /**
+             * @description The city.
+             * @example الرياض
+             */
+            city: string;
+            /** @description Where it is needed, rounded to 2 decimals (D-5; exact for the owner); null when not given. */
+            location: components["schemas"]["FeedLocationResponseDto"] | null;
+            /**
+             * @description Kilometres from `near` (exact point, 0.1 km); null without `near` or a location.
+             * @example null
+             */
+            distanceKm: number | null;
+            /**
+             * Format: date
+             * @description The Riyadh day it is needed by; null when not given.
+             * @example 2027-01-05
+             */
+            neededBy: string | null;
+            /**
+             * @description Notes for sellers; null when none.
+             * @example برسيم حجازي نظيف، الاستلام من المزرعة
+             */
+            notes: string | null;
+            /**
+             * @description As of now (D-7): an open request past `expiresAt` reads `expired`. AR/EN labels in feed.md §2.3.
+             * @example open
+             */
+            status: components["schemas"]["FeedBuyRequestStatus"];
+            /**
+             * Format: date-time
+             * @description When it stops taking responses: the earlier of the end of `neededBy` (23:59:59 Riyadh) and `createdAt + buyRequestDays`.
+             * @example 2027-01-05T20:59:59.000Z
+             */
+            expiresAt: string;
+            /**
+             * @description How many distinct sellers responded («رد واحد» / «3 ردود»).
+             * @example 3
+             */
+            responsesCount: number;
+            /** @description Who posted it (first name only, D-4). */
+            requester: components["schemas"]["FeedBuyRequesterResponseDto"];
+            /**
+             * Format: date-time
+             * @description When it was posted (UTC).
+             * @example 2026-12-25T07:00:00.000Z
+             */
+            createdAt: string;
+        };
+        FeedBuyRequestBoardResponseDto: {
+            /** @description The requests. */
+            items: components["schemas"]["FeedBuyRequestResponseDto"][];
+            /**
+             * @description The cursor of the next page with the same query; null on the last page.
+             * @example null
+             */
+            nextCursor: string | null;
+            /**
+             * @description Every request matching the filters, whatever the cursor.
+             * @example 2
+             */
+            totalCount: number;
         };
         FeedBuyRequestDetailResponseDto: {
             /**
@@ -18356,7 +18494,7 @@ export interface components {
          * @description Why the caller can’t send (chat.md §2.1), the first of this order; null when they can.
          * @enum {string}
          */
-        ConversationReadOnlyReason: "blocked_by_me" | "blocked_me" | "counterpart_deactivated" | "context_unavailable";
+        ConversationReadOnlyReason: "blocked_by_me" | "feed_banned" | "blocked_me" | "counterpart_deactivated" | "context_unavailable";
         ConversationResponseDto: {
             /**
              * Format: uuid
@@ -18418,99 +18556,6 @@ export interface components {
              * @example 2026-12-27T09:13:40.002Z
              */
             createdAt: string;
-        };
-        /** @enum {string} */
-        FeedBuyRequestSort: "newest" | "nearest";
-        FeedBuyRequestResponseDto: {
-            /**
-             * Format: uuid
-             * @description The request id.
-             * @example b7c8d9e0-f1a2-4b3c-8d4e-5f6a7b8c9d01
-             */
-            id: string;
-            /** @description The feed type. */
-            type: components["schemas"]["FeedTypeRefResponseDto"];
-            /**
-             * @description How many units are wanted.
-             * @example 5
-             */
-            quantity: number;
-            /**
-             * @description The unit.
-             * @example ton
-             */
-            unit: components["schemas"]["FeedUnit"];
-            /**
-             * @description One bale or bag in kg (D-2); null otherwise or when not given.
-             * @example null
-             */
-            unitWeightKg: number | null;
-            /**
-             * @description The budget per unit in halalas; null when not given.
-             * @example 185000
-             */
-            budgetHalalasPerUnit: number | null;
-            /**
-             * @description The city.
-             * @example الرياض
-             */
-            city: string;
-            /** @description Where it is needed, rounded to 2 decimals (D-5; exact for the owner); null when not given. */
-            location: components["schemas"]["FeedLocationResponseDto"] | null;
-            /**
-             * @description Kilometres from `near` (exact point, 0.1 km); null without `near` or a location.
-             * @example null
-             */
-            distanceKm: number | null;
-            /**
-             * Format: date
-             * @description The Riyadh day it is needed by; null when not given.
-             * @example 2027-01-05
-             */
-            neededBy: string | null;
-            /**
-             * @description Notes for sellers; null when none.
-             * @example برسيم حجازي نظيف، الاستلام من المزرعة
-             */
-            notes: string | null;
-            /**
-             * @description As of now (D-7): an open request past `expiresAt` reads `expired`. AR/EN labels in feed.md §2.3.
-             * @example open
-             */
-            status: components["schemas"]["FeedBuyRequestStatus"];
-            /**
-             * Format: date-time
-             * @description When it stops taking responses: the earlier of the end of `neededBy` (23:59:59 Riyadh) and `createdAt + buyRequestDays`.
-             * @example 2027-01-05T20:59:59.000Z
-             */
-            expiresAt: string;
-            /**
-             * @description How many distinct sellers responded («رد واحد» / «3 ردود»).
-             * @example 3
-             */
-            responsesCount: number;
-            /** @description Who posted it (first name only, D-4). */
-            requester: components["schemas"]["FeedBuyRequesterResponseDto"];
-            /**
-             * Format: date-time
-             * @description When it was posted (UTC).
-             * @example 2026-12-25T07:00:00.000Z
-             */
-            createdAt: string;
-        };
-        FeedBuyRequestBoardResponseDto: {
-            /** @description The requests. */
-            items: components["schemas"]["FeedBuyRequestResponseDto"][];
-            /**
-             * @description The cursor of the next page with the same query; null on the last page.
-             * @example null
-             */
-            nextCursor: string | null;
-            /**
-             * @description Every request matching the filters, whatever the cursor.
-             * @example 2
-             */
-            totalCount: number;
         };
         CreateComplaintDto: {
             /**
@@ -48397,6 +48442,110 @@ export interface operations {
             };
         };
     };
+    customerListFeedListings: {
+        parameters: {
+            query?: {
+                /** @description The caller's point as `lat,lng` in degrees, inside Saudi Arabia (lat 16–33, lng 34–56): adds `distanceKm`. VALIDATION_FAILED (`isFeedNear`) otherwise. */
+                near?: string;
+                /** @description Only this type. */
+                typeId?: string;
+                /** @description Only this city, exactly. */
+                city?: string;
+                /** @description The lowest unit price in halalas, inclusive. */
+                priceMin?: number;
+                /** @description The highest unit price in halalas, inclusive; not below `priceMin`. */
+                priceMax?: number;
+                /** @description `true`: only listings with delivery. */
+                deliveryAvailable?: "true";
+                /** @description Words in the title, description, seller name or type name (AR or EN), any case. */
+                q?: string;
+                /** @description `newest` (default), `nearest` (needs `near`), `price_asc` or `price_desc`; ties by id. */
+                sort?: "newest" | "nearest" | "price_asc" | "price_desc";
+                /** @description The `nextCursor` of the previous page, with the same filters and sort; VALIDATION_FAILED on `cursor` otherwise. */
+                cursor?: string;
+                /** @description How many items to return, 1 to 50. */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeedListingPageResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
     customerGetFeedListing: {
         parameters: {
             query?: {
@@ -49094,6 +49243,102 @@ export interface operations {
             };
             /** @description Error. code: FEED_BUY_REQUEST_ACTION_NOT_ALLOWED, TRANSACTION_CONFLICT. */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerListFeedBuyRequests: {
+        parameters: {
+            query?: {
+                /** @description The caller's point as `lat,lng` in degrees, inside Saudi Arabia (lat 16–33, lng 34–56): adds `distanceKm`. VALIDATION_FAILED (`isFeedNear`) otherwise. */
+                near?: string;
+                /** @description Only this feed type. */
+                typeId?: string;
+                /** @description Only this city, exactly as written. */
+                city?: string;
+                /** @description `newest` (default) by `createdAt`, or `nearest` to `near` (VALIDATION_FAILED on `near` without it); requests without a location sort last. Ties by id. */
+                sort?: components["schemas"]["FeedBuyRequestSort"];
+                /** @description The `nextCursor` of the previous page, with the same filters and sort (another query’s cursor is VALIDATION_FAILED on `cursor`). Opaque. */
+                cursor?: string;
+                /** @description How many items to return, 1 to 50. */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeedBuyRequestBoardResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

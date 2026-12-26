@@ -418,6 +418,11 @@ The admin shape (list, detail with the document's signed URL, approve, reject) i
 
 **`GET /v1/customer/feed/buy-requests/:id`** → 200 `FeedBuyRequestDetail`. The same rule, with `404 FEED_BUY_REQUEST_NOT_FOUND`.
 
+**`GET /v1/customer/feed/listings?…`** and **`GET /v1/customer/feed/buy-requests?…`** (#998) → 200, the same query, page, item shape and errors as the public list and board (§4.1), plus `401`.
+
+- They leave out the posts of users the caller blocked, and `totalCount` leaves them out too. Only the caller's own blocks count: a user who blocked the caller still shows.
+- The app calls these when signed in and the public ones for a guest. A detail of a blocked user's post still answers 200 with its block flags.
+
 ### 4.3 Customer: seller status and application
 
 **`GET /v1/customer/feed/me`** → 200
@@ -425,6 +430,7 @@ The admin shape (list, detail with the document's signed URL, approve, reject) i
 ```json
 {
   "sellerStatus": "approved",
+  "isSeller": true,
   "application": {
     "id": "d1e2f3a4-b5c6-4d7e-8f9a-0b1c2d3e4f51",
     "businessName": "مؤسسة الواحة للأعلاف",
@@ -453,6 +459,7 @@ The admin shape (list, detail with the document's signed URL, approve, reject) i
 - `application` is the latest one, or null.
 - `listingCounts` feeds the «إعلاناتي» tab counts. It is all zeros for a user who isn't a seller.
 - #150 adds `feedBanned: boolean` (moderation.md) to this shape and makes `sellerStatus` read `banned` while it is true (K-1).
+- `isSeller` (#998) says whether the user is an approved seller, banned or not. A banned seller (`sellerStatus: banned`, `isSeller: true`) keeps «إعلاناتي» read-only: the list, the removed tab with its reason, pause and delete answer; posting, editing and renewing answer `FEED_BANNED`. A banned requester can still read and close their buy requests.
 - Errors: `404 FEATURE_DISABLED`.
 
 **`POST /v1/customer/feed/seller-applications`** → 201 for a new application, or 200 with the pending one

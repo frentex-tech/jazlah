@@ -114,4 +114,32 @@ describe('BrowseFeedBuyRequestsUseCase', () => {
       [{ field: 'cursor', constraints: ['isFeedCursor'] }],
     ]);
   });
+
+  it('leaves out the requests of users the signed-in viewer blocked, from the count too (#998)', async () => {
+    const BLOCKED = '00000000-0000-4000-8000-0000000000bb';
+    const kit = feedBuyRequestTestKit(
+      REQUESTS.map((request) =>
+        request.id === id(1) ? { ...request, requesterId: BLOCKED } : request,
+      ),
+    );
+    const browse = new BrowseFeedBuyRequestsUseCase(
+      kit.requests,
+      kit.names,
+      kit.clock,
+      {
+        blockedBy: (viewerId) =>
+          Promise.resolve(viewerId === 'viewer' ? [BLOCKED] : []),
+      },
+    );
+
+    const signedIn = await browse.execute(QUERY, 'viewer');
+    const guest = await browse.execute(QUERY);
+
+    expect(signedIn.items.map((item) => item.request.id)).toEqual([
+      id(2),
+      id(3),
+    ]);
+    expect(signedIn.totalCount).toBe(2);
+    expect(guest.totalCount).toBe(3);
+  });
 });
