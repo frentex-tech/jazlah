@@ -360,7 +360,7 @@ void main() {
     expect(a.decidedAt, DateTime.utc(2026, 12, 25, 11, 30));
   });
 
-  test('me of a banned caller: feedBanned and sellerStatus banned', () async {
+  test('me of a banned caller: sellerStatus banned', () async {
     final http = FakeHttp(
       (_) => {
         'sellerStatus': 'banned',
@@ -371,7 +371,7 @@ void main() {
       },
     );
     final me = await ApiFeedRepository(apiFor(http)).me();
-    expect((me.sellerStatus, me.feedBanned), (FeedSellerStatus.banned, true));
+    expect(me.sellerStatus, FeedSellerStatus.banned);
   });
 
   test('updateListing writes the cleared optional fields as explicit nulls', () async {

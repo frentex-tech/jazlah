@@ -8,7 +8,7 @@ Conventions are the API's existing ones:
 - Names are `{ar, en}`.
 - Timestamps are UTC ISO strings. Clients show them in Riyadh time in the agreed format (`2:00 م`, never ISO), and relative times ("منذ 5 دقائق") come from the one shared formatter.
 - A day (`neededBy`) is a Riyadh calendar day, `yyyy-MM-dd`.
-- Lists are keyset pages `{items, nextCursor}` (`cursor`, `limit` 1–50, default 20) unless the endpoint says otherwise. The cursor is opaque. A cursor read with other filters or another sort answers `400 VALIDATION_FAILED` on `cursor`.
+- Lists are keyset pages `{items, nextCursor}` (`cursor`, `limit` 1–50, default 20) unless the endpoint says otherwise. The cursor is opaque. A cursor read with other filters or another sort answers `400 VALIDATION_FAILED` on `cursor`. The owner lists (`my/listings`, `my/buy-requests`) use the project's standard page cursor, which is not tied to `status`: the client drops the cursor when the tab changes (manager, review L-3).
 - Errors are `{code, message, details?, requestId}`. Validation is `400 VALIDATION_FAILED` with `details: [{field, constraints}]`.
 - **Browse is public** (no sign-in): `/v1/public/feed/*`. Everything else is `/v1/customer/feed/*` and needs a customer token. Without one the answer is `401 UNAUTHORIZED`; the app sends a guest who taps «ابدأ محادثة», «أرسل عرضك» or «انشر إعلانك» to sign-in.
 - Every action answers the same body as the next `GET` for that audience.
@@ -84,6 +84,7 @@ Repeating an action that is already done answers 200 with the same body and chan
 | no application, or the latest is `rejected` | `POST /customer/feed/seller-applications`             | `pending`                                                              | customer who isn't a seller  |
 | `pending`                                   | the same POST (no-op)                                 | `pending`, the same application, 200                                   | customer                     |
 | `pending`                                   | approve                                               | `approved`, with `users.is_feed_seller = true` in the same transaction | admin `feed` (moderation.md) |
+| `approved`, `rejected`                      | approve or reject again                               | `409 SELLER_APPLICATION_NOT_PENDING` (moderation.md)                   | admin `feed`                 |
 | `pending`                                   | reject with `rejectionReasonCode` and `rejectionNote` | `rejected`                                                             | admin `feed` (moderation.md) |
 
 A user has at most one `pending` application (a partial unique index).
@@ -177,6 +178,8 @@ The migration seeds these types:
 | `concentrate` | علف مركز | Concentrate feed | 3         |
 | `straw`       | تبن      | Straw            | 4         |
 | `corn`        | ذرة      | Corn             | 5         |
+
+An unknown type id (no such row) in a new listing, request, application or edit answers `400 VALIDATION_FAILED` on the type field (constraint `isFeedType`, O-2).
 
 A hidden type:
 
@@ -378,7 +381,7 @@ The admin shape (list, detail with the document's signed URL, approve, reject) i
   - `nearest`: needs `near`.
   - `price_asc` or `price_desc`: by price.
   - Ties break by `id`.
-- Only `active` listings that are not expired appear (D-7). #150 adds "seller not banned".
+- Only `active` listings that are not expired appear (D-7), whose seller is not deactivated (O-6: `users.disabled_at` and `deleted_at` null). #150 adds "seller not banned".
 - `totalCount` counts every match of the filters, ignoring the cursor. It feeds «عرض 24 إعلانًا».
 - «إعلانات قريبة منك» is `sort=nearest&limit=3`. The home screen's «طلبات شراء» is the board with `limit=2`.
 - Errors:
@@ -388,7 +391,7 @@ The admin shape (list, detail with the document's signed URL, approve, reject) i
 **`GET /v1/public/feed/listings/:id?near`** → 200 `FeedListing`
 
 - Only `active` listings that are not expired.
-- Anything else answers `404 FEED_LISTING_NOT_FOUND` with `details: {reason}`, where `reason` is `expired`, `paused`, `removed` or `deleted`. An unknown id gets `reason: null`.
+- Anything else answers `404 FEED_LISTING_NOT_FOUND` with `details: {reason}`, where `reason` is `expired`, `paused`, `removed` or `deleted`. An unknown id, or a listing of a deactivated seller (O-6), gets `reason: null`.
   - The client shows the Figma state, never an error screen: «تفاصيل الإعلان · محذوف» for `removed`/`deleted`, and «الإعلان غير متاح» for `expired`/`paused`.
   - #150 adds `reason: "seller_banned"` («محظور»).
 - Each 200 adds 1 to `viewsCount`, best-effort, after the response.
@@ -397,7 +400,7 @@ The admin shape (list, detail with the document's signed URL, approve, reject) i
 **`GET /v1/public/feed/buy-requests?typeId&city&near&sort&cursor&limit`** → 200 `{ "items": [FeedBuyRequest], "nextCursor": null, "totalCount": 2 }`
 
 - `sort` is `newest` (default) or `nearest` (needs `near`). Requests without a location sort last.
-- Only `open` requests that are not expired appear.
+- Only `open` requests that are not expired appear, whose requester is not deactivated (O-6). #150 adds "requester not banned". A deactivated requester's request detail answers `404 FEED_BUY_REQUEST_NOT_FOUND` with `reason: null`.
 - Errors: `400 VALIDATION_FAILED`, `404 FEATURE_DISABLED`.
 
 **`GET /v1/public/feed/buy-requests/:id`** → 200 `FeedBuyRequest`
@@ -449,7 +452,7 @@ The admin shape (list, detail with the document's signed URL, approve, reject) i
 
 - `application` is the latest one, or null.
 - `listingCounts` feeds the «إعلاناتي» tab counts. It is all zeros for a user who isn't a seller.
-- #150 adds `feedBanned: boolean` (moderation.md) and makes `sellerStatus` read `banned` while it is true.
+- #150 adds `feedBanned: boolean` (moderation.md) to this shape and makes `sellerStatus` read `banned` while it is true (K-1).
 - Errors: `404 FEATURE_DISABLED`.
 
 **`POST /v1/customer/feed/seller-applications`** → 201 for a new application, or 200 with the pending one
@@ -484,7 +487,9 @@ The admin shape (list, detail with the document's signed URL, approve, reject) i
 
 ### 4.4 Customer: my listings (approved sellers)
 
-Every route here first runs `FeedEligibility.assertSeller` (`403 FEED_SELLER_REQUIRED`). #150 adds `403 FEED_BANNED` before it.
+Every route here first runs `FeedEligibility.assertSeller` (`403 FEED_SELLER_REQUIRED`).
+
+**Bans (K-11).** `FeedEligibility.assertNotBanned` (`403 FEED_BANNED`, filled by #150) runs only on the writes that show content to others: apply, create, edit, renew and resume a listing, create and edit a buy request, respond, and opening a chat. A banned user may still pause and delete listings and close buy requests (taking content down), and every `GET` answers 200.
 
 **`POST /v1/customer/feed/my/listings`**, header `Idempotency-Key: <uuid>` → 201 `MyFeedListing`
 
@@ -516,7 +521,7 @@ Every route here first runs `FeedEligibility.assertSeller` (`403 FEED_SELLER_REQ
   - `location`: required, inside Saudi Arabia. The post form adds a map picker (#152).
   - `imageMediaIds`: 1–5 unique ready `feed.listing-image` files that the caller uploaded.
   - `deliveryNotes`: optional, ≤ 200 characters, only with `deliveryAvailable`.
-- The same key with the same body answers the first listing. A different body answers `422 IDEMPOTENCY_KEY_REUSED`. A missing key or one that isn't a uuid answers `VALIDATION_FAILED` on `Idempotency-Key` (the complaints pattern).
+- The same key with the same body answers **200** with the stored listing (O-1; the first call answers 201). A different body answers `422 IDEMPOTENCY_KEY_REUSED`. A missing key or one that isn't a uuid answers `VALIDATION_FAILED` on `Idempotency-Key` (the complaints pattern).
 - A seller has at most `maxActiveListings` listings that are `active` or `paused`.
 - Errors:
   - `400 VALIDATION_FAILED`.
@@ -538,6 +543,7 @@ Every route here first runs `FeedEligibility.assertSeller` (`403 FEED_SELLER_REQ
 **`PATCH /v1/customer/feed/my/listings/:id`** → 200 `MyFeedListing`
 
 - It takes any subset of the POST fields; `imageMediaIds` replaces the gallery.
+- A field left out keeps its value. `description`, `minOrderQuantity`, `unitWeightKg` and `deliveryNotes` sent as an explicit `null` clear it (docs/frontend/conventions.md, "null clears it"). Null on any other field is `400 VALIDATION_FAILED`. The generated Dart client leaves out a null optional field, so the app sends these clears in the request body itself (MOB, manager 2026-12-26).
 - Errors: those of the POST without the idempotency codes, plus `404 NOT_FOUND` and `409 FEED_LISTING_ACTION_NOT_ALLOWED`.
 
 **`POST /v1/customer/feed/my/listings/:id/pause`**, **`/resume`**, **`/renew`**, and **`DELETE /v1/customer/feed/my/listings/:id`** → 200 `MyFeedListing` (§2.2)
@@ -547,7 +553,7 @@ Every route here first runs `FeedEligibility.assertSeller` (`403 FEED_SELLER_REQ
 
 ### 4.5 Customer: buy requests
 
-Posting runs `FeedEligibility.assertMember`. Every signed-in customer passes today; #150 adds `403 FEED_BANNED`.
+Posting and editing run `FeedEligibility.assertMember` and `assertNotBanned` (K-11); close runs neither.
 
 **`POST /v1/customer/feed/my/buy-requests`**, header `Idempotency-Key: <uuid>` → 201 `MyFeedBuyRequest`
 
@@ -614,6 +620,7 @@ Posting runs `FeedEligibility.assertMember`. Every signed-in customer passes tod
   },
   "lastMessage": null,
   "unreadCount": 0,
+  "counterpartReadUpToMessageId": null,
   "blockedByMe": false,
   "blockedMe": false,
   "canSend": true,
@@ -632,6 +639,7 @@ The JSON is chat.md's. If chat.md §3.1 changes, chat.md wins.
    - The request must be visible and `open`, and not the caller's own (`CONVERSATION_SELF`).
    - Then `OpenConversationUseCase.execute({contextType: "feed_buy_request", contextId, initiatorId})` runs.
 5. After it succeeds, feed records `(requestId, sellerId)` with `ON CONFLICT DO NOTHING`. Only a new row raises `responsesCount` and writes the `feed_buy_request_responded` outbox event. So a double tap gives one conversation, one count and one push.
+   - ASSUMPTION (review L-2, manager): the "already responded" shortcut reads feed's row. If the conversation opens and recording the row then fails, and the owner closes the request, the seller's retry answers `409 FEED_BUY_REQUEST_CLOSED`, not the existing conversation. It is fixed once the `ConversationOpener` port says whether it created the conversation (a port change agreed with chat; #155 is merged without it).
 
 Errors:
 
@@ -671,7 +679,7 @@ Errors:
     - `typeName` (`{ar, en}`), `quantity` and `unitWeightKg`: so the client builds a buy request's title («مطلوب {quantity} {unit} {type}») in AR and EN (chat.md §4).
 - Feed **consumes** `UserBlockReader` with `@Optional()` for the block flags in §3.3 and §3.6. With no provider, both are false.
 - Feed **consumes** `ConversationCountReader` with `@Optional()` for `conversationsCount` (§3.4). With no provider, it is 0.
-- An existing conversation stays readable and writable whatever its context's status; only a new conversation needs an available context.
+- An existing conversation stays readable whatever its context's status. Sending in it while the context is unavailable is chat's rule: `409 CONVERSATION_READ_ONLY` (chat.md §2.1, K-8). Only a new conversation needs `open`.
 
 ### 4.7 Admin
 
@@ -835,7 +843,7 @@ An unchanged 1.0 app, with `feed` off in production:
 - **`GET /v1/public/settings/client`:** `features` gains `feed` (false), and 1.0 ignores unknown keys.
 - **Users and profile:** `is_feed_seller` is not in any 1.0 response.
 - **Media:** the new purposes are request values that only the new app sends.
-- **Notifications:** the new kinds and routes go only to sellers and requesters, which takes the new app. The 1.0 generated route enum has `unknownDefaultOpenApi`, and the inbox maps an unknown route to "no link" (`notifications_repository.dart`).
+- **Notifications:** the new kinds and routes go only to sellers and requesters, which takes the new app. Even so, a 1.0 app parses them (O-7, checked on tag `v1.0.0`): `NotificationResponseDto.type` is a plain string, `route` is an enum with `unknownDefaultOpenApi`, and the inbox and push taps open only `route == order` (`notifications_screen.dart`, `push_routing.dart`), so a feed row shows its text and opens nothing.
 - **Admin:** the area `feed` appears only in the dashboard's staff-role editor.
 
 ## 11. Out of scope (goes in `docs/frontend/not-built-yet.md`)
@@ -861,7 +869,7 @@ An unchanged 1.0 app, with `feed` off in production:
   - A double apply gives one application.
   - A double post with the same key gives one listing, and the same key with another body gets `IDEMPOTENCY_KEY_REUSED`.
   - A double respond gives one conversation, `responsesCount` 1 and one push.
-- e2e: every POST, PATCH and DELETE answer equals the next GET (owner view). `conversationsCount` is 1 after a buyer opens a chat on the listing and sends a message (once #155 is merged; before that the provider is absent and it is 0). The signed-in detail has `phone`, `isMine` and `canChat`; the public one has no `phone`.
+- e2e: every POST, PATCH and DELETE answer equals the next GET (owner view). `conversationsCount` is 1 after a buyer opens a chat on the listing and sends a message. The signed-in detail has `phone`, `isMine` and `canChat`; the public one has no `phone`.
 - e2e: the expiring-soon push is sent once, and again after a renew.
 - Unit: the §2 transitions and no-ops, `pricePerKgHalalas`, the cursor of each sort, the expiry boundaries (the Riyadh end of `neededBy`), and the settings cross-check.
 

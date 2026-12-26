@@ -2923,6 +2923,15 @@
           "activated": "تفعيل موسم الأضاحي",
           "deactivated": "إيقاف موسم الأضاحي"
         }
+      },
+      "feed": {
+        "type": {
+          "created": "إضافة نوع علف",
+          "updated": "تعديل نوع علف"
+        },
+        "settings": {
+          "updated": "تعديل إعدادات سوق الأعلاف"
+        }
       }
     },
     "system": "النظام",
@@ -2963,7 +2972,9 @@
       "kitchen": "مطبخ",
       "kitchen_user": "مستخدم مطبخ",
       "cooking_job": "مهمة طبخ",
-      "adha_season": "موسم الأضاحي"
+      "adha_season": "موسم الأضاحي",
+      "feed_settings": "إعدادات سوق الأعلاف",
+      "feed_type": "نوع علف"
     },
     "flag": {
       "on": "مفعّلة",

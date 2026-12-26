@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { AddressInfo } from 'node:net';
-import { Global, type INestApplication, Module } from '@nestjs/common';
+import type { INestApplication } from '@nestjs/common';
 import { getQueueToken } from '@nestjs/bullmq';
 import type { Job, Queue } from 'bullmq';
 import { io, type Socket } from 'socket.io-client';
@@ -60,13 +60,6 @@ const resolver: ConversationContextResolver = {
     return Promise.resolve(found);
   },
 };
-
-@Global()
-@Module({
-  providers: [{ provide: CONVERSATION_CONTEXT_RESOLVER, useValue: resolver }],
-  exports: [CONVERSATION_CONTEXT_RESOLVER],
-})
-class TestFeedResolverModule {}
 
 const ACTIVE: ConversationContextPreview = {
   title: 'برسيم حجازي درجة أولى',
@@ -149,14 +142,14 @@ describe('Chat (e2e)', () => {
       { provide: SMS_PORTS, useValue: [sms] },
       { provide: STORAGE_PORT, useValue: storage },
       { provide: NOTIFICATION_PROVIDER, useValue: push },
+      // Feed's own resolver is in the app (#937); the suite's contexts replace it.
+      { provide: CONVERSATION_CONTEXT_RESOLVER, useValue: resolver },
     ];
     app = await createHttpApp({
-      imports: [TestFeedResolverModule],
       overrides,
       workers: [ChatPushProcessor],
     });
     replica = await createHttpApp({
-      imports: [TestFeedResolverModule],
       overrides,
     });
     prisma = app.get(PrismaService);

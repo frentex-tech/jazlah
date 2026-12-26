@@ -118,7 +118,7 @@ class ApiFeedRepository implements FeedRepository {
       application: m.application == null ? null : feedApplicationFrom(m.application!),
       listingCounts: FeedListingCounts(active: c.active, paused: c.paused, expired: c.expired, removed: c.removed),
       maxActiveListings: m.maxActiveListings,
-      feedBanned: m.feedBanned,
+      // shortcut: feedBanned comes with #952 (moderation); map `m.feedBanned` back after its regen.
     );
   });
 

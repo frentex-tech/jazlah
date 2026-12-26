@@ -12,7 +12,6 @@ FeedMeResponseDto _$FeedMeResponseDtoFromJson(Map<String, dynamic> json) =>
         json,
         requiredKeys: const [
           'sellerStatus',
-          'feedBanned',
           'application',
           'listingCounts',
           'maxActiveListings',
@@ -28,7 +27,6 @@ FeedMeResponseDto _$FeedMeResponseDtoFromJson(Map<String, dynamic> json) =>
                 FeedMeResponseDtoSellerStatusEnum.unknownDefaultOpenApi,
           ),
         ),
-        feedBanned: $checkedConvert('feedBanned', (v) => v as bool),
         application: $checkedConvert(
           'application',
           (v) => v == null
@@ -54,7 +52,6 @@ Map<String, dynamic> _$FeedMeResponseDtoToJson(FeedMeResponseDto instance) =>
     <String, dynamic>{
       'sellerStatus':
           _$FeedMeResponseDtoSellerStatusEnumEnumMap[instance.sellerStatus]!,
-      'feedBanned': instance.feedBanned,
       'application': instance.application?.toJson(),
       'listingCounts': instance.listingCounts.toJson(),
       'maxActiveListings': instance.maxActiveListings,
@@ -65,7 +62,6 @@ const _$FeedMeResponseDtoSellerStatusEnumEnumMap = {
   FeedMeResponseDtoSellerStatusEnum.pending: 'pending',
   FeedMeResponseDtoSellerStatusEnum.rejected: 'rejected',
   FeedMeResponseDtoSellerStatusEnum.approved: 'approved',
-  FeedMeResponseDtoSellerStatusEnum.banned: 'banned',
   FeedMeResponseDtoSellerStatusEnum.unknownDefaultOpenApi:
       'unknown_default_open_api',
 };

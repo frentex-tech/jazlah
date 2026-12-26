@@ -419,24 +419,6 @@ enum ErrorCode {
       @JsonValue(r'ADHA_COOKING_NOT_ALLOWED')
       ADHA_COOKING_NOT_ALLOWED(r'ADHA_COOKING_NOT_ALLOWED'),
           /// Stable error code. Clients branch on it; it is never renamed or reused.
-      @JsonValue(r'FEED_BANNED')
-      FEED_BANNED(r'FEED_BANNED'),
-          /// Stable error code. Clients branch on it; it is never renamed or reused.
-      @JsonValue(r'REPORT_OWN_CONTENT')
-      REPORT_OWN_CONTENT(r'REPORT_OWN_CONTENT'),
-          /// Stable error code. Clients branch on it; it is never renamed or reused.
-      @JsonValue(r'REPORT_ACTION_NOT_ALLOWED')
-      REPORT_ACTION_NOT_ALLOWED(r'REPORT_ACTION_NOT_ALLOWED'),
-          /// Stable error code. Clients branch on it; it is never renamed or reused.
-      @JsonValue(r'SELLER_APPLICATION_NOT_PENDING')
-      SELLER_APPLICATION_NOT_PENDING(r'SELLER_APPLICATION_NOT_PENDING'),
-          /// Stable error code. Clients branch on it; it is never renamed or reused.
-      @JsonValue(r'LISTING_ACTION_NOT_ALLOWED')
-      LISTING_ACTION_NOT_ALLOWED(r'LISTING_ACTION_NOT_ALLOWED'),
-          /// Stable error code. Clients branch on it; it is never renamed or reused.
-      @JsonValue(r'FEED_BAN_UNCHANGED')
-      FEED_BAN_UNCHANGED(r'FEED_BAN_UNCHANGED'),
-          /// Stable error code. Clients branch on it; it is never renamed or reused.
       @JsonValue(r'FEED_SELLER_REQUIRED')
       FEED_SELLER_REQUIRED(r'FEED_SELLER_REQUIRED'),
           /// Stable error code. Clients branch on it; it is never renamed or reused.

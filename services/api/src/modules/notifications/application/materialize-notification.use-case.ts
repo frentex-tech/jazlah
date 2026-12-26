@@ -37,7 +37,7 @@ export class MaterializeNotificationUseCase {
         .object({
           userId: z.uuid(),
           kind: z.enum(NOTIFICATION_KINDS),
-          // The values a template's `{key}` names (courier_assigned, delivery_rescheduled, the occasion kinds).
+          // The values a template's `{key}` names (courier_assigned, delivery_rescheduled, the occasion and feed kinds).
           courierName: z.string().max(100).optional(),
           date: z.iso.date().optional(),
           number: z.string().max(20).optional(),
@@ -47,12 +47,18 @@ export class MaterializeNotificationUseCase {
           windowEnd: z.iso.time({ precision: -1 }).optional(),
           // Producers cap reasons in code points (500 emoji are 1000 UTF-16 units): never drop one.
           reason: z.string().max(2000).optional(),
+          // A feed listing's title (≤ 80 code points, so ≤ 160 UTF-16 units) and a buy request's built AR/EN titles (feed.md §7).
+          title: z.string().max(160).optional(),
+          titleAr: z.string().max(400).optional(),
+          titleEn: z.string().max(400).optional(),
         })
         .and(
           z.union([
             z.object({ orderId: z.uuid() }),
             z.object({ charitySacrificeId: z.uuid() }),
             z.object({ occasionRequestId: z.uuid() }),
+            z.object({ feedListingId: z.uuid() }),
+            z.object({ feedBuyRequestId: z.uuid() }),
           ]),
         )
         .safeParse(event.payload);
@@ -75,6 +81,9 @@ export class MaterializeNotificationUseCase {
         windowStart,
         windowEnd,
         reason,
+        title,
+        titleAr,
+        titleEn,
       } = parsed.data;
       const params = (language: 'ar' | 'en') => ({
         ...(courierName === undefined ? {} : { courierName }),
@@ -91,13 +100,23 @@ export class MaterializeNotificationUseCase {
           : { dueAt: riyadhMoment(new Date(dueAt), language) }),
         ...(windowStart === undefined ? {} : { windowStart }),
         ...(windowEnd === undefined ? {} : { windowEnd }),
+        ...(title === undefined ? {} : { title }),
+        ...(titleAr === undefined ? {} : { titleAr }),
+        ...(titleEn === undefined ? {} : { titleEn }),
       });
       const target: NotificationTarget =
         'orderId' in parsed.data
           ? { route: 'order', id: parsed.data.orderId }
           : 'charitySacrificeId' in parsed.data
             ? { route: 'charity', id: parsed.data.charitySacrificeId }
-            : { route: 'occasion', id: parsed.data.occasionRequestId };
+            : 'occasionRequestId' in parsed.data
+              ? { route: 'occasion', id: parsed.data.occasionRequestId }
+              : 'feedListingId' in parsed.data
+                ? { route: 'feed_listing', id: parsed.data.feedListingId }
+                : {
+                    route: 'feed_buy_request',
+                    id: parsed.data.feedBuyRequestId,
+                  };
       const user = await this.users.lockForWrite(userId);
       if ((await this.outbox.find(eventId))?.processedAt != null) return;
       if (user !== null && user.disabledAt === null) {

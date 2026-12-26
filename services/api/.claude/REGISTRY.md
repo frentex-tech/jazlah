@@ -75,4 +75,5 @@ What exists, by area. Before writing anything, read this index, then open the ar
 - **kitchens** — `.claude/registry/kitchens.md` — `KitchensModule`: contracted kitchens and their panel users.
 - **cooking** — `.claude/registry/cooking.md` — `CookingModule`: cooking jobs, their kitchen and day load, the kitchen board.
 - **adha** — `.claude/registry/adha.md` — `AdhaModule`: the Eid al-Adha season, its days and slots.
+- **feed** — `.claude/registry/feed.md` — `FeedModule`: the feed marketplace (sellers, types, listings, buy requests).
 - **chat** — `.claude/registry/chat.md` — conversations, messages, blocks.

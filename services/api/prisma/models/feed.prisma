@@ -1,0 +1,263 @@
+// Domain: feed. Owned by the feed module (src/modules/feed/): the feed marketplace
+// (FED-API-1, contract docs/contracts/v11-part4/feed.md). No payments: buyer and seller
+// agree in chat and close the deal off the platform.
+
+/// A unit a feed listing or buy request is counted in (feed.md D-2).
+enum FeedUnit {
+  bale
+  ton
+  kg
+  bag
+
+  @@map("feed_unit")
+}
+
+enum FeedSellerApplicationStatus {
+  pending
+  approved
+  rejected
+
+  @@map("feed_seller_application_status")
+}
+
+/// feed.md §2.2. `expired` is also read on the fly once `expiresAt` passes (D-7).
+enum FeedListingStatus {
+  active
+  paused
+  expired
+  removed
+  deleted
+
+  @@map("feed_listing_status")
+}
+
+/// feed.md §2.3.
+enum FeedBuyRequestStatus {
+  open
+  closed
+  expired
+  removed
+
+  @@map("feed_buy_request_status")
+}
+
+/// Why an admin rejected a seller application (moderation.md §3.5).
+enum FeedRejectionReason {
+  incomplete_info
+  invalid_registration
+  not_feed_business
+  other
+
+  @@map("feed_rejection_reason")
+}
+
+/// Why an admin removed a listing or buy request (moderation.md §3.5).
+enum FeedRemovalReason {
+  prohibited_item
+  misleading
+  offensive_content
+  fraud
+  duplicate
+  other
+
+  @@map("feed_removal_reason")
+}
+
+/// A feed type (برسيم، شعير…), managed by the admin. A hidden type takes no new listing,
+/// request or application, and its old ones stay readable.
+model FeedType {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  /// `[a-z0-9-]`, 2 to 40 characters; never changes.
+  code      String
+  nameAr    String   @map("name_ar")
+  nameEn    String   @map("name_en")
+  sortOrder Int      @map("sort_order")
+  isHidden  Boolean  @default(false) @map("is_hidden")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  applications FeedSellerApplicationType[]
+  listings     FeedListing[]
+  buyRequests  FeedBuyRequest[]
+
+  @@unique([code], map: "feed_types_code_key")
+  @@map("feed_types")
+}
+
+/// A customer's request to sell feed. Approval sets `users.is_feed_seller`. At most one
+/// pending per user (partial unique index `feed_seller_applications_user_id_pending_key`).
+model FeedSellerApplication {
+  id                  String                      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId              String                      @map("user_id") @db.Uuid
+  businessName        String                      @map("business_name")
+  /// Ten digits when given (check `feed_seller_applications_cr_number_check`).
+  crNumber            String?                     @map("cr_number")
+  city                String
+  /// A `feed.seller-document` image, or null.
+  documentMediaId     String?                     @map("document_media_id") @db.Uuid
+  notes               String?
+  status              FeedSellerApplicationStatus @default(pending)
+  /// Set on reject; the note is required with `other`.
+  rejectionReasonCode FeedRejectionReason?        @map("rejection_reason_code")
+  rejectionNote       String?                     @map("rejection_note")
+  /// Null until an admin decides.
+  decidedAt           DateTime?                   @map("decided_at") @db.Timestamptz(3)
+  decidedBy           String?                     @map("decided_by") @db.Uuid
+  createdAt           DateTime                    @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user     User                        @relation("FeedSellerApplicant", fields: [userId], references: [id], onDelete: Cascade)
+  decider  User?                       @relation("FeedSellerApplicationDecider", fields: [decidedBy], references: [id], onDelete: SetNull)
+  document Media?                      @relation("FeedSellerDocument", fields: [documentMediaId], references: [id], onDelete: SetNull)
+  types    FeedSellerApplicationType[]
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([status, createdAt])
+  @@index([decidedBy])
+  @@index([documentMediaId])
+  @@map("feed_seller_applications")
+}
+
+/// The feed types a seller application says it sells.
+model FeedSellerApplicationType {
+  applicationId String @map("application_id") @db.Uuid
+  typeId        String @map("type_id") @db.Uuid
+
+  application FeedSellerApplication @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  type        FeedType              @relation(fields: [typeId], references: [id], onDelete: Restrict)
+
+  @@id([applicationId, typeId])
+  @@index([typeId])
+  @@map("feed_seller_application_types")
+}
+
+/// A seller's listing. The point is a generated PostGIS geography (`point`, GiST), read
+/// and sorted through raw SQL only.
+model FeedListing {
+  id                  String                                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  sellerId            String                                 @map("seller_id") @db.Uuid
+  typeId              String                                 @map("type_id") @db.Uuid
+  title               String
+  description         String?
+  quantity            Int
+  minOrderQuantity    Int?                                   @map("min_order_quantity")
+  unit                FeedUnit
+  /// Only for bale and bag (1–2000); null for ton and kg.
+  unitWeightKg        Int?                                   @map("unit_weight_kg")
+  priceHalalasPerUnit Int                                    @map("price_halalas_per_unit")
+  city                String
+  latitude            Float
+  longitude           Float
+  /// GENERATED ALWAYS from latitude/longitude; never written.
+  point               Unsupported("geography(Point, 4326)")? @default(dbgenerated("(st_setsrid(st_makepoint(longitude, latitude), 4326))::geography"))
+  deliveryAvailable   Boolean                                @map("delivery_available")
+  deliveryNotes       String?                                @map("delivery_notes")
+  status              FeedListingStatus                      @default(active)
+  expiresAt           DateTime                               @map("expires_at") @db.Timestamptz(3)
+  /// The `expiresAt` the expiring-soon push was sent for; null before any.
+  expiringNoticeFor   DateTime?                              @map("expiring_notice_for") @db.Timestamptz(3)
+  viewsCount          Int                                    @default(0) @map("views_count")
+  /// Set while removed by an admin (moderation.md).
+  removedAt           DateTime?                              @map("removed_at") @db.Timestamptz(3)
+  removedReasonCode   FeedRemovalReason?                     @map("removed_reason_code")
+  removedNote         String?                                @map("removed_note")
+  removedBy           String?                                @map("removed_by") @db.Uuid
+  /// Set when the seller deleted it.
+  deletedAt           DateTime?                              @map("deleted_at") @db.Timestamptz(3)
+  createdAt           DateTime                               @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime                               @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  seller        User               @relation("FeedListingSeller", fields: [sellerId], references: [id], onDelete: Cascade)
+  remover       User?              @relation("FeedListingRemover", fields: [removedBy], references: [id], onDelete: SetNull)
+  type          FeedType           @relation(fields: [typeId], references: [id], onDelete: Restrict)
+  images        FeedListingImage[]
+  notifications Notification[]
+
+  @@index([status, expiresAt])
+  @@index([typeId, status, createdAt(sort: Desc)])
+  @@index([sellerId, status])
+  @@index([status, priceHalalasPerUnit])
+  @@index([point], type: Gist)
+  @@index([removedBy])
+  @@map("feed_listings")
+}
+
+/// A listing photo, in the seller's order (position 0 is the cover).
+model FeedListingImage {
+  listingId String @map("listing_id") @db.Uuid
+  mediaId   String @map("media_id") @db.Uuid
+  position  Int
+
+  listing FeedListing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  media   Media       @relation("FeedListingImage", fields: [mediaId], references: [id], onDelete: Restrict)
+
+  @@id([listingId, position])
+  @@unique([mediaId], map: "feed_listing_images_media_id_key")
+  @@map("feed_listing_images")
+}
+
+/// A customer's "I need …" post that sellers answer in chat.
+model FeedBuyRequest {
+  id                   String                                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  requesterId          String                                 @map("requester_id") @db.Uuid
+  typeId               String                                 @map("type_id") @db.Uuid
+  quantity             Int
+  unit                 FeedUnit
+  unitWeightKg         Int?                                   @map("unit_weight_kg")
+  budgetHalalasPerUnit Int?                                   @map("budget_halalas_per_unit")
+  city                 String
+  latitude             Float?
+  longitude            Float?
+  /// GENERATED ALWAYS from latitude/longitude (null without them); never written.
+  point                Unsupported("geography(Point, 4326)")? @default(dbgenerated("(st_setsrid(st_makepoint(longitude, latitude), 4326))::geography"))
+  neededBy             DateTime?                              @map("needed_by") @db.Date
+  notes                String?
+  status               FeedBuyRequestStatus                   @default(open)
+  expiresAt            DateTime                               @map("expires_at") @db.Timestamptz(3)
+  removedAt            DateTime?                              @map("removed_at") @db.Timestamptz(3)
+  removedReasonCode    FeedRemovalReason?                     @map("removed_reason_code")
+  removedNote          String?                                @map("removed_note")
+  removedBy            String?                                @map("removed_by") @db.Uuid
+  createdAt            DateTime                               @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt            DateTime                               @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  requester     User                     @relation("FeedBuyRequester", fields: [requesterId], references: [id], onDelete: Cascade)
+  remover       User?                    @relation("FeedBuyRequestRemover", fields: [removedBy], references: [id], onDelete: SetNull)
+  type          FeedType                 @relation(fields: [typeId], references: [id], onDelete: Restrict)
+  responses     FeedBuyRequestResponse[]
+  notifications Notification[]
+
+  @@index([status, expiresAt])
+  @@index([requesterId, status])
+  @@index([point], type: Gist)
+  @@index([typeId])
+  @@index([removedBy])
+  @@map("feed_buy_requests")
+}
+
+/// A seller who responded to a buy request (one row per seller: `responsesCount`).
+model FeedBuyRequestResponse {
+  requestId String   @map("request_id") @db.Uuid
+  sellerId  String   @map("seller_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  request FeedBuyRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  seller  User           @relation("FeedBuyRequestResponder", fields: [sellerId], references: [id], onDelete: Cascade)
+
+  @@id([requestId, sellerId])
+  @@index([sellerId])
+  @@map("feed_buy_request_responses")
+}
+
+/// The feed settings (feed.md §6), one row.
+model FeedSettings {
+  id                String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  singleton         Boolean  @default(true)
+  listingDays       Int      @default(30) @map("listing_days")
+  expiringSoonHours Int      @default(48) @map("expiring_soon_hours")
+  buyRequestDays    Int      @default(14) @map("buy_request_days")
+  maxActiveListings Int      @default(20) @map("max_active_listings")
+  updatedAt         DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@unique([singleton], map: "feed_settings_singleton_key")
+  @@map("feed_settings")
+}

@@ -37,6 +37,7 @@ import { FreshnessModule } from '@modules/freshness';
 import { CharityModule } from '@modules/charity';
 import { LoyaltyModule } from '@modules/loyalty';
 import { OccasionsModule } from '@modules/occasions';
+import { FeedModule } from '@modules/feed';
 import { ComplaintsModule } from '@modules/complaints';
 import { CmsModule } from '@modules/cms';
 import { AdhaModule } from '@modules/adha';
@@ -84,6 +85,7 @@ import { CookingModule } from '@modules/cooking';
     NotificationsModule,
     CharityModule,
     OccasionsModule,
+    FeedModule,
     LoyaltyModule,
     ComplaintsModule,
     CmsModule,

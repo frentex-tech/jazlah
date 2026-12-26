@@ -2923,6 +2923,15 @@
           "activated": "Activated the Eid al-Adha season",
           "deactivated": "Deactivated the Eid al-Adha season"
         }
+      },
+      "feed": {
+        "type": {
+          "created": "Feed type added",
+          "updated": "Feed type changed"
+        },
+        "settings": {
+          "updated": "Feed market settings changed"
+        }
       }
     },
     "system": "System",
@@ -2963,7 +2972,9 @@
       "kitchen": "Kitchen",
       "kitchen_user": "Kitchen user",
       "cooking_job": "Cooking job",
-      "adha_season": "Eid al-Adha season"
+      "adha_season": "Eid al-Adha season",
+      "feed_settings": "Feed market settings",
+      "feed_type": "Feed type"
     },
     "flag": {
       "on": "On",
