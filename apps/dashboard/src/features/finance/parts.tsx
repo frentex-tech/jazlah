@@ -19,7 +19,7 @@ import { csvMoney, csvOf, entryBadge, entryRef, type Entry, type Range } from '.
 /** «-76.80 ر.س» / «+10.68 ر.س» read left to right inside the Arabic row, as the frames write them. */
 export function Money({ halalas, plus }: { halalas: number; plus?: boolean }) {
   const locale = useLocale();
-  return <bdi dir="ltr">{`${plus && halalas > 0 ? '+' : ''}${sar(halalas, locale)}`}</bdi>;
+  return <bdi dir="ltr" className={cn('tabular-nums', halalas < 0 && 'font-bold text-danger')}>{`${plus && halalas > 0 ? '+' : ''}${sar(halalas, locale)}`}</bdi>;
 }
 
 /** The DS «KPI card» of 73 and 76: label, value, and the change against the period before («9% عن أكتوبر»). */
@@ -27,9 +27,9 @@ export function Kpi({ label, value, change, vs }: { label: string; value: string
   const t = useTranslations('finance');
   const Arrow = change && change < 0 ? ArrowDown : ArrowUp;
   return (
-    <section className="flex min-w-0 flex-col gap-s8 rounded-md border border-line bg-paper p-s20" aria-label={label}>
+    <section className="flex min-w-0 flex-col gap-s4 tabular-nums" aria-label={label}>
       <h2 className="text-body-m text-ink-2">{label}</h2>
-      {value ? <p className="break-words text-display-l text-ink max-md:text-h1"><bdi>{value}</bdi></p> : <Skeleton className="h-9 w-24" />}
+      {value ? <p className="break-words text-h3 text-ink md:text-h2"><bdi dir="ltr">{value.split(/(SAR|ر\.س)/).map((part, i) => i % 2 ? <small key={i} className="text-caption">{part}</small> : part)}</bdi></p> : <Skeleton className="h-9 w-24" />}
       {value && vs && (
         <p className={cn('flex items-center gap-s4 text-label-m', !change ? 'text-ink-2' : change > 0 ? 'text-success' : 'text-danger')}>
           {change == null ? t('noChange') : t('change', { value: Math.abs(change), vs })}
@@ -41,7 +41,7 @@ export function Kpi({ label, value, change, vs }: { label: string; value: string
   );
 }
 
-export const kpiRow = 'grid grid-cols-1 gap-s16 sm:grid-cols-2 md:gap-s24 xl:grid-cols-4';
+export const kpiRow = 'grid grid-cols-2 gap-s16 border-b border-line pb-s20 tabular-nums md:gap-s24 xl:grid-cols-4';
 
 const TABS = {
   admin: { balances: '/admin/finance', payouts: '/admin/finance/payouts', reports: '/admin/finance/reports' },
@@ -130,7 +130,17 @@ export function EntriesTable({ panel, url, rate, empty }: { panel: 'admin' | 've
     ],
     [t, locale, rate],
   );
-  return <DataTable label={t('label')} columns={columns} loadingRows={6} empty={empty} {...table} />;
+  return <DataTable
+    mobileLabels={['sales', 'commission', 'net']}
+    mobileCells={{
+      ref: 'max-lg:order-1',
+      kind: 'max-lg:order-2 max-lg:justify-end',
+      net: 'max-lg:order-3 max-lg:col-span-2 max-lg:font-bold max-lg:text-ink',
+      sales: 'max-lg:order-4 max-lg:col-span-2',
+      commission: 'max-lg:order-5 max-lg:col-span-2',
+      date: 'max-lg:order-6 max-lg:col-span-2',
+    }}
+    label={t('label')} columns={columns} loadingRows={6} empty={empty} {...table} />;
 }
 
 /** The current page of entries as a CSV, as the table shows them. */
