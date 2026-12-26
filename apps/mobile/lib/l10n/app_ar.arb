@@ -1959,6 +1959,7 @@
   "@feedLocationCity": {"placeholders": {"city": {"type": "String"}}},
   "feedReportListing": "إبلاغ عن الإعلان",
   "feedReportRequest": "إبلاغ عن الطلب",
+  "feedViewReplies": "عرض الردود",
   "feedCall": "اتصال",
   "feedStartChat": "ابدأ محادثة",
   "feedYourListing": "هذا إعلانك",

@@ -358,6 +358,11 @@ void main() {
       expect(find.byType(FeedBuyRequestCard), findsWidgets);
       expect(find.text('أرسل عرضك'), findsNothing);
       expect(find.text('انشر طلب شراء'), findsNothing);
+      // R3-3: one notice says why.
+      expect(
+        find.text('حسابك موقوف في سوق الأعلاف. يمكنك الاطلاع على إعلاناتك وأسباب الحذف، وإيقافها أو حذفها فقط.'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('a banned user on an empty board: the panel without «نشر طلب شراء»', (t) async {

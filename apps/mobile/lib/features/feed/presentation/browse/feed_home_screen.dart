@@ -254,6 +254,8 @@ class _FeedHomeScreenState extends ConsumerState<FeedHomeScreen> {
               else
                 _Body([
                   _controls(l10n, filters, types),
+                  // R3-3: why «أرسل عرضك» and «انشر إعلانك» are missing.
+                  if (banned) JNotice(l10n.feedSellerBannedNotice, tone: JNoticeTone.warning),
                   JSectionHeader(
                     title: l10n.feedNearbyListings,
                     actionLabel: l10n.seeAll,

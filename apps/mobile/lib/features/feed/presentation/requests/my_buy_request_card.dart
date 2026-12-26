@@ -63,13 +63,14 @@ class _MyBuyRequestCardState extends ConsumerState<MyBuyRequestCard> {
     };
     final reason = m.removedReasonCode;
     final note = m.removedNote;
+    final replies = r.responsesCount > 0;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: JSpace.s8,
       children: [
         // P4M-5: the replies are the sellers' conversations about it.
-        FeedBuyRequestCard(request: r, onTap: r.responsesCount > 0 ? () => openRequestChats(context, r.id) : null),
+        FeedBuyRequestCard(request: r, onTap: replies ? () => openRequestChats(context, r.id) : null),
         Row(
           spacing: JSpace.s8,
           children: [
@@ -88,16 +89,27 @@ class _MyBuyRequestCardState extends ConsumerState<MyBuyRequestCard> {
               if (note != null && note.isNotEmpty) note,
             ].join('\n'),
           ),
-        if (m.allowedActions.contains(FeedBuyRequestAction.close))
-          Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: JButton(
-              label: l10n.feedCloseRequest,
-              variant: JButtonVariant.ghost,
-              size: JButtonSize.s,
-              loading: _busy,
-              onPressed: _busy ? null : _close,
-            ),
+        if (replies || m.allowedActions.contains(FeedBuyRequestAction.close))
+          Row(
+            children: [
+              // R3-2: a visible way into the replies (the card tap stays).
+              if (replies)
+                JButton(
+                  label: l10n.feedViewReplies,
+                  variant: JButtonVariant.ghost,
+                  size: JButtonSize.s,
+                  onPressed: () => openRequestChats(context, r.id),
+                ),
+              const Spacer(),
+              if (m.allowedActions.contains(FeedBuyRequestAction.close))
+                JButton(
+                  label: l10n.feedCloseRequest,
+                  variant: JButtonVariant.ghost,
+                  size: JButtonSize.s,
+                  loading: _busy,
+                  onPressed: _busy ? null : _close,
+                ),
+            ],
           ),
       ],
     );

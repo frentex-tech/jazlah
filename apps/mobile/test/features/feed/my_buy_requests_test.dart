@@ -116,6 +116,17 @@ void main() {
       expect(GoRouterState.of(t.element(route)).uri.queryParameters, {'request': 'r-removed'});
     });
 
+    testWidgets('R3-2: «عرض الردود» shows only with replies and opens them', (t) async {
+      await pumpMine(t, MyRequestsFake());
+      // The open request has no replies.
+      expect(find.text('عرض الردود'), findsNothing);
+      await tab(t, 'محذوفة');
+      await t.tap(find.text('عرض الردود'));
+      await t.pumpAndSettle();
+      final route = find.text('route:${Routes.chats}');
+      expect(GoRouterState.of(t.element(route)).uri.queryParameters, {'request': 'r-removed'});
+    });
+
     testWidgets('tabs carry no counts', (t) async {
       await pumpMine(t, MyRequestsFake());
       for (final l in ['مفتوحة', 'مغلقة', 'منتهية', 'محذوفة']) {
