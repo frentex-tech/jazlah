@@ -22,6 +22,9 @@ export interface UserBlockRepository {
     otherIds: readonly string[],
   ): Promise<ReadonlyMap<string, BlockDirection>>;
 
+  /** Every user `blockerId` blocked (ids only), for feed lists that leave them out. */
+  blockedIdsBy(blockerId: string): Promise<string[]>;
+
   /** The users `blockerId` blocked, newest first. */
   listBy(blockerId: string, page: PageRequest): Promise<Page<UserBlock>>;
 }

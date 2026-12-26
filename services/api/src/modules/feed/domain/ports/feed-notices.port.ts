@@ -12,6 +12,8 @@ export interface FeedListingNotice {
 export interface FeedBuyRequestNotice {
   requestId: string;
   requesterId: string;
+  /** The seller's conversation on it, which the notice opens (#998). */
+  conversationId: string;
   titleAr: string;
   titleEn: string;
 }

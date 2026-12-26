@@ -1210,6 +1210,42 @@ describe('Chat (e2e)', () => {
     expect(await unread(seller)).toEqual({ conversations: 1, messages: 1 });
   });
 
+  it('lists one context’s conversations, empty ones included, only with both filters (#998)', async () => {
+    const { buyer, seller, listingId, id } = await pair('on-context');
+    const onContext = (user: TestUser, query: Record<string, string>) =>
+      http()
+        .get('/v1/customer/conversations')
+        .set('Authorization', as(user))
+        .query(query);
+    const ids = async (user: TestUser) =>
+      (
+        (
+          await onContext(user, {
+            contextType: 'feed_listing',
+            contextId: listingId,
+          }).expect(200)
+        ).body as Page<ConversationBody>
+      ).items.map((item) => item.id);
+
+    expect(await listed(seller)).not.toContain(id);
+    expect(await ids(seller)).toEqual([id]);
+    expect(await ids(buyer)).toEqual([id]);
+    const stranger = await customer('on-context-stranger');
+    expect(await ids(stranger)).toEqual([]);
+    for (const [query, field] of [
+      [{ contextType: 'feed_listing' }, 'contextId'],
+      [{ contextId: listingId }, 'contextType'],
+      [{ contextType: 'order', contextId: listingId }, 'contextType'],
+    ] as const) {
+      const res = await onContext(seller, query);
+      expect(res.status).toBe(400);
+      expect(res.body).toMatchObject({
+        code: 'VALIDATION_FAILED',
+        details: [expect.objectContaining({ field })],
+      });
+    }
+  });
+
   it('validates cursor with after, and an after outside the conversation', async () => {
     const { buyer, id } = await pair('paging');
     const sentIds = [];

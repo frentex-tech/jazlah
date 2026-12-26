@@ -14,4 +14,6 @@ export type FeedListingBrowseQuery = Readonly<{
   /** The last item of the previous page: its sort value (ISO `createdAt`, price, or metres) and id. */
   after: Readonly<{ sortValue: string | number; id: string }> | null;
   limit: number;
+  /** Users whose posts stay out (those a signed-in viewer blocked, #998); none when absent. */
+  hiddenUserIds?: readonly string[];
 }>;

@@ -2,6 +2,7 @@ import {
   BUYER,
   CHAT_NOW,
   chatTestKit,
+  LISTING,
   openListing,
   REQUEST,
   SELLER,
@@ -40,5 +41,34 @@ describe('ListConversationsUseCase', () => {
     expect(
       (await kit.list.execute(SELLER, { cursor: null, limit: 20 })).items,
     ).toHaveLength(1);
+  });
+
+  it('lists one context’s conversations of the caller, empty ones included (#998)', async () => {
+    const kit = chatTestKit();
+    const listing = await openListing(kit);
+    const request = (
+      await kit.open.execute({
+        contextType: 'feed_buy_request',
+        contextId: REQUEST,
+        initiatorId: STRANGER,
+      })
+    ).conversation;
+    const page = { cursor: null, limit: 20 };
+    const ids = async (
+      userId: string,
+      contextType: 'feed_listing' | 'feed_buy_request',
+      contextId: string,
+    ) =>
+      (
+        await kit.list.execute(userId, page, { contextType, contextId })
+      ).items.map((v) => v.conversation.id);
+
+    expect(await ids(STRANGER, 'feed_buy_request', REQUEST)).toEqual([
+      request.id,
+    ]);
+    expect(await ids(BUYER, 'feed_buy_request', REQUEST)).toEqual([request.id]);
+    expect(await ids(BUYER, 'feed_listing', LISTING)).toEqual([listing.id]);
+    expect(await ids(STRANGER, 'feed_listing', LISTING)).toEqual([]);
+    expect(await ids(BUYER, 'feed_listing', REQUEST)).toEqual([]);
   });
 });

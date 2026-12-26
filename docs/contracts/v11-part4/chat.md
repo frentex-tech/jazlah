@@ -42,12 +42,14 @@ Chat has no status machine of its own. Two derived states are shown:
 |---|---|---|---|
 | `null` | normal | `true` | the composer |
 | `blocked_by_me` | I blocked the other user | `false` | «قمت بحظر هذا المستخدم، ولا يمكنك مراسلته.» + button «إلغاء الحظر» / "You blocked this user and can't message them." + "Unblock" (Figma) |
+| `feed_banned` | I am banned from the feed (#150; #998) | `false` | «حسابك موقوف من سوق الأعلاف، وما تقدر ترسل رسائل.» / "Your feed account is suspended, so you can't send messages." |
 | `blocked_me` | the other user blocked me | `false` | «لا يمكنك إرسال رسائل في هذه المحادثة» / "You can't send messages in this conversation" (the other side is not named as the blocker) |
 | `context_unavailable` | listing expired or removed, buy request closed (`context.available = false`) | `false` | listing: «هذا الإعلان لم يعد متاحًا. المحادثة للقراءة فقط.» / "This listing is no longer available. The chat is read-only." (Figma); buy request: «هذا الطلب لم يعد متاحًا. المحادثة للقراءة فقط.» / "This request is no longer available. The chat is read-only." |
 | `counterpart_deactivated` | the other user's account is disabled | `false` | «هذا الحساب غير متاح» / "This account is unavailable" |
 
-When more than one applies, the first in this order wins: `blocked_by_me`, `blocked_me`, `counterpart_deactivated`, `context_unavailable`.
-A banned sender (#150) gets `FEED_BANNED` on send; `readOnlyReason` gains no value for it in Part 4.
+When more than one applies, the first in this order wins: `blocked_by_me`, `feed_banned`, `blocked_me`, `counterpart_deactivated`, `context_unavailable`.
+`blocked_by_me` stays first so a banned user who blocked someone still sees «إلغاء الحظر».
+A banned sender (#150) also gets `FEED_BANNED` on send. Since #998 the conversation says so: `readOnlyReason: feed_banned`, `canSend: false` (only to the banned side; the other side sees its own reason, or none).
 
 ### 2.2 Message read state (`readAt`)
 
@@ -263,6 +265,8 @@ Idempotent (D2). An existing conversation is returned **without** the open rules
 `{ "items": [ <conversation §3.1> ], "nextCursor": null }`
 
 The caller's conversations **that have at least one message**, newest `lastMessageAt` first. An opened conversation with no messages shows in neither side's list; the opener reaches it again from the listing or the request.
+
+**`?contextType=feed_listing|feed_buy_request&contextId=<uuid>`** (#998), both or neither: only the caller's conversations on that listing or buy request, **empty ones included**, newest `createdAt` first, the same page shape. A requester uses it to find the conversations sellers opened on a request before any message. One without the other is `400 VALIDATION_FAILED` on the missing field.
 
 ### 5.3 `GET /v1/customer/conversations/:id` → conversation
 

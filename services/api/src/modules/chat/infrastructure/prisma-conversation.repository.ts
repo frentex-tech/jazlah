@@ -1,7 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import type { Page } from '@common/pagination/page.type';
 import type { PageRequest } from '@common/pagination/page-request.type';
+import { toPage } from '@common/pagination/to-page';
 import { DbContext } from '@infra/database/db-context';
+import { keysetAfter } from '@infra/database/keyset-after';
+import { KEYSET_ORDER } from '@infra/database/keyset-order.constants';
 import { mapPrismaError } from '@infra/database/map-prisma-error';
 import type { ChatContextType } from '../domain/chat-context-type.type';
 import type { ChatRole } from '../domain/chat-role.type';
@@ -109,6 +112,28 @@ export class PrismaConversationRepository implements ConversationRepository {
           ? { createdAt: last.lastMessageAt, id: last.id }
           : null,
     };
+  }
+
+  async listOnContext(
+    userId: string,
+    context: Readonly<{ contextType: ChatContextType; contextId: string }>,
+    page: PageRequest,
+  ): Promise<Page<Conversation>> {
+    const rows = await this.query(() =>
+      this.db.client.conversation.findMany({
+        where: {
+          contextType: context.contextType,
+          contextId: context.contextId,
+          AND: [
+            { OR: [{ buyerId: userId }, { sellerId: userId }] },
+            keysetAfter(page.cursor),
+          ],
+        },
+        orderBy: [...KEYSET_ORDER],
+        take: page.limit + 1,
+      }),
+    );
+    return toPage(rows.map(toConversation), page.limit);
   }
 
   async between(userId: string, otherId: string): Promise<Conversation[]> {

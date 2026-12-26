@@ -14,7 +14,7 @@ export interface OpenConversationInput {
  * chat's and feed's errors as POST /v1/customer/conversations does.
  */
 export interface ConversationOpener {
-  open(input: OpenConversationInput): Promise<object>;
+  open(input: OpenConversationInput): Promise<{ readonly id: string }>;
 }
 
 export const CONVERSATION_OPENER = Symbol('CONVERSATION_OPENER');

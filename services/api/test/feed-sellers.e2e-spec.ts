@@ -300,6 +300,7 @@ describe('Feed sellers (e2e)', () => {
       const user = await customer('feed-apply');
       expect(await me(user)).toEqual({
         sellerStatus: 'none',
+        isSeller: false,
         feedBanned: false,
         application: null,
         listingCounts: { active: 0, paused: 0, expired: 0, removed: 0 },

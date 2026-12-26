@@ -394,6 +394,10 @@ function browseFilters(query: FeedListingBrowseQuery, now: Date): Prisma.Sql {
   ];
   if (query.typeId !== undefined)
     parts.push(Prisma.sql`l."type_id" = ${query.typeId}::uuid`);
+  if (query.hiddenUserIds !== undefined && query.hiddenUserIds.length > 0)
+    parts.push(
+      Prisma.sql`l."seller_id" <> ALL(${[...query.hiddenUserIds]}::uuid[])`,
+    );
   if (query.city !== undefined)
     parts.push(Prisma.sql`l."city" = ${query.city}`);
   if (query.priceMin !== undefined)

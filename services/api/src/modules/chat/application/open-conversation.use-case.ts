@@ -101,7 +101,11 @@ export class OpenConversationUseCase {
       sellerId: role === 'seller' ? initiatorId : counterpartUserId,
     });
     if (inserted !== null) {
-      await this.resolver.opened?.({ contextType, contextId }, initiatorId);
+      await this.resolver.opened?.(
+        { contextType, contextId },
+        initiatorId,
+        inserted.id,
+      );
     }
     const created = inserted ?? (await find());
     if (created === null) {

@@ -340,6 +340,7 @@ void main() {
     final http = FakeHttp(
       (_) => {
         'sellerStatus': 'rejected',
+        'isSeller': false,
         'application': _rejected,
         'listingCounts': {'active': 0, 'paused': 0, 'expired': 0, 'removed': 0},
         'maxActiveListings': 20,
@@ -364,6 +365,7 @@ void main() {
     final http = FakeHttp(
       (_) => {
         'sellerStatus': 'banned',
+        'isSeller': true,
         'application': null,
         'listingCounts': {'active': 0, 'paused': 0, 'expired': 0, 'removed': 2},
         'maxActiveListings': 20,
