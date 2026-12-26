@@ -377,6 +377,25 @@ Every off answer is **404** `FEATURE_DISABLED` with `details.feature` naming the
 | MOB-11 | a signed-out user browses, opens a listing and a request, then taps «ابدأ محادثة», «أرسل عرضك» or «انشر إعلانك» | — | browse and detail work with no sign-in (no «اتصال»); each tap goes to sign-in, no error | Q-1; feed.md conventions |
 | MOB-12 | listing detail of a seller I blocked (`blockedByMe`) and of one who blocked me (`blockedMe`) | B1 | the Figma blocked state with «إلغاء الحظر» when `blockedByMe`; no «ابدأ محادثة» in either case (`canChat` false) | DoD 9; feed.md §3.3 |
 | MOB-13 | Figma states not built: «إعلاناتي» tabs «قيد المراجعة / مرفوضة» | — | absent from the app and listed in `docs/frontend/not-built-yet.md` | DoD 8; feed.md D-1 |
+
+### Staging results (MOB-01, #152 AC1)
+
+Run on 2026-12-27 against the staging API at develop `3d6e2848`, the last commit that touches `services/api`. The later commits up to `3089eda8` change no API code. Result: **PASS**. All 8 steps passed, with 18 of 18 checks. The test accounts were the staging review accounts: the customer account as the seller, and the vendor account signed in to the customer app as the buyer. A feed ban applies only to customers without staff access (moderation contract §5.5).
+
+| Step | What ran | Result |
+|---|---|---|
+| 1 | Turn `feed` and `chat` on for the run (both were off) | PASS |
+| 2 | The seller applies and the admin approves (SEL rows) | PASS |
+| 3 | The seller posts a listing. Owner actions are edit, pause, renew and delete. The buyer finds the listing and `canChat` is true (LST, BRW rows) | PASS |
+| 4 | The buyer and the seller chat. Both see the conversation and its messages (CHT rows) | PASS |
+| 5 | The buyer posts a buy request and the seller responds. The context filter returns the response chat (BRQ rows) | PASS |
+| 6 | The buyer reports the listing. The admin removes it and bans the seller (RPT, LST-14, BAN-01) | PASS |
+| 7 | Removed and banned states: the owner sees the removal reason. The banned seller can't post (`FEED_BANNED`), can't send, can't respond, and sees the chat read-only (`feed_banned`). The seller is still a seller, is in the banned list, and the report is `actioned` (BAN rows) | PASS |
+| 8 | Cleanup: the seller is unbanned and the buy request is closed. Both flags are back off (checked) | PASS |
+
+Not checked on staging:
+- **The "seller responded" push and inbox notice.** Staging runs with `QUEUE_WORKERS_ENABLED=false`, so no notices are sent there. The e2e journey BRQ-04 and the #1012 unit tests cover it.
+- **The dashboard screen.** Moderation went through the admin API, not the browser. The `/admin/feed` screen was checked in local QA rounds r1 to r3 (DSH rows).
 ## Mobile chat (CMB, CHT-MOB-1, staging)
 
 | ID | Step | Actor | Expected (HTTP + resulting status) | Covers |
