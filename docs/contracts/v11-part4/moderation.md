@@ -89,7 +89,7 @@ Dashboard tabs (131-46679):
   - for a listing or buy-request report, that is the target;
   - for a conversation report, it is the listing or request the chat is about (`context`), as «إزالة الإعلان» does in 131-48056.
 
-  It is offered only while that post is not `removed` or `deleted`, and, on a conversation report, only when the post's owner is the reported user (a seller who reports a buyer in a chat about the seller's own listing gets no «إزالة الإعلان»). Chat messages are never removed.
+  It is offered only while that post is not `removed` or `deleted`, and, on a conversation report, only when the post's owner is the reported user (a seller who reports a buyer in a chat about the seller's own listing gets no «إزالة الإعلان»). Chat messages are never removed. Conversations about a removed listing keep its title, but their card's `imageUrl` turns `null` (chat.md §3), because the photo may be why the listing was removed.
 
 - `warn` is offered once per report. `ban` is not offered while the reported user is banned.
 - **The fourth Figma button:**

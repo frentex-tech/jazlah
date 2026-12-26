@@ -101,6 +101,22 @@ describe('OpenConversationUseCase', () => {
     ).toMatchObject({ code: ErrorCode.FEATURE_DISABLED });
   });
 
+  it('returns the existing conversation to an initiator banned after it was opened', async () => {
+    const kit = chatTestKit();
+    const input = {
+      contextType: 'feed_listing' as const,
+      contextId: LISTING,
+      initiatorId: BUYER,
+    };
+    const first = await kit.open.execute(input);
+    kit.participants.feedBanned.add(BUYER);
+
+    expect((await kit.open.execute(input)).conversation.id).toBe(
+      first.conversation.id,
+    );
+    expect(kit.conversations.rows).toHaveLength(1);
+  });
+
   it('checks chat, then feed', async () => {
     const kit = chatTestKit();
     kit.features.feed = false;

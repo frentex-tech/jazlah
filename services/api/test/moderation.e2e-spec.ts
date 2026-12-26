@@ -1289,6 +1289,25 @@ describe('Feed moderation (e2e)', () => {
       }
     });
 
+    it('a banned buyer gets their existing conversation back but can’t open a new one', async () => {
+      const owner = await seller('mod-ban-reopen');
+      const buyer = await customer('mod-ban-reopen-buyer');
+      const { id: listingId } = await listing(owner);
+      const { id: otherListingId } = await listing(owner);
+      const conversationId = await conversation(buyer, listingId);
+
+      await ban(buyer).expect(200);
+
+      const again = await open(buyer, listingId);
+      expect([again.status, (again.body as { id: string }).id]).toEqual([
+        200,
+        conversationId,
+      ]);
+      const fresh = await open(buyer, otherListingId);
+      expect([fresh.status, errorOf(fresh).code]).toEqual([403, 'FEED_BANNED']);
+      await unban(buyer).expect(200);
+    });
+
     it('a banned seller reads /me as banned, can’t post, ask, open or send, and leaves browse until the unban', async () => {
       const owner = await seller('mod-ban-effects');
       const buyer = await customer('mod-ban-effects-buyer');

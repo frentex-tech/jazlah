@@ -120,4 +120,15 @@ describe('FeedListingContexts', () => {
       available: false,
     });
   });
+
+  it('drops the cover of a moderation-removed listing but keeps its title', async () => {
+    const { contexts } = setUp([feedListingFixture({ status: 'removed' })]);
+
+    expect((await contexts.previews([ID])).get(ID)).toEqual({
+      ...PREVIEW,
+      imageUrl: null,
+      status: 'removed',
+      available: false,
+    });
+  });
 });

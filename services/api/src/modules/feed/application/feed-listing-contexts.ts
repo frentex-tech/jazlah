@@ -126,7 +126,8 @@ function toPreview(
     title: listing.title,
     typeName: listing.type.name,
     quantity: listing.quantity,
-    imageUrl,
+    // An admin-removed photo may be why it was removed, so chat stops serving it.
+    imageUrl: status === 'removed' ? null : imageUrl,
     status,
     available: status === 'active',
     priceHalalasPerUnit: listing.priceHalalasPerUnit,
