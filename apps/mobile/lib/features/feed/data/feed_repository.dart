@@ -767,6 +767,7 @@ class MockFeedRepository implements FeedRepository {
       ),
       maxActiveListings: maxActiveListings,
       feedBanned: sellerStatus == FeedSellerStatus.banned,
+      isSeller: seller,
     );
   }
 

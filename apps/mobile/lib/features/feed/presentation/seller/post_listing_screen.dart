@@ -180,17 +180,12 @@ bool feedHasListings(FeedMe m) {
   return c.active + c.paused + c.expired + c.removed > 0;
 }
 
-/// Is or was an approved seller.
-// shortcut: inferred from listingCounts/application, switch to `/feed/me` `isSeller` once API-1 adds it.
-bool feedWasSeller(FeedMe m) =>
-    m.isSeller || m.application?.status == FeedApplicationStatus.approved || feedHasListings(m);
-
 /// The gate panels of the seller screens: not a seller (Figma 131-51424, 131-52367), pending (131-51921), rejected
 /// (131-51941), banned (131-51961), or a banned ex-seller's suspension (no «لا يمكنك التسجيل كبائع» for him).
 /// [onApplyAgain] is the rejected panel's «تعديل الطلب»; else it opens the application screen.
 Widget feedSellerGate(BuildContext context, FeedMe? me, {required String deniedBody, VoidCallback? onApplyAgain}) {
   final l10n = AppLocalizations.of(context);
-  if (me != null && feedBannedMe(me) && feedWasSeller(me)) {
+  if (me != null && feedBannedMe(me) && me.isSeller) {
     return JEmptyState(
       kind: JEmptyStateKind.denied,
       title: l10n.feedSellerBannedTitle,

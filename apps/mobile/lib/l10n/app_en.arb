@@ -1317,6 +1317,7 @@
   "feedLocationDistance": "Location: {city}, {km} km from you",
   "feedLocationCity": "Location: {city}",
   "feedReportListing": "Report listing",
+  "feedReportRequest": "Report request",
   "feedCall": "Call",
   "feedStartChat": "Start chat",
   "feedYourListing": "This is your listing",

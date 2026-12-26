@@ -6,14 +6,17 @@ import 'package:jazlah/features/catalog/domain/catalog.dart';
 import 'package:jazlah/features/feed/data/feed_repository.dart';
 import 'package:jazlah/features/feed/domain/feed.dart';
 
-/// The feed routes of FED-API (#149, feed.md §4.1–§4.5) on the generated client.
+/// The feed routes of FED-API (#149, feed.md §4.1–§4.5) on the generated client. `signedIn` picks the browse lists:
+/// signed in, `/customer/feed/...` (hides users either side blocked); a guest, the public ones.
 class ApiFeedRepository implements FeedRepository {
-  ApiFeedRepository(api.JazlaApi client)
-    : _public = client.getPublicFeedApi(),
+  ApiFeedRepository(api.JazlaApi client, {bool Function()? signedIn})
+    : _signedIn = signedIn ?? (() => false),
+      _public = client.getPublicFeedApi(),
       _customer = client.getCustomerFeedApi(),
       _images = MediaUploader(client, api.RequestCustomerUploadDtoPurposeEnum.feedPeriodListingImage),
       _documents = MediaUploader(client, api.RequestCustomerUploadDtoPurposeEnum.feedPeriodSellerDocument);
 
+  final bool Function() _signedIn;
   final api.PublicFeedApi _public;
   final api.CustomerFeedApi _customer;
   final MediaUploader _images;
@@ -41,7 +44,8 @@ class ApiFeedRepository implements FeedRepository {
   @override
   Future<FeedPage<FeedListing>> listings(FeedListingFilters filters, {String? cursor, int limit = 20}) =>
       _call(() async {
-        final res = (await _public.publicListFeedListings(
+        final list = _signedIn() ? _customer.customerListFeedListings : _public.publicListFeedListings;
+        final res = (await list(
           typeId: filters.typeId,
           city: filters.city,
           priceMin: filters.priceMin,
@@ -69,7 +73,8 @@ class ApiFeedRepository implements FeedRepository {
     String? cursor,
     int limit = 20,
   }) => _call(() async {
-    final res = (await _public.publicListFeedBuyRequests(
+    final list = _signedIn() ? _customer.customerListFeedBuyRequests : _public.publicListFeedBuyRequests;
+    final res = (await list(
       typeId: typeId,
       city: city,
       near: _near(near),
@@ -119,6 +124,7 @@ class ApiFeedRepository implements FeedRepository {
       listingCounts: FeedListingCounts(active: c.active, paused: c.paused, expired: c.expired, removed: c.removed),
       maxActiveListings: m.maxActiveListings,
       feedBanned: m.feedBanned,
+      isSeller: m.isSeller,
     );
   });
 

@@ -35,20 +35,25 @@ bool feedBannedOf(WidgetRef ref) {
 final _responding = ValueNotifier<Set<String>>(const {});
 
 /// Figma 131-50100 request card: «مطلوب 5 طن برسيم» + responses badge, «city · time ago · first name», the budget,
-/// needed-by and notes when set, and «أرسل عرضك» (hidden when [onRespond] is null or the request is the user's own).
+/// needed-by and notes when set, «أرسل عرضك» (hidden when [onRespond] is null or the request is the user's own) and
+/// «إبلاغ عن الطلب» (hidden when [onReport] is null or it is the user's own). [onTap] makes the card a button.
 /// Paper, line stroke, no shadow.
 class FeedBuyRequestCard extends ConsumerWidget {
-  const FeedBuyRequestCard({required this.request, super.key, this.onRespond});
+  const FeedBuyRequestCard({required this.request, super.key, this.onRespond, this.onReport, this.onTap});
 
   final FeedBuyRequest request;
   final VoidCallback? onRespond;
+  final VoidCallback? onReport;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final r = request;
     final mine = ref.watch(feedMyOpenRequestIdsProvider).value?.contains(r.id) ?? false;
-    return Container(
+    final respond = onRespond != null && !mine;
+    final report = onReport != null && !mine;
+    final card = Container(
       padding: const EdgeInsets.all(JSpace.s16),
       decoration: BoxDecoration(
         color: JColors.paper,
@@ -95,23 +100,57 @@ class FeedBuyRequestCard extends ConsumerWidget {
               overflow: TextOverflow.ellipsis,
             ),
           ],
-          if (onRespond != null && !mine) ...[
+          if (respond || report) ...[
             const SizedBox(height: JSpace.s8),
-            ValueListenableBuilder(
-              valueListenable: _responding,
-              builder: (_, busy, _) => JButton(
-                label: l10n.feedSendOffer,
-                variant: JButtonVariant.secondary,
-                size: JButtonSize.s,
-                loading: busy.contains(r.id),
-                onPressed: onRespond,
+            // Both at the edges when they fit, else the report wraps under (small screens, large text).
+            SizedBox(
+              width: double.infinity,
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                spacing: JSpace.s8,
+                runSpacing: JSpace.s8,
+                children: [
+                  if (respond)
+                    ValueListenableBuilder(
+                      valueListenable: _responding,
+                      builder: (_, busy, _) => JButton(
+                        label: l10n.feedSendOffer,
+                        variant: JButtonVariant.secondary,
+                        size: JButtonSize.s,
+                        loading: busy.contains(r.id),
+                        onPressed: onRespond,
+                      ),
+                    ),
+                  if (report)
+                    JButton(
+                      label: l10n.feedReportRequest,
+                      variant: JButtonVariant.ghost,
+                      size: JButtonSize.s,
+                      onPressed: onReport,
+                    ),
+                ],
               ),
             ),
           ],
         ],
       ),
     );
+    if (onTap == null) return card;
+    return Semantics(
+      button: true,
+      child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: onTap, child: card),
+    );
   }
+}
+
+/// «إبلاغ عن الطلب» (P4M-4): a guest goes to sign-in, else the shared report sheet on `buy_request`.
+Future<void> reportBuyRequest(BuildContext context, WidgetRef ref, FeedBuyRequest request) async {
+  if (ref.read(sessionProvider) != SessionStatus.signedIn) {
+    final here = GoRouterState.of(context).uri.toString();
+    await context.push('${Routes.phone}?from=${Uri.encodeComponent(here)}');
+    return;
+  }
+  await ref.read(feedReportProvider)(context, ref, targetType: 'buy_request', targetId: request.id);
 }
 
 /// «أرسل عرضك» (feed.md §4.5): a guest goes to sign-in, a non-seller to the seller application; a seller responds

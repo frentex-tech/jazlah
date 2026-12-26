@@ -273,6 +273,7 @@ class _FeedHomeScreenState extends ConsumerState<FeedHomeScreen> {
                       FeedBuyRequestCard(
                         request: r,
                         onRespond: banned ? null : () => unawaited(respondToBuyRequest(context, ref, r)),
+                        onReport: () => unawaited(reportBuyRequest(context, ref, r)),
                       ),
                   ],
                   if (!banned) JButton(label: l10n.feedPostListing, expand: true, onPressed: _post),

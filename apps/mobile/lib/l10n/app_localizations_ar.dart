@@ -4466,6 +4466,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get feedReportListing => 'إبلاغ عن الإعلان';
 
   @override
+  String get feedReportRequest => 'إبلاغ عن الطلب';
+
+  @override
   String get feedCall => 'اتصال';
 
   @override

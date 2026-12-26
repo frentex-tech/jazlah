@@ -105,6 +105,7 @@ class BuyRequestsScreen extends ConsumerWidget {
                 FeedBuyRequestCard(
                   request: r,
                   onRespond: banned ? null : () => unawaited(respondToBuyRequest(context, ref, r)),
+                  onReport: () => unawaited(reportBuyRequest(context, ref, r)),
                 ),
               ],
               PagedFooter(

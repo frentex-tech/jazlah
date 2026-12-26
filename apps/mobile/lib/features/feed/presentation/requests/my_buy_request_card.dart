@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:jazlah/app/theme/theme.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
+import 'package:jazlah/features/chat/chat_entry.dart';
 import 'package:jazlah/features/feed/domain/feed.dart';
 import 'package:jazlah/features/feed/presentation/feed_format.dart';
 import 'package:jazlah/features/feed/presentation/feed_providers.dart';
@@ -67,7 +68,8 @@ class _MyBuyRequestCardState extends ConsumerState<MyBuyRequestCard> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: JSpace.s8,
       children: [
-        FeedBuyRequestCard(request: r),
+        // P4M-5: the replies are the sellers' conversations about it.
+        FeedBuyRequestCard(request: r, onTap: r.responsesCount > 0 ? () => openRequestChats(context, r.id) : null),
         Row(
           spacing: JSpace.s8,
           children: [
