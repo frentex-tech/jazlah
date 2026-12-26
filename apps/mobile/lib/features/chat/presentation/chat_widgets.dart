@@ -105,16 +105,28 @@ String? chatContextPrice(AppLocalizations l10n, ChatContext c) {
   return l10n.chatPricePerUnit(amount, weight == null ? unit : l10n.chatUnitWeight(unit, weight));
 }
 
-/// The listing's photo (or the sand placeholder), rounded by `radius/sm`.
+/// The listing's photo, rounded by `radius/sm`; without one (every buy request) the context's icon on sand.
 class ChatThumb extends StatelessWidget {
-  const ChatThumb(this.url, {required this.size, super.key});
+  const ChatThumb(this.chatContext, {required this.size, super.key});
 
-  final String? url;
+  final ChatContext chatContext;
   final double size;
 
   @override
   Widget build(BuildContext context) => ClipRRect(
     borderRadius: BorderRadius.circular(JRadius.sm),
-    child: SizedBox.square(dimension: size, child: CatalogImage(url)),
+    child: SizedBox.square(
+      dimension: size,
+      child: chatContext.imageUrl?.isNotEmpty ?? false
+          ? CatalogImage(chatContext.imageUrl)
+          : ColoredBox(
+              color: JColors.sand,
+              child: Icon(
+                chatContext.type == ChatContextType.buyRequest ? JIcons.shoppingCartSimple : JIcons.grains,
+                size: 24,
+                color: JColors.ink2,
+              ),
+            ),
+    ),
   );
 }

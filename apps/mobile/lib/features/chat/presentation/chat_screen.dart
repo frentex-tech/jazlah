@@ -506,7 +506,7 @@ class _ContextCard extends StatelessWidget {
       ),
       child: Row(
         children: [
-          ChatThumb(conversation.context.imageUrl, size: 48),
+          ChatThumb(conversation.context, size: 48),
           const SizedBox(width: JSpace.s12),
           Expanded(
             child: Column(

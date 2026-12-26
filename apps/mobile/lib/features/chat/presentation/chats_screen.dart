@@ -134,7 +134,7 @@ class _ConversationRow extends ConsumerWidget {
           ),
           child: Row(
             children: [
-              ChatThumb(item.context.imageUrl, size: 56),
+              ChatThumb(item.context, size: 56),
               const SizedBox(width: JSpace.s12),
               Expanded(
                 child: Column(
