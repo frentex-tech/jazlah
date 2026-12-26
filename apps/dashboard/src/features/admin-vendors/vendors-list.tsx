@@ -198,6 +198,15 @@ export function VendorsList() {
               />
             ) : (
               <DataTable
+                mobileLabels={['products', 'commission', 'date']}
+                mobileCells={{
+                  store: 'max-lg:col-span-2 max-lg:order-1',
+                  status: 'max-lg:order-2',
+                  city: 'max-lg:order-3 max-lg:justify-end',
+                  date: 'max-lg:order-4 max-lg:col-span-2',
+                  products: 'max-lg:order-5',
+                  commission: 'max-lg:order-6 max-lg:justify-end',
+                }}
                 tall
                 label={t('title')}
                 columns={columns}
@@ -210,7 +219,7 @@ export function VendorsList() {
                 onNext={() => data !== 'loading' && data.next && setCursors([...cursors, data.next])}
                 onRowClick={(r) => router.push(`/admin/vendors/${r.id}`)}
                 rowActions={(r) => (
-                  <RowLink href={`/admin/vendors/${r.id}`} aria-label={t('open', { name: r.name })} className="-m-s8 flex size-10 shrink-0 items-center justify-center rounded-sm text-ink-2">
+                  <RowLink href={`/admin/vendors/${r.id}`} aria-label={t('open', { name: r.name })} className="-m-s8 flex size-11 shrink-0 items-center justify-center rounded-sm text-ink-2">
                     <DotsThree size={22} aria-hidden />
                   </RowLink>
                 )}

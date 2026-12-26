@@ -166,7 +166,7 @@ export function ReviewQueue() {
         header: '',
         meta: { width: 120, skeleton: 60 },
         cell: ({ row: { original: r } }) => (
-          <Button size="S" variant="secondary" aria-label={t('openLabel', { name: nameOf(r.name) })} onClick={() => setOpen(r)}>
+          <Button className="max-lg:w-full" variant="secondary" aria-label={t('openLabel', { name: nameOf(r.name) })} onClick={() => setOpen(r)}>
             {t(tab === 'pending' ? 'open' : 'view')}
           </Button>
         ),
@@ -224,6 +224,14 @@ export function ReviewQueue() {
               />
             ) : (
               <DataTable
+                mobileCells={{
+                  product: 'max-lg:order-1 max-lg:col-span-2',
+                  vendor: 'max-lg:order-2',
+                  type: 'max-lg:order-3 max-lg:justify-end',
+                  sent: 'max-lg:order-4',
+                  waiting: 'max-lg:order-5 max-lg:justify-end',
+                  action: 'max-lg:order-6 max-lg:col-span-2',
+                }}
                 onRowClick={setOpen}
                 tall
                 label={t(`tabs.${tab}`)}
@@ -318,7 +326,7 @@ function ReviewDialog({ item, pending, lists, onClose, onDecided, onStale, onDen
     <Dialog.Root open={item !== null} onOpenChange={(o) => !o && !busy && onClose()}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-scrim/55" />
-        <Dialog.Content aria-describedby={undefined} className={cn('fixed z-50 flex flex-col gap-s16 overflow-y-auto bg-paper p-s24 shadow-card sm:max-h-[90vh] sm:w-[680px]', sheet)}>
+        <Dialog.Content aria-describedby={undefined} className={cn('fixed z-50 flex flex-col gap-s16 overflow-y-auto bg-paper p-s24 shadow-float sm:max-h-[90vh] sm:w-[680px]', sheet)}>
           <Dialog.Title className="text-h2 text-ink">{t('title', { name })}</Dialog.Title>
           <div className="flex items-start gap-s16">
             <dl className="flex min-w-0 flex-1 flex-col gap-s12">

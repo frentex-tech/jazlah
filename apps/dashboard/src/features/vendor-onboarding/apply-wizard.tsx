@@ -1,5 +1,7 @@
 'use client';
 
+import { Chip } from '@/components/ui/chip';
+import { Badge } from '@/components/ui/badge';
 import { Check, Plus } from '@phosphor-icons/react';
 import { useLocale, useTranslations } from 'next-intl';
 import dynamic from 'next/dynamic';
@@ -301,21 +303,18 @@ export function ApplyWizard({ phone, owner, reapply }: { phone: string; owner: s
             <>
               <div className="flex flex-col gap-[10px]">
                 <span id="type-label" className="text-[14px] font-medium text-ink">{t('business.type')}</span>
-                <div role="radiogroup" aria-labelledby="type-label" className="flex gap-[10px]">
+                <div role="radiogroup" aria-labelledby="type-label" className="flex flex-wrap gap-s8">
                   {TYPES.map((type) => (
-                    <button
+                    <Chip
                       key={type}
                       type="button"
                       role="radio"
                       aria-checked={v.type === type}
                       onClick={() => set('type', type)}
-                      className={cn(
-                        'h-10 rounded-pill border px-s20 text-[14px] font-medium',
-                        v.type === type ? 'border-brand-2 bg-brand-2 text-paper' : 'border-line bg-paper text-ink-2',
-                      )}
+                      selected={v.type === type} className="h-11 gap-s8"
                     >
                       {t(`business.types.${type}`)}
-                    </button>
+                    </Chip>
                   ))}
                 </div>
               </div>
@@ -386,7 +385,7 @@ export function ApplyWizard({ phone, owner, reapply }: { phone: string; owner: s
             <>
               <div className={cn('relative h-[300px] overflow-hidden rounded-[16px] bg-sand', errors.location && 'ring-2 ring-danger')}>
                 <PinMap value={v.location} onChange={(p) => set('location', p)} label={t('location.mapLabel')} />
-                <span className="pointer-events-none absolute inset-x-0 top-s16 mx-auto w-fit rounded-pill bg-paper px-s12 py-[6px] text-[12px] font-medium text-ink shadow-card">
+                <span className="pointer-events-none absolute inset-x-0 top-s16 mx-auto w-fit rounded-sm bg-paper px-s12 py-[6px] text-[12px] font-medium text-ink shadow-float">
                   {t('location.drag')}
                 </span>
               </div>
@@ -530,9 +529,9 @@ function DocRow({
       <div className="flex min-w-0 flex-col gap-s4">
         <span className="flex items-center gap-s8">
           <span className="text-[15px] font-medium text-ink">{label}</span>
-          <span className={cn('rounded-pill px-s8 py-[2px] text-[11px] font-medium', required ? 'bg-warning-bg text-warning' : 'bg-sand text-muted')}>
+          <Badge type={required ? 'warning' : 'neutral'}>
             {t(required ? 'required' : 'optional')}
-          </span>
+          </Badge>
         </span>
         <span role={note ? 'alert' : undefined} className={cn('truncate text-[13px]', note ? 'text-danger' : doc ? 'text-success' : 'text-muted')}>
           {note ?? (doc ? <>✓ <bdi>{doc.name ? t('file', { name: doc.name, size: size(doc.size ?? 0) }) : t('previous')}</bdi></> : t('hint'))}

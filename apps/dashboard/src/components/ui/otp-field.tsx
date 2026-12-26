@@ -25,7 +25,7 @@ export const OtpField = forwardRef<
               aria-hidden
               style={{ maxWidth: cellWidth }}
               className={cn(
-                'flex h-16 min-w-0 flex-1 items-center justify-center rounded-md border text-h1 text-ink',
+                'flex h-14 min-w-0 flex-1 items-center justify-center rounded-md border text-h1 tabular-nums text-ink transition-colors duration-150 motion-reduce:transition-none',
                 error ? 'border-danger bg-danger-bg' : active ? 'border-2 border-ember bg-paper' : 'border-line bg-paper',
               )}
             >

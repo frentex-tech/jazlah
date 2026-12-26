@@ -27,7 +27,7 @@ import { COUPON_TYPES, type Coupon, type CouponUsage } from './types';
 
 const BASE = '/api/admin/coupons';
 const LIST = '/admin/marketing/coupons';
-const grid = 'grid grid-cols-[repeat(2,342px)] max-xl:grid-cols-2 max-md:grid-cols-1 gap-x-s24 gap-y-s20';
+const grid = 'grid grid-cols-2 max-md:grid-cols-1 gap-x-s24 gap-y-s20';
 type Options = { vendors: LinkTarget[]; categories: LinkTarget[] };
 type Loaded = { coupon: Coupon | null; usage: CouponUsage | null };
 
@@ -191,13 +191,13 @@ export function CouponPage({ id }: { id?: string }) {
       >
         {coupon && usage && (
           <FormSection hug title={t('usage.title')} body={t('usage.body')}>
-            <dl className="grid grid-cols-3 gap-s16">
+            <dl className="grid grid-cols-2 gap-s16 tabular-nums max-sm:[&>div:last-child]:col-span-2 sm:grid-cols-3">
               {[
                 ['uses', coupon.usageLimit === null ? t('usageNoLimit', { used: usage.uses }) : t('usageOf', { used: usage.uses, limit: coupon.usageLimit })],
                 ['users', String(usage.distinctCustomers)],
                 ['discount', sar(usage.totalDiscountHalalas, locale)],
               ].map(([k, v]) => (
-                <div key={k} className="flex flex-col gap-s4 rounded-md border border-line bg-paper px-s16 py-s12">
+                <div key={k} className="flex flex-col gap-s4">
                   <dt className="text-body-m text-ink-2">{t(`usage.${k}`)}</dt>
                   <dd className="text-h2 text-ink">{v}</dd>
                 </div>
@@ -242,7 +242,7 @@ export function CouponPage({ id }: { id?: string }) {
               />
               <div className="flex flex-wrap gap-s8">
                 {items.map(([v, label]) => (
-                  <Chip key={v} selected={d[k].includes(v)} onClick={() => toggle(k, v)}>{label}</Chip>
+                  <Chip className="min-h-11" key={v} selected={d[k].includes(v)} onClick={() => toggle(k, v)}>{label}</Chip>
                 ))}
               </div>
               <p className="text-body-m text-muted">{d[k].length ? t('form.selected', { count: d[k].length }) : hint}</p>
@@ -275,7 +275,7 @@ export function CouponPage({ id }: { id?: string }) {
           <Switch label={t('form.isActive')} checked={d.isActive} onChange={(v) => edit('isActive', v)} />
         </FormSection>
 
-        <div className="flex justify-end gap-s12 rounded-md border border-line bg-paper px-s24 py-s16">
+        <div className="sticky bottom-0 z-10 flex max-w-[1100px] justify-end gap-s12 border-t border-line bg-paper py-s12">
           <Button type="submit" loading={saving}>{t(coupon ? 'save' : 'create')}</Button>
           <Link href={LIST} className={buttonVariants({ variant: 'secondary' })}>{t('cancel')}</Link>
         </div>

@@ -95,7 +95,7 @@ export function VendorSchedule() {
   return (
     <>
       <FormSection title={t('week.title')} body={t('week.body')} invalid={error}>
-        <div role="group" aria-label={t('week.title')} className="grid grid-cols-4 gap-x-s24 gap-y-s8 max-md:grid-cols-2">
+        <div role="group" aria-label={t('week.title')} className="grid grid-cols-2 gap-x-s16 sm:grid-cols-3 md:grid-cols-4 [&>label]:gap-s8 [&>label]:border-b [&>label]:border-line [&>label]:py-s8 [&>label]:h-auto">
           {WEEKDAYS.map((n) => (
             <Switch key={n} label={weekday(n)} checked={!closed.includes(n)} onChange={(on) => setClosed((c) => (on ? c.filter((x) => x !== n) : [...c, n]))} />
           ))}
@@ -114,34 +114,44 @@ export function VendorSchedule() {
             }}
           />
         </div>
-        <Button className="self-start" loading={saving} onClick={() => void saveWeek()}>{t('week.save')}</Button>
+        <Button className="self-start max-sm:w-full" loading={saving} onClick={() => void saveWeek()}>{t('week.save')}</Button>
       </FormSection>
 
       <FormSection title={t('days.title')} body={t('days.body')}>
-        <ul className="flex flex-col divide-y divide-line">
-          {data.days.map((d) => {
-            const status = dayStatus(d);
-            return (
-              <li key={d.date} className="flex items-center gap-s16 py-s8 max-md:gap-s12">
-                <div className="flex min-w-0 flex-1 flex-col">
-                  <span className="text-label-l text-ink">{dateText(d.date)}</span>
-                  <span className="text-body-m text-ink-2">
-                    {t('days.booked', { n: d.ordersBooked, limit: d.ordersLimit })}
-                    {d.isException && ` · ${t('days.exception')}`}
-                  </span>
-                </div>
-                <Badge type={BADGE[status]}>{t(`days.status.${status}`)}</Badge>
-                <Switch
-                  hideLabel
-                  label={t('days.switch', { date: dateText(d.date) })}
-                  checked={d.isOpen && status !== 'platform'}
-                  disabled={busy !== null || status === 'platform'}
-                  onChange={(on) => (!on && d.ordersBooked > 0 ? setAsking(d) : void setDay(d, on))}
-                />
-              </li>
-            );
-          })}
-        </ul>
+        {Array.from({ length: Math.ceil(data.days.length / 7) }, (_, index) => {
+          const week = data.days.slice(index * 7, index * 7 + 7);
+          return (
+            <section key={week[0]!.date} className="flex flex-col gap-s8">
+              <h3 className="border-b border-line pb-s8 text-label-l text-ink">
+                {dateText(week[0]!.date)} – {dateText(week[week.length - 1]!.date)}
+              </h3>
+              <ul className="grid gap-x-s24 tabular-nums md:grid-cols-2">
+                {week.map((d) => {
+                  const status = dayStatus(d);
+                  return (
+                    <li key={d.date} className="flex items-center gap-s8 border-b border-line py-s8">
+                      <div className="flex min-w-0 flex-1 flex-col">
+                        <span className="text-label-l text-ink">{dateText(d.date)}</span>
+                        <span className="text-body-m text-ink-2">
+                          {t('days.booked', { n: d.ordersBooked, limit: d.ordersLimit })}
+                          {d.isException && ` · ${t('days.exception')}`}
+                        </span>
+                      </div>
+                      <Badge type={BADGE[status]}>{t(`days.status.${status}`)}</Badge>
+                      <Switch
+                        hideLabel
+                        label={t('days.switch', { date: dateText(d.date) })}
+                        checked={d.isOpen && status !== 'platform'}
+                        disabled={busy !== null || status === 'platform'}
+                        onChange={(on) => (!on && d.ordersBooked > 0 ? setAsking(d) : void setDay(d, on))}
+                      />
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          );
+        })}
       </FormSection>
 
       {asking && (

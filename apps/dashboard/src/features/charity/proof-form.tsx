@@ -119,7 +119,7 @@ export function ProofForm({ id }: { id: string }) {
       ) : (
         <div className="flex w-full flex-col items-start gap-s20 lg:flex-row">
           {full ? (
-            <section aria-labelledby="proof-files" className="flex w-full min-w-0 flex-col gap-s16 rounded-md border border-line bg-paper p-s20">
+            <section aria-labelledby="proof-files" className="flex w-full min-w-0 flex-col gap-s20">
               <h2 id="proof-files" className="text-h3 text-ink">{tp('files')}</h2>
               <div className="grid grid-cols-1 gap-s16 md:grid-cols-2">
                 <Zone label={tp('video')} accept={VIDEO} items={items.filter((i) => i.video)} disabled={sending} onAdd={(f) => add(f, true)} onRemove={remove} />
@@ -177,7 +177,7 @@ function Zone({ label, accept, multiple, items, disabled, onAdd, onRemove }: {
           )}
           {i.failed && <figcaption role="alert" className="absolute inset-x-0 bottom-0 bg-danger px-s12 py-s4 text-caption text-paper">{tp('failedFile')}</figcaption>}
           <button type="button" aria-label={tp('remove', { name: i.name })} onClick={() => onRemove(i.key)}
-            className="absolute end-s8 top-s8 flex size-8 items-center justify-center rounded-full bg-paper text-ink shadow-card">
+            className="absolute end-s8 top-s8 flex size-11 items-center justify-center rounded-sm bg-paper text-ink shadow-float">
             <X size={16} aria-hidden />
           </button>
         </figure>
@@ -190,7 +190,7 @@ function Zone({ label, accept, multiple, items, disabled, onAdd, onRemove }: {
           onDragOver={(e) => { e.preventDefault(); setOver(true); }}
           onDragLeave={() => setOver(false)}
           onDrop={(e) => { e.preventDefault(); setOver(false); if (!disabled) onAdd([...e.dataTransfer.files]); }}
-          className={cn('flex aspect-video w-full flex-col items-center justify-center gap-s8 rounded-sm border border-dashed text-body-m text-ink-2 disabled:opacity-50', over ? 'border-ember bg-sand' : 'border-line bg-paper')}
+          className={cn('flex min-h-32 md:aspect-video w-full flex-col items-center justify-center gap-s8 rounded-sm border border-dashed text-body-m text-ink-2 disabled:opacity-50', over ? 'border-ember bg-sand' : 'border-line bg-paper')}
         >
           <UploadSimple size={24} aria-hidden />
           {tp('drop')}

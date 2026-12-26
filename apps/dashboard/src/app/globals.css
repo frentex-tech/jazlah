@@ -5,6 +5,7 @@
 @layer base {
   html { @apply bg-bg text-ink; }
   body { @apply font-body text-body-m antialiased; }
+  table { font-variant-numeric: tabular-nums; }
   :focus-visible { @apply outline outline-2 outline-offset-2 outline-ember; }
 }
 

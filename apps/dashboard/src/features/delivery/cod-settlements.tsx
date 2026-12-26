@@ -14,7 +14,7 @@ import { DataTable } from '@/components/ui/data-table';
 import { InputField } from '@/components/ui/form-field';
 import { StateCard } from '@/components/ui/state-card';
 import { toast } from '@/components/ui/toast';
-import { Kpi, kpiRow } from '@/features/finance/parts';
+import { Kpi } from '@/features/finance/parts';
 import { Link } from '@/i18n/navigation';
 import { riyadhToday } from '@/lib/date';
 import { sar } from '@/lib/money';
@@ -93,7 +93,7 @@ export function CodSettlements() {
         <StateCard kind="error" title={ts('error.title')} body={ts('error.body')} action={<Button onClick={() => void load()}>{ts('error.action')}</Button>} />
       ) : (
         <>
-          <div className={kpiRow}>
+          <div className="grid grid-cols-2 gap-s12 tabular-nums max-sm:[&>section:first-child]:col-span-2 sm:grid-cols-3">
             <Kpi label={t('kpi.outstanding')} value={sar(data.totalHalalas, locale)} />
             <Kpi label={t('kpi.pending')} value={sar(pendingTotal, locale)} />
             <Kpi label={t('kpi.held')} value={sar(data.totalHalalas - pendingTotal, locale)} />
@@ -114,7 +114,7 @@ export function CodSettlements() {
           {items.length === 0 ? (
             <StateCard kind="orders" title={t('empty.title')} body={t('empty.body')} />
           ) : (
-            <DataTable inset label={t('title')} columns={columns} data={items} status="ready" hasPrev={false} hasNext={false} onPrev={() => {}} onNext={() => {}} />
+            <DataTable inset mobileCells={{ pick: 'max-lg:order-1', state: 'max-lg:order-2 max-lg:justify-end', ref: 'max-lg:order-3', amount: 'max-lg:order-4 max-lg:justify-end max-lg:font-bold', order: 'max-lg:order-5' }} label={t('title')} columns={columns} data={items} status="ready" hasPrev={false} hasNext={false} onPrev={() => {}} onNext={() => {}} />
           )}
         </>
       )}

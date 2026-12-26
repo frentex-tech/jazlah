@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { PageHeader } from '@/components/shell/page-header';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Select } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { StateCard } from '@/components/ui/state-card';
@@ -18,7 +18,7 @@ import { failedState, panelFetch } from '@/lib/panel-fetch';
 import { cn } from '@/lib/utils';
 import { RANGES, type AdminOverview, type Overview as Data, type Range } from './types';
 
-const card = 'flex flex-col gap-s16 rounded-md border border-line bg-paper p-s20';
+const card = 'flex min-w-0 flex-col gap-s16 tabular-nums';
 const pct = (n: number) => `${new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 }).format(Math.abs(n))}%`;
 /** A live order hint refetches the figures, at most once in this window. */
 const REFRESH_MS = 3_000;
@@ -64,8 +64,8 @@ export function Overview({ panel }: { panel: 'admin' | 'vendor' }) {
         title={t(`${panel}.title`)}
         actions={
           <>
-            <Button disabled={!ready} onClick={() => ready && download(ready, t)}>{t('export')}</Button>
-            <Select aria-label={t('range')} value={range} onChange={(e) => setRange(e.target.value as Range)} className="h-[52px] w-[140px] text-h3">
+            <Button variant={panel === 'vendor' ? 'secondary' : 'primary'} disabled={!ready} onClick={() => ready && download(ready, t)}>{t('export')}</Button>
+            <Select aria-label={t('range')} value={range} onChange={(e) => setRange(e.target.value as Range)} className="h-11 w-[140px] text-label-m">
               {RANGES.map((r) => <option key={r} value={r}>{t('lastDays', { n: Number(r.slice(0, -1)) })}</option>)}
             </Select>
           </>
@@ -77,19 +77,29 @@ export function Overview({ panel }: { panel: 'admin' | 'vendor' }) {
         <StateCard kind="error" title={t('error.title')} body={t('error.body')} action={<Button onClick={() => void load()}>{t('error.action')}</Button>} />
       ) : (
         <div className="flex flex-col gap-s24" aria-busy={!ready}>
-          <div className="grid grid-cols-1 gap-s16 sm:grid-cols-2 md:gap-s24 xl:grid-cols-4">
+          {panel === 'admin' && (
+            <section className={cn(card, 'rounded-md border border-line bg-paper p-s16')} aria-labelledby="home-attention">
+              <h2 id="home-attention" className="text-h2 text-ink">{t('attention.title')}</h2>
+              {ready ? <Attention a={(ready as AdminOverview).attention} /> : <Skeleton className="h-[90px] w-full" />}
+            </section>
+          )}
+          {panel === 'vendor' && (
+            <div className="flex flex-wrap items-center gap-s12 border-b border-line pb-s16">
+              <Link href="/vendor/orders/board" className={buttonVariants()}>{t('reviewOrders')}</Link>
+              <Link href="/vendor/products/new" className={buttonVariants({ variant: 'ghost' })}>{t('addProduct')}</Link>
+              <p className="flex items-center gap-s12 text-label-m text-ink-2 max-md:w-full max-md:justify-between md:ms-auto">
+                {t('preparingToday')}
+                {ready ? <strong className="text-h2 tabular-nums text-ink">{ready.todayByStatus.preparing}</strong> : <Skeleton className="h-8 w-12" />}
+              </p>
+            </div>
+          )}
+          <div className="grid grid-cols-2 gap-s16 border-b border-line pb-s24 xl:grid-cols-4">
             <Kpi label={t('kpi.orders')} value={ready && String(ready.orders.today)} change={ready?.orders.changePercent} />
             <Kpi label={t('kpi.revenue')} value={ready && (ready.revenue.todayHalalas === null ? '—' : sar(ready.revenue.todayHalalas, locale))} change={ready?.revenue.changePercent} />
             <Kpi label={t('kpi.average')} value={ready && (ready.averageOrderValue.todayHalalas === null ? '—' : sar(ready.averageOrderValue.todayHalalas, locale))} change={ready?.averageOrderValue.changePercent} />
             <Kpi label={t('kpi.onTime')} value={ready && (ready.onTimeDelivery.todayPercent === null ? '—' : pct(ready.onTimeDelivery.todayPercent))} change={ready?.onTimeDelivery.changePoints} points />
           </div>
-
-          <div className="grid grid-cols-[minmax(0,1fr)] gap-s24 lg:grid-cols-[minmax(0,1fr)_408px]">
-            <section className={card} aria-labelledby="home-days">
-              <h2 id="home-days" className="text-h3 text-ink">{t('perDay', { n: Number(range.slice(0, -1)) })}</h2>
-              {ready ? <Bars days={ready.ordersPerDay} /> : <Skeleton className="h-[228px] w-full" />}
-              {ready && <p className="text-body-m text-ink-2">{t('total', { count: ready.ordersPerDay.reduce((s, d) => s + d.orders, 0) })}</p>}
-            </section>
+          <div className="grid min-w-0 gap-s24 xl:grid-cols-[2fr_3fr]">
             <section className={card} aria-labelledby="home-status">
               <h2 id="home-status" className="text-h3 text-ink">{t('byStatus')}</h2>
               {(['delivered', 'preparing', 'onTheWay', 'cancelled'] as const).map((k) => (
@@ -103,27 +113,25 @@ export function Overview({ panel }: { panel: 'admin' | 'vendor' }) {
                 />
               ))}
             </section>
+            <section className={card} aria-labelledby="home-days">
+              <h2 id="home-days" className="text-h3 text-ink">{t('perDay', { n: Number(range.slice(0, -1)) })}</h2>
+              {ready ? <Bars days={ready.ordersPerDay} /> : <Skeleton className="h-[228px] w-full" />}
+              {ready && <p className="text-body-m text-ink-2">{t('total', { count: ready.ordersPerDay.reduce((s, d) => s + d.orders, 0) })}</p>}
+            </section>
           </div>
-
           {panel === 'admin' && (
-            <div className="grid grid-cols-[minmax(0,1fr)] gap-s24 lg:grid-cols-2">
-              <section className={card} aria-labelledby="home-top">
-                <h2 id="home-top" className="text-h3 text-ink">{t('topVendors', { n: Number(range.slice(0, -1)) })}</h2>
-                {!ready ? (
-                  <Skeleton className="h-[136px] w-full" />
-                ) : (ready as AdminOverview).topVendors.length === 0 ? (
-                  <p className="text-body-m text-ink-2">{t('noSales')}</p>
-                ) : (
-                  (ready as AdminOverview).topVendors.map((v, _, all) => (
-                    <Share key={v.vendorId} label={locale === 'en' ? v.name.en : v.name.ar} value={sar(v.salesHalalas, locale)} share={v.salesHalalas / Math.max(1, all[0]!.salesHalalas)} color="bg-brand" />
-                  ))
-                )}
-              </section>
-              <section className={cn(card, 'self-start')} aria-labelledby="home-attention">
-                <h2 id="home-attention" className="text-h3 text-ink">{t('attention.title')}</h2>
-                {ready ? <Attention a={(ready as AdminOverview).attention} /> : <Skeleton className="h-[90px] w-full" />}
-              </section>
-            </div>
+            <section className={card} aria-labelledby="home-top">
+              <h2 id="home-top" className="text-h3 text-ink">{t('topVendors', { n: Number(range.slice(0, -1)) })}</h2>
+              {!ready ? (
+                <Skeleton className="h-[136px] w-full" />
+              ) : (ready as AdminOverview).topVendors.length === 0 ? (
+                <p className="text-body-m text-ink-2">{t('noSales')}</p>
+              ) : (
+                (ready as AdminOverview).topVendors.map((v, _, all) => (
+                  <Share key={v.vendorId} label={locale === 'en' ? v.name.en : v.name.ar} value={sar(v.salesHalalas, locale)} share={v.salesHalalas / Math.max(1, all[0]!.salesHalalas)} color="bg-brand" />
+                ))
+              )}
+            </section>
           )}
         </div>
       )}
@@ -135,9 +143,9 @@ function Kpi({ label, value, change, points }: { label: string; value: string | 
   const t = useTranslations('home');
   const Arrow = change && change < 0 ? ArrowDown : ArrowUp;
   return (
-    <section className="flex min-w-0 flex-col gap-s8 rounded-md border border-line bg-paper p-s20" aria-label={label}>
+    <section className="flex min-w-0 flex-col gap-s4 tabular-nums" aria-label={label}>
       <h2 className="text-body-m text-ink-2">{label}</h2>
-      {value ? <p className="break-words text-display-l text-ink max-md:text-h1">{value}</p> : <Skeleton className="h-9 w-24" />}
+      {value ? <p className="break-words text-h3 text-ink md:text-h2">{value.split(/(SAR|ر\.س)/).map((part, i) => i % 2 ? <small key={i} className="text-caption">{part}</small> : part)}</p> : <Skeleton className="h-9 w-24" />}
       {value && (
         // changePercent is null when yesterday had nothing: a dash, never 0% (dashboard.md).
         <p className={cn('flex items-center gap-s4 text-label-m', change == null || change === 0 ? 'text-ink-2' : change > 0 ? 'text-success' : 'text-danger')}>
@@ -171,22 +179,18 @@ function Bars({ days }: { days: { date: string; orders: number }[] }) {
   const max = Math.max(1, ...days.map((d) => d.orders));
   const wide = days.length <= 7;
   return (
-    <ol className={cn('flex h-[228px] items-end', wide ? 'gap-s16' : 'gap-s4')}>
+    <ol className={cn('flex', wide ? 'flex-col gap-s8 md:h-[228px] md:flex-row md:items-end' : 'h-[228px] items-end gap-s4')}>
       {days.map((d, i) => (
-        <li key={d.date} className="flex min-w-0 flex-1 flex-col items-center gap-s8" title={t('dayOrders', { day: fmt(locale, { day: 'numeric', month: 'long' }).format(utc(d.date)), count: d.orders })}>
+        <li key={d.date} className={cn('flex min-w-0 flex-1 flex-col items-center gap-s8', wide && 'max-md:flex-row')} title={t('dayOrders', { day: fmt(locale, { day: 'numeric', month: 'long' }).format(utc(d.date)), count: d.orders })}>
           <span className="sr-only">{t('dayOrders', { day: fmt(locale, { weekday: 'long', day: 'numeric', month: 'long' }).format(utc(d.date)), count: d.orders })}</span>
-          <span aria-hidden className={cn('w-full rounded-[12px]', wide && 'max-w-8', i === days.length - 1 ? 'bg-ember' : 'bg-brand')} style={{ height: `${Math.max(4, (d.orders / max) * 192)}px` }} />
-          {/* Below 768px the weekday names do not fit 7 columns: the day and month instead («24/11»). */}
-          <span aria-hidden className="w-full truncate text-center text-caption text-ink-2">
-            {wide ? (
-              <>
-                <span className="max-md:hidden">{fmt(locale, { weekday: locale === 'en' ? 'short' : 'long' }).format(utc(d.date))}</span>
-                <span className="md:hidden">{`${utc(d.date).getUTCDate()}/${utc(d.date).getUTCMonth() + 1}`}</span>
-              </>
-            ) : (
-              utc(d.date).getUTCDate()
-            )}
+          <span aria-hidden className={cn('flex w-full items-center justify-center', wide && 'max-md:h-3 max-md:flex-1')}>
+            <span className={cn('block h-[var(--height)] w-full rounded-sm', wide && 'md:max-w-8 max-md:h-full max-md:w-[var(--share)] max-md:me-auto', i === days.length - 1 ? 'bg-ember' : 'bg-brand')}
+              style={{ '--height': `${Math.max(4, (d.orders / max) * 192)}px`, '--share': `${(d.orders / max) * 100}%` } as React.CSSProperties} />
           </span>
+          <span aria-hidden className={cn('min-h-5 text-center text-caption text-ink-2', wide && 'max-md:order-first max-md:w-16 max-md:text-start')}>
+            {wide ? fmt(locale, { weekday: locale === 'en' ? 'short' : 'long' }).format(utc(d.date)) : (i % 5 === 0 ? utc(d.date).getUTCDate() : null)}
+          </span>
+          {wide && <span aria-hidden className="w-10 text-end text-caption md:hidden">{d.orders}</span>}
         </li>
       ))}
     </ol>
@@ -206,10 +210,10 @@ function Attention({ a }: { a: AdminOverview['attention'] }) {
     features.kitchens && cooking > 0 && { type: 'danger' as const, tag: t('kitchens'), text: t('cookingWithoutKitchen', { count: cooking }), href: '/admin/cooking' },
   ].filter(Boolean) as { type: 'danger' | 'warning' | 'info'; tag: string; text: string; href?: string }[];
   return (
-    <ul className="flex flex-col gap-s16">
+    <ul className="grid gap-x-s24 sm:grid-cols-2">
       {rows.map((r) => (
-        <li key={r.tag} className="flex items-center justify-between gap-s12 text-body-m text-ink">
-          {r.href ? <Link href={r.href} className="text-ember underline-offset-2 hover:underline">{r.text}</Link> : <span>{r.text}</span>}
+        <li key={r.tag} className="flex min-h-11 items-center justify-between gap-s12 text-label-m text-ink">
+          {r.href ? <Link href={r.href} className="flex min-h-11 items-center text-ember underline-offset-2 hover:underline">{r.text}</Link> : <span>{r.text}</span>}
           <Badge type={r.type}>{r.tag}</Badge>
         </li>
       ))}

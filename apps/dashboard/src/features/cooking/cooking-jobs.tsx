@@ -1,5 +1,6 @@
 'use client';
 
+import { Chip } from '@/components/ui/chip';
 import type { ColumnDef } from '@tanstack/react-table';
 import { notFound, useSearchParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
@@ -132,7 +133,7 @@ export function CookingJobs() {
         id: 'order',
         header: t('cols.order'),
         meta: { width: 130, skeleton: 80 },
-        cell: ({ row: { original: j } }) => <RowLink href={`/admin/orders/${j.orderId}`} dir="ltr" className="text-label-m text-ember">{j.orderNumber}</RowLink>,
+        cell: ({ row: { original: j } }) => <RowLink href={`/admin/orders/${j.orderId}`} dir="ltr" className="inline-flex min-h-11 items-center text-label-m text-ember">{j.orderNumber}</RowLink>,
       },
       {
         id: 'dish',
@@ -180,15 +181,15 @@ export function CookingJobs() {
           <span className="flex min-w-0 flex-wrap items-center gap-x-s8 gap-y-s4">
             {rowActions(j.status).map((a) =>
               a === 'assign' ? (
-                <Button key={a} size="S" onClick={() => setPicking(j)}>{t('actions.assign')}</Button>
+                <Button key={a} size="S" className="min-h-11" onClick={() => setPicking(j)}>{t('actions.assign')}</Button>
               ) : a === 'meatSent' ? (
-                <Button key={a} size="S" variant="secondary" onClick={() => setSending(j)}>{t('actions.meatSent')}</Button>
+                <Button key={a} size="S" className="min-h-11" variant="secondary" onClick={() => setSending(j)}>{t('actions.meatSent')}</Button>
               ) : a === 'reassign' ? (
-                <button key={a} type="button" className="text-label-m text-ember" onClick={() => setPicking(j)}>{t('actions.reassign')}</button>
+                <button key={a} type="button" className="inline-flex min-h-11 items-center text-label-m text-ember" onClick={() => setPicking(j)}>{t('actions.reassign')}</button>
               ) : a === 'reschedule' ? (
-                <button key={a} type="button" className="text-label-m text-ember" onClick={() => setMoving(j)}>{t('actions.reschedule')}</button>
+                <button key={a} type="button" className="inline-flex min-h-11 items-center text-label-m text-ember" onClick={() => setMoving(j)}>{t('actions.reschedule')}</button>
               ) : (
-                <RowLink key={a} href={`/admin/orders/${j.orderId}`} className="text-label-m text-ember">{t('actions.view')}</RowLink>
+                <RowLink key={a} href={`/admin/orders/${j.orderId}`} className="inline-flex min-h-11 items-center text-label-m text-ember">{t('actions.view')}</RowLink>
               ),
             )}
           </span>
@@ -244,7 +245,7 @@ export function CookingJobs() {
         actions={
           <>
             {/* The way back to the kitchens list (the shell has no «المطابخ» item, as in Figma). */}
-            <Link href="/admin/kitchens" className="text-label-m text-ember">{tk('title')}</Link>
+            <Link href="/admin/kitchens" className="inline-flex min-h-11 items-center text-label-m text-ember">{tk('title')}</Link>
             {!blocked && (
               <>
                 <Button loading={opening} disabled={!kpis?.unassigned} onClick={() => void openFirst()}>{t('assign')}</Button>
@@ -263,19 +264,19 @@ export function CookingJobs() {
           <div className="flex flex-wrap items-center gap-s8">
             <div role="group" aria-label={t('daysLabel')} className="flex flex-wrap gap-s8">
               {tabs.map(({ date: d, count }) => (
-                <button key={d} type="button" aria-pressed={d === day} onClick={() => setDay(d)}
-                  className={cn('flex h-10 items-center gap-s8 rounded-pill border px-s16 text-label-m', d === day ? 'border-brand bg-brand font-bold text-paper' : 'border-line bg-paper text-ink')}>
+                <Chip key={d} type="button" onClick={() => setDay(d)}
+                  selected={d === day} className="h-11 gap-s8">
                   {tabLabel(d)}
-                  {count !== null && <span className={cn('min-w-5 rounded-pill px-s4 text-caption', d === day ? 'bg-gold text-ink' : 'bg-sand text-ink-2')}>{count}</span>}
-                </button>
+                  {count !== null && <span className={cn('min-w-5 rounded-sm px-s4 text-caption tabular-nums', d === day ? 'bg-gold text-ink' : 'bg-sand text-ink-2')}>{count}</span>}
+                </Chip>
               ))}
             </div>
             {/* F-5: any other day (bookings reach 14 days ahead); the title names the day shown. */}
             <DatePicker aria-label={t('pickDay')} placeholder={t('pickDay')} value={tabs.some((x) => x.date === day) ? '' : day} onChange={(d) => d && setDay(d)} className="w-auto min-w-[160px] shrink-0" />
           </div>
-          <div role="group" aria-label={t('kpi.label')} className="grid w-full grid-cols-1 gap-s16 sm:grid-cols-2 xl:grid-cols-4">
+          <div role="group" aria-label={t('kpi.label')} className="grid w-full grid-cols-2 gap-s12 border-b border-line pb-s16 tabular-nums md:grid-cols-4">
             {KPI_ORDER.map(({ key, tone }) => (
-              <section key={key} aria-label={t(`kpi.${key}`)} className="flex min-w-0 flex-col gap-s8 rounded-md border border-line bg-paper p-s16">
+              <section key={key} aria-label={t(`kpi.${key}`)} className="flex min-w-0 flex-col gap-s4">
                 <h2 className="text-body-m text-ink-2">{t(`kpi.${key}`)}</h2>
                 {kpis ? <p className={cn('text-h1', KPI_TEXT[tone as keyof typeof KPI_TEXT])}>{kpis[key]}</p> : summary === 'error' ? <p className="text-h1 text-muted">—</p> : <Skeleton className="h-8 w-20" />}
               </section>
@@ -290,6 +291,16 @@ export function CookingJobs() {
             <StateCard kind="orders" title={t('empty.title')} body={t('empty.body')} />
           ) : (
             <DataTable
+              mobileLabels={['kitchen']}
+              mobileCells={{
+                order: 'max-lg:order-1',
+                due: 'max-lg:order-2 max-lg:justify-end',
+                status: 'max-lg:order-3 max-lg:col-span-2',
+                dish: 'max-lg:order-4',
+                people: 'max-lg:order-5 max-lg:justify-end',
+                kitchen: 'max-lg:order-6 max-lg:col-span-2',
+                actions: 'max-lg:order-7 max-lg:col-span-2',
+              }}
               inset
               tall
               label={t('title')}
@@ -366,7 +377,7 @@ function AssignDialog({ job, onClose, onChanged, onBlocked }: { job: AdminCookin
       {list === 'loading' ? (
         <div className="flex flex-col gap-s8">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-16 w-full" />)}</div>
       ) : list === 'error' ? (
-        <p role="alert" className="text-body-m text-danger">{t('loadFailed')} <button type="button" className="text-label-m text-ember" onClick={loadCandidates}>{ts('error.action')}</button></p>
+        <p role="alert" className="text-body-m text-danger">{t('loadFailed')} <button type="button" className="inline-flex min-h-11 items-center text-label-m text-ember" onClick={loadCandidates}>{ts('error.action')}</button></p>
       ) : list.length === 0 ? (
         <p className="text-body-m text-ink-2">{t('none')}</p>
       ) : (
@@ -546,7 +557,7 @@ function RescheduleDialog({ job, onClose, onChanged, onBlocked }: { job: AdminCo
         <p role="status" className="text-body-m text-ink-2">{ts('loading')}</p>
       ) : days === 'error' ? (
         <p role="alert" className="text-body-m text-danger">
-          {ts('error.body')} <button type="button" className="text-label-m text-ember" onClick={readDays}>{ts('error.action')}</button>
+          {ts('error.body')} <button type="button" className="inline-flex min-h-11 items-center text-label-m text-ember" onClick={readDays}>{ts('error.action')}</button>
         </p>
       ) : (
         <>

@@ -10,13 +10,22 @@ import { ALL_OFF, visible, type FeatureFlags } from '@/features/flags/types';
 import { useMe } from '@/features/staff/me-context';
 import { allowed, can } from '@/features/staff/types';
 import { cn } from '@/lib/utils';
-import { activeKey, NAV, reachable } from './nav';
+import { activeKey, groupNavItems, NAV, reachable, type NavItem } from './nav';
 
-// Nav item (16:1140) has no hover variant, and the «signout» row has no radius.
-const itemClass = 'flex h-11 shrink-0 items-center gap-s12 px-s12 text-label-m';
+const itemClass =
+  'flex h-11 shrink-0 items-center gap-s12 rounded-sm px-s12 text-label-m transition-colors duration-150 motion-reduce:transition-none';
 
-// Figma DS «Side nav» (16:1237), variants role=admin|vendor|kitchen.
-export function SideNav({ panel, features = ALL_OFF, badges: given = {}, className }: { panel: Panel; features?: FeatureFlags; badges?: Record<string, number | string>; className?: string }) {
+export function SideNav({
+  panel,
+  features = ALL_OFF,
+  badges: given = {},
+  className,
+}: {
+  panel: Panel;
+  features?: FeatureFlags;
+  badges?: Record<string, number | string>;
+  className?: string;
+}) {
   const t = useTranslations();
   const locale = useLocale();
   const pathname = usePathname();
@@ -25,14 +34,48 @@ export function SideNav({ panel, features = ALL_OFF, badges: given = {}, classNa
   const review = useReviewCount(panel === 'admin' && can(me, 'catalog'));
   const badges = review ? { products: review, ...given } : given;
   const store = useStore(panel, locale);
+  const items = reachable(visible(NAV[panel], features), (href) => panel !== 'admin' || allowed(me, href));
+
+  const renderItem = (item: NavItem) => {
+    const active = item.key === current;
+    const count = badges[item.key];
+    return (
+      <Link
+        key={item.key}
+        href={item.href}
+        aria-current={active ? 'page' : undefined}
+        className={cn(
+          itemClass,
+          active
+            ? 'bg-brand-2 font-semibold text-paper'
+            : 'text-sand/90 hover:bg-brand-2/60 hover:text-paper',
+        )}
+      >
+        <item.icon
+          size={20}
+          weight={active ? (item.activeWeight ?? 'fill') : (item.weight ?? 'regular')}
+          className={cn('shrink-0', active ? 'text-gold-light' : 'text-sand/80')}
+          aria-hidden
+        />
+        <span className="min-w-0 flex-1 truncate">{t(`nav.${panel}.${item.key}`)}</span>
+        {count ? (
+          <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-sm bg-gold-light px-1.5 text-caption font-semibold tabular-nums text-brand">
+            {count}
+          </span>
+        ) : null}
+      </Link>
+    );
+  };
 
   return (
-    <nav aria-label={t('nav.label')} className={cn('sticky top-0 flex h-dvh w-[260px] shrink-0 flex-col gap-s4 overflow-y-auto bg-brand p-s12', className)}>
-      {/* No Figma frame for the header: the logo, then the panel as a gold pill, and the vendor's store under a hairline. */}
+    <nav
+      aria-label={t('nav.label')}
+      className={cn('sticky top-0 flex h-dvh w-[260px] shrink-0 flex-col gap-s4 overflow-y-auto bg-brand p-s12', className)}
+    >
       <div className="mb-s8 flex flex-col gap-s12 border-b border-brand-2 px-s12 pb-s16 pt-s12">
         <div className="flex items-center gap-s12">
-          <Image src="/logo-jazla.svg" alt="JAZLA" width={46} height={45} priority />
-          <span className="rounded-pill bg-gold-light px-s12 py-[3px] text-label-m text-brand">{t(`panel.${panel}`)}</span>
+          <Image src="/logo-jazla.svg" alt="JAZLA" width={40} height={39} priority />
+          <span className="text-label-m text-sand">{t(`panel.${panel}`)}</span>
         </div>
         {store && (
           <div className="flex min-w-0 items-center gap-s12 rounded-sm bg-brand-2 p-s8">
@@ -40,46 +83,37 @@ export function SideNav({ panel, features = ALL_OFF, badges: given = {}, classNa
               // eslint-disable-next-line @next/next/no-img-element -- the API's public CDN URL, shown as is
               <img src={store.logoUrl} alt="" className="size-9 shrink-0 rounded-pill object-cover" />
             ) : (
-              <span aria-hidden className="flex size-9 shrink-0 items-center justify-center rounded-pill bg-gold-light text-label-m text-brand">{store.name.slice(0, 1)}</span>
+              <span aria-hidden className="flex size-9 shrink-0 items-center justify-center rounded-pill bg-gold-light text-label-m text-brand">
+                {store.name.slice(0, 1)}
+              </span>
             )}
             <span className="flex min-w-0 flex-col">
-              <span className="text-caption text-sand">{t(panel === 'kitchen' ? 'panel.kitchen' : 'nav.store')}</span>
+              <span className="text-caption text-sand/80">{t(panel === 'kitchen' ? 'panel.kitchen' : 'nav.store')}</span>
               <span className="truncate font-display text-label-m text-paper">{store.name}</span>
             </span>
           </div>
         )}
       </div>
 
-      {reachable(visible(NAV[panel], features), (href) => panel !== 'admin' || allowed(me, href)).map((item) => {
-        const active = item.key === current;
-        const count = badges[item.key];
-        return (
-          <Link
-            key={item.key}
-            href={item.href}
-            aria-current={active ? 'page' : undefined}
-            className={cn(itemClass, 'rounded-sm', active ? 'bg-brand-2 text-paper' : 'text-sand')}
-          >
-            <item.icon
-              size={22}
-              weight={active ? (item.activeWeight ?? 'fill') : (item.weight ?? 'regular')}
-              className={cn('shrink-0', active ? 'text-gold-light' : 'text-sand')}
-              aria-hidden
-            />
-            <span className="min-w-0 flex-1 truncate">{t(`nav.${panel}.${item.key}`)}</span>
-            {count ? (
-              <span className="flex h-5 min-w-6 shrink-0 items-center justify-center rounded-pill bg-gold-light px-1 text-caption text-brand">{count}</span>
-            ) : null}
-          </Link>
-        );
-      })}
+      {panel === 'admin' ? (
+        <div className="flex flex-col gap-s16">
+          {groupNavItems(items).map((group) => (
+            <div key={group.key} className="flex flex-col gap-s4">
+              <p className="px-s12 text-caption text-sand/70">{t(`nav.groups.${group.key}`)}</p>
+              {group.items.map(renderItem)}
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="flex flex-col gap-s4">{items.map(renderItem)}</div>
+      )}
 
       <div className="flex-1" />
 
-      <form action="/api/auth/logout" method="post">
+      <form action="/api/auth/logout" method="post" className="mt-s12 border-t border-brand-2 pt-s8">
         <input type="hidden" name="locale" value={locale} />
-        <button type="submit" className={cn(itemClass, 'w-full text-sand')}>
-          <SignOut size={22} className="shrink-0" aria-hidden />
+        <button type="submit" className={cn(itemClass, 'w-full text-sand/90 hover:bg-brand-2/60 hover:text-paper')}>
+          <SignOut size={20} className="shrink-0" aria-hidden />
           <span className="flex-1 text-start">{t('nav.signOut')}</span>
         </button>
       </form>

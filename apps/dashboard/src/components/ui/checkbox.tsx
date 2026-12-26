@@ -1,7 +1,6 @@
 import { Check } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
 
-// Figma DS «Checkbox» (16:393): 24px box, r6, 2px border; checked = ember with a paper check; disabled = muted-soft.
 export function Checkbox({
   label,
   checked,
@@ -21,8 +20,14 @@ export function Checkbox({
   hideLabel?: boolean;
 }) {
   return (
-    <label className={cn('flex min-h-11 items-center text-body-l', hideLabel ? 'justify-center' : 'gap-s12', disabled ? 'text-muted-soft' : 'text-ink')}>
-      <span className="relative flex size-6 shrink-0">
+    <label
+      className={cn(
+        'flex min-h-11 items-center text-body-m',
+        hideLabel ? 'justify-center' : 'gap-s12',
+        disabled ? 'cursor-not-allowed text-muted-soft' : 'cursor-pointer text-ink',
+      )}
+    >
+      <span className="relative flex size-5 shrink-0">
         <input
           type="checkbox"
           checked={checked}
@@ -31,12 +36,17 @@ export function Checkbox({
           aria-describedby={describedBy}
           onChange={(e) => onChange(e.target.checked)}
           className={cn(
-            'peer size-6 appearance-none rounded-[6px] border-2 outline-none focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-2',
-            'checked:border-ember checked:bg-ember disabled:border-muted-soft disabled:bg-sand',
+            'peer size-5 appearance-none rounded-sm border-2 outline-none transition-colors duration-150 motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-2',
+            'checked:border-ember checked:bg-ember hover:border-ember disabled:border-muted-soft disabled:bg-sand',
             invalid ? 'border-danger' : 'border-muted',
           )}
         />
-        <Check size={16} weight="bold" aria-hidden className={cn('pointer-events-none absolute inset-1 hidden peer-checked:block', disabled ? 'text-muted-soft' : 'text-paper')} />
+        <Check
+          size={14}
+          weight="bold"
+          aria-hidden
+          className={cn('pointer-events-none absolute inset-[3px] hidden peer-checked:block', disabled ? 'text-muted-soft' : 'text-paper')}
+        />
       </span>
       {hideLabel ? <span className="sr-only">{label}</span> : label}
     </label>

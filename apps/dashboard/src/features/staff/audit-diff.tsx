@@ -79,7 +79,7 @@ export function AuditDiff({ id }: { id: string }) {
       {header}
       <section className={card}>
         <h2 className="text-h3 text-ink">{t('details')}</h2>
-        <dl className="flex flex-col gap-s16">
+        <dl className="grid gap-s12 md:grid-cols-2">
           <Row label={t('cols.actor')} value={e.actor?.name ?? t('system')} />
           <Row label={t('at')} value={`${dayOf(e.at, locale)} · ${timeOf(e.at, locale)}`} />
           <Row label={t('cols.entity')} value={e.entity.label ?? entityLabel(t, e.entity.type)} />
@@ -107,7 +107,7 @@ function Side({ title, rows, changed, tint, empty }: { title: string; rows: Snap
           {rows.map((r) => (
             <div key={r.key} className={cn('flex min-h-[38px] items-center justify-between gap-s12 rounded-sm px-s12 text-body-m', changed.has(r.key) && tint)}>
               <dt className="text-ink">{r.label}</dt>
-              <dd className="text-end text-ink">{r.value ?? '—'}</dd>
+              <dd className="min-w-0 break-words text-end tabular-nums text-ink">{r.value ?? '—'}</dd>
             </div>
           ))}
         </dl>
@@ -122,7 +122,7 @@ function Row({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="flex items-start justify-between gap-s12 text-body-m">
       <dt className="text-ink-2">{label}</dt>
-      <dd className="text-end text-ink">{value}</dd>
+      <dd className="min-w-0 break-words text-end tabular-nums text-ink">{value}</dd>
     </div>
   );
 }

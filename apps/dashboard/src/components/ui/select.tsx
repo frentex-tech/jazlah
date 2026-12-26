@@ -111,11 +111,11 @@ export function Select({ id, value, onChange, disabled, className, field, invali
           data-value={selected?.value ?? ''}
           {...aria}
           className={cn(
-            'relative flex items-center text-start outline-none',
+            'relative flex items-center text-start outline-none transition-colors duration-150 motion-reduce:transition-none',
             field
               ? cn(fieldClass(invalid), 'pe-[44px] focus:pe-[43px]', !value && 'text-muted')
               : cn(
-                  'h-11 w-[191px] rounded-sm border bg-paper ps-s12 pe-[36px] text-body-m focus:border-2 focus:border-ember focus:pe-[35px] focus:ps-[11px] disabled:border-line disabled:bg-sand disabled:text-muted-soft',
+                  'h-11 w-[191px] rounded-sm border bg-paper ps-s12 pe-[36px] text-body-m hover:border-ink-2 focus:border-2 focus:border-ember focus:pe-[35px] focus:ps-[11px] disabled:border-line disabled:bg-sand disabled:text-muted-soft',
                   value ? 'border-ink-2 text-ink' : 'border-line text-ink-2',
                 ),
             open && 'border-2 border-ember',
@@ -135,7 +135,7 @@ export function Select({ id, value, onChange, disabled, className, field, invali
             (searchable ? (e.currentTarget as HTMLElement).querySelector('input') : list.current)?.focus();
           }}
           style={place}
-          className="fixed z-50 flex flex-col overflow-hidden rounded-sm border border-line bg-paper shadow-card max-sm:!inset-x-0 max-sm:!bottom-0 max-sm:!top-auto max-sm:!left-0 max-sm:!w-full max-sm:!max-h-[70dvh] max-sm:rounded-b-none max-sm:rounded-t-lg"
+          className="fixed z-50 flex flex-col overflow-hidden rounded-md border border-line bg-paper shadow-float max-sm:!inset-x-0 max-sm:!bottom-0 max-sm:!top-auto max-sm:!left-0 max-sm:!w-full max-sm:!max-h-[70dvh] max-sm:rounded-b-none max-sm:rounded-t-lg"
         >
           <Dialog.Title className="px-s16 pt-s16 text-h3 text-ink sm:sr-only">{title}</Dialog.Title>
           {searchable && (

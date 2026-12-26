@@ -95,9 +95,9 @@ export function RolesMatrix() {
       {typeof roles === 'object' && (
         <>
           <div className="w-full overflow-x-auto rounded-md border border-line bg-paper">
-            <table className="w-full min-w-max border-collapse text-body-m text-ink">
+            <table className="w-full xl:min-w-max max-xl:block border-collapse text-body-m text-ink">
               <caption className="sr-only">{t('title')}</caption>
-              <thead>
+              <thead className="max-xl:sr-only">
                 <tr className="h-12 bg-sand text-label-m">
                   <th scope="col" className="sticky start-0 bg-sand px-s24 text-start">{t('area')}</th>
                   {roles.map((r) => (
@@ -105,14 +105,15 @@ export function RolesMatrix() {
                   ))}
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="max-xl:block">
                 {AREAS.map((a) => (
-                  <tr key={a} className="h-14 border-t border-line">
-                    <th scope="row" className="sticky start-0 bg-paper px-s24 text-start font-normal">{t(`areas.${a}`)}</th>
+                  <tr key={a} className="border-t border-line xl:h-14 max-xl:grid max-xl:grid-cols-2 max-xl:gap-x-s12 max-xl:p-s12">
+                    <th scope="row" className="bg-paper text-start xl:sticky xl:start-0 xl:px-s24 xl:font-normal max-xl:col-span-2">{t(`areas.${a}`)}</th>
                     {roles.map((r) => {
                       const on = r.isOwner || (draft[r.id] ?? []).includes(a);
                       return (
-                        <td key={r.id} className="px-s16 text-center">
+                        <td key={r.id} className="relative xl:px-s16 xl:text-center max-xl:flex max-xl:items-center max-xl:[&>label]:absolute max-xl:[&>label]:inset-0 max-xl:[&>label]:justify-start">
+                          <span aria-hidden className="pointer-events-none flex min-h-11 items-center ps-s32 text-label-m xl:hidden">{nameOf(r.name, locale)}</span>
                           <Checkbox
                             hideLabel
                             label={t('cell', { role: nameOf(r.name, locale), area: t(`areas.${a}`) })}
@@ -128,7 +129,7 @@ export function RolesMatrix() {
               </tbody>
             </table>
           </div>
-          <div className="flex w-full items-center gap-s12">
+          <div className="sticky bottom-0 z-10 flex w-full flex-wrap items-center gap-s12 border-t border-line bg-paper py-s12">
             <Button size="S" loading={saving} disabled={!changes.length} onClick={() => void save()}>{t('save')}</Button>
             <Button size="S" variant="ghost" disabled={!changes.length || saving} onClick={() => setDraft(Object.fromEntries(roles.map((x) => [x.id, x.permissions])))}>{t('revert')}</Button>
             {changes.length > 0 && <span className="text-body-m text-ink-2">{t('pending', { count: changes.length })}</span>}

@@ -62,10 +62,10 @@ export function VendorStories() {
         <StateCard kind="orders" title={t('empty.title')} body={t('empty.body')} action={add} />
       ) : (
         <>
-          <ul className="grid grid-cols-1 gap-s16 sm:grid-cols-2 xl:grid-cols-4" aria-busy={data === 'loading'}>
+          <ul className="grid grid-cols-1 gap-s24 sm:grid-cols-2 xl:grid-cols-3" aria-busy={data === 'loading'}>
             {data === 'loading'
               ? Array.from({ length: 4 }, (_, i) => (
-                  <li key={i} className="flex flex-col gap-[10px] rounded-md border border-line bg-paper p-s12">
+                  <li key={i} className="flex flex-col gap-s12 border-b border-line pb-s16">
                     <Skeleton className="h-[190px] w-full" />
                     <Skeleton className="h-4 w-24" />
                     <Skeleton className="h-4 w-32" />

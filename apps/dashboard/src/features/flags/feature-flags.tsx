@@ -5,7 +5,6 @@ import { useCallback, useEffect, useState } from 'react';
 import { BackButton } from '@/components/shell/back-button';
 import { PageHeader } from '@/components/shell/page-header';
 import { Button } from '@/components/ui/button';
-import { cardClass } from '@/components/ui/card';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Skeleton } from '@/components/ui/skeleton';
 import { StateCard } from '@/components/ui/state-card';
@@ -13,7 +12,6 @@ import { Switch } from '@/components/ui/switch';
 import { toast } from '@/components/ui/toast';
 import { useRouter } from '@/i18n/navigation';
 import { ApiError, failedState, NOT_IMPLEMENTED, panelFetch, PERMISSION_DENIED } from '@/lib/panel-fetch';
-import { cn } from '@/lib/utils';
 import { SettingsTabs } from '@/features/operations/settings-tabs';
 import { FEATURES, type FeatureFlags, type FeatureName } from './types';
 
@@ -72,12 +70,12 @@ export function FeatureFlagsPage() {
         </div>
       )}
       {typeof state === 'object' && (
-        <section aria-labelledby="features-title" className={cn(cardClass(), 'flex w-full flex-col p-s24')}>
+        <section aria-labelledby="features-title" className="flex w-full flex-col gap-s8">
           <h2 id="features-title" className="text-h2 text-ink">{t('section')}</h2>
           <p className="mb-s8 text-body-m text-ink-2">{t('hint')}</p>
-          <ul className="flex flex-col divide-y divide-line">
+          <ul className="grid gap-x-s32 xl:grid-cols-2">
             {FEATURES.filter((f) => f in state).map((f) => (
-              <li key={f} className="flex items-center justify-between gap-s16 py-s12">
+              <li key={f} className="flex items-center justify-between gap-s16 border-b border-line py-s12">
                 <div className="flex min-w-0 flex-col gap-s4">
                   <span id={`feature-${f}`} className="text-label-m text-ink">{t(`list.${f}.name`)}</span>
                   <span className="text-body-m text-ink-2">{t(`list.${f}.body`)}</span>

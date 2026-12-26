@@ -13,6 +13,14 @@
     "open": "Open menu",
     "close": "Close menu",
     "signOut": "Sign out",
+    "groups": {
+      "overview": "Overview",
+      "operations": "Operations",
+      "catalog": "Stores & products",
+      "customers": "Customers & marketing",
+      "finance": "Finance",
+      "system": "System"
+    },
     "admin": {
       "overview": "Overview",
       "orders": "Orders",
@@ -89,6 +97,9 @@
       "breadcrumb": "Vendor / Home",
       "title": "Your store"
     },
+    "reviewOrders": "Review new orders",
+    "preparingToday": "Preparing today",
+    "addProduct": "Add product",
     "range": "Period",
     "lastDays": "Last {n} days",
     "export": "Export report",
@@ -1487,7 +1498,7 @@
       "headerSwitch": "Pause all orders",
       "messageAr": "Message customers see (Arabic)",
       "messageEn": "Message in English",
-      "messageHint": "Shown at the top of checkout while paused (FR-SCH-07)",
+      "messageHint": "Shown at the top of checkout while paused",
       "confirmTitle": "Pause orders?",
       "confirmBody": "Customers will see the pause message at once and cannot complete an order until you resume.",
       "confirm": "Pause now",

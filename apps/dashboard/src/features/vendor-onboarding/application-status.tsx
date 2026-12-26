@@ -1,5 +1,6 @@
 'use client';
 
+import { Badge } from '@/components/ui/badge';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -11,7 +12,7 @@ import { cn } from '@/lib/utils';
 import { Row, ltr } from './apply-wizard';
 import type { VendorApplication } from './types';
 
-const BADGE = { pending: 'bg-warning-bg text-warning', approved: 'bg-success-bg text-success', rejected: 'bg-danger-bg text-danger' } as const;
+const BADGE = { pending: 'warning', approved: 'success', rejected: 'danger' } as const;
 const card = 'flex flex-col gap-s20 rounded-[20px] border border-line bg-paper p-s32 max-md:p-s20';
 
 /**
@@ -80,7 +81,7 @@ export function ApplicationStatus({ phone }: { phone: string }) {
         <p className="text-[15px] leading-6 text-ink-2">{s === 'approved' ? t('approved.body', { phone: ltr(phone) }) : t(`${s}.body`)}</p>
       </div>
       <div className="flex items-center gap-[10px] max-md:flex-col max-md:items-start max-md:gap-s8">
-        <span className={cn('rounded-pill px-s12 py-s4 text-[12px] font-medium', BADGE[s])}>{t(`badges.${s}`)}</span>
+        <Badge type={BADGE[s]}>{t(`badges.${s}`)}</Badge>
         <p className="text-[13px] text-muted">{t('number', { number: ltr(`VA-${app.id.slice(0, 8).toUpperCase()}`), date: date(app.createdAt) })}</p>
       </div>
 

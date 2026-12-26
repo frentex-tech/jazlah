@@ -137,6 +137,14 @@ export function AuditLog() {
             />
           ) : (
             <DataTable
+              mobileLabels={['ip']}
+              mobileCells={{
+                action: 'max-lg:order-1 max-lg:col-span-2',
+                actor: 'max-lg:order-2',
+                entity: 'max-lg:order-3 max-lg:justify-end',
+                at: 'max-lg:order-4 max-lg:col-span-2',
+                ip: 'max-lg:order-5 max-lg:col-span-2',
+              }}
               inset
               label={t('title')}
               columns={columns}
