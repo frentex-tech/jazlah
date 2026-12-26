@@ -194,8 +194,7 @@ export const vendorProfile = (over: Partial<S['VendorProfileResponseDto']> = {})
   ...over,
 });
 
-/** GET /v1/vendor/dashboard/overview (dashboard.md); the admin's adds topVendors and attention. */
-export const vendorOverview = (over: Partial<S['VendorDashboardOverviewResponseDto']> = {}): S['VendorDashboardOverviewResponseDto'] => ({
+const commonOverview = (): Omit<S['VendorDashboardOverviewResponseDto'], 'waitingOrders' | 'products'> => ({
   range: '7d',
   orders: { today: 12, yesterday: 0, changePercent: null },
   revenue: { todayHalalas: 523050, yesterdayHalalas: 0, changePercent: null },
@@ -203,10 +202,15 @@ export const vendorOverview = (over: Partial<S['VendorDashboardOverviewResponseD
   onTimeDelivery: { todayPercent: null, yesterdayPercent: null, changePoints: null },
   ordersPerDay: Array.from({ length: 7 }, (_, i) => ({ date: riyadh(i - 6), orders: i === 6 ? 12 : 0 })),
   todayByStatus: { delivered: 0, preparing: 9, onTheWay: 2, cancelled: 1 },
+});
+export const vendorOverview = (over: Partial<S['VendorDashboardOverviewResponseDto']> = {}): S['VendorDashboardOverviewResponseDto'] => ({
+  ...commonOverview(),
+  waitingOrders: { count: 1, firstDate: riyadh(1) },
+  products: { total: 3, published: 2 },
   ...over,
 });
 export const adminOverview = (over: Partial<S['AdminDashboardOverviewResponseDto']> = {}): S['AdminDashboardOverviewResponseDto'] => ({
-  ...vendorOverview(),
+  ...commonOverview(),
   topVendors: [{ vendorId: VENDOR_ID, name: { ar: 'مجازر الفلاح', en: 'Al Falah Butchery' }, salesHalalas: 523050, orders: 12 }],
   attention: { openComplaints: null, lateShipments: 0, payoutsAwaitingApproval: null },
   ...over,

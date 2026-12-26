@@ -34,7 +34,7 @@ type Data = OrderSummary[] | 'loading' | 'error' | 'denied' | 'soon';
  * A new order rings until someone opens or accepts it (135:39379); the quick moves run here, the ones that need a form
  * (slaughter time, freshness photos, the label) open the order. Vendors see their own orders, admins every store's.
  */
-export function OrdersBoard({ panel, live }: { panel: OrdersPanel; live: boolean }) {
+export function OrdersBoard({ panel, live, initialDate }: { panel: OrdersPanel; live: boolean; initialDate?: string }) {
   const t = useTranslations('orders');
   const tb = useTranslations('orders.board');
   const td = useTranslations('orderDetail');
@@ -42,7 +42,7 @@ export function OrdersBoard({ panel, live }: { panel: OrdersPanel; live: boolean
   const kitchens = useFeatures().kitchens; // KIT-DSH-1 §8: an order with a cooking job goes ready when its kitchen marks it
   const locale = useLocale();
   const router = useRouter();
-  const [date, setDate] = useState(() => riyadhToday());
+  const [date, setDate] = useState(() => initialDate ?? riyadhToday());
   const [vendorId, setVendorId] = useState('');
   const [vendors, setVendors] = useState<Vendor[]>([]);
   const [data, setData] = useState<Data>('loading');

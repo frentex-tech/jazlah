@@ -1,5 +1,6 @@
 // The in-process mock of backend.ts (DASHBOARD_API_MOCK=1): loaded only through lib/mock-backends.ts, so a production
 // build leaves it out. Fixed figures in the API's shapes; an admin token ending in «-limited» is PERMISSION_DENIED.
+import { headers } from 'next/headers';
 import { mockVendors } from '@/features/admin-vendors/backend.mock';
 import { mockCooking } from '@/features/cooking/backend.mock';
 import { addDays, riyadhToday } from '@/lib/date';
@@ -12,7 +13,7 @@ const days = (range: Range) => {
   return Array.from({ length: n }, (_, i) => ({ date: new Date(today - (n - 1 - i) * 86_400_000).toISOString().slice(0, 10), orders: 95 + ((i * 37) % 40) }));
 };
 
-function vendorOverview(range: Range): VendorOverview {
+function commonOverview(range: Range): Omit<VendorOverview, 'waitingOrders' | 'products'> {
   return {
     range,
     orders: { today: 128, yesterday: 114, changePercent: 12.3 },
@@ -33,10 +34,19 @@ export const mockHome: HomeBackend & { __home: true } = {
     // KIT-DSH-1: §7 `cookingJobsWithoutKitchen` from the cooking mock (today and tomorrow's `noKitchen`); 0 when the flag is off.
     const noKitchen = async (date: string) => { const r = await mockCooking.summary(token, 'ar', { date }); return r.ok ? r.data.noKitchen.count : 0; };
     const cookingJobsWithoutKitchen = (await noKitchen(riyadhToday())) + (await noKitchen(addDays(riyadhToday(), 1)));
-    const data: AdminOverview = { ...vendorOverview(range), topVendors, attention: { openComplaints: 1, lateShipments: 3, payoutsAwaitingApproval: 2, cookingJobsWithoutKitchen } };
+    const data: AdminOverview = { ...commonOverview(range), topVendors, attention: { openComplaints: 1, lateShipments: 3, payoutsAwaitingApproval: 2, cookingJobsWithoutKitchen } };
     return { ok: true, data };
   },
   async vendor(_t, _l, range) {
-    return { ok: true, data: vendorOverview(range) };
+    // Choose a store scenario from the mock page URL without changing the API request.
+    const source = (await headers()).get('referer');
+    const state = source && URL.canParse(source) ? new URL(source).searchParams.get('store') : null;
+    const empty = state === 'empty';
+    const waiting = !empty && state !== 'quiet' && state !== 'unpublished';
+    return { ok: true, data: {
+      ...commonOverview(range),
+      waitingOrders: waiting ? { count: 1, firstDate: addDays(riyadhToday(), 1) } : { count: 0, firstDate: null },
+      products: { total: empty ? 0 : 3, published: empty || state === 'unpublished' ? 0 : 2 },
+    } };
   },
 };

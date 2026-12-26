@@ -32,3 +32,26 @@ test('the vendor home is the store own figures, without the admin cards', async 
   await expect(page.getByRole('region', { name: 'تحتاج انتباهك', exact: true })).toHaveCount(0);
   await expect(page.getByRole('navigation', { name: 'القائمة الرئيسية' }).locator('[aria-current=page]')).toHaveText('الرئيسية');
 });
+
+test('waiting orders open the first delivery day', async ({ page, context }) => {
+  await signInAs(context, ['vendor']);
+  await page.goto('/vendor');
+  const review = page.getByRole('link', { name: 'راجع الطلبات الجديدة 1' });
+  await expect(review).toHaveAttribute('href', /board\?date=\d{4}-\d{2}-\d{2}$/);
+  await review.click();
+  await expect(page.getByText('JZ-261110-0483', { exact: true })).toBeVisible();
+});
+
+for (const [state, label, href] of [
+  ['quiet', 'لوحة الطلبات', '/vendor/orders/board'],
+  ['empty', 'أضف أول منتج', '/vendor/products/new'],
+  ['unpublished', 'منتجاتك بانتظار النشر. راجع المنتجات', '/vendor/products'],
+] as const) {
+  test(`store home: ${state}`, async ({ page, context }) => {
+    await signInAs(context, ['vendor']);
+    await page.goto('/vendor?store=' + state);
+    await expect(page.getByRole('main').getByRole('link', { name: label, exact: true })).toHaveAttribute('href', href);
+    if (state === 'empty') await expect(page.getByRole('region', { name: 'طلبات اليوم' })).toHaveCount(0);
+    if (state === 'quiet') await expect(page.getByText('ما عندك طلبات جديدة الآن')).toBeVisible();
+  });
+}

@@ -98,6 +98,11 @@
       "breadcrumb": "Vendor / Home",
       "title": "Your store"
     },
+    "start": "Start your store’s catalog",
+    "firstProduct": "Add your first product",
+    "unpublished": "Your products are waiting to be published. Review products",
+    "quiet": "No new orders right now",
+    "board": "Orders board",
     "reviewOrders": "Review new orders",
     "preparingToday": "Preparing today",
     "addProduct": "Add product",
