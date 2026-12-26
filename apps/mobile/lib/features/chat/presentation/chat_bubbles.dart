@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:jazlah/app/theme/theme.dart';
+import 'package:jazlah/core/errors/error_text.dart';
 import 'package:jazlah/core/time/relative_time.dart';
 import 'package:jazlah/core/time/time_range.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
@@ -62,11 +63,15 @@ class MessageBubble extends StatelessWidget {
   }
 }
 
-/// A message the server doesn't have yet: on its way (131-43546) or failed (131-43566, a tap sends it again).
+/// A message the server doesn't have yet: on its way (131-43546), failed (131-43566, a tap sends it again), or refused
+/// for good (the server's reason in the same place, no Figma frame).
 class OutboxBubble extends ConsumerWidget {
-  const OutboxBubble(this.message, {super.key});
+  const OutboxBubble(this.message, {required this.canSend, super.key});
 
   final OutboxMessage message;
+
+  /// The conversation takes messages now.
+  final bool canSend;
 
   /// A refused message would fail on every retry: a long press removes it (no Figma frame for it).
   Future<void> _discard(BuildContext context, WidgetRef ref) async {
@@ -113,16 +118,19 @@ class OutboxBubble extends ConsumerWidget {
           : l10n.chatUploading,
     );
     if (!failed) return bubble;
+    final refusal = message.standingRefusal(canSend: canSend);
     return Semantics(
-      button: true,
+      button: refusal == null,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onLongPress: () => unawaited(_discard(context, ref)),
-        onTap: () {
-          if (!ref.read(chatOutboxProvider.notifier).retry(message.id)) {
-            showJToast(context, message: l10n.chatPhotoGone, kind: JToastKind.error);
-          }
-        },
+        onTap: refusal != null
+            ? null
+            : () {
+                if (!ref.read(chatOutboxProvider.notifier).retry(message.id)) {
+                  showJToast(context, message: l10n.chatPhotoGone, kind: JToastKind.error);
+                }
+              },
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -134,7 +142,10 @@ class OutboxBubble extends ConsumerWidget {
                 const Icon(JIcons.warning, size: 20, color: JColors.danger),
                 const SizedBox(width: JSpace.s8),
                 Flexible(
-                  child: Text(l10n.chatFailed, style: JText.bodyM.copyWith(color: JColors.danger)),
+                  child: Text(
+                    refusal == null ? l10n.chatFailed : errorText(context, refusal),
+                    style: JText.bodyM.copyWith(color: JColors.danger),
+                  ),
                 ),
               ],
             ),
