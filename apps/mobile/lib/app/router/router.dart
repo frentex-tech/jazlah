@@ -305,7 +305,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Routes.feedSellerApply,
         redirect: (_, state) => feedSignedInOnly(ref, state),
-        builder: (_, _) => const FeedGate(child: SellerApplyScreen()),
+        builder: (_, state) => FeedGate(child: SellerApplyScreen(edit: state.uri.queryParameters['edit'] == '1')),
       ),
       // Sahm Al-Khair (the `charity` flag): from the Services tab and the account menu. Full screen.
       GoRoute(path: Routes.charity, builder: (_, _) => const CharityScreen()),
@@ -416,7 +416,8 @@ final routerProvider = Provider<GoRouter>((ref) {
           // A guest is sent to the account tab, like every /account/ page.
           GoRoute(
             path: Routes.myFeedListings,
-            builder: (_, _) => const FeedGate(child: MyListingsScreen()),
+            builder: (_, state) =>
+                FeedGate(child: MyListingsScreen(focusListingId: state.uri.queryParameters['listing'])),
           ),
           GoRoute(
             path: Routes.myFeedRequests,

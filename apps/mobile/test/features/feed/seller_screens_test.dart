@@ -55,6 +55,14 @@ class FakeFeed extends MockFeedRepository {
   }
 }
 
+/// Banned before ever selling: «لا يمكنك التسجيل كبائع» (P4M-2 keeps it for him only).
+const FeedMe bannedNeverSold = FeedMe(
+  sellerStatus: FeedSellerStatus.banned,
+  feedBanned: true,
+  listingCounts: FeedListingCounts(),
+  maxActiveListings: 20,
+);
+
 FeedSellerApplication rejectedApplication() => FeedSellerApplication(
   id: 'app-1',
   businessName: 'مؤسسة الواحة للأعلاف',
@@ -161,8 +169,8 @@ void main() {
       expect(find.text('route:/feed/seller-apply'), findsOneWidget);
     });
 
-    testWidgets('banned: the banned panel', (t) async {
-      await pumpSeller(t, const PostListingScreen(), FakeFeed(sellerStatus: FeedSellerStatus.banned));
+    testWidgets('banned, never a seller: the banned panel', (t) async {
+      await pumpSeller(t, const PostListingScreen(), FakeFeed(meValue: bannedNeverSold));
       expect(find.text('لا يمكنك التسجيل كبائع'), findsOneWidget);
       expect(find.text('تواصل مع الدعم'), findsOneWidget);
     });
@@ -272,6 +280,9 @@ void main() {
     testWidgets('edit a removed listing: the removed state with a back action, no form', (t) async {
       await pumpSeller(t, const PostListingScreen(editId: 'l-removed-mine'), FakeFeed());
       expect(find.text('الإعلان لم يعد متاحًا'), findsOneWidget);
+      // P4M-12: an admin removal, never «حذفه البائع».
+      expect(find.text('أزالته الإدارة لمخالفته شروط سوق الأعلاف.'), findsOneWidget);
+      expect(find.textContaining('حذفه البائع'), findsNothing);
       expect(find.text('حفظ التعديلات'), findsNothing);
       expect(find.byType(JTextField), findsNothing);
       await tapIn(t, find.widgetWithText(JButton, 'رجوع'));
@@ -413,8 +424,8 @@ void main() {
       expect(find.text('طلبك قيد المراجعة'), findsOneWidget);
     });
 
-    testWidgets('banned: the banned panel', (t) async {
-      await pumpSeller(t, const SellerApplyScreen(), FakeFeed(sellerStatus: FeedSellerStatus.banned));
+    testWidgets('banned, never a seller: the banned panel', (t) async {
+      await pumpSeller(t, const SellerApplyScreen(), FakeFeed(meValue: bannedNeverSold));
       expect(find.text('لا يمكنك التسجيل كبائع'), findsOneWidget);
     });
 
@@ -511,11 +522,117 @@ void main() {
     });
 
     testWidgets('not a seller: denied with the apply button', (t) async {
-      await pumpSeller(t, const MyListingsScreen(), FakeFeed(sellerStatus: FeedSellerStatus.pending));
+      await pumpSeller(t, const MyListingsScreen(), FakeFeed(sellerStatus: FeedSellerStatus.none));
       expect(find.text('حسابك غير معتمد كبائع'), findsOneWidget);
       await t.tap(find.text('قدّم طلب التسجيل'));
       await t.pumpAndSettle();
       expect(find.text('route:/feed/seller-apply'), findsOneWidget);
+    });
+
+    // P4M-8: Figma 131-51921 on «إعلاناتي» and the post screen, not «حسابك غير معتمد كبائع».
+    for (final (name, screen) in [('my listings', const MyListingsScreen()), ('post', const PostListingScreen())]) {
+      testWidgets('P4M-8 $name: a pending applicant sees «طلبك قيد المراجعة»', (t) async {
+        await pumpSeller(t, screen, FakeFeed(sellerStatus: FeedSellerStatus.pending));
+        expect(find.text('طلبك قيد المراجعة'), findsOneWidget);
+        expect(find.text('حسابك غير معتمد كبائع'), findsNothing);
+      });
+    }
+
+    testWidgets('P4M-8: a rejected applicant sees the reason and «تعديل الطلب» opens the application', (t) async {
+      final repo = FakeFeed(
+        meValue: FeedMe(
+          sellerStatus: FeedSellerStatus.rejected,
+          application: rejectedApplication(),
+          listingCounts: const FeedListingCounts(),
+          maxActiveListings: 20,
+        ),
+      );
+      await pumpSeller(t, const MyListingsScreen(), repo);
+      expect(find.text('لم نتمكن من اعتماد طلبك'), findsOneWidget);
+      expect(find.textContaining('رقم السجل لا يطابق اسم النشاط'), findsOneWidget);
+      await t.tap(find.text('تعديل الطلب'));
+      await t.pumpAndSettle();
+      // `edit=1`: the application screen opens straight on the filled form.
+      expect(find.text('route:/feed/seller-apply'), findsOneWidget);
+      expect(GoRouter.of(t.element(find.text('route:/feed/seller-apply'))).state.uri.queryParameters['edit'], '1');
+    });
+
+    testWidgets('SellerApplyScreen(edit: true) on a rejected application opens the filled form at once', (t) async {
+      final repo = FakeFeed(
+        sellerStatus: FeedSellerStatus.rejected,
+        meValue: FeedMe(
+          sellerStatus: FeedSellerStatus.rejected,
+          application: rejectedApplication(),
+          listingCounts: const FeedListingCounts(),
+          maxActiveListings: 20,
+        ),
+      );
+      await pumpSeller(t, const SellerApplyScreen(edit: true), repo);
+      expect(find.text('لم نتمكن من اعتماد طلبك'), findsNothing);
+      expect(find.text('مؤسسة الواحة للأعلاف'), findsOneWidget);
+      expect(find.text('إرسال الطلب'), findsOneWidget);
+    });
+
+    // P4M-2: read-only for a banned seller (feed.md K-11: pause and delete only).
+    testWidgets('P4M-2: a banned seller reads his listings, the notice on top, take-down buttons only', (t) async {
+      await pumpSeller(t, const MyListingsScreen(), FakeFeed(sellerStatus: FeedSellerStatus.banned));
+      expect(
+        find.text('حسابك موقوف في سوق الأعلاف. يمكنك الاطلاع على إعلاناتك وأسباب الحذف، وإيقافها أو حذفها فقط.'),
+        findsOneWidget,
+      );
+      expect(find.text('لا يمكنك التسجيل كبائع'), findsNothing);
+      expect(find.text('منشورة (1)'), findsOneWidget);
+      expect(find.text('برسيم حجازي درجة أولى'), findsOneWidget);
+      expect(find.text('إعلان جديد'), findsNothing);
+      for (final a in ['تعديل', 'تجديد']) {
+        expect(find.widgetWithText(JButton, a), findsNothing);
+      }
+      expect(find.widgetWithText(JButton, 'حذف'), findsOneWidget);
+      await tapIn(t, find.widgetWithText(JButton, 'إيقاف'));
+      expect(find.text('تم إيقاف الإعلان'), findsOneWidget);
+      expect(find.text('متوقفة (2)'), findsOneWidget);
+      await drain(t);
+      await tapIn(t, find.text('متوقفة (2)'));
+      // Paused: no «استئناف» (resume is refused while banned).
+      expect(find.widgetWithText(JButton, 'استئناف'), findsNothing);
+      await tapIn(t, find.text('محذوفة (1)'));
+      expect(find.text('سبب الحذف: سعر أو وصف مضلل\nالسعر لا يطابق الوصف'), findsOneWidget);
+    });
+
+    testWidgets('P4M-2: a banned user who never sold keeps «لا يمكنك التسجيل كبائع»', (t) async {
+      await pumpSeller(t, const MyListingsScreen(), FakeFeed(meValue: bannedNeverSold));
+      expect(find.text('لا يمكنك التسجيل كبائع'), findsOneWidget);
+    });
+
+    testWidgets('P4M-2: post screen for a banned ex-seller: suspended, not «لا يمكنك التسجيل كبائع»', (t) async {
+      await pumpSeller(t, const PostListingScreen(), FakeFeed(sellerStatus: FeedSellerStatus.banned));
+      expect(find.text('حسابك موقوف في سوق الأعلاف'), findsOneWidget);
+      expect(find.text('لا يمكنك التسجيل كبائع'), findsNothing);
+    });
+
+    // `?listing=<id>` from a listing notification (P4M-2).
+    testWidgets('focus: a removed listing opens the removed tab with its reason, banned too', (t) async {
+      await pumpSeller(
+        t,
+        const MyListingsScreen(focusListingId: 'l-removed-mine'),
+        FakeFeed(sellerStatus: FeedSellerStatus.banned),
+      );
+      expect(find.text('سبب الحذف: سعر أو وصف مضلل\nالسعر لا يطابق الوصف'), findsOneWidget);
+    });
+
+    testWidgets('focus: a failed read stays on the first tab', (t) async {
+      await pumpSeller(t, const MyListingsScreen(focusListingId: 'nope'), FakeFeed());
+      expect(find.text('برسيم حجازي درجة أولى'), findsOneWidget);
+    });
+
+    // P4M-3: Figma's stats plus the end date (Riyadh); «تجديد» moves it.
+    testWidgets('P4M-3: a live card shows its end date; renew shows the toast and the new date', (t) async {
+      await pumpSeller(t, const MyListingsScreen(), FakeFeed());
+      expect(find.textContaining('ينتهي 23 يناير'), findsOneWidget);
+      await tapIn(t, find.widgetWithText(JButton, 'تجديد'));
+      expect(find.text('تم تجديد الإعلان'), findsOneWidget);
+      expect(find.textContaining('ينتهي 24 يناير'), findsOneWidget);
+      await drain(t);
     });
 
     testWidgets('guest: sign in', (t) async {

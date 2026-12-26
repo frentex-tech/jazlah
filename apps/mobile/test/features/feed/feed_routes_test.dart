@@ -14,6 +14,7 @@ import 'package:jazlah/core/storage/prefs.dart';
 import 'package:jazlah/features/auth/presentation/session_controller.dart';
 import 'package:jazlah/features/chat/presentation/chat_providers.dart';
 import 'package:jazlah/features/feed/presentation/feed_gate.dart';
+import 'package:jazlah/features/feed/presentation/seller/my_listings_screen.dart';
 import 'package:jazlah/features/profile/domain/customer_profile.dart';
 import 'package:jazlah/features/profile/presentation/account_screen.dart';
 import 'package:jazlah/features/profile/presentation/profile_providers.dart';
@@ -210,6 +211,13 @@ void main() {
 
     testWidgets('flag on: a guest still goes to sign-in', (t) async {
       expect(await land(t, Routes.feedPost, user: false, flags: () async => const {Feature.feed}), Routes.phone);
+    });
+
+    // A listing notification (JAZ-MOB-2's Routes.myFeedListingOf) opens «إعلاناتي» on that listing.
+    testWidgets('«إعلاناتي» passes ?listing= to the screen', (t) async {
+      const path = '${Routes.myFeedListings}?listing=l-9';
+      expect(await land(t, path, user: true, flags: () async => const {Feature.feed}), Routes.myFeedListings);
+      expect(t.widget<MyListingsScreen>(find.byType(MyListingsScreen)).focusListingId, 'l-9');
     });
 
     testWidgets('flags still loading (cold start): a signed-in user stays, FeedGate waits', (t) async {

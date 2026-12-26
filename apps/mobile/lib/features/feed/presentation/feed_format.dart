@@ -35,12 +35,15 @@ String? feedPricePerKg(AppLocalizations l10n, int? perKgHalalas) =>
 String feedQuantity(AppLocalizations l10n, int quantity, FeedUnit unit) =>
     l10n.feedQuantityUnit('$quantity', feedUnitLabel(l10n, unit, quantity));
 
-/// «مطلوب 5 طن برسيم» / "Wanted: 5 tons Alfalfa" (feed.md §3.5: the client builds it).
-String feedRequestTitle(AppLocalizations l10n, FeedBuyRequest r) => l10n.feedRequestCardTitle(
-  '${r.quantity}',
-  feedUnitLabel(l10n, r.unit, r.quantity),
-  r.type.name.of(l10n.localeName),
-);
+/// «مطلوب 5 طن برسيم» / "Wanted: 5 tons of alfalfa" (feed.md §3.5: the client builds it; EN lower-cases the type).
+String feedRequestTitle(AppLocalizations l10n, FeedBuyRequest r) {
+  final type = r.type.name.of(l10n.localeName);
+  return l10n.feedRequestCardTitle(
+    '${r.quantity}',
+    feedUnitLabel(l10n, r.unit, r.quantity),
+    l10n.localeName.startsWith('en') ? type.toLowerCase() : type,
+  );
+}
 
 /// The requester's first name, or «عميل جزلة» (D-4).
 String feedRequester(AppLocalizations l10n, FeedBuyRequest r) => r.requesterFirstName ?? l10n.feedCustomerFallback;

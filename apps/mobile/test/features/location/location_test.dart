@@ -92,6 +92,17 @@ void main() {
     expect(_button(t, 'تأكيد الموقع').onPressed, isNotNull); // the map works without the permission
   });
 
+  testWidgets("the permission ask takes the caller's copy (feed, P4M-7)", (t) async {
+    await t.pumpScreen(
+      const MapPickerScreen(checkCoverage: false, permissionTitle: 'تحديد موقع العلف', permissionBody: 'نص العلف'),
+      overrides: _o(_RefusingDevice()),
+    );
+    await t.pump(const Duration(seconds: 1));
+    expect(find.text('تحديد موقع العلف'), findsOneWidget);
+    expect(find.text('نص العلف'), findsOneWidget);
+    expect(find.text('تحديد موقع التوصيل'), findsNothing);
+  });
+
   testWidgets('granting the permission moves the map to the current location', (t) async {
     await t.pumpScreen(const MapPickerScreen(), overrides: _o(MockDeviceLocation()));
     await t.pump(const Duration(seconds: 1));
@@ -125,6 +136,36 @@ void main() {
     await t.pump(const Duration(seconds: 1));
     expect(find.text('عذرًا، لا نوصّل إلى هذا الموقع حاليًا.'), findsOneWidget);
     expect(_button(t, 'تأكيد الموقع').onPressed, isNull);
+  });
+
+  testWidgets('feed mode (P4M-7): feed title and pin, no coverage warning, confirm pops a pushed route', (t) async {
+    PickedPlace? picked;
+    await t.pumpScreen(
+      Builder(
+        builder: (context) => TextButton(
+          onPressed: () async => picked = await Navigator.of(context).push<PickedPlace>(
+            MaterialPageRoute(
+              builder: (_) => const MapPickerScreen(
+                initial: GeoPoint(23.2, 45.1),
+                title: 'موقع العلف',
+                pinLabel: 'موقع العلف',
+                checkCoverage: false,
+              ),
+            ),
+          ),
+          child: const Text('open'),
+        ),
+      ),
+      overrides: _o(MockDeviceLocation()),
+    );
+    await t.tap(find.text('open'));
+    await t.pumpAndSettle(const Duration(seconds: 1));
+    expect(find.text('موقع العلف'), findsWidgets);
+    expect(find.text('إضافة عنوان'), findsNothing);
+    expect(find.text('عذرًا، لا نوصّل إلى هذا الموقع حاليًا.'), findsNothing);
+    await t.tap(find.byKey(const Key('confirm')));
+    await t.pumpAndSettle();
+    expect(picked?.point, const GeoPoint(23.2, 45.1));
   });
 
   testWidgets('outside coverage: the screen suggests pickup and lists the served cities', (t) async {
