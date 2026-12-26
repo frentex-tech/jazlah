@@ -26,6 +26,7 @@ import {
 } from '../domain/ports/moderation-notices.port';
 import { REPORT_ACTION_KINDS } from '../domain/report-action-kinds.constants';
 import type { ReportActionInput } from '../domain/report-action-input.type';
+import type { ReportStatus } from '../domain/report-status.type';
 import { REPORT_AUDIT } from '../domain/report-audit-actions.constants';
 import { toModerationNote } from '../domain/to-moderation-note';
 import { banLockedFeedUser } from './ban-locked-feed-user';
@@ -62,6 +63,7 @@ export class ActOnFeedReportUseCase {
 
   async execute(
     adminId: string,
+    ip: string | null,
     reportId: string,
     input: ReportActionInput,
   ): Promise<FeedReportView> {
@@ -123,6 +125,7 @@ export class ActOnFeedReportUseCase {
           reasonCode,
           note,
           actorId: adminId,
+          ip,
           report,
           at: now,
         });
@@ -132,11 +135,16 @@ export class ActOnFeedReportUseCase {
           // Never empty: checkReportActionInput requires a ban's note.
           reason: note ?? '',
           actorId: adminId,
+          ip,
           report,
           at: now,
         });
       } else
-        await this.recordReportStep(adminId, report, input.action, note, now);
+        await this.recordReportStep(adminId, ip, moved, input.action, {
+          from: report.status,
+          note,
+          at: now,
+        });
     });
     const report = await this.reports.findForAdmin(reportId);
     if (report === null) throw new AppError(ErrorCode.NOT_FOUND);
@@ -148,13 +156,17 @@ export class ActOnFeedReportUseCase {
     return { reports, log, posts, bans, notices, audit };
   }
 
-  /** `warn`, `close` or `dismiss`: the action row, the audit row and, for `warn`, `feed_warning` to the reported user. */
+  /** `warn`, `close` or `dismiss` on the moved report: the action row, the audit row and, for `warn`, `feed_warning` to the reported user. */
   private async recordReportStep(
     adminId: string,
+    ip: string | null,
     report: FeedReport,
     action: 'warn' | 'close' | 'dismiss',
-    note: string | null,
-    at: Date,
+    {
+      from,
+      note,
+      at,
+    }: Readonly<{ from: ReportStatus; note: string | null; at: Date }>,
   ): Promise<void> {
     const step = await this.log.append({
       kind: REPORT_ACTION_KINDS[action],
@@ -173,6 +185,9 @@ export class ActOnFeedReportUseCase {
       entityId: report.id,
       entityLabel: formatReportNumber(report.number),
       metadata: note === null ? {} : { note },
+      ip,
+      before: { status: from },
+      after: { status: report.status, note },
     });
     if (action === 'warn')
       await this.notices.warned({

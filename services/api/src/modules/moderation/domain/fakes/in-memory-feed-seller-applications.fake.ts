@@ -5,6 +5,7 @@ import type { AdminSellerApplication } from '../admin-seller-application.type';
 import type { FeedSellerApplications } from '../ports/feed-seller-applications.port';
 import type { SellerApplicationFilter } from '../seller-application-filter.type';
 import type { SellerApplicationForDecision } from '../seller-application-for-decision.type';
+import type { SellerApplicationStatus } from '../seller-application-status.type';
 import type { SellerRejectionReason } from '../seller-rejection-reason.type';
 
 /** FeedSellerApplications in memory (unit tests only): `add` stores a pending one; `list` honours `status` only, newest first. */
@@ -55,6 +56,12 @@ export class InMemoryFeedSellerApplications implements FeedSellerApplications {
 
   find(id: string): Promise<AdminSellerApplication | null> {
     return Promise.resolve(this.applications.find((a) => a.id === id) ?? null);
+  }
+
+  counts(): Promise<Record<SellerApplicationStatus, number>> {
+    const counts = { pending: 0, approved: 0, rejected: 0 };
+    for (const a of this.applications) counts[a.status] += 1;
+    return Promise.resolve(counts);
   }
 
   async lockForWrite(id: string): Promise<SellerApplicationForDecision | null> {

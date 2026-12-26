@@ -150,6 +150,7 @@ describe('API documentation (e2e)', () => {
         'AdminFeedReportDetailResponseDto',
         'AdminFeedReportPageResponseDto',
         'AdminFeedReportResponseDto',
+        'AdminFeedSellerApplicationCountsResponseDto',
         'AdminFeedTypeResponseDto',
         'AdminFeedTypesResponseDto',
         'AdminMeResponseDto',

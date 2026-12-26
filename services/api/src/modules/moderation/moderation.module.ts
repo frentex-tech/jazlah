@@ -17,6 +17,7 @@ import { BanFeedUserUseCase } from './application/ban-feed-user.use-case';
 import { CountAdminFeedBuyRequestsUseCase } from './application/count-admin-feed-buy-requests.use-case';
 import { CountAdminFeedListingsUseCase } from './application/count-admin-feed-listings.use-case';
 import { CountFeedReportsUseCase } from './application/count-feed-reports.use-case';
+import { CountSellerApplicationsUseCase } from './application/count-seller-applications.use-case';
 import { CreateFeedReportUseCase } from './application/create-feed-report.use-case';
 import { GetAdminFeedBuyRequestUseCase } from './application/get-admin-feed-buy-request.use-case';
 import { GetAdminFeedListingUseCase } from './application/get-admin-feed-listing.use-case';
@@ -79,6 +80,7 @@ import { UsersFeedBans } from './infrastructure/users-feed-bans';
     GetSellerApplicationUseCase,
     ApproveSellerApplicationUseCase,
     RejectSellerApplicationUseCase,
+    CountSellerApplicationsUseCase,
     ListAdminFeedListingsUseCase,
     CountAdminFeedListingsUseCase,
     GetAdminFeedListingUseCase,

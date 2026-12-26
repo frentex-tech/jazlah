@@ -143,6 +143,7 @@ export 'package:jazla_api/src/model/admin_feed_listing_status.dart';
 export 'package:jazla_api/src/model/admin_feed_report_detail_response_dto.dart';
 export 'package:jazla_api/src/model/admin_feed_report_page_response_dto.dart';
 export 'package:jazla_api/src/model/admin_feed_report_response_dto.dart';
+export 'package:jazla_api/src/model/admin_feed_seller_application_counts_response_dto.dart';
 export 'package:jazla_api/src/model/admin_feed_type_response_dto.dart';
 export 'package:jazla_api/src/model/admin_feed_types_response_dto.dart';
 export 'package:jazla_api/src/model/admin_me_response_dto.dart';
