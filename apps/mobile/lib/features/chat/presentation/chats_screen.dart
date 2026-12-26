@@ -103,8 +103,15 @@ class _ConversationRow extends ConsumerWidget {
     final last = item.lastMessage;
     final caption = last?.body?.trim() ?? '';
     final unread = item.unreadCount > 0;
-    Widget line(String text, TextStyle style) =>
-        Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, textDirection: writtenDirection(text), style: style);
+    final lastColor = unread ? JColors.ink : JColors.ink2;
+    // Two lines for the name and the message: the app's font is wider than Figma's, so what fits there is cut here.
+    Widget line(String text, TextStyle style, {int maxLines = 2}) => Text(
+      text,
+      maxLines: maxLines,
+      overflow: TextOverflow.ellipsis,
+      textDirection: writtenDirection(text),
+      style: style,
+    );
     return Semantics(
       button: true,
       child: GestureDetector(
@@ -127,12 +134,18 @@ class _ConversationRow extends ConsumerWidget {
                   children: [
                     line(chatName(l10n, item), JText.h3),
                     const SizedBox(height: JSpace.s4),
-                    line(chatContextTitle(l10n, item.context), JText.bodyM.copyWith(color: JColors.ink2)),
+                    line(chatContextTitle(l10n, item.context), JText.bodyM.copyWith(color: JColors.ink2), maxLines: 1),
                     const SizedBox(height: JSpace.s4),
-                    line(
-                      last?.type == ChatMessageType.image && caption.isEmpty ? l10n.chatPhoto : caption,
-                      JText.bodyM.copyWith(color: unread ? JColors.ink : JColors.ink2),
-                    ),
+                    if (last?.type == ChatMessageType.image && caption.isEmpty)
+                      Row(
+                        children: [
+                          Icon(JIcons.image, size: 16, color: lastColor),
+                          const SizedBox(width: JSpace.s4),
+                          Expanded(child: line(l10n.chatPhoto, JText.bodyM.copyWith(color: lastColor))),
+                        ],
+                      )
+                    else
+                      line(caption, JText.bodyM.copyWith(color: lastColor)),
                   ],
                 ),
               ),

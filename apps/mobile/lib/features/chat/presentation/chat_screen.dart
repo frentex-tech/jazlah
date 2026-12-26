@@ -284,7 +284,13 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           child: _ContextCard(c, onOptions: () => unawaited(_options(c))),
         ),
         Expanded(
-          child: waiting.isEmpty && chat.messages.isEmpty ? _empty(l10n, c) : _messages(chat, waiting),
+          child: waiting.isEmpty && chat.messages.isEmpty
+              ? _empty(l10n, c)
+              // The gap stays while the list scrolls, so no bubble is cut against the card's edge.
+              : Padding(
+                  padding: const EdgeInsets.only(top: JSpace.s16),
+                  child: _messages(chat, waiting),
+                ),
         ),
         _bottomBar(l10n, c),
       ],
@@ -338,12 +344,15 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             return Padding(
               // The same key while waiting and once stored, so the bubble isn't rebuilt from scratch.
               key: ValueKey(i < waiting.length ? waiting[i].id : _keyOf(messages[i - waiting.length])),
-              padding: EdgeInsets.only(top: i == count - 1 ? JSpace.s16 : 0, bottom: JSpace.s16),
+              padding: const EdgeInsets.only(bottom: JSpace.s16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   if (first) ...[ChatDay(at(i)), const SizedBox(height: JSpace.s16)],
-                  if (i < waiting.length) OutboxBubble(waiting[i]) else MessageBubble(messages[i - waiting.length]),
+                  if (i < waiting.length)
+                    OutboxBubble(waiting[i], canSend: chat.conversation.canSend)
+                  else
+                    MessageBubble(messages[i - waiting.length]),
                 ],
               ),
             );

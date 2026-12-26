@@ -22,6 +22,7 @@ Future<bool> showReportSheet(
   final direction = Directionality.of(context);
   await showModalBottomSheet<void>(
     context: context,
+    useRootNavigator: true, // the listing is inside the tab shell: the scrim covers the tab bar too
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
     elevation: 0,
