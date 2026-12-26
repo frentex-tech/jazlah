@@ -3989,4 +3989,278 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get adhaBannerBody => 'اختر يوم الذبح وطريقة التقطيع ونوصلها لك';
+
+  @override
+  String get chatTitle => 'المحادثات';
+
+  @override
+  String get chatEmptyTitle => 'لا توجد محادثات بعد';
+
+  @override
+  String get chatEmptyBody => 'ابدأ محادثة من صفحة أي إعلان لتسأل البائع عن الكمية والتوصيل.';
+
+  @override
+  String get chatEmptyAction => 'تصفّح الإعلانات';
+
+  @override
+  String get chatListErrorTitle => 'تعذّر تحميل المحادثات';
+
+  @override
+  String get chatListErrorBody => 'حدث خطأ أثناء جلب محادثاتك. حاول مرة أخرى.';
+
+  @override
+  String get chatSignInTitle => 'سجّل الدخول لعرض محادثاتك';
+
+  @override
+  String get chatSignInBody => 'تحتاج إلى حساب لمراسلة البائعين والمشترين.';
+
+  @override
+  String get chatUnknownUser => 'مستخدم جزلة';
+
+  @override
+  String get chatPhoto => '📷 صورة';
+
+  @override
+  String chatUnreadCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count رسالة غير مقروءة',
+      many: '$count رسالة غير مقروءة',
+      few: '$count رسائل غير مقروءة',
+      two: 'رسالتان غير مقروءتين',
+      one: 'رسالة غير مقروءة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chatListingRemoved => 'إعلان محذوف';
+
+  @override
+  String get chatRequestRemoved => 'طلب محذوف';
+
+  @override
+  String chatWanted(String quantity, String type) {
+    return 'مطلوب $quantity $type';
+  }
+
+  @override
+  String chatQuantityBale(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count بالة',
+      many: '$count بالة',
+      few: '$count بالات',
+      two: 'بالتان',
+      one: 'بالة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String chatQuantityBag(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count كيس',
+      many: '$count كيسًا',
+      few: '$count أكياس',
+      two: 'كيسان',
+      one: 'كيس واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String chatQuantityTon(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count طن',
+      many: '$count طنًا',
+      few: '$count أطنان',
+      two: 'طنان',
+      one: 'طن واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String chatQuantityKg(int count) {
+    return '$count كجم';
+  }
+
+  @override
+  String get chatUnitBale => 'بالة';
+
+  @override
+  String get chatUnitBag => 'كيس';
+
+  @override
+  String get chatUnitTon => 'طن';
+
+  @override
+  String get chatUnitKg => 'كجم';
+
+  @override
+  String chatUnitWeight(String unit, int weight) {
+    return '$unit $weight كجم';
+  }
+
+  @override
+  String chatPricePerUnit(String price, String unit) {
+    return '$price / $unit';
+  }
+
+  @override
+  String get chatPlaceholder => 'اكتب رسالتك';
+
+  @override
+  String get chatSend => 'إرسال';
+
+  @override
+  String get chatAttach => 'إرفاق صورة';
+
+  @override
+  String get chatOptions => 'خيارات المحادثة';
+
+  @override
+  String get chatFailed => 'لم تُرسل الرسالة · أعد المحاولة';
+
+  @override
+  String get chatUploading => 'جارٍ الرفع…';
+
+  @override
+  String get chatSending => 'جارٍ الإرسال…';
+
+  @override
+  String get chatWaiting => 'بانتظار الاتصال…';
+
+  @override
+  String get chatStatusSent => 'تم الإرسال';
+
+  @override
+  String get chatStatusRead => 'تمت القراءة';
+
+  @override
+  String get chatImageLabel => 'صورة';
+
+  @override
+  String get chatImageFailed => 'تعذّر تحميل الصورة';
+
+  @override
+  String get chatPhotoGone => 'لم تعد الصورة موجودة على جهازك. أرفقها من جديد.';
+
+  @override
+  String get chatStartTitle => 'ابدأ المحادثة';
+
+  @override
+  String get chatStartBody => 'اسأل البائع عن الكمية أو موعد التسليم. الرسائل تبقى داخل جزلة.';
+
+  @override
+  String get chatStartBodyRequest => 'أخبر المشتري بالكمية المتوفرة لديك والسعر وموعد التسليم. الرسائل تبقى داخل جزلة.';
+
+  @override
+  String get chatStartAction => 'اسأل عن التوفر';
+
+  @override
+  String get chatStartMessage => 'السلام عليكم، هل ما زال متوفرًا؟';
+
+  @override
+  String get chatErrorTitle => 'تعذّر تحميل المحادثة';
+
+  @override
+  String get chatErrorBody => 'حدث خطأ أثناء جلب الرسائل. حاول مرة أخرى.';
+
+  @override
+  String get chatNotFoundTitle => 'المحادثة غير موجودة';
+
+  @override
+  String get chatNotFoundBody => 'قد تكون حُذفت أو تخص حسابًا آخر.';
+
+  @override
+  String get chatBlockedByMe => 'قمت بحظر هذا المستخدم، ولا يمكنك مراسلته.';
+
+  @override
+  String get chatUnblock => 'إلغاء الحظر';
+
+  @override
+  String get chatBlockedMe => 'لا يمكنك إرسال رسائل في هذه المحادثة';
+
+  @override
+  String get chatListingGone => 'هذا الإعلان لم يعد متاحًا. المحادثة للقراءة فقط.';
+
+  @override
+  String get chatRequestGone => 'هذا الطلب لم يعد متاحًا. المحادثة للقراءة فقط.';
+
+  @override
+  String get chatAccountGone => 'هذا الحساب غير متاح';
+
+  @override
+  String get chatReportOption => 'إبلاغ عن المحادثة';
+
+  @override
+  String get chatBlockOption => 'حظر المستخدم';
+
+  @override
+  String get chatBlockTitle => 'حظر هذا المستخدم؟';
+
+  @override
+  String get chatBlockBody => 'لن يتمكن من مراسلتك، ولن ترى رسائله وإعلاناته. يمكنك إلغاء الحظر لاحقًا من المحادثة.';
+
+  @override
+  String get chatBlockConfirm => 'حظر';
+
+  @override
+  String get chatBlockFailed => 'تعذّر حظر المستخدم. حاول مرة أخرى.';
+
+  @override
+  String get chatUnblockFailed => 'تعذّر إلغاء الحظر. حاول مرة أخرى.';
+
+  @override
+  String get chatReportTitle => 'الإبلاغ عن المحادثة';
+
+  @override
+  String get chatReportListingTitle => 'الإبلاغ عن الإعلان';
+
+  @override
+  String get chatReportRequestTitle => 'الإبلاغ عن الطلب';
+
+  @override
+  String get chatReportWhy => 'لماذا تبلّغ؟';
+
+  @override
+  String get chatReportOffensive => 'محتوى مخالف أو مسيء';
+
+  @override
+  String get chatReportFraud => 'احتيال أو سعر مضلل';
+
+  @override
+  String get chatReportHarassment => 'إزعاج أو تحرش';
+
+  @override
+  String get chatReportOther => 'سبب آخر';
+
+  @override
+  String get chatReportSend => 'إرسال البلاغ';
+
+  @override
+  String get chatReportFailed => 'تعذّر إرسال البلاغ. تحقق من اتصالك وحاول مرة أخرى.';
+
+  @override
+  String get chatReportSentTitle => 'وصل بلاغك';
+
+  @override
+  String get chatReportSentBody => 'سنراجع المحادثة خلال 24 ساعة. يمكنك أيضًا حظر المستخدم من قائمة الخيارات.';
+
+  @override
+  String get chatReportSentListingBody => 'سنراجع الإعلان خلال 24 ساعة.';
+
+  @override
+  String get chatReportSentRequestBody => 'سنراجع الطلب خلال 24 ساعة.';
+
+  @override
+  String get chatReportDone => 'تم';
 }

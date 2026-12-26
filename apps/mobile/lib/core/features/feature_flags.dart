@@ -19,6 +19,7 @@ enum Feature {
   occasions,
   kitchens,
   adha,
+  chat,
 }
 
 /// USE_MOCKS turns every flag on (demos); a seam for tests.
