@@ -120,6 +120,13 @@ describe('Feed buy requests (e2e)', () => {
         .query({ city: CITY, ...query })
         .expect(200)
     ).body as Board;
+  const setBanned = (user: TestUser, on: boolean) =>
+    prisma.user.update({
+      where: { id: user.userId },
+      data: on
+        ? { feedBanned: true, feedBannedAt: new Date(), feedBanReason: 'e2e' }
+        : { feedBanned: false, feedBannedAt: null, feedBanReason: null },
+    });
   const respond = (user: TestUser, id: string) =>
     http()
       .post(`/v1/customer/feed/buy-requests/${id}/respond`)
@@ -590,6 +597,18 @@ describe('Feed buy requests (e2e)', () => {
         isMine: true,
         canRespond: false,
       });
+
+      // A seller banned from the feed reads it but cannot respond (#993).
+      await setBanned(seller, true);
+      try {
+        expect(await detail(seller)).toMatchObject({
+          status: 'open',
+          canRespond: false,
+        });
+      } finally {
+        await setBanned(seller, false);
+      }
+      expect((await detail(seller)).canRespond).toBe(true);
     });
   });
 

@@ -20,6 +20,10 @@ import {
 import type { FeedListingDetailView } from './feed-listing-detail-view.type';
 import { FeedListingViewCounter } from './feed-listing-view-counter';
 import { FeedListingViews } from './feed-listing-views';
+import {
+  FEED_SELLERS,
+  type FeedSellers,
+} from '../domain/ports/feed-sellers.port';
 
 const NOT_BLOCKED = { blockedByMe: false, blockedMe: false } as const;
 
@@ -28,7 +32,8 @@ const NOT_BLOCKED = { blockedByMe: false, blockedMe: false } as const;
  * else FEED_LISTING_NOT_FOUND with `details.reason`; a disabled seller's listing has
  * `reason: null`, O-6), except that the owner reads it in
  * any status but `deleted`. Adds the seller's phone, `isMine`, the block flags (chat's
- * UserBlockReader; false without it) and `canChat`. Others' reads count a view.
+ * UserBlockReader; false without it) and `canChat` (false for a viewer banned from the
+ * feed, whom opening a chat refuses with FEED_BANNED). Others' reads count a view.
  */
 @Injectable()
 export class GetFeedListingDetailUseCase {
@@ -45,6 +50,8 @@ export class GetFeedListingDetailUseCase {
     @Inject(FeedListingViewCounter)
     private readonly counter: Pick<FeedListingViewCounter, 'count'>,
     @Inject(CLOCK) private readonly clock: Clock,
+    @Inject(FEED_SELLERS)
+    private readonly sellers: Pick<FeedSellers, 'isBanned'>,
     @Optional()
     @Inject(USER_BLOCK_READER)
     private readonly blocks?: UserBlockReader,
@@ -77,7 +84,7 @@ export class GetFeedListingDetailUseCase {
         },
       });
     }
-    const [view, sellerPhone, blocks] = await Promise.all([
+    const [view, sellerPhone, blocks, banned] = await Promise.all([
       near === undefined
         ? this.views.one(listing)
         : this.listings
@@ -87,6 +94,7 @@ export class GetFeedListingDetailUseCase {
       isMine || this.blocks === undefined
         ? NOT_BLOCKED
         : this.blocks.between(viewerId, listing.sellerId),
+      !isMine && this.sellers.isBanned(viewerId),
     ]);
     if (!isMine) this.counter.count(id);
     return {
@@ -96,6 +104,7 @@ export class GetFeedListingDetailUseCase {
       canChat:
         !isMine &&
         view.status === 'active' &&
+        !banned &&
         !blocks.blockedByMe &&
         !blocks.blockedMe,
       ...blocks,

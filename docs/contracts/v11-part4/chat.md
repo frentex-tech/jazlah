@@ -351,7 +351,7 @@ This marks read every message from the other user up to and including that one. 
 { "userId": "9b2e7c4a-6d1f-4e3b-a5c8-7f0d1e2a3b4c", "name": "محمد العتيبي", "blocked": true, "blockedAt": "2026-12-27T10:00:00.000Z" }
 ```
 
-Idempotent: a second block returns the first `blockedAt`. Blocking yourself → `409 CONVERSATION_SELF`, and an unknown user → `404 NOT_FOUND`.
+Idempotent: a second block returns the first `blockedAt`. Blocking yourself → `409 CONVERSATION_SELF`. An unknown user and a user who isn't a customer (staff) → the same `404 NOT_FOUND` (#993): only customers can be blocked.
 
 ### 7.2 `POST /v1/customer/users/:id/unblock` → 200 block
 
