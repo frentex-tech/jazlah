@@ -84,6 +84,24 @@ export class InMemoryConversations implements ConversationRepository {
     });
   }
 
+  listOnContext(
+    userId: string,
+    context: Readonly<{ contextType: ChatContextType; contextId: string }>,
+    page: PageRequest,
+  ): Promise<Page<Conversation>> {
+    return Promise.resolve(
+      keysetPage(
+        this.rows.filter(
+          (row) =>
+            row.contextType === context.contextType &&
+            row.contextId === context.contextId &&
+            (row.buyerId === userId || row.sellerId === userId),
+        ),
+        page,
+      ),
+    );
+  }
+
   between(userId: string, otherId: string): Promise<Conversation[]> {
     return Promise.resolve(
       this.rows.filter(

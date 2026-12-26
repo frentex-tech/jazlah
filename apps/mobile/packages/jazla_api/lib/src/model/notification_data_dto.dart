@@ -24,6 +24,8 @@ class NotificationDataDto {
     required  this.id,
 
      this.link,
+
+     this.conversationId,
   });
 
       /// Allowlisted route key: `order` opens the authenticated order detail, `charity` one Sahm Al-Khair batch, `campaign` a marketing message (its `link`, if any), `occasion` the customer’s occasion request detail, `feed_listing` a feed listing, `feed_buy_request` a feed buy request, `feed_seller` the feed seller application, `feed` the feed home. Show an unknown route as a plain message.
@@ -66,19 +68,34 @@ class NotificationDataDto {
 
 
 
+      /// Only with `feed_buy_request`, when a seller responded: the conversation to open (#998); push sends it as `conversationId`. Absent on older notices or once the conversation is gone: open the request.
+  @JsonKey(
+    
+    name: r'conversationId',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final String? conversationId;
+
+
+
 
 
     @override
     bool operator ==(Object other) => identical(this, other) || other is NotificationDataDto &&
       other.route == route &&
       other.id == id &&
-      other.link == link;
+      other.link == link &&
+      other.conversationId == conversationId;
 
     @override
     int get hashCode =>
         route.hashCode +
         id.hashCode +
-        link.hashCode;
+        link.hashCode +
+        conversationId.hashCode;
 
   factory NotificationDataDto.fromJson(Map<String, dynamic> json) => _$NotificationDataDtoFromJson(json);
 

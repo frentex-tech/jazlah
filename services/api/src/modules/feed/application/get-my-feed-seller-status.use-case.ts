@@ -61,6 +61,7 @@ export class GetMyFeedSellerStatusUseCase {
     return {
       sellerStatus: feedBanned ? 'banned' : statusOf(isSeller, application),
       feedBanned,
+      isSeller,
       application,
       listingCounts: isSeller
         ? await this.counts.countsOf(userId, this.clock.now())

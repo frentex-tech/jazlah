@@ -50,15 +50,17 @@ export class ConversationPresenter {
     const others = [
       ...new Set(conversations.map((c) => counterpartOf(c, viewerId))),
     ];
-    const [previews, summaries, blocks, people] = await Promise.all([
-      readPreviews(this.resolver, conversations),
-      this.messages.summaries(
-        conversations.map((c) => c.id),
-        viewerId,
-      ),
-      this.blocks.directions(viewerId, others),
-      this.participants.describe(others),
-    ]);
+    const [previews, summaries, blocks, people, viewerBanned] =
+      await Promise.all([
+        readPreviews(this.resolver, conversations),
+        this.messages.summaries(
+          conversations.map((c) => c.id),
+          viewerId,
+        ),
+        this.blocks.directions(viewerId, others),
+        this.participants.describe(others),
+        this.participants.isFeedBanned(viewerId),
+      ]);
     return conversations.map((conversation) => {
       const otherId = counterpartOf(conversation, viewerId);
       const person = people.get(otherId);
@@ -87,6 +89,7 @@ export class ConversationPresenter {
           block,
           person === undefined || person.disabled,
           preview.available,
+          viewerBanned,
         ),
       };
     });

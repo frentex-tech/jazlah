@@ -25,6 +25,7 @@ NotificationDataDto _$NotificationDataDtoFromJson(Map<String, dynamic> json) =>
               ? null
               : NotificationLinkDto.fromJson(v as Map<String, dynamic>),
         ),
+        conversationId: $checkedConvert('conversationId', (v) => v as String?),
       );
       return val;
     });
@@ -35,6 +36,7 @@ Map<String, dynamic> _$NotificationDataDtoToJson(
   'route': _$NotificationDataDtoRouteEnumEnumMap[instance.route]!,
   'id': instance.id,
   'link': ?instance.link?.toJson(),
+  'conversationId': ?instance.conversationId,
 };
 
 const _$NotificationDataDtoRouteEnumEnumMap = {

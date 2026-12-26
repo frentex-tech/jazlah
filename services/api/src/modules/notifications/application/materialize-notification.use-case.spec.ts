@@ -281,14 +281,16 @@ it('fills the feed texts and opens the listing or the buy request, without SMS (
       body: '"Alfalfa {expiresAt}" is no longer live. Renew it from My listings',
     },
   });
+  const conversationId = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
   const responded = setup('feed_buy_request_responded', {
     feedBuyRequestId,
+    conversationId,
     titleAr: 'مطلوب 5 طن برسيم',
     titleEn: 'Wanted: 5 ton Alfalfa',
   });
   await responded.service.execute('event');
   expect(responded.save.mock.calls[0]?.[0]).toMatchObject({
-    target: { route: 'feed_buy_request', id: feedBuyRequestId },
+    target: { route: 'feed_buy_request', id: feedBuyRequestId, conversationId },
     sms: false,
     ar: {
       title: 'رد جديد على طلبك',

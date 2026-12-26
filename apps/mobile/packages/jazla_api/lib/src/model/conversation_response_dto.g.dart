@@ -107,6 +107,7 @@ const _$ChatRoleEnumMap = {
 
 const _$ConversationReadOnlyReasonEnumMap = {
   ConversationReadOnlyReason.blockedByMe: 'blocked_by_me',
+  ConversationReadOnlyReason.feedBanned: 'feed_banned',
   ConversationReadOnlyReason.blockedMe: 'blocked_me',
   ConversationReadOnlyReason.counterpartDeactivated: 'counterpart_deactivated',
   ConversationReadOnlyReason.contextUnavailable: 'context_unavailable',

@@ -166,6 +166,7 @@ export class InMemoryFeedBuyRequests implements FeedBuyRequestRepository {
       .filter(
         (row) =>
           row.requesterActive &&
+          !(query.hiddenUserIds ?? []).includes(row.requesterId) &&
           buyRequestStatusAt(row, now) === 'open' &&
           (query.typeId === null || row.type.id === query.typeId) &&
           (query.city === null || row.city === query.city),

@@ -17,6 +17,7 @@ export function notificationTargetOf(
     feedBuyRequestId: string | null;
     feedSellerApplicationId: string | null;
     feedUserId: string | null;
+    conversationId?: string | null;
   }>,
   link: CampaignLink | null = null,
 ): NotificationTarget {
@@ -28,7 +29,13 @@ export function notificationTargetOf(
   if (ids.feedListingId !== null)
     return { route: 'feed_listing', id: ids.feedListingId };
   if (ids.feedBuyRequestId !== null)
-    return { route: 'feed_buy_request', id: ids.feedBuyRequestId };
+    return {
+      route: 'feed_buy_request',
+      id: ids.feedBuyRequestId,
+      ...(ids.conversationId == null
+        ? {}
+        : { conversationId: ids.conversationId }),
+    };
   if (ids.feedSellerApplicationId !== null)
     return { route: 'feed_seller', id: ids.feedSellerApplicationId };
   if (ids.feedUserId !== null) return { route: 'feed', id: ids.feedUserId };

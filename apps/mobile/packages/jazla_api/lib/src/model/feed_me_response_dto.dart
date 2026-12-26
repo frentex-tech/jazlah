@@ -24,6 +24,8 @@ class FeedMeResponseDto {
 
     required  this.feedBanned,
 
+    required  this.isSeller,
+
     required  this.application,
 
     required  this.listingCounts,
@@ -55,6 +57,19 @@ class FeedMeResponseDto {
 
 
   final bool feedBanned;
+
+
+
+      /// An approved seller, banned or not. With `feedBanned` the app keeps «إعلاناتي» and «طلباتي» readable (list, detail, the removal reason, pause, delete, close) without the post and respond buttons; `sellerStatus` alone says `banned` for a seller and a non-seller alike.
+  @JsonKey(
+    
+    name: r'isSeller',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final bool isSeller;
 
 
 
@@ -103,6 +118,7 @@ class FeedMeResponseDto {
     bool operator ==(Object other) => identical(this, other) || other is FeedMeResponseDto &&
       other.sellerStatus == sellerStatus &&
       other.feedBanned == feedBanned &&
+      other.isSeller == isSeller &&
       other.application == application &&
       other.listingCounts == listingCounts &&
       other.maxActiveListings == maxActiveListings;
@@ -111,6 +127,7 @@ class FeedMeResponseDto {
     int get hashCode =>
         sellerStatus.hashCode +
         feedBanned.hashCode +
+        isSeller.hashCode +
         (application == null ? 0 : application.hashCode) +
         listingCounts.hashCode +
         maxActiveListings.hashCode;

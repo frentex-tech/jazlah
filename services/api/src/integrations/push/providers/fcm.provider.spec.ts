@@ -223,6 +223,30 @@ describe('FcmPushProvider', () => {
     );
   });
 
+  it('sends a buy request notice’s conversation as a string data key (#998)', async () => {
+    const { provider, sendEachForMulticast } = setup();
+    sendEachForMulticast.mockResolvedValue({
+      responses: [{ success: true, messageId: 'accepted-id' }],
+      successCount: 1,
+      failureCount: 0,
+    });
+    const data = {
+      route: 'feed_buy_request' as const,
+      id: 'request-id',
+      conversationId: 'conversation-id',
+    };
+    await provider.send({ ...message, data }, signal);
+    expect(sendEachForMulticast).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: {
+          route: 'feed_buy_request',
+          id: 'request-id',
+          conversationId: 'conversation-id',
+        },
+      }),
+    );
+  });
+
   it.each([
     ['messaging/invalid-registration-token', 'invalid-destination', false],
     [

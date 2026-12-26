@@ -86,6 +86,7 @@ describe('GetFeedBuyRequestDetailUseCase', () => {
   it('turns respond off when either side blocked the other', async () => {
     const blocks = {
       between: () => Promise.resolve({ blockedByMe: false, blockedMe: true }),
+      blockedBy: () => Promise.resolve([]),
     };
     expect(
       await setUp(REQUEST, blocks).detail.execute(REQUEST.id, SELLER),

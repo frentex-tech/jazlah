@@ -122,17 +122,18 @@ describe('FeedBuyRequestContexts', () => {
       contextId: REQUEST.id,
     } as const;
 
-    await resolver.opened(ref, SELLER);
-    await resolver.opened(ref, SELLER);
+    await resolver.opened(ref, SELLER, 'conversation-1');
+    await resolver.opened(ref, SELLER, 'conversation-1');
 
     expect([...kit.requests.responses]).toEqual([`${REQUEST.id}:${SELLER}`]);
     expect(
       kit.notices.responded.map(({ request, sellerId }) => [
         request.requestId,
         request.requesterId,
+        request.conversationId,
         sellerId,
       ]),
-    ).toEqual([[REQUEST.id, BUYER, SELLER]]);
+    ).toEqual([[REQUEST.id, BUYER, 'conversation-1', SELLER]]);
   });
 
   it('records nothing for a listing conversation or a missing request', async () => {
@@ -140,10 +141,12 @@ describe('FeedBuyRequestContexts', () => {
     await resolver.opened(
       { contextType: 'feed_listing', contextId: 'l-1' },
       SELLER,
+      'conversation-1',
     );
     await resolver.opened(
       { contextType: 'feed_buy_request', contextId: 'missing' },
       SELLER,
+      'conversation-1',
     );
     expect(kit.requests.responses.size).toBe(0);
     expect(kit.notices.responded).toEqual([]);

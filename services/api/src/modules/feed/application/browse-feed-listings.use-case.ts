@@ -1,4 +1,8 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
+import {
+  USER_BLOCK_READER,
+  type UserBlockReader,
+} from '@common/conversation-context/user-block-reader.port';
 import { AppError } from '@common/errors/app-error';
 import { ErrorCode } from '@common/errors/error-code.enum';
 import { CLOCK, type Clock } from '@common/time/clock.port';
@@ -27,10 +31,14 @@ export class BrowseFeedListingsUseCase {
     @Inject(FeedListingViews)
     private readonly views: Pick<FeedListingViews, 'of'>,
     @Inject(CLOCK) private readonly clock: Clock,
+    @Optional()
+    @Inject(USER_BLOCK_READER)
+    private readonly blocks?: Pick<UserBlockReader, 'blockedBy'>,
   ) {}
 
   async execute(
     query: BrowseFeedListingsQuery,
+    viewerId?: string,
   ): Promise<FeedListingBrowsePage> {
     const { cursor, limit, ...filters } = query;
     if (
@@ -54,7 +62,7 @@ export class BrowseFeedListingsUseCase {
           : 'integer',
     );
     const { rows, totalCount } = await this.listings.browse(
-      { ...filters, after, limit },
+      { ...filters, after, limit, hiddenUserIds: await this.hidden(viewerId) },
       this.clock.now(),
     );
     const shown = rows.slice(0, limit);
@@ -74,6 +82,13 @@ export class BrowseFeedListingsUseCase {
           : null,
       totalCount,
     };
+  }
+
+  /** The users the signed-in viewer blocked (#998); none for a guest or without chat. */
+  private async hidden(viewerId?: string): Promise<readonly string[]> {
+    return viewerId === undefined || this.blocks === undefined
+      ? []
+      : this.blocks.blockedBy(viewerId);
   }
 }
 

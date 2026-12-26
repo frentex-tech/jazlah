@@ -20,6 +20,13 @@ export class FeedMeResponseDto {
   feedBanned!: boolean;
 
   @ApiProperty({
+    example: true,
+    description:
+      'An approved seller, banned or not. With `feedBanned` the app keeps «إعلاناتي» and «طلباتي» readable (list, detail, the removal reason, pause, delete, close) without the post and respond buttons; `sellerStatus` alone says `banned` for a seller and a non-seller alike.',
+  })
+  isSeller!: boolean;
+
+  @ApiProperty({
     type: FeedSellerApplicationResponseDto,
     nullable: true,
     description: 'The latest application; null when none.',

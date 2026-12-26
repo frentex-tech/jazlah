@@ -1481,6 +1481,7 @@ describe('Feed and chat journeys (e2e)', () => {
 
       expect(await me(A.B1)).toEqual({
         sellerStatus: 'none',
+        isSeller: false,
         application: null,
         listingCounts: { active: 0, paused: 0, expired: 0, removed: 0 },
         maxActiveListings: 20,
@@ -1499,6 +1500,7 @@ describe('Feed and chat journeys (e2e)', () => {
       });
       expect(await me(A.S1)).toMatchObject({
         sellerStatus: 'approved',
+        isSeller: true,
         listingCounts: { active: 1, paused: 0, expired: 0, removed: 0 },
         maxActiveListings: 20,
         feedBanned: false,
@@ -2465,7 +2467,7 @@ describe('Feed and chat journeys (e2e)', () => {
       expect(nearest.items.at(-1)?.distanceKm).toBeNull();
     });
 
-    it('BRQ-04 POST /v1/customer/feed/buy-requests/:id/respond (no body) on R1 by S1: 200 conversation (feed_buy_request, title null, myRole seller, counterpart B1, lastMessage null); request stays open; responsesCount 1; B1 gets 1 push + inbox feed_buy_request_responded', async () => {
+    it('BRQ-04 POST /v1/customer/feed/buy-requests/:id/respond (no body) on R1 by S1: 200 conversation (feed_buy_request, title null, myRole seller, counterpart B1, lastMessage null); request stays open; responsesCount 1; B1 gets 1 push + inbox feed_buy_request_responded (data.conversationId, #998)', async () => {
       await approve(A.S1, 'S1');
       const r1 = await posted(A.B1, { neededBy: '2027-03-15' });
       const conv = await ok<Conversation>(respond(A.S1, r1.id));
@@ -2497,7 +2499,11 @@ describe('Feed and chat journeys (e2e)', () => {
           bodyAr: 'بائع رد على طلبك «مطلوب 5 طن برسيم»، افتح المحادثة',
           titleEn: 'New reply to your request',
           bodyEn: 'A seller replied to "Wanted: 5 ton Alfalfa". Open the chat',
-          data: { route: 'feed_buy_request', id: r1.id },
+          data: {
+            route: 'feed_buy_request',
+            id: r1.id,
+            conversationId: conv.id,
+          },
         }),
       ]);
       expect(await channelsOf(notices)).toEqual(['push']);
@@ -4707,7 +4713,11 @@ describe('Feed and chat journeys (e2e)', () => {
       await ok(ban(A.B1));
       expect(await inbox(A.B1, 'feed_buy_request_responded')).toEqual([
         expect.objectContaining({
-          data: { route: 'feed_buy_request', id: r1.id },
+          data: {
+            route: 'feed_buy_request',
+            id: r1.id,
+            conversationId: anyString,
+          },
         }),
       ]);
       expect(await inbox(A.B1, 'feed_banned')).toEqual([

@@ -3,7 +3,6 @@ import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ApiErrorResponses } from '@common/decorators/api-error-responses.decorator';
 import { IdParamDto } from '@common/dto/id-param.dto';
 import { ErrorCode } from '@common/errors/error-code.enum';
-import { PAGE_SIZE } from '@common/pagination/page-size.constants';
 import { API_TAGS } from '@infra/api-docs/api-tags.constants';
 import { RequireFeature } from '@modules/settings';
 import { BrowseFeedBuyRequestsUseCase } from '../../application/browse-feed-buy-requests.use-case';
@@ -11,7 +10,7 @@ import { GetPublicFeedBuyRequestUseCase } from '../../application/get-public-fee
 import { BrowseFeedBuyRequestsQueryDto } from '../dto/browse-feed-buy-requests-query.dto';
 import { FeedBuyRequestBoardResponseDto } from '../dto/feed-buy-request-board-response.dto';
 import { FeedBuyRequestResponseDto } from '../dto/feed-buy-request-response.dto';
-import { parseFeedNear } from '../parse-feed-near';
+import { toBrowseFeedBuyRequestsQuery } from '../to-browse-feed-buy-requests-query';
 import { toFeedBuyRequestResponse } from '../to-feed-buy-request-response';
 
 /** The buy-request board for anyone, guests included (feed.md §4.1), behind the `feed` flag. */
@@ -44,14 +43,7 @@ export class PublicFeedBuyRequestsController {
   async publicListFeedBuyRequests(
     @Query() query: BrowseFeedBuyRequestsQueryDto,
   ): Promise<FeedBuyRequestBoardResponseDto> {
-    const page = await this.browse.execute({
-      typeId: query.typeId ?? null,
-      city: query.city ?? null,
-      near: parseFeedNear(query.near),
-      sort: query.sort ?? 'newest',
-      cursor: query.cursor,
-      limit: query.limit ?? PAGE_SIZE.default,
-    });
+    const page = await this.browse.execute(toBrowseFeedBuyRequestsQuery(query));
     return {
       items: page.items.map((view) => toFeedBuyRequestResponse(view)),
       nextCursor: page.nextCursor,

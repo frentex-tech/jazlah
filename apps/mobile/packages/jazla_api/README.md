@@ -343,6 +343,8 @@ Class | Method | HTTP request | Description
 [*CustomerFeedApi*](doc/CustomerFeedApi.md) | [**customerGetFeedMe**](doc/CustomerFeedApi.md#customergetfeedme) | **GET** /v1/customer/feed/me | My feed seller status
 [*CustomerFeedApi*](doc/CustomerFeedApi.md) | [**customerGetMyFeedBuyRequest**](doc/CustomerFeedApi.md#customergetmyfeedbuyrequest) | **GET** /v1/customer/feed/my/buy-requests/{id} | One of my buy requests
 [*CustomerFeedApi*](doc/CustomerFeedApi.md) | [**customerGetMyFeedListing**](doc/CustomerFeedApi.md#customergetmyfeedlisting) | **GET** /v1/customer/feed/my/listings/{id} | One of my listings
+[*CustomerFeedApi*](doc/CustomerFeedApi.md) | [**customerListFeedBuyRequests**](doc/CustomerFeedApi.md#customerlistfeedbuyrequests) | **GET** /v1/customer/feed/buy-requests | The buy-request board, signed in
+[*CustomerFeedApi*](doc/CustomerFeedApi.md) | [**customerListFeedListings**](doc/CustomerFeedApi.md#customerlistfeedlistings) | **GET** /v1/customer/feed/listings | Browse feed listings, signed in
 [*CustomerFeedApi*](doc/CustomerFeedApi.md) | [**customerListMyFeedBuyRequests**](doc/CustomerFeedApi.md#customerlistmyfeedbuyrequests) | **GET** /v1/customer/feed/my/buy-requests | My buy requests
 [*CustomerFeedApi*](doc/CustomerFeedApi.md) | [**customerListMyFeedListings**](doc/CustomerFeedApi.md#customerlistmyfeedlistings) | **GET** /v1/customer/feed/my/listings | My listings
 [*CustomerFeedApi*](doc/CustomerFeedApi.md) | [**customerPauseMyFeedListing**](doc/CustomerFeedApi.md#customerpausemyfeedlisting) | **POST** /v1/customer/feed/my/listings/{id}/pause | Pause my listing

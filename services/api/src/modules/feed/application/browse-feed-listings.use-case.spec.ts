@@ -190,4 +190,31 @@ describe('BrowseFeedListingsUseCase', () => {
     expect(ids(page)).toEqual([id(2), id(3)]);
     expect(page.totalCount).toBe(2);
   });
+
+  it('leaves out the listings of sellers the signed-in viewer blocked, from the count too (#998)', async () => {
+    const BLOCKED = '00000000-0000-4000-8000-0000000000bb';
+    const kit = feedListingTestKit(
+      LISTINGS.map((listing) =>
+        listing.id === id(2) ? { ...listing, sellerId: BLOCKED } : listing,
+      ),
+    );
+    const blockedBy = (viewerId: string) =>
+      Promise.resolve(viewerId === 'viewer' ? [BLOCKED] : []);
+    const browse = new BrowseFeedListingsUseCase(
+      kit.listings,
+      kit.views,
+      kit.clock,
+      { blockedBy },
+    );
+
+    const signedIn = await browse.execute(
+      { sort: 'newest', limit: 20 },
+      'viewer',
+    );
+    const guest = await browse.execute({ sort: 'newest', limit: 20 });
+
+    expect(ids(signedIn)).toEqual([id(3), id(1)]);
+    expect(signedIn.totalCount).toBe(2);
+    expect(ids(guest)).toEqual([id(3), id(2), id(1)]);
+  });
 });
