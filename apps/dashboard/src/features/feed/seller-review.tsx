@@ -21,7 +21,7 @@ import { at, dayOf } from '@/lib/date';
 import { ApiError, PERMISSION_DENIED, failedState, panelFetch } from '@/lib/panel-fetch';
 import { Kv } from './kv';
 import { APPLICATION_BADGE, Phone } from './sellers-list';
-import { FEATURE_DISABLED, NOTE_MAX, REJECTION_CODES, nameOr, noteFor, type RejectionCode, type SellerApplication } from './types';
+import { FEATURE_DISABLED, NOTE_MAX, REJECTION_CODES, isMediaUrl, nameOr, noteFor, type RejectionCode, type SellerApplication } from './types';
 
 const card = 'flex w-full flex-col gap-s16 rounded-md border border-line bg-paper p-s24 max-md:p-s16';
 type Dialog = 'approve' | 'reject' | null;
@@ -154,7 +154,7 @@ export function SellerReview({ id }: { id: string }) {
           </section>
           <section className={card}>
             <h2 className="text-h2 text-ink">{t('sellers.document')}</h2>
-            {a.document && /^https:\/\//.test(a.document.url) ? (
+            {a.document && isMediaUrl(a.document.url) ? (
               // A short-lived signed URL (moderation.md §5.2), signed again on every read: opened as is, never cached.
               <a href={a.document.url} target="_blank" rel="noopener noreferrer" aria-label={t('sellers.openDocument')} className="self-start">
                 {/* eslint-disable-next-line @next/next/no-img-element -- a private-bucket signed URL, not for next/image */}

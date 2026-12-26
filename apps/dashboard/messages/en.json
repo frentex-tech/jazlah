@@ -5112,7 +5112,7 @@
       "tabsLabel": "Listing states",
       "tabCount": "{label} ({count})",
       "tabs": {
-        "reported": "Needs review",
+        "reported": "Reported",
         "published": "Published",
         "removed": "Removed and banned"
       },
@@ -5176,7 +5176,7 @@
         "owner": "Seller",
         "phone": "Mobile",
         "sellerCity": "Seller city",
-        "sellerSince": "Member since {date}",
+        "sellerSince": "Member since",
         "ban": "Ban the seller",
         "unban": "Lift the ban",
         "unbanTitle": "Lift the ban on {name}?",
@@ -5206,7 +5206,7 @@
       "tabsLabel": "Buy request states",
       "tabCount": "{label} ({count})",
       "tabs": {
-        "reported": "Needs review",
+        "reported": "Reported",
         "open": "Published",
         "closed": "Closed and expired",
         "removed": "Removed"
@@ -5397,7 +5397,7 @@
       "search": "Search by name or mobile",
       "cols": {
         "user": "User",
-        "seller": "Seller?",
+        "seller": "Feed seller",
         "reason": "Suspension reason",
         "by": "Suspended by",
         "date": "Date",

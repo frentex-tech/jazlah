@@ -129,36 +129,8 @@ export function ReportDetail({ id }: { id: string }) {
     const noted = (a: Noted) => () => { setNote(''); setDialog(a); };
     const reported = { ...r.reportedUser, name: nameOr(tf, r.reportedUser.name) };
     return (
-      <div className="flex w-full flex-col items-start gap-s24 lg:flex-row">
-        <div className="flex w-full min-w-0 flex-col gap-s24 lg:max-w-[748px] lg:flex-1">
-          {r.targetType === 'conversation' ? (
-            <Transcript reportId={r.id} />
-          ) : (
-            <section aria-labelledby="report-target" className={box}>
-              <h2 id="report-target" className="text-h2 text-ink">{t('target.title')}</h2>
-              <dl className="flex flex-col gap-s12">
-                <Kv k={t(`target.${r.context.type}`)} v={post} />
-              </dl>
-              {!deleted && (
-                <RowLink href={postHref} className="self-start text-label-m text-ember">{t(request ? 'target.openRequest' : 'target.openListing')}</RowLink>
-              )}
-            </section>
-          )}
-          {r.actions.length > 0 && (
-            <section aria-labelledby="report-history" className={box}>
-              <h2 id="report-history" className="text-h2 text-ink">{t('history.title')}</h2>
-              <ol className="flex flex-col gap-s12">
-                {r.actions.map((a, i) => (
-                  <li key={`${a.action}-${a.at}-${i}`} className="flex flex-col gap-[2px]">
-                    <span className="text-label-m text-ink">{t(`history.actions.${a.action}`)} · {a.by ? nameOr(tf, a.by.name) : t('history.system')}</span>
-                    <time dateTime={a.at} title={at(a.at)} className="text-caption text-ink-2">{since(a.at, locale)} · {at(a.at)}</time>
-                    {a.note && <span className="text-body-m text-ink-2">{a.note}</span>}
-                  </li>
-                ))}
-              </ol>
-            </section>
-          )}
-        </div>
+      // The aside (details, decision) is first in the DOM, so phones and the tab order reach it first (D4-5); lg draws it at the end of the 748/360 row.
+      <div className="flex w-full flex-col items-start gap-s24 lg:flex-row-reverse">
         <aside className="flex w-full flex-col gap-s24 lg:w-[360px] lg:shrink-0">
           <section aria-labelledby="report-summary" className={box}>
             <div className="flex items-center justify-between gap-s8">
@@ -192,12 +164,41 @@ export function ReportDetail({ id }: { id: string }) {
             )}
           </section>
         </aside>
+        <div className="flex w-full min-w-0 flex-col gap-s24 lg:max-w-[748px] lg:flex-1">
+          {r.targetType === 'conversation' ? (
+            <Transcript reportId={r.id} />
+          ) : (
+            <section aria-labelledby="report-target" className={box}>
+              <h2 id="report-target" className="text-h2 text-ink">{t('target.title')}</h2>
+              <dl className="flex flex-col gap-s12">
+                <Kv k={t(`target.${r.context.type}`)} v={post} />
+              </dl>
+              {!deleted && (
+                <RowLink href={postHref} className="self-start text-label-m text-ember">{t(request ? 'target.openRequest' : 'target.openListing')}</RowLink>
+              )}
+            </section>
+          )}
+          {r.actions.length > 0 && (
+            <section aria-labelledby="report-history" className={box}>
+              <h2 id="report-history" className="text-h2 text-ink">{t('history.title')}</h2>
+              <ol className="flex flex-col gap-s12">
+                {r.actions.map((a, i) => (
+                  <li key={`${a.action}-${a.at}-${i}`} className="flex flex-col gap-[2px]">
+                    <span className="text-label-m text-ink">{t(`history.actions.${a.action}`)} · {a.by ? nameOr(tf, a.by.name) : t('history.system')}</span>
+                    <time dateTime={a.at} title={at(a.at)} className="text-caption text-ink-2">{since(a.at, locale)} · {at(a.at)}</time>
+                    {a.note && <span className="text-body-m text-ink-2">{a.note}</span>}
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
+        </div>
         <RemoveDialog
           open={dialog === 'remove_content'}
           kind={request ? 'request' : 'listing'}
           title={r.context.title}
           // A conversation's reported user may not own the post, so no name then.
-          owner={r.targetType === 'conversation' ? undefined : reported.name}
+          owner={r.targetType === 'conversation' ? undefined : r.reportedUser.name ?? undefined}
           busy={busy === 'remove_content'}
           onConfirm={(b: RemoveBody) => void act({ action: 'remove_content', reasonCode: b.reasonCode, note: b.note })}
           onClose={() => setDialog(null)}

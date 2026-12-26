@@ -19,11 +19,11 @@ const UI = {
   requestsTitle: 'طلبات الشراء',
   search: 'ابحث بعنوان الإعلان أو اسم البائع',
   status: 'حالة الإعلان',
-  tabReported: 'بانتظار المراجعة',
+  tabReported: 'مُبلّغ عنها',
   tabPublished: 'منشورة',
   tabRemoved: 'مرفوضة ومحظورة',
-  tabReportedEn: 'Needs review',
-  reqTabReported: 'بحاجة لمراجعة',
+  tabReportedEn: 'Reported',
+  reqTabReported: 'مُبلّغ عنها',
   reqTabOpen: 'منشورة',
   reqTabClosed: 'مغلقة ومنتهية',
   reqTabRemoved: 'محذوفة',
@@ -112,7 +112,7 @@ test('the listings tabs carry the counts, reported rows come first with «مُب
   await expect(page.getByRole('tab', { name: `${UI.tabPublished} (${counts.published})` })).toBeVisible();
   await expect(page.getByRole('tab', { name: `${UI.tabRemoved} (${counts.removedOrBanned})` })).toBeVisible();
 
-  // «بانتظار المراجعة» is the first tab: every row has an open report, its badge before the status.
+  // «مُبلّغ عنها» is the first tab: every row has an open report, its badge before the status.
   await expect(page.getByRole('tab', { name: new RegExp(UI.tabReported) })).toHaveAttribute('aria-selected', 'true');
   await expect(dataRows(page).first()).toBeVisible();
   for (const t of await dataRows(page).allInnerTexts()) {
@@ -141,9 +141,9 @@ test('the contract listing: price per unit and per kg, quantities in units, unit
   await expect(m).toContainText('1.90 ر.س للكجم');
   await expect(m).toContainText('داخل الخرج والرياض');
   await expect(m).toContainText('برسيم نظيف محصود هذا الأسبوع');
-  await expect(m.locator('img[src="https://media.jazla-sa.com/feed/listing/9a1b2c3d.webp"]')).toHaveCount(1);
+  await expect(m.locator('img[src="/login/vendor.jpg"]')).toHaveCount(1); // the mock's own-origin placeholder (E-1)
   await expect(m).toContainText('مؤسسة الواحة للأعلاف');
-  await expect(m).toContainText('عضو منذ مارس 2026'); // sellerSince 2026-03-14
+  await expect(m.locator('dl > div').filter({ hasText: 'عضو منذ' })).toHaveText(/^عضو منذ\s*مارس 2026$/); // sellerSince 2026-03-14: a plain label, the month alone
   await expect(m).toContainText('+966 50 123 4567');
   expect(await m.innerText()).not.toMatch(ISO_DAY);
 });
@@ -307,7 +307,7 @@ test('English: the listings page and the detail', async ({ page, context }) => {
   await expect(main(page)).toContainText('120 bales');
   await expect(main(page)).toContainText('bale of 20 kg');
   await expect(main(page)).toContainText('SAR 1.90 per kg');
-  await expect(main(page)).toContainText('Member since March 2026');
+  await expect(main(page).locator('dl > div').filter({ hasText: 'Member since' })).toHaveText(/^Member since\s*March 2026$/);
   await expect(main(page)).toContainText('Alfalfa');
   await page.goto(`/en/admin/feed/buy-requests/${ID.request}`);
   await expect(page.getByRole('heading', { level: 1, name: 'Wanted: 5 tons Alfalfa' })).toBeVisible();

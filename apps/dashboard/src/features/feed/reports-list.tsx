@@ -18,7 +18,7 @@ import { dateOf } from '@/features/orders/format';
 import { useRouter } from '@/i18n/navigation';
 import { since } from '@/lib/date';
 import { ApiError, failedState, panelFetch } from '@/lib/panel-fetch';
-import { FeedTabs } from './feed-tabs';
+import { FeedTabs, STATUS_TABS } from './feed-tabs';
 import { searchOf } from './sellers-list';
 import { FEATURE_DISABLED, type Page, REPORT_REASONS, REPORT_TABS, type ReportCounts, type ReportReason, type ReportRow, type ReportTab, nameOr, reportBadge } from './types';
 
@@ -76,7 +76,11 @@ export function ReportsList() {
         id: 'conversation',
         header: t('cols.conversation'),
         meta: { width: 230, skeleton: 140 },
-        cell: ({ row: { original: r } }) => t('between', { reporter: nameOr(tf, r.reporter.name), reported: nameOr(tf, r.reportedUser.name) }),
+        cell: ({ row: { original: r } }) => {
+          // One line as in the frame (230px, D4-14): cut with an ellipsis, the whole names in the tooltip.
+          const v = t('between', { reporter: nameOr(tf, r.reporter.name), reported: nameOr(tf, r.reportedUser.name) });
+          return <span className="truncate" title={v}>{v}</span>;
+        },
       },
       { id: 'post', header: t('cols.post'), meta: { width: 210, skeleton: 110 }, cell: ({ row }) => row.original.context.title },
       { id: 'reporter', header: t('cols.reporter'), meta: { width: 140, skeleton: 90 }, cell: ({ row }) => nameOr(tf, row.original.reporter.name) },
@@ -139,12 +143,14 @@ export function ReportsList() {
             <DatePicker aria-label={t('from')} placeholder={t('from')} value={from} onChange={setFrom} className="shrink-0" />
             <DatePicker aria-label={t('to')} placeholder={t('to')} value={to} min={from || undefined} onChange={setTo} className="shrink-0" />
           </FiltersBar>
-          <Tabs
-            label={t('tabsLabel')}
-            value={tab}
-            onChange={setTab}
-            tabs={REPORT_TABS.map((k) => ({ key: k, label: counts ? t('tabCount', { label: t(`tabs.${k}`), count: counts[k] }) : t(`tabs.${k}`) }))}
-          />
+          <div className={STATUS_TABS}>
+            <Tabs
+              label={t('tabsLabel')}
+              value={tab}
+              onChange={setTab}
+              tabs={REPORT_TABS.map((k) => ({ key: k, label: counts ? t('tabCount', { label: t(`tabs.${k}`), count: counts[k] }) : t(`tabs.${k}`) }))}
+            />
+          </div>
           {data === 'error' ? (
             <StateCard kind="error" title={t('error.title')} body={t('error.body')} action={<Button onClick={() => { void load(); loadCounts(); }}>{tf('retry')}</Button>} />
           ) : empty ? (

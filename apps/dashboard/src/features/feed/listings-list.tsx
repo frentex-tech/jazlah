@@ -17,7 +17,7 @@ import { dateOf, nameOf } from '@/features/orders/format';
 import { Link, useRouter } from '@/i18n/navigation';
 import { sar } from '@/lib/money';
 import { ApiError, failedState, panelFetch } from '@/lib/panel-fetch';
-import { FeedTabs } from './feed-tabs';
+import { FeedTabs, STATUS_TABS } from './feed-tabs';
 import { searchOf } from './sellers-list';
 import {
   FEATURE_DISABLED, type FeedT, type FeedType, LISTING_STATUSES, type ListingRow, type ListingStatus, type Owner, type Page, type RequestStatus, type TypeRef, nameOr, postBadges,
@@ -36,7 +36,7 @@ export type PostsConfig<R extends PostRow> = {
   /** A listing's own title; a buy request's built one (`requestTitle`). `t` is scoped to `feed`. */
   titleOf: (r: R, t: FeedT, locale: string) => string;
   /** The price per unit (listings) or the quantity (requests) column. */
-  amount: (r: R, t: FeedT, locale: string) => string;
+  amount: (r: R, t: FeedT, locale: string) => React.ReactNode;
   thumbOf?: (r: R) => string | null;
 };
 
@@ -96,7 +96,7 @@ export function PostsList<R extends PostRow>({ config: c }: { config: PostsConfi
       {
         id: 'post',
         header: t('cols.post'),
-        meta: { width: 310, skeleton: 150 },
+        meta: { width: 250, skeleton: 150 }, // grows into the spare width; 250 leaves room for the wider status (D4-1) at 1440
         cell: ({ row: { original: r } }) => {
           const thumb = c.thumbOf?.(r);
           return (
@@ -119,7 +119,8 @@ export function PostsList<R extends PostRow>({ config: c }: { config: PostsConfi
       {
         id: 'status',
         header: t('cols.status'),
-        meta: { width: 150, skeleton: 80 },
+        // Two badges side by side (D4-1); a third wraps and the row grows (`grow` below), never over the next row.
+        meta: { width: 180, skeleton: 80 },
         cell: ({ row: { original: r } }) => (
           <span className="flex flex-wrap gap-s4">
             {postBadges(r, c.ownerOf(r).feedBanned).map((b) => <Badge key={b.key} type={b.type}>{tf(`badge.${b.key}`)}</Badge>)}
@@ -185,8 +186,10 @@ export function PostsList<R extends PostRow>({ config: c }: { config: PostsConfi
             <StateCard kind="denied" className={card} title={t('denied.title')} body={t('denied.body')} action={<Link href="/admin" className={buttonVariants({ variant: 'secondary' })}>{t('denied.action')}</Link>} />
           ) : (
             <>
-              <Tabs label={t('tabsLabel')} value={tab} onChange={pick}
-                tabs={c.tabs.map((k) => ({ key: k.key, label: counts ? t('tabCount', { label: t(`tabs.${k.key}`), count: String(k.count(counts)) }) : t(`tabs.${k.key}`) }))} />
+              <div className={STATUS_TABS}>
+                <Tabs label={t('tabsLabel')} value={tab} onChange={pick}
+                  tabs={c.tabs.map((k) => ({ key: k.key, label: counts ? t('tabCount', { label: t(`tabs.${k.key}`), count: String(k.count(counts)) }) : t(`tabs.${k.key}`) }))} />
+              </div>
               {data === 'soon' ? (
                 <StateCard kind="soon" className={card} title={ts('soon.title')} body={ts('soon.body')} />
               ) : data === 'error' ? (
@@ -206,6 +209,7 @@ export function PostsList<R extends PostRow>({ config: c }: { config: PostsConfi
                   onPrev={() => setCursors(cursors.slice(0, -1))}
                   onNext={() => typeof data === 'object' && data.next && setCursors([...cursors, data.next])}
                   onRowClick={(r) => router.push(`${c.href}/${r.id}`)}
+                  rowClassName={grow}
                 />
               )}
             </>
@@ -215,6 +219,9 @@ export function PostsList<R extends PostRow>({ config: c }: { config: PostsConfi
     </>
   );
 }
+
+/** The table's 56px rows grow with their cells on desktop (the phone cards already do): a wrapped badge stays in its row. */
+const grow = () => 'min-h-14 h-auto lg:[&>[role=cell]]:h-auto lg:[&>[role=cell]]:min-h-14';
 
 /** «38.00 ر.س للبالة» / "SAR 38.00 per bale" (feed.md §3.2). */
 export const unitPrice = (halalas: number, unit: string, t: FeedT, locale: string) => t('units.price', { price: sar(halalas, locale), per: t(`units.perUnit.${unit}`) });
@@ -231,7 +238,14 @@ const LISTINGS: PostsConfig<ListingRow> = {
   ],
   ownerOf: (r) => r.seller,
   titleOf: (r) => r.title,
-  amount: (r, t, locale) => unitPrice(r.priceHalalasPerUnit, r.unit, t, locale),
+  // The price on one line as in the frame, the unit under it (D4-3); one line on the phone card.
+  amount: (r, t, locale) => (
+    <span className="flex flex-col max-lg:flex-row max-lg:gap-s4">
+      <span className="whitespace-nowrap">{sar(r.priceHalalasPerUnit, locale)}</span>
+      {' ' /* read and copied as «92.00 ر.س للكيس»; a flex gap draws the space */}
+      <span className="text-caption text-ink-2 max-lg:text-body-m max-lg:text-ink">{t(`units.perUnit.${r.unit}`)}</span>
+    </span>
+  ),
   thumbOf: (r) => r.images[0]?.url ?? null,
 };
 

@@ -139,7 +139,7 @@ export function PostDetail<D extends PostDetailBase>({ id, config: c }: { id: st
       )}
       {post && owner && (
         <>
-          <RemoveDialog open={dialog === 'remove'} kind={c.kind} title={title} owner={ownerName} busy={busy} onClose={() => setDialog(null)}
+          <RemoveDialog open={dialog === 'remove'} kind={c.kind} title={title} owner={owner.name ?? undefined} busy={busy} onClose={() => setDialog(null)}
             onConfirm={(b: RemoveBody) => void act(`${c.api}/${id}/remove`, b, t('detail.removed'), true)} />
           <ConfirmDialog wide open={dialog === 'restore'} onOpenChange={(v) => !v && !busy && setDialog(null)} title={t('detail.restoreTitle', { title })} body={t('detail.restoreBody')}
             confirmLabel={t('detail.restore')} cancelLabel={t('detail.cancel')} loading={busy} onConfirm={() => void act(`${c.api}/${id}/restore`, {}, t('detail.restored'), true)} />
@@ -274,7 +274,7 @@ const LISTING: PostDetailConfig<Listing> = {
   ownerFacts: (l, t, locale) => [
     ['phone', <Phone key="phone" value={l.seller.phone} />],
     ['sellerCity', l.seller.city ?? t('fallback.notAdded')],
-    ['sellerSince', l.seller.sellerSince && t('listings.detail.sellerSince', { date: monthOf(l.seller.sellerSince, locale) })],
+    ['sellerSince', l.seller.sellerSince && monthOf(l.seller.sellerSince, locale)],
   ],
   textOf: (l) => ({ key: 'description', value: l.description }),
   imagesOf: (l) => l.images.map((i) => i.url),

@@ -30,6 +30,8 @@ const lastSunday = () => {
   return ago((back < 2 ? back + 7 : back) * D);
 };
 
+// Placeholders, as the other mocks: own-origin files, so the test build's CSP (img-src 'self') shows them.
+const PHOTO = ['/login/vendor.jpg', '/login/admin.jpg'] as const;
 const CITY = { kharj: 'الخرج', riyadh: 'الرياض', buraydah: 'بريدة', ahsa: 'الأحساء', hail: 'حائل' };
 /** The API builds a buy request's report `context.title` in Arabic (§5.4); the mock uses the dashboard's own messages. */
 const titleAr = createTranslator({ locale: 'ar', messages: { feed: ar.feed }, namespace: 'feed' }) as unknown as FeedT;
@@ -71,12 +73,12 @@ function seed(): State {
     return {
       id: uid('a1000000', n), type: T[type]!, title, description: `${title}، نظيف وجاهز للتسليم`, quantity: 80, minOrderQuantity: null, unit, unitWeightKg: weight,
       priceHalalasPerUnit: price, pricePerKgHalalas: weight && Math.round(price / weight), city,
-      images: [1, 2].map((k) => ({ mediaId: uid('9b000000', n * 10 + k), url: `https://media.jazla-sa.com/feed/listing/l${n}-${k}.webp` })),
+      images: [1, 2].map((k) => ({ mediaId: uid('9b000000', n * 10 + k), url: `${PHOTO[k - 1]}?listing=${n}` })),
       deliveryAvailable: false, deliveryNotes: null, status: 'active', expiresAt: plus(createdAt, 30 * D), seller: seller(by),
       openReports: 0, removedAt: null, removedReasonCode: null, removedNote: null, removedBy: null, reports: [], allowedActions: [], createdAt, updatedAt: createdAt, ...extra,
     };
   };
-  const l1: Listing = { ...structuredClone(LISTING_REMOVED), ...structuredClone(LISTING_ROW), seller: structuredClone(LISTING_REMOVED.seller), removedBy: null, reports: [], allowedActions: [] };
+  const l1: Listing = { ...structuredClone(LISTING_REMOVED), ...structuredClone(LISTING_ROW), seller: structuredClone(LISTING_REMOVED.seller), images: [{ ...LISTING_ROW.images[0]!, url: PHOTO[0] }], removedBy: null, reports: [], allowedActions: [] };
   const l2 = listing(2, 'شعير مطحون للإبل', palms, 'barley', 9200, 'bag', CITY.riyadh, ago(3 * D), { deliveryAvailable: true, deliveryNotes: 'داخل الرياض فقط' });
   const l3 = listing(3, 'علف أغنام مركّز', sultan, 'concentrate', 13500, 'bag', CITY.buraydah, ago(2 * D));
   const l4 = listing(4, 'علف ماشية حلّاب', sahl, 'concentrate', 14800, 'bag', CITY.ahsa, ago(4 * D));
@@ -127,7 +129,7 @@ function seed(): State {
     report(2048, 'open', 'buy_request', 'fraud', sultan, noura, b2, ago(3 * H)),
   ];
 
-  const document = (n: number) => ({ ...APPLICATION.document!, url: `https://storage.jazla-sa.com/feed/seller-document/d${n}.jpg?X-Amz-Expires=300&X-Amz-Signature=mock`, expiresAt: plus(nowIso(), 5 * MIN) });
+  const document = (n: number) => ({ ...APPLICATION.document!, url: `${PHOTO[1]}?document=d${n}&X-Amz-Expires=300&X-Amz-Signature=mock`, expiresAt: plus(nowIso(), 5 * MIN) });
   const application = (n: number, u: User, businessName: string, crNumber: string | null, types: string[], createdAt: string, extra: Partial<SellerApplication> = {}): SellerApplication => ({
     ...structuredClone(APPLICATION), id: uid('d1000000', n), applicant: { ...person(u), phone: u.phone, isFeedSeller: false, feedBanned: false },
     businessName, crNumber, city: u.city, types: types.map((c) => T[c]!), document: document(n), createdAt, ...extra,
@@ -268,7 +270,7 @@ const applicationFind = (id: string) => state().applications.find((a) => a.id ==
 
 /** The messages of a reported conversation up to the report (§5.4): the contract's for #2041, Figma's chat for the rest. */
 function messagesOf(r: Report): TranscriptMessage[] {
-  if (r.id === REPORT.id) return TRANSCRIPT.items;
+  if (r.id === REPORT.id) return TRANSCRIPT.items.map((m) => (m.image ? { ...m, image: { ...m.image, url: `${PHOTO[0]}?chat=c1&X-Amz-Expires=300` } } : m));
   const at = (m: number) => plus(r.createdAt, -m * MIN);
   const [buyer, seller] = [r.reporter.id, r.reportedUser.id];
   const msg = (k: number, senderId: string, body: string, m: number, image: TranscriptMessage['image'] = null): TranscriptMessage => ({
@@ -277,7 +279,7 @@ function messagesOf(r: Report): TranscriptMessage[] {
   return [
     msg(1, seller, 'السعر 148.00 ر.س للكيس، حوّل عربونًا 500.00 ر.س على الحساب قبل الشحن.', 16),
     msg(2, buyer, 'هل يمكن المعاينة أولًا في المزرعة؟', 13),
-    msg(3, seller, 'لا، التحويل أولًا ثم نرسل الصورة.', 12, { url: `https://storage.jazla-sa.com/chat/${r.targetId}/m3.jpg?X-Amz-Expires=300`, expiresAt: plus(nowIso(), 5 * MIN), contentType: 'image/jpeg' }),
+    msg(3, seller, 'لا، التحويل أولًا ثم نرسل الصورة.', 12, { url: `${PHOTO[0]}?chat=${r.targetId}&X-Amz-Expires=300`, expiresAt: plus(nowIso(), 5 * MIN), contentType: 'image/jpeg' }),
     msg(4, buyer, 'سأبلّغ عن الإعلان.', 8),
   ];
 }

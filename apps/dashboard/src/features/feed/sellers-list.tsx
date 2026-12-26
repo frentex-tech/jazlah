@@ -8,7 +8,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BackButton } from '@/components/shell/back-button';
 import { PageHeader } from '@/components/shell/page-header';
 import { Badge, type BadgeType } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { DataTable } from '@/components/ui/data-table';
 import { FiltersBar } from '@/components/ui/filters-bar';
 import { RowLink } from '@/components/ui/row-link';
@@ -18,7 +18,7 @@ import { useRouter } from '@/i18n/navigation';
 import { dayOf } from '@/lib/date';
 import { ApiError, failedState, panelFetch } from '@/lib/panel-fetch';
 import { formatNational, toLatin } from '@/lib/phone';
-import { FeedTabs } from './feed-tabs';
+import { FeedTabs, STATUS_TABS } from './feed-tabs';
 import { APPLICATION_STATUSES, FEATURE_DISABLED, Q_MAX, type ApplicationStatus, type Page, type SellerApplication, nameOr } from './types';
 
 export const APPLICATION_BADGE: Record<ApplicationStatus, BadgeType> = { pending: 'warning', approved: 'success', rejected: 'danger' };
@@ -72,7 +72,7 @@ export function SellersList() {
       {
         id: 'applicant',
         header: t('sellers.cols.applicant'),
-        meta: { width: 240, skeleton: 120 },
+        meta: { width: 190, skeleton: 120 }, // grows into the spare width; 190 keeps the outlined «مراجعة» (D4-13) inside the row at 1440
         cell: ({ row: { original: a } }) => (
           <span className="flex flex-col">
             <span className="text-label-m text-ink">{nameOr(t, a.applicant.name)}</span>
@@ -100,7 +100,7 @@ export function SellersList() {
         header: t('sellers.cols.action'),
         meta: { width: 110, skeleton: 70 },
         cell: ({ row: { original: a } }) => (
-          <RowLink href={`/admin/feed/sellers/${a.id}`} aria-label={t('sellers.open', { name: nameOr(t, a.applicant.name) })} className="text-label-m text-ember">
+          <RowLink href={`/admin/feed/sellers/${a.id}`} aria-label={t('sellers.open', { name: nameOr(t, a.applicant.name) })} className={buttonVariants({ variant: 'secondary', size: 'S' })}>
             {t('sellers.review')}
           </RowLink>
         ),
@@ -124,14 +124,16 @@ export function SellersList() {
       ) : (
         <>
           <FiltersBar search={search} onSearch={setSearch} searchLabel={t('sellers.search')} searchPlaceholder={t('sellers.search')} clearLabel={t('clear')} />
-          <Tabs
-            tabs={APPLICATION_STATUSES.map((k) => ({ key: k, label: t(`applicationStatus.${k}`) }))}
-            value={tab}
-            onChange={setTab}
-            label={t('sellers.tabsLabel')}
-            controls="sellers-table"
-            idPrefix="sellers-tab"
-          />
+          <div className={STATUS_TABS}>
+            <Tabs
+              tabs={APPLICATION_STATUSES.map((k) => ({ key: k, label: t(`applicationStatus.${k}`) }))}
+              value={tab}
+              onChange={setTab}
+              label={t('sellers.tabsLabel')}
+              controls="sellers-table"
+              idPrefix="sellers-tab"
+            />
+          </div>
           <div id="sellers-table" role="tabpanel" aria-labelledby={`sellers-tab-${tab}`} className="w-full">
             {data === 'soon' ? (
               <StateCard kind="soon" className={card} title={ts('soon.title')} body={ts('soon.body')} />

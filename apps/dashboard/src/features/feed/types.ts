@@ -81,6 +81,12 @@ export const noteFor = (code: string, note: string) => {
   return { note: n || null, missing: code === 'other' && !n };
 };
 
+/**
+ * A signed media URL the page shows and links as is: https, or a same-origin path (the mock build's placeholders), so
+ * never http, `javascript:`, `data:` or a `//host` or `/\host` one.
+ */
+export const isMediaUrl = (url: string) => /^https:\/\//.test(url) || /^\/(?![/\\])/.test(url);
+
 /** The settings cross-check (feed.md §6): expiringSoonHours < listingDays × 24. */
 export const settingsError = (s: FeedSettings) => (s.expiringSoonHours >= s.listingDays * 24 ? 'expiringSoonHours' : null);
 

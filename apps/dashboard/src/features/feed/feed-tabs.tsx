@@ -15,6 +15,9 @@ export const FEED_PAGES = {
 } as const;
 export type FeedPage = keyof typeof FEED_PAGES;
 
+/** Wraps a page's status `Tabs`: on a phone they scroll like the bar above, each label on one line (D4-4). */
+export const STATUS_TABS = 'w-full overflow-x-auto [&_[role=tab]]:shrink-0 [&_[role=tab]]:whitespace-nowrap';
+
 /**
  * «سوق الأعلاف»'s pages, drawn as the settings tabs (DS «Tabs» 16:471): the frames have no moderation menu. Every page
  * but the types is behind `feed` (moderation.md §2); with it off only the types are left, so no tabs.

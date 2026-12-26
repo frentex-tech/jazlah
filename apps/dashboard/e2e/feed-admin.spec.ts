@@ -186,11 +186,11 @@ test('the contract application: CR number, city, feed types and the CR image (si
   await expect(m).toContainText('الخرج');
   await expect(m).toContainText('برسيم');
   const img = m.getByRole('img', { name: UI.document });
-  await expect(img).toHaveAttribute('src', /^https:\/\/storage\.jazla-sa\.com\/feed\/seller-document\/.+X-Amz-Expires=/);
+  await expect(img).toHaveAttribute('src', /^\/login\/admin\.jpg\?document=.+X-Amz-Expires=/); // the mock's own-origin placeholder (E-1)
   await expect(img).toHaveAttribute('alt', UI.document);
   const link = img.locator('xpath=ancestor::a[1]');
   await expect(link).toHaveAttribute('target', '_blank');
-  await expect(link).toHaveAttribute('href', /storage\.jazla-sa\.com\/feed\/seller-document\//);
+  await expect(link).toHaveAttribute('href', /^\/login\/admin\.jpg\?document=/);
   await expect(m).not.toContainText(UI.noDocument);
 });
 
@@ -243,6 +243,7 @@ test('banned users: ban rows with and without a report, the report link, «رف�
   await page.goto('/admin/feed');
   await follow(page, nav(page, UI.feedTabs).getByRole('link', { name: 'الموقوفون' }), /\/admin\/feed\/banned$/);
   await expect(page.getByRole('heading', { level: 1, name: UI.bannedTitle })).toBeVisible();
+  await expect(page.getByRole('columnheader', { name: 'بائع أعلاف' })).toBeVisible();
 
   const fahad = rowOf(page, 'فهد الدوسري');
   await expect(fahad).toContainText('احتيال في أكثر من محادثة');

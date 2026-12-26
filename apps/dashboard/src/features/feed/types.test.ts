@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createTranslator } from 'next-intl';
 import { isLive, postAllowedActions, reportAllowedActions, reportMatches, reportStatusAfter, restoredStatus, riyadhDay } from './rules.mock.ts';
-import { type FeedT, nameOr, noteFor, postBadges, reportBadge, requestTitle, settingsError } from './types.ts';
+import { type FeedT, isMediaUrl, nameOr, noteFor, postBadges, reportBadge, requestTitle, settingsError } from './types.ts';
 
 // Badges: reported first, then the status, then banned.
 assert.deepEqual(postBadges({ status: 'active', openReports: 2 }, true), [{ key: 'reported', type: 'warning' }, { key: 'active', type: 'success' }, { key: 'banned', type: 'danger' }]);
@@ -13,6 +13,10 @@ assert.deepEqual(reportBadge('open'), { key: 'open', type: 'danger' });
 assert.deepEqual(reportBadge('in_review'), { key: 'in_review', type: 'info' });
 assert.deepEqual(reportBadge('actioned'), reportBadge('dismissed'));
 assert.equal(reportBadge('dismissed').key, 'closed');
+
+// Media URLs: https or a same-origin path only.
+for (const ok of ['https://storage.jazla-sa.com/chat/m.jpg?X-Amz-Expires=300', '/login/vendor.jpg?chat=1']) assert.equal(isMediaUrl(ok), true, ok);
+for (const bad of ['http://storage.jazla-sa.com/m.jpg', 'javascript:alert(1)', 'data:image/png;base64,AA', '//evil.example/m.jpg', '/\\evil.example/m.jpg', 'login/vendor.jpg', '']) assert.equal(isMediaUrl(bad), false, bad);
 
 // Notes: required only with `other`; empty becomes null.
 assert.deepEqual(noteFor('other', '  '), { note: null, missing: true });

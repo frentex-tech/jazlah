@@ -16,7 +16,7 @@ export function RemoveDialog({ open, kind, title, owner, busy, onConfirm, onClos
   open: boolean;
   kind: 'listing' | 'request';
   title: string;
-  /** Left out when the owner isn't known (a conversation report): the body then says «صاحب الإعلان». */
+  /** Left out when the owner's name isn't known (a conversation report, or no name): the body then says «صاحب الإعلان». */
   owner?: string;
   busy?: boolean;
   onConfirm: (body: RemoveBody) => void;

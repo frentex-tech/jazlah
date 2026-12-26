@@ -173,7 +173,7 @@ test('#2041: the summary, the audit notice, the transcript, and the decisions al
   await expect(tr.getByText('مؤسسة السهل للأعلاف').first()).toBeVisible(); // senderId → participants
   await expect(tr.getByText('9:02 ص')).toBeVisible();
   await expect(tr.getByText('9:06 ص')).toBeVisible();
-  await expect(tr.getByRole('img')).toHaveAttribute('src', /storage\.jazla-sa\.com\/chat\//);
+  await expect(tr.getByRole('img')).toHaveAttribute('src', /^\/login\/vendor\.jpg\?chat=/); // the mock's own-origin placeholder (E-1)
   await expect(tr.getByText('التحويل أولًا ثم نرسل الصورة.')).toBeVisible();
   await expect(tr.getByText('الرسالة المُبلَّغ عنها')).toHaveCount(0); // §12
 

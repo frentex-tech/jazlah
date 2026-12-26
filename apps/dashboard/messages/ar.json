@@ -5112,7 +5112,7 @@
       "tabsLabel": "حالات الإعلانات",
       "tabCount": "{label} ({count})",
       "tabs": {
-        "reported": "بانتظار المراجعة",
+        "reported": "مُبلّغ عنها",
         "published": "منشورة",
         "removed": "مرفوضة ومحظورة"
       },
@@ -5176,7 +5176,7 @@
         "owner": "البائع",
         "phone": "الجوال",
         "sellerCity": "مدينة البائع",
-        "sellerSince": "عضو منذ {date}",
+        "sellerSince": "عضو منذ",
         "ban": "حظر البائع",
         "unban": "رفع الإيقاف",
         "unbanTitle": "رفع الإيقاف عن {name}؟",
@@ -5206,7 +5206,7 @@
       "tabsLabel": "حالات طلبات الشراء",
       "tabCount": "{label} ({count})",
       "tabs": {
-        "reported": "بحاجة لمراجعة",
+        "reported": "مُبلّغ عنها",
         "open": "منشورة",
         "closed": "مغلقة ومنتهية",
         "removed": "محذوفة"
@@ -5397,7 +5397,7 @@
       "search": "ابحث بالاسم أو الجوال",
       "cols": {
         "user": "المستخدم",
-        "seller": "بائع؟",
+        "seller": "بائع أعلاف",
         "reason": "سبب الإيقاف",
         "by": "أوقفه",
         "date": "التاريخ",

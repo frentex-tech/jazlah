@@ -92,7 +92,7 @@ test('listings: each tab sends its query (reported / status / group), the search
   const last = () => api.callsTo('get', '/v1/admin/feed/listings').at(-1)?.query;
   await page.goto('/admin/feed/listings');
   await expect(page.getByRole('row').filter({ hasText: 'برسيم حجازي درجة أولى' })).toContainText('مؤسسة الواحة للأعلاف');
-  await expect(page.getByRole('tab', { name: 'بانتظار المراجعة (14)' })).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'مُبلّغ عنها (14)' })).toBeVisible();
   expect(last()?.get('reported')).toBe('true');
 
   await page.getByRole('tab', { name: /منشورة/ }).click();
@@ -114,6 +114,7 @@ test('listing: remove sends RemoveFeedPostDto {reasonCode, note}, restore posts 
   await expect(page.getByRole('heading', { level: 1, name: 'برسيم حجازي درجة أولى' })).toBeVisible();
   await page.getByRole('button', { name: 'إزالة الإعلان' }).click();
   const dialog = page.getByRole('dialog');
+  await expect(dialog).toContainText('وسيصل السبب إلى مؤسسة الواحة للأعلاف.');
   await dialog.getByRole('button', { name: 'سعر أو وصف مضلل' }).click();
   await dialog.getByLabel('ملاحظة للبائع').fill('السعر لا يطابق الوصف');
   await dialog.getByRole('button', { name: 'إزالة الإعلان' }).click();
@@ -255,4 +256,6 @@ test('en: a seller with no name, city or phone reads «Jazlah seller» and «Not
   await expect(page.getByText('Jazlah seller').first()).toBeVisible();
   await expect(page.getByText('Not added').first()).toBeVisible();
   await expect(page.getByText('null')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Remove listing' }).click();
+  await expect(page.getByRole('dialog')).toContainText('its owner will get the reason'); // no name: no «Jazlah seller» in the body
 });

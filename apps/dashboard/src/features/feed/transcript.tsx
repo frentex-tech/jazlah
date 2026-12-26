@@ -9,7 +9,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { StateCard } from '@/components/ui/state-card';
 import { dayOf, riyadhToday, timeOf } from '@/lib/date';
 import { ApiError, panelFetch } from '@/lib/panel-fetch';
-import { FEATURE_DISABLED, type Person, type Transcript as Data, type TranscriptMessage } from './types';
+import { FEATURE_DISABLED, isMediaUrl, type Person, type Transcript as Data, type TranscriptMessage } from './types';
 
 /**
  * «نص المحادثة» (131-48056): a reported conversation's messages up to the report, oldest first (moderation.md §5.4).
@@ -77,7 +77,7 @@ export function Transcript({ reportId }: { reportId: string }) {
                     <span className="text-label-m text-ink">{who}</span>
                     <time dateTime={m.createdAt} className="text-caption text-ink-2">{timeOf(m.createdAt, locale)}</time>
                   </div>
-                  {m.type === 'image' && m.image && /^https:\/\//.test(m.image.url) ? (
+                  {m.type === 'image' && m.image && isMediaUrl(m.image.url) ? (
                     <div className="flex max-w-full flex-col gap-s8 rounded-md bg-sand p-s4">
                       {/* A short-lived signed URL from a private bucket: next/image would cache it past its expiry. */}
                       {/* eslint-disable-next-line @next/next/no-img-element */}

@@ -90,7 +90,7 @@ export function BannedList() {
       {
         id: 'seller',
         header: t('banned.cols.seller'),
-        meta: { width: 90, skeleton: 50 },
+        meta: { width: 110, skeleton: 50 },
         cell: ({ row }) => <Badge type={row.original.isFeedSeller ? 'success' : 'neutral'}>{t(row.original.isFeedSeller ? 'sellers.yes' : 'sellers.no')}</Badge>,
       },
       { id: 'reason', header: t('banned.cols.reason'), meta: { width: 200, skeleton: 110 }, cell: ({ row }) => row.original.feedBanReason ?? t('banned.noReason') },
