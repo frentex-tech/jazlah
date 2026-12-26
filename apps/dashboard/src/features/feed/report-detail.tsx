@@ -16,6 +16,7 @@ import { at as atOf, since } from '@/lib/date';
 import { ApiError, failedState, panelFetch, PERMISSION_DENIED } from '@/lib/panel-fetch';
 import { cn } from '@/lib/utils';
 import { BanDialog } from './ban-dialog';
+import { FEED_PAGES, FeedTabs, type FeedPage } from './feed-tabs';
 import { Kv } from './kv';
 import { RemoveDialog } from './remove-dialog';
 import { Transcript } from './transcript';
@@ -25,10 +26,12 @@ const box = 'flex w-full flex-col gap-s16 rounded-md border border-line bg-paper
 /** The API's «not now» answers: its message is shown and the report re-read (§3.2 concurrency). */
 const STALE = ['REPORT_ACTION_NOT_ALLOWED', 'LISTING_ACTION_NOT_ALLOWED', 'FEED_BAN_UNCHANGED'];
 type Noted = 'warn' | 'dismiss' | 'close';
+const LIST_OF: Record<Report['targetType'], FeedPage> = { conversation: 'reports', listing: 'listings', buy_request: 'requests' };
 
 /** «تفاصيل البلاغ» (131-48056) on moderation.md §5.4: the transcript (conversations only), the summary, the decisions `allowedActions` offers, the history. */
 export function ReportDetail({ id }: { id: string }) {
   const t = useTranslations('feed.report');
+  const tt = useTranslations('feed.tabs');
   const tf = useTranslations('feed');
   const ts = useTranslations('state');
   const locale = useLocale();
@@ -77,15 +80,21 @@ export function ReportDetail({ id }: { id: string }) {
   }
 
   const title = typeof r === 'object' ? t('title', { number: `\u2066#${r.number}\u2069` } /* LTR isolate inside RTL */) : t('breadcrumb');
+  // P4U-9: the list this report is on (a post's reports are on its list's «مُبلّغ عنها», the default tab); conversation
+  // reports, and a report not loaded yet, are under «البلاغات».
+  const list: FeedPage = typeof r === 'object' ? LIST_OF[r.targetType] : 'reports';
   return (
     <>
       <div className="flex w-full min-w-0 flex-col gap-s4">
-        <nav aria-label={t('breadcrumb')} className="flex gap-s4 text-body-m text-ink-2">
-          <Link href="/admin/feed/reports" className="hover:text-ember">{t('breadcrumb')}</Link>
+        <nav aria-label={t('breadcrumb')} className="flex flex-wrap gap-s4 text-body-m text-ink-2">
+          <span>{t('home')}</span>
+          <span aria-hidden>/</span>
+          <Link href={FEED_PAGES[list]} className="hover:text-ember">{tt(list)}</Link>
           {typeof r === 'object' && <><span aria-hidden>/</span><span>{title}</span></>}
         </nav>
         <h1 className="text-h1 text-ink">{title}</h1>
       </div>
+      <FeedTabs current={list} />
       {r === 'loading' ? (
         <div className="flex w-full flex-col gap-s24 lg:flex-row">
           <Skeleton className="h-[480px] w-full lg:w-[748px]" />

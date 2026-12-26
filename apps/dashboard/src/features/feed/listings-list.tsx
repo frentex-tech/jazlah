@@ -18,7 +18,8 @@ import { Link, useRouter } from '@/i18n/navigation';
 import { sar } from '@/lib/money';
 import { ApiError, failedState, panelFetch } from '@/lib/panel-fetch';
 import { FeedTabs, STATUS_TABS } from './feed-tabs';
-import { searchOf } from './sellers-list';
+import { ListingQuerySchema } from './schema';
+import { useListQuery, useSearchField } from './use-list-query';
 import {
   FEATURE_DISABLED, type FeedT, type FeedType, LISTING_STATUSES, type ListingRow, type ListingStatus, type Owner, type Page, type RequestStatus, type TypeRef, nameOr, postBadges,
 } from './types';
@@ -47,30 +48,27 @@ export function PostsList<R extends PostRow>({ config: c }: { config: PostsConfi
   const ts = useTranslations('state');
   const locale = useLocale();
   const router = useRouter();
-  const [search, setSearch] = useState('');
-  const [q, setQ] = useState('');
-  const [tab, setTab] = useState(c.tabs[0]!.key);
-  const [status, setStatus] = useState('');
-  const [typeId, setTypeId] = useState('');
-  const [from, setFrom] = useState('');
-  const [to, setTo] = useState('');
+  const { view, set, cursors, setCursors } = useListQuery(
+    { tab: c.tabs[0]!.key, status: '', typeId: '', from: '', to: '', q: '' },
+    { tab: (v) => c.tabs.some((k) => k.key === v), typeId: ok('typeId'), from: ok('from'), to: ok('to'), q: ok('q') },
+  );
+  const { tab, typeId, from, to, q } = view;
+  const current = c.tabs.find((k) => k.key === tab)!;
+  // A status outside the tab's own (an edited link) is no filter.
+  const status = current.statuses.includes(view.status) ? view.status : '';
+  const [search, setSearch] = useSearchField(q, set);
+  const setStatus = (v: string) => set({ status: v });
+  const setTypeId = (v: string) => set({ typeId: v });
+  const setFrom = (v: string) => set({ from: v });
+  const setTo = (v: string) => set({ to: v });
   const [types, setTypes] = useState<FeedType[]>([]);
   const [counts, setCounts] = useState<Record<string, number> | null>(null);
-  const [paging, setPaging] = useState<{ key: string; cursors: (string | undefined)[] }>({ key: '', cursors: [undefined] });
   const [data, setData] = useState<{ rows: R[]; next: string | null } | 'loading' | 'error' | 'denied' | 'soon' | 'missing'>('loading');
 
-  useEffect(() => {
-    const id = setTimeout(() => setQ(searchOf(search)), 300);
-    return () => clearTimeout(id);
-  }, [search]);
   useEffect(() => {
     panelFetch<{ items: FeedType[] }>('admin', '/api/admin/feed/types').then((r) => setTypes(r.items), () => setTypes([]));
   }, []);
 
-  const current = c.tabs.find((k) => k.key === tab)!;
-  const key = `${tab}|${status}|${typeId}|${q}|${from}|${to}`;
-  const cursors = paging.key === key ? paging.cursors : [undefined];
-  const setCursors = (next: (string | undefined)[]) => setPaging({ key, cursors: next });
   const cursor = cursors[cursors.length - 1];
   const latest = useRef(0);
   const load = useCallback(async () => {
@@ -149,15 +147,9 @@ export function PostsList<R extends PostRow>({ config: c }: { config: PostsConfi
   const filtered = applied.length > 0 || q !== '';
   const clear = () => {
     setSearch('');
-    setStatus('');
-    setTypeId('');
-    setFrom('');
-    setTo('');
+    set({ status: '', typeId: '', from: '', to: '', q: '' });
   };
-  const pick = (k: string) => {
-    setTab(k);
-    if (status && !c.tabs.find((x) => x.key === k)!.statuses.includes(status)) setStatus('');
-  };
+  const pick = (k: string) => set(c.tabs.find((x) => x.key === k)!.statuses.includes(status) ? { tab: k } : { tab: k, status: '' });
   const empty = typeof data === 'object' && data.rows.length === 0 && cursors.length === 1 && !data.next;
   const card = 'h-[360px]';
 
@@ -170,7 +162,7 @@ export function PostsList<R extends PostRow>({ config: c }: { config: PostsConfi
         <StateCard kind="search" className={card} title={ts('notFound.title')} body={ts('notFound.body')} />
       ) : (
         <>
-          <FiltersBar search={search} onSearch={setSearch} searchLabel={t('search')} clearLabel={tf('clear')} applied={data === 'denied' ? [] : applied}>
+          <FiltersBar search={search} onSearch={setSearch} searchLabel={t('search')} searchPlaceholder={t('searchShort')} searchWidth={280} clearLabel={tf('clear')} applied={data === 'denied' ? [] : applied}>
             <Select aria-label={t('status')} value={status} onChange={(e) => setStatus(e.target.value)} className="flex-1">
               <option value="">{t('status')}</option>
               {current.statuses.map((s) => <option key={s} value={s}>{tf(`badge.${s}`)}</option>)}
@@ -219,6 +211,9 @@ export function PostsList<R extends PostRow>({ config: c }: { config: PostsConfi
     </>
   );
 }
+
+/** A query value the API would take (the listing and buy-request queries check these fields alike). */
+const ok = (k: 'typeId' | 'from' | 'to' | 'q') => (v: string) => ListingQuerySchema.shape[k].safeParse(v).success;
 
 /** The table's 56px rows grow with their cells on desktop (the phone cards already do): a wrapped badge stays in its row. */
 const grow = () => 'min-h-14 h-auto lg:[&>[role=cell]]:h-auto lg:[&>[role=cell]]:min-h-14';

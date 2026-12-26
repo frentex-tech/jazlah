@@ -2953,8 +2953,8 @@
           "dismissed": "Report dismissed"
         },
         "user": {
-          "banned": "User banned from the feed marketplace",
-          "unbanned": "User unbanned from the feed marketplace"
+          "banned": "User suspended from the feed marketplace",
+          "unbanned": "Suspension lifted in the feed marketplace"
         },
         "conversation": {
           "transcript_viewed": "Reported conversation viewed"
@@ -3012,7 +3012,11 @@
       "on": "On",
       "off": "Off"
     },
-    "otherAction": "Other action"
+    "otherAction": "Other action",
+    "bool": {
+      "yes": "Yes",
+      "no": "No"
+    }
   },
   "charity": {
     "breadcrumb": "Sahm Al-Khair / Batches",
@@ -4919,7 +4923,8 @@
       "reports": "Reports",
       "sellers": "Seller applications",
       "banned": "Suspended users",
-      "types": "Feed types"
+      "types": "Feed types",
+      "count": "{label} ({count})"
     },
     "badge": {
       "reported": "Reported",
@@ -4929,7 +4934,7 @@
       "closed": "Closed",
       "expired": "Expired",
       "removed": "Removed",
-      "banned": "Seller banned"
+      "banned": "Account suspended"
     },
     "reportStatus": {
       "open": "New",
@@ -4973,6 +4978,7 @@
       "title": "Chat reports",
       "breadcrumb": "Feed marketplace / Reports",
       "search": "Search by report number or user name",
+      "searchShort": "Search by report # or user name",
       "reason": "Reason",
       "from": "Reported from",
       "to": "Reported to",
@@ -5055,7 +5061,7 @@
         "removeListing": "Remove listing",
         "removeRequest": "Remove request",
         "warn": "Warn user",
-        "ban": "Ban user",
+        "ban": "Suspend user",
         "dismiss": "Dismiss report",
         "close": "Close report",
         "closedAt": "Report closed {date}",
@@ -5074,7 +5080,7 @@
       "done": {
         "remove_content": "Content removed",
         "warn": "Warning sent",
-        "ban": "User banned",
+        "ban": "User suspended",
         "dismiss": "Report dismissed",
         "close": "Report closed"
       },
@@ -5085,7 +5091,7 @@
         "actions": {
           "remove_content": "Content removed",
           "warn": "Warning",
-          "ban": "Ban",
+          "ban": "Suspended",
           "close": "Closed",
           "dismiss": "Dismissed",
           "closed_by_cascade": "Closed automatically"
@@ -5093,18 +5099,20 @@
       },
       "error": {
         "title": "Couldn't load the report",
-        "body": "Something went wrong while fetching the conversation. Try again."
+        "body": "Something went wrong while fetching the report. Try again."
       },
       "denied": {
         "title": "You don't have access to this conversation",
         "body": "Conversation content is for content moderators only.",
         "action": "Back"
-      }
+      },
+      "home": "Feed marketplace"
     },
     "listings": {
       "title": "Listings moderation",
       "breadcrumb": "Feed marketplace / Listings",
       "search": "Search by listing title or seller name",
+      "searchShort": "Search by title or seller name",
       "status": "Listing status",
       "type": "Feed type",
       "from": "Published from",
@@ -5114,7 +5122,7 @@
       "tabs": {
         "reported": "Reported",
         "published": "Published",
-        "removed": "Removed and banned"
+        "removed": "Removed and suspended"
       },
       "cols": {
         "post": "Listing",
@@ -5177,12 +5185,12 @@
         "phone": "Mobile",
         "sellerCity": "Seller city",
         "sellerSince": "Member since",
-        "ban": "Ban the seller",
-        "unban": "Lift the ban",
-        "unbanTitle": "Lift the ban on {name}?",
+        "ban": "Suspend the seller",
+        "unban": "Lift suspension",
+        "unbanTitle": "Lift the suspension of {name}?",
         "unbanBody": "The user can use the feed marketplace again, and their active posts show again. Removed posts stay removed.",
-        "bannedToast": "{name} is banned",
-        "unbannedToast": "The ban on {name} is lifted",
+        "bannedToast": "{name} is suspended",
+        "unbannedToast": "{name}'s suspension was lifted",
         "actions": "Actions",
         "remove": "Remove listing",
         "restore": "Restore listing",
@@ -5199,6 +5207,7 @@
       "requestTitle": "Wanted: {amount} {type}",
       "breadcrumb": "Feed marketplace / Buy requests",
       "search": "Search by notes or requester name",
+      "searchShort": "Search by notes or requester",
       "status": "Request status",
       "type": "Feed type",
       "from": "Published from",
@@ -5265,12 +5274,12 @@
         "report": "Report #{number}",
         "owner": "Requester",
         "phone": "Mobile",
-        "ban": "Ban the requester",
-        "unban": "Lift the ban",
-        "unbanTitle": "Lift the ban on {name}?",
+        "ban": "Suspend the requester",
+        "unban": "Lift suspension",
+        "unbanTitle": "Lift the suspension of {name}?",
         "unbanBody": "The user can use the feed marketplace again, and their active posts show again. Removed posts stay removed.",
-        "bannedToast": "{name} is banned",
-        "unbannedToast": "The ban on {name} is lifted",
+        "bannedToast": "{name} is suspended",
+        "unbannedToast": "{name}'s suspension was lifted",
         "actions": "Actions",
         "remove": "Remove request",
         "restore": "Restore request",
@@ -5294,12 +5303,12 @@
         "cancel": "Cancel"
       },
       "ban": {
-        "title": "Ban {name}",
+        "title": "Suspend {name}",
         "body": "The user won't be able to message anyone or post, and their posts are hidden from the marketplace.",
-        "reason": "Ban reason",
+        "reason": "Suspension reason",
         "hint": "Saved in the audit log",
-        "required": "Write the ban reason, up to 500 characters",
-        "confirm": "Ban user",
+        "required": "Write the suspension reason, up to 500 characters",
+        "confirm": "Suspend user",
         "cancel": "Cancel"
       }
     },
@@ -5307,6 +5316,7 @@
       "title": "Seller applications",
       "breadcrumb": "Feed marketplace / Seller applications",
       "search": "Search by applicant name, mobile or business",
+      "searchShort": "Search by name, mobile or business",
       "tabsLabel": "Application status",
       "cols": {
         "applicant": "Applicant",

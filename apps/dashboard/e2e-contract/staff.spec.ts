@@ -134,4 +134,25 @@ test('a role change shows its areas by name, and a feature change its flag by na
   await page.reload();
   await expect(page.locator('section').filter({ hasText: 'قبل التعديل' })).toContainText(/المحفظة\s*متوقفة/);
   await expect(page.locator('section').filter({ hasText: 'بعد التعديل' })).toContainText(/المحفظة\s*مفعّلة/);
+
+  // P4U-5: any other boolean (a feed type's «مخفي») reads «نعم / لا», not the raw text.
+  const hidden = (value: string): Schemas['AuditChangeResponseDto'] => ({ key: 'isHidden', label: 'مخفي', value });
+  api.on('get', '/v1/admin/audit-log/{id}', 200, { ...roleEntry, action: 'feed.type.updated', entity: { type: 'feed_type', id: SUPPORT, label: 'شعير' }, before: [hidden('false')], after: [hidden('true')] });
+  await page.reload();
+  await expect(page.locator('section').filter({ hasText: 'قبل التعديل' })).toContainText(/مخفي\s*لا/);
+  await expect(page.locator('section').filter({ hasText: 'بعد التعديل' })).toContainText(/مخفي\s*نعم/);
+  await expect(page.getByText('true', { exact: true })).toHaveCount(0);
+
+  // The feed snapshots' codes read with the feed screens' labels; an unknown code shows as received.
+  const field = (key: string, label: string, value: string): Schemas['AuditChangeResponseDto'] => ({ key, label, value });
+  api.on('get', '/v1/admin/audit-log/{id}', 200, {
+    ...roleEntry, action: 'feed.listing.removed', entity: { type: 'feed_listing', id: SUPPORT, label: 'برسيم' },
+    before: [field('status', 'الحالة', 'active')], after: [field('status', 'الحالة', 'removed'), field('reason', 'السبب', 'fraud'), field('note', 'الملاحظة', 'new_code')],
+  });
+  await page.reload();
+  await expect(page.locator('section').filter({ hasText: 'قبل التعديل' })).toContainText(/الحالة\s*منشور/);
+  const after = page.locator('section').filter({ hasText: 'بعد التعديل' });
+  await expect(after).toContainText(/الحالة\s*محذوف/);
+  await expect(after).toContainText(/السبب\s*احتيال/);
+  await expect(after).toContainText(/الملاحظة\s*new_code/);
 });
