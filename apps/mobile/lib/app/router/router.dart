@@ -111,6 +111,7 @@ abstract final class Routes {
   /// The chat (CHT-MOB-1 #156): the list, under the Services tab, and one conversation, full screen.
   static const chats = '/services/chats';
   static String chat(String id) => '$chats/$id';
+  static String requestChats(String requestId) => Uri(path: chats, queryParameters: {'request': requestId}).toString();
   static const adha = '/services/adha';
   static const adhaDays = '/services/adha/days';
 
@@ -420,7 +421,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: Routes.chats,
-            builder: (_, _) => const ChatGate(location: Routes.chats, child: ChatsScreen()),
+            builder: (_, state) => ChatGate(
+              location: state.uri.toString(),
+              child: ChatsScreen(requestId: state.uri.queryParameters['request']),
+            ),
           ),
           GoRoute(path: Routes.orders, builder: (_, _) => const OrdersScreen()),
           GoRoute(path: Routes.account, builder: (_, _) => const AccountScreen()),

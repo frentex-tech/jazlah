@@ -40,5 +40,10 @@ Future<void> unblockUser(WidgetRef ref, String userId) async {
   await ref.read(chatRepositoryProvider).unblock(userId);
   app
     ..invalidate(conversationsProvider)
-    ..invalidate(chatProvider);
+    ..invalidate(chatProvider)
+    ..read(chatBlocksChangedProvider.notifier).fire();
 }
+
+/// The conversations the sellers opened about my buy request.
+void openRequestChats(BuildContext context, String requestId) =>
+    unawaited(context.push(Routes.requestChats(requestId)));

@@ -13,6 +13,7 @@ class AppNotification {
     required this.createdAt,
     this.route,
     this.targetId,
+    this.conversationId,
     this.readAt,
   });
 
@@ -23,6 +24,9 @@ class AppNotification {
   final String bodyEn;
   final String? route;
   final String? targetId;
+
+  /// The chat a seller's reply opened.
+  final String? conversationId;
   final DateTime? readAt;
   final DateTime createdAt;
 }

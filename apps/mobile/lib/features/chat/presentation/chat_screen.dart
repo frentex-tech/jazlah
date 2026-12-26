@@ -372,6 +372,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         actionLabel: l10n.chatUnblock,
         onAction: () => unawaited(_setBlocked(blocked: false)),
       ),
+      ChatReadOnly.banned => JNotice(l10n.feedErrBanned, tone: JNoticeTone.warning),
       ChatReadOnly.contextUnavailable => JNotice(
         c.context.type == ChatContextType.listing ? l10n.chatListingGone : l10n.chatRequestGone,
         tone: JNoticeTone.warning,

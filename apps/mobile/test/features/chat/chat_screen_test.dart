@@ -282,6 +282,7 @@ void main() {
         'قمت بحظر هذا المستخدم، ولا يمكنك مراسلته.',
         "You blocked this user and can't message them.",
       ),
+      ChatReadOnly.banned: ('تم إيقافك من سوق الأعلاف', "You've been suspended from the feed marketplace"),
       ChatReadOnly.blockedMe: (
         'لا يمكنك إرسال رسائل في هذه المحادثة',
         "You can't send messages in this conversation",
@@ -537,29 +538,31 @@ void main() {
       expect(repo.sent, hasLength(1));
     });
 
-    for (final (locale, reason) in [
-      ('ar', 'تم إيقافك من سوق الأعلاف'),
-      ('en', "You've been suspended from the feed marketplace."),
-    ]) {
-      testWidgets('FEED_BANNED: the bubble says why, and a tap does not send again ($locale)', (tester) async {
-        final repo = _Repo()..sendError = ApiError(code: 'FEED_BANNED', message: reason);
-        await pump(tester, repo, locale: locale);
-        await tapSend(tester, 'مرحبًا');
-        await tester.pumpAndSettle();
-        expect(find.text(reason), findsOneWidget);
-        expect(find.text(_l10n(locale).chatFailed), findsNothing);
+    testWidgets('FEED_BANNED: the bubble and the bar say why, and a tap does not send again', (tester) async {
+      const reason = 'تم إيقافك من سوق الأعلاف';
+      final repo = _Repo();
+      await pump(tester, repo);
+      repo
+        ..connected =
+            false // banned while the chat is open
+        ..setReadOnly('c1', ChatReadOnly.banned)
+        ..connected = true;
+      await tapSend(tester, 'مرحبًا');
+      await tester.pumpAndSettle();
+      expect(find.text(reason), findsNWidgets(2));
+      expect(find.text(_ar.chatFailed), findsNothing);
+      expect(field, findsNothing);
 
-        await tester.tap(find.text(reason), warnIfMissed: false);
-        await tester.pumpAndSettle();
-        expect(repo.sent, hasLength(1));
+      await tester.tap(find.text('مرحبًا'));
+      await tester.pumpAndSettle();
+      expect(repo.sent, hasLength(1));
 
-        await tester.longPress(find.text('مرحبًا'));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text(_l10n(locale).delete));
-        await tester.pumpAndSettle();
-        expect(find.byType(OutboxBubble), findsNothing);
-      });
-    }
+      await tester.longPress(find.text('مرحبًا'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(_ar.delete));
+      await tester.pumpAndSettle();
+      expect(find.byType(OutboxBubble), findsNothing);
+    });
 
     testWidgets('USER_BLOCKED: the bubble and the bar say why; once the block is over it can be sent', (tester) async {
       final repo = _Repo();

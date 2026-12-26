@@ -77,7 +77,8 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       }
       ref.invalidate(unreadNotificationsProvider);
       if (item != null) {
-        if (notificationLocation(item.route, item.targetId) case final location?) unawaited(context.push(location));
+        final location = notificationLocation(item.route, item.targetId, conversationId: item.conversationId);
+        if (location != null) unawaited(context.push(location));
       }
     } on Object {
       if (mounted) {

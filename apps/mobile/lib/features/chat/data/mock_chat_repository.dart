@@ -199,9 +199,12 @@ class MockChatRepository implements ChatRepository {
   }
 
   @override
-  Future<CatalogPage<Conversation>> conversations({String? cursor}) async {
+  Future<CatalogPage<Conversation>> conversations({String? requestId, String? cursor}) async {
     await _call();
-    final all = [for (final c in _chats.values.where((c) => c.messages.isNotEmpty)) _view(c)]
+    bool shown(_Chat c) => requestId == null
+        ? c.messages.isNotEmpty
+        : c.context.type == ChatContextType.buyRequest && c.context.id == requestId;
+    final all = [for (final c in _chats.values.where(shown)) _view(c)]
       ..sort((a, b) => b.lastMessageAt.compareTo(a.lastMessageAt));
     return _page(all, cursor);
   }
@@ -256,6 +259,8 @@ class MockChatRepository implements ChatRepository {
     final stored = chat.messages.where((m) => m.sentByMe && m.clientMessageId == message.id).firstOrNull;
     if (stored != null) return stored;
     switch (_view(chat).readOnly) {
+      case ChatReadOnly.banned:
+        throw const ApiError(code: 'FEED_BANNED', message: 'تم إيقافك من سوق الأعلاف');
       case ChatReadOnly.blockedByMe || ChatReadOnly.blockedMe:
         throw const ApiError(code: 'USER_BLOCKED', message: 'لا يمكنك مراسلة هذا المستخدم');
       case null:

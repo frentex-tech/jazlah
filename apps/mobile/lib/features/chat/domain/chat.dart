@@ -48,6 +48,9 @@ class ChatContext {
 /// Why the conversation takes no messages (§2.1).
 enum ChatReadOnly {
   blockedByMe('blocked_by_me'),
+
+  /// Moderation banned me from the feed.
+  banned('feed_banned'),
   blockedMe('blocked_me'),
   counterpartDeactivated('counterpart_deactivated'),
   contextUnavailable('context_unavailable'),
@@ -243,10 +246,6 @@ class OutboxMessage {
 
   /// Why the server refused a failed message for good; null when trying again may work.
   final ApiError? refusal;
-
-  /// The refusal still stands. A block or a closed listing is over once the chat [canSend] again; a feed ban
-  /// doesn't show in the conversation (chat.md §3.1).
-  ApiError? standingRefusal({required bool canSend}) => canSend && refusal?.code != 'FEED_BANNED' ? null : refusal;
 
   OutboxMessage withStatus(OutboxStatus status, {DateTime? createdAt, ApiError? refusal}) => OutboxMessage(
     id: id,

@@ -53,6 +53,7 @@ void main() {
   test('read-only reasons, one this version does not know included', () async {
     for (final (code, reason) in [
       ('blocked_by_me', ChatReadOnly.blockedByMe),
+      ('feed_banned', ChatReadOnly.banned),
       ('blocked_me', ChatReadOnly.blockedMe),
       ('counterpart_deactivated', ChatReadOnly.counterpartDeactivated),
       ('context_unavailable', ChatReadOnly.contextUnavailable),

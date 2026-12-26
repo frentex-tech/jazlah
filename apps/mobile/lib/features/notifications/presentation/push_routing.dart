@@ -10,14 +10,14 @@ final pushRoutingProvider = Provider<void>((ref) {
   final subscription = ref.watch(pushTapsProvider).listen((data) {
     final session = ref.read(sessionProvider);
     if (session != SessionStatus.unknown && session != SessionStatus.signedIn) return;
-    final location = notificationLocation(data['route'], data['id']);
+    final location = notificationLocation(data['route'], data['id'], conversationId: data['conversationId']);
     if (location != null) router.go(location);
   });
   ref.onDispose(() => unawaited(subscription.cancel()));
 });
 
 /// Where a notification opens, for the inbox and push taps alike: only allowlisted routes with a usable id.
-String? notificationLocation(Object? route, Object? id) {
+String? notificationLocation(Object? route, Object? id, {Object? conversationId}) {
   if (id is! String || id.trim().isEmpty || id == '.' || id == '..') return null;
   return switch (route) {
     'order' => Routes.order(Uri.encodeComponent(id)),
@@ -26,6 +26,10 @@ String? notificationLocation(Object? route, Object? id) {
     'occasion' => Routes.occasion(Uri.encodeComponent(id)),
     // feed.md §8: the owner lists (the id is the listing / request; no owner detail screen yet). FeedGate gates them.
     'feed_listing' => Routes.myFeedListings,
+    // A seller's reply opens its chat; the other request notices, and replies from before it was sent, the list.
+    'feed_buy_request' when conversationId is String && conversationId.trim().isNotEmpty => Routes.chat(
+      Uri.encodeComponent(conversationId),
+    ),
     'feed_buy_request' => Routes.myFeedRequests,
     // Push only, with no inbox row (chat.md §10); the route is flag-gated.
     'chat' => Routes.chat(Uri.encodeComponent(id)),

@@ -4843,6 +4843,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get chatEmptyAction => 'تصفّح الإعلانات';
 
   @override
+  String get chatRepliesTitle => 'ردود البائعين';
+
+  @override
+  String get chatRepliesEmptyTitle => 'لا توجد ردود بعد';
+
+  @override
+  String get chatRepliesEmptyBody => 'يظهر هنا كل بائع يرد على طلبك.';
+
+  @override
   String get chatListErrorTitle => 'تعذّر تحميل المحادثات';
 
   @override

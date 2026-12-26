@@ -183,11 +183,11 @@ class _App {
   List<String?> get bodies => [for (final m in chatState.messages) m.body];
 
   Future<void> openList() async {
-    container.listen(conversationsProvider, (_, _) {});
+    container.listen(conversationsProvider(null), (_, _) {});
     await settle();
   }
 
-  List<Conversation> get list => container.read(conversationsProvider).requireValue.items;
+  List<Conversation> get list => container.read(conversationsProvider(null)).requireValue.items;
   List<String> get rows => [for (final c in list) c.id];
   int unreadOf(String id) => list.firstWhere((c) => c.id == id).unreadCount;
 }
@@ -672,12 +672,16 @@ void main() {
 
     _test('block and unblock change canSend and readOnly', (app) async {
       await app.openChat();
+      int blocks() => app.container.read(chatBlocksChangedProvider);
+      expect(blocks(), 0);
       await app.chat.setBlocked(blocked: true);
+      expect(blocks(), 1);
       expect(app.chatState.conversation.canSend, isFalse);
       expect(app.chatState.conversation.readOnly, ChatReadOnly.blockedByMe);
       expect(app.chatState.conversation.blockedByMe, isTrue);
 
       await app.chat.setBlocked(blocked: false);
+      expect(blocks(), 2);
       expect(app.chatState.conversation.canSend, isTrue);
       expect(app.chatState.conversation.readOnly, isNull);
     });
@@ -717,7 +721,7 @@ void main() {
 
     _test('a reconnect re-reads page one and keeps the later pages', pageSize: 2, (app) async {
       await app.openList();
-      await app.container.read(conversationsProvider.notifier).loadMore();
+      await app.container.read(conversationsProvider(null).notifier).loadMore();
       expect(app.rows, ['c1', 'c2', 'c3', 'c4']);
 
       app.server
@@ -727,6 +731,22 @@ void main() {
       await app.settle();
       expect(app.rows, ['c4', 'c1', 'c2', 'c3']);
       expect(app.unreadOf('c4'), 1);
+    });
+
+    _test("a request's chats: only its own, also without a message, and a push keeps it so", (app) async {
+      final c = await app.server.open(ChatContextType.buyRequest, 'r9');
+      app.container.listen(conversationsProvider('r9'), (_, _) {});
+      await app.settle();
+      List<Conversation> rows() => app.container.read(conversationsProvider('r9')).requireValue.items;
+      expect([for (final c in rows()) c.id], [c.id]);
+      expect(rows().single.lastMessage, isNull);
+
+      app.server
+        ..receive('c1', 'about something else')
+        ..receive(c.id, 'about the request');
+      await app.settle();
+      expect([for (final c in rows()) c.id], [c.id]);
+      expect(rows().single.lastMessage?.body, 'about the request');
     });
 
     _test('a conversation without messages never shows', (app) async {

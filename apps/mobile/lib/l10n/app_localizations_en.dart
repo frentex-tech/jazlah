@@ -4771,6 +4771,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatEmptyAction => 'Browse listings';
 
   @override
+  String get chatRepliesTitle => 'Seller replies';
+
+  @override
+  String get chatRepliesEmptyTitle => 'No replies yet';
+
+  @override
+  String get chatRepliesEmptyBody => 'Every seller who replies to your request shows here.';
+
+  @override
   String get chatListErrorTitle => 'Couldn\'t load your chats';
 
   @override
