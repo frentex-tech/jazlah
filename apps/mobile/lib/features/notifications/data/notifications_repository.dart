@@ -64,6 +64,7 @@ AppNotification notificationFrom(NotificationResponseDto n) => AppNotification(
     _ => null,
   },
   targetId: n.data.id,
+  conversationId: n.data.conversationId,
   readAt: n.readAt,
   createdAt: n.createdAt,
 );

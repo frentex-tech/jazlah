@@ -469,15 +469,22 @@ void main() {
               ...entry('n4'),
               'data': {'route': 'feed', 'id': 'u-1'},
             },
+            {
+              ...entry('n5'),
+              'data': {'route': 'feed_buy_request', 'id': 'r-1', 'conversationId': 'c-1'},
+            },
           ],
           'nextCursor': null,
         },
       );
       final items = (await repository(http).list()).items;
-      expect([for (final n in items) n.route], ['feed_listing', 'feed_buy_request', 'feed_seller', 'feed']);
       expect(
-        [for (final n in items) notificationLocation(n.route, n.targetId)],
-        [Routes.myFeedListingOf('l-1'), Routes.myFeedRequests, Routes.feedSellerApply, Routes.feed],
+        [for (final n in items) n.route],
+        ['feed_listing', 'feed_buy_request', 'feed_seller', 'feed', 'feed_buy_request'],
+      );
+      expect(
+        [for (final n in items) notificationLocation(n.route, n.targetId, conversationId: n.conversationId)],
+        [Routes.myFeedListingOf('l-1'), Routes.myFeedRequests, Routes.feedSellerApply, Routes.feed, Routes.chat('c-1')],
       );
     });
 

@@ -283,6 +283,20 @@ void main() {
     });
   });
 
+  test("a request's chats are asked for by the request; the whole list sends no filter", () async {
+    final http = FakeHttp((_) => {'items': <Object>[], 'nextCursor': null});
+    final repo = _repo(http);
+    await repo.conversations(requestId: 'r1', cursor: 'n');
+    await repo.conversations();
+    expect(
+      [for (final r in http.to(_conversations)) r.uri.queryParameters],
+      [
+        {'cursor': 'n', 'limit': '20', 'contextType': 'feed_buy_request', 'contextId': 'r1'},
+        {'limit': '20'},
+      ],
+    );
+  });
+
   test('a refusal keeps its code and message', () async {
     final repo = _repo(FakeHttp((_) => apiError(409, 'CONVERSATION_READ_ONLY')));
     try {
