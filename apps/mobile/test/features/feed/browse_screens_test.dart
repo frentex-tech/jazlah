@@ -365,6 +365,11 @@ void main() {
   group('banned (moderation §5.1)', () {
     testWidgets('no «أرسل عرضك» on the board preview and no «انشر إعلانك»', (t) async {
       await pumpFeedHome(t, FeedFake(sellerStatus: FeedSellerStatus.banned), signedIn: true);
+      // R3-3: one notice says why.
+      expect(
+        find.text('حسابك موقوف في سوق الأعلاف. يمكنك الاطلاع على إعلاناتك وأسباب الحذف، وإيقافها أو حذفها فقط.'),
+        findsOneWidget,
+      );
       await t.drag(find.byType(Scrollable).first, const Offset(0, -2000));
       await t.pumpAndSettle();
       expect(find.byType(FeedBuyRequestCard), findsNWidgets(2));
@@ -379,6 +384,7 @@ void main() {
 
     testWidgets('a seller who is not banned still sees both', (t) async {
       await pumpFeedHome(t, FeedFake(), signedIn: true);
+      expect(find.byType(JNotice), findsNothing);
       await t.drag(find.byType(Scrollable).first, const Offset(0, -2000));
       await t.pumpAndSettle();
       expect(find.text('أرسل عرضك'), findsWidgets);

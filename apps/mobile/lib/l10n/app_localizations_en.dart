@@ -4402,6 +4402,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get feedReportRequest => 'Report request';
 
   @override
+  String get feedViewReplies => 'View replies';
+
+  @override
   String get feedCall => 'Call';
 
   @override

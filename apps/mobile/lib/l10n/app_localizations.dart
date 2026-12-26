@@ -7664,6 +7664,12 @@ abstract class AppLocalizations {
   /// **'إبلاغ عن الطلب'**
   String get feedReportRequest;
 
+  /// No description provided for @feedViewReplies.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض الردود'**
+  String get feedViewReplies;
+
   /// No description provided for @feedCall.
   ///
   /// In ar, this message translates to:

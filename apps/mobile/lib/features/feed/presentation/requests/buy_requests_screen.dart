@@ -94,6 +94,11 @@ class BuyRequestsScreen extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(JSpace.s16, JSpace.s16, JSpace.s16, 0),
             children: [
               chips,
+              // R3-3: why «أرسل عرضك» and «انشر طلب شراء» are missing.
+              if (banned) ...[
+                const SizedBox(height: JSpace.s16),
+                JNotice(l10n.feedSellerBannedNotice, tone: JNoticeTone.warning),
+              ],
               if (list.items.isEmpty)
                 JEmptyState(
                   kind: JEmptyStateKind.buyRequests,
