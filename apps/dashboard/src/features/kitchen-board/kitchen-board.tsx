@@ -39,6 +39,7 @@ export function KitchenBoard() {
   // Always today: the range is today and the next six days, so it already holds tomorrow (rolled forward past midnight).
   const [start, setStart] = useState(riyadhToday);
   const range = rangeOf(start);
+  const [checkedAt, setCheckedAt] = useState(0);
   const [data, setData] = useState<Board>('loading');
   const [selected, setSelected] = useState<KitchenJob | null>(null);
   const shownJob = useRef<KitchenJob | null>(null); // the sheet's job for `load`, set with the state (no stale toast)
@@ -73,6 +74,7 @@ export function KitchenBoard() {
           pick(null);
           toast('warning', t('details.moved'));
         }
+        setCheckedAt(Date.now());
         setData(list);
       } catch (e) {
         if (req !== latest.current) return;
@@ -198,10 +200,10 @@ export function KitchenBoard() {
           ) : (
             <div className="grid w-full grid-cols-1 gap-s16 sm:grid-cols-2 xl:grid-cols-4">
               {BOARD_COLUMNS.map((c) => (
-                <section key={c} aria-label={t(`columns.${c}`)} aria-busy={data === 'loading'} className="flex min-h-[520px] flex-col gap-s12 rounded-md bg-sand p-s12">
-                  <div className="flex items-center justify-between">
-                    <h2 className="text-label-m text-ink">{t(`columns.${c}`)}</h2>
-                    {typeof data === 'object' && <span className="text-label-m text-ink-2">{data.counts[COUNT_KEY[c]]}</span>}
+                <section key={c} aria-label={t(`columns.${c}`)} aria-busy={data === 'loading'} className="flex min-w-0 flex-col gap-s12">
+                  <div className="flex items-center justify-between border-b border-line pb-s8">
+                    <h2 className="text-xl font-bold tabular-nums text-ink">{t(`columns.${c}`)}</h2>
+                    {typeof data === 'object' && <span className="text-xl font-bold tabular-nums text-ink-2">{data.counts[COUNT_KEY[c]]}</span>}
                   </div>
                   {data === 'loading'
                     ? [0, 1].map((i) => (
@@ -213,11 +215,23 @@ export function KitchenBoard() {
                       ))
                     : cols[c].map((j) => {
                         const l = lines(j);
+                        const overdue = j.lateMinutes === null && checkedAt > Date.parse(j.dueAt);
+                        const late = (j.lateMinutes ?? 0) > 0;
                         return (
-                          <button key={j.id} type="button" onClick={() => open(j)} className="flex flex-col items-start gap-s8 rounded-md bg-paper p-s12 text-start">
-                            <span className="text-label-m text-ink">{l.title}</span>
-                            <span className="text-body-m text-ink-2">{l.order}</span>
-                            <Badge type={PILL[c]}>{t('card.due', { time: when(j.dueAt, { bareToday: true }) })}</Badge>
+                          <button key={j.id} type="button" onClick={() => open(j)} className="flex min-h-11 flex-col items-start gap-s8 rounded-md border border-line bg-paper p-s12 text-start [overflow-wrap:anywhere] hover:border-brand-2">
+                            <span className="text-xl font-bold tabular-nums text-ink">{l.title}</span>
+                            <span className="text-base tabular-nums text-ink-2">{l.order}</span>
+                            <Badge
+                              type={overdue || late ? 'danger' : PILL[c]}
+                              className="h-auto max-w-full whitespace-normal py-s4 text-lg font-bold tabular-nums"
+                            >
+                              {t('card.due', { time: when(j.dueAt, { bareToday: true }) })}
+                            </Badge>
+                            {(overdue || late) && (
+                              <span className="text-lg font-bold text-danger">
+                                {overdue ? t('card.overdue') : t('finished.late', { count: j.lateMinutes ?? 0 })}
+                              </span>
+                            )}
                           </button>
                         );
                       })}

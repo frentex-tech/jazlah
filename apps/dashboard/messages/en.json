@@ -4336,6 +4336,7 @@
       "order": "#{number}",
       "orderOccasion": "#{number} · {occasion}",
       "due": "Delivery {time}",
+      "overdue": "Past due",
       "more": "+{count}"
     },
     "day": {

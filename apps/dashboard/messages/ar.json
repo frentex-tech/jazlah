@@ -4336,6 +4336,7 @@
       "order": "#{number}",
       "orderOccasion": "#{number} · {occasion}",
       "due": "التسليم {time}",
+      "overdue": "تجاوز موعد التسليم",
       "more": "+{count}"
     },
     "day": {
