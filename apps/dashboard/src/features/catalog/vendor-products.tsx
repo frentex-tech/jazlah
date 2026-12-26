@@ -258,7 +258,7 @@ function RowMenu({ label, items, disabled }: { label: string; items: { key: stri
         <DotsThree size={22} aria-hidden />
       </button>
       {open && (
-        <ul role="list" aria-label={label} className="absolute end-0 top-full z-10 mt-s4 flex w-[200px] flex-col rounded-sm border border-line bg-paper py-s4 shadow-card">
+        <ul role="list" aria-label={label} className="absolute end-0 top-full z-10 mt-s4 flex w-[200px] flex-col rounded-sm border border-line bg-paper py-s4 shadow-float">
           {items.map((i) => (
             <li key={i.key}>
               <button

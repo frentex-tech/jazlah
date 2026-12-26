@@ -13,7 +13,7 @@ export function Notice({ tone = 'warning', icon: IconCmp = WarningCircle, text, 
   className?: string;
 }) {
   return (
-    <div role={role ?? (tone === 'warning' ? 'alert' : 'status')} className={cn('flex w-full items-center gap-s12 rounded-md px-s16 py-s12', tone === 'warning' ? 'bg-warning-bg' : tone === 'info' ? 'bg-info-bg' : 'bg-sand', className)}>
+    <div role={role ?? (tone === 'warning' ? 'alert' : 'status')} className={cn('flex w-full items-center gap-s12 rounded-md border px-s16 py-s12', tone === 'warning' ? 'border-warning/20 bg-warning-bg' : tone === 'info' ? 'border-info/20 bg-info-bg' : 'border-line bg-sand', className)}>
       <IconCmp size={24} aria-hidden className="shrink-0 text-ink" />
       <p className="min-w-0 flex-1 text-body-m text-ink">{text}</p>
       {children}

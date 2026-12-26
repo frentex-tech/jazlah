@@ -46,7 +46,7 @@ messages/ar.json, en.json       every UI string
 
 ## Design rules
 - Figma is the reference: `docs/design/spec/dashboard/<node-id>.json` for screens, `docs/design/spec/ds/` for components. Comments name the Figma component each file builds.
-- Colors, radii, spacing and text styles come from the preset only (`bg-brand`, `text-h1`, `rounded-md`, `gap-s24` …). Fonts: Readex Pro and El Messiri through `next/font` (Figma's Thmanyah is not bundled).
+- Colors, radii, spacing and text styles inherit from `packages/config/tailwind-preset.ts` with dashboard identity overrides (`dashboardColors` in `packages/config/themes.ts` and `apps/dashboard/tailwind.config.ts`: white canvas, 4/6/8 px radii, floating-only shadows). Fonts: IBM Plex Sans Arabic for UI text and Changa ExtraBold for page titles through `next/font/local` (`src/app/fonts.ts`).
 - RTL first: logical properties only. English mirrors the layout.
 
 ## Sign-in and session (ACC-DSH-1)

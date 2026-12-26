@@ -35,7 +35,7 @@ export function FiltersBar({
     <div className="flex w-full flex-col gap-s12 rounded-md border border-line bg-paper p-s16">
       <div className="flex flex-wrap items-center gap-s12">
         {onSearch && (
-          <label className="flex h-11 w-[200px] items-center max-md:min-w-0 max-md:flex-1 gap-s8 rounded-sm border border-line bg-bg px-s12">
+          <label className="flex h-11 w-[200px] items-center gap-s8 rounded-sm border border-line bg-sand/60 px-s12 transition-colors duration-150 focus-within:border-ember focus-within:bg-paper max-md:min-w-0 max-md:flex-1">
             <MagnifyingGlass size={18} className="shrink-0 text-ink-2" aria-hidden />
             <input
               type="search"
@@ -57,7 +57,7 @@ export function FiltersBar({
           <Button variant="secondary" size="S" className="h-11 md:hidden" aria-expanded={open} aria-controls={filtersId} onClick={() => setOpen(!open)}>
             <Funnel size={18} aria-hidden />
             {t('filters')}
-            {applied.length > 0 && <span className="flex h-5 min-w-5 items-center justify-center rounded-pill bg-ember px-1 text-caption text-paper">{applied.length}</span>}
+            {applied.length > 0 && <span className="flex h-5 min-w-5 items-center justify-center rounded-sm bg-ember px-1 text-caption tabular-nums text-paper">{applied.length}</span>}
           </Button>
         )}
         <div id={filtersId} className={cn('contents', !open && 'max-md:hidden')}>{children}</div>
@@ -78,9 +78,9 @@ export function FiltersBar({
       {applied.length > 0 && (
         <div className="flex flex-wrap items-center gap-s8">
           {applied.map((a) => (
-            <span key={a.key} className="flex h-8 items-center gap-[6px] rounded-pill bg-sand px-s12 text-label-m text-ink">
+            <span key={a.key} className="flex h-8 items-center gap-[6px] rounded-sm border border-line bg-sand px-s12 text-label-m text-ink">
               {a.label}
-              <button type="button" onClick={a.onRemove} aria-label={`${clearLabel}: ${a.label}`} className="text-ink-2">
+              <button type="button" onClick={a.onRemove} aria-label={`${clearLabel}: ${a.label}`} className="text-ink-2 transition-colors duration-150 hover:text-ink">
                 <X size={14} aria-hidden />
               </button>
             </span>

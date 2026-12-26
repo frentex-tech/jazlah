@@ -93,8 +93,8 @@ export function DataTable<T>({
 
   return (
     <div className="w-full overflow-hidden rounded-md border border-line bg-paper" aria-busy={status === 'loading'}>
-      <div role="table" aria-label={label}>
-        <div role="row" className={cn(row, 'h-12 bg-sand max-lg:hidden')}>
+      <div role="table" aria-label={label} className="tabular-nums">
+        <div role="row" className={cn(row, 'h-11 border-b border-line bg-sand max-lg:hidden')}>
           {table.getHeaderGroups()[0]!.headers.map((h, i) => {
             const sortable = h.column.getCanSort() && !!onSortingChange;
             const dir = h.column.getIsSorted();
@@ -103,13 +103,13 @@ export function DataTable<T>({
                 key={h.id}
                 role="columnheader"
                 aria-sort={dir === 'asc' ? 'ascending' : dir === 'desc' ? 'descending' : undefined}
-                className={cn(cell, 'h-12 text-label-m text-ink')}
+                className={cn(cell, 'h-11 text-label-m text-ink-2')}
                 style={width(i, h.column.columnDef.meta?.width)}
               >
                 {sortable ? (
-                  <button type="button" onClick={h.column.getToggleSortingHandler()} className="flex items-center">
+                  <button type="button" onClick={h.column.getToggleSortingHandler()} className="flex items-center gap-s4 transition-colors duration-150 hover:text-ink">
                     {flexRender(h.column.columnDef.header, h.getContext())}
-                    <CaretUpDown size={14} className="text-ink-2" aria-hidden />
+                    <CaretUpDown size={14} className="text-muted" aria-hidden />
                   </button>
                 ) : (
                   flexRender(h.column.columnDef.header, h.getContext())
@@ -137,7 +137,7 @@ export function DataTable<T>({
             <div
               key={r.id}
               role="row"
-              className={cn(row, rowH, mobileCard, 'border-b border-line text-body-m text-ink', rowClassName?.(r.original), onRowClick && 'cursor-pointer')}
+              className={cn(row, rowH, mobileCard, 'border-b border-line text-body-m text-ink transition-colors duration-150 motion-reduce:transition-none hover:bg-sand/50', rowClassName?.(r.original), onRowClick && 'cursor-pointer')}
               onClick={
                 onRowClick
                   ? (e) => {
@@ -201,7 +201,7 @@ export function DataTable<T>({
 /** The ⋯ trigger used in the actions cell. */
 export function RowActionsTrigger(props: React.ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
-    <button type="button" {...props} className="-m-s8 flex size-10 shrink-0 items-center justify-center rounded-sm text-ink-2">
+    <button type="button" {...props} className="-m-s8 flex size-10 shrink-0 items-center justify-center rounded-sm text-ink-2 transition-colors duration-150 hover:bg-sand hover:text-ink">
       <DotsThree size={22} aria-hidden />
     </button>
   );
@@ -213,7 +213,7 @@ function PageButton({ label, children, ...props }: React.ButtonHTMLAttributes<HT
     <button
       type="button"
       aria-label={label}
-      className="flex size-9 items-center justify-center rounded-sm border border-line text-ink disabled:text-muted-soft"
+      className="flex size-9 items-center justify-center rounded-sm border border-line bg-paper text-ink transition-colors duration-150 hover:border-ember/50 hover:bg-sand disabled:pointer-events-none disabled:text-muted-soft"
       {...props}
     >
       {children}

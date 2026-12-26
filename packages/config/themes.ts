@@ -18,3 +18,16 @@ export const landingColors = {
   success: "#226344", warning: "#805100",
   danger: "#AE2029", "danger-bg": "#F8E7E3", info: "#245477",
 };
+
+// Dashboard palette overrides on top of the shared token set (docs/design/tokens.json).
+export const dashboardColors = {
+  bg: "#FFFFFF",
+  paper: "#FFFFFF",
+  sand: "#F8F4F1",
+  line: "#E8DDD6",
+  muted: "#755C59",
+  brand: "#2A070C",
+  "brand-2": "#4A0D18",
+  ember: "#9B1C26",
+  "ember-2": "#7E141D",
+} as const;

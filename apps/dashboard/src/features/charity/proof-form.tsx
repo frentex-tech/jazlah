@@ -177,7 +177,7 @@ function Zone({ label, accept, multiple, items, disabled, onAdd, onRemove }: {
           )}
           {i.failed && <figcaption role="alert" className="absolute inset-x-0 bottom-0 bg-danger px-s12 py-s4 text-caption text-paper">{tp('failedFile')}</figcaption>}
           <button type="button" aria-label={tp('remove', { name: i.name })} onClick={() => onRemove(i.key)}
-            className="absolute end-s8 top-s8 flex size-8 items-center justify-center rounded-full bg-paper text-ink shadow-card">
+            className="absolute end-s8 top-s8 flex size-8 items-center justify-center rounded-full bg-paper text-ink shadow-float">
             <X size={16} aria-hidden />
           </button>
         </figure>

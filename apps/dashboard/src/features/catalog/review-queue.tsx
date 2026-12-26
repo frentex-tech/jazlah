@@ -318,7 +318,7 @@ function ReviewDialog({ item, pending, lists, onClose, onDecided, onStale, onDen
     <Dialog.Root open={item !== null} onOpenChange={(o) => !o && !busy && onClose()}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-scrim/55" />
-        <Dialog.Content aria-describedby={undefined} className={cn('fixed z-50 flex flex-col gap-s16 overflow-y-auto bg-paper p-s24 shadow-card sm:max-h-[90vh] sm:w-[680px]', sheet)}>
+        <Dialog.Content aria-describedby={undefined} className={cn('fixed z-50 flex flex-col gap-s16 overflow-y-auto bg-paper p-s24 shadow-float sm:max-h-[90vh] sm:w-[680px]', sheet)}>
           <Dialog.Title className="text-h2 text-ink">{t('title', { name })}</Dialog.Title>
           <div className="flex items-start gap-s16">
             <dl className="flex min-w-0 flex-1 flex-col gap-s12">
