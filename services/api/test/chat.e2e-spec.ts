@@ -579,6 +579,28 @@ describe('Chat (e2e)', () => {
     expect(unknown.body).toMatchObject({ code: 'NOT_FOUND' });
   });
 
+  it('CHT-3: a staff account answers block and unblock exactly like an unknown id (404), creating no row (#993)', async () => {
+    const { buyer } = await pair('cht3-staff');
+    const admin = await journey.admin();
+    const body = (res: { body: unknown }) => {
+      const { code, message, details } = res.body as Record<string, unknown>;
+      return { code, message, details };
+    };
+
+    for (const action of ['block', 'unblock'] as const) {
+      const staff = await blockAction(buyer, admin.userId, action).expect(404);
+      const unknown = await blockAction(buyer, randomUUID(), action).expect(
+        404,
+      );
+      expect(body(staff)).toEqual(body(unknown));
+    }
+    expect(
+      await prisma.userBlock.count({
+        where: { blockerId: buyer.userId, blockedId: admin.userId },
+      }),
+    ).toBe(0);
+  });
+
   it('CHT-4: the 31st message within 60 s is RATE_LIMITED with Retry-After; repeats are not counted', async () => {
     const { buyer, id } = await pair('cht4');
     const first = await sent(buyer, id, { body: 'الأولى' });

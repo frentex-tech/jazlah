@@ -50,6 +50,7 @@ export class RejectSellerApplicationUseCase {
 
   async execute(
     adminId: string,
+    ip: string | null,
     applicationId: string,
     reason: Readonly<{
       reasonCode: SellerRejectionReason;
@@ -91,6 +92,9 @@ export class RejectSellerApplicationUseCase {
         entityId: applicationId,
         entityLabel: application.applicantName,
         metadata: { userId: application.userId, reason: reason.reasonCode },
+        ip,
+        before: { status: application.status },
+        after: { status: 'rejected', reason: reason.reasonCode, note },
       });
       await this.notices.sellerRejected({
         actionId: step.id,

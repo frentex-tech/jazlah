@@ -3,6 +3,7 @@ import { ErrorCode } from '@common/errors/error-code.enum';
 import type { AuditLogWriter } from '@infra/audit/audit-log-writer';
 import type { FeedBanState } from '../domain/feed-ban-state.type';
 import type { FeedReport } from '../domain/feed-report.type';
+import { formatReportNumber } from '../domain/format-report-number';
 import { MODERATION_AUDIT } from '../domain/moderation-audit-actions.constants';
 import type { FeedBans } from '../domain/ports/feed-bans.port';
 import type { FeedReportRepository } from '../domain/ports/feed-report.repository.port';
@@ -28,6 +29,7 @@ export async function banLockedFeedUser(
   ban: Readonly<{
     reason: string;
     actorId: string;
+    ip: string | null;
     report: FeedReport | null;
     at: Date;
   }>,
@@ -36,7 +38,7 @@ export async function banLockedFeedUser(
     throw new AppError(ErrorCode.FEED_BAN_UNCHANGED, {
       details: { feedBanned: true },
     });
-  const { reason, actorId, report, at } = ban;
+  const { reason, actorId, ip, report, at } = ban;
   const reportId = report?.id ?? null;
   const stored = await sources.bans.ban(user.id, {
     reason,
@@ -61,6 +63,13 @@ export async function banLockedFeedUser(
     entityId: user.id,
     entityLabel: user.name,
     metadata: { reason, ...(reportId === null ? {} : { reportId }) },
+    ip,
+    after: {
+      reason,
+      ...(report === null
+        ? {}
+        : { reportNumber: formatReportNumber(report.number) }),
+    },
   });
   await sources.notices.banned({ actionId: step.id, userId: user.id, reason });
   const closed = await sources.reports.closeOpenAgainst(user.id, reportId, at);

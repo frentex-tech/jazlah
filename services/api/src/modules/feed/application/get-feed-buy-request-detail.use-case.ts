@@ -25,8 +25,9 @@ const NOT_BLOCKED = { blockedByMe: false, blockedMe: false };
 /**
  * A signed-in customer reads one request (feed.md §3.6, §4.2): the public rule, except
  * that the owner reads theirs in any status (`isMine`). `canRespond` = an approved
- * seller, not the owner, the request open, and no block either way (chat's
- * `UserBlockReader`, both flags false without it).
+ * seller not banned from the feed (respond answers FEED_BANNED), not the owner, the
+ * request open, and no block either way (chat's `UserBlockReader`, both flags false
+ * without it).
  */
 @Injectable()
 export class GetFeedBuyRequestDetailUseCase {
@@ -35,7 +36,7 @@ export class GetFeedBuyRequestDetailUseCase {
     private readonly requests: Pick<FeedBuyRequestRepository, 'findById'>,
     @Inject(FEED_FIRST_NAMES) private readonly names: FeedFirstNames,
     @Inject(FEED_SELLERS)
-    private readonly sellers: Pick<FeedSellers, 'isSeller'>,
+    private readonly sellers: Pick<FeedSellers, 'isSeller' | 'isBanned'>,
     @Inject(CLOCK) private readonly clock: Clock,
     @Optional()
     @Inject(USER_BLOCK_READER)
@@ -58,7 +59,8 @@ export class GetFeedBuyRequestDetailUseCase {
       view.status === 'open' &&
       !blocks.blockedByMe &&
       !blocks.blockedMe &&
-      (await this.sellers.isSeller(userId));
+      (await this.sellers.isSeller(userId)) &&
+      !(await this.sellers.isBanned(userId));
     return { ...view, isMine, canRespond, ...blocks };
   }
 }

@@ -12,6 +12,7 @@ import { UsersService } from '@modules/users';
 import type { FeedRejectionReason } from '../domain/feed-rejection-reason.type';
 import type { FeedSellerApplicationFilter } from '../domain/feed-seller-application-filter.type';
 import type { FeedSellerApplicationRecord } from '../domain/feed-seller-application-record.type';
+import type { FeedSellerApplicationStatus } from '../domain/feed-seller-application-status.type';
 import type { FeedSellerApplicationDesk } from '../domain/ports/feed-seller-application-desk.port';
 import { FEED_SELLER_APPLICATION_INCLUDE } from './feed-seller-application-include.constants';
 import type { FeedSellerApplicationRow } from './feed-seller-application-row.type';
@@ -89,6 +90,18 @@ export class PrismaFeedSellerApplicationDesk implements FeedSellerApplicationDes
       }),
     );
     return row === null ? null : toRecord(row);
+  }
+
+  async counts(): Promise<Record<FeedSellerApplicationStatus, number>> {
+    const rows = await this.query(() =>
+      this.db.client.feedSellerApplication.groupBy({
+        by: ['status'],
+        _count: { _all: true },
+      }),
+    );
+    const counts = { pending: 0, approved: 0, rejected: 0 };
+    for (const row of rows) counts[row.status] = row._count._all;
+    return counts;
   }
 
   async lockForWrite(id: string): Promise<FeedSellerApplicationRecord | null> {

@@ -98,6 +98,8 @@ export const AUDIT_FIELD_LABELS: Readonly<Record<string, LocalizedText>> = {
   isActive: { ar: 'نشط', en: 'Active' },
   isHidden: { ar: 'مخفي', en: 'Hidden' },
   reason: { ar: 'السبب', en: 'Reason' },
+  note: { ar: 'ملاحظة', en: 'Note' },
+  reportNumber: { ar: 'رقم البلاغ', en: 'Report number' },
   version: { ar: 'النسخة', en: 'Version' },
   languages: { ar: 'اللغات المعدّلة', en: 'Languages changed' },
   moderation: { ar: 'طريقة المراجعة', en: 'Review mode' },

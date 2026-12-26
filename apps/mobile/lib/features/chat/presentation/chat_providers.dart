@@ -51,7 +51,7 @@ final _unreadProvider = FutureProvider<int>((ref) async {
 ///
 /// They go out one by one. Without a connection a message waits and is sent on reconnect; after [ChatOutbox.giveUpAfter] it is
 /// marked failed instead, so an old question isn't sent long after the customer forgot it. Any refusal marks it
-/// failed at once; the customer retries it from the chat.
+/// failed at once; the customer retries it from the chat, unless another try can't work: then the chat says why.
 final NotifierProvider<ChatOutbox, List<OutboxMessage>> chatOutboxProvider =
     NotifierProvider<ChatOutbox, List<OutboxMessage>>(ChatOutbox.new);
 
@@ -61,6 +61,9 @@ class ChatOutbox extends Notifier<List<OutboxMessage>> {
 
   /// How often a waiting message is tried again when no reconnect says so.
   static const retryEvery = Duration(seconds: 15);
+
+  /// The refusals another try can't change (chat.md §5.7).
+  static const _final = {'FEED_BANNED', 'USER_BLOCKED', 'CONVERSATION_READ_ONLY'};
 
   Timer? _retry;
   bool _running = false;
@@ -113,8 +116,8 @@ class ChatOutbox extends Notifier<List<OutboxMessage>> {
     if (_has(id)) _set([...state.where((m) => m.id != id)]);
   }
 
-  void _mark(String id, OutboxStatus status) {
-    if (_has(id)) _set([for (final m in state) m.id == id ? m.withStatus(status) : m]);
+  void _mark(String id, OutboxStatus status, {ApiError? refusal}) {
+    if (_has(id)) _set([for (final m in state) m.id == id ? m.withStatus(status, refusal: refusal) : m]);
   }
 
   void add(String conversationId, {String? body, String? photoPath}) {
@@ -204,7 +207,7 @@ class ChatOutbox extends Notifier<List<OutboxMessage>> {
         });
         return false;
       }
-      _mark(m.id, OutboxStatus.failed);
+      _mark(m.id, OutboxStatus.failed, refusal: _final.contains(error.code) ? error : null);
       // Blocked, closed or gone since the chat was read: show its real state.
       if (_openChat(m.conversationId) case final chat?) unawaited(chat.refreshConversation());
       return true;

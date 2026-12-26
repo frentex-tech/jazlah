@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Put } from '@nestjs/common';
+import { Body, Controller, Get, Ip, Put } from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiOkResponse,
@@ -61,10 +61,11 @@ export class AdminFeedSettingsController {
   )
   async update(
     @CurrentUser() user: AuthenticatedUser,
+    @Ip() ip: string | undefined,
     @Body() body: UpdateFeedSettingsDto,
   ): Promise<FeedSettingsResponseDto> {
     return {
-      ...(await this.updateUseCase.execute(user.userId, {
+      ...(await this.updateUseCase.execute(user.userId, ip ?? null, {
         listingDays: body.listingDays,
         expiringSoonHours: body.expiringSoonHours,
         buyRequestDays: body.buyRequestDays,

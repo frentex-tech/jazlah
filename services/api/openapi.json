@@ -44950,6 +44950,94 @@
         ]
       }
     },
+    "/v1/admin/feed/seller-applications/counts": {
+      "get": {
+        "description": "Admin dashboard, the «طلبات البائعين» status tabs and nav badge: per status, whatever the filters. Area `feed`.",
+        "operationId": "adminCountFeedSellerApplications",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The counts.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminFeedSellerApplicationCountsResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Feed seller application counts",
+        "tags": [
+          "Admin feed moderation"
+        ]
+      }
+    },
     "/v1/admin/feed/seller-applications/{id}": {
       "get": {
         "description": "Admin dashboard, application detail; `allowedActions` says whether it can be approved or rejected now. Area `feed`.",
@@ -73020,6 +73108,31 @@
         "required": [
           "items",
           "nextCursor"
+        ]
+      },
+      "AdminFeedSellerApplicationCountsResponseDto": {
+        "type": "object",
+        "properties": {
+          "pending": {
+            "type": "integer",
+            "example": 3,
+            "description": "Pending applications."
+          },
+          "approved": {
+            "type": "integer",
+            "example": 12,
+            "description": "Approved applications."
+          },
+          "rejected": {
+            "type": "integer",
+            "example": 4,
+            "description": "Rejected applications."
+          }
+        },
+        "required": [
+          "pending",
+          "approved",
+          "rejected"
         ]
       },
       "FeedSellerRejectionReason": {

@@ -39,7 +39,11 @@ export class UnbanFeedUserUseCase {
     @Inject(CLOCK) private readonly clock: Clock,
   ) {}
 
-  async execute(adminId: string, userId: string): Promise<FeedBanState> {
+  async execute(
+    adminId: string,
+    ip: string | null,
+    userId: string,
+  ): Promise<FeedBanState> {
     const now = this.clock.now();
     return this.transactions.run(async () => {
       const user = await this.bans.lockForWrite(userId);
@@ -66,6 +70,9 @@ export class UnbanFeedUserUseCase {
         entityId: userId,
         entityLabel: user.name,
         metadata: {},
+        ip,
+        before: { reason: user.feedBanReason },
+        after: { reason: null },
       });
       await this.notices.unbanned({ actionId: step.id, userId });
       return stored;

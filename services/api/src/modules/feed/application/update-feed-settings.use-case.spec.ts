@@ -20,12 +20,13 @@ function setup() {
 it('replaces the rules whole, audited with before and after', async () => {
   const { useCase, settings, audit } = setup();
   const next: FeedSettings = { ...DEFAULT_FEED_SETTINGS, listingDays: 45 };
-  expect(await useCase.execute('admin-1', next)).toEqual(next);
+  expect(await useCase.execute('admin-1', '203.0.113.7', next)).toEqual(next);
   expect(settings.settings).toEqual(next);
   expect(audit.rows).toEqual([
     expect.objectContaining({
       actorId: 'admin-1',
       action: 'feed.settings.updated',
+      ip: '203.0.113.7',
       entity: 'feed_settings',
       entityId: settings.id,
       before: expect.objectContaining({ listingDays: '30' }) as unknown,
@@ -46,13 +47,13 @@ it('takes an expiring-soon one hour under the listing life', async () => {
     listingDays: 7,
     expiringSoonHours: 167,
   };
-  expect(await useCase.execute('admin-1', next)).toEqual(next);
+  expect(await useCase.execute('admin-1', '203.0.113.7', next)).toEqual(next);
 });
 
 it('refuses an expiring-soon not under listingDays × 24, saving nothing', async () => {
   const { useCase, settings, audit } = setup();
   await expect(
-    useCase.execute('admin-1', {
+    useCase.execute('admin-1', '203.0.113.7', {
       ...DEFAULT_FEED_SETTINGS,
       listingDays: 7,
       expiringSoonHours: 168,

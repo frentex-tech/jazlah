@@ -27,7 +27,11 @@ export class UpdateFeedSettingsUseCase {
     private readonly audit: Pick<AuditLogWriter, 'write'>,
   ) {}
 
-  async execute(actorId: string, next: FeedSettings): Promise<FeedSettings> {
+  async execute(
+    actorId: string,
+    ip: string | null,
+    next: FeedSettings,
+  ): Promise<FeedSettings> {
     if (next.expiringSoonHours >= next.listingDays * 24)
       throw new AppError(ErrorCode.VALIDATION_FAILED, {
         details: [
@@ -39,6 +43,7 @@ export class UpdateFeedSettingsUseCase {
       const id = await this.settings.replace(next);
       await this.audit.write({
         actorId,
+        ip,
         action: FEED_AUDIT_ACTIONS.settingsUpdated,
         entity: 'feed_settings',
         entityId: id,

@@ -45,6 +45,7 @@ import 'package:jazla_api/src/model/admin_feed_listing_seller_response_dto.dart'
 import 'package:jazla_api/src/model/admin_feed_report_detail_response_dto.dart';
 import 'package:jazla_api/src/model/admin_feed_report_page_response_dto.dart';
 import 'package:jazla_api/src/model/admin_feed_report_response_dto.dart';
+import 'package:jazla_api/src/model/admin_feed_seller_application_counts_response_dto.dart';
 import 'package:jazla_api/src/model/admin_feed_type_response_dto.dart';
 import 'package:jazla_api/src/model/admin_feed_types_response_dto.dart';
 import 'package:jazla_api/src/model/admin_me_response_dto.dart';
@@ -671,6 +672,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return AdminFeedReportPageResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AdminFeedReportResponseDto':
           return AdminFeedReportResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'AdminFeedSellerApplicationCountsResponseDto':
+          return AdminFeedSellerApplicationCountsResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AdminFeedTypeResponseDto':
           return AdminFeedTypeResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AdminFeedTypesResponseDto':

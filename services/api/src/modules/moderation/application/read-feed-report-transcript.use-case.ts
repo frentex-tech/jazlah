@@ -34,6 +34,7 @@ export class ReadFeedReportTranscriptUseCase {
 
   async execute(
     adminId: string,
+    ip: string | null,
     reportId: string,
     page: PageRequest,
   ): Promise<TranscriptView> {
@@ -55,6 +56,8 @@ export class ReadFeedReportTranscriptUseCase {
         reportNumber: report.number,
         cursor: page.cursor === null ? null : encodePageCursor(page.cursor),
       },
+      ip,
+      after: { reportNumber: formatReportNumber(report.number) },
     });
     return {
       conversationId: conversation.id,

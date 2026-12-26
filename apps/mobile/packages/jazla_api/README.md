@@ -167,6 +167,7 @@ Class | Method | HTTP request | Description
 [*AdminFeedModerationApi*](doc/AdminFeedModerationApi.md) | [**adminCountFeedBuyRequests**](doc/AdminFeedModerationApi.md#admincountfeedbuyrequests) | **GET** /v1/admin/feed/buy-requests/counts | Feed buy request counts
 [*AdminFeedModerationApi*](doc/AdminFeedModerationApi.md) | [**adminCountFeedListings**](doc/AdminFeedModerationApi.md#admincountfeedlistings) | **GET** /v1/admin/feed/listings/counts | Feed listing tab counts
 [*AdminFeedModerationApi*](doc/AdminFeedModerationApi.md) | [**adminCountFeedReports**](doc/AdminFeedModerationApi.md#admincountfeedreports) | **GET** /v1/admin/feed/reports/counts | Feed report counts
+[*AdminFeedModerationApi*](doc/AdminFeedModerationApi.md) | [**adminCountFeedSellerApplications**](doc/AdminFeedModerationApi.md#admincountfeedsellerapplications) | **GET** /v1/admin/feed/seller-applications/counts | Feed seller application counts
 [*AdminFeedModerationApi*](doc/AdminFeedModerationApi.md) | [**adminGetFeedBan**](doc/AdminFeedModerationApi.md#admingetfeedban) | **GET** /v1/admin/feed/users/{id}/ban | A customer’s feed ban state
 [*AdminFeedModerationApi*](doc/AdminFeedModerationApi.md) | [**adminGetFeedBuyRequest**](doc/AdminFeedModerationApi.md#admingetfeedbuyrequest) | **GET** /v1/admin/feed/buy-requests/{id} | A feed buy request
 [*AdminFeedModerationApi*](doc/AdminFeedModerationApi.md) | [**adminGetFeedListing**](doc/AdminFeedModerationApi.md#admingetfeedlisting) | **GET** /v1/admin/feed/listings/{id} | A feed listing
@@ -533,6 +534,7 @@ Class | Method | HTTP request | Description
  - [AdminFeedReportDetailResponseDto](doc/AdminFeedReportDetailResponseDto.md)
  - [AdminFeedReportPageResponseDto](doc/AdminFeedReportPageResponseDto.md)
  - [AdminFeedReportResponseDto](doc/AdminFeedReportResponseDto.md)
+ - [AdminFeedSellerApplicationCountsResponseDto](doc/AdminFeedSellerApplicationCountsResponseDto.md)
  - [AdminFeedTypeResponseDto](doc/AdminFeedTypeResponseDto.md)
  - [AdminFeedTypesResponseDto](doc/AdminFeedTypesResponseDto.md)
  - [AdminMeResponseDto](doc/AdminMeResponseDto.md)

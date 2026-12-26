@@ -24,12 +24,17 @@ export class CreateFeedTypeUseCase {
     private readonly audit: Pick<AuditLogWriter, 'write'>,
   ) {}
 
-  execute(actorId: string, type: NewFeedType): Promise<AdminFeedType> {
+  execute(
+    actorId: string,
+    ip: string | null,
+    type: NewFeedType,
+  ): Promise<AdminFeedType> {
     return this.transactions.run(async () => {
       const created = await this.types.create(type);
       if (created === null) throw new AppError(ErrorCode.FEED_TYPE_CODE_TAKEN);
       await this.audit.write({
         actorId,
+        ip,
         action: FEED_AUDIT_ACTIONS.typeCreated,
         entity: 'feed_type',
         entityId: created.id,

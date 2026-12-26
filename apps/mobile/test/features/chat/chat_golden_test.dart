@@ -57,6 +57,16 @@ void main() {
       await t.pumpAndSettle();
       FocusManager.instance.primaryFocus?.unfocus(); // no blinking cursor
     });
+    golden('refused', (t, repo) async {
+      repo.failWith = ApiError(
+        code: 'FEED_BANNED',
+        message: lang == 'ar' ? 'تم إيقافك من سوق الأعلاف' : "You've been suspended from the feed marketplace.",
+      );
+      await t.enterText(find.byType(TextField), 'أحتاج 40 حزمة. هل التوصيل متاح إلى الرياض غدًا؟');
+      await t.tap(find.bySemanticsLabel(l10n.chatSend));
+      await t.pumpAndSettle();
+      FocusManager.instance.primaryFocus?.unfocus(); // no blinking cursor
+    });
     golden('blocked', (_, repo) => repo.block('u-c1'));
     golden('removed', (_, repo) async => repo.setReadOnly('c1', ChatReadOnly.contextUnavailable));
     golden('options', (t, _) => t.tap(find.bySemanticsLabel(l10n.chatOptions)));

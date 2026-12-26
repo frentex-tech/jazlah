@@ -25,7 +25,9 @@ function setup() {
 
 it('hides a type after locking it, audited with before and after', async () => {
   const { useCase, audit, types } = setup();
-  const after = await useCase.execute('admin-1', TYPE.id, { isHidden: true });
+  const after = await useCase.execute('admin-1', '203.0.113.7', TYPE.id, {
+    isHidden: true,
+  });
   expect(after).toMatchObject({
     isHidden: true,
     code: 'alfalfa',
@@ -35,6 +37,7 @@ it('hides a type after locking it, audited with before and after', async () => {
   expect(audit.rows).toEqual([
     expect.objectContaining({
       action: 'feed.type.updated',
+      ip: '203.0.113.7',
       entityId: TYPE.id,
       before: expect.objectContaining({ isHidden: 'false' }) as unknown,
       after: expect.objectContaining({ isHidden: 'true' }) as unknown,
@@ -44,7 +47,7 @@ it('hides a type after locking it, audited with before and after', async () => {
 
 it('keeps the fields left out', async () => {
   const { useCase } = setup();
-  const after = await useCase.execute('admin-1', TYPE.id, {
+  const after = await useCase.execute('admin-1', '203.0.113.7', TYPE.id, {
     name: { ar: 'برسيم حجازي', en: 'Hijazi alfalfa' },
   });
   expect(after).toMatchObject({
@@ -57,7 +60,7 @@ it('keeps the fields left out', async () => {
 it('answers NOT_FOUND for an unknown id', async () => {
   const { useCase, audit } = setup();
   await expect(
-    useCase.execute('admin-1', 'unknown', { sortOrder: 2 }),
+    useCase.execute('admin-1', '203.0.113.7', 'unknown', { sortOrder: 2 }),
   ).rejects.toEqual(new AppError(ErrorCode.NOT_FOUND));
   expect(audit.rows).toEqual([]);
 });

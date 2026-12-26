@@ -3,6 +3,7 @@ import type { PageRequest } from '@common/pagination/page-request.type';
 import type { FeedRejectionReason } from '../feed-rejection-reason.type';
 import type { FeedSellerApplicationFilter } from '../feed-seller-application-filter.type';
 import type { FeedSellerApplicationRecord } from '../feed-seller-application-record.type';
+import type { FeedSellerApplicationStatus } from '../feed-seller-application-status.type';
 import type { FeedSellerApplicationDesk } from '../ports/feed-seller-application-desk.port';
 
 /**
@@ -37,6 +38,12 @@ export class InMemoryFeedSellerApplicationDesk implements FeedSellerApplicationD
 
   find(id: string): Promise<FeedSellerApplicationRecord | null> {
     return Promise.resolve(this.rows.get(id) ?? null);
+  }
+
+  counts(): Promise<Record<FeedSellerApplicationStatus, number>> {
+    const counts = { pending: 0, approved: 0, rejected: 0 };
+    for (const row of this.rows.values()) counts[row.status] += 1;
+    return Promise.resolve(counts);
   }
 
   lockForWrite(id: string): Promise<FeedSellerApplicationRecord | null> {

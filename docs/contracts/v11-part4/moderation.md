@@ -276,6 +276,8 @@ Figma has no frame for this screen. JAZ-DSH builds it from the existing dashboar
 }
 ```
 
+**`GET /v1/admin/feed/seller-applications/counts`** → 200, `{ "pending": 3, "approved": 12, "rejected": 4 }`: per status, whatever the filters, for the status tabs and the «طلبات البائعين» nav badge.
+
 **`GET /v1/admin/feed/seller-applications/:id`** → 200, the object above. Errors: `404 NOT_FOUND`.
 
 **`POST /v1/admin/feed/seller-applications/:id/approve`** → 200, the detail. No request body. In one transaction it sets the application to `approved` and `user.isFeedSeller = true`. Notification `feed_seller_approved`.
@@ -863,6 +865,13 @@ Every admin action writes one `AuditLogWriter` row, with the staff member as act
 - A report's `remove_content` writes `feed.listing.removed` (or `.buy_request.`) with `reportId`.
 - A report's `ban` writes `feed.user.banned` with `reportId`.
 - Cascades write no audit row of their own. Their action rows point at the audited action.
+- Every row has the admin's `ip` (#992). `GET /v1/admin/audit-log/{id}` shows a snapshot (`before`/`after`, labelled, values as text; `reportNumber` is `#2041`, never the report id):
+  - report warn/close/dismiss: before `{ status }`, after `{ status, note }`;
+  - remove: before `{ status }`, after `{ status, reason, note, reportNumber? }`; restore: before `{ status }`, after `{ status }`;
+  - approve: before `{ status: pending }`, after `{ status: approved }`; reject: after `{ status: rejected, reason, note }`;
+  - ban: after `{ reason, reportNumber? }`; unban: before `{ reason }` (the lifted ban's), after `{ reason: null }`;
+  - transcript view: after `{ reportNumber }`.
+  - Rows written before #992 have no snapshot and `ip` null.
 
 ## 8. Migration `20261226000300_feed_moderation` (#150)
 

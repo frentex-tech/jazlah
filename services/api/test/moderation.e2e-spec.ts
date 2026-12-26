@@ -89,6 +89,12 @@ type AdminPost = {
   allowedActions?: string[];
 };
 type Page<T> = { items: T[]; nextCursor: string | null };
+type AuditField = { key: string; label: string; value: string | null };
+type AuditDetail = {
+  ip: string | null;
+  before: AuditField[] | null;
+  after: AuditField[] | null;
+};
 type ListingCounts = Record<
   | 'reported'
   | 'published'
@@ -268,6 +274,21 @@ describe('Feed moderation (e2e)', () => {
         .set('Authorization', as(admin))
         .expect(200)
     ).body as T;
+  /** The newest audit entry of `action` on `entityId`, as the audit log page reads it, in English. */
+  const auditDetail = async (action: string, entityId: string) => {
+    const row = await prisma.auditLog.findFirst({
+      where: { action, entityId },
+      orderBy: { createdAt: 'desc' },
+      select: { id: true },
+    });
+    return (
+      await http()
+        .get(`/v1/admin/audit-log/${row?.id}`)
+        .set('Authorization', as(admin))
+        .set('Accept-Language', 'en')
+        .expect(200)
+    ).body as AuditDetail;
+  };
   const adminlessGet = async <T>(path: string, inCity: string) =>
     (await http().get(path).query({ city: inCity, limit: 50 }).expect(200))
       .body as T;
@@ -404,6 +425,7 @@ describe('Feed moderation (e2e)', () => {
     const id = randomUUID();
     const adminRoutes: [string, string][] = [
       ['get', '/v1/admin/feed/seller-applications'],
+      ['get', '/v1/admin/feed/seller-applications/counts'],
       ['get', `/v1/admin/feed/seller-applications/${id}`],
       ['post', `/v1/admin/feed/seller-applications/${id}/approve`],
       ['post', `/v1/admin/feed/seller-applications/${id}/reject`],
@@ -1145,6 +1167,29 @@ describe('Feed moderation (e2e)', () => {
       ]);
     });
 
+    it('shows the transcript view in the audit log with the address and the report number', async () => {
+      const owner = await seller('mod-tr-audit-seller');
+      const buyer = await customer('mod-tr-audit-buyer');
+      const { id: listingId } = await listing(owner);
+      const conversationId = await conversation(buyer, listingId);
+      const made = await reported(buyer, 'conversation', conversationId);
+
+      await transcript(made.id).expect(200);
+
+      const entry = await auditDetail(
+        'feed.conversation.transcript_viewed',
+        conversationId,
+      );
+      expect(entry.ip).not.toBeNull();
+      expect(entry.after).toEqual([
+        {
+          key: 'reportNumber',
+          label: 'Report number',
+          value: `#${made.number}`,
+        },
+      ]);
+    });
+
     it('reads a closed report’s transcript too', async () => {
       const owner = await seller('mod-tr-closed-seller');
       const buyer = await customer('mod-tr-closed-buyer');
@@ -1260,6 +1305,25 @@ describe('Feed moderation (e2e)', () => {
       ]);
       expect(await notices(user.userId, 'feed_banned')).toBe(1);
       expect(await notices(user.userId, 'feed_unbanned')).toBe(1);
+    });
+
+    it('shows a ban and an unban in the audit log with the address and the reason', async () => {
+      const user = await seller('mod-ban-audit');
+
+      await ban(user).expect(200);
+      const banned = await auditDetail('feed.user.banned', user.userId);
+      await unban(user).expect(200);
+      const unbanned = await auditDetail('feed.user.unbanned', user.userId);
+
+      expect(banned.ip).not.toBeNull();
+      expect(banned.after).toEqual([
+        { key: 'reason', label: 'Reason', value: 'احتيال متكرر' },
+      ]);
+      expect(unbanned.ip).not.toBeNull();
+      expect([unbanned.before, unbanned.after]).toEqual([
+        [{ key: 'reason', label: 'Reason', value: 'احتيال متكرر' }],
+        [{ key: 'reason', label: 'Reason', value: null }],
+      ]);
     });
 
     it('answers NOT_FOUND for an unknown user or one who is not a customer, VALIDATION_FAILED without a reason', async () => {
@@ -1566,6 +1630,37 @@ describe('Feed moderation (e2e)', () => {
       ]);
       expect(list.items.map((item) => item.id)).toEqual([id]);
       expect(await notices(user.userId, 'feed_seller_rejected')).toBe(1);
+    });
+
+    it('counts the applications per status, whatever the filters', async () => {
+      const counts = () =>
+        adminGet<Record<string, number>>(
+          '/v1/admin/feed/seller-applications/counts',
+        );
+      const before = await counts();
+      const pending = await customer('mod-app-count-pending');
+      const approved = await customer('mod-app-count-approved');
+      const rejected = await customer('mod-app-count-rejected');
+      await apply(pending, `عدّ معلق ${tag}`);
+      const { id: approveId } = await apply(approved, `عدّ مقبول ${tag}`);
+      const { id: rejectId } = await apply(rejected, `عدّ مرفوض ${tag}`);
+      await decide(approveId, 'approve').expect(200);
+      await decide(rejectId, 'reject', {
+        reasonCode: 'incomplete_info',
+      }).expect(200);
+
+      const after = await counts();
+
+      expect(Object.keys(after).sort()).toEqual([
+        'approved',
+        'pending',
+        'rejected',
+      ]);
+      expect(after).toEqual({
+        pending: (before.pending ?? 0) + 1,
+        approved: (before.approved ?? 0) + 1,
+        rejected: (before.rejected ?? 0) + 1,
+      });
     });
 
     it('answers NOT_FOUND for an unknown application and VALIDATION_FAILED for a bad filter', async () => {

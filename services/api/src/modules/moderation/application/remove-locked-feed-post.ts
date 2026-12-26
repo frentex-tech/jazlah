@@ -1,5 +1,6 @@
 import type { AuditLogWriter } from '@infra/audit/audit-log-writer';
 import { assertPostAction } from '../domain/assert-post-action';
+import { formatReportNumber } from '../domain/format-report-number';
 import type { FeedPost } from '../domain/feed-post.type';
 import type { FeedReport } from '../domain/feed-report.type';
 import { POST_AUDIT } from '../domain/post-audit-actions.constants';
@@ -30,12 +31,13 @@ export async function removeLockedFeedPost(
     reasonCode: PostRemovalReason;
     note: string | null;
     actorId: string;
+    ip: string | null;
     report: FeedReport | null;
     at: Date;
   }>,
 ): Promise<FeedPost> {
   assertPostAction(post.status, 'remove');
-  const { reasonCode, note, actorId, report, at } = removal;
+  const { reasonCode, note, actorId, ip, report, at } = removal;
   const stored = await sources.posts.remove(post, {
     reasonCode,
     note,
@@ -64,6 +66,16 @@ export async function removeLockedFeedPost(
       ...(report === null ? {} : { reportId: report.id }),
       from: post.status,
       to: stored.status,
+    },
+    ip,
+    before: { status: post.status },
+    after: {
+      status: stored.status,
+      reason: reasonCode,
+      note,
+      ...(report === null
+        ? {}
+        : { reportNumber: formatReportNumber(report.number) }),
     },
   });
   await sources.notices.postRemoved({ actionId: step.id, post: stored });

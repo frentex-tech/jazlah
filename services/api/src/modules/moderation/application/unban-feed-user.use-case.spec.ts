@@ -31,7 +31,7 @@ it('lifts a ban, clearing its fields, audited and notified; closed reports stay 
     reportId: report.id,
     at: kit.clock.now(),
   });
-  const state = await useCase.execute('admin-1', 'seller-1');
+  const state = await useCase.execute('admin-1', '203.0.113.7', 'seller-1');
   expect(state).toMatchObject({
     feedBanned: false,
     feedBannedAt: null,
@@ -46,6 +46,9 @@ it('lifts a ban, clearing its fields, audited and notified; closed reports stay 
       action: 'feed.user.unbanned',
       entityId: 'seller-1',
       metadata: {},
+      ip: '203.0.113.7',
+      before: { reason: 'احتيال' },
+      after: { reason: null },
     }),
   ]);
   expect(kit.notices.sent).toEqual([
@@ -55,12 +58,10 @@ it('lifts a ban, clearing its fields, audited and notified; closed reports stay 
 
 it('refuses a user who is not banned with FEED_BAN_UNCHANGED and an unknown one with NOT_FOUND', async () => {
   const { useCase } = setup();
-  expect(await codeOf(useCase.execute('admin-1', 'seller-1'))).toEqual([
-    ErrorCode.FEED_BAN_UNCHANGED,
-    { feedBanned: false },
-  ]);
-  expect(await codeOf(useCase.execute('admin-1', 'none'))).toEqual([
-    ErrorCode.NOT_FOUND,
-    undefined,
-  ]);
+  expect(
+    await codeOf(useCase.execute('admin-1', '203.0.113.7', 'seller-1')),
+  ).toEqual([ErrorCode.FEED_BAN_UNCHANGED, { feedBanned: false }]);
+  expect(
+    await codeOf(useCase.execute('admin-1', '203.0.113.7', 'none')),
+  ).toEqual([ErrorCode.NOT_FOUND, undefined]);
 });

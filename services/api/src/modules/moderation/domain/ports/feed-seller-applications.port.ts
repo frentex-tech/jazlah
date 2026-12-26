@@ -3,6 +3,7 @@ import type { PageRequest } from '@common/pagination/page-request.type';
 import type { AdminSellerApplication } from '../admin-seller-application.type';
 import type { SellerApplicationFilter } from '../seller-application-filter.type';
 import type { SellerApplicationForDecision } from '../seller-application-for-decision.type';
+import type { SellerApplicationStatus } from '../seller-application-status.type';
 import type { SellerRejectionReason } from '../seller-rejection-reason.type';
 
 export const FEED_SELLER_APPLICATIONS = Symbol(
@@ -25,6 +26,9 @@ export interface FeedSellerApplications {
   ): Promise<Page<AdminSellerApplication>>;
 
   find(id: string): Promise<AdminSellerApplication | null>;
+
+  /** How many applications per status, whatever the filters (a status with none is 0). */
+  counts(): Promise<Record<SellerApplicationStatus, number>>;
 
   /** The application with its row locked (`SELECT … FOR UPDATE`); null for none. */
   lockForWrite(id: string): Promise<SellerApplicationForDecision | null>;

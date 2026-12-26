@@ -18,6 +18,7 @@ function setUp(
 ) {
   const kit = feedBuyRequestTestKit([request]);
   return {
+    kit,
     detail: new GetFeedBuyRequestDetailUseCase(
       kit.requests,
       kit.names,
@@ -41,6 +42,16 @@ describe('GetFeedBuyRequestDetailUseCase', () => {
       blockedByMe: false,
       blockedMe: false,
       requesterFirstName: 'منصور',
+    });
+  });
+
+  it('does not let a seller banned from the feed respond (respond answers FEED_BANNED)', async () => {
+    const { kit, detail } = setUp();
+    kit.sellers.banned.add(SELLER);
+
+    expect(await detail.execute(REQUEST.id, SELLER)).toMatchObject({
+      status: 'open',
+      canRespond: false,
     });
   });
 

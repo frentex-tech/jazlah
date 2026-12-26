@@ -8399,7 +8399,7 @@ abstract class AppLocalizations {
   /// No description provided for @chatPhoto.
   ///
   /// In ar, this message translates to:
-  /// **'📷 صورة'**
+  /// **'صورة'**
   String get chatPhoto;
 
   /// No description provided for @chatUnreadCount.

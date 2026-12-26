@@ -4,6 +4,7 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  Ip,
   Param,
   Post,
   Query,
@@ -185,11 +186,13 @@ export class AdminFeedPostsController {
   @ApiErrorResponses(...ACTION_ERRORS)
   async removeListing(
     @CurrentUser() user: AuthenticatedUser,
+    @Ip() ip: string | undefined,
     @Param() params: IdParamDto,
     @Body() body: RemoveFeedPostDto,
   ): Promise<AdminFeedListingDetailResponseDto> {
     await this.removePost.execute(
       user.userId,
+      ip ?? null,
       { type: 'feed_listing', id: params.id },
       { reasonCode: body.reasonCode, note: body.note ?? null },
     );
@@ -211,9 +214,10 @@ export class AdminFeedPostsController {
   @ApiErrorResponses(...ACTION_ERRORS)
   async restoreListing(
     @CurrentUser() user: AuthenticatedUser,
+    @Ip() ip: string | undefined,
     @Param() params: IdParamDto,
   ): Promise<AdminFeedListingDetailResponseDto> {
-    await this.restorePost.execute(user.userId, {
+    await this.restorePost.execute(user.userId, ip ?? null, {
       type: 'feed_listing',
       id: params.id,
     });
@@ -315,11 +319,13 @@ export class AdminFeedPostsController {
   @ApiErrorResponses(...ACTION_ERRORS)
   async removeBuyRequest(
     @CurrentUser() user: AuthenticatedUser,
+    @Ip() ip: string | undefined,
     @Param() params: IdParamDto,
     @Body() body: RemoveFeedPostDto,
   ): Promise<AdminFeedBuyRequestDetailResponseDto> {
     await this.removePost.execute(
       user.userId,
+      ip ?? null,
       { type: 'feed_buy_request', id: params.id },
       { reasonCode: body.reasonCode, note: body.note ?? null },
     );
@@ -341,9 +347,10 @@ export class AdminFeedPostsController {
   @ApiErrorResponses(...ACTION_ERRORS)
   async restoreBuyRequest(
     @CurrentUser() user: AuthenticatedUser,
+    @Ip() ip: string | undefined,
     @Param() params: IdParamDto,
   ): Promise<AdminFeedBuyRequestDetailResponseDto> {
-    await this.restorePost.execute(user.userId, {
+    await this.restorePost.execute(user.userId, ip ?? null, {
       type: 'feed_buy_request',
       id: params.id,
     });

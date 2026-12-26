@@ -19,7 +19,7 @@ function setup() {
 
 it('approves a pending application and makes the applicant a seller, audited and notified', async () => {
   const { kit, useCase } = setup();
-  const view = await useCase.execute('admin-1', 'application-1');
+  const view = await useCase.execute('admin-1', '203.0.113.7', 'application-1');
   expect(view.application).toMatchObject({
     status: 'approved',
     applicant: { isFeedSeller: true },
@@ -37,6 +37,9 @@ it('approves a pending application and makes the applicant a seller, audited and
       entityId: 'application-1',
       entityLabel: 'سلطان القحطاني',
       metadata: { userId: 'buyer-1' },
+      ip: '203.0.113.7',
+      before: { status: 'pending' },
+      after: { status: 'approved' },
     }),
   ]);
   expect(kit.notices.sent).toEqual([
@@ -46,14 +49,12 @@ it('approves a pending application and makes the applicant a seller, audited and
 
 it('refuses a repeat with SELLER_APPLICATION_NOT_PENDING and an unknown one with NOT_FOUND', async () => {
   const { kit, useCase } = setup();
-  await useCase.execute('admin-1', 'application-1');
-  expect(await codeOf(useCase.execute('admin-1', 'application-1'))).toEqual([
-    ErrorCode.SELLER_APPLICATION_NOT_PENDING,
-    { status: 'approved' },
-  ]);
-  expect(await codeOf(useCase.execute('admin-1', 'none'))).toEqual([
-    ErrorCode.NOT_FOUND,
-    undefined,
-  ]);
+  await useCase.execute('admin-1', '203.0.113.7', 'application-1');
+  expect(
+    await codeOf(useCase.execute('admin-1', '203.0.113.7', 'application-1')),
+  ).toEqual([ErrorCode.SELLER_APPLICATION_NOT_PENDING, { status: 'approved' }]);
+  expect(
+    await codeOf(useCase.execute('admin-1', '203.0.113.7', 'none')),
+  ).toEqual([ErrorCode.NOT_FOUND, undefined]);
   expect(kit.notices.sent).toHaveLength(1);
 });

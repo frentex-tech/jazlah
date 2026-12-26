@@ -6,6 +6,7 @@ import type { FeedRejectionReason } from '../domain/feed-rejection-reason.type';
 import type { FeedSellerApplicationFilter } from '../domain/feed-seller-application-filter.type';
 import type { FeedSellerApplicationForDecision } from '../domain/feed-seller-application-for-decision.type';
 import type { FeedSellerApplicationRecord } from '../domain/feed-seller-application-record.type';
+import type { FeedSellerApplicationStatus } from '../domain/feed-seller-application-status.type';
 import { FEED_PEOPLE, type FeedPeople } from '../domain/ports/feed-people.port';
 import {
   FEED_SELLER_APPLICATION_DESK,
@@ -54,6 +55,11 @@ export class FeedSellerApplicationsForModeration {
   async find(id: string): Promise<AdminFeedSellerApplication | null> {
     const found = await this.desk.find(id);
     return found === null ? null : ((await this.toAdmin([found]))[0] ?? null);
+  }
+
+  /** Per status, whatever the filters (the tabs and nav badge). */
+  counts(): Promise<Record<FeedSellerApplicationStatus, number>> {
+    return this.desk.counts();
   }
 
   /** The application with its row locked (SELECT … FOR UPDATE); null for none. */

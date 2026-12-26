@@ -623,6 +623,7 @@ describe('Feed sellers (e2e)', () => {
         'feed.type.created',
         'feed.type.updated',
       ]);
+      for (const row of audit) expect(row.ip).not.toBeNull();
       expect(audit[1]?.before).toMatchObject({ isHidden: 'false' });
       expect(audit[1]?.after).toMatchObject({
         isHidden: 'true',
@@ -703,6 +704,7 @@ describe('Feed sellers (e2e)', () => {
         buyRequestDays: '10',
         maxActiveListings: '15',
       });
+      expect(audit?.ip).not.toBeNull();
     });
 
     it.each([

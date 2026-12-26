@@ -267,6 +267,23 @@ void main() {
       expect(app.server.callsOf('send'), [refused, next]);
     });
 
+    _test('a final refusal keeps its reason over a restart; another failure has none', (app) async {
+      app.server
+        ..fail('send', const ApiError(code: 'FEED_BANNED', message: 'why'))
+        ..fail('send', const ApiError(code: 'INTERNAL', message: 'oops'));
+      await app.send('one');
+      await app.send('two');
+      app.restart();
+      await app.settle();
+      expect(
+        [for (final m in app.queue) (m.status, m.refusal?.code, m.refusal?.message)],
+        [
+          (OutboxStatus.failed, 'FEED_BANNED', 'why'),
+          (OutboxStatus.failed, null, null),
+        ],
+      );
+    });
+
     _test('a refusal re-reads the open chat, which turns read-only', (app) async {
       await app.openChat();
       app.server

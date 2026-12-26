@@ -22,6 +22,7 @@ function setUp(
     kit.views,
     kit.counter,
     kit.clock,
+    kit.sellers,
     blocks,
   );
   return { kit, useCase };
@@ -54,6 +55,18 @@ describe('GetFeedListingDetailUseCase', () => {
     const view = await useCase.execute(BUYER, ID);
 
     expect(view).toMatchObject({ ...flags, canChat: false });
+  });
+
+  it('turns canChat off for a viewer banned from the feed, who still reads the listing', async () => {
+    const { kit, useCase } = setUp();
+    kit.sellers.banned.add(BUYER);
+
+    const view = await useCase.execute(BUYER, ID);
+
+    expect(view).toMatchObject({
+      sellerPhone: '+966501234567',
+      canChat: false,
+    });
   });
 
   it('answers the owner any status but deleted, without counting a view', async () => {

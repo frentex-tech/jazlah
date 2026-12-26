@@ -30,6 +30,7 @@ it('removes a conversation report’s context post, moves it to in_review and cl
   const other = await kit.report('buyer-2', 'listing', 'listing-1');
   const view = await useCase.execute(
     'admin-1',
+    '203.0.113.7',
     report.id,
     act('remove_content', { reasonCode: 'fraud' }),
   );
@@ -57,6 +58,14 @@ it('removes a conversation report’s context post, moves it to in_review and cl
         from: 'active',
         to: 'removed',
       },
+      ip: '203.0.113.7',
+      before: { status: 'active' },
+      after: {
+        status: 'removed',
+        reason: 'fraud',
+        note: null,
+        reportNumber: '#2001',
+      },
     }),
   ]);
   expect(kit.notices.sent).toEqual([
@@ -75,6 +84,7 @@ it('keeps a harassment report against a buyer on the removed post open (the casc
   );
   await useCase.execute(
     'admin-1',
+    '203.0.113.7',
     report.id,
     act('remove_content', { reasonCode: 'fraud' }),
   );
@@ -94,6 +104,7 @@ it('refuses remove_content on a seller’s conversation report against the buyer
     await codeOf(
       useCase.execute(
         'admin-1',
+        '203.0.113.7',
         report.id,
         act('remove_content', { reasonCode: 'fraud' }),
       ),
@@ -118,10 +129,9 @@ it('answers NOT_FOUND, changing nothing, for a ban of a user gone and a removal 
     act('ban', { note: 'x' }),
     act('remove_content', { reasonCode: 'fraud' }),
   ])
-    expect(await codeOf(useCase.execute('admin-1', report.id, input))).toEqual([
-      ErrorCode.NOT_FOUND,
-      undefined,
-    ]);
+    expect(
+      await codeOf(useCase.execute('admin-1', '203.0.113.7', report.id, input)),
+    ).toEqual([ErrorCode.NOT_FOUND, undefined]);
   expect((await kit.reports.find(report.id))?.status).toBe('open');
   expect(kit.log.steps).toEqual([]);
 });
@@ -131,6 +141,7 @@ it('warns once: in_review, feed_warning to the reported user, then warn is no lo
   const report = await kit.report('buyer-1', 'listing', 'listing-1');
   const view = await useCase.execute(
     'admin-1',
+    '203.0.113.7',
     report.id,
     act('warn', { note: ' أول تنبيه ' }),
   );
@@ -148,13 +159,18 @@ it('warns once: in_review, feed_warning to the reported user, then warn is no lo
       action: 'feed.report.warned',
       entityLabel: '#2001',
       metadata: { note: 'أول تنبيه' },
+      ip: '203.0.113.7',
+      before: { status: 'open' },
+      after: { status: 'in_review', note: 'أول تنبيه' },
     }),
   ]);
   expect(kit.notices.sent).toEqual([
     { kind: 'feed_warning', actionId: 'step-1', to: 'seller-1' },
   ]);
   expect(
-    await codeOf(useCase.execute('admin-1', report.id, act('warn'))),
+    await codeOf(
+      useCase.execute('admin-1', '203.0.113.7', report.id, act('warn')),
+    ),
   ).toEqual([
     ErrorCode.REPORT_ACTION_NOT_ALLOWED,
     { status: 'in_review', action: 'warn' },
@@ -169,6 +185,7 @@ it('bans the reported user with this report, closes it and every other open repo
   });
   const view = await useCase.execute(
     'admin-1',
+    '203.0.113.7',
     report.id,
     act('ban', { note: 'احتيال متكرر' }),
   );
@@ -195,6 +212,8 @@ it('bans the reported user with this report, closes it and every other open repo
       action: 'feed.user.banned',
       entityId: 'seller-1',
       metadata: { reason: 'احتيال متكرر', reportId: report.id },
+      ip: '203.0.113.7',
+      after: { reason: 'احتيال متكرر', reportNumber: '#2001' },
     }),
   ]);
   expect(kit.notices.sent).toEqual([
@@ -205,13 +224,19 @@ it('bans the reported user with this report, closes it and every other open repo
 it('dismisses an open report and closes an in_review one, audited without a notice', async () => {
   const { kit, useCase } = setup();
   const open = await kit.report('buyer-1', 'listing', 'listing-1');
-  const dismissed = await useCase.execute('admin-1', open.id, act('dismiss'));
+  const dismissed = await useCase.execute(
+    'admin-1',
+    '203.0.113.7',
+    open.id,
+    act('dismiss'),
+  );
   expect(dismissed.report.status).toBe('dismissed');
   kit.clock.set(new Date('2026-12-27T07:00:00.000Z'));
   const second = await kit.report('buyer-2', 'listing', 'listing-1');
-  await useCase.execute('admin-1', second.id, act('warn'));
+  await useCase.execute('admin-1', '203.0.113.7', second.id, act('warn'));
   const closed = await useCase.execute(
     'admin-1',
+    '203.0.113.7',
     second.id,
     act('close', { note: 'تم' }),
   );
@@ -229,14 +254,18 @@ it('refuses an action the status does not allow, and any action on a closed repo
   const { kit, useCase } = setup();
   const report = await kit.report('buyer-1', 'listing', 'listing-1');
   expect(
-    await codeOf(useCase.execute('admin-1', report.id, act('close'))),
+    await codeOf(
+      useCase.execute('admin-1', '203.0.113.7', report.id, act('close')),
+    ),
   ).toEqual([
     ErrorCode.REPORT_ACTION_NOT_ALLOWED,
     { status: 'open', action: 'close' },
   ]);
-  await useCase.execute('admin-1', report.id, act('dismiss'));
+  await useCase.execute('admin-1', '203.0.113.7', report.id, act('dismiss'));
   expect(
-    await codeOf(useCase.execute('admin-1', report.id, act('warn'))),
+    await codeOf(
+      useCase.execute('admin-1', '203.0.113.7', report.id, act('warn')),
+    ),
   ).toEqual([
     ErrorCode.REPORT_ACTION_NOT_ALLOWED,
     { status: 'dismissed', action: 'warn' },
@@ -254,7 +283,12 @@ it('refuses a ban of a user banned meanwhile with REPORT_ACTION_NOT_ALLOWED', as
   });
   expect(
     await codeOf(
-      useCase.execute('admin-1', report.id, act('ban', { note: 'x' })),
+      useCase.execute(
+        'admin-1',
+        '203.0.113.7',
+        report.id,
+        act('ban', { note: 'x' }),
+      ),
     ),
   ).toEqual([
     ErrorCode.REPORT_ACTION_NOT_ALLOWED,
@@ -278,6 +312,7 @@ it('refuses a removal of a post removed since the GET with LISTING_ACTION_NOT_AL
     await codeOf(
       useCase.execute(
         'admin-1',
+        '203.0.113.7',
         report.id,
         act('remove_content', { reasonCode: 'fraud' }),
       ),
@@ -295,7 +330,9 @@ it('answers REPORT_ACTION_NOT_ALLOWED when the conditional update loses a race',
   const report = await kit.report('buyer-1', 'listing', 'listing-1');
   kit.reports.updateStatus = () => Promise.resolve(null);
   expect(
-    await codeOf(useCase.execute('admin-1', report.id, act('dismiss'))),
+    await codeOf(
+      useCase.execute('admin-1', '203.0.113.7', report.id, act('dismiss')),
+    ),
   ).toEqual([
     ErrorCode.REPORT_ACTION_NOT_ALLOWED,
     { status: 'open', action: 'dismiss' },
@@ -305,11 +342,15 @@ it('answers REPORT_ACTION_NOT_ALLOWED when the conditional update loses a race',
 it('answers NOT_FOUND for an unknown report and VALIDATION_FAILED for a bad body', async () => {
   const { kit, useCase } = setup();
   expect(
-    await codeOf(useCase.execute('admin-1', 'none', act('dismiss'))),
+    await codeOf(
+      useCase.execute('admin-1', '203.0.113.7', 'none', act('dismiss')),
+    ),
   ).toEqual([ErrorCode.NOT_FOUND, undefined]);
   const report = await kit.report('buyer-1', 'listing', 'listing-1');
   expect(
-    await codeOf(useCase.execute('admin-1', report.id, act('ban'))),
+    await codeOf(
+      useCase.execute('admin-1', '203.0.113.7', report.id, act('ban')),
+    ),
   ).toEqual([
     ErrorCode.VALIDATION_FAILED,
     [{ field: 'note', constraints: ['isNotEmpty'] }],
@@ -318,6 +359,7 @@ it('answers NOT_FOUND for an unknown report and VALIDATION_FAILED for a bad body
     await codeOf(
       useCase.execute(
         'admin-1',
+        '203.0.113.7',
         report.id,
         act('remove_content', { reasonCode: 'spam' }),
       ),

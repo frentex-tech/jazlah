@@ -152,4 +152,16 @@ describe('FeedSellerApplicationsForModeration', () => {
       decidedBy: { id: 'admin-1', name: 'عبدالرحمن' },
     });
   });
+
+  it('counts per status, a status with none as 0', async () => {
+    const { applications } = setUp();
+
+    await applications.approve('app-2', { actorId: 'admin-1', at: NOW });
+
+    await expect(applications.counts()).resolves.toEqual({
+      pending: 1,
+      approved: 1,
+      rejected: 0,
+    });
+  });
 });

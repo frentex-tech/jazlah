@@ -35,6 +35,7 @@ export class UpdateFeedTypeUseCase {
 
   execute(
     actorId: string,
+    ip: string | null,
     id: string,
     changes: FeedTypeChanges,
   ): Promise<AdminFeedType> {
@@ -46,6 +47,7 @@ export class UpdateFeedTypeUseCase {
       if (after === null) throw new AppError(ErrorCode.NOT_FOUND);
       await this.audit.write({
         actorId,
+        ip,
         action: FEED_AUDIT_ACTIONS.typeUpdated,
         entity: 'feed_type',
         entityId: id,

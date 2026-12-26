@@ -19,6 +19,7 @@ import 'package:jazla_api/src/model/admin_feed_listing_group.dart';
 import 'package:jazla_api/src/model/admin_feed_listing_page_response_dto.dart';
 import 'package:jazla_api/src/model/admin_feed_report_detail_response_dto.dart';
 import 'package:jazla_api/src/model/admin_feed_report_page_response_dto.dart';
+import 'package:jazla_api/src/model/admin_feed_seller_application_counts_response_dto.dart';
 import 'package:jazla_api/src/model/admin_seller_application_page_response_dto.dart';
 import 'package:jazla_api/src/model/admin_seller_application_response_dto.dart';
 import 'package:jazla_api/src/model/error_response_dto.dart';
@@ -525,6 +526,81 @@ _responseData = rawData == null ? null : deserialize<FeedReportCountsResponseDto
     }
 
     return Response<FeedReportCountsResponseDto>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// Feed seller application counts
+  /// Admin dashboard, the «طلبات البائعين» status tabs and nav badge: per status, whatever the filters. Area &#x60;feed&#x60;.
+  ///
+  /// Parameters:
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [AdminFeedSellerApplicationCountsResponseDto] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<AdminFeedSellerApplicationCountsResponseDto>> adminCountFeedSellerApplications({ 
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/v1/admin/feed/seller-applications/counts';
+    final _options = Options(
+      method: r'GET',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearer',
+          },
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    AdminFeedSellerApplicationCountsResponseDto? _responseData;
+
+    try {
+final rawData = _response.data;
+_responseData = rawData == null ? null : deserialize<AdminFeedSellerApplicationCountsResponseDto, AdminFeedSellerApplicationCountsResponseDto>(rawData, 'AdminFeedSellerApplicationCountsResponseDto', growable: true);
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<AdminFeedSellerApplicationCountsResponseDto>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,
