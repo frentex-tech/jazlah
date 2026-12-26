@@ -13,11 +13,14 @@ import 'package:jazlah/features/feed/presentation/feed_providers.dart';
 import 'package:jazlah/l10n/app_localizations.dart';
 
 /// One «إعلاناتي» entry (Figma 131-52225 «منشور»): the listing card, the status badge with views · chats (or the
-/// end date when expired), the removal reason, then the buttons the API allows (`allowedActions`).
+/// end date), the removal reason, then the buttons the API allows (`allowedActions`).
 class MyListingCard extends ConsumerStatefulWidget {
-  const MyListingCard({required this.mine, super.key});
+  const MyListingCard({required this.mine, this.readOnly = false, super.key});
 
   final MyFeedListing mine;
+
+  /// A banned seller: only the take-down actions a ban still allows (feed.md K-11: pause, delete).
+  final bool readOnly;
 
   @override
   ConsumerState<MyListingCard> createState() => _MyListingCardState();
@@ -90,9 +93,17 @@ class _MyListingCardState extends ConsumerState<MyListingCard> {
       FeedListingStatus.removed || FeedListingStatus.deleted => JBadgeType.danger,
       _ => JBadgeType.neutral,
     };
-    final line = status == FeedListingStatus.expired
-        ? l10n.feedExpiredOn(DateFormat('d MMMM', lang).format(l.expiresAt.toUtc().add(const Duration(hours: 3))))
-        : l10n.feedJoin(l10n.feedViews(m.viewsCount), l10n.feedConversations(m.conversationsCount));
+    final ends = DateFormat('d MMMM', lang).format(l.expiresAt.toUtc().add(const Duration(hours: 3)));
+    final stats = l10n.feedJoin(l10n.feedViews(m.viewsCount), l10n.feedConversations(m.conversationsCount));
+    final line = switch (status) {
+      FeedListingStatus.expired => l10n.feedExpiredOn(ends),
+      // Live ones show when they end, so «تجديد» visibly moves it (P4M-3).
+      FeedListingStatus.active || FeedListingStatus.paused => l10n.feedJoin(stats, l10n.feedExpiresOn(ends)),
+      _ => stats,
+    };
+    final actions = widget.readOnly
+        ? m.allowedActions.where(const {FeedListingAction.pause, FeedListingAction.delete}.contains).toList()
+        : m.allowedActions;
     final reason = m.removedReasonCode;
     final note = m.removedNote;
 
@@ -147,14 +158,14 @@ class _MyListingCardState extends ConsumerState<MyListingCard> {
               if (note != null && note.isNotEmpty) note,
             ].join('\n'),
           ),
-        if (m.allowedActions.isNotEmpty)
+        if (actions.isNotEmpty)
           // Packed at the end (left in Arabic), as Figma's «تعديل» / «إيقاف».
           Wrap(
             alignment: WrapAlignment.end,
             spacing: JSpace.s8,
             runSpacing: JSpace.s8,
             children: [
-              for (final a in m.allowedActions)
+              for (final a in actions)
                 JButton(
                   label: switch (a) {
                     FeedListingAction.edit => l10n.feedActionEdit,

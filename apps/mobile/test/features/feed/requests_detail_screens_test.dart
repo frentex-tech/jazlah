@@ -211,6 +211,28 @@ void main() {
       await t.scrollUntilVisible(find.text('مطلوب 500 كجم ذرة'), 200, scrollable: _list);
     });
 
+    testWidgets('P4M-6: budget, needed-by and notes on the card, only when set', (t) async {
+      await pumpRequests(t, const BuyRequestsScreen(), RequestsFake());
+      final alfalfa = find.ancestor(of: find.text('مطلوب 5 طن برسيم'), matching: find.byType(FeedBuyRequestCard));
+      Finder inCard(String text) => find.descendant(of: alfalfa, matching: find.text(text));
+      expect(inCard('الميزانية للوحدة: 1,850.00 ر.س / طن'), findsOneWidget);
+      expect(inCard('موعد الحاجة: 5 يناير'), findsOneWidget);
+      expect(inCard('برسيم حجازي نظيف، الاستلام من المزرعة'), findsOneWidget);
+      expect(t.widget<Text>(inCard('برسيم حجازي نظيف، الاستلام من المزرعة')).maxLines, 2);
+      // The barley request has neither budget, date nor notes.
+      final barley = find.ancestor(of: find.textContaining('شعير'), matching: find.byType(FeedBuyRequestCard));
+      expect(find.descendant(of: barley.first, matching: find.textContaining('الميزانية')), findsNothing);
+      expect(find.descendant(of: barley.first, matching: find.textContaining('موعد الحاجة')), findsNothing);
+    });
+
+    testWidgets('English (P4M-9, P4M-10): "Wanted: 5 tons of alfalfa"; Arabic city and name are isolated', (t) async {
+      await pumpRequests(t, const BuyRequestsScreen(), RequestsFake(), locale: 'en');
+      expect(find.text('Wanted: 5 tons of alfalfa'), findsOneWidget);
+      expect(find.textContaining('\u2068الرياض\u2069 · 5 hours ago · \u2068منصور\u2069'), findsOneWidget);
+      expect(find.text('Budget per unit: 1,850.00 SAR / ton'), findsOneWidget);
+      expect(find.text('Needed by: 5 January'), findsOneWidget);
+    });
+
     testWidgets('a type chip re-reads the board with that type', (t) async {
       await pumpRequests(t, const BuyRequestsScreen(), RequestsFake());
       await t.tap(find.widgetWithText(JChip, 'شعير'));
@@ -484,6 +506,8 @@ void main() {
       await t.tap(find.widgetWithText(JChip, 'بالة'));
       await t.pumpAndSettle();
       expect(find.text('وزن الوحدة بالكجم (اختياري)'), findsOneWidget);
+      // P4M-13: the seller's per-kg hint is not buyer copy.
+      expect(find.text('نحسب منه سعر الكيلو للمشتري'), findsNothing);
     });
 
     testWidgets('error: a cleared quantity says it is required', (t) async {
@@ -669,9 +693,11 @@ void main() {
       expect(find.text('route:/feed/listings/$mineListingId/edit'), findsOneWidget);
     });
 
-    testWidgets('removed (404 reason removed): the removed panel, browse goes to the feed', (t) async {
+    testWidgets('removed (404 reason removed): the admin copy (P4M-12), browse goes to the feed', (t) async {
       await pumpRequests(t, const ListingDetailScreen(id: 'l-removed-mine'), RequestsFake());
       expect(find.text('الإعلان لم يعد متاحًا'), findsOneWidget);
+      expect(find.text('أزالته الإدارة لمخالفته شروط سوق الأعلاف.'), findsOneWidget);
+      expect(find.textContaining('حذفه البائع'), findsNothing);
       expect(find.text('إعادة المحاولة'), findsNothing);
       await t.tap(find.text('تصفّح الإعلانات'));
       await t.pumpAndSettle();
@@ -694,9 +720,25 @@ void main() {
       expect(find.text('تصفّح الإعلانات'), findsOneWidget);
     });
 
-    testWidgets('an unknown id (reason null): the removed panel, not an error', (t) async {
+    testWidgets('removed in English: "Removed by Jazlah …"', (t) async {
+      await pumpRequests(t, const ListingDetailScreen(id: 'l-removed-mine'), RequestsFake(), locale: 'en');
+      expect(find.text('Removed by Jazlah for breaking the marketplace rules.'), findsOneWidget);
+    });
+
+    testWidgets('deleted (404 reason deleted): the seller-deleted copy', (t) async {
+      final repo = RequestsFake(
+        fail: const ApiError(code: FeedNotFoundReason.listingNotFound, details: {'reason': 'deleted'}),
+      );
+      await pumpRequests(t, const ListingDetailScreen(id: hailListingId), repo);
+      expect(find.text('حذفه البائع أو انتهت مدته. تصفّح إعلانات مشابهة.'), findsOneWidget);
+    });
+
+    testWidgets('an unknown id (reason null): the neutral panel, not an error, no blame', (t) async {
       await pumpRequests(t, const ListingDetailScreen(id: 'nope'), RequestsFake());
       expect(find.text('الإعلان لم يعد متاحًا'), findsOneWidget);
+      expect(find.text('تصفّح إعلانات مشابهة.'), findsOneWidget);
+      expect(find.textContaining('حذفه البائع'), findsNothing);
+      expect(find.textContaining('الإدارة'), findsNothing);
     });
 
     testWidgets('error, then retry', (t) async {

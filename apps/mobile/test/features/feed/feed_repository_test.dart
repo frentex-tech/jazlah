@@ -142,7 +142,14 @@ void main() {
       repo(status: FeedSellerStatus.none).createListing(draft, idempotencyKey: 'k'),
       throwsA(_apiError('FEED_SELLER_REQUIRED')),
     );
-    await expectLater(repo(status: FeedSellerStatus.banned).myListings(), throwsA(_apiError('FEED_BANNED')));
+    await expectLater(
+      repo(status: FeedSellerStatus.banned).createListing(draft, idempotencyKey: 'k'),
+      throwsA(_apiError('FEED_BANNED')),
+    );
+    // K-11: a banned seller still reads, pauses and deletes his listings.
+    final banned = repo(status: FeedSellerStatus.banned);
+    final mine = (await banned.myListings(status: FeedListingStatus.active)).items.first;
+    expect((await banned.pauseListing(mine.listing.id)).listing.status, FeedListingStatus.paused);
     final me = await repo(status: FeedSellerStatus.banned).me();
     expect(me.feedBanned, isTrue);
     expect(me.sellerStatus, FeedSellerStatus.banned);

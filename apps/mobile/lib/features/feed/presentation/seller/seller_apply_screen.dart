@@ -11,7 +11,6 @@ import 'package:jazlah/core/errors/error_text.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
 import 'package:jazlah/features/catalog/presentation/catalog_widgets.dart';
 import 'package:jazlah/features/feed/domain/feed.dart';
-import 'package:jazlah/features/feed/presentation/feed_format.dart';
 import 'package:jazlah/features/feed/presentation/feed_providers.dart';
 import 'package:jazlah/features/feed/presentation/seller/post_listing_screen.dart';
 import 'package:jazlah/l10n/app_localizations.dart';
@@ -20,7 +19,10 @@ import 'package:jazlah/l10n/app_localizations.dart';
 /// pending, 131-51941 rejected, 131-51961 banned). The state comes from `feedMe.sellerStatus` (feed.md §2.1); the CR
 /// number and photo are optional (manager), the photo an image only.
 class SellerApplyScreen extends ConsumerStatefulWidget {
-  const SellerApplyScreen({super.key});
+  const SellerApplyScreen({this.edit = false, super.key});
+
+  /// From another screen's «تعديل الطلب»: open the filled form at once, not the rejected panel again.
+  final bool edit;
 
   @override
   ConsumerState<SellerApplyScreen> createState() => _SellerApplyScreenState();
@@ -34,6 +36,7 @@ class _SellerApplyScreenState extends ConsumerState<SellerApplyScreen> {
 
   /// The rejected application's city, set on the chips once the city list is read.
   String? _againCity;
+  bool _editOpened = false;
   final Set<String> _typeIds = {};
   ({String path, String name, String size})? _doc;
   String? _docMediaId;
@@ -171,30 +174,22 @@ class _SellerApplyScreenState extends ConsumerState<SellerApplyScreen> {
           }
           body = const SizedBox.shrink();
         case FeedSellerStatus.pending:
-          body = panel(
-            JEmptyState(
-              kind: JEmptyStateKind.pending,
-              title: l10n.feedPendingTitle,
-              body: l10n.feedPendingBody,
-              actionLabel: l10n.feedBackToMarket,
-              onAction: () => context.go(Routes.feed),
-            ),
-          );
+          body = panel(feedSellerGate(context, m, deniedBody: ''));
         case FeedSellerStatus.rejected when !_reapply:
           final a = m.application;
-          final reason = a?.rejectionReasonCode;
-          final note = a?.rejectionNote;
+          if (widget.edit && !_editOpened) {
+            _editOpened = true;
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (!mounted) return;
+              a == null ? setState(() => _reapply = true) : _again(a);
+            });
+          }
           body = panel(
-            JEmptyState(
-              kind: JEmptyStateKind.rejected,
-              title: l10n.feedRejectedTitle,
-              body: [
-                if (reason != null) l10n.feedRejectReason(feedRejectionLabel(l10n, reason)),
-                if (note != null && note.isNotEmpty) note,
-                l10n.feedRejectedNext,
-              ].join('\n'),
-              actionLabel: l10n.feedApplyAgain,
-              onAction: a == null ? () => setState(() => _reapply = true) : () => _again(a),
+            feedSellerGate(
+              context,
+              m,
+              deniedBody: '',
+              onApplyAgain: a == null ? () => setState(() => _reapply = true) : () => _again(a),
             ),
           );
         case _:

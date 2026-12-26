@@ -473,8 +473,12 @@ class MockFeedRepository implements FeedRepository {
     ),
   );
 
-  void _assertSeller() {
-    if (sellerStatus == FeedSellerStatus.banned) throw const ApiError(code: 'FEED_BANNED');
+  /// [takeDown]: reads, pause and delete, which a ban still allows (feed.md K-11).
+  void _assertSeller({bool takeDown = false}) {
+    if (sellerStatus == FeedSellerStatus.banned) {
+      if (takeDown) return;
+      throw const ApiError(code: 'FEED_BANNED');
+    }
     if (sellerStatus != FeedSellerStatus.approved) throw const ApiError(code: 'FEED_SELLER_REQUIRED');
   }
 
@@ -802,7 +806,7 @@ class MockFeedRepository implements FeedRepository {
   @override
   Future<FeedPage<MyFeedListing>> myListings({FeedListingStatus? status, String? cursor, int limit = 20}) async {
     await _wait();
-    _assertSeller();
+    _assertSeller(takeDown: true);
     final rows =
         _listings
             .where(
@@ -817,7 +821,7 @@ class MockFeedRepository implements FeedRepository {
   @override
   Future<MyFeedListing> myListing(String id) async {
     await _wait();
-    _assertSeller();
+    _assertSeller(takeDown: true);
     return _mine(_myRow(id));
   }
 
@@ -893,7 +897,7 @@ class MockFeedRepository implements FeedRepository {
   @override
   Future<MyFeedListing> pauseListing(String id) async {
     await _wait();
-    _assertSeller();
+    _assertSeller(takeDown: true);
     final l = _myRow(id);
     switch (l.status) {
       case FeedListingStatus.active:
@@ -953,7 +957,7 @@ class MockFeedRepository implements FeedRepository {
   @override
   Future<MyFeedListing> deleteListing(String id) async {
     await _wait();
-    _assertSeller();
+    _assertSeller(takeDown: true);
     final l = _myRow(id);
     switch (l.status) {
       case FeedListingStatus.active || FeedListingStatus.paused || FeedListingStatus.expired:

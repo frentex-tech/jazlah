@@ -76,7 +76,8 @@ void main() {
       ),
       null,
     ),
-    ('apply_banned', const SellerApplyScreen(), () => FakeFeed(sellerStatus: FeedSellerStatus.banned), null),
+    // Banned before ever selling (a banned ex-seller gets the suspension panel, P4M-2).
+    ('apply_banned', const SellerApplyScreen(), () => FakeFeed(meValue: _me(FeedSellerStatus.banned)), null),
     ('my_live', const MyListingsScreen(), FakeFeed.new, null),
     (
       'my_removed',
@@ -86,6 +87,9 @@ void main() {
     ),
     ('my_empty', const MyListingsScreen(), () => FakeFeed(meValue: _me(FeedSellerStatus.approved)), null),
     ('my_denied', const MyListingsScreen(), () => FakeFeed(sellerStatus: FeedSellerStatus.none), null),
+    // P4M-2 read-only for a banned seller; P4M-8 pending applicant.
+    ('my_banned', const MyListingsScreen(), () => FakeFeed(sellerStatus: FeedSellerStatus.banned), null),
+    ('my_pending', const MyListingsScreen(), () => FakeFeed(sellerStatus: FeedSellerStatus.pending), null),
   ];
 
   for (final lang in ['ar', 'en']) {

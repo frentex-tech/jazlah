@@ -7178,6 +7178,24 @@ abstract class AppLocalizations {
   /// **'قُيّد حسابك بسبب مخالفات سابقة. تواصل مع الدعم لمراجعة الحالة.'**
   String get feedBannedBody;
 
+  /// No description provided for @feedSellerBannedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسابك موقوف في سوق الأعلاف'**
+  String get feedSellerBannedTitle;
+
+  /// No description provided for @feedSellerBannedBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'يمكنك الاطلاع على إعلاناتك وأسباب الحذف فقط. تواصل مع الدعم لمراجعة الحالة.'**
+  String get feedSellerBannedBody;
+
+  /// No description provided for @feedSellerBannedNotice.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسابك موقوف في سوق الأعلاف. يمكنك الاطلاع على إعلاناتك وأسباب الحذف فقط.'**
+  String get feedSellerBannedNotice;
+
   /// No description provided for @feedSearchHint.
   ///
   /// In ar, this message translates to:
@@ -7669,6 +7687,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'حذفه البائع أو انتهت مدته. تصفّح إعلانات مشابهة.'**
   String get feedListingRemovedBody;
+
+  /// No description provided for @feedListingAdminRemovedBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'أزالته الإدارة لمخالفته شروط سوق الأعلاف.'**
+  String get feedListingAdminRemovedBody;
+
+  /// No description provided for @feedListingGoneBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصفّح إعلانات مشابهة.'**
+  String get feedListingGoneBody;
 
   /// No description provided for @feedListingUnavailableTitle.
   ///

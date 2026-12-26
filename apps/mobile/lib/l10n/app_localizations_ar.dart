@@ -4178,6 +4178,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get feedBannedBody => 'قُيّد حسابك بسبب مخالفات سابقة. تواصل مع الدعم لمراجعة الحالة.';
 
   @override
+  String get feedSellerBannedTitle => 'حسابك موقوف في سوق الأعلاف';
+
+  @override
+  String get feedSellerBannedBody => 'يمكنك الاطلاع على إعلاناتك وأسباب الحذف فقط. تواصل مع الدعم لمراجعة الحالة.';
+
+  @override
+  String get feedSellerBannedNotice => 'حسابك موقوف في سوق الأعلاف. يمكنك الاطلاع على إعلاناتك وأسباب الحذف فقط.';
+
+  @override
   String get feedSearchHint => 'ابحث عن علف أو بائع';
 
   @override
@@ -4468,6 +4477,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get feedListingRemovedBody => 'حذفه البائع أو انتهت مدته. تصفّح إعلانات مشابهة.';
+
+  @override
+  String get feedListingAdminRemovedBody => 'أزالته الإدارة لمخالفته شروط سوق الأعلاف.';
+
+  @override
+  String get feedListingGoneBody => 'تصفّح إعلانات مشابهة.';
 
   @override
   String get feedListingUnavailableTitle => 'الإعلان غير متاح';

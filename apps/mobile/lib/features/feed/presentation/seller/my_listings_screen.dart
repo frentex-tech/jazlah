@@ -14,8 +14,12 @@ import 'package:jazlah/l10n/app_localizations.dart';
 
 /// «إعلاناتي» (Figma 131-52225 live tab, 131-52304 loading, 131-52325 empty, 131-52346 error, 131-52367 not a seller),
 /// in the shell. Tabs منشورة / متوقفة / منتهية / محذوفة من الإدارة with the `/feed/me` counts (D-1: no review tabs).
+/// A banned seller with listings reads them only (P4M-2): a ban notice on top, no «إعلان جديد», take-down buttons only.
 class MyListingsScreen extends ConsumerStatefulWidget {
-  const MyListingsScreen({super.key});
+  const MyListingsScreen({this.focusListingId, super.key});
+
+  /// `?listing=<id>` from a listing notification: opens on that listing's tab (removed → its reason).
+  final String? focusListingId;
 
   static const List<FeedListingStatus> tabs = [
     FeedListingStatus.active,
@@ -31,12 +35,25 @@ class MyListingsScreen extends ConsumerStatefulWidget {
 class _MyListingsScreenState extends ConsumerState<MyListingsScreen> {
   var _tab = 0;
 
+  /// The [MyListingsScreen.focusListingId] tab was picked (or the user picked one first).
+  var _focused = false;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final signedIn = ref.watch(sessionProvider) == SessionStatus.signedIn;
     final me = ref.watch(feedMeProvider);
     final m = me.value;
+    if (widget.focusListingId case final id? when !_focused && signedIn) {
+      final focus = ref.watch(myFeedListingProvider(id));
+      // A failed read stays on the first tab.
+      if (!focus.isLoading || focus.hasValue) {
+        _focused = true;
+        final i = MyListingsScreen.tabs.indexOf(focus.value?.listing.status ?? FeedListingStatus.unknown);
+        if (i >= 0) _tab = i;
+      }
+    }
+    final readOnly = m != null && feedBannedMe(m) && feedHasListings(m);
 
     Widget panel(Widget child) => Center(child: SingleChildScrollView(child: child));
     final Widget body;
@@ -61,7 +78,7 @@ class _MyListingsScreenState extends ConsumerState<MyListingsScreen> {
       );
     } else if (m == null) {
       body = const _Skeleton(tabs: true);
-    } else if (!m.isSeller) {
+    } else if (!readOnly && (!m.isSeller || feedBannedMe(m))) {
       body = panel(feedSellerGate(context, m, deniedBody: l10n.feedNotSellerListingsBody));
     } else if (MyListingsScreen.tabs.every((s) => m.listingCounts.of(s) == 0)) {
       body = panel(
@@ -74,7 +91,7 @@ class _MyListingsScreenState extends ConsumerState<MyListingsScreen> {
         ),
       );
     } else {
-      body = _list(context, m.listingCounts);
+      body = _list(context, m.listingCounts, readOnly: readOnly);
     }
 
     return Scaffold(
@@ -90,7 +107,7 @@ class _MyListingsScreenState extends ConsumerState<MyListingsScreen> {
     );
   }
 
-  Widget _list(BuildContext context, FeedListingCounts counts) {
+  Widget _list(BuildContext context, FeedListingCounts counts, {required bool readOnly}) {
     final l10n = AppLocalizations.of(context);
     final status = MyListingsScreen.tabs[_tab];
     final provider = myFeedListingsProvider(status);
@@ -121,7 +138,7 @@ class _MyListingsScreenState extends ConsumerState<MyListingsScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: JSpace.s16,
         children: [
-          for (final mine in list.items) MyListingCard(key: ValueKey(mine.listing.id), mine: mine),
+          for (final mine in list.items) MyListingCard(key: ValueKey(mine.listing.id), mine: mine, readOnly: readOnly),
           if (list.loadingMore || list.moreError != null)
             PagedFooter(list: list, onRetry: () => ref.read(provider.notifier).loadMore(retry: true)),
         ],
@@ -136,6 +153,7 @@ class _MyListingsScreenState extends ConsumerState<MyListingsScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: JSpace.s16,
           children: [
+            if (readOnly) JNotice(l10n.feedSellerBannedNotice),
             JTabs(
               labels: [
                 l10n.feedTabActive(c(FeedListingStatus.active)),
@@ -144,10 +162,14 @@ class _MyListingsScreenState extends ConsumerState<MyListingsScreen> {
                 l10n.feedTabRemoved(c(FeedListingStatus.removed)),
               ],
               selected: _tab,
-              onSelected: (i) => setState(() => _tab = i),
+              onSelected: (i) => setState(() {
+                _tab = i;
+                _focused = true;
+              }),
             ),
             items,
-            JButton(label: l10n.feedNewListing, expand: true, onPressed: () => context.push(Routes.feedPost)),
+            if (!readOnly)
+              JButton(label: l10n.feedNewListing, expand: true, onPressed: () => context.push(Routes.feedPost)),
           ],
         ),
       ),

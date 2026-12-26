@@ -171,16 +171,66 @@ Widget feedPageHeader(BuildContext context, String title, {VoidCallback? onBack}
   trailing: const SizedBox(width: 44, height: 44),
 );
 
-/// The not-a-seller / banned panels of the seller screens (Figma 131-51424, 131-52367, 131-51961).
-Widget feedSellerGate(BuildContext context, FeedMe? me, {required String deniedBody}) {
+/// Moderation's ban (moderation.md §5.1): `feedBanned`, or `sellerStatus` reading `banned`.
+bool feedBannedMe(FeedMe m) => m.feedBanned || m.sellerStatus == FeedSellerStatus.banned;
+
+/// Has listings to show: the `/feed/me` counts.
+bool feedHasListings(FeedMe m) {
+  final c = m.listingCounts;
+  return c.active + c.paused + c.expired + c.removed > 0;
+}
+
+/// Is or was an approved seller.
+// shortcut: inferred from listingCounts/application, switch to `/feed/me` `isSeller` once API-1 adds it.
+bool feedWasSeller(FeedMe m) =>
+    m.isSeller || m.application?.status == FeedApplicationStatus.approved || feedHasListings(m);
+
+/// The gate panels of the seller screens: not a seller (Figma 131-51424, 131-52367), pending (131-51921), rejected
+/// (131-51941), banned (131-51961), or a banned ex-seller's suspension (no «لا يمكنك التسجيل كبائع» for him).
+/// [onApplyAgain] is the rejected panel's «تعديل الطلب»; else it opens the application screen.
+Widget feedSellerGate(BuildContext context, FeedMe? me, {required String deniedBody, VoidCallback? onApplyAgain}) {
   final l10n = AppLocalizations.of(context);
-  if (me?.sellerStatus == FeedSellerStatus.banned) {
+  if (me != null && feedBannedMe(me) && feedWasSeller(me)) {
+    return JEmptyState(
+      kind: JEmptyStateKind.denied,
+      title: l10n.feedSellerBannedTitle,
+      body: l10n.feedSellerBannedBody,
+      actionLabel: l10n.orderContactSupport,
+      onAction: () => context.push(Routes.support),
+    );
+  }
+  if (me != null && feedBannedMe(me)) {
     return JEmptyState(
       kind: JEmptyStateKind.denied,
       title: l10n.feedBannedTitle,
       body: l10n.feedBannedBody,
       actionLabel: l10n.orderContactSupport,
       onAction: () => context.push(Routes.support),
+    );
+  }
+  if (me?.sellerStatus == FeedSellerStatus.pending) {
+    return JEmptyState(
+      kind: JEmptyStateKind.pending,
+      title: l10n.feedPendingTitle,
+      body: l10n.feedPendingBody,
+      actionLabel: l10n.feedBackToMarket,
+      onAction: () => context.go(Routes.feed),
+    );
+  }
+  if (me?.sellerStatus == FeedSellerStatus.rejected) {
+    final a = me?.application;
+    final reason = a?.rejectionReasonCode;
+    final note = a?.rejectionNote;
+    return JEmptyState(
+      kind: JEmptyStateKind.rejected,
+      title: l10n.feedRejectedTitle,
+      body: [
+        if (reason != null) l10n.feedRejectReason(feedRejectionLabel(l10n, reason)),
+        if (note != null && note.isNotEmpty) note,
+        l10n.feedRejectedNext,
+      ].join('\n'),
+      actionLabel: l10n.feedApplyAgain,
+      onAction: onApplyAgain ?? () => context.push('${Routes.feedSellerApply}?edit=1'),
     );
   }
   return JEmptyState(
@@ -336,7 +386,19 @@ class _PostListingScreenState extends ConsumerState<PostListingScreen> {
   }
 
   Future<void> _pickLocation(List<String> cities) async {
-    final place = await context.push<PickedPlace>(Routes.addAddressMap, extra: _point);
+    final l10n = AppLocalizations.of(context);
+    // P4M-7: feed wording and no delivery-coverage check (feed.md D-3); pushed here since the address route takes
+    // only a point.
+    final place = await Navigator.of(context).push<PickedPlace>(
+      MaterialPageRoute(
+        builder: (_) => MapPickerScreen(
+          initial: _point,
+          title: l10n.feedLocationLabel,
+          pinLabel: l10n.feedLocationLabel,
+          checkCoverage: false,
+        ),
+      ),
+    );
     if (place == null || !mounted) return;
     final line = place.address.line(AppLocalizations.of(context).listSeparator);
     _edit(() {
@@ -432,7 +494,7 @@ class _PostListingScreenState extends ConsumerState<PostListingScreen> {
 
     final failed = [me, types, cities, ?listing].where((a) => a.hasError && !a.hasValue).firstOrNull;
     final Widget body;
-    if (me.value case final m? when !m.isSeller) {
+    if (me.value case final m? when !m.isSeller || feedBannedMe(m)) {
       body = Center(
         child: SingleChildScrollView(child: feedSellerGate(context, m, deniedBody: l10n.feedNotSellerPostBody)),
       );
@@ -449,16 +511,19 @@ class _PostListingScreenState extends ConsumerState<PostListingScreen> {
       );
     } else if (!editable) {
       // Removed, deleted or otherwise not editable (allowedActions): no form to fail on save.
-      final gone = const {
-        FeedListingStatus.removed,
-        FeedListingStatus.deleted,
-      }.contains(listing!.value!.listing.status);
+      final status = listing!.value!.listing.status;
+      final gone = status == FeedListingStatus.removed || status == FeedListingStatus.deleted;
       body = Center(
         child: SingleChildScrollView(
           child: JEmptyState(
             kind: JEmptyStateKind.removed,
             title: gone ? l10n.feedListingRemovedTitle : l10n.feedListingUnavailableTitle,
-            body: gone ? l10n.feedListingRemovedBody : l10n.feedListingUnavailableBody,
+            body: switch (status) {
+              // P4M-12: an admin removal, not the seller's own delete.
+              FeedListingStatus.removed => l10n.feedListingAdminRemovedBody,
+              FeedListingStatus.deleted => l10n.feedListingRemovedBody,
+              _ => l10n.feedListingUnavailableBody,
+            },
             actionLabel: l10n.back,
             onAction: () => popOrHome(context),
           ),
