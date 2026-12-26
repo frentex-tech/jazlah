@@ -31,6 +31,7 @@
       "staff": "Staff & roles",
       "audit": "Audit log",
       "adha": "Eid al-Adha",
+      "feed": "Feed marketplace",
       "settings": "Settings",
       "occasions": "Occasions"
     },
@@ -1473,7 +1474,8 @@
       "coverage": "Coverage zones",
       "features": "Features",
       "charity": "Sahm Al-Khair",
-      "occasions": "Occasions"
+      "occasions": "Occasions",
+      "feed": "Feed marketplace"
     },
     "pause": {
       "section": "Taking orders",
@@ -2613,7 +2615,8 @@
       "marketing": "Marketing campaigns",
       "staff": "Staff & roles",
       "audit": "Audit log",
-      "settings": "Settings"
+      "settings": "Settings",
+      "feed": "Feed marketplace"
     },
     "notHeld": "You can only give access you have yourself.",
     "selfRole": "You cannot change the role you hold. Ask an owner.",
@@ -2999,11 +3002,11 @@
       "adha_season": "Eid al-Adha season",
       "feed_settings": "Feed market settings",
       "feed_type": "Feed type",
-      "conversation": "Conversation",
-      "feed_buy_request": "Feed buy request",
+      "feed_seller_application": "Feed seller application",
       "feed_listing": "Feed listing",
+      "feed_buy_request": "Feed buy request",
       "feed_report": "Report",
-      "feed_seller_application": "Feed seller application"
+      "conversation": "Conversation"
     },
     "flag": {
       "on": "On",
@@ -4907,5 +4910,645 @@
     "preparation_delay": "The order took too long to prepare",
     "other": "Another reason",
     "system": "Cancelled automatically by the system"
+  },
+  "feed": {
+    "tabs": {
+      "label": "Feed marketplace pages",
+      "listings": "Listings",
+      "requests": "Buy requests",
+      "reports": "Reports",
+      "sellers": "Seller applications",
+      "banned": "Suspended users",
+      "types": "Feed types"
+    },
+    "badge": {
+      "reported": "Reported",
+      "active": "Published",
+      "open": "Published",
+      "paused": "Paused",
+      "closed": "Closed",
+      "expired": "Expired",
+      "removed": "Removed",
+      "banned": "Seller banned"
+    },
+    "reportStatus": {
+      "open": "New",
+      "in_review": "In progress",
+      "closed": "Closed"
+    },
+    "reasons": {
+      "offensive_content": "Offensive or prohibited content",
+      "fraud": "Fraud or misleading price",
+      "harassment": "Harassment or spam",
+      "other": "Other reason"
+    },
+    "removal": {
+      "prohibited_item": "Item not allowed",
+      "misleading": "Misleading price or details",
+      "offensive_content": "Offensive content",
+      "fraud": "Fraud",
+      "duplicate": "Duplicate post",
+      "other": "Other reason"
+    },
+    "rejection": {
+      "incomplete_info": "The details are missing or unclear",
+      "invalid_registration": "The commercial registration isn't valid",
+      "not_feed_business": "The business doesn't fit the feed marketplace",
+      "other": "Other reason"
+    },
+    "applicationStatus": {
+      "pending": "Pending review",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    },
+    "clear": "Clear all",
+    "retry": "Try again",
+    "noteRequired": "Write a note when you choose \"Other reason\"",
+    "fallback": {
+      "user": "Jazlah user",
+      "seller": "Jazlah seller",
+      "notAdded": "Not added"
+    },
+    "reports": {
+      "title": "Chat reports",
+      "breadcrumb": "Feed marketplace / Reports",
+      "search": "Search by report number or user name",
+      "reason": "Reason",
+      "from": "Reported from",
+      "to": "Reported to",
+      "tabsLabel": "Report status",
+      "tabs": {
+        "open": "New",
+        "in_review": "In progress",
+        "closed": "Closed"
+      },
+      "tabCount": "{label} ({count})",
+      "cols": {
+        "reason": "Reason",
+        "conversation": "Conversation",
+        "post": "Listing",
+        "reporter": "Reporter",
+        "time": "Time",
+        "status": "Status"
+      },
+      "between": "{reporter} with {reported}",
+      "open": "Open",
+      "openLabel": "Open report #{number}",
+      "chip": {
+        "reason": "Reason: {value}",
+        "from": "From: {value}",
+        "to": "To: {value}"
+      },
+      "empty": {
+        "title": "No matching reports",
+        "body": "No reports match these filters. Try clearing them.",
+        "action": "Clear filters",
+        "noneTitle": "No reports here",
+        "noneBody": "Reports show in this tab as they come in."
+      },
+      "error": {
+        "title": "Couldn't load the reports",
+        "body": "Something went wrong while fetching the reports. Try again."
+      },
+      "denied": {
+        "title": "You don't have access to the reports",
+        "body": "Conversation content is for content moderators only."
+      }
+    },
+    "report": {
+      "breadcrumb": "Reports",
+      "title": "Report {number}",
+      "transcript": {
+        "title": "Conversation",
+        "audit": "You can see these messages because the conversation was reported, and this view is logged.",
+        "more": "Show more",
+        "empty": "No messages before the report time.",
+        "imageAlt": "Photo sent by {name}",
+        "someone": "User",
+        "errorTitle": "Couldn't load the conversation",
+        "errorBody": "Something went wrong while fetching the conversation. Try again.",
+        "disabled": "Chat is turned off, so the messages can't be shown now."
+      },
+      "target": {
+        "title": "Reported content",
+        "feed_listing": "Listing",
+        "feed_buy_request": "Buy request",
+        "openListing": "Open listing",
+        "openRequest": "Open request"
+      },
+      "summary": {
+        "title": "Report details",
+        "status": "Status",
+        "reason": "Reason",
+        "reporter": "Reporter",
+        "reported": "Reported user",
+        "feed_listing": "Listing",
+        "feed_buy_request": "Request",
+        "createdAt": "Reported at",
+        "previous": "Previous reports",
+        "note": "Reporter's note",
+        "removedListing": "Listing removed",
+        "removedRequest": "Request removed"
+      },
+      "decision": {
+        "title": "Decision",
+        "removeListing": "Remove listing",
+        "removeRequest": "Remove request",
+        "warn": "Warn user",
+        "ban": "Ban user",
+        "dismiss": "Dismiss report",
+        "close": "Close report",
+        "closedAt": "Report closed {date}",
+        "none": "No actions are available now."
+      },
+      "confirm": {
+        "warnTitle": "Warn {name}",
+        "warnBody": "The user gets a reminder to follow the feed marketplace's terms of use.",
+        "dismissTitle": "Dismiss report #{number}",
+        "dismissBody": "The report is closed with no action, and this is logged.",
+        "closeTitle": "Close report #{number}",
+        "closeBody": "The report is closed after the actions taken, and this is logged.",
+        "note": "Note (optional)",
+        "cancel": "Cancel"
+      },
+      "done": {
+        "remove_content": "Content removed",
+        "warn": "Warning sent",
+        "ban": "User banned",
+        "dismiss": "Report dismissed",
+        "close": "Report closed"
+      },
+      "failed": "Couldn't complete the action. Try again.",
+      "history": {
+        "title": "Action history",
+        "system": "System",
+        "actions": {
+          "remove_content": "Content removed",
+          "warn": "Warning",
+          "ban": "Ban",
+          "close": "Closed",
+          "dismiss": "Dismissed",
+          "closed_by_cascade": "Closed automatically"
+        }
+      },
+      "error": {
+        "title": "Couldn't load the report",
+        "body": "Something went wrong while fetching the conversation. Try again."
+      },
+      "denied": {
+        "title": "You don't have access to this conversation",
+        "body": "Conversation content is for content moderators only.",
+        "action": "Back"
+      }
+    },
+    "listings": {
+      "title": "Listings moderation",
+      "breadcrumb": "Feed marketplace / Listings",
+      "search": "Search by listing title or seller name",
+      "status": "Listing status",
+      "type": "Feed type",
+      "from": "Published from",
+      "to": "Published to",
+      "tabsLabel": "Listing states",
+      "tabCount": "{label} ({count})",
+      "tabs": {
+        "reported": "Reported",
+        "published": "Published",
+        "removed": "Removed and banned"
+      },
+      "cols": {
+        "post": "Listing",
+        "owner": "Seller",
+        "type": "Type",
+        "amount": "Price",
+        "city": "City",
+        "status": "Status"
+      },
+      "review": "Review",
+      "open": "Review \"{title}\"",
+      "chip": {
+        "status": "Status: {value}",
+        "type": "Type: {value}",
+        "from": "From: {value}",
+        "to": "To: {value}"
+      },
+      "empty": {
+        "title": "No matching listings",
+        "body": "No listings match these filters. Try clearing them.",
+        "action": "Clear filters"
+      },
+      "error": {
+        "title": "We couldn't load the listings",
+        "body": "Something went wrong while loading the listings. Try again."
+      },
+      "denied": {
+        "title": "You don't have access to listings moderation",
+        "body": "This page is for feed marketplace moderators and the platform manager only.",
+        "action": "Back to the dashboard"
+      },
+      "detail": {
+        "title": "Listing details",
+        "details": "Listing details",
+        "price": "Price",
+        "quantity": "Available quantity",
+        "minOrder": "Minimum order",
+        "unitWeight": "Unit weight",
+        "pricePerKg": "Price per kg",
+        "delivery": "Delivery",
+        "deliveryYes": "Available",
+        "deliveryNo": "Not available",
+        "deliveryNotes": "Delivery notes",
+        "type": "Feed type",
+        "city": "City",
+        "published": "Published",
+        "expires": "Expires",
+        "description": "Description",
+        "images": "Photos",
+        "imageAlt": "Photo {n} of “{title}”",
+        "removal": "Removal",
+        "removalReason": "Reason",
+        "removalNote": "Note",
+        "removedBy": "Removed by",
+        "removedAt": "Removed on",
+        "reports": "Reports",
+        "noReports": "No reports on this listing.",
+        "report": "Report #{number}",
+        "owner": "Seller",
+        "phone": "Mobile",
+        "sellerCity": "Seller city",
+        "sellerSince": "Member since",
+        "ban": "Ban the seller",
+        "unban": "Lift the ban",
+        "unbanTitle": "Lift the ban on {name}?",
+        "unbanBody": "The user can use the feed marketplace again, and their active posts show again. Removed posts stay removed.",
+        "bannedToast": "{name} is banned",
+        "unbannedToast": "The ban on {name} is lifted",
+        "actions": "Actions",
+        "remove": "Remove listing",
+        "restore": "Restore listing",
+        "restoreTitle": "Restore the listing \"{title}\"?",
+        "restoreBody": "The listing goes back to the marketplace if it hasn't expired, and the seller is notified.",
+        "cancel": "Cancel",
+        "removed": "Listing removed",
+        "restored": "Listing restored",
+        "failed": "We couldn't do that. Try again."
+      }
+    },
+    "requests": {
+      "title": "Buy requests",
+      "requestTitle": "Wanted: {amount} {type}",
+      "breadcrumb": "Feed marketplace / Buy requests",
+      "search": "Search by notes or requester name",
+      "status": "Request status",
+      "type": "Feed type",
+      "from": "Published from",
+      "to": "Published to",
+      "tabsLabel": "Buy request states",
+      "tabCount": "{label} ({count})",
+      "tabs": {
+        "reported": "Reported",
+        "open": "Published",
+        "closed": "Closed and expired",
+        "removed": "Removed"
+      },
+      "cols": {
+        "post": "Request",
+        "owner": "Requester",
+        "type": "Type",
+        "amount": "Quantity",
+        "city": "City",
+        "status": "Status"
+      },
+      "review": "Review",
+      "open": "Review \"{title}\"",
+      "chip": {
+        "status": "Status: {value}",
+        "type": "Type: {value}",
+        "from": "From: {value}",
+        "to": "To: {value}"
+      },
+      "empty": {
+        "title": "No matching requests",
+        "body": "No buy requests match these filters. Try clearing them.",
+        "action": "Clear filters"
+      },
+      "error": {
+        "title": "We couldn't load the buy requests",
+        "body": "Something went wrong while loading the buy requests. Try again."
+      },
+      "denied": {
+        "title": "You don't have access to buy requests moderation",
+        "body": "This page is for feed marketplace moderators and the platform manager only.",
+        "action": "Back to the dashboard"
+      },
+      "detail": {
+        "title": "Request details",
+        "details": "Request details",
+        "quantity": "Quantity wanted",
+        "unitWeight": "Unit weight",
+        "budget": "Budget per unit",
+        "neededBy": "Needed by",
+        "responses": "Responses",
+        "responsesCount": "{count, plural, =0 {No responses} one {# response} other {# responses}}",
+        "type": "Feed type",
+        "city": "City",
+        "published": "Published",
+        "expires": "Expires",
+        "notes": "Notes",
+        "removal": "Removal",
+        "removalReason": "Reason",
+        "removalNote": "Note",
+        "removedBy": "Removed by",
+        "removedAt": "Removed on",
+        "reports": "Reports",
+        "noReports": "No reports on this request.",
+        "report": "Report #{number}",
+        "owner": "Requester",
+        "phone": "Mobile",
+        "ban": "Ban the requester",
+        "unban": "Lift the ban",
+        "unbanTitle": "Lift the ban on {name}?",
+        "unbanBody": "The user can use the feed marketplace again, and their active posts show again. Removed posts stay removed.",
+        "bannedToast": "{name} is banned",
+        "unbannedToast": "The ban on {name} is lifted",
+        "actions": "Actions",
+        "remove": "Remove request",
+        "restore": "Restore request",
+        "restoreTitle": "Restore the request \"{title}\"?",
+        "restoreBody": "The request goes back to the marketplace if it hasn't expired, and the requester is notified.",
+        "cancel": "Cancel",
+        "removed": "Request removed",
+        "restored": "Request restored",
+        "failed": "We couldn't do that. Try again."
+      }
+    },
+    "dialogs": {
+      "remove": {
+        "title": "{kind, select, request {Remove the request \"{title}\"} other {Remove the listing \"{title}\"}}",
+        "body": "{kind, select, request {The request won't show in the marketplace, and {owner} will get the reason.} other {The listing won't show in the marketplace, and {owner} will get the reason.}}",
+        "bodyNoOwner": "{kind, select, request {The request won't show in the marketplace, and its owner will get the reason.} other {The listing won't show in the marketplace, and its owner will get the reason.}}",
+        "reasons": "Removal reason",
+        "note": "{kind, select, request {Note to the requester} other {Note to the seller}}",
+        "noteHint": "{kind, select, request {The requester sees it as written} other {The seller sees it as written}}",
+        "confirm": "{kind, select, request {Remove request} other {Remove listing}}",
+        "cancel": "Cancel"
+      },
+      "ban": {
+        "title": "Ban {name}",
+        "body": "The user won't be able to message anyone or post, and their posts are hidden from the marketplace.",
+        "reason": "Ban reason",
+        "hint": "Saved in the audit log",
+        "required": "Write the ban reason, up to 500 characters",
+        "confirm": "Ban user",
+        "cancel": "Cancel"
+      }
+    },
+    "sellers": {
+      "title": "Seller applications",
+      "breadcrumb": "Feed marketplace / Seller applications",
+      "search": "Search by applicant name, mobile or business",
+      "tabsLabel": "Application status",
+      "cols": {
+        "applicant": "Applicant",
+        "business": "Business",
+        "cr": "Commercial registration",
+        "city": "City",
+        "date": "Applied on",
+        "status": "Status",
+        "action": "Action"
+      },
+      "noCr": "Not added",
+      "review": "Review",
+      "open": "Review {name}'s application",
+      "empty": {
+        "pending": "No applications waiting for review",
+        "approved": "No approved applications",
+        "rejected": "No rejected applications",
+        "body": "Customers' applications to sell in the feed marketplace show here.",
+        "filteredTitle": "No matching applications",
+        "filteredBody": "No applications match this search. Try clearing it."
+      },
+      "error": {
+        "title": "Couldn't load the seller applications",
+        "body": "Something went wrong while loading the seller applications. Try again."
+      },
+      "denied": {
+        "title": "You don't have access to seller applications",
+        "body": "This page is for feed marketplace moderators and the platform admin only."
+      },
+      "notFound": {
+        "title": "Application not found",
+        "body": "The link may be wrong.",
+        "action": "Back to seller applications"
+      },
+      "reviewError": {
+        "title": "Couldn't load the application",
+        "body": "Something went wrong while loading the seller application. Try again."
+      },
+      "reviewTitle": "Seller application",
+      "reviewBreadcrumb": "Feed marketplace / Seller applications / {name}",
+      "applicant": "Applicant",
+      "name": "Name",
+      "phone": "Mobile",
+      "isSeller": "Approved seller",
+      "yes": "Yes",
+      "no": "No",
+      "banned": "Suspended",
+      "bannedNote": "This user is suspended from the feed marketplace. You can approve them, but they stay suspended and can't post until the suspension is lifted.",
+      "business": "Business details",
+      "types": "Feed types",
+      "notes": "Applicant's notes",
+      "document": "Commercial registration image",
+      "noDocument": "The applicant didn't upload a registration image",
+      "openDocument": "Open the full-size image",
+      "decision": "Decision",
+      "decidedAt": "Decided on",
+      "decidedBy": "By",
+      "rejectionReason": "Rejection reason",
+      "rejectionNote": "Note",
+      "approve": "Approve seller",
+      "reject": "Reject application",
+      "approveDialog": {
+        "title": "Approve {name} as a seller?",
+        "body": "They can post listings in the feed marketplace, and they're notified.",
+        "bodyBanned": "They become a seller and are notified, but they stay suspended and can't post until the suspension is lifted.",
+        "confirm": "Approve seller"
+      },
+      "rejectDialog": {
+        "title": "Reject {name}'s application",
+        "body": "The applicant is notified and sees the reason and note in the app.",
+        "codeLabel": "Rejection reason",
+        "codeRequired": "Choose a rejection reason",
+        "noteLabel": "Note to the applicant",
+        "noteHint": "Optional, up to {max} characters.",
+        "noteHintRequired": "Required with \"Other reason\", up to {max} characters.",
+        "confirm": "Reject application"
+      },
+      "toast": {
+        "approved": "{name} is now a seller",
+        "rejected": "{name}'s application was rejected",
+        "notPending": "This application was already decided",
+        "failed": "Couldn't save the decision. Try again."
+      }
+    },
+    "banned": {
+      "title": "Suspended users",
+      "breadcrumb": "Feed marketplace / Suspended users",
+      "search": "Search by name or mobile",
+      "cols": {
+        "user": "User",
+        "seller": "Feed seller",
+        "reason": "Suspension reason",
+        "by": "Suspended by",
+        "date": "Date",
+        "report": "Report",
+        "action": "Action"
+      },
+      "noReason": "No reason",
+      "unknown": "Unknown",
+      "openReport": "Open report",
+      "openReportOf": "Open the report on {name}",
+      "noReport": "No report",
+      "unban": "Lift suspension",
+      "unbanOf": "Lift the suspension of {name}",
+      "dialog": {
+        "title": "Lift the suspension of {name}?",
+        "body": "Their published listings and requests show again, they can post in the feed marketplace again, and they're notified."
+      },
+      "empty": {
+        "title": "No suspended users",
+        "body": "Everyone suspended from the feed marketplace shows here.",
+        "filteredTitle": "No matching users",
+        "filteredBody": "No suspended users match this search. Try clearing it."
+      },
+      "error": {
+        "title": "Couldn't load the suspended users",
+        "body": "Something went wrong while loading the suspended users. Try again."
+      },
+      "denied": {
+        "title": "You don't have access to suspended users",
+        "body": "This page is for feed marketplace moderators and the platform admin only."
+      },
+      "toast": {
+        "unbanned": "{name}'s suspension was lifted",
+        "unchanged": "The suspension is already in that state",
+        "failed": "Couldn't lift the suspension. Try again."
+      }
+    },
+    "types": {
+      "title": "Feed types",
+      "breadcrumb": "Feed marketplace / Feed types",
+      "add": "Add type",
+      "cols": {
+        "ar": "Name (AR)",
+        "en": "Name (EN)",
+        "code": "Code",
+        "order": "Order",
+        "listings": "Active listings",
+        "status": "Status",
+        "actions": "Actions"
+      },
+      "visible": "Visible",
+      "hidden": "Hidden",
+      "edit": "Edit",
+      "editOf": "Edit {name}",
+      "hide": "Hide",
+      "hideOf": "Hide {name}",
+      "show": "Show",
+      "showOf": "Show {name}",
+      "addTitle": "Add a feed type",
+      "editTitle": "Edit \"{name}\"",
+      "code": "Code",
+      "codeHint": "In English; it can't change once added.",
+      "codeFixed": "The code can't change.",
+      "nameAr": "Arabic name",
+      "nameEn": "English name",
+      "nameHint": "{min} to {max} characters.",
+      "sortOrder": "Order",
+      "sortOrderHint": "{min} to {max}, lowest first.",
+      "save": "Save",
+      "errors": {
+        "code": "2 to 40 characters: lowercase English letters, digits and hyphens (-).",
+        "codeTaken": "Another type uses this code.",
+        "name": "{min} to {max} characters.",
+        "sortOrder": "A whole number from {min} to {max}."
+      },
+      "empty": {
+        "title": "No feed types yet",
+        "body": "Add the feed types sellers and buyers choose from."
+      },
+      "error": {
+        "title": "Couldn't load the feed types",
+        "body": "Something went wrong while loading the feed types. Try again."
+      },
+      "denied": {
+        "title": "You don't have access to feed types",
+        "body": "This page is for feed marketplace moderators and the platform admin only."
+      },
+      "toast": {
+        "saved": "\"{name}\" saved",
+        "saveFailed": "Couldn't save. Try again.",
+        "hidden": "\"{name}\" is hidden from customers",
+        "shown": "\"{name}\" is visible to customers",
+        "failed": "Couldn't change the visibility. Try again."
+      }
+    },
+    "settings": {
+      "breadcrumb": "Settings / Feed marketplace",
+      "pageTitle": "Feed marketplace settings",
+      "title": "Feed marketplace",
+      "body": "How long listings and buy requests last, the expiring-soon alert, and each seller's listing limit.",
+      "fields": {
+        "listingDays": "Listing life in days",
+        "expiringSoonHours": "Expiring-soon alert before (hours)",
+        "buyRequestDays": "Longest buy request life in days",
+        "maxActiveListings": "Most active listings per seller"
+      },
+      "hints": {
+        "listingDays": "{min} to {max} days",
+        "expiringSoonHours": "{min} to {max} hours, and less than the listing life",
+        "buyRequestDays": "{min} to {max} days",
+        "maxActiveListings": "{min} to {max}, active and paused"
+      },
+      "appliesTo": "A change applies to new and renewed listings; current listings keep their end date.",
+      "errors": {
+        "required": "Enter a whole number",
+        "range": "{min} to {max}",
+        "expiringSoon": "Must be less than the listing life in hours ({hours} hours)"
+      },
+      "save": "Save",
+      "cancel": "Cancel",
+      "saved": "Feed marketplace settings saved",
+      "invalid": "Check the highlighted fields.",
+      "failed": "Couldn't save. Try again.",
+      "error": {
+        "title": "Couldn't load the feed marketplace settings",
+        "body": "Something went wrong while loading the settings. Try again."
+      },
+      "denied": {
+        "title": "You don't have access to settings",
+        "body": "This page is for staff with the settings permission only."
+      }
+    },
+    "units": {
+      "bale": "{count, plural, one {# bale} other {# bales}}",
+      "ton": "{count, plural, one {# ton} other {# tons}}",
+      "kg": "{count, plural, other {# kg}}",
+      "bag": "{count, plural, one {# bag} other {# bags}}",
+      "name": {
+        "bale": "bale",
+        "ton": "ton",
+        "kg": "kg",
+        "bag": "bag"
+      },
+      "perUnit": {
+        "bale": "per bale",
+        "ton": "per ton",
+        "kg": "per kg",
+        "bag": "per bag"
+      },
+      "price": "{price} {per}",
+      "unitWeight": "{unit} of {kg} kg"
+    }
   }
 }

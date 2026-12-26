@@ -1,5 +1,5 @@
 import {
-  Bank, CalendarCheck, CalendarStar, ChatCircleText, ClipboardText, IdentificationBadge, Camera, ChartLineUp, CookingPot, Gear, ListChecks, Package, PawPrint, Receipt, Star, Storefront, Ticket, Truck, Users, Wallet,
+  Bank, CalendarCheck, Grains, CalendarStar, ChatCircleText, ClipboardText, IdentificationBadge, Camera, ChartLineUp, CookingPot, Gear, ListChecks, Package, PawPrint, Receipt, Star, Storefront, Ticket, Truck, Users, Wallet,
 } from '@phosphor-icons/react/dist/ssr';
 import type { Icon, IconWeight } from '@phosphor-icons/react';
 import type { FeatureName } from '@/features/flags/types';
@@ -50,6 +50,9 @@ export const NAV: Record<Panel, NavItem[]> = {
     // No Adha item in the shell frame (135:46622): added with ADH-DSH-1 (#132). The season is under settings, its board
     // under orders, so a role with orders only goes to the board.
     { key: 'adha', href: '/admin/adha', orHref: '/admin/adha/board', icon: CalendarStar, flag: 'adha' },
+    // No feed item in the shell frame (135:46622; 53-FED-DES-1 marks «المنتجات» / «العملاء»): added with FED-DSH-1 (#151).
+    // Not flagged: the feed types stay open before launch (feed.md §1); /admin/feed opens them while `feed` is off.
+    { key: 'feed', href: '/admin/feed', icon: Grains },
     { key: 'settings', href: '/admin/settings', icon: Gear },
   ],
   vendor: [

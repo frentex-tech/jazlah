@@ -288,3 +288,17 @@ Behind `chat` ([chat.md](../contracts/v11-part4/chat.md)): the list, the chat sc
 | The way into the conversations list, and «تواصل مع البائع» | Account, feed listing and buy request | They belong to the feed screens; until then the list has no entry, and its empty state's button has no page to open | FED-MOB-1 #152 |
 
 When one of these lands, its endpoints appear in `openapi.json`, and this file and the module guides are updated in the same pull request.
+
+### #151 FED-DSH-1
+
+| Not built | Screen | Why | Issue |
+|---|---|---|---|
+| «الرسالة المُبلَّغ عنها» mark on one message | «تفاصيل البلاغ»: transcript | A whole conversation is reported, never one message (moderation.md §12) | FED-API-2 #150 |
+| «تصدير القائمة» | «بلاغات المحادثات»: page action | No export endpoint | FED-API-2 #150 |
+| «المدينة» filter | «بلاغات المحادثات»: filters bar | The API takes `city` (exact free text), but there is no admin cities endpoint to fill the select (city is free text, feed.md D-3) | FED-API-1 #149 |
+| «حالة البلاغ» select | «بلاغات المحادثات»: filters bar | The status is the tab bar already; a second control would repeat it | — |
+| «تصدير القائمة» | «إشراف الإعلانات»: page action | No export endpoint | FED-API-2 #150 |
+| «المدينة» filter | «إشراف الإعلانات» and «طلبات الشراء»: filters bar | The API takes `city` (exact free text), but there is no admin cities endpoint to fill the select (city is free text, feed.md D-3) | FED-API-1 #149 |
+| Badge «قيد المراجعة» | «إشراف الإعلانات»: status column | Posts go live without a review (moderation.md §3.4); «بانتظار المراجعة» lists the reported ones | — |
+| Counts on the status tabs | «طلبات البائعين»: tabs | No counts endpoint for seller applications (§5.2) | FED-API-2 #150 |
+| Drag-to-reorder | «أنواع الأعلاف» | The order is each type's `sortOrder`, edited in the type dialog; the API has no bulk reorder (feed.md §4.7) | — |
