@@ -18,9 +18,14 @@ class JTabs extends StatelessWidget {
   Widget build(BuildContext context) {
     final scaler = MediaQuery.textScalerOf(context);
     final direction = Directionality.of(context);
+    // iOS Bold Text draws the labels bold: measure them that way.
+    final bold = MediaQuery.boldTextOf(context);
     double widthOf(String label) {
       final p = TextPainter(
-        text: TextSpan(text: label, style: JText.labelM),
+        text: TextSpan(
+          text: label,
+          style: bold ? JText.labelM.copyWith(fontWeight: FontWeight.bold) : JText.labelM,
+        ),
         textDirection: direction,
         textScaler: scaler,
         maxLines: 1,

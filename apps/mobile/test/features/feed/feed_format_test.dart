@@ -25,6 +25,9 @@ void main() {
   test('distance and reasons', () {
     expect(feedDistance(ar, 12.4), '12 كم');
     expect(feedDistance(ar, null), isNull);
+    // Whole km; under half a km reads as the same place (no distance).
+    expect((feedWholeKm(0.4), feedWholeKm(0.6), feedWholeKm(12.5)), (null, 1, 13));
+    expect(feedDistance(ar, 0.3), isNull);
     expect(feedReasonText(feedRemovalLabel(ar, FeedRemovalReason.misleading), null), 'سعر أو وصف مضلل');
     expect(feedReasonText('سبب آخر', 'مكرر'), 'سبب آخر: مكرر');
   });

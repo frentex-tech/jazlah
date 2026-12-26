@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -144,6 +145,7 @@ Future<void> pumpRequests(
   FeedCalls? calls,
   bool pushed = false,
   String locale = 'ar',
+  Map<String, Object>? near,
 }) async {
   final overrides = [
     feedRepositoryProvider.overrideWithValue(repo),
@@ -160,7 +162,7 @@ Future<void> pumpRequests(
           )
         : screen,
     overrides: overrides,
-    prefs: {'locale': locale, 'onboardingSeen': true},
+    prefs: {'locale': locale, 'onboardingSeen': true, if (near != null) 'location.selected': jsonEncode(near)},
     routes: [if (pushed) GoRoute(path: '/pushed', builder: (_, _) => screen)],
   );
   if (pushed) await t.tap(find.text('root'));
@@ -581,6 +583,19 @@ void main() {
       await t.tap(find.text('ابدأ محادثة'));
       await t.pumpAndSettle();
       expect(find.text('route:/login'), findsOneWidget);
+    });
+
+    testWidgets('listing location with `near`: whole km (F-1), the city isolated (F-6)', (t) async {
+      // Riyadh to Al Kharj, about 77 km.
+      await pumpRequests(
+        t,
+        const ListingDetailScreen(id: mineListingId),
+        RequestsFake(),
+        near: const {'lat': 24.7136, 'lng': 46.6753, 'line': 'حي العليا', 'covered': true},
+      );
+      final location = find.textContaining('الموقع: \u2068الخرج\u2069، يبعد ');
+      await t.scrollUntilVisible(location, 200, scrollable: _list);
+      expect(t.widget<Text>(location).data, matches(RegExp(r'يبعد \d+ كم عن موقعك$')));
     });
 
     testWidgets('F-17: five photos scroll sideways as fixed 80×64 thumbnails', (t) async {

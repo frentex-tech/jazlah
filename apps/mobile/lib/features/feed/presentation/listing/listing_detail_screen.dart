@@ -149,7 +149,7 @@ class _ListingDetailScreenState extends ConsumerState<ListingDetailScreen> {
     final l10n = AppLocalizations.of(context);
     final l = d.listing;
     final perKg = feedPricePerKg(l10n, l.pricePerKgHalalas);
-    final km = l.distanceKm;
+    final km = feedWholeKm(l.distanceKm);
     Widget gap(Widget child, [double top = JSpace.s16]) => Padding(
       padding: EdgeInsets.only(top: top),
       child: child,
