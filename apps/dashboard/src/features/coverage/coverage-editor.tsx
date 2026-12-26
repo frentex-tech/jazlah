@@ -290,7 +290,7 @@ export function CoverageEditor() {
       />
       <SettingsTabs current="coverage" />
 
-      <div className="relative h-[480px] w-full overflow-hidden rounded-md border border-line bg-sand">
+      <div className="relative h-72 md:h-[480px] w-full overflow-hidden rounded-md border border-line bg-sand">
         <ZoneMap
           zones={zones}
           selectedId={selectedId}
@@ -412,6 +412,13 @@ export function CoverageEditor() {
       )}
 
       <DataTable
+        mobileLabels={['city']}
+        mobileCells={{
+          nameAr: 'max-lg:order-1 max-lg:col-span-2',
+          nameEn: 'max-lg:order-2',
+          status: 'max-lg:order-3 max-lg:justify-end',
+          city: 'max-lg:order-4 max-lg:col-span-2',
+        }}
         columns={columns}
         data={pageRows}
         label={t('title')}

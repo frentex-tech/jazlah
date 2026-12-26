@@ -123,7 +123,7 @@ export function OccasionSettingsPage() {
     setWindows(windows.map((w, j) => (j === i ? { ...w, [k]: v } : w)));
     setWindowError(undefined);
   };
-  const grid = 'grid grid-cols-[repeat(2,342px)] gap-x-s24 gap-y-s20 max-xl:grid-cols-2 max-md:grid-cols-1';
+  const grid = 'grid grid-cols-2 gap-x-s24 gap-y-s20 max-md:grid-cols-1';
 
   return (
     <>
@@ -206,7 +206,7 @@ export function OccasionSettingsPage() {
             )}
           </FormSection>
 
-          <div className="flex justify-end gap-s12 rounded-md border border-line bg-paper px-s24 py-s16">
+          <div className="sticky bottom-0 z-10 flex max-w-[1100px] justify-end gap-s12 border-t border-line bg-paper py-s12">
             <Button type="submit" loading={saving}>{t('save')}</Button>
             <Button variant="secondary" disabled={saving} onClick={() => reset(saved)}>{t('cancel')}</Button>
           </div>
