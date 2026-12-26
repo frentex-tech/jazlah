@@ -153,6 +153,15 @@ export function ComplaintsList() {
             />
           ) : (
             <DataTable
+              mobileCells={{
+                number: 'max-lg:order-1',
+                status: 'max-lg:order-2 max-lg:justify-end',
+                customer: 'max-lg:order-3',
+                priority: 'max-lg:order-4 max-lg:justify-end',
+                reason: 'max-lg:order-5 max-lg:col-span-2',
+                order: 'max-lg:order-6',
+                since: 'max-lg:order-7 max-lg:justify-end',
+              }}
               inset
               label={t('title')}
               columns={columns}

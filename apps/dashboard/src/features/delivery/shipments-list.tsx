@@ -201,6 +201,16 @@ export function ShipmentsList() {
             <StateCard kind="orders" title={t(filtered ? 'empty.title' : 'empty.noneTitle')} body={t(filtered ? 'empty.body' : 'empty.noneBody')} action={filtered ? <Button variant="secondary" onClick={() => filter({ status: '', from: '', to: '' })}>{t('clear')}</Button> : undefined} />
           ) : (
             <DataTable
+              mobileLabels={['attempts','date']}
+              mobileCells={{
+                ref: 'max-lg:order-1',
+                status: 'max-lg:order-2 max-lg:justify-end',
+                order: 'max-lg:order-3',
+                cod: 'max-lg:order-4 max-lg:justify-end',
+                courier: 'max-lg:order-5 max-lg:col-span-2',
+                date: 'max-lg:order-6 max-lg:col-span-2',
+                attempts: 'max-lg:order-7 max-lg:col-span-2',
+              }}
               inset
               label={t('title')}
               columns={columns}

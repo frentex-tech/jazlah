@@ -163,6 +163,15 @@ export function OccasionsList() {
             <StateCard kind="search" title={ts('noResults.title')} body={ts('noResults.body')} action={<Button variant="secondary" onClick={clear}>{ts('noResults.action')}</Button>} />
           ) : (
             <DataTable
+              mobileCells={{
+                number: 'max-lg:order-1',
+                total: 'max-lg:order-2 max-lg:justify-end',
+                status: 'max-lg:order-3 max-lg:col-span-2',
+                customer: 'max-lg:order-4 max-lg:col-span-2',
+                occasion: 'max-lg:order-5',
+                city: 'max-lg:order-6 max-lg:justify-end',
+                day: 'max-lg:order-7 max-lg:col-span-2',
+              }}
               inset
               label={t('title')}
               columns={columns}

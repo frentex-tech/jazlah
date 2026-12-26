@@ -194,7 +194,7 @@ export function AdhaSeason() {
           </section>
 
           <FormSection hug title={t('season.dates.title')} body={t('season.dates.body')} invalid={['hijriYear', 'bookingOpensAt', 'earlyBookingEndsAt', 'lastBookingDate', 'eidDate', 'cancelUntilHoursBefore'].some(err)}>
-            <div className="grid grid-cols-[repeat(2,342px)] gap-x-s24 gap-y-s20 max-xl:grid-cols-2 max-md:grid-cols-1">
+            <div className="grid grid-cols-2 gap-s16 max-md:grid-cols-1">
               <InputField label={t('season.dates.hijriYear')} inputMode="numeric" dir="ltr" className="rtl:text-end" value={draft.hijriYear} error={err('hijriYear')} onChange={(e) => set({ hijriYear: e.target.value }, 'hijriYear')} />
               <InputField label={t('season.dates.cancelUntilHoursBefore')} hint={t('season.dates.cancelHint')} inputMode="numeric" dir="ltr" className="rtl:text-end" value={draft.cancelUntilHoursBefore} error={err('cancelUntilHoursBefore')} onChange={(e) => set({ cancelUntilHoursBefore: e.target.value }, 'cancelUntilHoursBefore')} />
               {([
@@ -292,7 +292,7 @@ export function AdhaSeason() {
           </FormSection>
 
           {notice && <Notice text={notice} />}
-          <div className="flex justify-end gap-s12 rounded-md border border-line bg-paper px-s24 py-s16 max-md:px-s16">
+          <div className="sticky bottom-0 z-10 flex justify-end gap-s12 border-t border-line bg-paper py-s12">
             <Button type="submit" loading={busy === 'save'}>{t('season.save')}</Button>
             <Button variant="secondary" disabled={busy === 'save'} onClick={() => show(season)}>{t('season.cancel')}</Button>
           </div>
