@@ -62,6 +62,13 @@ void main() {
       repo.setReadOnly('c1', ChatReadOnly.banned);
       await t.tap(find.bySemanticsLabel(l10n.chatSend));
     });
+    golden('scrolled', (t, repo) async {
+      for (var i = 1; i <= 12; i++) {
+        repo.receive('c1', 'رسالة رقم $i');
+      }
+      await t.pumpAndSettle();
+      await t.drag(find.byType(ListView), const Offset(0, 130)); // the top bubble is cut, a gap below the card
+    });
     golden('blocked', (_, repo) => repo.block('u-c1'));
     golden('removed', (_, repo) async => repo.setReadOnly('c1', ChatReadOnly.contextUnavailable));
     golden('options', (t, _) => t.tap(find.bySemanticsLabel(l10n.chatOptions)));

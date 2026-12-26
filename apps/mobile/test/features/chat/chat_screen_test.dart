@@ -519,6 +519,9 @@ void main() {
       await pump(tester, repo);
       final card = tester.getRect(find.ancestor(of: optionsButton, matching: find.byType(Container)).first);
       expect(tester.getTopLeft(find.byType(ListView)).dy - card.bottom, JSpace.s16);
+      await tester.drag(find.byType(ListView), const Offset(0, 300));
+      await tester.pump();
+      expect(tester.getTopLeft(find.byType(ListView)).dy - card.bottom, JSpace.s16);
     });
 
     testWidgets('a long press on a failed message removes it for good', (tester) async {
