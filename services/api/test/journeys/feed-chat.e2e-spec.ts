@@ -2007,7 +2007,9 @@ describe('Feed and chat journeys (e2e)', () => {
       expect(distances).toEqual([...distances].sort((a, b) => a - b));
       for (const [index, km] of [2, 5, 15, 40].entries()) {
         expect(Math.round(distances[index] * 10) / 10).toBe(distances[index]);
-        expect(Math.abs(distances[index] - km)).toBeLessThan(0.5);
+        // Measured from the rounded point (D-5, #975): 2-decimal rounding moves it up to
+        // ~0.56 km north–south and ~0.51 km east–west here, so allow 1 km.
+        expect(Math.abs(distances[index] - km)).toBeLessThan(1);
       }
       expect(
         (await browse()).items.every((item) => item.distanceKm === null),
