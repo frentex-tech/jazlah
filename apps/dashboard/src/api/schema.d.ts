@@ -695,9 +695,9 @@ export interface paths {
          *     - `vendor.document`: application/pdf, image/jpeg, image/png; 1 byte to 10 MiB (10485760 bytes); private (read only through a short-lived link from the API).
          *     - `stories.media`: image/jpeg, image/png, image/webp, video/mp4, video/quicktime; 1 byte to 30 MiB (31457280 bytes); public (anyone can read it at a stable URL).
          *     - `complaint.photo`: image/jpeg, image/png, image/webp, image/heic; 1 byte to 30 MiB (31457280 bytes); private (read only through a short-lived link from the API).
-         *     - `chat.image`: image/jpeg, image/png, image/webp; 1 byte to 10 MiB (10485760 bytes); private (read only through a short-lived link from the API); only while the `chat` feature is on (else FEATURE_DISABLED).
          *     - `feed.listing-image`: image/jpeg, image/png, image/webp; 1 byte to 5 MiB (5242880 bytes); public (anyone can read it at a stable URL).
          *     - `feed.seller-document`: image/jpeg, image/png, image/webp; 1 byte to 10 MiB (10485760 bytes); private (read only through a short-lived link from the API).
+         *     - `chat.image`: image/jpeg, image/png, image/webp; 1 byte to 10 MiB (10485760 bytes); private (read only through a short-lived link from the API); only while the `chat` feature is on (else FEATURE_DISABLED).
          */
         post: operations["customerRequestMediaUpload"];
         delete?: never;
@@ -8363,13 +8363,13 @@ export interface components {
              *     - `vendor.document`: application/pdf, image/jpeg, image/png; 1 byte to 10 MiB (10485760 bytes); private (read only through a short-lived link from the API).
              *     - `stories.media`: image/jpeg, image/png, image/webp, video/mp4, video/quicktime; 1 byte to 30 MiB (31457280 bytes); public (anyone can read it at a stable URL).
              *     - `complaint.photo`: image/jpeg, image/png, image/webp, image/heic; 1 byte to 30 MiB (31457280 bytes); private (read only through a short-lived link from the API).
-             *     - `chat.image`: image/jpeg, image/png, image/webp; 1 byte to 10 MiB (10485760 bytes); private (read only through a short-lived link from the API); only while the `chat` feature is on (else FEATURE_DISABLED).
              *     - `feed.listing-image`: image/jpeg, image/png, image/webp; 1 byte to 5 MiB (5242880 bytes); public (anyone can read it at a stable URL).
              *     - `feed.seller-document`: image/jpeg, image/png, image/webp; 1 byte to 10 MiB (10485760 bytes); private (read only through a short-lived link from the API).
+             *     - `chat.image`: image/jpeg, image/png, image/webp; 1 byte to 10 MiB (10485760 bytes); private (read only through a short-lived link from the API); only while the `chat` feature is on (else FEATURE_DISABLED).
              * @example vendor.document
              * @enum {string}
              */
-            purpose: "vendor.document" | "stories.media" | "complaint.photo" | "chat.image" | "feed.listing-image" | "feed.seller-document";
+            purpose: "vendor.document" | "stories.media" | "complaint.photo" | "feed.listing-image" | "feed.seller-document" | "chat.image";
         };
         UploadTicketResponseDto: {
             /**

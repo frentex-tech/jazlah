@@ -14,9 +14,9 @@ export const AUDIENCE_UPLOAD_PURPOSES = {
     'vendor.document',
     'stories.media',
     'complaint.photo',
-    'chat.image',
     'feed.listing-image',
     'feed.seller-document',
+    'chat.image',
   ],
   vendor: [
     'stories.media',
