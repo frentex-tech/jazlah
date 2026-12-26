@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jazlah/features/catalog/domain/catalog.dart';
 import 'package:jazlah/features/feed/domain/feed.dart';
 import 'package:jazlah/features/feed/presentation/feed_format.dart';
 import 'package:jazlah/l10n/app_localizations.dart';
@@ -15,6 +16,22 @@ void main() {
     expect(feedQuantity(ar, 2, FeedUnit.bag), '2 كيس');
     expect(feedQuantity(ar, 5, FeedUnit.bag), '5 أكياس');
     expect(feedQuantity(en, 5, FeedUnit.bag), '5 bags');
+  });
+
+  test('request title (P4M-10): EN "Wanted: 30 bales of alfalfa", AR unchanged', () {
+    final r = FeedBuyRequest(
+      id: 'r',
+      type: const FeedType(id: 't', code: 'alfalfa', name: LocalizedText('برسيم', 'Alfalfa')),
+      quantity: 30,
+      unit: FeedUnit.bale,
+      city: 'الرياض',
+      status: FeedBuyRequestStatus.open,
+      expiresAt: DateTime.utc(2027),
+      responsesCount: 0,
+      createdAt: DateTime.utc(2026),
+    );
+    expect(feedRequestTitle(en, r), 'Wanted: 30 bales of alfalfa');
+    expect(feedRequestTitle(ar, r), 'مطلوب 30 بالة برسيم');
   });
 
   test('prices', () {

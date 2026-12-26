@@ -7178,6 +7178,36 @@ abstract class AppLocalizations {
   /// **'قُيّد حسابك بسبب مخالفات سابقة. تواصل مع الدعم لمراجعة الحالة.'**
   String get feedBannedBody;
 
+  /// No description provided for @feedSellerBannedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسابك موقوف في سوق الأعلاف'**
+  String get feedSellerBannedTitle;
+
+  /// No description provided for @feedSellerBannedBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يمكنك نشر إعلانات أو تعديلها أو الرد على الطلبات. تواصل مع الدعم لمراجعة الحالة.'**
+  String get feedSellerBannedBody;
+
+  /// No description provided for @feedSellerBannedNotice.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسابك موقوف في سوق الأعلاف. يمكنك الاطلاع على إعلاناتك وأسباب الحذف، وإيقافها أو حذفها فقط.'**
+  String get feedSellerBannedNotice;
+
+  /// No description provided for @feedLocPermTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديد موقع العلف'**
+  String get feedLocPermTitle;
+
+  /// No description provided for @feedLocPermBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'نستخدم موقعك لوضع الدبوس على مكان العلف، ويمكنك تحريكه بعد ذلك.'**
+  String get feedLocPermBody;
+
   /// No description provided for @feedSearchHint.
   ///
   /// In ar, this message translates to:
@@ -7669,6 +7699,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'حذفه البائع أو انتهت مدته. تصفّح إعلانات مشابهة.'**
   String get feedListingRemovedBody;
+
+  /// No description provided for @feedListingAdminRemovedBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'أزالته الإدارة لمخالفته شروط سوق الأعلاف.'**
+  String get feedListingAdminRemovedBody;
+
+  /// No description provided for @feedListingGoneBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصفّح إعلانات مشابهة.'**
+  String get feedListingGoneBody;
 
   /// No description provided for @feedListingUnavailableTitle.
   ///
@@ -8336,6 +8378,24 @@ abstract class AppLocalizations {
   /// **'تصفّح الإعلانات'**
   String get chatEmptyAction;
 
+  /// No description provided for @chatRepliesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ردود البائعين'**
+  String get chatRepliesTitle;
+
+  /// No description provided for @chatRepliesEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد ردود بعد'**
+  String get chatRepliesEmptyTitle;
+
+  /// No description provided for @chatRepliesEmptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'يظهر هنا كل بائع يرد على طلبك.'**
+  String get chatRepliesEmptyBody;
+
   /// No description provided for @chatListErrorTitle.
   ///
   /// In ar, this message translates to:
@@ -8605,6 +8665,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لا يمكنك إرسال رسائل في هذه المحادثة'**
   String get chatBlockedMe;
+
+  /// No description provided for @chatBanned.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسابك موقوف من سوق الأعلاف، ولا يمكنك إرسال رسائل.'**
+  String get chatBanned;
 
   /// No description provided for @chatListingGone.
   ///

@@ -98,7 +98,10 @@ class _ListingDetailScreenState extends ConsumerState<ListingDetailScreen> {
           ),
           // feed.md §4.1: the seller is banned → «محظور», not the removed copy.
           FeedNotFoundReason.sellerBanned => (l10n.feedListingSellerBannedTitle, l10n.feedListingSellerBannedBody),
-          _ => (l10n.feedListingRemovedTitle, l10n.feedListingRemovedBody),
+          // P4M-12: an admin removal names the rules, not the seller; an unknown reason stays neutral.
+          FeedNotFoundReason.removed => (l10n.feedListingRemovedTitle, l10n.feedListingAdminRemovedBody),
+          FeedNotFoundReason.deleted => (l10n.feedListingRemovedTitle, l10n.feedListingRemovedBody),
+          _ => (l10n.feedListingRemovedTitle, l10n.feedListingGoneBody),
         };
         panel = JEmptyState(
           kind: JEmptyStateKind.removed,

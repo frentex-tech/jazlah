@@ -12,8 +12,9 @@ abstract interface class ChatRepository {
   /// Opens (or finds) my conversation about a listing or a buy request.
   Future<Conversation> open(ChatContextType type, String contextId);
 
-  /// The conversations with a message, newest first.
-  Future<CatalogPage<Conversation>> conversations({String? cursor});
+  /// The conversations with a message, newest first. With [requestId], those about that buy request, also the ones with
+  /// no message yet.
+  Future<CatalogPage<Conversation>> conversations({String? requestId, String? cursor});
 
   Future<Conversation> conversation(String id);
 

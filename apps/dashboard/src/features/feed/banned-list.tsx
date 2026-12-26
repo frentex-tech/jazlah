@@ -18,7 +18,9 @@ import { Link } from '@/i18n/navigation';
 import { dayOf } from '@/lib/date';
 import { ApiError, PERMISSION_DENIED, failedState, panelFetch } from '@/lib/panel-fetch';
 import { FeedTabs } from './feed-tabs';
-import { Phone, searchOf } from './sellers-list';
+import { BannedQuerySchema } from './schema';
+import { Phone } from './sellers-list';
+import { useListQuery, useSearchField } from './use-list-query';
 import { FEATURE_DISABLED, type BanState, type Page, nameOr } from './types';
 
 /** «المستخدمون الموقوفون»: GET /v1/admin/feed/banned-users, newest ban first; «رفع الإيقاف» posts the unban. */
@@ -26,19 +28,12 @@ export function BannedList() {
   const t = useTranslations('feed');
   const ts = useTranslations('state');
   const locale = useLocale();
-  const [search, setSearch] = useState('');
-  const [q, setQ] = useState('');
-  const [paging, setPaging] = useState<{ key: string; cursors: (string | undefined)[] }>({ key: '', cursors: [undefined] });
+  const { view: { q }, set, cursors, setCursors } = useListQuery({ q: '' }, { q: (v) => BannedQuerySchema.shape.q.safeParse(v).success });
+  const [search, setSearch] = useSearchField(q, set);
   const [data, setData] = useState<{ rows: BanState[]; next: string | null } | 'loading' | 'error' | 'denied' | 'soon' | 'missing'>('loading');
   const [unban, setUnban] = useState<BanState | null>(null);
   const [busy, setBusy] = useState(false);
 
-  useEffect(() => {
-    const id = setTimeout(() => setQ(searchOf(search)), 300);
-    return () => clearTimeout(id);
-  }, [search]);
-  const cursors = paging.key === q ? paging.cursors : [undefined];
-  const setCursors = (next: (string | undefined)[]) => setPaging({ key: q, cursors: next });
   const cursor = cursors[cursors.length - 1];
   const latest = useRef(0);
   const load = useCallback(async (quiet = false) => {
@@ -137,7 +132,7 @@ export function BannedList() {
         <StateCard kind="search" className={card} title={ts('notFound.title')} body={ts('notFound.body')} />
       ) : (
         <>
-          <FiltersBar search={search} onSearch={setSearch} searchLabel={t('banned.search')} searchPlaceholder={t('banned.search')} clearLabel={t('clear')} />
+          <FiltersBar search={search} onSearch={setSearch} searchLabel={t('banned.search')} searchPlaceholder={t('banned.search')} searchWidth={280} clearLabel={t('clear')} />
           {data === 'soon' ? (
             <StateCard kind="soon" className={card} title={ts('soon.title')} body={ts('soon.body')} />
           ) : data === 'error' ? (

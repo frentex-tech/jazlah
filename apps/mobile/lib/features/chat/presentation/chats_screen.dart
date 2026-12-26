@@ -13,14 +13,18 @@ import 'package:jazlah/features/chat/presentation/chat_providers.dart';
 import 'package:jazlah/features/chat/presentation/chat_widgets.dart';
 import 'package:jazlah/l10n/app_localizations.dart';
 
-/// «المحادثات» (CHT-MOB-1 #156, Figma 131-43270; loading 131-43307, empty 131-43328, error 131-43349).
+/// «المحادثات» (CHT-MOB-1 #156, Figma 131-43270; loading 131-43307, empty 131-43328, error 131-43349), or with [requestId]
+/// «ردود البائعين» on that buy request (the same list, no Figma frame).
 class ChatsScreen extends ConsumerWidget {
-  const ChatsScreen({super.key});
+  const ChatsScreen({super.key, this.requestId});
+
+  final String? requestId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final page = ref.watch(conversationsProvider);
+    final conversations = conversationsProvider(requestId);
+    final page = ref.watch(conversations);
     final list = page.value;
     final Widget body;
     if (list == null && page.hasError) {
@@ -30,7 +34,7 @@ class ChatsScreen extends ConsumerWidget {
             error: page.error!,
             title: l10n.chatListErrorTitle,
             body: l10n.chatListErrorBody,
-            onRetry: () => ref.invalidate(conversationsProvider),
+            onRetry: () => ref.invalidate(conversations),
           ),
         ),
       );
@@ -50,19 +54,19 @@ class ChatsScreen extends ConsumerWidget {
         child: SingleChildScrollView(
           child: JEmptyState(
             kind: JEmptyStateKind.chats,
-            title: l10n.chatEmptyTitle,
-            body: l10n.chatEmptyBody,
-            actionLabel: l10n.chatEmptyAction,
+            title: requestId == null ? l10n.chatEmptyTitle : l10n.chatRepliesEmptyTitle,
+            body: requestId == null ? l10n.chatEmptyBody : l10n.chatRepliesEmptyBody,
+            actionLabel: requestId == null ? l10n.chatEmptyAction : null,
             onAction: () => context.go(Routes.feed),
           ),
         ),
       );
     } else {
       body = LoadMoreListener(
-        onEnd: () => ref.read(conversationsProvider.notifier).loadMore(),
+        onEnd: () => ref.read(conversations.notifier).loadMore(),
         child: RefreshIndicator(
           color: JColors.ember,
-          onRefresh: () => quietly(ref.refresh(conversationsProvider.future)),
+          onRefresh: () => quietly(ref.refresh(conversations.future)),
           child: ListView.separated(
             padding: const EdgeInsets.all(JSpace.s16),
             physics: const AlwaysScrollableScrollPhysics(),
@@ -72,7 +76,7 @@ class ChatsScreen extends ConsumerWidget {
                 ? _ConversationRow(list.items[i], key: ValueKey(list.items[i].id))
                 : PagedFooter(
                     list: list,
-                    onRetry: () => ref.read(conversationsProvider.notifier).loadMore(retry: true),
+                    onRetry: () => ref.read(conversations.notifier).loadMore(retry: true),
                   ),
           ),
         ),
@@ -83,7 +87,11 @@ class ChatsScreen extends ConsumerWidget {
         bottom: false,
         child: Column(
           children: [
-            JAppHeader.page(title: l10n.chatTitle, cartLabel: l10n.cart, onBack: () => popOrHome(context)),
+            JAppHeader.page(
+              title: requestId == null ? l10n.chatTitle : l10n.chatRepliesTitle,
+              cartLabel: l10n.cart,
+              onBack: () => popOrHome(context),
+            ),
             Expanded(child: body),
           ],
         ),
@@ -135,8 +143,10 @@ class _ConversationRow extends ConsumerWidget {
                     line(chatName(l10n, item), JText.h3),
                     const SizedBox(height: JSpace.s4),
                     line(chatContextTitle(l10n, item.context), JText.bodyM.copyWith(color: JColors.ink2), maxLines: 1),
-                    const SizedBox(height: JSpace.s4),
-                    if (last?.type == ChatMessageType.image && caption.isEmpty)
+                    if (last != null) const SizedBox(height: JSpace.s4),
+                    if (last == null)
+                      const SizedBox.shrink() // a seller who replied and hasn't written yet
+                    else if (last.type == ChatMessageType.image && caption.isEmpty)
                       Row(
                         children: [
                           Icon(JIcons.image, size: 16, color: lastColor),

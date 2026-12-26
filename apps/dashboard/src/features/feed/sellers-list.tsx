@@ -17,9 +17,11 @@ import { Tabs } from '@/components/ui/tabs';
 import { useRouter } from '@/i18n/navigation';
 import { dayOf } from '@/lib/date';
 import { ApiError, failedState, panelFetch } from '@/lib/panel-fetch';
-import { formatNational, toLatin } from '@/lib/phone';
+import { formatNational } from '@/lib/phone';
 import { FeedTabs, STATUS_TABS } from './feed-tabs';
-import { APPLICATION_STATUSES, FEATURE_DISABLED, Q_MAX, type ApplicationStatus, type Page, type SellerApplication, nameOr } from './types';
+import { ApplicationQuerySchema } from './schema';
+import { useListQuery, useSearchField } from './use-list-query';
+import { APPLICATION_STATUSES, FEATURE_DISABLED, type ApplicationStatus, type Page, type SellerApplication, type SellerApplicationCounts, nameOr } from './types';
 
 export const APPLICATION_BADGE: Record<ApplicationStatus, BadgeType> = { pending: 'warning', approved: 'success', rejected: 'danger' };
 /** «+966 50 000 0001», as the login screen shows a number; anything else as it came. */
@@ -29,8 +31,7 @@ export function Phone({ value, className }: { value: string | null; className?: 
   const t = useTranslations('feed');
   return value ? <bdi dir="ltr" className={className}>{phoneOf(value)}</bdi> : <span className={className}>{t('fallback.notAdded')}</span>;
 }
-/** A search as the API matches it: Latin digits, at most Q_MAX characters. */
-export const searchOf = (s: string) => toLatin(s.trim()).slice(0, Q_MAX);
+export { searchOf } from './use-list-query';
 
 /** «طلبات البائعين»: the seller applications (GET /v1/admin/feed/seller-applications), pending first by default. */
 export function SellersList() {
@@ -38,19 +39,16 @@ export function SellersList() {
   const ts = useTranslations('state');
   const locale = useLocale();
   const router = useRouter();
-  const [tab, setTab] = useState<ApplicationStatus>('pending');
-  const [search, setSearch] = useState('');
-  const [q, setQ] = useState('');
-  const [paging, setPaging] = useState<{ key: string; cursors: (string | undefined)[] }>({ key: '', cursors: [undefined] });
+  const { view, set, cursors, setCursors } = useListQuery(
+    { tab: 'pending', q: '' },
+    { tab: (v) => ApplicationQuerySchema.shape.status.safeParse(v).success, q: (v) => ApplicationQuerySchema.shape.q.safeParse(v).success },
+  );
+  const tab = view.tab as ApplicationStatus;
+  const { q } = view;
+  const setTab = (v: ApplicationStatus) => set({ tab: v });
+  const [search, setSearch] = useSearchField(q, set);
   const [data, setData] = useState<{ rows: SellerApplication[]; next: string | null } | 'loading' | 'error' | 'denied' | 'soon' | 'missing'>('loading');
 
-  useEffect(() => {
-    const id = setTimeout(() => setQ(searchOf(search)), 300);
-    return () => clearTimeout(id);
-  }, [search]);
-  const key = `${tab}|${q}`;
-  const cursors = paging.key === key ? paging.cursors : [undefined];
-  const setCursors = (next: (string | undefined)[]) => setPaging({ key, cursors: next });
   const cursor = cursors[cursors.length - 1];
   // Only the latest request may set the list: a slow answer under old filters must not overwrite newer results.
   const latest = useRef(0);
@@ -66,6 +64,11 @@ export function SellersList() {
     }
   }, [tab, q, cursor]);
   useEffect(() => void load(), [load]);
+  // P4U-8: each status tab with its count; a failed count only leaves the tabs without numbers.
+  const [counts, setCounts] = useState<SellerApplicationCounts | null>(null);
+  useEffect(() => {
+    panelFetch<SellerApplicationCounts>('admin', '/api/admin/feed/seller-applications/counts').then(setCounts, () => setCounts(null));
+  }, []);
 
   const columns = useMemo<ColumnDef<SellerApplication, unknown>[]>(
     () => [
@@ -123,10 +126,10 @@ export function SellersList() {
         <StateCard kind="search" className={card} title={ts('notFound.title')} body={ts('notFound.body')} />
       ) : (
         <>
-          <FiltersBar search={search} onSearch={setSearch} searchLabel={t('sellers.search')} searchPlaceholder={t('sellers.search')} clearLabel={t('clear')} />
+          <FiltersBar search={search} onSearch={setSearch} searchLabel={t('sellers.search')} searchPlaceholder={t('sellers.searchShort')} searchWidth={320} clearLabel={t('clear')} />
           <div className={STATUS_TABS}>
             <Tabs
-              tabs={APPLICATION_STATUSES.map((k) => ({ key: k, label: t(`applicationStatus.${k}`) }))}
+              tabs={APPLICATION_STATUSES.map((k) => ({ key: k, label: counts ? t('sellers.tabCount', { label: t(`applicationStatus.${k}`), count: counts[k] }) : t(`applicationStatus.${k}`) }))}
               value={tab}
               onChange={setTab}
               label={t('sellers.tabsLabel')}

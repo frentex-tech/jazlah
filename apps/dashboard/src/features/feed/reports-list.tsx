@@ -19,7 +19,8 @@ import { useRouter } from '@/i18n/navigation';
 import { since } from '@/lib/date';
 import { ApiError, failedState, panelFetch } from '@/lib/panel-fetch';
 import { FeedTabs, STATUS_TABS } from './feed-tabs';
-import { searchOf } from './sellers-list';
+import { ReportQuerySchema } from './schema';
+import { useListQuery, useSearchField } from './use-list-query';
 import { FEATURE_DISABLED, type Page, REPORT_REASONS, REPORT_TABS, type ReportCounts, type ReportReason, type ReportRow, type ReportTab, nameOr, reportBadge } from './types';
 
 /**
@@ -32,24 +33,23 @@ export function ReportsList() {
   const ts = useTranslations('state');
   const locale = useLocale();
   const router = useRouter();
-  const [search, setSearch] = useState('');
-  const [q, setQ] = useState('');
-  const [tab, setTab] = useState<ReportTab>('open');
-  const [reason, setReason] = useState<ReportReason | ''>('');
-  const [from, setFrom] = useState('');
-  const [to, setTo] = useState('');
+  const ok = (k: 'status' | 'reason' | 'from' | 'to' | 'q') => (v: string) => ReportQuerySchema.shape[k].safeParse(v).success;
+  const { view, set, cursors, setCursors } = useListQuery(
+    { tab: 'open', reason: '', from: '', to: '', q: '' },
+    { tab: ok('status'), reason: ok('reason'), from: ok('from'), to: ok('to'), q: ok('q') },
+  );
+  const { from, to, q } = view;
+  const tab = view.tab as ReportTab;
+  const reason = view.reason as ReportReason | '';
+  const [search, setSearch] = useSearchField(q, set);
+  const setTab = (v: ReportTab) => set({ tab: v });
+  const setReason = (v: ReportReason | '') => set({ reason: v });
+  const setFrom = (v: string) => set({ from: v });
+  const setTo = (v: string) => set({ to: v });
   const [counts, setCounts] = useState<ReportCounts['conversation'] | null>(null);
-  const [paging, setPaging] = useState<{ key: string; cursors: (string | undefined)[] }>({ key: '', cursors: [undefined] });
   const [data, setData] = useState<{ rows: ReportRow[]; next: string | null } | 'loading' | 'error' | 'denied' | 'soon' | 'missing'>('loading');
 
-  useEffect(() => {
-    const id = setTimeout(() => setQ(searchOf(search)), 300);
-    return () => clearTimeout(id);
-  }, [search]);
 
-  const key = `${tab}|${q}|${reason}|${from}|${to}`;
-  const cursors = paging.key === key ? paging.cursors : [undefined];
-  const setCursors = (next: (string | undefined)[]) => setPaging({ key, cursors: next });
   const cursor = cursors[cursors.length - 1];
   const latest = useRef(0);
   const load = useCallback(async () => {
@@ -116,10 +116,7 @@ export function ReportsList() {
   const filtered = applied.length > 0 || q !== '';
   const clear = () => {
     setSearch('');
-    setQ('');
-    setReason('');
-    setFrom('');
-    setTo('');
+    set({ q: '', reason: '', from: '', to: '' });
   };
   const empty = typeof data === 'object' && data.rows.length === 0 && cursors.length === 1 && !data.next;
 
@@ -135,7 +132,7 @@ export function ReportsList() {
         <StateCard kind="soon" title={ts('soon.title')} body={ts('soon.body')} />
       ) : (
         <>
-          <FiltersBar search={search} onSearch={setSearch} searchLabel={t('search')} clearLabel={tf('clear')} applied={applied}>
+          <FiltersBar search={search} onSearch={setSearch} searchLabel={t('search')} searchPlaceholder={t('searchShort')} searchWidth={280} clearLabel={tf('clear')} applied={applied}>
             <Select aria-label={t('reason')} value={reason} onChange={(e) => setReason(e.target.value as ReportReason | '')} className="flex-1">
               <option value="">{t('reason')}</option>
               {REPORT_REASONS.map((r) => <option key={r} value={r}>{tf(`reasons.${r}`)}</option>)}

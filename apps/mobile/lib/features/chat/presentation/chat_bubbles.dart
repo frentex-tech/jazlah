@@ -118,7 +118,7 @@ class OutboxBubble extends ConsumerWidget {
           : l10n.chatUploading,
     );
     if (!failed) return bubble;
-    final refusal = message.standingRefusal(canSend: canSend);
+    final refusal = canSend ? null : message.refusal; // over once the chat takes messages again
     return Semantics(
       button: refusal == null,
       child: GestureDetector(

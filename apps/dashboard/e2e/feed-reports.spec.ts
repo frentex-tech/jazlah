@@ -33,11 +33,11 @@ const UI = {
   removeListing: 'إزالة الإعلان',
   removeRequest: 'إزالة الطلب',
   warn: 'تحذير المستخدم',
-  ban: 'حظر المستخدم',
+  ban: 'إيقاف المستخدم',
   dismiss: 'تجاهل البلاغ',
   close: 'إغلاق البلاغ',
   removed: 'الإعلان محذوف',
-  banned: 'محظور',
+  banned: 'حساب موقوف',
   history: 'سجل الإجراءات',
   cascade: 'أُغلق تلقائيًا',
   system: 'النظام',
@@ -150,6 +150,48 @@ test('search by number (with and without #) and by name; reason filter with chip
   await page.getByRole('button', { name: UI.emptyAction }).click();
   await expect(search).toHaveValue('');
   await expect(rowOf(page, 2046)).toBeVisible();
+});
+
+test('P4U-2: the status tab and the reason filter stay in the URL through Back and a reload', async ({ page }) => {
+  await page.goto('/admin/feed/reports');
+  await tab(page, TAB.closed).click();
+  await pick(page.getByRole('combobox', { name: UI.reason, exact: true }), { label: REASON.other });
+  await expect(page).toHaveURL(/tab=closed/);
+  await expect(page).toHaveURL(/reason=other/);
+  await expect(dataRows(page).first()).toBeVisible();
+  const url = page.url();
+  await follow(page, dataRows(page).first().getByRole('link'), /\/admin\/feed\/reports\/.+/);
+  await page.goBack();
+  await expect(page).toHaveURL(url);
+  for (const pass of ['back', 'reload']) {
+    if (pass === 'reload') await page.reload();
+    await expect(tab(page, TAB.closed)).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByText(`${UI.reason}: ${REASON.other}`)).toBeVisible();
+    await everyRow(dataRows(page), STATUS.closed);
+  }
+});
+
+test('P4U-8: the «البلاغات» feed tab shows the open conversation reports from reports/counts', async ({ page }) => {
+  await page.goto('/admin/feed/listings');
+  const open = (await getJson<Counts>(page, '/api/admin/feed/reports/counts')).conversation.open;
+  await expect(page.getByRole('navigation', { name: UI.tabs }).getByRole('link', { name: `${UI.reportsTab} (${open})`, exact: true })).toBeVisible();
+});
+
+test('P4U-9: a report\'s breadcrumb and feed tab are the list it is on: listing reports → listings, buy-request → buy requests, chats → reports', async ({ page }) => {
+  const cases = [
+    [2047, 'الإعلانات', /\/admin\/feed\/listings$/],
+    [2048, 'طلبات الشراء', /\/admin\/feed\/buy-requests$/],
+    [2041, UI.reportsTab, /\/admin\/feed\/reports$/],
+  ] as const;
+  for (const [n, list, back] of cases) {
+    const r = await reportOf(page, n);
+    await page.goto(`/admin/feed/reports/${r.id}`);
+    const crumbs = page.getByRole('main').getByRole('navigation', { name: UI.reportsTab, exact: true });
+    await expect(crumbs).toHaveText(new RegExp(`^سوق الأعلاف\\s*/\\s*${list}\\s*/\\s*بلاغ\\s*\\W*#${n}`));
+    await expect(page.getByRole('navigation', { name: UI.tabs }).getByRole('link', { name: new RegExp(`^${list}`) })).toHaveAttribute('aria-current', 'page');
+    await follow(page, crumbs.getByRole('link', { name: list, exact: true }), back);
+    if (n === 2047) await expect(page.getByRole('tab', { name: /مُبلّغ عنها/ })).toHaveAttribute('aria-selected', 'true');
+  }
 });
 
 test('#2041: the summary, the audit notice, the transcript, and the decisions allowedActions lists', async ({ page }) => {

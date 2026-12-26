@@ -111,6 +111,7 @@ abstract final class Routes {
   /// The chat (CHT-MOB-1 #156): the list, under the Services tab, and one conversation, full screen.
   static const chats = '/services/chats';
   static String chat(String id) => '$chats/$id';
+  static String requestChats(String requestId) => Uri(path: chats, queryParameters: {'request': requestId}).toString();
   static const adha = '/services/adha';
   static const adhaDays = '/services/adha/days';
 
@@ -125,6 +126,9 @@ abstract final class Routes {
   static const feedRequests = '/services/feed/requests';
   static String feedListing(String id) => '/services/feed/listings/$id';
   static const myFeedListings = '/account/feed-listings';
+
+  /// «إعلاناتي» for one listing (a notice about it).
+  static String myFeedListingOf(String id) => Uri(path: myFeedListings, queryParameters: {'listing': id}).toString();
   static const myFeedRequests = '/account/feed-requests';
   static const feedPost = '/feed/post';
   static String feedEdit(String id) => '/feed/listings/$id/edit';
@@ -301,7 +305,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Routes.feedSellerApply,
         redirect: (_, state) => feedSignedInOnly(ref, state),
-        builder: (_, _) => const FeedGate(child: SellerApplyScreen()),
+        builder: (_, state) => FeedGate(child: SellerApplyScreen(edit: state.uri.queryParameters['edit'] == '1')),
       ),
       // Sahm Al-Khair (the `charity` flag): from the Services tab and the account menu. Full screen.
       GoRoute(path: Routes.charity, builder: (_, _) => const CharityScreen()),
@@ -412,7 +416,8 @@ final routerProvider = Provider<GoRouter>((ref) {
           // A guest is sent to the account tab, like every /account/ page.
           GoRoute(
             path: Routes.myFeedListings,
-            builder: (_, _) => const FeedGate(child: MyListingsScreen()),
+            builder: (_, state) =>
+                FeedGate(child: MyListingsScreen(focusListingId: state.uri.queryParameters['listing'])),
           ),
           GoRoute(
             path: Routes.myFeedRequests,
@@ -420,7 +425,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: Routes.chats,
-            builder: (_, _) => const ChatGate(location: Routes.chats, child: ChatsScreen()),
+            builder: (_, state) => ChatGate(
+              location: state.uri.toString(),
+              child: ChatsScreen(requestId: state.uri.queryParameters['request']),
+            ),
           ),
           GoRoute(path: Routes.orders, builder: (_, _) => const OrdersScreen()),
           GoRoute(path: Routes.account, builder: (_, _) => const AccountScreen()),

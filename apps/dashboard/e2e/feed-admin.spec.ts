@@ -90,7 +90,8 @@ const typeRow = (page: Page, code: string) => table(page).getByRole('row').filte
 /** The type codes in table order. */
 const typeCodes = async (page: Page) => (await table(page).locator('bdi').allInnerTexts()).filter((t) => /^[a-z0-9-]+$/.test(t));
 const card = (page: Page, title: string) => page.locator('section').filter({ has: page.getByRole('heading', { level: 2, name: title }) });
-const tab = (page: Page, label: string) => page.getByRole('tablist', { name: UI.sellersTabs }).getByRole('tab', { name: label, exact: true });
+// A status tab, with or without its count (P4U-8).
+const tab = (page: Page, label: string) => page.getByRole('tablist', { name: UI.sellersTabs }).getByRole('tab', { name: new RegExp(`^${label}( \\(\\d+\\))?$`) });
 const applicationOf = async (page: Page, name: string) =>
   (await getJson<{ items: Application[] }>(page, `/api/admin/feed/seller-applications?q=${encodeURIComponent(name)}`)).items.find((a) => a.applicant.name === name)!;
 
@@ -228,6 +229,27 @@ test('reject: a reason is required, «سبب آخر» needs a note, then «مر�
   expect(await post(page, `/api/admin/feed/seller-applications/${a.id}/approve`)).toEqual({ status: 409, code: 'SELLER_APPLICATION_NOT_PENDING' });
 });
 
+test('P4U-1: at 1024 the banned table scrolls inside its card, and the last column\'s «رفع الإيقاف» can be reached and used', async ({ page, context }) => {
+  await signInAs(context, ['admin']);
+  expect(await flag(page, true)).toBe(true);
+  await page.setViewportSize({ width: 1024, height: 900 });
+  await page.goto('/admin/feed/banned');
+  const fahad = rowOf(page, 'فهد الدوسري');
+  const unban = fahad.getByRole('button', { name: new RegExp(UI.unban) });
+  // The table is wider than its card here: it scrolls sideways, the page does not.
+  const scroller = table(page).locator('xpath=..');
+  expect(await scroller.evaluate((e) => e.scrollWidth > e.clientWidth)).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await unban.scrollIntoViewIfNeeded();
+  await expect(unban).toBeInViewport();
+  const [b, card] = [await unban.boundingBox(), await scroller.boundingBox()];
+  expect(b!.x >= card!.x && b!.x + b!.width <= card!.x + card!.width).toBe(true); // inside the card, not clipped
+  await unban.click();
+  await expect(page.getByRole('dialog')).toContainText('فهد الدوسري');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toBeHidden();
+});
+
 test('banned users: ban rows with and without a report, the report link, «رفع الإيقاف» with a confirm takes the row out', async ({ page, context }) => {
   await signInAs(context, ['admin']);
   expect(await flag(page, true)).toBe(true);
@@ -275,6 +297,9 @@ test('banned users: ban rows with and without a report, the report link, «رف�
   await expect(page.getByText(`${UI.unbanned} ${KHALED.name}`)).toBeVisible();
   await expect(page.getByText('لا يوجد مستخدمون مطابقون')).toBeVisible(); // the row left the list
   await page.reload();
+  await expect(page.getByRole('searchbox', { name: UI.bannedSearch })).toHaveValue('المطيري'); // the search is in the URL (P4U-2)
+  await expect(page.getByText('لا يوجد مستخدمون مطابقون')).toBeVisible();
+  await page.goto('/admin/feed/banned');
   await expect(rowOf(page, 'فهد الدوسري')).toBeVisible();
   await expect(rowOf(page, KHALED.name)).toHaveCount(0);
   expect((await getJson<BanState>(page, `/api/admin/feed/users/${khaledId}/ban`)).feedBanned).toBe(false);
@@ -436,4 +461,16 @@ test('English: the seller applications, the types and the settings in English', 
   await page.goto('/en/admin/settings/feed');
   await expect(page.getByRole('heading', { level: 1, name: 'Feed marketplace settings' })).toBeVisible();
   await expect(page.getByLabel('Listing life in days')).toHaveValue('30');
+});
+
+test('P4U-8: the status tabs carry the seller-application counts; the nav badge is open reports + pending applications', async ({ page, context }) => {
+  await signInAs(context, ['admin']);
+  expect(await flag(page, true)).toBe(true);
+  await page.goto('/admin/feed/sellers');
+  const c = await getJson<{ pending: number; approved: number; rejected: number }>(page, '/api/admin/feed/seller-applications/counts');
+  for (const s of ['pending', 'approved', 'rejected'] as const) await expect(tab(page, TAB[s])).toHaveText(`${TAB[s]} (${c[s]})`);
+  await expect(nav(page, UI.feedTabs).getByRole('link', { name: `${UI.sellersTitle} (${c.pending})`, exact: true })).toBeVisible();
+  const r = await getJson<Record<'conversation' | 'listing' | 'buy_request', { open: number }>>(page, '/api/admin/feed/reports/counts');
+  const total = c.pending + r.conversation.open + r.listing.open + r.buy_request.open;
+  await expect(nav(page).getByRole('link', { name: UI.nav })).toContainText(String(total));
 });

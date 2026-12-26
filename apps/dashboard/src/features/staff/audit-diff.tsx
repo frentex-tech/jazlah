@@ -12,7 +12,7 @@ import { dayOf, timeOf } from '@/lib/date';
 import { ApiError, failedState, panelFetch } from '@/lib/panel-fetch';
 import { cn } from '@/lib/utils';
 import { actionLabel, entityLabel } from './audit-labels';
-import { changedKeys, type AuditDetail, type Snapshot } from './types';
+import { auditValueKey, changedKeys, type AuditDetail, type Snapshot } from './types';
 
 type Field = Snapshot[number];
 
@@ -28,6 +28,7 @@ export function AuditDiff({ id }: { id: string }) {
   const ts = useTranslations('state');
   const tr = useTranslations('roles.areas');
   const tf = useTranslations('features.list');
+  const tm = useTranslations();
   const locale = useLocale();
   const [e, setE] = useState<AuditDetail | 'loading' | 'error' | 'denied' | 'soon' | 'missing'>('loading');
 
@@ -69,9 +70,10 @@ export function AuditDiff({ id }: { id: string }) {
       return { ...r, value: r.value.split(', ').map((a) => (tr.has(a) ? tr(a) : a)).join(locale === 'ar' ? '، ' : ', ') };
     }
     if (e.action === 'settings.features.updated' && tf.has(`${r.key}.name`)) {
-      return { ...r, label: tf(`${r.key}.name`), value: r.value === 'true' ? t('flag.on') : r.value === 'false' ? t('flag.off') : r.value };
+      r = { ...r, label: tf(`${r.key}.name`) };
     }
-    return r;
+    const k = auditValueKey(e.entity.type, e.action, r.key, r.value);
+    return k ? { ...r, value: tm(k) } : r;
   };
   const none = !e.before && !e.after;
   return (

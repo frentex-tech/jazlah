@@ -36,8 +36,12 @@ class ApiChatRepository implements ChatRepository {
   );
 
   @override
-  Future<CatalogPage<Conversation>> conversations({String? cursor}) async {
-    final page = (await _api.customerListConversations(cursor: cursor)).data!;
+  Future<CatalogPage<Conversation>> conversations({String? requestId, String? cursor}) async {
+    final page = (await _api.customerListConversations(
+      cursor: cursor,
+      contextType: requestId == null ? null : ConversationContextType.buyRequest,
+      contextId: requestId,
+    )).data!;
     return CatalogPage([...page.items.map(_conversation)], page.nextCursor);
   }
 

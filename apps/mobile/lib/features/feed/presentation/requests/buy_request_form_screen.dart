@@ -269,7 +269,6 @@ class _BuyRequestFormScreenState extends ConsumerState<BuyRequestFormScreen> {
             JTextField(
               label: l10n.feedUnitWeightLabel,
               placeholder: l10n.feedUnitWeightPlaceholder,
-              helperText: l10n.feedUnitWeightHint,
               errorText: (_checked && !_weightOk) || _invalid.contains('unitWeightKg')
                   ? l10n.feedUnitWeightInvalid
                   : null,

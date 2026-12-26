@@ -222,8 +222,19 @@ class ChatOutbox extends Notifier<List<OutboxMessage>> {
 
 // ---- the conversations -------------------------------------------------------------------------------------------
 
-final AsyncNotifierProvider<ConversationPages, PagedList<Conversation>> conversationsProvider =
-    AsyncNotifierProvider.autoDispose<ConversationPages, PagedList<Conversation>>(
+/// Goes up after each block or unblock, so what hides or marks a blocked user (the feed) is read again.
+final chatBlocksChangedProvider = NotifierProvider<ChatBlocksChanged, int>(ChatBlocksChanged.new);
+
+class ChatBlocksChanged extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void fire() => state++;
+}
+
+/// All my conversations, or with a buy request's id the ones about it.
+final AsyncNotifierProviderFamily<ConversationPages, PagedList<Conversation>, String?> conversationsProvider =
+    AsyncNotifierProvider.autoDispose.family<ConversationPages, PagedList<Conversation>, String?>(
       ConversationPages.new,
       retry: (_, _) => null,
     );
@@ -231,6 +242,10 @@ final AsyncNotifierProvider<ConversationPages, PagedList<Conversation>> conversa
 /// The list, kept live: a change re-reads its own row, a reconnect re-reads the first page. The rows already loaded
 /// stay, so the scroll position holds.
 class ConversationPages extends PagedNotifier<Conversation> {
+  ConversationPages(this.requestId);
+
+  final String? requestId;
+
   @override
   Future<PagedList<Conversation>> build() {
     final sub = ref.watch(chatRepositoryProvider).events.listen((e) {
@@ -256,7 +271,7 @@ class ConversationPages extends PagedNotifier<Conversation> {
   Future<void> _apply(Future<List<Conversation>> Function() read) async {
     try {
       await future; // the first page: an event during its load is applied after it
-      final fresh = [...(await read()).where((c) => c.lastMessage != null)];
+      final fresh = [...(await read()).where(_mine)];
       final current = ref.mounted ? state.value : null;
       if (current == null) return;
       final ids = {for (final c in fresh) c.id};
@@ -268,9 +283,14 @@ class ConversationPages extends PagedNotifier<Conversation> {
     }
   }
 
+  /// As the server lists them.
+  bool _mine(Conversation c) => requestId == null
+      ? c.lastMessage != null
+      : c.context.type == ChatContextType.buyRequest && c.context.id == requestId;
+
   @override
   Future<CatalogPage<Conversation>> fetch(String? cursor) =>
-      ref.read(chatRepositoryProvider).conversations(cursor: cursor);
+      ref.read(chatRepositoryProvider).conversations(requestId: requestId, cursor: cursor);
 
   @override
   String idOf(Conversation item) => item.id;
@@ -528,7 +548,9 @@ class ChatController extends AsyncNotifier<ChatState> {
 
   Future<void> setBlocked({required bool blocked}) async {
     final user = state.requireValue.conversation.counterpartId;
+    final changed = ref.read(chatBlocksChangedProvider.notifier); // the chat may close meanwhile
     await (blocked ? _repo.block(user) : _repo.unblock(user));
+    changed.fire();
     if (ref.mounted) await refreshConversation();
   }
 }

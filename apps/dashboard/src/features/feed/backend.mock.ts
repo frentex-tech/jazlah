@@ -11,7 +11,7 @@ import { APPLICATION, APPLICATION_REJECTED, FEED_SETTINGS, FEED_TYPE, LISTING_RE
 import { isLive, postAllowedActions, reportAllowedActions, reportMatches, reportStatusAfter, restoredStatus, riyadhDay } from './rules.mock';
 import {
   type BanState, type BuyRequest, type FeedSettings, type FeedT, type FeedType, type Listing, type ListingCounts, type ListingRow, type Person, type RemoveBody, type Report,
-  type ReportContext, type ReportCounts, type ReportRow, type RequestCounts, type RequestRow, type SellerApplication, type TranscriptMessage, type Unit, requestTitle,
+  type ReportContext, type ReportCounts, type ReportRow, type RequestCounts, type RequestRow, type SellerApplication, type SellerApplicationCounts, type TranscriptMessage, type Unit, requestTitle,
 } from './types';
 
 // ——— The seeds ———
@@ -297,6 +297,13 @@ export const mockFeed: FeedBackend = {
       // Pending first, oldest first; then the rest newest first.
       .sort((a, b) => Number(b.status === 'pending') - Number(a.status === 'pending') || (a.status === 'pending' ? a.createdAt.localeCompare(b.createdAt) : b.createdAt.localeCompare(a.createdAt)));
     return ok(page(rows, cursor));
+  },
+  async applicationCounts(token, lang) {
+    const refused = await guard(token, lang);
+    if (refused) return refused;
+    const c: SellerApplicationCounts = { pending: 0, approved: 0, rejected: 0 };
+    for (const a of state().applications) c[a.status] += 1;
+    return ok(c);
   },
   async application(token, lang, id) {
     const refused = await guard(token, lang);
