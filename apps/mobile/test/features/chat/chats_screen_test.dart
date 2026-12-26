@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -170,7 +171,7 @@ void main() {
 
       expect(find.text('Chats'), findsOneWidget);
       expect(find.text('Jazlah user'), findsOneWidget);
-      expect(find.text('📷 Photo'), findsOneWidget);
+      expect(find.text('Photo'), findsOneWidget);
       expect(find.text('10:45 AM'), findsOneWidget);
       expect(find.text('Wanted: 5 tons of alfalfa'), findsOneWidget);
       expect(find.text('Yesterday'), findsOneWidget);
@@ -192,8 +193,23 @@ void main() {
       );
 
       expect(find.text('مستخدم جزلة'), findsOneWidget);
-      expect(find.text('📷 صورة'), findsOneWidget);
+      expect(find.text('صورة'), findsOneWidget);
+      expect(find.byIcon(JIcons.image), findsOneWidget);
       expect(find.text('صورة البرسيم'), findsOneWidget);
+    });
+
+    testWidgets('a long business name and message are not cut', (tester) async {
+      const name = 'مؤسسة وادي الخير للأعلاف';
+      const body = 'هل التوصيل متاح إلى الرياض غدًا؟';
+      await pump(
+        tester,
+        _Repo(
+          items: [_conversation(id: 'a', name: name, body: body, unread: 2)],
+        ),
+      );
+      for (final text in [name, body]) {
+        expect(tester.renderObject<RenderParagraph>(find.text(text)).didExceedMaxLines, isFalse, reason: text);
+      }
     });
 
     testWidgets('a buy request reads what is wanted; a removed context says so', (tester) async {
@@ -647,6 +663,29 @@ void main() {
     List<bool> checked(WidgetTester tester) => [
       for (final r in tester.widgetList<JRadio>(find.byType(JRadio))) r.checked,
     ];
+
+    testWidgets('opened inside the tab shell, it covers the tab bar', (tester) async {
+      await tester.pumpScreen(
+        Scaffold(
+          body: Navigator(
+            onGenerateRoute: (_) => MaterialPageRoute<void>(
+              builder: (_) => Consumer(
+                builder: (context, ref, _) => TextButton(
+                  onPressed: () => unawaited(showReportSheet(context, ref, targetType: 'listing', targetId: 't1')),
+                  child: const Text('report'),
+                ),
+              ),
+            ),
+          ),
+          bottomNavigationBar: const SizedBox(height: 80, child: Text('tabs')),
+        ),
+        overrides: overrides(_Repo()),
+      );
+      await tester.pumpAndSettle();
+      await tap(tester, 'report');
+      expect(tester.getBottomLeft(find.byType(BottomSheet)).dy, 844);
+      expect(find.text('tabs').hitTestable(), findsNothing);
+    });
 
     testWidgets('nothing can be sent until a reason is chosen', (tester) async {
       final repo = _Repo();

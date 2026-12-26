@@ -2086,7 +2086,7 @@
   "chatSignInTitle": "سجّل الدخول لعرض محادثاتك",
   "chatSignInBody": "تحتاج إلى حساب لمراسلة البائعين والمشترين.",
   "chatUnknownUser": "مستخدم جزلة",
-  "chatPhoto": "📷 صورة",
+  "chatPhoto": "صورة",
   "chatUnreadCount": "{count, plural, =1{رسالة غير مقروءة} =2{رسالتان غير مقروءتين} few{{count} رسائل غير مقروءة} many{{count} رسالة غير مقروءة} other{{count} رسالة غير مقروءة}}",
   "@chatUnreadCount": {"placeholders": {"count": {"type": "int"}}},
   "chatListingRemoved": "إعلان محذوف",

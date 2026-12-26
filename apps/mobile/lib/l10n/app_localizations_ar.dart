@@ -4858,7 +4858,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get chatUnknownUser => 'مستخدم جزلة';
 
   @override
-  String get chatPhoto => '📷 صورة';
+  String get chatPhoto => 'صورة';
 
   @override
   String chatUnreadCount(int count) {

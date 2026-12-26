@@ -1435,7 +1435,7 @@
   "chatSignInTitle": "Sign in to see your chats",
   "chatSignInBody": "You need an account to message sellers and buyers.",
   "chatUnknownUser": "Jazlah user",
-  "chatPhoto": "📷 Photo",
+  "chatPhoto": "Photo",
   "chatUnreadCount": "{count, plural, =1{1 unread message} other{{count} unread messages}}",
   "chatListingRemoved": "Removed listing",
   "chatRequestRemoved": "Removed request",
