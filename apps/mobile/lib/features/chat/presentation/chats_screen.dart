@@ -53,8 +53,7 @@ class ChatsScreen extends ConsumerWidget {
             title: l10n.chatEmptyTitle,
             body: l10n.chatEmptyBody,
             actionLabel: l10n.chatEmptyAction,
-            // shortcut: the literal opens nothing until #152 adds the route; use Routes.feed once #152 is on develop.
-            onAction: () => context.go('/services/feed'),
+            onAction: () => context.go(Routes.feed),
           ),
         ),
       );

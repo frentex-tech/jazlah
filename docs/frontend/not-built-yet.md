@@ -292,11 +292,7 @@ Behind `feed` ([feed.md](../contracts/v11-part4/feed.md)): a Services row opens 
 
 ### In-app chat (CHT-MOB-1 #156)
 
-Behind `chat` ([chat.md](../contracts/v11-part4/chat.md)): the list, the chat screen, block and unblock run on the real API.
-
-| Not built | Screen | Why | Issue |
-|---|---|---|---|
-| Sending a report | «الإبلاغ عن المحادثة» sheet (131-44053) | No endpoint for reports yet; sending shows «قريبًا» | FED-API-2 #150 |
+Behind `chat` ([chat.md](../contracts/v11-part4/chat.md)): the list, the chat screen, block, unblock and reports run on the real API. Nothing is left to build.
 
 When one of these lands, its endpoints appear in `openapi.json`, and this file and the module guides are updated in the same pull request.
 

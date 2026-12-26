@@ -124,7 +124,7 @@ Not in v1.1: #253 (the public page; the landing site is Kerolles') and the post-
 - **Contracts:** `docs/contracts/v11-part4/feed.md` (#934), `moderation.md` (#931) and `chat.md` (#932) are merged; clients build on them.
 - **Merged code:** the `feed` and `chat` flags (#935, off by default) and the shared mobile widgets and relative time for feed and chat (#933).
 - **Chat API (#155, PR #936):** conversations, text and image messages, read receipts, blocks, realtime across replicas and a push when the recipient has no socket, behind the `chat` flag (migration `20261226000200_chat`).
-- **Mobile chat (#156, PR #943):** the conversations list, the chat screen on the shared orders socket, photos, read receipts, block and unblock, the offline queue and the push link, behind the `chat` flag. Sending a report waits for #150, and the entry points from the feed for #152.
+- **Mobile chat (#156, PR #943):** the conversations list, the chat screen on the shared orders socket, photos, read receipts, block and unblock, the offline queue and the push link, behind the `chat` flag. Reports go to #150's API (#982), and the feed screens (#958) open chats and reports.
 - **Test plan:** `docs/qa/feed-chat-test-plan.md` (#928, #929) is filled from the contracts. Browse and listing detail are public (manager, Q-1). The open questions and the contract conflicts are listed at its end for the manager.
 
 ### 2026-12-25 (later) — 1.1.0 submitted; Part 4 started (manager)

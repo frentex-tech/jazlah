@@ -1,6 +1,5 @@
 import 'package:jazla_api/jazla_api.dart' hide ChatMessageType;
 import 'package:jazla_api/jazla_api.dart' as api show ChatMessageType;
-import 'package:jazlah/core/errors/api_error.dart';
 import 'package:jazlah/core/media/media_upload.dart';
 import 'package:jazlah/core/realtime/rt_socket.dart';
 import 'package:jazlah/features/catalog/domain/catalog.dart' show CatalogPage;
@@ -104,10 +103,16 @@ class ApiChatRepository implements ChatRepository {
   @override
   Future<void> unblock(String userId) => _api.customerUnblockUser(id: userId);
 
-  /// TEMP(#156): reports come with #150's client; until then the sheet says «قريبًا».
+  /// Safe to repeat: the API answers the report already open on the same target.
   @override
   Future<void> report({required String targetType, required String targetId, required String reason}) =>
-      Future.error(const ApiError(code: ApiError.notImplemented));
+      _client.getCustomerReportsApi().customerCreateReport(
+        createFeedReportDto: CreateFeedReportDto(
+          targetType: FeedReportTargetType.values.firstWhere((t) => t.value == targetType),
+          targetId: targetId,
+          reason: FeedReportReason.values.firstWhere((r) => r.value == reason),
+        ),
+      );
 }
 
 /// The push as the chat's event (chat.md §6); null for another module's, or a payload this version can't read.
