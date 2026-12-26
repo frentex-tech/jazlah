@@ -88,9 +88,28 @@ export const UPLOAD_PURPOSES = {
     contentTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/heic'],
     maxSizeBytes: 30 * MEGABYTE,
   },
+  // A feed listing's photos (feed.md §5): public, the stable URL in `images[].url`.
+  'feed.listing-image': {
+    visibility: 'public',
+    contentTypes: ['image/jpeg', 'image/png', 'image/webp'],
+    maxSizeBytes: 5 * MEGABYTE,
+  },
+  // A feed seller application's CR document, an image; only admins read it (signed URL).
+  'feed.seller-document': {
+    visibility: 'private',
+    contentTypes: ['image/jpeg', 'image/png', 'image/webp'],
+    maxSizeBytes: 10 * MEGABYTE,
+  },
   'freshness.vet-stamp': {
     visibility: 'private',
     contentTypes: ['image/jpeg', 'image/png', 'image/webp'],
     maxSizeBytes: 5 * MEGABYTE,
+  },
+  // A chat message's photo (chat.md §8): read only by the two participants.
+  'chat.image': {
+    visibility: 'private',
+    contentTypes: ['image/jpeg', 'image/png', 'image/webp'],
+    maxSizeBytes: 10 * MEGABYTE,
+    feature: 'chat',
   },
 } as const satisfies Readonly<Record<string, UploadPurposePolicy>>;

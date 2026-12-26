@@ -6,7 +6,12 @@ export const GUEST_CART_VERSION = 1;
 
 export const CartError = {
   vendorMismatch: 'CART_VENDOR_MISMATCH',
+  cookingIsolated: 'COOKING_CART_ISOLATED',
+  adhaIsolated: 'ADHA_CART_ISOLATED',
 } as const;
+
+export type CartErrorCode = (typeof CartError)[keyof typeof CartError];
+export type GuestOrderType = 'ready_meat' | 'cooked' | 'adha';
 
 export type GuestCartItemInput = {
   productId: string;
@@ -14,6 +19,7 @@ export type GuestCartItemInput = {
   cuttingStyleId: string | null;
   packaging: PackagingCode | null;
   exclusionItemIds: string[];
+  cookDishId?: string | null;
   notes: string;
   quantity: number;
 };
@@ -21,6 +27,7 @@ export type GuestCartItemInput = {
 export type GuestCartEntry = {
   id: string;
   vendorId: string;
+  orderType?: GuestOrderType;
   unitPriceSnapshot: number;
   item: GuestCartItemInput;
 };
@@ -90,6 +97,7 @@ export function sameConfiguration(a: GuestCartItemInput, b: GuestCartItemInput):
     a.sizeId !== b.sizeId ||
     (a.cuttingStyleId ?? null) !== (b.cuttingStyleId ?? null) ||
     (a.packaging ?? null) !== (b.packaging ?? null) ||
+    (a.cookDishId ?? null) !== (b.cookDishId ?? null) ||
     a.notes.trim() !== b.notes.trim()
   ) {
     return false;
@@ -124,6 +132,12 @@ export function parseGuestCart(raw: string | null): GuestCartState {
       )
       .map((e) => ({
         ...e,
+        orderType:
+          e.orderType === 'cooked' || e.orderType === 'adha'
+            ? e.orderType
+            : e.item.cookDishId
+              ? 'cooked'
+              : 'ready_meat',
         item: {
           productId: e.item.productId,
           sizeId: e.item.sizeId,
@@ -132,6 +146,7 @@ export function parseGuestCart(raw: string | null): GuestCartState {
           exclusionItemIds: Array.isArray(e.item.exclusionItemIds)
             ? normalizeExclusions(e.item.exclusionItemIds)
             : [],
+          cookDishId: typeof e.item.cookDishId === 'string' ? e.item.cookDishId : null,
           notes: typeof e.item.notes === 'string' ? e.item.notes.trim().slice(0, 200) : '',
           quantity: Math.max(1, Math.min(MAX_QUANTITY, Math.trunc(e.item.quantity))),
         },
@@ -164,42 +179,68 @@ export function saveGuestCart(
   storage.setItem(GUEST_CART_STORAGE_KEY, JSON.stringify(state));
 }
 
+export function entryOrderType(entry: Pick<GuestCartEntry, 'orderType' | 'item'>): GuestOrderType {
+  if (entry.orderType === 'adha') return 'adha';
+  if (entry.orderType === 'cooked' || entry.item.cookDishId) return 'cooked';
+  return 'ready_meat';
+}
+
 export function addGuestCartItem(
   state: GuestCartState,
   vendorId: string,
   unitPriceSnapshot: number,
   input: GuestCartItemInput,
-  options: { replaceCart?: boolean; entryId?: string } = {},
-): { ok: true; state: GuestCartState } | { ok: false; code: typeof CartError.vendorMismatch } {
+  options: { replaceCart?: boolean; entryId?: string; orderType?: GuestOrderType } = {},
+): { ok: true; state: GuestCartState } | { ok: false; code: CartErrorCode } {
   const normalized: GuestCartItemInput = {
     ...input,
     cuttingStyleId: input.cuttingStyleId ?? null,
     packaging: input.packaging ?? null,
     exclusionItemIds: normalizeExclusions(input.exclusionItemIds),
+    cookDishId: input.cookDishId ?? null,
     notes: input.notes.trim().slice(0, 200),
     quantity: Math.max(1, Math.min(MAX_QUANTITY, Math.trunc(input.quantity))),
   };
+  const nextOrderType: GuestOrderType =
+    options.orderType === 'adha'
+      ? 'adha'
+      : options.orderType === 'cooked' || normalized.cookDishId
+        ? 'cooked'
+        : 'ready_meat';
 
-  if (state.vendorId && state.vendorId !== vendorId && state.entries.length > 0) {
-    if (!options.replaceCart) {
-      return { ok: false, code: CartError.vendorMismatch };
+  if (state.entries.length > 0) {
+    const currentOrderType = entryOrderType(state.entries[0]);
+    const mismatchCode: CartErrorCode | null =
+      (currentOrderType === 'adha') !== (nextOrderType === 'adha')
+        ? CartError.adhaIsolated
+        : currentOrderType !== 'adha' && (currentOrderType === 'cooked') !== (nextOrderType === 'cooked')
+          ? CartError.cookingIsolated
+          : state.vendorId && state.vendorId !== vendorId
+            ? CartError.vendorMismatch
+            : null;
+
+    if (mismatchCode) {
+      if (!options.replaceCart) {
+        return { ok: false, code: mismatchCode };
+      }
+      const fresh = emptyGuestCart();
+      return {
+        ok: true,
+        state: {
+          ...fresh,
+          vendorId,
+          entries: [
+            {
+              id: options.entryId ?? makeUuid(),
+              vendorId,
+              orderType: nextOrderType,
+              unitPriceSnapshot,
+              item: normalized,
+            },
+          ],
+        },
+      };
     }
-    const fresh = emptyGuestCart();
-    return {
-      ok: true,
-      state: {
-        ...fresh,
-        vendorId,
-        entries: [
-          {
-            id: options.entryId ?? makeUuid(),
-            vendorId,
-            unitPriceSnapshot,
-            item: normalized,
-          },
-        ],
-      },
-    };
   }
 
   const existingIndex = state.entries.findIndex((e) => sameConfiguration(e.item, normalized));
@@ -208,6 +249,7 @@ export function addGuestCartItem(
       i === existingIndex
         ? {
             ...e,
+            orderType: nextOrderType,
             unitPriceSnapshot,
             item: {
               ...e.item,
@@ -229,6 +271,7 @@ export function addGuestCartItem(
         {
           id: options.entryId ?? makeUuid(),
           vendorId,
+          orderType: nextOrderType,
           unitPriceSnapshot,
           item: normalized,
         },
@@ -277,6 +320,7 @@ export function priceGuestCart(
       cutId: entry.item.cuttingStyleId,
       packaging: entry.item.packaging,
       exclusionIds: entry.item.exclusionItemIds,
+      cookDishId: entry.item.cookDishId ?? null,
       quantity: entry.item.quantity,
     };
     const priced = product ? priceLine(product, selection) : null;

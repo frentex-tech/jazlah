@@ -12,6 +12,8 @@ import { mapPrismaError } from '@infra/database/map-prisma-error';
 import { TransactionRunner } from '@infra/database/transaction-runner';
 import type { CustomerAccount } from './customer-account.type';
 import type { CustomerAccountFilter } from './customer-account-filter.type';
+import type { CustomerFeedBan } from './customer-feed-ban.type';
+import type { CustomerFeedBanChange } from './customer-feed-ban-change.type';
 import type { KitchenAccess } from './kitchen-access.type';
 import type { StaffAccess } from './staff-access.type';
 import type { StaffAccount } from './staff-account.type';
@@ -333,6 +335,37 @@ export class UsersService {
     }
   }
 
+  /** Those of `ids` who are approved feed sellers (`is_feed_seller`), deleted accounts left out (feed.md §2.1). */
+  async feedSellersAmong(ids: readonly string[]): Promise<string[]> {
+    if (ids.length === 0) return [];
+    try {
+      const rows = await this.db.client.user.findMany({
+        where: { id: { in: [...ids] }, deletedAt: null, isFeedSeller: true },
+        select: { id: true },
+      });
+      return rows.map((row) => row.id);
+    } catch (error) {
+      mapPrismaError(error);
+    }
+  }
+
+  /**
+   * Makes the user an approved feed seller (an admin approved their application, #150);
+   * false when there is no such live user. A repeat changes nothing. Database only,
+   * inside the caller's transaction.
+   */
+  async markFeedSeller(id: string): Promise<boolean> {
+    try {
+      const { count } = await this.db.client.user.updateMany({
+        where: { id, deletedAt: null },
+        data: { isFeedSeller: true },
+      });
+      return count === 1;
+    } catch (error) {
+      mapPrismaError(error);
+    }
+  }
+
   /** Whether this phone is a customer's: a user with no access (as `findCustomer`). */
   async isCustomerPhone(phone: string): Promise<boolean> {
     try {
@@ -595,6 +628,140 @@ export class UsersService {
     } catch (error) {
       mapPrismaError(error);
     }
+  }
+
+  /**
+   * The feed ban state of those of `ids` who are customers (as findCustomer), by id; a
+   * staff member, a deleted account or an unknown id is left out (moderation.md §5.5).
+   */
+  async feedBansOf(
+    ids: readonly string[],
+  ): Promise<ReadonlyMap<string, CustomerFeedBan>> {
+    if (ids.length === 0) return new Map();
+    try {
+      const rows = await this.db.client.user.findMany({
+        where: { id: { in: [...ids] }, deletedAt: null, access: { none: {} } },
+      });
+      return new Map(rows.map((row) => [row.id, this.toCustomerFeedBan(row)]));
+    } catch (error) {
+      mapPrismaError(error);
+    }
+  }
+
+  /**
+   * Sets the customer's feed ban (`ban`) on one who isn't banned, or clears every ban
+   * column (null) of one who is: a conditional update, so the state after it, or null when
+   * it did not apply (no such customer, or already in that state). Database only, inside the
+   * caller's transaction, after lockForWrite (check `users_feed_ban_check`).
+   */
+  async setFeedBan(
+    id: string,
+    ban: CustomerFeedBanChange | null,
+  ): Promise<CustomerFeedBan | null> {
+    try {
+      const { count } = await this.db.client.user.updateMany({
+        where: {
+          id,
+          deletedAt: null,
+          access: { none: {} },
+          feedBanned: ban === null,
+        },
+        data: {
+          feedBanned: ban !== null,
+          feedBannedAt: ban?.at ?? null,
+          feedBanReason: ban?.reason ?? null,
+          feedBannedBy: ban?.byId ?? null,
+          feedBanReportId: ban?.reportId ?? null,
+        },
+      });
+      return count === 1
+        ? ((await this.feedBansOf([id])).get(id) ?? null)
+        : null;
+    } catch (error) {
+      mapPrismaError(error);
+    }
+  }
+
+  /**
+   * One page of feed-banned customers, newest ban first: the cursor's `createdAt` is the
+   * last item's `feedBannedAt` (index `users_feed_banned_at_idx`). `search` as
+   * listCustomers'.
+   */
+  async listFeedBanned(
+    search: CustomerAccountFilter['search'],
+    page: PageRequest,
+  ): Promise<Page<CustomerFeedBan>> {
+    const { cursor } = page;
+    try {
+      const rows = await this.db.client.user.findMany({
+        where: {
+          AND: [
+            { feedBanned: true, deletedAt: null, access: { none: {} } },
+            ...(search === undefined
+              ? []
+              : [
+                  {
+                    OR: [
+                      ...search.phoneParts.map((part) => ({
+                        phone: { contains: escapeLikePattern(part) },
+                      })),
+                      { id: { in: [...search.ids] } },
+                    ],
+                  },
+                ]),
+            ...(cursor === null
+              ? []
+              : [
+                  {
+                    feedBannedAt: { lte: cursor.createdAt },
+                    OR: [
+                      { feedBannedAt: { lt: cursor.createdAt } },
+                      { feedBannedAt: cursor.createdAt, id: { lt: cursor.id } },
+                    ],
+                  },
+                ]),
+          ],
+        },
+        orderBy: [{ feedBannedAt: 'desc' }, { id: 'desc' }],
+        take: page.limit + 1,
+      });
+      const items = rows
+        .slice(0, page.limit)
+        .map((row) => this.toCustomerFeedBan(row));
+      const last = items.at(-1);
+      return {
+        items,
+        nextCursor:
+          rows.length > page.limit && last?.feedBannedAt != null
+            ? { createdAt: last.feedBannedAt, id: last.id }
+            : null,
+      };
+    } catch (error) {
+      mapPrismaError(error);
+    }
+  }
+
+  private toCustomerFeedBan(
+    row: UserRow &
+      Readonly<{
+        isFeedSeller: boolean;
+        feedBanned: boolean;
+        feedBannedAt: Date | null;
+        feedBanReason: string | null;
+        feedBannedBy: string | null;
+        feedBanReportId: string | null;
+      }>,
+  ): CustomerFeedBan {
+    return {
+      id: row.id,
+      phone: this.toUser(row).phone,
+      isFeedSeller: row.isFeedSeller,
+      feedBanned: row.feedBanned,
+      feedBannedAt: row.feedBannedAt,
+      feedBanReason: row.feedBanReason,
+      feedBannedBy: row.feedBannedBy,
+      feedBanReportId: row.feedBanReportId,
+    };
   }
 
   private toCustomerAccount(

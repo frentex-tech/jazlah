@@ -94,6 +94,35 @@ describe('priceOccasion', () => {
     ]);
   });
 
+  it('puts the cook prefix before the dish once, also when the name already starts with it (#959)', () => {
+    const cookLabels = (cook: { ar: string; en: string }) =>
+      priceOccasion({
+        lines: [
+          line(
+            2,
+            90_000,
+            { ar: 'ماعز', en: 'Goat' },
+            { extra: 6_000, ...cook },
+          ),
+        ],
+        services: Money.zero(),
+        delivery: Money.zero(),
+      }).breakdown.find((e) => e.kind === 'cook')?.label;
+    expect(cookLabels({ ar: 'مندي', en: 'Mandi' })).toEqual({
+      ar: '2 × طبخ مندي',
+      en: '2 × Cooking Mandi',
+    });
+    expect(cookLabels({ ar: 'طبخ ذبيحة كبسة', en: 'cooking kabsa' })).toEqual({
+      ar: '2 × طبخ ذبيحة كبسة',
+      en: '2 × cooking kabsa',
+    });
+    // Only the whole word: «طبخات» still gets the prefix.
+    expect(cookLabels({ ar: 'طبخات', en: 'Cookingpot' })).toEqual({
+      ar: '2 × طبخ طبخات',
+      en: '2 × Cooking Cookingpot',
+    });
+  });
+
   it('gives zero for no lines', () => {
     const pricing = priceOccasion({
       lines: [],

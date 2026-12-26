@@ -13,6 +13,7 @@ export const ADMIN_PERMISSIONS = [
   'ratings',
   'loyalty',
   'charity',
+  'feed',
   'marketing',
   'staff',
   'audit',

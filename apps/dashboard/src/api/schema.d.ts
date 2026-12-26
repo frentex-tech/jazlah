@@ -695,9 +695,9 @@ export interface paths {
          *     - `vendor.document`: application/pdf, image/jpeg, image/png; 1 byte to 10 MiB (10485760 bytes); private (read only through a short-lived link from the API).
          *     - `stories.media`: image/jpeg, image/png, image/webp, video/mp4, video/quicktime; 1 byte to 30 MiB (31457280 bytes); public (anyone can read it at a stable URL).
          *     - `complaint.photo`: image/jpeg, image/png, image/webp, image/heic; 1 byte to 30 MiB (31457280 bytes); private (read only through a short-lived link from the API).
-         *     - `chat.image`: image/jpeg, image/png, image/webp; 1 byte to 10 MiB (10485760 bytes); private (read only through a short-lived link from the API); only while the `chat` feature is on (else FEATURE_DISABLED).
          *     - `feed.listing-image`: image/jpeg, image/png, image/webp; 1 byte to 5 MiB (5242880 bytes); public (anyone can read it at a stable URL).
          *     - `feed.seller-document`: image/jpeg, image/png, image/webp; 1 byte to 10 MiB (10485760 bytes); private (read only through a short-lived link from the API).
+         *     - `chat.image`: image/jpeg, image/png, image/webp; 1 byte to 10 MiB (10485760 bytes); private (read only through a short-lived link from the API); only while the `chat` feature is on (else FEATURE_DISABLED).
          */
         post: operations["customerRequestMediaUpload"];
         delete?: never;
@@ -6665,7 +6665,7 @@ export interface paths {
         put?: never;
         /**
          * Open a conversation
-         * @description Customer app, «تواصل مع البائع» on a listing (the caller is the buyer); feed’s respond opens buy-request conversations the same way (the caller is the responding seller). Idempotent: the caller’s existing conversation on that context is answered (200) without the open rules, even after the listing expired. A new one: FEATURE_DISABLED (`chat`, then `feed`, `details.feature`); feed’s own errors from its context check pass through unchanged — 404 FEED_LISTING_NOT_FOUND / FEED_BUY_REQUEST_NOT_FOUND for an unknown listing or request, 409 FEED_LISTING_NOT_AVAILABLE, 409 FEED_BUY_REQUEST_CLOSED, 403 FEED_SELLER_REQUIRED (feed.md); CONVERSATION_SELF on the caller’s own listing or request; USER_BLOCKED (`details.blockedBy`: `me` | `them`). NOT_FOUND only while the feed module is not deployed; 403 FEED_BANNED for a banned caller. A new conversation shows in neither list until its first message.
+         * @description Customer app, «تواصل مع البائع» on a listing (the caller is the buyer); feed’s respond opens buy-request conversations the same way (the caller is the responding seller). Idempotent: the caller’s existing conversation on that context is answered (200) without the open rules, even after the listing expired. A new one: FEATURE_DISABLED (`chat`, then `feed`, `details.feature`); feed’s own errors from its context check pass through unchanged — 404 FEED_LISTING_NOT_FOUND / FEED_BUY_REQUEST_NOT_FOUND for an unknown listing or request, 409 FEED_LISTING_NOT_AVAILABLE, 409 FEED_BUY_REQUEST_CLOSED, 403 FEED_SELLER_REQUIRED (feed.md); CONVERSATION_SELF on the caller’s own listing or request; USER_BLOCKED (`details.blockedBy`: `me` | `them`). NOT_FOUND only while the feed module is not deployed; 403 FEED_BANNED for a banned caller opening a new conversation (an existing one is still returned). A new conversation shows in neither list until its first message.
          */
         post: operations["customerOpenConversation"];
         delete?: never;
@@ -8363,13 +8363,13 @@ export interface components {
              *     - `vendor.document`: application/pdf, image/jpeg, image/png; 1 byte to 10 MiB (10485760 bytes); private (read only through a short-lived link from the API).
              *     - `stories.media`: image/jpeg, image/png, image/webp, video/mp4, video/quicktime; 1 byte to 30 MiB (31457280 bytes); public (anyone can read it at a stable URL).
              *     - `complaint.photo`: image/jpeg, image/png, image/webp, image/heic; 1 byte to 30 MiB (31457280 bytes); private (read only through a short-lived link from the API).
-             *     - `chat.image`: image/jpeg, image/png, image/webp; 1 byte to 10 MiB (10485760 bytes); private (read only through a short-lived link from the API); only while the `chat` feature is on (else FEATURE_DISABLED).
              *     - `feed.listing-image`: image/jpeg, image/png, image/webp; 1 byte to 5 MiB (5242880 bytes); public (anyone can read it at a stable URL).
              *     - `feed.seller-document`: image/jpeg, image/png, image/webp; 1 byte to 10 MiB (10485760 bytes); private (read only through a short-lived link from the API).
+             *     - `chat.image`: image/jpeg, image/png, image/webp; 1 byte to 10 MiB (10485760 bytes); private (read only through a short-lived link from the API); only while the `chat` feature is on (else FEATURE_DISABLED).
              * @example vendor.document
              * @enum {string}
              */
-            purpose: "vendor.document" | "stories.media" | "complaint.photo" | "chat.image" | "feed.listing-image" | "feed.seller-document";
+            purpose: "vendor.document" | "stories.media" | "complaint.photo" | "feed.listing-image" | "feed.seller-document" | "chat.image";
         };
         UploadTicketResponseDto: {
             /**
@@ -18269,10 +18269,11 @@ export interface components {
              */
             priceHalalasPerUnit: number | null;
             /**
-             * @description `bale` | `ton` | `kg` | `bag` (feed.md), or null.
+             * @description Feed’s unit (feed.md D-2), or null.
              * @example bale
+             * @enum {string|null}
              */
-            unit: string | null;
+            unit: "bale" | "ton" | "kg" | "bag" | null;
             /**
              * @description One bale or bag in kg, or null.
              * @example 20

@@ -30,7 +30,7 @@ export function CancelOrderDialog({
   lang: Locale;
   order: Order;
   onDismiss: () => void;
-  onCancelNotAllowed: () => void;
+  onCancelNotAllowed: (adhaClosed?: boolean) => void;
 }) {
   const request = useBff();
   const queryClient = useQueryClient();
@@ -56,9 +56,10 @@ export function CancelOrderDialog({
   useEffect(() => {
     if (
       quoteQuery.error instanceof BffError &&
-      quoteQuery.error.code === "CANCEL_NOT_ALLOWED"
+      (quoteQuery.error.code === "CANCEL_NOT_ALLOWED" ||
+        quoteQuery.error.code === "ADHA_CANCEL_WINDOW_CLOSED")
     ) {
-      onCancelNotAllowed();
+      onCancelNotAllowed(quoteQuery.error.code === "ADHA_CANCEL_WINDOW_CLOSED");
       onDismiss();
     }
   }, [quoteQuery.error, onCancelNotAllowed, onDismiss]);
@@ -92,6 +93,7 @@ export function CancelOrderDialog({
         if (
           err instanceof BffError &&
           (err.code === "CANCEL_NOT_ALLOWED" ||
+            err.code === "ADHA_CANCEL_WINDOW_CLOSED" ||
             err.code === "IDEMPOTENCY_KEY_REUSED" ||
             err.code === "FEATURE_DISABLED")
         ) {
@@ -111,8 +113,11 @@ export function CancelOrderDialog({
     },
     onError: (err) => {
       if (err instanceof BffError) {
-        if (err.code === "CANCEL_NOT_ALLOWED") {
-          onCancelNotAllowed();
+        if (
+          err.code === "CANCEL_NOT_ALLOWED" ||
+          err.code === "ADHA_CANCEL_WINDOW_CLOSED"
+        ) {
+          onCancelNotAllowed(err.code === "ADHA_CANCEL_WINDOW_CLOSED");
           onDismiss();
           return;
         }

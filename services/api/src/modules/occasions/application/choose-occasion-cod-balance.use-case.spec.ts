@@ -80,7 +80,7 @@ describe('ChooseOccasionCodBalanceUseCase', () => {
     ).rejects.toMatchObject({ code: 'NOT_FOUND' });
   });
 
-  it('refuses PAYMENT_IN_PROGRESS while a balance attempt is under 10 minutes old, and cancels it once stale', async () => {
+  it('cancels an unpaid balance attempt the provider was asked about at once; PAYMENT_IN_PROGRESS while it cannot be asked (#959)', async () => {
     const { useCase, paid, desk, orders, payments, clock } = setUp();
     const request = await paid();
     await payments.start({
@@ -92,6 +92,7 @@ describe('ChooseOccasionCodBalanceUseCase', () => {
       createdAt: clock.now(),
       idempotencyKey: 'pay-1',
     });
+    payments.providerDown = true;
     await expect(
       useCase.execute(OCCASION_KIT.userId, request.id),
     ).rejects.toMatchObject({
@@ -99,10 +100,10 @@ describe('ChooseOccasionCodBalanceUseCase', () => {
       details: { paymentId: 'payment-1' },
     });
     expect(desk.cashParts).toEqual([]);
-    clock.set(new Date('2027-01-04T09:10:00Z'));
+    payments.providerDown = false;
     const view = await useCase.execute(OCCASION_KIT.userId, request.id);
     expect(view.request.status).toBe('scheduled');
-    expect(payments.settled).toEqual(['payment-1', 'payment-1']);
+    expect(payments.settled).toEqual(['payment-1']);
     expect((await orders.stateOf('order-1')).payments[0]?.status).toBe(
       'cancelled',
     );

@@ -18,18 +18,30 @@ enum Audience {
 /// that refer to it (consent history, audit entries, reviews) keep a valid id while the
 /// phone is free for a new user (check constraint `users_deleted_check`).
 model User {
-  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   /// E.164 (`+9665XXXXXXXX`). Nullable: null exactly when the account was deleted.
-  phone          String?
+  phone           String?
   /// Nullable: null while the user is enabled. A disabled user cannot sign in or refresh.
-  disabledAt     DateTime? @map("disabled_at") @db.Timestamptz(3)
+  disabledAt      DateTime? @map("disabled_at") @db.Timestamptz(3)
   /// Nullable: null while the user is enabled. Why an admin blocked the customer
   /// (POST /v1/admin/customers/{id}/block).
-  disabledReason String?   @map("disabled_reason")
+  disabledReason  String?   @map("disabled_reason")
+  /// Approved as a feed seller (feed.md §2.1); set with the application approval.
+  isFeedSeller    Boolean   @default(false) @map("is_feed_seller")
+  /// Banned from the feed by an admin (moderation.md §5.5): no posting, answering or sending.
+  feedBanned      Boolean   @default(false) @map("feed_banned")
+  /// Nullable: null unless `feedBanned`. When the ban was set.
+  feedBannedAt    DateTime? @map("feed_banned_at") @db.Timestamptz(3)
+  /// Nullable: null unless `feedBanned`. The reason the user is told.
+  feedBanReason   String?   @map("feed_ban_reason")
+  /// Nullable: null unless `feedBanned`. The staff member who banned.
+  feedBannedBy    String?   @map("feed_banned_by") @db.Uuid
+  /// Nullable: null unless banned through a report.
+  feedBanReportId String?   @map("feed_ban_report_id") @db.Uuid
   /// Nullable: null unless the account was deleted (DELETE /v1/customer/me).
-  deletedAt      DateTime? @map("deleted_at") @db.Timestamptz(3)
-  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt       DateTime? @map("deleted_at") @db.Timestamptz(3)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   access   UserAccess[]
   sessions AuthSession[]
@@ -72,8 +84,30 @@ model User {
   ledgerEntriesCreated VendorLedgerEntry[]   @relation("VendorLedgerEntryCreator")
   payoutsPaid          VendorPayout[]        @relation("VendorPayoutPaidBy")
   adhaSeasonsUpdated   AdhaSeason[]          @relation("AdhaSeasonUpdater")
+  buyerConversations   Conversation[]        @relation("ConversationBuyer")
+  sellerConversations  Conversation[]        @relation("ConversationSeller")
+  chatMessagesSent     ChatMessage[]         @relation("ChatMessageSender")
+  blocksMade           UserBlock[]           @relation("UserBlocker")
+  blocksReceived       UserBlock[]           @relation("UserBlocked")
+
+  feedSellerApplications        FeedSellerApplication[]  @relation("FeedSellerApplicant")
+  decidedFeedSellerApplications FeedSellerApplication[]  @relation("FeedSellerApplicationDecider")
+  feedListings                  FeedListing[]            @relation("FeedListingSeller")
+  removedFeedListings           FeedListing[]            @relation("FeedListingRemover")
+  feedBuyRequests               FeedBuyRequest[]         @relation("FeedBuyRequester")
+  removedFeedBuyRequests        FeedBuyRequest[]         @relation("FeedBuyRequestRemover")
+  feedBuyRequestResponses       FeedBuyRequestResponse[] @relation("FeedBuyRequestResponder")
+
+  feedBanner          User?                     @relation("FeedBanner", fields: [feedBannedBy], references: [id], onDelete: SetNull)
+  feedBannedUsers     User[]                    @relation("FeedBanner")
+  feedBanReport       FeedReport?               @relation("FeedBanReport", fields: [feedBanReportId], references: [id], onDelete: SetNull)
+  feedReportsMade     FeedReport[]              @relation("FeedReporter")
+  feedReportsReceived FeedReport[]              @relation("FeedReportedUser")
+  feedModerationSteps FeedModerationActionLog[] @relation("FeedModerator")
 
   @@unique([phone], map: "users_phone_key")
+  @@index([feedBannedBy])
+  @@index([feedBanReportId])
   @@index([createdAt, id])
   @@map("users")
 }
@@ -104,7 +138,7 @@ model UserAccess {
   createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  user         User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   organisation Vendor?  @relation(fields: [organisationId], references: [id], onDelete: Restrict)
   kitchen      Kitchen? @relation(fields: [kitchenId], references: [id], onDelete: Restrict)
 

@@ -27,8 +27,14 @@ export const QUEUE_NAMES = {
   occasionReminders: 'occasion-reminders',
   /** Follows occasion orders: cancels or fulfils their requests, gives cancelled orders' carcasses back (occasions module). */
   occasionOrderEvents: 'occasion-order-events',
+  /** Expires feed listings and buy requests past `expiresAt` (feed module). */
+  feedExpiry: 'feed-expiry',
+  /** Sends the feed listing expiring-soon push (feed module). */
+  feedExpiringSoon: 'feed-expiring-soon',
   /** Starts due marketing campaigns and sends their batches (notifications module). */
   campaigns: 'campaigns',
   /** Asks for a rating 2 hours after an order is received (ratings module). */
   ratingRequests: 'rating-requests',
+  /** Pushes a new chat message to a recipient with no open socket (chat module). */
+  chatPush: 'chat-push',
 } as const satisfies Readonly<Record<string, string>>;

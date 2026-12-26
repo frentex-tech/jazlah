@@ -25,6 +25,9 @@ import 'package:jazlah/features/occasions/presentation/occasions_providers.dart'
 import 'package:jazlah/features/product/domain/product.dart';
 import 'package:jazlah/l10n/app_localizations.dart';
 
+/// Guests are counted in tables of 30 (client, #959): 30, 60, 90 … up to 4980, the last multiple under the API max.
+const occGuestStep = 30;
+
 /// OCC-MOB-1 (#124): the request wizard (type → details → date and address), Figma 60 screens 1–3. The server
 /// prices everything: the estimate card shows its answer as sent.
 class OccasionWizardScreen extends ConsumerStatefulWidget {
@@ -41,7 +44,7 @@ class _OccasionWizardScreenState extends ConsumerState<OccasionWizardScreen> {
   String? _typeId;
 
   // Step 2.
-  int _guests = 1;
+  int _guests = occGuestStep;
   String? _productId;
   int _quantity = 1;
   bool _cook = false;
@@ -419,12 +422,14 @@ class _OccasionWizardScreenState extends ConsumerState<OccasionWizardScreen> {
     final list = products.value;
     if (list == null) return ([for (var i = 0; i < 3; i++) const JSkeletonRow()], next);
     final p = _product;
-    Widget stepperRow(String label, int value, int max, ValueChanged<int> onChanged) => Row(
+    Widget stepperRow(String label, int value, int max, ValueChanged<int> onChanged, {int step = 1}) => Row(
       children: [
         Expanded(child: Text(label, style: JText.labelM)),
         JStepper(
           value: value,
+          min: step,
           max: max,
+          step: step,
           onChanged: onChanged,
           decreaseLabel: l10n.productDecrease,
           increaseLabel: l10n.productIncrease,
@@ -434,7 +439,17 @@ class _OccasionWizardScreenState extends ConsumerState<OccasionWizardScreen> {
     String? serverError(String field) => _invalid.contains(field) ? _invalidMessage : null;
     return (
       [
-        stepperRow(l10n.occGuests, _guests, 5000, (v) => _set(() => _guests = v)),
+        // First, so its «مطلوب» error is in view when Next refuses (client, #959).
+        JTextField(
+          label: l10n.occHostName,
+          placeholder: l10n.occHostNamePlaceholder,
+          helperText: l10n.occHostNameHint,
+          errorText: hostError || _invalid.contains('hostName') ? l10n.occHostNameRequired : null,
+          controller: _host,
+          inputFormatters: [LengthLimitingTextInputFormatter(80)],
+          onChanged: (_) => _set(() => _invalid = {..._invalid}..remove('hostName')),
+        ),
+        stepperRow(l10n.occGuests, _guests, 4980, (v) => _set(() => _guests = v), step: occGuestStep),
         Text(l10n.occAnimalType, style: JText.labelM),
         Wrap(
           spacing: JSpace.s8,
@@ -487,15 +502,6 @@ class _OccasionWizardScreenState extends ConsumerState<OccasionWizardScreen> {
           ],
         ],
         if (_estimate != null || _estimating) OccasionEstimateCard(estimate: _estimate),
-        JTextField(
-          label: l10n.occHostName,
-          placeholder: l10n.occHostNamePlaceholder,
-          helperText: l10n.occHostNameHint,
-          errorText: hostError || _invalid.contains('hostName') ? l10n.occHostNameRequired : null,
-          controller: _host,
-          inputFormatters: [LengthLimitingTextInputFormatter(80)],
-          onChanged: (_) => _set(() => _invalid = {..._invalid}..remove('hostName')),
-        ),
         JTextField(
           label: l10n.occNotes,
           helperText: l10n.occNotesReviewHint,

@@ -315,4 +315,46 @@ export enum ErrorCode {
   ADHA_CUT_NOT_ALLOWED = 'ADHA_CUT_NOT_ALLOWED',
   /** A line with a cook option, on a season day without cooking. Details: `{ date, lineIds }`. */
   ADHA_COOKING_NOT_ALLOWED = 'ADHA_COOKING_NOT_ALLOWED',
+  /** A feed-banned user writes to the feed or chat (post, edit, renew, respond, open a conversation, send a message). Reads still work. */
+  FEED_BANNED = 'FEED_BANNED',
+  /** A customer reports their own listing or buy request. */
+  REPORT_OWN_CONTENT = 'REPORT_OWN_CONTENT',
+  /** A report action not in the report's `allowedActions`, or a second admin acting on a status that has moved. Details: `{ status, action }`. Reload the report. */
+  REPORT_ACTION_NOT_ALLOWED = 'REPORT_ACTION_NOT_ALLOWED',
+  /** Approving or rejecting a seller application that was already decided. Details: `{ status }`. */
+  SELLER_APPLICATION_NOT_PENDING = 'SELLER_APPLICATION_NOT_PENDING',
+  /** Removing a removed listing or buy request, or restoring one that isn't removed. Details: `{ status, action }`. */
+  LISTING_ACTION_NOT_ALLOWED = 'LISTING_ACTION_NOT_ALLOWED',
+  /** Banning a feed-banned user, or unbanning one who isn't banned. Details: `{ feedBanned }`, the state now. */
+  FEED_BAN_UNCHANGED = 'FEED_BAN_UNCHANGED',
+  /** Only an approved feed seller can post or manage listings, or respond to a buy request. Apply as a seller first. */
+  FEED_SELLER_REQUIRED = 'FEED_SELLER_REQUIRED',
+  /** The customer is already an approved feed seller. */
+  FEED_ALREADY_SELLER = 'FEED_ALREADY_SELLER',
+  /** The feed type is hidden: it takes no new listing, request or application, and no type change. Details: `{ typeId }`. Reload the types. */
+  FEED_TYPE_HIDDEN = 'FEED_TYPE_HIDDEN',
+  /** A feed type with this code exists. Pick another code. */
+  FEED_TYPE_CODE_TAKEN = 'FEED_TYPE_CODE_TAKEN',
+  /** The listing is not visible to the caller. Details: `{ reason }`: `expired`, `paused`, `removed`, `deleted` or null (unknown). */
+  FEED_LISTING_NOT_FOUND = 'FEED_LISTING_NOT_FOUND',
+  /** The listing cannot take this action in its status. Details: `{ status, action }`. Reload the listing. */
+  FEED_LISTING_ACTION_NOT_ALLOWED = 'FEED_LISTING_ACTION_NOT_ALLOWED',
+  /** A new conversation needs an active listing. */
+  FEED_LISTING_NOT_AVAILABLE = 'FEED_LISTING_NOT_AVAILABLE',
+  /** The seller has the most live and paused listings allowed. Details: `{ max }`. Pause less, or delete one. */
+  FEED_LISTING_LIMIT = 'FEED_LISTING_LIMIT',
+  /** The buy request is not visible to the caller. Details: `{ reason }`: `closed`, `expired`, `removed` or null (unknown). */
+  FEED_BUY_REQUEST_NOT_FOUND = 'FEED_BUY_REQUEST_NOT_FOUND',
+  /** The buy request cannot take this action in its status. Details: `{ status, action }`. Reload the request. */
+  FEED_BUY_REQUEST_ACTION_NOT_ALLOWED = 'FEED_BUY_REQUEST_ACTION_NOT_ALLOWED',
+  /** The buy request no longer takes responses. Details: `{ status }`: `closed` or `expired`. */
+  FEED_BUY_REQUEST_CLOSED = 'FEED_BUY_REQUEST_CLOSED',
+  /** The customer has the most open buy requests allowed. Details: `{ max }`. Close one first. */
+  FEED_BUY_REQUEST_LIMIT = 'FEED_BUY_REQUEST_LIMIT',
+  /** One of the two users blocked the other: no new conversation and no message between them. Details: `{ blockedBy }`: `me` or `them` (chat.md §7). */
+  USER_BLOCKED = 'USER_BLOCKED',
+  /** A conversation with yourself: your own listing or buy request, or blocking yourself (chat.md §4). */
+  CONVERSATION_SELF = 'CONVERSATION_SELF',
+  /** The conversation is read-only: its listing or request is no longer available, or the other account is disabled. Details: `{ reason }`: `context_unavailable` or `counterpart_deactivated` (chat.md §2.1). */
+  CONVERSATION_READ_ONLY = 'CONVERSATION_READ_ONLY',
 }

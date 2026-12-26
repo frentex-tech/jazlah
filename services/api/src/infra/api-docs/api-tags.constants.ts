@@ -48,10 +48,20 @@ export const API_TAGS = {
     description:
       'The occasion types (wedding, aqiqah…) an occasion request can be for. Public.',
   },
+  publicFeed: {
+    name: 'Public feed',
+    description:
+      'The feed marketplace: feed types, cities, listings (filters and the nearest sort) and the buy-request board. Public.',
+  },
   customerAccount: {
     name: 'Customer account',
     description:
       'The signed-in customer: who they are, signing out everywhere, and deleting the account. Customer app.',
+  },
+  customerFeed: {
+    name: 'Customer feed',
+    description:
+      'The feed marketplace for a signed-in customer: seller status and application, my listings, my buy requests, responding, listing and request details. Customer app.',
   },
   customerProfile: {
     name: 'Customer profile',
@@ -209,6 +219,11 @@ export const API_TAGS = {
     description:
       'Occasion requests (ذبائح المناسبات): the products, days and windows, the estimate, sending a request, the customer’s requests, accepting a quote, asking for a change and cancelling. Customer app.',
   },
+  customerChat: {
+    name: 'Customer chat',
+    description:
+      'Chat between a feed buyer and seller (المحادثات): opening a conversation, the list and unread badge, messages (sent over REST), reading, and blocking users. Customer app.',
+  },
   customerLoyalty: {
     name: 'Customer loyalty',
     description:
@@ -268,6 +283,10 @@ export const API_TAGS = {
     name: 'Admin occasions',
     description:
       'Occasion requests: the queue and counts, the detail, quoting and rejecting, and the occasion settings. Admin dashboard.',
+  },
+  adminFeed: {
+    name: 'Admin feed',
+    description: 'Feed types and the feed settings. Admin dashboard.',
   },
   adminLoyalty: {
     name: 'Admin loyalty',
@@ -375,6 +394,16 @@ export const API_TAGS = {
     name: 'Public adha',
     description:
       'The active Eid al-Adha season and its booking phase, for the seasonal banner and theme. Customer app.',
+  },
+  customerReports: {
+    name: 'Customer reports',
+    description:
+      'Reporting a feed listing, a buy request or a conversation (الإبلاغ). Customer app.',
+  },
+  adminFeedModeration: {
+    name: 'Admin feed moderation',
+    description:
+      'The feed moderation desk: seller applications, listings and buy requests, reports with the audited chat transcript, and feed bans. Admin dashboard.',
   },
 } as const satisfies Record<
   string,

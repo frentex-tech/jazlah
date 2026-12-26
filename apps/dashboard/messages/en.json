@@ -2933,7 +2933,7 @@
           "updated": "Feed type changed"
         },
         "settings": {
-          "updated": "Feed marketplace settings changed"
+          "updated": "Feed market settings changed"
         },
         "seller_application": {
           "approved": "Feed seller application approved",
@@ -2948,13 +2948,13 @@
           "restored": "Feed buy request restored"
         },
         "report": {
-          "warned": "Report warning sent",
+          "warned": "Reported user warned",
           "closed": "Report closed",
           "dismissed": "Report dismissed"
         },
         "user": {
-          "banned": "User suspended from the feed marketplace",
-          "unbanned": "User unsuspended from the feed marketplace"
+          "banned": "User banned from the feed marketplace",
+          "unbanned": "User unbanned from the feed marketplace"
         },
         "conversation": {
           "transcript_viewed": "Reported conversation viewed"
@@ -3000,7 +3000,7 @@
       "kitchen_user": "Kitchen user",
       "cooking_job": "Cooking job",
       "adha_season": "Eid al-Adha season",
-      "feed_settings": "Feed marketplace settings",
+      "feed_settings": "Feed market settings",
       "feed_type": "Feed type",
       "feed_seller_application": "Feed seller application",
       "feed_listing": "Feed listing",

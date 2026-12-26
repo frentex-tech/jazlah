@@ -42,6 +42,15 @@ The routes are in `openapi.json` (tags `Public charity`, `Customer charity`, `Ad
 
 `/v1/admin/campaigns` (tag `Admin campaigns`, flag `campaigns`): drafts (create, `PATCH`, `DELETE`), `POST …/{id}/send` (now or `scheduledAt`; the quiet hours 23:00–09:00 Riyadh move it to 09:00), `POST …/{id}/cancel` (scheduled only), `POST …/audience-preview` and list/detail with `stats` (`targeted`, `sent`, `failed`, `readCount`, and `skipped` `{ dailyCap, noConsent }`: customers left out because they already had a campaign that Riyadh day, or withdrew marketing consent after sending started; show these so "0 sent" explains itself). A campaign reaches customers as a push and an inbox item with `type` `campaign` and `data` `{ route: 'campaign', id, link? }`; `link` is `{ kind: 'product' | 'category', id }`, in the push data as `linkKind` and `linkId`. Open the link when the app knows its kind, otherwise just the inbox.
 
+## Feed marketplace (v1.1 Part 4, #149)
+
+The routes are in `openapi.json` (tags `Public feed`, `Customer feed`, `Admin feed`, flag `feed`; contract [feed.md](../contracts/v11-part4/feed.md)). Customer routes answer FEATURE_DISABLED while `features.feed` is off: hide every entry point then. Not built (feed.md §11):
+
+- Pre-moderation of listings (D-1): Figma's «قيد المراجعة / مرفوضة» tabs in «إعلاناتي» and the admin «بانتظار المراجعة» tab. «إعلاناتي» has «منشورة / متوقفة / منتهية / محذوفة من الإدارة».
+- A seller avatar (D-11): show initials, as chat does.
+- Payments, orders, delivery booking and commission (FTX #194); saved searches, new-listing alerts and featured listings; a radius or map-area filter (`near` sorts by distance only).
+- Bans, reports and the moderation queue are #150 (moderation.md); chat is #155 (chat.md): «أرسل عرضك» opens the chat conversation (`CONVERSATION_SELF` on your own request, `USER_BLOCKED` between blocked users).
+
 ## Not built: the order side of the product
 
 The Sprint 3 contract (cart, checkout, payments, orders, settings, coupons, wallet) is in `openapi.json` and [orders.md](orders.md); its routes answer NOT_IMPLEMENTED until each task lands. The rows below say what is still missing beyond it.
@@ -268,6 +277,15 @@ Behind `kitchens` ([kitchens.md](../contracts/v11-part3/kitchens.md) §5.5): the
 | «الطبخ غير متاح يوم كذا» | «اطبخها لي»: per-day state | The contract refuses such a day in the checkout days instead | KIT-API-1 #126 |
 | A «اطبخها لي» service tile | Services tab | No list endpoint for the cookable products; the option lives on the product page | KIT-API-1 #126 |
 | «يُطبخ يوميًا… اطلب قبل الساعة» info banner | «الأطباق الجاهزة» | No list-level cutoff field (only `cookAvailability` on the product detail) | KIT-API-1 #126 |
+
+### In-app chat (CHT-MOB-1 #156)
+
+Behind `chat` ([chat.md](../contracts/v11-part4/chat.md)): the list, the chat screen, block and unblock run on the real API.
+
+| Not built | Screen | Why | Issue |
+|---|---|---|---|
+| Sending a report | «الإبلاغ عن المحادثة» sheet (131-44053) | No endpoint for reports yet; sending shows «قريبًا» | FED-API-2 #150 |
+| The way into the conversations list, and «تواصل مع البائع» | Account, feed listing and buy request | They belong to the feed screens; until then the list has no entry, and its empty state's button has no page to open | FED-MOB-1 #152 |
 
 When one of these lands, its endpoints appear in `openapi.json`, and this file and the module guides are updated in the same pull request.
 

@@ -6,9 +6,9 @@
 
 | Item           | Value                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Phase          | **v1.0.0 (build 4) in App Store review; production live on our server. Building update v1.1 in 6 parts (see "Update v1.1 — Parts 1–6")**                                                                                                                                                                                                                                                                                                                                                                  |
-| Current work   | **v1.1 Part 4 started 2026-12-25** (feed marketplace, in-app chat: #147 #149 #150 #151 #152, #154 #155 #156). Working rules, owners and reserved migration timestamps are in `docs/delivery/v11-part4-playbook.md`. Parts 1, 2 and 3 are closed. In production, all 14 `features.*` flags are **on** since 2026-12-25 for the 1.1 store review (no real customers yet); the new `feed` and `chat` flags stay off there until the manager's release step |
-| Last release   | v1.1.0: TestFlight build 5 and App Store 1.1.0 submitted 2026-12-25, waiting for review, released after approval. Production: `api.jazla-sa.com`, `dashboard.jazla-sa.com`, at develop `957c48f0` since the third deploy on 2026-12-25 (Part 3, all flags on, Part 3 demo content seeded) |
+| Phase          | **iOS 1.1.0 live on the App Store since 2026-12-25 (Parts 1–3); production live on our server. Building the rest of update v1.1 (Parts 4–6, see "Update v1.1 — Parts 1–6")** |
+| Current work   | **v1.1 Part 4 in progress** (feed marketplace, in-app chat; 49% on the progress page on 2026-12-26, board 79%). Merged: chat API #936 (closes #155), chat mobile #943 (#156) and the feed API #937 (closes #149). Moderation #952 (#150), dashboard #151 and mobile feed #958 (#152) are open. Working rules are in `docs/delivery/v11-part4-playbook.md`. Parts 1, 2 and 3 are closed. iOS 1.1.0 is live on the App Store; production has all 14 `features.*` flags on, and the new `feed` and `chat` flags ship off with Part 4 |
+| Last release   | iOS 1.1.0 approved by Apple and released on the App Store 2026-12-25 (READY_FOR_SALE). The TestFlight external beta of build 5 still shows "waiting for review", which no longer matters. Production: `api.jazla-sa.com`, `dashboard.jazla-sa.com`, at develop `957c48f0` since the third deploy on 2026-12-25 (Part 3, all 14 flags on, Part 3 demo content seeded) |
 | Feature flags  | Every v1.1 feature ships behind a `features.<name>` setting, **off by default**, so build 4 sees no change until the admin turns it on                                                                                                                                                                                                                                                                                                                                                                    |
 | Scope baseline | SRS v1.0 (approved 2026-11-09), 44 client decisions (`docs/decisions/`)                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | Team           | Abdulrhman Magdy (`@abdulrhmanmagdy1`), Kerolles Sobhy (`@kerolles2003`)                                                                                                                                                                                                                                                                                                                                                                                                                                  |
@@ -48,11 +48,49 @@ All remaining app and dashboard features ship in one update, v1.1, built in six 
 | 3    | **Closed 2026-12-25** (final QA + staging OCC-84 PASS) · Occasions · kitchens · Eid al-Adha season                                                                                                                                                                                                                                                 | #119 #121 #122 #123 #124 (OCC) · #125 #126 #127 #128 #129 (KIT) · #130 #131 #132 #133 (ADH) · #134 #136 (SVC QA)                                                                                                                                                                        |
 | 4    | Feed marketplace + in-app chat                                                                                                                                                                                                                                                            | #147 #149 #150 #151 #152 (FED) · #154 #155 #156 (CHT)                                                                                                                                                                                                                                   |
 | 5    | Farm visits · emails through Resend                                                                                                                                                                                                                                                       | #165 #166 #167 #168 #169 #170 (VIS) · #252 (NOT-API-2)                                                                                                                                                                                                                                  |
-| 6    | Monitoring · security · load test · UAT · Apple Pay on the Frentex account · v1.1 to both stores                                                                                                                                                                                          | #139 (HRD-INF-2) · #140 (HRD-API-1) · #141 #437 #439 #440 (load) · #142 (HRD-QA-2) · #74 #76 #77 #79 (PAY: Apple Pay only; #76's wallet tender is in Part 1) · #137 #138 #143 #144 #145 #146 #348 (HRD) · #105 (iOS push on a real device) · #776 (rare dashboard hydration error #418) |
+| 6    | Monitoring · security · load test · UAT · Apple Pay on the Frentex account · v1.1 to both stores                                                                                                                                                                                          | #139 (HRD-INF-2) · #140 (HRD-API-1) · #141 #437 #439 #440 (load) · #142 (HRD-QA-2) · #74 #76 #77 #79 (PAY: Apple Pay only; #76's wallet tender is in Part 1) · #137 #138 #143 #144 #145 #146 #348 (HRD) · #105 (iOS push on a real device) · #776 (rare dashboard hydration error #418) · #945 (mobile Services tab as the Figma grid) |
 
 Not in v1.1: #253 (the public page; the landing site is Kerolles') and the post-launch epics (#184–#198, #202), unless the owner moves them in. The old sprint release issues (#36–#40) are replaced by the v1.1 release.
 
 ## Log
+
+### 2026-12-26 — Feed API merged (manager)
+
+- **Feed API:** #937 is merged into develop at `8db87395` and closes #149 (FED-API-1).
+- **Geidea e2e flake:** #970 is merged with it and closes #969. The e2e stub now makes a new order id on each run, so stored webhook idempotency keys no longer repeat.
+- **Leak:** #968 (the e2e suites leak about 75 MB of heap per test file) is on the Post-launch board, not in v1.1.
+- **Test plan:** every TBD-C cell was already filled from the contracts (#938, #939). Checked against develop's OpenAPI and error codes: the only endpoints missing from develop are moderation's, which come with #952. Added BRQ-16 for the public buy-request detail.
+- **Still open in Part 4:** moderation #952 (#150), dashboard feed moderation (#151), mobile feed #958 (#152) and mobile chat #156 (it closes with MOB-2's reports PR after #952).
+- **Progress (2026-12-26):** Part 4 49% (2/8 done: #149, #155), board 79% (125/162). It did not move, because #149 already counted as in review before the merge.
+
+### 2026-12-26 — Part 4 chat merged; 1.1 client fixes (manager)
+
+- **Chat API:** #936 is merged and closes #155 (CHT-API-1). It adds conversations, messages, blocks and the realtime gateway.
+- **Chat mobile:** #943 is merged (#156, CHT-MOB-1). It adds the conversations list, the chat screen, the report sheet, block, the offline queue and the push link. Orders and chat now share one socket that closes in the background (test plan CMB-15). #156 is still open, waiting for the reports wiring on #952.
+- **1.1 client fixes (#959):**
+  - #960: occasions and notifications on mobile.
+  - #962: an occasion payment can start again after the customer left the page.
+  - #963 closes #961: dark status bar icons on light screens after sign-in.
+- **Still open in Part 4:** feed API #937 (#149), moderation #952 (#150), dashboard feed moderation (#151) and mobile feed #958 (#152).
+- **Progress (2026-12-26):** Part 4 49%, board 79% (125/162).
+
+### 2026-12-26 — Feed API ready for review (#149)
+
+- **#937 (FED-API-1):** the `feed` module (seller applications, types, settings, listings, buy requests, public browse, expiry and expiring-soon pushes), migrations `20261226000100` and `20261226000400`, OpenAPI and the three clients. Moderation hooks are left for #150, and the chat ports for #155. Follow-up #953 (replaced listing images).
+
+### 2026-12-25 (night) — iOS 1.1.0 live on the App Store (manager)
+
+- **App Store:** Apple approved iOS 1.1.0 and released it automatically (release after approval). It is READY_FOR_SALE as of 2026-12-25, and the review submission is COMPLETE.
+- **Production:** `api.jazla-sa.com` is healthy, with all 14 `features.*` flags on. The new `feed` and `chat` flags (#935) are not deployed yet; they go out off with Part 4.
+- **TestFlight:** the external beta of build 5 is still "waiting for review". That no longer matters, because 1.1.0 is public.
+
+### 2026-12-25 (evening) — Part 4 contracts merged
+
+- **Contracts:** `docs/contracts/v11-part4/feed.md` (#934), `moderation.md` (#931) and `chat.md` (#932) are merged; clients build on them.
+- **Merged code:** the `feed` and `chat` flags (#935, off by default) and the shared mobile widgets and relative time for feed and chat (#933).
+- **Chat API (#155, PR #936):** conversations, text and image messages, read receipts, blocks, realtime across replicas and a push when the recipient has no socket, behind the `chat` flag (migration `20261226000200_chat`).
+- **Mobile chat (#156, PR #943):** the conversations list, the chat screen on the shared orders socket, photos, read receipts, block and unblock, the offline queue and the push link, behind the `chat` flag. Sending a report waits for #150, and the entry points from the feed for #152.
+- **Test plan:** `docs/qa/feed-chat-test-plan.md` (#928, #929) is filled from the contracts. Browse and listing detail are public (manager, Q-1). The open questions and the contract conflicts are listed at its end for the manager.
 
 ### 2026-12-25 (later) — 1.1.0 submitted; Part 4 started (manager)
 

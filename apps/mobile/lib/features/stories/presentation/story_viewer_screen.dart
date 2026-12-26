@@ -188,21 +188,24 @@ class _StoryViewerScreenState extends ConsumerState<StoryViewerScreen> with Sing
     ref.watch(featureOnProvider(Feature.vendorStories));
     final list = stories.value;
     if (list == null || list.isEmpty) {
-      return Scaffold(
-        backgroundColor: JColors.brandDeep,
-        body: Center(
-          child: list == null && !stories.hasError
-              ? const CircularProgressIndicator(color: JColors.goldLight)
-              : Padding(
-                  padding: const EdgeInsets.all(JSpace.s16),
-                  child: JEmptyState(
-                    kind: stories.hasError ? JEmptyStateKind.error : JEmptyStateKind.orders,
-                    title: stories.hasError ? l10n.storiesErrorTitle : l10n.storiesEmptyTitle,
-                    body: stories.hasError ? l10n.storiesErrorBody : l10n.storiesEmptyBody,
-                    actionLabel: l10n.storiesClose,
-                    onAction: _close,
+      return AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle.light,
+        child: Scaffold(
+          backgroundColor: JColors.brandDeep,
+          body: Center(
+            child: list == null && !stories.hasError
+                ? const CircularProgressIndicator(color: JColors.goldLight)
+                : Padding(
+                    padding: const EdgeInsets.all(JSpace.s16),
+                    child: JEmptyState(
+                      kind: stories.hasError ? JEmptyStateKind.error : JEmptyStateKind.orders,
+                      title: stories.hasError ? l10n.storiesErrorTitle : l10n.storiesEmptyTitle,
+                      body: stories.hasError ? l10n.storiesErrorBody : l10n.storiesEmptyBody,
+                      actionLabel: l10n.storiesClose,
+                      onAction: _close,
+                    ),
                   ),
-                ),
+          ),
         ),
       );
     }

@@ -32,6 +32,8 @@ function setup() {
     {
       consume: () => Promise.reject(new Error('not expected')),
     } as unknown as RateLimiter,
+    // The cleanup requests no upload, so it reads no flag.
+    { isEnabled: () => Promise.reject(new Error('not expected')) },
   );
   return {
     processor: new MediaCleanupProcessor(media),

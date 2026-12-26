@@ -102,7 +102,7 @@ The same object is returned by the list, the detail, open, read, and block/unblo
 
 | Field | Meaning |
 |---|---|
-| `context` | The context card, read fresh from feed on every read (`ConversationContextResolver.previews`, §4). `type`: `feed_listing` \| `feed_buy_request`. `title`: the listing title as the seller wrote it (not translated); `null` for a buy request, whose card the client builds from `quantity`, `unit` and `typeName` with its own plurals: «مطلوب 5 طن برسيم» / "Wanted: 5 tons of alfalfa". `typeName`: `{ ar, en }` of the feed type. `quantity`: in `unit`. `imageUrl`: the first listing photo, or `null` (buy requests have none). `status`: feed's raw status, passed through (listing and buy-request statuses are in `feed.md`). `available`: `true` only for an active listing or an open request. `priceHalalasPerUnit`: integer halalas, or `null` (a buy request without a price). `unit`: `bale` \| `ton` \| `kg` \| `bag` (`feed.md`), or `null`. `unitWeightKg`: one bale or bag in kg, or `null`; the header shows «38.00 ر.س / بالة 20 كجم» / "SAR 38.00 / bale 20 kg". `title: null` alone never means "gone": `status: "removed"` and `available: false` do. When feed can't find the context at all (deleted), the card is `{ type, id, title: null, typeName: null, quantity: null, imageUrl: null, status: "removed", available: false, priceHalalasPerUnit: null, unit: null, unitWeightKg: null }`. |
+| `context` | The context card, read fresh from feed on every read (`ConversationContextResolver.previews`, §4). `type`: `feed_listing` \| `feed_buy_request`. `title`: the listing title as the seller wrote it (not translated); `null` for a buy request, whose card the client builds from `quantity`, `unit` and `typeName` with its own plurals: «مطلوب 5 طن برسيم» / "Wanted: 5 tons of alfalfa". `typeName`: `{ ar, en }` of the feed type. `quantity`: in `unit`. `imageUrl`: the first listing photo, or `null` (buy requests have none, and a moderation-removed listing drops its photo, since it may be why it was removed). `status`: feed's raw status, passed through (listing and buy-request statuses are in `feed.md`). `available`: `true` only for an active listing or an open request. `priceHalalasPerUnit`: integer halalas, or `null` (a buy request without a price). `unit`: `bale` \| `ton` \| `kg` \| `bag` (`feed.md`), or `null`. `unitWeightKg`: one bale or bag in kg, or `null`; the header shows «38.00 ر.س / بالة 20 كجم» / "SAR 38.00 / bale 20 kg". `title: null` alone never means "gone": `status: "removed"` and `available: false` do. When feed can't find the context at all (deleted), the card is `{ type, id, title: null, typeName: null, quantity: null, imageUrl: null, status: "removed", available: false, priceHalalasPerUnit: null, unit: null, unitWeightKg: null }`. |
 | `myRole` | `buyer` \| `seller`: the caller's side in this conversation. |
 | `counterpart.name` | The other user's `CustomerProfile.fullName`, or `null`. With `null` the client shows «مستخدم جزلة» / "Jazlah user". No avatar exists, so the client shows initials or a placeholder. |
 | `lastMessage` | `null` before the first message. An image's `body` is its caption or `null`, and the list shows «📷 صورة» / "📷 Photo" when it has no caption. |
@@ -181,7 +181,7 @@ export interface ConversationContextResolver {
   /**
    * Checks that `callerId` may open a NEW conversation on this context and names the other
    * participant. Throws feed's errors (FEED_LISTING_NOT_AVAILABLE, FEED_BUY_REQUEST_CLOSED,
-   * FEED_SELLER_REQUIRED, NOT_FOUND).
+   * FEED_SELLER_REQUIRED, FEED_LISTING_NOT_FOUND, FEED_BUY_REQUEST_NOT_FOUND).
    */
   open(
     ref: ConversationContextRef,
@@ -228,7 +228,7 @@ export const CONVERSATION_COUNT_READER = Symbol('CONVERSATION_COUNT_READER');
 
 - Chat injects the resolver with `@Optional()`. With no provider (feed module absent), open answers `404 NOT_FOUND`.
 - "Chat with seller" on a listing calls `POST /v1/customer/conversations` directly.
-- "Respond" on a buy request is feed's `POST /v1/customer/feed/buy-requests/:id/respond`. Feed checks its own rules, then calls chat's exported `OpenConversationUseCase.execute({ contextType: 'feed_buy_request', contextId, initiatorId })`. It answers 200 with this file's conversation (§3.1).
+- "Respond" on a buy request is feed's `POST /v1/customer/feed/buy-requests/:id/respond`. Feed checks its own rules, then calls chat's `ConversationOpener.open({ contextType: 'feed_buy_request', contextId, initiatorId })` (port `src/common/conversation-context/conversation-opener.port.ts`, token `CONVERSATION_OPENER`, provided by the global `ChatModule`, so feed never imports chat; feed injects it with `@Optional()` and answers `404 NOT_FOUND` without it). It answers 200 with this file's conversation (§3.1).
   - Calling `POST /conversations` directly with `feed_buy_request` applies the same rules, through `resolver.open`.
 - `CONVERSATION_SELF` (409) is chat's: it is thrown when `counterpartUserId === callerId`. Feed's respond checks it first, with the same code.
 
@@ -250,7 +250,7 @@ Idempotent (D2). An existing conversation is returned **without** the open rules
 | Code | HTTP | When |
 |---|---|---|
 | `FEATURE_DISABLED` | 404 | `chat` off, then `feed` off (`details.feature`) |
-| `NOT_FOUND` | 404 | no such listing or buy request |
+| `FEED_LISTING_NOT_FOUND` / `FEED_BUY_REQUEST_NOT_FOUND` | 404 | no such listing or buy request (feed's codes, thrown by `resolver.open`, `details.reason` as in `feed.md`). `NOT_FOUND` is only for a conversation the caller isn't in, and for open when the feed module is absent |
 | `FEED_LISTING_NOT_AVAILABLE` | 409 | new conversation on a listing that isn't active (feed's code) |
 | `FEED_BUY_REQUEST_CLOSED` | 409 | new conversation on a request that isn't open (feed's code) |
 | `FEED_SELLER_REQUIRED` | 403 | `feed_buy_request` and the caller isn't an approved, non-banned seller (feed's code) |
@@ -382,10 +382,11 @@ What each side sees once A blocks B:
 
 ## 9. For moderation (#150, JAZ-API-3)
 
-- `assertCanChat(userId)` in `chat/application/` is called by open and send before anything else. #150 extends it with the `feedBanned` check → `403 FEED_BANNED`.
-- `ReadConversationTranscriptUseCase` is exported from `@modules/chat`.
-  - Its call is `execute({ conversationId, until?, cursor?, limit? })`. `until` (a Date) keeps only messages with `createdAt <= until`: moderation passes the report time, so the admin never reads later messages, and it returns a page of `{ id, senderId, type, body, image: { url, expiresAt, contentType } | null, readAt, createdAt }`, **oldest first**.
-  - Moderation checks the conversation was reported and writes the audit row before calling it. It has no HTTP route of its own here.
+- `assertCanChat(userId)` in `chat/application/` is called by open and send only, at the step §5.7 gives it (after a stored repeat is returned), never by reads, `GET`s or mark-read. #150 extends it with the `feedBanned` check → `403 FEED_BANNED`.
+- Two use cases are exported from `@modules/chat`; moderation wraps them behind its own port, so chat never imports moderation:
+  - `FindModeratedConversationUseCase.execute(conversationId)` → `{ id, participants: [{ id, name }, { id, name }] (buyer first), context: { type, id } } | null`, with no visibility check.
+  - `ReadConversationTranscriptUseCase.execute({ conversationId, until, page })` → a page of `{ id, senderId, type, body, image: { url, expiresAt, contentType } | null, readAt, createdAt }`, **oldest first**. `until` (a Date) keeps only messages with `createdAt <= until`: moderation passes the report time, so the admin never reads later messages. `page` is the shared `PageRequest`; the next page is strictly after its cursor.
+  - Moderation checks the conversation was reported and writes the audit row before calling them. Chat adds no HTTP route for it.
 - Report targets are moderation's (`moderation.md`). The conversation id is the target id.
 
 ## 10. Notifications
@@ -434,7 +435,7 @@ Media gets the `chat.image` purpose (a code constant, not a column change).
 | `CONVERSATION_SELF` | 409 | chat |
 | `CONVERSATION_READ_ONLY` | 409 | chat (`details.reason`) |
 | `FEED_BANNED` | 403 | moderation (#150) |
-| `FEED_LISTING_NOT_AVAILABLE`, `FEED_BUY_REQUEST_CLOSED`, `FEED_SELLER_REQUIRED` | 409, 409, 403 | feed (#149) |
+| `FEED_LISTING_NOT_AVAILABLE`, `FEED_BUY_REQUEST_CLOSED`, `FEED_SELLER_REQUIRED`, `FEED_LISTING_NOT_FOUND`, `FEED_BUY_REQUEST_NOT_FOUND` | 409, 409, 403, 404, 404 | feed (#149); chat passes them through from `resolver.open` |
 
 `RATE_LIMITED` (429), `NOT_FOUND`, `FEATURE_DISABLED` and `VALIDATION_FAILED` already exist.
 

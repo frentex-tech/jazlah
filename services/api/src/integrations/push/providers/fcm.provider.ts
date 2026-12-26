@@ -113,13 +113,24 @@ export class FcmPushProvider implements NotificationProvider {
           }),
         },
       }),
+      // A thread key stacks one thread's pushes: Android replaces by tag, iOS groups by thread-id.
       android: {
         priority: 'high',
-        notification: { channelId: 'transactional' },
+        notification: {
+          channelId: 'transactional',
+          ...(message.threadKey !== undefined && { tag: message.threadKey }),
+        },
       },
       apns: {
         headers: { 'apns-priority': '10', 'apns-push-type': 'alert' },
-        payload: { aps: { sound: 'default' } },
+        payload: {
+          aps: {
+            sound: 'default',
+            ...(message.threadKey !== undefined && {
+              'thread-id': message.threadKey,
+            }),
+          },
+        },
       },
     };
 

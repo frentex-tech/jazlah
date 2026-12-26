@@ -161,8 +161,12 @@ jobs:
           diff "$RUNNER_TEMP/seed-first.txt" "$RUNNER_TEMP/seed-second.txt"
 
       # Applies the migrations to jazla_test itself, then runs the e2e suites.
-      - name: e2e tests
-        run: pnpm test:e2e --detectOpenHandles
+      # --detectOpenHandles runs in band, and each test file leaves ~75 MB on the heap,
+      # so the suites run in two processes, one after the other (DECISIONS.md, e2e shards).
+      - name: e2e tests (1 of 2)
+        run: pnpm test:e2e --detectOpenHandles --shard=1/2
+      - name: e2e tests (2 of 2)
+        run: pnpm test:e2e --detectOpenHandles --shard=2/2
 
       - name: Build
         run: pnpm build

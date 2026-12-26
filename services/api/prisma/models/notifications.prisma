@@ -14,35 +14,51 @@ model Device {
 }
 
 model Notification {
-  id                 String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  eventId            String                 @map("event_id") @db.Uuid
-  userId             String                 @map("user_id") @db.Uuid
-  type               String
-  templateVersion    Int                    @map("template_version")
-  titleAr            String                 @map("title_ar")
-  titleEn            String                 @map("title_en")
-  bodyAr             String                 @map("body_ar")
-  bodyEn             String                 @map("body_en")
+  id                      String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  eventId                 String                 @map("event_id") @db.Uuid
+  userId                  String                 @map("user_id") @db.Uuid
+  type                    String
+  templateVersion         Int                    @map("template_version")
+  titleAr                 String                 @map("title_ar")
+  titleEn                 String                 @map("title_en")
+  bodyAr                  String                 @map("body_ar")
+  bodyEn                  String                 @map("body_en")
   /// Null unless the notification is about an order; exactly one target id is set (notifications_one_target_check).
-  orderId            String?                @map("order_id") @db.Uuid
+  orderId                 String?                @map("order_id") @db.Uuid
   /// Null unless the notification is about a charity sacrifice.
-  charitySacrificeId String?                @map("charity_sacrifice_id") @db.Uuid
+  charitySacrificeId      String?                @map("charity_sacrifice_id") @db.Uuid
   /// Null unless the notification is a marketing campaign's.
-  campaignId         String?                @map("campaign_id") @db.Uuid
+  campaignId              String?                @map("campaign_id") @db.Uuid
   /// Null unless the notification is about an occasion request.
-  occasionRequestId  String?                @map("occasion_request_id") @db.Uuid
+  occasionRequestId       String?                @map("occasion_request_id") @db.Uuid
+  /// Null unless the notification is about a feed listing.
+  feedListingId           String?                @map("feed_listing_id") @db.Uuid
+  /// Null unless the notification is about a feed buy request.
+  feedBuyRequestId        String?                @map("feed_buy_request_id") @db.Uuid
+  /// Null unless the notification is about a feed seller application.
+  feedSellerApplicationId String?                @map("feed_seller_application_id") @db.Uuid
+  /// Null unless the notification opens the feed home (`feed` route). Always equals `userId`
+  /// (check `notifications_feed_user_id_check`), so it needs no foreign key of its own.
+  feedUserId              String?                @map("feed_user_id") @db.Uuid
   /// Null until marked read by its owner.
-  readAt             DateTime?              @map("read_at") @db.Timestamptz(3)
-  createdAt          DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
-  user               User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  campaign           Campaign?              @relation(fields: [campaignId], references: [id], onDelete: Cascade)
-  deliveries         NotificationDelivery[]
+  readAt                  DateTime?              @map("read_at") @db.Timestamptz(3)
+  createdAt               DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  user                    User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  campaign                Campaign?              @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  feedListing             FeedListing?           @relation(fields: [feedListingId], references: [id], onDelete: Cascade)
+  feedBuyRequest          FeedBuyRequest?        @relation(fields: [feedBuyRequestId], references: [id], onDelete: Cascade)
+  feedSellerApplication   FeedSellerApplication? @relation(fields: [feedSellerApplicationId], references: [id], onDelete: Cascade)
+  deliveries              NotificationDelivery[]
 
   @@unique([eventId, userId], map: "notifications_event_id_user_id_key")
   @@index([userId, createdAt(sort: Desc), id(sort: Desc)])
   @@index([createdAt])
   @@index([campaignId])
   @@index([occasionRequestId])
+  @@index([feedListingId])
+  @@index([feedBuyRequestId])
+  @@index([feedSellerApplicationId])
+  @@index([feedUserId])
   @@map("notifications")
 }
 

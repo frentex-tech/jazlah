@@ -6,6 +6,8 @@ import { AppError } from '@common/errors/app-error';
 import { ErrorCode } from '@common/errors/error-code.enum';
 import { CONTENT_SIGNATURE_LENGTH } from '@common/files/content-signatures.constants';
 import { detectContentType } from '@common/files/detect-content-type';
+import { FEATURE_FLAG_READER } from '@common/features/feature-flag-reader.constants';
+import type { FeatureFlagReader } from '@common/features/feature-flag-reader.interface';
 import { sanitizeFileName } from '@common/files/sanitize-file-name';
 import { DbContext } from '@infra/database/db-context';
 import type { Media } from '@infra/database/generated/prisma/client';
@@ -77,11 +79,12 @@ export class MediaService {
     @Inject(MEDIA_CLEANUP_SCOPE)
     private readonly cleanupScope: MediaCleanupScope | null,
     private readonly rateLimiter: RateLimiter,
+    @Inject(FEATURE_FLAG_READER) private readonly flags: FeatureFlagReader,
   ) {}
 
   /**
-   * Creates a pending upload and its presigned POST. Throws
-   * MEDIA_CONTENT_TYPE_NOT_ALLOWED when the purpose does not accept `contentType`, and
+   * Creates a pending upload and its presigned POST. Throws FEATURE_DISABLED first while
+   * the purpose's feature flag is off (`chat.image`), MEDIA_CONTENT_TYPE_NOT_ALLOWED when the purpose does not accept `contentType`, and
    * RATE_LIMITED (or SERVICE_UNAVAILABLE while the limit cannot be counted) when the
    * owner has requested too many uploads (`MEDIA_RATE_LIMITS.owner`), before anything
    * is created.
@@ -89,7 +92,15 @@ export class MediaService {
    * metadata only.
    */
   async requestUpload(input: RequestUploadInput): Promise<UploadTicket> {
-    const policy = UPLOAD_PURPOSES[input.purpose];
+    const policy: UploadPurposePolicy = UPLOAD_PURPOSES[input.purpose];
+    if (
+      policy.feature !== undefined &&
+      !(await this.flags.isEnabled(policy.feature))
+    ) {
+      throw new AppError(ErrorCode.FEATURE_DISABLED, {
+        details: { feature: policy.feature },
+      });
+    }
     if (!this.allows(policy, input.contentType)) {
       throw new AppError(ErrorCode.MEDIA_CONTENT_TYPE_NOT_ALLOWED, {
         details: { allowed: policy.contentTypes },

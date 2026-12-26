@@ -7,6 +7,7 @@ import { formatNumber, sar as formatMoney } from "@jazlah/ui/format";
 import { BffError, useBff } from "@/client";
 import { toastNext } from "@/components/toast";
 import { checkoutCopy } from "@/content/checkout";
+import { adhaCartCarcasses, loadAdhaChoice, saveAdhaChoice, slotHasRoom } from "@/features/adha/helpers";
 import { useCart } from "@/features/cart/useCart";
 import { deliverTo } from "@/features/customer/deliverTo";
 import { useAddresses, useDeliveryChoice } from "@/features/customer/deliveryChoice";
@@ -47,6 +48,10 @@ export function useCheckout(lang: Locale) {
   const { serverCart, cartLoading, cartError, refreshCart } = useCart();
   const cart = serverCart;
   const leftRef = useRef(false);
+  const autoSavedAdhaRef = useRef(false);
+  const chooseDayRef = useRef<(date: string, slotId?: string) => Promise<void>>(
+    async () => {},
+  );
 
   const settingsQuery = useClientSettings({ staleTime: 0 });
   const settings = settingsQuery.data;
@@ -67,6 +72,7 @@ export function useCheckout(lang: Locale) {
       cart?.fulfilment?.method === "delivery" ? cart.fulfilment.addressId : null,
     )?.id ?? null;
   const [pickedDate, setPickedDate] = useState<string | null>(null);
+  const [pickedSlotId, setPickedSlotId] = useState<string | null>(null);
   const [patchBusy, setPatchBusy] = useState(false);
   const [patchError, setPatchError] = useState<string | null>(null);
   const [addingAddress, setAddingAddress] = useState(false);
@@ -85,6 +91,9 @@ export function useCheckout(lang: Locale) {
   const [placeError, setPlaceError] = useState<string | null>(null);
 
   const hasCart = !!cart && cart.lines.length > 0;
+  const isCookedCart = cart?.orderType === "cooked";
+  const isAdhaCart = cart?.orderType === "adha";
+  const adhaCarcasses = isAdhaCart && cart ? adhaCartCarcasses(cart.lines) : 0;
 
   const deliveryDaysQuery = useQuery({
     queryKey: ["checkout-days", "delivery", selectedAddress, pickedMethod],
@@ -106,13 +115,14 @@ export function useCheckout(lang: Locale) {
         query: new URLSearchParams({ method: "pickup" }),
         signal,
       }),
-    enabled: hasCart,
+    enabled: hasCart && !isCookedCart,
     retry: false,
   });
 
   const deliveryUnsupported =
     errorCode(deliveryDaysQuery.error) === "FULFILMENT_NOT_SUPPORTED";
   const pickupUnsupported =
+    isCookedCart ||
     errorCode(pickupDaysQuery.error) === "FULFILMENT_NOT_SUPPORTED";
   const offered: Fulfilment[] = [];
   if (!deliveryUnsupported) offered.push("delivery");
@@ -131,6 +141,7 @@ export function useCheckout(lang: Locale) {
 
   useEffect(() => {
     setPickedDate(null);
+    setPickedSlotId(null);
     setPatchError(null);
   }, [method, selectedAddress]);
 
@@ -139,19 +150,66 @@ export function useCheckout(lang: Locale) {
     cart.fulfilment.method === method &&
     (method === "pickup" || cart.fulfilment.addressId === selectedAddress);
   const savedDate = savedMatches ? (cart?.fulfilment?.date ?? null) : null;
-  const availableDates = new Set(
-    days.filter((d) => d.isAvailable).map((d) => d.date),
-  );
-  const activeDate =
-    pickedDate && availableDates.has(pickedDate)
-      ? pickedDate
-      : savedDate && availableDates.has(savedDate)
-        ? savedDate
-        : null;
+  const savedSlotId = savedMatches ? (cart?.fulfilment?.slot?.id ?? null) : null;
+
+  const isDaySlotValid = (date: string | null, slotId: string | null) => {
+    if (!date) return false;
+    const day = days.find((d) => d.date === date);
+    if (!day?.isAvailable) return false;
+    if (!isAdhaCart) return true;
+    if (!slotId) return false;
+    const slot = day.slots?.find((s) => s.id === slotId);
+    return !!slot && slotHasRoom(slot, adhaCarcasses);
+  };
+
+  let activeDate: string | null = null;
+  let activeSlotId: string | null = null;
+  if (isDaySlotValid(pickedDate, pickedSlotId)) {
+    activeDate = pickedDate;
+    activeSlotId = isAdhaCart ? pickedSlotId : null;
+  } else if (isDaySlotValid(savedDate, savedSlotId)) {
+    activeDate = savedDate;
+    activeSlotId = isAdhaCart ? savedSlotId : null;
+  }
+
   const activeDay = days.find((d) => d.date === activeDate) ?? null;
   const fulfilmentSynced =
-    savedMatches && !!activeDate && savedDate === activeDate;
+    savedMatches &&
+    !!activeDate &&
+    savedDate === activeDate &&
+    (!isAdhaCart || (!!activeSlotId && savedSlotId === activeSlotId));
   const canPickDays = method === "pickup" || !!selectedAddress;
+
+  // Carry the Adha slot chosen on the product page into checkout once, if still valid and no fulfilment is saved.
+  useEffect(() => {
+    if (
+      !isAdhaCart ||
+      !cart ||
+      !method ||
+      !canPickDays ||
+      savedMatches ||
+      pickedDate ||
+      patchBusy ||
+      autoSavedAdhaRef.current ||
+      activeDaysQuery.isPending ||
+      days.length === 0
+    ) {
+      return;
+    }
+    const stored = loadAdhaChoice();
+    if (
+      !stored ||
+      stored.vendorId !== cart.vendor?.id ||
+      !cart.lines.some((l) => l.productId === stored.productId)
+    ) {
+      return;
+    }
+    const day = days.find((d) => d.date === stored.date);
+    const slot = day?.isAvailable ? day.slots?.find((s) => s.id === stored.slotId) : undefined;
+    if (!slot || !slotHasRoom(slot, adhaCarcasses)) return;
+    autoSavedAdhaRef.current = true;
+    void chooseDayRef.current(stored.date, stored.slotId);
+  }, [isAdhaCart, cart, method, canPickDays, savedMatches, pickedDate, patchBusy, activeDaysQuery.isPending, days, adhaCarcasses]);
 
   const cartTotal = cart?.totalHalalas ?? 0;
   // The limits of a refused order hold for that cart only.
@@ -271,11 +329,17 @@ export function useCheckout(lang: Locale) {
     if (on && pickedPayment === "wallet") setPickedPayment(null);
   }
 
-  async function chooseDay(date: string) {
+  async function chooseDay(date: string, slotId?: string) {
     if (placing || patchBusy || !cart || !method) return;
     const day = days.find((d) => d.date === date);
     if (!day?.isAvailable) return;
+    if (isAdhaCart) {
+      if (!slotId) return;
+      const slot = day.slots?.find((s) => s.id === slotId);
+      if (!slot || !slotHasRoom(slot, adhaCarcasses)) return;
+    }
     setPickedDate(date);
+    setPickedSlotId(slotId ?? null);
     setPatchError(null);
     setPatchBusy(true);
     try {
@@ -286,12 +350,22 @@ export function useCheckout(lang: Locale) {
           ...(method === "delivery"
             ? { addressId: selectedAddress ?? undefined }
             : {}),
+          ...(isAdhaCart && slotId ? { slotId } : {}),
         },
       });
       queryClient.setQueryData(["cart"], updated);
+      if (isAdhaCart && slotId && cart.vendor?.id && cart.lines[0]?.productId) {
+        saveAdhaChoice({
+          vendorId: cart.vendor.id,
+          productId: cart.lines[0].productId,
+          date,
+          slotId,
+        });
+      }
     } catch (error) {
       setPickedDate(null);
-      setPatchError(errorText(lang, error));
+      setPickedSlotId(null);
+      setPatchError(errorText(lang, error, isAdhaCart));
       const code = errorCode(error);
       if (code === "ORDERING_PAUSED") void settingsQuery.refetch();
       if (code === "ADDRESS_NOT_COVERED" || code === "NOT_FOUND") {
@@ -301,7 +375,10 @@ export function useCheckout(lang: Locale) {
         code === "DAY_FULL" ||
         code === "DAY_NOT_AVAILABLE" ||
         code === "FULFILMENT_NOT_SUPPORTED" ||
-        code === "FULFILMENT_REQUIRED"
+        code === "FULFILMENT_REQUIRED" ||
+        code === "ADHA_SLOT_REQUIRED" ||
+        code === "ADHA_CUT_NOT_ALLOWED" ||
+        code === "ADHA_COOKING_NOT_ALLOWED"
       ) {
         void activeDaysQuery.refetch();
       }
@@ -309,6 +386,7 @@ export function useCheckout(lang: Locale) {
       setPatchBusy(false);
     }
   }
+  chooseDayRef.current = chooseDay;
 
   async function handleAddressSaved() {
     const before = new Set(addresses.map((a) => a.id));
@@ -389,7 +467,7 @@ export function useCheckout(lang: Locale) {
           : t.payment.onlineBadge,
       };
     });
-  const rows = [codRow, ...otherRows];
+  const rows = isAdhaCart ? otherRows : [codRow, ...otherRows];
   const effectiveMethod = totals.walletCoversAll
     ? "wallet"
     : pickedPayment;
@@ -467,6 +545,7 @@ export function useCheckout(lang: Locale) {
             cutting,
             packaging,
             exclusions,
+            cook,
             notes,
             quantity,
             unitPriceHalalas,
@@ -477,6 +556,7 @@ export function useCheckout(lang: Locale) {
             cutting?.id,
             packaging,
             exclusions.map((e) => e.id),
+            cook?.id ?? null,
             notes,
             quantity,
             unitPriceHalalas,
@@ -484,6 +564,7 @@ export function useCheckout(lang: Locale) {
         ),
         cart.fulfilment?.method,
         cart.fulfilment?.date,
+        cart.fulfilment?.slot?.id ?? null,
         cart.fulfilment?.addressId,
         cart.coupon?.code,
         cart.totalHalalas,
@@ -497,6 +578,7 @@ export function useCheckout(lang: Locale) {
       );
       version.complete();
       leftRef.current = true;
+      saveAdhaChoice(null);
       queryClient.setQueryData(["cart"], EMPTY_CART);
       void queryClient.invalidateQueries({ queryKey: ["wallet"] });
       void queryClient.invalidateQueries({ queryKey: ["points"] });
@@ -609,12 +691,23 @@ export function useCheckout(lang: Locale) {
       if (code === "ADDRESS_NOT_COVERED" || code === "NOT_FOUND") {
         void addressesQuery.refetch();
       }
+      let dayStepError = false;
       if (
         code === "DAY_FULL" ||
         code === "DAY_NOT_AVAILABLE" ||
-        code === "FULFILMENT_REQUIRED"
+        code === "FULFILMENT_REQUIRED" ||
+        code === "ADHA_SLOT_REQUIRED" ||
+        code === "ADHA_CUT_NOT_ALLOWED" ||
+        code === "ADHA_COOKING_NOT_ALLOWED"
       ) {
+        dayStepError = true;
+        setPickedDate(null);
+        setPickedSlotId(null);
+        setPatchError(errorText(lang, error, isAdhaCart));
         void activeDaysQuery.refetch();
+        document
+          .getElementById("checkout-day-section")
+          ?.scrollIntoView({ behavior: "smooth", block: "start" });
       }
       if (
         code === "CART_EMPTY" ||
@@ -625,7 +718,7 @@ export function useCheckout(lang: Locale) {
       ) {
         void queryClient.invalidateQueries({ queryKey: ["cart"] });
       }
-      setPlaceError(handledMessage ?? errorText(lang, error));
+      setPlaceError(dayStepError ? null : (handledMessage ?? errorText(lang, error, isAdhaCart)));
     }
   }
 
@@ -648,6 +741,9 @@ export function useCheckout(lang: Locale) {
     activeDaysQuery,
     days,
     activeDate,
+    activeSlotId,
+    isAdhaCart,
+    adhaCarcasses,
     canPickDays,
     patchBusy,
     patchError,

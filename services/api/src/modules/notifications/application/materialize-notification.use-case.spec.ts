@@ -207,3 +207,112 @@ it('names the courier and the new delivery date, opening the order, without SMS 
     },
   });
 });
+it('fills the feed moderation texts and opens the feed targets, without SMS (moderation.md §9)', async () => {
+  const listingId = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee';
+  const removed = setup('feed_listing_removed', {
+    feedListingId: listingId,
+    titleAr: 'شعير بلدي',
+    titleEn: 'Local barley',
+  });
+  await removed.service.execute('event');
+  expect(removed.save.mock.calls[0]?.[0]).toMatchObject({
+    target: { route: 'feed_listing', id: listingId },
+    sms: false,
+    ar: {
+      title: 'تم حذف إعلان',
+      body: 'تم حذف إعلانك «شعير بلدي»، افتحه لمعرفة السبب',
+    },
+    en: { body: 'Your post "Local barley" was removed. Open it to see why' },
+  });
+  const banned = setup('feed_banned', { feedUserId: userId, reason: 'احتيال' });
+  await banned.service.execute('event');
+  expect(banned.save.mock.calls[0]?.[0]).toMatchObject({
+    target: { route: 'feed', id: userId },
+    ar: { title: 'تم إيقافك', body: 'تم إيقافك من سوق الأعلاف: احتيال' },
+  });
+  const applicationId = 'ffffffff-ffff-4fff-8fff-ffffffffffff';
+  const approved = setup('feed_seller_approved', {
+    feedSellerApplicationId: applicationId,
+  });
+  await approved.service.execute('event');
+  expect(approved.save.mock.calls[0]?.[0]).toMatchObject({
+    target: { route: 'feed_seller', id: applicationId },
+    en: { title: "You're a seller now" },
+  });
+});
+it('drops a feed home notice addressed to another user than its recipient', async () => {
+  const kit = setup('feed_unbanned', { feedUserId: orderId });
+  await kit.service.execute('event');
+  expect(kit.save).not.toHaveBeenCalled();
+  expect(kit.outbox.complete).toHaveBeenCalledWith('event');
+});
+it('fills the feed texts and opens the listing or the buy request, without SMS (feed.md §7)', async () => {
+  const feedListingId = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee';
+  const feedBuyRequestId = 'ffffffff-ffff-4fff-8fff-ffffffffffff';
+  const expiring = setup('feed_listing_expiring', {
+    feedListingId,
+    title: 'برسيم حجازي درجة أولى',
+    expiresAt: '2027-01-06T11:00:00.000Z',
+  });
+  await expiring.service.execute('event');
+  expect(expiring.save.mock.calls[0]?.[0]).toMatchObject({
+    target: { route: 'feed_listing', id: feedListingId },
+    sms: false,
+    ar: {
+      title: 'إعلانك قارب على الانتهاء',
+      body: '«برسيم حجازي درجة أولى» ينتهي الأربعاء 6 يناير 14:00، جدّده ليبقى ظاهرًا',
+    },
+    en: {
+      title: 'Your listing ends soon',
+      body: '"برسيم حجازي درجة أولى" ends Wednesday 6 January 14:00. Renew it to keep it live',
+    },
+  });
+  const expired = setup('feed_listing_expired', {
+    feedListingId,
+    title: 'Alfalfa {expiresAt}',
+  });
+  await expired.service.execute('event');
+  expect(expired.save.mock.calls[0]?.[0]).toMatchObject({
+    target: { route: 'feed_listing', id: feedListingId },
+    sms: false,
+    ar: { body: '«Alfalfa {expiresAt}» لم يعد ظاهرًا، تقدر تجدّده من إعلاناتي' },
+    en: {
+      title: 'Your listing ended',
+      body: '"Alfalfa {expiresAt}" is no longer live. Renew it from My listings',
+    },
+  });
+  const responded = setup('feed_buy_request_responded', {
+    feedBuyRequestId,
+    titleAr: 'مطلوب 5 طن برسيم',
+    titleEn: 'Wanted: 5 ton Alfalfa',
+  });
+  await responded.service.execute('event');
+  expect(responded.save.mock.calls[0]?.[0]).toMatchObject({
+    target: { route: 'feed_buy_request', id: feedBuyRequestId },
+    sms: false,
+    ar: {
+      title: 'رد جديد على طلبك',
+      body: 'بائع رد على طلبك «مطلوب 5 طن برسيم»، افتح المحادثة',
+    },
+    en: {
+      title: 'New reply to your request',
+      body: 'A seller replied to "Wanted: 5 ton Alfalfa". Open the chat',
+    },
+  });
+});
+it('keeps an 80-emoji listing title and drops a longer one', async () => {
+  const feedListingId = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee';
+  const kept = setup('feed_listing_expired', {
+    feedListingId,
+    title: '🐑'.repeat(80),
+  });
+  await kept.service.execute('event');
+  expect(kept.save).toHaveBeenCalled();
+  const dropped = setup('feed_listing_expired', {
+    feedListingId,
+    title: 'a'.repeat(161),
+  });
+  await dropped.service.execute('event');
+  expect(dropped.save).not.toHaveBeenCalled();
+  expect(dropped.outbox.complete).toHaveBeenCalledWith('event');
+});

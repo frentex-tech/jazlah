@@ -16,6 +16,7 @@ import { formatNumber, sar, weight } from '@jazlah/ui/format';
 import { useRef, useState } from 'react';
 import { url, type Locale } from '@/site';
 import { cartCopy } from '@/content/cart';
+import { cookingCopy } from '@/content/cooking';
 import { products } from '@/content/products';
 import { text } from '@/catalog';
 import { useCart, type ServerCart } from './useCart';
@@ -261,6 +262,7 @@ export function CartView({ lang }: { lang: Locale }) {
       cuttingStyleId: l.cutting?.id ?? null,
       packaging: l.packaging,
       exclusionItemIds: l.exclusions.map((e) => e.id),
+      cookDishId: l.cook?.id ?? null,
       notes: l.notes ?? '',
       quantity: l.quantity,
     };
@@ -335,6 +337,7 @@ export function CartView({ lang }: { lang: Locale }) {
               line.size.approxWeightGrams ? weight(line.size.approxWeightGrams, pt) : '',
               text(line.cutting?.name, lang),
               line.packaging ? pt.packaging[line.packaging] : '',
+              line.cook ? `${cookingCopy[lang].lineLabel}: ${text(line.cook.name, lang)}` : '',
             ].filter(Boolean),
             without: line.exclusions.map((e) => text(e.name, lang)).join(join),
             notes: line.notes,
@@ -359,6 +362,9 @@ export function CartView({ lang }: { lang: Locale }) {
               size?.approxWeightGrams ? weight(size.approxWeightGrams, pt) : '',
               text(p?.cuttings.find((c) => c.cuttingStyleId === line.item.cuttingStyleId)?.name, lang),
               line.item.packaging ? pt.packaging[line.item.packaging] : '',
+              line.item.cookDishId
+                ? `${cookingCopy[lang].lineLabel}: ${text(p?.cookOptions?.find((o) => o.dishId === line.item.cookDishId)?.name, lang)}`
+                : '',
             ].filter(Boolean),
             without: (p?.exclusions ?? [])
               .filter((e) => line.item.exclusionItemIds.includes(e.id))
