@@ -24,7 +24,7 @@ export function SideNav({ panel, features = ALL_OFF, badges: given = {}, classNa
   const me = useMe(); // null outside the admin panel
   const review = useReviewCount(panel === 'admin' && can(me, 'catalog'));
   const feed = useFeedCount(panel === 'admin' && can(me, 'feed') && features.feed);
-  const badges = { ...(review && { products: review }), ...(feed && { feed }), ...given };
+  const badges: Record<string, number | string> = { ...(review && { products: review }), ...(feed && { feed }), ...given };
   const store = useStore(panel, locale);
 
   return (
