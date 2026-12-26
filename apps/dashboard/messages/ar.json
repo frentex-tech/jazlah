@@ -97,6 +97,9 @@
       "breadcrumb": "البائع / الرئيسية",
       "title": "لوحة متجرك"
     },
+    "reviewOrders": "راجع الطلبات الجديدة",
+    "preparingToday": "قيد التحضير اليوم",
+    "addProduct": "إضافة منتج",
     "range": "الفترة",
     "lastDays": "آخر {n} أيام",
     "export": "تصدير التقرير",

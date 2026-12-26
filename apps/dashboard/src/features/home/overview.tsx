@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { PageHeader } from '@/components/shell/page-header';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Select } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { StateCard } from '@/components/ui/state-card';
@@ -64,7 +64,7 @@ export function Overview({ panel }: { panel: 'admin' | 'vendor' }) {
         title={t(`${panel}.title`)}
         actions={
           <>
-            <Button disabled={!ready} onClick={() => ready && download(ready, t)}>{t('export')}</Button>
+            <Button variant={panel === 'vendor' ? 'secondary' : 'primary'} disabled={!ready} onClick={() => ready && download(ready, t)}>{t('export')}</Button>
             <Select aria-label={t('range')} value={range} onChange={(e) => setRange(e.target.value as Range)} className="h-11 w-[140px] text-label-m">
               {RANGES.map((r) => <option key={r} value={r}>{t('lastDays', { n: Number(r.slice(0, -1)) })}</option>)}
             </Select>
@@ -81,7 +81,17 @@ export function Overview({ panel }: { panel: 'admin' | 'vendor' }) {
             <section className={cn(card, 'rounded-md border border-line bg-paper p-s16')} aria-labelledby="home-attention">
               <h2 id="home-attention" className="text-h2 text-ink">{t('attention.title')}</h2>
               {ready ? <Attention a={(ready as AdminOverview).attention} /> : <Skeleton className="h-[90px] w-full" />}
-              </section>
+            </section>
+          )}
+          {panel === 'vendor' && (
+            <div className="flex flex-wrap items-center gap-s12 border-b border-line pb-s16">
+              <Link href="/vendor/orders/board" className={buttonVariants()}>{t('reviewOrders')}</Link>
+              <Link href="/vendor/products/new" className={buttonVariants({ variant: 'ghost' })}>{t('addProduct')}</Link>
+              <p className="flex items-center gap-s12 text-label-m text-ink-2 max-md:w-full max-md:justify-between md:ms-auto">
+                {t('preparingToday')}
+                {ready ? <strong className="text-h2 tabular-nums text-ink">{ready.todayByStatus.preparing}</strong> : <Skeleton className="h-8 w-12" />}
+              </p>
+            </div>
           )}
           <div className="grid grid-cols-2 gap-s16 border-b border-line pb-s24 xl:grid-cols-4">
             <Kpi label={t('kpi.orders')} value={ready && String(ready.orders.today)} change={ready?.orders.changePercent} />

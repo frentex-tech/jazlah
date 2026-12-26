@@ -97,6 +97,9 @@
       "breadcrumb": "Vendor / Home",
       "title": "Your store"
     },
+    "reviewOrders": "Review new orders",
+    "preparingToday": "Preparing today",
+    "addProduct": "Add product",
     "range": "Period",
     "lastDays": "Last {n} days",
     "export": "Export report",
