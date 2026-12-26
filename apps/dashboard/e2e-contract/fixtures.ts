@@ -37,7 +37,7 @@ export const clientSettings = (paused: S['OrderingPauseResponseDto'] = { isPause
   codEnabled: true,
   codMaxOrderHalalas: 150000,
   paused,
-  features: { wallet: false, complaints: false, charity: false, loyalty: false, campaigns: false, staffRoles: false, vendorStories: false, cancellation: false, ratings: false, finance: false, content: false, occasions: false, kitchens: false, adha: false, ...features },
+  features: { wallet: false, complaints: false, charity: false, loyalty: false, campaigns: false, staffRoles: false, vendorStories: false, cancellation: false, ratings: false, finance: false, content: false, occasions: false, kitchens: false, adha: false, feed: false, chat: false, ...features },
   support: { whatsapp: null, phone: null },
 });
 

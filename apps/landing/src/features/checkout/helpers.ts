@@ -1,5 +1,6 @@
 import type { components } from "@jazlah/api-client";
 import { BffError } from "@/client";
+import { adhaCopy } from "@/content/adha";
 import { checkoutCopy } from "@/content/checkout";
 import type { Locale } from "@/site";
 
@@ -153,21 +154,41 @@ export function paymentReason(lang: Locale, reason?: string | null) {
   return checkoutCopy[lang].payment.reasonUnavailable;
 }
 
-export function dayReason(lang: Locale, reason: string | null) {
+const ADHA_ONLY_REASONS = new Set([
+  "CUT_NOT_ALLOWED",
+  "COOKING_NOT_ALLOWED",
+  "NOT_SEASON_DAY",
+]);
+
+const ADHA_ONLY_ERRORS = new Set([
+  "ADHA_SLOT_REQUIRED",
+  "ADHA_CUT_NOT_ALLOWED",
+  "ADHA_COOKING_NOT_ALLOWED",
+]);
+
+export function dayReason(lang: Locale, reason: string | null, isAdha = false) {
+  const adhaReasons = adhaCopy[lang].dayReasons as Record<string, string>;
+  if (reason && (isAdha || ADHA_ONLY_REASONS.has(reason)) && adhaReasons[reason]) {
+    return adhaReasons[reason];
+  }
   const reasons = checkoutCopy[lang].day.reasons as Record<string, string>;
   return reasons[reason ?? ""] ?? reasons.UNAVAILABLE;
 }
 
-export function errorText(lang: Locale, error: unknown) {
+export function errorText(lang: Locale, error: unknown, isAdha = false) {
   const t = checkoutCopy[lang].errors as unknown as Record<
     string,
     string | ((value: string) => string)
   >;
+  const at = adhaCopy[lang].errors as Record<string, string>;
   if (error instanceof BffError) {
     if (error.status === 429 || error.code === "RATE_LIMITED") {
       const fn = t.rateLimited;
       const seconds = error.retryAfter || "60";
       return typeof fn === "function" ? fn(seconds) : seconds;
+    }
+    if ((isAdha || ADHA_ONLY_ERRORS.has(error.code)) && at[error.code]) {
+      return at[error.code];
     }
     const value = t[error.code];
     if (typeof value === "string") return value;

@@ -163,6 +163,41 @@ describe('FcmPushProvider', () => {
     });
   });
 
+  it('stacks a thread: the thread key as the Android tag and the iOS thread-id', async () => {
+    const { provider, sendEachForMulticast } = setup();
+    sendEachForMulticast.mockResolvedValue({
+      responses: [{ success: true, messageId: 'accepted-id' }],
+      successCount: 1,
+      failureCount: 0,
+    });
+    await provider.send(
+      {
+        ...message,
+        threadKey: 'chat:conversation-id',
+        data: { route: 'chat', id: 'conversation-id' },
+      },
+      signal,
+    );
+    expect(sendEachForMulticast).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: { route: 'chat', id: 'conversation-id' },
+        android: {
+          priority: 'high',
+          notification: {
+            channelId: 'transactional',
+            tag: 'chat:conversation-id',
+          },
+        },
+        apns: {
+          headers: { 'apns-priority': '10', 'apns-push-type': 'alert' },
+          payload: {
+            aps: { sound: 'default', 'thread-id': 'chat:conversation-id' },
+          },
+        },
+      }),
+    );
+  });
+
   it('flattens a campaign deep link into string data keys', async () => {
     const { provider, sendEachForMulticast } = setup();
     sendEachForMulticast.mockResolvedValue({

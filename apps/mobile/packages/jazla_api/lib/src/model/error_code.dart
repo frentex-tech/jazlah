@@ -419,6 +419,15 @@ enum ErrorCode {
       @JsonValue(r'ADHA_COOKING_NOT_ALLOWED')
       ADHA_COOKING_NOT_ALLOWED(r'ADHA_COOKING_NOT_ALLOWED'),
           /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'USER_BLOCKED')
+      USER_BLOCKED(r'USER_BLOCKED'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'CONVERSATION_SELF')
+      CONVERSATION_SELF(r'CONVERSATION_SELF'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'CONVERSATION_READ_ONLY')
+      CONVERSATION_READ_ONLY(r'CONVERSATION_READ_ONLY'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
       @JsonValue(r'unknown_default_open_api')
       unknownDefaultOpenApi(r'unknown_default_open_api');
 

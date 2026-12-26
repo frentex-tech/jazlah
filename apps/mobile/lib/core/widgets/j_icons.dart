@@ -76,4 +76,13 @@ abstract final class JIcons {
   static const _package = 'phosphor_flutter';
   static const _regular = 'PhosphorRegular';
   static const _fill = 'PhosphorFill';
+  static const grains = IconData(0xec68, fontFamily: _regular, fontPackage: _package);
+  static const hourglass = IconData(0xe2b2, fontFamily: _regular, fontPackage: _package);
+  static const fileText = IconData(0xe23a, fontFamily: _regular, fontPackage: _package);
+  static const shoppingCartSimple = IconData(0xe420, fontFamily: _regular, fontPackage: _package);
+  static const chatsCircle = IconData(0xe17e, fontFamily: _regular, fontPackage: _package);
+  static const dotsThreeVertical = IconData(0xe208, fontFamily: _regular, fontPackage: _package);
+  static const flag = IconData(0xe244, fontFamily: _regular, fontPackage: _package);
+  static const checks = IconData(0xe53a, fontFamily: _regular, fontPackage: _package);
+  static const paperPlaneTiltFill = IconData(0xe398, fontFamily: _fill, fontPackage: _package);
 }

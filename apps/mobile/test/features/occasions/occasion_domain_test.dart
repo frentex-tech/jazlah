@@ -205,7 +205,7 @@ void main() {
       expect((await repo.submit(input())).number, 'OC-1043');
     });
 
-    test('redirect payments: pending until settled; the same key replays, another is PAYMENT_IN_PROGRESS', () async {
+    test('redirect payments: pending until settled; the same key replays, a new key replaces it (#959)', () async {
       final r = MockOccasionsRepository(now: () => now, delay: Duration.zero, seed: false, redirectPayments: true);
       final q = await r.submit(input());
       await r.acceptQuote(q.id);
@@ -216,9 +216,13 @@ void main() {
       final again = await r.pay(q.id, part: OccasionPaymentPartKind.deposit, idempotencyKey: 'p1');
       expect(again.next?.redirectUrl, p.next?.redirectUrl);
       expect(
-        await error(r.pay(q.id, part: OccasionPaymentPartKind.deposit, idempotencyKey: 'p2')),
+        await error(r.pay(q.id, part: OccasionPaymentPartKind.full, idempotencyKey: 'p2')),
         'PAYMENT_IN_PROGRESS',
       );
+      final retry = await r.pay(q.id, part: OccasionPaymentPartKind.deposit, idempotencyKey: 'p3');
+      expect(retry.occasion.part(OccasionPaymentPartKind.deposit)?.status, OccasionPartStatus.pending);
+      final replay = await r.pay(q.id, part: OccasionPaymentPartKind.deposit, idempotencyKey: 'p3');
+      expect(replay.next?.paymentId, retry.next?.paymentId);
       r.settle(q.id);
       final d = await r.detail(q.id);
       expect(

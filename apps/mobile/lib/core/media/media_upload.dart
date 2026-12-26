@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:dio/dio.dart';
 import 'package:jazla_api/jazla_api.dart';
 
@@ -17,7 +19,7 @@ class MediaUploader {
   Future<String> upload(String path) async {
     if (_uploaded[path] case final id?) return id;
     final name = path.split('/').last;
-    final type = mediaContentType(name);
+    final type = await _imageType(path) ?? mediaContentType(name);
     final ticket = (await _media.customerRequestMediaUpload(
       requestCustomerUploadDto: RequestCustomerUploadDto(contentType: type, fileName: name, purpose: purpose),
     )).data!;
@@ -32,6 +34,18 @@ class MediaUploader {
     await _media.customerConfirmMediaUpload(id: ticket.mediaId);
     return _uploaded[path] = ticket.mediaId;
   }
+}
+
+/// JPEG, PNG or WebP by the file's first bytes, else null. The name can lie: Android's picker writes JPEG and keeps the
+/// photo's `.heic` or `.webp`, and the API refuses a file that isn't what the ticket said.
+Future<String?> _imageType(String path) async {
+  final b = await File(path).openRead(0, 12).expand((c) => c).toList();
+  bool has(int at, List<int> magic) =>
+      b.length >= at + magic.length && [for (var i = 0; i < magic.length; i++) i].every((i) => b[at + i] == magic[i]);
+  if (has(0, const [0xFF, 0xD8, 0xFF])) return 'image/jpeg';
+  if (has(0, const [0x89, 0x50, 0x4E, 0x47])) return 'image/png';
+  if (has(0, 'RIFF'.codeUnits) && has(8, 'WEBP'.codeUnits)) return 'image/webp';
+  return null;
 }
 
 /// The upload's content type from the file name; JPEG when unknown (the camera's).

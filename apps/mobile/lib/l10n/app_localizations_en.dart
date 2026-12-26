@@ -2131,6 +2131,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storyVideoSoon => 'Video: playing in the next update';
 
   @override
+  String get relativeYesterday => 'Yesterday';
+
+  @override
   String storyAgoMinutes(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -3625,9 +3628,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get occChangeNote => 'Change request';
 
   @override
-  String get occTimeline => 'Request history';
-
-  @override
   String get occCancel => 'Cancel request';
 
   @override
@@ -3690,54 +3690,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get occPayDepositShort => 'Pay the deposit';
-
-  @override
-  String get occActorCustomer => 'You';
-
-  @override
-  String get occActorAdmin => 'Jazlah team';
-
-  @override
-  String get occActorSystem => 'Automatic';
-
-  @override
-  String get occEventCreated => 'Request sent';
-
-  @override
-  String get occEventQuoted => 'Quote received';
-
-  @override
-  String get occEventChangeRequested => 'Change requested';
-
-  @override
-  String get occEventAccepted => 'Quote accepted';
-
-  @override
-  String get occEventExpired => 'Quote expired';
-
-  @override
-  String get occEventDepositPaid => 'Deposit paid';
-
-  @override
-  String get occEventBalancePaid => 'Balance paid';
-
-  @override
-  String get occEventPaidFull => 'Paid in full';
-
-  @override
-  String get occEventBalanceCod => 'Balance on delivery';
-
-  @override
-  String get occEventBalanceOverdue => 'Balance overdue';
-
-  @override
-  String get occEventFulfilled => 'Delivered';
-
-  @override
-  String get occEventCancelled => 'Request cancelled';
-
-  @override
-  String get occEventRejected => 'The Jazlah team declined the request';
 
   @override
   String get occErrDayFull => 'This day is fully booked. Choose another day.';
@@ -3937,4 +3889,269 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adhaBannerBody => 'Pick the slaughter day and the cut, and we deliver it';
+
+  @override
+  String get chatTitle => 'Chats';
+
+  @override
+  String get chatEmptyTitle => 'No chats yet';
+
+  @override
+  String get chatEmptyBody => 'Start a chat from any listing to ask the seller about quantity and delivery.';
+
+  @override
+  String get chatEmptyAction => 'Browse listings';
+
+  @override
+  String get chatListErrorTitle => 'Couldn\'t load your chats';
+
+  @override
+  String get chatListErrorBody => 'Something went wrong while loading your chats. Try again.';
+
+  @override
+  String get chatSignInTitle => 'Sign in to see your chats';
+
+  @override
+  String get chatSignInBody => 'You need an account to message sellers and buyers.';
+
+  @override
+  String get chatUnknownUser => 'Jazlah user';
+
+  @override
+  String get chatPhoto => '📷 Photo';
+
+  @override
+  String chatUnreadCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count unread messages',
+      one: '1 unread message',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chatListingRemoved => 'Removed listing';
+
+  @override
+  String get chatRequestRemoved => 'Removed request';
+
+  @override
+  String chatWanted(String quantity, String type) {
+    return 'Wanted: $quantity of $type';
+  }
+
+  @override
+  String chatQuantityBale(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bales',
+      one: '1 bale',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String chatQuantityBag(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bags',
+      one: '1 bag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String chatQuantityTon(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tons',
+      one: '1 ton',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String chatQuantityKg(int count) {
+    return '$count kg';
+  }
+
+  @override
+  String get chatUnitBale => 'bale';
+
+  @override
+  String get chatUnitBag => 'bag';
+
+  @override
+  String get chatUnitTon => 'ton';
+
+  @override
+  String get chatUnitKg => 'kg';
+
+  @override
+  String chatUnitWeight(String unit, int weight) {
+    return '$unit $weight kg';
+  }
+
+  @override
+  String chatPricePerUnit(String price, String unit) {
+    return '$price / $unit';
+  }
+
+  @override
+  String get chatPlaceholder => 'Write a message';
+
+  @override
+  String get chatSend => 'Send';
+
+  @override
+  String get chatAttach => 'Attach a photo';
+
+  @override
+  String get chatOptions => 'Chat options';
+
+  @override
+  String get chatFailed => 'Message not sent · Try again';
+
+  @override
+  String get chatUploading => 'Uploading…';
+
+  @override
+  String get chatSending => 'Sending…';
+
+  @override
+  String get chatWaiting => 'Waiting for connection…';
+
+  @override
+  String get chatStatusSent => 'Sent';
+
+  @override
+  String get chatStatusRead => 'Read';
+
+  @override
+  String get chatImageLabel => 'Photo';
+
+  @override
+  String get chatImageFailed => 'Couldn\'t load the photo';
+
+  @override
+  String get chatPhotoGone => 'The photo is no longer on your device. Attach it again.';
+
+  @override
+  String get chatStartTitle => 'Start the chat';
+
+  @override
+  String get chatStartBody => 'Ask the seller about quantity or delivery time. Messages stay inside Jazlah.';
+
+  @override
+  String get chatStartBodyRequest =>
+      'Tell the buyer what you have, your price and when you can deliver. Messages stay inside Jazlah.';
+
+  @override
+  String get chatStartAction => 'Ask if it\'s available';
+
+  @override
+  String get chatStartMessage => 'Hello, is this still available?';
+
+  @override
+  String get chatErrorTitle => 'Couldn\'t load the chat';
+
+  @override
+  String get chatErrorBody => 'Something went wrong while loading the messages. Try again.';
+
+  @override
+  String get chatNotFoundTitle => 'Chat not found';
+
+  @override
+  String get chatNotFoundBody => 'It may have been removed, or it belongs to another account.';
+
+  @override
+  String get chatBlockedByMe => 'You blocked this user and can\'t message them.';
+
+  @override
+  String get chatUnblock => 'Unblock';
+
+  @override
+  String get chatBlockedMe => 'You can\'t send messages in this conversation';
+
+  @override
+  String get chatListingGone => 'This listing is no longer available. The chat is read-only.';
+
+  @override
+  String get chatRequestGone => 'This request is no longer available. The chat is read-only.';
+
+  @override
+  String get chatAccountGone => 'This account is unavailable';
+
+  @override
+  String get chatReportOption => 'Report chat';
+
+  @override
+  String get chatBlockOption => 'Block user';
+
+  @override
+  String get chatBlockTitle => 'Block this user?';
+
+  @override
+  String get chatBlockBody =>
+      'They won\'t be able to message you, and you won\'t see their messages or listings. You can unblock them later from the chat.';
+
+  @override
+  String get chatBlockConfirm => 'Block';
+
+  @override
+  String get chatBlockFailed => 'Couldn\'t block the user. Try again.';
+
+  @override
+  String get chatUnblockFailed => 'Couldn\'t unblock the user. Try again.';
+
+  @override
+  String get chatReportTitle => 'Report chat';
+
+  @override
+  String get chatReportListingTitle => 'Report listing';
+
+  @override
+  String get chatReportRequestTitle => 'Report request';
+
+  @override
+  String get chatReportWhy => 'Why are you reporting?';
+
+  @override
+  String get chatReportOffensive => 'Offensive or prohibited content';
+
+  @override
+  String get chatReportFraud => 'Fraud or misleading price';
+
+  @override
+  String get chatReportHarassment => 'Harassment or spam';
+
+  @override
+  String get chatReportOther => 'Other reason';
+
+  @override
+  String get chatReportSend => 'Send report';
+
+  @override
+  String get chatReportFailed => 'Couldn\'t send the report. Check your connection and try again.';
+
+  @override
+  String get chatReportSentTitle => 'We got your report';
+
+  @override
+  String get chatReportSentBody =>
+      'We\'ll review the chat within 24 hours. You can also block the user from the options menu.';
+
+  @override
+  String get chatReportSentListingBody => 'We\'ll review the listing within 24 hours.';
+
+  @override
+  String get chatReportSentRequestBody => 'We\'ll review the request within 24 hours.';
+
+  @override
+  String get chatReportDone => 'Done';
 }

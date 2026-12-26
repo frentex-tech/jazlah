@@ -7,6 +7,10 @@ import { UsersService } from '@modules/users';
 import { assertNotificationUser } from './assert-notification-user';
 import type { RegisterDeviceDto } from './dto/register-device.dto';
 import type { DeviceResponseDto } from './dto/device-response.dto';
+/**
+ * A customer's push devices: register, unregister, erase with the account, and the
+ * tokens a push to them goes to (`pushTokensOf`, chat pushes).
+ */
 @Injectable()
 export class DevicesService {
   constructor(
@@ -37,6 +41,14 @@ export class DevicesService {
       });
       if (result.count === 0) throw new AppError(ErrorCode.NOT_FOUND);
     });
+  }
+  /** The FCM tokens of the user's registered devices; none is an empty list. */
+  async pushTokensOf(userId: string): Promise<string[]> {
+    const rows = await this.db.client.device.findMany({
+      where: { userId },
+      select: { token: true },
+    });
+    return rows.map((row) => row.token);
   }
   async eraseOf(userId: string): Promise<void> {
     await this.db.client.device.deleteMany({ where: { userId } });

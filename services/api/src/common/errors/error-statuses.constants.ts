@@ -144,4 +144,7 @@ export const ERROR_STATUSES: Readonly<Record<ErrorCode, number>> = {
   [ErrorCode.ADHA_SLOT_REQUIRED]: 422,
   [ErrorCode.ADHA_CUT_NOT_ALLOWED]: 422,
   [ErrorCode.ADHA_COOKING_NOT_ALLOWED]: 422,
+  [ErrorCode.USER_BLOCKED]: 403,
+  [ErrorCode.CONVERSATION_SELF]: 409,
+  [ErrorCode.CONVERSATION_READ_ONLY]: 409,
 };

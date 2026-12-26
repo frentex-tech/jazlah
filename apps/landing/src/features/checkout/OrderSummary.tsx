@@ -6,6 +6,7 @@ import { text } from "@/catalog";
 import { ProductImage } from "@/components/catalog/ProductImage";
 import { BUTTON } from "@/components/catalog/StatePanel";
 import { checkoutCopy } from "@/content/checkout";
+import { cookingCopy } from "@/content/cooking";
 import { products } from "@/content/products";
 import type { Locale } from "@/site";
 import type { Cart } from "./helpers";
@@ -61,6 +62,9 @@ export function OrderSummary({
             const packText = line.packaging
               ? pt.packaging[line.packaging]
               : null;
+            const cookText = line.cook
+              ? `${cookingCopy[lang].lineLabel}: ${text(line.cook.name, lang)}`
+              : null;
             const exclusions = line.exclusions
               .map((e) => text(e.name, lang))
               .join(lang === "ar" ? "، " : ", ");
@@ -81,9 +85,9 @@ export function OrderSummary({
                       <PriceTag halalas={line.totalHalalas} lang={lang} />
                     </p>
                   </div>
-                  {(sizeText || cutText || packText) && (
+                  {(sizeText || cutText || packText || cookText) && (
                     <p className="mt-s4 text-web-xs text-ink-2">
-                      {[sizeText, cutText, packText]
+                      {[sizeText, cutText, packText, cookText]
                         .filter(Boolean)
                         .join(" · ")}
                     </p>

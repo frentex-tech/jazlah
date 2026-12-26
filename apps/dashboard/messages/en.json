@@ -2253,6 +2253,14 @@
       "adha": {
         "name": "Eid al-Adha season",
         "body": "The Eid al-Adha season: its days, slots and capacity, the bookings board and slaughter lists."
+      },
+      "feed": {
+        "name": "Feed marketplace",
+        "body": "Approved feed sellers' listings and buyers' requests, seller reviews and reports."
+      },
+      "chat": {
+        "name": "Chat",
+        "body": "In-app chat between a buyer and a feed seller: text, images and read receipts."
       }
     }
   },
