@@ -166,7 +166,7 @@ export function ReviewQueue() {
         header: '',
         meta: { width: 120, skeleton: 60 },
         cell: ({ row: { original: r } }) => (
-          <Button size="S" variant="secondary" aria-label={t('openLabel', { name: nameOf(r.name) })} onClick={() => setOpen(r)}>
+          <Button className="max-lg:w-full" variant="secondary" aria-label={t('openLabel', { name: nameOf(r.name) })} onClick={() => setOpen(r)}>
             {t(tab === 'pending' ? 'open' : 'view')}
           </Button>
         ),
@@ -224,6 +224,14 @@ export function ReviewQueue() {
               />
             ) : (
               <DataTable
+                mobileCells={{
+                  product: 'max-lg:order-1 max-lg:col-span-2',
+                  vendor: 'max-lg:order-2',
+                  type: 'max-lg:order-3 max-lg:justify-end',
+                  sent: 'max-lg:order-4',
+                  waiting: 'max-lg:order-5 max-lg:justify-end',
+                  action: 'max-lg:order-6 max-lg:col-span-2',
+                }}
                 onRowClick={setOpen}
                 tall
                 label={t(`tabs.${tab}`)}

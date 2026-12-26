@@ -169,9 +169,9 @@ function CategoryTable({
                 onDragStart={() => (dragged.current = i)}
                 onDragOver={(e) => reorder && e.preventDefault()}
                 onDrop={() => dragged.current !== null && move(dragged.current, i)}
-                className={cn(row, 'text-body-m text-ink', reorder && 'cursor-grab bg-paper')}
+                className={cn(row, 'text-body-m text-ink max-lg:grid max-lg:grid-cols-2 max-lg:gap-x-s12', reorder && 'cursor-grab bg-paper')}
               >
-                <div role="cell" className={cn(cell, mobileCardCell, 'gap-s12 text-label-m max-lg:pe-[48px]')} style={col(0)}>
+                <div role="cell" className={cn(cell, mobileCardCell, 'gap-s12 text-label-m max-lg:col-span-2 max-lg:pe-[48px]')} style={col(0)}>
                   {reorder && <DotsSixVertical size={20} aria-hidden className="text-ink-2" />}
                   {x.imageUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element -- the API's public CDN URL, shown as is
@@ -181,11 +181,11 @@ function CategoryTable({
                   )}
                   {nameOf(x)}
                 </div>
-                <div role="cell" data-label={heads[1]} className={cn(cell, mobileCardCell)} style={col(1)} dir="ltr">{x.name.en}</div>
+                <div role="cell" className={cn(cell, mobileCardCell, 'max-lg:order-1 max-lg:justify-end max-lg:text-caption max-lg:text-ink-2')} style={col(1)} dir="ltr">{x.name.en}</div>
                 {/* shortcut: no product count on a list entry, API gap: shown as a dash (#51). */}
-                <div role="cell" data-label={heads[2]} className={cn(cell, mobileCardCell)} style={col(2)}>—</div>
-                <div role="cell" data-label={heads[3]} className={cn(cell, mobileCardCell)} style={col(3)}>{reorder ? i + 1 : x.sortOrder}</div>
-                <div role="cell" data-label={heads[4]} className={cn(cell, mobileCardCell)} style={col(4)}>
+                <div role="cell" data-label={heads[2]} className={cn(cell, mobileCardCell, 'max-lg:order-2')} style={col(2)}>—</div>
+                <div role="cell" data-label={heads[3]} className={cn(cell, mobileCardCell, 'max-lg:order-2')} style={col(3)}>{reorder ? i + 1 : x.sortOrder}</div>
+                <div role="cell" className={cn(cell, mobileCardCell, 'max-lg:order-1 max-lg:justify-end')} style={col(4)}>
                   <Badge type={x.isActive ? 'success' : 'neutral'}>{t(x.isActive ? 'visible' : 'hidden')}</Badge>
                 </div>
                 <div role="cell" className={cn(cell, 'w-[52px] gap-s4 max-lg:absolute max-lg:end-s8 max-lg:top-s8 max-lg:h-10')}>
@@ -200,7 +200,7 @@ function CategoryTable({
                       </button>
                     </>
                   ) : (
-                    <button type="button" aria-label={t('edit', { name: nameOf(x) })} onClick={() => onEdit(x)} className="-m-s8 flex size-10 shrink-0 items-center justify-center rounded-sm text-ink-2">
+                    <button type="button" aria-label={t('edit', { name: nameOf(x) })} onClick={() => onEdit(x)} className="-m-s8 flex size-11 shrink-0 items-center justify-center rounded-sm text-ink-2">
                       <DotsThree size={22} aria-hidden />
                     </button>
                   )}
