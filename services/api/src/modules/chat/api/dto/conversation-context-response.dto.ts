@@ -76,9 +76,11 @@ export class ConversationContextResponseDto {
 
   @ApiProperty({
     type: String,
+    // feed's FEED_UNITS, written out: chat does not import feed.
+    enum: ['bale', 'ton', 'kg', 'bag'],
     nullable: true,
     example: 'bale',
-    description: '`bale` | `ton` | `kg` | `bag` (feed.md), or null.',
+    description: 'Feed’s unit (feed.md D-2), or null.',
   })
   unit!: string | null;
 
