@@ -96,6 +96,19 @@ export function ProductForm({ product, options, upload, setRule, actions, delete
   const locale = useLocale();
   const [s, setS] = useState<FormState>(() => stateOf(product, preferPending));
   const [errors, setErrors] = useState<Errors>({});
+  const form = useRef<HTMLFormElement>(null);
+  const focusError = useRef(false);
+  useEffect(() => {
+    if (!focusError.current || !form.current) return;
+    focusError.current = false;
+    const error = form.current.querySelector<HTMLElement>('[aria-invalid="true"], [role="alert"]');
+    if (!error) return;
+    const control = error.matches('input, button, textarea, select')
+      ? error
+      : error.closest('section')?.querySelector<HTMLElement>('input:not([disabled]), button:not([disabled]), textarea');
+    control?.focus({ preventScroll: true });
+    (control ?? error).scrollIntoView({ block: 'center' });
+  }, [errors]);
   const [busy, setBusy] = useState<string | null>(null);
   const [rules, setRules] = useState(options.rules);
   const name = (n: { ar: string; en: string } | null | undefined) => (n ? (locale === 'en' ? n.en : n.ar) : '');
@@ -118,6 +131,7 @@ export function ProductForm({ product, options, upload, setRule, actions, delete
 
   async function submit(intent: string) {
     const { values, errors: own } = toValues(deliveryOnly ? { ...s, delivery: true, pickup: false } : s);
+    focusError.current = Object.keys(own).length > 0;
     setErrors(own);
     if (Object.keys(own).length) return;
     setBusy(intent);
@@ -129,7 +143,10 @@ export function ProductForm({ product, options, upload, setRule, actions, delete
       // Keep what was typed; only the new sizes take the ids the server gave them (by position).
       if (saved) setS((old) => ({ ...old, sizes: old.sizes.map((r, i) => ({ ...r, id: saved.sizes[i]?.id ?? r.id })) }));
       const mapped = errorsOf(cause, values);
-      if (mapped) setErrors(mapped);
+      if (mapped) {
+        focusError.current = true;
+        setErrors(mapped);
+      }
       // Incomplete without a reason the form knows: the owner's sentence, not the generic failure.
       else if (cause instanceof ApiError && cause.code === PRODUCT_NOT_SUBMITTABLE) toast('error', tg('vendorProducts.failed.incomplete'));
       else toast('error', t('saveFailed'));
@@ -151,6 +168,7 @@ export function ProductForm({ product, options, upload, setRule, actions, delete
 
   return (
     <form
+      ref={form}
       noValidate
       className="flex w-full flex-col gap-s24"
       onSubmit={(e) => {

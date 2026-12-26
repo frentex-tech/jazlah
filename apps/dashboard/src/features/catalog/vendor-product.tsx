@@ -151,7 +151,7 @@ export function VendorProduct({ id }: { id?: string }) {
         <>
           {product?.status === 'pending_review' && <Notice tone="sand" icon={Clock} text={t('underReview')} />}
           {product?.status === 'rejected' && (
-            <Notice text={t('rejected')}>
+            <Notice text={[t('rejected'), product.rejectionReason].filter(Boolean).join(' · ')}>
               <Link href={`/vendor/products/${product.id}/review`} className={buttonVariants({ variant: 'secondary', size: 'S' })}>{t('notes')}</Link>
             </Notice>
           )}

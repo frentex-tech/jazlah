@@ -205,6 +205,15 @@ export function VendorProducts() {
             <StateCard kind="search" className={card} title={tp('empty.title')} body={tp('empty.body')} action={<Button variant="secondary" onClick={clear}>{tp('empty.action')}</Button>} />
           ) : (
             <DataTable
+              mobileLabels={['availability']}
+              mobileCells={{
+                product: 'max-lg:order-1 max-lg:col-span-2',
+                status: 'max-lg:order-2',
+                price: 'max-lg:order-3 max-lg:justify-end',
+                category: 'max-lg:order-4',
+                availability: 'max-lg:order-5 max-lg:justify-end',
+                date: 'max-lg:order-6 max-lg:col-span-2',
+              }}
               tall
               label={t('title')}
               columns={columns}
