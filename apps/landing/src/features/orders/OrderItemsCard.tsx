@@ -4,6 +4,7 @@ import { text } from "@/catalog";
 import { ProductImage } from "@/components/catalog/ProductImage";
 import type { Order } from "@/features/checkout/helpers";
 import { ordersCopy } from "@/content/orders";
+import { cookingCopy } from "@/content/cooking";
 import type { Locale } from "@/site";
 
 export function OrderItemsCard({
@@ -59,6 +60,11 @@ export function OrderItemsCard({
                   <span>
                     {t.itemOptions.packaging}:{" "}
                     {t.packaging[item.packaging] ?? item.packaging}
+                  </span>
+                )}
+                {item.cook && (
+                  <span>
+                    {cookingCopy[lang].lineLabel}: {text(item.cook.name, lang)}
                   </span>
                 )}
                 {item.exclusions.length > 0 && (

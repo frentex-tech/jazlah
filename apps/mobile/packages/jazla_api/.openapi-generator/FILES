@@ -330,10 +330,6 @@ lib/src/model/feed_buy_request_sort.dart
 lib/src/model/feed_buy_request_status.dart
 lib/src/model/feed_buy_requester_response_dto.dart
 lib/src/model/feed_cities_response_dto.dart
-lib/src/model/feed_conversation_context_response_dto.dart
-lib/src/model/feed_conversation_counterpart_response_dto.dart
-lib/src/model/feed_conversation_last_message_response_dto.dart
-lib/src/model/feed_conversation_response_dto.dart
 lib/src/model/feed_listing_action.dart
 lib/src/model/feed_listing_counts_response_dto.dart
 lib/src/model/feed_listing_detail_response_dto.dart

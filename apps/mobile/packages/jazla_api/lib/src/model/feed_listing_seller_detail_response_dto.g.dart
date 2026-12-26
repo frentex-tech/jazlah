@@ -17,11 +17,11 @@ FeedListingSellerDetailResponseDto _$FeedListingSellerDetailResponseDtoFromJson(
   );
   final val = FeedListingSellerDetailResponseDto(
     id: $checkedConvert('id', (v) => v as String),
-    name: $checkedConvert('name', (v) => v as String?),
-    city: $checkedConvert('city', (v) => v as String?),
+    name: $checkedConvert('name', (v) => v as String),
+    city: $checkedConvert('city', (v) => v as String),
     sellerSince: $checkedConvert(
       'sellerSince',
-      (v) => v == null ? null : DateTime.parse(v as String),
+      (v) => DateTime.parse(v as String),
     ),
     phone: $checkedConvert('phone', (v) => v as String?),
   );
@@ -34,6 +34,6 @@ Map<String, dynamic> _$FeedListingSellerDetailResponseDtoToJson(
   'id': instance.id,
   'name': instance.name,
   'city': instance.city,
-  'sellerSince': instance.sellerSince?.toIso8601String(),
+  'sellerSince': instance.sellerSince.toIso8601String(),
   'phone': instance.phone,
 };

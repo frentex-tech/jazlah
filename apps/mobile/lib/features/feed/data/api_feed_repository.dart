@@ -223,8 +223,8 @@ class ApiFeedRepository implements FeedRepository {
       _call(() async {
         final res = await _customer.customerCreateFeedBuyRequest(
           idempotencyKey: idempotencyKey,
-          createFeedBuyRequestDto: _BuyRequestBody(
-            draft.neededBy,
+          createFeedBuyRequestDto: api.CreateFeedBuyRequestDto(
+            neededBy: draft.neededBy,
             typeId: draft.typeId,
             quantity: draft.quantity,
             unit: _enum(api.FeedUnit.values, (u) => u.value, draft.unit.code),
@@ -283,26 +283,6 @@ T _enum<T>(List<T> values, String Function(T) value, String code) => values.firs
 /// A Riyadh day `yyyy-MM-dd` of a date-only field (the client reads `format: date` as a DateTime).
 String _day(DateTime d) => d.toIso8601String().substring(0, 10);
 
-/// The generated body writes `neededBy` as a full ISO instant, which `IsCalendarDate` rejects; send the day itself.
-class _BuyRequestBody extends api.CreateFeedBuyRequestDto {
-  _BuyRequestBody(
-    this.day, {
-    required super.typeId,
-    required super.quantity,
-    required super.unit,
-    required super.city,
-    super.unitWeightKg,
-    super.budgetHalalasPerUnit,
-    super.location,
-    super.notes,
-  });
-
-  final String? day;
-
-  @override
-  Map<String, dynamic> toJson() => {...super.toJson(), 'neededBy': ?day};
-}
-
 /// The generated body drops nulls (`includeIfNull: false`), but the edit form sends the whole listing and a null
 /// optional field means «clear it» (feed.md): write those nulls explicitly.
 class _UpdateListingBody extends api.UpdateMyFeedListingDto {
@@ -352,12 +332,11 @@ FeedListing feedListingFrom(api.FeedListingResponseDto l, {String? phone}) => Fe
   deliveryNotes: l.deliveryNotes,
   status: FeedListingStatus.from(l.status.value),
   expiresAt: l.expiresAt.toUtc(),
-  // The seller fields are null only if the approved application no longer exists.
   seller: FeedSeller(
     id: l.seller.id,
-    name: l.seller.name ?? '',
-    city: l.seller.city ?? l.city,
-    sellerSince: (l.seller.sellerSince ?? l.createdAt).toUtc(),
+    name: l.seller.name,
+    city: l.seller.city,
+    sellerSince: l.seller.sellerSince.toUtc(),
     phone: phone,
   ),
   createdAt: l.createdAt.toUtc(),

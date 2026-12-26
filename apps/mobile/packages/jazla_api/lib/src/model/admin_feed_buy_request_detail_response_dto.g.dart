@@ -45,7 +45,15 @@ _$AdminFeedBuyRequestDetailResponseDtoFromJson(
       (v) => FeedTypeRefResponseDto.fromJson(v as Map<String, dynamic>),
     ),
     quantity: $checkedConvert('quantity', (v) => v as num),
-    unit: $checkedConvert('unit', (v) => v as String),
+    unit: $checkedConvert(
+      'unit',
+      (v) => $enumDecode(
+        _$AdminFeedBuyRequestDetailResponseDtoUnitEnumEnumMap,
+        v,
+        unknownValue:
+            AdminFeedBuyRequestDetailResponseDtoUnitEnum.unknownDefaultOpenApi,
+      ),
+    ),
     unitWeightKg: $checkedConvert('unitWeightKg', (v) => v as num?),
     budgetHalalasPerUnit: $checkedConvert(
       'budgetHalalasPerUnit',
@@ -120,7 +128,7 @@ Map<String, dynamic> _$AdminFeedBuyRequestDetailResponseDtoToJson(
   'id': instance.id,
   'type': instance.type.toJson(),
   'quantity': instance.quantity,
-  'unit': instance.unit,
+  'unit': _$AdminFeedBuyRequestDetailResponseDtoUnitEnumEnumMap[instance.unit]!,
   'unitWeightKg': instance.unitWeightKg,
   'budgetHalalasPerUnit': instance.budgetHalalasPerUnit,
   'city': instance.city,
@@ -142,6 +150,15 @@ Map<String, dynamic> _$AdminFeedBuyRequestDetailResponseDtoToJson(
   'allowedActions': instance.allowedActions
       .map((e) => _$FeedPostActionEnumMap[e]!)
       .toList(),
+};
+
+const _$AdminFeedBuyRequestDetailResponseDtoUnitEnumEnumMap = {
+  AdminFeedBuyRequestDetailResponseDtoUnitEnum.bale: 'bale',
+  AdminFeedBuyRequestDetailResponseDtoUnitEnum.ton: 'ton',
+  AdminFeedBuyRequestDetailResponseDtoUnitEnum.kg: 'kg',
+  AdminFeedBuyRequestDetailResponseDtoUnitEnum.bag: 'bag',
+  AdminFeedBuyRequestDetailResponseDtoUnitEnum.unknownDefaultOpenApi:
+      'unknown_default_open_api',
 };
 
 const _$AdminFeedBuyRequestStatusEnumMap = {

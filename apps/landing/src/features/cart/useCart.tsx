@@ -13,6 +13,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { components } from '@jazlah/api-client';
 import { BffError, useBff } from '@/client';
 import { catalog, type Product } from '@/catalog';
+import { saveAdhaChoice } from '@/features/adha/helpers';
 import { useClientSettings } from '@/features/settings/useFeatures';
 import {
   addGuestCartItem,
@@ -126,7 +127,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   );
 
   const guestProductsQuery = useQuery({
-    queryKey: ['guest-cart-products', guestProductIds],
+    queryKey: ['public', 'guest-cart-products', guestProductIds],
     enabled: hydrated && !isAuthenticated && guestProductIds.length > 0,
     queryFn: async ({ signal }) => {
       const map: Record<string, Product | null> = {};
@@ -168,6 +169,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
             cuttingStyleId: e.item.cuttingStyleId,
             packaging: e.item.packaging,
             exclusionItemIds: e.item.exclusionItemIds,
+            cookDishId: e.item.cookDishId ?? undefined,
             notes: e.item.notes || undefined,
             quantity: e.item.quantity,
           })),
@@ -208,12 +210,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
               cuttingStyleId: input.cuttingStyleId,
               packaging: input.packaging,
               exclusionItemIds: input.exclusionItemIds,
+              cookDishId: input.cookDishId ?? undefined,
               notes: input.notes || undefined,
               quantity: input.quantity,
               replaceCart: replaceCart ?? false,
             },
           });
           queryClient.setQueryData(['cart'], cart);
+          if (replaceCart && product.orderType !== 'adha') saveAdhaChoice(null);
           window.dispatchEvent(new Event(ADDED));
           return { ok: true };
         } catch (e) {
@@ -221,14 +225,21 @@ export function CartProvider({ children }: { children: ReactNode }) {
           return { ok: false, code: 'UNKNOWN_ERROR' };
         }
       }
+      const orderType =
+        product.orderType === 'adha'
+          ? 'adha'
+          : product.orderType === 'cooked' || input.cookDishId
+            ? 'cooked'
+            : 'ready_meat';
       const res = addGuestCartItem(
         guestState,
         product.vendor.id,
         unitPriceSnapshot,
         input,
-        { replaceCart },
+        { replaceCart, orderType },
       );
-      if (!res.ok) return { ok: false, code: CartError.vendorMismatch };
+      if (!res.ok) return { ok: false, code: res.code };
+      if (replaceCart && product.orderType !== 'adha') saveAdhaChoice(null);
       updateGuest(res.state);
       window.dispatchEvent(new Event(ADDED));
       return { ok: true };
@@ -272,7 +283,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         entry.vendorId,
         entry.unitPriceSnapshot,
         entry.item,
-        { replaceCart: true, entryId: entry.id },
+        { replaceCart: true, entryId: entry.id, orderType: entry.orderType },
       );
       if (res.ok) updateGuest(res.state);
     },
@@ -280,6 +291,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   );
 
   const clearCart = useCallback(async () => {
+    saveAdhaChoice(null);
     if (isAuthenticated) {
       const cart = await request('/v1/customer/cart', 'delete');
       queryClient.setQueryData(['cart'], cart);

@@ -12,61 +12,75 @@ import {
   POPUPS_STORAGE_KEY,
 } from "../src/features/popups/frequency";
 
+const OFF = { occasions: false };
+
 describe("contentLink", () => {
   it("resolves product, category, and store links", () => {
     assert.deepEqual(
-      contentLink("ar", { kind: "product", id: "p-1", url: null }),
+      contentLink("ar", { kind: "product", id: "p-1", url: null }, OFF),
       { href: "/ar/products/p-1/", external: false },
     );
     assert.deepEqual(
-      contentLink("en", { kind: "category", id: "cat 1", url: null }),
+      contentLink("en", { kind: "category", id: "cat 1", url: null }, OFF),
       { href: "/en/products/?category=cat%201", external: false },
     );
     assert.deepEqual(
-      contentLink("ar", { kind: "store", id: "s-1", url: null }),
+      contentLink("ar", { kind: "store", id: "s-1", url: null }, OFF),
       { href: "/ar/stores/s-1/", external: false },
     );
   });
 
   it("allows https urls and rejects non-https or malformed urls", () => {
     assert.deepEqual(
-      contentLink("en", {
-        kind: "url",
-        id: null,
-        url: "https://jazla-sa.com/offer",
-      }),
+      contentLink(
+        "en",
+        {
+          kind: "url",
+          id: null,
+          url: "https://jazla-sa.com/offer",
+        },
+        OFF,
+      ),
       { href: "https://jazla-sa.com/offer", external: true },
     );
     assert.equal(
-      contentLink("en", {
-        kind: "url",
-        id: null,
-        url: "http://jazla-sa.com/offer",
-      }),
+      contentLink(
+        "en",
+        {
+          kind: "url",
+          id: null,
+          url: "http://jazla-sa.com/offer",
+        },
+        OFF,
+      ),
       null,
     );
     assert.equal(
-      contentLink("en", { kind: "url", id: null, url: "javascript:alert(1)" }),
+      contentLink(
+        "en",
+        { kind: "url", id: null, url: "javascript:alert(1)" },
+        OFF,
+      ),
       null,
     );
     assert.equal(
-      contentLink("en", { kind: "url", id: null, url: "not-a-url" }),
+      contentLink("en", { kind: "url", id: null, url: "not-a-url" }, OFF),
       null,
     );
   });
 
   it("returns null for app-only kinds and null links", () => {
-    assert.equal(contentLink("ar", null), null);
+    assert.equal(contentLink("ar", null, OFF), null);
     assert.equal(
-      contentLink("ar", { kind: "occasions", id: null, url: null }),
+      contentLink("ar", { kind: "occasions", id: null, url: null }, OFF),
       null,
     );
     assert.equal(
-      contentLink("ar", { kind: "visits", id: null, url: null }),
+      contentLink("ar", { kind: "visits", id: null, url: null }, OFF),
       null,
     );
     assert.equal(
-      contentLink("ar", { kind: "feed", id: null, url: null }),
+      contentLink("ar", { kind: "feed", id: null, url: null }, OFF),
       null,
     );
   });

@@ -128,7 +128,7 @@ class UpdateMyFeedListingDto {
 
 
 
-      /// The weight of one bale or bag in kg (D-2); null for none.
+      /// The weight of one bale or bag in kg (D-2); null clears it.
           // minimum: 1
           // maximum: 2000
   @JsonKey(

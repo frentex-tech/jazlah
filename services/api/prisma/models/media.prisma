@@ -52,6 +52,7 @@ model Media {
   freshnessMedia      FreshnessRecordMedia[]
   charityProofs       CharitySacrificeProof[]
   freshnessVetStamps  FreshnessRecord[]       @relation("FreshnessVetStamp")
+  chatMessage         ChatMessage?
   id                  String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   /// The upload purpose (`catalog.product-image`), from UPLOAD_PURPOSES in the media module.
   purpose             String

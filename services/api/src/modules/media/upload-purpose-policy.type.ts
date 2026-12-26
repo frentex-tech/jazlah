@@ -10,4 +10,9 @@ export type UploadPurposePolicy = Readonly<{
   maxSizeBytes: number;
   /** When set, videos need verified uncompressed fast-start duration metadata. */
   maxVideoDurationMs?: number;
+  /**
+   * The feature flag (one of the settings' FEATURE_FLAGS) the purpose needs: while it is
+   * off, `requestUpload` answers FEATURE_DISABLED (`details.feature`).
+   */
+  feature?: string;
 }>;

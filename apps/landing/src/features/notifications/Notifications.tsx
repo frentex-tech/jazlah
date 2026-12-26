@@ -113,6 +113,7 @@ function InboxContent({ lang }: { lang: Locale }) {
   const queryClient = useQueryClient();
   const t = notificationsCopy[lang];
   const charityOn = useFeature("charity") === true;
+  const occasionsOn = useFeature("occasions") === true;
 
   const query = useInfiniteQuery({
     queryKey: ["notifications", "list"],
@@ -213,6 +214,7 @@ function InboxContent({ lang }: { lang: Locale }) {
           const body = lang === "ar" ? item.bodyAr : item.bodyEn;
           const targetHref = notificationTargetHref(lang, item.data, {
             charity: charityOn,
+            occasions: occasionsOn,
           });
 
           const inner = (

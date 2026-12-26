@@ -19,6 +19,7 @@ enum Feature {
   occasions,
   kitchens,
   adha,
+  chat,
 
   /// The Part 4 feed marketplace «سوق الأعلاف» (feed.md §1); the flag name is a contract.
   feed,

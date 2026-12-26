@@ -33,8 +33,8 @@ export function priceOccasion(input: OccasionPricingInput): OccasionPricing {
       breakdown.push({
         kind: 'cook',
         label: {
-          ar: `${line.quantity} × ${prefix.ar} ${cookDish.name.ar}`,
-          en: `${line.quantity} × ${prefix.en} ${cookDish.name.en}`,
+          ar: `${line.quantity} × ${prefixed(prefix.ar, cookDish.name.ar)}`,
+          en: `${line.quantity} × ${prefixed(prefix.en, cookDish.name.en)}`,
         },
         amount: price.cook,
       });
@@ -66,4 +66,14 @@ export function priceOccasion(input: OccasionPricingInput): OccasionPricing {
     amount: vat,
   });
   return { lines, breakdown, total, vat };
+}
+
+/** The dish name after the prefix, unless the name already starts with it (#959: «طبخ طبخ …»). */
+function prefixed(prefix: string, name: string): string {
+  const trimmed = name.trim();
+  const head = trimmed.toLowerCase();
+  const word = prefix.toLowerCase();
+  return head === word || head.startsWith(`${word} `)
+    ? trimmed
+    : `${prefix} ${trimmed}`;
 }

@@ -97,16 +97,17 @@ class AdminFeedBuyRequestResponseDto {
 
 
 
-      /// The unit (feed.md).
+      /// The unit (feed.md D-2); the client holds its labels.
   @JsonKey(
     
     name: r'unit',
     required: true,
     includeIfNull: false,
+  unknownEnumValue: AdminFeedBuyRequestResponseDtoUnitEnum.unknownDefaultOpenApi,
   )
 
 
-  final String unit;
+  final AdminFeedBuyRequestResponseDtoUnitEnum unit;
 
 
 
@@ -348,6 +349,33 @@ class AdminFeedBuyRequestResponseDto {
   }
 
 }
+
+/// The unit (feed.md D-2); the client holds its labels.
+enum AdminFeedBuyRequestResponseDtoUnitEnum {
+    /// The unit (feed.md D-2); the client holds its labels.
+@JsonValue(r'bale')
+bale(r'bale'),
+    /// The unit (feed.md D-2); the client holds its labels.
+@JsonValue(r'ton')
+ton(r'ton'),
+    /// The unit (feed.md D-2); the client holds its labels.
+@JsonValue(r'kg')
+kg(r'kg'),
+    /// The unit (feed.md D-2); the client holds its labels.
+@JsonValue(r'bag')
+bag(r'bag'),
+    /// The unit (feed.md D-2); the client holds its labels.
+@JsonValue(r'unknown_default_open_api')
+unknownDefaultOpenApi(r'unknown_default_open_api');
+
+const AdminFeedBuyRequestResponseDtoUnitEnum(this.value);
+
+final String value;
+
+@override
+String toString() => value;
+}
+
 
 /// Why it was removed (§3.5); null unless removed.
 enum AdminFeedBuyRequestResponseDtoRemovedReasonCodeEnum {

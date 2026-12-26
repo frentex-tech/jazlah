@@ -10,12 +10,12 @@ import 'package:jazla_api/src/deserialize.dart';
 import 'package:dio/dio.dart';
 
 import 'package:jazla_api/src/model/apply_feed_seller_dto.dart';
+import 'package:jazla_api/src/model/conversation_response_dto.dart';
 import 'package:jazla_api/src/model/create_feed_buy_request_dto.dart';
 import 'package:jazla_api/src/model/create_my_feed_listing_dto.dart';
 import 'package:jazla_api/src/model/error_response_dto.dart';
 import 'package:jazla_api/src/model/feed_buy_request_detail_response_dto.dart';
 import 'package:jazla_api/src/model/feed_buy_request_status.dart';
-import 'package:jazla_api/src/model/feed_conversation_response_dto.dart';
 import 'package:jazla_api/src/model/feed_listing_detail_response_dto.dart';
 import 'package:jazla_api/src/model/feed_me_response_dto.dart';
 import 'package:jazla_api/src/model/feed_seller_application_response_dto.dart';
@@ -1198,7 +1198,7 @@ _responseData = rawData == null ? null : deserialize<MyFeedListingResponseDto, M
   }
 
   /// Respond to a buy request
-  /// Customer app, «أرسل عرضك»: opens (or returns) the seller’s conversation with the requester and answers it in chat’s conversation shape (chat.md §3.1). FEATURE_DISABLED with &#x60;details.feature&#x60; &#x60;chat&#x60; while chat is off. FEED_SELLER_REQUIRED before approval. A seller who already responded gets the same conversation whatever the request’s status. Otherwise FEED_BUY_REQUEST_CLOSED (&#x60;details.status&#x60;: &#x60;closed&#x60; or &#x60;expired&#x60;), FEED_BUY_REQUEST_NOT_FOUND (removed or unknown), FEED_BUY_REQUEST_ACTION_NOT_ALLOWED on the caller’s own request (becomes chat’s CONVERSATION_SELF, 409, with #155); chat’s USER_BLOCKED (403) when either side blocked the other. Only the first respond raises &#x60;responsesCount&#x60; and notifies the requester. NOT_FOUND while chat is not available.
+  /// Customer app, «أرسل عرضك»: opens (or returns) the seller’s conversation with the requester and answers it in chat’s conversation shape (chat.md §3.1). FEATURE_DISABLED with &#x60;details.feature&#x60; &#x60;chat&#x60; while chat is off. FEED_SELLER_REQUIRED before approval. A seller who already responded gets the same conversation whatever the request’s status. Otherwise FEED_BUY_REQUEST_CLOSED (&#x60;details.status&#x60;: &#x60;closed&#x60; or &#x60;expired&#x60;), FEED_BUY_REQUEST_NOT_FOUND (removed or unknown), CONVERSATION_SELF on the caller’s own request; USER_BLOCKED (&#x60;details.blockedBy&#x60;) when either side blocked the other. Only the first respond raises &#x60;responsesCount&#x60; and notifies the requester. NOT_FOUND while chat is not available.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.
@@ -1209,9 +1209,9 @@ _responseData = rawData == null ? null : deserialize<MyFeedListingResponseDto, M
   /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
   /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
   ///
-  /// Returns a [Future] containing a [Response] with a [FeedConversationResponseDto] as data
+  /// Returns a [Future] containing a [Response] with a [ConversationResponseDto] as data
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<FeedConversationResponseDto>> customerRespondToFeedBuyRequest({ 
+  Future<Response<ConversationResponseDto>> customerRespondToFeedBuyRequest({ 
     required String id,
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
@@ -1247,11 +1247,11 @@ _responseData = rawData == null ? null : deserialize<MyFeedListingResponseDto, M
       onReceiveProgress: onReceiveProgress,
     );
 
-    FeedConversationResponseDto? _responseData;
+    ConversationResponseDto? _responseData;
 
     try {
 final rawData = _response.data;
-_responseData = rawData == null ? null : deserialize<FeedConversationResponseDto, FeedConversationResponseDto>(rawData, 'FeedConversationResponseDto', growable: true);
+_responseData = rawData == null ? null : deserialize<ConversationResponseDto, ConversationResponseDto>(rawData, 'ConversationResponseDto', growable: true);
     } catch (error, stackTrace) {
       throw DioException(
         requestOptions: _response.requestOptions,
@@ -1262,7 +1262,7 @@ _responseData = rawData == null ? null : deserialize<FeedConversationResponseDto
       );
     }
 
-    return Response<FeedConversationResponseDto>(
+    return Response<ConversationResponseDto>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,

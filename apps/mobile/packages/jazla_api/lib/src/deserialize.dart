@@ -218,10 +218,6 @@ import 'package:jazla_api/src/model/feed_buy_request_detail_response_dto.dart';
 import 'package:jazla_api/src/model/feed_buy_request_response_dto.dart';
 import 'package:jazla_api/src/model/feed_buy_requester_response_dto.dart';
 import 'package:jazla_api/src/model/feed_cities_response_dto.dart';
-import 'package:jazla_api/src/model/feed_conversation_context_response_dto.dart';
-import 'package:jazla_api/src/model/feed_conversation_counterpart_response_dto.dart';
-import 'package:jazla_api/src/model/feed_conversation_last_message_response_dto.dart';
-import 'package:jazla_api/src/model/feed_conversation_response_dto.dart';
 import 'package:jazla_api/src/model/feed_listing_counts_response_dto.dart';
 import 'package:jazla_api/src/model/feed_listing_detail_response_dto.dart';
 import 'package:jazla_api/src/model/feed_listing_image_response_dto.dart';
@@ -1066,14 +1062,6 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return FeedBuyRequesterResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'FeedCitiesResponseDto':
           return FeedCitiesResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
-        case 'FeedConversationContextResponseDto':
-          return FeedConversationContextResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
-        case 'FeedConversationCounterpartResponseDto':
-          return FeedConversationCounterpartResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
-        case 'FeedConversationLastMessageResponseDto':
-          return FeedConversationLastMessageResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
-        case 'FeedConversationResponseDto':
-          return FeedConversationResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'FeedListingAction':
           
           

@@ -49,6 +49,10 @@ export function leafletView(
       pin.setLatLng(pos);
       if (!map.hasLayer(pin)) pin.addTo(map);
     },
+    look: ({ latitude, longitude }) => {
+      pin.remove();
+      map.panTo(L.latLng(latitude, longitude), { animate: false });
+    },
     destroy: () => map.remove(),
   };
 }

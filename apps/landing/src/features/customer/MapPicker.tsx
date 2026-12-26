@@ -5,7 +5,13 @@ import type { Copy } from "@/content/customer";
 import { Link, RequiredMark } from "@jazlah/ui";
 
 export type Point = components["schemas"]["GeoPointDto"];
-export type PickerView = { show: (point: Point) => void; destroy: () => void };
+export type PickerView = {
+  /** Puts the pin on a chosen place. */
+  show: (point: Point) => void;
+  /** Moves the map only: nothing is chosen yet, so no pin. */
+  look: (point: Point) => void;
+  destroy: () => void;
+};
 export type Move = (point: Point) => void;
 const key = process.env.NEXT_PUBLIC_GOOGLE_MAPS_WEB_KEY;
 // Where the map opens when nothing says which city: Makkah.
@@ -46,6 +52,10 @@ async function googleView(
     show: ({ latitude: lat, longitude: lng }) => {
       map.panTo({ lat, lng });
       marker.setPosition({ lat, lng });
+    },
+    look: ({ latitude: lat, longitude: lng }) => {
+      marker.setPosition(null);
+      map.panTo({ lat, lng });
     },
     destroy: () => {
       events.forEach((e) => e.remove());
@@ -108,8 +118,8 @@ export function MapPicker({
     };
   }, [move, preview, t]);
   useEffect(() => {
-    const to = point ?? near;
-    if (to) view?.show(to);
+    if (point) view?.show(point);
+    else if (near) view?.look(near);
   }, [point, near, view]);
   return (
     <div className="grid gap-s8">

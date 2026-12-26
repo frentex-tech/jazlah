@@ -161,6 +161,54 @@ void main() {
     expect(readAll, isTrue);
   });
 
+  testWidgets('read-all clears the unread marker on every loaded page and the count (client, #959)', (tester) async {
+    var readAll = false;
+    Future<void> settle() async {
+      // The page requests run on real async in the fake adapter.
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+      await tester.pumpAndSettle();
+    }
+
+    final http = FakeHttp((r) {
+      if (r.path.endsWith('unread-count')) return {'count': readAll ? 0 : 2};
+      if (r.path.endsWith('read-all')) {
+        readAll = true;
+        return const HttpAnswer(204, '');
+      }
+      final older = r.queryParameters['cursor'] != null;
+      return {
+        'items': [entry(older ? 'n2' : 'n1', read: readAll)],
+        'nextCursor': older ? null : 'next',
+      };
+    });
+    await pumpInbox(tester, http);
+    await tapVisible(tester, find.widgetWithText(TextButton, 'عرض المزيد'));
+    await settle();
+    expect(find.text('غير مقروء', skipOffstage: false), findsNWidgets(2));
+    await tapVisible(tester, find.text('تحديد الكل كمقروء'));
+    await settle();
+    expect(find.text('غير مقروء', skipOffstage: false), findsNothing);
+    // Both pages and the count were read again.
+    expect(http.to('/v1/customer/notifications').length, 4);
+  });
+
+  testWidgets('read-all shows every loaded item read even if the re-read is stale (client, #959)', (tester) async {
+    await pumpInbox(
+      tester,
+      FakeHttp((r) {
+        if (r.path.endsWith('unread-count')) return {'count': 1};
+        if (r.path.endsWith('read-all')) return const HttpAnswer(204, '');
+        return {
+          'items': [entry('n1')],
+          'nextCursor': null,
+        };
+      }),
+    );
+    expect(find.text('غير مقروء'), findsOneWidget);
+    await tapVisible(tester, find.text('تحديد الكل كمقروء'));
+    expect(find.text('غير مقروء'), findsNothing);
+  });
+
   test('pagination fixture exposes nextCursor through the generated repository', () async {
     final first = notificationPage();
     expect(first.keys, unorderedEquals(['items', 'nextCursor']));

@@ -18,6 +18,9 @@ import { toast } from '@/components/toast';
 import { url, type Locale } from '@/site';
 import { products } from '@/content/products';
 import { cartCopy } from '@/content/cart';
+import { cookingCopy } from '@/content/cooking';
+import { adhaCopy } from '@/content/adha';
+import { AdhaProductPicker } from '@/features/adha/AdhaProductPicker';
 import { NotFoundError, catalog, text, type Product } from '@/catalog';
 import { categoryPath, storePath } from '@/links';
 import {
@@ -27,6 +30,7 @@ import {
   PriceError,
   priceLine,
   toggleExclusion,
+  withCook,
   withCut,
   withPackaging,
   withQuantity,
@@ -34,7 +38,7 @@ import {
   type ProductSelection,
 } from '@/features/catalog/pricing';
 import { CartError } from '@/features/cart/guestCart';
-import { formatWindow } from '@/features/checkout/helpers';
+import { formatDay, formatWindow } from '@/features/checkout/helpers';
 import { useClientSettings } from '@/features/settings/useFeatures';
 import { useCart } from '@/features/cart/useCart';
 import { CalendarCheckIcon, ProhibitIcon, StorefrontIcon, TruckIcon, WarningCircleIcon } from '@jazlah/icons';
@@ -58,6 +62,8 @@ export function ProductView({
 }) {
   const t = products[lang];
   const ct = cartCopy[lang];
+  const kt = cookingCopy[lang];
+  const at = adhaCopy[lang];
   const { addItem } = useCart();
   const stores = useVendors().items;
   const settings = useClientSettings().data;
@@ -71,7 +77,10 @@ export function ProductView({
   );
   const [notes, setNotes] = useState('');
   const [adding, setAdding] = useState(false);
-  const [replacePrompt, setReplacePrompt] = useState(false);
+  const [replacePrompt, setReplacePrompt] = useState<
+    null | 'vendor' | 'cooking' | 'adha'
+  >(null);
+  const [adhaBlockedReason, setAdhaBlockedReason] = useState<string | null>(null);
   const [addError, setAddError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -152,7 +161,7 @@ export function ProductView({
   const available = product.isAvailable;
   const missingSize = !selection.sizeId;
   const missingCut = priced.onlyMissingChoice || (product.cuttings.length > 0 && !selection.cutId);
-  const canAdd = available && priced.ok;
+  const canAdd = available && priced.ok && !adhaBlockedReason;
 
   const missingReason = !available
     ? t.unavailable
@@ -160,7 +169,9 @@ export function ProductView({
       ? t.chooseSize
       : missingCut
         ? t.chooseCut
-        : null;
+        : adhaBlockedReason
+          ? adhaBlockedReason
+          : null;
 
   // Never show 0: show configured total when valid (or only cut missing with a size chosen),
   // otherwise show "from X" using minPriceHalalas.
@@ -196,15 +207,20 @@ export function ProductView({
           cuttingStyleId: selection.cutId,
           packaging: selection.packaging,
           exclusionItemIds: selection.exclusionIds,
+          cookDishId: selection.cookDishId ?? null,
           notes: notes.trim(),
           quantity: selection.quantity,
         },
       });
       if (res.ok) {
-        setReplacePrompt(false);
+        setReplacePrompt(null);
         toast({ text: t.added, link: { label: t.viewCart, href: url(lang, 'cart/') } });
       } else if (res.code === CartError.vendorMismatch) {
-        setReplacePrompt(true);
+        setReplacePrompt('vendor');
+      } else if (res.code === CartError.cookingIsolated) {
+        setReplacePrompt('cooking');
+      } else if (res.code === CartError.adhaIsolated) {
+        setReplacePrompt('adha');
       } else {
         setAddError(t.error.body);
       }
@@ -244,6 +260,16 @@ export function ProductView({
                 {!available && <Badge>{t.unavailable}</Badge>}
               </div>
               {description && <p className="mt-s16 max-w-s62ch whitespace-pre-line text-web-lg text-ink-2">{description}</p>}
+              {product.orderType === 'cooked' && (product.servesPeople != null || product.cookReadyDate != null) && (
+                <div className="mt-s12 flex flex-wrap gap-x-s16 gap-y-s6 text-web-sm text-ink-2">
+                  {product.servesPeople != null && (
+                    <span className="font-medium text-ink">{kt.serves(product.servesPeople)}</span>
+                  )}
+                  {product.cookReadyDate != null && (
+                    <span>{kt.earliestDelivery(formatDay(lang, product.cookReadyDate))}</span>
+                  )}
+                </div>
+              )}
               {t.fulfilment[product.fulfilment] && (
                 <p className="mt-s12 inline-flex items-center gap-s8 text-caption-web text-ink-2">
                   <TruckIcon aria-hidden size={22} className="shrink-0" />
@@ -450,6 +476,67 @@ export function ProductView({
               onChange={(e) => setNotes(e.target.value)}
             />
 
+            {/* 4b. Cook it for me (optional, raw products with cookOptions) */}
+            {(product.cookOptions ?? []).length > 0 && (
+              <section aria-labelledby="cook-heading" className="space-y-s12 border-t border-border pt-s24">
+                <div className="flex flex-wrap items-baseline justify-between gap-s8">
+                  <h2 id="cook-heading" className="display text-web-xl text-ink">
+                    {kt.cookForMe.heading}
+                  </h2>
+                  <span className="text-web-xs text-ink-2">{kt.cookForMe.optional}</span>
+                </div>
+                <p className="text-web-sm text-ink-2">{kt.cookForMe.hint}</p>
+                <RadioGroup
+                  label={kt.cookForMe.heading}
+                  labelHidden
+                  hiddenReason="Visible section heading above"
+                  disabled={!available}
+                >
+                  <div className="option-grid">
+                    <RadioCard
+                      name="product-cook"
+                      value=""
+                      checked={!selection.cookDishId}
+                      disabled={!available}
+                      onChange={() => setSelection(withCook(selection, null))}
+                      label={kt.cookForMe.none}
+                      detail={kt.cookForMe.noneDetail}
+                      trailing={t.free}
+                    />
+                    {(product.cookOptions ?? []).map((opt) => (
+                      <RadioCard
+                        key={opt.dishId}
+                        name="product-cook"
+                        value={opt.dishId}
+                        checked={selection.cookDishId === opt.dishId}
+                        disabled={!available}
+                        onChange={() => setSelection(withCook(selection, opt.dishId))}
+                        label={text(opt.name, lang)}
+                        detail={kt.serves(opt.servesPeople)}
+                        trailing={extraLabel(opt.extraPriceHalalas)}
+                      />
+                    ))}
+                  </div>
+                </RadioGroup>
+                {selection.cookDishId && (
+                  <p className="text-web-xs text-ink-2">{kt.cookForMe.deliveryOnlyNote}</p>
+                )}
+              </section>
+            )}
+
+            {/* 4c. Adha day & slot picker (Adha products) */}
+            {product.orderType === 'adha' && (
+              <AdhaProductPicker
+                lang={lang}
+                vendorId={product.vendor.id}
+                productId={product.id}
+                selectedCutId={selection.cutId}
+                quantity={selection.quantity}
+                hasCookOption={!!selection.cookDishId}
+                onBlockedChange={setAdhaBlockedReason}
+              />
+            )}
+
             {/* 6. Price breakdown */}
             <section className="border-t border-border pt-s24">
               <h2 className="display text-web-xl text-ink">{t.breakdown}</h2>
@@ -460,7 +547,9 @@ export function ProductView({
                       ? t.basePrice
                       : comp.kind === 'cut'
                         ? t.cutExtra
-                        : t.packagingExtra;
+                        : comp.kind === 'cook'
+                          ? kt.lineLabel
+                          : t.packagingExtra;
                   return (
                     <div key={`${comp.kind}-${comp.optionId}`} className="flex items-center justify-between gap-s12">
                       <dt className="text-ink-2">{rowLabel}</dt>
@@ -517,7 +606,7 @@ export function ProductView({
                   <Button
                     type="button"
                     loading={adding}
-                    disabled={!available}
+                    disabled={!available || !!adhaBlockedReason}
                     onClick={() => void submitAdd(false)}
                     className={`${BUTTON} flex-1 whitespace-nowrap px-s20 py-s10 lg:px-s40 lg:text-web-lg`}
                   >
@@ -533,19 +622,41 @@ export function ProductView({
         <ReviewsSection lang={lang} target="product" targetId={product.id} className="mt-s48" />
       </div>
 
-      {/* Different-store replace confirmation dialog */}
+      {/* Different-store or cart-isolation replace confirmation dialog */}
       {replacePrompt && (
         <Dialog
-          label={ct.vendorSwitch.title}
-          close={ct.vendorSwitch.cancel}
-          onDismiss={() => setReplacePrompt(false)}
+          label={
+            replacePrompt === 'vendor'
+              ? ct.vendorSwitch.title
+              : replacePrompt === 'adha'
+                ? at.isolation.title
+                : kt.isolation.title
+          }
+          close={
+            replacePrompt === 'vendor'
+              ? ct.vendorSwitch.cancel
+              : replacePrompt === 'adha'
+                ? at.isolation.cancel
+                : kt.isolation.cancel
+          }
+          onDismiss={() => setReplacePrompt(null)}
           action={
             <Button type="button" loading={adding} onClick={() => void submitAdd(true)} className={BUTTON}>
-              {ct.vendorSwitch.confirm}
+              {replacePrompt === 'vendor'
+                ? ct.vendorSwitch.confirm
+                : replacePrompt === 'adha'
+                  ? at.isolation.confirm
+                  : kt.isolation.confirm}
             </Button>
           }
         >
-          <p className="text-ink-2">{ct.vendorSwitch.body}</p>
+          <p className="text-ink-2">
+            {replacePrompt === 'vendor'
+              ? ct.vendorSwitch.body
+              : replacePrompt === 'adha'
+                ? at.isolation.message
+                : kt.isolation.message}
+          </p>
         </Dialog>
       )}
     </>

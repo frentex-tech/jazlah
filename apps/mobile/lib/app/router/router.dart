@@ -22,6 +22,9 @@ import 'package:jazlah/features/auth/presentation/session_controller.dart';
 import 'package:jazlah/features/cart/presentation/cart_screen.dart';
 import 'package:jazlah/features/charity/domain/charity.dart';
 import 'package:jazlah/features/charity/presentation/charity_screens.dart';
+import 'package:jazlah/features/chat/presentation/chat_screen.dart';
+import 'package:jazlah/features/chat/presentation/chat_widgets.dart';
+import 'package:jazlah/features/chat/presentation/chats_screen.dart';
 import 'package:jazlah/features/checkout/domain/order.dart';
 import 'package:jazlah/features/checkout/presentation/checkout_screen.dart';
 import 'package:jazlah/features/checkout/presentation/order_placed_screen.dart';
@@ -104,6 +107,10 @@ abstract final class Routes {
   static const occasionNew = '/services/occasions/new';
   static const occasions = '/occasions';
   static String occasion(String id) => '/occasions/$id';
+
+  /// The chat (CHT-MOB-1 #156): the list, under the Services tab, and one conversation, full screen.
+  static const chats = '/services/chats';
+  static String chat(String id) => '$chats/$id';
   static const adha = '/services/adha';
   static const adhaDays = '/services/adha/days';
 
@@ -364,6 +371,17 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       // Full screen like Figma (no tab bar).
       GoRoute(path: Routes.search, builder: (_, _) => const SearchScreen()),
+      GoRoute(
+        path: '${Routes.chats}/:id',
+        builder: (_, state) => ChatGate(
+          location: state.uri.toString(),
+          child: ChatScreen(
+            key: ValueKey(state.pathParameters['id']),
+            id: state.pathParameters['id']!,
+            name: state.extra as String?,
+          ),
+        ),
+      ),
       ShellRoute(
         builder: (_, state, child) => MainShell(location: state.matchedLocation, child: child),
         routes: [
@@ -399,6 +417,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: Routes.myFeedRequests,
             builder: (_, _) => const FeedGate(child: MyBuyRequestsScreen()),
+          ),
+          GoRoute(
+            path: Routes.chats,
+            builder: (_, _) => const ChatGate(location: Routes.chats, child: ChatsScreen()),
           ),
           GoRoute(path: Routes.orders, builder: (_, _) => const OrdersScreen()),
           GoRoute(path: Routes.account, builder: (_, _) => const AccountScreen()),

@@ -27,6 +27,8 @@ String? notificationLocation(Object? route, Object? id) {
     // feed.md §8: the owner lists (the id is the listing / request; no owner detail screen yet). FeedGate gates them.
     'feed_listing' => Routes.myFeedListings,
     'feed_buy_request' => Routes.myFeedRequests,
+    // Push only, with no inbox row (chat.md §10); the route is flag-gated.
+    'chat' => Routes.chat(Uri.encodeComponent(id)),
     _ => null,
   };
 }

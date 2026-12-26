@@ -18,6 +18,7 @@ import 'package:jazlah/features/occasions/domain/occasion.dart';
 import 'package:jazlah/features/occasions/presentation/occasion_detail_widgets.dart';
 import 'package:jazlah/features/occasions/presentation/occasions_providers.dart';
 import 'package:jazlah/features/orders/presentation/order_widgets.dart' show orderTimestamp;
+import 'package:jazlah/features/payment/data/payment_gateway.dart' show GatewayResult;
 import 'package:jazlah/features/payment/domain/payment_method.dart';
 import 'package:jazlah/features/payment/presentation/payment_providers.dart';
 import 'package:jazlah/features/payment/presentation/payment_widgets.dart';
@@ -43,11 +44,30 @@ class _OccasionDetailScreenState extends ConsumerState<OccasionDetailScreen> {
   OccasionAction? _busy;
   String? _method;
 
-  /// The pay attempt's key, kept for a retry of the same part and method while the answer may have been lost or
-  /// the attempt is still `pending` (a cancelled hosted page): the retry replays the same session, never
-  /// PAYMENT_IN_PROGRESS.
+  /// The pay attempt's key, kept only for a retry of the same part and method whose answer may have been lost
+  /// (it replays that attempt). Once the payment page was shown and closed, the next tap gets a new key: the same
+  /// key would reopen the old page (client, #959).
   String? _payKey;
   (OccasionPaymentPartKind, String)? _payFor;
+
+  /// Back in the app (from the bank's app or another one): a fresh read, unless a pay step is still running.
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(
+      onResume: () {
+        if (_busy == null) ref.invalidate(occasionDetailProvider(widget.id));
+      },
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
 
   Future<void> _act(OccasionAction a, Future<void> Function(OccasionsRepository repo) call) async {
     if (_busy != null) return;
@@ -94,8 +114,10 @@ class _OccasionDetailScreenState extends ConsumerState<OccasionDetailScreen> {
       var d = r.occasion;
       if (r.next case final next? when mounted) {
         // The page says nothing of the outcome (finished or cancelled): the re-read detail does.
-        await ref.read(paymentGatewayProvider).startPayment(context, next);
-        d = await _settled(repo, d);
+        final result = await ref.read(paymentGatewayProvider).startPayment(context, next);
+        // Closed without paying: one read, so the button is back at once (client, #959), not a minute of polling.
+        _payFor = null;
+        d = await _settled(repo, d, reads: result == GatewayResult.cancelled ? 1 : 30);
       }
       if (!d.payPending) _payFor = null;
     } on Object catch (e) {
@@ -105,10 +127,10 @@ class _OccasionDetailScreenState extends ConsumerState<OccasionDetailScreen> {
     }
   });
 
-  /// Reads the detail until no part is `pending`, for about a minute; the last read otherwise.
-  Future<OccasionDetail> _settled(OccasionsRepository repo, OccasionDetail started) async {
+  /// Reads the detail until no part is `pending`, up to [reads] times 2 s apart; the last read otherwise.
+  Future<OccasionDetail> _settled(OccasionsRepository repo, OccasionDetail started, {required int reads}) async {
     var d = started;
-    for (var i = 0; i < 30 && d.payPending && mounted; i++) {
+    for (var i = 0; i < reads && d.payPending && mounted; i++) {
       if (i > 0) await Future<void>.delayed(OccasionDetailScreen.pollEvery);
       try {
         d = await repo.detail(widget.id);
@@ -281,8 +303,9 @@ class _OccasionDetailScreenState extends ConsumerState<OccasionDetailScreen> {
             },
             () => unawaited(_pay(a, part, method)),
             v: a == OccasionAction.payFull ? JButtonVariant.secondary : JButtonVariant.primary,
-            // An open attempt (its part shows «قيد الدفع»): nothing new until it ends.
-            enabled: !d.payPending,
+            // An open attempt (its part shows «قيد الدفع») blocks the other parts; its own part can be paid again
+            // after the page was closed without paying (client, #959): a new key starts a new attempt.
+            enabled: d.pendingPart == null || d.pendingPart!.part == part,
           ),
       if (d.can(OccasionAction.chooseCodBalance))
         button(
@@ -315,46 +338,9 @@ class _OccasionDetailScreenState extends ConsumerState<OccasionDetailScreen> {
           () => unawaited(_cancel(d.refundOnCancelHalalas ?? 0, wallet: wallet)),
           v: JButtonVariant.ghost,
         ),
-      if (d.timeline.isNotEmpty) ...[
-        gap,
-        JStatusTimeline(
-          title: l10n.occTimeline,
-          stage: d.timeline.length,
-          steps: [
-            for (final e in d.timeline)
-              JTimelineStep(
-                title: _eventLabel(l10n, e.kind),
-                time: '${orderTimestamp(l10n, e.at)} · ${_actorLabel(l10n, e.actorType)}',
-              ),
-          ],
-        ),
-      ],
     ];
   }
 }
-
-String _eventLabel(AppLocalizations l10n, String kind) => switch (kind) {
-  'created' => l10n.occEventCreated,
-  'quoted' => l10n.occEventQuoted,
-  'change_requested' => l10n.occEventChangeRequested,
-  'accepted' => l10n.occEventAccepted,
-  'expired' => l10n.occEventExpired,
-  'deposit_paid' => l10n.occEventDepositPaid,
-  'balance_paid' => l10n.occEventBalancePaid,
-  'paid_full' => l10n.occEventPaidFull,
-  'balance_cod' => l10n.occEventBalanceCod,
-  'balance_overdue' => l10n.occEventBalanceOverdue,
-  'fulfilled' => l10n.occEventFulfilled,
-  'cancelled' => l10n.occEventCancelled,
-  'rejected' => l10n.occEventRejected,
-  _ => kind,
-};
-
-String _actorLabel(AppLocalizations l10n, String actor) => switch (actor) {
-  'customer' => l10n.occActorCustomer,
-  'admin' => l10n.occActorAdmin,
-  _ => l10n.occActorSystem,
-};
 
 /// The photo of the first line, the summary, the day and window, where, the host and the guests.
 class _HeaderCard extends StatelessWidget {
