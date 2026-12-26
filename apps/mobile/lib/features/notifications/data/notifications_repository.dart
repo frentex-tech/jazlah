@@ -59,6 +59,8 @@ AppNotification notificationFrom(NotificationResponseDto n) => AppNotification(
     NotificationDataDtoRouteEnum.occasion => 'occasion',
     NotificationDataDtoRouteEnum.feedListing => 'feed_listing',
     NotificationDataDtoRouteEnum.feedBuyRequest => 'feed_buy_request',
+    NotificationDataDtoRouteEnum.feedSeller => 'feed_seller',
+    NotificationDataDtoRouteEnum.feed => 'feed',
     _ => null,
   },
   targetId: n.data.id,

@@ -126,6 +126,9 @@ abstract final class Routes {
   static const feedRequests = '/services/feed/requests';
   static String feedListing(String id) => '/services/feed/listings/$id';
   static const myFeedListings = '/account/feed-listings';
+
+  /// «إعلاناتي» for one listing (a notice about it).
+  static String myFeedListingOf(String id) => Uri(path: myFeedListings, queryParameters: {'listing': id}).toString();
   static const myFeedRequests = '/account/feed-requests';
   static const feedPost = '/feed/post';
   static String feedEdit(String id) => '/feed/listings/$id/edit';
