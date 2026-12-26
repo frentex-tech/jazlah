@@ -51,6 +51,7 @@ export const FeedListingMapper = {
           row.seller.disabledAt === null &&
           row.seller.deletedAt === null &&
           !row.seller.feedBanned,
+        banned: row.seller.feedBanned,
         name: seller.businessName,
         city: seller.city,
         sellerSince: seller.decidedAt,

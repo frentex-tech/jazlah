@@ -74,6 +74,12 @@ describe('FeedBuyRequestContexts', () => {
     ).toEqual(['FEED_SELLER_REQUIRED', undefined]);
   });
 
+  it('answers an unknown request with NOT_FOUND before the seller check', async () => {
+    expect(
+      await feedErrorOf(setUp([]).contexts.open(REQUEST.id, 'buyer-2')),
+    ).toEqual(['FEED_BUY_REQUEST_NOT_FOUND', { reason: null }]);
+  });
+
   it.each([
     [
       'closed',

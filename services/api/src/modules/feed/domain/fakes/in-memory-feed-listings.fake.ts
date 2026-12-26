@@ -48,6 +48,7 @@ export function feedListingFixture(
     removedNote: null,
     seller: {
       active: true,
+      banned: false,
       name: 'مؤسسة الواحة للأعلاف',
       city: 'الخرج',
       sellerSince: new Date('2026-03-14T10:12:00.000Z'),

@@ -74,6 +74,13 @@ describe('FeedListingContexts', () => {
       { seller: { ...feedListingFixture().seller, active: false } },
       ['FEED_LISTING_NOT_FOUND', { reason: null }],
     ],
+    [
+      'a banned seller',
+      {
+        seller: { ...feedListingFixture().seller, active: false, banned: true },
+      },
+      ['FEED_LISTING_NOT_FOUND', { reason: 'seller_banned' }],
+    ],
   ])('refuses to open on %s', async (_label, change, expected) => {
     const { contexts } = setUp([feedListingFixture(change)]);
 
@@ -89,7 +96,7 @@ describe('FeedListingContexts', () => {
     ]);
   });
 
-  it('previews any status, deleted included, and leaves missing ids out', async () => {
+  it("previews any status but leaves deleted and missing ids out, for chat's removed card", async () => {
     const deleted = feedListingFixture({
       id: '00000000-0000-4000-8000-00000000a002',
       status: 'deleted',
@@ -106,16 +113,11 @@ describe('FeedListingContexts', () => {
       '00000000-0000-4000-8000-00000000ffff',
     ]);
 
-    expect([...previews.keys()]).toEqual([ID, deleted.id]);
+    expect([...previews.keys()]).toEqual([ID]);
     expect(previews.get(ID)).toEqual({
       ...PREVIEW,
       status: 'expired',
       available: false,
-    });
-    expect(previews.get(deleted.id)).toMatchObject({
-      status: 'deleted',
-      available: false,
-      imageUrl: null,
     });
   });
 });

@@ -6665,7 +6665,7 @@ export interface paths {
         put?: never;
         /**
          * Open a conversation
-         * @description Customer app, «تواصل مع البائع» on a listing (the caller is the buyer); feed’s respond opens buy-request conversations the same way (the caller is the responding seller). Idempotent: the caller’s existing conversation on that context is answered (200) without the open rules, even after the listing expired. A new one: FEATURE_DISABLED (`chat`, then `feed`, `details.feature`); feed’s own errors from its context check pass through unchanged — 404 FEED_LISTING_NOT_FOUND / FEED_BUY_REQUEST_NOT_FOUND for an unknown listing or request, 409 FEED_LISTING_NOT_AVAILABLE, 409 FEED_BUY_REQUEST_CLOSED, 403 FEED_SELLER_REQUIRED (feed.md); CONVERSATION_SELF on the caller’s own listing or request; USER_BLOCKED (`details.blockedBy`: `me` | `them`). NOT_FOUND only while the feed module is not deployed; 403 FEED_BANNED for a banned caller. The FEED_* codes are feed’s (#149): they are listed below once feed adds them. A new conversation shows in neither list until its first message.
+         * @description Customer app, «تواصل مع البائع» on a listing (the caller is the buyer); feed’s respond opens buy-request conversations the same way (the caller is the responding seller). Idempotent: the caller’s existing conversation on that context is answered (200) without the open rules, even after the listing expired. A new one: FEATURE_DISABLED (`chat`, then `feed`, `details.feature`); feed’s own errors from its context check pass through unchanged — 404 FEED_LISTING_NOT_FOUND / FEED_BUY_REQUEST_NOT_FOUND for an unknown listing or request, 409 FEED_LISTING_NOT_AVAILABLE, 409 FEED_BUY_REQUEST_CLOSED, 403 FEED_SELLER_REQUIRED (feed.md); CONVERSATION_SELF on the caller’s own listing or request; USER_BLOCKED (`details.blockedBy`: `me` | `them`). NOT_FOUND only while the feed module is not deployed; 403 FEED_BANNED for a banned caller. A new conversation shows in neither list until its first message.
          */
         post: operations["customerOpenConversation"];
         delete?: never;
@@ -55334,7 +55334,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: FEED_BANNED, USER_BLOCKED, FORBIDDEN, ACCOUNT_DISABLED. */
+            /** @description Error. code: FEED_BANNED, FEED_SELLER_REQUIRED, USER_BLOCKED, FORBIDDEN, ACCOUNT_DISABLED. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -55343,7 +55343,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            /** @description Error. code: FEED_LISTING_NOT_FOUND, FEED_BUY_REQUEST_NOT_FOUND, NOT_FOUND, FEATURE_DISABLED. */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -55352,7 +55352,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: CONVERSATION_SELF. */
+            /** @description Error. code: FEED_LISTING_NOT_AVAILABLE, FEED_BUY_REQUEST_CLOSED, CONVERSATION_SELF. */
             409: {
                 headers: {
                     [name: string]: unknown;

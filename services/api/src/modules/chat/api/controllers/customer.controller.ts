@@ -94,15 +94,19 @@ export class CustomerChatController {
     operationId: 'customerOpenConversation',
     summary: 'Open a conversation',
     description:
-      'Customer app, «تواصل مع البائع» on a listing (the caller is the buyer); feed’s respond opens buy-request conversations the same way (the caller is the responding seller). Idempotent: the caller’s existing conversation on that context is answered (200) without the open rules, even after the listing expired. A new one: FEATURE_DISABLED (`chat`, then `feed`, `details.feature`); feed’s own errors from its context check pass through unchanged — 404 FEED_LISTING_NOT_FOUND / FEED_BUY_REQUEST_NOT_FOUND for an unknown listing or request, 409 FEED_LISTING_NOT_AVAILABLE, 409 FEED_BUY_REQUEST_CLOSED, 403 FEED_SELLER_REQUIRED (feed.md); CONVERSATION_SELF on the caller’s own listing or request; USER_BLOCKED (`details.blockedBy`: `me` | `them`). NOT_FOUND only while the feed module is not deployed; 403 FEED_BANNED for a banned caller. The FEED_* codes are feed’s (#149): they are listed below once feed adds them. A new conversation shows in neither list until its first message.',
+      'Customer app, «تواصل مع البائع» on a listing (the caller is the buyer); feed’s respond opens buy-request conversations the same way (the caller is the responding seller). Idempotent: the caller’s existing conversation on that context is answered (200) without the open rules, even after the listing expired. A new one: FEATURE_DISABLED (`chat`, then `feed`, `details.feature`); feed’s own errors from its context check pass through unchanged — 404 FEED_LISTING_NOT_FOUND / FEED_BUY_REQUEST_NOT_FOUND for an unknown listing or request, 409 FEED_LISTING_NOT_AVAILABLE, 409 FEED_BUY_REQUEST_CLOSED, 403 FEED_SELLER_REQUIRED (feed.md); CONVERSATION_SELF on the caller’s own listing or request; USER_BLOCKED (`details.blockedBy`: `me` | `them`). NOT_FOUND only while the feed module is not deployed; 403 FEED_BANNED for a banned caller. A new conversation shows in neither list until its first message.',
   })
   @ApiOkResponse({
     type: ConversationResponseDto,
     description: 'The conversation.',
   })
-  // The FEED_* codes (feed, #149) are not in ErrorCode yet; feed adds them here (chat.md §5.1, §13).
   @ApiErrorResponses(
     ErrorCode.FEED_BANNED,
+    ErrorCode.FEED_LISTING_NOT_FOUND,
+    ErrorCode.FEED_BUY_REQUEST_NOT_FOUND,
+    ErrorCode.FEED_LISTING_NOT_AVAILABLE,
+    ErrorCode.FEED_BUY_REQUEST_CLOSED,
+    ErrorCode.FEED_SELLER_REQUIRED,
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.NOT_FOUND,
     ErrorCode.CONVERSATION_SELF,
