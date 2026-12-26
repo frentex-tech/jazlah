@@ -196,7 +196,7 @@ export function OrdersList({ panel, live }: { panel: OrdersPanel; live: boolean 
         title={t('title')}
         actions={
           <>
-            <Link href={`/${panel}/orders/board`} className={buttonVariants({ variant: 'secondary' })}>{t('board.open')}</Link>
+            <Link href={`/${panel}/orders/board`} className={buttonVariants({ variant: panel === 'vendor' ? 'primary' : 'secondary' })}>{t('board.open')}</Link>
             {panel === 'admin' && <Button variant="secondary" onClick={() => setExporting(true)}>{t('export')}</Button>}
           </>
         }
@@ -267,8 +267,8 @@ export function OrdersList({ panel, live }: { panel: OrdersPanel; live: boolean 
                 customer: 'max-lg:order-3 max-lg:text-body-m max-lg:font-bold max-lg:text-ink',
                 amount: 'max-lg:order-4 max-lg:justify-end max-lg:text-label-m max-lg:text-ink tabular-nums',
                 vendor: 'max-lg:order-5',
-                payment: 'max-lg:order-6 max-lg:justify-end',
-                date: 'max-lg:order-7',
+                payment: panel === 'vendor' ? 'max-lg:order-6' : 'max-lg:order-6 max-lg:justify-end',
+                date: panel === 'vendor' ? 'max-lg:order-7 max-lg:justify-end' : 'max-lg:order-7',
                 refundLeft: 'max-lg:order-8 max-lg:justify-end tabular-nums',
               }}
               inset

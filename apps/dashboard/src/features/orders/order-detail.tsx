@@ -315,6 +315,11 @@ export function OrderDetail({ panel, id }: { panel: OrdersPanel; id: string }) {
   const whyNot = admin
     ? [!cancellable && (closedText(o.status) ?? t(cancellation ? 'why.cancel' : 'why.cancelOff')), !reschedulable && !closedText(o.status) && t(o.fulfilment === 'pickup' ? 'why.reschedulePickup' : 'why.reschedule')].filter(Boolean)
     : [];
+  const freshness = (o.status === 'preparing' || o.status === 'ready') && (
+    <section className={card}>
+      <FreshnessForm key={o.id} panel={panel} order={o} />
+    </section>
+  );
   const actionsRow = (
     <div className="flex flex-col gap-s8">
       <div className="flex flex-wrap gap-s12">
@@ -423,6 +428,7 @@ export function OrderDetail({ panel, id }: { panel: OrdersPanel; id: string }) {
                 </div>
               </section>
 
+              {!admin && freshness}
               <section className={card}>
                 <h2 className="text-h3 text-ink">{t('payment.title')}</h2>
                 <dl className="flex flex-col gap-s16">
@@ -465,11 +471,7 @@ export function OrderDetail({ panel, id }: { panel: OrdersPanel; id: string }) {
               {admin && <InternalNoteCard key={o.id} order={o} className={card} onSaved={setOrder} />}
               {admin && <OrderTimelineCard order={o} className={card} />}
 
-              {(!admin || o.vendor.id === platformVendorId) && (o.status === 'preparing' || o.status === 'ready') && (
-                <section className={card}>
-                  <FreshnessForm key={o.id} panel={panel} order={o} />
-                </section>
-              )}
+              {admin && o.vendor.id === platformVendorId && freshness}
 
               {place && (
                 <section className={card}>
