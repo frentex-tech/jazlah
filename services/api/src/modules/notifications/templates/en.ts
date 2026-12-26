@@ -110,4 +110,32 @@ export const EN_TEMPLATES = {
     title: 'New reply to your request',
     body: 'A seller replied to "{titleEn}". Open the chat',
   },
+  feed_seller_approved: {
+    title: "You're a seller now",
+    body: 'Your seller application is approved. You can post listings now',
+  },
+  feed_seller_rejected: {
+    title: 'Seller application',
+    body: "We couldn't approve your seller application. Open it to see why",
+  },
+  feed_listing_removed: {
+    title: 'Post removed',
+    body: 'Your post "{title}" was removed. Open it to see why',
+  },
+  feed_listing_restored: {
+    title: 'Post restored',
+    body: 'Your post "{title}" is visible again',
+  },
+  feed_warning: {
+    title: 'Warning',
+    body: 'We received a report about your activity in the feed marketplace. Please follow the terms of use',
+  },
+  feed_banned: {
+    title: 'Suspended',
+    body: "You've been suspended from the feed marketplace: {reason}",
+  },
+  feed_unbanned: {
+    title: 'Suspension lifted',
+    body: 'Your suspension was lifted. You can use the feed marketplace again',
+  },
 } as const satisfies Record<NotificationKind, NotificationCopy>;

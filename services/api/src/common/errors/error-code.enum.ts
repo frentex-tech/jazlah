@@ -315,6 +315,18 @@ export enum ErrorCode {
   ADHA_CUT_NOT_ALLOWED = 'ADHA_CUT_NOT_ALLOWED',
   /** A line with a cook option, on a season day without cooking. Details: `{ date, lineIds }`. */
   ADHA_COOKING_NOT_ALLOWED = 'ADHA_COOKING_NOT_ALLOWED',
+  /** A feed-banned user writes to the feed or chat (post, edit, renew, respond, open a conversation, send a message). Reads still work. */
+  FEED_BANNED = 'FEED_BANNED',
+  /** A customer reports their own listing or buy request. */
+  REPORT_OWN_CONTENT = 'REPORT_OWN_CONTENT',
+  /** A report action not in the report's `allowedActions`, or a second admin acting on a status that has moved. Details: `{ status, action }`. Reload the report. */
+  REPORT_ACTION_NOT_ALLOWED = 'REPORT_ACTION_NOT_ALLOWED',
+  /** Approving or rejecting a seller application that was already decided. Details: `{ status }`. */
+  SELLER_APPLICATION_NOT_PENDING = 'SELLER_APPLICATION_NOT_PENDING',
+  /** Removing a removed listing or buy request, or restoring one that isn't removed. Details: `{ status, action }`. */
+  LISTING_ACTION_NOT_ALLOWED = 'LISTING_ACTION_NOT_ALLOWED',
+  /** Banning a feed-banned user, or unbanning one who isn't banned. Details: `{ feedBanned }`, the state now. */
+  FEED_BAN_UNCHANGED = 'FEED_BAN_UNCHANGED',
   /** Only an approved feed seller can post or manage listings, or respond to a buy request. Apply as a seller first. */
   FEED_SELLER_REQUIRED = 'FEED_SELLER_REQUIRED',
   /** The customer is already an approved feed seller. */

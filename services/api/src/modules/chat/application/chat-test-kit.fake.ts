@@ -207,6 +207,7 @@ export function chatTestKit(options: { withResolver?: boolean } = {}) {
       conversations,
       blocks,
       conversationPresenter,
+      participants,
       usedResolver,
     ),
     list: new ListConversationsUseCase(conversations, conversationPresenter),

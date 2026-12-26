@@ -8,8 +8,11 @@ export const FeedBuyRequestMapper = {
     return {
       id: row.id,
       requesterId: row.requesterId,
+      // A feed-banned requester's requests leave the board as a disabled one's do (moderation.md K-11).
       requesterActive:
-        row.requester.disabledAt === null && row.requester.deletedAt === null,
+        row.requester.disabledAt === null &&
+        row.requester.deletedAt === null &&
+        !row.requester.feedBanned,
       type: {
         id: row.type.id,
         code: row.type.code,

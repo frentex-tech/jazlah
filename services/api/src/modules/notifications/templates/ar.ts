@@ -102,4 +102,32 @@ export const AR_TEMPLATES = {
     title: 'رد جديد على طلبك',
     body: 'بائع رد على طلبك «{titleAr}»، افتح المحادثة',
   },
+  feed_seller_approved: {
+    title: 'تم قبولك كبائع',
+    body: 'تمت الموافقة على طلبك كبائع، تقدر تنشر إعلاناتك الآن',
+  },
+  feed_seller_rejected: {
+    title: 'طلب البائع',
+    body: 'تعذّر قبول طلبك كبائع، افتح الطلب لمعرفة السبب',
+  },
+  feed_listing_removed: {
+    title: 'تم حذف إعلان',
+    body: 'تم حذف إعلانك «{title}»، افتحه لمعرفة السبب',
+  },
+  feed_listing_restored: {
+    title: 'رجع إعلانك',
+    body: 'رجع إعلانك «{title}» للظهور',
+  },
+  feed_warning: {
+    title: 'تنبيه',
+    body: 'وصلنا بلاغ عن نشاطك في سوق الأعلاف، نرجو الالتزام بشروط الاستخدام',
+  },
+  feed_banned: {
+    title: 'تم إيقافك',
+    body: 'تم إيقافك من سوق الأعلاف: {reason}',
+  },
+  feed_unbanned: {
+    title: 'تم رفع الإيقاف',
+    body: 'تم رفع الإيقاف، تقدر تستخدم سوق الأعلاف من جديد',
+  },
 } as const satisfies Record<NotificationKind, NotificationCopy>;

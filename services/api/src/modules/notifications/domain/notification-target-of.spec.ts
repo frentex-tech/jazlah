@@ -7,6 +7,8 @@ const NONE = {
   occasionRequestId: null,
   feedListingId: null,
   feedBuyRequestId: null,
+  feedSellerApplicationId: null,
+  feedUserId: null,
 };
 describe('notificationTargetOf', () => {
   it('opens the order when the notification is about one', () => {
@@ -25,13 +27,20 @@ describe('notificationTargetOf', () => {
       notificationTargetOf({ ...NONE, occasionRequestId: 'occasion-1' }),
     ).toEqual({ route: 'occasion', id: 'occasion-1' });
   });
-  it('opens the seller’s feed listing or the customer’s buy request (feed.md §7)', () => {
+  it('opens the feed listing or buy request (feed.md §7) and the moderation targets (moderation.md §9)', () => {
     expect(
       notificationTargetOf({ ...NONE, feedListingId: 'listing-1' }),
     ).toEqual({ route: 'feed_listing', id: 'listing-1' });
     expect(
       notificationTargetOf({ ...NONE, feedBuyRequestId: 'request-1' }),
     ).toEqual({ route: 'feed_buy_request', id: 'request-1' });
+    expect(
+      notificationTargetOf({ ...NONE, feedSellerApplicationId: 'app-1' }),
+    ).toEqual({ route: 'feed_seller', id: 'app-1' });
+    expect(notificationTargetOf({ ...NONE, feedUserId: 'user-1' })).toEqual({
+      route: 'feed',
+      id: 'user-1',
+    });
   });
   it('opens a campaign, with its deep link when it has one', () => {
     expect(notificationTargetOf({ ...NONE, campaignId: 'campaign-1' })).toEqual(

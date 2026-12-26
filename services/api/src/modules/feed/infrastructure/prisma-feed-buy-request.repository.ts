@@ -265,8 +265,7 @@ const BOARD_FROM = Prisma.sql`
 function boardFilters(query: FeedBuyRequestBoardQuery, now: Date): Prisma.Sql {
   const parts = [
     Prisma.sql`r."status" = 'open' AND r."expires_at" > ${now}::timestamptz`,
-    Prisma.sql`u."disabled_at" IS NULL AND u."deleted_at" IS NULL`,
-    // -- #150: AND u.feed_banned = false
+    Prisma.sql`u."disabled_at" IS NULL AND u."deleted_at" IS NULL AND u."feed_banned" = false`,
   ];
   if (query.typeId !== null)
     parts.push(Prisma.sql`r."type_id" = ${query.typeId}::uuid`);

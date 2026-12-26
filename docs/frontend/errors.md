@@ -212,6 +212,17 @@ Business refusals have their own code, never VALIDATION_FAILED. Until a route's 
 | `FEED_BUY_REQUEST_CLOSED` | 409 | This buy request is closed and takes no replies. | Customer app, «رد» on a request: **toast** and reload; `details.status` is `closed` or `expired`. |
 | `FEED_BUY_REQUEST_LIMIT` | 409 | You have the most open buy requests allowed. Close one first. | Customer app, new buy request: **dialog**; `details.max` is the limit. |
 
+### Feed moderation (v1.1 Part 4)
+
+| Code | Status | English message | The app should |
+|---|---|---|---|
+| `FEED_BANNED` | 403 | You've been suspended from the feed marketplace | Customer app: **show** the `message` and hide the post, respond and send buttons; the feed profile now reads `feedBanned: true`. Reading the feed, your posts and your chats still works. |
+| `REPORT_OWN_CONTENT` | 409 | You can't report your own post | Customer app, report sheet: **toast**; hide «إبلاغ» on your own listing or request. |
+| `REPORT_ACTION_NOT_ALLOWED` | 409 | This action isn't available for this report | Admin dashboard, report detail: **toast** and **reload** the report; `details.status` is its status now and `details.action` the refused action. Show buttons only from `allowedActions`. |
+| `SELLER_APPLICATION_NOT_PENDING` | 409 | This application was already decided | Admin dashboard, seller application: **toast** and **reload** it; `details.status` is its status now. |
+| `LISTING_ACTION_NOT_ALLOWED` | 409 | This action isn't available for this post | Admin dashboard, listing, buy request or report detail: **toast** and **reload**; `details.status` is the post's status now and `details.action` the refused action. |
+| `FEED_BAN_UNCHANGED` | 409 | The suspension is already in that state | Admin dashboard, ban or unban: **toast** and **reload** the user's ban state; `details.feedBanned` is the state now. |
+
 ## Which codes an endpoint returns
 
 Each operation in `openapi.json` lists exactly the codes it can return, grouped by HTTP status (`"Error. code: A, B."`). Your generated client exposes them per operation. Handle at least those of the endpoints a screen calls, plus the "any endpoint" ones above.

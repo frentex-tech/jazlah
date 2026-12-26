@@ -46,6 +46,13 @@ describe('GetPublicFeedListingUseCase', () => {
       { seller: { ...feedListingFixture().seller, active: false } },
       null,
     ],
+    [
+      'a banned seller',
+      {
+        seller: { ...feedListingFixture().seller, active: false, banned: true },
+      },
+      'seller_banned',
+    ],
   ])(
     'answers FEED_LISTING_NOT_FOUND for %s, counting nothing',
     async (_label, change, reason) => {

@@ -13,6 +13,8 @@ import type { FeedPostAdminRows } from '../ports/feed-post-admin-rows.port';
  */
 export class FixedFeedPostAdminRows implements FeedPostAdminRows {
   readonly qOwnerIds: (readonly string[])[] = [];
+  /** What `removedOrBannedCount` answers. */
+  removedOrBanned = 0;
 
   constructor(
     private readonly listingRows: readonly FeedPostAdminRow[] = [],
@@ -39,6 +41,10 @@ export class FixedFeedPostAdminRows implements FeedPostAdminRows {
 
   listingCounts(): Promise<ReadonlyMap<string, number>> {
     return Promise.resolve(this.counts);
+  }
+
+  removedOrBannedCount(): Promise<number> {
+    return Promise.resolve(this.removedOrBanned);
   }
 
   buyRequestCounts(): Promise<ReadonlyMap<string, number>> {

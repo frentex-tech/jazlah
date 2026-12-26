@@ -65,7 +65,7 @@ export class FeedListingContexts implements FeedContextSource {
     ) {
       throw new AppError(ErrorCode.FEED_LISTING_NOT_FOUND, {
         details: {
-          reason: feedListingHiddenReason(status, listing?.seller.active),
+          reason: feedListingHiddenReason(status, listing?.seller),
         },
       });
     }
@@ -84,8 +84,12 @@ export class FeedListingContexts implements FeedContextSource {
   async previews(
     contextIds: readonly string[],
   ): Promise<Map<string, ConversationContextPreview>> {
+    // A deleted listing is left out, so chat shows its "removed" card (chat.md §3, K-6).
+    const listings = await this.listings.findByIds(contextIds);
     return new Map(
-      await this.previewsOf(await this.listings.findByIds(contextIds)),
+      await this.previewsOf(
+        listings.filter((listing) => listing.status !== 'deleted'),
+      ),
     );
   }
 
@@ -122,7 +126,8 @@ function toPreview(
     title: listing.title,
     typeName: listing.type.name,
     quantity: listing.quantity,
-    imageUrl,
+    // An admin-removed photo may be why it was removed, so chat stops serving it.
+    imageUrl: status === 'removed' ? null : imageUrl,
     status,
     available: status === 'active',
     priceHalalasPerUnit: listing.priceHalalasPerUnit,

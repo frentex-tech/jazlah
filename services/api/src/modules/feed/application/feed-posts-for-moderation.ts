@@ -58,7 +58,6 @@ export class FeedPostsForModeration {
    */
   async isVisibleTo(ref: FeedPostRef, viewerId: string): Promise<boolean> {
     const now = this.clock.now();
-    // #150: feedBanned owner hides the post from others too.
     if (ref.type === 'feed_listing') {
       const listing = await this.listings.findById(ref.id);
       if (listing === null) return false;

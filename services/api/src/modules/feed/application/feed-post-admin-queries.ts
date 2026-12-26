@@ -62,10 +62,14 @@ export class FeedPostAdminQueries {
 
   /** Per tab and status, whatever the filters. */
   async countListings(): Promise<AdminFeedListingCounts> {
-    const counts = await this.rows.listingCounts(this.clock.now());
+    const [counts, removedOrBanned] = await Promise.all([
+      this.rows.listingCounts(this.clock.now()),
+      this.rows.removedOrBannedCount(),
+    ]);
     const of = (status: string) => counts.get(status) ?? 0;
     return {
       published: of('active') + of('paused') + of('expired'),
+      removedOrBanned,
       active: of('active'),
       paused: of('paused'),
       expired: of('expired'),
