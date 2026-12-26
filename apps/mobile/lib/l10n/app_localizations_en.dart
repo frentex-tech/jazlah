@@ -3891,7 +3891,875 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adhaBannerBody => 'Pick the slaughter day and the cut, and we deliver it';
 
   @override
+  String get feedMarketTitle => 'Feed marketplace';
+
+  @override
+  String get feedMarketSubtitle => 'Alfalfa · Barley · Concentrates';
+
+  @override
+  String feedJoin(String first, String second) {
+    return '$first · $second';
+  }
+
+  @override
+  String feedKm(String km) {
+    return '$km km';
+  }
+
+  @override
+  String feedUnitBale(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'bales',
+      one: 'bale',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String feedUnitTon(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'tons',
+      one: 'ton',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String feedUnitKg(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'kg',
+      one: 'kg',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String feedUnitBag(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'bags',
+      one: 'bag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String feedUnitWeight(String unit, int kg) {
+    return '$kg kg $unit';
+  }
+
+  @override
+  String get feedPerBale => 'per bale';
+
+  @override
+  String get feedPerTon => 'per ton';
+
+  @override
+  String get feedPerKg => 'per kg';
+
+  @override
+  String get feedPerBag => 'per bag';
+
+  @override
+  String feedPriceFor(String price, String per) {
+    return '$price SAR $per';
+  }
+
+  @override
+  String feedPricePerUnit(String price, String unit) {
+    return '$price SAR / $unit';
+  }
+
+  @override
+  String feedQuantityUnit(String quantity, String unit) {
+    return '$quantity $unit';
+  }
+
+  @override
+  String get feedPriceBySeller => 'Price set by the seller';
+
+  @override
+  String get feedTypeLabel => 'Feed type';
+
+  @override
+  String get feedCityLabel => 'City';
+
+  @override
+  String get feedCityRequired => 'Choose a city';
+
+  @override
+  String get feedTypeRequired => 'Choose a feed type';
+
+  @override
+  String get feedUnitLabel => 'Unit';
+
+  @override
+  String get feedUnitRequired => 'Choose a unit';
+
+  @override
+  String get feedQuantityRequired => 'Quantity is required';
+
+  @override
+  String get feedQuantityInvalid => 'Enter a valid quantity';
+
+  @override
+  String get feedStatusActive => 'Live';
+
+  @override
+  String get feedStatusPaused => 'Paused';
+
+  @override
+  String get feedStatusExpired => 'Expired';
+
+  @override
+  String get feedStatusRemoved => 'Removed by admin';
+
+  @override
+  String get feedStatusDeleted => 'Deleted';
+
+  @override
+  String get feedStatusOpen => 'Open';
+
+  @override
+  String get feedStatusClosed => 'Closed';
+
+  @override
+  String get feedSellerPending => 'Under review';
+
+  @override
+  String get feedSellerRejected => 'Rejected';
+
+  @override
+  String get feedVerifiedSeller => 'Approved seller';
+
+  @override
+  String get feedSellerBanned => 'Banned';
+
+  @override
+  String get feedRejectIncompleteInfo => 'The details are missing or unclear';
+
+  @override
+  String get feedRejectInvalidRegistration => 'The commercial registration isn\'t valid';
+
+  @override
+  String get feedRejectNotFeedBusiness => 'The business doesn\'t fit the feed marketplace';
+
+  @override
+  String get feedReasonOther => 'Other reason';
+
+  @override
+  String get feedRemovedProhibitedItem => 'Item not allowed';
+
+  @override
+  String get feedRemovedMisleading => 'Misleading price or details';
+
+  @override
+  String get feedRemovedOffensive => 'Offensive content';
+
+  @override
+  String get feedRemovedFraud => 'Fraud';
+
+  @override
+  String get feedRemovedDuplicate => 'Duplicate post';
+
+  @override
+  String feedRejectReason(String reason) {
+    return 'Rejection reason: $reason';
+  }
+
+  @override
+  String feedRemovedReason(String reason) {
+    return 'Removal reason: $reason';
+  }
+
+  @override
+  String feedErrListingLimit(int max) {
+    return 'You\'ve reached the listing limit ($max)';
+  }
+
+  @override
+  String feedErrBuyRequestLimit(int max) {
+    return 'You\'ve reached the open buy request limit ($max)';
+  }
+
+  @override
+  String get feedErrBanned => 'You\'ve been suspended from the feed marketplace';
+
+  @override
+  String get feedErrTypeHidden => 'This type is no longer available. Choose another one.';
+
+  @override
+  String get feedErrRequestClosed => 'This request has ended and no longer takes offers.';
+
+  @override
+  String get feedErrAction => 'Couldn\'t complete the action. Try again.';
+
+  @override
+  String get feedSignInTitle => 'Sign in to continue';
+
+  @override
+  String get feedSignInBody => 'Sign in to message sellers and post your listings and requests.';
+
+  @override
+  String get feedNotSellerTitle => 'Your account isn\'t an approved seller';
+
+  @override
+  String get feedApply => 'Apply as a seller';
+
+  @override
+  String get feedBannedTitle => 'You can\'t register as a seller';
+
+  @override
+  String get feedBannedBody => 'Your account is restricted due to past violations. Contact support to review it.';
+
+  @override
+  String get feedSearchHint => 'Search feed or sellers';
+
+  @override
+  String get feedNearbyListings => 'Listings near you';
+
+  @override
+  String feedFilteredListings(String type, String city) {
+    return '$type listings in $city';
+  }
+
+  @override
+  String feedTypeListings(String type) {
+    return '$type listings';
+  }
+
+  @override
+  String feedCityListings(String city) {
+    return 'Listings in $city';
+  }
+
+  @override
+  String get feedSearchResults => 'Search results';
+
+  @override
+  String get feedBuyRequestsSection => 'Buy requests';
+
+  @override
+  String get feedPostListing => 'Post your listing';
+
+  @override
+  String get feedEmptyTitle => 'No listings nearby';
+
+  @override
+  String get feedEmptyBody => 'We found no feed listings near you. Try another city or post a buy request.';
+
+  @override
+  String get feedErrorTitle => 'Couldn\'t load listings';
+
+  @override
+  String get feedErrorBody => 'Something went wrong loading feed listings. Try again.';
+
+  @override
+  String get feedNoResults => 'No results';
+
+  @override
+  String get feedNoResultsBody => 'Try other filters or another search word.';
+
+  @override
+  String get feedFiltersTitle => 'Filter listings';
+
+  @override
+  String get feedFilterPrice => 'Price';
+
+  @override
+  String feedPriceUnder(int max) {
+    return 'Under $max SAR';
+  }
+
+  @override
+  String feedPriceBetween(int min, int max) {
+    return '$min – $max SAR';
+  }
+
+  @override
+  String feedPriceOver(int min) {
+    return 'Over $min SAR';
+  }
+
+  @override
+  String get feedDeliveryOnly => 'Only listings with delivery';
+
+  @override
+  String get feedClearFilters => 'Clear filters';
+
+  @override
+  String feedShowCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Show $count listings',
+      one: 'Show 1 listing',
+      zero: 'No results',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get feedCountError => 'Couldn\'t count the results. Check your connection.';
+
+  @override
+  String get feedRequestsTitle => 'Buy requests';
+
+  @override
+  String feedRequestCardTitle(String quantity, String unit, String type) {
+    return 'Wanted: $quantity $unit $type';
+  }
+
+  @override
+  String feedResponses(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count replies',
+      one: '1 reply',
+      zero: 'No replies',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get feedCustomerFallback => 'Jazlah customer';
+
+  @override
+  String get feedSendOffer => 'Send your offer';
+
+  @override
+  String get feedPostRequestCta => 'Post a buy request';
+
+  @override
+  String get feedPostBuyRequest => 'Post a buy request';
+
+  @override
+  String get feedRequestsEmptyTitle => 'No buy requests';
+
+  @override
+  String get feedRequestsEmptyBody => 'No one near you has posted a buy request yet. Be the first.';
+
+  @override
+  String get feedRequestsErrorTitle => 'Couldn\'t load requests';
+
+  @override
+  String get feedRequestsErrorBody => 'Something went wrong loading buy requests. Try again.';
+
+  @override
+  String get feedRequestFormTitle => 'New buy request';
+
+  @override
+  String get feedRequestFormHeading => 'Ask for the feed you need';
+
+  @override
+  String get feedRequestFormSubtitle => 'Nearby sellers reply in your chats.';
+
+  @override
+  String get feedRequestQuantityLabel => 'Quantity needed';
+
+  @override
+  String get feedRequestQuantityPlaceholder => 'e.g. 5';
+
+  @override
+  String get feedRequestQuantityHint => 'How many units you need';
+
+  @override
+  String get feedBudgetLabel => 'Budget per unit (optional)';
+
+  @override
+  String get feedBudgetPlaceholder => 'e.g. 1850.00';
+
+  @override
+  String get feedBudgetHint => 'Helps sellers send a fitting offer';
+
+  @override
+  String get feedBudgetInvalid => 'Enter a valid amount';
+
+  @override
+  String get feedNeededByLabel => 'Needed by (optional)';
+
+  @override
+  String get feedNeededByPlaceholder => 'Choose a date';
+
+  @override
+  String get feedNeededByHint => 'Within 60 days from today';
+
+  @override
+  String get feedDetailsLabel => 'More details';
+
+  @override
+  String get feedDetailsPlaceholder => 'Write here';
+
+  @override
+  String get feedDetailsHint => 'Such as quality and pickup time';
+
+  @override
+  String get feedPostRequest => 'Post request';
+
+  @override
+  String get feedRequestPosted => 'Your request is posted';
+
+  @override
+  String get feedPostingPausedTitle => 'Posting is paused';
+
+  @override
+  String get feedPostingPausedBody => 'We paused posting on your account after reports. Contact support to review it.';
+
+  @override
+  String get feedRequestDetailTitle => 'Request details';
+
+  @override
+  String get feedBudgetRow => 'Budget per unit';
+
+  @override
+  String get feedNeededByRow => 'Needed by';
+
+  @override
+  String get feedRequestUnavailableTitle => 'This request isn\'t available';
+
+  @override
+  String get feedRequestUnavailableBody => 'The buyer closed it or it expired. Browse other requests.';
+
+  @override
+  String get feedBrowseRequests => 'Browse requests';
+
+  @override
+  String get feedMyRequestsTitle => 'My requests';
+
+  @override
+  String get feedCloseRequest => 'Close request';
+
+  @override
+  String get feedListingTitle => 'Listing details';
+
+  @override
+  String get feedAvailable => 'Available';
+
+  @override
+  String feedPerUnit(String unit) {
+    return 'Per $unit';
+  }
+
+  @override
+  String get feedAvailableQuantity => 'Available quantity';
+
+  @override
+  String get feedMinOrder => 'Minimum order';
+
+  @override
+  String get feedDelivery => 'Delivery';
+
+  @override
+  String get feedDeliveryYes => 'Available';
+
+  @override
+  String get feedDeliveryNo => 'Not available';
+
+  @override
+  String get feedPostedAt => 'Posted';
+
+  @override
+  String feedSellerSince(String month, String city) {
+    return 'Member since $month · $city';
+  }
+
+  @override
+  String feedLocationDistance(String city, String km) {
+    return 'Location: $city, $km km from you';
+  }
+
+  @override
+  String feedLocationCity(String city) {
+    return 'Location: $city';
+  }
+
+  @override
+  String get feedReportListing => 'Report listing';
+
+  @override
+  String get feedCall => 'Call';
+
+  @override
+  String get feedStartChat => 'Start chat';
+
+  @override
+  String get feedYourListing => 'This is your listing';
+
+  @override
+  String get feedSellerBlockedNotice => 'You blocked this seller and can\'t message them.';
+
+  @override
+  String get feedUnblock => 'Unblock';
+
+  @override
+  String get feedListingRemovedTitle => 'This listing is no longer available';
+
+  @override
+  String get feedListingRemovedBody => 'The seller removed it or it expired. Browse similar listings.';
+
+  @override
+  String get feedListingUnavailableTitle => 'This listing isn\'t available';
+
+  @override
+  String get feedListingUnavailableBody => 'The seller paused it or it expired. Browse similar listings.';
+
+  @override
+  String get feedBrowseListings => 'Browse listings';
+
+  @override
+  String get feedListingErrorTitle => 'Couldn\'t load the listing';
+
+  @override
+  String get feedListingErrorBody => 'Something went wrong loading the listing. Try again.';
+
+  @override
+  String get feedPostTitle => 'Post a listing';
+
+  @override
+  String get feedEditTitle => 'Edit listing';
+
+  @override
+  String feedPhotosLabel(int max) {
+    return 'Listing photos (up to $max)';
+  }
+
+  @override
+  String get feedAddPhoto => 'Add photo';
+
+  @override
+  String get feedPhotosRequired => 'Add at least one photo';
+
+  @override
+  String get feedTitleLabel => 'Listing title';
+
+  @override
+  String get feedTitlePlaceholder => 'e.g. Grade-one Hijazi alfalfa';
+
+  @override
+  String get feedTitleHint => 'Mention the type and quality';
+
+  @override
+  String get feedTitleInvalid => 'Write a title of 3 to 80 characters';
+
+  @override
+  String get feedDescriptionLabel => 'Description (optional)';
+
+  @override
+  String get feedDescriptionPlaceholder => 'Describe the feed and how to collect it';
+
+  @override
+  String get feedQuantityPlaceholder => 'e.g. 120';
+
+  @override
+  String get feedQuantityHint => 'Number of units for sale';
+
+  @override
+  String get feedMinOrderLabel => 'Minimum order (optional)';
+
+  @override
+  String get feedMinOrderPlaceholder => 'e.g. 10';
+
+  @override
+  String get feedMinOrderInvalid => 'Use 1 up to the available quantity';
+
+  @override
+  String get feedUnitWeightLabel => 'Unit weight in kg (optional)';
+
+  @override
+  String get feedUnitWeightPlaceholder => 'e.g. 20';
+
+  @override
+  String get feedUnitWeightHint => 'We use it to show the price per kg';
+
+  @override
+  String get feedUnitWeightInvalid => 'Enter a weight from 1 to 2000 kg';
+
+  @override
+  String get feedPriceLabel => 'Price per unit (SAR)';
+
+  @override
+  String get feedPricePlaceholder => 'e.g. 38.00';
+
+  @override
+  String get feedPriceHint => 'Your price per unit';
+
+  @override
+  String get feedPriceRequired => 'Price is required';
+
+  @override
+  String get feedPriceInvalid => 'Enter a valid price';
+
+  @override
+  String get feedLocationLabel => 'Feed location';
+
+  @override
+  String get feedLocationPick => 'Pick on the map';
+
+  @override
+  String get feedLocationRequired => 'Pick the feed location on the map';
+
+  @override
+  String get feedOffersDelivery => 'I offer delivery';
+
+  @override
+  String get feedDeliveryNotesLabel => 'Delivery details (optional)';
+
+  @override
+  String get feedDeliveryNotesPlaceholder => 'e.g. Within Al-Kharj and Riyadh';
+
+  @override
+  String get feedPublish => 'Publish listing';
+
+  @override
+  String get feedSaveChanges => 'Save changes';
+
+  @override
+  String get feedListingPublished => 'Your listing is live';
+
+  @override
+  String get feedChangesSaved => 'Changes saved';
+
+  @override
+  String get feedNotSellerPostBody => 'Apply as a feed seller. Once approved, you can post listings.';
+
+  @override
+  String get feedNotSellerListingsBody => 'Apply as a feed seller to post your listings.';
+
+  @override
+  String get feedSellerTitle => 'Become a seller';
+
+  @override
+  String get feedSellerHeading => 'Register as a feed seller';
+
+  @override
+  String get feedSellerIntro => 'We review your business details before any listing goes live.';
+
+  @override
+  String get feedBusinessNameLabel => 'Business name';
+
+  @override
+  String get feedBusinessNamePlaceholder => 'e.g. Al Waha Feed Est.';
+
+  @override
+  String get feedBusinessNameHint => 'As on the commercial registration';
+
+  @override
+  String get feedBusinessNameRequired => 'Business name is required';
+
+  @override
+  String get feedCrLabel => 'Commercial registration number (optional)';
+
+  @override
+  String get feedCrPlaceholder => '10 digits';
+
+  @override
+  String get feedCrHint => 'The 10-digit registration number';
+
+  @override
+  String get feedCrInvalid => 'Enter a valid 10-digit registration number';
+
+  @override
+  String get feedSellerTypesLabel => 'Feed types you sell';
+
+  @override
+  String get feedSellerTypesRequired => 'Choose at least one type';
+
+  @override
+  String get feedCrPhotoLabel => 'Commercial registration photo (optional)';
+
+  @override
+  String get feedCrUpload => 'Upload a photo';
+
+  @override
+  String feedFileInfo(String name, String size) {
+    return '$name · $size MB';
+  }
+
+  @override
+  String get feedSendApplication => 'Submit application';
+
+  @override
+  String get feedPendingTitle => 'Your application is under review';
+
+  @override
+  String get feedPendingBody => 'We review your details within two working days and let you know once approved.';
+
+  @override
+  String get feedBackToMarket => 'Back to the feed marketplace';
+
+  @override
+  String get feedRejectedTitle => 'We couldn\'t approve your application';
+
+  @override
+  String get feedApplyAgain => 'Apply again';
+
+  @override
+  String get feedMyListingsTitle => 'My listings';
+
+  @override
+  String feedTabActive(int count) {
+    return 'Live ($count)';
+  }
+
+  @override
+  String feedTabPaused(int count) {
+    return 'Paused ($count)';
+  }
+
+  @override
+  String feedTabExpired(int count) {
+    return 'Expired ($count)';
+  }
+
+  @override
+  String feedTabRemoved(int count) {
+    return 'Removed by admin ($count)';
+  }
+
+  @override
+  String get feedTabEmpty => 'No listings here';
+
+  @override
+  String feedViews(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count views',
+      one: '1 view',
+      zero: '0 views',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String feedConversations(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count chats',
+      one: '1 chat',
+      zero: 'No chats',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String feedExpiresOn(String date) {
+    return 'Ends $date';
+  }
+
+  @override
+  String feedExpiredOn(String date) {
+    return 'Ended $date';
+  }
+
+  @override
+  String get feedActionEdit => 'Edit';
+
+  @override
+  String get feedActionPause => 'Pause';
+
+  @override
+  String get feedActionResume => 'Resume';
+
+  @override
+  String get feedActionRenew => 'Renew';
+
+  @override
+  String get feedDeleteTitle => 'Delete this listing?';
+
+  @override
+  String get feedDeleteBody => 'The listing leaves the marketplace for good. This can\'t be undone.';
+
+  @override
+  String get feedPausedToast => 'Listing paused';
+
+  @override
+  String get feedResumedToast => 'Listing resumed';
+
+  @override
+  String get feedRenewedToast => 'Listing renewed';
+
+  @override
+  String get feedDeletedToast => 'Listing deleted';
+
+  @override
+  String get feedNewListing => 'New listing';
+
+  @override
+  String get feedMyEmptyTitle => 'You haven\'t posted any listing yet';
+
+  @override
+  String get feedMyEmptyBody => 'Post your first feed listing to reach buyers near you.';
+
+  @override
+  String get feedMyErrorTitle => 'Couldn\'t load your listings';
+
+  @override
+  String get feedFormErrorTitle => 'Couldn\'t load the form';
+
+  @override
+  String get feedSellerNotesLabel => 'Notes (optional)';
+
+  @override
+  String get feedSellerNotesPlaceholder => 'Anything that helps us review your application';
+
+  @override
+  String get feedReqTabOpen => 'Open';
+
+  @override
+  String get feedReqTabClosed => 'Closed';
+
+  @override
+  String get feedReqTabExpired => 'Expired';
+
+  @override
+  String get feedReqTabRemoved => 'Removed by admin';
+
+  @override
+  String get feedRequestsTabEmpty => 'No requests here';
+
+  @override
+  String get feedCloseRequestBody => 'Sellers won\'t see your request and it won\'t get new offers.';
+
+  @override
+  String get feedRequestClosedToast => 'Request closed';
+
+  @override
+  String get feedCityOther => 'Other city';
+
+  @override
+  String get feedCityOtherLabel => 'City name';
+
+  @override
+  String get feedCityInvalid => 'Enter a city name of 2–50 characters';
+
+  @override
+  String get feedListingSellerBannedTitle => 'This seller is banned';
+
+  @override
+  String get feedListingSellerBannedBody =>
+      'This seller was suspended, so their listings can\'t be shown. Browse similar listings.';
+
+  @override
+  String get menuFeedRequests => 'My feed requests';
+
+  @override
+  String get feedMyErrorBody => 'Something went wrong loading your listings. Try again.';
+
+  @override
   String get chatTitle => 'Chats';
+
+  @override
+  String get chatServiceSubtitle => 'Your messages with feed sellers';
 
   @override
   String get chatEmptyTitle => 'No chats yet';

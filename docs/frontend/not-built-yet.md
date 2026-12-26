@@ -278,6 +278,19 @@ Behind `kitchens` ([kitchens.md](../contracts/v11-part3/kitchens.md) §5.5): the
 | A «اطبخها لي» service tile | Services tab | No list endpoint for the cookable products; the option lives on the product page | KIT-API-1 #126 |
 | «يُطبخ يوميًا… اطلب قبل الساعة» info banner | «الأطباق الجاهزة» | No list-level cutoff field (only `cookAvailability` on the product detail) | KIT-API-1 #126 |
 
+### Feed marketplace «سوق الأعلاف» (FED-MOB-1 #152)
+
+Behind `feed` ([feed.md](../contracts/v11-part4/feed.md)): a Services row opens the feed home, the buy-request board, the listing detail, the seller application, posting and editing a listing, «إعلاناتي» and «طلباتي في سوق الأعلاف». Pattern-built from the design system because Figma has no frame for them: the «مدينة أخرى» free-text city, «طلباتي», the paused/expired/removed tabs of «إعلاناتي» and their buttons, the delete dialog, the removed reason, and the banned-seller copy.
+
+| Not built | Screen | Why | Issue |
+|---|---|---|---|
+| Commercial registration PDF upload | Seller application | Customer uploads take images only; the CR number and photos are sent | FED-MOB-1 #152 |
+| «قيد المراجعة» / «مرفوضة» tabs of «إعلاناتي» | My listings | Listings are not reviewed before going live (D-1); the tabs are active/paused/expired/removed | FED-MOB-1 #152 |
+| A static map on the listing detail | Listing detail | No static-map provider; location is picked with the existing MapPicker | FED-MOB-1 #152 |
+| Opening the listing detail from a card in «إعلاناتي» | My listings | The card carries its own actions (edit, pause, renew, delete); the detail is the buyer view | FED-MOB-1 #152 |
+| Upload progress on photo tiles | Post/edit listing | Photos upload when the listing is sent, and the media uploader reports no progress; the send button shows the wait | FED-MOB-1 #152 |
+| The Services grid (Figma 227-43938) | Services tab | Tracked separately; the feed is one row in the current list | #945 |
+
 ### In-app chat (CHT-MOB-1 #156)
 
 Behind `chat` ([chat.md](../contracts/v11-part4/chat.md)): the list, the chat screen, block and unblock run on the real API.
@@ -285,7 +298,6 @@ Behind `chat` ([chat.md](../contracts/v11-part4/chat.md)): the list, the chat sc
 | Not built | Screen | Why | Issue |
 |---|---|---|---|
 | Sending a report | «الإبلاغ عن المحادثة» sheet (131-44053) | No endpoint for reports yet; sending shows «قريبًا» | FED-API-2 #150 |
-| The way into the conversations list, and «تواصل مع البائع» | Account, feed listing and buy request | They belong to the feed screens; until then the list has no entry, and its empty state's button has no page to open | FED-MOB-1 #152 |
 
 When one of these lands, its endpoints appear in `openapi.json`, and this file and the module guides are updated in the same pull request.
 
