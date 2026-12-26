@@ -1459,7 +1459,7 @@
   "chatUnitBag": "bag",
   "chatUnitTon": "ton",
   "chatUnitKg": "kg",
-  "chatUnitWeight": "{unit} {weight} kg",
+  "chatUnitWeight": "{weight} kg {unit}",
   "chatPricePerUnit": "{price} / {unit}",
   "chatPlaceholder": "Write a message",
   "chatSend": "Send",

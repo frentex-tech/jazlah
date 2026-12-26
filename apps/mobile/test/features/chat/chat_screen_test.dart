@@ -148,7 +148,7 @@ void main() {
 
         final (price, day, times, hint) = locale == 'ar'
             ? ('38.00 ر.س / بالة 20 كجم', 'اليوم', ['10:31 ص', '10:33 ص', '10:42 ص'], 'اكتب رسالتك')
-            : ('38.00 SAR / bale 20 kg', 'Today', ['10:31 AM', '10:33 AM', '10:42 AM'], 'Write a message');
+            : ('38.00 SAR / 20 kg bale', 'Today', ['10:31 AM', '10:33 AM', '10:42 AM'], 'Write a message');
         expect(find.text(_seller), findsOneWidget);
         expect(find.text('برسيم حجازي درجة أولى'), findsOneWidget);
         expect(find.text(price), findsOneWidget);

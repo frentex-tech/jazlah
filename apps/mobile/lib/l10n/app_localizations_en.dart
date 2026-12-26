@@ -4897,7 +4897,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String chatUnitWeight(String unit, int weight) {
-    return '$unit $weight kg';
+    return '$weight kg $unit';
   }
 
   @override

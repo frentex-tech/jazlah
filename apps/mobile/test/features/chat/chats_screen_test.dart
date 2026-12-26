@@ -233,6 +233,8 @@ void main() {
       expect(find.text('مطلوب 5 أطنان برسيم'), findsOneWidget);
       expect(find.text('إعلان محذوف'), findsOneWidget);
       expect(find.text('طلب محذوف'), findsOneWidget);
+      expect(find.byIcon(JIcons.shoppingCartSimple), findsNWidgets(2), reason: 'no photo: the request icon');
+      expect(find.byIcon(JIcons.grains), findsOneWidget, reason: 'no photo: the feed icon');
     });
 
     testWidgets('the row is laid out as in Figma 131-43270', (tester) async {
@@ -403,7 +405,7 @@ void main() {
     });
 
     test('the price per unit in English, in the format the whole app uses', () {
-      expect(chatContextPrice(_en, _listing), '38.00 SAR / bale 20 kg');
+      expect(chatContextPrice(_en, _listing), '38.00 SAR / 20 kg bale');
     });
   });
 
