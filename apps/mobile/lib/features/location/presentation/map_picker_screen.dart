@@ -38,6 +38,8 @@ class MapPickerScreen extends ConsumerStatefulWidget {
     this.title,
     this.pinLabel,
     this.checkCoverage = true,
+    this.permissionTitle,
+    this.permissionBody,
     super.key,
   });
 
@@ -52,6 +54,10 @@ class MapPickerScreen extends ConsumerStatefulWidget {
 
   /// False: no delivery-coverage check, warning or out-of-coverage screen (feed.md D-3: anywhere in Saudi Arabia).
   final bool checkCoverage;
+
+  /// The location-permission ask sheet; null → the delivery copy («تحديد موقع التوصيل»).
+  final String? permissionTitle;
+  final String? permissionBody;
 
   @override
   ConsumerState<MapPickerScreen> createState() => _MapPickerScreenState();
@@ -424,7 +430,14 @@ class _MapPickerScreenState extends ConsumerState<MapPickerScreen> with WidgetsB
         null,
       ),
       _Sheet.failed => (l10n.locPermErrorTitle, l10n.locPermErrorBody, JIcons.warning, true, l10n.retry, _bootstrap),
-      _ => (l10n.locPermTitle, l10n.locPermBody, JIcons.mapPin, false, l10n.locPermAllow, _allow),
+      _ => (
+        widget.permissionTitle ?? l10n.locPermTitle,
+        widget.permissionBody ?? l10n.locPermBody,
+        JIcons.mapPin,
+        false,
+        l10n.locPermAllow,
+        _allow,
+      ),
     };
     return Container(
       width: double.infinity,

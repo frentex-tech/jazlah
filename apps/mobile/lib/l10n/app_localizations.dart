@@ -7187,14 +7187,26 @@ abstract class AppLocalizations {
   /// No description provided for @feedSellerBannedBody.
   ///
   /// In ar, this message translates to:
-  /// **'يمكنك الاطلاع على إعلاناتك وأسباب الحذف فقط. تواصل مع الدعم لمراجعة الحالة.'**
+  /// **'لا يمكنك نشر إعلانات أو تعديلها أو الرد على الطلبات. تواصل مع الدعم لمراجعة الحالة.'**
   String get feedSellerBannedBody;
 
   /// No description provided for @feedSellerBannedNotice.
   ///
   /// In ar, this message translates to:
-  /// **'حسابك موقوف في سوق الأعلاف. يمكنك الاطلاع على إعلاناتك وأسباب الحذف فقط.'**
+  /// **'حسابك موقوف في سوق الأعلاف. يمكنك الاطلاع على إعلاناتك وأسباب الحذف، وإيقافها أو حذفها فقط.'**
   String get feedSellerBannedNotice;
+
+  /// No description provided for @feedLocPermTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديد موقع العلف'**
+  String get feedLocPermTitle;
+
+  /// No description provided for @feedLocPermBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'نستخدم موقعك لوضع الدبوس على مكان العلف، ويمكنك تحريكه بعد ذلك.'**
+  String get feedLocPermBody;
 
   /// No description provided for @feedSearchHint.
   ///

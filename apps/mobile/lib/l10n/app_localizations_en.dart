@@ -4121,11 +4121,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get feedSellerBannedBody =>
-      'You can only view your listings and why any were removed. Contact support to review it.';
+      'You can\'t post or edit listings or respond to requests. Contact support to review it.';
 
   @override
   String get feedSellerBannedNotice =>
-      'Your feed marketplace account is suspended. You can only view your listings and why any were removed.';
+      'Your feed marketplace account is suspended. You can view your listings and why any were removed, and only pause or delete them.';
+
+  @override
+  String get feedLocPermTitle => 'Set the feed location';
+
+  @override
+  String get feedLocPermBody => 'We use your location to drop the pin where the feed is; you can move it after.';
 
   @override
   String get feedSearchHint => 'Search feed or sellers';

@@ -396,6 +396,8 @@ class _PostListingScreenState extends ConsumerState<PostListingScreen> {
           title: l10n.feedLocationLabel,
           pinLabel: l10n.feedLocationLabel,
           checkCoverage: false,
+          permissionTitle: l10n.feedLocPermTitle,
+          permissionBody: l10n.feedLocPermBody,
         ),
       ),
     );

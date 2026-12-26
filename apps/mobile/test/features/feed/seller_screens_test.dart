@@ -577,7 +577,7 @@ void main() {
     testWidgets('P4M-2: a banned seller reads his listings, the notice on top, take-down buttons only', (t) async {
       await pumpSeller(t, const MyListingsScreen(), FakeFeed(sellerStatus: FeedSellerStatus.banned));
       expect(
-        find.text('حسابك موقوف في سوق الأعلاف. يمكنك الاطلاع على إعلاناتك وأسباب الحذف فقط.'),
+        find.text('حسابك موقوف في سوق الأعلاف. يمكنك الاطلاع على إعلاناتك وأسباب الحذف، وإيقافها أو حذفها فقط.'),
         findsOneWidget,
       );
       expect(find.text('لا يمكنك التسجيل كبائع'), findsNothing);

@@ -92,6 +92,17 @@ void main() {
     expect(_button(t, 'تأكيد الموقع').onPressed, isNotNull); // the map works without the permission
   });
 
+  testWidgets("the permission ask takes the caller's copy (feed, P4M-7)", (t) async {
+    await t.pumpScreen(
+      const MapPickerScreen(checkCoverage: false, permissionTitle: 'تحديد موقع العلف', permissionBody: 'نص العلف'),
+      overrides: _o(_RefusingDevice()),
+    );
+    await t.pump(const Duration(seconds: 1));
+    expect(find.text('تحديد موقع العلف'), findsOneWidget);
+    expect(find.text('نص العلف'), findsOneWidget);
+    expect(find.text('تحديد موقع التوصيل'), findsNothing);
+  });
+
   testWidgets('granting the permission moves the map to the current location', (t) async {
     await t.pumpScreen(const MapPickerScreen(), overrides: _o(MockDeviceLocation()));
     await t.pump(const Duration(seconds: 1));
