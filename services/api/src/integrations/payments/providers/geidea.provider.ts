@@ -221,6 +221,8 @@ export class GeideaPaymentProvider implements PaymentProvider {
     private readonly config: GeideaProviderConfig,
     private readonly http: GeideaFetch = (url, init) => fetch(url, init),
     private readonly now: () => Date = () => new Date(),
+    private readonly pause: (ms: number) => Promise<void> = (ms) =>
+      new Promise((resolve) => setTimeout(resolve, ms)),
   ) {}
 
   async createIntent(request: CreatePaymentIntent): Promise<PaymentIntent> {
@@ -472,7 +474,7 @@ export class GeideaPaymentProvider implements PaymentProvider {
     );
   }
 
-  /** One attempt, no retry; any failure is ambiguous (SERVICE_UNAVAILABLE) for the caller. */
+  /** Only transient status GET failures get a second attempt; any failure is ambiguous (SERVICE_UNAVAILABLE) for the caller. */
   private async call(
     operation: 'session' | 'status' | 'refund',
     method: 'GET' | 'POST',
@@ -483,45 +485,70 @@ export class GeideaPaymentProvider implements PaymentProvider {
     const credentials = Buffer.from(
       `${this.config.publicKey}:${this.config.apiPassword}`,
     ).toString('base64');
-    let response: Response;
-    try {
-      response = await this.http(new URL(path, this.config.baseUrl).href, {
-        method,
-        headers: {
-          accept: 'application/json',
-          authorization: `Basic ${credentials}`,
-          ...(body === undefined ? {} : { 'content-type': 'application/json' }),
-        },
-        body: body === undefined ? undefined : JSON.stringify(body),
-        redirect: 'error',
-        signal: AbortSignal.timeout(GEIDEA_TIMEOUT_MS),
-      });
-    } catch (error) {
-      this.logger.warn(
-        { operation, reason: error instanceof Error ? error.name : 'unknown' },
-        'Geidea call failed',
-      );
-      throw paymentProviderUnavailable();
+    for (let attempt = 0; ; attempt++) {
+      const eligible =
+        operation === 'status' && method === 'GET' && attempt === 0;
+      const signal = AbortSignal.timeout(GEIDEA_TIMEOUT_MS);
+      let response: Response;
+      try {
+        response = await this.http(new URL(path, this.config.baseUrl).href, {
+          method,
+          headers: {
+            accept: 'application/json',
+            authorization: `Basic ${credentials}`,
+            ...(body === undefined
+              ? {}
+              : { 'content-type': 'application/json' }),
+          },
+          body: body === undefined ? undefined : JSON.stringify(body),
+          redirect: 'error',
+          signal,
+        });
+      } catch (error) {
+        const retry =
+          eligible &&
+          !signal.aborted &&
+          !(error instanceof Error && error.name === 'TimeoutError');
+        this.logger.warn(
+          {
+            operation,
+            retry,
+            reason: error instanceof Error ? error.name : 'unknown',
+          },
+          'Geidea call failed',
+        );
+        if (retry) {
+          await this.pause(300);
+          continue;
+        }
+        throw paymentProviderUnavailable();
+      }
+      let parsed: unknown;
+      try {
+        parsed = await response.json();
+      } catch {
+        parsed = null;
+      }
+      if (!response.ok) {
+        const retry = eligible && [502, 503, 504].includes(response.status);
+        this.logger.warn(
+          {
+            operation,
+            httpStatus: response.status,
+            retry,
+            ...this.codesOf(parsed),
+            ...diagnostics,
+          },
+          'Geidea refused the call',
+        );
+        if (retry) {
+          await this.pause(300);
+          continue;
+        }
+        throw paymentProviderUnavailable();
+      }
+      return parsed;
     }
-    let parsed: unknown;
-    try {
-      parsed = await response.json();
-    } catch {
-      parsed = null;
-    }
-    if (!response.ok) {
-      this.logger.warn(
-        {
-          operation,
-          httpStatus: response.status,
-          ...this.codesOf(parsed),
-          ...diagnostics,
-        },
-        'Geidea refused the call',
-      );
-      throw paymentProviderUnavailable();
-    }
-    return parsed;
   }
 
   private fail(

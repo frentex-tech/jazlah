@@ -104,6 +104,7 @@ function setUpWith(
     },
     http,
     () => AT,
+    () => Promise.resolve(),
   );
   return { provider, calls };
 }
@@ -613,6 +614,41 @@ describe('GeideaPaymentProvider', () => {
       await unavailable(provider.getStatus({ providerRef: PAYMENT_ID }));
     });
 
+    it.each([new TypeError('drop'), json({}, 503)])(
+      'recovers a transient status error %#',
+      async (failure) => {
+        const { provider, calls } = setUp(failure, orders(order()));
+        expect(
+          (await provider.getStatus({ providerRef: PAYMENT_ID }))?.status,
+        ).toBe('captured');
+        expect(calls).toHaveLength(2);
+      },
+    );
+    it.each([
+      [new TypeError('drop'), 2],
+      [new DOMException('timeout', 'TimeoutError'), 1],
+      [json({}, 400), 1],
+    ] as const)('limits status attempts %#', async (failure, count) => {
+      const { provider, calls } = setUp(failure, new TypeError('drop'));
+      await unavailable(provider.getStatus({ providerRef: PAYMENT_ID }));
+      expect(calls).toHaveLength(count);
+    });
+    it.each([false, true])(
+      'never repeats a dropped refund after status retry=%s',
+      async (retry) => {
+        const { provider, calls } = setUp(
+          ...(retry ? [new TypeError('drop')] : []),
+          orders(order()),
+          new TypeError('drop'),
+        );
+        await unavailable(
+          provider.refund(PAYMENT_ID, PAYMENT_ID, Money.of(750)),
+        );
+        expect(calls.map((c) => c.init.method)).toEqual(
+          retry ? ['GET', 'GET', 'POST'] : ['GET', 'POST'],
+        );
+      },
+    );
     it('surfaces a failed lookup as SERVICE_UNAVAILABLE', async () => {
       const { provider } = setUp(json({ responseCode: '500' }, 503));
       await unavailable(provider.getStatus({ providerRef: PAYMENT_ID }));
