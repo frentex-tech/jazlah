@@ -243,7 +243,9 @@ class _ListingDetailScreenState extends ConsumerState<ListingDetailScreen> {
         ),
         gap(
           Text(
-            km == null ? l10n.feedLocationCity(l.city) : l10n.feedLocationDistance(l.city, km.toStringAsFixed(1)),
+            km == null
+                ? l10n.feedLocationCity(feedIsolate(l.city))
+                : l10n.feedLocationDistance(feedIsolate(l.city), '$km'),
             style: JText.bodyM.copyWith(color: JColors.ink2),
           ),
         ),

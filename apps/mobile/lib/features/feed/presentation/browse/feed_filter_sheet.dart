@@ -13,6 +13,7 @@ Future<FeedListingFilters?> showFeedFilterSheet(BuildContext context, FeedListin
     showJBottomSheet<FeedListingFilters>(
       context,
       title: AppLocalizations.of(context).feedFiltersTitle,
+      useRootNavigator: true,
       builder: (_) => FeedFilterSheet(filters: filters),
     );
 

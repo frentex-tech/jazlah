@@ -48,12 +48,16 @@ Future<T?> showJBottomSheet<T>(
   String? title,
   Widget? action,
   bool isDismissible = true,
+
+  /// Above the tab shell, so the scrim dims the tab bar too.
+  bool useRootNavigator = false,
 }) {
   final direction = Directionality.of(context);
   return showModalBottomSheet<T>(
     context: context,
     isScrollControlled: true,
     isDismissible: isDismissible,
+    useRootNavigator: useRootNavigator,
     backgroundColor: Colors.transparent,
     elevation: 0,
     barrierColor: JColors.scrim.withValues(alpha: 0.55),
