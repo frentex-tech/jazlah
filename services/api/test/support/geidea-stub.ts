@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { createServer, type IncomingMessage, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { geideaTimestamp, signCallback } from '@integrations/payments/testing';
@@ -64,14 +65,15 @@ export class GeideaStub {
     );
     if (session === undefined) throw new Error('No Geidea session');
     const paid: StubOrder = {
-      orderId: `00000000-0000-4000-8000-${String(++this.counter).padStart(12, '0')}`,
+      // Unique per run: the webhook's idempotency keys (`payment-webhook`) outlive a run.
+      orderId: randomUUID(),
       amount: session.amount,
       currency: 'SAR',
       status: 'Success',
       detailedStatus: 'Paid',
       merchantReferenceId,
       totalRefundedAmount: 0,
-      createdDate: `2026-12-01T08:00:${String(this.counter).padStart(2, '0')}.0000000`,
+      createdDate: `2026-12-01T08:00:${String(++this.counter).padStart(2, '0')}.0000000`,
     };
     this.orders.push(paid);
     return paid;
@@ -88,14 +90,14 @@ export class GeideaStub {
     );
     if (session === undefined) throw new Error('No Geidea session');
     const failed: StubOrder = {
-      orderId: `00000000-0000-4000-8000-${String(++this.counter).padStart(12, '0')}`,
+      orderId: randomUUID(),
       amount: session.amount,
       currency: 'SAR',
       status: detailedStatus === 'PayFailed' ? 'InProgress' : 'Failed',
       detailedStatus,
       merchantReferenceId,
       totalRefundedAmount: 0,
-      createdDate: `2026-12-01T08:01:${String(this.counter).padStart(2, '0')}.0000000`,
+      createdDate: `2026-12-01T08:01:${String(++this.counter).padStart(2, '0')}.0000000`,
     };
     this.orders.push(failed);
     return failed;

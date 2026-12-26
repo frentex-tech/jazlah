@@ -7,7 +7,7 @@
 | Item           | Value                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Phase          | **iOS 1.1.0 live on the App Store since 2026-12-25 (Parts 1–3); production live on our server. Building the rest of update v1.1 (Parts 4–6, see "Update v1.1 — Parts 1–6")** |
-| Current work   | **v1.1 Part 4 started 2026-12-25** (feed marketplace, in-app chat: #147 #149 #150 #151 #152, #154 #155 #156). Working rules, owners and reserved migration timestamps are in `docs/delivery/v11-part4-playbook.md`. Parts 1, 2 and 3 are closed. In production, all 14 `features.*` flags are **on** since 2026-12-25 for the 1.1 store review (no real customers yet); the new `feed` and `chat` flags stay off there until the manager's release step |
+| Current work   | **v1.1 Part 4 in progress** (feed marketplace, in-app chat; 49% on the progress page on 2026-12-26, board 79%). Chat is merged: API #936 (closes #155) and mobile #943 (#156). The feed API #937 (#149), moderation #952 (#150), dashboard #151 and mobile feed #958 (#152) are open. Working rules are in `docs/delivery/v11-part4-playbook.md`. Parts 1, 2 and 3 are closed. iOS 1.1.0 is live on the App Store; production has all 14 `features.*` flags on, and the new `feed` and `chat` flags ship off with Part 4 |
 | Last release   | iOS 1.1.0 approved by Apple and released on the App Store 2026-12-25 (READY_FOR_SALE). The TestFlight external beta of build 5 still shows "waiting for review", which no longer matters. Production: `api.jazla-sa.com`, `dashboard.jazla-sa.com`, at develop `957c48f0` since the third deploy on 2026-12-25 (Part 3, all 14 flags on, Part 3 demo content seeded) |
 | Feature flags  | Every v1.1 feature ships behind a `features.<name>` setting, **off by default**, so build 4 sees no change until the admin turns it on                                                                                                                                                                                                                                                                                                                                                                    |
 | Scope baseline | SRS v1.0 (approved 2026-11-09), 44 client decisions (`docs/decisions/`)                                                                                                                                                                                                                                                                                                                                                                                                                                   |
@@ -53,6 +53,17 @@ All remaining app and dashboard features ship in one update, v1.1, built in six 
 Not in v1.1: #253 (the public page; the landing site is Kerolles') and the post-launch epics (#184–#198, #202), unless the owner moves them in. The old sprint release issues (#36–#40) are replaced by the v1.1 release.
 
 ## Log
+
+### 2026-12-26 — Part 4 chat merged; 1.1 client fixes (manager)
+
+- **Chat API:** #936 is merged and closes #155 (CHT-API-1). It adds conversations, messages, blocks and the realtime gateway.
+- **Chat mobile:** #943 is merged (#156, CHT-MOB-1). It adds the conversations list, the chat screen, the report sheet, block, the offline queue and the push link. Orders and chat now share one socket that closes in the background (test plan CMB-15). #156 is still open, waiting for the reports wiring on #952.
+- **1.1 client fixes (#959):**
+  - #960: occasions and notifications on mobile.
+  - #962: an occasion payment can start again after the customer left the page.
+  - #963 closes #961: dark status bar icons on light screens after sign-in.
+- **Still open in Part 4:** feed API #937 (#149), moderation #952 (#150), dashboard feed moderation (#151) and mobile feed #958 (#152).
+- **Progress (2026-12-26):** Part 4 49%, board 79% (125/162).
 
 ### 2026-12-26 — Feed API ready for review (#149)
 
