@@ -477,7 +477,8 @@ class FeedMe {
     required this.maxActiveListings,
     this.application,
     this.feedBanned = false,
-  });
+    bool? isSeller,
+  }) : isSeller = isSeller ?? sellerStatus == FeedSellerStatus.approved;
 
   final FeedSellerStatus sellerStatus;
 
@@ -489,7 +490,8 @@ class FeedMe {
   /// Hides post and respond; `sellerStatus` then reads `banned`.
   final bool feedBanned;
 
-  bool get isSeller => sellerStatus == FeedSellerStatus.approved;
+  /// An approved seller, banned or not (`/feed/me` `isSeller`).
+  final bool isSeller;
 }
 
 /// A keyset page. [totalCount] only on the public lists (it feeds «عرض 24 إعلانًا»).

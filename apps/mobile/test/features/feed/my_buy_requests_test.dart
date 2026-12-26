@@ -12,6 +12,7 @@ import 'package:jazlah/features/feed/data/feed_repository.dart';
 import 'package:jazlah/features/feed/domain/feed.dart';
 import 'package:jazlah/features/feed/presentation/feed_gate.dart';
 import 'package:jazlah/features/feed/presentation/feed_providers.dart';
+import 'package:jazlah/features/feed/presentation/requests/buy_request_card.dart';
 import 'package:jazlah/features/feed/presentation/requests/my_buy_request_card.dart';
 import 'package:jazlah/features/feed/presentation/requests/my_buy_requests_screen.dart';
 import 'package:jazlah/features/notifications/presentation/push_routing.dart';
@@ -103,6 +104,16 @@ void main() {
       expect(find.byType(MyBuyRequestCard), findsOneWidget);
       expect(find.text('مفتوح'), findsOneWidget);
       expect(find.text('إغلاق الطلب'), findsOneWidget);
+    });
+
+    testWidgets("P4M-5: a request with replies opens its sellers' chats", (t) async {
+      await pumpMine(t, MyRequestsFake());
+      await tab(t, 'محذوفة');
+      await t.tap(find.byType(FeedBuyRequestCard));
+      await t.pumpAndSettle();
+      final route = find.text('route:${Routes.chats}');
+      expect(route, findsOneWidget);
+      expect(GoRouterState.of(t.element(route)).uri.queryParameters, {'request': 'r-removed'});
     });
 
     testWidgets('tabs carry no counts', (t) async {

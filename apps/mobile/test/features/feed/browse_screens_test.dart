@@ -1,11 +1,13 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:jazlah/app/router/router.dart';
 import 'package:jazlah/core/errors/api_error.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
 import 'package:jazlah/features/auth/presentation/session_controller.dart';
+import 'package:jazlah/features/chat/presentation/chat_providers.dart';
 import 'package:jazlah/features/feed/data/feed_repository.dart';
 import 'package:jazlah/features/feed/domain/feed.dart';
 import 'package:jazlah/features/feed/presentation/browse/feed_filter_sheet.dart';
@@ -382,5 +384,23 @@ void main() {
       expect(find.text('أرسل عرضك'), findsWidgets);
       expect(find.text('انشر إعلانك'), findsOneWidget);
     });
+  });
+
+  testWidgets('P4M-11: a block or unblock from the chat re-reads the feed', (t) async {
+    final repo = FeedFake();
+    await pumpFeedHome(t, repo, signedIn: true);
+    final before = repo.listingReads;
+    ProviderScope.containerOf(t.element(find.byType(FeedHomeScreen))).read(chatBlocksChangedProvider.notifier).fire();
+    await t.pumpAndSettle();
+    expect(repo.listingReads, greaterThan(before));
+  });
+
+  testWidgets('P4M-4: a guest who taps «إبلاغ عن الطلب» on the home board goes to sign-in', (t) async {
+    await pumpFeedHome(t, FeedFake());
+    // The board preview sits right above «انشر إعلانك».
+    await t.scrollUntilVisible(find.text('انشر إعلانك'), 300, scrollable: find.byType(Scrollable).first);
+    await t.tap(find.text('إبلاغ عن الطلب').first);
+    await t.pumpAndSettle();
+    expect(find.textContaining('login:'), findsOneWidget);
   });
 }

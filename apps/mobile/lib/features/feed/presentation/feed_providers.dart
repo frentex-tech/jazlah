@@ -8,6 +8,7 @@ import 'package:jazlah/features/auth/presentation/session_controller.dart';
 import 'package:jazlah/features/catalog/domain/catalog.dart';
 import 'package:jazlah/features/catalog/presentation/catalog_providers.dart';
 import 'package:jazlah/features/chat/chat_entry.dart';
+import 'package:jazlah/features/chat/presentation/chat_providers.dart';
 import 'package:jazlah/features/chat/report/report_sheet.dart';
 import 'package:jazlah/features/feed/data/api_feed_repository.dart';
 import 'package:jazlah/features/feed/data/feed_repository.dart';
@@ -20,7 +21,9 @@ final feedMocksProvider = Provider<bool>((ref) => Env.useMocks);
 /// The mock in mock builds, the API's (#149) otherwise. A new account starts from a fresh mock.
 final feedRepositoryProvider = Provider<FeedRepository>((ref) {
   ref.watch(accountDataClearedProvider);
-  return ref.watch(feedMocksProvider) ? MockFeedRepository() : ApiFeedRepository(ref.watch(apiProvider));
+  return ref.watch(feedMocksProvider)
+      ? MockFeedRepository()
+      : ApiFeedRepository(ref.watch(apiProvider), signedIn: () => ref.read(sessionProvider) == SessionStatus.signedIn);
 });
 
 /// "Now" for «منذ …» labels: the mock's own clock, so seeded times (and goldens) don't drift with the wall clock.
@@ -30,6 +33,12 @@ final feedClockProvider = Provider<DateTime Function()>((ref) {
 });
 
 bool _signedIn(Ref ref) => ref.watch(sessionProvider) == SessionStatus.signedIn;
+
+/// What others' listings and requests depend on: who is signed in (the lists hide users either side blocked) and
+/// any block or unblock from the chat (P4M-11).
+void _watchViewer(Ref ref) => ref
+  ..watch(sessionProvider)
+  ..watch(chatBlocksChangedProvider);
 
 /// The user's chosen location, for `near` (distances and «إعلانات قريبة منك»).
 GeoPoint? _near(Ref ref) => ref.watch(selectedLocationProvider.select((l) => l?.point));
@@ -91,6 +100,7 @@ class FeedListingPages extends PagedNotifier<FeedListing> {
 
   @override
   Future<PagedList<FeedListing>> build() {
+    _watchViewer(ref);
     _filters = _sent(ref, ref.watch(feedListingFiltersProvider));
     return super.build();
   }
@@ -109,6 +119,7 @@ class FeedListingPages extends PagedNotifier<FeedListing> {
 /// «إعلانات قريبة منك»: the 3 nearest to the chosen location, else the 3 newest.
 final FutureProvider<List<FeedListing>> feedNearbyProvider = FutureProvider.autoDispose<List<FeedListing>>(
   (ref) async {
+    _watchViewer(ref);
     final near = _near(ref);
     final page = await ref
         .watch(feedRepositoryProvider)
@@ -120,7 +131,10 @@ final FutureProvider<List<FeedListing>> feedNearbyProvider = FutureProvider.auto
 
 /// The home screen's «طلبات شراء»: the board's 2 newest.
 final FutureProvider<List<FeedBuyRequest>> feedBoardPreviewProvider = FutureProvider.autoDispose<List<FeedBuyRequest>>(
-  (ref) async => (await ref.watch(feedRepositoryProvider).buyRequests(near: _near(ref), limit: 2)).items,
+  (ref) async {
+    _watchViewer(ref);
+    return (await ref.watch(feedRepositoryProvider).buyRequests(near: _near(ref), limit: 2)).items;
+  },
   retry: (_, _) => null,
 );
 
@@ -152,6 +166,7 @@ class FeedBuyRequestPages extends PagedNotifier<FeedBuyRequest> {
 
   @override
   Future<PagedList<FeedBuyRequest>> build() {
+    _watchViewer(ref);
     _point = _near(ref);
     _typeId = ref.watch(feedBoardTypeProvider);
     return super.build();
@@ -219,6 +234,7 @@ final FutureProviderFamily<MyFeedListing, String> myFeedListingProvider = Future
 /// `FEED_LISTING_NOT_FOUND`: read [FeedNotFoundReason.of] for the Figma state.
 final FutureProviderFamily<FeedListingDetail, String> feedListingDetailProvider = FutureProvider.autoDispose
     .family<FeedListingDetail, String>((ref, id) async {
+      _watchViewer(ref);
       final repo = ref.watch(feedRepositoryProvider);
       final near = _near(ref);
       if (_signedIn(ref)) return repo.listingDetail(id, near: near);
@@ -229,6 +245,7 @@ final FutureProviderFamily<FeedListingDetail, String> feedListingDetailProvider 
 /// A buy request, as [feedListingDetailProvider]: for a guest `canRespond` while open (→ sign-in).
 final FutureProviderFamily<FeedBuyRequestDetail, String> feedBuyRequestDetailProvider = FutureProvider.autoDispose
     .family<FeedBuyRequestDetail, String>((ref, id) async {
+      _watchViewer(ref);
       final repo = ref.watch(feedRepositoryProvider);
       if (_signedIn(ref)) return repo.buyRequestDetail(id);
       final r = await repo.buyRequest(id);

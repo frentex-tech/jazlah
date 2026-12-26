@@ -373,7 +373,26 @@ void main() {
       },
     );
     final me = await ApiFeedRepository(apiFor(http)).me();
-    expect((me.sellerStatus, me.feedBanned), (FeedSellerStatus.banned, true));
+    expect((me.sellerStatus, me.feedBanned, me.isSeller), (FeedSellerStatus.banned, true, true));
+  });
+
+  test('signed in, the browse lists read /customer/feed (blocked users hidden); a guest the public ones', () async {
+    final http = FakeHttp(
+      (_) => {'items': <Object>[], 'nextCursor': null, 'totalCount': 0},
+    );
+    var signedIn = true;
+    final repo = ApiFeedRepository(apiFor(http), signedIn: () => signedIn);
+    await repo.listings(const FeedListingFilters());
+    await repo.buyRequests();
+    signedIn = false;
+    await repo.listings(const FeedListingFilters());
+    await repo.buyRequests();
+    expect(http.requests.map((r) => r.path), [
+      '/v1/customer/feed/listings',
+      '/v1/customer/feed/buy-requests',
+      '/v1/public/feed/listings',
+      '/v1/public/feed/buy-requests',
+    ]);
   });
 
   test('updateListing writes the cleared optional fields as explicit nulls', () async {

@@ -204,6 +204,7 @@ void main() {
       expect(find.text('3 ردود'), findsOneWidget);
       expect(find.textContaining('\u2068الرياض\u2069 · قبل 5 ساعات · \u2068منصور\u2069'), findsOneWidget);
       // D-4: no first name → «عميل جزلة».
+      await t.scrollUntilVisible(find.textContaining('عميل جزلة'), 200, scrollable: _list);
       expect(find.textContaining('عميل جزلة'), findsOneWidget);
       expect(find.text('انشر طلب شراء'), findsOneWidget);
       // A guest sees «أرسل عرضك» on every card.
@@ -318,6 +319,17 @@ void main() {
       await t.pumpAndSettle();
       expect(calls.chats, ['feed_buy_request:b7c8d9e0-f1a2-4b3c-8d4e-5f6a7b8c9d01']);
       expect(find.text('4 ردود'), findsOneWidget);
+    });
+
+    testWidgets("P4M-4: «إبلاغ عن الطلب» reports others' requests; none on my own", (t) async {
+      final calls = FeedCalls();
+      await pumpRequests(t, const BuyRequestsScreen(), RequestsFake(), signedIn: true, calls: calls);
+      await t.tap(find.descendant(of: find.byType(FeedBuyRequestCard).first, matching: find.text('إبلاغ عن الطلب')));
+      await t.pumpAndSettle();
+      expect(calls.reports, ['buy_request:b7c8d9e0-f1a2-4b3c-8d4e-5f6a7b8c9d01']);
+      final corn = find.ancestor(of: find.text('مطلوب 500 كجم ذرة'), matching: find.byType(FeedBuyRequestCard));
+      await t.scrollUntilVisible(corn, 200, scrollable: _list);
+      expect(find.descendant(of: corn, matching: find.text('إبلاغ عن الطلب')), findsNothing);
     });
 
     testWidgets('a closed request: a toast, and it leaves the board', (t) async {
