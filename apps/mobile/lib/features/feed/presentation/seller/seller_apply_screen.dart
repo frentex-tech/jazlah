@@ -40,7 +40,8 @@ class _SellerApplyScreenState extends ConsumerState<SellerApplyScreen> {
   bool _submitted = false;
   bool _busy = false;
 
-  /// «قدّم مرة أخرى» on the rejected panel: the form, filled from the rejected application.
+  /// «تعديل الطلب» on the rejected panel: the form, filled from the rejected application (all but the photo:
+  /// `/feed/me` gives only its media id, nothing to show, and the panel asks for a clearer one).
   bool _reapply = false;
   bool _redirected = false;
 
@@ -190,6 +191,7 @@ class _SellerApplyScreenState extends ConsumerState<SellerApplyScreen> {
               body: [
                 if (reason != null) l10n.feedRejectReason(feedRejectionLabel(l10n, reason)),
                 if (note != null && note.isNotEmpty) note,
+                l10n.feedRejectedNext,
               ].join('\n'),
               actionLabel: l10n.feedApplyAgain,
               onAction: a == null ? () => setState(() => _reapply = true) : () => _again(a),

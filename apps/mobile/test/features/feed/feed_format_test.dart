@@ -23,9 +23,20 @@ void main() {
   });
 
   test('distance and reasons', () {
-    expect(feedDistance(ar, 12.4), '12.4 كم');
+    expect(feedDistance(ar, 12.4), '12 كم');
     expect(feedDistance(ar, null), isNull);
     expect(feedReasonText(feedRemovalLabel(ar, FeedRemovalReason.misleading), null), 'سعر أو وصف مضلل');
     expect(feedReasonText('سبب آخر', 'مكرر'), 'سبب آخر: مكرر');
+  });
+
+  test('seller avatar letter (F-5): the first meaningful word, without «ال» / «لل»', () {
+    expect(feedSellerInitial('مؤسسة وادي الخير للأعلاف'), 'و');
+    expect(feedSellerInitial('مؤسسة الواحة للأعلاف'), 'و');
+    expect(feedSellerInitial('شركة للأعلاف المتحدة'), 'أ');
+    expect(feedSellerInitial('مزارع حائل الخضراء'), 'م');
+    expect(feedSellerInitial('مؤسسة'), 'م');
+    expect(feedSellerInitial('green farm Co.'), 'G');
+    expect(feedSellerInitial('Est. Wadi Feed'), 'W');
+    expect(feedSellerInitial('  '), '');
   });
 }

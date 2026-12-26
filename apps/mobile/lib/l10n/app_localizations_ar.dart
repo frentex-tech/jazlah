@@ -4044,9 +4044,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get feedPriceBySeller => 'السعر حسب البائع';
-
-  @override
   String get feedTypeLabel => 'نوع العلف';
 
   @override
@@ -4556,7 +4553,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get feedPricePlaceholder => 'مثال: 38.00';
 
   @override
-  String get feedPriceHint => 'السعر الذي تبيع به الوحدة';
+  String get feedPriceHint => 'السعر بالريال السعودي';
 
   @override
   String get feedPriceRequired => 'السعر مطلوب';
@@ -4666,7 +4663,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get feedRejectedTitle => 'لم نتمكن من اعتماد طلبك';
 
   @override
-  String get feedApplyAgain => 'قدّم مرة أخرى';
+  String get feedApplyAgain => 'تعديل الطلب';
+
+  @override
+  String get feedRejectedNext => 'أعد رفع صورة أوضح ثم أرسل الطلب.';
 
   @override
   String get feedMyListingsTitle => 'إعلاناتي';
@@ -4688,7 +4688,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String feedTabRemoved(int count) {
-    return 'محذوفة من الإدارة ($count)';
+    return 'محذوفة ($count)';
   }
 
   @override
@@ -4795,7 +4795,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get feedReqTabExpired => 'منتهية';
 
   @override
-  String get feedReqTabRemoved => 'محذوفة من الإدارة';
+  String get feedReqTabRemoved => 'محذوفة';
 
   @override
   String get feedRequestsTabEmpty => 'لا توجد طلبات هنا';

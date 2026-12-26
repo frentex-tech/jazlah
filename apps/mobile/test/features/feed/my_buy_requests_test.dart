@@ -19,6 +19,7 @@ import 'package:jazlah/features/profile/domain/customer_profile.dart';
 import 'package:jazlah/features/profile/presentation/account_screen.dart';
 import 'package:jazlah/features/profile/presentation/profile_providers.dart';
 
+import '../../helpers/golden_fonts.dart';
 import '../../helpers/pump_screen.dart';
 
 class _SignedIn extends SessionController {
@@ -106,7 +107,7 @@ void main() {
 
     testWidgets('tabs carry no counts', (t) async {
       await pumpMine(t, MyRequestsFake());
-      for (final l in ['مفتوحة', 'مغلقة', 'منتهية', 'محذوفة من الإدارة']) {
+      for (final l in ['مفتوحة', 'مغلقة', 'منتهية', 'محذوفة']) {
         expect(find.text(l), findsOneWidget);
       }
     });
@@ -143,7 +144,7 @@ void main() {
 
     testWidgets('removed: the badge and the reason notice, no close', (t) async {
       await pumpMine(t, MyRequestsFake());
-      await tab(t, 'محذوفة من الإدارة');
+      await tab(t, 'محذوفة');
       expect(find.text('محذوف من الإدارة'), findsOneWidget);
       expect(find.byType(JNotice), findsOneWidget);
       expect(find.textContaining('السعر غير واقعي'), findsOneWidget);
@@ -196,7 +197,7 @@ void main() {
         addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
         await t.pumpAndSettle();
         expect(t.takeException(), isNull);
-        await tab(t, locale == 'ar' ? 'محذوفة من الإدارة' : 'Removed by admin');
+        await tab(t, locale == 'ar' ? 'محذوفة' : 'Removed');
         expect(t.takeException(), isNull);
         await tab(t, locale == 'ar' ? 'منتهية' : 'Expired');
         expect(t.takeException(), isNull);
@@ -263,5 +264,28 @@ void main() {
       expect(find.byType(MyBuyRequestsScreen), findsOneWidget);
       expect(find.byType(MyBuyRequestCard), findsOneWidget);
     });
+  });
+  // Last: the bundled fonts stay loaded for the rest of the file, so real text widths are measured.
+  group('«طلباتي» tabs fit (F-9)', () {
+    setUpAll(loadGoldenFonts);
+    for (final locale in ['ar', 'en']) {
+      testWidgets('all four tabs are fully visible at 390pt ($locale)', (t) async {
+        await pumpMine(t, MyRequestsFake(), locale: locale);
+        final tabs = find.byType(JTabs);
+        expect(
+          t
+              .state<ScrollableState>(find.descendant(of: tabs, matching: find.byType(Scrollable)))
+              .position
+              .maxScrollExtent,
+          0,
+        );
+        final labels = find.descendant(of: tabs, matching: find.byType(Text));
+        expect(labels, findsNWidgets(4));
+        for (final e in labels.evaluate()) {
+          final r = t.getRect(find.byWidget(e.widget));
+          expect(r.left >= 0 && r.right <= 390, isTrue, reason: '${(e.widget as Text).data} at $r');
+        }
+      });
+    }
   });
 }

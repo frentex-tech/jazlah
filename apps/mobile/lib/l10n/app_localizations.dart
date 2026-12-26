@@ -6926,12 +6926,6 @@ abstract class AppLocalizations {
   /// **'{quantity} {unit}'**
   String feedQuantityUnit(String quantity, String unit);
 
-  /// No description provided for @feedPriceBySeller.
-  ///
-  /// In ar, this message translates to:
-  /// **'السعر حسب البائع'**
-  String get feedPriceBySeller;
-
   /// No description provided for @feedTypeLabel.
   ///
   /// In ar, this message translates to:
@@ -7841,7 +7835,7 @@ abstract class AppLocalizations {
   /// No description provided for @feedPriceHint.
   ///
   /// In ar, this message translates to:
-  /// **'السعر الذي تبيع به الوحدة'**
+  /// **'السعر بالريال السعودي'**
   String get feedPriceHint;
 
   /// No description provided for @feedPriceRequired.
@@ -8057,8 +8051,14 @@ abstract class AppLocalizations {
   /// No description provided for @feedApplyAgain.
   ///
   /// In ar, this message translates to:
-  /// **'قدّم مرة أخرى'**
+  /// **'تعديل الطلب'**
   String get feedApplyAgain;
+
+  /// No description provided for @feedRejectedNext.
+  ///
+  /// In ar, this message translates to:
+  /// **'أعد رفع صورة أوضح ثم أرسل الطلب.'**
+  String get feedRejectedNext;
 
   /// No description provided for @feedMyListingsTitle.
   ///
@@ -8087,7 +8087,7 @@ abstract class AppLocalizations {
   /// No description provided for @feedTabRemoved.
   ///
   /// In ar, this message translates to:
-  /// **'محذوفة من الإدارة ({count})'**
+  /// **'محذوفة ({count})'**
   String feedTabRemoved(int count);
 
   /// No description provided for @feedTabEmpty.
@@ -8243,7 +8243,7 @@ abstract class AppLocalizations {
   /// No description provided for @feedReqTabRemoved.
   ///
   /// In ar, this message translates to:
-  /// **'محذوفة من الإدارة'**
+  /// **'محذوفة'**
   String get feedReqTabRemoved;
 
   /// No description provided for @feedRequestsTabEmpty.

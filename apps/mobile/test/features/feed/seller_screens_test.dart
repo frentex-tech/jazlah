@@ -339,7 +339,7 @@ void main() {
       expect(find.text('طلبك قيد المراجعة'), findsOneWidget);
     });
 
-    testWidgets('rejected: the reason and note, then «قدّم مرة أخرى» opens the form filled', (t) async {
+    testWidgets('rejected (131-51941): reason, note and next step; «تعديل الطلب» opens the form filled', (t) async {
       final repo = FakeFeed(
         sellerStatus: FeedSellerStatus.rejected,
         meValue: FeedMe(
@@ -351,11 +351,22 @@ void main() {
       );
       await pumpSeller(t, const SellerApplyScreen(), repo);
       expect(find.text('لم نتمكن من اعتماد طلبك'), findsOneWidget);
-      expect(find.text('سبب الرفض: السجل التجاري غير صحيح\nرقم السجل لا يطابق اسم النشاط'), findsOneWidget);
-      await tapIn(t, find.text('قدّم مرة أخرى'));
+      expect(
+        find.text('سبب الرفض: السجل التجاري غير صحيح\nرقم السجل لا يطابق اسم النشاط\nأعد رفع صورة أوضح ثم أرسل الطلب.'),
+        findsOneWidget,
+      );
+      expect(find.text('قدّم مرة أخرى'), findsNothing);
+      await tapIn(t, find.text('تعديل الطلب'));
       expect(find.text('مؤسسة الواحة للأعلاف'), findsOneWidget);
       expect(find.text('1010123456'), findsOneWidget);
       expect(t.widget<JChip>(find.widgetWithText(JChip, 'الخرج')).selected, isTrue);
+      // The old photo is only a media id in `/feed/me`: the tile asks for a new one.
+      expect(find.text('ارفع صورة السجل'), findsOneWidget);
+      await tapIn(t, find.text('إرسال الطلب'));
+      final d = repo.applied.single;
+      expect((d.businessName, d.crNumber, d.city), ('مؤسسة الواحة للأعلاف', '1010123456', 'الخرج'));
+      expect(d.typeIds, [MockFeedRepository.seededTypes.first.id]);
+      expect(d.documentMediaId, isNull);
     });
 
     testWidgets('rejected with a city outside the list: «مدينة أخرى» with the name, sent as typed', (t) async {
@@ -378,7 +389,7 @@ void main() {
         ),
       );
       await pumpSeller(t, const SellerApplyScreen(), repo);
-      await tapIn(t, find.text('قدّم مرة أخرى'));
+      await tapIn(t, find.text('تعديل الطلب'));
       expect(t.widget<JChip>(find.widgetWithText(JChip, 'مدينة أخرى')).selected, isTrue);
       expect(find.text('المجمعة'), findsOneWidget);
       await tapIn(t, find.text('إرسال الطلب'));
@@ -442,7 +453,7 @@ void main() {
 
     testWidgets('removed tab: the reason notice and no buttons', (t) async {
       await pumpSeller(t, const MyListingsScreen(), FakeFeed());
-      await tapIn(t, find.text('محذوفة من الإدارة (1)'));
+      await tapIn(t, find.text('محذوفة (1)'));
       expect(find.text('سبب الحذف: سعر أو وصف مضلل\nالسعر لا يطابق الوصف'), findsOneWidget);
       expect(find.byType(JNotice), findsOneWidget);
       expect(find.widgetWithText(JButton, 'تعديل'), findsNothing);
@@ -516,7 +527,7 @@ void main() {
       await pumpSeller(t, const MyListingsScreen(), FakeFeed());
       await smallScreen(t);
       expect(t.takeException(), isNull);
-      await tapIn(t, find.text('محذوفة من الإدارة (1)'));
+      await tapIn(t, find.text('محذوفة (1)'));
       expect(t.takeException(), isNull);
     });
   });
@@ -535,6 +546,31 @@ void main() {
       expect(find.text('منشورة (0)'), findsOneWidget);
       expect(find.text('متوقفة (2)'), findsOneWidget);
       await drain(t);
+    });
+  });
+
+  group('design QA', () {
+    testWidgets("F-12: the price hint is Figma's without the tax words", (t) async {
+      await pumpSeller(t, const PostListingScreen(), FakeFeed());
+      expect(find.text('السعر بالريال السعودي'), findsOneWidget);
+      expect(find.textContaining('ضريبة'), findsNothing);
+    });
+
+    // Figma 131-51364 (post) and 131-51841 (apply) pack chips and the switch at the end edge, like the request form.
+    testWidgets('F-14: post chips and the delivery switch sit at the end edge', (t) async {
+      await pumpSeller(t, const PostListingScreen(), FakeFeed());
+      final wraps = t.widgetList<Wrap>(find.byType(Wrap));
+      expect(wraps, hasLength(3));
+      expect(wraps.map((w) => w.alignment), everyElement(WrapAlignment.end));
+      final align = t.widget<Align>(find.ancestor(of: find.byType(JSwitch), matching: find.byType(Align)).first);
+      expect(align.alignment, AlignmentDirectional.centerEnd);
+    });
+
+    testWidgets('F-14: apply chips sit at the end edge', (t) async {
+      await pumpSeller(t, const SellerApplyScreen(), FakeFeed(sellerStatus: FeedSellerStatus.none));
+      final wraps = t.widgetList<Wrap>(find.byType(Wrap));
+      expect(wraps, hasLength(2));
+      expect(wraps.map((w) => w.alignment), everyElement(WrapAlignment.end));
     });
   });
 }

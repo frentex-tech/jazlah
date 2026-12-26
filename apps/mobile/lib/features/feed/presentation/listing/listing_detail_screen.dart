@@ -183,11 +183,7 @@ class _ListingDetailScreenState extends ConsumerState<ListingDetailScreen> {
         ),
         gap(
           Text(
-            [
-              l10n.feedPerUnit(feedUnitWithWeight(l10n, l.unit, l.unitWeightKg)),
-              ?perKg,
-              l10n.feedPriceBySeller,
-            ].join(' · '),
+            [l10n.feedPerUnit(feedUnitWithWeight(l10n, l.unit, l.unitWeightKg)), ?perKg].join(' · '),
             style: JText.bodyM.copyWith(color: JColors.ink2),
           ),
           JSpace.s4,
@@ -206,14 +202,16 @@ class _ListingDetailScreenState extends ConsumerState<ListingDetailScreen> {
                   (l10n.feedPostedAt, relativeTime(l10n, l.createdAt, now: ref.watch(feedClockProvider)())),
                 ].indexed) ...[
                   if (i > 0) const SizedBox(height: JSpace.s12),
+                  // Figma kv: label at the start, value at the end edge (space between); a long value wraps.
                   Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Flexible(
                         child: Text(label, style: JText.bodyM.copyWith(color: JColors.ink2)),
                       ),
                       const SizedBox(width: JSpace.s12),
-                      Expanded(
+                      Flexible(
                         child: Text(value, style: JText.labelM, textAlign: TextAlign.end),
                       ),
                     ],
@@ -290,33 +288,33 @@ class _ListingDetailScreenState extends ConsumerState<ListingDetailScreen> {
     );
   }
 
+  /// Fixed 80×64 thumbnails, gap 12, scrolling sideways past four (Figma 131-51080).
   Widget _thumbs(FeedListing l) {
-    return Row(
-      children: [
-        for (final (i, image) in l.images.indexed) ...[
-          if (i > 0) const SizedBox(width: JSpace.s12),
-          Flexible(
-            child: Semantics(
-              button: true,
-              selected: i == _page,
-              label: '${l.title} ${i + 1}',
-              child: GestureDetector(
-                onTap: () => _pages.jumpToPage(i),
-                child: Container(
-                  width: 80,
-                  height: 64,
-                  clipBehavior: Clip.antiAlias,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(JRadius.sm),
-                    border: i == _page ? Border.all(color: JColors.ember, width: 2) : null,
-                  ),
-                  child: CatalogImage(image.url),
-                ),
+    return SizedBox(
+      height: 64,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: l.images.length,
+        separatorBuilder: (_, _) => const SizedBox(width: JSpace.s12),
+        itemBuilder: (_, i) => Semantics(
+          button: true,
+          selected: i == _page,
+          label: '${l.title} ${i + 1}',
+          child: GestureDetector(
+            onTap: () => _pages.jumpToPage(i),
+            child: Container(
+              width: 80,
+              height: 64,
+              clipBehavior: Clip.antiAlias,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(JRadius.sm),
+                border: i == _page ? Border.all(color: JColors.ember, width: 2) : null,
               ),
+              child: CatalogImage(l.images[i].url),
             ),
           ),
-        ],
-      ],
+        ),
+      ),
     );
   }
 
@@ -334,7 +332,7 @@ class _ListingDetailScreenState extends ConsumerState<ListingDetailScreen> {
             height: 48,
             alignment: Alignment.center,
             decoration: const BoxDecoration(color: JColors.goldLight, shape: BoxShape.circle),
-            child: Text(_initials(s.name), style: JText.raw(16, FontWeight.w700, color: JColors.brandDeep)),
+            child: Text(feedSellerInitial(s.name), style: JText.raw(16, FontWeight.w700, color: JColors.brandDeep)),
           ),
           const SizedBox(width: JSpace.s12),
           Expanded(
@@ -343,7 +341,13 @@ class _ListingDetailScreenState extends ConsumerState<ListingDetailScreen> {
               children: [
                 Text(s.name, style: JText.h3),
                 const SizedBox(height: JSpace.s4),
-                Text(l10n.feedSellerSince(since, s.city), style: JText.bodyM.copyWith(color: JColors.ink2)),
+                // One line as drawn (F-3): the name wraps, this ellipsizes.
+                Text(
+                  l10n.feedSellerSince(since, feedIsolate(s.city)),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: JText.bodyM.copyWith(color: JColors.ink2),
+                ),
                 if (narrow) ...[const SizedBox(height: JSpace.s8), badge],
               ],
             ),
@@ -419,13 +423,4 @@ class _ListingDetailScreenState extends ConsumerState<ListingDetailScreen> {
       child: child,
     );
   }
-}
-
-/// Up to two initials (first and last word), skipping the article «ال» (D-11: no avatar, as chat).
-String _initials(String name) {
-  final words = name.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
-  if (words.isEmpty) return '';
-  String initial(String w) =>
-      String.fromCharCode((w.startsWith('ال') && w.length > 2 ? w.substring(2) : w).runes.first);
-  return words.length == 1 ? initial(words.first) : initial(words.first) + initial(words.last);
 }

@@ -11,6 +11,7 @@ import 'package:jazlah/features/auth/presentation/session_controller.dart';
 import 'package:jazlah/features/feed/data/feed_repository.dart';
 import 'package:jazlah/features/feed/domain/feed.dart';
 import 'package:jazlah/features/feed/presentation/feed_providers.dart';
+import 'package:jazlah/features/feed/presentation/feed_widgets.dart';
 import 'package:jazlah/features/feed/presentation/listing/listing_detail_screen.dart';
 import 'package:jazlah/features/feed/presentation/requests/buy_request_card.dart';
 import 'package:jazlah/features/feed/presentation/requests/buy_request_form_screen.dart';
@@ -199,7 +200,7 @@ void main() {
       }
       expect(find.text('مطلوب 5 طن برسيم'), findsOneWidget);
       expect(find.text('3 ردود'), findsOneWidget);
-      expect(find.textContaining('الرياض · قبل 5 ساعات · منصور'), findsOneWidget);
+      expect(find.textContaining('\u2068الرياض\u2069 · قبل 5 ساعات · \u2068منصور\u2069'), findsOneWidget);
       // D-4: no first name → «عميل جزلة».
       expect(find.textContaining('عميل جزلة'), findsOneWidget);
       expect(find.text('انشر طلب شراء'), findsOneWidget);
@@ -217,12 +218,21 @@ void main() {
       expect(find.text('مطلوب 5 طن برسيم'), findsNothing);
     });
 
-    testWidgets('loading: the chips bar and 3 skeleton cards', (t) async {
+    testWidgets('loading: the chips bar and 3 skeleton cards, one border each (F-10)', (t) async {
       await t.pumpScreen(
         const BuyRequestsScreen(),
         overrides: [feedRepositoryProvider.overrideWithValue(MockFeedRepository())],
       );
+      expect(find.byType(FeedCardSkeleton), findsNWidgets(3));
       expect(find.byType(JSkeletonRow), findsNWidgets(3));
+      // The skeleton draws its own card; no bordered box wraps it.
+      final wrapped = find.ancestor(
+        of: find.byType(FeedCardSkeleton),
+        matching: find.byWidgetPredicate(
+          (w) => w is Container && w.decoration is BoxDecoration && (w.decoration! as BoxDecoration).border != null,
+        ),
+      );
+      expect(wrapped, findsNothing);
       await t.pump(const Duration(seconds: 1));
     });
 
@@ -550,18 +560,53 @@ void main() {
       expect(find.text('برسيم حجازي درجة أولى'), findsOneWidget);
       expect(find.text('متوفر'), findsOneWidget);
       expect(find.text('38.00 ر.س'), findsOneWidget);
-      expect(find.text('لكل بالة 20 كجم · 1.90 ر.س للكجم · السعر حسب البائع'), findsOneWidget);
+      // F-4: no «السعر حسب البائع» (Figma 131-51080).
+      expect(find.text('لكل بالة 20 كجم · 1.90 ر.س للكجم'), findsOneWidget);
       expect(find.text('120 بالة'), findsOneWidget);
       expect(find.text('داخل الخرج والرياض'), findsOneWidget);
-      await t.scrollUntilVisible(find.text('الموقع: الخرج'), 200, scrollable: _list);
+      // F-8: label at the start (right), value at the end edge (left: screen 16 + box 16).
+      for (final value in ['120 بالة', 'داخل الخرج والرياض']) {
+        expect(t.getTopLeft(find.text(value)).dx, moreOrLessEquals(32, epsilon: 1));
+      }
+      await t.scrollUntilVisible(find.text('الموقع: \u2068الخرج\u2069'), 200, scrollable: _list);
       expect(find.text('مؤسسة الواحة للأعلاف'), findsOneWidget);
       expect(find.text('بائع معتمد'), findsOneWidget);
+      // F-5: one letter from «الواحة» without «ال»; F-3: «عضو منذ … · الخرج» stays on one line.
+      expect(find.text('و'), findsOneWidget);
+      final since = t.widget<Text>(find.textContaining('عضو منذ'));
+      expect((since.maxLines, since.overflow), (1, TextOverflow.ellipsis));
       expect(find.byType(MapPicker), findsOneWidget);
-      expect(find.text('الموقع: الخرج'), findsOneWidget);
+      expect(find.text('الموقع: \u2068الخرج\u2069'), findsOneWidget);
       expect(find.text('اتصال'), findsNothing);
       await t.tap(find.text('ابدأ محادثة'));
       await t.pumpAndSettle();
       expect(find.text('route:/login'), findsOneWidget);
+    });
+
+    testWidgets('F-17: five photos scroll sideways as fixed 80×64 thumbnails', (t) async {
+      final repo = RequestsFake();
+      final created = await t.runAsync(
+        () => repo.createListing(
+          FeedListingDraft(
+            typeId: MockFeedRepository.seededTypes.first.id,
+            title: 'برسيم بخمس صور',
+            quantity: 10,
+            unit: FeedUnit.bale,
+            unitWeightKg: 20,
+            priceHalalasPerUnit: 3800,
+            city: 'الخرج',
+            location: const GeoPoint(24.1556, 47.3346),
+            imageMediaIds: [for (var i = 0; i < 5; i++) 'img-$i'],
+          ),
+          idempotencyKey: 'k-thumbs',
+        ),
+      );
+      await pumpRequests(t, ListingDetailScreen(id: created!.listing.id), repo);
+      final strip = find.byWidgetPredicate((w) => w is ListView && w.scrollDirection == Axis.horizontal);
+      expect(strip, findsOneWidget);
+      final thumbs = find.descendant(of: strip, matching: find.byType(GestureDetector));
+      expect(t.getSize(thumbs.first), const Size(80, 64));
+      expect(t.getSize(strip).height, 64);
     });
 
     testWidgets("signed in on another seller's listing: chat opens feed_listing, call dials the phone", (t) async {
