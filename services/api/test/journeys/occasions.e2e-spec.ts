@@ -91,7 +91,12 @@ type Detail = {
 };
 type Paid = {
   occasion: Detail;
-  payment: { id: string; status: string; amountHalalas: number };
+  payment: {
+    id: string;
+    status: string;
+    amountHalalas: number;
+    nextAction?: { type: string } | null;
+  };
 };
 type Order = {
   id: string;
@@ -2426,7 +2431,7 @@ describe('Occasion journeys (e2e)', () => {
       expect((await detail(user, request.id)).status).toBe('deposit_paid');
     });
 
-    it('OCC-41 abandoned deposit session: the order job leaves it held; a retry reuses the order; within 10 min the same part and method reuses the attempt, another method is PAYMENT_IN_PROGRESS; quote expiry cancels and releases with one occasion_expired', async () => {
+    it('OCC-41 abandoned deposit session: the order job leaves it held; a retry reuses the order; each new key cancels the unpaid attempt for a new one, whatever the method (#959); quote expiry cancels and releases with one occasion_expired', async () => {
       const user = await a();
       const { request, orderId } = await depositStarted(user);
       clock.set(new Date(DEFAULT.getTime() + 16 * 60_000));
@@ -2443,20 +2448,21 @@ describe('Occasion journeys (e2e)', () => {
       const open = attempts[1];
       expect(open?.status).toBe('initiated');
       const again = await paid(user, request.id, 'deposit');
-      expect(again.payment.id).toBe(open?.id);
-      expect(await paymentsOf(orderId)).toHaveLength(2);
-      const soon = await pay(
-        user,
-        request.id,
-        'deposit',
-        randomUUID(),
-        'card',
-      ).expect(409);
-      expect(soon.body).toMatchObject({
-        code: 'PAYMENT_IN_PROGRESS',
-        details: { paymentId: open?.id },
+      expect(again.payment.id).not.toBe(open?.id);
+      const soon = (
+        await pay(user, request.id, 'deposit', randomUUID(), 'card').expect(200)
+      ).body as Paid;
+      expect(soon.payment.nextAction).not.toBeNull();
+      expect(
+        Object.fromEntries(
+          (await paymentsOf(orderId)).map((p) => [p.id, p.status]),
+        ),
+      ).toMatchObject({
+        [open?.id ?? '']: 'cancelled',
+        [again.payment.id]: 'cancelled',
+        [soon.payment.id]: 'initiated',
       });
-      expect(await paymentsOf(orderId)).toHaveLength(2);
+      expect(await paymentsOf(orderId)).toHaveLength(4);
       expect(await ledger(orderId, 'capture')).toEqual([]);
       clock.set(riyadh(day(2), '09:00'));
       const done = followed(orderId);
@@ -2546,31 +2552,27 @@ describe('Occasion journeys (e2e)', () => {
       expect((await detail(user, request.id)).status).toBe('accepted');
     });
 
-    it('OCC-52 double pay, two keys: while initiated the same method reuses the attempt and another method is PAYMENT_IN_PROGRESS; OCCASION_ACTION_NOT_ALLOWED (pay_deposit) after capture; one deposit payment', async () => {
+    it('OCC-52 double pay, two keys: each new key cancels the unpaid attempt for a new one, whatever the method (#959); OCCASION_ACTION_NOT_ALLOWED (pay_deposit) after capture; one captured deposit', async () => {
       const user = await a();
       const { request, deposit, orderId } = await depositStarted(user);
       const same = await paid(user, request.id, 'deposit');
-      expect(same.payment.id).toBe(deposit.payment.id);
-      const busy = await pay(
-        user,
-        request.id,
-        'deposit',
-        randomUUID(),
-        'card',
-      ).expect(409);
-      expect(busy.body).toMatchObject({
-        code: 'PAYMENT_IN_PROGRESS',
-        details: { paymentId: deposit.payment.id },
-      });
-      await capture(deposit.payment.id);
+      expect(same.payment.id).not.toBe(deposit.payment.id);
+      const card = (
+        await pay(user, request.id, 'deposit', randomUUID(), 'card').expect(200)
+      ).body as Paid;
+      expect(card.payment.id).not.toBe(same.payment.id);
+      await capture(card.payment.id);
       const done = await pay(user, request.id, 'deposit').expect(409);
       expect(done.body).toMatchObject({
         code: 'OCCASION_ACTION_NOT_ALLOWED',
         details: { action: 'pay_deposit' },
       });
       expect(
-        (await paymentsOf(orderId)).filter((p) => p.occasionPart === 'deposit'),
-      ).toHaveLength(1);
+        (await paymentsOf(orderId))
+          .filter((p) => p.occasionPart === 'deposit')
+          .map((p) => p.status)
+          .sort(),
+      ).toEqual(['cancelled', 'cancelled', 'captured']);
     });
 
     it('OCC-53 webhook replay: the same capture event again keeps one ledger capture of 90,750 and one order', async () => {

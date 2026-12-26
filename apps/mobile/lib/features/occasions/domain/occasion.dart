@@ -807,6 +807,9 @@ class OccasionDetail {
 
   /// An attempt is open (`initiated`): no new one until it ends.
   bool get payPending => payments.any((p) => p.status == OccasionPartStatus.pending);
+
+  /// The part with an open attempt (`pending`), if any.
+  OccasionPaymentPart? get pendingPart => payments.where((p) => p.status == OccasionPartStatus.pending).firstOrNull;
 }
 
 /// A row of `GET /v1/customer/occasions` (§5.1).

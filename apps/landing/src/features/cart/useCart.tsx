@@ -127,7 +127,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   );
 
   const guestProductsQuery = useQuery({
-    queryKey: ['guest-cart-products', guestProductIds],
+    queryKey: ['public', 'guest-cart-products', guestProductIds],
     enabled: hydrated && !isAuthenticated && guestProductIds.length > 0,
     queryFn: async ({ signal }) => {
       const map: Record<string, Product | null> = {};

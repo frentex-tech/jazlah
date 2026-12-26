@@ -78,9 +78,11 @@ const ACTION = {
  *   else OCCASION_ACTION_NOT_ALLOWED with `details.action`.
  * - An `initiated` attempt of the part, or of the other first part (deposit vs full), is
  *   first settled with its provider (`settleOccasionAttempts`, before the transaction);
- *   still initiated and under 10 minutes old it is reused for the same part and method,
- *   else PAYMENT_IN_PROGRESS (`details.paymentId`); older, it is cancelled and the new one
- *   goes ahead (`clearOccasionAttempts`). A capture of it after that is late, refunded whole.
+ *   still initiated once the provider answered, it is cancelled whatever its age and the
+ *   new one goes ahead (#959: the customer left the page). One the provider could not be
+ *   asked about is reused under 10 minutes old for the same part and method, else
+ *   PAYMENT_IN_PROGRESS (`details.paymentId`) (`clearOccasionAttempts`). A capture of a
+ *   cancelled attempt is late, refunded whole.
  * - An order cancelled meanwhile (the quote ran out while it waited) can't take a payment:
  *   OCCASION_ACTION_NOT_ALLOWED (a second order per request is refused by
  *   `orders_occasion_request_id_key`).
@@ -188,11 +190,15 @@ export class PayOccasionUseCase {
       command.requestId,
       command.userId,
     );
-    const checked = await settleOccasionAttempts(
-      { orders: this.orders, payments: this.payments },
-      before?.orderId ?? null,
-      RIVALS[command.part],
-    );
+    // The read again after a race asks nothing: the rival's attempt was made meanwhile, so it
+    // stays unchecked and answers PAYMENT_IN_PROGRESS or is reused, never cancelled (OCC-F3).
+    const checked = again
+      ? new Set<string>()
+      : await settleOccasionAttempts(
+          { orders: this.orders, payments: this.payments },
+          before?.orderId ?? null,
+          RIVALS[command.part],
+        );
     try {
       return await this.transactions.run(() =>
         this.idempotency.runOnce(

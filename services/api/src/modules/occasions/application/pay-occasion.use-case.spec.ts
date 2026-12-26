@@ -121,36 +121,61 @@ describe('PayOccasionUseCase', () => {
     expect(orders.locks).toContain('order-1');
   });
 
-  it('reuses an attempt under 10 minutes old for the same part and method, and refuses another method with PAYMENT_IN_PROGRESS', async () => {
+  it('cancels an unpaid attempt the provider was asked about at once: a new key starts a new attempt, whatever the method or part (#959)', async () => {
+    const { useCase, seed, command, payments, orders } = setUp();
+    const request = await seed({ status: 'accepted' });
+    const first = await useCase.execute(command(request.id));
+    // The customer left the provider's page: the same part and method gets a new attempt.
+    const again = await useCase.execute(
+      command(request.id, { idempotencyKey: 'key-2' }),
+    );
+    expect(again.payment.id).not.toBe(first.payment.id);
+    expect(again.nextAction).toMatchObject({ type: 'redirect' });
+    const card = await useCase.execute(
+      command(request.id, { idempotencyKey: 'key-3', method: 'card' }),
+    );
+    const full = await useCase.execute(
+      command(request.id, { idempotencyKey: 'key-4', part: 'full' }),
+    );
+    expect(full.payment).toMatchObject({ part: 'full', status: 'initiated' });
+    const state = await orders.stateOf('order-1');
+    expect(
+      Object.fromEntries(state.payments.map((p) => [p.id, p.status])),
+    ).toEqual({
+      [first.payment.id]: 'cancelled',
+      [again.payment.id]: 'cancelled',
+      [card.payment.id]: 'cancelled',
+      [full.payment.id]: 'initiated',
+    });
+    expect(payments.settled).toEqual([
+      first.payment.id,
+      again.payment.id,
+      card.payment.id,
+    ]);
+  });
+
+  it('reuses an attempt under 10 minutes old the provider could not be asked about for the same part and method, else PAYMENT_IN_PROGRESS', async () => {
     const { useCase, seed, command, payments } = setUp();
     const request = await seed({ status: 'accepted' });
     const first = await useCase.execute(command(request.id));
+    payments.providerDown = true;
     const again = await useCase.execute(
       command(request.id, { idempotencyKey: 'key-2' }),
     );
     expect(again.payment.id).toBe(first.payment.id);
-    await expect(
-      useCase.execute(
-        command(request.id, { idempotencyKey: 'key-3', method: 'card' }),
-      ),
-    ).rejects.toMatchObject({
-      code: 'PAYMENT_IN_PROGRESS',
-      details: { paymentId: first.payment.id },
-    });
-    await expect(
-      useCase.execute(
-        command(request.id, { idempotencyKey: 'key-4', part: 'full' }),
-      ),
-    ).rejects.toMatchObject({
-      code: 'PAYMENT_IN_PROGRESS',
-      details: { paymentId: first.payment.id },
-    });
+    for (const over of [{ method: 'card' as const }, { part: 'full' as const }])
+      await expect(
+        useCase.execute(
+          command(request.id, {
+            idempotencyKey: `key-${over.method ?? over.part}`,
+            ...over,
+          }),
+        ),
+      ).rejects.toMatchObject({
+        code: 'PAYMENT_IN_PROGRESS',
+        details: { paymentId: first.payment.id },
+      });
     expect(payments.started).toHaveLength(1);
-    expect(payments.settled).toEqual([
-      first.payment.id,
-      first.payment.id,
-      first.payment.id,
-    ]);
   });
 
   it('cancels an attempt 10 minutes old once its provider was asked, and starts the new one', async () => {

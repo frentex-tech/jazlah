@@ -6380,12 +6380,6 @@ abstract class AppLocalizations {
   /// **'طلب التعديل'**
   String get occChangeNote;
 
-  /// No description provided for @occTimeline.
-  ///
-  /// In ar, this message translates to:
-  /// **'سجل الطلب'**
-  String get occTimeline;
-
   /// No description provided for @occCancel.
   ///
   /// In ar, this message translates to:
@@ -6505,102 +6499,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ادفع العربون'**
   String get occPayDepositShort;
-
-  /// No description provided for @occActorCustomer.
-  ///
-  /// In ar, this message translates to:
-  /// **'أنت'**
-  String get occActorCustomer;
-
-  /// No description provided for @occActorAdmin.
-  ///
-  /// In ar, this message translates to:
-  /// **'فريق جزلة'**
-  String get occActorAdmin;
-
-  /// No description provided for @occActorSystem.
-  ///
-  /// In ar, this message translates to:
-  /// **'تلقائي'**
-  String get occActorSystem;
-
-  /// No description provided for @occEventCreated.
-  ///
-  /// In ar, this message translates to:
-  /// **'أُرسل الطلب'**
-  String get occEventCreated;
-
-  /// No description provided for @occEventQuoted.
-  ///
-  /// In ar, this message translates to:
-  /// **'وصل عرض السعر'**
-  String get occEventQuoted;
-
-  /// No description provided for @occEventChangeRequested.
-  ///
-  /// In ar, this message translates to:
-  /// **'طُلب تعديل'**
-  String get occEventChangeRequested;
-
-  /// No description provided for @occEventAccepted.
-  ///
-  /// In ar, this message translates to:
-  /// **'قُبل العرض'**
-  String get occEventAccepted;
-
-  /// No description provided for @occEventExpired.
-  ///
-  /// In ar, this message translates to:
-  /// **'انتهى العرض'**
-  String get occEventExpired;
-
-  /// No description provided for @occEventDepositPaid.
-  ///
-  /// In ar, this message translates to:
-  /// **'دُفع العربون'**
-  String get occEventDepositPaid;
-
-  /// No description provided for @occEventBalancePaid.
-  ///
-  /// In ar, this message translates to:
-  /// **'دُفع المتبقي'**
-  String get occEventBalancePaid;
-
-  /// No description provided for @occEventPaidFull.
-  ///
-  /// In ar, this message translates to:
-  /// **'دُفع المبلغ كاملًا'**
-  String get occEventPaidFull;
-
-  /// No description provided for @occEventBalanceCod.
-  ///
-  /// In ar, this message translates to:
-  /// **'المتبقي عند الاستلام'**
-  String get occEventBalanceCod;
-
-  /// No description provided for @occEventBalanceOverdue.
-  ///
-  /// In ar, this message translates to:
-  /// **'تأخر دفع المتبقي'**
-  String get occEventBalanceOverdue;
-
-  /// No description provided for @occEventFulfilled.
-  ///
-  /// In ar, this message translates to:
-  /// **'تم التسليم'**
-  String get occEventFulfilled;
-
-  /// No description provided for @occEventCancelled.
-  ///
-  /// In ar, this message translates to:
-  /// **'أُلغي الطلب'**
-  String get occEventCancelled;
-
-  /// No description provided for @occEventRejected.
-  ///
-  /// In ar, this message translates to:
-  /// **'اعتذر فريق جزلة عن الطلب'**
-  String get occEventRejected;
 
   /// No description provided for @occErrDayFull.
   ///
@@ -6931,6 +6829,450 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'اختر يوم الذبح وطريقة التقطيع ونوصلها لك'**
   String get adhaBannerBody;
+
+  /// No description provided for @chatTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المحادثات'**
+  String get chatTitle;
+
+  /// No description provided for @chatEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد محادثات بعد'**
+  String get chatEmptyTitle;
+
+  /// No description provided for @chatEmptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ محادثة من صفحة أي إعلان لتسأل البائع عن الكمية والتوصيل.'**
+  String get chatEmptyBody;
+
+  /// No description provided for @chatEmptyAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصفّح الإعلانات'**
+  String get chatEmptyAction;
+
+  /// No description provided for @chatListErrorTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل المحادثات'**
+  String get chatListErrorTitle;
+
+  /// No description provided for @chatListErrorBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدث خطأ أثناء جلب محادثاتك. حاول مرة أخرى.'**
+  String get chatListErrorBody;
+
+  /// No description provided for @chatSignInTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل الدخول لعرض محادثاتك'**
+  String get chatSignInTitle;
+
+  /// No description provided for @chatSignInBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحتاج إلى حساب لمراسلة البائعين والمشترين.'**
+  String get chatSignInBody;
+
+  /// No description provided for @chatUnknownUser.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستخدم جزلة'**
+  String get chatUnknownUser;
+
+  /// No description provided for @chatPhoto.
+  ///
+  /// In ar, this message translates to:
+  /// **'📷 صورة'**
+  String get chatPhoto;
+
+  /// No description provided for @chatUnreadCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{رسالة غير مقروءة} =2{رسالتان غير مقروءتين} few{{count} رسائل غير مقروءة} many{{count} رسالة غير مقروءة} other{{count} رسالة غير مقروءة}}'**
+  String chatUnreadCount(int count);
+
+  /// No description provided for @chatListingRemoved.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعلان محذوف'**
+  String get chatListingRemoved;
+
+  /// No description provided for @chatRequestRemoved.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلب محذوف'**
+  String get chatRequestRemoved;
+
+  /// No description provided for @chatWanted.
+  ///
+  /// In ar, this message translates to:
+  /// **'مطلوب {quantity} {type}'**
+  String chatWanted(String quantity, String type);
+
+  /// No description provided for @chatQuantityBale.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{بالة واحدة} =2{بالتان} few{{count} بالات} many{{count} بالة} other{{count} بالة}}'**
+  String chatQuantityBale(int count);
+
+  /// No description provided for @chatQuantityBag.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{كيس واحد} =2{كيسان} few{{count} أكياس} many{{count} كيسًا} other{{count} كيس}}'**
+  String chatQuantityBag(int count);
+
+  /// No description provided for @chatQuantityTon.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{طن واحد} =2{طنان} few{{count} أطنان} many{{count} طنًا} other{{count} طن}}'**
+  String chatQuantityTon(int count);
+
+  /// No description provided for @chatQuantityKg.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} كجم'**
+  String chatQuantityKg(int count);
+
+  /// No description provided for @chatUnitBale.
+  ///
+  /// In ar, this message translates to:
+  /// **'بالة'**
+  String get chatUnitBale;
+
+  /// No description provided for @chatUnitBag.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيس'**
+  String get chatUnitBag;
+
+  /// No description provided for @chatUnitTon.
+  ///
+  /// In ar, this message translates to:
+  /// **'طن'**
+  String get chatUnitTon;
+
+  /// No description provided for @chatUnitKg.
+  ///
+  /// In ar, this message translates to:
+  /// **'كجم'**
+  String get chatUnitKg;
+
+  /// No description provided for @chatUnitWeight.
+  ///
+  /// In ar, this message translates to:
+  /// **'{unit} {weight} كجم'**
+  String chatUnitWeight(String unit, int weight);
+
+  /// No description provided for @chatPricePerUnit.
+  ///
+  /// In ar, this message translates to:
+  /// **'{price} / {unit}'**
+  String chatPricePerUnit(String price, String unit);
+
+  /// No description provided for @chatPlaceholder.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب رسالتك'**
+  String get chatPlaceholder;
+
+  /// No description provided for @chatSend.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال'**
+  String get chatSend;
+
+  /// No description provided for @chatAttach.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرفاق صورة'**
+  String get chatAttach;
+
+  /// No description provided for @chatOptions.
+  ///
+  /// In ar, this message translates to:
+  /// **'خيارات المحادثة'**
+  String get chatOptions;
+
+  /// No description provided for @chatFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تُرسل الرسالة · أعد المحاولة'**
+  String get chatFailed;
+
+  /// No description provided for @chatUploading.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ الرفع…'**
+  String get chatUploading;
+
+  /// No description provided for @chatSending.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ الإرسال…'**
+  String get chatSending;
+
+  /// No description provided for @chatWaiting.
+  ///
+  /// In ar, this message translates to:
+  /// **'بانتظار الاتصال…'**
+  String get chatWaiting;
+
+  /// No description provided for @chatStatusSent.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم الإرسال'**
+  String get chatStatusSent;
+
+  /// No description provided for @chatStatusRead.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمت القراءة'**
+  String get chatStatusRead;
+
+  /// No description provided for @chatImageLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورة'**
+  String get chatImageLabel;
+
+  /// No description provided for @chatImageFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل الصورة'**
+  String get chatImageFailed;
+
+  /// No description provided for @chatPhotoGone.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تعد الصورة موجودة على جهازك. أرفقها من جديد.'**
+  String get chatPhotoGone;
+
+  /// No description provided for @chatStartTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ المحادثة'**
+  String get chatStartTitle;
+
+  /// No description provided for @chatStartBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسأل البائع عن الكمية أو موعد التسليم. الرسائل تبقى داخل جزلة.'**
+  String get chatStartBody;
+
+  /// No description provided for @chatStartBodyRequest.
+  ///
+  /// In ar, this message translates to:
+  /// **'أخبر المشتري بالكمية المتوفرة لديك والسعر وموعد التسليم. الرسائل تبقى داخل جزلة.'**
+  String get chatStartBodyRequest;
+
+  /// No description provided for @chatStartAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسأل عن التوفر'**
+  String get chatStartAction;
+
+  /// No description provided for @chatStartMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'السلام عليكم، هل ما زال متوفرًا؟'**
+  String get chatStartMessage;
+
+  /// No description provided for @chatErrorTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل المحادثة'**
+  String get chatErrorTitle;
+
+  /// No description provided for @chatErrorBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدث خطأ أثناء جلب الرسائل. حاول مرة أخرى.'**
+  String get chatErrorBody;
+
+  /// No description provided for @chatNotFoundTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المحادثة غير موجودة'**
+  String get chatNotFoundTitle;
+
+  /// No description provided for @chatNotFoundBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'قد تكون حُذفت أو تخص حسابًا آخر.'**
+  String get chatNotFoundBody;
+
+  /// No description provided for @chatBlockedByMe.
+  ///
+  /// In ar, this message translates to:
+  /// **'قمت بحظر هذا المستخدم، ولا يمكنك مراسلته.'**
+  String get chatBlockedByMe;
+
+  /// No description provided for @chatUnblock.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء الحظر'**
+  String get chatUnblock;
+
+  /// No description provided for @chatBlockedMe.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يمكنك إرسال رسائل في هذه المحادثة'**
+  String get chatBlockedMe;
+
+  /// No description provided for @chatListingGone.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الإعلان لم يعد متاحًا. المحادثة للقراءة فقط.'**
+  String get chatListingGone;
+
+  /// No description provided for @chatRequestGone.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الطلب لم يعد متاحًا. المحادثة للقراءة فقط.'**
+  String get chatRequestGone;
+
+  /// No description provided for @chatAccountGone.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الحساب غير متاح'**
+  String get chatAccountGone;
+
+  /// No description provided for @chatReportOption.
+  ///
+  /// In ar, this message translates to:
+  /// **'إبلاغ عن المحادثة'**
+  String get chatReportOption;
+
+  /// No description provided for @chatBlockOption.
+  ///
+  /// In ar, this message translates to:
+  /// **'حظر المستخدم'**
+  String get chatBlockOption;
+
+  /// No description provided for @chatBlockTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حظر هذا المستخدم؟'**
+  String get chatBlockTitle;
+
+  /// No description provided for @chatBlockBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لن يتمكن من مراسلتك، ولن ترى رسائله وإعلاناته. يمكنك إلغاء الحظر لاحقًا من المحادثة.'**
+  String get chatBlockBody;
+
+  /// No description provided for @chatBlockConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'حظر'**
+  String get chatBlockConfirm;
+
+  /// No description provided for @chatBlockFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر حظر المستخدم. حاول مرة أخرى.'**
+  String get chatBlockFailed;
+
+  /// No description provided for @chatUnblockFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر إلغاء الحظر. حاول مرة أخرى.'**
+  String get chatUnblockFailed;
+
+  /// No description provided for @chatReportTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإبلاغ عن المحادثة'**
+  String get chatReportTitle;
+
+  /// No description provided for @chatReportListingTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإبلاغ عن الإعلان'**
+  String get chatReportListingTitle;
+
+  /// No description provided for @chatReportRequestTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإبلاغ عن الطلب'**
+  String get chatReportRequestTitle;
+
+  /// No description provided for @chatReportWhy.
+  ///
+  /// In ar, this message translates to:
+  /// **'لماذا تبلّغ؟'**
+  String get chatReportWhy;
+
+  /// No description provided for @chatReportOffensive.
+  ///
+  /// In ar, this message translates to:
+  /// **'محتوى مخالف أو مسيء'**
+  String get chatReportOffensive;
+
+  /// No description provided for @chatReportFraud.
+  ///
+  /// In ar, this message translates to:
+  /// **'احتيال أو سعر مضلل'**
+  String get chatReportFraud;
+
+  /// No description provided for @chatReportHarassment.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزعاج أو تحرش'**
+  String get chatReportHarassment;
+
+  /// No description provided for @chatReportOther.
+  ///
+  /// In ar, this message translates to:
+  /// **'سبب آخر'**
+  String get chatReportOther;
+
+  /// No description provided for @chatReportSend.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال البلاغ'**
+  String get chatReportSend;
+
+  /// No description provided for @chatReportFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر إرسال البلاغ. تحقق من اتصالك وحاول مرة أخرى.'**
+  String get chatReportFailed;
+
+  /// No description provided for @chatReportSentTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصل بلاغك'**
+  String get chatReportSentTitle;
+
+  /// No description provided for @chatReportSentBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سنراجع المحادثة خلال 24 ساعة. يمكنك أيضًا حظر المستخدم من قائمة الخيارات.'**
+  String get chatReportSentBody;
+
+  /// No description provided for @chatReportSentListingBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سنراجع الإعلان خلال 24 ساعة.'**
+  String get chatReportSentListingBody;
+
+  /// No description provided for @chatReportSentRequestBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سنراجع الطلب خلال 24 ساعة.'**
+  String get chatReportSentRequestBody;
+
+  /// No description provided for @chatReportDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم'**
+  String get chatReportDone;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

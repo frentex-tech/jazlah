@@ -83,6 +83,12 @@ bool _enabled(WidgetTester tester, String label) => tester.widget<JButton>(_butt
 Future<void> _scrollTo(WidgetTester tester, Finder f) =>
     tester.scrollUntilVisible(f, 200, scrollable: find.byType(Scrollable).first);
 
+/// Scrolls up to [f]: the host name sits above the lines since #959.
+Future<void> _scrollUpTo(WidgetTester tester, Finder f) async {
+  await tester.scrollUntilVisible(f, -200, scrollable: find.byType(Scrollable).first);
+  await tester.pumpAndSettle();
+}
+
 /// Scrolls up to [f] and taps it whole (not on the viewport's edge).
 Future<void> _tapAbove(WidgetTester tester, Finder f) async {
   await tester.scrollUntilVisible(f, -200, scrollable: find.byType(Scrollable).first);
@@ -96,6 +102,9 @@ Future<void> _toLines(WidgetTester tester, {String animal = 'خروف نعيمي
   await tester.tap(find.text('عقيقة'));
   await tester.pump();
   await tester.tap(_button(_ar.occNext));
+  await tester.pumpAndSettle();
+  // Below the host name since #959: on a small screen it may start out of view.
+  await tester.ensureVisible(find.text(animal));
   await tester.pumpAndSettle();
   await tester.tap(find.text(animal));
   await tester.pump();
@@ -115,7 +124,7 @@ Future<void> _toDate(WidgetTester tester, {String animal = 'خروف نعيمي'
 
 /// The host name, then Next to step 3.
 Future<void> _toDateFromLines(WidgetTester tester) async {
-  await _scrollTo(tester, find.widgetWithText(JTextField, _ar.occHostName));
+  await _scrollUpTo(tester, find.widgetWithText(JTextField, _ar.occHostName));
   await tester.enterText(find.widgetWithText(JTextField, _ar.occHostName), 'أبو خالد');
   await tester.pump();
   await tester.tap(_button(_ar.occNext));
@@ -139,7 +148,7 @@ void main() {
       tester.view.physicalSize = const Size(320, 568);
       await tester.pumpAndSettle();
       await _toLines(tester);
-      await _scrollTo(tester, find.widgetWithText(JTextField, _ar.occHostName));
+      await _scrollUpTo(tester, find.widgetWithText(JTextField, _ar.occHostName));
       await tester.enterText(find.widgetWithText(JTextField, _ar.occHostName), 'أبو خالد');
       tester.view
         ..viewInsets = FakeViewPadding(bottom: keyboard)
@@ -150,6 +159,8 @@ void main() {
       expect(tester.takeException(), isNull);
 
       await _scrollTo(tester, _button(_ar.occNext));
+      await tester.ensureVisible(_button(_ar.occNext)); // whole, not on the viewport's edge
+      await tester.pumpAndSettle();
       await tester.tap(_button(_ar.occNext));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
@@ -192,6 +203,29 @@ void main() {
     await tester.binding.handlePopRoute(); // the system back
     await tester.pumpAndSettle();
     expect(find.text(_ar.occStep(1, 3, _ar.occStepType)), findsOneWidget);
+  });
+
+  testWidgets('details: the host name comes first; guests start at 30 and move by 30 (#959)', (tester) async {
+    await _pump(tester, _Repo());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('عقيقة'));
+    await tester.pump();
+    await tester.tap(_button(_ar.occNext));
+    await tester.pumpAndSettle();
+    final host = tester.getTopLeft(find.widgetWithText(JTextField, _ar.occHostName)).dy;
+    expect(host, lessThan(tester.getTopLeft(find.text(_ar.occGuests)).dy));
+
+    final guests = find.descendant(of: find.widgetWithText(Row, _ar.occGuests), matching: find.byType(JStepper));
+    int value() => tester.widget<JStepper>(guests).value;
+    expect((value(), tester.widget<JStepper>(guests).min), (30, 30));
+    await tester.tap(find.descendant(of: guests, matching: find.bySemanticsLabel(_ar.productIncrease)));
+    await tester.pump();
+    expect(value(), 60);
+    await tester.tap(find.descendant(of: guests, matching: find.bySemanticsLabel(_ar.productIncrease)));
+    await tester.pump();
+    await tester.tap(find.descendant(of: guests, matching: find.bySemanticsLabel(_ar.productDecrease)));
+    await tester.pump();
+    expect(value(), 60);
   });
 
   testWidgets('the cook switch shows only with cook options; a dish disables pickup', (tester) async {
@@ -271,10 +305,10 @@ void main() {
     expect(find.text('3,419.57 ${_ar.currency}'), findsNothing); // total + VAT
     expect(find.descendant(of: card, matching: find.text('907.50 ${_ar.currency}')), findsOneWidget);
     expect(find.descendant(of: card, matching: find.text('2,117.50 ${_ar.currency}')), findsOneWidget);
-    // The card sits right after the lines, above the host name.
+    // The card sits right after the lines; the host name is at the top of the step (#959).
     expect(
       tester.getTopLeft(card).dy,
-      lessThan(tester.getTopLeft(find.widgetWithText(JTextField, _ar.occHostName)).dy),
+      greaterThan(tester.getTopLeft(find.widgetWithText(JTextField, _ar.occHostName)).dy),
     );
   });
 

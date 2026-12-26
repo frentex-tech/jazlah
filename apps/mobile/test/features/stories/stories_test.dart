@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:jazla_api/jazla_api.dart' show JazlaApi;
@@ -304,6 +305,7 @@ void main() {
   testWidgets('no stories: the viewer says so and offers close, not an endless spinner', (t) async {
     await _pumpViewer(t, _server([]));
     expect(find.text('لا توجد قصص بعد'), findsOneWidget);
+    expect(SystemChrome.latestStyle!.statusBarIconBrightness, Brightness.light); // the page is dark
     await t.tap(find.text('إغلاق'));
     await t.pumpAndSettle();
     expect(find.text('open'), findsOneWidget);

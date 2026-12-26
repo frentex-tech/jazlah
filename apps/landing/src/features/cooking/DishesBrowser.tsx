@@ -26,13 +26,13 @@ function DishesContent({ lang }: { lang: Locale }) {
   const [selectedDishId, setSelectedDishId] = useState<string | null>(null);
 
   const dishesQuery = useQuery({
-    queryKey: ["public-dishes"],
+    queryKey: ["public", "dishes"],
     queryFn: ({ signal }) => catalog<DishList>("/dishes/", signal),
     staleTime: 30_000,
   });
 
   const productsQuery = useInfiniteQuery({
-    queryKey: ["cooked-products", selectedDishId],
+    queryKey: ["public", "cooked-products", selectedDishId],
     initialPageParam: undefined as string | undefined,
     queryFn: ({ pageParam, signal }) => {
       const qs = new URLSearchParams({ orderType: "cooked" });

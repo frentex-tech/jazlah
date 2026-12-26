@@ -47,6 +47,7 @@ void main() {
   }
 
   const payDeposit = 'ادفع العربون 907.50 ر.س';
+  const payFull = 'ادفع المبلغ كاملًا 3,025.00 ر.س';
   bool enabled(WidgetTester tester, String label) =>
       tester.widget<JButton>(find.widgetWithText(JButton, label)).onPressed != null;
 
@@ -169,7 +170,7 @@ void main() {
     }
   });
 
-  testWidgets('redirect: the gateway opens the deposit session; the part shows pending, pay is disabled', (
+  testWidgets('redirect: the gateway opens the deposit session; the part shows pending, only its pay stays on', (
     tester,
   ) async {
     final repo = _PayRepo(redirectPayments: true);
@@ -182,7 +183,8 @@ void main() {
     expect(gateway.opened.single.amount, 90750);
     expect(repo.locales, ['ar']);
     expect(find.text('قيد الدفع'), findsOneWidget);
-    expect(enabled(tester, payDeposit), isFalse);
+    expect(enabled(tester, payDeposit), isTrue);
+    expect(enabled(tester, payFull), isFalse);
   });
 
   testWidgets('redirect: the poll ends once the part is paid', (tester) async {
@@ -200,23 +202,49 @@ void main() {
     expect(find.text('مدفوع'), findsOneWidget);
   });
 
-  testWidgets('redirect cancelled: the key is kept, and the retry sends the same one', (tester) async {
+  testWidgets('redirect closed without paying: the button is back at once and the retry gets a new key (#959)', (
+    tester,
+  ) async {
     final repo = _PayRepo(redirectPayments: true);
     await repo.acceptQuote(_id);
-    final c = await pump(tester, repo, gateway: _Gateway(result: GatewayResult.cancelled));
+    final gateway = _Gateway(result: GatewayResult.cancelled);
+    await pump(tester, repo, gateway: gateway);
 
     await tester.tap(find.text(payDeposit));
-    await pollOut(tester);
+    await tester.pumpAndSettle(); // one read, no minute of polling: no timer is left
+    expect(find.text('قيد الدفع'), findsOneWidget);
+    expect(tester.widget<JButton>(find.widgetWithText(JButton, payDeposit)).loading, isFalse);
+    expect(enabled(tester, payDeposit), isTrue);
+
+    await tester.tap(find.text(payDeposit));
+    await tester.pumpAndSettle();
+    expect(gateway.opened, hasLength(2));
+    expect(repo.keys, hasLength(2));
+    expect(repo.keys.last, isNot(repo.keys.first));
+  });
+
+  testWidgets('back in the app re-reads the request (#959)', (tester) async {
+    final repo = _PayRepo(redirectPayments: true);
+    await repo.acceptQuote(_id);
+    await pump(tester, repo, gateway: _Gateway(result: GatewayResult.cancelled));
+    await tester.tap(find.text(payDeposit));
+    await tester.pumpAndSettle();
     expect(find.text('قيد الدفع'), findsOneWidget);
 
-    repo.settle(_id, paid: false); // the attempt ends unpaid
-    c.invalidate(occasionDetailProvider(_id));
+    repo.settle(_id); // paid in the bank's app meanwhile
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await tester.pumpAndSettle();
-    expect(enabled(tester, payDeposit), isTrue);
-    await tester.tap(find.text(payDeposit));
-    await pollOut(tester);
-    expect(repo.keys, hasLength(2));
-    expect(repo.keys.last, repo.keys.first);
+    expect(find.text('مدفوع'), findsOneWidget);
+  });
+
+  testWidgets('no «سجل الطلب» section on the request (#959)', (tester) async {
+    final repo = _PayRepo();
+    await repo.acceptQuote(_id);
+    await pump(tester, repo);
+    expect(find.text('سجل الطلب'), findsNothing);
+    expect(find.byType(JStatusTimeline), findsNothing);
   });
 
   testWidgets('a network error on pay: the retry sends the same key', (tester) async {

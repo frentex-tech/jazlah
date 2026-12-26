@@ -24,6 +24,8 @@ String? notificationLocation(Object? route, Object? id) {
     'charity' => Routes.myCharitySacrifice(id),
     // Every occasion kind (contract §10) carries the route `occasion` and the request id; the route is flag-gated.
     'occasion' => Routes.occasion(Uri.encodeComponent(id)),
+    // Push only, with no inbox row (chat.md §10); the route is flag-gated.
+    'chat' => Routes.chat(Uri.encodeComponent(id)),
     _ => null,
   };
 }
