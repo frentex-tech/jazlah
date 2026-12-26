@@ -403,7 +403,7 @@ void main() {
     });
 
     test('the price per unit in English, in the format the whole app uses', () {
-      expect(chatContextPrice(_en, _listing), '38.00 SAR / bale 20 kg');
+      expect(chatContextPrice(_en, _listing), '38.00 SAR / 20 kg bale');
     });
   });
 
