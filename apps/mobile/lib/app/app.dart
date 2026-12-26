@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -39,6 +40,15 @@ class _JazlahAppState extends ConsumerState<JazlahApp> {
       onGenerateTitle: (context) => AppLocalizations.of(context).appName,
       debugShowCheckedModeBanner: false,
       theme: buildJazlahTheme(),
+      // Dark status bar icons, which a dark screen overrides with its own region. Not SystemUiOverlayStyle.dark: that
+      // one also turns Android's navigation bar black.
+      builder: (_, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+        value: const SystemUiOverlayStyle(
+          statusBarBrightness: Brightness.light,
+          statusBarIconBrightness: Brightness.dark,
+        ),
+        child: child!,
+      ),
       routerConfig: ref.watch(routerProvider),
       // null follows the device; Arabic is first, so it is the fallback for other languages.
       locale: ref.watch(localeProvider),
