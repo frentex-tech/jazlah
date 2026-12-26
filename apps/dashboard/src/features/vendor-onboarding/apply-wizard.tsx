@@ -266,7 +266,7 @@ export function ApplyWizard({ phone, owner, reapply }: { phone: string; owner: s
             </li>
           ))}
         </ol>
-        <div className="flex flex-col gap-s24 md:hidden">
+        <div className="flex flex-col gap-s8 md:hidden">
           <p className="text-[13px] font-medium text-ink-2">{t('stepOf', { n: step + 1, name })}</p>
           <div className="h-1.5 w-full rounded-pill bg-sand" role="progressbar" aria-valuemin={1} aria-valuemax={5} aria-valuenow={step + 1} aria-label={t('stepsLabel')}>
             <div className="h-full rounded-pill bg-brand-2" style={{ width: `${((step + 1) / 5) * 100}%` }} />
@@ -283,7 +283,7 @@ export function ApplyWizard({ phone, owner, reapply }: { phone: string; owner: s
           else if (!sending) void submit();
         }}
       >
-        <section className="flex flex-col gap-s20 rounded-[20px] border border-line bg-paper p-s32 max-md:p-s20">
+        <section className="flex min-w-0 flex-col gap-s20">
           <div className="flex flex-col gap-[6px]">
             <h1 className="text-h1 text-ink">{t(`${STEPS[step]}.title`)}</h1>
             <p className="text-[15px] leading-6 text-ink-2">{t(`${STEPS[step]}.body`)}</p>
@@ -413,7 +413,7 @@ export function ApplyWizard({ phone, owner, reapply }: { phone: string; owner: s
                   </div>
                 ))}
               </div>
-              <div className="flex flex-col rounded-[14px] bg-bg px-s20 py-s12">
+              <div className="flex flex-col divide-y divide-line">
                 <p className="text-[13px] font-medium text-ink-2">{t('review.summary')}</p>
                 <dl>
                   {[
@@ -447,10 +447,10 @@ export function ApplyWizard({ phone, owner, reapply }: { phone: string; owner: s
           )}
         </section>
 
-        <div className="flex items-center justify-between max-md:flex-col-reverse max-md:gap-s16">
+        <div className="sticky bottom-0 z-10 flex items-center justify-between gap-s8 border-t border-line bg-paper py-s12 max-md:flex-col-reverse">
           {step === 0 ? (
             // A session from before the owner cookie (jz_uid_customer) cannot keep a draft: no «save» that saves nothing.
-            owner && <button type="button" onClick={saveLater} className="text-[14px] font-medium text-ember hover:underline">
+            owner && <button type="button" onClick={saveLater} className="min-h-11 text-[14px] font-medium text-ember hover:underline">
               {t('saveLater')}
             </button>
           ) : (
@@ -525,7 +525,7 @@ function DocRow({
   const size = (bytes: number) =>
     bytes < 1024 * 1024 ? t('kb', { size: Math.max(1, Math.round(bytes / 1024)) }) : t('mb', { size: (bytes / 1024 / 1024).toFixed(1) });
   return (
-    <div className={cn('flex items-center justify-between gap-s16 rounded-[14px] border px-s20 py-s16', note ? 'border-danger bg-danger-bg' : doc ? 'border-line bg-bg' : 'border-line')}>
+    <div className={cn('flex flex-wrap items-center justify-between gap-s12 border-b py-s12', note ? 'border-danger bg-danger-bg' : 'border-line')}>
       <div className="flex min-w-0 flex-col gap-s4">
         <span className="flex items-center gap-s8">
           <span className="text-[15px] font-medium text-ink">{label}</span>
@@ -539,10 +539,10 @@ function DocRow({
       </div>
       {doc && !busy ? (
         <span className="flex shrink-0 items-center gap-[14px] text-[13px] font-medium">
-          <button type="button" className="text-ember hover:underline" aria-label={`${t('replace')}: ${label}`} onClick={() => input.current?.click()}>
+          <button type="button" className="min-h-11 text-ember hover:underline" aria-label={`${t('replace')}: ${label}`} onClick={() => input.current?.click()}>
             {t('replace')}
           </button>
-          <button type="button" className="text-danger hover:underline" aria-label={`${t('remove')}: ${label}`} onClick={() => onChange(undefined)}>
+          <button type="button" className="min-h-11 text-danger hover:underline" aria-label={`${t('remove')}: ${label}`} onClick={() => onChange(undefined)}>
             {t('remove')}
           </button>
         </span>
