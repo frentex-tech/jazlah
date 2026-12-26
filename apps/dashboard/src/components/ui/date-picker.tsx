@@ -73,7 +73,7 @@ export function DatePicker({ id, value, onChange, min, placeholder, field, inval
       go(`${m}-${focus.slice(8)}` > last ? last : `${m}-${focus.slice(8)}`);
     }
   }
-  const nav = 'flex size-10 items-center justify-center rounded-sm border border-line bg-paper text-ink transition-colors duration-150 hover:bg-sand';
+  const nav = 'flex size-11 items-center justify-center rounded-sm border border-line bg-paper text-ink transition-colors duration-150 hover:bg-sand';
 
   return (
     <Dialog.Root
@@ -110,7 +110,7 @@ export function DatePicker({ id, value, onChange, min, placeholder, field, inval
             e.preventDefault();
             grid.current?.querySelector<HTMLElement>('[tabindex="0"]')?.focus();
           }}
-          className={cn('fixed z-50 flex flex-col gap-s12 border border-line bg-paper p-s16 shadow-float sm:w-[360px]', sheet)}
+          className={cn('fixed z-50 flex flex-col gap-s12 border border-line bg-paper p-s16 shadow-float sm:max-h-[90dvh] sm:w-[360px] sm:overflow-y-auto', sheet)}
         >
           <div className="flex items-center justify-between">
             <button type="button" aria-label={t('prev')} className={nav} onClick={() => setFocus(`${shiftMonth(month, -1)}-01`)}>
@@ -121,7 +121,7 @@ export function DatePicker({ id, value, onChange, min, placeholder, field, inval
               <CaretLeft size={18} aria-hidden className="ltr:rotate-180" />
             </button>
           </div>
-          <div ref={grid} role="grid" aria-label={aria['aria-label']} onKeyDown={keys} className="grid grid-cols-7 gap-s4">
+          <div ref={grid} role="grid" aria-label={aria['aria-label']} onKeyDown={keys} className="grid grid-cols-7 gap-y-s4">
             {/* Arabic short names are the full ones: one letter fits the 7 columns of a phone. */}
             {weekdays(locale, locale === 'en' ? 'short' : 'narrow').map((w, i) => (
               <span key={i} aria-hidden className="text-center text-caption text-ink-2">{w}</span>
@@ -144,7 +144,7 @@ export function DatePicker({ id, value, onChange, min, placeholder, field, inval
                     setOpen(false);
                   }}
                   className={cn(
-                    'flex h-10 items-center justify-center rounded-sm text-label-m tabular-nums outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ember',
+                    'flex h-11 items-center justify-center rounded-sm text-label-m tabular-nums outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ember',
                     d === value ? 'bg-ember text-paper' : d === today ? 'border border-ember text-ink hover:bg-sand' : 'text-ink hover:bg-sand',
                     'disabled:pointer-events-none disabled:text-muted-soft',
                   )}
@@ -155,11 +155,11 @@ export function DatePicker({ id, value, onChange, min, placeholder, field, inval
             )}
           </div>
           <div className="flex justify-between gap-s8">
-            <button type="button" className="h-9 px-s8 text-label-m text-ember disabled:text-muted-soft" disabled={blocked(today)} onClick={() => go(today)}>{t('today')}</button>
+            <button type="button" className="h-11 px-s8 text-label-m text-ember disabled:text-muted-soft" disabled={blocked(today)} onClick={() => go(today)}>{t('today')}</button>
             {value && (
               <button
                 type="button"
-                className="h-9 px-s8 text-label-m text-ink-2"
+                className="h-11 px-s8 text-label-m text-ink-2"
                 onClick={() => {
                   onChange('');
                   setOpen(false);

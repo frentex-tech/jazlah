@@ -132,7 +132,7 @@ function CreateDialog({ items, onClose, onDone }: { items: CodItem[]; onClose: (
   const [shown, setShown] = useState(false);
   const [busy, setBusy] = useState(false);
   const providers = [...new Set(items.map((i) => i.provider))];
-  const errors = { reference: reference.trim() ? undefined : t('dialog.required'), period: period.trim() ? undefined : t('dialog.required') };
+  const errors = { reference: reference.trim() ? undefined : t('dialog.required'), period: period.trim() ? undefined : t('dialog.periodRequired') };
   async function save() {
     setShown(true);
     if (errors.reference || errors.period || providers.length !== 1) return;

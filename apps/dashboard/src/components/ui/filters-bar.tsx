@@ -81,9 +81,9 @@ export function FiltersBar({
       {applied.length > 0 && (
         <div className="flex flex-wrap items-center gap-s8">
           {applied.map((a) => (
-            <span key={a.key} className="flex h-8 items-center gap-[6px] rounded-sm border border-line bg-sand px-s12 text-label-m text-ink">
+            <span key={a.key} className="flex min-h-11 max-w-full items-center gap-s4 [overflow-wrap:anywhere] rounded-sm border border-line bg-sand px-s12 text-label-m text-ink">
               {a.label}
-              <button type="button" onClick={a.onRemove} aria-label={`${clearLabel}: ${a.label}`} className="text-ink-2 transition-colors duration-150 hover:text-ink">
+              <button type="button" onClick={a.onRemove} aria-label={`${clearLabel}: ${a.label}`} className="-me-s12 flex size-11 shrink-0 items-center justify-center text-ink-2 transition-colors duration-150 hover:text-ink">
                 <X size={14} aria-hidden />
               </button>
             </span>

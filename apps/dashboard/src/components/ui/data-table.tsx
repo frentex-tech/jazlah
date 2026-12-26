@@ -209,7 +209,7 @@ export function DataTable<T>({
 /** The ⋯ trigger used in the actions cell. */
 export function RowActionsTrigger(props: React.ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
-    <button type="button" {...props} className="-m-s8 flex size-10 shrink-0 items-center justify-center rounded-sm text-ink-2 transition-colors duration-150 hover:bg-sand hover:text-ink">
+    <button type="button" {...props} className="-m-s8 flex size-11 shrink-0 items-center justify-center rounded-sm text-ink-2 transition-colors duration-150 hover:bg-sand hover:text-ink">
       <DotsThree size={22} aria-hidden />
     </button>
   );
@@ -221,7 +221,7 @@ function PageButton({ label, children, ...props }: React.ButtonHTMLAttributes<HT
     <button
       type="button"
       aria-label={label}
-      className="flex size-9 items-center justify-center rounded-sm border border-line bg-paper text-ink transition-colors duration-150 hover:border-ember/50 hover:bg-sand disabled:pointer-events-none disabled:text-muted-soft"
+      className="flex size-11 items-center justify-center rounded-sm border border-line bg-paper text-ink transition-colors duration-150 hover:border-ember/50 hover:bg-sand disabled:pointer-events-none disabled:text-muted-soft"
       {...props}
     >
       {children}

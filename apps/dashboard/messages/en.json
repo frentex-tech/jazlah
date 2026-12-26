@@ -3972,7 +3972,8 @@
         "reference": "Settlement reference",
         "referenceHint": "The receipt number or transfer reference; must be unique.",
         "period": "Period",
-        "required": "Required"
+        "required": "Enter the receipt number or transfer reference",
+        "periodRequired": "Enter the settlement period"
       }
     },
     "from": "Delivery from",

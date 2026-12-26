@@ -516,7 +516,7 @@ export function OrderDetail({ panel, id }: { panel: OrdersPanel; id: string }) {
         }
         confirmLabel={dialog === 'startPreparing' ? t('next.preparing') : dialog === 'reschedule' ? t('rescheduleDialog.confirm') : dialog === 'codReject' ? t('codReject.confirm') : dialog === 'refund' ? t('refund.confirm') : t('cancel.confirm')}
         cancelLabel={dialog === 'cancel' || dialog === 'codReject' || dialog === 'refund' ? t('cancel.back') : undefined}
-        destructive={dialog === 'cancel' || dialog === 'codReject'}
+        destructive={dialog === 'cancel' || dialog === 'codReject' || dialog === 'refund'}
         loading={busy === 'cancel' || busy === 'refund' || busy === 'reschedule' || busy === 'preparing'}
         disabled={dialog === 'reschedule' && !!slots && !slotId}
         wide
