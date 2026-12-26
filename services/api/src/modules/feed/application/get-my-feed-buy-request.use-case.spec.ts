@@ -6,14 +6,20 @@ import { GetMyFeedBuyRequestUseCase } from './get-my-feed-buy-request.use-case';
 
 const ID = '00000000-0000-4000-8000-0000000b0001';
 
-function setUp(status: FeedBuyRequestStatus = 'open') {
+function setUp(status: FeedBuyRequestStatus = 'open', banned = false) {
   const kit = feedBuyRequestTestKit([
     feedBuyRequestFixture({
       status,
       removedReasonCode: status === 'removed' ? 'fraud' : null,
     }),
   ]);
-  return new GetMyFeedBuyRequestUseCase(kit.requests, kit.names, kit.clock);
+  if (banned) kit.sellers.banned.add(BUYER);
+  return new GetMyFeedBuyRequestUseCase(
+    kit.requests,
+    kit.names,
+    kit.sellers,
+    kit.clock,
+  );
 }
 
 describe('GetMyFeedBuyRequestUseCase', () => {
@@ -26,6 +32,16 @@ describe('GetMyFeedBuyRequestUseCase', () => {
       expect(view.request.id).toBe(ID);
     },
   );
+
+  it('offers a banned owner only close on an open request (K-11)', async () => {
+    expect((await setUp().execute(ID, BUYER)).allowedActions).toEqual([
+      'edit',
+      'close',
+    ]);
+    expect(
+      (await setUp('open', true).execute(ID, BUYER)).allowedActions,
+    ).toEqual(['close']);
+  });
 
   it("answers NOT_FOUND for another customer's request", async () => {
     expect(await feedErrorOf(setUp().execute(ID, 'buyer-2'))).toEqual([

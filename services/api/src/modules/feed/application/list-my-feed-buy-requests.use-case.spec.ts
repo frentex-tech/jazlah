@@ -31,8 +31,18 @@ const REQUESTS = [
 function setUp() {
   const kit = feedBuyRequestTestKit(REQUESTS);
   return {
-    list: new ListMyFeedBuyRequestsUseCase(kit.requests, kit.names, kit.clock),
-    get: new GetMyFeedBuyRequestUseCase(kit.requests, kit.names, kit.clock),
+    list: new ListMyFeedBuyRequestsUseCase(
+      kit.requests,
+      kit.names,
+      kit.sellers,
+      kit.clock,
+    ),
+    get: new GetMyFeedBuyRequestUseCase(
+      kit.requests,
+      kit.names,
+      kit.sellers,
+      kit.clock,
+    ),
   };
 }
 

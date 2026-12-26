@@ -578,17 +578,21 @@ describe('Feed buy requests (e2e)', () => {
       const request = await created(buyer);
       await setBanned(buyer, true);
       try {
+        // Only close while banned (#1006).
         expect(await mine(buyer, request.id)).toMatchObject({
           id: request.id,
           status: 'open',
+          allowedActions: ['close'],
         });
         const list = (
           await http()
             .get('/v1/customer/feed/my/buy-requests')
             .set('Authorization', as(buyer))
             .expect(200)
-        ).body as { items: { id: string }[] };
-        expect(list.items.map((item) => item.id)).toContain(request.id);
+        ).body as { items: { id: string; allowedActions: string[] }[] };
+        expect(
+          list.items.find((item) => item.id === request.id)?.allowedActions,
+        ).toEqual(['close']);
         await http()
           .post(`/v1/customer/feed/my/buy-requests/${request.id}/close`)
           .set('Authorization', as(buyer))

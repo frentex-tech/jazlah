@@ -78,7 +78,17 @@ describe('feed listing state machine', () => {
     ['removed', []],
     ['deleted', []],
   ] as const)('allows %s: %j, no-ops left out', (status, actions) => {
-    expect(allowedFeedListingActions(status)).toEqual(actions);
+    expect(allowedFeedListingActions(status, false)).toEqual(actions);
+  });
+
+  it.each([
+    ['active', ['pause', 'delete']],
+    ['paused', ['delete']],
+    ['expired', ['delete']],
+    ['removed', []],
+    ['deleted', []],
+  ] as const)('a banned owner on %s: only %j (K-11)', (status, actions) => {
+    expect(allowedFeedListingActions(status, true)).toEqual(actions);
   });
 });
 

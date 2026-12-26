@@ -44,9 +44,16 @@ describe('feed buy request state machine (feed.md §2.3)', () => {
   });
 
   it('offers edit and close while open, nothing after', () => {
-    expect(buyRequestAllowedActions('open')).toEqual(['edit', 'close']);
+    expect(buyRequestAllowedActions('open', false)).toEqual(['edit', 'close']);
     for (const status of ['closed', 'expired', 'removed'] as const) {
-      expect(buyRequestAllowedActions(status)).toEqual([]);
+      expect(buyRequestAllowedActions(status, false)).toEqual([]);
+    }
+  });
+
+  it('offers a banned owner only close while open (K-11)', () => {
+    expect(buyRequestAllowedActions('open', true)).toEqual(['close']);
+    for (const status of ['closed', 'expired', 'removed'] as const) {
+      expect(buyRequestAllowedActions(status, true)).toEqual([]);
     }
   });
 

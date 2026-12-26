@@ -25,8 +25,9 @@ import {
 import { assertMyFeedBuyRequest } from './assert-my-feed-buy-request';
 import { checkFeedBuyRequestType } from './check-feed-buy-request-type';
 import { FeedEligibility } from './feed-eligibility';
-import type { FeedBuyRequestView } from './feed-buy-request-view.type';
 import { loadFeedBuyRequestView } from './load-feed-buy-request-view';
+import type { MyFeedBuyRequestView } from './my-feed-buy-request-view.type';
+import { toMyFeedBuyRequestView } from './to-my-feed-buy-request-view';
 import type { UpdateMyFeedBuyRequestCommand } from './update-my-feed-buy-request-command.type';
 
 /** The stored fields of `request` with `changes` over them; a unit moved to ton or kg drops a weight not sent again. */
@@ -88,7 +89,7 @@ export class UpdateMyFeedBuyRequestUseCase {
 
   async execute(
     command: UpdateMyFeedBuyRequestCommand,
-  ): Promise<FeedBuyRequestView> {
+  ): Promise<MyFeedBuyRequestView> {
     const { id, userId, changes } = command;
     await this.eligibility.assertMember(userId);
     await this.eligibility.assertNotBanned(userId);
@@ -122,6 +123,10 @@ export class UpdateMyFeedBuyRequestUseCase {
       await this.requests.findById(id),
       userId,
     );
-    return loadFeedBuyRequestView(this.names, request, this.clock.now());
+    // Not banned: assertNotBanned above refused that.
+    return toMyFeedBuyRequestView(
+      await loadFeedBuyRequestView(this.names, request, this.clock.now()),
+      false,
+    );
   }
 }

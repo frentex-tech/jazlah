@@ -116,7 +116,7 @@ A user has at most one `pending` application (a partial unique index).
 | `removed`                     | restore                                   | `active` if `expiresAt > now`, else `expired`. It doesn't check `maxActiveListings`. | admin `feed` (moderation.md) |
 
 - Errors: `409 FEED_LISTING_ACTION_NOT_ALLOWED` for a transition not in the table, and `409 FEED_LISTING_LIMIT` with `details: {max}` from the limit checks.
-- The owner view has `allowedActions[]`: a subset of `edit`, `pause`, `resume`, `renew`, `delete`, in that order, without the no-ops. The client shows only these buttons.
+- The owner view has `allowedActions[]`: a subset of `edit`, `pause`, `resume`, `renew`, `delete`, in that order, without the no-ops. The client shows only these buttons. While moderation bans the owner, it keeps only `pause` and `delete` (#1006).
 
 ### 2.3 `FeedBuyRequest.status`
 
@@ -138,7 +138,7 @@ A user has at most one `pending` application (a partial unique index).
 | `removed`                   | restore                                   | `open` if `expiresAt > now`, else `expired`                                                              | admin `feed` (moderation.md) |
 
 - Errors: `409 FEED_BUY_REQUEST_ACTION_NOT_ALLOWED`.
-- `allowedActions[]` (owner) is a subset of `edit`, `close`.
+- `allowedActions[]` (owner) is a subset of `edit`, `close`. While moderation bans the owner, it is only `close` on an open request (#1006).
 - There is no reopen: the customer posts a new request.
 
 ## 3. Shapes

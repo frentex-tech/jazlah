@@ -58,14 +58,25 @@ export function planFeedListingAction(
   };
 }
 
-/** `allowedActions` of the owner view: the actions with a row from `status`, no-ops left out, in FEED_LISTING_ACTIONS order. */
+/** What a seller moderation banned may still do (K-11): take content down, not put it up. */
+const BANNED_ACTIONS: readonly FeedListingAction[] = ['pause', 'delete'];
+
+/**
+ * `allowedActions` of the owner view: the actions with a row from `status`, no-ops left
+ * out, in FEED_LISTING_ACTIONS order; for a banned owner only BANNED_ACTIONS.
+ */
 export function allowedFeedListingActions(
   status: FeedListingStatus,
+  ownerBanned: boolean,
 ): FeedListingAction[] {
-  return FEED_LISTING_ACTIONS.filter((action) =>
-    RULES.some(
-      (row) =>
-        row.action === action && row.noop !== true && row.from.includes(status),
-    ),
+  return FEED_LISTING_ACTIONS.filter(
+    (action) =>
+      (!ownerBanned || BANNED_ACTIONS.includes(action)) &&
+      RULES.some(
+        (row) =>
+          row.action === action &&
+          row.noop !== true &&
+          row.from.includes(status),
+      ),
   );
 }
