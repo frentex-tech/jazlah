@@ -2053,26 +2053,15 @@ describe('Occasions (e2e)', () => {
       }
     });
 
-    it('cancels a balance attempt 10 minutes old for a new one, and refunds it whole when it is captured after the other was paid', async () => {
+    it('cancels an unpaid balance attempt at once for a new one with another method, and refunds it whole when it is captured after the other was paid (#959)', async () => {
       const detail = await acceptedExA(staleDay);
       await capture((await paid(detail.id, 'deposit')).payment.id);
       const stale = await paid(detail.id, 'balance');
-      const fresh = await pay(detail.id, {
-        part: 'balance',
-        method: 'card',
-      }).expect(409);
-      expect(fresh.body).toMatchObject({
-        code: 'PAYMENT_IN_PROGRESS',
-        details: { paymentId: stale.payment.id },
-      });
-      const again = await paid(detail.id, 'balance');
-      expect(again.payment.id).toBe(stale.payment.id);
-      await prisma.payment.update({
-        where: { id: stale.payment.id },
-        data: { createdAt: new Date(clock.now().getTime() - 11 * 60_000) },
-      });
-      const next = await paid(detail.id, 'balance');
+      const next = (
+        await pay(detail.id, { part: 'balance', method: 'card' }).expect(200)
+      ).body as Paid;
       expect(next.payment.id).not.toBe(stale.payment.id);
+      expect(next.payment.nextAction).not.toBeNull();
       expect(
         (await prisma.payment.findUnique({ where: { id: stale.payment.id } }))
           ?.status,
@@ -2091,22 +2080,23 @@ describe('Occasions (e2e)', () => {
       ).toBe(0n);
     });
 
-    it('cancels a stale balance attempt for balance-cod, and refunds it whole when it is captured after: the balance stays in cash', async () => {
+    it('cancels an unpaid balance attempt for balance-cod (PAYMENT_IN_PROGRESS while the provider cannot be asked), and refunds it whole when it is captured after: the balance stays in cash', async () => {
       const detail = await acceptedExA(staleDay);
       await capture((await paid(detail.id, 'deposit')).payment.id);
       const stale = await paid(detail.id, 'balance');
-      const inProgress = await http()
-        .post(`/v1/customer/occasions/${detail.id}/balance-cod`)
-        .set('Authorization', as(customer))
-        .expect(409);
-      expect(inProgress.body).toMatchObject({
-        code: 'PAYMENT_IN_PROGRESS',
-        details: { paymentId: stale.payment.id },
-      });
-      await prisma.payment.update({
-        where: { id: stale.payment.id },
-        data: { createdAt: new Date(clock.now().getTime() - 11 * 60_000) },
-      });
+      fake.failStatus = true;
+      try {
+        const inProgress = await http()
+          .post(`/v1/customer/occasions/${detail.id}/balance-cod`)
+          .set('Authorization', as(customer))
+          .expect(409);
+        expect(inProgress.body).toMatchObject({
+          code: 'PAYMENT_IN_PROGRESS',
+          details: { paymentId: stale.payment.id },
+        });
+      } finally {
+        fake.failStatus = false;
+      }
       await http()
         .post(`/v1/customer/occasions/${detail.id}/balance-cod`)
         .set('Authorization', as(customer))
@@ -2196,15 +2186,43 @@ describe('Occasions (e2e)', () => {
       }
       const detail = await acceptedExA();
       const first = await paid(detail.id, 'deposit');
-      // The same part and method gets its attempt back; another method waits for it.
-      const twice = await pay(detail.id, {
-        part: 'full',
-        method: 'card',
-      }).expect(409);
-      expect(twice.body).toMatchObject({
-        code: 'PAYMENT_IN_PROGRESS',
-        details: { paymentId: first.payment.id },
+      // The customer left the page unpaid (#959): another key starts a new attempt, the
+      // same part and method or not, and cancels the old one once the provider says so.
+      const again = await paid(detail.id, 'deposit');
+      expect(again.payment.id).not.toBe(first.payment.id);
+      expect(again.payment.nextAction).not.toBeNull();
+      const whole = (
+        await pay(detail.id, { part: 'full', method: 'card' }).expect(200)
+      ).body as Paid;
+      expect(whole.payment).toMatchObject({
+        amountHalalas: 302_500,
+        status: 'initiated',
       });
+      expect(
+        await prisma.payment.findMany({
+          where: { id: { in: [first.payment.id, again.payment.id] } },
+          select: { status: true },
+        }),
+      ).toEqual([{ status: 'cancelled' }, { status: 'cancelled' }]);
+      // The provider can't be asked: the same part and method gets its attempt back,
+      // another one waits for it.
+      fake.failStatus = true;
+      try {
+        const reused = (
+          await pay(detail.id, { part: 'full', method: 'card' }).expect(200)
+        ).body as Paid;
+        expect(reused.payment.id).toBe(whole.payment.id);
+        const twice = await pay(detail.id, {
+          part: 'deposit',
+          method: 'mada',
+        }).expect(409);
+        expect(twice.body).toMatchObject({
+          code: 'PAYMENT_IN_PROGRESS',
+          details: { paymentId: whole.payment.id },
+        });
+      } finally {
+        fake.failStatus = false;
+      }
       await pay(
         detail.id,
         { part: 'deposit', method: 'mada' },
@@ -2293,15 +2311,15 @@ describe('Occasions (e2e)', () => {
         );
         expect(await staleDayBooked()).toBe(booked);
 
-        const busy = await pay(detail.id, {
-          part: 'deposit',
-          method: 'card',
-        }).expect(409);
-        expect(busy.body).toMatchObject({
-          code: 'PAYMENT_IN_PROGRESS',
-          details: { paymentId: retry.payment.id },
-        });
-        expect(await prisma.payment.count({ where: { orderId } })).toBe(2);
+        const card = (
+          await pay(detail.id, { part: 'deposit', method: 'card' }).expect(200)
+        ).body as Paid;
+        expect(card.payment.id).not.toBe(retry.payment.id);
+        expect(await prisma.payment.count({ where: { orderId } })).toBe(3);
+        expect(
+          (await prisma.payment.findUnique({ where: { id: retry.payment.id } }))
+            ?.status,
+        ).toBe('cancelled');
       });
 
       it('answers a replay of the same Idempotency-Key with the stored response, without the provider (OCC-50)', async () => {

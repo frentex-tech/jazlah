@@ -7,11 +7,12 @@ import type { OccasionPayments } from '../domain/ports/occasion-payments.port';
 
 /**
  * Inside the transaction, under the order's and the request's locks, the attempts of
- * `parts` still `initiated` (contract §6.1, as an ordinary order's retry): one under
- * `windowMs` old is reused when it is `reuse` (the same part and method), else
- * PAYMENT_IN_PROGRESS (`details.paymentId`); an older one the provider was asked about
- * (`checked`) is cancelled so a new attempt can go ahead, one it could not be asked about
- * is PAYMENT_IN_PROGRESS. Answers the attempt to reuse, or null.
+ * `parts` still `initiated` (contract §6.1): one the provider was asked about (`checked`,
+ * so it is not paid) is cancelled whatever its age, so a new attempt goes ahead after the
+ * customer left the provider's page (#959; a capture of it after that is late, refunded
+ * whole). One it could not be asked about is reused under `windowMs` old when it is
+ * `reuse` (the same part and method), else PAYMENT_IN_PROGRESS (`details.paymentId`).
+ * Answers the attempt to reuse, or null.
  */
 export async function clearOccasionAttempts(
   payments: Pick<OccasionPayments, 'cancelStale'>,
@@ -25,18 +26,19 @@ export async function clearOccasionAttempts(
   for (const payment of order.payments) {
     if (payment.status !== 'initiated' || !parts.includes(payment.part))
       continue;
-    if (isPaymentUnderWay(payment, now, windowMs)) {
-      if (payment.part === reuse?.part && payment.method === reuse.method)
-        return payment.id;
-      throw new AppError(ErrorCode.PAYMENT_IN_PROGRESS, {
-        details: { paymentId: payment.id },
-      });
+    if (checked.has(payment.id)) {
+      await payments.cancelStale(payment.id);
+      continue;
     }
-    if (!checked.has(payment.id))
-      throw new AppError(ErrorCode.PAYMENT_IN_PROGRESS, {
-        details: { paymentId: payment.id },
-      });
-    await payments.cancelStale(payment.id);
+    if (
+      isPaymentUnderWay(payment, now, windowMs) &&
+      payment.part === reuse?.part &&
+      payment.method === reuse.method
+    )
+      return payment.id;
+    throw new AppError(ErrorCode.PAYMENT_IN_PROGRESS, {
+      details: { paymentId: payment.id },
+    });
   }
   return null;
 }

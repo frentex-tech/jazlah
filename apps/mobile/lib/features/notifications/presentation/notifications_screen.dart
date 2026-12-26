@@ -21,6 +21,12 @@ class NotificationsScreen extends ConsumerStatefulWidget {
 class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   final List<String?> _cursors = [null];
   bool _busy = false;
+
+  /// Items this screen marked read: they show read at once, whatever the re-read answers or how long it takes
+  /// (client, #959: «تحديد الكل كمقروء» left the «غير مقروء» marker).
+  final Set<String> _readIds = {};
+
+  bool _unread(AppNotification item) => item.readAt == null && !_readIds.contains(item.id);
   late final AppLifecycleListener _life;
 
   @override
@@ -53,8 +59,17 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       final repository = ref.read(notificationsRepositoryProvider);
       if (item == null) {
         await repository.readAll();
+        if (mounted) {
+          setState(
+            () => _readIds.addAll([
+              for (final cursor in _cursors)
+                ...?ref.read(notificationPageProvider(cursor)).value?.items.map((i) => i.id),
+            ]),
+          );
+        }
       } else if (item.readAt == null) {
         await repository.read(item.id);
+        if (mounted) setState(() => _readIds.add(item.id));
       }
       if (!mounted || ref.read(sessionProvider) != SessionStatus.signedIn) return;
       for (final cursor in _cursors) {
@@ -81,8 +96,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     final pages = [for (final cursor in _cursors) ref.watch(notificationPageProvider(cursor))];
     final ar = Localizations.localeOf(context).languageCode == 'ar';
     final unread = ref.watch(unreadNotificationsProvider).value;
-    final hasUnread =
-        (unread ?? 0) > 0 || pages.any((page) => page.value?.items.any((item) => item.readAt == null) ?? false);
+    final hasUnread = (unread ?? 0) > 0 || pages.any((page) => page.value?.items.any(_unread) ?? false);
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -150,14 +164,14 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                                   child: ListTile(
                                     enabled: !_busy,
                                     leading: Icon(
-                                      item.readAt == null ? Icons.mark_email_unread_outlined : Icons.drafts_outlined,
+                                      _unread(item) ? Icons.mark_email_unread_outlined : Icons.drafts_outlined,
                                     ),
                                     title: Text(
                                       ar ? item.titleAr : item.titleEn,
-                                      style: item.readAt == null ? JText.h3 : JText.bodyM,
+                                      style: _unread(item) ? JText.h3 : JText.bodyM,
                                     ),
                                     subtitle: Text(ar ? item.bodyAr : item.bodyEn),
-                                    trailing: item.readAt == null ? Text(l10n.notificationsUnread) : null,
+                                    trailing: _unread(item) ? Text(l10n.notificationsUnread) : null,
                                     onTap: () => _read(item: item),
                                   ),
                                 ),

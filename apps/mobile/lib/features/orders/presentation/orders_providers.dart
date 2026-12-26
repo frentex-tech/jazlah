@@ -1,8 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 
-import 'package:jazlah/app/providers.dart';
-import 'package:jazlah/features/auth/presentation/session_controller.dart';
+import 'package:jazlah/core/realtime/rt_socket_provider.dart';
 import 'package:jazlah/features/checkout/data/order_repository.dart';
 import 'package:jazlah/features/checkout/domain/order.dart';
 import 'package:jazlah/features/checkout/presentation/checkout_providers.dart';
@@ -16,7 +15,7 @@ final ordersRepositoryProvider = Provider<OrdersRepository>(
 );
 
 /// The realtime orders port (ORD-API-3): the mock's events in mock builds; in real
-/// builds one `OrderSocket` that follows the session — a guest or a signed-out device
+/// builds the session's shared socket (`rtSocketProvider`) — a guest or a signed-out device
 /// connects to nothing, and a sign-out or an account switch disposes the socket with
 /// the provider (no listener of the old identity survives). Notifications are hints:
 /// every consumer re-reads through its own authorized routes, and a reconnect or an
@@ -24,13 +23,8 @@ final ordersRepositoryProvider = Provider<OrdersRepository>(
 final orderRealtimeProvider = Provider<OrderRealtime?>((ref) {
   final orders = ref.watch(orderRepositoryProvider);
   if (orders is MockOrderRepository) return orders;
-  if (ref.watch(sessionProvider) != SessionStatus.signedIn) return null;
-  final socket = OrderSocket(
-    ref.watch(envProvider).apiBaseUrl,
-    () => ref.read(tokenStorageProvider).read(),
-  );
-  ref.onDispose(socket.dispose);
-  return socket;
+  final socket = ref.watch(rtSocketProvider);
+  return socket == null ? null : OrderSocket(socket);
 });
 
 /// "Now", for «اليوم» on the order cards (a seam for tests).

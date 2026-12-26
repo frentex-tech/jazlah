@@ -15,6 +15,7 @@ class JStepper extends StatelessWidget {
     this.min = 1,
     this.onRemove,
     this.removeLabel,
+    this.step = 1,
   });
 
   final int value;
@@ -23,6 +24,9 @@ class JStepper extends StatelessWidget {
   final String increaseLabel;
   final int min;
   final int max;
+
+  /// How far one tap moves the value; [min] and [max] should be multiples of it.
+  final int step;
 
   /// When set and [value] is at [min], the decrease button shows a trash icon and calls [onRemove].
   final VoidCallback? onRemove;
@@ -69,7 +73,7 @@ class JStepper extends StatelessWidget {
           button(
             removeAtMin ? JIcons.trash : JIcons.minus,
             removeAtMin ? (removeLabel ?? decreaseLabel) : decreaseLabel,
-            removeAtMin ? onRemove : (value > min ? () => onChanged!(value - 1) : null),
+            removeAtMin ? onRemove : (value > min ? () => onChanged!(value - step < min ? min : value - step) : null),
           ),
           const SizedBox(width: JSpace.s12),
           SizedBox(
@@ -81,7 +85,11 @@ class JStepper extends StatelessWidget {
             ),
           ),
           const SizedBox(width: JSpace.s12),
-          button(JIcons.plus, increaseLabel, value < max ? () => onChanged!(value + 1) : null),
+          button(
+            JIcons.plus,
+            increaseLabel,
+            value < max ? () => onChanged!(value + step > max ? max : value + step) : null,
+          ),
         ],
       ),
     );

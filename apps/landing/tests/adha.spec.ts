@@ -272,6 +272,34 @@ test.describe("Eid al-Adha season", () => {
     expect(axe.violations).toEqual([]);
   });
 
+  test("a signed-out answer does not leave the Adha days loading forever", async ({ page }) => {
+    await mockBase(page, true);
+    await page.route(new RegExp(`/bff/catalog/products/${PROD_ADHA}/?(\\?|$)`), (route) =>
+      route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(adhaProduct) }),
+    );
+    // The 401 lands while the days are still on their way, as on a slow connection.
+    let daysAsked!: () => void;
+    const daysPending = new Promise<void>((resolve) => (daysAsked = resolve));
+    const signedOut = page.waitForResponse(/\/bff\/me\/?(\?|$)/);
+    await page.route(/\/bff\/me\/?(\?|$)/, async (route) => {
+      await daysPending;
+      await route.fulfill({ status: 401, contentType: "application/json", body: JSON.stringify({ code: "UNAUTHORIZED" }) });
+    });
+    await page.route(/\/bff\/catalog\/adha-season\/days\/?(\?|$)/, async (route) => {
+      daysAsked();
+      await signedOut;
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ vendorId: VENDOR_ID, phase: "direct", days: [] }),
+      });
+    });
+
+    await page.goto(`/ar/products/${PROD_ADHA}/`);
+    await expect(page.getByText(adhaCopy.ar.noDaysOpen).first()).toBeVisible();
+  });
+
   test("Adha product page blocks disallowed cut, disables full slot, and handles code-only ADHA_CART_ISOLATED", async ({ page }) => {
     await mockBase(page, true, true);
     await page.route(/\/bff\/cart\/?(\?|$)/, (route) =>
