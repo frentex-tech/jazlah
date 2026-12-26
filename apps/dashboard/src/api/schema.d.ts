@@ -18269,10 +18269,11 @@ export interface components {
              */
             priceHalalasPerUnit: number | null;
             /**
-             * @description `bale` | `ton` | `kg` | `bag` (feed.md), or null.
+             * @description Feed’s unit (feed.md D-2), or null.
              * @example bale
+             * @enum {string|null}
              */
-            unit: string | null;
+            unit: "bale" | "ton" | "kg" | "bag" | null;
             /**
              * @description One bale or bag in kg, or null.
              * @example 20

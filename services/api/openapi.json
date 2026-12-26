@@ -67644,9 +67644,15 @@
           },
           "unit": {
             "type": "string",
+            "enum": [
+              "bale",
+              "ton",
+              "kg",
+              "bag"
+            ],
             "nullable": true,
             "example": "bale",
-            "description": "`bale` | `ton` | `kg` | `bag` (feed.md), or null."
+            "description": "Feed’s unit (feed.md D-2), or null."
           },
           "unitWeightKg": {
             "type": "number",
