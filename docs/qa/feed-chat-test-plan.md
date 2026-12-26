@@ -106,6 +106,7 @@ Setup: B1 opens L6 and sends 1 message before D is deactivated (used by CHT-28, 
 | R2 | B1 | T1 برسيم | 5 `ton` | none | `open` | BRQ-09 (PATCH, close) |
 | R3 | B1 | T1 برسيم | 5 `ton` | none | `open`, no responses | BLK-07 |
 | R4 | B1 | T1 برسيم | 5 `ton` | none | `closed`, no responses | CHT-32 |
+| R5 | B1 | T1 برسيم | 5 `ton` | none | `open` | LST-21 (remove, restore) |
 
 R1 and R2 are the two posts of BRQ-01; R3 and R4 are created in setup.
 
@@ -154,6 +155,7 @@ R1 and R2 are the two posts of BRQ-01; R3 and R4 are created in setup.
 | LST-18 | the owner acts on a `removed` listing (edit, pause, renew, delete) | S1 | 409 `FEED_LISTING_ACTION_NOT_ALLOWED`; `allowedActions` on a removed listing is empty | feed.md §2.2 |
 | LST-19 | `GET /v1/customer/feed/my/listings?status=` each of `active`, `paused`, `expired`, `removed`, then none | S1 | 200 `{items, nextCursor}`; each tab only that status; without `status`, all but `deleted`, newest first; counts match `/feed/me` `listingCounts`; `viewsCount` and `conversationsCount` (conversations with ≥ 1 message) present; `allowedActions` per §2.2 without the no-ops | #152 «إعلاناتي»; D-10 |
 | LST-20 | `PUT /v1/admin/feed/settings` with `listingDays` 7, then out of range (`listingDays` 6, `expiringSoonHours` 168 with `listingDays` 7, `maxActiveListings` 0) | M; N | M: 200, same body as GET; audit `feed.settings.updated`; existing `expiresAt` values stay, the next post/renew gets 7 days; out of range → 400 `VALIDATION_FAILED`. Staff without `settings` → 403 `PERMISSION_DENIED` | feed.md §4.7, §6 |
+| LST-21 | buy-request moderation on R5: `GET /v1/admin/feed/buy-requests?status=open`, then `?reported=true` after B2 reports R5, `…/counts`, `…/:id`; `POST …/:id/remove` with `{reasonCode: "misleading"}`; remove again; `POST …/:id/restore` with `{}`; restore again; then remove and restore one whose `expiresAt` has passed | M | list newest first, filters hold; counts `{reported, open, closed, expired, removed}` whatever the filters; remove → 200 `removed`, off the board at once, public detail 404 `FEED_BUY_REQUEST_NOT_FOUND` `reason: "removed"`, B1 gets `feed_listing_removed`, audit `feed.buy_request.removed`; restore → 200 `open` (or `expired` when `expiresAt` passed), closed reports stay closed, B1 gets `feed_listing_restored`, audit `feed.buy_request.restored`; remove twice / restore when not removed → 409 `LISTING_ACTION_NOT_ALLOWED` (`details: {status, action}`) | #150; moderation.md §5.3 "Buy requests" |
 
 ## Browse and filters (BRW)
 
