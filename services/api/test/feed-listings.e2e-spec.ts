@@ -667,6 +667,55 @@ describe('Feed listings (e2e)', () => {
       });
     });
 
+    it('lets a banned seller read their listings and the removal reason, and pause (#998)', async () => {
+      const banned = await approvedSeller('feed-banned-seller');
+      const removed = await posted(banned);
+      const live = await posted(banned);
+      await prisma.feedListing.update({
+        where: { id: removed.id },
+        data: {
+          status: 'removed',
+          removedAt: clock.now(),
+          removedReasonCode: 'misleading',
+        },
+      });
+      await prisma.user.update({
+        where: { id: banned.userId },
+        data: {
+          feedBanned: true,
+          feedBannedAt: new Date(),
+          feedBanReason: 'e2e',
+        },
+      });
+      try {
+        const me = (
+          await http()
+            .get('/v1/customer/feed/me')
+            .set('Authorization', as(banned))
+            .expect(200)
+        ).body as { sellerStatus: string; isSeller: boolean };
+        expect(me).toMatchObject({ sellerStatus: 'banned', isSeller: true });
+        const removedTab = (
+          await http()
+            .get('/v1/customer/feed/my/listings')
+            .query({ status: 'removed' })
+            .set('Authorization', as(banned))
+            .expect(200)
+        ).body as Page<MyListing>;
+        expect(removedTab.items.map((item) => item.id)).toEqual([removed.id]);
+        expect(await mine(removed.id, banned)).toMatchObject({
+          status: 'removed',
+          removedReasonCode: 'misleading',
+        });
+        await act(live.id, 'pause', banned).expect(200);
+      } finally {
+        await prisma.user.update({
+          where: { id: banned.userId },
+          data: { feedBanned: false, feedBannedAt: null, feedBanReason: null },
+        });
+      }
+    });
+
     it('lists my listings by tab, deleted ones left out', async () => {
       const tabs = await approvedSeller('feed-tabs');
       const live = await posted(tabs);
@@ -733,6 +782,41 @@ describe('Feed listings (e2e)', () => {
       expect((detail.body as Listing).distanceKm).toBe(0.6);
       expect(nearItem?.seller.phone).toBeUndefined();
       expect(page.totalCount).toBe(page.items.length);
+    });
+
+    it('signed in, leaves out the listings of a seller the caller blocked; the public list keeps them (#998)', async () => {
+      const blocked = await approvedSeller('feed-blocked-seller');
+      const listing = await posted(blocked);
+      const viewer = await customer('feed-blocker');
+      await prisma.userBlock.create({
+        data: { blockerId: viewer.userId, blockedId: blocked.userId },
+      });
+      try {
+        const signedIn = async (who: TestUser) =>
+          (
+            await http()
+              .get('/v1/customer/feed/listings')
+              .set('Authorization', as(who))
+              .query({ city, limit: 50 })
+              .expect(200)
+          ).body as Page<Listing>;
+
+        const mineHidden = await signedIn(viewer);
+        expect(mineHidden.items.map((item) => item.id)).not.toContain(
+          listing.id,
+        );
+        const shown = await browse({ limit: 50 });
+        expect(shown.items.map((item) => item.id)).toContain(listing.id);
+        expect(mineHidden.totalCount).toBe((shown.totalCount ?? 0) - 1);
+        // The block is one-way: the blocked seller still sees the blocker's posts.
+        const others = await signedIn(blocked);
+        expect(others.totalCount).toBe(shown.totalCount);
+        await http().get('/v1/customer/feed/listings').expect(401);
+      } finally {
+        await prisma.userBlock.deleteMany({
+          where: { blockerId: viewer.userId },
+        });
+      }
     });
 
     it('pages with its cursor and refuses it with another sort or filter', async () => {

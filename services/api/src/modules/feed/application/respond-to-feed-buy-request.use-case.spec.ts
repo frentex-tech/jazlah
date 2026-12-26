@@ -58,6 +58,7 @@ describe('RespondToFeedBuyRequestUseCase', () => {
         request: {
           requestId: REQUEST.id,
           requesterId: BUYER,
+          conversationId: CONVERSATION.id,
           titleAr: 'مطلوب 5 طن برسيم',
           titleEn: 'Wanted: 5 ton Alfalfa',
         },

@@ -12,6 +12,7 @@ import 'package:dio/dio.dart';
 import 'package:jazla_api/src/model/chat_message_page_response_dto.dart';
 import 'package:jazla_api/src/model/chat_message_response_dto.dart';
 import 'package:jazla_api/src/model/chat_unread_response_dto.dart';
+import 'package:jazla_api/src/model/conversation_context_type.dart';
 import 'package:jazla_api/src/model/conversation_page_response_dto.dart';
 import 'package:jazla_api/src/model/conversation_response_dto.dart';
 import 'package:jazla_api/src/model/error_response_dto.dart';
@@ -511,11 +512,13 @@ _responseData = rawData == null ? null : deserialize<ChatMessagePageResponseDto,
   }
 
   /// My conversations
-  /// Customer app, «المحادثات»: the caller’s conversations with at least one message, newest &#x60;lastMessageAt&#x60; first, as buyer and as seller; blocked and read-only ones stay listed. Re-read after every socket (re)connect.
+  /// Customer app, «المحادثات»: the caller’s conversations with at least one message, newest &#x60;lastMessageAt&#x60; first, as buyer and as seller; blocked and read-only ones stay listed. Re-read after every socket (re)connect. With &#x60;contextType&#x60; and &#x60;contextId&#x60; (#998): only the caller’s conversations on that listing or buy request, empty ones included, newest &#x60;createdAt&#x60; first (find the conversation a seller opened before any message).
   ///
   /// Parameters:
   /// * [cursor] - The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it.
   /// * [limit] - How many items to return, 1 to 50.
+  /// * [contextType] - With `contextId`: only the caller’s conversations on this listing or buy request, empty ones included, newest first. Without `contextId` it is VALIDATION_FAILED on `contextId`.
+  /// * [contextId] - The listing’s or buy request’s id; only with `contextType` (else VALIDATION_FAILED on `contextType`).
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -528,6 +531,8 @@ _responseData = rawData == null ? null : deserialize<ChatMessagePageResponseDto,
   Future<Response<ConversationPageResponseDto>> customerListConversations({ 
     String? cursor,
     num? limit = 20,
+    ConversationContextType? contextType,
+    String? contextId,
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
     Map<String, dynamic>? extra,
@@ -557,6 +562,8 @@ _responseData = rawData == null ? null : deserialize<ChatMessagePageResponseDto,
     final _queryParameters = <String, dynamic>{
       if (cursor != null) r'cursor': cursor,
       if (limit != null) r'limit': limit,
+      if (contextType != null) r'contextType': contextType,
+      if (contextId != null) r'contextId': contextId,
     };
 
     final _response = await _dio.request<Object>(

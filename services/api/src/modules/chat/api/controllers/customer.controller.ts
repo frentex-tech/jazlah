@@ -47,6 +47,7 @@ import { ChatUnreadResponseDto } from '../dto/chat-unread-response.dto';
 import { ConversationPageResponseDto } from '../dto/conversation-page-response.dto';
 import { ConversationResponseDto } from '../dto/conversation-response.dto';
 import { ListChatMessagesQueryDto } from '../dto/list-chat-messages-query.dto';
+import { ListConversationsQueryDto } from '../dto/list-conversations-query.dto';
 import { MessageParamDto } from '../dto/message-param.dto';
 import { OpenConversationDto } from '../dto/open-conversation.dto';
 import { ReadConversationDto } from '../dto/read-conversation.dto';
@@ -131,7 +132,7 @@ export class CustomerChatController {
     operationId: 'customerListConversations',
     summary: 'My conversations',
     description:
-      'Customer app, «المحادثات»: the caller’s conversations with at least one message, newest `lastMessageAt` first, as buyer and as seller; blocked and read-only ones stay listed. Re-read after every socket (re)connect.',
+      'Customer app, «المحادثات»: the caller’s conversations with at least one message, newest `lastMessageAt` first, as buyer and as seller; blocked and read-only ones stay listed. Re-read after every socket (re)connect. With `contextType` and `contextId` (#998): only the caller’s conversations on that listing or buy request, empty ones included, newest `createdAt` first (find the conversation a seller opened before any message).',
   })
   @ApiOkResponse({
     type: ConversationPageResponseDto,
@@ -140,11 +141,15 @@ export class CustomerChatController {
   @ApiErrorResponses(ErrorCode.VALIDATION_FAILED, ...BASE_ERRORS)
   async list(
     @CurrentUser() user: AuthenticatedUser,
-    @Query() query: PageQueryDto,
+    @Query() query: ListConversationsQueryDto,
   ): Promise<ConversationPageResponseDto> {
+    const { contextType, contextId } = query;
     const page = await this.listConversations.execute(
       user.userId,
       toPageRequest(query),
+      contextType === undefined || contextId === undefined
+        ? undefined
+        : { contextType, contextId },
     );
     return {
       items: page.items.map(toConversationResponse),

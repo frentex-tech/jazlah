@@ -574,6 +574,55 @@ describe('Feed buy requests (e2e)', () => {
       }
     });
 
+    it('lets a banned requester read and close their own requests (#998)', async () => {
+      const request = await created(buyer);
+      await setBanned(buyer, true);
+      try {
+        expect(await mine(buyer, request.id)).toMatchObject({
+          id: request.id,
+          status: 'open',
+        });
+        const list = (
+          await http()
+            .get('/v1/customer/feed/my/buy-requests')
+            .set('Authorization', as(buyer))
+            .expect(200)
+        ).body as { items: { id: string }[] };
+        expect(list.items.map((item) => item.id)).toContain(request.id);
+        await http()
+          .post(`/v1/customer/feed/my/buy-requests/${request.id}/close`)
+          .set('Authorization', as(buyer))
+          .expect(200);
+      } finally {
+        await setBanned(buyer, false);
+      }
+    });
+
+    it('signed in, leaves out the requests of a user the caller blocked; the public board keeps them (#998)', async () => {
+      const blocked = await customer('feed-br-blocked');
+      const request = await created(blocked);
+      const viewer = await customer('feed-br-blocker');
+      await prisma.userBlock.create({
+        data: { blockerId: viewer.userId, blockedId: blocked.userId },
+      });
+      const signedIn = async (who: TestUser) =>
+        (
+          await http()
+            .get('/v1/customer/feed/buy-requests')
+            .set('Authorization', as(who))
+            .query({ city: CITY, limit: '50' })
+            .expect(200)
+        ).body as Board;
+
+      const hidden = await signedIn(viewer);
+      expect(hidden.items.map((item) => item.id)).not.toContain(request.id);
+      const shown = await board({ limit: '50' });
+      expect(shown.items.map((item) => item.id)).toContain(request.id);
+      expect(hidden.totalCount).toBe(shown.totalCount - 1);
+      expect((await signedIn(blocked)).totalCount).toBe(shown.totalCount);
+      await http().get('/v1/customer/feed/buy-requests').expect(401);
+    });
+
     it('gives the signed-in detail isMine and canRespond', async () => {
       const request = await created(buyer);
       const detail = async (user: TestUser) =>

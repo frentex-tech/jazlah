@@ -51,6 +51,8 @@ export class MaterializeNotificationUseCase {
           title: z.string().max(160).optional(),
           titleAr: z.string().max(400).optional(),
           titleEn: z.string().max(400).optional(),
+          // A feed buy request's notice: the seller's conversation it opens (#998).
+          conversationId: z.uuid().optional(),
         })
         .and(
           z.union([

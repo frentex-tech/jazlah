@@ -42,6 +42,7 @@ describe('GetMyFeedSellerStatusUseCase', () => {
     expect(await useCase.execute(USER)).toEqual({
       sellerStatus: 'none',
       feedBanned: false,
+      isSeller: false,
       application: null,
       listingCounts: { active: 0, paused: 0, expired: 0, removed: 0 },
       maxActiveListings: 7,
@@ -91,13 +92,25 @@ describe('GetMyFeedSellerStatusUseCase', () => {
     });
   });
 
-  it('reads banned over approved while the seller is feed-banned', async () => {
-    const { sellers, useCase } = setup();
+  it('reads banned over approved while the seller is feed-banned, keeping isSeller and the counts', async () => {
+    const { sellers, counts, useCase } = setup();
     sellers.sellers.add(USER);
     sellers.banned.add(USER);
+    counts.listings = [{ sellerId: USER, status: 'removed', expiresAt: NOW }];
     expect(await useCase.execute(USER)).toMatchObject({
       sellerStatus: 'banned',
       feedBanned: true,
+      isSeller: true,
+      listingCounts: { removed: 1 },
+    });
+  });
+
+  it('tells a banned customer who never sold apart: isSeller false', async () => {
+    const { sellers, useCase } = setup();
+    sellers.banned.add(USER);
+    expect(await useCase.execute(USER)).toMatchObject({
+      sellerStatus: 'banned',
+      isSeller: false,
     });
   });
 

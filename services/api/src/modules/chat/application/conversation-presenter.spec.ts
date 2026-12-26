@@ -13,12 +13,27 @@ describe('ConversationPresenter', () => {
     expect(await reason()).toBe('counterpart_deactivated');
     await kit.blocks.create(SELLER, BUYER, kit.clock.now());
     expect(await reason()).toBe('blocked_me');
+    kit.participants.feedBanned.add(BUYER);
+    expect(await reason()).toBe('feed_banned');
     await kit.blocks.create(BUYER, SELLER, kit.clock.now());
     expect(await reason()).toBe('blocked_by_me');
     expect((await kit.get.execute(BUYER, conversation.id)).block).toEqual({
       blockedByMe: true,
       blockedMe: true,
     });
+  });
+
+  it('answers feed_banned to the banned caller only; the other side can still send', async () => {
+    const kit = chatTestKit();
+    const conversation = await openListing(kit);
+    kit.participants.feedBanned.add(SELLER);
+
+    expect(
+      (await kit.get.execute(SELLER, conversation.id)).readOnlyReason,
+    ).toBe('feed_banned');
+    expect(
+      (await kit.get.execute(BUYER, conversation.id)).readOnlyReason,
+    ).toBeNull();
   });
 
   it('shows the removed card without a resolver', async () => {

@@ -3,7 +3,6 @@ import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ApiErrorResponses } from '@common/decorators/api-error-responses.decorator';
 import { IdParamDto } from '@common/dto/id-param.dto';
 import { ErrorCode } from '@common/errors/error-code.enum';
-import { PAGE_SIZE } from '@common/pagination/page-size.constants';
 import { API_TAGS } from '@infra/api-docs/api-tags.constants';
 import { RequireFeature } from '@modules/settings';
 import { BrowseFeedListingsUseCase } from '../../application/browse-feed-listings.use-case';
@@ -13,6 +12,7 @@ import { FeedListingPageResponseDto } from '../dto/feed-listing-page-response.dt
 import { FeedListingResponseDto } from '../dto/feed-listing-response.dto';
 import { FeedNearQueryDto } from '../dto/feed-near-query.dto';
 import { parseFeedNear } from '../parse-feed-near';
+import { toBrowseFeedListingsQuery } from '../to-browse-feed-listings-query';
 import { toFeedListingResponse } from '../to-feed-listing-response';
 
 /** Feed listings for anyone, guests included (feed.md §4.1), behind the `feed` flag. */
@@ -42,21 +42,7 @@ export class PublicFeedListingsController {
   async publicListFeedListings(
     @Query() query: BrowseFeedListingsQueryDto,
   ): Promise<FeedListingPageResponseDto> {
-    const near = parseFeedNear(query.near);
-    const page = await this.browse.execute({
-      ...(query.typeId === undefined ? {} : { typeId: query.typeId }),
-      ...(query.city === undefined ? {} : { city: query.city }),
-      ...(query.priceMin === undefined ? {} : { priceMin: query.priceMin }),
-      ...(query.priceMax === undefined ? {} : { priceMax: query.priceMax }),
-      ...(query.deliveryAvailable === undefined
-        ? {}
-        : { deliveryAvailable: true }),
-      ...(query.q === undefined ? {} : { q: query.q }),
-      ...(near === null ? {} : { near }),
-      sort: query.sort ?? 'newest',
-      ...(query.cursor === undefined ? {} : { cursor: query.cursor }),
-      limit: query.limit ?? PAGE_SIZE.default,
-    });
+    const page = await this.browse.execute(toBrowseFeedListingsQuery(query));
     return {
       items: page.items.map((view) => toFeedListingResponse(view)),
       nextCursor: page.nextCursor,

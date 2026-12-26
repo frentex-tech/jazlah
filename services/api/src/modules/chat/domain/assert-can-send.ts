@@ -19,6 +19,8 @@ export function assertCanSend(
     block,
     counterpartDeactivated,
     contextAvailable,
+    // assertCanChat answered FEED_BANNED before this runs.
+    false,
   );
   if (reason !== null) {
     throw new AppError(ErrorCode.CONVERSATION_READ_ONLY, {

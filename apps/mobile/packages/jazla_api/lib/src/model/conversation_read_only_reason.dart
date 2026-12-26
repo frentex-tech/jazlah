@@ -11,6 +11,9 @@ enum ConversationReadOnlyReason {
       @JsonValue(r'blocked_by_me')
       blockedByMe(r'blocked_by_me'),
           /// Why the caller can’t send (chat.md §2.1), the first of this order; null when they can.
+      @JsonValue(r'feed_banned')
+      feedBanned(r'feed_banned'),
+          /// Why the caller can’t send (chat.md §2.1), the first of this order; null when they can.
       @JsonValue(r'blocked_me')
       blockedMe(r'blocked_me'),
           /// Why the caller can’t send (chat.md §2.1), the first of this order; null when they can.
