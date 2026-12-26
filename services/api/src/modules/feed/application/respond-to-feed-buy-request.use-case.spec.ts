@@ -8,6 +8,7 @@ import {
   feedBuyRequestTestKit,
 } from './feed-buy-request-test-kit.fake';
 import { feedErrorOf } from './feed-listing-test-kit.fake';
+import { RecordFeedBuyRequestResponse } from './record-feed-buy-request-response';
 import { RespondToFeedBuyRequestUseCase } from './respond-to-feed-buy-request.use-case';
 
 const REQUEST = feedBuyRequestFixture();
@@ -25,9 +26,13 @@ function setUp(requests: FeedBuyRequest[] = [REQUEST], withOpener = true) {
   const useCase = new RespondToFeedBuyRequestUseCase(
     kit.requests,
     kit.eligibility,
-    kit.notices,
+    new RecordFeedBuyRequestResponse(
+      kit.requests,
+      kit.notices,
+      kit.transactions,
+      kit.clock,
+    ),
     kit.flags,
-    kit.transactions,
     kit.clock,
     withOpener ? opener : null,
   );

@@ -9,6 +9,7 @@ import {
 } from '../domain/fakes/in-memory-feed-types.fake';
 import type { NewFeedSellerApplication } from '../domain/new-feed-seller-application.type';
 import { ApplyAsFeedSellerUseCase } from './apply-as-feed-seller.use-case';
+import { FeedEligibility } from './feed-eligibility';
 
 const USER = 'user-1';
 const ALFALFA = feedTypeFixture();
@@ -30,14 +31,8 @@ const INPUT: NewFeedSellerApplication = {
 };
 
 function setup() {
-  const banned = new Set<string>();
-  const eligibility = {
-    assertNotBanned: (userId: string) =>
-      banned.has(userId)
-        ? Promise.reject(new AppError(ErrorCode.FORBIDDEN))
-        : Promise.resolve(),
-  };
   const sellers = new InMemoryFeedSellers();
+  const eligibility = new FeedEligibility(sellers);
   const types = new InMemoryFeedTypes([ALFALFA, HIDDEN]);
   const applications = new InMemoryFeedSellerApplications(
     new Map([[ALFALFA.id, ALFALFA]]),
@@ -53,7 +48,7 @@ function setup() {
     files,
     { run: <T>(work: () => Promise<T>) => work() },
   );
-  return { banned, sellers, applications, files, useCase };
+  return { banned: sellers.banned, sellers, applications, files, useCase };
 }
 
 async function errorOf(work: Promise<unknown>): Promise<unknown> {
@@ -101,9 +96,8 @@ describe('ApplyAsFeedSellerUseCase', () => {
   it('runs the ban check first, writing nothing when it refuses (K-11)', async () => {
     const { useCase, banned, applications } = setup();
     banned.add(USER);
-    // Until #150 adds FEED_BANNED, the stand-in refusal shows the check's error passes through.
     expect(await errorOf(useCase.execute(INPUT))).toEqual([
-      ErrorCode.FORBIDDEN,
+      ErrorCode.FEED_BANNED,
       undefined,
     ]);
     expect(applications.rows).toEqual([]);

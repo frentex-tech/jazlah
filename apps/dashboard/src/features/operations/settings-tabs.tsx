@@ -5,8 +5,8 @@ import { useFeatures } from '@/features/flags/context';
 import { Link } from '@/i18n/navigation';
 import { cn } from '@/lib/utils';
 
-const PAGES = { operations: '/admin/settings/operations', coverage: '/admin/settings/coverage', charity: '/admin/settings/charity', occasions: '/admin/settings/occasions', features: '/admin/settings/features' } as const;
-/** Tabs shown only while their flag is on. Occasions is not one: its settings stay open before launch (occasions contract §2). */
+const PAGES = { operations: '/admin/settings/operations', coverage: '/admin/settings/coverage', charity: '/admin/settings/charity', occasions: '/admin/settings/occasions', feed: '/admin/settings/feed', features: '/admin/settings/features' } as const;
+/** Tabs shown only while their flag is on. Occasions and feed are not: their settings stay open before launch (occasions §2, feed.md §1). */
 const FLAGGED = { charity: 'charity' } as const;
 
 /**

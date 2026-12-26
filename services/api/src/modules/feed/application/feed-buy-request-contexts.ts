@@ -10,6 +10,7 @@ import {
 } from '../domain/ports/feed-buy-request.repository.port';
 import type { FeedContextSource } from './feed-context-source.port';
 import { FeedEligibility } from './feed-eligibility';
+import { RecordFeedBuyRequestResponse } from './record-feed-buy-request-response';
 import { toFeedBuyRequestPreview } from './to-feed-buy-request-preview';
 
 /**
@@ -18,7 +19,9 @@ import { toFeedBuyRequestPreview } from './to-feed-buy-request-preview';
  * closed or expired is FEED_BUY_REQUEST_CLOSED with the status; removed, unknown, or of
  * a disabled or deleted requester (O-6) is FEED_BUY_REQUEST_NOT_FOUND. A banned caller is
  * refused (K-11). The other participant is the requester; chat refuses the
- * requester's own (CONVERSATION_SELF).
+ * requester's own (CONVERSATION_SELF). Once chat has created the seller's conversation,
+ * `opened` records the response as respond does (count + notice, once per seller), so
+ * opening through chat cannot skip it.
  */
 @Injectable()
 export class FeedBuyRequestContexts implements FeedContextSource {
@@ -34,7 +37,14 @@ export class FeedBuyRequestContexts implements FeedContextSource {
       'assertSeller' | 'assertNotBanned'
     >,
     @Inject(CLOCK) private readonly clock: Clock,
+    @Inject(RecordFeedBuyRequestResponse)
+    private readonly responses: Pick<RecordFeedBuyRequestResponse, 'record'>,
   ) {}
+
+  async opened(contextId: string, callerId: string): Promise<void> {
+    const request = await this.requests.findById(contextId);
+    if (request !== null) await this.responses.record(request, callerId);
+  }
 
   async open(
     contextId: string,

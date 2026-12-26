@@ -34,3 +34,11 @@ export async function kitchensFlag(page: Page, on: boolean) {
 
 /** A JSON GET from the page, with its session cookies. */
 export const getJson = <T,>(page: Page, url: string) => page.evaluate(async (u) => (await fetch(u)).json(), url) as Promise<T>;
+
+/** Every row of `rows` contains `text`, retried: right after a tab, filter or search change the old rows are still shown. */
+export const everyRow = (rows: Locator, text: string) =>
+  expect(async () => {
+    const texts = await rows.allInnerTexts();
+    expect(texts.length).toBeGreaterThan(0);
+    for (const t of texts) expect(t).toContain(text);
+  }).toPass({ timeout: 5_000 });

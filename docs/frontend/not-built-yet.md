@@ -44,12 +44,11 @@ The routes are in `openapi.json` (tags `Public charity`, `Customer charity`, `Ad
 
 ## Feed marketplace (v1.1 Part 4, #149)
 
-The routes are in `openapi.json` (tags `Public feed`, `Customer feed`, `Admin feed`, flag `feed`; contract [feed.md](../contracts/v11-part4/feed.md)). Customer routes answer FEATURE_DISABLED while `features.feed` is off: hide every entry point then. Not built (feed.md §11):
+The routes are in `openapi.json` (tags `Public feed`, `Customer feed`, `Admin feed`, flag `feed`; contract [feed.md](../contracts/v11-part4/feed.md)). Customer routes answer FEATURE_DISABLED while `features.feed` is off: hide every entry point then. Bans, reports and the moderation desk (#150, [moderation.md](../contracts/v11-part4/moderation.md)) and chat (#155, [chat.md](../contracts/v11-part4/chat.md)) are built: «أرسل عرضك» opens the chat conversation (`CONVERSATION_SELF` on your own request, `USER_BLOCKED` between blocked users), and a banned user gets `FEED_BANNED` on posting, responding and opening or sending in a chat. Not built (feed.md §11):
 
 - Pre-moderation of listings (D-1): Figma's «قيد المراجعة / مرفوضة» tabs in «إعلاناتي» and the admin «بانتظار المراجعة» tab. «إعلاناتي» has «منشورة / متوقفة / منتهية / محذوفة من الإدارة».
 - A seller avatar (D-11): show initials, as chat does.
 - Payments, orders, delivery booking and commission (FTX #194); saved searches, new-listing alerts and featured listings; a radius or map-area filter (`near` sorts by distance only).
-- Bans, reports and the moderation queue are #150 (moderation.md); chat is #155 (chat.md): «أرسل عرضك» opens the chat conversation (`CONVERSATION_SELF` on your own request, `USER_BLOCKED` between blocked users).
 
 ## Not built: the order side of the product
 
@@ -278,12 +277,35 @@ Behind `kitchens` ([kitchens.md](../contracts/v11-part3/kitchens.md) §5.5): the
 | A «اطبخها لي» service tile | Services tab | No list endpoint for the cookable products; the option lives on the product page | KIT-API-1 #126 |
 | «يُطبخ يوميًا… اطلب قبل الساعة» info banner | «الأطباق الجاهزة» | No list-level cutoff field (only `cookAvailability` on the product detail) | KIT-API-1 #126 |
 
-### In-app chat (CHT-MOB-1 #156)
+### Feed marketplace «سوق الأعلاف» (FED-MOB-1 #152)
 
-Behind `chat` ([chat.md](../contracts/v11-part4/chat.md)): the list, the chat screen, block, unblock and reports run on the real API.
+Behind `feed` ([feed.md](../contracts/v11-part4/feed.md)): a Services row opens the feed home, the buy-request board, the listing detail, the seller application, posting and editing a listing, «إعلاناتي» and «طلباتي في سوق الأعلاف». Pattern-built from the design system because Figma has no frame for them: the «مدينة أخرى» free-text city, «طلباتي», the paused/expired/removed tabs of «إعلاناتي» and their buttons, the delete dialog, the removed reason, and the banned-seller copy.
 
 | Not built | Screen | Why | Issue |
 |---|---|---|---|
-| The way into the conversations list, and «تواصل مع البائع» | Account, feed listing and buy request | They belong to the feed screens; until then the list has no entry, and its empty state's button has no page to open | FED-MOB-1 #152 |
+| Commercial registration PDF upload | Seller application | Customer uploads take images only; the CR number and photos are sent | FED-MOB-1 #152 |
+| «قيد المراجعة» / «مرفوضة» tabs of «إعلاناتي» | My listings | Listings are not reviewed before going live (D-1); the tabs are active/paused/expired/removed | FED-MOB-1 #152 |
+| A static map on the listing detail | Listing detail | No static-map provider; location is picked with the existing MapPicker | FED-MOB-1 #152 |
+| Opening the listing detail from a card in «إعلاناتي» | My listings | The card carries its own actions (edit, pause, renew, delete); the detail is the buyer view | FED-MOB-1 #152 |
+| Upload progress on photo tiles | Post/edit listing | Photos upload when the listing is sent, and the media uploader reports no progress; the send button shows the wait | FED-MOB-1 #152 |
+| The Services grid (Figma 227-43938) | Services tab | Tracked separately; the feed is one row in the current list | #945 |
+
+### In-app chat (CHT-MOB-1 #156)
+
+Behind `chat` ([chat.md](../contracts/v11-part4/chat.md)): the list, the chat screen, block, unblock and reports run on the real API. Nothing is left to build.
 
 When one of these lands, its endpoints appear in `openapi.json`, and this file and the module guides are updated in the same pull request.
+
+### #151 FED-DSH-1
+
+| Not built | Screen | Why | Issue |
+|---|---|---|---|
+| «الرسالة المُبلَّغ عنها» mark on one message | «تفاصيل البلاغ»: transcript | A whole conversation is reported, never one message (moderation.md §12) | FED-API-2 #150 |
+| «تصدير القائمة» | «بلاغات المحادثات»: page action | No export endpoint | FED-API-2 #150 |
+| «المدينة» filter | «بلاغات المحادثات»: filters bar | The API takes `city` (exact free text), but there is no admin cities endpoint to fill the select (city is free text, feed.md D-3) | FED-API-1 #149 |
+| «حالة البلاغ» select | «بلاغات المحادثات»: filters bar | The status is the tab bar already; a second control would repeat it | — |
+| «تصدير القائمة» | «إشراف الإعلانات»: page action | No export endpoint | FED-API-2 #150 |
+| «المدينة» filter | «إشراف الإعلانات» and «طلبات الشراء»: filters bar | The API takes `city` (exact free text), but there is no admin cities endpoint to fill the select (city is free text, feed.md D-3) | FED-API-1 #149 |
+| Badge «قيد المراجعة» | «إشراف الإعلانات»: status column | Posts go live without a review (moderation.md §3.4); «بانتظار المراجعة» lists the reported ones | — |
+| Counts on the status tabs | «طلبات البائعين»: tabs | No counts endpoint for seller applications (§5.2) | FED-API-2 #150 |
+| Drag-to-reorder | «أنواع الأعلاف» | The order is each type's `sortOrder`, edited in the type dialog; the API has no bulk reorder (feed.md §4.7) | — |

@@ -19,6 +19,7 @@
     "<rootDir>/feed-buy-requests\\.e2e-spec\\.ts$",
     "<rootDir>/feed-jobs\\.e2e-spec\\.ts$",
     "<rootDir>/feed-listings\\.e2e-spec\\.ts$",
+    "<rootDir>/feed-moderation-services\\.e2e-spec\\.ts$",
     "<rootDir>/feed-sellers\\.e2e-spec\\.ts$",
     "<rootDir>/finance\\.e2e-spec\\.ts$",
     "<rootDir>/journeys/adha\\.e2e-spec\\.ts$",

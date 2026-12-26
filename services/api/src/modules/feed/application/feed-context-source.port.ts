@@ -18,6 +18,8 @@ export interface FeedContextSource {
     counterpartUserId: string;
     preview: ConversationContextPreview;
   }>;
+  /** After chat created the caller's NEW conversation on this context; absent when there is nothing to record. */
+  opened?(contextId: string, callerId: string): Promise<void>;
   /** Cards by id, any status, no rule checks; a missing id is absent. */
   previews(
     contextIds: readonly string[],

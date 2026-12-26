@@ -93,12 +93,14 @@ export const UPLOAD_PURPOSES = {
     visibility: 'public',
     contentTypes: ['image/jpeg', 'image/png', 'image/webp'],
     maxSizeBytes: 5 * MEGABYTE,
+    feature: 'feed',
   },
   // A feed seller application's CR document, an image; only admins read it (signed URL).
   'feed.seller-document': {
     visibility: 'private',
     contentTypes: ['image/jpeg', 'image/png', 'image/webp'],
     maxSizeBytes: 10 * MEGABYTE,
+    feature: 'feed',
   },
   'freshness.vet-stamp': {
     visibility: 'private',

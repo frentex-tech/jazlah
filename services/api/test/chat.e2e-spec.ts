@@ -133,6 +133,7 @@ describe('Chat (e2e)', () => {
   const storage = new FakeStorageProvider();
   const sockets: Socket[] = [];
   const userIds: string[] = [];
+  const pushQueue = () => app.get<Queue>(getQueueToken(QUEUE_NAMES.chatPush));
   /** Push jobs the worker finished (completed or failed), by message id. */
   const pushJobsDone = new Set<string>();
 
@@ -176,16 +177,16 @@ describe('Chat (e2e)', () => {
 
   afterEach(async () => {
     for (const socket of sockets.splice(0)) socket.disconnect();
-    if (worker?.isPaused()) void worker.resume();
+    if (app !== undefined && (await pushQueue().isPaused())) {
+      await pushQueue().resume();
+    }
     await setFlags({ chat: true, feed: true });
   });
 
   afterAll(async () => {
     if (app === undefined) return;
     await worker.close();
-    await app
-      .get<Queue>(getQueueToken(QUEUE_NAMES.chatPush))
-      .obliterate({ force: true });
+    await pushQueue().obliterate({ force: true });
     const mine = {
       OR: [{ buyerId: { in: userIds } }, { sellerId: { in: userIds } }],
     };
@@ -682,8 +683,10 @@ describe('Chat (e2e)', () => {
     await disconnect(sellerSocket, seller);
     const watcher = await listen(buyer);
 
-    // A push job queued before the flag went off is skipped when it runs.
-    await worker.pause(true);
+    // A push job queued before the flag went off is skipped when it runs. The queue
+    // pauses in Redis: `worker.pause()` lets a fetch already blocked in Redis take the
+    // next job anyway, which ran it before the flag went off (the flake).
+    await pushQueue().pause();
     const queued = await sent(buyer, id);
     await setFlags({ chat: false });
     const auth = ['Authorization', as(buyer)] as const;
@@ -727,7 +730,7 @@ describe('Chat (e2e)', () => {
         details: { feature: 'chat' },
       });
     }
-    void worker.resume();
+    await pushQueue().resume();
     await until(() => pushJobsDone.has(queued.id), 10_000);
     expect(pushesOf(queued.id)).toHaveLength(0);
     expect(named(watcher, 'chat.message')).toHaveLength(1);
