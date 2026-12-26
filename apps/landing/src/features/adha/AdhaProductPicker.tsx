@@ -55,7 +55,7 @@ export function AdhaProductPicker({
   });
 
   const query = useQuery({
-    queryKey: ["public-adha-days", vendorId, productId],
+    queryKey: ["public", "adha-days", vendorId, productId],
     queryFn: ({ signal }) => {
       const qs = new URLSearchParams({ vendorId, productId });
       return catalog<PublicAdhaVendorDays>(`/adha-season/days/?${qs.toString()}`, signal);

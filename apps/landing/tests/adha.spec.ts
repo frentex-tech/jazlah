@@ -301,8 +301,17 @@ test.describe("Eid al-Adha season", () => {
     await page.route(/\/bff\/catalog\/adha-season\/?(\?|$)/, (route) =>
       route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(seasonFixture) }),
     );
-    await page.route(/\/bff\/catalog\/adha-season\/days\/?(\?|$)/, (route) =>
-      route.fulfill({
+    // The unmocked private reads (addresses, notifications) answer 401, which drops private queries.
+    // Answer the days only after one has, so a public query wrongly dropped by it stays loading (CI flake, 2026-12-26).
+    let saw401!: () => void;
+    const after401 = new Promise<void>((resolve) => (saw401 = resolve));
+    page.on("requestfinished", async (r) => {
+      if ((await r.response())?.status() === 401) saw401();
+    });
+    await page.route(/\/bff\/catalog\/adha-season\/days\/?(\?|$)/, async (route) => {
+      await after401;
+      await new Promise((resolve) => setTimeout(resolve, 100)); // let the client read the 401 body first
+      return route.fulfill({
         status: 200,
         contentType: "application/json",
         body: JSON.stringify({
@@ -334,8 +343,8 @@ test.describe("Eid al-Adha season", () => {
             },
           ],
         }),
-      }),
-    );
+      });
+    });
 
     const bodies: Array<Record<string, unknown>> = [];
     await page.route(/\/bff\/cart\/items\/?(\?|$)/, async (route) => {

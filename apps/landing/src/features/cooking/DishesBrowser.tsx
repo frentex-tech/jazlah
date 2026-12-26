@@ -26,7 +26,7 @@ function DishesContent({ lang }: { lang: Locale }) {
   const [selectedDishId, setSelectedDishId] = useState<string | null>(null);
 
   const dishesQuery = useQuery({
-    queryKey: ["public-dishes"],
+    queryKey: ["public", "dishes"],
     queryFn: ({ signal }) => catalog<DishList>("/dishes/", signal),
     staleTime: 30_000,
   });
