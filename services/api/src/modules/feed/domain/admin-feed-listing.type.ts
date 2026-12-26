@@ -25,7 +25,6 @@ export type AdminFeedListing = Readonly<{
   deliveryNotes: string | null;
   status: 'active' | 'paused' | 'expired' | 'removed';
   expiresAt: Date;
-  // #150: feedBanned goes in `seller`.
   seller: Readonly<{
     id: string;
     name: string;

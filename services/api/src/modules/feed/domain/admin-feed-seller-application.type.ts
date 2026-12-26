@@ -12,7 +12,6 @@ import type { FeedTypeRef } from './feed-type-ref.type';
 export type AdminFeedSellerApplication = Readonly<{
   id: string;
   status: FeedSellerApplicationStatus;
-  // #150: feedBanned goes in `applicant`.
   applicant: Readonly<{
     id: string;
     name: string | null;

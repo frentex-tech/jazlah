@@ -21,7 +21,6 @@ export type AdminFeedBuyRequest = Readonly<{
   status: 'open' | 'closed' | 'expired' | 'removed';
   expiresAt: Date;
   responsesCount: number;
-  // #150: feedBanned goes in `owner`.
   owner: Readonly<{ id: string; name: string | null; phone: string | null }>;
   removedAt: Date | null;
   removedReasonCode: string | null;

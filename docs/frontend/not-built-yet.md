@@ -44,12 +44,11 @@ The routes are in `openapi.json` (tags `Public charity`, `Customer charity`, `Ad
 
 ## Feed marketplace (v1.1 Part 4, #149)
 
-The routes are in `openapi.json` (tags `Public feed`, `Customer feed`, `Admin feed`, flag `feed`; contract [feed.md](../contracts/v11-part4/feed.md)). Customer routes answer FEATURE_DISABLED while `features.feed` is off: hide every entry point then. Not built (feed.md §11):
+The routes are in `openapi.json` (tags `Public feed`, `Customer feed`, `Admin feed`, flag `feed`; contract [feed.md](../contracts/v11-part4/feed.md)). Customer routes answer FEATURE_DISABLED while `features.feed` is off: hide every entry point then. Bans, reports and the moderation desk (#150, [moderation.md](../contracts/v11-part4/moderation.md)) and chat (#155, [chat.md](../contracts/v11-part4/chat.md)) are built: «أرسل عرضك» opens the chat conversation (`CONVERSATION_SELF` on your own request, `USER_BLOCKED` between blocked users), and a banned user gets `FEED_BANNED` on posting, responding and opening or sending in a chat. Not built (feed.md §11):
 
 - Pre-moderation of listings (D-1): Figma's «قيد المراجعة / مرفوضة» tabs in «إعلاناتي» and the admin «بانتظار المراجعة» tab. «إعلاناتي» has «منشورة / متوقفة / منتهية / محذوفة من الإدارة».
 - A seller avatar (D-11): show initials, as chat does.
 - Payments, orders, delivery booking and commission (FTX #194); saved searches, new-listing alerts and featured listings; a radius or map-area filter (`near` sorts by distance only).
-- Bans, reports and the moderation queue are #150 (moderation.md); chat is #155 (chat.md): «أرسل عرضك» opens the chat conversation (`CONVERSATION_SELF` on your own request, `USER_BLOCKED` between blocked users).
 
 ## Not built: the order side of the product
 
