@@ -6,7 +6,8 @@ import { tabBar, tabClass } from '@/components/ui/tab-styles';
 import { useFeatures } from '@/features/flags/context';
 import { Link } from '@/i18n/navigation';
 import { panelFetch } from '@/lib/panel-fetch';
-import type { ReportCounts, SellerApplicationCounts } from './types';
+import { cn } from '@/lib/utils';
+import { FEED_CHANGED, type ReportCounts, type SellerApplicationCounts } from './types';
 
 export const FEED_PAGES = {
   listings: '/admin/feed/listings',
@@ -40,17 +41,24 @@ export function FeedTabs({ current }: { current: FeedPage }) {
   const [counts, setCounts] = useState<Partial<Record<FeedPage, number>>>({});
   useEffect(() => {
     if (!feed) return;
-    for (const [k, c] of Object.entries(TAB_COUNTS)) {
-      // A refused or failed count only leaves the tab without its number.
-      panelFetch<never>('admin', c.url).then((body) => {
-        const n = c.of(body);
-        setCounts((was) => ({ ...was, [k]: n }));
-      }).catch(() => {});
-    }
+    const load = () => {
+      for (const [k, c] of Object.entries(TAB_COUNTS)) {
+        // A refused or failed count only leaves the tab without its number.
+        panelFetch<never>('admin', c.url).then((body) => {
+          const n = c.of(body);
+          setCounts((was) => ({ ...was, [k]: n }));
+        }).catch(() => {});
+      }
+    };
+    load();
+    // P4U2-2: a decision on this page changes the counts.
+    window.addEventListener(FEED_CHANGED, load);
+    return () => window.removeEventListener(FEED_CHANGED, load);
   }, [feed]);
   if (shown.length < 2) return null;
   return (
-    <nav aria-label={t('label')} className={tabBar}>
+    // P4U2-5: with the counts the six tabs pass 1024 in EN: on a desktop they wrap to a second row, on a phone they scroll.
+    <nav aria-label={t('label')} className={cn(tabBar, 'lg:h-auto lg:flex-wrap lg:[&>a]:h-12')}>
       {shown.map((k) => (
         <Link key={k} href={FEED_PAGES[k]} aria-current={k === current ? 'page' : undefined} className={tabClass(k === current)}>
           {counts[k] === undefined ? t(k) : t('count', { label: t(k), count: String(counts[k]) })}

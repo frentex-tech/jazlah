@@ -2,6 +2,9 @@
 
 /** The page's cursors, repeated as `cursor=` (the first page has none). */
 export const CURSOR = 'cursor';
+/** The API's 400 for a page cursor it did not write (a cut or edited link): the list goes back to page 1 (P4U2-4). */
+export const isBadCursor = (code: string, details: unknown) =>
+  code === 'VALIDATION_FAILED' && Array.isArray(details) && details.some((d) => (d as { field?: unknown } | null)?.field === 'cursor');
 export type Valid<T> = Partial<Record<keyof T, (v: string) => boolean>>;
 
 /** The view the query holds: a missing or invalid value is its default. */

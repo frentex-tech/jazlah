@@ -171,6 +171,9 @@ const MESSAGES: Record<string, [ar: string, en: string]> = {
 const fail = (lang: string, code: string, status: number, details?: unknown) =>
   ({ ok: false as const, code, status, details, message: MESSAGES[code]?.[lang === 'en' ? 1 : 0] });
 const notFound = (lang: string) => fail(lang, 'NOT_FOUND', 404);
+/** A cursor the mock never wrote, refused as the API's IsPageCursor does (P4U2-4). */
+const badCursor = (lang: string, cursor: string | undefined) =>
+  cursor !== undefined && !/^\d+$/.test(cursor) ? fail(lang, 'VALIDATION_FAILED', 400, [{ field: 'cursor', constraints: ['isPageCursor'] }]) : null;
 const denied = (lang: string, permission: 'feed' | 'settings') => fail(lang, 'PERMISSION_DENIED', 403, { permission });
 const disabled = (lang: string, feature: 'feed' | 'chat') => fail(lang, 'FEATURE_DISABLED', 404, { feature });
 const conflict = (lang: string, code: string, details: unknown) => fail(lang, code, 409, details);
@@ -291,6 +294,8 @@ export const mockFeed: FeedBackend = {
   async applications(token, lang, { status, q, cursor }) {
     const refused = await guard(token, lang);
     if (refused) return refused;
+    const bad = badCursor(lang, cursor);
+    if (bad) return bad;
     const rows = state().applications
       .map(applicationView)
       .filter((a) => (!status || a.status === status) && has([a.applicant.name, a.applicant.phone, a.businessName], q))
@@ -335,6 +340,8 @@ export const mockFeed: FeedBackend = {
   async listings(token, lang, { status, group, typeId, city, q, from, to, reported, sellerBanned, cursor }) {
     const refused = await guard(token, lang);
     if (refused) return refused;
+    const bad = badCursor(lang, cursor);
+    if (bad) return bad;
     const statuses = status?.split(',');
     const rows = state().listings
       .map(listingView)
@@ -387,6 +394,8 @@ export const mockFeed: FeedBackend = {
   async requests(token, lang, { status, typeId, city, q, from, to, reported, ownerBanned, cursor }) {
     const refused = await guard(token, lang);
     if (refused) return refused;
+    const bad = badCursor(lang, cursor);
+    if (bad) return bad;
     const statuses = status?.split(',');
     const rows = state().requests
       .map(requestView)
@@ -436,6 +445,8 @@ export const mockFeed: FeedBackend = {
   async reports(token, lang, { status, targetType, reason, city, q, from, to, cursor }) {
     const refused = await guard(token, lang);
     if (refused) return refused;
+    const bad = badCursor(lang, cursor);
+    if (bad) return bad;
     const rows = state().reports
       .filter((r) =>
         (!status || tabOf(r.status) === status) && (!targetType || r.targetType === targetType) && (!reason || r.reason === reason) &&
@@ -490,6 +501,8 @@ export const mockFeed: FeedBackend = {
   async banned(token, lang, { q, cursor }) {
     const refused = await guard(token, lang);
     if (refused) return refused;
+    const bad = badCursor(lang, cursor);
+    if (bad) return bad;
     const rows = state().users.filter((u) => u.ban && has([u.name, u.phone], q)).sort((a, b) => b.ban!.at.localeCompare(a.ban!.at)).map(banState);
     return ok(page(rows, cursor));
   },

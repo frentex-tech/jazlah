@@ -23,7 +23,7 @@ import { unitPrice } from './listings-list';
 import { RemoveDialog } from './remove-dialog';
 import { Phone } from './sellers-list';
 import {
-  FEATURE_DISABLED, type FeedT, type Listing, type ListingStatus, type Owner, type Person, type PostAction, type RemovalCode, type RemoveBody, type ReportRef, type RequestStatus,
+  FEATURE_DISABLED, FEED_CHANGED, type FeedT, type Listing, type ListingStatus, type Owner, type Person, type PostAction, type RemovalCode, type RemoveBody, type ReportRef, type RequestStatus,
   type TypeRef, nameOr, postBadges, reportBadge,
 } from './types';
 
@@ -108,6 +108,7 @@ export function PostDetail<D extends PostDetailBase>({ id, config: c }: { id: st
       if (own) setD(res);
       else await load(true);
       toast('success', done);
+      window.dispatchEvent(new Event(FEED_CHANGED)); // a removal or ban can close reports (P4U2-1)
     } catch (e) {
       failed(e, !own);
     } finally {

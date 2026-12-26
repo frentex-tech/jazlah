@@ -195,7 +195,7 @@ export function ProductsList() {
           </>
         }
       />
-      <FiltersBar search={search} onSearch={setSearch} searchLabel={t('search')} clearLabel={t('clear')} applied={data === 'denied' ? [] : applied}>
+      <FiltersBar search={search} onSearch={setSearch} searchLabel={t('search')} searchWidth={240} clearLabel={t('clear')} applied={data === 'denied' ? [] : applied}>
         <Select aria-label={t('category')} value={categoryId} onChange={(e) => setCategoryId(e.target.value)} className="flex-1">
           <option value="">{t('category')}</option>
           {categories.map((c) => <option key={c.id} value={c.id}>{nameOf(c.name)}</option>)}

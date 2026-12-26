@@ -19,6 +19,7 @@ import { sar } from '@/lib/money';
 import { ApiError, failedState, panelFetch } from '@/lib/panel-fetch';
 import { FeedTabs, STATUS_TABS } from './feed-tabs';
 import { ListingQuerySchema } from './schema';
+import { isBadCursor } from './list-query';
 import { useListQuery, useSearchField } from './use-list-query';
 import {
   FEATURE_DISABLED, type FeedT, type FeedType, LISTING_STATUSES, type ListingRow, type ListingStatus, type Owner, type Page, type RequestStatus, type TypeRef, nameOr, postBadges,
@@ -80,9 +81,11 @@ export function PostsList<R extends PostRow>({ config: c }: { config: PostsConfi
       const p = await panelFetch<Page<R>>('admin', `${c.api}?${query}`);
       if (req === latest.current) setData({ rows: p.items, next: p.nextCursor });
     } catch (e) {
-      if (req === latest.current) setData(e instanceof ApiError && e.code === FEATURE_DISABLED ? 'missing' : failedState(e));
+      if (req !== latest.current) return;
+      if (cursor && e instanceof ApiError && isBadCursor(e.code, e.details)) return setCursors([undefined]);
+      setData(e instanceof ApiError && e.code === FEATURE_DISABLED ? 'missing' : failedState(e));
     }
-  }, [c.api, current, status, typeId, q, from, to, cursor]);
+  }, [c.api, current, status, typeId, q, from, to, cursor, setCursors]);
   useEffect(() => void load(), [load]);
   const loadCounts = useCallback(() => {
     panelFetch<Record<string, number>>('admin', `${c.api}/counts`).then(setCounts, () => setCounts(null));

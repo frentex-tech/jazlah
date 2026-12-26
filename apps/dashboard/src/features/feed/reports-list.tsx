@@ -20,6 +20,7 @@ import { since } from '@/lib/date';
 import { ApiError, failedState, panelFetch } from '@/lib/panel-fetch';
 import { FeedTabs, STATUS_TABS } from './feed-tabs';
 import { ReportQuerySchema } from './schema';
+import { isBadCursor } from './list-query';
 import { useListQuery, useSearchField } from './use-list-query';
 import { FEATURE_DISABLED, type Page, REPORT_REASONS, REPORT_TABS, type ReportCounts, type ReportReason, type ReportRow, type ReportTab, nameOr, reportBadge } from './types';
 
@@ -60,9 +61,11 @@ export function ReportsList() {
       const p = await panelFetch<Page<ReportRow>>('admin', `/api/admin/feed/reports?${query}`);
       if (req === latest.current) setData({ rows: p.items, next: p.nextCursor });
     } catch (e) {
-      if (req === latest.current) setData(e instanceof ApiError && e.code === FEATURE_DISABLED ? 'missing' : failedState(e));
+      if (req !== latest.current) return;
+      if (cursor && e instanceof ApiError && isBadCursor(e.code, e.details)) return setCursors([undefined]);
+      setData(e instanceof ApiError && e.code === FEATURE_DISABLED ? 'missing' : failedState(e));
     }
-  }, [tab, q, reason, from, to, cursor]);
+  }, [tab, q, reason, from, to, cursor, setCursors]);
   useEffect(() => void load(), [load]);
   const loadCounts = useCallback(() => {
     panelFetch<ReportCounts>('admin', '/api/admin/feed/reports/counts').then((c) => setCounts(c.conversation), () => setCounts(null));

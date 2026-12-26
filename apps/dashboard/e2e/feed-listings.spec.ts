@@ -246,9 +246,13 @@ test('remove a listing (a note is required with «سبب آخر»), then restore
     await expect(page.getByRole('button', { name: UI.remove })).toHaveCount(0);
   }
 
+  // P4U2-1/2: a decision on a post page reads the counts again, for the nav badge and the feed tabs.
+  const recounts: string[] = [];
+  page.on('request', (r) => { if (r.url().includes('/api/admin/feed/reports/counts')) recounts.push(r.url()); });
   await page.getByRole('button', { name: UI.restore }).click();
   await page.getByRole('dialog').getByRole('button', { name: UI.restore }).click();
   await expect(main(page).getByText(BADGE.active).first()).toBeVisible();
+  await expect.poll(() => recounts.length).toBeGreaterThanOrEqual(2);
   await expect(page.getByRole('button', { name: UI.remove })).toBeVisible();
   await expect(main(page)).not.toContainText('الصور لا تطابق المنتج');
 });
@@ -363,4 +367,30 @@ test('English: the listings page and the detail', async ({ page, context }) => {
   await expect(main(page)).toContainText('3 responses');
   expect(await main(page).innerText()).not.toMatch(ISO_DAY);
   for (const l of Object.values(BADGE)) await expect(main(page).getByText(l, { exact: true })).toHaveCount(0);
+});
+
+test('P4U2-4: a cursor the API did not write (a cut link) opens page 1 instead of the error', async ({ page, context }) => {
+  await signInAs(context, ['admin']);
+  expect(await flag(page, true)).toBe(true);
+  await page.goto('/admin/feed/listings?tab=published&cursor=garbage');
+  await expect(dataRows(page).first()).toBeVisible();
+  await expect(page.getByText(UI.error)).toHaveCount(0);
+  await expect(page).not.toHaveURL(/cursor=/);
+  await expect(page).toHaveURL(/tab=published/);
+});
+
+test('P4U2-5: in English at 1024 every feed tab, with its count, is in view', async ({ page, context }) => {
+  await signInAs(context, ['admin']);
+  expect(await flag(page, true)).toBe(true);
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.goto('/en/admin/feed/listings');
+  const tabs = page.getByRole('navigation', { name: 'Feed marketplace pages' });
+  await expect(tabs.getByRole('link', { name: /^Reports \(\d+\)$/ })).toBeVisible();
+  const bar = (await tabs.boundingBox())!;
+  for (const link of await tabs.getByRole('link').all()) {
+    const b = (await link.boundingBox())!;
+    expect(b.x).toBeGreaterThanOrEqual(bar.x - 1);
+    expect(b.x + b.width).toBeLessThanOrEqual(bar.x + bar.width + 1);
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
