@@ -11,13 +11,13 @@ import {
  * ban checks live. `assertNotBanned` guards only the writes that show content to others
  * (apply, create/edit/renew/resume a listing, create/edit a buy request, respond, open a
  * chat); pausing, deleting, closing and every read stay open to a banned user (K-11).
- * Moderation (#150) fills it with `users.feed_banned` (FEED_BANNED).
+ * The ban is `users.feed_banned`, set by moderation (FEED_BANNED).
  */
 @Injectable()
 export class FeedEligibility {
   constructor(
     @Inject(FEED_SELLERS)
-    private readonly sellers: Pick<FeedSellers, 'isSeller'>,
+    private readonly sellers: Pick<FeedSellers, 'isSeller' | 'isBanned'>,
   ) {}
 
   /** Posting or managing listings, and responding to buy requests. */
@@ -26,13 +26,13 @@ export class FeedEligibility {
       throw new AppError(ErrorCode.FEED_SELLER_REQUIRED);
   }
 
-  /** The writes that show content to others (K-11). Every user passes until #150 adds the ban. */
-  assertNotBanned(userId: string): Promise<void> {
-    void userId;
-    return Promise.resolve();
+  /** The writes that show content to others (K-11): FEED_BANNED for a user moderation banned. */
+  async assertNotBanned(userId: string): Promise<void> {
+    if (await this.sellers.isBanned(userId))
+      throw new AppError(ErrorCode.FEED_BANNED);
   }
 
-  /** Posting a buy request or opening a chat on a listing: every signed-in customer passes until #150 adds the ban. */
+  /** Posting a buy request or opening a chat on a listing: every signed-in customer passes (the ban is `assertNotBanned`). */
   assertMember(userId: string): Promise<void> {
     void userId;
     return Promise.resolve();

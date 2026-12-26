@@ -71,6 +71,7 @@ export class CustomerFeedSellersController {
       'The new pending application (201). While one is pending, the same request answers 200 with it and changes nothing.',
   })
   @ApiErrorResponses(
+    ErrorCode.FEED_BANNED,
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.FEED_ALREADY_SELLER,
     ErrorCode.FEED_TYPE_HIDDEN,

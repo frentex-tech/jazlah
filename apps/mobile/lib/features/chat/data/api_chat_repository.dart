@@ -184,6 +184,6 @@ ChatContext _context(ConversationContextResponseDto c) => ChatContext(
   imageUrl: c.imageUrl,
   available: c.available,
   priceHalalas: c.priceHalalasPerUnit?.toInt(),
-  unit: c.unit,
+  unit: c.unit?.value,
   unitWeightKg: c.unitWeightKg?.toInt(),
 );

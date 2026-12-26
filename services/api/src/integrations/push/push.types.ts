@@ -11,9 +11,11 @@ export type PushMessage = Readonly<{
       | 'charity'
       | 'campaign'
       | 'occasion'
+      | 'chat'
       | 'feed_listing'
       | 'feed_buy_request'
-      | 'chat';
+      | 'feed_seller'
+      | 'feed';
     id: string;
     /** A campaign's deep link; sent as the string keys `linkKind` and `linkId`. */
     link?: Readonly<{ kind: 'product' | 'category'; id: string }>;

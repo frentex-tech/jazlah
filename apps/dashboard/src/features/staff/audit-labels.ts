@@ -18,6 +18,10 @@ export const AUDIT_ACTIONS = [
   'customers.customer.blocked', 'customers.customer.unblocked',
   'delivery.shipment.assigned', 'delivery.shipment.status-changed', 'delivery.order.rescheduled', 'delivery.cod-settlement.created', 'delivery.cod-settlement.settled',
   'feed.type.created', 'feed.type.updated', 'feed.settings.updated',
+  'feed.seller_application.approved', 'feed.seller_application.rejected',
+  'feed.listing.removed', 'feed.listing.restored', 'feed.buy_request.removed', 'feed.buy_request.restored',
+  'feed.report.warned', 'feed.report.closed', 'feed.report.dismissed', 'feed.user.banned', 'feed.user.unbanned',
+  'feed.conversation.transcript_viewed',
   'finance.payout.paid', 'finance.payout.capped', 'finance.settings.updated',
   'freshness.record.updated',
   'kitchens.kitchen.created', 'kitchens.kitchen.updated', 'kitchens.kitchen.paused', 'kitchens.kitchen.resumed',
@@ -41,8 +45,8 @@ export const AUDIT_ACTIONS = [
 ] as const;
 
 export const AUDIT_ENTITIES = [
-  'adha_season', 'campaign', 'charity_sacrifice', 'charity_settings', 'cms_banner', 'cms_page', 'cms_popup', 'cod-settlement', 'complaint', 'cooking_job', 'coupon', 'coverage_zone', 'customer',
-  'dish', 'feed_settings', 'feed_type', 'finance_settings', 'freshness-record', 'kitchen', 'kitchen_user', 'loyalty_settings', 'occasion_request', 'occasion_settings', 'operations_settings', 'order', 'payment', 'points_transaction',
+  'adha_season', 'campaign', 'charity_sacrifice', 'charity_settings', 'cms_banner', 'cms_page', 'cms_popup', 'cod-settlement', 'complaint', 'conversation', 'cooking_job', 'coupon', 'coverage_zone', 'customer',
+  'dish', 'feed_buy_request', 'feed_listing', 'feed_report', 'feed_seller_application', 'feed_settings', 'feed_type', 'finance_settings', 'freshness-record', 'kitchen', 'kitchen_user', 'loyalty_settings', 'occasion_request', 'occasion_settings', 'operations_settings', 'order', 'payment', 'points_transaction',
   'product', 'product_change_request', 'rating', 'shipment', 'staff_member', 'staff_role', 'story', 'story_settings', 'user', 'vendor', 'vendor_application',
   'vendor_payout',
 ] as const;

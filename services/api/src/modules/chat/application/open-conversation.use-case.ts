@@ -7,6 +7,10 @@ import type { OpenConversationInput } from '@common/conversation-context/convers
 import { AppError } from '@common/errors/app-error';
 import { ErrorCode } from '@common/errors/error-code.enum';
 import { assertNotBlocked } from '../domain/assert-not-blocked';
+import {
+  CHAT_PARTICIPANTS,
+  type ChatParticipants,
+} from '../domain/ports/chat-participants.port';
 import type { Conversation } from '../domain/conversation.type';
 import { initiatorRoleOf } from '../domain/initiator-role-of';
 import {
@@ -28,9 +32,9 @@ import type { ConversationView } from './conversation-view.type';
 /**
  * Opens a conversation about a feed listing or buy request, or returns the one there
  * (chat.md §5.1, D2: idempotent, 200 every time). Checked in order: FEATURE_DISABLED
- * (`chat`, then `feed`), `assertCanChat`; the initiator's existing conversation on the
- * context (as the listing's buyer, or the request's responding seller, D1) is returned
- * without the open rules; otherwise `resolver.open` (its feed errors pass through
+ * (`chat`, then `feed`); the initiator's existing conversation on the context (as the
+ * listing's buyer, or the request's responding seller, D1) is returned without the open
+ * rules; otherwise `assertCanChat`, `resolver.open` (its feed errors pass through
  * unchanged; NOT_FOUND only when no resolver is provided), CONVERSATION_SELF,
  * USER_BLOCKED (`details.blockedBy`), then the insert. A parallel open of the same pair
  * hits the unique key and reads the winner's row.
@@ -48,6 +52,8 @@ export class OpenConversationUseCase {
     private readonly blocks: Pick<UserBlockRepository, 'directions'>,
     @Inject(ConversationPresenter)
     private readonly presenter: Pick<ConversationPresenter, 'present'>,
+    @Inject(CHAT_PARTICIPANTS)
+    private readonly participants: Pick<ChatParticipants, 'isFeedBanned'>,
     @Optional()
     @Inject(CONVERSATION_CONTEXT_RESOLVER)
     private readonly resolver:
@@ -63,7 +69,6 @@ export class OpenConversationUseCase {
         });
       }
     }
-    await assertCanChat(initiatorId);
     const role = initiatorRoleOf(contextType);
     const find = () =>
       this.conversations.findOnContext(
@@ -74,6 +79,8 @@ export class OpenConversationUseCase {
       );
     const existing = await find();
     if (existing !== null) return this.view(initiatorId, existing);
+    // After the existing one: a banned user can still read their chats (moderation.md §5.5).
+    await assertCanChat(this.participants, initiatorId);
     if (this.resolver === undefined) throw new AppError(ErrorCode.NOT_FOUND);
     const { counterpartUserId } = await this.resolver.open(
       { contextType, contextId },

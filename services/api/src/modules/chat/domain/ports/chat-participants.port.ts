@@ -9,4 +9,7 @@ export interface ChatParticipants {
   describe(
     userIds: readonly string[],
   ): Promise<ReadonlyMap<string, ChatParticipant>>;
+
+  /** True when moderation banned the user from the feed (moderation.md §8); false for an unknown user. */
+  isFeedBanned(userId: string): Promise<boolean>;
 }

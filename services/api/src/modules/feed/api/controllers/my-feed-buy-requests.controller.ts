@@ -96,6 +96,7 @@ export class MyFeedBuyRequestsController {
       'The new request, as the owner sees it. A repeat with the same key and body answers 200 with the request it made and changes nothing.',
   })
   @ApiErrorResponses(
+    ErrorCode.FEED_BANNED,
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.FEED_TYPE_HIDDEN,
     ErrorCode.FEED_BUY_REQUEST_LIMIT,
@@ -185,6 +186,7 @@ export class MyFeedBuyRequestsController {
     description: 'The request after the edit.',
   })
   @ApiErrorResponses(
+    ErrorCode.FEED_BANNED,
     ...READ_ERRORS,
     ErrorCode.FEED_BUY_REQUEST_ACTION_NOT_ALLOWED,
     ErrorCode.FEED_TYPE_HIDDEN,

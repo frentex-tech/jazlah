@@ -85,8 +85,9 @@ export class RespondToFeedBuyRequestUseCase {
         details: { feature: 'chat' },
       });
     }
-    await this.eligibility.assertSeller(sellerId);
+    // FEED_BANNED before FEED_SELLER_REQUIRED (moderation.md §5.5).
     await this.eligibility.assertNotBanned(sellerId);
+    await this.eligibility.assertSeller(sellerId);
     const now = this.clock.now();
     const found = await this.requests.findById(requestId);
     const request =

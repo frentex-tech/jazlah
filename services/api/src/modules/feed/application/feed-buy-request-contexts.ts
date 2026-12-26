@@ -43,7 +43,7 @@ export class FeedBuyRequestContexts implements FeedContextSource {
     counterpartUserId: string;
     preview: ConversationContextPreview;
   }> {
-    await this.eligibility.assertSeller(callerId);
+    // FEED_BANNED before FEED_SELLER_REQUIRED (moderation.md §5.5).
     await this.eligibility.assertNotBanned(callerId);
     const now = this.clock.now();
     const request = await this.requests.findById(contextId);
@@ -56,6 +56,8 @@ export class FeedBuyRequestContexts implements FeedContextSource {
         details: { reason: status },
       });
     }
+    // After NOT_FOUND: the board is public, so an unknown id is 404 for anyone (K-10).
+    await this.eligibility.assertSeller(callerId);
     if (status !== 'open') {
       throw new AppError(ErrorCode.FEED_BUY_REQUEST_CLOSED, {
         details: { status },

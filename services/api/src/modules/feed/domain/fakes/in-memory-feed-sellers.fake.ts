@@ -1,8 +1,15 @@
 import type { FeedSellers } from '../ports/feed-sellers.port';
 
-/** FeedSellers in memory (unit tests only): the approved sellers are `sellers`. */
+/** FeedSellers in memory (unit tests only): the approved sellers are `sellers`, the banned users `banned`. */
 export class InMemoryFeedSellers implements FeedSellers {
-  constructor(readonly sellers = new Set<string>()) {}
+  constructor(
+    readonly sellers = new Set<string>(),
+    readonly banned = new Set<string>(),
+  ) {}
+
+  isBanned(userId: string): Promise<boolean> {
+    return Promise.resolve(this.banned.has(userId));
+  }
 
   isSeller(userId: string): Promise<boolean> {
     return Promise.resolve(this.sellers.has(userId));

@@ -2931,6 +2931,30 @@
         },
         "settings": {
           "updated": "Feed market settings changed"
+        },
+        "seller_application": {
+          "approved": "Feed seller application approved",
+          "rejected": "Feed seller application rejected"
+        },
+        "listing": {
+          "removed": "Feed listing removed",
+          "restored": "Feed listing restored"
+        },
+        "buy_request": {
+          "removed": "Feed buy request removed",
+          "restored": "Feed buy request restored"
+        },
+        "report": {
+          "warned": "Reported user warned",
+          "closed": "Report closed",
+          "dismissed": "Report dismissed"
+        },
+        "user": {
+          "banned": "User banned from the feed marketplace",
+          "unbanned": "User unbanned from the feed marketplace"
+        },
+        "conversation": {
+          "transcript_viewed": "Reported conversation viewed"
         }
       }
     },
@@ -2974,7 +2998,12 @@
       "cooking_job": "Cooking job",
       "adha_season": "Eid al-Adha season",
       "feed_settings": "Feed market settings",
-      "feed_type": "Feed type"
+      "feed_type": "Feed type",
+      "conversation": "Conversation",
+      "feed_buy_request": "Feed buy request",
+      "feed_listing": "Feed listing",
+      "feed_report": "Report",
+      "feed_seller_application": "Feed seller application"
     },
     "flag": {
       "on": "On",

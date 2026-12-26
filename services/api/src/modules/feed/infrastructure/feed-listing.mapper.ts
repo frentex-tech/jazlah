@@ -46,7 +46,12 @@ export const FeedListingMapper = {
       removedReasonCode: row.removedReasonCode,
       removedNote: row.removedNote,
       seller: {
-        active: row.seller.disabledAt === null && row.seller.deletedAt === null,
+        // A feed-banned seller's listings leave the feed as a disabled one's do (moderation.md K-11).
+        active:
+          row.seller.disabledAt === null &&
+          row.seller.deletedAt === null &&
+          !row.seller.feedBanned,
+        banned: row.seller.feedBanned,
         name: seller.businessName,
         city: seller.city,
         sellerSince: seller.decidedAt,

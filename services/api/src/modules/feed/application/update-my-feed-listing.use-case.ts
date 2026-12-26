@@ -51,8 +51,9 @@ export class UpdateMyFeedListingUseCase {
     id: string,
     changes: Partial<FeedListingFields>,
   ): Promise<MyFeedListingView> {
-    await this.eligibility.assertSeller(userId);
+    // FEED_BANNED before FEED_SELLER_REQUIRED (moderation.md §5.5).
     await this.eligibility.assertNotBanned(userId);
+    await this.eligibility.assertSeller(userId);
     await this.transactions.run(async () => {
       const listing = assertMyFeedListing(
         await this.listings.lockForWrite(id),

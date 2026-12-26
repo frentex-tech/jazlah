@@ -111,7 +111,7 @@ export class SendChatMessageUseCase {
     const repeat = await stored();
     if (repeat !== null) return this.view(repeat);
 
-    await assertCanChat(userId);
+    await assertCanChat(this.participants, userId);
     const otherId = counterpartOf(conversation, userId);
     const [blocks, people, previews] = await Promise.all([
       this.blocks.directions(userId, [otherId]),

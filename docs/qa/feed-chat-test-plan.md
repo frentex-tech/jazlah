@@ -195,6 +195,7 @@ R1 and R2 are the two posts of BRQ-01; R3 and R4 are created in setup.
 | BRQ-13 | post with `neededBy` yesterday or after today + 60 days (Riyadh), `quantity` 0, no `unit`, `notes` > 500, a `location` outside Saudi Arabia; a hidden type | B1 | 400 `VALIDATION_FAILED`; hidden type → 422 `FEED_TYPE_HIDDEN`; no request | DoD 12 |
 | BRQ-14 | signed-in `GET /v1/customer/feed/buy-requests/:id` | S1, B2, B1 | 200 `FeedBuyRequestDetail`: S1 `canRespond` true; B2 (not a seller) `canRespond` false; B1 `isMine` true, `canRespond` false | feed.md §3.6 |
 | BRQ-15 | another user reads, edits or closes B1's request R1 on the `my` routes | B2 | 404 `NOT_FOUND`; no change | DoD 4 |
+| BRQ-16 | signed out: `GET /v1/public/feed/buy-requests/:id` on an `open` request, on R2 after BRQ-09 (closed), and on an unknown id | — (signed out) | open → 200 `FeedBuyRequest` (first name only, location rounded); closed → 404 `FEED_BUY_REQUEST_NOT_FOUND` `details.reason: "closed"`; unknown id → same code, `reason: null`. Expired is BRQ-10; removed is RPT (#150) | feed.md §4.1 |
 ## Chat (CHT)
 
 Contract: `chat.md`. Open and send answer **200** (not 201), also for a new conversation or message (chat.md §5.1, §5.7). Socket: namespace `/rt`, events go to each participant's room `user:{userId}`; there is no `chat:{id}` room and no client join (D3, D5).

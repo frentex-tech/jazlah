@@ -77,3 +77,4 @@ What exists, by area. Before writing anything, read this index, then open the ar
 - **adha** — `.claude/registry/adha.md` — `AdhaModule`: the Eid al-Adha season, its days and slots.
 - **feed** — `.claude/registry/feed.md` — `FeedModule`: the feed marketplace (sellers, types, listings, buy requests).
 - **chat** — `.claude/registry/chat.md` — conversations, messages, blocks.
+- **moderation** — `.claude/registry/moderation.md` — `ModerationModule`: feed reports, bans.

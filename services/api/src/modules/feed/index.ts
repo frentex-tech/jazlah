@@ -21,5 +21,7 @@ export type { AdminFeedSellerApplication } from './domain/admin-feed-seller-appl
 export type { FeedSellerApplicationFilter } from './domain/feed-seller-application-filter.type';
 export type { FeedSellerApplicationForDecision } from './domain/feed-seller-application-for-decision.type';
 export type { FeedSellerApplicationStatus } from './domain/feed-seller-application-status.type';
+export { FEED_UNITS } from './domain/feed-units.constants';
+export type { FeedUnit } from './domain/feed-unit.type';
 export { FEED_REMOVAL_REASONS } from './domain/feed-removal-reasons.constants';
 export { FEED_REJECTION_REASONS } from './domain/feed-rejection-reasons.constants';
