@@ -360,6 +360,20 @@ void main() {
     expect(a.decidedAt, DateTime.utc(2026, 12, 25, 11, 30));
   });
 
+  test('me of a banned caller: feedBanned and sellerStatus banned', () async {
+    final http = FakeHttp(
+      (_) => {
+        'sellerStatus': 'banned',
+        'application': null,
+        'listingCounts': {'active': 0, 'paused': 0, 'expired': 0, 'removed': 2},
+        'maxActiveListings': 20,
+        'feedBanned': true,
+      },
+    );
+    final me = await ApiFeedRepository(apiFor(http)).me();
+    expect((me.sellerStatus, me.feedBanned), (FeedSellerStatus.banned, true));
+  });
+
   test('updateListing writes the cleared optional fields as explicit nulls', () async {
     final http = FakeHttp((_) => HttpAnswer(200, _mine()));
     const draft = FeedListingDraft(
