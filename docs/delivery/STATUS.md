@@ -7,7 +7,7 @@
 | Item           | Value                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Phase          | **iOS 1.1.0 live on the App Store since 2026-12-25 (Parts 1–3); production live on our server. Building the rest of update v1.1 (Parts 4–6, see "Update v1.1 — Parts 1–6")** |
-| Current work   | **v1.1 Part 4 in progress** (feed marketplace, in-app chat; 64% on the progress page on 2026-12-26, board 80%). Done: chat API #936 (closes #155), the feed API #937 (closes #149), moderation #952 (#150, closed by the manager) and dashboard feed moderation #955 (closes #151). Chat mobile #943 is merged (#156 stays open for the reports wiring). Open: feed review follow-ups #976 (#975) and mobile feed #958 (#152). Working rules are in `docs/delivery/v11-part4-playbook.md`. Parts 1, 2 and 3 are closed. iOS 1.1.0 is live on the App Store; production has all 14 `features.*` flags on, and the new `feed` and `chat` flags ship off with Part 4 |
+| Current work   | **v1.1 Part 4 in progress** (feed marketplace, in-app chat; 53% on the progress page on 2026-12-26, board 80%). Done: chat API #936 (closes #155), the feed API #937 (closes #149) with follow-ups #976 (closes #975), moderation #952 (#150, closed by the manager) and dashboard feed moderation #955 (closes #151). Merged, issue still open: mobile feed #958 (#152) and chat mobile #943 (#156, waiting for the reports wiring). The isolated Part 4 QA (API and dashboard) is running. Working rules are in `docs/delivery/v11-part4-playbook.md`. Parts 1, 2 and 3 are closed. iOS 1.1.0 is live on the App Store; production has all 14 `features.*` flags on, and the new `feed` and `chat` flags ship off with Part 4 |
 | Last release   | iOS 1.1.0 approved by Apple and released on the App Store 2026-12-25 (READY_FOR_SALE). The TestFlight external beta of build 5 still shows "waiting for review", which no longer matters. Production: `api.jazla-sa.com`, `dashboard.jazla-sa.com`, at develop `957c48f0` since the third deploy on 2026-12-25 (Part 3, all 14 flags on, Part 3 demo content seeded) |
 | Feature flags  | Every v1.1 feature ships behind a `features.<name>` setting, **off by default**, so build 4 sees no change until the admin turns it on                                                                                                                                                                                                                                                                                                                                                                    |
 | Scope baseline | SRS v1.0 (approved 2026-11-09), 44 client decisions (`docs/decisions/`)                                                                                                                                                                                                                                                                                                                                                                                                                                   |
@@ -53,6 +53,26 @@ All remaining app and dashboard features ship in one update, v1.1, built in six 
 Not in v1.1: #253 (the public page; the landing site is Kerolles') and the post-launch epics (#184–#198, #202), unless the owner moves them in. The old sprint release issues (#36–#40) are replaced by the v1.1 release.
 
 ## Log
+
+### 2026-12-26 — Mobile feed and feed follow-ups merged; Part 4 QA started (manager)
+
+- **Mobile feed:** #958 (FED-MOB-1) is merged into develop. It says Refs #152, so #152 stays open until the manager closes it on its acceptance criteria.
+- **Feed follow-ups:** #976 is merged and closes #975.
+  - A buy-request conversation opened through chat counts as a response.
+  - The `feed.*` upload purposes are off with the `feed` flag.
+  - A forged price cursor gets 400.
+  - `feed-expiring-soon` claims nothing while `feed` is off.
+  - `distanceKm` is measured from the rounded point (D-5).
+- **Tests:**
+  - #979 (Refs #150) checks `FEED_BANNED` with the real eligibility.
+  - #981 closes #980, the CHT-6 push flake: the test now pauses the queue, not the worker.
+- **Test plan:** BRQ-05, FLG-01, BRW-02, BRQ-03, BRW-07 and FLG-10 are aligned with #976.
+- **QA:** the isolated Part 4 QA of the API and dashboard has started.
+- **Still open in Part 4:**
+  - the epics #147 and #154;
+  - #152 (merged, waiting to be closed);
+  - #156, which closes with MOB-2's reports PR.
+- **Progress (2026-12-26):** Part 4 53% (4/8 done: #149, #150, #151, #155), board 80% (127/162). It went down from 64% because #152 is open with no open PR linked to it, so it no longer counts as in review.
 
 ### 2026-12-26 — Dashboard feed moderation merged; #150 closed (manager)
 
