@@ -2,6 +2,7 @@ import type { Page } from '@common/pagination/page.type';
 import type { PageRequest } from '@common/pagination/page-request.type';
 import type { FeedRejectionReason } from '../feed-rejection-reason.type';
 import type { FeedSellerApplicationFilter } from '../feed-seller-application-filter.type';
+import type { FeedSellerApplicationStatus } from '../feed-seller-application-status.type';
 import type { FeedSellerApplicationRecord } from '../feed-seller-application-record.type';
 
 export const FEED_SELLER_APPLICATION_DESK = Symbol(
@@ -21,6 +22,8 @@ export interface FeedSellerApplicationDesk {
     page: PageRequest,
   ): Promise<Page<FeedSellerApplicationRecord>>;
   find(id: string): Promise<FeedSellerApplicationRecord | null>;
+  /** How many applications per status, all of them (a status with none is 0). */
+  counts(): Promise<Record<FeedSellerApplicationStatus, number>>;
   /** Locks the row (SELECT … FOR UPDATE) for the transaction, then reads it. */
   lockForWrite(id: string): Promise<FeedSellerApplicationRecord | null>;
   /** `approved`, `decided_*`, and the applicant's `users.is_feed_seller`. */

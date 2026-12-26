@@ -51,6 +51,7 @@ export class RemoveFeedPostUseCase {
 
   async execute(
     adminId: string,
+    ip: string | null,
     ref: FeedPostRef,
     reason: Readonly<{ reasonCode: PostRemovalReason; note: string | null }>,
   ): Promise<FeedPost> {
@@ -70,6 +71,7 @@ export class RemoveFeedPostUseCase {
           reasonCode: reason.reasonCode,
           note: toModerationNote(reason.note),
           actorId: adminId,
+          ip,
           report: null,
           at: now,
         },

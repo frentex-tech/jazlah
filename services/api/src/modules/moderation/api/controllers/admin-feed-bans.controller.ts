@@ -4,6 +4,7 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  Ip,
   Param,
   Post,
   Query,
@@ -125,11 +126,17 @@ export class AdminFeedBansController {
   @ApiErrorResponses(...BAN_ERRORS)
   async ban(
     @CurrentUser() user: AuthenticatedUser,
+    @Ip() ip: string | undefined,
     @Param() params: IdParamDto,
     @Body() body: ReasonDto,
   ): Promise<FeedBanResponseDto> {
     return toFeedBanResponse(
-      await this.banUseCase.execute(user.userId, params.id, body.reason),
+      await this.banUseCase.execute(
+        user.userId,
+        ip ?? null,
+        params.id,
+        body.reason,
+      ),
     );
   }
 
@@ -148,10 +155,11 @@ export class AdminFeedBansController {
   @ApiErrorResponses(...BAN_ERRORS)
   async unban(
     @CurrentUser() user: AuthenticatedUser,
+    @Ip() ip: string | undefined,
     @Param() params: IdParamDto,
   ): Promise<FeedBanResponseDto> {
     return toFeedBanResponse(
-      await this.unbanUseCase.execute(user.userId, params.id),
+      await this.unbanUseCase.execute(user.userId, ip ?? null, params.id),
     );
   }
 }

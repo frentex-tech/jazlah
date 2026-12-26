@@ -6,6 +6,7 @@ import type { PageRequest } from '@common/pagination/page-request.type';
 import type { AdminSellerApplication } from '../domain/admin-seller-application.type';
 import type { SellerApplicationFilter } from '../domain/seller-application-filter.type';
 import type { SellerApplicationForDecision } from '../domain/seller-application-for-decision.type';
+import type { SellerApplicationStatus } from '../domain/seller-application-status.type';
 import type { SellerRejectionReason } from '../domain/seller-rejection-reason.type';
 import type { FeedSellerApplications } from '../domain/ports/feed-seller-applications.port';
 
@@ -27,6 +28,9 @@ export class FeedExportSellerApplications implements FeedSellerApplications {
   async find(id: string): Promise<AdminSellerApplication | null> {
     const found = await this.feed.find(id);
     return found === null ? null : ((await this.withBans([found]))[0] ?? null);
+  }
+  counts(): Promise<Record<SellerApplicationStatus, number>> {
+    return this.feed.counts();
   }
   lockForWrite(id: string): Promise<SellerApplicationForDecision | null> {
     return this.feed.lockForWrite(id);

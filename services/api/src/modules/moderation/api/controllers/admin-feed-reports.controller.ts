@@ -4,6 +4,7 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  Ip,
   Param,
   Post,
   Query,
@@ -171,11 +172,12 @@ export class AdminFeedReportsController {
   )
   async act(
     @CurrentUser() user: AuthenticatedUser,
+    @Ip() ip: string | undefined,
     @Param() params: IdParamDto,
     @Body() body: ActOnFeedReportDto,
   ): Promise<AdminFeedReportDetailResponseDto> {
     return toAdminFeedReportDetailResponse(
-      await this.actUseCase.execute(user.userId, params.id, {
+      await this.actUseCase.execute(user.userId, ip ?? null, params.id, {
         action: body.action,
         reasonCode: body.reasonCode ?? null,
         note: body.note ?? null,
@@ -203,6 +205,7 @@ export class AdminFeedReportsController {
   )
   async transcript(
     @CurrentUser() user: AuthenticatedUser,
+    @Ip() ip: string | undefined,
     @Param() params: IdParamDto,
     @Query() query: PageQueryDto,
   ): Promise<TranscriptPageResponseDto> {
@@ -210,6 +213,7 @@ export class AdminFeedReportsController {
     return toTranscriptPageResponse(
       await this.transcriptUseCase.execute(
         user.userId,
+        ip ?? null,
         params.id,
         toPageRequest(query),
       ),

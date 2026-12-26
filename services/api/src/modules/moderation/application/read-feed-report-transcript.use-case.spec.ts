@@ -32,7 +32,7 @@ function setup() {
 it('reads the messages up to the report, audited per page with the cursor', async () => {
   const { kit, useCase } = setup();
   const report = await kit.report('buyer-1', 'conversation', 'conversation-1');
-  const view = await useCase.execute('admin-1', report.id, {
+  const view = await useCase.execute('admin-1', '203.0.113.7', report.id, {
     cursor: null,
     limit: 20,
   });
@@ -41,7 +41,10 @@ it('reads the messages up to the report, audited per page with the cursor', asyn
   expect(view.page.items.map((m) => m.id)).toEqual(['m-1']);
   expect(kit.chat.queries[0]?.until).toEqual(report.createdAt);
   const cursor = { createdAt: new Date('2026-12-27T06:02:00.000Z'), id: 'm-1' };
-  await useCase.execute('admin-1', report.id, { cursor, limit: 20 });
+  await useCase.execute('admin-1', '203.0.113.7', report.id, {
+    cursor,
+    limit: 20,
+  });
   expect(kit.audit.rows).toEqual([
     expect.objectContaining({
       action: 'feed.conversation.transcript_viewed',
@@ -49,6 +52,8 @@ it('reads the messages up to the report, audited per page with the cursor', asyn
       entityId: 'conversation-1',
       entityLabel: '#2001',
       metadata: { reportId: report.id, reportNumber: 2001, cursor: null },
+      ip: '203.0.113.7',
+      after: { reportNumber: '#2001' },
     }),
     expect.objectContaining({ entityId: 'conversation-1' }),
   ]);
@@ -65,8 +70,12 @@ it('still reads through a closed report', async () => {
     kit.clock.now(),
   );
   expect(
-    (await useCase.execute('admin-1', report.id, { cursor: null, limit: 20 }))
-      .page.items,
+    (
+      await useCase.execute('admin-1', '203.0.113.7', report.id, {
+        cursor: null,
+        limit: 20,
+      })
+    ).page.items,
   ).toHaveLength(1);
 });
 
@@ -75,7 +84,12 @@ it('answers NOT_FOUND for a listing report or an unknown report, without an audi
   const report = await kit.report('buyer-1', 'listing', 'listing-1');
   for (const id of [report.id, 'none'])
     expect(
-      await codeOf(useCase.execute('admin-1', id, { cursor: null, limit: 20 })),
+      await codeOf(
+        useCase.execute('admin-1', '203.0.113.7', id, {
+          cursor: null,
+          limit: 20,
+        }),
+      ),
     ).toEqual([ErrorCode.NOT_FOUND, undefined]);
   expect(kit.audit.rows).toEqual([]);
 });

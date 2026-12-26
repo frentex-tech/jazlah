@@ -4,6 +4,7 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  Ip,
   Param,
   Post,
   Query,
@@ -27,9 +28,11 @@ import { toPageRequest } from '@common/pagination/to-page-request';
 import { API_TAGS } from '@infra/api-docs/api-tags.constants';
 import { RequireFeature } from '@modules/settings';
 import { ApproveSellerApplicationUseCase } from '../../application/approve-seller-application.use-case';
+import { CountSellerApplicationsUseCase } from '../../application/count-seller-applications.use-case';
 import { GetSellerApplicationUseCase } from '../../application/get-seller-application.use-case';
 import { ListSellerApplicationsUseCase } from '../../application/list-seller-applications.use-case';
 import { RejectSellerApplicationUseCase } from '../../application/reject-seller-application.use-case';
+import { AdminFeedSellerApplicationCountsResponseDto } from '../dto/admin-feed-seller-application-counts-response.dto';
 import { AdminSellerApplicationPageResponseDto } from '../dto/admin-seller-application-page-response.dto';
 import { AdminSellerApplicationResponseDto } from '../dto/admin-seller-application-response.dto';
 import { ListSellerApplicationsQueryDto } from '../dto/list-seller-applications-query.dto';
@@ -59,6 +62,7 @@ export class AdminSellerApplicationsController {
     private readonly getUseCase: GetSellerApplicationUseCase,
     private readonly approveUseCase: ApproveSellerApplicationUseCase,
     private readonly rejectUseCase: RejectSellerApplicationUseCase,
+    private readonly countUseCase: CountSellerApplicationsUseCase,
   ) {}
 
   @Get()
@@ -89,6 +93,26 @@ export class AdminSellerApplicationsController {
       items: page.items.map(toAdminSellerApplicationResponse),
       nextCursor: toNextCursor(page),
     };
+  }
+
+  @Get('counts')
+  @ApiOperation({
+    operationId: 'adminCountFeedSellerApplications',
+    summary: 'Feed seller application counts',
+    description:
+      'Admin dashboard, the «طلبات البائعين» status tabs and nav badge: per status, whatever the filters. Area `feed`.',
+  })
+  @ApiOkResponse({
+    type: AdminFeedSellerApplicationCountsResponseDto,
+    description: 'The counts.',
+  })
+  @ApiErrorResponses(
+    ErrorCode.FEATURE_DISABLED,
+    ErrorCode.SERVICE_UNAVAILABLE,
+    ...ADMIN_AUTH_ERRORS,
+  )
+  counts(): Promise<AdminFeedSellerApplicationCountsResponseDto> {
+    return this.countUseCase.execute();
   }
 
   @Get(':id')
@@ -132,10 +156,11 @@ export class AdminSellerApplicationsController {
   @ApiErrorResponses(...DECISION_ERRORS)
   async approve(
     @CurrentUser() user: AuthenticatedUser,
+    @Ip() ip: string | undefined,
     @Param() params: IdParamDto,
   ): Promise<AdminSellerApplicationResponseDto> {
     return toAdminSellerApplicationResponse(
-      await this.approveUseCase.execute(user.userId, params.id),
+      await this.approveUseCase.execute(user.userId, ip ?? null, params.id),
     );
   }
 
@@ -154,11 +179,12 @@ export class AdminSellerApplicationsController {
   @ApiErrorResponses(...DECISION_ERRORS)
   async reject(
     @CurrentUser() user: AuthenticatedUser,
+    @Ip() ip: string | undefined,
     @Param() params: IdParamDto,
     @Body() body: RejectSellerApplicationDto,
   ): Promise<AdminSellerApplicationResponseDto> {
     return toAdminSellerApplicationResponse(
-      await this.rejectUseCase.execute(user.userId, params.id, {
+      await this.rejectUseCase.execute(user.userId, ip ?? null, params.id, {
         reasonCode: body.reasonCode,
         note: body.note ?? null,
       }),

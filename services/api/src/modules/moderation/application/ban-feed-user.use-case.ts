@@ -48,6 +48,7 @@ export class BanFeedUserUseCase {
 
   async execute(
     adminId: string,
+    ip: string | null,
     userId: string,
     reasonText: string,
   ): Promise<FeedBanState> {
@@ -69,6 +70,7 @@ export class BanFeedUserUseCase {
       return banLockedFeedUser({ bans, reports, log, notices, audit }, user, {
         reason,
         actorId: adminId,
+        ip,
         report: null,
         at: now,
       });

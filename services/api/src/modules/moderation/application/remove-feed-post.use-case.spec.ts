@@ -28,7 +28,7 @@ it('removes a listing, closing every open report about it (conversation reports 
     'conversation',
     'conversation-1',
   );
-  const stored = await useCase.execute('admin-1', LISTING, {
+  const stored = await useCase.execute('admin-1', '203.0.113.7', LISTING, {
     reasonCode: 'misleading',
     note: ' السعر لا يطابق الوصف ',
   });
@@ -53,6 +53,13 @@ it('removes a listing, closing every open report about it (conversation reports 
       action: 'feed.listing.removed',
       entityLabel: 'علف ماشية حلّاب',
       metadata: { reason: 'misleading', from: 'active', to: 'removed' },
+      ip: '203.0.113.7',
+      before: { status: 'active' },
+      after: {
+        status: 'removed',
+        reason: 'misleading',
+        note: 'السعر لا يطابق الوصف',
+      },
     }),
   ]);
   expect(kit.notices.sent).toEqual([
@@ -62,7 +69,7 @@ it('removes a listing, closing every open report about it (conversation reports 
 
 it('removes a buy request under its own audit action', async () => {
   const { kit, useCase } = setup();
-  await useCase.execute('admin-1', REQUEST, {
+  await useCase.execute('admin-1', '203.0.113.7', REQUEST, {
     reasonCode: 'duplicate',
     note: null,
   });
@@ -75,8 +82,10 @@ it('removes a buy request under its own audit action', async () => {
 it('refuses a removed post with LISTING_ACTION_NOT_ALLOWED, a deleted or unknown one with NOT_FOUND', async () => {
   const { kit, useCase } = setup();
   const reason = { reasonCode: 'fraud' as const, note: null };
-  await useCase.execute('admin-1', LISTING, reason);
-  expect(await codeOf(useCase.execute('admin-1', LISTING, reason))).toEqual([
+  await useCase.execute('admin-1', '203.0.113.7', LISTING, reason);
+  expect(
+    await codeOf(useCase.execute('admin-1', '203.0.113.7', LISTING, reason)),
+  ).toEqual([
     ErrorCode.LISTING_ACTION_NOT_ALLOWED,
     { status: 'removed', action: 'remove' },
   ]);
@@ -84,17 +93,19 @@ it('refuses a removed post with LISTING_ACTION_NOT_ALLOWED, a deleted or unknown
     p.id === 'request-1' ? { ...p, status: 'deleted' } : p,
   );
   for (const ref of [REQUEST, { type: 'feed_listing' as const, id: 'none' }])
-    expect(await codeOf(useCase.execute('admin-1', ref, reason))).toEqual([
-      ErrorCode.NOT_FOUND,
-      undefined,
-    ]);
+    expect(
+      await codeOf(useCase.execute('admin-1', '203.0.113.7', ref, reason)),
+    ).toEqual([ErrorCode.NOT_FOUND, undefined]);
 });
 
 it('requires a note with other (VALIDATION_FAILED)', async () => {
   const { useCase } = setup();
   expect(
     await codeOf(
-      useCase.execute('admin-1', LISTING, { reasonCode: 'other', note: null }),
+      useCase.execute('admin-1', '203.0.113.7', LISTING, {
+        reasonCode: 'other',
+        note: null,
+      }),
     ),
   ).toEqual([
     ErrorCode.VALIDATION_FAILED,

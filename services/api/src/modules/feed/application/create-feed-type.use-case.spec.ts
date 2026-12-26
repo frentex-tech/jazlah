@@ -26,7 +26,7 @@ function setup() {
 
 it('adds a visible type, audited with its fields', async () => {
   const { useCase, audit, types } = setup();
-  const created = await useCase.execute('admin-1', NEW);
+  const created = await useCase.execute('admin-1', '203.0.113.7', NEW);
   expect(created).toMatchObject({
     ...NEW,
     isHidden: false,
@@ -37,6 +37,7 @@ it('adds a visible type, audited with its fields', async () => {
     expect.objectContaining({
       actorId: 'admin-1',
       action: 'feed.type.created',
+      ip: '203.0.113.7',
       entity: 'feed_type',
       entityId: created.id,
       before: null,
@@ -54,7 +55,7 @@ it('adds a visible type, audited with its fields', async () => {
 it('refuses a taken code and audits nothing', async () => {
   const { useCase, audit } = setup();
   await expect(
-    useCase.execute('admin-1', { ...NEW, code: 'alfalfa' }),
+    useCase.execute('admin-1', '203.0.113.7', { ...NEW, code: 'alfalfa' }),
   ).rejects.toEqual(new AppError(ErrorCode.FEED_TYPE_CODE_TAKEN));
   expect(audit.rows).toEqual([]);
 });

@@ -48,6 +48,7 @@ export class ApproveSellerApplicationUseCase {
 
   async execute(
     adminId: string,
+    ip: string | null,
     applicationId: string,
   ): Promise<AdminSellerApplicationView> {
     const now = this.clock.now();
@@ -79,6 +80,9 @@ export class ApproveSellerApplicationUseCase {
         entityId: applicationId,
         entityLabel: application.applicantName,
         metadata: { userId: application.userId },
+        ip,
+        before: { status: application.status },
+        after: { status: 'approved' },
       });
       await this.notices.sellerApproved({
         actionId: step.id,

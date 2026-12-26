@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Get,
+  Ip,
   Param,
   Patch,
   Post,
@@ -85,10 +86,11 @@ export class AdminFeedTypesController {
   )
   async create(
     @CurrentUser() user: AuthenticatedUser,
+    @Ip() ip: string | undefined,
     @Body() body: CreateFeedTypeDto,
   ): Promise<AdminFeedTypeResponseDto> {
     return toAdminFeedTypeResponse(
-      await this.createUseCase.execute(user.userId, {
+      await this.createUseCase.execute(user.userId, ip ?? null, {
         code: body.code,
         name: { ar: body.name.ar, en: body.name.en },
         sortOrder: body.sortOrder,
@@ -116,11 +118,12 @@ export class AdminFeedTypesController {
   )
   async update(
     @CurrentUser() user: AuthenticatedUser,
+    @Ip() ip: string | undefined,
     @Param() params: IdParamDto,
     @Body() body: UpdateFeedTypeDto,
   ): Promise<AdminFeedTypeResponseDto> {
     return toAdminFeedTypeResponse(
-      await this.updateUseCase.execute(user.userId, params.id, {
+      await this.updateUseCase.execute(user.userId, ip ?? null, params.id, {
         name:
           body.name === undefined
             ? undefined

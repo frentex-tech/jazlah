@@ -41,7 +41,11 @@ export class RestoreFeedPostUseCase {
     @Inject(CLOCK) private readonly clock: Clock,
   ) {}
 
-  async execute(adminId: string, ref: FeedPostRef): Promise<FeedPost> {
+  async execute(
+    adminId: string,
+    ip: string | null,
+    ref: FeedPostRef,
+  ): Promise<FeedPost> {
     const now = this.clock.now();
     return this.transactions.run(async () => {
       const post = await this.posts.lockForWrite(ref);
@@ -67,6 +71,9 @@ export class RestoreFeedPostUseCase {
         entityId: post.id,
         entityLabel: post.title,
         metadata: { from: post.status, to: stored.status },
+        ip,
+        before: { status: post.status },
+        after: { status: stored.status },
       });
       await this.notices.postRestored({ actionId: step.id, post: stored });
       return stored;
