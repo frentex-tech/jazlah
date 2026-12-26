@@ -1,5 +1,6 @@
 'use client';
 
+import { Chip } from '@/components/ui/chip';
 import type { ColumnDef } from '@tanstack/react-table';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -137,11 +138,11 @@ export function CharityList() {
             {SACRIFICE_STATUSES.map((s) => {
               const n = count(s);
               return (
-                <button key={s} type="button" role="tab" aria-selected={s === status} onClick={() => setStatus(s)}
-                  className={cn('flex h-10 items-center gap-s8 rounded-pill border px-s16 text-label-m', s === status ? 'border-brand bg-brand font-bold text-paper' : 'border-line bg-paper text-ink')}>
+                <Chip key={s} type="button" role="tab" aria-selected={s === status} onClick={() => setStatus(s)}
+                  selected={s === status} className="h-11 gap-s8">
                   {t(`tabs.${s}`)}
-                  {n !== null && <span className={cn('min-w-5 rounded-pill px-s4 text-caption', s === status ? 'bg-gold text-ink' : 'bg-sand text-ink-2')}>{n}</span>}
-                </button>
+                  {n !== null && <span className={cn('min-w-5 rounded-sm px-s4 text-caption tabular-nums', s === status ? 'bg-gold text-ink' : 'bg-sand text-ink-2')}>{n}</span>}
+                </Chip>
               );
             })}
           </div>

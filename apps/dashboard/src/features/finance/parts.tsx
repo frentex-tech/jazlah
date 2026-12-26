@@ -1,5 +1,6 @@
 'use client';
 
+import { tabBar, tabClass } from '@/components/ui/tab-styles';
 import { ArrowDown, ArrowUp } from '@phosphor-icons/react';
 import type { ColumnDef } from '@tanstack/react-table';
 import { useLocale, useTranslations } from 'next-intl';
@@ -52,11 +53,10 @@ export function FinanceTabs<P extends keyof typeof TABS>({ panel, current }: { p
   const t = useTranslations('finance.tabs');
   const pages = TABS[panel] as Record<string, string>;
   return (
-    <nav aria-label={t('label')} className="flex h-12 w-full gap-s4">
+    <nav aria-label={t('label')} className={tabBar}>
       {Object.keys(pages).map((k) => (
-        <Link key={k} href={pages[k]!} aria-current={k === current ? 'page' : undefined} className={cn('flex flex-col justify-between px-s16 text-label-m', k === current ? 'text-ember' : 'text-ink-2')}>
+        <Link key={k} href={pages[k]!} aria-current={k === current ? 'page' : undefined} className={tabClass(k === current)}>
           {t(k)}
-          <span aria-hidden className={cn('w-full', k === current ? 'h-[3px] bg-ember' : 'h-px bg-line')} />
         </Link>
       ))}
     </nav>

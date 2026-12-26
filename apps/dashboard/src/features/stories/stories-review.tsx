@@ -119,17 +119,17 @@ export function StoriesReview() {
   const tab = (s: StoryStatus) => {
     const active = s === status;
     return (
-      <button
+      <Chip
         key={s}
         type="button"
         role="tab"
         aria-selected={active}
         onClick={() => setStatus(s)}
-        className={cn('flex h-10 items-center gap-s8 rounded-pill border px-s16 text-label-m', active ? 'border-brand bg-brand font-bold text-paper' : 'border-line bg-paper text-ink-2')}
+        selected={active} className="h-11 gap-s8"
       >
         {t(`tabs.${s}`)}
-        {counts && <span className={cn('rounded-pill px-[7px] py-px text-caption', active ? 'bg-gold-light text-brand' : 'bg-sand text-ink-2')}>{counts[s]}</span>}
-      </button>
+        {counts && <span className={cn('rounded-sm px-[7px] py-px text-caption tabular-nums', active ? 'bg-gold-light text-brand' : 'bg-sand text-ink-2')}>{counts[s]}</span>}
+      </Chip>
     );
   };
 

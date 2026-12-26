@@ -1,5 +1,6 @@
 'use client';
 
+import { Chip } from '@/components/ui/chip';
 import type { ColumnDef } from '@tanstack/react-table';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -146,11 +147,11 @@ export function OccasionsList() {
               const n = count(k);
               const active = k === tab;
               return (
-                <button key={k || 'all'} type="button" role="tab" aria-selected={active} onClick={() => setTab(k)}
-                  className={cn('flex h-10 items-center gap-s8 rounded-pill border px-s16 text-label-m', active ? 'border-brand bg-brand font-bold text-paper' : 'border-line bg-paper text-ink')}>
+                <Chip key={k || 'all'} type="button" role="tab" aria-selected={active} onClick={() => setTab(k)}
+                  selected={active} className="h-11 gap-s8">
                   {k === '' ? t('tabs.all') : k === 'balanceOverdue' ? t('tabs.balanceOverdue') : t(`statuses.${k}`)}
-                  {n !== null && <span className={cn('min-w-5 rounded-pill px-s4 text-caption', active ? 'bg-gold text-ink' : 'bg-sand text-ink-2')}>{n}</span>}
-                </button>
+                  {n !== null && <span className={cn('min-w-5 rounded-sm px-s4 text-caption tabular-nums', active ? 'bg-gold text-ink' : 'bg-sand text-ink-2')}>{n}</span>}
+                </Chip>
               );
             })}
           </div>

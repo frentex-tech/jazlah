@@ -8,7 +8,7 @@ export function Chip({
   return (
     <button
       type="button"
-      aria-pressed={selected}
+      aria-pressed={props.role === 'radio' || props.role === 'tab' ? undefined : selected}
       className={cn(
         'flex h-10 shrink-0 items-center justify-center whitespace-nowrap rounded-sm border px-s16 text-label-m transition-colors duration-150 motion-reduce:transition-none',
         'disabled:pointer-events-none disabled:border-sand disabled:bg-sand disabled:text-muted-soft',

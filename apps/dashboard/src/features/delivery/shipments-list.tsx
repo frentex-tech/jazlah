@@ -1,5 +1,6 @@
 'use client';
 
+import { tabBar, tabClass } from '@/components/ui/tab-styles';
 import type { ColumnDef } from '@tanstack/react-table';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -24,7 +25,6 @@ import { useCan } from '@/features/staff/me-context';
 import { Link } from '@/i18n/navigation';
 import { sar } from '@/lib/money';
 import { ApiError, failedState, panelFetch } from '@/lib/panel-fetch';
-import { cn } from '@/lib/utils';
 import { NEXT, SHIPMENT_STATUSES, shortRef, type Shipment, type ShipmentPage, type ShipmentStatus } from './types';
 
 const ASSIGNABLE: ShipmentStatus[] = ['created', 'assigned'];
@@ -46,11 +46,10 @@ export function DeliveryTabs({ current }: { current: 'shipments' | 'cod' }) {
     ...(cash ? [{ key: 'cod', href: '/admin/delivery/cod' }] : []),
   ];
   return (
-    <nav aria-label={t('label')} className="flex h-12 w-full gap-s4 overflow-x-auto">
+    <nav aria-label={t('label')} className={tabBar}>
       {pages.map((p) => (
-        <Link key={p.key} href={p.href} aria-current={p.key === current ? 'page' : undefined} className={cn('flex shrink-0 flex-col justify-between whitespace-nowrap px-s16 text-label-m', p.key === current ? 'text-ember' : 'text-ink-2')}>
+        <Link key={p.key} href={p.href} aria-current={p.key === current ? 'page' : undefined} className={tabClass(p.key === current)}>
           {t(p.key)}
-          <span aria-hidden className={cn('w-full', p.key === current ? 'h-[3px] bg-ember' : 'h-px bg-line')} />
         </Link>
       ))}
     </nav>

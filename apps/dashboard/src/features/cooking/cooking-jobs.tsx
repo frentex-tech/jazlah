@@ -1,5 +1,6 @@
 'use client';
 
+import { Chip } from '@/components/ui/chip';
 import type { ColumnDef } from '@tanstack/react-table';
 import { notFound, useSearchParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
@@ -263,11 +264,11 @@ export function CookingJobs() {
           <div className="flex flex-wrap items-center gap-s8">
             <div role="group" aria-label={t('daysLabel')} className="flex flex-wrap gap-s8">
               {tabs.map(({ date: d, count }) => (
-                <button key={d} type="button" aria-pressed={d === day} onClick={() => setDay(d)}
-                  className={cn('flex h-10 items-center gap-s8 rounded-pill border px-s16 text-label-m', d === day ? 'border-brand bg-brand font-bold text-paper' : 'border-line bg-paper text-ink')}>
+                <Chip key={d} type="button" onClick={() => setDay(d)}
+                  selected={d === day} className="h-11 gap-s8">
                   {tabLabel(d)}
-                  {count !== null && <span className={cn('min-w-5 rounded-pill px-s4 text-caption', d === day ? 'bg-gold text-ink' : 'bg-sand text-ink-2')}>{count}</span>}
-                </button>
+                  {count !== null && <span className={cn('min-w-5 rounded-sm px-s4 text-caption tabular-nums', d === day ? 'bg-gold text-ink' : 'bg-sand text-ink-2')}>{count}</span>}
+                </Chip>
               ))}
             </div>
             {/* F-5: any other day (bookings reach 14 days ahead); the title names the day shown. */}

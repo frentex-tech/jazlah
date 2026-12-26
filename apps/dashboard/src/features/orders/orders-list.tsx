@@ -1,5 +1,6 @@
 'use client';
 
+import { Chip } from '@/components/ui/chip';
 import type { ColumnDef } from '@tanstack/react-table';
 import { useLocale, useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
@@ -20,7 +21,6 @@ import { loadAll } from '@/features/catalog/client';
 import { Link, useRouter } from '@/i18n/navigation';
 import { riyadhToday } from '@/lib/date';
 import { sar } from '@/lib/money';
-import { cn } from '@/lib/utils';
 import { failedState, panelFetch } from '@/lib/panel-fetch';
 import type { OrdersPanel } from './backend';
 import { pollFeed, streamFeed } from './feed';
@@ -223,11 +223,11 @@ export function OrdersList({ panel, live }: { panel: OrdersPanel; live: boolean 
                 const f = v.filters(riyadhToday());
                 const active = (f.status ?? '') === status && (f.method ?? '') === method && (f.date ?? '') === date && !!f.refund === refund && !vendorId && !q;
                 return (
-                  <button key={v.key} type="button" aria-pressed={active}
+                  <Chip key={v.key} type="button"
                     onClick={() => { setSearch(''); setVendorId(''); setStatus(f.status ?? ''); setMethod(f.method ?? ''); setDate(f.date ?? ''); setRefund(!!f.refund); }}
-                    className={cn('flex h-10 items-center rounded-pill border px-s16 text-label-m', active ? 'border-brand bg-brand font-bold text-paper' : 'border-line bg-paper text-ink')}>
+                    selected={active} className="h-11 gap-s8">
                     {t(`views.${v.key}`)}
-                  </button>
+                  </Chip>
                 );
               })}
             </div>

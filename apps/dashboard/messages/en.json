@@ -1495,7 +1495,7 @@
       "headerSwitch": "Pause all orders",
       "messageAr": "Message customers see (Arabic)",
       "messageEn": "Message in English",
-      "messageHint": "Shown at the top of checkout while paused (FR-SCH-07)",
+      "messageHint": "Shown at the top of checkout while paused",
       "confirmTitle": "Pause orders?",
       "confirmBody": "Customers will see the pause message at once and cannot complete an order until you resume.",
       "confirm": "Pause now",
