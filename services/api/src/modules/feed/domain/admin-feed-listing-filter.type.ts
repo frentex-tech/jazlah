@@ -5,7 +5,10 @@
  */
 export type AdminFeedListingFilter = Readonly<{
   statuses?: readonly ('active' | 'paused' | 'expired' | 'removed')[];
-  // #150: feedBanned filters `removedOrBanned` and `sellerBanned`.
+  /** `removed`, or a feed-banned seller's (moderation.md §5.3 `group=removed_or_banned`). */
+  removedOrBanned?: boolean;
+  /** The seller is (true) or isn't (false) feed-banned now. */
+  sellerBanned?: boolean;
   typeId?: string;
   city?: string;
   q?: string;

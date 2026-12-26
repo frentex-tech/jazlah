@@ -207,6 +207,45 @@ it('names the courier and the new delivery date, opening the order, without SMS 
     },
   });
 });
+it('fills the feed moderation texts and opens the feed targets, without SMS (moderation.md §9)', async () => {
+  const listingId = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee';
+  const removed = setup('feed_listing_removed', {
+    feedListingId: listingId,
+    titleAr: 'شعير بلدي',
+    titleEn: 'Local barley',
+  });
+  await removed.service.execute('event');
+  expect(removed.save.mock.calls[0]?.[0]).toMatchObject({
+    target: { route: 'feed_listing', id: listingId },
+    sms: false,
+    ar: {
+      title: 'تم حذف إعلان',
+      body: 'تم حذف إعلانك «شعير بلدي»، افتحه لمعرفة السبب',
+    },
+    en: { body: 'Your post "Local barley" was removed. Open it to see why' },
+  });
+  const banned = setup('feed_banned', { feedUserId: userId, reason: 'احتيال' });
+  await banned.service.execute('event');
+  expect(banned.save.mock.calls[0]?.[0]).toMatchObject({
+    target: { route: 'feed', id: userId },
+    ar: { title: 'تم إيقافك', body: 'تم إيقافك من سوق الأعلاف: احتيال' },
+  });
+  const applicationId = 'ffffffff-ffff-4fff-8fff-ffffffffffff';
+  const approved = setup('feed_seller_approved', {
+    feedSellerApplicationId: applicationId,
+  });
+  await approved.service.execute('event');
+  expect(approved.save.mock.calls[0]?.[0]).toMatchObject({
+    target: { route: 'feed_seller', id: applicationId },
+    en: { title: "You're a seller now" },
+  });
+});
+it('drops a feed home notice addressed to another user than its recipient', async () => {
+  const kit = setup('feed_unbanned', { feedUserId: orderId });
+  await kit.service.execute('event');
+  expect(kit.save).not.toHaveBeenCalled();
+  expect(kit.outbox.complete).toHaveBeenCalledWith('event');
+});
 it('fills the feed texts and opens the listing or the buy request, without SMS (feed.md §7)', async () => {
   const feedListingId = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee';
   const feedBuyRequestId = 'ffffffff-ffff-4fff-8fff-ffffffffffff';

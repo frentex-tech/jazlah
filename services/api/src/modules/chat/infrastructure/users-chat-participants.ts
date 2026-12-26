@@ -35,4 +35,10 @@ export class UsersChatParticipants implements ChatParticipants {
     }
     return found;
   }
+
+  async isFeedBanned(userId: string): Promise<boolean> {
+    return (
+      (await this.users.feedBansOf([userId])).get(userId)?.feedBanned === true
+    );
+  }
 }

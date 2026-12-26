@@ -5,12 +5,19 @@ import { FeedSellerApplicationResponseDto } from './feed-seller-application-resp
 /** The caller's feed seller state (feed.md §4.3). */
 export class FeedMeResponseDto {
   @ApiProperty({
-    enum: ['none', 'pending', 'rejected', 'approved'],
+    enum: ['none', 'pending', 'rejected', 'approved', 'banned'],
     example: 'approved',
     description:
-      '`none`: the «طلب التسجيل كبائع» form; `pending`: «قيد المراجعة»; `rejected`: «مرفوض» with the reason and «قدّم مرة أخرى»; `approved`: the seller tools.',
+      '`none`: the «طلب التسجيل كبائع» form; `pending`: «قيد المراجعة»; `rejected`: «مرفوض» with the reason and «قدّم مرة أخرى»; `approved`: the seller tools; `banned`: «طلب التسجيل كبائع · محظور», no post or respond buttons (wins over the others).',
   })
-  sellerStatus!: 'none' | 'pending' | 'rejected' | 'approved';
+  sellerStatus!: 'none' | 'pending' | 'rejected' | 'approved' | 'banned';
+
+  @ApiProperty({
+    example: false,
+    description:
+      'Moderation banned the caller from the feed: they can browse and read chats, but posting, responding and sending answer 403 FEED_BANNED.',
+  })
+  feedBanned!: boolean;
 
   @ApiProperty({
     type: FeedSellerApplicationResponseDto,

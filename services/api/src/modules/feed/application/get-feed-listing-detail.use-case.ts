@@ -69,9 +69,10 @@ export class GetFeedListingDetailUseCase {
     ) {
       throw new AppError(ErrorCode.FEED_LISTING_NOT_FOUND, {
         details: {
+          // The owner only misses a deleted listing, so their reason stays the status.
           reason: feedListingHiddenReason(
             status,
-            isMine || listing?.seller.active,
+            isMine ? undefined : listing?.seller,
           ),
         },
       });

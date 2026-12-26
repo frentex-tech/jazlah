@@ -2931,6 +2931,30 @@
         },
         "settings": {
           "updated": "تعديل إعدادات سوق الأعلاف"
+        },
+        "seller_application": {
+          "approved": "قبول طلب بائع أعلاف",
+          "rejected": "رفض طلب بائع أعلاف"
+        },
+        "listing": {
+          "removed": "إزالة إعلان علف",
+          "restored": "استعادة إعلان علف"
+        },
+        "buy_request": {
+          "removed": "إزالة طلب شراء علف",
+          "restored": "استعادة طلب شراء علف"
+        },
+        "report": {
+          "warned": "تحذير مستخدم مُبلّغ عنه",
+          "closed": "إغلاق بلاغ",
+          "dismissed": "رفض بلاغ"
+        },
+        "user": {
+          "banned": "إيقاف مستخدم من سوق الأعلاف",
+          "unbanned": "رفع إيقاف مستخدم من سوق الأعلاف"
+        },
+        "conversation": {
+          "transcript_viewed": "عرض محادثة مُبلّغ عنها"
         }
       }
     },
@@ -2974,7 +2998,12 @@
       "cooking_job": "مهمة طبخ",
       "adha_season": "موسم الأضاحي",
       "feed_settings": "إعدادات سوق الأعلاف",
-      "feed_type": "نوع علف"
+      "feed_type": "نوع علف",
+      "conversation": "محادثة",
+      "feed_buy_request": "طلب شراء علف",
+      "feed_listing": "إعلان علف",
+      "feed_report": "بلاغ",
+      "feed_seller_application": "طلب بائع أعلاف"
     },
     "flag": {
       "on": "مفعّلة",

@@ -43,7 +43,7 @@ export class GetPublicFeedListingUseCase {
     if (listing === null || status !== 'active' || !listing.seller.active) {
       throw new AppError(ErrorCode.FEED_LISTING_NOT_FOUND, {
         details: {
-          reason: feedListingHiddenReason(status, listing?.seller.active),
+          reason: feedListingHiddenReason(status, listing?.seller),
         },
       });
     }

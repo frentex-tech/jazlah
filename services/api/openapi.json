@@ -32506,7 +32506,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN, ACCOUNT_DISABLED.",
+            "description": "Error. code: FEED_BANNED, FORBIDDEN, ACCOUNT_DISABLED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -33297,7 +33297,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FEED_SELLER_REQUIRED, FORBIDDEN, ACCOUNT_DISABLED.",
+            "description": "Error. code: FEED_BANNED, FEED_SELLER_REQUIRED, FORBIDDEN, ACCOUNT_DISABLED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -33681,7 +33681,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FEED_SELLER_REQUIRED, FORBIDDEN, ACCOUNT_DISABLED.",
+            "description": "Error. code: FEED_BANNED, FEED_SELLER_REQUIRED, FORBIDDEN, ACCOUNT_DISABLED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -34049,7 +34049,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FEED_SELLER_REQUIRED, FORBIDDEN, ACCOUNT_DISABLED.",
+            "description": "Error. code: FEED_BANNED, FEED_SELLER_REQUIRED, FORBIDDEN, ACCOUNT_DISABLED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -34169,7 +34169,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FEED_SELLER_REQUIRED, FORBIDDEN, ACCOUNT_DISABLED.",
+            "description": "Error. code: FEED_BANNED, FEED_SELLER_REQUIRED, FORBIDDEN, ACCOUNT_DISABLED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -34707,7 +34707,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN, ACCOUNT_DISABLED.",
+            "description": "Error. code: FEED_BANNED, FORBIDDEN, ACCOUNT_DISABLED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -35089,7 +35089,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FORBIDDEN, ACCOUNT_DISABLED.",
+            "description": "Error. code: FEED_BANNED, FORBIDDEN, ACCOUNT_DISABLED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -35449,7 +35449,7 @@
             }
           },
           "403": {
-            "description": "Error. code: FEED_SELLER_REQUIRED, USER_BLOCKED, FORBIDDEN, ACCOUNT_DISABLED.",
+            "description": "Error. code: FEED_BANNED, FEED_SELLER_REQUIRED, USER_BLOCKED, FORBIDDEN, ACCOUNT_DISABLED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -43375,7 +43375,7 @@
     },
     "/v1/customer/conversations": {
       "post": {
-        "description": "Customer app, «تواصل مع البائع» on a listing (the caller is the buyer); feed’s respond opens buy-request conversations the same way (the caller is the responding seller). Idempotent: the caller’s existing conversation on that context is answered (200) without the open rules, even after the listing expired. A new one: FEATURE_DISABLED (`chat`, then `feed`, `details.feature`); feed’s own errors from its context check pass through unchanged — 404 FEED_LISTING_NOT_FOUND / FEED_BUY_REQUEST_NOT_FOUND for an unknown listing or request, 409 FEED_LISTING_NOT_AVAILABLE, 409 FEED_BUY_REQUEST_CLOSED, 403 FEED_SELLER_REQUIRED (feed.md); CONVERSATION_SELF on the caller’s own listing or request; USER_BLOCKED (`details.blockedBy`: `me` | `them`). NOT_FOUND only while the feed module is not deployed; 403 FEED_BANNED for a banned caller. The FEED_* codes are feed’s (#149) and FEED_BANNED moderation’s (#150): they are listed below once those modules add them. A new conversation shows in neither list until its first message.",
+        "description": "Customer app, «تواصل مع البائع» on a listing (the caller is the buyer); feed’s respond opens buy-request conversations the same way (the caller is the responding seller). Idempotent: the caller’s existing conversation on that context is answered (200) without the open rules, even after the listing expired. A new one: FEATURE_DISABLED (`chat`, then `feed`, `details.feature`); feed’s own errors from its context check pass through unchanged — 404 FEED_LISTING_NOT_FOUND / FEED_BUY_REQUEST_NOT_FOUND for an unknown listing or request, 409 FEED_LISTING_NOT_AVAILABLE, 409 FEED_BUY_REQUEST_CLOSED, 403 FEED_SELLER_REQUIRED (feed.md); CONVERSATION_SELF on the caller’s own listing or request; USER_BLOCKED (`details.blockedBy`: `me` | `them`). NOT_FOUND only while the feed module is not deployed; 403 FEED_BANNED for a banned caller opening a new conversation (an existing one is still returned). A new conversation shows in neither list until its first message.",
         "operationId": "customerOpenConversation",
         "parameters": [],
         "requestBody": {
@@ -43420,7 +43420,7 @@
             }
           },
           "403": {
-            "description": "Error. code: USER_BLOCKED, FORBIDDEN, ACCOUNT_DISABLED.",
+            "description": "Error. code: FEED_BANNED, FEED_SELLER_REQUIRED, USER_BLOCKED, FORBIDDEN, ACCOUNT_DISABLED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -43430,7 +43430,7 @@
             }
           },
           "404": {
-            "description": "Error. code: NOT_FOUND, FEATURE_DISABLED.",
+            "description": "Error. code: FEED_LISTING_NOT_FOUND, FEED_BUY_REQUEST_NOT_FOUND, NOT_FOUND, FEATURE_DISABLED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -43440,7 +43440,7 @@
             }
           },
           "409": {
-            "description": "Error. code: CONVERSATION_SELF.",
+            "description": "Error. code: FEED_LISTING_NOT_AVAILABLE, FEED_BUY_REQUEST_CLOSED, CONVERSATION_SELF.",
             "content": {
               "application/json": {
                 "schema": {
@@ -44010,7 +44010,7 @@
             }
           },
           "403": {
-            "description": "Error. code: USER_BLOCKED, FORBIDDEN, ACCOUNT_DISABLED.",
+            "description": "Error. code: FEED_BANNED, USER_BLOCKED, FORBIDDEN, ACCOUNT_DISABLED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -44683,6 +44683,3123 @@
           "Customer chat"
         ]
       }
+    },
+    "/v1/customer/reports": {
+      "post": {
+        "description": "Customer app, «الإبلاغ عن الإعلان» / «الإبلاغ عن المحادثة»: 201 with a new report, or 200 with the one already open for the same target (a double tap is safe). FEATURE_DISABLED while `feed` is off (listing, buy request) or `chat` is off (conversation). NOT_FOUND for a post the caller can’t see or a conversation they aren’t in; REPORT_OWN_CONTENT for their own post. A banned customer can still report.",
+        "operationId": "customerCreateReport",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateFeedReportDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The new report; 200 with the same body when one was already open for this target.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerReportResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, ACCOUNT_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: FEATURE_DISABLED, NOT_FOUND.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: REPORT_OWN_CONTENT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Report a listing, a buy request or a conversation",
+        "tags": [
+          "Customer reports"
+        ]
+      }
+    },
+    "/v1/admin/feed/seller-applications": {
+      "get": {
+        "description": "Admin dashboard, seller applications: without `status`, `pending` first (oldest first), then the rest newest first. `q` matches the applicant’s name, mobile or business name. Each item is the detail, with a freshly signed CR document. Area `feed`.",
+        "operationId": "adminListFeedSellerApplications",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it.",
+            "schema": {
+              "example": "WyIyMDI2LTExLTE1VDEwOjAwOjAwLjAwMFoiLCI3ZjNhIl0",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "How many items to return, 1 to 50.",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20,
+              "example": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "description": "Only this status, newest first; omit for all, `pending` first (oldest first).",
+            "schema": {
+              "example": "pending",
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/FeedSellerApplicationStatus"
+                }
+              ]
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Part of the applicant’s name, mobile number or business name; trimmed.",
+            "schema": {
+              "minLength": 1,
+              "maxLength": 100,
+              "example": "الواحة",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of applications.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminSellerApplicationPageResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Feed seller applications",
+        "tags": [
+          "Admin feed moderation"
+        ]
+      }
+    },
+    "/v1/admin/feed/seller-applications/{id}": {
+      "get": {
+        "description": "Admin dashboard, application detail; `allowedActions` says whether it can be approved or rejected now. Area `feed`.",
+        "operationId": "adminGetFeedSellerApplication",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
+            "schema": {
+              "format": "uuid",
+              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The application.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminSellerApplicationResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: NOT_FOUND, FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A feed seller application",
+        "tags": [
+          "Admin feed moderation"
+        ]
+      }
+    },
+    "/v1/admin/feed/seller-applications/{id}/approve": {
+      "post": {
+        "description": "Admin dashboard: makes the applicant a feed seller; a banned applicant stays banned. Only while `pending` (SELLER_APPLICATION_NOT_PENDING `details.status` otherwise, a repeat included). The applicant gets `feed_seller_approved`; audited. Body `{}`. Area `feed`.",
+        "operationId": "adminApproveFeedSellerApplication",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
+            "schema": {
+              "format": "uuid",
+              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The application, `approved`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminSellerApplicationResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: NOT_FOUND, FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: SELLER_APPLICATION_NOT_PENDING, TRANSACTION_CONFLICT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Approve a feed seller",
+        "tags": [
+          "Admin feed moderation"
+        ]
+      }
+    },
+    "/v1/admin/feed/seller-applications/{id}/reject": {
+      "post": {
+        "description": "Admin dashboard: rejects with a reason code and an optional note (required with `other`), shown to the applicant. Only while `pending` (SELLER_APPLICATION_NOT_PENDING otherwise). The applicant gets `feed_seller_rejected`; audited. Area `feed`.",
+        "operationId": "adminRejectFeedSellerApplication",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
+            "schema": {
+              "format": "uuid",
+              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RejectSellerApplicationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The application, `rejected`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminSellerApplicationResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: NOT_FOUND, FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: SELLER_APPLICATION_NOT_PENDING, TRANSACTION_CONFLICT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Reject a feed seller application",
+        "tags": [
+          "Admin feed moderation"
+        ]
+      }
+    },
+    "/v1/admin/feed/listings": {
+      "get": {
+        "description": "Admin dashboard, «إشراف الإعلانات»: newest first; `deleted` listings never show. Tabs: `reported=true` «بانتظار المراجعة», `status=active,paused,expired` «منشورة», `group=removed_or_banned` «مرفوضة ومحظورة». `q` matches the title or the seller’s name; `from`/`to` are Riyadh days on `createdAt`. Area `feed`.",
+        "operationId": "adminListFeedListings",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it.",
+            "schema": {
+              "example": "WyIyMDI2LTExLTE1VDEwOjAwOjAwLjAwMFoiLCI3ZjNhIl0",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "How many items to return, 1 to 50.",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20,
+              "example": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "description": "Comma-separated statuses (any of: active, paused, expired, removed). `deleted` listings are never listed.",
+            "schema": {
+              "example": "active,paused,expired",
+              "type": "string"
+            }
+          },
+          {
+            "name": "group",
+            "required": false,
+            "in": "query",
+            "description": "Removed listings or a banned seller’s (the third tab).",
+            "schema": {
+              "example": "removed_or_banned",
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/AdminFeedListingGroup"
+                }
+              ]
+            }
+          },
+          {
+            "name": "typeId",
+            "required": false,
+            "in": "query",
+            "description": "Only this feed type.",
+            "schema": {
+              "format": "uuid",
+              "example": "0b8f6a3e-2c1d-4e5f-9a7b-1c2d3e4f5a61",
+              "type": "string"
+            }
+          },
+          {
+            "name": "city",
+            "required": false,
+            "in": "query",
+            "description": "Only this city, exact free text; trimmed.",
+            "schema": {
+              "minLength": 1,
+              "maxLength": 100,
+              "example": "الخرج",
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Part of the title or the seller’s name; trimmed.",
+            "schema": {
+              "minLength": 1,
+              "maxLength": 100,
+              "example": "برسيم",
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "Posted on this Riyadh day or later, `yyyy-MM-dd`.",
+            "schema": {
+              "format": "date",
+              "example": "2026-12-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Posted on this Riyadh day or earlier, `yyyy-MM-dd`.",
+            "schema": {
+              "format": "date",
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          },
+          {
+            "name": "reported",
+            "required": false,
+            "in": "query",
+            "description": "Only listings with an open or in-review report.",
+            "schema": {
+              "example": true,
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "sellerBanned",
+            "required": false,
+            "in": "query",
+            "description": "Only listings whose seller is banned (`true`) or not (`false`).",
+            "schema": {
+              "example": false,
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of listings.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminFeedListingPageResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Feed listings",
+        "tags": [
+          "Admin feed moderation"
+        ]
+      }
+    },
+    "/v1/admin/feed/listings/counts": {
+      "get": {
+        "description": "Admin dashboard, the listing tabs and the nav badge: counted whatever the filters. Area `feed`.",
+        "operationId": "adminCountFeedListings",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The counts.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminFeedListingCountsResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Feed listing tab counts",
+        "tags": [
+          "Admin feed moderation"
+        ]
+      }
+    },
+    "/v1/admin/feed/listings/{id}": {
+      "get": {
+        "description": "Admin dashboard, listing detail: the seller’s mobile, who removed it, its newest 20 reports (conversation reports about it included) and `allowedActions`. NOT_FOUND for none or a `deleted` one. Area `feed`.",
+        "operationId": "adminGetFeedListing",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
+            "schema": {
+              "format": "uuid",
+              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The listing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminFeedListingDetailResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: NOT_FOUND, FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A feed listing",
+        "tags": [
+          "Admin feed moderation"
+        ]
+      }
+    },
+    "/v1/admin/feed/listings/{id}/remove": {
+      "post": {
+        "description": "Admin dashboard: removes the listing with a reason code and an optional note (required with `other`); it leaves browse at once, every open report about it closes, and the seller gets `feed_listing_removed`. LISTING_ACTION_NOT_ALLOWED (`details: { status, action }`) when already removed. Audited. Area `feed`.",
+        "operationId": "adminRemoveFeedListing",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
+            "schema": {
+              "format": "uuid",
+              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RemoveFeedPostDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The listing, `removed`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminFeedListingDetailResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: NOT_FOUND, FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: LISTING_ACTION_NOT_ALLOWED, TRANSACTION_CONFLICT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Remove a feed listing",
+        "tags": [
+          "Admin feed moderation"
+        ]
+      }
+    },
+    "/v1/admin/feed/listings/{id}/restore": {
+      "post": {
+        "description": "Admin dashboard: back to `active` while `expiresAt` is ahead, else `expired`; closed reports stay closed; the seller gets `feed_listing_restored`. LISTING_ACTION_NOT_ALLOWED when not removed. Body `{}`. Audited. Area `feed`.",
+        "operationId": "adminRestoreFeedListing",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
+            "schema": {
+              "format": "uuid",
+              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The listing, restored.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminFeedListingDetailResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: NOT_FOUND, FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: LISTING_ACTION_NOT_ALLOWED, TRANSACTION_CONFLICT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Restore a feed listing",
+        "tags": [
+          "Admin feed moderation"
+        ]
+      }
+    },
+    "/v1/admin/feed/buy-requests": {
+      "get": {
+        "description": "Admin dashboard, buy requests: newest first. `reported=true` keeps those with an open report, `ownerBanned` filters on the owner’s ban; `q` matches the notes or the owner’s name; `from`/`to` are Riyadh days on `createdAt`. Area `feed`.",
+        "operationId": "adminListFeedBuyRequests",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it.",
+            "schema": {
+              "example": "WyIyMDI2LTExLTE1VDEwOjAwOjAwLjAwMFoiLCI3ZjNhIl0",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "How many items to return, 1 to 50.",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20,
+              "example": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "description": "Comma-separated statuses (any of: open, closed, expired, removed).",
+            "schema": {
+              "example": "open,closed",
+              "type": "string"
+            }
+          },
+          {
+            "name": "typeId",
+            "required": false,
+            "in": "query",
+            "description": "Only this feed type.",
+            "schema": {
+              "format": "uuid",
+              "example": "0b8f6a3e-2c1d-4e5f-9a7b-1c2d3e4f5a61",
+              "type": "string"
+            }
+          },
+          {
+            "name": "city",
+            "required": false,
+            "in": "query",
+            "description": "Only this city, exact free text; trimmed.",
+            "schema": {
+              "minLength": 1,
+              "maxLength": 100,
+              "example": "الخرج",
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Part of the notes or the owner’s name; trimmed.",
+            "schema": {
+              "minLength": 1,
+              "maxLength": 100,
+              "example": "برسيم",
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "Posted on this Riyadh day or later, `yyyy-MM-dd`.",
+            "schema": {
+              "format": "date",
+              "example": "2026-12-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Posted on this Riyadh day or earlier, `yyyy-MM-dd`.",
+            "schema": {
+              "format": "date",
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          },
+          {
+            "name": "reported",
+            "required": false,
+            "in": "query",
+            "description": "Only requests with an open or in-review report.",
+            "schema": {
+              "example": true,
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "ownerBanned",
+            "required": false,
+            "in": "query",
+            "description": "Only requests whose owner is banned (`true`) or not (`false`).",
+            "schema": {
+              "example": false,
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of buy requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminFeedBuyRequestPageResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Feed buy requests",
+        "tags": [
+          "Admin feed moderation"
+        ]
+      }
+    },
+    "/v1/admin/feed/buy-requests/counts": {
+      "get": {
+        "description": "Admin dashboard, the buy request tabs: counted whatever the filters. Area `feed`.",
+        "operationId": "adminCountFeedBuyRequests",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The counts.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminFeedBuyRequestCountsResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Feed buy request counts",
+        "tags": [
+          "Admin feed moderation"
+        ]
+      }
+    },
+    "/v1/admin/feed/buy-requests/{id}": {
+      "get": {
+        "description": "Admin dashboard, buy request detail: who removed it, its newest 20 reports and `allowedActions`. NOT_FOUND for none or a deleted one. Area `feed`.",
+        "operationId": "adminGetFeedBuyRequest",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
+            "schema": {
+              "format": "uuid",
+              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The buy request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminFeedBuyRequestDetailResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: NOT_FOUND, FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A feed buy request",
+        "tags": [
+          "Admin feed moderation"
+        ]
+      }
+    },
+    "/v1/admin/feed/buy-requests/{id}/remove": {
+      "post": {
+        "description": "Admin dashboard: as removing a listing; the owner gets `feed_listing_removed`. LISTING_ACTION_NOT_ALLOWED when already removed. Audited. Area `feed`.",
+        "operationId": "adminRemoveFeedBuyRequest",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
+            "schema": {
+              "format": "uuid",
+              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RemoveFeedPostDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The buy request, `removed`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminFeedBuyRequestDetailResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: NOT_FOUND, FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: LISTING_ACTION_NOT_ALLOWED, TRANSACTION_CONFLICT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Remove a feed buy request",
+        "tags": [
+          "Admin feed moderation"
+        ]
+      }
+    },
+    "/v1/admin/feed/buy-requests/{id}/restore": {
+      "post": {
+        "description": "Admin dashboard: back to `open` while `expiresAt` is ahead, else `expired`; closed reports stay closed; the owner gets `feed_listing_restored`. LISTING_ACTION_NOT_ALLOWED when not removed. Body `{}`. Audited. Area `feed`.",
+        "operationId": "adminRestoreFeedBuyRequest",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
+            "schema": {
+              "format": "uuid",
+              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The buy request, restored.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminFeedBuyRequestDetailResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: NOT_FOUND, FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: LISTING_ACTION_NOT_ALLOWED, TRANSACTION_CONFLICT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Restore a feed buy request",
+        "tags": [
+          "Admin feed moderation"
+        ]
+      }
+    },
+    "/v1/admin/feed/reports": {
+      "get": {
+        "description": "Admin dashboard, «بلاغات المحادثات» (`targetType=conversation`): newest first; `status=closed` covers `actioned` and `dismissed`. `q` matches a report number (`2041`, `#2041`) or the reporter’s or reported user’s name; `city` the post’s free-text city; `from`/`to` are Riyadh days on `createdAt`. Area `feed`.",
+        "operationId": "adminListFeedReports",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it.",
+            "schema": {
+              "example": "WyIyMDI2LTExLTE1VDEwOjAwOjAwLjAwMFoiLCI3ZjNhIl0",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "How many items to return, 1 to 50.",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20,
+              "example": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "description": "The tab: `open` «جديدة», `in_review` «قيد المعالجة», `closed` «مغلقة» (`actioned` and `dismissed`).",
+            "schema": {
+              "example": "open",
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/FeedReportTab"
+                }
+              ]
+            }
+          },
+          {
+            "name": "targetType",
+            "required": false,
+            "in": "query",
+            "description": "Only reports of this target type.",
+            "schema": {
+              "example": "conversation",
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/FeedReportTargetType"
+                }
+              ]
+            }
+          },
+          {
+            "name": "reason",
+            "required": false,
+            "in": "query",
+            "description": "Only reports with this reason.",
+            "schema": {
+              "example": "fraud",
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/FeedReportReason"
+                }
+              ]
+            }
+          },
+          {
+            "name": "city",
+            "required": false,
+            "in": "query",
+            "description": "Only reports about a post in this city, exact free text; trimmed.",
+            "schema": {
+              "minLength": 1,
+              "maxLength": 100,
+              "example": "الخرج",
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "A report number (`2041` or `#2041`) or part of the reporter’s or reported user’s name; trimmed.",
+            "schema": {
+              "minLength": 1,
+              "maxLength": 100,
+              "example": "#2041",
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "Made on this Riyadh day or later, `yyyy-MM-dd`.",
+            "schema": {
+              "format": "date",
+              "example": "2026-11-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Made on this Riyadh day or earlier, `yyyy-MM-dd`.",
+            "schema": {
+              "format": "date",
+              "example": "2026-11-30",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of reports.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminFeedReportPageResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Feed reports",
+        "tags": [
+          "Admin feed moderation"
+        ]
+      }
+    },
+    "/v1/admin/feed/reports/counts": {
+      "get": {
+        "description": "Admin dashboard, the report tabs and nav badges: per target type and tab, whatever the filters. Area `feed`.",
+        "operationId": "adminCountFeedReports",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The counts.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedReportCountsResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Feed report counts",
+        "tags": [
+          "Admin feed moderation"
+        ]
+      }
+    },
+    "/v1/admin/feed/reports/{id}": {
+      "get": {
+        "description": "Admin dashboard, «تفاصيل البلاغ»: the post’s status now, «بلاغات سابقة», the steps oldest first and `allowedActions` (an open report always has `dismiss` or `close`). Area `feed`.",
+        "operationId": "adminGetFeedReport",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
+            "schema": {
+              "format": "uuid",
+              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The report.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminFeedReportDetailResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: NOT_FOUND, FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A feed report",
+        "tags": [
+          "Admin feed moderation"
+        ]
+      }
+    },
+    "/v1/admin/feed/reports/{id}/actions": {
+      "post": {
+        "description": "Admin dashboard, «تفاصيل البلاغ» buttons: `remove_content` removes the post the report is about (`reasonCode` required), `warn` sends `feed_warning` once, `ban` bans the reported user (`note` is the reason they are told), `close` or `dismiss` only close it. A ban or removal closes the other open reports by cascade. REPORT_ACTION_NOT_ALLOWED (`details: { status, action }`) for an action not in `allowedActions` or another admin’s action first; LISTING_ACTION_NOT_ALLOWED for a post removed since; FEED_BAN_UNCHANGED for a user banned since. Audited. Area `feed`.",
+        "operationId": "adminActOnFeedReport",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
+            "schema": {
+              "format": "uuid",
+              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActOnFeedReportDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The report after the action.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminFeedReportDetailResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: NOT_FOUND, FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: REPORT_ACTION_NOT_ALLOWED, LISTING_ACTION_NOT_ALLOWED, FEED_BAN_UNCHANGED, TRANSACTION_CONFLICT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Act on a feed report",
+        "tags": [
+          "Admin feed moderation"
+        ]
+      }
+    },
+    "/v1/admin/feed/reports/{id}/transcript": {
+      "get": {
+        "description": "Admin dashboard, the report’s chat: the messages sent up to the report, oldest first, whatever the report’s status. Every page writes an audit row («ويُسجل هذا الاطلاع»). NOT_FOUND for a listing or buy-request report. Needs the `chat` flag too. Area `feed`.",
+        "operationId": "adminReadFeedReportTranscript",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
+            "schema": {
+              "format": "uuid",
+              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it.",
+            "schema": {
+              "example": "WyIyMDI2LTExLTE1VDEwOjAwOjAwLjAwMFoiLCI3ZjNhIl0",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "How many items to return, 1 to 50.",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20,
+              "example": 20,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of messages.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TranscriptPageResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: NOT_FOUND, FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A reported conversation’s transcript",
+        "tags": [
+          "Admin feed moderation"
+        ]
+      }
+    },
+    "/v1/admin/feed/banned-users": {
+      "get": {
+        "description": "Admin dashboard, banned users with «رفع الإيقاف» per row: newest ban first; `q` matches the name or the mobile number. Area `feed`.",
+        "operationId": "adminListFeedBannedUsers",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it.",
+            "schema": {
+              "example": "WyIyMDI2LTExLTE1VDEwOjAwOjAwLjAwMFoiLCI3ZjNhIl0",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "How many items to return, 1 to 50.",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20,
+              "example": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Part of the name or the mobile number; trimmed.",
+            "schema": {
+              "minLength": 1,
+              "maxLength": 100,
+              "example": "السهل",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of banned customers.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedBanPageResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Customers banned from the feed",
+        "tags": [
+          "Admin feed moderation"
+        ]
+      }
+    },
+    "/v1/admin/feed/users/{id}/ban": {
+      "get": {
+        "description": "Admin dashboard: whether the customer is banned from the feed, since when, why, by whom and from which report. NOT_FOUND for an unknown user or one who isn’t a customer. Area `feed`.",
+        "operationId": "adminGetFeedBan",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
+            "schema": {
+              "format": "uuid",
+              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The ban state.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedBanResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: NOT_FOUND, FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A customer’s feed ban state",
+        "tags": [
+          "Admin feed moderation"
+        ]
+      },
+      "post": {
+        "description": "Admin dashboard: a ban without a report; `reason` (1 to 500 characters) is what the user is told. Their posts leave browse at once, they can no longer post, answer or send messages, and every open report against them closes. The user gets `feed_banned`. FEED_BAN_UNCHANGED when already banned. Audited. Area `feed`.",
+        "operationId": "adminBanFeedUser",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
+            "schema": {
+              "format": "uuid",
+              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReasonDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The ban state, banned.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedBanResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: NOT_FOUND, FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: FEED_BAN_UNCHANGED, TRANSACTION_CONFLICT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Ban a customer from the feed",
+        "tags": [
+          "Admin feed moderation"
+        ]
+      }
+    },
+    "/v1/admin/feed/users/{id}/unban": {
+      "post": {
+        "description": "Admin dashboard, «رفع الإيقاف»: their active listings and open requests come back to browse; posts removed one by one and closed reports stay as they are. The user gets `feed_unbanned`. FEED_BAN_UNCHANGED when not banned. Body `{}`. Audited. Area `feed`.",
+        "operationId": "adminUnbanFeedUser",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.",
+            "schema": {
+              "format": "uuid",
+              "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The ban state, not banned.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedBanResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error. code: FORBIDDEN, PERMISSION_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error. code: NOT_FOUND, FEATURE_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error. code: FEED_BAN_UNCHANGED, TRANSACTION_CONFLICT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Lift a feed ban",
+        "tags": [
+          "Admin feed moderation"
+        ]
+      }
     }
   },
   "info": {
@@ -45007,6 +48124,14 @@
     {
       "name": "Public adha",
       "description": "The active Eid al-Adha season and its booking phase, for the seasonal banner and theme. Customer app."
+    },
+    {
+      "name": "Customer reports",
+      "description": "Reporting a feed listing, a buy request or a conversation (الإبلاغ). Customer app."
+    },
+    {
+      "name": "Admin feed moderation",
+      "description": "The feed moderation desk: seller applications, listings and buy requests, reports with the audited chat transcript, and feed bans. Admin dashboard."
     }
   ],
   "servers": [],
@@ -45238,6 +48363,12 @@
           "ADHA_SLOT_REQUIRED",
           "ADHA_CUT_NOT_ALLOWED",
           "ADHA_COOKING_NOT_ALLOWED",
+          "FEED_BANNED",
+          "REPORT_OWN_CONTENT",
+          "REPORT_ACTION_NOT_ALLOWED",
+          "SELLER_APPLICATION_NOT_PENDING",
+          "LISTING_ACTION_NOT_ALLOWED",
+          "FEED_BAN_UNCHANGED",
           "FEED_SELLER_REQUIRED",
           "FEED_ALREADY_SELLER",
           "FEED_TYPE_HIDDEN",
@@ -51072,20 +54203,22 @@
         "properties": {
           "route": {
             "type": "string",
-            "description": "Allowlisted route key: `order` opens the authenticated order detail, `charity` one Sahm Al-Khair batch, `campaign` a marketing message (its `link`, if any), `occasion` the customer’s occasion request detail, `feed_listing` the seller’s own feed listing (My listings), `feed_buy_request` the customer’s own feed buy request (My requests). Show an unknown route as a plain message.",
+            "description": "Allowlisted route key: `order` opens the authenticated order detail, `charity` one Sahm Al-Khair batch, `campaign` a marketing message (its `link`, if any), `occasion` the customer’s occasion request detail, `feed_listing` a feed listing, `feed_buy_request` a feed buy request, `feed_seller` the feed seller application, `feed` the feed home. Show an unknown route as a plain message.",
             "enum": [
               "order",
               "charity",
               "campaign",
               "occasion",
               "feed_listing",
-              "feed_buy_request"
+              "feed_buy_request",
+              "feed_seller",
+              "feed"
             ],
             "example": "order"
           },
           "id": {
             "type": "string",
-            "description": "Order id for `order`, charity sacrifice id for `charity`, campaign id for `campaign`, occasion request id for `occasion`, feed listing id for `feed_listing`, feed buy request id for `feed_buy_request`; never empty. The target endpoint still enforces ownership.",
+            "description": "Order id for `order`, charity sacrifice id for `charity`, campaign id for `campaign`, occasion request id for `occasion`, listing id for `feed_listing`, buy request id for `feed_buy_request`, application id for `feed_seller`, the recipient’s own user id for `feed`; never empty. The target endpoint still enforces ownership.",
             "format": "uuid",
             "example": "bbbbbbbb-bbbb-4bbb-bbbb-bbbbbbbbbbbb"
           },
@@ -62509,10 +65642,16 @@
               "none",
               "pending",
               "rejected",
-              "approved"
+              "approved",
+              "banned"
             ],
             "example": "approved",
-            "description": "`none`: the «طلب التسجيل كبائع» form; `pending`: «قيد المراجعة»; `rejected`: «مرفوض» with the reason and «قدّم مرة أخرى»; `approved`: the seller tools."
+            "description": "`none`: the «طلب التسجيل كبائع» form; `pending`: «قيد المراجعة»; `rejected`: «مرفوض» with the reason and «قدّم مرة أخرى»; `approved`: the seller tools; `banned`: «طلب التسجيل كبائع · محظور», no post or respond buttons (wins over the others)."
+          },
+          "feedBanned": {
+            "type": "boolean",
+            "example": false,
+            "description": "Moderation banned the caller from the feed: they can browse and read chats, but posting, responding and sending answer 403 FEED_BANNED."
           },
           "application": {
             "nullable": true,
@@ -62540,6 +65679,7 @@
         },
         "required": [
           "sellerStatus",
+          "feedBanned",
           "application",
           "listingCounts",
           "maxActiveListings"
@@ -64504,9 +67644,15 @@
           },
           "unit": {
             "type": "string",
+            "enum": [
+              "bale",
+              "ton",
+              "kg",
+              "bag"
+            ],
             "nullable": true,
             "example": "bale",
-            "description": "`bale` | `ton` | `kg` | `bag` (feed.md), or null."
+            "description": "Feed’s unit (feed.md D-2), or null."
           },
           "unitWeightKg": {
             "type": "number",
@@ -69473,6 +72619,2262 @@
             "type": "string",
             "nullable": true,
             "example": null,
+            "description": "Send as `cursor` for the next page; null on the last."
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
+      "FeedReportTargetType": {
+        "type": "string",
+        "enum": [
+          "listing",
+          "buy_request",
+          "conversation"
+        ],
+        "description": "What is reported; a `conversation` report needs the `chat` flag, the others `feed`."
+      },
+      "FeedReportReason": {
+        "type": "string",
+        "enum": [
+          "offensive_content",
+          "fraud",
+          "harassment",
+          "other"
+        ],
+        "description": "Why, one of the sheet’s four rows (§3.3)."
+      },
+      "CreateFeedReportDto": {
+        "type": "object",
+        "properties": {
+          "targetType": {
+            "example": "conversation",
+            "description": "What is reported; a `conversation` report needs the `chat` flag, the others `feed`.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FeedReportTargetType"
+              }
+            ]
+          },
+          "targetId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "5f1c2d3e-4a5b-4c6d-8e7f-9a0b1c2d3e4f",
+            "description": "The listing, buy request or conversation (UUID)."
+          },
+          "reason": {
+            "example": "fraud",
+            "description": "Why, one of the sheet’s four rows (§3.3).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FeedReportReason"
+              }
+            ]
+          },
+          "note": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 500,
+            "example": null,
+            "description": "A note, 0 to 500 characters; trimmed, empty becomes null."
+          }
+        },
+        "required": [
+          "targetType",
+          "targetId",
+          "reason"
+        ]
+      },
+      "FeedReportStatus": {
+        "type": "string",
+        "enum": [
+          "open",
+          "in_review",
+          "actioned",
+          "dismissed"
+        ],
+        "description": "Its status; the app does not show it."
+      },
+      "CustomerReportResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "c2d3e4f5-a6b7-4c8d-9e0f-1a2b3c4d5e6f",
+            "description": "The report (UUID)."
+          },
+          "number": {
+            "type": "integer",
+            "example": 2041,
+            "description": "The report number, shown as `#2041`."
+          },
+          "targetType": {
+            "example": "conversation",
+            "description": "What was reported.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FeedReportTargetType"
+              }
+            ]
+          },
+          "targetId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "5f1c2d3e-4a5b-4c6d-8e7f-9a0b1c2d3e4f",
+            "description": "The listing, buy request or conversation reported (UUID)."
+          },
+          "reason": {
+            "example": "fraud",
+            "description": "Why.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FeedReportReason"
+              }
+            ]
+          },
+          "status": {
+            "example": "open",
+            "description": "Its status; the app does not show it.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FeedReportStatus"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-27T06:18:00.000Z",
+            "description": "When it was made (UTC)."
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "targetType",
+          "targetId",
+          "reason",
+          "status",
+          "createdAt"
+        ]
+      },
+      "FeedSellerApplicationStatus": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "approved",
+          "rejected"
+        ]
+      },
+      "SellerApplicantResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "2b3c4d5e-6f70-4812-9a3b-4c5d6e7f8091",
+            "description": "The customer (UUID)."
+          },
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "example": "سلطان القحطاني",
+            "description": "Their name; null when they have none."
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true,
+            "example": "+966500000001",
+            "description": "Their mobile number, E.164. Null when the account has none (deleted)."
+          },
+          "isFeedSeller": {
+            "type": "boolean",
+            "example": false,
+            "description": "Whether they are an approved feed seller."
+          },
+          "feedBanned": {
+            "type": "boolean",
+            "example": false,
+            "description": "Whether they are banned from the feed now."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "phone",
+          "isFeedSeller",
+          "feedBanned"
+        ]
+      },
+      "SignedFileResponseDto": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "example": "https://storage.jazla-sa.com/feed/seller-document/4b5c6d7e.jpg?X-Amz-Expires=300",
+            "description": "The signed URL; fetch it before `expiresAt`."
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-26T09:05:00.000Z",
+            "description": "When the URL stops working (UTC)."
+          },
+          "contentType": {
+            "type": "string",
+            "example": "image/jpeg",
+            "description": "The file type."
+          }
+        },
+        "required": [
+          "url",
+          "expiresAt",
+          "contentType"
+        ]
+      },
+      "ModerationUserResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "3c4d5e6f-7081-4923-a4b5-c6d7e8f90a1b",
+            "description": "The user (UUID)."
+          },
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "example": "عبدالرحمن",
+            "description": "Their name; null when they have none."
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "FeedSellerApplicationAction": {
+        "type": "string",
+        "enum": [
+          "approve",
+          "reject"
+        ],
+        "description": "What may be done now: both while pending, none once decided."
+      },
+      "AdminSellerApplicationResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "d1e2f3a4-b5c6-4d7e-8f9a-0b1c2d3e4f51",
+            "description": "The application (UUID)."
+          },
+          "status": {
+            "example": "pending",
+            "description": "Where it stands.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FeedSellerApplicationStatus"
+              }
+            ]
+          },
+          "applicant": {
+            "description": "Who applied.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SellerApplicantResponseDto"
+              }
+            ]
+          },
+          "businessName": {
+            "type": "string",
+            "example": "مؤسسة الواحة للأعلاف",
+            "description": "The business name."
+          },
+          "crNumber": {
+            "type": "string",
+            "nullable": true,
+            "example": "1010123456",
+            "description": "The commercial registration number; null when not given."
+          },
+          "city": {
+            "type": "string",
+            "example": "الخرج",
+            "description": "The city, free text."
+          },
+          "types": {
+            "description": "The feed types they sell.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FeedTypeRefResponseDto"
+            }
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true,
+            "example": null,
+            "description": "The applicant’s notes; null when none."
+          },
+          "document": {
+            "nullable": true,
+            "description": "The commercial registration document, signed anew on every read; null when none was uploaded.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SignedFileResponseDto"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-26T08:00:00.000Z",
+            "description": "When they applied (UTC)."
+          },
+          "decidedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "example": null,
+            "description": "When it was approved or rejected (UTC); null while pending."
+          },
+          "decidedBy": {
+            "nullable": true,
+            "description": "The staff member who decided; null while pending.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ModerationUserResponseDto"
+              }
+            ]
+          },
+          "rejectionReasonCode": {
+            "type": "string",
+            "enum": [
+              "incomplete_info",
+              "invalid_registration",
+              "not_feed_business",
+              "other"
+            ],
+            "nullable": true,
+            "example": null,
+            "description": "Why it was rejected (§3.5); null unless rejected."
+          },
+          "rejectionNote": {
+            "type": "string",
+            "nullable": true,
+            "example": null,
+            "description": "The note shown with the rejection reason; null when none."
+          },
+          "allowedActions": {
+            "type": "array",
+            "example": [
+              "approve",
+              "reject"
+            ],
+            "description": "What may be done now: both while pending, none once decided.",
+            "items": {
+              "$ref": "#/components/schemas/FeedSellerApplicationAction"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "applicant",
+          "businessName",
+          "crNumber",
+          "city",
+          "types",
+          "notes",
+          "document",
+          "createdAt",
+          "decidedAt",
+          "decidedBy",
+          "rejectionReasonCode",
+          "rejectionNote",
+          "allowedActions"
+        ]
+      },
+      "AdminSellerApplicationPageResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "The applications on this page.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminSellerApplicationResponseDto"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "example": "eyJrIjoiMDAxIn0",
+            "description": "Send as `cursor` for the next page; null on the last."
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
+      "FeedSellerRejectionReason": {
+        "type": "string",
+        "enum": [
+          "incomplete_info",
+          "invalid_registration",
+          "not_feed_business",
+          "other"
+        ],
+        "description": "Why (§3.5); the app shows its label to the applicant."
+      },
+      "RejectSellerApplicationDto": {
+        "type": "object",
+        "properties": {
+          "reasonCode": {
+            "example": "incomplete_info",
+            "description": "Why (§3.5); the app shows its label to the applicant.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FeedSellerRejectionReason"
+              }
+            ]
+          },
+          "note": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 500,
+            "example": "صورة السجل غير واضحة",
+            "description": "Shown after the label, 0 to 500 characters; trimmed, empty becomes null. Required with `other` (VALIDATION_FAILED `isNotEmpty`)."
+          }
+        },
+        "required": [
+          "reasonCode"
+        ]
+      },
+      "AdminFeedListingGroup": {
+        "type": "string",
+        "enum": [
+          "removed_or_banned"
+        ]
+      },
+      "AdminFeedListingStatus": {
+        "type": "string",
+        "enum": [
+          "active",
+          "paused",
+          "expired",
+          "removed"
+        ],
+        "description": "Its status; `deleted` listings are never shown."
+      },
+      "AdminFeedListingSellerResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "3f2e1d0c-9b8a-4c7d-8e6f-5a4b3c2d1e01",
+            "description": "The seller (UUID)."
+          },
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "example": "مؤسسة الواحة للأعلاف",
+            "description": "The seller’s name; null when they have none."
+          },
+          "city": {
+            "type": "string",
+            "nullable": true,
+            "example": "الخرج",
+            "description": "The seller’s city; null when their profile has none."
+          },
+          "sellerSince": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "example": "2026-03-14T10:12:00.000Z",
+            "description": "When they became a seller (UTC); null when unknown."
+          },
+          "feedBanned": {
+            "type": "boolean",
+            "example": false,
+            "description": "Whether they are banned from the feed now."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "city",
+          "sellerSince",
+          "feedBanned"
+        ]
+      },
+      "AdminFeedListingResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "6c1e2f40-8b3a-4d5e-9f60-7a8b9c0d1e21",
+            "description": "The listing (UUID)."
+          },
+          "type": {
+            "description": "Its feed type.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FeedTypeRefResponseDto"
+              }
+            ]
+          },
+          "title": {
+            "type": "string",
+            "example": "برسيم حجازي درجة أولى",
+            "description": "Its title."
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "example": "برسيم نظيف محصود هذا الأسبوع.",
+            "description": "Its description; null when none."
+          },
+          "quantity": {
+            "type": "number",
+            "example": 120,
+            "description": "The quantity on offer, in `unit`."
+          },
+          "minOrderQuantity": {
+            "type": "number",
+            "nullable": true,
+            "example": 10,
+            "description": "The smallest order, in `unit`; null when none."
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "bale",
+              "ton",
+              "kg",
+              "bag"
+            ],
+            "example": "bale",
+            "description": "The unit (feed.md D-2); the client holds its labels."
+          },
+          "unitWeightKg": {
+            "type": "number",
+            "nullable": true,
+            "example": 20,
+            "description": "The weight of one unit in kg; null when not given."
+          },
+          "priceHalalasPerUnit": {
+            "type": "integer",
+            "example": 3800,
+            "description": "The price per unit in halalas, as the seller entered it."
+          },
+          "pricePerKgHalalas": {
+            "type": "integer",
+            "nullable": true,
+            "example": 190,
+            "description": "The price per kg in halalas; null without a unit weight."
+          },
+          "city": {
+            "type": "string",
+            "example": "الخرج",
+            "description": "The city, free text."
+          },
+          "images": {
+            "description": "Its photos, in order.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FeedListingImageResponseDto"
+            }
+          },
+          "deliveryAvailable": {
+            "type": "boolean",
+            "example": true,
+            "description": "Whether the seller delivers."
+          },
+          "deliveryNotes": {
+            "type": "string",
+            "nullable": true,
+            "example": "داخل الخرج والرياض",
+            "description": "Delivery notes; null when none."
+          },
+          "status": {
+            "example": "active",
+            "description": "Its status; `deleted` listings are never shown.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AdminFeedListingStatus"
+              }
+            ]
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2027-01-24T09:00:00.000Z",
+            "description": "When it expires (UTC)."
+          },
+          "seller": {
+            "description": "The seller.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AdminFeedListingSellerResponseDto"
+              }
+            ]
+          },
+          "openReports": {
+            "type": "integer",
+            "example": 1,
+            "description": "Its `open` and `in_review` reports («مُبلّغ عنه» when above 0)."
+          },
+          "removedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "example": null,
+            "description": "When an admin removed it (UTC); null unless removed."
+          },
+          "removedReasonCode": {
+            "type": "string",
+            "enum": [
+              "prohibited_item",
+              "misleading",
+              "offensive_content",
+              "fraud",
+              "duplicate",
+              "other"
+            ],
+            "nullable": true,
+            "example": null,
+            "description": "Why it was removed (§3.5); null unless removed."
+          },
+          "removedNote": {
+            "type": "string",
+            "nullable": true,
+            "example": null,
+            "description": "The note shown with the removal reason; null when none."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-25T09:00:00.000Z",
+            "description": "When it was posted (UTC)."
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-25T09:00:00.000Z",
+            "description": "When it last changed (UTC)."
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "title",
+          "description",
+          "quantity",
+          "minOrderQuantity",
+          "unit",
+          "unitWeightKg",
+          "priceHalalasPerUnit",
+          "pricePerKgHalalas",
+          "city",
+          "images",
+          "deliveryAvailable",
+          "deliveryNotes",
+          "status",
+          "expiresAt",
+          "seller",
+          "openReports",
+          "removedAt",
+          "removedReasonCode",
+          "removedNote",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "AdminFeedListingPageResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "The listings on this page.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminFeedListingResponseDto"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "example": "eyJrIjoiMDAxIn0",
+            "description": "Send as `cursor` for the next page; null on the last."
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
+      "AdminFeedListingCountsResponseDto": {
+        "type": "object",
+        "properties": {
+          "reported": {
+            "type": "integer",
+            "example": 14,
+            "description": "Listings with an open or in-review report («بانتظار المراجعة»)."
+          },
+          "published": {
+            "type": "integer",
+            "example": 120,
+            "description": "Active, paused or expired listings («منشورة»)."
+          },
+          "removedOrBanned": {
+            "type": "integer",
+            "example": 9,
+            "description": "Removed listings or a banned seller’s («مرفوضة ومحظورة»)."
+          },
+          "active": {
+            "type": "integer",
+            "example": 101,
+            "description": "Active listings."
+          },
+          "paused": {
+            "type": "integer",
+            "example": 7,
+            "description": "Paused listings."
+          },
+          "expired": {
+            "type": "integer",
+            "example": 12,
+            "description": "Expired listings."
+          },
+          "removed": {
+            "type": "integer",
+            "example": 6,
+            "description": "Removed listings."
+          }
+        },
+        "required": [
+          "reported",
+          "published",
+          "removedOrBanned",
+          "active",
+          "paused",
+          "expired",
+          "removed"
+        ]
+      },
+      "AdminFeedListingSellerDetailResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "3f2e1d0c-9b8a-4c7d-8e6f-5a4b3c2d1e01",
+            "description": "The seller (UUID)."
+          },
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "example": "مؤسسة الواحة للأعلاف",
+            "description": "The seller’s name; null when they have none."
+          },
+          "city": {
+            "type": "string",
+            "nullable": true,
+            "example": "الخرج",
+            "description": "The seller’s city; null when their profile has none."
+          },
+          "sellerSince": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "example": "2026-03-14T10:12:00.000Z",
+            "description": "When they became a seller (UTC); null when unknown."
+          },
+          "feedBanned": {
+            "type": "boolean",
+            "example": false,
+            "description": "Whether they are banned from the feed now."
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true,
+            "example": "+966501234567",
+            "description": "The seller’s mobile number, E.164. Null when the account has none (deleted)."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "city",
+          "sellerSince",
+          "feedBanned",
+          "phone"
+        ]
+      },
+      "PostReportResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "c2d3e4f5-a6b7-4c8d-9e0f-1a2b3c4d5e6f",
+            "description": "The report (UUID); open it with the report detail."
+          },
+          "number": {
+            "type": "integer",
+            "example": 2041,
+            "description": "The report number, shown as `#2041`."
+          },
+          "targetType": {
+            "example": "listing",
+            "description": "What was reported: the post itself, or a conversation about it.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FeedReportTargetType"
+              }
+            ]
+          },
+          "reason": {
+            "example": "fraud",
+            "description": "Why.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FeedReportReason"
+              }
+            ]
+          },
+          "status": {
+            "example": "actioned",
+            "description": "Its status now.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FeedReportStatus"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-27T06:18:00.000Z",
+            "description": "When it was made (UTC)."
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "targetType",
+          "reason",
+          "status",
+          "createdAt"
+        ]
+      },
+      "FeedPostAction": {
+        "type": "string",
+        "enum": [
+          "remove",
+          "restore"
+        ],
+        "description": "What may be done now: `restore` while removed, else `remove`."
+      },
+      "AdminFeedListingDetailResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "6c1e2f40-8b3a-4d5e-9f60-7a8b9c0d1e21",
+            "description": "The listing (UUID)."
+          },
+          "type": {
+            "description": "Its feed type.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FeedTypeRefResponseDto"
+              }
+            ]
+          },
+          "title": {
+            "type": "string",
+            "example": "برسيم حجازي درجة أولى",
+            "description": "Its title."
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "example": "برسيم نظيف محصود هذا الأسبوع.",
+            "description": "Its description; null when none."
+          },
+          "quantity": {
+            "type": "number",
+            "example": 120,
+            "description": "The quantity on offer, in `unit`."
+          },
+          "minOrderQuantity": {
+            "type": "number",
+            "nullable": true,
+            "example": 10,
+            "description": "The smallest order, in `unit`; null when none."
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "bale",
+              "ton",
+              "kg",
+              "bag"
+            ],
+            "example": "bale",
+            "description": "The unit (feed.md D-2); the client holds its labels."
+          },
+          "unitWeightKg": {
+            "type": "number",
+            "nullable": true,
+            "example": 20,
+            "description": "The weight of one unit in kg; null when not given."
+          },
+          "priceHalalasPerUnit": {
+            "type": "integer",
+            "example": 3800,
+            "description": "The price per unit in halalas, as the seller entered it."
+          },
+          "pricePerKgHalalas": {
+            "type": "integer",
+            "nullable": true,
+            "example": 190,
+            "description": "The price per kg in halalas; null without a unit weight."
+          },
+          "city": {
+            "type": "string",
+            "example": "الخرج",
+            "description": "The city, free text."
+          },
+          "images": {
+            "description": "Its photos, in order.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FeedListingImageResponseDto"
+            }
+          },
+          "deliveryAvailable": {
+            "type": "boolean",
+            "example": true,
+            "description": "Whether the seller delivers."
+          },
+          "deliveryNotes": {
+            "type": "string",
+            "nullable": true,
+            "example": "داخل الخرج والرياض",
+            "description": "Delivery notes; null when none."
+          },
+          "status": {
+            "example": "active",
+            "description": "Its status; `deleted` listings are never shown.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AdminFeedListingStatus"
+              }
+            ]
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2027-01-24T09:00:00.000Z",
+            "description": "When it expires (UTC)."
+          },
+          "openReports": {
+            "type": "integer",
+            "example": 1,
+            "description": "Its `open` and `in_review` reports («مُبلّغ عنه» when above 0)."
+          },
+          "removedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "example": null,
+            "description": "When an admin removed it (UTC); null unless removed."
+          },
+          "removedReasonCode": {
+            "type": "string",
+            "enum": [
+              "prohibited_item",
+              "misleading",
+              "offensive_content",
+              "fraud",
+              "duplicate",
+              "other"
+            ],
+            "nullable": true,
+            "example": null,
+            "description": "Why it was removed (§3.5); null unless removed."
+          },
+          "removedNote": {
+            "type": "string",
+            "nullable": true,
+            "example": null,
+            "description": "The note shown with the removal reason; null when none."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-25T09:00:00.000Z",
+            "description": "When it was posted (UTC)."
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-25T09:00:00.000Z",
+            "description": "When it last changed (UTC)."
+          },
+          "seller": {
+            "description": "The seller, with their mobile number.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AdminFeedListingSellerDetailResponseDto"
+              }
+            ]
+          },
+          "removedBy": {
+            "nullable": true,
+            "description": "The staff member who removed it; null unless removed.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ModerationUserResponseDto"
+              }
+            ]
+          },
+          "reports": {
+            "description": "Its newest 20 reports, conversation reports about it included.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PostReportResponseDto"
+            }
+          },
+          "allowedActions": {
+            "type": "array",
+            "example": [
+              "remove"
+            ],
+            "description": "What may be done now: `restore` while removed, else `remove`.",
+            "items": {
+              "$ref": "#/components/schemas/FeedPostAction"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "title",
+          "description",
+          "quantity",
+          "minOrderQuantity",
+          "unit",
+          "unitWeightKg",
+          "priceHalalasPerUnit",
+          "pricePerKgHalalas",
+          "city",
+          "images",
+          "deliveryAvailable",
+          "deliveryNotes",
+          "status",
+          "expiresAt",
+          "openReports",
+          "removedAt",
+          "removedReasonCode",
+          "removedNote",
+          "createdAt",
+          "updatedAt",
+          "seller",
+          "removedBy",
+          "reports",
+          "allowedActions"
+        ]
+      },
+      "FeedPostRemovalReason": {
+        "type": "string",
+        "enum": [
+          "prohibited_item",
+          "misleading",
+          "offensive_content",
+          "fraud",
+          "duplicate",
+          "other"
+        ],
+        "description": "Why (§3.5); the app shows its label to the owner."
+      },
+      "RemoveFeedPostDto": {
+        "type": "object",
+        "properties": {
+          "reasonCode": {
+            "example": "misleading",
+            "description": "Why (§3.5); the app shows its label to the owner.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FeedPostRemovalReason"
+              }
+            ]
+          },
+          "note": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 500,
+            "example": "السعر لا يطابق الوصف",
+            "description": "Shown after the label, 0 to 500 characters; trimmed, empty becomes null. Required with `other` (VALIDATION_FAILED `isNotEmpty`)."
+          }
+        },
+        "required": [
+          "reasonCode"
+        ]
+      },
+      "AdminFeedBuyRequestStatus": {
+        "type": "string",
+        "enum": [
+          "open",
+          "closed",
+          "expired",
+          "removed"
+        ],
+        "description": "Its status."
+      },
+      "AdminFeedBuyRequestOwnerResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "4d5e6f70-8192-4a3b-b4c5-d6e7f8091a2b",
+            "description": "The customer (UUID)."
+          },
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "example": "منصور الحربي",
+            "description": "Their full name; null when they have none."
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true,
+            "example": "+966500000002",
+            "description": "Their mobile number, E.164. Null when the account has none (deleted)."
+          },
+          "feedBanned": {
+            "type": "boolean",
+            "example": false,
+            "description": "Whether they are banned from the feed now."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "phone",
+          "feedBanned"
+        ]
+      },
+      "AdminFeedBuyRequestResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "b7c8d9e0-f1a2-4b3c-8d4e-5f6a7b8c9d01",
+            "description": "The buy request (UUID)."
+          },
+          "type": {
+            "description": "The feed type wanted.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FeedTypeRefResponseDto"
+              }
+            ]
+          },
+          "quantity": {
+            "type": "number",
+            "example": 5,
+            "description": "The quantity wanted, in `unit`."
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "bale",
+              "ton",
+              "kg",
+              "bag"
+            ],
+            "example": "ton",
+            "description": "The unit (feed.md D-2); the client holds its labels."
+          },
+          "unitWeightKg": {
+            "type": "number",
+            "nullable": true,
+            "example": null,
+            "description": "The weight of one unit in kg; null when not given."
+          },
+          "budgetHalalasPerUnit": {
+            "type": "integer",
+            "nullable": true,
+            "example": 185000,
+            "description": "The budget per unit in halalas; null when not given."
+          },
+          "city": {
+            "type": "string",
+            "example": "الرياض",
+            "description": "The city, free text."
+          },
+          "neededBy": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "example": null,
+            "description": "The Riyadh day it is needed by, `yyyy-MM-dd`; null when any."
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true,
+            "example": "برسيم حجازي نظيف، الاستلام من المزرعة",
+            "description": "The owner’s notes; null when none."
+          },
+          "status": {
+            "example": "open",
+            "description": "Its status.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AdminFeedBuyRequestStatus"
+              }
+            ]
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2027-01-08T07:00:00.000Z",
+            "description": "When it expires (UTC)."
+          },
+          "responsesCount": {
+            "type": "integer",
+            "example": 3,
+            "description": "How many sellers answered it."
+          },
+          "owner": {
+            "description": "Who asked.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AdminFeedBuyRequestOwnerResponseDto"
+              }
+            ]
+          },
+          "openReports": {
+            "type": "integer",
+            "example": 0,
+            "description": "Its `open` and `in_review` reports."
+          },
+          "removedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "example": null,
+            "description": "When an admin removed it (UTC); null unless removed."
+          },
+          "removedReasonCode": {
+            "type": "string",
+            "enum": [
+              "prohibited_item",
+              "misleading",
+              "offensive_content",
+              "fraud",
+              "duplicate",
+              "other"
+            ],
+            "nullable": true,
+            "example": null,
+            "description": "Why it was removed (§3.5); null unless removed."
+          },
+          "removedNote": {
+            "type": "string",
+            "nullable": true,
+            "example": null,
+            "description": "The note shown with the removal reason; null when none."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-25T07:00:00.000Z",
+            "description": "When it was posted (UTC)."
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "quantity",
+          "unit",
+          "unitWeightKg",
+          "budgetHalalasPerUnit",
+          "city",
+          "neededBy",
+          "notes",
+          "status",
+          "expiresAt",
+          "responsesCount",
+          "owner",
+          "openReports",
+          "removedAt",
+          "removedReasonCode",
+          "removedNote",
+          "createdAt"
+        ]
+      },
+      "AdminFeedBuyRequestPageResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "The buy requests on this page.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminFeedBuyRequestResponseDto"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "example": "eyJrIjoiMDAxIn0",
+            "description": "Send as `cursor` for the next page; null on the last."
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
+      "AdminFeedBuyRequestCountsResponseDto": {
+        "type": "object",
+        "properties": {
+          "reported": {
+            "type": "integer",
+            "example": 1,
+            "description": "Buy requests with an open or in-review report."
+          },
+          "open": {
+            "type": "integer",
+            "example": 34,
+            "description": "Open requests."
+          },
+          "closed": {
+            "type": "integer",
+            "example": 10,
+            "description": "Closed requests."
+          },
+          "expired": {
+            "type": "integer",
+            "example": 6,
+            "description": "Expired requests."
+          },
+          "removed": {
+            "type": "integer",
+            "example": 2,
+            "description": "Removed requests."
+          }
+        },
+        "required": [
+          "reported",
+          "open",
+          "closed",
+          "expired",
+          "removed"
+        ]
+      },
+      "AdminFeedBuyRequestDetailResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "b7c8d9e0-f1a2-4b3c-8d4e-5f6a7b8c9d01",
+            "description": "The buy request (UUID)."
+          },
+          "type": {
+            "description": "The feed type wanted.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FeedTypeRefResponseDto"
+              }
+            ]
+          },
+          "quantity": {
+            "type": "number",
+            "example": 5,
+            "description": "The quantity wanted, in `unit`."
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "bale",
+              "ton",
+              "kg",
+              "bag"
+            ],
+            "example": "ton",
+            "description": "The unit (feed.md D-2); the client holds its labels."
+          },
+          "unitWeightKg": {
+            "type": "number",
+            "nullable": true,
+            "example": null,
+            "description": "The weight of one unit in kg; null when not given."
+          },
+          "budgetHalalasPerUnit": {
+            "type": "integer",
+            "nullable": true,
+            "example": 185000,
+            "description": "The budget per unit in halalas; null when not given."
+          },
+          "city": {
+            "type": "string",
+            "example": "الرياض",
+            "description": "The city, free text."
+          },
+          "neededBy": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "example": null,
+            "description": "The Riyadh day it is needed by, `yyyy-MM-dd`; null when any."
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true,
+            "example": "برسيم حجازي نظيف، الاستلام من المزرعة",
+            "description": "The owner’s notes; null when none."
+          },
+          "status": {
+            "example": "open",
+            "description": "Its status.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AdminFeedBuyRequestStatus"
+              }
+            ]
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2027-01-08T07:00:00.000Z",
+            "description": "When it expires (UTC)."
+          },
+          "responsesCount": {
+            "type": "integer",
+            "example": 3,
+            "description": "How many sellers answered it."
+          },
+          "owner": {
+            "description": "Who asked.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AdminFeedBuyRequestOwnerResponseDto"
+              }
+            ]
+          },
+          "openReports": {
+            "type": "integer",
+            "example": 0,
+            "description": "Its `open` and `in_review` reports."
+          },
+          "removedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "example": null,
+            "description": "When an admin removed it (UTC); null unless removed."
+          },
+          "removedReasonCode": {
+            "type": "string",
+            "enum": [
+              "prohibited_item",
+              "misleading",
+              "offensive_content",
+              "fraud",
+              "duplicate",
+              "other"
+            ],
+            "nullable": true,
+            "example": null,
+            "description": "Why it was removed (§3.5); null unless removed."
+          },
+          "removedNote": {
+            "type": "string",
+            "nullable": true,
+            "example": null,
+            "description": "The note shown with the removal reason; null when none."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-25T07:00:00.000Z",
+            "description": "When it was posted (UTC)."
+          },
+          "removedBy": {
+            "nullable": true,
+            "description": "The staff member who removed it; null unless removed.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ModerationUserResponseDto"
+              }
+            ]
+          },
+          "reports": {
+            "description": "Its newest 20 reports, conversation reports about it included.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PostReportResponseDto"
+            }
+          },
+          "allowedActions": {
+            "type": "array",
+            "example": [
+              "remove"
+            ],
+            "description": "What may be done now: `restore` while removed, else `remove`.",
+            "items": {
+              "$ref": "#/components/schemas/FeedPostAction"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "quantity",
+          "unit",
+          "unitWeightKg",
+          "budgetHalalasPerUnit",
+          "city",
+          "neededBy",
+          "notes",
+          "status",
+          "expiresAt",
+          "responsesCount",
+          "owner",
+          "openReports",
+          "removedAt",
+          "removedReasonCode",
+          "removedNote",
+          "createdAt",
+          "removedBy",
+          "reports",
+          "allowedActions"
+        ]
+      },
+      "FeedReportTab": {
+        "type": "string",
+        "enum": [
+          "open",
+          "in_review",
+          "closed"
+        ]
+      },
+      "ReportedUserResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "2b3c4d5e-6f70-4812-9a3b-4c5d6e7f8091",
+            "description": "The reported user (UUID)."
+          },
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "example": "مؤسسة السهل للأعلاف",
+            "description": "Their name; null when they have none."
+          },
+          "feedBanned": {
+            "type": "boolean",
+            "example": false,
+            "description": "Whether they are banned from the feed now."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "feedBanned"
+        ]
+      },
+      "FeedPostType": {
+        "type": "string",
+        "enum": [
+          "feed_listing",
+          "feed_buy_request"
+        ],
+        "description": "A listing or a buy request."
+      },
+      "ReportContextResponseDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "example": "feed_listing",
+            "description": "A listing or a buy request.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FeedPostType"
+              }
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "9e0f1a2b-3c4d-4e5f-8a6b-7c8d9e0f1a2b",
+            "description": "The post (UUID)."
+          },
+          "title": {
+            "type": "string",
+            "example": "علف ماشية حلّاب",
+            "description": "Its title when the report was made: a listing’s title, or a buy request’s «مطلوب {quantity} {unit} {type}»."
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "title"
+        ]
+      },
+      "AdminFeedReportResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "c2d3e4f5-a6b7-4c8d-9e0f-1a2b3c4d5e6f",
+            "description": "The report (UUID)."
+          },
+          "number": {
+            "type": "integer",
+            "example": 2041,
+            "description": "The report number, shown as `#2041`."
+          },
+          "status": {
+            "example": "open",
+            "description": "Its status: `open` «جديد», `in_review` «قيد المعالجة», `actioned` and `dismissed` «مغلق».",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FeedReportStatus"
+              }
+            ]
+          },
+          "targetType": {
+            "example": "conversation",
+            "description": "What was reported.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FeedReportTargetType"
+              }
+            ]
+          },
+          "reason": {
+            "example": "fraud",
+            "description": "Why.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FeedReportReason"
+              }
+            ]
+          },
+          "reporter": {
+            "description": "Who reported.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ModerationUserResponseDto"
+              }
+            ]
+          },
+          "reportedUser": {
+            "description": "Who is reported.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReportedUserResponseDto"
+              }
+            ]
+          },
+          "context": {
+            "description": "The post it is about.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReportContextResponseDto"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-11-11T06:18:00.000Z",
+            "description": "When it was made (UTC)."
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "status",
+          "targetType",
+          "reason",
+          "reporter",
+          "reportedUser",
+          "context",
+          "createdAt"
+        ]
+      },
+      "AdminFeedReportPageResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "The reports on this page.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminFeedReportResponseDto"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "example": "eyJrIjoiMDAxIn0",
+            "description": "Send as `cursor` for the next page; null on the last."
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
+      "FeedReportTabCountsResponseDto": {
+        "type": "object",
+        "properties": {
+          "open": {
+            "type": "integer",
+            "example": 6,
+            "description": "Open reports «جديدة»."
+          },
+          "in_review": {
+            "type": "integer",
+            "example": 1,
+            "description": "Reports in review «قيد المعالجة»."
+          },
+          "closed": {
+            "type": "integer",
+            "example": 40,
+            "description": "Closed reports «مغلقة»: `actioned` and `dismissed`."
+          }
+        },
+        "required": [
+          "open",
+          "in_review",
+          "closed"
+        ]
+      },
+      "FeedReportCountsResponseDto": {
+        "type": "object",
+        "properties": {
+          "conversation": {
+            "description": "Conversation reports.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FeedReportTabCountsResponseDto"
+              }
+            ]
+          },
+          "listing": {
+            "description": "Listing reports.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FeedReportTabCountsResponseDto"
+              }
+            ]
+          },
+          "buy_request": {
+            "description": "Buy request reports.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FeedReportTabCountsResponseDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "conversation",
+          "listing",
+          "buy_request"
+        ]
+      },
+      "ReportContextDetailResponseDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "example": "feed_listing",
+            "description": "A listing or a buy request.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FeedPostType"
+              }
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "9e0f1a2b-3c4d-4e5f-8a6b-7c8d9e0f1a2b",
+            "description": "The post (UUID)."
+          },
+          "title": {
+            "type": "string",
+            "example": "علف ماشية حلّاب",
+            "description": "Its title when the report was made: a listing’s title, or a buy request’s «مطلوب {quantity} {unit} {type}»."
+          },
+          "status": {
+            "type": "string",
+            "nullable": true,
+            "example": "active",
+            "description": "The post’s status now (feed.md), e.g. `removed` for «الإعلان محذوف»; null when the post is gone."
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "title",
+          "status"
+        ]
+      },
+      "FeedReportActionEntry": {
+        "type": "string",
+        "enum": [
+          "remove_content",
+          "warn",
+          "ban",
+          "close",
+          "dismiss",
+          "closed_by_cascade"
+        ],
+        "description": "What was done; `closed_by_cascade` when a ban or removal elsewhere closed it."
+      },
+      "ReportActionEntryResponseDto": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "example": "warn",
+            "description": "What was done; `closed_by_cascade` when a ban or removal elsewhere closed it.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FeedReportActionEntry"
+              }
+            ]
+          },
+          "note": {
+            "type": "string",
+            "nullable": true,
+            "example": null,
+            "description": "The note; for `closed_by_cascade`, the action that caused it (`ban #2050`, `remove`)."
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-11-11T07:00:00.000Z",
+            "description": "When (UTC)."
+          },
+          "by": {
+            "nullable": true,
+            "description": "The staff member; null for `closed_by_cascade`.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ModerationUserResponseDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "action",
+          "note",
+          "at",
+          "by"
+        ]
+      },
+      "FeedReportAction": {
+        "type": "string",
+        "enum": [
+          "remove_content",
+          "warn",
+          "ban",
+          "close",
+          "dismiss"
+        ],
+        "description": "The actions valid now; an open report always has `dismiss` or `close`, a closed one none."
+      },
+      "AdminFeedReportDetailResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "c2d3e4f5-a6b7-4c8d-9e0f-1a2b3c4d5e6f",
+            "description": "The report (UUID)."
+          },
+          "number": {
+            "type": "integer",
+            "example": 2041,
+            "description": "The report number, shown as `#2041`."
+          },
+          "status": {
+            "example": "open",
+            "description": "Its status: `open` «جديد», `in_review` «قيد المعالجة», `actioned` and `dismissed` «مغلق».",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FeedReportStatus"
+              }
+            ]
+          },
+          "targetType": {
+            "example": "conversation",
+            "description": "What was reported.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FeedReportTargetType"
+              }
+            ]
+          },
+          "reason": {
+            "example": "fraud",
+            "description": "Why.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FeedReportReason"
+              }
+            ]
+          },
+          "reporter": {
+            "description": "Who reported.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ModerationUserResponseDto"
+              }
+            ]
+          },
+          "reportedUser": {
+            "description": "Who is reported.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReportedUserResponseDto"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-11-11T06:18:00.000Z",
+            "description": "When it was made (UTC)."
+          },
+          "targetId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "5f1c2d3e-4a5b-4c6d-8e7f-9a0b1c2d3e4f",
+            "description": "The listing, buy request or conversation reported (UUID)."
+          },
+          "note": {
+            "type": "string",
+            "nullable": true,
+            "example": null,
+            "description": "The reporter’s note; null when none."
+          },
+          "context": {
+            "description": "The post it is about, with its status now.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReportContextDetailResponseDto"
+              }
+            ]
+          },
+          "previousReports": {
+            "type": "integer",
+            "example": 2,
+            "description": "Reports against the same reported user made before this one, any status («بلاغات سابقة»)."
+          },
+          "actions": {
+            "description": "The steps taken on it, oldest first.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReportActionEntryResponseDto"
+            }
+          },
+          "allowedActions": {
+            "type": "array",
+            "example": [
+              "remove_content",
+              "ban",
+              "close"
+            ],
+            "description": "The actions valid now; an open report always has `dismiss` or `close`, a closed one none.",
+            "items": {
+              "$ref": "#/components/schemas/FeedReportAction"
+            }
+          },
+          "closedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "example": null,
+            "description": "When it was closed (UTC); null while open or in review."
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "status",
+          "targetType",
+          "reason",
+          "reporter",
+          "reportedUser",
+          "createdAt",
+          "targetId",
+          "note",
+          "context",
+          "previousReports",
+          "actions",
+          "allowedActions",
+          "closedAt"
+        ]
+      },
+      "ActOnFeedReportDto": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "example": "remove_content",
+            "description": "One of the detail’s `allowedActions` (REPORT_ACTION_NOT_ALLOWED otherwise).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FeedReportAction"
+              }
+            ]
+          },
+          "reasonCode": {
+            "type": "string",
+            "enum": [
+              "prohibited_item",
+              "misleading",
+              "offensive_content",
+              "fraud",
+              "duplicate",
+              "other"
+            ],
+            "nullable": true,
+            "example": "fraud",
+            "description": "The removal reason (§3.5): required for `remove_content` (`isDefined`), refused with any other action (`isEmpty`)."
+          },
+          "note": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 500,
+            "example": null,
+            "description": "Up to 500 characters; trimmed, empty becomes null. Required (`isNotEmpty`) for `ban`, where it is the reason the user is told, and for `remove_content` with `other`."
+          }
+        },
+        "required": [
+          "action"
+        ]
+      },
+      "TranscriptMessageType": {
+        "type": "string",
+        "enum": [
+          "text",
+          "image"
+        ],
+        "description": "A text or an image message."
+      },
+      "TranscriptMessageResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "8a9b0c1d-2e3f-4a5b-9c6d-7e8f9a0b1c2d",
+            "description": "The message (UUID)."
+          },
+          "senderId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "2b3c4d5e-6f70-4812-9a3b-4c5d6e7f8091",
+            "description": "Who sent it: one of `participants` (UUID)."
+          },
+          "type": {
+            "example": "text",
+            "description": "A text or an image message.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TranscriptMessageType"
+              }
+            ]
+          },
+          "body": {
+            "type": "string",
+            "nullable": true,
+            "example": "السعر 148.00 ﷼ للكيس",
+            "description": "Its text; null for an image without one."
+          },
+          "image": {
+            "nullable": true,
+            "description": "The image as a short-lived signed URL; null for text.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SignedFileResponseDto"
+              }
+            ]
+          },
+          "readAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "example": "2026-11-11T06:03:00.000Z",
+            "description": "When the other side read it (UTC); null while unread."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-11-11T06:02:00.000Z",
+            "description": "When it was sent (UTC)."
+          }
+        },
+        "required": [
+          "id",
+          "senderId",
+          "type",
+          "body",
+          "image",
+          "readAt",
+          "createdAt"
+        ]
+      },
+      "TranscriptPageResponseDto": {
+        "type": "object",
+        "properties": {
+          "conversationId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "5f1c2d3e-4a5b-4c6d-8e7f-9a0b1c2d3e4f",
+            "description": "The conversation (UUID)."
+          },
+          "participants": {
+            "description": "Its two participants, buyer first.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ModerationUserResponseDto"
+            }
+          },
+          "items": {
+            "description": "The messages on this page, oldest first.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TranscriptMessageResponseDto"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "example": null,
+            "description": "Send as `cursor` for the next page; null on the last."
+          }
+        },
+        "required": [
+          "conversationId",
+          "participants",
+          "items",
+          "nextCursor"
+        ]
+      },
+      "FeedBanResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "2b3c4d5e-6f70-4812-9a3b-4c5d6e7f8091",
+            "description": "The customer (UUID)."
+          },
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "example": "مؤسسة السهل للأعلاف",
+            "description": "Their name; null when they have none."
+          },
+          "phone": {
+            "type": "string",
+            "example": "+966500000001",
+            "description": "Their mobile number, E.164."
+          },
+          "isFeedSeller": {
+            "type": "boolean",
+            "example": true,
+            "description": "Whether they are an approved feed seller."
+          },
+          "feedBanned": {
+            "type": "boolean",
+            "example": true,
+            "description": "Whether they are banned now."
+          },
+          "feedBannedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "example": "2026-11-11T07:10:00.000Z",
+            "description": "When they were banned (UTC); null while not banned."
+          },
+          "feedBanReason": {
+            "type": "string",
+            "nullable": true,
+            "example": "احتيال متكرر",
+            "description": "The reason they were told; null while not banned."
+          },
+          "bannedBy": {
+            "nullable": true,
+            "description": "The staff member who banned them; null while not banned.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ModerationUserResponseDto"
+              }
+            ]
+          },
+          "reportId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "example": "c2d3e4f5-a6b7-4c8d-9e0f-1a2b3c4d5e6f",
+            "description": "The report the ban came from; null for a ban without a report or while not banned."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "phone",
+          "isFeedSeller",
+          "feedBanned",
+          "feedBannedAt",
+          "feedBanReason",
+          "bannedBy",
+          "reportId"
+        ]
+      },
+      "FeedBanPageResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "The banned customers on this page.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FeedBanResponseDto"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "example": "eyJrIjoiMDAxIn0",
             "description": "Send as `cursor` for the next page; null on the last."
           }
         },

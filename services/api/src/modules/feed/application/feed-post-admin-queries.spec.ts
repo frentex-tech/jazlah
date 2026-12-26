@@ -117,8 +117,8 @@ describe('FeedPostAdminQueries', () => {
     await expect(queries.findListing(ID(9))).resolves.toBeNull();
   });
 
-  it('counts the tabs: published is active + paused + expired', async () => {
-    const { queries } = setUp(
+  it('counts the tabs: published is active + paused + expired, removedOrBanned from the rows', async () => {
+    const { queries, rows } = setUp(
       new Map([
         ['active', 3],
         ['paused', 2],
@@ -126,9 +126,11 @@ describe('FeedPostAdminQueries', () => {
         ['removed', 4],
       ]),
     );
+    rows.removedOrBanned = 5;
 
     await expect(queries.countListings()).resolves.toEqual({
       published: 6,
+      removedOrBanned: 5,
       active: 3,
       paused: 2,
       expired: 1,
