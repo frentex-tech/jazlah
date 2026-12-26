@@ -660,6 +660,27 @@ describe('Feed buy requests (e2e)', () => {
       expect(await respondedNotices(id)).toHaveLength(1);
     });
 
+    it('records a conversation opened through chat as a response: counted once, one push, then respond answers it', async () => {
+      const { id } = await created(buyer);
+
+      const opened = (
+        await http()
+          .post('/v1/customer/conversations')
+          .set('Authorization', as(seller))
+          .send({ contextType: 'feed_buy_request', contextId: id })
+          .expect(200)
+      ).body as { id: string };
+
+      expect((await mine(buyer, id)).responsesCount).toBe(1);
+      expect(await respondedNotices(id)).toHaveLength(1);
+      const answered = (await respond(seller, id).expect(200)).body as {
+        id: string;
+      };
+      expect(answered.id).toBe(opened.id);
+      expect((await mine(buyer, id)).responsesCount).toBe(1);
+      expect(await respondedNotices(id)).toHaveLength(1);
+    });
+
     it('answers USER_BLOCKED once the requester blocked the seller, recording nothing', async () => {
       const { id } = await created(buyer);
       await http()

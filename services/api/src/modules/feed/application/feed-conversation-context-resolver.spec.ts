@@ -9,6 +9,7 @@ import {
   feedBuyRequestTestKit,
 } from './feed-buy-request-test-kit.fake';
 import type { FeedContextSource } from './feed-context-source.port';
+import { RecordFeedBuyRequestResponse } from './record-feed-buy-request-response';
 import { FeedConversationContextResolver } from './feed-conversation-context-resolver';
 import { feedErrorOf } from './feed-listing-test-kit.fake';
 
@@ -31,6 +32,12 @@ function setUp(requests: FeedBuyRequest[] = [REQUEST]) {
     kit.requests,
     kit.eligibility,
     kit.clock,
+    new RecordFeedBuyRequestResponse(
+      kit.requests,
+      kit.notices,
+      kit.transactions,
+      kit.clock,
+    ),
   );
   const listings: FeedContextSource = {
     open: () =>
@@ -106,6 +113,40 @@ describe('FeedBuyRequestContexts', () => {
     expect(
       await feedErrorOf(setUp(requests).contexts.open(REQUEST.id, SELLER)),
     ).toEqual(expected);
+  });
+
+  it('records the response once a conversation is opened, once per seller, as respond does', async () => {
+    const { kit, resolver } = setUp();
+    const ref = {
+      contextType: 'feed_buy_request',
+      contextId: REQUEST.id,
+    } as const;
+
+    await resolver.opened(ref, SELLER);
+    await resolver.opened(ref, SELLER);
+
+    expect([...kit.requests.responses]).toEqual([`${REQUEST.id}:${SELLER}`]);
+    expect(
+      kit.notices.responded.map(({ request, sellerId }) => [
+        request.requestId,
+        request.requesterId,
+        sellerId,
+      ]),
+    ).toEqual([[REQUEST.id, BUYER, SELLER]]);
+  });
+
+  it('records nothing for a listing conversation or a missing request', async () => {
+    const { kit, resolver } = setUp();
+    await resolver.opened(
+      { contextType: 'feed_listing', contextId: 'l-1' },
+      SELLER,
+    );
+    await resolver.opened(
+      { contextType: 'feed_buy_request', contextId: 'missing' },
+      SELLER,
+    );
+    expect(kit.requests.responses.size).toBe(0);
+    expect(kit.notices.responded).toEqual([]);
   });
 
   it('previews any status and leaves a missing id out', async () => {

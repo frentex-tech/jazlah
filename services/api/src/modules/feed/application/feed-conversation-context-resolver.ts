@@ -39,6 +39,10 @@ export class FeedConversationContextResolver implements ConversationContextResol
     return this.sources[ref.contextType].open(ref.contextId, callerId);
   }
 
+  async opened(ref: ConversationContextRef, callerId: string): Promise<void> {
+    await this.sources[ref.contextType].opened?.(ref.contextId, callerId);
+  }
+
   async previews(
     refs: readonly ConversationContextRef[],
   ): Promise<Map<string, ConversationContextPreview>> {

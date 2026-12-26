@@ -36,8 +36,9 @@ import type { ConversationView } from './conversation-view.type';
  * listing's buyer, or the request's responding seller, D1) is returned without the open
  * rules; otherwise `assertCanChat`, `resolver.open` (its feed errors pass through
  * unchanged; NOT_FOUND only when no resolver is provided), CONVERSATION_SELF,
- * USER_BLOCKED (`details.blockedBy`), then the insert. A parallel open of the same pair
- * hits the unique key and reads the winner's row.
+ * USER_BLOCKED (`details.blockedBy`), then the insert and `resolver.opened` (feed records a
+ * buy request's response there). A parallel open of the same pair hits the unique key and
+ * reads the winner's row; only the winner calls `opened`.
  */
 @Injectable()
 export class OpenConversationUseCase {
@@ -57,7 +58,7 @@ export class OpenConversationUseCase {
     @Optional()
     @Inject(CONVERSATION_CONTEXT_RESOLVER)
     private readonly resolver:
-      Pick<ConversationContextResolver, 'open'> | undefined,
+      Pick<ConversationContextResolver, 'open' | 'opened'> | undefined,
   ) {}
 
   async execute(input: OpenConversationInput): Promise<ConversationView> {
@@ -93,13 +94,16 @@ export class OpenConversationUseCase {
       await this.blocks.directions(initiatorId, [counterpartUserId])
     ).get(counterpartUserId);
     if (block !== undefined) assertNotBlocked(block);
-    const created =
-      (await this.conversations.create({
-        contextType,
-        contextId,
-        buyerId: role === 'buyer' ? initiatorId : counterpartUserId,
-        sellerId: role === 'seller' ? initiatorId : counterpartUserId,
-      })) ?? (await find());
+    const inserted = await this.conversations.create({
+      contextType,
+      contextId,
+      buyerId: role === 'buyer' ? initiatorId : counterpartUserId,
+      sellerId: role === 'seller' ? initiatorId : counterpartUserId,
+    });
+    if (inserted !== null) {
+      await this.resolver.opened?.({ contextType, contextId }, initiatorId);
+    }
+    const created = inserted ?? (await find());
     if (created === null) {
       throw new AppError(ErrorCode.INTERNAL_ERROR, {
         cause: new Error('the conversation lost to a parallel open is missing'),

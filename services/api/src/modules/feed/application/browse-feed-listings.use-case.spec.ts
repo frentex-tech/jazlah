@@ -1,3 +1,5 @@
+import { decodeFeedSortCursor } from './decode-feed-sort-cursor';
+import { encodeFeedSortCursor } from './encode-feed-sort-cursor';
 import { feedListingFixture } from '../domain/fakes/in-memory-feed-listings.fake';
 import type { FeedListing } from '../domain/feed-listing.type';
 import { BrowseFeedListingsUseCase } from './browse-feed-listings.use-case';
@@ -139,6 +141,23 @@ describe('BrowseFeedListingsUseCase', () => {
         useCase.execute({ sort: 'price_asc', priceMin: 1, limit: 1, cursor }),
       ),
     ).toEqual(invalid);
+  });
+
+  it('refuses a forged price cursor past the int column, so it never reaches SQL', async () => {
+    const useCase = setUp();
+    const first = await useCase.execute({ sort: 'price_asc', limit: 1 });
+    const real = decodeFeedSortCursor(first.nextCursor ?? '');
+    if (real === null) throw new Error('the first page has no cursor');
+    const cursor = encodeFeedSortCursor({ ...real, sortValue: 1e20 });
+
+    expect(
+      await feedErrorOf(
+        useCase.execute({ sort: 'price_asc', limit: 1, cursor }),
+      ),
+    ).toEqual([
+      'VALIDATION_FAILED',
+      [{ field: 'cursor', constraints: ['isFeedCursor'] }],
+    ]);
   });
 
   it('refuses priceMin over priceMax and nearest without near', async () => {

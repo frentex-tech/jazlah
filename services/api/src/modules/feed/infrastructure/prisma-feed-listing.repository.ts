@@ -9,6 +9,7 @@ import { keysetAfter } from '@infra/database/keyset-after';
 import { KEYSET_ORDER } from '@infra/database/keyset-order.constants';
 import { mapConstraintViolation } from '@infra/database/map-constraint-violation';
 import { pointFromLatLng } from '@infra/database/point-from-lat-lng';
+import { roundedFeedPoint } from './rounded-feed-point';
 import type { ExpiredFeedListing } from '../domain/expired-feed-listing.type';
 import type { FeedListingBrowseQuery } from '../domain/feed-listing-browse-query.type';
 import type { FeedListingBrowseRow } from '../domain/feed-listing-browse-row.type';
@@ -201,11 +202,11 @@ export class PrismaFeedListingRepository implements FeedListingRepository {
       query.near === undefined
         ? null
         : Prisma.sql`${pointFromLatLng(query.near.latitude, query.near.longitude)}::geography`;
-    // shortcut: nearest sorts every match by ST_Distance (no GiST); order by "point" <-> near when the feed grows past a few thousand live posts.
+    // shortcut: nearest sorts every match by ST_Distance from the rounded point (no GiST); index a stored rounded point and order by <-> near when the feed grows past a few thousand live posts.
     const distance =
       near === null
         ? Prisma.sql`NULL::double precision`
-        : Prisma.sql`ST_Distance(l."point", ${near})`;
+        : Prisma.sql`ST_Distance(${roundedFeedPoint('l')}, ${near})`;
     const sort = sortOf(query, distance);
     const filters = browseFilters(query, now);
     const after =
@@ -257,8 +258,8 @@ export class PrismaFeedListingRepository implements FeedListingRepository {
     const rows = await this.query(
       () =>
         this.db.client.$queryRaw<unknown[]>`
-          SELECT ST_Distance("point", ${pointFromLatLng(near.latitude, near.longitude)}::geography) AS "distance"
-          FROM "feed_listings" WHERE "id" = ${id}::uuid`,
+          SELECT ST_Distance(${roundedFeedPoint('l')}, ${pointFromLatLng(near.latitude, near.longitude)}::geography) AS "distance"
+          FROM "feed_listings" l WHERE l."id" = ${id}::uuid`,
     );
     return rows[0] === undefined
       ? null

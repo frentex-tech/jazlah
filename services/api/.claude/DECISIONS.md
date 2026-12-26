@@ -928,6 +928,7 @@ The contract is `docs/contracts/v11-part3/kitchens.md` (#830, locked), and its Â
 - **Moderation (#150) wraps three exported feed services**; feed never imports moderation. `FeedEligibility.assertNotBanned` is the hook #150 fills (K-11: only writes that show content).
 - **The listing point is a generated PostGIS column** (`GENERATED ALWAYS â€¦ STORED` from latitude and longitude); browse sorts with `ST_Distance` through `$queryRaw`.
 - **ASSUMPTION (review L-2):** respond's "already responded" shortcut reads feed's own row, so a conversation opened without its row (the row's write failed) answers `409 FEED_BUY_REQUEST_CLOSED` once the request closes. Fixed when the opener port says whether it created the conversation (a port change agreed with chat).
+- **Review follow-ups (#975):** a buy-request conversation opened through chat's own route records the response like respond: chat calls the optional `resolver.opened` only from the open that inserted the row, and feed records through the same `RecordFeedBuyRequestResponse`. `distanceKm` and the nearest sort measure from the rounded point (D-5), so three queries cannot locate a post more closely than its shown location.
 
 ## Chat module (CHT-API-1 #155; v1.1 Part 4, 2026-12-25)
 

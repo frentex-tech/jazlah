@@ -8,20 +8,15 @@ import { ErrorCode } from '@common/errors/error-code.enum';
 import { FEATURE_FLAG_READER } from '@common/features/feature-flag-reader.constants';
 import type { FeatureFlagReader } from '@common/features/feature-flag-reader.interface';
 import { CLOCK, type Clock } from '@common/time/clock.port';
-import { TransactionRunner } from '@infra/database/transaction-runner';
 import { assertVisibleBuyRequest } from '../domain/assert-visible-buy-request';
 import { buyRequestStatusAt } from '../domain/feed-buy-request.state-machine';
-import { feedBuyRequestTitles } from '../domain/feed-buy-request-titles';
 import type { FeedBuyRequest } from '../domain/feed-buy-request.type';
 import {
   FEED_BUY_REQUESTS,
   type FeedBuyRequestRepository,
 } from '../domain/ports/feed-buy-request.repository.port';
-import {
-  FEED_NOTICES,
-  type FeedNotices,
-} from '../domain/ports/feed-notices.port';
 import { FeedEligibility } from './feed-eligibility';
+import { RecordFeedBuyRequestResponse } from './record-feed-buy-request-response';
 
 /** A new response's rules (feed.md §4.5 step 4): visible, open, and not the caller's own. */
 function canRespondTo(
@@ -53,8 +48,9 @@ function canRespondTo(
  * (chat returns an existing pair). Otherwise the request must be visible (else
  * FEED_BUY_REQUEST_NOT_FOUND), open (else FEED_BUY_REQUEST_CLOSED with the status) and
  * not the caller's own (CONVERSATION_SELF). Then chat opens the conversation (NOT_FOUND while chat is not
- * built in), and feed records the pair once: only the first respond raises
- * `responsesCount` and writes the `feed_buy_request_responded` notice.
+ * built in), and feed records the pair once (`RecordFeedBuyRequestResponse`): only the
+ * first response raises `responsesCount` and writes the `feed_buy_request_responded`
+ * notice.
  */
 @Injectable()
 export class RespondToFeedBuyRequestUseCase {
@@ -62,17 +58,16 @@ export class RespondToFeedBuyRequestUseCase {
     @Inject(FEED_BUY_REQUESTS)
     private readonly requests: Pick<
       FeedBuyRequestRepository,
-      'findById' | 'hasResponded' | 'recordResponse'
+      'findById' | 'hasResponded'
     >,
     @Inject(FeedEligibility)
     private readonly eligibility: Pick<
       FeedEligibility,
       'assertSeller' | 'assertNotBanned'
     >,
-    @Inject(FEED_NOTICES) private readonly notices: FeedNotices,
+    @Inject(RecordFeedBuyRequestResponse)
+    private readonly responses: Pick<RecordFeedBuyRequestResponse, 'record'>,
     @Inject(FEATURE_FLAG_READER) private readonly flags: FeatureFlagReader,
-    @Inject(TransactionRunner)
-    private readonly transactions: Pick<TransactionRunner, 'run'>,
     @Inject(CLOCK) private readonly clock: Clock,
     @Optional()
     @Inject(CONVERSATION_OPENER)
@@ -101,23 +96,9 @@ export class RespondToFeedBuyRequestUseCase {
       contextId: requestId,
       initiatorId: sellerId,
     });
-    await this.transactions.run(async () => {
-      const added = await this.requests.recordResponse(
-        requestId,
-        sellerId,
-        this.clock.now(),
-      );
-      if (added) {
-        await this.notices.buyRequestResponded(
-          {
-            requestId,
-            requesterId: request.requesterId,
-            ...feedBuyRequestTitles(request),
-          },
-          sellerId,
-        );
-      }
-    });
+    // Chat's `opened` hook records a new conversation already; this covers one opened
+    // before it (a pair without its row) and answers the same either way.
+    await this.responses.record(request, sellerId);
     return conversation;
   }
 }
