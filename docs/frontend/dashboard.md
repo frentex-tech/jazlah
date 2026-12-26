@@ -1,11 +1,11 @@
 # Dashboard home: the overview figures
 
-The home screen of the admin dashboard (لوحة المعلومات) and of the vendor dashboard reads one endpoint each. Every figure is worked out on the server from the orders, on each request.
+The home screen of the admin dashboard (لوحة المعلومات) and of the vendor dashboard reads one endpoint each. Every figure is worked out on the server on each request.
 
 | App | Endpoint | Scope |
 |---|---|---|
 | Admin dashboard | `GET /v1/admin/dashboard/overview?range=7d` (`adminGetDashboardOverview`) | every store |
-| Vendor dashboard | `GET /v1/vendor/dashboard/overview?range=7d` (`vendorGetDashboardOverview`) | the signed-in vendor's own orders (the store comes from the token) |
+| Vendor dashboard | `GET /v1/vendor/dashboard/overview?range=7d` (`vendorGetDashboardOverview`) | the signed-in vendor's own orders and products (the store comes from the token) |
 
 `range` is `7d` (default), `14d` or `30d`: the last 7, 14 or 30 Riyadh days, today included. It sets the length of `ordersPerDay` and the window of `topVendors`; the today/yesterday cards do not depend on it. Another value gets `VALIDATION_FAILED`. Auth errors are the usual ones of each audience (`UNAUTHORIZED`, `ACCESS_TOKEN_EXPIRED`, `FORBIDDEN`, `RATE_LIMITED`; `VENDOR_SUSPENDED` on the vendor route), and `SERVICE_UNAVAILABLE` when the database is down.
 
@@ -78,3 +78,7 @@ Admin only. A customer is an account never granted staff access (vendor, kitchen
 ## Demo data on staging
 
 The development and staging seed adds about 200 demo orders over the last 14 days (10 to 18 a day, mostly delivered, some cancelled, today's still on their way) on the seeded stores and customers, so the home screen has something to show. Each start adds only the days not seeded yet. They are ordinary orders: they appear in the order lists too. Each one delivered at a partner store also has its sale in that store's finance ledger (items without VAT, minus the commission, dated at the hand-over, as live), so the finance pages and the stores' earnings are not empty; the platform's own store has no ledger, and the demo orders have no refunds or payouts. The seed is always refused with `DEPLOYMENT_ENV=production`.
+
+## Vendor overview actions
+
+Only `GET /v1/vendor/dashboard/overview` includes `waitingOrders` and `products`. Neither depends on the chart range. `waitingOrders.count` counts this store’s new and confirmed orders across all days. `firstDate` is their earliest Riyadh delivery or pickup day (YYYY-MM-DD), null at zero. Open the board on that day. `products.total` includes drafts. `products.published` counts published products in active categories at an active store, including temporarily unavailable products visible on their detail page.

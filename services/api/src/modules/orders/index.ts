@@ -52,6 +52,7 @@ export { OrderOptionResponseDto } from './api/dto/order-option-response.dto';
 export { OrderResponseDto } from './api/dto/order-response.dto';
 export { PickupPointResponseDto } from './api/dto/pickup-point-response.dto';
 export { OrderStatsModule } from './order-stats.module';
+export { CountWaitingOrdersUseCase } from './application/count-waiting-orders.use-case';
 export { GetOrderOverviewUseCase } from './application/get-order-overview.use-case';
 export { GetOrderKpisUseCase } from './application/get-order-kpis.use-case';
 export { netSalesOf } from './domain/net-sales-of';

@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { CatalogModule } from '@modules/catalog';
 import { PayoutStatsModule } from '@modules/finance';
 import { OrderStatsModule } from '@modules/orders';
 import { UsersModule } from '@modules/users';
@@ -16,7 +17,13 @@ import { DashboardService } from './dashboard.service';
 @Module({
   // ComplaintCountsService comes from ComplaintsModule, which is global: importing it here
   // would make Nest scan its routes earlier and reorder the whole openapi.json.
-  imports: [OrderStatsModule, VendorsModule, UsersModule, PayoutStatsModule],
+  imports: [
+    CatalogModule,
+    OrderStatsModule,
+    VendorsModule,
+    UsersModule,
+    PayoutStatsModule,
+  ],
   controllers: [AdminDashboardController, VendorDashboardController],
   providers: [DashboardService],
 })

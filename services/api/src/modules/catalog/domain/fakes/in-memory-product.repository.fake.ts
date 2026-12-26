@@ -66,6 +66,13 @@ export class InMemoryProductRepository implements ProductRepository {
     private readonly dishes: InMemoryDishes = new InMemoryDishes(),
   ) {}
 
+  storeCounts(vendorId: string) {
+    const own = this.rows.filter((row) => row.vendorId === vendorId);
+    return Promise.resolve({
+      total: own.length,
+      published: own.filter((row) => this.isVisible(row)).length,
+    });
+  }
   lockForWrite(id: string, vendorId: string | null): Promise<boolean> {
     const found = this.rows.some(
       (row) =>

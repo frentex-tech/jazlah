@@ -24,6 +24,7 @@ export const PRODUCT_REPOSITORY = Symbol('PRODUCT_REPOSITORY');
  * lockForWrite on the product.
  */
 export interface ProductRepository {
+  storeCounts(vendorId: string): Promise<{ total: number; published: number }>;
   /**
    * Locks the product row until the caller's transaction ends (`SELECT … FOR UPDATE`):
    * a second writer to the same product waits here for the first to commit. The first

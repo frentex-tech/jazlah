@@ -40,6 +40,7 @@ import { ListCuttingPackagingIncompatibilitiesUseCase } from './application/list
 import { ListProductChangeRequestsUseCase } from './application/list-product-change-requests.use-case';
 import { ListProductsUseCase } from './application/list-products.use-case';
 import { ListPublicProductsUseCase } from './application/list-public-products.use-case';
+import { CountStoreProductsUseCase } from './application/count-store-products.use-case';
 import { ReadCatalogNamesUseCase } from './application/read-catalog-names.use-case';
 import { ReadAdhaProductsUseCase } from './application/read-adha-products.use-case';
 import { ADHA_PRODUCT_REPOSITORY } from './domain/ports/adha-product.repository.port';
@@ -113,6 +114,7 @@ import { VendorDirectoryCatalogVendors } from './infrastructure/vendor-directory
     ApproveProductChangeRequestUseCase,
     RejectProductChangeRequestUseCase,
     ListPublicProductsUseCase,
+    CountStoreProductsUseCase,
     ReadCatalogNamesUseCase,
     ReadAdhaProductsUseCase,
     {
@@ -203,6 +205,7 @@ import { VendorDirectoryCatalogVendors } from './infrastructure/vendor-directory
     GetPublicProductUseCase,
     ListPublicCategoriesUseCase,
     ListPublicProductsUseCase,
+    CountStoreProductsUseCase,
     ReadCatalogNamesUseCase,
     ReadAdhaProductsUseCase,
     AddProductRatingUseCase,

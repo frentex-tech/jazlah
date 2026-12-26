@@ -3,6 +3,7 @@ export { PricingService } from './application/pricing.service';
 export { GetPublicProductUseCase } from './application/get-public-product.use-case';
 export { ListPublicCategoriesUseCase } from './application/list-public-categories.use-case';
 export { ListPublicProductsUseCase } from './application/list-public-products.use-case';
+export { CountStoreProductsUseCase } from './application/count-store-products.use-case';
 export { ReadCatalogNamesUseCase } from './application/read-catalog-names.use-case';
 export type { CatalogName } from './application/catalog-name.type';
 export { ReadAdhaProductsUseCase } from './application/read-adha-products.use-case';

@@ -40,6 +40,15 @@ export class InMemoryOrderStatsRepository implements OrderStatsRepository {
   readonly asked: { scope: OrderOverviewScope; from?: Date; today?: string }[] =
     [];
 
+  readonly waitingByVendor = new Map<
+    string,
+    { count: number; firstDate: string | null }
+  >();
+  waitingOrders(vendorId: string) {
+    return Promise.resolve(
+      this.waitingByVendor.get(vendorId) ?? { count: 0, firstDate: null },
+    );
+  }
   countByDayAndStatus(
     scope: OrderOverviewScope,
     from: Date,
