@@ -21,6 +21,8 @@ VendorDashboardOverviewResponseDto _$VendorDashboardOverviewResponseDtoFromJson(
       'onTimeDelivery',
       'ordersPerDay',
       'todayByStatus',
+      'waitingOrders',
+      'products',
     ],
   );
   final val = VendorDashboardOverviewResponseDto(
@@ -64,6 +66,14 @@ VendorDashboardOverviewResponseDto _$VendorDashboardOverviewResponseDtoFromJson(
       (v) =>
           DashboardStatusSplitResponseDto.fromJson(v as Map<String, dynamic>),
     ),
+    waitingOrders: $checkedConvert(
+      'waitingOrders',
+      (v) => WaitingOrdersResponseDto.fromJson(v as Map<String, dynamic>),
+    ),
+    products: $checkedConvert(
+      'products',
+      (v) => StoreProductCountsResponseDto.fromJson(v as Map<String, dynamic>),
+    ),
   );
   return val;
 });
@@ -79,6 +89,8 @@ Map<String, dynamic> _$VendorDashboardOverviewResponseDtoToJson(
   'onTimeDelivery': instance.onTimeDelivery.toJson(),
   'ordersPerDay': instance.ordersPerDay.map((e) => e.toJson()).toList(),
   'todayByStatus': instance.todayByStatus.toJson(),
+  'waitingOrders': instance.waitingOrders.toJson(),
+  'products': instance.products.toJson(),
 };
 
 const _$VendorDashboardOverviewResponseDtoRangeEnumEnumMap = {

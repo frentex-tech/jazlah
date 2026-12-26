@@ -468,6 +468,7 @@ import 'package:jazla_api/src/model/staff_page_response_dto.dart';
 import 'package:jazla_api/src/model/staff_response_dto.dart';
 import 'package:jazla_api/src/model/staff_role_response_dto.dart';
 import 'package:jazla_api/src/model/start_preparing_order_dto.dart';
+import 'package:jazla_api/src/model/store_product_counts_response_dto.dart';
 import 'package:jazla_api/src/model/story_counts_response_dto.dart';
 import 'package:jazla_api/src/model/story_group_response_dto.dart';
 import 'package:jazla_api/src/model/story_groups_response_dto.dart';
@@ -541,6 +542,7 @@ import 'package:jazla_api/src/model/vendor_profile_response_dto.dart';
 import 'package:jazla_api/src/model/vendor_schedule_day_response_dto.dart';
 import 'package:jazla_api/src/model/vendor_schedule_response_dto.dart';
 import 'package:jazla_api/src/model/verify_otp_dto.dart';
+import 'package:jazla_api/src/model/waiting_orders_response_dto.dart';
 import 'package:jazla_api/src/model/wallet_response_dto.dart';
 import 'package:jazla_api/src/model/wallet_transaction_page_response_dto.dart';
 import 'package:jazla_api/src/model/wallet_transaction_response_dto.dart';
@@ -1701,6 +1703,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return StaffRoleResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'StartPreparingOrderDto':
           return StartPreparingOrderDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'StoreProductCountsResponseDto':
+          return StoreProductCountsResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'StoryAuthorType':
           
           
@@ -1859,6 +1863,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return VendorScheduleResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'VerifyOtpDto':
           return VerifyOtpDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'WaitingOrdersResponseDto':
+          return WaitingOrdersResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'WalletResponseDto':
           return WalletResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'WalletTransactionPageResponseDto':
