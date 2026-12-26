@@ -84,7 +84,9 @@ test.beforeEach(async ({ context, api }) => {
   api.on('get', '/v1/public/settings/client', 200, clientSettings(undefined, { feed: true, chat: true }));
   api.on('get', '/v1/admin/review-queue', 200, { items: [], nextCursor: null, count: 0 });
   api.on('get', '/v1/admin/feed/types', 200, TYPES);
-  api.on('get', '/v1/admin/feed/reports/counts', 200, REPORT_COUNTS); // the «البلاغات» tab's count (P4U-8), on every feed page
+  // The feed tabs' counts and the «سوق الأعلاف» nav badge (P4U-8), on every admin page while feed is on.
+  api.on('get', '/v1/admin/feed/reports/counts', 200, REPORT_COUNTS);
+  api.on('get', '/v1/admin/feed/seller-applications/counts', 200, { pending: 3, approved: 12, rejected: 2 });
 });
 
 test('listings: each tab sends its query (reported / status / group), the search sends q', async ({ page, api }) => {
@@ -159,7 +161,6 @@ test('buy requests: the list and the detail build «مطلوب 5 أطنان بر
 
 test('reports: the list sends targetType=conversation&status=open', async ({ page, api }) => {
   api.on('get', '/v1/admin/feed/reports', 200, { items: [REPORT_ROW], nextCursor: null });
-  api.on('get', '/v1/admin/feed/reports/counts', 200, REPORT_COUNTS);
   await page.goto('/admin/feed/reports');
   await expect(page.getByRole('row').filter({ hasText: 'علف ماشية حلّاب' })).toContainText('سلطان القحطاني');
   const q = api.callsTo('get', '/v1/admin/feed/reports').at(-1)?.query;
@@ -171,7 +172,6 @@ test('reports: the list sends targetType=conversation&status=open', async ({ pag
 
 test('report: the transcript is read once; ban sends {action, note}, remove_content sends {action, reasonCode, note: null}', async ({ page, api }) => {
   api.on('get', '/v1/admin/feed/reports/{id}', 200, REPORT);
-  api.on('get', '/v1/admin/feed/reports/counts', 200, REPORT_COUNTS); // after {id}: the stub tries the newest route first
   api.on('get', '/v1/admin/feed/reports/{id}/transcript', 200, TRANSCRIPT);
   api.on('post', '/v1/admin/feed/reports/{id}/actions', 200, ({ body }): S['AdminFeedReportDetailResponseDto'] =>
     body.action === 'ban'
@@ -200,7 +200,6 @@ test('report: the transcript is read once; ban sends {action, note}, remove_cont
 test('report: chat off → the transcript answers 404 FEATURE_DISABLED {feature: chat} and the page says so', async ({ page, api }) => {
   api.on('get', '/v1/public/settings/client', 200, clientSettings(undefined, { feed: true, chat: false }));
   api.on('get', '/v1/admin/feed/reports/{id}', 200, REPORT);
-  api.on('get', '/v1/admin/feed/reports/counts', 200, REPORT_COUNTS); // after {id}: the stub tries the newest route first
   api.on('get', '/v1/admin/feed/reports/{id}/transcript', 404, fail('FEATURE_DISABLED', 'هالخدمة غير متاحة حاليًا', { feature: 'chat' }));
   await page.goto(`/admin/feed/reports/${REPORT.id}`);
   await expect(page.getByText('المحادثات متوقفة، لا يمكن عرض النص الآن.')).toBeVisible();
