@@ -449,7 +449,7 @@ void main() {
       );
     });
 
-    test('the inbox maps the API routes feed_listing and feed_buy_request to the owner lists (feed.md §8)', () async {
+    test('the inbox maps the feed routes to their screens (feed.md §8, moderation.md)', () async {
       final http = FakeHttp(
         (_) => {
           'items': [
@@ -461,15 +461,30 @@ void main() {
               ...entry('n2'),
               'data': {'route': 'feed_buy_request', 'id': 'r-1'},
             },
+            {
+              ...entry('n3'),
+              'data': {'route': 'feed_seller', 'id': 'a-1'},
+            },
+            {
+              ...entry('n4'),
+              'data': {'route': 'feed', 'id': 'u-1'},
+            },
+            {
+              ...entry('n5'),
+              'data': {'route': 'feed_buy_request', 'id': 'r-1', 'conversationId': 'c-1'},
+            },
           ],
           'nextCursor': null,
         },
       );
       final items = (await repository(http).list()).items;
-      expect([for (final n in items) n.route], ['feed_listing', 'feed_buy_request']);
       expect(
-        [for (final n in items) notificationLocation(n.route, n.targetId)],
-        [Routes.myFeedListings, Routes.myFeedRequests],
+        [for (final n in items) n.route],
+        ['feed_listing', 'feed_buy_request', 'feed_seller', 'feed', 'feed_buy_request'],
+      );
+      expect(
+        [for (final n in items) notificationLocation(n.route, n.targetId, conversationId: n.conversationId)],
+        [Routes.myFeedListingOf('l-1'), Routes.myFeedRequests, Routes.feedSellerApply, Routes.feed, Routes.chat('c-1')],
       );
     });
 

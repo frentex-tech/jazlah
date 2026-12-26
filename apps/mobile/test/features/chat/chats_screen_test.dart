@@ -468,6 +468,51 @@ void main() {
     }
   });
 
+  group('openRequestChats', () {
+    for (final (locale, title, empty) in [
+      ('ar', 'ردود البائعين', 'لا توجد ردود بعد'),
+      ('en', 'Seller replies', 'No replies yet'),
+    ]) {
+      testWidgets('shows only the chats about the request, and opens one ($locale)', (tester) async {
+        final repo = _Repo();
+        await repo.open(ChatContextType.buyRequest, 'r9');
+        await tester.pumpScreen(
+          Builder(
+            builder: (context) => Column(
+              children: [
+                for (final id in ['r9', 'none'])
+                  TextButton(onPressed: () => openRequestChats(context, id), child: Text(id)),
+              ],
+            ),
+          ),
+          overrides: overrides(repo),
+          prefs: {'locale': locale, 'onboardingSeen': true},
+          flags: {Feature.chat},
+          routes: [
+            GoRoute(
+              path: Routes.chats,
+              builder: (_, s) => ChatsScreen(requestId: s.uri.queryParameters['request']),
+            ),
+          ],
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('none'));
+        await tester.pumpAndSettle();
+        expect(find.text(title), findsOneWidget);
+        expect(find.text(empty), findsOneWidget);
+        await tester.tap(find.byIcon(locale == 'ar' ? JIcons.caretRight : JIcons.caretLeft));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('r9'));
+        await tester.pumpAndSettle();
+        expect(find.byType(ChatThumb), findsOneWidget);
+        await tester.tap(find.text('محمد العتيبي'));
+        await tester.pumpAndSettle();
+        expect(find.text('route:/services/chats/c5'), findsOneWidget);
+      });
+    }
+  });
+
   group('unblockUser', () {
     testWidgets('unblocks, and the chats that show it are read again without any push', (tester) async {
       final repo = _Repo()..silent = true;
@@ -485,15 +530,17 @@ void main() {
       );
       app
         ..listen(chatProvider('c1'), (_, _) {})
-        ..listen(conversationsProvider, (_, _) {});
+        ..listen(conversationsProvider(null), (_, _) {});
       await tester.pumpAndSettle();
       bool open() => app.read(chatProvider('c1')).requireValue.conversation.canSend;
-      bool row() => app.read(conversationsProvider).requireValue.items.firstWhere((c) => c.id == 'c1').canSend;
+      bool row() => app.read(conversationsProvider(null)).requireValue.items.firstWhere((c) => c.id == 'c1').canSend;
       expect((open(), row()), (false, false));
+      expect(app.read(chatBlocksChangedProvider), 0);
 
       await unblockUser(page, 'u-c1');
       await tester.pumpAndSettle();
       expect((open(), row()), (true, true));
+      expect(app.read(chatBlocksChangedProvider), 1);
     });
 
     testWidgets('a failure reaches the caller', (tester) async {
@@ -907,9 +954,9 @@ class _Repo extends MockChatRepository {
   Completer<void>? gate;
 
   @override
-  Future<CatalogPage<Conversation>> conversations({String? cursor}) async {
+  Future<CatalogPage<Conversation>> conversations({String? requestId, String? cursor}) async {
     await gate?.future;
-    final page = await super.conversations(cursor: cursor);
+    final page = await super.conversations(requestId: requestId, cursor: cursor);
     return items == null ? page : CatalogPage(items!, null);
   }
 

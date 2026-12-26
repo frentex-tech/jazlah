@@ -53,6 +53,7 @@ void main() {
   test('read-only reasons, one this version does not know included', () async {
     for (final (code, reason) in [
       ('blocked_by_me', ChatReadOnly.blockedByMe),
+      ('feed_banned', ChatReadOnly.banned),
       ('blocked_me', ChatReadOnly.blockedMe),
       ('counterpart_deactivated', ChatReadOnly.counterpartDeactivated),
       ('context_unavailable', ChatReadOnly.contextUnavailable),
@@ -280,6 +281,20 @@ void main() {
         ],
       );
     });
+  });
+
+  test("a request's chats are asked for by the request; the whole list sends no filter", () async {
+    final http = FakeHttp((_) => {'items': <Object>[], 'nextCursor': null});
+    final repo = _repo(http);
+    await repo.conversations(requestId: 'r1', cursor: 'n');
+    await repo.conversations();
+    expect(
+      [for (final r in http.to(_conversations)) r.uri.queryParameters],
+      [
+        {'cursor': 'n', 'limit': '20', 'contextType': 'feed_buy_request', 'contextId': 'r1'},
+        {'limit': '20'},
+      ],
+    );
   });
 
   test('a refusal keeps its code and message', () async {

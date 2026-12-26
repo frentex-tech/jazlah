@@ -8378,6 +8378,24 @@ abstract class AppLocalizations {
   /// **'تصفّح الإعلانات'**
   String get chatEmptyAction;
 
+  /// No description provided for @chatRepliesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ردود البائعين'**
+  String get chatRepliesTitle;
+
+  /// No description provided for @chatRepliesEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد ردود بعد'**
+  String get chatRepliesEmptyTitle;
+
+  /// No description provided for @chatRepliesEmptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'يظهر هنا كل بائع يرد على طلبك.'**
+  String get chatRepliesEmptyBody;
+
   /// No description provided for @chatListErrorTitle.
   ///
   /// In ar, this message translates to:
@@ -8647,6 +8665,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لا يمكنك إرسال رسائل في هذه المحادثة'**
   String get chatBlockedMe;
+
+  /// No description provided for @chatBanned.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسابك موقوف من سوق الأعلاف، ولا يمكنك إرسال رسائل.'**
+  String get chatBanned;
 
   /// No description provided for @chatListingGone.
   ///

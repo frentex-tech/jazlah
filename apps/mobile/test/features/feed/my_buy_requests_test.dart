@@ -235,7 +235,9 @@ void main() {
 
     test('push routes: feed_buy_request → «طلباتي», feed_listing → «إعلاناتي»', () {
       expect(notificationLocation('feed_buy_request', 'r-1'), Routes.myFeedRequests);
-      expect(notificationLocation('feed_listing', 'l-1'), Routes.myFeedListings);
+      expect(notificationLocation('feed_buy_request', 'r-1', conversationId: 'c-1'), Routes.chat('c-1'));
+      expect(notificationLocation('feed_buy_request', 'r-1', conversationId: ' '), Routes.myFeedRequests);
+      expect(notificationLocation('feed_listing', 'l-1'), '${Routes.myFeedListings}?listing=l-1');
       expect(notificationLocation('feed_buy_request', '..'), isNull);
     });
 

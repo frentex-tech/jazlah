@@ -4794,6 +4794,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatEmptyAction => 'Browse listings';
 
   @override
+  String get chatRepliesTitle => 'Seller replies';
+
+  @override
+  String get chatRepliesEmptyTitle => 'No replies yet';
+
+  @override
+  String get chatRepliesEmptyBody => 'Every seller who replies to your request shows here.';
+
+  @override
   String get chatListErrorTitle => 'Couldn\'t load your chats';
 
   @override
@@ -4968,6 +4977,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatBlockedMe => 'You can\'t send messages in this conversation';
+
+  @override
+  String get chatBanned => 'Your feed account is suspended, so you can\'t send messages.';
 
   @override
   String get chatListingGone => 'This listing is no longer available. The chat is read-only.';

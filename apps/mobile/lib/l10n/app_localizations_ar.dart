@@ -4866,6 +4866,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get chatEmptyAction => 'تصفّح الإعلانات';
 
   @override
+  String get chatRepliesTitle => 'ردود البائعين';
+
+  @override
+  String get chatRepliesEmptyTitle => 'لا توجد ردود بعد';
+
+  @override
+  String get chatRepliesEmptyBody => 'يظهر هنا كل بائع يرد على طلبك.';
+
+  @override
   String get chatListErrorTitle => 'تعذّر تحميل المحادثات';
 
   @override
@@ -5051,6 +5060,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get chatBlockedMe => 'لا يمكنك إرسال رسائل في هذه المحادثة';
+
+  @override
+  String get chatBanned => 'حسابك موقوف من سوق الأعلاف، ولا يمكنك إرسال رسائل.';
 
   @override
   String get chatListingGone => 'هذا الإعلان لم يعد متاحًا. المحادثة للقراءة فقط.';
