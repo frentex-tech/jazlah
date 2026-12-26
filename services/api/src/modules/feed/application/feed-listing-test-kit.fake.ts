@@ -48,7 +48,7 @@ export function feedListingTestKit(listings: readonly FeedListing[] = []) {
   };
   const settings = new InMemoryFeedSettings();
   const counts = new Map<string, number>();
-  const views = new FeedListingViews(images, clock, {
+  const views = new FeedListingViews(images, clock, sellers, {
     countByContexts: () => Promise.resolve(counts),
   });
   return {

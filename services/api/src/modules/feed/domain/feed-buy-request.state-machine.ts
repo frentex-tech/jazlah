@@ -16,11 +16,16 @@ export function buyRequestStatusAt(
     : request.status;
 }
 
-/** `allowedActions` for the owner (feed.md §2.3): edit and close while open, nothing after. */
+/**
+ * `allowedActions` for the owner (feed.md §2.3): edit and close while open, nothing after;
+ * an owner moderation banned keeps only close (edit answers FEED_BANNED, K-11).
+ */
 export function buyRequestAllowedActions(
   status: FeedBuyRequestStatus,
+  ownerBanned: boolean,
 ): FeedBuyRequestAction[] {
-  return status === 'open' ? ['edit', 'close'] : [];
+  if (status !== 'open') return [];
+  return ownerBanned ? ['close'] : ['edit', 'close'];
 }
 
 /**

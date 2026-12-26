@@ -13,6 +13,7 @@ function setUp(request: FeedBuyRequest = feedBuyRequestFixture()) {
   const useCase = new CloseMyFeedBuyRequestUseCase(
     kit.requests,
     kit.names,
+    kit.sellers,
     kit.transactions,
     kit.clock,
   );

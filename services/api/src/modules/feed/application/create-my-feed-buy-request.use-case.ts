@@ -24,8 +24,9 @@ import {
 import { checkFeedBuyRequestType } from './check-feed-buy-request-type';
 import type { CreateMyFeedBuyRequestCommand } from './create-my-feed-buy-request-command.type';
 import { FeedEligibility } from './feed-eligibility';
-import type { FeedBuyRequestView } from './feed-buy-request-view.type';
 import { loadFeedBuyRequestView } from './load-feed-buy-request-view';
+import type { MyFeedBuyRequestView } from './my-feed-buy-request-view.type';
+import { toMyFeedBuyRequestView } from './to-my-feed-buy-request-view';
 
 const OPERATION = 'feed-buy-request';
 
@@ -62,7 +63,7 @@ export class CreateMyFeedBuyRequestUseCase {
 
   async execute(
     command: CreateMyFeedBuyRequestCommand,
-  ): Promise<{ view: FeedBuyRequestView; created: boolean }> {
+  ): Promise<{ view: MyFeedBuyRequestView; created: boolean }> {
     const { idempotencyKey, userId, ...fields } = command;
     await this.eligibility.assertMember(userId);
     await this.eligibility.assertNotBanned(userId);
@@ -103,7 +104,11 @@ export class CreateMyFeedBuyRequestUseCase {
     const request = await this.requests.findById(requestId);
     if (request === null) throw new AppError(ErrorCode.NOT_FOUND);
     return {
-      view: await loadFeedBuyRequestView(this.names, request, this.clock.now()),
+      // Not banned: assertNotBanned above refused that.
+      view: toMyFeedBuyRequestView(
+        await loadFeedBuyRequestView(this.names, request, this.clock.now()),
+        false,
+      ),
       created,
     };
   }

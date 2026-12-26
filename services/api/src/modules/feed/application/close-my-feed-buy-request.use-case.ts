@@ -13,9 +13,14 @@ import {
   FEED_FIRST_NAMES,
   type FeedFirstNames,
 } from '../domain/ports/feed-first-names.port';
+import {
+  FEED_SELLERS,
+  type FeedSellers,
+} from '../domain/ports/feed-sellers.port';
 import { assertMyFeedBuyRequest } from './assert-my-feed-buy-request';
-import type { FeedBuyRequestView } from './feed-buy-request-view.type';
 import { loadFeedBuyRequestView } from './load-feed-buy-request-view';
+import type { MyFeedBuyRequestView } from './my-feed-buy-request-view.type';
+import { toMyFeedBuyRequestView } from './to-my-feed-buy-request-view';
 
 /**
  * The owner closes a request (feed.md §2.3): `open` → `closed`; closing a closed one
@@ -30,12 +35,14 @@ export class CloseMyFeedBuyRequestUseCase {
       'lockById' | 'setStatus' | 'findById'
     >,
     @Inject(FEED_FIRST_NAMES) private readonly names: FeedFirstNames,
+    @Inject(FEED_SELLERS)
+    private readonly sellers: Pick<FeedSellers, 'isBanned'>,
     @Inject(TransactionRunner)
     private readonly transactions: Pick<TransactionRunner, 'run'>,
     @Inject(CLOCK) private readonly clock: Clock,
   ) {}
 
-  async execute(id: string, userId: string): Promise<FeedBuyRequestView> {
+  async execute(id: string, userId: string): Promise<MyFeedBuyRequestView> {
     await this.transactions.run(async () => {
       const request = assertMyFeedBuyRequest(
         await this.requests.lockById(id),
@@ -50,6 +57,10 @@ export class CloseMyFeedBuyRequestUseCase {
       await this.requests.findById(id),
       userId,
     );
-    return loadFeedBuyRequestView(this.names, request, this.clock.now());
+    const [view, banned] = await Promise.all([
+      loadFeedBuyRequestView(this.names, request, this.clock.now()),
+      this.sellers.isBanned(userId),
+    ]);
+    return toMyFeedBuyRequestView(view, banned);
   }
 }

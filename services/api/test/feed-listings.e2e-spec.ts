@@ -707,7 +707,16 @@ describe('Feed listings (e2e)', () => {
           status: 'removed',
           removedReasonCode: 'misleading',
         });
+        // Only what a banned seller may still do (#1006).
+        expect((await mine(live.id, banned)).allowedActions).toEqual([
+          'pause',
+          'delete',
+        ]);
         await act(live.id, 'pause', banned).expect(200);
+        expect((await mine(live.id, banned)).allowedActions).toEqual([
+          'delete',
+        ]);
+        await act(live.id, 'resume', banned).expect(403);
       } finally {
         await prisma.user.update({
           where: { id: banned.userId },

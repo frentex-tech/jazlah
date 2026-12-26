@@ -1,3 +1,4 @@
+import { InMemoryFeedSellers } from '../domain/fakes/in-memory-feed-sellers.fake';
 import { FixedClock } from '@common/time/fixed-clock.fake';
 import { FixedFeedPeople } from '../domain/fakes/fixed-feed-people.fake';
 import { FixedFeedPostAdminRows } from '../domain/fakes/fixed-feed-post-admin-rows.fake';
@@ -63,7 +64,11 @@ function setUp(counts: ReadonlyMap<string, number> = new Map()) {
     rows,
     new InMemoryFeedListings([LIVE, LAPSED, REMOVED, DELETED]),
     new InMemoryFeedBuyRequests([REQUEST]),
-    new FeedListingViews(new InMemoryFeedListingImages(), clock),
+    new FeedListingViews(
+      new InMemoryFeedListingImages(),
+      clock,
+      new InMemoryFeedSellers(),
+    ),
     people,
     clock,
   );

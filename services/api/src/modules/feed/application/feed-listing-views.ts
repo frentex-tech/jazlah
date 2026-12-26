@@ -9,6 +9,10 @@ import { feedListingStatusAsOf } from '../domain/feed-listing-status-as-of';
 import type { FeedListing } from '../domain/feed-listing.type';
 import { pricePerKgHalalas } from '../domain/price-per-kg-halalas';
 import {
+  FEED_SELLERS,
+  type FeedSellers,
+} from '../domain/ports/feed-sellers.port';
+import {
   FEED_LISTING_IMAGES,
   type FeedListingImages,
 } from '../domain/ports/feed-listing-images.port';
@@ -19,7 +23,8 @@ import { toDistanceKm } from './to-distance-km';
 /**
  * Builds the listing views the use cases answer with, in one batch per page: the status
  * as of now (D-7), the gallery's public URLs, the price per kg, and for the owner the
- * allowed actions and `conversationsCount` (chat's ConversationCountReader; 0 without it).
+ * allowed actions (fewer while the owner is banned, K-11) and `conversationsCount` (chat's
+ * ConversationCountReader; 0 without it).
  */
 @Injectable()
 export class FeedListingViews {
@@ -27,6 +32,8 @@ export class FeedListingViews {
     @Inject(FEED_LISTING_IMAGES)
     private readonly images: Pick<FeedListingImages, 'urlsOf'>,
     @Inject(CLOCK) private readonly clock: Clock,
+    @Inject(FEED_SELLERS)
+    private readonly sellers: Pick<FeedSellers, 'isBanned'>,
     @Optional()
     @Inject(CONVERSATION_COUNT_READER)
     private readonly counts?: ConversationCountReader,
@@ -57,20 +64,35 @@ export class FeedListingViews {
 
   /** The owner's views of `listings`, in order. */
   async mine(listings: readonly FeedListing[]): Promise<MyFeedListingView[]> {
-    const [views, counts] = await Promise.all([
+    const [views, counts, banned] = await Promise.all([
       this.of(listings),
       this.countsOf(listings),
+      this.bannedOwnersOf(listings),
     ]);
-    return views.map((view) => toMine(view, counts));
+    return views.map((view) =>
+      toMine(view, counts, banned.has(view.listing.sellerId)),
+    );
   }
 
   /** The owner's view of one listing. */
   async mineOne(listing: FeedListing): Promise<MyFeedListingView> {
-    const [view, counts] = await Promise.all([
+    const [view, counts, banned] = await Promise.all([
       this.one(listing),
       this.countsOf([listing]),
+      this.bannedOwnersOf([listing]),
     ]);
-    return toMine(view, counts);
+    return toMine(view, counts, banned.has(listing.sellerId));
+  }
+
+  /** The owners of `listings` moderation banned (one owner per page in practice). */
+  private async bannedOwnersOf(
+    listings: readonly FeedListing[],
+  ): Promise<ReadonlySet<string>> {
+    const owners = [...new Set(listings.map((listing) => listing.sellerId))];
+    const banned = await Promise.all(
+      owners.map((owner) => this.sellers.isBanned(owner)),
+    );
+    return new Set(owners.filter((_, index) => banned[index]));
   }
 
   private async countsOf(
@@ -112,10 +134,11 @@ function toView(
 function toMine(
   view: FeedListingView,
   counts: ReadonlyMap<string, number>,
+  ownerBanned: boolean,
 ): MyFeedListingView {
   return {
     ...view,
     conversationsCount: counts.get(`feed_listing:${view.listing.id}`) ?? 0,
-    allowedActions: allowedFeedListingActions(view.status),
+    allowedActions: allowedFeedListingActions(view.status, ownerBanned),
   };
 }

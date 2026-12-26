@@ -25,7 +25,12 @@ describe('buy request responses', () => {
   });
 
   it('gives the owner the exact point, no distance, the actions, and no removal while open', () => {
-    expect(toMyFeedBuyRequestResponse(view())).toMatchObject({
+    expect(
+      toMyFeedBuyRequestResponse({
+        ...view(),
+        allowedActions: ['edit', 'close'],
+      }),
+    ).toMatchObject({
       location: { latitude: 24.71364, longitude: 46.67535 },
       distanceKm: null,
       allowedActions: ['edit', 'close'],
@@ -39,6 +44,7 @@ describe('buy request responses', () => {
       toMyFeedBuyRequestResponse({
         ...view({ status: 'removed' }),
         status: 'removed',
+        allowedActions: [],
       }),
     ).toMatchObject({
       allowedActions: [],
