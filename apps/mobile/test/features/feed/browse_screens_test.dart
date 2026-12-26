@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -17,17 +18,27 @@ import '../../helpers/pump_screen.dart';
 
 /// The contract's seed at a fixed time; [fail] fails the lists, [failCount] only the sheet's count (limit 1).
 class FeedFake extends MockFeedRepository {
-  FeedFake({this.fail, this.failCount = false, this.empty = false, super.sellerStatus, super.delay = Duration.zero})
-    : super(now: () => DateTime.utc(2026, 12, 25, 9));
+  FeedFake({
+    this.fail,
+    this.failCount = false,
+    this.empty = false,
+    this.countDelay,
+    super.sellerStatus,
+    super.delay = Duration.zero,
+  }) : super(now: () => DateTime.utc(2026, 12, 25, 9));
 
   ApiError? fail;
   bool failCount;
   bool empty;
+
+  /// Holds only the sheet's count (limit 1), so the sheet shows loaded chips and a spinner.
+  Duration? countDelay;
   int listingReads = 0;
 
   @override
   Future<FeedPage<FeedListing>> listings(FeedListingFilters filters, {String? cursor, int limit = 20}) async {
     if (limit != 1) listingReads++;
+    if (limit == 1 && countDelay != null) await Future<void>.delayed(countDelay!);
     if (fail != null || failCount && limit == 1) {
       await Future<void>.delayed(Duration.zero);
       throw fail ?? const ApiError(code: ApiError.network);
@@ -42,10 +53,19 @@ class _SignedIn extends SessionController {
   SessionStatus build() => SessionStatus.signedIn;
 }
 
-Future<void> pumpFeedHome(WidgetTester t, FeedFake repo, {bool signedIn = false, String locale = 'ar'}) async {
+/// A chosen location in Riyadh, so cards show «12 كم».
+const Map<String, Object> feedNear = {'lat': 24.7136, 'lng': 46.6753, 'line': 'حي العليا', 'covered': true};
+
+Future<void> pumpFeedHome(
+  WidgetTester t,
+  FeedFake repo, {
+  bool signedIn = false,
+  String locale = 'ar',
+  Map<String, Object>? near,
+}) async {
   await t.pumpScreen(
     const FeedHomeScreen(),
-    prefs: {'locale': locale, 'onboardingSeen': true},
+    prefs: {'locale': locale, 'onboardingSeen': true, if (near != null) 'location.selected': jsonEncode(near)},
     overrides: [
       feedRepositoryProvider.overrideWithValue(repo),
       if (signedIn) sessionProvider.overrideWith(_SignedIn.new),
@@ -118,7 +138,9 @@ void main() {
     await t.tap(find.widgetWithText(JChip, 'برسيم'));
     await t.pumpAndSettle();
     expect(repo.listingReads, greaterThan(reads));
-    expect(find.text('إعلانات برسيم'), findsOneWidget);
+    // F-15: «إعلانات البرسيم» with «الكل» (Figma 131-48791).
+    expect(find.text('إعلانات البرسيم'), findsOneWidget);
+    expect(find.widgetWithText(JSectionHeader, 'الكل'), findsOneWidget);
     expect(find.byType(FeedListingCard), findsOneWidget);
     expect(find.text('طلبات شراء'), findsNothing);
     expect(find.text('انشر إعلانك'), findsNothing);
@@ -126,6 +148,32 @@ void main() {
     await t.tap(find.widgetWithText(JChip, 'الكل'));
     await t.pumpAndSettle();
     expect(find.text('إعلانات قريبة منك'), findsOneWidget);
+  });
+
+  testWidgets('filtered header: «إعلانات البرسيم في الخرج»; its «الكل» widens to every listing', (t) async {
+    await pumpFeedHome(t, FeedFake());
+    await t.tap(find.widgetWithText(JChip, 'برسيم'));
+    await t.pumpAndSettle();
+    await t.tap(find.bySemanticsLabel('تصفية').last);
+    await t.pumpAndSettle();
+    await t.tap(find.descendant(of: find.byType(FeedFilterSheet), matching: find.text('الخرج')));
+    await t.pumpAndSettle();
+    await t.tap(find.descendant(of: find.byType(FeedFilterSheet), matching: find.byType(JButton)).last);
+    await t.pumpAndSettle();
+    expect(find.text('إعلانات البرسيم في \u2068الخرج\u2069'), findsOneWidget);
+    await t.tap(find.descendant(of: find.byType(JSectionHeader), matching: find.text('الكل')));
+    await t.pumpAndSettle();
+    expect(find.text('شعير أسترالي نظيف'), findsOneWidget);
+    expect(find.text('إعلانات قريبة منك'), findsOneWidget);
+    expect(find.widgetWithText(JSectionHeader, 'الكل'), findsNothing);
+    expect(find.text('طلبات شراء'), findsNothing);
+  });
+
+  testWidgets('filtered header in English: "Alfalfa listings"', (t) async {
+    await pumpFeedHome(t, FeedFake(), locale: 'en');
+    await t.tap(find.widgetWithText(JChip, 'Alfalfa'));
+    await t.pumpAndSettle();
+    expect(find.text('Alfalfa listings'), findsOneWidget);
   });
 
   testWidgets('a search with no match: «لا توجد نتائج», «مسح التصفية» clears it', (t) async {
@@ -216,6 +264,13 @@ void main() {
       expect(inSheet('الإعلانات التي توفّر التوصيل فقط'), findsOneWidget);
       expect(inSheet('عرض 3 إعلانات'), findsOneWidget);
       expect(inSheet('مسح التصفية'), findsNothing);
+      // F-14: chip groups and the switch row sit at the end edge as drawn.
+      final sheet = find.byType(FeedFilterSheet);
+      for (final w in t.widgetList<Wrap>(find.descendant(of: sheet, matching: find.byType(Wrap)))) {
+        expect(w.alignment, WrapAlignment.end);
+      }
+      final row = find.ancestor(of: find.byType(JSwitch), matching: find.byType(Align)).first;
+      expect(t.widget<Align>(row).alignment, AlignmentDirectional.centerEnd);
     });
 
     testWidgets('filled: the count follows the choices; applying filters the list', (t) async {
@@ -224,10 +279,14 @@ void main() {
       await t.pumpAndSettle();
       expect(inSheet('عرض إعلان واحد'), findsOneWidget);
       expect(inSheet('مسح التصفية'), findsOneWidget);
+      // F-7: «مسح التصفية» sits by the button, outside the scroll area, and the sheet grows past half the screen.
+      final scroll = find.descendant(of: find.byType(FeedFilterSheet), matching: find.byType(SingleChildScrollView));
+      expect(find.descendant(of: scroll, matching: find.text('مسح التصفية')), findsNothing);
+      expect(t.getSize(scroll).height, greaterThan(844 * 0.5));
       await t.tap(inSheet('عرض إعلان واحد'));
       await t.pumpAndSettle();
       expect(find.byType(FeedFilterSheet), findsNothing);
-      expect(find.text('إعلانات في حائل'), findsOneWidget);
+      expect(find.text('إعلانات في \u2068حائل\u2069'), findsOneWidget);
       expect(find.text('شعير أسترالي نظيف'), findsOneWidget);
     });
 
@@ -255,7 +314,11 @@ void main() {
       final repo = FeedFake(failCount: true);
       await open(t, repo);
       expect(inSheet('تعذّر حساب عدد النتائج. تحقق من اتصالك.'), findsOneWidget);
-      expect(find.descendant(of: find.byType(FeedFilterSheet), matching: find.byType(JNotice)), findsOneWidget);
+      final sheet = find.byType(FeedFilterSheet);
+      expect(find.descendant(of: sheet, matching: find.byType(JNotice)), findsOneWidget);
+      // F-7: next to the button, outside the scroll area (Figma 131-49916).
+      final scroll = find.descendant(of: sheet, matching: find.byType(SingleChildScrollView));
+      expect(find.descendant(of: scroll, matching: find.byType(JNotice)), findsNothing);
       repo.failCount = false;
       await t.tap(inSheet('إعادة المحاولة'));
       await t.pumpAndSettle();
@@ -276,6 +339,8 @@ void main() {
       await t.tap(find.bySemanticsLabel(locale == 'ar' ? 'تصفية' : 'Filters').last);
       await t.pumpAndSettle();
       final sheet = find.byType(FeedFilterSheet);
+      await t.ensureVisible(find.descendant(of: sheet, matching: find.byType(JChip)).at(6));
+      await t.pumpAndSettle();
       await t.tap(find.descendant(of: sheet, matching: find.byType(JChip)).at(6));
       await t.pumpAndSettle();
       await t.drag(find.descendant(of: sheet, matching: find.byType(Scrollable)), const Offset(0, -600));

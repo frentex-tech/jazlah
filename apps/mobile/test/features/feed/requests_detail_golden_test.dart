@@ -144,7 +144,7 @@ void main() {
 
       testWidgets('removed ($lang)', skip: !Platform.isLinux, (t) async {
         await pumpMine(t, MyRequestsFake(), locale: lang);
-        await tab(t, lang == 'ar' ? 'محذوفة من الإدارة' : 'Removed by admin');
+        await tab(t, lang == 'ar' ? 'محذوفة' : 'Removed');
         await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/feed_my_requests_removed_$lang.png'));
       });
     }

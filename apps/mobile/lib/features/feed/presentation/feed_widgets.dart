@@ -44,7 +44,7 @@ class FeedListingCard extends StatelessWidget {
                     Text(l.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: JText.h3),
                     const SizedBox(height: JSpace.s4),
                     Text(
-                      km == null ? l.city : l10n.feedJoin(l.city, km),
+                      km == null ? l.city : l10n.feedJoin(feedIsolate(l.city), km),
                       style: JText.bodyM.copyWith(color: JColors.ink2),
                     ),
                     const SizedBox(height: JSpace.s4),

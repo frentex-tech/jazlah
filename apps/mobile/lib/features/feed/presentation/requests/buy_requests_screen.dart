@@ -8,6 +8,7 @@ import 'package:jazlah/app/theme/theme.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
 import 'package:jazlah/features/catalog/presentation/catalog_widgets.dart';
 import 'package:jazlah/features/feed/presentation/feed_providers.dart';
+import 'package:jazlah/features/feed/presentation/feed_widgets.dart';
 import 'package:jazlah/features/feed/presentation/requests/buy_request_card.dart';
 import 'package:jazlah/l10n/app_localizations.dart';
 
@@ -67,18 +68,7 @@ class BuyRequestsScreen extends ConsumerWidget {
             height: 44,
             decoration: BoxDecoration(color: JColors.sand, borderRadius: BorderRadius.circular(JRadius.pill)),
           ),
-          for (var i = 0; i < 3; i++) ...[
-            const SizedBox(height: JSpace.s16),
-            Container(
-              padding: const EdgeInsets.all(JSpace.s12),
-              decoration: BoxDecoration(
-                color: JColors.paper,
-                borderRadius: BorderRadius.circular(JRadius.md),
-                border: Border.all(color: JColors.line),
-              ),
-              child: const JSkeletonRow(thumb: 96, bars: [180, 140, 100], crossAxisAlignment: CrossAxisAlignment.start),
-            ),
-          ],
+          for (var i = 0; i < 3; i++) ...[const SizedBox(height: JSpace.s16), const FeedCardSkeleton()],
         ],
       );
     } else if (list.items.isEmpty && typeId == null) {
