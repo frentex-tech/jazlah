@@ -43908,7 +43908,12 @@
             "in": "query",
             "description": "With `contextId`: only the caller’s conversations on this listing or buy request, empty ones included, newest first. Without `contextId` it is VALIDATION_FAILED on `contextId`.",
             "schema": {
-              "$ref": "#/components/schemas/ConversationContextType"
+              "example": "feed_buy_request",
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/ConversationContextType"
+                }
+              ]
             }
           },
           {
@@ -43918,6 +43923,7 @@
             "description": "The listing’s or buy request’s id; only with `contextType` (else VALIDATION_FAILED on `contextType`).",
             "schema": {
               "format": "uuid",
+              "example": "2a7d4b8e-1f3c-4a9b-8e2d-5c6f7a8b9c0d",
               "type": "string"
             }
           }
@@ -54725,6 +54731,7 @@
           "conversationId": {
             "type": "string",
             "format": "uuid",
+            "example": "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
             "description": "Only with `feed_buy_request`, when a seller responded: the conversation to open (#998); push sends it as `conversationId`. Absent on older notices or once the conversation is gone: open the request."
           }
         },

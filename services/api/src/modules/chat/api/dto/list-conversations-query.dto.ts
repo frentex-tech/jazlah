@@ -7,6 +7,7 @@ export class ListConversationsQueryDto extends PageQueryDto {
   @ApiPropertyOptional({
     enum: ['feed_listing', 'feed_buy_request'],
     enumName: 'ConversationContextType',
+    example: 'feed_buy_request',
     description:
       'With `contextId`: only the caller’s conversations on this listing or buy request, empty ones included, newest first. Without `contextId` it is VALIDATION_FAILED on `contextId`.',
   })
@@ -19,6 +20,7 @@ export class ListConversationsQueryDto extends PageQueryDto {
 
   @ApiPropertyOptional({
     format: 'uuid',
+    example: '2a7d4b8e-1f3c-4a9b-8e2d-5c6f7a8b9c0d',
     description:
       'The listing’s or buy request’s id; only with `contextType` (else VALIDATION_FAILED on `contextType`).',
   })

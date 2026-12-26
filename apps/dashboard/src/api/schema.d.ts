@@ -10798,6 +10798,7 @@ export interface components {
             /**
              * Format: uuid
              * @description Only with `feed_buy_request`, when a seller responded: the conversation to open (#998); push sends it as `conversationId`. Absent on older notices or once the conversation is gone: open the request.
+             * @example cccccccc-cccc-4ccc-8ccc-cccccccccccc
              */
             conversationId?: string;
         };
