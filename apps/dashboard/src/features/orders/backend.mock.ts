@@ -166,6 +166,7 @@ const limited = (token: string) => token.endsWith('-limited');
 const ok = <T>(data: T): ApiResult<T> => ({ ok: true, data: structuredClone(data) });
 const summary = (o: Stored): OrderSummary => ({
   id: o.id, number: o.number, status: o.status, orderType: o.orderType, fulfilment: o.fulfilment, fulfilmentDate: o.fulfilmentDate, vendor: o.vendor,
+  itemCount: o.items.length, itemNames: o.items.slice(0, 3).map((line) => line.name),
   customer: o.customer, paymentMethod: o.paymentMethod, totalHalalas: o.totalHalalas, createdAt: o.createdAt,
   refundPendingHalalas: ['returned', 'cancelled'].includes(o.status) ? o.refundableHalalas : 0, hasCookingJob: !!o.cookingJob,
 });

@@ -1781,6 +1781,9 @@
       "title": "Live orders",
       "list": "List view",
       "open": "Live board",
+      "overview": "Order stages",
+      "placed": "Placed {time}",
+      "overdue": "Past due",
       "lanes": {
         "new": "New",
         "preparing": "Preparing",

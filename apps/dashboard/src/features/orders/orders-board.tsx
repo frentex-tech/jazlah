@@ -16,7 +16,7 @@ import type { Vendor } from '@/features/admin-vendors/types';
 import { loadAll } from '@/features/catalog/client';
 import { useFeatures } from '@/features/flags/context';
 import { Link, useRouter } from '@/i18n/navigation';
-import { riyadhToday } from '@/lib/date';
+import { at, riyadhToday } from '@/lib/date';
 import { sar } from '@/lib/money';
 import { ApiError, failedState, NOT_IMPLEMENTED, panelFetch, PERMISSION_DENIED } from '@/lib/panel-fetch';
 import { cn } from '@/lib/utils';
@@ -174,23 +174,33 @@ export function OrdersBoard({ panel, live }: { panel: OrdersPanel; live: boolean
       ) : lanes && Object.values(lanes).every((l) => l.length === 0) ? (
         <StateCard kind="orders" title={tb('empty.title')} body={tb('empty.body')} />
       ) : (
+        <>
+        <nav aria-label={tb('overview')} className="grid grid-cols-2 gap-s8 xl:hidden">
+          {(Object.keys(LANES) as Lane[]).map((lane) => (
+            <a key={lane} href={`#lane-${lane}`} className="flex min-h-11 items-center justify-between gap-s4 rounded-md border border-line bg-paper px-s12 text-label-m text-ink">
+              {tb(`lanes.${lane}`)} <strong className="tabular-nums">{lanes![lane].length}</strong>
+            </a>
+          ))}
+        </nav>
         <div className="grid grid-cols-1 gap-s24 sm:grid-cols-2 xl:grid-cols-[repeat(auto-fit,minmax(220px,1fr))]">
           {(Object.keys(LANES) as Lane[]).map((lane) => (
-            <section key={lane} aria-label={tb(`lanes.${lane}`)} className="flex min-w-0 flex-col gap-s12">
+            <section id={`lane-${lane}`} tabIndex={-1} key={lane} aria-label={tb(`lanes.${lane}`)} className="flex min-w-0 scroll-mt-24 flex-col gap-s12">
               <h2 className="flex items-center justify-between border-b border-line pb-s8 text-h3 text-ink">
                 {tb(`lanes.${lane}`)}
                 <span className="text-label-m text-ink-2">{lanes![lane].length}</span>
               </h2>
               {lanes![lane].map((o) => (
                 <article key={o.id} aria-label={t('open', { number: o.number })}
-                  className={cn('flex flex-col gap-s8 rounded-md border bg-paper p-s12', ringing.some((r) => r.id === o.id) ? 'border-brand' : 'border-line')}>
+                  className={cn('flex flex-col gap-s8 rounded-md border bg-paper [overflow-wrap:anywhere] p-s12', ringing.some((r) => r.id === o.id) ? 'border-brand' : 'border-line')}>
                   <div className="flex flex-wrap items-center justify-between gap-s8">
                     <Link href={`/${panel}/orders/${o.id}`} onClick={() => ack(o.id)} className="whitespace-nowrap text-body-m font-bold text-ink"><bdi dir="ltr">{o.number}</bdi></Link>
                     <Badge type={BADGE[o.status]}>{t(`statuses.${o.status}`)}</Badge>
                   </div>
                   <p className="text-label-m text-ink">{o.customer.name ?? '—'}</p>
-                  {!!o.itemNames?.length && <p className="line-clamp-2 text-caption text-ink-2">{o.itemNames.map((n) => nameOf(n, locale)).join('، ')}</p>}
-                  <div className="flex items-center justify-between text-caption text-ink-2">
+                  {!!o.itemNames?.length && <p className="text-body-m text-ink">{o.itemNames.map((n) => nameOf(n, locale)).join(locale === 'ar' ? '، ' : ', ')}{(o.itemCount ?? 0) > o.itemNames.length && <bdi> +{(o.itemCount ?? 0) - o.itemNames.length}</bdi>}</p>}
+                  <time dateTime={o.createdAt} className="text-caption text-ink-2">{tb('placed', { time: at(o.createdAt, locale) })}</time>
+                  {o.fulfilmentDate < riyadhToday() && <strong className="text-label-m text-danger">{tb('overdue')}</strong>}
+                  <div className="flex flex-wrap items-center justify-between gap-s4 text-caption text-ink-2">
                     <span>{panel === 'admin' ? nameOf(o.vendor.name, locale) : tb(`fulfilment.${o.fulfilment}`)}</span>
                     <span className="text-label-m tabular-nums text-ink">{sar(o.totalHalalas, locale)}</span>
                   </div>
@@ -200,6 +210,7 @@ export function OrdersBoard({ panel, live }: { panel: OrdersPanel; live: boolean
             </section>
           ))}
         </div>
+        </>
       )}
     </>
   );
