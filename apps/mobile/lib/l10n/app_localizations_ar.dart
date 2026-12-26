@@ -5039,6 +5039,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get chatBlockedMe => 'لا يمكنك إرسال رسائل في هذه المحادثة';
 
   @override
+  String get chatBanned => 'حسابك موقوف من سوق الأعلاف، ولا يمكنك إرسال رسائل.';
+
+  @override
   String get chatListingGone => 'هذا الإعلان لم يعد متاحًا. المحادثة للقراءة فقط.';
 
   @override

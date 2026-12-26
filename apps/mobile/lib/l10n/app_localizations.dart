@@ -8624,6 +8624,12 @@ abstract class AppLocalizations {
   /// **'لا يمكنك إرسال رسائل في هذه المحادثة'**
   String get chatBlockedMe;
 
+  /// No description provided for @chatBanned.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسابك موقوف من سوق الأعلاف، ولا يمكنك إرسال رسائل.'**
+  String get chatBanned;
+
   /// No description provided for @chatListingGone.
   ///
   /// In ar, this message translates to:

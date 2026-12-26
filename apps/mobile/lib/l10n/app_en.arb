@@ -1478,6 +1478,7 @@
   "chatBlockedByMe": "You blocked this user and can't message them.",
   "chatUnblock": "Unblock",
   "chatBlockedMe": "You can't send messages in this conversation",
+  "chatBanned": "Your feed account is suspended, so you can't send messages.",
   "chatListingGone": "This listing is no longer available. The chat is read-only.",
   "chatRequestGone": "This request is no longer available. The chat is read-only.",
   "chatAccountGone": "This account is unavailable",

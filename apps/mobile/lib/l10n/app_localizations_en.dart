@@ -4956,6 +4956,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatBlockedMe => 'You can\'t send messages in this conversation';
 
   @override
+  String get chatBanned => 'Your feed account is suspended, so you can\'t send messages.';
+
+  @override
   String get chatListingGone => 'This listing is no longer available. The chat is read-only.';
 
   @override

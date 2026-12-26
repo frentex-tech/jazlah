@@ -282,7 +282,10 @@ void main() {
         'قمت بحظر هذا المستخدم، ولا يمكنك مراسلته.',
         "You blocked this user and can't message them.",
       ),
-      ChatReadOnly.banned: ('تم إيقافك من سوق الأعلاف', "You've been suspended from the feed marketplace"),
+      ChatReadOnly.banned: (
+        'حسابك موقوف من سوق الأعلاف، ولا يمكنك إرسال رسائل.',
+        "Your feed account is suspended, so you can't send messages.",
+      ),
       ChatReadOnly.blockedMe: (
         'لا يمكنك إرسال رسائل في هذه المحادثة',
         "You can't send messages in this conversation",
@@ -549,7 +552,8 @@ void main() {
         ..connected = true;
       await tapSend(tester, 'مرحبًا');
       await tester.pumpAndSettle();
-      expect(find.text(reason), findsNWidgets(2));
+      expect(find.text(reason), findsOneWidget);
+      expect(find.text(_ar.chatBanned), findsOneWidget);
       expect(find.text(_ar.chatFailed), findsNothing);
       expect(field, findsNothing);
 
