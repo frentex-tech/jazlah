@@ -2950,8 +2950,8 @@
           "dismissed": "Report dismissed"
         },
         "user": {
-          "banned": "User banned from the feed market",
-          "unbanned": "User unbanned from the feed market"
+          "banned": "User banned from the feed marketplace",
+          "unbanned": "User unbanned from the feed marketplace"
         },
         "conversation": {
           "transcript_viewed": "Reported conversation viewed"
