@@ -2077,6 +2077,7 @@
   "menuFeedRequests": "طلباتي في سوق الأعلاف",
   "feedMyErrorBody": "حدث خطأ أثناء جلب إعلاناتك. حاول مرة أخرى.",
   "chatTitle": "المحادثات",
+  "chatServiceSubtitle": "رسائلك مع بائعي الأعلاف",
   "chatEmptyTitle": "لا توجد محادثات بعد",
   "chatEmptyBody": "ابدأ محادثة من صفحة أي إعلان لتسأل البائع عن الكمية والتوصيل.",
   "chatEmptyAction": "تصفّح الإعلانات",

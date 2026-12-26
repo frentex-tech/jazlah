@@ -1426,6 +1426,7 @@
   "menuFeedRequests": "My feed requests",
   "feedMyErrorBody": "Something went wrong loading your listings. Try again.",
   "chatTitle": "Chats",
+  "chatServiceSubtitle": "Your messages with feed sellers",
   "chatEmptyTitle": "No chats yet",
   "chatEmptyBody": "Start a chat from any listing to ask the seller about quantity and delivery.",
   "chatEmptyAction": "Browse listings",

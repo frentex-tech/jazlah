@@ -8312,6 +8312,12 @@ abstract class AppLocalizations {
   /// **'المحادثات'**
   String get chatTitle;
 
+  /// No description provided for @chatServiceSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'رسائلك مع بائعي الأعلاف'**
+  String get chatServiceSubtitle;
+
   /// No description provided for @chatEmptyTitle.
   ///
   /// In ar, this message translates to:

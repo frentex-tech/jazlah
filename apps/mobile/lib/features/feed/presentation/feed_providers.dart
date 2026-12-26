@@ -7,6 +7,8 @@ import 'package:jazlah/core/geo/geo_point.dart';
 import 'package:jazlah/features/auth/presentation/session_controller.dart';
 import 'package:jazlah/features/catalog/domain/catalog.dart';
 import 'package:jazlah/features/catalog/presentation/catalog_providers.dart';
+import 'package:jazlah/features/chat/chat_entry.dart';
+import 'package:jazlah/features/chat/report/report_sheet.dart';
 import 'package:jazlah/features/feed/data/api_feed_repository.dart';
 import 'package:jazlah/features/feed/data/feed_repository.dart';
 import 'package:jazlah/features/feed/domain/feed.dart';
@@ -256,12 +258,7 @@ typedef OpenConversationFn =
 typedef ShowReportFn =
     Future<bool> Function(BuildContext context, WidgetRef ref, {required String targetType, required String targetId});
 
-// shortcut: JAZ-MOB-2's openConversation/showReportSheet (features/chat) replace these defaults when #156 merges.
-final feedChatProvider = Provider<OpenConversationFn>(
-  (ref) => (context, ref, {required contextType, required contextId}) async {},
-);
+/// The chat feature's entries (#156); providers so tests can stand in for them.
+final feedChatProvider = Provider<OpenConversationFn>((ref) => openConversation);
 
-final feedReportProvider = Provider<ShowReportFn>(
-  (ref) =>
-      (context, ref, {required targetType, required targetId}) async => false,
-);
+final feedReportProvider = Provider<ShowReportFn>((ref) => showReportSheet);

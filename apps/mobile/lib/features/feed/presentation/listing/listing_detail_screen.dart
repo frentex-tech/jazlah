@@ -12,15 +12,14 @@ import 'package:jazlah/core/time/relative_time.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
 import 'package:jazlah/features/auth/presentation/session_controller.dart';
 import 'package:jazlah/features/catalog/presentation/catalog_widgets.dart';
+import 'package:jazlah/features/chat/chat_entry.dart';
 import 'package:jazlah/features/feed/domain/feed.dart';
 import 'package:jazlah/features/feed/presentation/feed_format.dart';
 import 'package:jazlah/features/feed/presentation/feed_providers.dart';
 import 'package:jazlah/l10n/app_localizations.dart';
 
-/// Unblocks a user (the seller of a listing I blocked).
-// shortcut: a no-op until JAZ-MOB-2's chat unblock (POST /customer/users/:id/unblock, chat.md §7.2) lands; then
-// point this at it (or drop it for chat's own function).
-final feedUnblockProvider = Provider<Future<void> Function(String userId)>((ref) => (_) async {});
+/// Unblocks a user (the seller of a listing I blocked): chat's own function; a provider so tests can stand in.
+final feedUnblockProvider = Provider<Future<void> Function(WidgetRef ref, String userId)>((ref) => unblockUser);
 
 /// «تفاصيل الإعلان» (FED-MOB-1 #152, Figma 131-51080; blocked 131-51100, loading 131-51120, removed 131-51140,
 /// error 131-51160): gallery, price, details, seller, description, map, report, and the sticky contact bar.
@@ -75,7 +74,7 @@ class _ListingDetailScreenState extends ConsumerState<ListingDetailScreen> {
 
   void _unblock(FeedListingDetail d) => unawaited(
     _run(() async {
-      await ref.read(feedUnblockProvider)(d.listing.seller.id);
+      await ref.read(feedUnblockProvider)(ref, d.listing.seller.id);
       ref.invalidate(feedListingDetailProvider(widget.id));
     }),
   );

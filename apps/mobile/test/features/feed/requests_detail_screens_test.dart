@@ -127,7 +127,7 @@ class FeedCalls {
       reports.add('$targetType:$targetId');
       return true;
     }),
-    feedUnblockProvider.overrideWithValue((id) async => unblocks.add(id)),
+    feedUnblockProvider.overrideWithValue((ref, id) async => unblocks.add(id)),
     urlLauncherProvider.overrideWithValue((uri) async {
       launched.add(uri);
       return true;

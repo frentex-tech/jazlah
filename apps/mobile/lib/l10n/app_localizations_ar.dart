@@ -4831,6 +4831,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get chatTitle => 'المحادثات';
 
   @override
+  String get chatServiceSubtitle => 'رسائلك مع بائعي الأعلاف';
+
+  @override
   String get chatEmptyTitle => 'لا توجد محادثات بعد';
 
   @override

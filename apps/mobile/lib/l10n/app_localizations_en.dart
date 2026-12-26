@@ -4759,6 +4759,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatTitle => 'Chats';
 
   @override
+  String get chatServiceSubtitle => 'Your messages with feed sellers';
+
+  @override
   String get chatEmptyTitle => 'No chats yet';
 
   @override
