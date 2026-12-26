@@ -20,6 +20,7 @@ import { ApiError, failedState, panelFetch } from '@/lib/panel-fetch';
 import { formatNational } from '@/lib/phone';
 import { FeedTabs, STATUS_TABS } from './feed-tabs';
 import { ApplicationQuerySchema } from './schema';
+import { isBadCursor } from './list-query';
 import { useListQuery, useSearchField } from './use-list-query';
 import { APPLICATION_STATUSES, FEATURE_DISABLED, type ApplicationStatus, type Page, type SellerApplication, type SellerApplicationCounts, nameOr } from './types';
 
@@ -60,9 +61,11 @@ export function SellersList() {
       const p = await panelFetch<Page<SellerApplication>>('admin', `/api/admin/feed/seller-applications?${query}`);
       if (req === latest.current) setData({ rows: p.items, next: p.nextCursor });
     } catch (e) {
-      if (req === latest.current) setData(e instanceof ApiError && e.code === FEATURE_DISABLED ? 'missing' : failedState(e));
+      if (req !== latest.current) return;
+      if (cursor && e instanceof ApiError && isBadCursor(e.code, e.details)) return setCursors([undefined]);
+      setData(e instanceof ApiError && e.code === FEATURE_DISABLED ? 'missing' : failedState(e));
     }
-  }, [tab, q, cursor]);
+  }, [tab, q, cursor, setCursors]);
   useEffect(() => void load(), [load]);
   // P4U-8: each status tab with its count; a failed count only leaves the tabs without numbers.
   const [counts, setCounts] = useState<SellerApplicationCounts | null>(null);

@@ -20,8 +20,9 @@ import { ApiError, PERMISSION_DENIED, failedState, panelFetch } from '@/lib/pane
 import { FeedTabs } from './feed-tabs';
 import { BannedQuerySchema } from './schema';
 import { Phone } from './sellers-list';
+import { isBadCursor } from './list-query';
 import { useListQuery, useSearchField } from './use-list-query';
-import { FEATURE_DISABLED, type BanState, type Page, nameOr } from './types';
+import { FEATURE_DISABLED, FEED_CHANGED, type BanState, type Page, nameOr } from './types';
 
 /** «المستخدمون الموقوفون»: GET /v1/admin/feed/banned-users, newest ban first; «رفع الإيقاف» posts the unban. */
 export function BannedList() {
@@ -44,9 +45,11 @@ export function BannedList() {
       const p = await panelFetch<Page<BanState>>('admin', `/api/admin/feed/banned-users?${query}`);
       if (req === latest.current) setData({ rows: p.items, next: p.nextCursor });
     } catch (e) {
-      if (req === latest.current) setData(e instanceof ApiError && e.code === FEATURE_DISABLED ? 'missing' : failedState(e));
+      if (req !== latest.current) return;
+      if (cursor && e instanceof ApiError && isBadCursor(e.code, e.details)) return setCursors([undefined]);
+      setData(e instanceof ApiError && e.code === FEATURE_DISABLED ? 'missing' : failedState(e));
     }
-  }, [q, cursor]);
+  }, [q, cursor, setCursors]);
   useEffect(() => void load(), [load]);
 
   async function confirmUnban() {
@@ -55,6 +58,7 @@ export function BannedList() {
     try {
       await panelFetch<BanState>('admin', `/api/admin/feed/users/${unban.id}/unban`, { method: 'POST', body: '{}' });
       toast('success', t('banned.toast.unbanned', { name: nameOr(t, unban.name) }));
+      window.dispatchEvent(new Event(FEED_CHANGED));
       void load(true);
     } catch (e) {
       const c = e instanceof ApiError ? e.code : '';

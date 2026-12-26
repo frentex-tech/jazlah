@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readQuery, writeQuery } from './list-query.ts';
+import { isBadCursor, readQuery, writeQuery } from './list-query.ts';
 
 const D = { tab: 'reported', status: '', q: '' };
 const valid = { tab: (v: string) => ['reported', 'published'].includes(v) };
@@ -18,3 +18,9 @@ assert.equal(writeQuery('tab=published&cursor=10&cursor=20', D, {}, ['10']), 'ta
 // Other params (none today) are kept.
 assert.equal(writeQuery('x=1', D, { status: 'paused' }), 'x=1&status=paused');
 console.log('list query: ok');
+
+// A refused cursor is VALIDATION_FAILED on the `cursor` field only (P4U2-4).
+assert.equal(isBadCursor('VALIDATION_FAILED', [{ field: 'cursor', constraints: ['isPageCursor'] }]), true);
+assert.equal(isBadCursor('VALIDATION_FAILED', [{ field: 'q', constraints: ['maxLength'] }]), false);
+assert.equal(isBadCursor('INTERNAL_ERROR', [{ field: 'cursor' }]), false);
+assert.equal(isBadCursor('VALIDATION_FAILED', undefined), false);
