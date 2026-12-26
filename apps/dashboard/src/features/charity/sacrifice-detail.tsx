@@ -123,7 +123,7 @@ export function SacrificeDetail({ id }: { id: string }) {
       {typeof batch !== 'object' ? (
         <BatchState batch={batch} onRetry={() => void load()} />
       ) : (
-        <div className="flex w-full flex-col items-start gap-s20 lg:flex-row">
+        <div className="flex w-full flex-col-reverse items-start gap-s20 lg:flex-row">
           <div className="flex w-full min-w-0 flex-col gap-s20">
             {batch.proof.length > 0 && (
               <section aria-labelledby="proof" className="flex w-full flex-col gap-s12 rounded-md border border-line bg-paper p-s20">
@@ -151,7 +151,14 @@ export function SacrificeDetail({ id }: { id: string }) {
               ) : Array.isArray(rows) && rows.length === 0 ? (
                 <StateCard kind="search" className="h-[280px]" title={t('detail.noContributions')} body="" />
               ) : (
-                <DataTable label={t('detail.contributions')} columns={columns} data={Array.isArray(rows) ? rows : []} status={rows === 'loading' ? 'loading' : 'ready'} loadingRows={5}
+                <DataTable
+                  mobileLabels={['shares']}
+                  mobileCells={{
+                    customer: 'max-lg:order-1', status: 'max-lg:order-2 max-lg:justify-end',
+                    amount: 'max-lg:order-3 max-lg:font-bold', shares: 'max-lg:order-4',
+                    intention: 'max-lg:order-5', paidAt: 'max-lg:order-6 max-lg:justify-end',
+                  }}
+                  label={t('detail.contributions')} columns={columns} data={Array.isArray(rows) ? rows : []} status={rows === 'loading' ? 'loading' : 'ready'} loadingRows={5}
                   hasPrev={false} hasNext={false} onPrev={() => {}} onNext={() => {}} />
               )}
             </section>

@@ -151,6 +151,14 @@ export function CouponsList() {
         />
       ) : (
         <DataTable
+          mobileLabels={['usage']}
+          mobileCells={{
+            code: 'max-lg:order-1 max-lg:col-span-2',
+            status: 'max-lg:order-2',
+            discount: 'max-lg:order-3 max-lg:justify-end',
+            usage: 'max-lg:order-4 max-lg:col-span-2',
+            dates: 'max-lg:order-5 max-lg:col-span-2',
+          }}
           tall
           label={t('title')}
           columns={columns}

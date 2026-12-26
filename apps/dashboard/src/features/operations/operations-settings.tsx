@@ -1,6 +1,6 @@
 'use client';
 
-import { Clock, Info, PauseCircle, PlayCircle } from '@phosphor-icons/react';
+import { Clock, Info } from '@phosphor-icons/react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
 import { BackButton } from '@/components/shell/back-button';
@@ -28,7 +28,7 @@ import { SettingsTabs } from './settings-tabs';
 import { CUTOFF_KEY, ORDER_TYPES, type OperationsSettings, type Paused } from './types';
 
 const URL = '/api/admin/settings/operations';
-const grid = 'grid grid-cols-[repeat(2,342px)] max-xl:grid-cols-2 max-md:grid-cols-1 gap-x-s24 gap-y-s20';
+const grid = 'grid grid-cols-2 max-md:grid-cols-1 gap-x-s24 gap-y-s20';
 
 const get = (o: unknown, path: string) => path.split('.').reduce<unknown>((a, k) => (a as Record<string, unknown> | undefined)?.[k], o);
 function set<T>(o: T, path: string, value: unknown): T {
@@ -278,7 +278,7 @@ export function OperationsSettingsPage() {
           </div>
         </FormSection>
 
-        <div className="flex justify-end gap-s12 rounded-md border border-line bg-paper px-s24 py-s16">
+        <div className="sticky bottom-0 z-10 flex max-w-[1100px] justify-end gap-s12 border-t border-line bg-paper py-s12">
           <Button type="submit" loading={saving}>{t('save')}</Button>
           <Button variant="secondary" disabled={saving} onClick={() => { setDraft(toDraft(state)); setErrors({}); }}>{t('cancel')}</Button>
         </div>
@@ -320,23 +320,17 @@ function PauseCard({ paused, draft, error, invalid, onMessage, onToggle }: {
   return (
     <section
       aria-label={t('section')}
-      className={cn('flex w-full flex-col gap-s20 rounded-md p-s24', on ? 'border-2 border-warning bg-warning-bg' : 'border bg-paper', invalid ? 'border-danger' : !on && 'border-line')}
+      className={cn('flex w-full flex-col gap-s20 rounded-md p-s16 md:p-s24', on ? 'border-2 border-warning bg-warning-bg' : 'border bg-paper', invalid ? 'border-danger' : !on && 'border-line')}
     >
-      {/* 118:11181 / 118:11833: the switch and the message box on the start side, the icon and copy on the end side. */}
-      <div className="flex items-center justify-between gap-s16 max-xl:flex-col-reverse max-xl:items-start">
-        <Switch label={t('switch')} checked={on} onChange={onToggle} />
-        <div className="flex items-center gap-s16">
-          <span className={cn('flex size-[72px] shrink-0 items-center justify-center rounded-pill', on ? 'bg-paper' : 'bg-sand')}>
-            {on ? <PauseCircle size={40} weight="fill" className="text-warning" aria-hidden /> : <PlayCircle size={40} weight="fill" className="text-success" aria-hidden />}
-          </span>
-          <div className="flex w-[640px] min-w-0 flex-col items-start gap-s8 max-xl:w-auto">
+      <div className="flex flex-col items-start gap-s12 md:flex-row md:items-center md:justify-between">
+        <div className="flex min-w-0 flex-col items-start gap-s8">
             <Badge type={on ? 'warning' : 'success'} size="M">{t(on ? 'badgePaused' : 'badgeOpen')}</Badge>
-            <h2 className="font-display text-display-l text-ink">{t(on ? 'titlePaused' : 'titleOpen')}</h2>
+            <h2 className="text-h2 text-ink">{t(on ? 'titlePaused' : 'titleOpen')}</h2>
             <p className="text-body-l text-ink-2">{t(on ? 'bodyPaused' : 'bodyOpen')}</p>
-          </div>
         </div>
+        <Switch label={t('switch')} checked={on} onChange={onToggle} />
       </div>
-      <div className="flex w-[374px] max-w-full flex-col gap-s16 self-start rounded-md border border-line bg-paper p-s16">
+      <div className="grid gap-s16 md:grid-cols-2">
         <InputField label={t('messageAr')} hint={t('messageHint')} error={error('paused.messageAr')} maxLength={200} dir="rtl" disabled={on} value={draft.messageAr} onChange={(e) => onMessage('messageAr', e.target.value)} />
         <InputField label={t('messageEn')} error={error('paused.messageEn')} maxLength={200} dir="ltr" disabled={on} value={draft.messageEn} onChange={(e) => onMessage('messageEn', e.target.value)} />
       </div>

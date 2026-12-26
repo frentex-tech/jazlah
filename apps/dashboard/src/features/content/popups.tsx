@@ -88,7 +88,7 @@ export function Popups() {
               <li key={p.id} aria-label={title} className="flex flex-wrap items-center gap-s16 rounded-md border border-line bg-paper p-s16">
                 {/* eslint-disable-next-line @next/next/no-img-element -- the API's public CDN URL, shown as is */}
                 {p.imageUrl ? <img src={p.imageUrl} alt="" className="size-16 shrink-0 rounded-sm border border-line object-cover" /> : null}
-                <div className="flex min-w-0 flex-1 flex-col gap-s4">
+                <div className="flex min-w-0 flex-1 flex-col gap-s4 break-words max-md:basis-full">
                   <span className="flex flex-wrap items-center gap-s8"><StatusBadge x={p} /><span className="text-label-l text-ink">{title}</span></span>
                   <span className="text-body-m text-ink-2">{locale === 'en' ? p.bodyEn : p.bodyAr}</span>
                   <span className="text-caption text-ink-2">
@@ -96,9 +96,9 @@ export function Popups() {
                   </span>
                 </div>
                 <Switch label={t('active')} hideLabel="mobile" checked={p.isActive} onChange={() => void toggle(p)} />
-                <div className="flex gap-s4">
-                  <Button size="S" variant="secondary" aria-label={t('editFor', { title })} onClick={() => setEditing(p)}><PencilSimple size={18} aria-hidden /></Button>
-                  <Button size="S" variant="secondary" aria-label={t('deleteFor', { title })} onClick={() => setDeleting(p)}><Trash size={18} aria-hidden /></Button>
+                <div className="ms-auto flex gap-s4">
+                  <Button size="S" className="min-h-11 min-w-11" variant="secondary" aria-label={t('editFor', { title })} onClick={() => setEditing(p)}><PencilSimple size={18} aria-hidden /></Button>
+                  <Button size="S" className="min-h-11 min-w-11" variant="secondary" aria-label={t('deleteFor', { title })} onClick={() => setDeleting(p)}><Trash size={18} aria-hidden /></Button>
                 </div>
               </li>
             );

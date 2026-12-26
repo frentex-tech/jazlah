@@ -290,7 +290,7 @@ export function CoverageEditor() {
       />
       <SettingsTabs current="coverage" />
 
-      <div className="relative h-[480px] w-full overflow-hidden rounded-md border border-line bg-sand">
+      <div className="relative h-72 md:h-[480px] w-full overflow-hidden rounded-md border border-line bg-sand">
         <ZoneMap
           zones={zones}
           selectedId={selectedId}
@@ -307,7 +307,7 @@ export function CoverageEditor() {
           label={t('mapLabel')}
         />
         {(mode === 'draw' || mode === 'edit' || mode === 'test') && (
-          <div className="absolute start-s16 top-s16 flex max-w-[420px] items-center gap-s12 rounded-md bg-paper px-s16 py-s12 shadow-card">
+          <div className="absolute start-s16 top-s16 flex max-w-[420px] items-center gap-s12 rounded-md bg-paper px-s16 py-s12 shadow-float">
             <p className="flex-1 text-body-m text-ink">{t(`hints.${mode}`)}</p>
             {mode !== 'test' && (
               <Button variant="ghost" size="S" onClick={() => (selected ? select(selected.id) : reset())}>
@@ -317,7 +317,7 @@ export function CoverageEditor() {
           </div>
         )}
         {mode === 'test' && testPoint && (
-          <div role="status" className="absolute bottom-s16 start-s16 flex flex-col gap-s8 rounded-md bg-paper p-s16 shadow-card">
+          <div role="status" className="absolute bottom-s16 start-s16 flex flex-col gap-s8 rounded-md bg-paper p-s16 shadow-float">
             {testResult && testResult !== 'error' ? (
               <Badge type={testResult.covered ? 'success' : 'danger'} size="M">{testText}</Badge>
             ) : (
@@ -363,7 +363,7 @@ export function CoverageEditor() {
                   control={form.control}
                   name="color"
                   render={({ field }) => (
-                    <div role="radiogroup" aria-label={t('color')} className="flex h-[52px] items-center gap-s12">
+                    <div role="radiogroup" aria-label={t('color')} className="flex h-11 items-center gap-s12">
                       {(ZONE_COLORS.includes(field.value.toUpperCase()) ? ZONE_COLORS : [field.value, ...ZONE_COLORS]).map((c) => (
                         <button
                           key={c}
@@ -412,6 +412,13 @@ export function CoverageEditor() {
       )}
 
       <DataTable
+        mobileLabels={['city']}
+        mobileCells={{
+          nameAr: 'max-lg:order-1 max-lg:col-span-2',
+          nameEn: 'max-lg:order-2',
+          status: 'max-lg:order-3 max-lg:justify-end',
+          city: 'max-lg:order-4 max-lg:col-span-2',
+        }}
         columns={columns}
         data={pageRows}
         label={t('title')}

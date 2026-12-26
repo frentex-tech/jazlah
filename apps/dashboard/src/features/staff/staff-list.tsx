@@ -140,6 +140,14 @@ export function StaffList() {
         <StateCard kind="search" title={t('empty.title')} body={t('empty.body')} action={<Button onClick={() => setInvite(EMPTY)}>{t('invite')}</Button>} />
       ) : (
         <DataTable
+          mobileLabels={['last']}
+          mobileCells={{
+            name: 'max-lg:order-1 max-lg:col-span-2',
+            status: 'max-lg:order-2',
+            role: 'max-lg:order-3 max-lg:justify-end',
+            phone: 'max-lg:order-4 max-lg:col-span-2',
+            last: 'max-lg:order-5 max-lg:col-span-2',
+          }}
           inset
           label={t('title')}
           columns={columns}

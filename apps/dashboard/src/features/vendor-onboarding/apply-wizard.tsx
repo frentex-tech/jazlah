@@ -1,5 +1,7 @@
 'use client';
 
+import { Chip } from '@/components/ui/chip';
+import { Badge } from '@/components/ui/badge';
 import { Check, Plus } from '@phosphor-icons/react';
 import { useLocale, useTranslations } from 'next-intl';
 import dynamic from 'next/dynamic';
@@ -264,7 +266,7 @@ export function ApplyWizard({ phone, owner, reapply }: { phone: string; owner: s
             </li>
           ))}
         </ol>
-        <div className="flex flex-col gap-s24 md:hidden">
+        <div className="flex flex-col gap-s8 md:hidden">
           <p className="text-[13px] font-medium text-ink-2">{t('stepOf', { n: step + 1, name })}</p>
           <div className="h-1.5 w-full rounded-pill bg-sand" role="progressbar" aria-valuemin={1} aria-valuemax={5} aria-valuenow={step + 1} aria-label={t('stepsLabel')}>
             <div className="h-full rounded-pill bg-brand-2" style={{ width: `${((step + 1) / 5) * 100}%` }} />
@@ -281,7 +283,7 @@ export function ApplyWizard({ phone, owner, reapply }: { phone: string; owner: s
           else if (!sending) void submit();
         }}
       >
-        <section className="flex flex-col gap-s20 rounded-[20px] border border-line bg-paper p-s32 max-md:p-s20">
+        <section className="flex min-w-0 flex-col gap-s20">
           <div className="flex flex-col gap-[6px]">
             <h1 className="text-h1 text-ink">{t(`${STEPS[step]}.title`)}</h1>
             <p className="text-[15px] leading-6 text-ink-2">{t(`${STEPS[step]}.body`)}</p>
@@ -301,21 +303,18 @@ export function ApplyWizard({ phone, owner, reapply }: { phone: string; owner: s
             <>
               <div className="flex flex-col gap-[10px]">
                 <span id="type-label" className="text-[14px] font-medium text-ink">{t('business.type')}</span>
-                <div role="radiogroup" aria-labelledby="type-label" className="flex gap-[10px]">
+                <div role="radiogroup" aria-labelledby="type-label" className="flex flex-wrap gap-s8">
                   {TYPES.map((type) => (
-                    <button
+                    <Chip
                       key={type}
                       type="button"
                       role="radio"
                       aria-checked={v.type === type}
                       onClick={() => set('type', type)}
-                      className={cn(
-                        'h-10 rounded-pill border px-s20 text-[14px] font-medium',
-                        v.type === type ? 'border-brand-2 bg-brand-2 text-paper' : 'border-line bg-paper text-ink-2',
-                      )}
+                      selected={v.type === type} className="h-11 gap-s8"
                     >
                       {t(`business.types.${type}`)}
-                    </button>
+                    </Chip>
                   ))}
                 </div>
               </div>
@@ -386,7 +385,7 @@ export function ApplyWizard({ phone, owner, reapply }: { phone: string; owner: s
             <>
               <div className={cn('relative h-[300px] overflow-hidden rounded-[16px] bg-sand', errors.location && 'ring-2 ring-danger')}>
                 <PinMap value={v.location} onChange={(p) => set('location', p)} label={t('location.mapLabel')} />
-                <span className="pointer-events-none absolute inset-x-0 top-s16 mx-auto w-fit rounded-pill bg-paper px-s12 py-[6px] text-[12px] font-medium text-ink shadow-card">
+                <span className="pointer-events-none absolute inset-x-0 top-s16 mx-auto w-fit rounded-sm bg-paper px-s12 py-[6px] text-[12px] font-medium text-ink shadow-float">
                   {t('location.drag')}
                 </span>
               </div>
@@ -414,7 +413,7 @@ export function ApplyWizard({ phone, owner, reapply }: { phone: string; owner: s
                   </div>
                 ))}
               </div>
-              <div className="flex flex-col rounded-[14px] bg-bg px-s20 py-s12">
+              <div className="flex flex-col divide-y divide-line">
                 <p className="text-[13px] font-medium text-ink-2">{t('review.summary')}</p>
                 <dl>
                   {[
@@ -448,10 +447,10 @@ export function ApplyWizard({ phone, owner, reapply }: { phone: string; owner: s
           )}
         </section>
 
-        <div className="flex items-center justify-between max-md:flex-col-reverse max-md:gap-s16">
+        <div className="sticky bottom-0 z-10 flex items-center justify-between gap-s8 border-t border-line bg-paper py-s12 max-md:flex-col-reverse">
           {step === 0 ? (
             // A session from before the owner cookie (jz_uid_customer) cannot keep a draft: no «save» that saves nothing.
-            owner && <button type="button" onClick={saveLater} className="text-[14px] font-medium text-ember hover:underline">
+            owner && <button type="button" onClick={saveLater} className="min-h-11 text-[14px] font-medium text-ember hover:underline">
               {t('saveLater')}
             </button>
           ) : (
@@ -526,13 +525,13 @@ function DocRow({
   const size = (bytes: number) =>
     bytes < 1024 * 1024 ? t('kb', { size: Math.max(1, Math.round(bytes / 1024)) }) : t('mb', { size: (bytes / 1024 / 1024).toFixed(1) });
   return (
-    <div className={cn('flex items-center justify-between gap-s16 rounded-[14px] border px-s20 py-s16', note ? 'border-danger bg-danger-bg' : doc ? 'border-line bg-bg' : 'border-line')}>
+    <div className={cn('flex flex-wrap items-center justify-between gap-s12 border-b py-s12', note ? 'border-danger bg-danger-bg' : 'border-line')}>
       <div className="flex min-w-0 flex-col gap-s4">
         <span className="flex items-center gap-s8">
           <span className="text-[15px] font-medium text-ink">{label}</span>
-          <span className={cn('rounded-pill px-s8 py-[2px] text-[11px] font-medium', required ? 'bg-warning-bg text-warning' : 'bg-sand text-muted')}>
+          <Badge type={required ? 'warning' : 'neutral'}>
             {t(required ? 'required' : 'optional')}
-          </span>
+          </Badge>
         </span>
         <span role={note ? 'alert' : undefined} className={cn('truncate text-[13px]', note ? 'text-danger' : doc ? 'text-success' : 'text-muted')}>
           {note ?? (doc ? <>✓ <bdi>{doc.name ? t('file', { name: doc.name, size: size(doc.size ?? 0) }) : t('previous')}</bdi></> : t('hint'))}
@@ -540,10 +539,10 @@ function DocRow({
       </div>
       {doc && !busy ? (
         <span className="flex shrink-0 items-center gap-[14px] text-[13px] font-medium">
-          <button type="button" className="text-ember hover:underline" aria-label={`${t('replace')}: ${label}`} onClick={() => input.current?.click()}>
+          <button type="button" className="min-h-11 text-ember hover:underline" aria-label={`${t('replace')}: ${label}`} onClick={() => input.current?.click()}>
             {t('replace')}
           </button>
-          <button type="button" className="text-danger hover:underline" aria-label={`${t('remove')}: ${label}`} onClick={() => onChange(undefined)}>
+          <button type="button" className="min-h-11 text-danger hover:underline" aria-label={`${t('remove')}: ${label}`} onClick={() => onChange(undefined)}>
             {t('remove')}
           </button>
         </span>

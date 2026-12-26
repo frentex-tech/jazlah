@@ -231,6 +231,16 @@ export function ProductsList() {
         />
       ) : (
         <DataTable
+          mobileLabels={['available']}
+          mobileCells={{
+            product: 'max-lg:order-1 max-lg:col-span-2',
+            status: 'max-lg:order-2',
+            price: 'max-lg:order-3 max-lg:justify-end',
+            vendor: 'max-lg:order-4',
+            category: 'max-lg:order-5 max-lg:justify-end',
+            date: 'max-lg:order-6',
+            available: 'max-lg:order-7 max-lg:justify-end',
+          }}
           tall
           label={t('title')}
           columns={columns}

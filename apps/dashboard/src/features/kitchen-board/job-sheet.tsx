@@ -55,7 +55,7 @@ export function JobSheet({ job, busy, onClose, onAct, onPrint }: { job: KitchenJ
     <Dialog.Root open={job !== null} onOpenChange={(o) => !o && !busy && onClose()}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-scrim/55" />
-        <Dialog.Content aria-describedby={undefined} className="fixed inset-y-0 end-0 z-50 flex w-full flex-col gap-s16 overflow-y-auto bg-paper p-s24 shadow-card sm:w-[440px]">
+        <Dialog.Content aria-describedby={undefined} className="fixed inset-y-0 end-0 z-50 flex w-full flex-col gap-s16 overflow-y-auto bg-paper p-s24 shadow-float sm:w-[440px]">
           {job && <SheetBody job={job} busy={busy} onAct={onAct} onPrint={onPrint} />}
         </Dialog.Content>
       </Dialog.Portal>

@@ -25,10 +25,10 @@ export const PhoneInput = forwardRef<
       <label htmlFor={id} className="text-label-m text-ink-2">
         {label}
       </label>
-      <div className="flex h-[52px] gap-s8">
+      <div className="flex h-11 gap-s8">
         <span
           dir="ltr"
-          className="flex w-[88px] shrink-0 items-center justify-center rounded-sm border border-line bg-sand text-label-m text-ink"
+          className="flex w-[76px] shrink-0 items-center justify-center rounded-sm border border-line bg-sand text-label-m tabular-nums text-ink"
         >
           +966
         </span>
@@ -47,9 +47,9 @@ export const PhoneInput = forwardRef<
           aria-invalid={!!error || undefined}
           aria-describedby={note ? `${id}-note` : undefined}
           className={cn(
-            'min-w-0 flex-1 rounded-sm border px-s16 text-start text-body-l text-ink outline-none placeholder:text-muted',
-            'focus:border-2 focus:px-[15px] disabled:bg-sand disabled:text-muted-soft',
-            error ? 'border-danger bg-danger-bg focus:border-danger' : 'border-line bg-paper focus:border-ember',
+            'min-w-0 flex-1 rounded-sm border px-s12 text-start text-body-m tabular-nums text-ink outline-none transition-colors duration-150 motion-reduce:transition-none placeholder:text-muted',
+            'hover:border-ink-2 focus:border-2 focus:px-[11px] disabled:border-line disabled:bg-sand disabled:text-muted-soft',
+            error ? 'border-danger bg-danger-bg hover:border-danger focus:border-danger' : 'border-line bg-paper focus:border-ember',
           )}
         />
       </div>

@@ -86,6 +86,13 @@ export function CampaignsList() {
         <StateCard kind="orders" title={t('empty.title')} body={t('empty.body')} action={<Link href="/admin/marketing/campaigns/new" className={buttonVariants()}>{t('new')}</Link>} />
       ) : (
         <DataTable
+          mobileCells={{
+            title: 'max-lg:order-1 max-lg:col-span-2',
+            status: 'max-lg:order-2',
+            segment: 'max-lg:order-3 max-lg:justify-end',
+            when: 'max-lg:order-4 max-lg:col-span-2',
+            stats: 'max-lg:order-5 max-lg:col-span-2',
+          }}
           inset
           label={t('title')}
           columns={columns}

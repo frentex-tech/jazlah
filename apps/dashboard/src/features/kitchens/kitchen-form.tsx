@@ -28,7 +28,7 @@ import { byField, emptyKitchen, KITCHEN, kitchenBody, kitchenDraft, KitchenSchem
 
 const LIST = '/admin/kitchens';
 const BASE = '/api/admin/kitchens';
-const grid = 'grid grid-cols-[repeat(2,342px)] max-xl:grid-cols-2 max-md:grid-cols-1 gap-x-s24 gap-y-s20';
+const grid = 'grid grid-cols-2 max-md:grid-cols-1 gap-x-s24 gap-y-s20';
 type Option = { id: string; name: Schemas['LocalizedTextResponseDto'] };
 /** The form field each draft key edits (the API's error paths). */
 const FIELD: Record<keyof KitchenDraft, string> = {
@@ -168,9 +168,9 @@ export function KitchenForm({ id }: { id?: string }) {
     return (
       <fieldset className="flex flex-col gap-s8">
         <div className="flex flex-wrap gap-s8">
-          {options === 'loading' && !items.length && [1, 2, 3].map((i) => <Skeleton key={i} className="h-9 w-28 rounded-pill" />)}
+          {options === 'loading' && !items.length && [1, 2, 3].map((i) => <Skeleton key={i} className="h-11 w-28 rounded-sm" />)}
           {items.map(([v, name]) => (
-            <Chip key={v} type="button" selected={d[k].includes(v)} aria-pressed={d[k].includes(v)} onClick={() => edit(k, d[k].includes(v) ? d[k].filter((x) => x !== v) : [...d[k], v])}>
+            <Chip className="min-h-11 max-w-full whitespace-normal" key={v} type="button" selected={d[k].includes(v)} aria-pressed={d[k].includes(v)} onClick={() => edit(k, d[k].includes(v) ? d[k].filter((x) => x !== v) : [...d[k], v])}>
               {name ? nameOf(name, locale) : '—'}
             </Chip>
           ))}
@@ -194,15 +194,15 @@ export function KitchenForm({ id }: { id?: string }) {
       >
         {kitchen && (
           <FormSection hug title={t('summary.title')} body={t('summary.body')}>
-            <dl className="grid grid-cols-3 gap-s16 max-md:grid-cols-1">
+            <dl className="grid grid-cols-2 gap-s16 tabular-nums md:grid-cols-3">
               {[
                 ['load', `${kitchen.todayLoad} / ${tk('dishes', { count: kitchen.dailyCapacity })}`],
                 ['supervisor', kitchen.supervisor?.name ?? '—'],
                 ['users', String(kitchen.usersCount)],
               ].map(([k, v]) => (
-                <div key={k} className="flex flex-col gap-s4 rounded-md border border-line bg-paper px-s16 py-s12">
+                <div key={k} className="flex flex-col gap-s4 max-md:first:col-span-2">
                   <dt className="text-body-m text-ink-2">{t(`summary.${k}`)}</dt>
-                  <dd className="text-h2 text-ink">{v}</dd>
+                  <dd className="text-h3 text-ink">{v}</dd>
                 </div>
               ))}
             </dl>
@@ -242,15 +242,17 @@ export function KitchenForm({ id }: { id?: string }) {
           <Switch label={t('isActive')} checked={d.status === 'active'} onChange={(v) => edit('status', v ? 'active' : 'paused')} />
         </FormSection>
 
-        <div className="flex justify-end gap-s12 rounded-md border border-line bg-paper px-s24 py-s16">
+        <div className="sticky bottom-0 z-10 flex max-w-[1100px] justify-end gap-s12 border-t border-line bg-paper py-s12">
           <Button type="submit" loading={saving}>{t(kitchen ? 'save' : 'create')}</Button>
           <Link href={LIST} className={buttonVariants({ variant: 'secondary' })}>{t('cancel')}</Link>
         </div>
       </form>
 
-      <FormSection hug title={t('users.title')} body={t('users.body')}>
+      <section className="flex min-w-0 max-w-[1100px] flex-col gap-s12">
+        <h2 className="text-h2 text-ink">{t('users.title')}</h2>
+        <p className="text-body-m text-ink-2">{t('users.body')}</p>
         {kitchen ? <KitchenUsers kitchenId={kitchen.id} onChanged={() => void refresh(kitchen.id)} /> : <p className="text-body-m text-muted">{t('usersAfterSave')}</p>}
-      </FormSection>
+      </section>
     </>
   );
 

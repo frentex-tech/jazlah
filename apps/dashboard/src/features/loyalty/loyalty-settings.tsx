@@ -25,9 +25,9 @@ const fromDraft = (d: Draft): Draft => ({ ...d, halalasPerPoint: d.halalasPerPoi
 
 function Kpi({ label, value, tone }: { label: string; value: string | null; tone?: 'gold' }) {
   return (
-    <section aria-label={label} className="flex min-w-0 flex-col gap-s8 rounded-md border border-line bg-paper p-s16">
+    <section aria-label={label} className="flex min-w-0 flex-col gap-s4 tabular-nums">
       <h2 className="text-body-m text-ink-2">{label}</h2>
-      {value === null ? <Skeleton className="h-8 w-24" /> : <p className={cn('text-h1', tone === 'gold' ? 'text-gold-text' : 'text-ink')}>{value}</p>}
+      {value === null ? <Skeleton className="h-8 w-24" /> : <p className={cn('break-words text-h3 md:text-h2', tone === 'gold' ? 'text-gold-text' : 'text-ink')}>{value}</p>}
     </section>
   );
 }
@@ -107,7 +107,7 @@ export function LoyaltySettingsPage() {
   return (
     <>
       {header}
-      <div role="group" aria-label={t('kpi.label')} className="grid w-full grid-cols-1 gap-s16 sm:grid-cols-2 xl:grid-cols-4">
+      <div role="group" aria-label={t('kpi.label')} className="grid w-full grid-cols-2 gap-s16 border-b border-line pb-s16 xl:grid-cols-4">
         <Kpi label={t('kpi.outstanding')} value={n((s) => s.outstandingPoints)} />
         <Kpi label={t('kpi.redeemed')} value={n((s) => s.redeemedPoints)} tone="gold" />
         <Kpi label={t('kpi.value')} value={n((s) => s.outstandingValueHalalas, true)} tone="gold" />
@@ -140,7 +140,7 @@ export function LoyaltySettingsPage() {
             ))}
           </div>
         )}
-        <div className="flex justify-end gap-s12">
+        <div className="sticky bottom-0 z-10 flex justify-end gap-s12 border-t border-line bg-paper py-s12">
           <Button type="submit" loading={saving} disabled={!draft}>{t('save')}</Button>
           <Button variant="secondary" disabled={saving || typeof saved !== 'object'} onClick={() => { if (typeof saved === 'object') setDraft(toDraft(saved)); setErrors({}); }}>{t('cancel')}</Button>
         </div>

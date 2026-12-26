@@ -105,7 +105,7 @@ export function CharitySettingsPage() {
         <form noValidate className="flex w-full flex-col gap-s24" onSubmit={(e) => { e.preventDefault(); void save(); }}>
           <FormSection hug title={t('title')} body={t('body')} invalid={Object.keys(errors).length > 0}>
             <Switch label={t('autoOpenNext')} checked={auto} onChange={setAuto} />
-            <div className="grid grid-cols-[repeat(2,342px)] gap-x-s24 gap-y-s20 max-xl:grid-cols-2 max-md:grid-cols-1">
+            <div className="grid grid-cols-2 gap-x-s24 gap-y-s20 max-md:grid-cols-1">
               <div className="flex flex-col gap-s8">
                 <span className="text-label-m text-ink-2">{t('nextAnimal')}</span>
                 <Select aria-label={t('nextAnimal')} className="w-full" value={animal} onChange={(e) => setAnimal(e.target.value as Animal)}>
@@ -117,7 +117,7 @@ export function CharitySettingsPage() {
               {num('maxSharesPerContribution', t('maxShares'), tf('sharesHint', { min: SETTINGS.maxSharesPerContribution[0], max: SETTINGS.maxSharesPerContribution[1] }))}
             </div>
           </FormSection>
-          <div className="flex justify-end gap-s12 rounded-md border border-line bg-paper px-s24 py-s16">
+          <div className="sticky bottom-0 z-10 flex max-w-[1100px] justify-end gap-s12 border-t border-line bg-paper py-s12">
             <Button type="submit" loading={saving}>{tl('save')}</Button>
             <Button variant="secondary" disabled={saving} onClick={() => reset(saved)}>{tl('cancel')}</Button>
           </div>

@@ -200,7 +200,7 @@ export function StoreProfile() {
               />
             ))}
           </div>
-          <div className="grid grid-cols-2 gap-s24 max-md:grid-cols-1">
+          <div className="grid grid-cols-2 gap-s16 max-md:grid-cols-1">
             <FormField label={t('identity.name')} hint={t('identity.nameHint')}>
               {({ id, describedBy }) => <TextInput id={id} aria-describedby={describedBy} value={name} disabled />}
             </FormField>
@@ -212,7 +212,7 @@ export function StoreProfile() {
         </Section>
 
         <Section title={t('contact.title')} body={t('contact.body')} invalid={contactInvalid}>
-          <div className="grid grid-cols-2 gap-s24 max-md:grid-cols-1">
+          <div className="grid grid-cols-2 gap-s16 max-md:grid-cols-1">
             <PhoneInput label={t('contact.phone')} hint={t('contact.phoneHint')} placeholder="5X XXX XXXX" value={v.phone} onChange={(d) => set('phone', d)} error={err('phone')} disabled={suspended} />
             <InputField label={t('contact.email')} hint={t('contact.emailHint')} type="email" dir="ltr" className="rtl:text-end" placeholder={t('placeholder')} value={v.email} onChange={(e) => set('email', e.target.value)} error={err('email')} />
             <InputField label={t('contact.vat')} hint={t('contact.vatHint')} placeholder="3XXXXXXXXXXXXX3" inputMode="numeric" value={v.vat} onChange={(e) => set('vat', e.target.value)} error={err('vat')} />
@@ -230,7 +230,7 @@ export function StoreProfile() {
         </Section>
 
         <Section title={t('hours.title')} body={t('hours.body')}>
-          <Link href="/vendor/schedule" className="self-start text-label-m text-ember">{t('hours.action')}</Link>
+          <Link href="/vendor/schedule" className="inline-flex min-h-11 items-center self-start text-label-m text-ember">{t('hours.action')}</Link>
         </Section>
 
         <Section title={t('bank.title')} body={t('bank.body')}>
@@ -244,7 +244,7 @@ export function StoreProfile() {
             {notice === 'failed' ? t('error.body') : t('saved')}
           </p>
         )}
-        <div className="flex justify-end gap-s12 rounded-md border border-line bg-paper px-s24 py-s16">
+        <div className="sticky bottom-0 z-10 flex flex-wrap justify-end gap-s12 border-t border-line bg-paper py-s12">
           <Button type="submit" loading={saving} disabled={suspended}>
             {t('save')}
           </Button>

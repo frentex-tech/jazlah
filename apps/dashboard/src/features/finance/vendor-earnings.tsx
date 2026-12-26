@@ -1,6 +1,5 @@
 'use client';
 
-import { Bank } from '@phosphor-icons/react';
 import type { ColumnDef } from '@tanstack/react-table';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
@@ -23,13 +22,13 @@ import { changeOf, csvMoney, PERIODS, periodOf, rangeOf, weekdayOf, type Earning
 
 const monthOf = (day: string, locale: string) => new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'ar-SA-u-ca-gregory-nu-latn', { month: 'long', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
 const PAYOUT_BADGE: Record<Payout['status'], BadgeType> = { scheduled: 'info', paid: 'success', on_hold: 'warning' };
-const band = 'flex flex-wrap items-center gap-s16 rounded-md border border-line bg-sand p-s20';
+const band = 'flex flex-wrap items-center gap-s12 border-b border-line pb-s16 max-sm:flex-col max-sm:items-start';
 
 function Periods({ period, onChange }: { period: Period; onChange: (p: Period) => void }) {
   const t = useTranslations('finance.periods');
   return (
     <div role="group" aria-label={t('label')} className="flex flex-wrap gap-s8">
-      {PERIODS.map((p) => <Chip key={p} selected={period === p} onClick={() => onChange(p)}>{t(p)}</Chip>)}
+      {PERIODS.map((p) => <Chip className="h-11" key={p} selected={period === p} onClick={() => onChange(p)}>{t(p)}</Chip>)}
     </div>
   );
 }
@@ -37,7 +36,7 @@ function Periods({ period, onChange }: { period: Period; onChange: (p: Period) =
 /** The owner-only states of 73: «الأرباح/الدفعات متاحة لمالك المتجر فقط». */
 function Denied({ page }: { page: 'earnings' | 'payouts' }) {
   const t = useTranslations('finance.vendor');
-  return <StateCard kind="denied" title={t(`denied.${page}`)} body={t('denied.body')} action={<Link href="/vendor" className="text-label-m text-ember">{t('denied.action')}</Link>} />;
+  return <StateCard kind="denied" title={t(`denied.${page}`)} body={t('denied.body')} action={<Link href="/vendor" className="inline-flex min-h-11 items-center text-label-m text-ember">{t('denied.action')}</Link>} />;
 }
 
 /**
@@ -84,13 +83,12 @@ export function VendorEarnings() {
           ) : (
             e.nextPayout && (
               <section className={band} aria-label={tv('earnings.next')}>
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-info-bg text-info"><Bank size={22} aria-hidden /></span>
-                <p className="min-w-0 flex-1 text-body-l text-ink">
+                                <p className="min-w-0 flex-1 text-body-l text-ink">
                   {e.payoutAccount
                     ? tv('earnings.nextBody', { day: weekdayOf(e.nextPayout.date, locale), amount: sar(e.nextPayout.amountHalalas, locale), last4: e.payoutAccount.ibanLast4 })
                     : tv('earnings.nextNoAccount', { day: weekdayOf(e.nextPayout.date, locale), amount: sar(e.nextPayout.amountHalalas, locale) })}
                 </p>
-                <Link href="/vendor/earnings/payouts" className="text-label-m text-ember">{tv('earnings.viewPayouts')}</Link>
+                <Link href="/vendor/earnings/payouts" className="inline-flex min-h-11 items-center text-label-m text-ember">{tv('earnings.viewPayouts')}</Link>
               </section>
             )
           )}
@@ -158,8 +156,7 @@ export function VendorPayouts() {
       ) : (
         <>
           <section className={band} aria-label={tv('payouts.account')}>
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-info-bg text-info"><Bank size={22} aria-hidden /></span>
-            <div className="flex min-w-0 flex-1 flex-col gap-s4">
+                        <div className="flex min-w-0 flex-1 flex-col gap-s4">
               {account === undefined ? (
                 <Skeleton className="h-6 w-60" />
               ) : (
@@ -169,13 +166,21 @@ export function VendorPayouts() {
               )}
               <p className="text-body-m text-ink-2">{tv('payouts.accountBody')}</p>
             </div>
-            <Link href="/vendor/store" className="text-label-m text-ember">{tv('payouts.editAccount')}</Link>
+            <Link href="/vendor/store" className="inline-flex min-h-11 items-center text-label-m text-ember">{tv('payouts.editAccount')}</Link>
           </section>
           <div className="flex flex-wrap items-center justify-between gap-s16">
             <Periods period={period} onChange={setPeriod} />
             <Button variant="secondary" disabled={!Array.isArray(all)} onClick={exportStatement}>{tv('payouts.export')}</Button>
           </div>
           <DataTable
+            mobileLabels={['period','date']}
+            mobileCells={{
+              number: 'max-lg:order-1',
+              status: 'max-lg:order-2 max-lg:justify-end',
+              amount: 'max-lg:order-3 max-lg:col-span-2',
+              period: 'max-lg:order-4 max-lg:col-span-2',
+              date: 'max-lg:order-5 max-lg:col-span-2',
+            }}
             label={tv('payouts.title')}
             columns={columns}
             loadingRows={6}

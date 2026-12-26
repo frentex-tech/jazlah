@@ -18,7 +18,7 @@ import { productBadge } from './products-list';
 import type { Product } from './types';
 import { StoreBlocked, vendorFetch } from './vendor-product';
 
-const card = 'flex flex-col gap-s16 rounded-md border border-line bg-paper p-s24';
+const card = 'flex flex-col gap-s16';
 
 /** What the review team decided last: the product's own review, or the latest edit's (change request) on a published one. */
 function decisionOf(p: Product) {
@@ -76,7 +76,7 @@ export function ReviewNotes({ id }: { id: string }) {
     const d = decisionOf(state);
     const badge = d.kind === 'rejected' ? { type: 'danger' as const, key: 'rejected' } : d.kind === 'pending' ? { type: 'info' as const, key: 'pending_review' } : productBadge({ status: state.status, isAvailable: true });
     return (
-      <div className="flex items-start gap-s24 max-lg:flex-col max-lg:items-stretch">
+      <div className="flex items-start gap-s24 max-lg:flex-col-reverse max-lg:items-stretch">
         <section className={`${card} w-[360px] shrink-0 max-lg:w-full`} aria-labelledby="notes-product">
           <h2 id="notes-product" className="text-h2 text-ink">{t('product')}</h2>
           {state.images[0]?.url ? (
@@ -102,18 +102,18 @@ export function ReviewNotes({ id }: { id: string }) {
             <>
               <p className="text-body-m text-ink">{t('intro')}</p>
               {/* The API keeps one reason, not a list of issues: one issue card. */}
-              <div className="flex items-start gap-s12 rounded-md bg-danger-bg p-s16">
+              <div className="flex flex-wrap items-start gap-s12 rounded-md bg-danger-bg p-s16 max-md:flex-col">
                 <WarningCircle size={24} weight="fill" aria-hidden className="shrink-0 text-danger" />
                 <div className="flex min-w-0 flex-1 flex-col gap-s4">
                   <span className="text-label-m text-ink">{t('reason')}</span>
-                  <p className="whitespace-pre-line text-body-m text-ink">{d.reason}</p>
+                  <p className="whitespace-pre-line break-words text-body-m text-ink">{d.reason}</p>
                 </div>
-                <Link href={edit} className={buttonVariants({ variant: 'secondary', size: 'S' })}>{t('fix')}</Link>
+                <Link href={edit} className={buttonVariants({ variant: 'secondary' })}>{t('fix')}</Link>
               </div>
-              <div className="flex gap-s12">
-                <Link href={edit} className={cn(buttonVariants(), 'w-[224px]')}>{t('resubmit')}</Link>
+              <div className="flex flex-wrap gap-s12">
+                <Link href={edit} className={cn(buttonVariants(), 'w-full sm:w-[224px]')}>{t('resubmit')}</Link>
                 {/* shortcut: API gap, products cannot be deleted (no DELETE endpoint); shown disabled (#52). */}
-                <Button variant="ghost" className="w-[224px]" disabled>{t('delete')}</Button>
+                <Button variant="ghost" className="w-full sm:w-[224px]" disabled>{t('delete')}</Button>
               </div>
             </>
           ) : (

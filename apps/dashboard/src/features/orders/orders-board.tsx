@@ -123,10 +123,10 @@ export function OrdersBoard({ panel, live }: { panel: OrdersPanel; live: boolean
 
   function actions(o: OrderSummary) {
     const quick = (action: OrderAction, label: string, success: string, variant: 'primary' | 'secondary' = 'primary') => (
-      <Button size="S" variant={variant} className="w-full" loading={busy === `${o.id}:${action}`} disabled={!!busy} onClick={() => void act(o, action, success)}>{label}</Button>
+      <Button variant={variant} className="h-auto min-h-11 w-full whitespace-normal" loading={busy === `${o.id}:${action}`} disabled={!!busy} onClick={() => void act(o, action, success)}>{label}</Button>
     );
     const go = (label: string) => (
-      <Link href={`/${panel}/orders/${o.id}`} onClick={() => ack(o.id)} className={cn(buttonVariants({ size: 'S', variant: 'secondary' }), 'w-full')}>{label}</Link>
+      <Link href={`/${panel}/orders/${o.id}`} onClick={() => ack(o.id)} className={cn(buttonVariants({ size: 'S', variant: 'secondary' }), 'min-h-11 w-full whitespace-normal')}>{label}</Link>
     );
     switch (o.status) {
       case 'new': return quick('accept', tb('accept'), td('toast.transitioned', { status: t('statuses.confirmed') }));
@@ -174,17 +174,17 @@ export function OrdersBoard({ panel, live }: { panel: OrdersPanel; live: boolean
       ) : lanes && Object.values(lanes).every((l) => l.length === 0) ? (
         <StateCard kind="orders" title={tb('empty.title')} body={tb('empty.body')} />
       ) : (
-        <div className="flex gap-s16 overflow-x-auto pb-s8">
+        <div className="grid grid-cols-1 gap-s24 sm:grid-cols-2 xl:grid-cols-[repeat(auto-fit,minmax(220px,1fr))]">
           {(Object.keys(LANES) as Lane[]).map((lane) => (
-            <section key={lane} aria-label={tb(`lanes.${lane}`)} className="flex min-w-[260px] flex-1 flex-col gap-s12 rounded-md bg-sand p-s12">
-              <h2 className="flex items-center justify-between text-h3 text-ink">
+            <section key={lane} aria-label={tb(`lanes.${lane}`)} className="flex min-w-0 flex-col gap-s12">
+              <h2 className="flex items-center justify-between border-b border-line pb-s8 text-h3 text-ink">
                 {tb(`lanes.${lane}`)}
                 <span className="text-label-m text-ink-2">{lanes![lane].length}</span>
               </h2>
               {lanes![lane].map((o) => (
                 <article key={o.id} aria-label={t('open', { number: o.number })}
-                  className={cn('flex flex-col gap-s8 rounded-md border bg-paper p-s12 shadow-card', ringing.some((r) => r.id === o.id) ? 'border-brand' : 'border-line')}>
-                  <div className="flex items-center justify-between gap-s8">
+                  className={cn('flex flex-col gap-s8 rounded-md border bg-paper p-s12', ringing.some((r) => r.id === o.id) ? 'border-brand' : 'border-line')}>
+                  <div className="flex flex-wrap items-center justify-between gap-s8">
                     <Link href={`/${panel}/orders/${o.id}`} onClick={() => ack(o.id)} className="whitespace-nowrap text-body-m font-bold text-ink"><bdi dir="ltr">{o.number}</bdi></Link>
                     <Badge type={BADGE[o.status]}>{t(`statuses.${o.status}`)}</Badge>
                   </div>
@@ -192,7 +192,7 @@ export function OrdersBoard({ panel, live }: { panel: OrdersPanel; live: boolean
                   {!!o.itemNames?.length && <p className="line-clamp-2 text-caption text-ink-2">{o.itemNames.map((n) => nameOf(n, locale)).join('، ')}</p>}
                   <div className="flex items-center justify-between text-caption text-ink-2">
                     <span>{panel === 'admin' ? nameOf(o.vendor.name, locale) : tb(`fulfilment.${o.fulfilment}`)}</span>
-                    <span className="text-label-m text-ink">{sar(o.totalHalalas, locale)}</span>
+                    <span className="text-label-m tabular-nums text-ink">{sar(o.totalHalalas, locale)}</span>
                   </div>
                   <div className="flex flex-col gap-s8">{actions(o)}</div>
                 </article>

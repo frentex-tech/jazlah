@@ -102,7 +102,7 @@ export function Pages() {
         <StateCard kind="error" title={t('error')} body={ts('error.body')} action={<Button onClick={() => void load()}>{ts('error.action')}</Button>} />
       ) : (
         <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-s24 lg:grid-cols-[240px_minmax(0,1fr)]">
-          <nav aria-label={t('list')} className="flex flex-col gap-s4 rounded-md border border-line bg-paper p-s8 max-lg:flex-row max-lg:overflow-x-auto">
+          <nav aria-label={t('list')} className="grid grid-cols-2 gap-s4 border-b border-line pb-s12 lg:grid-cols-1 lg:border-b-0 lg:border-e lg:pe-s12">
             {SLUGS.map((s) => {
               const p = data.find((x) => x.slug === s);
               return (
@@ -113,7 +113,7 @@ export function Pages() {
               );
             })}
           </nav>
-          <section aria-label={t(`slugs.${slug}`)} className="flex min-w-0 flex-col gap-s16 rounded-md border border-line bg-paper p-s20">
+          <section aria-label={t(`slugs.${slug}`)} className="flex min-w-0 flex-col gap-s16">
             <p className="text-caption text-ink-2">{page ? t('updated', { at: `${dayOf(page.updatedAt, locale)} ${timeOf(page.updatedAt, locale)}`, version: page.version }) : t(slug === 'faq' || slug === 'about' ? 'notWrittenHidden' : 'notWrittenBody')}</p>
             <div role="group" aria-label={t('language')} className="flex gap-s8">
               {(['ar', 'en'] as const).map((l) => (
@@ -138,7 +138,7 @@ export function Pages() {
               </FormField>
               <section aria-label={t('preview')} className="flex min-w-0 flex-col gap-s8">
                 <h2 className="text-label-m text-ink-2">{t('preview')}</h2>
-                <div className="min-h-40 rounded-sm border border-line bg-bg p-s16">
+                <div className="min-h-40 break-words rounded-sm border border-line p-s16">
                   {draft[key].trim() ? <Preview md={draft[key]} dir={lang === 'ar' ? 'rtl' : 'ltr'} /> : <p className="text-body-m text-ink-2">{t('empty')}</p>}
                 </div>
               </section>

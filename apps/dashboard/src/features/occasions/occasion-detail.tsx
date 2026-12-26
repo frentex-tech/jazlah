@@ -25,7 +25,7 @@ import { cn } from '@/lib/utils';
 import { STATUS_BADGE } from './occasions-list';
 import { type AdminOccasion, FEATURE_DISABLED, QUOTE, REASON } from './types';
 
-const box = 'flex w-full flex-col gap-s12 rounded-md border border-line bg-paper p-s24 max-md:p-s16';
+const box = 'flex w-full flex-col gap-s12 border-b border-line pb-s20 tabular-nums';
 type Draft = { unit: string; services: string; delivery: string; note: string };
 type DraftKey = keyof Draft;
 const FIELD: Record<string, DraftKey> = { carcassUnitHalalas: 'unit', servicesHalalas: 'services', deliveryHalalas: 'delivery', note: 'note' };
@@ -191,7 +191,7 @@ export function OccasionDetail({ id }: { id: string }) {
     );
     return (
       <div className="flex w-full flex-col items-start gap-s24 lg:flex-row">
-        <div className="flex w-full min-w-0 flex-col gap-s16">
+        <div className="flex w-full min-w-0 flex-col gap-s24">
           {cancelled && (
             <Notice tone="sand" role="status" text={o.cancelReason ? t('detail.cancelled', { by: cancelledBy(o), reason: said(o.cancelReason) }) : t('detail.cancelledNoReason', { by: cancelledBy(o) })} />
           )}
@@ -200,7 +200,7 @@ export function OccasionDetail({ id }: { id: string }) {
           )}
           <section aria-labelledby="occ-details" className={box}>
             <div className="flex items-center justify-between gap-s8">
-              <h2 id="occ-details" className="text-h3 text-ink">{t('detail.details')}</h2>
+              <h2 id="occ-details" className="text-h2 text-ink">{t('detail.details')}</h2>
               <Badge type={STATUS_BADGE[o.status]}>{t(`statuses.${o.status}`)}</Badge>
             </div>
             <dl className="flex flex-col gap-s12">
@@ -245,7 +245,7 @@ export function OccasionDetail({ id }: { id: string }) {
                 {field('unit', t('detail.carcassUnit'))}
                 <div className="flex flex-col gap-s8">
                   <span className="text-label-m text-ink-2">{t('detail.carcasses')}</span>
-                  <span className="flex h-[52px] items-center text-body-l text-ink">{o.carcasses}</span>
+                  <span className="flex h-11 items-center text-body-m text-ink">{o.carcasses}</span>
                 </div>
                 {field('services', t('detail.services'))}
                 {field('delivery', t('detail.delivery'))}
@@ -284,7 +284,7 @@ export function OccasionDetail({ id }: { id: string }) {
             };
           })} />
         </div>
-        <div className="flex w-full flex-col gap-s16 lg:w-[388px] lg:shrink-0">
+        <div className="flex w-full flex-col gap-s24 lg:w-[388px] lg:shrink-0">
           <section aria-labelledby="occ-summary" className={box}>
             <h2 id="occ-summary" className="text-h3 text-ink">{t('detail.summary')}</h2>
             <dl className="flex flex-col gap-s12">

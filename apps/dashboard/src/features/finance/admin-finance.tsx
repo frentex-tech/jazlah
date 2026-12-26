@@ -138,6 +138,14 @@ export function Balances() {
           </div>
           <DataTable
             inset
+            mobileLabels={['sales', 'commission', 'balance']}
+            mobileCells={{
+              vendor: 'max-lg:order-1 max-lg:text-label-m max-lg:text-ink',
+              status: 'max-lg:order-2 max-lg:justify-end',
+              balance: 'max-lg:order-3 max-lg:col-span-2 max-lg:font-bold max-lg:text-ink',
+              sales: 'max-lg:order-4 max-lg:col-span-2',
+              commission: 'max-lg:order-5 max-lg:col-span-2',
+            }}
             label={t('balances.title')}
             columns={columns}
             loadingRows={5}
@@ -225,6 +233,14 @@ export function Payouts() {
           </div>
           <DataTable
             inset
+            mobileCells={{
+              number: 'max-lg:order-1',
+              amount: 'max-lg:order-2 max-lg:justify-end max-lg:font-bold max-lg:text-ink',
+              vendor: 'max-lg:order-3 max-lg:text-label-m max-lg:text-ink',
+              status: 'max-lg:order-4 max-lg:justify-end',
+              iban: 'max-lg:order-5 max-lg:col-span-2',
+              date: 'max-lg:order-6 max-lg:col-span-2',
+            }}
             label={t('payouts.title')}
             columns={columns}
             loadingRows={5}
@@ -355,15 +371,16 @@ export function Reports() {
         <Failed retry={loadWeek} />
       ) : (
         <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-s24 lg:grid-cols-[minmax(0,1fr)_408px]">
-          <section className={card} aria-labelledby="fin-week">
+          <section className="flex min-w-0 flex-col gap-s16" aria-labelledby="fin-week">
             <h2 id="fin-week" className="text-h3 text-ink">{t('reports.week')}</h2>
             {w ? (
-              <ol className="flex h-[228px] items-end gap-s16">
+              <ol className="flex flex-col gap-s12 tabular-nums xl:h-[228px] xl:flex-row xl:items-end">
                 {w.rows.map((r, i) => (
-                  <li key={r.key} className="flex min-w-0 flex-1 flex-col items-center gap-s8">
+                  <li key={r.key} className="flex min-w-0 flex-1 items-center gap-s8 xl:flex-col">
                     <span className="sr-only">{t('reports.day', { day: weekday(r.key), amount: sar(r.salesHalalas, locale) })}</span>
-                    <span aria-hidden className={cn('w-full max-w-8 rounded-sm', i === w.rows.length - 1 ? 'bg-ember' : 'bg-brand')} style={{ height: `${Math.max(8, (r.salesHalalas / max) * 200)}px` }} />
-                    <span aria-hidden className="w-full truncate text-center text-caption text-ink-2">{weekday(r.key)}</span>
+                    <span aria-hidden className={cn('hidden w-full max-w-8 rounded-sm xl:block', i === w.rows.length - 1 ? 'bg-ember' : 'bg-brand')} style={{ height: `${Math.max(8, (r.salesHalalas / max) * 200)}px` }} />
+                    <span aria-hidden className="w-full text-caption text-ink-2 xl:text-center">{weekday(r.key)}</span>
+                    <bdi aria-hidden className="shrink-0 text-label-m xl:hidden">{sar(r.salesHalalas, locale)}</bdi>
                   </li>
                 ))}
               </ol>
@@ -375,7 +392,7 @@ export function Reports() {
             <h2 id="fin-export" className="text-h3 text-ink">{t('reports.export')}</h2>
             <FormField label={t('reports.period')}>
               {() => (
-                <div className="flex items-center gap-s8">
+                <div className="flex items-center gap-s8 max-sm:flex-col max-sm:items-stretch">
                   <DatePicker aria-label={t('reports.from')} value={range.from} onChange={(from) => setRange((r) => ({ ...r, from }))} className="flex-1" />
                   <span className="text-body-m text-ink-2">{t('reports.to')}</span>
                   <DatePicker aria-label={t('reports.toLabel')} value={range.to} onChange={(to) => setRange((r) => ({ ...r, to }))} className="flex-1" />
@@ -420,7 +437,7 @@ export function VendorLedger({ id }: { id: string }) {
             <Kpi label={t('balances.cols.balance')} value={b && sar(b.balanceHalalas, locale)} />
             <Kpi label={t('balances.cols.sales')} value={b && sar(b.salesHalalas, locale)} />
             <Kpi label={t('balances.cols.commission')} value={b && sar(b.commissionHalalas, locale)} />
-            <section className="flex min-w-0 flex-col gap-s8 rounded-md border border-line bg-paper p-s20" aria-label={t('balances.cols.status')}>
+            <section className="flex min-w-0 flex-col gap-s8" aria-label={t('balances.cols.status')}>
               <h2 className="text-body-m text-ink-2">{t('balances.cols.status')}</h2>
               {b ? <Badge type={BALANCE_BADGE[b.status]} size="M" className="self-start">{t(`balances.status.${b.status}`)}</Badge> : <Skeleton className="h-7 w-24" />}
             </section>

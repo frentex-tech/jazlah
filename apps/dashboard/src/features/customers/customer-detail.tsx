@@ -28,9 +28,9 @@ const card = 'flex w-full flex-col gap-s16 rounded-md border border-line bg-pape
 
 function Kpi({ label, value }: { label: string; value: string }) {
   return (
-    <section aria-label={label} className="flex min-w-0 flex-col gap-s8 rounded-md border border-line bg-paper p-s20">
+    <section aria-label={label} className="flex min-w-0 flex-col gap-s4 tabular-nums">
       <h2 className="text-body-m text-ink-2">{label}</h2>
-      <p className="text-display-l text-ink max-md:text-h1">{value}</p>
+      <p className="break-words text-h2 text-ink max-md:text-h3">{value}</p>
     </section>
   );
 }
@@ -132,20 +132,20 @@ export function CustomerDetail({ id }: { id: string }) {
   return (
     <>
       <PageHeader breadcrumb={t('detail.breadcrumb', { name })} title={name} actions={toggle} />
-      <div className="grid w-full grid-cols-1 gap-s16 md:grid-cols-3">
+      <div className="grid w-full grid-cols-2 gap-s16 border-b border-line pb-s16 max-md:[&>section:first-child]:col-span-2 md:grid-cols-3">
         <Kpi label={t('detail.orders')} value={c.ordersCount.toLocaleString('en')} />
         <Kpi label={t('detail.spent')} value={sar(c.totalSpentHalalas, locale)} />
         <Kpi label={t('detail.average')} value={avg === null ? '—' : sar(avg, locale)} />
       </div>
-      <div className="flex w-full items-start gap-s24 max-lg:flex-col max-lg:items-stretch">
-        <section aria-labelledby="last-orders" className={`${card} min-w-0 flex-1`}>
+      <div className="flex w-full items-start gap-s24 max-lg:flex-col-reverse max-lg:items-stretch">
+        <section aria-labelledby="last-orders" className="flex min-w-0 flex-1 flex-col gap-s12">
           <h2 id="last-orders" className="text-h3 text-ink">{t('detail.lastOrders')}</h2>
           {orders === 'error' ? (
             <p role="alert" className="text-body-m text-danger">{ts('error.body')}</p>
           ) : Array.isArray(orders) && orders.length === 0 ? (
             <p className="text-body-m text-ink-2">{t('detail.noOrders')}</p>
           ) : (
-            <DataTable label={t('detail.lastOrders')} columns={columns} data={Array.isArray(orders) ? orders : []} status={orders === 'loading' ? 'loading' : 'ready'} loadingRows={3}
+            <DataTable mobileCells={{ number: 'max-lg:order-1', status: 'max-lg:order-2 max-lg:justify-end', vendor: 'max-lg:order-3', amount: 'max-lg:order-4 max-lg:justify-end' }} label={t('detail.lastOrders')} columns={columns} data={Array.isArray(orders) ? orders : []} status={orders === 'loading' ? 'loading' : 'ready'} loadingRows={3}
               hasPrev={false} hasNext={false} onPrev={() => {}} onNext={() => {}} onRowClick={(o) => router.push(`/admin/orders/${o.id}`)} />
           )}
         </section>

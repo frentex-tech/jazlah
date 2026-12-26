@@ -1,12 +1,11 @@
 import { forwardRef, useId } from 'react';
 import { cn } from '@/lib/utils';
 
-// Figma DS «Input» (16:294): label, 52px field, hint or error; states default, focused, filled, error, disabled.
 export const fieldClass = (error?: boolean) =>
   cn(
-    'h-[52px] w-full rounded-sm border px-s16 text-body-l text-ink outline-none placeholder:text-muted',
-    'focus:border-2 focus:border-ember focus:px-[15px] disabled:bg-sand disabled:text-muted-soft',
-    error ? 'border-danger bg-danger-bg' : 'border-line bg-paper',
+    'h-11 w-full rounded-sm border px-s12 text-body-m text-ink outline-none transition-colors duration-150 motion-reduce:transition-none placeholder:text-muted',
+    'hover:border-ink-2 focus:border-2 focus:border-ember focus:px-[11px] disabled:border-line disabled:bg-sand disabled:text-muted-soft',
+    error ? 'border-danger bg-danger-bg hover:border-danger' : 'border-line bg-paper',
   );
 
 type FieldProps = {

@@ -205,6 +205,15 @@ export function VendorProducts() {
             <StateCard kind="search" className={card} title={tp('empty.title')} body={tp('empty.body')} action={<Button variant="secondary" onClick={clear}>{tp('empty.action')}</Button>} />
           ) : (
             <DataTable
+              mobileLabels={['availability']}
+              mobileCells={{
+                product: 'max-lg:order-1 max-lg:col-span-2',
+                status: 'max-lg:order-2',
+                price: 'max-lg:order-3 max-lg:justify-end',
+                category: 'max-lg:order-4',
+                availability: 'max-lg:order-5 max-lg:justify-end',
+                date: 'max-lg:order-6 max-lg:col-span-2',
+              }}
               tall
               label={t('title')}
               columns={columns}
@@ -258,7 +267,7 @@ function RowMenu({ label, items, disabled }: { label: string; items: { key: stri
         <DotsThree size={22} aria-hidden />
       </button>
       {open && (
-        <ul role="list" aria-label={label} className="absolute end-0 top-full z-10 mt-s4 flex w-[200px] flex-col rounded-sm border border-line bg-paper py-s4 shadow-card">
+        <ul role="list" aria-label={label} className="absolute end-0 top-full z-10 mt-s4 flex w-[200px] flex-col rounded-sm border border-line bg-paper py-s4 shadow-float">
           {items.map((i) => (
             <li key={i.key}>
               <button

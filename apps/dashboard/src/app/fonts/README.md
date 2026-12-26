@@ -1,23 +1,20 @@
 # Dashboard fonts
 
-Unmodified static TrueType files downloaded from the official Google Fonts CSS API on 2026-12-03. Each file contains Arabic and Latin glyphs; the full files preserve the existing glyph coverage without runtime subset selection. Only the existing normal weights are registered.
-
-Source query: https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;700&family=El+Messiri:wght@700&display=swap
+Unmodified static TrueType files matching the Jazla website identity (`apps/landing/src/fonts`). Each file contains Arabic and Latin glyphs.
 
 Both families are licensed under SIL Open Font License 1.1, which permits embedding and redistribution with software when the copyright and licence are included. The original licences are adjacent:
 
-- Readex Pro: `Readex-Pro-OFL.txt` (https://github.com/google/fonts/blob/main/ofl/readexpro/OFL.txt).
-- El Messiri: `El-Messiri-OFL.txt` (https://github.com/google/fonts/blob/main/ofl/elmessiri/OFL.txt).
+- IBM Plex Sans Arabic: `OFL-ibmplexsansarabic.txt` (weights 400, 500, 600, 700)
+- Changa: `OFL-Changa.txt` (ExtraBold 800)
 
-## Original files
+## Files
 
-| File | Official download | SHA-256 |
-| --- | --- | --- |
-| el-messiri-700.ttf | https://fonts.gstatic.com/s/elmessiri/v25/K2FhfZBRmr9vQ1pHEey6GIGo8_pv3myYjuUXfK5g.ttf | 0ad7d761bbcc73204e10db9264595fcebe4e85bc5dd57489ea8ca6d229e1b267 |
-| readex-pro-300.ttf | https://fonts.gstatic.com/s/readexpro/v27/SLXnc1bJ7HE5YDoGPuzj_dh8uc7wUy8ZQQyX2KY8TL0kGZN6blTCv0Smgg.ttf | b894ee34e6e09cca72039e6ec54bd2286d4e005b3b3c9472cea8b986fd58129f |
-| readex-pro-400.ttf | https://fonts.gstatic.com/s/readexpro/v27/SLXnc1bJ7HE5YDoGPuzj_dh8uc7wUy8ZQQyX2KY8TL0kGZN6blTC4USmgg.ttf | 843e9e39e53e36e835e73f15573bf3589e2e60932bd5d6512d01672d1bd5792e |
-| readex-pro-500.ttf | https://fonts.gstatic.com/s/readexpro/v27/SLXnc1bJ7HE5YDoGPuzj_dh8uc7wUy8ZQQyX2KY8TL0kGZN6blTC00Smgg.ttf | dac14603167eac33b47f76251dbfdebd21f021562dd5ec5e872c07fc6e782a27 |
-| readex-pro-700.ttf | https://fonts.gstatic.com/s/readexpro/v27/SLXnc1bJ7HE5YDoGPuzj_dh8uc7wUy8ZQQyX2KY8TL0kGZN6blTCBkOmgg.ttf | c565197127a3d28c9be69fd3925f691a35fe9a94703cc2ca261606700d393d5a |
+| File | SHA-256 |
+| --- | --- |
+| `Changa-ExtraBold.ttf` | `772de9fd85561a661b612b4db6959030c1cdc9fb86f66b6ac34f7c868b02b56d` |
+| `IBMPlexSansArabic-Regular.ttf` | `6f611412270a132bbac838da9259d4c68569b4175f3b3b8fa3fa36a30b56dab9` |
+| `IBMPlexSansArabic-Medium.ttf` | `b8363ab9f733dfa4f8e96b8b2102c24b5cf4110fb96d1d3d9a9412f6fb49cf74` |
+| `IBMPlexSansArabic-SemiBold.ttf` | `597bd5502e5997be4414e4c9c88834b30ff3784250c84f20bce2b20e53ebd467` |
+| `IBMPlexSansArabic-Bold.ttf` | `691e0c891a38637ae6bbdb69700f8042cb0724a137bee615068ffdb92244f61f` |
 
-
-`fonts.ts` uses only `next/font/local`, retaining the CSS variables and `display: swap`. `fallback.css` preserves the Arial fallback metrics previously emitted by `next/font/google`; local font auto-adjustment would otherwise calculate different metrics. No CSS in this directory requests the download URLs.
+`fonts.ts` uses only `next/font/local`, retaining the `--font-body` and `--font-display` CSS variables and `display: swap`. `fallback.css` provides Arial fallback metrics computed from each font's `head`, `hhea`, and `OS/2` tables to reduce layout shift while the local fonts load.

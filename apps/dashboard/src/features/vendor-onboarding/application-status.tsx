@@ -1,5 +1,6 @@
 'use client';
 
+import { Badge } from '@/components/ui/badge';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -11,8 +12,8 @@ import { cn } from '@/lib/utils';
 import { Row, ltr } from './apply-wizard';
 import type { VendorApplication } from './types';
 
-const BADGE = { pending: 'bg-warning-bg text-warning', approved: 'bg-success-bg text-success', rejected: 'bg-danger-bg text-danger' } as const;
-const card = 'flex flex-col gap-s20 rounded-[20px] border border-line bg-paper p-s32 max-md:p-s20';
+const BADGE = { pending: 'warning', approved: 'success', rejected: 'danger' } as const;
+const card = 'flex min-w-0 flex-col gap-s20 border-t border-line pt-s20';
 
 /**
  * VND-DSH-1: where the applicant's latest application is. Frames 410:40216 (pending, 410:40644 at 390), 410:40259
@@ -80,19 +81,19 @@ export function ApplicationStatus({ phone }: { phone: string }) {
         <p className="text-[15px] leading-6 text-ink-2">{s === 'approved' ? t('approved.body', { phone: ltr(phone) }) : t(`${s}.body`)}</p>
       </div>
       <div className="flex items-center gap-[10px] max-md:flex-col max-md:items-start max-md:gap-s8">
-        <span className={cn('rounded-pill px-s12 py-s4 text-[12px] font-medium', BADGE[s])}>{t(`badges.${s}`)}</span>
+        <Badge type={BADGE[s]}>{t(`badges.${s}`)}</Badge>
         <p className="text-[13px] text-muted">{t('number', { number: ltr(`VA-${app.id.slice(0, 8).toUpperCase()}`), date: date(app.createdAt) })}</p>
       </div>
 
       {s === 'rejected' && app.rejectionReason && (
-        <div className="flex flex-col gap-[6px] rounded-sm bg-danger-bg p-s16">
+        <div className="flex flex-col gap-[6px] break-words rounded-sm bg-danger-bg p-s16">
           <p className="text-[12px] font-medium text-danger">{t('rejected.reason')}</p>
           <p className="text-[14px] leading-[22px] text-ink">{app.rejectionReason}</p>
         </div>
       )}
       {s === 'approved' && (
         // shortcut: API gap, the application answer has no commission, so the commission row of 410:40259 is left out (#45).
-        <dl className="flex flex-col rounded-[14px] bg-bg px-s20 py-s12">
+        <dl className="flex flex-col divide-y divide-line">
           <Row label={t('approved.payout')} value={t('approved.payoutValue', { iban: ltr(`SA•• •••• ${last4}`) })} />
         </dl>
       )}
@@ -110,7 +111,7 @@ export function ApplicationStatus({ phone }: { phone: string }) {
       </ol>
 
       {open && (
-        <dl id="sent-application" className="flex flex-col rounded-[14px] bg-bg px-s20 py-s12">
+        <dl id="sent-application" className="flex flex-col divide-y divide-line">
           <Row label={t('summary.store')} value={`${app.name.ar} · ${app.name.en}`} />
           <Row label={t('summary.cr')} value={app.commercialRegistrationNumber} />
           {app.vatNumber && <Row label={t('summary.vat')} value={app.vatNumber} />}

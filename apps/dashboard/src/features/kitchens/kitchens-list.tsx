@@ -66,7 +66,7 @@ export function KitchensList() {
         id: 'kitchen',
         header: t('cols.kitchen'),
         meta: { width: 230, skeleton: 110 },
-        cell: ({ row: { original: k } }) => <RowLink href={`/admin/kitchens/${k.id}`} className="text-label-m text-ember">{nameOf(k.name, locale)}</RowLink>,
+        cell: ({ row: { original: k } }) => <RowLink href={`/admin/kitchens/${k.id}`} className="inline-flex min-h-11 items-center text-label-m text-ember">{nameOf(k.name, locale)}</RowLink>,
       },
       { id: 'city', header: t('cols.city'), meta: { width: 140, skeleton: 60 }, cell: ({ row }) => row.original.city },
       { id: 'capacity', header: t('cols.capacity'), meta: { width: 140, skeleton: 60 }, cell: ({ row }) => t('dishes', { count: row.original.dailyCapacity }) },
@@ -137,7 +137,7 @@ export function KitchensList() {
                       </p>
                     )}
                   </div>
-                  <Link href="/admin/cooking" className="flex items-center gap-s4 text-label-m text-ember">
+                  <Link href="/admin/cooking" className="flex min-h-11 gap-s4 items-center text-label-m text-ember">
                     {t('today.open')}
                     <CaretLeft size={16} aria-hidden className="ltr:rotate-180" />
                   </Link>
@@ -148,6 +148,15 @@ export function KitchensList() {
                   <StateCard kind="orders" title={t('empty.title')} body={t('empty.body')} action={<Link href="/admin/kitchens/new" className={buttonVariants()}>{t('empty.action')}</Link>} />
                 ) : (
                   <DataTable
+                    mobileLabels={['capacity', 'load', 'supervisor']}
+                    mobileCells={{
+                      kitchen: 'max-lg:order-1 max-lg:col-span-2',
+                      status: 'max-lg:order-2',
+                      city: 'max-lg:order-3 max-lg:justify-end',
+                      load: 'max-lg:order-4 max-lg:col-span-2',
+                      capacity: 'max-lg:order-5 max-lg:col-span-2',
+                      supervisor: 'max-lg:order-6 max-lg:col-span-2',
+                    }}
                     inset
                     label={t('title')}
                     columns={columns}

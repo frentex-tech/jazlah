@@ -1,5 +1,6 @@
 'use client';
 
+import { Chip } from '@/components/ui/chip';
 import type { ColumnDef } from '@tanstack/react-table';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -49,9 +50,9 @@ export function SharesMeter({ s }: { s: Pick<Sacrifice, 'totalShares' | 'remaini
 
 function Kpi({ label, value, tone }: { label: string; value: string | null; tone?: 'success' }) {
   return (
-    <section aria-label={label} className="flex min-w-0 flex-col gap-s8 rounded-md border border-line bg-paper p-s16">
+    <section aria-label={label} className="flex min-w-0 flex-col gap-s4 tabular-nums">
       <h2 className="text-body-m text-ink-2">{label}</h2>
-      {value === null ? <Skeleton className="h-8 w-20" /> : <p className={cn('text-h1', tone === 'success' ? 'text-success-text' : 'text-ink')}>{value}</p>}
+      {value === null ? <Skeleton className="h-8 w-20" /> : <p className={cn('break-words text-h3 md:text-h2', tone === 'success' ? 'text-success-text' : 'text-ink')}>{value}</p>}
     </section>
   );
 }
@@ -137,15 +138,15 @@ export function CharityList() {
             {SACRIFICE_STATUSES.map((s) => {
               const n = count(s);
               return (
-                <button key={s} type="button" role="tab" aria-selected={s === status} onClick={() => setStatus(s)}
-                  className={cn('flex h-10 items-center gap-s8 rounded-pill border px-s16 text-label-m', s === status ? 'border-brand bg-brand font-bold text-paper' : 'border-line bg-paper text-ink')}>
+                <Chip key={s} type="button" role="tab" aria-selected={s === status} onClick={() => setStatus(s)}
+                  selected={s === status} className="h-11 gap-s8">
                   {t(`tabs.${s}`)}
-                  {n !== null && <span className={cn('min-w-5 rounded-pill px-s4 text-caption', s === status ? 'bg-gold text-ink' : 'bg-sand text-ink-2')}>{n}</span>}
-                </button>
+                  {n !== null && <span className={cn('min-w-5 rounded-sm px-s4 text-caption tabular-nums', s === status ? 'bg-gold text-ink' : 'bg-sand text-ink-2')}>{n}</span>}
+                </Chip>
               );
             })}
           </div>
-          <div role="group" aria-label={t('kpi.label')} className="grid w-full grid-cols-1 gap-s16 sm:grid-cols-2 xl:grid-cols-4">
+          <div role="group" aria-label={t('kpi.label')} className="grid w-full grid-cols-2 gap-s16 border-b border-line pb-s16 xl:grid-cols-4">
             <Kpi label={t('kpi.shares')} value={kpi((r) => r.sharesSold.toLocaleString('en'))} />
             <Kpi label={t('kpi.executed')} value={kpi((r) => r.sacrificesExecuted.toLocaleString('en'))} />
             <Kpi label={t('kpi.contributors')} value={kpi((r) => r.contributorsCount.toLocaleString('en'))} tone="success" />
@@ -158,6 +159,16 @@ export function CharityList() {
               action={status === 'open' ? <Button onClick={() => setCreating(true)}>{t('new')}</Button> : undefined} />
           ) : (
             <DataTable
+              mobileLabels={['executedAt']}
+              mobileCells={{
+                batch: 'max-lg:order-1',
+                status: 'max-lg:order-2 max-lg:justify-end',
+                animal: 'max-lg:order-3',
+                price: 'max-lg:order-4 max-lg:justify-end',
+                shares: 'max-lg:order-5 max-lg:col-span-2',
+                executedAt: 'max-lg:order-6 max-lg:col-span-2',
+                actions: 'max-lg:order-7 max-lg:col-span-2',
+              }}
               inset
               label={t('title')}
               columns={columns}

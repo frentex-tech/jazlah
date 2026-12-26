@@ -28,7 +28,7 @@ const DOC_ORDER = ['commercial_registration', 'municipality_licence', 'health_ce
 type Doc = ApplicationDetail['documents'][number];
 type Dialog = 'approve' | 'reject' | 'suspend' | 'reinstate' | null;
 const PRESETS = ['expired', 'unclear', 'mismatch'] as const;
-const card = 'flex w-full flex-col gap-s16 rounded-md border border-line bg-paper p-s24';
+const card = 'flex min-w-0 w-full flex-col gap-s16';
 
 /**
  * VND-DSH-2: one store under review (131:18512 and its states). The id is a pending application's or a vendor's: an
@@ -199,7 +199,7 @@ export function VendorReview({ id: routeId }: { id: string }) {
               <h2 className="text-h2 text-ink">{t('photos')}</h2>
               <div className="grid grid-cols-3 gap-s16">
                 {photos.map((p) => (
-                  <a key={p.mediaId} href={p.url} target="_blank" rel="noopener noreferrer" className="block h-[150px] overflow-hidden rounded-md bg-sand">
+                  <a key={p.mediaId} href={p.url} target="_blank" rel="noopener noreferrer" className="block h-[150px] overflow-hidden rounded-md bg-sand max-md:h-24">
                     {/* eslint-disable-next-line @next/next/no-img-element -- a short-lived presigned URL, shown as is */}
                     <img
                       src={p.url}
@@ -231,17 +231,18 @@ export function VendorReview({ id: routeId }: { id: string }) {
             </dl>
           </section>
 
+          <Decision review={r} name={name} onOpen={open} />
+
           {source.location && (
             <section className={card}>
               <h2 className="text-h2 text-ink">{t('location')}</h2>
-              <div className="h-[150px] overflow-hidden rounded-md bg-sand">
+              <div className="h-[150px] overflow-hidden rounded-md bg-sand max-md:h-24">
                 <PinMap value={source.location} label={t('location')} />
               </div>
               {source.city && <p className="text-body-m text-ink-2">{source.city}</p>}
             </section>
           )}
 
-          <Decision review={r} name={name} onOpen={open} />
         </aside>
       </div>
       )}
@@ -357,7 +358,7 @@ function Decision({ review: { vendor, application }, name, onOpen }: { review: R
   }
   if (application?.status !== 'pending') return null;
   return (
-    <section className={card}>
+    <section className="flex flex-col gap-s12 rounded-md border border-line bg-paper p-s16">
       <h2 className="text-h2 text-ink">{t('decision.title')}</h2>
       {(['cr', 'docs', 'location'] as const).map((k) => (
         <Checkbox key={k} label={t(`decision.${k}`)} checked={checks[k]} onChange={(v) => setChecks((c) => ({ ...c, [k]: v }))} />

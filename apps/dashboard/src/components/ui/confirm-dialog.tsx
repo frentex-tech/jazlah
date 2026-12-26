@@ -44,8 +44,8 @@ export function ConfirmDialog({
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-scrim/55" />
-        <Dialog.Content {...(!body && { 'aria-describedby': undefined })} className={cn('fixed z-50 flex flex-col gap-s16 border border-line bg-paper p-s24 shadow-card sm:max-h-[90dvh] sm:overflow-y-auto', sheet, wide ? 'sm:w-[520px]' : 'sm:w-[320px]')}>
-          <Dialog.Title className="text-h2 text-ink">{title}</Dialog.Title>
+        <Dialog.Content {...(!body && { 'aria-describedby': undefined })} className={cn('fixed z-50 flex flex-col gap-s16 border border-line bg-paper p-s24 shadow-float sm:max-h-[90dvh] sm:overflow-y-auto', sheet, wide ? 'sm:w-[520px]' : 'sm:w-[360px]')}>
+          <Dialog.Title className="font-display text-h2 text-ink">{title}</Dialog.Title>
           {body && <Dialog.Description className="text-body-m text-ink-2">{body}</Dialog.Description>}
           {children}
           <div className="flex gap-s12">

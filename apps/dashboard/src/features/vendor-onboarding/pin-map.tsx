@@ -40,7 +40,7 @@ export function PinMap({ value, onChange, label, pin }: { value: GeoPoint | null
     if (editable) m.addControl(new NavigationControl({ showCompass: false }), 'top-left');
     const el = document.createElement('span');
     // Editable: the ember pin of 410:40011 (28px, 3px paper ring). Read-only: Phosphor map-pin, ink-2, 32px.
-    el.className = editable ? 'block size-7 cursor-grab rounded-pill border-[3px] border-paper bg-ember shadow-card' : 'block size-8 text-ink-2';
+    el.className = editable ? 'block size-7 cursor-grab rounded-pill border-[3px] border-paper bg-ember shadow-float' : 'block size-8 text-ink-2';
     if (pin === 'address') {
       // DS «Map pin» type=address (16:923), as on the order detail (135:49134): ember 40 head with a paper ring, a white
       // map-pin-fill 20, and a 4×8 tail.

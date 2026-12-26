@@ -1,8 +1,8 @@
 'use client';
 
-import { cn } from '@/lib/utils';
+import { tabBar, tabClass } from './tab-styles';
 
-// Figma DS «Tabs» (16:471): label/M tabs, 48 high, 16 side padding; the active one ember with a 3px ember line, the
+// Figma DS «Tabs» (16:471): label/M tabs, 48 high, 16 side padding; the active one ember with a 2px ember line, the
 // others ink-2 over a 1px line. Arrow keys move between tabs (WAI-ARIA tabs pattern, automatic activation).
 export function Tabs<K extends string>({ tabs, value, onChange, label, controls, idPrefix }: {
   tabs: { key: K; label: string }[];
@@ -24,7 +24,7 @@ export function Tabs<K extends string>({ tabs, value, onChange, label, controls,
     (e.currentTarget.parentElement?.children[n] as HTMLElement | undefined)?.focus();
   };
   return (
-    <div role="tablist" aria-label={label} className="flex h-12 w-full gap-s4">
+    <div role="tablist" aria-label={label} className={tabBar}>
       {tabs.map((t, i) => {
         const active = t.key === value;
         return (
@@ -38,10 +38,9 @@ export function Tabs<K extends string>({ tabs, value, onChange, label, controls,
             tabIndex={active ? 0 : -1}
             onClick={() => onChange(t.key)}
             onKeyDown={(e) => move(e, i)}
-            className={cn('flex flex-col justify-between px-s16 text-label-m', active ? 'text-ember' : 'text-ink-2')}
+            className={tabClass(active)}
           >
             {t.label}
-            <span aria-hidden className={cn('w-full', active ? 'h-[3px] bg-ember' : 'h-px bg-line')} />
           </button>
         );
       })}

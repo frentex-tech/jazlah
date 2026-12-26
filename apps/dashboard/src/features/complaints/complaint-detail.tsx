@@ -21,7 +21,7 @@ import { PRIORITY_BADGE, STATUS_BADGE } from './complaints-list';
 import { DESTINATIONS, NOTE_MAX, resolveErrors, type Assignee, type Complaint, type Destination } from './types';
 import { useCan } from '@/features/staff/me-context';
 
-const card = 'flex w-full flex-col gap-s16 rounded-md border border-line bg-paper p-s20';
+const card = 'flex w-full flex-col gap-s12';
 type Dialog = { kind: 'refund'; amount: string; destination: Destination } | { kind: 'reply' } | { kind: 'reject' } | { kind: 'escalate' } | null;
 
 /**
@@ -103,7 +103,7 @@ export function ComplaintDetail({ id, wallet }: { id: string; wallet: boolean })
             <Skeleton className="h-[280px] w-[378px] max-lg:w-full" />
           </div>
         )}
-        {c === 'missing' && <StateCard kind="search" title={t('missing.title')} body={t('missing.body')} action={<Link href="/admin/complaints" className="text-label-m text-ember">{t('missing.action')}</Link>} />}
+        {c === 'missing' && <StateCard kind="search" title={t('missing.title')} body={t('missing.body')} action={<Link href="/admin/complaints" className="inline-flex min-h-11 items-center text-label-m text-ember">{t('missing.action')}</Link>} />}
         {c === 'error' && <StateCard kind="error" title={t('error.title')} body={t('error.body')} action={<Button onClick={() => void load()}>{ts('error.action')}</Button>} />}
         {c === 'denied' && <StateCard kind="denied" title={ts('denied.title')} body={ts('denied.body')} action={<BackButton label={ts('denied.action')} panel="admin" />} />}
         {c === 'soon' && <StateCard kind="soon" title={ts('soon.title')} body={ts('soon.body')} />}
@@ -139,7 +139,7 @@ export function ComplaintDetail({ id, wallet }: { id: string; wallet: boolean })
       <div className="flex w-full items-start gap-s24 max-lg:flex-col max-lg:items-stretch">
         <div className="flex min-w-0 flex-1 flex-col gap-s24">
           <section className={card}>
-            <h2 className="text-h3 text-ink">{t('detailTitle', { number: `#${c.number}` })}</h2>
+            <h2 className="text-h2 text-ink">{t('detailTitle', { number: `#${c.number}` })}</h2>
             <div className="flex flex-wrap gap-s8">
               <Badge type={PRIORITY_BADGE[c.priority]}>{t(`priorities.${c.priority}`)}</Badge>
               <Badge type={STATUS_BADGE[c.status]}>{t(`statuses.${c.status}`)}</Badge>
@@ -171,7 +171,7 @@ export function ComplaintDetail({ id, wallet }: { id: string; wallet: boolean })
               {c.replyToCustomer && <p className="text-body-m text-ink">«{c.replyToCustomer}»</p>}
             </section>
           ) : (
-            <section className={card} aria-labelledby="reply-title">
+            <section className={cn(card, 'rounded-md border border-line p-s16')} aria-labelledby="reply-title">
               <h2 id="reply-title" className="text-h3 text-ink">{t('reply.title')}</h2>
               <FormField label={t('reply.label')} error={noteError}>
                 {({ id: fid, describedBy, invalid }) => (
@@ -196,11 +196,11 @@ export function ComplaintDetail({ id, wallet }: { id: string; wallet: boolean })
           )}
         </div>
 
-        <aside className={cn(card, 'w-[378px] shrink-0 max-lg:w-full')}>
+        <aside className={cn(card, 'w-[378px] shrink-0 tabular-nums max-lg:w-full')}>
           <h2 className="text-h3 text-ink">{t('order.title')}</h2>
           <dl className="flex flex-col gap-s16">
             <Row label={t('order.customer')} value={c.customer.name ?? '—'} />
-            <Row label={t('order.order')} value={<Link href={`/admin/orders/${c.order.id}`} className="text-ember"><bdi dir="ltr">#{c.order.number}</bdi></Link>} />
+            <Row label={t('order.order')} value={<Link href={`/admin/orders/${c.order.id}`} className="inline-flex min-h-11 items-center text-ember"><bdi dir="ltr">#{c.order.number}</bdi></Link>} />
             <Row label={t('order.store')} value={c.order.vendorName} />
             <Row label={t('order.amount')} value={sar(total, locale)} />
             <Row label={t('order.date')} value={dayOf(c.createdAt, locale)} />
@@ -213,7 +213,7 @@ export function ComplaintDetail({ id, wallet }: { id: string; wallet: boolean })
                     value={c.assignee?.id ?? ''}
                     disabled={busy}
                     onChange={(e) => void act(`${url}/assign`, { method: 'POST', body: JSON.stringify({ staffUserId: e.target.value || null }) }, t(e.target.value ? 'assigned' : 'unassignedToast'))}
-                    className="h-9 w-[180px] text-body-m"
+                    className="h-11 w-[180px] text-body-m"
                   >
                     <option value="">{t('unassigned')}</option>
                     {assignees.map((a) => (
@@ -226,7 +226,7 @@ export function ComplaintDetail({ id, wallet }: { id: string; wallet: boolean })
               </dd>
             </div>
           </dl>
-          {wallet && <Link href={`/admin/customers/${c.customer.id}/wallet`} className="text-label-m text-ember">{t('wallet')}</Link>}
+          {wallet && <Link href={`/admin/customers/${c.customer.id}/wallet`} className="inline-flex min-h-11 items-center text-label-m text-ember">{t('wallet')}</Link>}
         </aside>
       </div>
 

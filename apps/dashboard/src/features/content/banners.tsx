@@ -112,20 +112,20 @@ export function Banners() {
               aria-label={t('item', { position: i + 1 })}
             >
               <DotsSixVertical size={20} className="cursor-grab text-ink-2 max-md:hidden" aria-hidden />
-              <div className="flex shrink-0 gap-s8">
+              <div className="grid shrink-0 grid-cols-2 gap-s8 max-md:w-full">
                 {/* eslint-disable-next-line @next/next/no-img-element -- the API's public CDN URL, shown as is */}
-                {[b.imageArUrl, b.imageEnUrl].map((u, k) => (u ? <img key={k} src={u} alt={k ? t('imageEn') : t('imageAr')} className="h-16 w-28 rounded-sm border border-line object-cover" /> : <span key={k} className="h-16 w-28 rounded-sm bg-sand" />))}
+                {[b.imageArUrl, b.imageEnUrl].map((u, k) => (u ? <img key={k} src={u} alt={k ? t('imageEn') : t('imageAr')} className="h-16 w-28 rounded-sm max-md:h-auto max-md:aspect-video max-md:w-full border border-line object-cover" /> : <span key={k} className="h-16 w-28 rounded-sm max-md:h-auto max-md:aspect-video max-md:w-full bg-sand" />))}
               </div>
-              <div className="flex min-w-0 flex-1 flex-col gap-s4">
+              <div className="flex min-w-0 flex-1 flex-col gap-s4 break-words max-md:basis-full">
                 <span className="flex flex-wrap items-center gap-s8"><StatusBadge x={b} /><span className="text-body-m text-ink"><LinkText link={b.link} names={names} /></span></span>
                 <span className="text-caption text-ink-2"><WindowText x={b} /></span>
               </div>
               <Switch label={t('active')} hideLabel="mobile" checked={b.isActive} onChange={() => void toggle(b)} />
-              <div className="flex gap-s4">
-                <Button size="S" variant="ghost" aria-label={t('up', { position: i + 1 })} disabled={busy || i === 0} onClick={() => void reorder(b.id, i - 1)}><ArrowUp size={18} aria-hidden /></Button>
-                <Button size="S" variant="ghost" aria-label={t('down', { position: i + 1 })} disabled={busy || i === data.length - 1} onClick={() => void reorder(b.id, i + 1)}><ArrowDown size={18} aria-hidden /></Button>
-                <Button size="S" variant="secondary" aria-label={t('editFor', { position: i + 1 })} onClick={() => setEditing(b)}><PencilSimple size={18} aria-hidden /></Button>
-                <Button size="S" variant="secondary" aria-label={t('deleteFor', { position: i + 1 })} onClick={() => setDeleting(b)}><Trash size={18} aria-hidden /></Button>
+              <div className="ms-auto flex gap-s4">
+                <Button size="S" className="min-h-11 min-w-11" variant="ghost" aria-label={t('up', { position: i + 1 })} disabled={busy || i === 0} onClick={() => void reorder(b.id, i - 1)}><ArrowUp size={18} aria-hidden /></Button>
+                <Button size="S" className="min-h-11 min-w-11" variant="ghost" aria-label={t('down', { position: i + 1 })} disabled={busy || i === data.length - 1} onClick={() => void reorder(b.id, i + 1)}><ArrowDown size={18} aria-hidden /></Button>
+                <Button size="S" className="min-h-11 min-w-11" variant="secondary" aria-label={t('editFor', { position: i + 1 })} onClick={() => setEditing(b)}><PencilSimple size={18} aria-hidden /></Button>
+                <Button size="S" className="min-h-11 min-w-11" variant="secondary" aria-label={t('deleteFor', { position: i + 1 })} onClick={() => setDeleting(b)}><Trash size={18} aria-hidden /></Button>
               </div>
             </li>
           ))}

@@ -2,10 +2,10 @@
 
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
+import { tabBar, tabClass } from '@/components/ui/tab-styles';
 import { useFeatures } from '@/features/flags/context';
 import { Link } from '@/i18n/navigation';
 import { panelFetch } from '@/lib/panel-fetch';
-import { cn } from '@/lib/utils';
 import type { ReportCounts, SellerApplicationCounts } from './types';
 
 export const FEED_PAGES = {
@@ -50,11 +50,10 @@ export function FeedTabs({ current }: { current: FeedPage }) {
   }, [feed]);
   if (shown.length < 2) return null;
   return (
-    <nav aria-label={t('label')} className="flex h-12 w-full gap-s4 overflow-x-auto">
+    <nav aria-label={t('label')} className={tabBar}>
       {shown.map((k) => (
-        <Link key={k} href={FEED_PAGES[k]} aria-current={k === current ? 'page' : undefined} className={cn('flex shrink-0 flex-col justify-between whitespace-nowrap px-s16 text-label-m', k === current ? 'text-ember' : 'text-ink-2')}>
+        <Link key={k} href={FEED_PAGES[k]} aria-current={k === current ? 'page' : undefined} className={tabClass(k === current)}>
           {counts[k] === undefined ? t(k) : t('count', { label: t(k), count: String(counts[k]) })}
-          <span aria-hidden className={cn('w-full', k === current ? 'h-[3px] bg-ember' : 'h-px bg-line')} />
         </Link>
       ))}
     </nav>

@@ -96,6 +96,19 @@ export function ProductForm({ product, options, upload, setRule, actions, delete
   const locale = useLocale();
   const [s, setS] = useState<FormState>(() => stateOf(product, preferPending));
   const [errors, setErrors] = useState<Errors>({});
+  const form = useRef<HTMLFormElement>(null);
+  const focusError = useRef(false);
+  useEffect(() => {
+    if (!focusError.current || !form.current) return;
+    focusError.current = false;
+    const error = form.current.querySelector<HTMLElement>('[aria-invalid="true"], [role="alert"]');
+    if (!error) return;
+    const control = error.matches('input, button, textarea, select')
+      ? error
+      : error.closest('section')?.querySelector<HTMLElement>('input:not([disabled]), button:not([disabled]), textarea');
+    control?.focus({ preventScroll: true });
+    (control ?? error).scrollIntoView({ block: 'center' });
+  }, [errors]);
   const [busy, setBusy] = useState<string | null>(null);
   const [rules, setRules] = useState(options.rules);
   const name = (n: { ar: string; en: string } | null | undefined) => (n ? (locale === 'en' ? n.en : n.ar) : '');
@@ -118,6 +131,7 @@ export function ProductForm({ product, options, upload, setRule, actions, delete
 
   async function submit(intent: string) {
     const { values, errors: own } = toValues(deliveryOnly ? { ...s, delivery: true, pickup: false } : s);
+    focusError.current = Object.keys(own).length > 0;
     setErrors(own);
     if (Object.keys(own).length) return;
     setBusy(intent);
@@ -129,7 +143,10 @@ export function ProductForm({ product, options, upload, setRule, actions, delete
       // Keep what was typed; only the new sizes take the ids the server gave them (by position).
       if (saved) setS((old) => ({ ...old, sizes: old.sizes.map((r, i) => ({ ...r, id: saved.sizes[i]?.id ?? r.id })) }));
       const mapped = errorsOf(cause, values);
-      if (mapped) setErrors(mapped);
+      if (mapped) {
+        focusError.current = true;
+        setErrors(mapped);
+      }
       // Incomplete without a reason the form knows: the owner's sentence, not the generic failure.
       else if (cause instanceof ApiError && cause.code === PRODUCT_NOT_SUBMITTABLE) toast('error', tg('vendorProducts.failed.incomplete'));
       else toast('error', t('saveFailed'));
@@ -151,6 +168,7 @@ export function ProductForm({ product, options, upload, setRule, actions, delete
 
   return (
     <form
+      ref={form}
       noValidate
       className="flex w-full flex-col gap-s24"
       onSubmit={(e) => {
@@ -161,15 +179,15 @@ export function ProductForm({ product, options, upload, setRule, actions, delete
     >
       <fieldset disabled={readOnly} className="contents">
       <FormSection title={t('basics.title')} body={t('basics.body')} invalid={invalid('basics')}>
-        <div className="grid grid-cols-2 gap-s24 max-md:grid-cols-1">
+        <div className="grid grid-cols-2 gap-s16 max-md:grid-cols-1">
           <InputField label={t('basics.nameAr')} hint={t('basics.nameHint')} placeholder={t('placeholder')} maxLength={100} value={s.nameAr} error={message('name.ar')} onChange={(e) => set({ nameAr: e.target.value }, ['name.ar'])} />
           <InputField label={t('basics.nameEn')} hint={t('basics.nameHint')} placeholder={t('placeholder')} maxLength={100} dir="ltr" value={s.nameEn} error={message('name.en')} onChange={(e) => set({ nameEn: e.target.value }, ['name.en'])} />
         </div>
-        <div className="grid grid-cols-2 gap-s24 max-md:grid-cols-1">
+        <div className="grid grid-cols-2 gap-s16 max-md:grid-cols-1">
           <InputField label={t('basics.descAr')} hint={t('basics.descHint')} placeholder={t('placeholder')} maxLength={1000} value={s.descAr} error={message('description.ar')} onChange={(e) => set({ descAr: e.target.value }, ['description.ar'])} />
           <InputField label={t('basics.descEn')} hint={t('basics.descHint')} placeholder={t('placeholder')} maxLength={1000} dir="ltr" value={s.descEn} error={message('description.en')} onChange={(e) => set({ descEn: e.target.value }, ['description.en'])} />
         </div>
-        <div className="grid grid-cols-2 gap-s24 max-md:grid-cols-1">
+        <div className="grid grid-cols-2 gap-s16 max-md:grid-cols-1">
           <SelectField label={t('basics.category')} hint={t('basics.categoryHint')} error={message('categoryId')} value={s.categoryId} onChange={(v) => set({ categoryId: v }, ['categoryId'])}>
             <option value="">{t('choose')}</option>
             {categories.map((c) => <option key={c.id} value={c.id}>{name(c.name)}</option>)}
@@ -192,14 +210,14 @@ export function ProductForm({ product, options, upload, setRule, actions, delete
           const patch = (p: Partial<typeof r>, field: string) => set({ sizes: s.sizes.map((x) => (x.key === r.key ? { ...x, ...p } : x)) }, [`sizes.${i}.${field}`]);
           const n = i + 1;
           return (
-            <div key={r.key} className="flex flex-wrap items-center gap-s12">
+            <div key={r.key} className="flex flex-wrap items-center gap-s12 border-b border-line pb-s12 tabular-nums">
               <SmallInput label={t('sizes.tagAr', { n })} placeholder={t('sizes.tagArPlaceholder')} value={r.tagAr} error={message(`sizes.${i}.tag.ar`)} onChange={(v) => patch({ tagAr: v }, 'tag')} className="w-[150px] max-lg:w-[calc(50%-6px)]" />
               <SmallInput label={t('sizes.tagEn', { n })} placeholder={t('sizes.tagEnPlaceholder')} value={r.tagEn} error={message(`sizes.${i}.tag.en`)} onChange={(v) => patch({ tagEn: v }, 'tag')} className="w-[150px] max-lg:w-[calc(50%-6px)]" dir="ltr" />
               <SmallInput label={t('sizes.grams', { n })} placeholder={t('sizes.gramsPlaceholder')} suffix={t('sizes.gramsUnit')} inputMode="numeric" value={r.grams} error={message(`sizes.${i}.approxWeightGrams`)} onChange={(v) => patch({ grams: v }, 'approxWeightGrams')} className="w-[150px] max-lg:w-[calc(50%-6px)]" />
               <SmallInput label={t('sizes.price', { n })} placeholder="0.00" suffix={t('sar')} inputMode="decimal" value={r.price} error={message(`sizes.${i}.priceHalalas`)} onChange={(v) => patch({ price: v }, 'priceHalalas')} className="w-[170px] max-lg:w-[calc(50%-6px)]" />
               {/* A live size's own availability (PATCH …/availability `sizes`, at once, no review); a new size starts available. */}
               {r.available !== null && <Switch hideLabel label={t('sizes.available', { n })} checked={r.available} onChange={(available) => patch({ available }, 'isAvailable')} />}
-              <button type="button" aria-label={t('sizes.remove', { n })} onClick={() => set({ sizes: s.sizes.filter((x) => x.key !== r.key) }, ['sizes'])} className="flex size-9 items-center justify-center text-ink-2">
+              <button type="button" aria-label={t('sizes.remove', { n })} onClick={() => set({ sizes: s.sizes.filter((x) => x.key !== r.key) }, ['sizes'])} className="flex size-11 items-center justify-center text-ink-2">
                 <Trash size={20} aria-hidden />
               </button>
             </div>
@@ -216,7 +234,7 @@ export function ProductForm({ product, options, upload, setRule, actions, delete
           {cuttingStyles.map((c) => {
             const on = s.cuts.some((x) => x.id === c.id);
             return (
-              <Chip key={c.id} selected={on} onClick={() => set({ cuts: on ? s.cuts.filter((x) => x.id !== c.id) : [...s.cuts, { id: c.id, price: '' }] }, ['cuttings'])}>
+              <Chip className="min-h-11 max-w-full whitespace-normal" key={c.id} selected={on} onClick={() => set({ cuts: on ? s.cuts.filter((x) => x.id !== c.id) : [...s.cuts, { id: c.id, price: '' }] }, ['cuttings'])}>
                 {name(c.name)}
               </Chip>
             );
@@ -272,7 +290,7 @@ export function ProductForm({ product, options, upload, setRule, actions, delete
           {exclusionItems.map((x) => {
             const on = s.exclusions.includes(x.id);
             return (
-              <Chip key={x.id} selected={on} onClick={() => set({ exclusions: on ? s.exclusions.filter((y) => y !== x.id) : [...s.exclusions, x.id] }, ['exclusionItemIds'])}>
+              <Chip className="min-h-11 max-w-full whitespace-normal" key={x.id} selected={on} onClick={() => set({ exclusions: on ? s.exclusions.filter((y) => y !== x.id) : [...s.exclusions, x.id] }, ['exclusionItemIds'])}>
                 {name(x.name)}
               </Chip>
             );
@@ -297,7 +315,7 @@ export function ProductForm({ product, options, upload, setRule, actions, delete
         {message('fulfilment') && <p role="alert" className="text-body-m text-danger">{message('fulfilment')}</p>}
         {/* shortcut: API gap, no «slaughtered on order» option (not the kitchens order type, set above), minimum quantity or preparation time on a product; shown disabled (#69). */}
         <Switch label={t('fulfilment.onOrder')} checked={false} onChange={() => {}} disabled />
-        <div className="grid grid-cols-2 gap-s24 max-md:grid-cols-1">
+        <div className="grid grid-cols-2 gap-s16 max-md:grid-cols-1">
           <InputField label={t('fulfilment.prep')} hint={t('fulfilment.prepHint')} placeholder={t('placeholder')} disabled />
           <InputField label={t('fulfilment.minQty')} hint={t('fulfilment.minQtyHint')} placeholder={t('placeholder')} disabled />
         </div>
@@ -307,9 +325,9 @@ export function ProductForm({ product, options, upload, setRule, actions, delete
         <Switch label={t('availability.available')} checked={s.available} onChange={(available) => set({ available })} />
         {/* shortcut: API gap, no order days, daily quantity or pause date on a product; shown disabled (#69). */}
         <div className="flex flex-wrap gap-s8">
-          {(['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const).map((d) => <Chip key={d} disabled>{t(`availability.days.${d}`)}</Chip>)}
+          {(['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const).map((d) => <Chip className="min-h-11 max-w-full whitespace-normal" key={d} disabled>{t(`availability.days.${d}`)}</Chip>)}
         </div>
-        <div className="grid grid-cols-2 gap-s24 max-md:grid-cols-1">
+        <div className="grid grid-cols-2 gap-s16 max-md:grid-cols-1">
           <InputField label={t('availability.daily')} hint={t('availability.dailyHint')} placeholder={t('placeholder')} disabled />
           <InputField label={t('availability.pause')} hint={t('availability.pauseHint')} placeholder={t('placeholder')} disabled />
         </div>
@@ -318,7 +336,7 @@ export function ProductForm({ product, options, upload, setRule, actions, delete
       </fieldset>
       {notice}
       {!readOnly && (
-        <div className="flex flex-wrap items-center justify-between gap-s12 rounded-md border border-line bg-paper px-s24 py-s16 max-md:px-s16">
+        <div className="sticky bottom-0 z-10 flex max-w-[1100px] flex-wrap items-center justify-between gap-s8 border-t border-line bg-paper py-s12">
           <div className="flex flex-wrap gap-s12">
             {actions.map((a) => (
               <Button key={a.intent} type={a.variant === 'primary' ? 'submit' : 'button'} variant={a.variant} loading={busy === a.intent} disabled={busy !== null && busy !== a.intent} onClick={a.variant === 'primary' ? undefined : () => !busy && void submit(a.intent)}>

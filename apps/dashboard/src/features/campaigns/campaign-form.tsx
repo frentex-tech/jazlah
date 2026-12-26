@@ -278,12 +278,12 @@ export function CampaignPage({ id }: { id?: string }) {
           </FormField>
           {scheduledInstant && inQuietHours(scheduledInstant) && <Notice tone="warning" role="status" text={t('quietShift')} />}
           {count === 0 && <Notice tone="warning" role="status" text={t('noAudience')} />}
-          <div className="flex flex-wrap justify-end gap-s12">
+          <div className="sticky bottom-0 z-10 flex flex-wrap justify-end gap-s12 border-t border-line bg-paper py-s12">
             <Button variant="secondary" disabled={!!busy} loading={busy === 'save'} onClick={() => void submit(false)}>{t('saveDraft')}</Button>
             <Button type="submit" disabled={!!busy || count === 0} loading={busy === 'send'}>{t(d.scheduledAt ? 'schedule' : 'send')}</Button>
           </div>
         </form>
-        <aside aria-label={t('preview.title')} className={cn(card, 'w-[340px] shrink-0 max-xl:w-full')}>
+        <aside aria-label={t('preview.title')} className="flex min-w-0 flex-col gap-s16 break-words xl:sticky xl:top-s24 xl:w-[340px] xl:shrink-0 max-xl:w-full">
           <h2 className="text-h3 text-ink">{t('preview.title')}</h2>
           <div className="flex flex-col gap-s4 rounded-md bg-sand p-s16">
             <p className="text-label-m font-bold text-ink">{t('preview.app')}</p>

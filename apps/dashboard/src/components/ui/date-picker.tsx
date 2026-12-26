@@ -73,7 +73,7 @@ export function DatePicker({ id, value, onChange, min, placeholder, field, inval
       go(`${m}-${focus.slice(8)}` > last ? last : `${m}-${focus.slice(8)}`);
     }
   }
-  const nav = 'flex size-10 items-center justify-center rounded-pill border border-line bg-paper text-ink';
+  const nav = 'flex size-10 items-center justify-center rounded-sm border border-line bg-paper text-ink transition-colors duration-150 hover:bg-sand';
 
   return (
     <Dialog.Root
@@ -110,7 +110,7 @@ export function DatePicker({ id, value, onChange, min, placeholder, field, inval
             e.preventDefault();
             grid.current?.querySelector<HTMLElement>('[tabindex="0"]')?.focus();
           }}
-          className={cn('fixed z-50 flex flex-col gap-s12 border border-line bg-paper p-s16 shadow-card sm:w-[360px]', sheet)}
+          className={cn('fixed z-50 flex flex-col gap-s12 border border-line bg-paper p-s16 shadow-float sm:w-[360px]', sheet)}
         >
           <div className="flex items-center justify-between">
             <button type="button" aria-label={t('prev')} className={nav} onClick={() => setFocus(`${shiftMonth(month, -1)}-01`)}>
@@ -144,9 +144,9 @@ export function DatePicker({ id, value, onChange, min, placeholder, field, inval
                     setOpen(false);
                   }}
                   className={cn(
-                    'flex h-10 items-center justify-center rounded-md text-label-m outline-none focus-visible:ring-2 focus-visible:ring-ember',
-                    d === value ? 'bg-ember text-paper' : d === today ? 'border border-ember text-ink' : 'text-ink',
-                    'disabled:text-muted-soft',
+                    'flex h-10 items-center justify-center rounded-sm text-label-m tabular-nums outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ember',
+                    d === value ? 'bg-ember text-paper' : d === today ? 'border border-ember text-ink hover:bg-sand' : 'text-ink hover:bg-sand',
+                    'disabled:pointer-events-none disabled:text-muted-soft',
                   )}
                 >
                   {Number(d.slice(8))}

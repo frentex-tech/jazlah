@@ -59,6 +59,9 @@ type Props<T> = {
   tall?: boolean;
   /** The orders frames (135:47501): 56px rows with the 24px side padding of `tall`. */
   inset?: boolean;
+  /** Compact mobile rows retain desktop column order in the accessibility tree. */
+  mobileLabels?: string[];
+  mobileCells?: Record<string, string>;
   /** Extra classes for a row, e.g. the highlight of a row that just arrived. */
   rowClassName?: (row: T) => string | undefined;
   /** Opens something when a click lands on the row but not on one of its interactive cells (a link, a
@@ -69,7 +72,7 @@ type Props<T> = {
 
 // Figma DS «Data table» (16:1564): states default, loading, empty, error. Paging, sorting and filters are the caller's.
 export function DataTable<T>({
-  columns, data, status, label, hasPrev, hasNext, onPrev, onNext, loadingRows = 10, sorting = [], onSortingChange, columnVisibility, onRetry, empty, rowActions, tall, inset, rowClassName, onRowClick,
+  columns, data, status, label, hasPrev, hasNext, onPrev, onNext, loadingRows = 10, sorting = [], onSortingChange, columnVisibility, onRetry, empty, rowActions, tall, inset, mobileLabels, mobileCells, rowClassName, onRowClick,
 }: Props<T>) {
   const t = useTranslations();
   const table = useReactTable({
@@ -97,8 +100,8 @@ export function DataTable<T>({
           and the table takes their full width so the header and the row lines reach the last column. `relative` keeps
           absolutely placed bits of a cell (a switch's hidden input) inside the scroll, not widening the page. */}
       <div className="relative overflow-x-auto">
-        <div role="table" aria-label={label} className="lg:w-max lg:min-w-full">
-          <div role="row" className={cn(row, 'h-12 bg-sand max-lg:hidden')}>
+        <div role="table" aria-label={label} className="tabular-nums lg:w-max lg:min-w-full">
+          <div role="row" className={cn(row, 'h-11 border-b border-line bg-sand max-lg:hidden')}>
             {table.getHeaderGroups()[0]!.headers.map((h, i) => {
               const sortable = h.column.getCanSort() && !!onSortingChange;
               const dir = h.column.getIsSorted();
@@ -107,13 +110,13 @@ export function DataTable<T>({
                   key={h.id}
                   role="columnheader"
                   aria-sort={dir === 'asc' ? 'ascending' : dir === 'desc' ? 'descending' : undefined}
-                  className={cn(cell, 'h-12 text-label-m text-ink')}
+                  className={cn(cell, 'h-11 text-label-m text-ink-2')}
                   style={width(i, h.column.columnDef.meta?.width)}
                 >
                   {sortable ? (
-                    <button type="button" onClick={h.column.getToggleSortingHandler()} className="flex items-center">
+                    <button type="button" onClick={h.column.getToggleSortingHandler()} className="flex items-center gap-s4 transition-colors duration-150 hover:text-ink">
                       {flexRender(h.column.columnDef.header, h.getContext())}
-                      <CaretUpDown size={14} className="text-ink-2" aria-hidden />
+                      <CaretUpDown size={14} className="text-muted" aria-hidden />
                     </button>
                   ) : (
                     flexRender(h.column.columnDef.header, h.getContext())
@@ -123,7 +126,7 @@ export function DataTable<T>({
             })}
             {rowActions && <div role="columnheader" aria-label={t('table.actions')} className={cn(cell, 'w-[52px]')} />}
           </div>
-  
+
           {status === 'loading' &&
             Array.from({ length: loadingRows }, (_, i) => (
               <div key={i} role="row" className={cn(row, rowH, mobileCard, 'border-b border-line')}>
@@ -135,13 +138,13 @@ export function DataTable<T>({
                 {rowActions && <div role="cell" className={cn(cell, 'w-[52px]')} />}
               </div>
             ))}
-  
+
           {status === 'ready' &&
             table.getRowModel().rows.map((r) => (
               <div
                 key={r.id}
                 role="row"
-                className={cn(row, rowH, mobileCard, 'border-b border-line text-body-m text-ink', rowClassName?.(r.original), onRowClick && 'cursor-pointer')}
+                className={cn(row, rowH, mobileCard, 'border-b border-line text-body-m text-ink transition-colors duration-150 motion-reduce:transition-none hover:bg-sand/50', mobileCells && 'max-lg:grid max-lg:grid-cols-2 max-lg:gap-x-s16', rowClassName?.(r.original), onRowClick && 'cursor-pointer')}
                 onClick={
                   onRowClick
                     ? (e) => {
@@ -154,7 +157,7 @@ export function DataTable<T>({
                 }
               >
                 {r.getVisibleCells().map((c, j) => (
-                  <div key={c.id} role="cell" data-label={j === 0 ? undefined : titleOf(c.column)} className={cn(cell, rowH, mobileCardCell, j === 0 && cn('max-lg:font-bold', rowActions && 'max-lg:pe-[48px]'))} style={width(j, c.column.columnDef.meta?.width)}>
+                  <div key={c.id} role="cell" data-label={j === 0 || (mobileCells && !mobileLabels?.includes(c.column.id)) ? undefined : titleOf(c.column)} className={cn(cell, rowH, mobileCardCell, j === 0 && cn('max-lg:font-bold', rowActions && 'max-lg:pe-[48px]'), mobileCells && 'max-lg:min-w-0 max-lg:empty:hidden max-lg:break-words max-lg:text-caption max-lg:text-ink-2', mobileCells?.[c.column.id])} style={width(j, c.column.columnDef.meta?.width)}>
                     {flexRender(c.column.columnDef.cell, c.getContext())}
                   </div>
                 ))}
@@ -206,7 +209,7 @@ export function DataTable<T>({
 /** The ⋯ trigger used in the actions cell. */
 export function RowActionsTrigger(props: React.ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
-    <button type="button" {...props} className="-m-s8 flex size-10 shrink-0 items-center justify-center rounded-sm text-ink-2">
+    <button type="button" {...props} className="-m-s8 flex size-10 shrink-0 items-center justify-center rounded-sm text-ink-2 transition-colors duration-150 hover:bg-sand hover:text-ink">
       <DotsThree size={22} aria-hidden />
     </button>
   );
@@ -218,7 +221,7 @@ function PageButton({ label, children, ...props }: React.ButtonHTMLAttributes<HT
     <button
       type="button"
       aria-label={label}
-      className="flex size-9 items-center justify-center rounded-sm border border-line text-ink disabled:text-muted-soft"
+      className="flex size-9 items-center justify-center rounded-sm border border-line bg-paper text-ink transition-colors duration-150 hover:border-ember/50 hover:bg-sand disabled:pointer-events-none disabled:text-muted-soft"
       {...props}
     >
       {children}

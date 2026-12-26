@@ -49,15 +49,15 @@ export function KitchenUsers({ kitchenId, onChanged }: { kitchenId: string; onCh
   const today = dayOf(new Date().toISOString(), locale);
   const columns = useMemo<ColumnDef<KitchenUser, unknown>[]>(
     () => [
-      { id: 'name', header: t('cols.name'), meta: { width: 200, skeleton: 100 }, cell: ({ row }) => row.original.name },
-      { id: 'phone', header: t('cols.phone'), meta: { width: 170, skeleton: 100 }, cell: ({ row }) => <bdi dir="ltr">{row.original.phone}</bdi> },
-      { id: 'status', header: t('cols.status'), meta: { width: 120, skeleton: 60 }, cell: ({ row }) => <Badge type={row.original.isActive ? 'success' : 'neutral'}>{t(row.original.isActive ? 'active' : 'inactive')}</Badge> },
-      { id: 'last', header: t('cols.lastSignIn'), meta: { width: 220, skeleton: 100 }, cell: ({ row }) => (row.original.lastSignInAt ? lastSeen(row.original.lastSignInAt, locale, today, t) : t('never')) },
-      { id: 'invited', header: t('cols.invitedAt'), meta: { width: 160, skeleton: 80 }, cell: ({ row }) => dayOf(row.original.invitedAt, locale) },
+      { id: 'name', header: t('cols.name'), meta: { width: 146, skeleton: 100 }, cell: ({ row }) => row.original.name },
+      { id: 'phone', header: t('cols.phone'), meta: { width: 138, skeleton: 100 }, cell: ({ row }) => <bdi dir="ltr">{row.original.phone}</bdi> },
+      { id: 'status', header: t('cols.status'), meta: { width: 100, skeleton: 60 }, cell: ({ row }) => <Badge type={row.original.isActive ? 'success' : 'neutral'}>{t(row.original.isActive ? 'active' : 'inactive')}</Badge> },
+      { id: 'last', header: t('cols.lastSignIn'), meta: { width: 158, skeleton: 100 }, cell: ({ row }) => (row.original.lastSignInAt ? lastSeen(row.original.lastSignInAt, locale, today, t) : t('never')) },
+      { id: 'invited', header: t('cols.invitedAt'), meta: { width: 122, skeleton: 80 }, cell: ({ row }) => dayOf(row.original.invitedAt, locale) },
       {
         id: 'actions',
         header: () => <span className="sr-only">{t('cols.actions')}</span>,
-        meta: { width: 120, skeleton: 60 },
+        meta: { width: 100, skeleton: 60 },
         cell: ({ row: { original: u } }) => (
           <Button size="S" variant="secondary" onClick={() => setToggling(u)}>{t(u.isActive ? 'deactivate' : 'activate')}</Button>
         ),
