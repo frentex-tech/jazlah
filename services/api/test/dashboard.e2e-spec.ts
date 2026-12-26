@@ -101,6 +101,7 @@ describe('Dashboard overview (e2e)', () => {
           fulfilment: 'delivery',
           status: 'published',
           publishedAt: new Date(),
+          minPriceHalalas: 95_000,
         },
         {
           vendorId: vendorA,
