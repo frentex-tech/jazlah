@@ -93,74 +93,79 @@ export function DataTable<T>({
 
   return (
     <div className="w-full overflow-hidden rounded-md border border-line bg-paper" aria-busy={status === 'loading'}>
-      <div role="table" aria-label={label}>
-        <div role="row" className={cn(row, 'h-12 bg-sand max-lg:hidden')}>
-          {table.getHeaderGroups()[0]!.headers.map((h, i) => {
-            const sortable = h.column.getCanSort() && !!onSortingChange;
-            const dir = h.column.getIsSorted();
-            return (
+      {/* P4U-1: the fixed widths can pass the card (1024 with the nav): the rows scroll sideways inside the rounded card,
+          and the table takes their full width so the header and the row lines reach the last column. `relative` keeps
+          absolutely placed bits of a cell (a switch's hidden input) inside the scroll, not widening the page. */}
+      <div className="relative overflow-x-auto">
+        <div role="table" aria-label={label} className="lg:w-max lg:min-w-full">
+          <div role="row" className={cn(row, 'h-12 bg-sand max-lg:hidden')}>
+            {table.getHeaderGroups()[0]!.headers.map((h, i) => {
+              const sortable = h.column.getCanSort() && !!onSortingChange;
+              const dir = h.column.getIsSorted();
+              return (
+                <div
+                  key={h.id}
+                  role="columnheader"
+                  aria-sort={dir === 'asc' ? 'ascending' : dir === 'desc' ? 'descending' : undefined}
+                  className={cn(cell, 'h-12 text-label-m text-ink')}
+                  style={width(i, h.column.columnDef.meta?.width)}
+                >
+                  {sortable ? (
+                    <button type="button" onClick={h.column.getToggleSortingHandler()} className="flex items-center">
+                      {flexRender(h.column.columnDef.header, h.getContext())}
+                      <CaretUpDown size={14} className="text-ink-2" aria-hidden />
+                    </button>
+                  ) : (
+                    flexRender(h.column.columnDef.header, h.getContext())
+                  )}
+                </div>
+              );
+            })}
+            {rowActions && <div role="columnheader" aria-label={t('table.actions')} className={cn(cell, 'w-[52px]')} />}
+          </div>
+  
+          {status === 'loading' &&
+            Array.from({ length: loadingRows }, (_, i) => (
+              <div key={i} role="row" className={cn(row, rowH, mobileCard, 'border-b border-line')}>
+                {leafColumns.map((c, j) => (
+                  <div key={c.id} role="cell" className={cn(cell, mobileCardCell)} style={width(j, c.columnDef.meta?.width)}>
+                    <Skeleton style={{ width: c.columnDef.meta?.skeleton ?? 90 }} />
+                  </div>
+                ))}
+                {rowActions && <div role="cell" className={cn(cell, 'w-[52px]')} />}
+              </div>
+            ))}
+  
+          {status === 'ready' &&
+            table.getRowModel().rows.map((r) => (
               <div
-                key={h.id}
-                role="columnheader"
-                aria-sort={dir === 'asc' ? 'ascending' : dir === 'desc' ? 'descending' : undefined}
-                className={cn(cell, 'h-12 text-label-m text-ink')}
-                style={width(i, h.column.columnDef.meta?.width)}
+                key={r.id}
+                role="row"
+                className={cn(row, rowH, mobileCard, 'border-b border-line text-body-m text-ink', rowClassName?.(r.original), onRowClick && 'cursor-pointer')}
+                onClick={
+                  onRowClick
+                    ? (e) => {
+                        // A click on an interactive cell belongs to that cell (the number link, the ⋯ menu);
+                        // the row opens only when the click lands on the row itself or on a plain cell.
+                        if ((e.target as HTMLElement).closest('a,button,input,select,textarea,label')) return;
+                        onRowClick(r.original);
+                      }
+                    : undefined
+                }
               >
-                {sortable ? (
-                  <button type="button" onClick={h.column.getToggleSortingHandler()} className="flex items-center">
-                    {flexRender(h.column.columnDef.header, h.getContext())}
-                    <CaretUpDown size={14} className="text-ink-2" aria-hidden />
-                  </button>
-                ) : (
-                  flexRender(h.column.columnDef.header, h.getContext())
+                {r.getVisibleCells().map((c, j) => (
+                  <div key={c.id} role="cell" data-label={j === 0 ? undefined : titleOf(c.column)} className={cn(cell, rowH, mobileCardCell, j === 0 && cn('max-lg:font-bold', rowActions && 'max-lg:pe-[48px]'))} style={width(j, c.column.columnDef.meta?.width)}>
+                    {flexRender(c.column.columnDef.cell, c.getContext())}
+                  </div>
+                ))}
+                {rowActions && (
+                  <div role="cell" className={cn(cell, rowH, 'w-[52px] max-lg:absolute max-lg:end-s8 max-lg:top-s8 max-lg:h-10 max-lg:justify-center')}>
+                    {rowActions(r.original)}
+                  </div>
                 )}
               </div>
-            );
-          })}
-          {rowActions && <div role="columnheader" aria-label={t('table.actions')} className={cn(cell, 'w-[52px]')} />}
+            ))}
         </div>
-
-        {status === 'loading' &&
-          Array.from({ length: loadingRows }, (_, i) => (
-            <div key={i} role="row" className={cn(row, rowH, mobileCard, 'border-b border-line')}>
-              {leafColumns.map((c, j) => (
-                <div key={c.id} role="cell" className={cn(cell, mobileCardCell)} style={width(j, c.columnDef.meta?.width)}>
-                  <Skeleton style={{ width: c.columnDef.meta?.skeleton ?? 90 }} />
-                </div>
-              ))}
-              {rowActions && <div role="cell" className={cn(cell, 'w-[52px]')} />}
-            </div>
-          ))}
-
-        {status === 'ready' &&
-          table.getRowModel().rows.map((r) => (
-            <div
-              key={r.id}
-              role="row"
-              className={cn(row, rowH, mobileCard, 'border-b border-line text-body-m text-ink', rowClassName?.(r.original), onRowClick && 'cursor-pointer')}
-              onClick={
-                onRowClick
-                  ? (e) => {
-                      // A click on an interactive cell belongs to that cell (the number link, the ⋯ menu);
-                      // the row opens only when the click lands on the row itself or on a plain cell.
-                      if ((e.target as HTMLElement).closest('a,button,input,select,textarea,label')) return;
-                      onRowClick(r.original);
-                    }
-                  : undefined
-              }
-            >
-              {r.getVisibleCells().map((c, j) => (
-                <div key={c.id} role="cell" data-label={j === 0 ? undefined : titleOf(c.column)} className={cn(cell, rowH, mobileCardCell, j === 0 && cn('max-lg:font-bold', rowActions && 'max-lg:pe-[48px]'))} style={width(j, c.column.columnDef.meta?.width)}>
-                  {flexRender(c.column.columnDef.cell, c.getContext())}
-                </div>
-              ))}
-              {rowActions && (
-                <div role="cell" className={cn(cell, rowH, 'w-[52px] max-lg:absolute max-lg:end-s8 max-lg:top-s8 max-lg:h-10 max-lg:justify-center')}>
-                  {rowActions(r.original)}
-                </div>
-              )}
-            </div>
-          ))}
       </div>
 
       {status === 'error' && (

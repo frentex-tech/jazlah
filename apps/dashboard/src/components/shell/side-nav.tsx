@@ -23,7 +23,8 @@ export function SideNav({ panel, features = ALL_OFF, badges: given = {}, classNa
   const current = activeKey(panel, pathname);
   const me = useMe(); // null outside the admin panel
   const review = useReviewCount(panel === 'admin' && can(me, 'catalog'));
-  const badges = review ? { products: review, ...given } : given;
+  const feed = useFeedCount(panel === 'admin' && can(me, 'feed') && features.feed);
+  const badges: Record<string, number | string> = { ...(review && { products: review }), ...(feed && { feed }), ...given };
   const store = useStore(panel, locale);
 
   return (
@@ -116,6 +117,37 @@ function useReviewCount(enabled: boolean) {
     };
   }, [enabled]);
   return count;
+}
+
+let feedCache: { count: number; at: number } | null = null;
+
+/**
+ * Admin: the feed work waiting (P4U-8) on «سوق الأعلاف»: open reports of the three kinds and pending seller applications.
+ * Kept like the review count, and read again after a moderation decision (FEED_CHANGED in features/feed/types.ts).
+ */
+function useFeedCount(enabled: boolean) {
+  const [count, setCount] = useState(feedCache?.count ?? 0);
+  useEffect(() => {
+    if (!enabled) return;
+    let live = true;
+    const get = <T,>(url: string) => fetch(url).then((r) => (r.ok ? (r.json() as Promise<T>) : null));
+    const load = () =>
+      Promise.all([
+        get<{ conversation: { open: number }; listing: { open: number }; buy_request: { open: number } }>('/api/admin/feed/reports/counts'),
+        get<{ pending: number }>('/api/admin/feed/seller-applications/counts'),
+      ]).then(([r, a]) => {
+        const shown = (r ? r.conversation.open + r.listing.open + r.buy_request.open : 0) + (a?.pending ?? 0);
+        feedCache = { count: shown, at: Date.now() };
+        if (live) setCount(shown);
+      }, () => {});
+    if (!feedCache || Date.now() - feedCache.at > REVIEW_TTL) void load();
+    window.addEventListener('jazlah:feed-changed', load);
+    return () => {
+      live = false;
+      window.removeEventListener('jazlah:feed-changed', load);
+    };
+  }, [enabled]);
+  return enabled ? count : 0;
 }
 
 /** The vendor's store, or the kitchen's name (KIT-DSH-1 `GET /kitchen/me`, none with the flag off), for the header, read

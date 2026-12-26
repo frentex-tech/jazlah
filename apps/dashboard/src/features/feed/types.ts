@@ -52,6 +52,9 @@ export type ReportContext = Schemas['ReportContextResponseDto'];
 export type ReportRow = Schemas['AdminFeedReportResponseDto'];
 export type Report = Schemas['AdminFeedReportDetailResponseDto'];
 export type ReportCounts = Schemas['FeedReportCountsResponseDto'];
+export type SellerApplicationCounts = Schemas['AdminFeedSellerApplicationCountsResponseDto'];
+/** Fired after a moderation decision, so the nav badge reads its counts again. */
+export const FEED_CHANGED = 'jazlah:feed-changed';
 export type ReportActionBody = Schemas['ActOnFeedReportDto'];
 export type TranscriptMessage = Schemas['TranscriptMessageResponseDto'];
 export type Transcript = Schemas['TranscriptPageResponseDto'];

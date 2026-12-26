@@ -84,6 +84,9 @@ test.beforeEach(async ({ context, api }) => {
   api.on('get', '/v1/public/settings/client', 200, clientSettings(undefined, { feed: true, chat: true }));
   api.on('get', '/v1/admin/review-queue', 200, { items: [], nextCursor: null, count: 0 });
   api.on('get', '/v1/admin/feed/types', 200, TYPES);
+  // The feed tabs' counts and the «سوق الأعلاف» nav badge (P4U-8), on every admin page while feed is on.
+  api.on('get', '/v1/admin/feed/reports/counts', 200, REPORT_COUNTS);
+  api.on('get', '/v1/admin/feed/seller-applications/counts', 200, { pending: 3, approved: 12, rejected: 2 });
 });
 
 test('listings: each tab sends its query (reported / status / group), the search sends q', async ({ page, api }) => {
@@ -98,7 +101,7 @@ test('listings: each tab sends its query (reported / status / group), the search
   await page.getByRole('tab', { name: /منشورة/ }).click();
   await expect.poll(() => last()?.get('status')).toBe('active,paused,expired');
   expect(last()?.has('reported')).toBe(false);
-  await page.getByRole('tab', { name: /مرفوضة ومحظورة/ }).click();
+  await page.getByRole('tab', { name: /مرفوضة وموقوفة/ }).click();
   await expect.poll(() => last()?.get('group')).toBe('removed_or_banned');
 
   await page.getByRole('main').getByRole('searchbox', { name: 'ابحث بعنوان الإعلان أو اسم البائع' }).fill('برسيم');
@@ -158,12 +161,13 @@ test('buy requests: the list and the detail build «مطلوب 5 أطنان بر
 
 test('reports: the list sends targetType=conversation&status=open', async ({ page, api }) => {
   api.on('get', '/v1/admin/feed/reports', 200, { items: [REPORT_ROW], nextCursor: null });
-  api.on('get', '/v1/admin/feed/reports/counts', 200, REPORT_COUNTS);
   await page.goto('/admin/feed/reports');
   await expect(page.getByRole('row').filter({ hasText: 'علف ماشية حلّاب' })).toContainText('سلطان القحطاني');
   const q = api.callsTo('get', '/v1/admin/feed/reports').at(-1)?.query;
   expect(q?.get('targetType')).toBe('conversation');
   expect(q?.get('status')).toBe('open');
+  // P4U-8: the feed tab counts the open conversation reports.
+  await expect(page.getByRole('navigation', { name: 'صفحات سوق الأعلاف' }).getByRole('link', { name: `البلاغات (${REPORT_COUNTS.conversation.open})` })).toBeVisible();
 });
 
 test('report: the transcript is read once; ban sends {action, note}, remove_content sends {action, reasonCode, note: null}', async ({ page, api }) => {
@@ -176,10 +180,10 @@ test('report: the transcript is read once; ban sends {action, note}, remove_cont
   await page.goto(`/admin/feed/reports/${REPORT.id}`);
   await expect(page.getByText(TRANSCRIPT.items[0]!.body!)).toBeVisible();
 
-  await page.getByRole('button', { name: 'حظر المستخدم' }).click();
+  await page.getByRole('button', { name: 'إيقاف المستخدم' }).click();
   let dialog = page.getByRole('dialog');
-  await dialog.getByLabel('سبب الحظر').fill('احتيال متكرر');
-  await dialog.getByRole('button', { name: 'حظر المستخدم' }).click();
+  await dialog.getByLabel('سبب الإيقاف').fill('احتيال متكرر');
+  await dialog.getByRole('button', { name: 'إيقاف المستخدم' }).click();
   await expect(dialog).toBeHidden();
   expect(api.callsTo('post', `${REPORT_PATH}/actions`).at(-1)?.body).toEqual({ action: 'ban', note: 'احتيال متكرر' });
 
@@ -199,7 +203,7 @@ test('report: chat off → the transcript answers 404 FEATURE_DISABLED {feature:
   api.on('get', '/v1/admin/feed/reports/{id}/transcript', 404, fail('FEATURE_DISABLED', 'هالخدمة غير متاحة حاليًا', { feature: 'chat' }));
   await page.goto(`/admin/feed/reports/${REPORT.id}`);
   await expect(page.getByText('المحادثات متوقفة، لا يمكن عرض النص الآن.')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'حظر المستخدم' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'إيقاف المستخدم' })).toBeVisible();
 });
 
 test('seller application: approve posts with no body (none in the openapi)', async ({ page, api }) => {

@@ -19,7 +19,7 @@ export type BodyOf<P extends keyof paths, M extends Method, S> = Json<Responses<
 type RequestOf<P extends keyof paths, M extends Method> = Op<P, M> extends { requestBody?: { content: { 'application/json': infer B } } } ? B : null;
 
 export type Call<B = unknown> = { method: string; path: string; query: URLSearchParams; body: B; auth: string | null; idempotencyKey: string | null };
-type Route = { method: string; re: RegExp; status: number; reply: (call: Call) => unknown };
+type Route = { method: string; re: RegExp; templated: boolean; status: number; reply: (call: Call) => unknown };
 
 /** An ErrorResponseDto. */
 export const error = (code: components['schemas']['ErrorCode'], details?: components['schemas']['ErrorResponseDto']['details']): components['schemas']['ErrorResponseDto'] => ({
@@ -36,10 +36,11 @@ export class Stub {
   calls: Call[] = [];
   unhandled: string[] = [];
 
-  /** Replies to `method path` (path as in openapi.json, `{id}` matching one segment); the latest one set wins. */
+  /** Replies to `method path` (path as in openapi.json, `{id}` matching one segment); the latest one set wins, and a
+   * literal path (`…/counts`) wins over a `{id}` one, as in the API's router. */
   on<P extends keyof paths, M extends MethodOf<P>, S extends StatusOf<P, M>>(method: M, path: P, status: S, reply: BodyOf<P, M, S> | ((call: Call<RequestOf<P, M>>) => BodyOf<P, M, S>)) {
     const re = new RegExp(`^${String(path).replace(/\{[^}]+\}/g, '[^/]+')}$`);
-    this.routes.unshift({ method: method.toUpperCase(), re, status, reply: typeof reply === 'function' ? (reply as (c: Call) => unknown) : () => reply });
+    this.routes.unshift({ method: method.toUpperCase(), re, templated: String(path).includes('{'), status, reply: typeof reply === 'function' ? (reply as (c: Call) => unknown) : () => reply });
     return this;
   }
 
@@ -70,7 +71,8 @@ export class Stub {
         const raw = Buffer.concat(chunks).toString();
         const call: Call = { method: req.method ?? 'GET', path: url.pathname, query: url.searchParams, body: raw ? JSON.parse(raw) : null, auth: req.headers.authorization ?? null, idempotencyKey: (req.headers['idempotency-key'] as string | undefined) ?? null };
         this.calls.push(call);
-        const route = this.routes.find((r) => r.method === call.method && r.re.test(call.path));
+        const hits = this.routes.filter((r) => r.method === call.method && r.re.test(call.path));
+        const route = hits.find((r) => !r.templated) ?? hits[0];
         if (!route) this.unhandled.push(`${call.method} ${call.path}`);
         const status = route?.status ?? 404;
         const body = route ? route.reply(call) : error('NOT_FOUND');

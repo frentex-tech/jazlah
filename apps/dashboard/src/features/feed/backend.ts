@@ -6,7 +6,7 @@ import { mockBackends } from '@/lib/mock-backends';
 import type { ApplicationQuery, BannedQuery, ListingQuery, ReportQuery, RequestQuery } from './schema';
 import type {
   BanBody, BanState, BuyRequest, FeedSettings, FeedType, FeedTypePatch, Listing, ListingCounts, ListingRow, NewFeedType, Page, RemoveBody, Report, ReportActionBody,
-  RejectBody, ReportCounts, ReportRow, RequestCounts, RequestRow, SellerApplication, Transcript,
+  RejectBody, ReportCounts, SellerApplicationCounts, ReportRow, RequestCounts, RequestRow, SellerApplication, Transcript,
 } from './types';
 
 type R<T> = Promise<ApiResult<T>>;
@@ -14,6 +14,7 @@ type R<T> = Promise<ApiResult<T>>;
 /** Every call answers what the next GET answers (DoD); every one but types and settings is behind the `feed` flag. */
 export interface FeedBackend {
   applications(token: string, lang: string, query: ApplicationQuery): R<Page<SellerApplication>>;
+  applicationCounts(token: string, lang: string): R<SellerApplicationCounts>;
   application(token: string, lang: string, id: string): R<SellerApplication>;
   approve(token: string, lang: string, id: string): R<SellerApplication>;
   reject(token: string, lang: string, id: string, body: RejectBody): R<SellerApplication>;
@@ -56,6 +57,7 @@ function apiBackend(): FeedBackend {
   const id = (id: string) => ({ path: { id } });
   return {
     applications: (token, lang, query) => call(api.GET('/v1/admin/feed/seller-applications', { params: { query }, headers: headers(token, lang) })),
+    applicationCounts: (token, lang) => call(api.GET('/v1/admin/feed/seller-applications/counts', { headers: headers(token, lang) })),
     application: (token, lang, i) => call(api.GET('/v1/admin/feed/seller-applications/{id}', { params: id(i), headers: headers(token, lang) })),
     approve: (token, lang, i) => call(api.POST('/v1/admin/feed/seller-applications/{id}/approve', { params: id(i), headers: headers(token, lang) })),
     reject: (token, lang, i, body) => call(api.POST('/v1/admin/feed/seller-applications/{id}/reject', { params: id(i), body, headers: headers(token, lang) })),

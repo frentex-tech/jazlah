@@ -9,7 +9,7 @@ import { pick } from './pickers';
 // still offered, so a retry finds the state its first try left and checks it the same way. `feed` is off after each test.
 
 // §3.4 / §3.5, exactly.
-const BADGE = { reported: 'مُبلّغ عنه', active: 'منشور', paused: 'موقوف', removed: 'محذوف', banned: 'محظور' } as const;
+const BADGE = { reported: 'مُبلّغ عنه', active: 'منشور', paused: 'موقوف', removed: 'محذوف', banned: 'حساب موقوف' } as const;
 const REMOVAL = { other: 'سبب آخر', duplicate: 'إعلان مكرر' } as const;
 // UI text the contract doesn't fix (Figma 53-FED-DES-1 copy where it has a frame). Align these with the screens if they differ.
 const UI = {
@@ -21,7 +21,7 @@ const UI = {
   status: 'حالة الإعلان',
   tabReported: 'مُبلّغ عنها',
   tabPublished: 'منشورة',
-  tabRemoved: 'مرفوضة ومحظورة',
+  tabRemoved: 'مرفوضة وموقوفة',
   tabReportedEn: 'Reported',
   reqTabReported: 'مُبلّغ عنها',
   reqTabOpen: 'منشورة',
@@ -36,9 +36,9 @@ const UI = {
   restoreRequest: 'استعادة الطلب',
   note: 'ملاحظة للبائع',
   noteRequired: 'اكتب ملاحظة عند اختيار «سبب آخر»',
-  ban: 'حظر البائع',
-  banReason: 'سبب الحظر',
-  banConfirm: 'حظر المستخدم',
+  ban: 'إيقاف البائع',
+  banReason: 'سبب الإيقاف',
+  banConfirm: 'إيقاف المستخدم',
   unban: 'رفع الإيقاف',
   admin: 'عبدالرحمن', // removedBy in the contract's JSON
   denied: 'ليست لديك صلاحية لإشراف الإعلانات',
@@ -169,6 +169,55 @@ test('search, the status filter with its chip, and «مسح الكل»', async (
   await page.getByRole('button', { name: UI.clearAll, exact: true }).click();
   await expect(page.getByText(`الحالة: ${BADGE.paused}`)).toHaveCount(0);
   await expect(row(page, 'شعير مطحون للإبل')).toBeVisible();
+});
+
+test('P4U-2: the tab, the search and the page stay in the URL, so Back from a post and a reload come back to them', async ({ page, context }) => {
+  await signInAs(context, ['admin']);
+  expect(await flag(page, true)).toBe(true);
+  // The mock has one page of listings: its first page offers a next one that starts at the second row. (In the page:
+  // route.fetch can't replay the session cookies, whose phone mask isn't ASCII.)
+  await page.addInitScript(() => {
+    const original = window.fetch;
+    window.fetch = async (input, init) => {
+      const res = await original(input, init);
+      const url = new URL(input instanceof Request ? input.url : String(input), location.href);
+      if (!url.pathname.endsWith('/api/admin/feed/listings') || url.searchParams.has('cursor')) return res;
+      const body = await res.clone().json();
+      return new Response(JSON.stringify({ ...body, nextCursor: '1' }), { status: res.status, headers: res.headers });
+    };
+  });
+  await page.goto('/admin/feed/listings');
+  await page.getByRole('tab', { name: new RegExp(UI.tabPublished) }).click();
+  await main(page).getByRole('searchbox', { name: UI.search }).fill('شعير');
+  await expect(page).toHaveURL(/[?&]q=/);
+  await expect(dataRows(page)).toHaveCount(2);
+  await page.getByRole('button', { name: 'الصفحة التالية' }).click();
+  await expect(page).toHaveURL(/[?&]cursor=1/);
+  await expect(dataRows(page)).toHaveCount(1);
+  const title = (await dataRows(page).first().getByRole('cell').first().innerText()).trim();
+  const url = page.url();
+  expect(new URL(url).searchParams.get('tab')).toBe('published');
+
+  const check = async () => {
+    await expect(page.getByRole('tab', { name: new RegExp(UI.tabPublished) })).toHaveAttribute('aria-selected', 'true');
+    await expect(main(page).getByRole('searchbox', { name: UI.search })).toHaveValue('شعير');
+    await expect(page.getByRole('button', { name: 'الصفحة السابقة' })).toBeEnabled();
+    await expect(dataRows(page)).toHaveCount(1);
+    await expect(dataRows(page).first()).toContainText(title);
+  };
+  await follow(page, dataRows(page).first().getByRole('link', { name: UI.review }), /\/admin\/feed\/listings\/.+/);
+  await page.goBack();
+  await expect(page).toHaveURL(url);
+  await check();
+  await page.reload();
+  await check();
+
+  // A new tab starts on page 1; defaults stay out of the URL, and a bad value falls back to its default.
+  await page.getByRole('tab', { name: new RegExp(UI.tabReported) }).click();
+  await expect(page).not.toHaveURL(/tab=|cursor=/);
+  await page.goto('/admin/feed/listings?tab=nope&typeId=x&from=yesterday');
+  await expect(page.getByRole('tab', { name: new RegExp(UI.tabReported) })).toHaveAttribute('aria-selected', 'true');
+  await expect(dataRows(page).first()).toBeVisible();
 });
 
 test('remove a listing (a note is required with «سبب آخر»), then restore it', async ({ page, context }) => {

@@ -1,6 +1,7 @@
 // Staff, roles, permissions and the audit log for the admin (ADM-DSH-1), as the generated client types them (ADM-API-1,
 // the Part 1 contract #516). Type-only imports: the unit tests run under plain node.
 import type { Schemas } from '../../api/client.ts';
+import { APPLICATION_STATUSES, LISTING_STATUSES, REJECTION_CODES, REMOVAL_CODES, REPORT_STATUSES, REQUEST_STATUSES, reportBadge, type ReportStatus } from '../feed/types.ts';
 
 /** A permission is an area: having it means seeing and changing that area. Owners have every area. */
 export const AREAS = [
@@ -52,6 +53,31 @@ export const allowed = (me: Me | null, pathname: string) => {
 /** Each role's permissions changed on the matrix, by role id. */
 export function changedRoles(saved: Role[], draft: Record<string, Area[]>) {
   return saved.filter((r) => !r.isOwner && draft[r.id] && [...draft[r.id]!].sort().join() !== [...r.permissions].sort().join()).map((r) => ({ id: r.id, permissions: draft[r.id]! }));
+}
+
+const among = (codes: readonly string[], v: string) => codes.includes(v);
+/**
+ * P4U-5: the message key (from the messages root) an audit value reads as, or null to show it as received. The API
+ * records booleans as "true"/"false" (a feature flag reads «مفعّلة / متوقفة», any other «نعم / لا») and the feed
+ * snapshots as raw codes, shown with the feed screens' own labels. A feed user's ban reason is free text: untouched.
+ */
+export function auditValueKey(entity: string, action: string, key: string, value: string | null): string | null {
+  if (value === 'true' || value === 'false') {
+    return action === 'settings.features.updated' ? `audit.flag.${value === 'true' ? 'on' : 'off'}` : `audit.bool.${value === 'true' ? 'yes' : 'no'}`;
+  }
+  if (value === null) return null;
+  const post = entity === 'feed_listing' || entity === 'feed_buy_request';
+  if (key === 'reason') {
+    if (post && among(REMOVAL_CODES, value)) return `feed.removal.${value}`;
+    if (entity === 'feed_seller_application' && among(REJECTION_CODES, value)) return `feed.rejection.${value}`;
+  }
+  if (key === 'status') {
+    if (entity === 'feed_listing' && among(LISTING_STATUSES, value)) return `feed.badge.${value}`;
+    if (entity === 'feed_buy_request' && among(REQUEST_STATUSES, value)) return `feed.badge.${value}`;
+    if (entity === 'feed_seller_application' && among(APPLICATION_STATUSES, value)) return `feed.applicationStatus.${value}`;
+    if (entity === 'feed_report' && among(REPORT_STATUSES, value)) return `feed.reportStatus.${reportBadge(value as ReportStatus).key}`;
+  }
+  return null;
 }
 
 /** The rows of an audit diff whose value changed, by key, to highlight. */

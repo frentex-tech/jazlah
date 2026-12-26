@@ -12,6 +12,7 @@ export function FiltersBar({
   onSearch,
   searchLabel = '',
   searchPlaceholder,
+  searchWidth,
   clearLabel,
   children,
   applied = [],
@@ -22,6 +23,8 @@ export function FiltersBar({
   searchLabel?: string;
   /** A shorter text in the field when the label does not fit it; the label stays the accessible name. */
   searchPlaceholder?: string;
+  /** A wider field (px) where the bar has room, so the whole hint shows; 200 by default. */
+  searchWidth?: number;
   clearLabel: string;
   children?: React.ReactNode;
   applied?: { key: string; label: string; onRemove: () => void }[];
@@ -35,7 +38,7 @@ export function FiltersBar({
     <div className="flex w-full flex-col gap-s12 rounded-md border border-line bg-paper p-s16">
       <div className="flex flex-wrap items-center gap-s12">
         {onSearch && (
-          <label className="flex h-11 w-[200px] items-center max-md:min-w-0 max-md:flex-1 gap-s8 rounded-sm border border-line bg-bg px-s12">
+          <label style={searchWidth ? { width: searchWidth } : undefined} className="flex h-11 w-[200px] items-center max-md:min-w-0 max-md:flex-1 gap-s8 rounded-sm border border-line bg-bg px-s12">
             <MagnifyingGlass size={18} className="shrink-0 text-ink-2" aria-hidden />
             <input
               type="search"
