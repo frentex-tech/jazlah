@@ -37,6 +37,11 @@ describe('UPLOAD_PURPOSES', () => {
     });
   });
 
+  it('puts both feed purposes behind the feed flag', () => {
+    expect(UPLOAD_PURPOSES['feed.listing-image'].feature).toBe('feed');
+    expect(UPLOAD_PURPOSES['feed.seller-document'].feature).toBe('feed');
+  });
+
   it('accepts no 3GP type anywhere', () => {
     const types = Object.values(UPLOAD_PURPOSES).flatMap(
       (policy) => policy.contentTypes as readonly string[],

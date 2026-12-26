@@ -8,6 +8,7 @@ import { keysetAfter } from '@infra/database/keyset-after';
 import { KEYSET_ORDER } from '@infra/database/keyset-order.constants';
 import { mapPrismaError } from '@infra/database/map-prisma-error';
 import { pointFromLatLng } from '@infra/database/point-from-lat-lng';
+import { roundedFeedPoint } from './rounded-feed-point';
 import type { FeedBuyRequestBoardPage } from '../domain/feed-buy-request-board-page.type';
 import type { FeedBuyRequestBoardQuery } from '../domain/feed-buy-request-board-query.type';
 import type { FeedBuyRequestFields } from '../domain/feed-buy-request-fields.type';
@@ -160,11 +161,11 @@ export class PrismaFeedBuyRequestRepository implements FeedBuyRequestRepository 
     query: FeedBuyRequestBoardQuery,
     now: Date,
   ): Promise<FeedBuyRequestBoardPage> {
-    // shortcut: nearest sorts every match by ST_Distance (no GiST); order by "point" <-> near when the feed grows past a few thousand live posts.
+    // shortcut: nearest sorts every match by ST_Distance from the rounded point (no GiST); index a stored rounded point and order by <-> near when the feed grows past a few thousand live posts.
     const distance =
       query.near === null
         ? Prisma.sql`NULL::double precision`
-        : Prisma.sql`ST_Distance(r."point", ${pointFromLatLng(query.near.latitude, query.near.longitude)}::geography)`;
+        : Prisma.sql`ST_Distance(${roundedFeedPoint('r')}, ${pointFromLatLng(query.near.latitude, query.near.longitude)}::geography)`;
     const filters = boardFilters(query, now);
     const after = afterOf(query, distance);
     const order =

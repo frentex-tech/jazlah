@@ -6,7 +6,7 @@ const HOUR = 3_600_000;
 const id = (n: number) =>
   `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 
-function setUp() {
+function setUp(flagsOff: ReadonlySet<string> = new Set()) {
   const kit = feedListingTestKit([
     feedListingFixture({
       id: id(1),
@@ -29,6 +29,7 @@ function setUp() {
     kit.settings,
     kit.transactions,
     kit.clock,
+    { isEnabled: (flag) => Promise.resolve(!flagsOff.has(flag)) },
   );
   return { kit, useCase };
 }
@@ -63,5 +64,24 @@ describe('NotifyExpiringFeedListingsUseCase', () => {
     kit.settings.settings = { ...kit.settings.settings, expiringSoonHours: 6 };
 
     expect(await useCase.execute()).toBe(0);
+  });
+
+  it('claims nothing while the feed flag is off, so the listing is warned once it is on', async () => {
+    const off = setUp(new Set(['feed']));
+    expect(await off.useCase.execute()).toBe(0);
+    expect(off.kit.notices.expiring).toEqual([]);
+
+    const on = new NotifyExpiringFeedListingsUseCase(
+      off.kit.listings,
+      off.kit.notices,
+      off.kit.settings,
+      off.kit.transactions,
+      off.kit.clock,
+      { isEnabled: () => Promise.resolve(true) },
+    );
+    expect(await on.execute()).toBe(1);
+    expect(off.kit.notices.expiring.map((notice) => notice.listingId)).toEqual([
+      id(1),
+    ]);
   });
 });

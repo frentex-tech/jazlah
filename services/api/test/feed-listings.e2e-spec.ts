@@ -714,9 +714,23 @@ describe('Feed listings (e2e)', () => {
       for (const id of [near.id, middle.id, far.id]) expect(ids).toContain(id);
       const distances = page.items.map((item) => item.distanceKm ?? -1);
       expect(distances).toEqual([...distances].sort((a, b) => a - b));
-      expect(page.items[0]?.distanceKm).toBe(0);
       const nearItem = page.items.find((item) => item.id === near.id);
       expect(nearItem?.location).toEqual({ latitude: 24.71, longitude: 46.68 });
+      // Measured from the rounded point it shows (D-5), not its exact one.
+      expect(nearItem?.distanceKm).toBe(0.6);
+      const atRounded = await browse({
+        sort: 'nearest',
+        near: '24.71,46.68',
+        limit: 50,
+      });
+      expect(
+        atRounded.items.find((item) => item.id === near.id)?.distanceKm,
+      ).toBe(0);
+      const detail = await http()
+        .get(`/v1/public/feed/listings/${near.id}`)
+        .query({ near: '24.7136,46.6753' })
+        .expect(200);
+      expect((detail.body as Listing).distanceKm).toBe(0.6);
       expect(nearItem?.seller.phone).toBeUndefined();
       expect(page.totalCount).toBe(page.items.length);
     });
@@ -817,7 +831,7 @@ describe('Feed listings (e2e)', () => {
       const forBuyer = (
         await http()
           .get(`/v1/customer/feed/listings/${listing.id}`)
-          .query({ near: '24.1556,47.3346' })
+          .query({ near: '24.16,47.33' })
           .set('Authorization', as(buyer))
           .expect(200)
       ).body as Detail;

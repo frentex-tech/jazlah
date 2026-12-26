@@ -229,7 +229,7 @@ export const CONVERSATION_COUNT_READER = Symbol('CONVERSATION_COUNT_READER');
 - Chat injects the resolver with `@Optional()`. With no provider (feed module absent), open answers `404 NOT_FOUND`.
 - "Chat with seller" on a listing calls `POST /v1/customer/conversations` directly.
 - "Respond" on a buy request is feed's `POST /v1/customer/feed/buy-requests/:id/respond`. Feed checks its own rules, then calls chat's `ConversationOpener.open({ contextType: 'feed_buy_request', contextId, initiatorId })` (port `src/common/conversation-context/conversation-opener.port.ts`, token `CONVERSATION_OPENER`, provided by the global `ChatModule`, so feed never imports chat; feed injects it with `@Optional()` and answers `404 NOT_FOUND` without it). It answers 200 with this file's conversation (§3.1).
-  - Calling `POST /conversations` directly with `feed_buy_request` applies the same rules, through `resolver.open`.
+  - Calling `POST /conversations` directly with `feed_buy_request` applies the same rules, through `resolver.open`. Once the conversation is created, `resolver.opened` records the response as respond does (count and push once per seller, #975).
 - `CONVERSATION_SELF` (409) is chat's: it is thrown when `counterpartUserId === callerId`. Feed's respond checks it first, with the same code.
 
 ## 5. Endpoints (customer, `chat` flag)

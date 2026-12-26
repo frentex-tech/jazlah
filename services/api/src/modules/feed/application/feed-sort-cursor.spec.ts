@@ -51,10 +51,18 @@ describe('feed sort cursors', () => {
   });
 
   describe('readFeedSortCursor', () => {
+    const price = (sortValue: number) =>
+      encodeFeedSortCursor({ sortValue, id: ID, filterHash: HASH });
     const text = encodeFeedSortCursor({
       sortValue: 10.5,
       id: ID,
       filterHash: HASH,
+    });
+
+    it('reads a whole price up to the int column', () => {
+      expect(readFeedSortCursor(price(2_147_483_647), HASH, 'integer')).toEqual(
+        { sortValue: 2_147_483_647, id: ID },
+      );
     });
 
     it('is null without a cursor', () => {
@@ -72,6 +80,9 @@ describe('feed sort cursors', () => {
       ['another query', text, hashFeedQuery({ sort: 'newest' }), 'number'],
       ['a value of the wrong kind', text, HASH, 'string'],
       ['foreign text', 'abc', HASH, 'number'],
+      ['a fractional price', text, HASH, 'integer'],
+      ['a price past the int column', price(2_147_483_648), HASH, 'integer'],
+      ['a price of 1e20', price(1e20), HASH, 'integer'],
     ] as const)('refuses %s on `cursor`', (_label, cursor, hash, expect_) => {
       let caught: unknown;
       try {

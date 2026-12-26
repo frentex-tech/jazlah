@@ -36,6 +36,11 @@ describe('Feed moderation services (e2e)', () => {
   const tag = randomUUID().slice(0, 8);
   let app: INestApplication<App>;
   let prisma: PrismaService;
+  let savedFlag = false;
+  const setFlag = (on: boolean) => prisma.$executeRaw`
+    UPDATE "operations_settings"
+    SET "features" = "features" || jsonb_build_object('feed'::text, ${on}::boolean)
+    WHERE "singleton"`;
   let journey: VendorJourney;
   let posts: FeedPostsForModeration;
   let queries: FeedPostAdminQueries;
@@ -118,6 +123,18 @@ describe('Feed moderation services (e2e)', () => {
     });
     if (alfalfa === null) throw new Error('The seeded alfalfa type is missing');
     alfalfaId = alfalfa.id;
+    // The seller document upload is behind the feed flag (#975); restored after.
+    const operations = await prisma.operationsSettings.findFirst({
+      where: { singleton: true },
+      select: { features: true },
+    });
+    const features = operations?.features;
+    savedFlag =
+      typeof features === 'object' &&
+      features !== null &&
+      !Array.isArray(features) &&
+      features.feed === true;
+    await setFlag(true);
     seller = await customer('feed-mod-seller');
     buyer = await customer('feed-mod-buyer');
     admin = await journey.admin();
@@ -146,6 +163,7 @@ describe('Feed moderation services (e2e)', () => {
         where: { userId: { in: userIds } },
       });
       await journey.cleanUp();
+      await setFlag(savedFlag);
     } finally {
       await app.close();
     }

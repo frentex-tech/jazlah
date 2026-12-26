@@ -55,6 +55,36 @@ describe('OpenConversationUseCase', () => {
       sellerId: STRANGER,
     });
     expect(view.myRole).toBe('seller');
+    expect(kit.created).toEqual([
+      {
+        ref: { contextType: 'feed_buy_request', contextId: REQUEST },
+        callerId: STRANGER,
+      },
+    ]);
+  });
+
+  it('tells the resolver about a new conversation once: not for the existing one, nor a parallel loser', async () => {
+    const kit = chatTestKit();
+    const input = {
+      contextType: 'feed_buy_request',
+      contextId: REQUEST,
+      initiatorId: STRANGER,
+    } as const;
+    await Promise.all([kit.open.execute(input), kit.open.execute(input)]);
+    await kit.open.execute(input);
+    expect(kit.created).toHaveLength(1);
+  });
+
+  it('tells the resolver nothing when the open is refused', async () => {
+    const kit = chatTestKit();
+    await refusal(
+      kit.open.execute({
+        contextType: 'feed_listing',
+        contextId: LISTING,
+        initiatorId: SELLER,
+      }),
+    );
+    expect(kit.created).toEqual([]);
   });
 
   it('reads the winner of a parallel open', async () => {

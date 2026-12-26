@@ -13,6 +13,7 @@ import { GetFeedBuyRequestDetailUseCase } from './application/get-feed-buy-reque
 import { GetMyFeedBuyRequestUseCase } from './application/get-my-feed-buy-request.use-case';
 import { GetPublicFeedBuyRequestUseCase } from './application/get-public-feed-buy-request.use-case';
 import { ListMyFeedBuyRequestsUseCase } from './application/list-my-feed-buy-requests.use-case';
+import { RecordFeedBuyRequestResponse } from './application/record-feed-buy-request-response';
 import { RespondToFeedBuyRequestUseCase } from './application/respond-to-feed-buy-request.use-case';
 import { UpdateMyFeedBuyRequestUseCase } from './application/update-my-feed-buy-request.use-case';
 import { FEED_BUY_REQUESTS } from './domain/ports/feed-buy-request.repository.port';
@@ -24,7 +25,7 @@ import { PrismaFeedBuyRequestRepository } from './infrastructure/prisma-feed-buy
 /**
  * The buy requests part of the feed module (feed.md §2.3, §3.5–3.7, §4.1, §4.2, §4.5,
  * §4.6): the owner's requests and close, the public board and detail, the signed-in
- * detail, respond, `FEED_BUY_REQUEST_CONTEXTS`, chat's `CONVERSATION_CONTEXT_RESOLVER`
+ * detail, respond and the response it records, `FEED_BUY_REQUEST_CONTEXTS`, chat's `CONVERSATION_CONTEXT_RESOLVER`
  * (exported by the module) and the expiry use case the jobs part runs. CLOCK comes from
  * the sellers part.
  */
@@ -50,6 +51,7 @@ export const FEED_BUY_REQUESTS_PARTS: FeedModuleParts = {
     BrowseFeedBuyRequestsUseCase,
     GetPublicFeedBuyRequestUseCase,
     GetFeedBuyRequestDetailUseCase,
+    RecordFeedBuyRequestResponse,
     RespondToFeedBuyRequestUseCase,
     ExpireFeedBuyRequestsUseCase,
   ],

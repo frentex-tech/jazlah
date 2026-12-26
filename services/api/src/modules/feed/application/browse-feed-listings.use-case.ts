@@ -47,7 +47,11 @@ export class BrowseFeedListingsUseCase {
     const after = readFeedSortCursor(
       cursor,
       filterHash,
-      filters.sort === 'newest' ? 'string' : 'number',
+      filters.sort === 'newest'
+        ? 'string'
+        : filters.sort === 'nearest'
+          ? 'number'
+          : 'integer',
     );
     const { rows, totalCount } = await this.listings.browse(
       { ...filters, after, limit },

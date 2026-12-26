@@ -122,6 +122,8 @@ export function chatTestKit(options: { withResolver?: boolean } = {}) {
     ],
   ]);
   const opened: ConversationContextRef[] = [];
+  /** `resolver.opened` calls: each new conversation chat created, with its initiator. */
+  const created: { ref: ConversationContextRef; callerId: string }[] = [];
   const resolver: ConversationContextResolver = {
     open(ref) {
       opened.push(ref);
@@ -135,6 +137,10 @@ export function chatTestKit(options: { withResolver?: boolean } = {}) {
         counterpartUserId: context.owner,
         preview: context.preview,
       });
+    },
+    opened(ref, callerId) {
+      created.push({ ref, callerId });
+      return Promise.resolve();
     },
     previews(refs) {
       const found = new Map<string, ConversationContextPreview>();
@@ -193,6 +199,7 @@ export function chatTestKit(options: { withResolver?: boolean } = {}) {
     pushSender,
     contexts,
     opened,
+    created,
     emits,
     presence,
     open: new OpenConversationUseCase(
