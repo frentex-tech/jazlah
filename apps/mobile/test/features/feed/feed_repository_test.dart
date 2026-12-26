@@ -1,8 +1,10 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jazlah/core/errors/api_error.dart';
 import 'package:jazlah/core/geo/geo_point.dart';
 import 'package:jazlah/features/feed/data/feed_repository.dart';
 import 'package:jazlah/features/feed/domain/feed.dart';
+import 'package:jazlah/features/feed/presentation/feed_providers.dart';
 
 const _contractListing = '6c1e2f40-8b3a-4d5e-9f60-7a8b9c0d1e21';
 const _contractRequest = 'b7c8d9e0-f1a2-4b3c-8d4e-5f6a7b8c9d01';
@@ -232,4 +234,18 @@ void main() {
     expect(FeedUnit.from('crate'), FeedUnit.unknown);
     expect(FeedListingAction.fromAll(['edit', 'boost', 'delete']), [FeedListingAction.edit, FeedListingAction.delete]);
   });
+
+  test("«منذ …» uses the mock's clock, the wall clock otherwise", () {
+    final c = ProviderContainer(overrides: [feedRepositoryProvider.overrideWithValue(repo())]);
+    addTearDown(c.dispose);
+    expect(c.read(feedClockProvider)(), DateTime.utc(2026, 12, 25, 12));
+    final real = ProviderContainer(overrides: [feedRepositoryProvider.overrideWithValue(_NotMock())]);
+    addTearDown(real.dispose);
+    expect(real.read(feedClockProvider)().difference(DateTime.now()).abs(), lessThan(const Duration(seconds: 5)));
+  });
+}
+
+class _NotMock implements FeedRepository {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

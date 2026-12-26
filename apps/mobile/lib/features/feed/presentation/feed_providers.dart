@@ -23,6 +23,12 @@ final feedRepositoryProvider = Provider<FeedRepository>((ref) {
   return ref.watch(feedMocksProvider) ? MockFeedRepository() : ApiFeedRepository(ref.watch(apiProvider));
 });
 
+/// "Now" for «منذ …» labels: the mock's own clock, so seeded times (and goldens) don't drift with the wall clock.
+final feedClockProvider = Provider<DateTime Function()>((ref) {
+  final repo = ref.watch(feedRepositoryProvider);
+  return repo is MockFeedRepository ? repo.now : DateTime.now;
+});
+
 bool _signedIn(Ref ref) => ref.watch(sessionProvider) == SessionStatus.signedIn;
 
 /// The user's chosen location, for `near` (distances and «إعلانات قريبة منك»).

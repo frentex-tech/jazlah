@@ -203,7 +203,7 @@ class _ListingDetailScreenState extends ConsumerState<ListingDetailScreen> {
                     l10n.feedDelivery,
                     !l.deliveryAvailable ? l10n.feedDeliveryNo : (l.deliveryNotes ?? l10n.feedDeliveryYes),
                   ),
-                  (l10n.feedPostedAt, relativeTime(l10n, l.createdAt)),
+                  (l10n.feedPostedAt, relativeTime(l10n, l.createdAt, now: ref.watch(feedClockProvider)())),
                 ].indexed) ...[
                   if (i > 0) const SizedBox(height: JSpace.s12),
                   Row(
