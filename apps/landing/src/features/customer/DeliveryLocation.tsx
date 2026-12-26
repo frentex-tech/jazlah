@@ -24,7 +24,7 @@ export function DeliveryLocation({ lang }: { lang: Locale }) {
     [locating, setLocating] = useState(false),
     [problem, setProblem] = useState("");
   const cities = useQuery({
-    queryKey: ["cities"],
+    queryKey: ["public", "cities"],
     enabled: open && me.data === null,
     queryFn: ({ signal }) =>
       request("/v1/public/coverage/cities", "get", { signal }),

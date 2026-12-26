@@ -182,7 +182,7 @@ export function AddressForm({
 }) {
   const request = useBff();
   const cities = useQuery({
-    queryKey: ["cities"],
+    queryKey: ["public", "cities"],
     queryFn: ({ signal }) =>
       request("/v1/public/coverage/cities", "get", { signal }),
   });
@@ -201,7 +201,7 @@ export function AddressForm({
     setValue,
     watch,
     setError,
-    formState: { errors, isSubmitting },
+    formState: { errors, isSubmitting, isDirty },
   } = useForm({
     mode: "onTouched",
     resolver: zodResolver(schema),
@@ -360,6 +360,11 @@ export function AddressForm({
       <TextField {...field("building", t.buildingExample)} />
       <Textarea hint={t.optional} {...field("driverInstructions", t.notes)} />
       {errors.root && <p role="alert">{errors.root.message}</p>}
+      {!point && isDirty && (
+        <p role="status" className="text-web-sm font-medium text-primary">
+          {t.pinNeeded}
+        </p>
+      )}
       <Button
         loading={isSubmitting}
         disabled={

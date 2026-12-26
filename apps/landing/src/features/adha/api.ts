@@ -8,7 +8,7 @@ import type { PublicAdhaSeason } from "./helpers";
 export function useAdhaSeason() {
   const adhaOn = useFeature("adha") === true;
   const query = useQuery({
-    queryKey: ["public-adha-season"],
+    queryKey: ["public", "adha", "season"],
     enabled: adhaOn,
     retry: false,
     staleTime: 60_000,
