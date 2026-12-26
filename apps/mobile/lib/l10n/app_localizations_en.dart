@@ -3628,9 +3628,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get occChangeNote => 'Change request';
 
   @override
-  String get occTimeline => 'Request history';
-
-  @override
   String get occCancel => 'Cancel request';
 
   @override
@@ -3693,54 +3690,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get occPayDepositShort => 'Pay the deposit';
-
-  @override
-  String get occActorCustomer => 'You';
-
-  @override
-  String get occActorAdmin => 'Jazlah team';
-
-  @override
-  String get occActorSystem => 'Automatic';
-
-  @override
-  String get occEventCreated => 'Request sent';
-
-  @override
-  String get occEventQuoted => 'Quote received';
-
-  @override
-  String get occEventChangeRequested => 'Change requested';
-
-  @override
-  String get occEventAccepted => 'Quote accepted';
-
-  @override
-  String get occEventExpired => 'Quote expired';
-
-  @override
-  String get occEventDepositPaid => 'Deposit paid';
-
-  @override
-  String get occEventBalancePaid => 'Balance paid';
-
-  @override
-  String get occEventPaidFull => 'Paid in full';
-
-  @override
-  String get occEventBalanceCod => 'Balance on delivery';
-
-  @override
-  String get occEventBalanceOverdue => 'Balance overdue';
-
-  @override
-  String get occEventFulfilled => 'Delivered';
-
-  @override
-  String get occEventCancelled => 'Request cancelled';
-
-  @override
-  String get occEventRejected => 'The Jazlah team declined the request';
 
   @override
   String get occErrDayFull => 'This day is fully booked. Choose another day.';

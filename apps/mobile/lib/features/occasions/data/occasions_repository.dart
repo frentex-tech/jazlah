@@ -53,7 +53,8 @@ abstract interface class OccasionsRepository {
   Future<OccasionDetail> cancel(String id, {String? refundTo, String? reason});
 
   /// POST …/:id/pay {part, method, channel, locale}. Re-read [detail] after the hosted page returns.
-  /// PAYMENT_IN_PROGRESS while another attempt is open; the same [idempotencyKey] replays the open one.
+  /// The same [idempotencyKey] replays the open attempt; a new key for the same part replaces it (#959);
+  /// PAYMENT_IN_PROGRESS for another part while one is open.
   Future<OccasionPayResult> pay(
     String id, {
     required OccasionPaymentPartKind part,
@@ -1088,7 +1089,13 @@ class MockOccasionsRepository implements OccasionsRepository {
       if (idempotencyKey != null && idempotencyKey == r.pendingKey) {
         return (occasion: _detail(r), next: r.pendingAction);
       }
-      throw const ApiError(code: 'PAYMENT_IN_PROGRESS');
+      // #959: a new pay of the same part replaces the unpaid attempt (its page was closed); another part waits.
+      if (part != r.pendingPart) throw const ApiError(code: 'PAYMENT_IN_PROGRESS');
+      r
+        ..pendingPart = null
+        ..pendingKey = null
+        ..pendingMethod = null
+        ..pendingAction = null;
     }
     final action = switch (part) {
       OccasionPaymentPartKind.deposit => OccasionAction.payDeposit,
