@@ -54,7 +54,7 @@ const DOMAIN_SAFE_COMMON = [
 
 /** The modules that have four layers (DECISIONS.md, "Settled"); R14 gives them no CRUD exception. */
 const FOUR_LAYER_MODULES =
-  '{auth,vendors,catalog,cart,coupons,orders,checkout,payments,refunds,wallet,finance,stories,delivery,loyalty,charity,occasions,cooking,chat}';
+  '{auth,vendors,catalog,cart,coupons,orders,checkout,payments,refunds,wallet,finance,stories,delivery,loyalty,charity,occasions,cooking,chat,feed}';
 
 /**
  * Packages a file under a module's `domain/` folder may import (R8). Empty: domain

@@ -142,6 +142,21 @@ export const AUDIT_FIELD_LABELS: Readonly<Record<string, LocalizedText>> = {
     en: 'Cancel until (hours before)',
   },
   days: { ar: 'أيام الموسم وفتراتها', en: 'Season days and slots' },
+  // Feed marketplace (feed.type.*, feed.settings.updated)
+  code: { ar: 'الرمز', en: 'Code' },
+  listingDays: { ar: 'مدة الإعلان (أيام)', en: 'Listing life (days)' },
+  expiringSoonHours: {
+    ar: 'تنبيه قرب الانتهاء (ساعات قبل)',
+    en: 'Ending-soon alert (hours before)',
+  },
+  buyRequestDays: {
+    ar: 'مدة طلب الشراء (أيام)',
+    en: 'Buy request life (days)',
+  },
+  maxActiveListings: {
+    ar: 'أقصى عدد للإعلانات',
+    en: 'Most listings per seller',
+  },
   // Feature flags (settings.features.updated)
   wallet: { ar: 'المحفظة', en: 'Wallet' },
   complaints: { ar: 'الشكاوى والإلغاء', en: 'Complaints & cancellation' },

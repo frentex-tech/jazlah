@@ -26,6 +26,8 @@ model User {
   /// Nullable: null while the user is enabled. Why an admin blocked the customer
   /// (POST /v1/admin/customers/{id}/block).
   disabledReason String?   @map("disabled_reason")
+  /// Approved as a feed seller (feed.md §2.1); set with the application approval.
+  isFeedSeller   Boolean   @default(false) @map("is_feed_seller")
   /// Nullable: null unless the account was deleted (DELETE /v1/customer/me).
   deletedAt      DateTime? @map("deleted_at") @db.Timestamptz(3)
   createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
@@ -77,6 +79,14 @@ model User {
   chatMessagesSent     ChatMessage[]         @relation("ChatMessageSender")
   blocksMade           UserBlock[]           @relation("UserBlocker")
   blocksReceived       UserBlock[]           @relation("UserBlocked")
+
+  feedSellerApplications        FeedSellerApplication[]  @relation("FeedSellerApplicant")
+  decidedFeedSellerApplications FeedSellerApplication[]  @relation("FeedSellerApplicationDecider")
+  feedListings                  FeedListing[]            @relation("FeedListingSeller")
+  removedFeedListings           FeedListing[]            @relation("FeedListingRemover")
+  feedBuyRequests               FeedBuyRequest[]         @relation("FeedBuyRequester")
+  removedFeedBuyRequests        FeedBuyRequest[]         @relation("FeedBuyRequestRemover")
+  feedBuyRequestResponses       FeedBuyRequestResponse[] @relation("FeedBuyRequestResponder")
 
   @@unique([phone], map: "users_phone_key")
   @@index([createdAt, id])

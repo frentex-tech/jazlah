@@ -90,6 +90,32 @@ describe('UsersService', () => {
     });
   });
 
+  describe('feed sellers', () => {
+    it('marks a live user a feed seller once, and finds only sellers among ids', async () => {
+      const { service } = build();
+      const seller = await service.findOrCreateByPhone(PHONE);
+      const other = await service.findOrCreateByPhone('+966512345679');
+
+      expect(await service.feedSellersAmong([seller.id, other.id])).toEqual([]);
+      expect(await service.markFeedSeller(seller.id)).toBe(true);
+      expect(await service.markFeedSeller(seller.id)).toBe(true);
+      expect(await service.feedSellersAmong([seller.id, other.id])).toEqual([
+        seller.id,
+      ]);
+      expect(await service.feedSellersAmong([])).toEqual([]);
+    });
+
+    it('leaves a deleted account out, and cannot mark it', async () => {
+      const { service } = build();
+      const user = await service.findOrCreateByPhone(PHONE);
+      await service.markFeedSeller(user.id);
+      await service.markDeleted(user.id, new Date('2026-12-25T09:00:00.000Z'));
+
+      expect(await service.feedSellersAmong([user.id])).toEqual([]);
+      expect(await service.markFeedSeller(user.id)).toBe(false);
+    });
+  });
+
   describe('row locks', () => {
     it('lock a live user for update or for share, and return it', async () => {
       const { service, client } = build();

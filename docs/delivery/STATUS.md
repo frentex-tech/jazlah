@@ -65,6 +65,10 @@ Not in v1.1: #253 (the public page; the landing site is Kerolles') and the post-
 - **Still open in Part 4:** feed API #937 (#149), moderation #952 (#150), dashboard feed moderation (#151) and mobile feed #958 (#152).
 - **Progress (2026-12-26):** Part 4 49%, board 79% (125/162).
 
+### 2026-12-26 — Feed API ready for review (#149)
+
+- **#937 (FED-API-1):** the `feed` module (seller applications, types, settings, listings, buy requests, public browse, expiry and expiring-soon pushes), migrations `20261226000100` and `20261226000400`, OpenAPI and the three clients. Moderation hooks are left for #150, and the chat ports for #155. Follow-up #953 (replaced listing images).
+
 ### 2026-12-25 (night) — iOS 1.1.0 live on the App Store (manager)
 
 - **App Store:** Apple approved iOS 1.1.0 and released it automatically (release after approval). It is READY_FOR_SALE as of 2026-12-25, and the review submission is COMPLETE.

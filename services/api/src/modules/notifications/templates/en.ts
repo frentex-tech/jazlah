@@ -98,4 +98,16 @@ export const EN_TEMPLATES = {
     title: 'Your occasion is tomorrow',
     body: 'Your occasion is tomorrow. We arrive between {windowStart} and {windowEnd}.',
   },
+  feed_listing_expiring: {
+    title: 'Your listing ends soon',
+    body: '"{title}" ends {expiresAt}. Renew it to keep it live',
+  },
+  feed_listing_expired: {
+    title: 'Your listing ended',
+    body: '"{title}" is no longer live. Renew it from My listings',
+  },
+  feed_buy_request_responded: {
+    title: 'New reply to your request',
+    body: 'A seller replied to "{titleEn}". Open the chat',
+  },
 } as const satisfies Record<NotificationKind, NotificationCopy>;

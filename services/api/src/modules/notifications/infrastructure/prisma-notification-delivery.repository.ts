@@ -40,6 +40,9 @@ export class PrismaNotificationDeliveryRepository implements NotificationDeliver
         charitySacrificeId: target.route === 'charity' ? target.id : null,
         campaignId: target.route === 'campaign' ? target.id : null,
         occasionRequestId: target.route === 'occasion' ? target.id : null,
+        feedListingId: target.route === 'feed_listing' ? target.id : null,
+        feedBuyRequestId:
+          target.route === 'feed_buy_request' ? target.id : null,
       },
       update: {},
     });

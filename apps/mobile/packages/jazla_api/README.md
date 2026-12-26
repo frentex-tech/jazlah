@@ -156,6 +156,11 @@ Class | Method | HTTP request | Description
 [*AdminDishesApi*](doc/AdminDishesApi.md) | [**adminGetDish**](doc/AdminDishesApi.md#admingetdish) | **GET** /v1/admin/dishes/{id} | One dish
 [*AdminDishesApi*](doc/AdminDishesApi.md) | [**adminListDishes**](doc/AdminDishesApi.md#adminlistdishes) | **GET** /v1/admin/dishes | The dishes, by name
 [*AdminDishesApi*](doc/AdminDishesApi.md) | [**adminUpdateDish**](doc/AdminDishesApi.md#adminupdatedish) | **PATCH** /v1/admin/dishes/{id} | Edit or switch off a dish
+[*AdminFeedApi*](doc/AdminFeedApi.md) | [**adminCreateFeedType**](doc/AdminFeedApi.md#admincreatefeedtype) | **POST** /v1/admin/feed/types | Add a feed type
+[*AdminFeedApi*](doc/AdminFeedApi.md) | [**adminGetFeedSettings**](doc/AdminFeedApi.md#admingetfeedsettings) | **GET** /v1/admin/feed/settings | The feed rules
+[*AdminFeedApi*](doc/AdminFeedApi.md) | [**adminListFeedTypes**](doc/AdminFeedApi.md#adminlistfeedtypes) | **GET** /v1/admin/feed/types | Feed types
+[*AdminFeedApi*](doc/AdminFeedApi.md) | [**adminUpdateFeedSettings**](doc/AdminFeedApi.md#adminupdatefeedsettings) | **PUT** /v1/admin/feed/settings | Replace the feed rules
+[*AdminFeedApi*](doc/AdminFeedApi.md) | [**adminUpdateFeedType**](doc/AdminFeedApi.md#adminupdatefeedtype) | **PATCH** /v1/admin/feed/types/{id} | Change a feed type
 [*AdminFinanceApi*](doc/AdminFinanceApi.md) | [**adminExportPayouts**](doc/AdminFinanceApi.md#adminexportpayouts) | **GET** /v1/admin/payouts/export | Export payouts as CSV
 [*AdminFinanceApi*](doc/AdminFinanceApi.md) | [**adminExportSalesReport**](doc/AdminFinanceApi.md#adminexportsalesreport) | **GET** /v1/admin/reports/sales/export | Export the sales report as CSV
 [*AdminFinanceApi*](doc/AdminFinanceApi.md) | [**adminExportVatReport**](doc/AdminFinanceApi.md#adminexportvatreport) | **GET** /v1/admin/reports/vat/export | Export the output VAT report as CSV
@@ -304,6 +309,24 @@ Class | Method | HTTP request | Description
 [*CustomerComplaintsApi*](doc/CustomerComplaintsApi.md) | [**customerListComplaints**](doc/CustomerComplaintsApi.md#customerlistcomplaints) | **GET** /v1/customer/complaints | My complaints
 [*CustomerContentApi*](doc/CustomerContentApi.md) | [**customerListCmsPopups**](doc/CustomerContentApi.md#customerlistcmspopups) | **GET** /v1/customer/cms/popups | My pop-ups
 [*CustomerContentApi*](doc/CustomerContentApi.md) | [**customerMarkCmsPopupSeen**](doc/CustomerContentApi.md#customermarkcmspopupseen) | **POST** /v1/customer/cms/popups/{id}/seen | I saw a pop-up
+[*CustomerFeedApi*](doc/CustomerFeedApi.md) | [**customerApplyFeedSeller**](doc/CustomerFeedApi.md#customerapplyfeedseller) | **POST** /v1/customer/feed/seller-applications | Apply to sell feed
+[*CustomerFeedApi*](doc/CustomerFeedApi.md) | [**customerCloseMyFeedBuyRequest**](doc/CustomerFeedApi.md#customerclosemyfeedbuyrequest) | **POST** /v1/customer/feed/my/buy-requests/{id}/close | Close a buy request
+[*CustomerFeedApi*](doc/CustomerFeedApi.md) | [**customerCreateFeedBuyRequest**](doc/CustomerFeedApi.md#customercreatefeedbuyrequest) | **POST** /v1/customer/feed/my/buy-requests | Post a buy request
+[*CustomerFeedApi*](doc/CustomerFeedApi.md) | [**customerCreateFeedListing**](doc/CustomerFeedApi.md#customercreatefeedlisting) | **POST** /v1/customer/feed/my/listings | Post a listing
+[*CustomerFeedApi*](doc/CustomerFeedApi.md) | [**customerDeleteMyFeedListing**](doc/CustomerFeedApi.md#customerdeletemyfeedlisting) | **DELETE** /v1/customer/feed/my/listings/{id} | Delete my listing
+[*CustomerFeedApi*](doc/CustomerFeedApi.md) | [**customerGetFeedBuyRequest**](doc/CustomerFeedApi.md#customergetfeedbuyrequest) | **GET** /v1/customer/feed/buy-requests/{id} | A buy request (signed in)
+[*CustomerFeedApi*](doc/CustomerFeedApi.md) | [**customerGetFeedListing**](doc/CustomerFeedApi.md#customergetfeedlisting) | **GET** /v1/customer/feed/listings/{id} | A feed listing, signed in
+[*CustomerFeedApi*](doc/CustomerFeedApi.md) | [**customerGetFeedMe**](doc/CustomerFeedApi.md#customergetfeedme) | **GET** /v1/customer/feed/me | My feed seller status
+[*CustomerFeedApi*](doc/CustomerFeedApi.md) | [**customerGetMyFeedBuyRequest**](doc/CustomerFeedApi.md#customergetmyfeedbuyrequest) | **GET** /v1/customer/feed/my/buy-requests/{id} | One of my buy requests
+[*CustomerFeedApi*](doc/CustomerFeedApi.md) | [**customerGetMyFeedListing**](doc/CustomerFeedApi.md#customergetmyfeedlisting) | **GET** /v1/customer/feed/my/listings/{id} | One of my listings
+[*CustomerFeedApi*](doc/CustomerFeedApi.md) | [**customerListMyFeedBuyRequests**](doc/CustomerFeedApi.md#customerlistmyfeedbuyrequests) | **GET** /v1/customer/feed/my/buy-requests | My buy requests
+[*CustomerFeedApi*](doc/CustomerFeedApi.md) | [**customerListMyFeedListings**](doc/CustomerFeedApi.md#customerlistmyfeedlistings) | **GET** /v1/customer/feed/my/listings | My listings
+[*CustomerFeedApi*](doc/CustomerFeedApi.md) | [**customerPauseMyFeedListing**](doc/CustomerFeedApi.md#customerpausemyfeedlisting) | **POST** /v1/customer/feed/my/listings/{id}/pause | Pause my listing
+[*CustomerFeedApi*](doc/CustomerFeedApi.md) | [**customerRenewMyFeedListing**](doc/CustomerFeedApi.md#customerrenewmyfeedlisting) | **POST** /v1/customer/feed/my/listings/{id}/renew | Renew my listing
+[*CustomerFeedApi*](doc/CustomerFeedApi.md) | [**customerRespondToFeedBuyRequest**](doc/CustomerFeedApi.md#customerrespondtofeedbuyrequest) | **POST** /v1/customer/feed/buy-requests/{id}/respond | Respond to a buy request
+[*CustomerFeedApi*](doc/CustomerFeedApi.md) | [**customerResumeMyFeedListing**](doc/CustomerFeedApi.md#customerresumemyfeedlisting) | **POST** /v1/customer/feed/my/listings/{id}/resume | Resume my listing
+[*CustomerFeedApi*](doc/CustomerFeedApi.md) | [**customerUpdateMyFeedBuyRequest**](doc/CustomerFeedApi.md#customerupdatemyfeedbuyrequest) | **PATCH** /v1/customer/feed/my/buy-requests/{id} | Edit a buy request
+[*CustomerFeedApi*](doc/CustomerFeedApi.md) | [**customerUpdateMyFeedListing**](doc/CustomerFeedApi.md#customerupdatemyfeedlisting) | **PATCH** /v1/customer/feed/my/listings/{id} | Edit my listing
 [*CustomerLoyaltyApi*](doc/CustomerLoyaltyApi.md) | [**customerGetPoints**](doc/CustomerLoyaltyApi.md#customergetpoints) | **GET** /v1/customer/points | My points
 [*CustomerLoyaltyApi*](doc/CustomerLoyaltyApi.md) | [**customerListPointsTransactions**](doc/CustomerLoyaltyApi.md#customerlistpointstransactions) | **GET** /v1/customer/points/transactions | My points history
 [*CustomerMediaApi*](doc/CustomerMediaApi.md) | [**customerConfirmMediaUpload**](doc/CustomerMediaApi.md#customerconfirmmediaupload) | **POST** /v1/customer/media/{id}/confirm | Confirm an uploaded file
@@ -370,6 +393,12 @@ Class | Method | HTTP request | Description
 [*PublicContentApi*](doc/PublicContentApi.md) | [**publicListCmsPopups**](doc/PublicContentApi.md#publiclistcmspopups) | **GET** /v1/public/cms/popups | The pop-ups, for a guest
 [*PublicCoverageApi*](doc/PublicCoverageApi.md) | [**publicCheckCoverage**](doc/PublicCoverageApi.md#publiccheckcoverage) | **GET** /v1/public/coverage/check | Do we deliver to this point?
 [*PublicCoverageApi*](doc/PublicCoverageApi.md) | [**publicCoverageCities**](doc/PublicCoverageApi.md#publiccoveragecities) | **GET** /v1/public/coverage/cities | Which cities do we deliver to today?
+[*PublicFeedApi*](doc/PublicFeedApi.md) | [**publicGetFeedBuyRequest**](doc/PublicFeedApi.md#publicgetfeedbuyrequest) | **GET** /v1/public/feed/buy-requests/{id} | A buy request
+[*PublicFeedApi*](doc/PublicFeedApi.md) | [**publicGetFeedListing**](doc/PublicFeedApi.md#publicgetfeedlisting) | **GET** /v1/public/feed/listings/{id} | A feed listing
+[*PublicFeedApi*](doc/PublicFeedApi.md) | [**publicListFeedBuyRequests**](doc/PublicFeedApi.md#publiclistfeedbuyrequests) | **GET** /v1/public/feed/buy-requests | The buy-request board
+[*PublicFeedApi*](doc/PublicFeedApi.md) | [**publicListFeedCities**](doc/PublicFeedApi.md#publiclistfeedcities) | **GET** /v1/public/feed/cities | Feed cities
+[*PublicFeedApi*](doc/PublicFeedApi.md) | [**publicListFeedListings**](doc/PublicFeedApi.md#publiclistfeedlistings) | **GET** /v1/public/feed/listings | Browse feed listings
+[*PublicFeedApi*](doc/PublicFeedApi.md) | [**publicListFeedTypes**](doc/PublicFeedApi.md#publiclistfeedtypes) | **GET** /v1/public/feed/types | Feed types
 [*PublicOccasionsApi*](doc/PublicOccasionsApi.md) | [**publicListOccasionTypes**](doc/PublicOccasionsApi.md#publiclistoccasiontypes) | **GET** /v1/public/occasions/types | Occasion types
 [*PublicReviewsApi*](doc/PublicReviewsApi.md) | [**publicListProductReviews**](doc/PublicReviewsApi.md#publiclistproductreviews) | **GET** /v1/public/products/{id}/reviews | A product’s reviews
 [*PublicReviewsApi*](doc/PublicReviewsApi.md) | [**publicListVendorReviews**](doc/PublicReviewsApi.md#publiclistvendorreviews) | **GET** /v1/public/vendors/{id}/reviews | A store’s reviews
@@ -462,6 +491,8 @@ Class | Method | HTTP request | Description
  - [AdminCustomerSummaryResponseDto](doc/AdminCustomerSummaryResponseDto.md)
  - [AdminDashboardKpisResponseDto](doc/AdminDashboardKpisResponseDto.md)
  - [AdminDashboardOverviewResponseDto](doc/AdminDashboardOverviewResponseDto.md)
+ - [AdminFeedTypeResponseDto](doc/AdminFeedTypeResponseDto.md)
+ - [AdminFeedTypesResponseDto](doc/AdminFeedTypesResponseDto.md)
  - [AdminMeResponseDto](doc/AdminMeResponseDto.md)
  - [AdminOccasionCountsResponseDto](doc/AdminOccasionCountsResponseDto.md)
  - [AdminOccasionCustomerResponseDto](doc/AdminOccasionCustomerResponseDto.md)
@@ -476,6 +507,7 @@ Class | Method | HTTP request | Description
  - [AdminVendorPageResponseDto](doc/AdminVendorPageResponseDto.md)
  - [AdminVendorResponseDto](doc/AdminVendorResponseDto.md)
  - [ApplyCouponDto](doc/ApplyCouponDto.md)
+ - [ApplyFeedSellerDto](doc/ApplyFeedSellerDto.md)
  - [AssignComplaintDto](doc/AssignComplaintDto.md)
  - [AssignCookingJobDto](doc/AssignCookingJobDto.md)
  - [AssignShipmentDto](doc/AssignShipmentDto.md)
@@ -589,8 +621,11 @@ Class | Method | HTTP request | Description
  - [CreateCustomerAddressDto](doc/CreateCustomerAddressDto.md)
  - [CreateCuttingPackagingIncompatibilityDto](doc/CreateCuttingPackagingIncompatibilityDto.md)
  - [CreateDishDto](doc/CreateDishDto.md)
+ - [CreateFeedBuyRequestDto](doc/CreateFeedBuyRequestDto.md)
+ - [CreateFeedTypeDto](doc/CreateFeedTypeDto.md)
  - [CreateKitchenDto](doc/CreateKitchenDto.md)
  - [CreateKitchenUserDto](doc/CreateKitchenUserDto.md)
+ - [CreateMyFeedListingDto](doc/CreateMyFeedListingDto.md)
  - [CreateOccasionRequestDto](doc/CreateOccasionRequestDto.md)
  - [CreateOfferStoryDto](doc/CreateOfferStoryDto.md)
  - [CreatePaymentDto](doc/CreatePaymentDto.md)
@@ -630,6 +665,32 @@ Class | Method | HTTP request | Description
  - [EstimateOccasionDto](doc/EstimateOccasionDto.md)
  - [ExecuteCharitySacrificeDto](doc/ExecuteCharitySacrificeDto.md)
  - [FeatureFlagsResponseDto](doc/FeatureFlagsResponseDto.md)
+ - [FeedBuyRequestAction](doc/FeedBuyRequestAction.md)
+ - [FeedBuyRequestBoardResponseDto](doc/FeedBuyRequestBoardResponseDto.md)
+ - [FeedBuyRequestDetailResponseDto](doc/FeedBuyRequestDetailResponseDto.md)
+ - [FeedBuyRequestResponseDto](doc/FeedBuyRequestResponseDto.md)
+ - [FeedBuyRequestSort](doc/FeedBuyRequestSort.md)
+ - [FeedBuyRequestStatus](doc/FeedBuyRequestStatus.md)
+ - [FeedBuyRequesterResponseDto](doc/FeedBuyRequesterResponseDto.md)
+ - [FeedCitiesResponseDto](doc/FeedCitiesResponseDto.md)
+ - [FeedListingAction](doc/FeedListingAction.md)
+ - [FeedListingCountsResponseDto](doc/FeedListingCountsResponseDto.md)
+ - [FeedListingDetailResponseDto](doc/FeedListingDetailResponseDto.md)
+ - [FeedListingImageResponseDto](doc/FeedListingImageResponseDto.md)
+ - [FeedListingPageResponseDto](doc/FeedListingPageResponseDto.md)
+ - [FeedListingResponseDto](doc/FeedListingResponseDto.md)
+ - [FeedListingSellerDetailResponseDto](doc/FeedListingSellerDetailResponseDto.md)
+ - [FeedListingSellerResponseDto](doc/FeedListingSellerResponseDto.md)
+ - [FeedLocationDto](doc/FeedLocationDto.md)
+ - [FeedLocationResponseDto](doc/FeedLocationResponseDto.md)
+ - [FeedMeResponseDto](doc/FeedMeResponseDto.md)
+ - [FeedSellerApplicationResponseDto](doc/FeedSellerApplicationResponseDto.md)
+ - [FeedSettingsResponseDto](doc/FeedSettingsResponseDto.md)
+ - [FeedTypeNameDto](doc/FeedTypeNameDto.md)
+ - [FeedTypeRefResponseDto](doc/FeedTypeRefResponseDto.md)
+ - [FeedTypeResponseDto](doc/FeedTypeResponseDto.md)
+ - [FeedTypesResponseDto](doc/FeedTypesResponseDto.md)
+ - [FeedUnit](doc/FeedUnit.md)
  - [FieldErrorDto](doc/FieldErrorDto.md)
  - [FinanceExportResponseDto](doc/FinanceExportResponseDto.md)
  - [FinanceSettingsResponseDto](doc/FinanceSettingsResponseDto.md)
@@ -678,6 +739,10 @@ Class | Method | HTTP request | Description
  - [MediaFileResponseDto](doc/MediaFileResponseDto.md)
  - [MergeCartDto](doc/MergeCartDto.md)
  - [MergeCartResponseDto](doc/MergeCartResponseDto.md)
+ - [MyFeedBuyRequestPageResponseDto](doc/MyFeedBuyRequestPageResponseDto.md)
+ - [MyFeedBuyRequestResponseDto](doc/MyFeedBuyRequestResponseDto.md)
+ - [MyFeedListingPageResponseDto](doc/MyFeedListingPageResponseDto.md)
+ - [MyFeedListingResponseDto](doc/MyFeedListingResponseDto.md)
  - [NamedReferenceListResponseDto](doc/NamedReferenceListResponseDto.md)
  - [NamedReferenceResponseDto](doc/NamedReferenceResponseDto.md)
  - [NextPayoutResponseDto](doc/NextPayoutResponseDto.md)
@@ -908,11 +973,15 @@ Class | Method | HTTP request | Description
  - [UpdateCustomerProfileDto](doc/UpdateCustomerProfileDto.md)
  - [UpdateDishDto](doc/UpdateDishDto.md)
  - [UpdateFeatureFlagsDto](doc/UpdateFeatureFlagsDto.md)
+ - [UpdateFeedBuyRequestDto](doc/UpdateFeedBuyRequestDto.md)
+ - [UpdateFeedSettingsDto](doc/UpdateFeedSettingsDto.md)
+ - [UpdateFeedTypeDto](doc/UpdateFeedTypeDto.md)
  - [UpdateFinanceSettingsDto](doc/UpdateFinanceSettingsDto.md)
  - [UpdateKitchenDto](doc/UpdateKitchenDto.md)
  - [UpdateKitchenUserDto](doc/UpdateKitchenUserDto.md)
  - [UpdateLoyaltySettingsDto](doc/UpdateLoyaltySettingsDto.md)
  - [UpdateLoyaltyTiersDto](doc/UpdateLoyaltyTiersDto.md)
+ - [UpdateMyFeedListingDto](doc/UpdateMyFeedListingDto.md)
  - [UpdateOccasionSettingsDto](doc/UpdateOccasionSettingsDto.md)
  - [UpdateOperationsSettingsDto](doc/UpdateOperationsSettingsDto.md)
  - [UpdateOrderInternalNoteDto](doc/UpdateOrderInternalNoteDto.md)
