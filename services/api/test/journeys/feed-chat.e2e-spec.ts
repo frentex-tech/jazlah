@@ -2498,7 +2498,8 @@ describe('Feed and chat journeys (e2e)', () => {
           titleAr: 'رد جديد على طلبك',
           bodyAr: 'بائع رد على طلبك «مطلوب 5 طن برسيم»، افتح المحادثة',
           titleEn: 'New reply to your request',
-          bodyEn: 'A seller replied to "Wanted: 5 ton Alfalfa". Open the chat',
+          bodyEn:
+            'A seller replied to "Wanted: 5 tons of alfalfa". Open the chat',
           data: {
             route: 'feed_buy_request',
             id: r1.id,

@@ -101,12 +101,14 @@ describe('feedBuyRequestTitles', () => {
   const type = feedBuyRequestFixture().type;
 
   it.each([
-    [5, 'ton', 'مطلوب 5 طن برسيم', 'Wanted: 5 ton Alfalfa'],
-    [200, 'bag', 'مطلوب 200 كيس برسيم', 'Wanted: 200 bag Alfalfa'],
-    [3, 'bag', 'مطلوب 3 أكياس برسيم', 'Wanted: 3 bag Alfalfa'],
-    [10, 'bale', 'مطلوب 10 بالات برسيم', 'Wanted: 10 bale Alfalfa'],
-    [1, 'bale', 'مطلوب 1 بالة برسيم', 'Wanted: 1 bale Alfalfa'],
-    [11, 'kg', 'مطلوب 11 كجم برسيم', 'Wanted: 11 kg Alfalfa'],
+    [5, 'ton', 'مطلوب 5 طن برسيم', 'Wanted: 5 tons of alfalfa'],
+    [200, 'bag', 'مطلوب 200 كيس برسيم', 'Wanted: 200 bags of alfalfa'],
+    [3, 'bag', 'مطلوب 3 أكياس برسيم', 'Wanted: 3 bags of alfalfa'],
+    [10, 'bale', 'مطلوب 10 بالات برسيم', 'Wanted: 10 bales of alfalfa'],
+    [1, 'bale', 'مطلوب 1 بالة برسيم', 'Wanted: 1 bale of alfalfa'],
+    [11, 'kg', 'مطلوب 11 كجم برسيم', 'Wanted: 11 kg of alfalfa'],
+    [1, 'ton', 'مطلوب 1 طن برسيم', 'Wanted: 1 ton of alfalfa'],
+    [1, 'kg', 'مطلوب 1 كجم برسيم', 'Wanted: 1 kg of alfalfa'],
   ] as const)('%i %s', (quantity, unit, titleAr, titleEn) => {
     expect(feedBuyRequestTitles({ quantity, unit, type })).toEqual({
       titleAr,

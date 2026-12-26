@@ -64,7 +64,7 @@ describe('FeedPostsForModeration', () => {
       id: REQUEST.id,
       ownerId: REQUEST.requesterId,
       title: 'مطلوب 5 طن برسيم',
-      titleEn: 'Wanted: 5 ton Alfalfa',
+      titleEn: 'Wanted: 5 tons of alfalfa',
       status: 'open',
     });
   });

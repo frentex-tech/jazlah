@@ -9,7 +9,7 @@ import { FeedTypeRefResponseDto } from './feed-type-ref-response.dto';
 
 /**
  * A buy request on the public board and detail (feed.md §3.5). The client builds the
- * card title «مطلوب {quantity} {unit} {type}» / "Wanted: {quantity} {unit} {type}".
+ * card title «مطلوب {quantity} {unit} {type}» / "Wanted: {quantity} {unit} of {type}".
  */
 export class FeedBuyRequestResponseDto {
   @ApiProperty({

@@ -305,7 +305,7 @@ This is `FeedListing` with the exact `location`, `distanceKm: null`, and:
 }
 ```
 
-- The client builds the card title: «مطلوب {quantity} {unit} {type}» / "Wanted: {quantity} {unit} {type}" (e.g. «5 طن», «200 كيس»).
+- The client builds the card title: «مطلوب {quantity} {unit} {type}» / "Wanted: {quantity} {unit} of {type}" (e.g. «5 طن», «200 كيس», "5 tons of alfalfa").
 - `responsesCount` counts distinct responding sellers: «رد واحد» / «3 ردود» / «7 ردود».
 - `budgetHalalasPerUnit`, `location` (rounded as in D-5), `neededBy` and `notes` are optional.
 
@@ -764,7 +764,7 @@ Delivery is push plus inbox, with no SMS. Templates have a title and a body in A
 
 - **Parameters:**
   - `{title}` is the listing title as written (≤ 80 characters).
-  - `{titleAr}` and `{titleEn}` are built by the server for the stored AR and EN texts, e.g. «مطلوب 5 طن برسيم» / "Wanted: 5 ton Alfalfa".
+  - `{titleAr}` and `{titleEn}` are built by the server for the stored AR and EN texts, e.g. «مطلوب 5 طن برسيم» / "Wanted: 5 tons of alfalfa" (plural unit, lower-case type, as the app's card).
   - These are new template parameters in the notification payload.
 - **Routes:**
   - `feed_listing` (id = listing): the app opens the owner listing in «إعلاناتي».
