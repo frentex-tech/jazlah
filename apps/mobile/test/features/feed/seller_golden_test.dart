@@ -82,7 +82,7 @@ void main() {
       'my_removed',
       const MyListingsScreen(),
       FakeFeed.new,
-      (t, lang) => tapIn(t, find.textContaining(lang == 'ar' ? 'محذوفة من الإدارة (' : 'Removed by admin (')),
+      (t, lang) => tapIn(t, find.textContaining(lang == 'ar' ? 'محذوفة (' : 'Removed (')),
     ),
     ('my_empty', const MyListingsScreen(), () => FakeFeed(meValue: _me(FeedSellerStatus.approved)), null),
     ('my_denied', const MyListingsScreen(), () => FakeFeed(sellerStatus: FeedSellerStatus.none), null),

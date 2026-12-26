@@ -201,6 +201,7 @@ export class InMemoryFeedListings implements FeedListingRepository {
         (row) =>
           feedListingStatusAsOf(row, now) === 'active' &&
           row.seller.active &&
+          !(query.hiddenUserIds ?? []).includes(row.sellerId) &&
           (query.typeId === undefined || row.type.id === query.typeId) &&
           (query.city === undefined || row.city === query.city) &&
           (query.priceMin === undefined ||

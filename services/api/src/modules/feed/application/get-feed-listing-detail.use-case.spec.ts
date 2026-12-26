@@ -50,6 +50,7 @@ describe('GetFeedListingDetailUseCase', () => {
   ])('turns canChat off with a block %j', async (flags) => {
     const { useCase } = setUp(feedListingFixture(), {
       between: () => Promise.resolve(flags),
+      blockedBy: () => Promise.resolve([]),
     });
 
     const view = await useCase.execute(BUYER, ID);

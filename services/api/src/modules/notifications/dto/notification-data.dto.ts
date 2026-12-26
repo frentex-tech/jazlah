@@ -23,4 +23,11 @@ export class NotificationDataDto {
       'Only with `campaign`, when it has a deep link; push sends it as `linkKind` and `linkId`.',
   })
   link?: NotificationLinkDto;
+  @ApiPropertyOptional({
+    format: 'uuid',
+    example: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
+    description:
+      'Only with `feed_buy_request`, when a seller responded: the conversation to open (#998); push sends it as `conversationId`. Absent on older notices or once the conversation is gone: open the request.',
+  })
+  conversationId?: string;
 }

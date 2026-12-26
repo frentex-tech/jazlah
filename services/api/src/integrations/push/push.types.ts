@@ -19,6 +19,8 @@ export type PushMessage = Readonly<{
     id: string;
     /** A campaign's deep link; sent as the string keys `linkKind` and `linkId`. */
     link?: Readonly<{ kind: 'product' | 'category'; id: string }>;
+    /** A feed buy request's conversation to open; sent as the string key `conversationId`. */
+    conversationId?: string;
   }>;
 }>;
 export type PushResult = Readonly<

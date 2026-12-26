@@ -4,9 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jazlah/core/errors/api_error.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
+import 'package:jazlah/features/feed/presentation/requests/buy_request_card.dart';
 
 import '../../helpers/golden_fonts.dart';
-import 'browse_screens_test.dart' show FeedFake, pumpFeedHome;
+import 'browse_screens_test.dart' show FeedFake, feedNear, pumpFeedHome;
 
 /// Figma 131-48754 … 131-49916 in AR and EN; the seed's fixed clock keeps them stable. Made on Linux (CI).
 void main() {
@@ -21,6 +22,14 @@ void main() {
     testWidgets('feed home default ($lang)', skip: !Platform.isLinux, (t) async {
       await pumpFeedHome(t, FeedFake(), locale: lang);
       await golden(t, 'home');
+    });
+
+    // F-6: Arabic cities and names from the API, whole km, the line order kept in both languages.
+    testWidgets('feed home with distance ($lang)', skip: !Platform.isLinux, (t) async {
+      await pumpFeedHome(t, FeedFake(), locale: lang, near: feedNear);
+      await golden(t, 'home_near');
+      await t.scrollUntilVisible(find.byType(FeedBuyRequestCard).first, 300, scrollable: find.byType(Scrollable).first);
+      await golden(t, 'home_near_requests');
     });
 
     testWidgets('feed home filtered ($lang)', skip: !Platform.isLinux, (t) async {
@@ -88,12 +97,15 @@ void main() {
     );
 
     testWidgets('filter sheet loading ($lang)', skip: !Platform.isLinux, (t) async {
-      await pumpFeedHome(t, FeedFake(delay: const Duration(seconds: 1)), locale: lang);
-      await t.pumpAndSettle(const Duration(seconds: 1));
+      await pumpFeedHome(t, FeedFake(countDelay: const Duration(seconds: 2)), locale: lang);
       await t.tap(find.bySemanticsLabel(filters).last);
-      await t.pump(const Duration(milliseconds: 500));
+      // Past the sheet's slide-in, before the count answers (F-18: the old capture was mid-animation, blank).
+      for (var i = 0; i < 10; i++) {
+        await t.pump(const Duration(milliseconds: 50));
+      }
+      expect(find.byWidgetPredicate((w) => w is JButton && w.loading), findsOneWidget);
       await golden(t, 'filter_loading', find.byType(JBottomSheet));
-      await t.pumpAndSettle();
+      await t.pumpAndSettle(const Duration(seconds: 2));
     });
 
     testWidgets(

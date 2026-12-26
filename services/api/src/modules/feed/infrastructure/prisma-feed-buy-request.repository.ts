@@ -269,6 +269,10 @@ function boardFilters(query: FeedBuyRequestBoardQuery, now: Date): Prisma.Sql {
   ];
   if (query.typeId !== null)
     parts.push(Prisma.sql`r."type_id" = ${query.typeId}::uuid`);
+  if (query.hiddenUserIds !== undefined && query.hiddenUserIds.length > 0)
+    parts.push(
+      Prisma.sql`r."requester_id" <> ALL(${[...query.hiddenUserIds]}::uuid[])`,
+    );
   if (query.city !== null) parts.push(Prisma.sql`r."city" = ${query.city}`);
   return Prisma.join(parts, ' AND ');
 }

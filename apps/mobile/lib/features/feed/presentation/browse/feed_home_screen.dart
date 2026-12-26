@@ -10,6 +10,7 @@ import 'package:jazlah/features/auth/presentation/session_controller.dart';
 import 'package:jazlah/features/catalog/presentation/catalog_widgets.dart';
 import 'package:jazlah/features/feed/domain/feed.dart';
 import 'package:jazlah/features/feed/presentation/browse/feed_filter_sheet.dart';
+import 'package:jazlah/features/feed/presentation/feed_format.dart';
 import 'package:jazlah/features/feed/presentation/feed_providers.dart';
 import 'package:jazlah/features/feed/presentation/feed_widgets.dart';
 import 'package:jazlah/features/feed/presentation/requests/buy_request_card.dart';
@@ -82,9 +83,12 @@ class _FeedHomeScreenState extends ConsumerState<FeedHomeScreen> {
   static bool _filtered(FeedListingFilters f) =>
       f.typeId != null || f.city != null || f.priceMin != null || f.priceMax != null || f.deliveryAvailable;
 
+  /// «إعلانات البرسيم في الرياض» (Figma 131-48791): a one-word Arabic type takes «ال»; the city is an API value.
   String _title(AppLocalizations l10n, FeedListingFilters f, List<FeedType> types) {
-    final type = types.where((t) => t.id == f.typeId).firstOrNull?.name.of(context.lang);
-    final city = f.city;
+    final name = types.where((t) => t.id == f.typeId).firstOrNull?.name.of(context.lang);
+    // shortcut: «علف مركز» stays as is (its adjective needs «ال» too, an idafa must not), until the API sends the form.
+    final type = name == null || context.lang != 'ar' || name.startsWith('ال') || name.contains(' ') ? name : 'ال$name';
+    final city = f.city == null ? null : feedIsolate(f.city!);
     if (type != null && city != null) return l10n.feedFilteredListings(type, city);
     if (type != null) return l10n.feedTypeListings(type);
     if (city != null) return l10n.feedCityListings(city);
@@ -186,7 +190,16 @@ class _FeedHomeScreenState extends ConsumerState<FeedHomeScreen> {
                 ]
               : [
                   _Body([
-                    JSectionHeader(title: _title(l10n, filters, types)),
+                    JSectionHeader(
+                      title: _title(l10n, filters, types),
+                      // Figma 131-48791 shows «الكل» on the filtered list too: it is already the full paged list,
+                      // so «الكل» widens it to every listing (the search text and sort kept).
+                      actionLabel: _filtered(filters) ? l10n.seeAll : null,
+                      onAction: () {
+                        _apply(FeedListingFilters(q: filters.q, near: filters.near, sort: filters.sort));
+                        setState(() => _all = true);
+                      },
+                    ),
                     cards(page.items),
                   ], bottom: 0),
                   SliverToBoxAdapter(

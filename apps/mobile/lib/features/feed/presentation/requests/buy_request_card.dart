@@ -68,9 +68,9 @@ class FeedBuyRequestCard extends ConsumerWidget {
           const SizedBox(height: JSpace.s8),
           Text(
             [
-              r.city,
+              feedIsolate(r.city),
               relativeTime(l10n, r.createdAt, now: ref.watch(feedClockProvider)()),
-              feedRequester(l10n, r),
+              feedIsolate(feedRequester(l10n, r)),
             ].join(' · '),
             style: JText.bodyM.copyWith(color: JColors.ink2),
           ),

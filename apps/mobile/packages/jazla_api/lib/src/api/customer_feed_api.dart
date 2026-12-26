@@ -14,9 +14,12 @@ import 'package:jazla_api/src/model/conversation_response_dto.dart';
 import 'package:jazla_api/src/model/create_feed_buy_request_dto.dart';
 import 'package:jazla_api/src/model/create_my_feed_listing_dto.dart';
 import 'package:jazla_api/src/model/error_response_dto.dart';
+import 'package:jazla_api/src/model/feed_buy_request_board_response_dto.dart';
 import 'package:jazla_api/src/model/feed_buy_request_detail_response_dto.dart';
+import 'package:jazla_api/src/model/feed_buy_request_sort.dart';
 import 'package:jazla_api/src/model/feed_buy_request_status.dart';
 import 'package:jazla_api/src/model/feed_listing_detail_response_dto.dart';
+import 'package:jazla_api/src/model/feed_listing_page_response_dto.dart';
 import 'package:jazla_api/src/model/feed_me_response_dto.dart';
 import 'package:jazla_api/src/model/feed_seller_application_response_dto.dart';
 import 'package:jazla_api/src/model/my_feed_buy_request_page_response_dto.dart';
@@ -856,6 +859,212 @@ _responseData = rawData == null ? null : deserialize<MyFeedListingResponseDto, M
     }
 
     return Response<MyFeedListingResponseDto>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// The buy-request board, signed in
+  /// Customer app, «طلبات الشراء» when signed in: as &#x60;publicListFeedBuyRequests&#x60; (same query, page and errors), without the requests of users the caller blocked (&#x60;totalCount&#x60; too). A guest calls the public board.
+  ///
+  /// Parameters:
+  /// * [near] - The caller's point as `lat,lng` in degrees, inside Saudi Arabia (lat 16–33, lng 34–56): adds `distanceKm`. VALIDATION_FAILED (`isFeedNear`) otherwise.
+  /// * [typeId] - Only this feed type.
+  /// * [city] - Only this city, exactly as written.
+  /// * [sort] - `newest` (default) by `createdAt`, or `nearest` to `near` (VALIDATION_FAILED on `near` without it); requests without a location sort last. Ties by id.
+  /// * [cursor] - The `nextCursor` of the previous page, with the same filters and sort (another query’s cursor is VALIDATION_FAILED on `cursor`). Opaque.
+  /// * [limit] - How many items to return, 1 to 50.
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [FeedBuyRequestBoardResponseDto] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<FeedBuyRequestBoardResponseDto>> customerListFeedBuyRequests({ 
+    String? near,
+    String? typeId,
+    String? city,
+    FeedBuyRequestSort? sort,
+    String? cursor,
+    num? limit = 20,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/v1/customer/feed/buy-requests';
+    final _options = Options(
+      method: r'GET',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearer',
+          },
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _queryParameters = <String, dynamic>{
+      if (near != null) r'near': near,
+      if (typeId != null) r'typeId': typeId,
+      if (city != null) r'city': city,
+      if (sort != null) r'sort': sort,
+      if (cursor != null) r'cursor': cursor,
+      if (limit != null) r'limit': limit,
+    };
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      queryParameters: _queryParameters,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    FeedBuyRequestBoardResponseDto? _responseData;
+
+    try {
+final rawData = _response.data;
+_responseData = rawData == null ? null : deserialize<FeedBuyRequestBoardResponseDto, FeedBuyRequestBoardResponseDto>(rawData, 'FeedBuyRequestBoardResponseDto', growable: true);
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<FeedBuyRequestBoardResponseDto>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// Browse feed listings, signed in
+  /// Customer app, «سوق الأعلاف» when signed in: as &#x60;publicListFeedListings&#x60; (same query, page and errors), without the listings of sellers the caller blocked (&#x60;totalCount&#x60; too). A guest calls the public list.
+  ///
+  /// Parameters:
+  /// * [near] - The caller's point as `lat,lng` in degrees, inside Saudi Arabia (lat 16–33, lng 34–56): adds `distanceKm`. VALIDATION_FAILED (`isFeedNear`) otherwise.
+  /// * [typeId] - Only this type.
+  /// * [city] - Only this city, exactly.
+  /// * [priceMin] - The lowest unit price in halalas, inclusive.
+  /// * [priceMax] - The highest unit price in halalas, inclusive; not below `priceMin`.
+  /// * [deliveryAvailable] - `true`: only listings with delivery.
+  /// * [q] - Words in the title, description, seller name or type name (AR or EN), any case.
+  /// * [sort] - `newest` (default), `nearest` (needs `near`), `price_asc` or `price_desc`; ties by id.
+  /// * [cursor] - The `nextCursor` of the previous page, with the same filters and sort; VALIDATION_FAILED on `cursor` otherwise.
+  /// * [limit] - How many items to return, 1 to 50.
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [FeedListingPageResponseDto] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<FeedListingPageResponseDto>> customerListFeedListings({ 
+    String? near,
+    String? typeId,
+    String? city,
+    int? priceMin,
+    int? priceMax,
+    String? deliveryAvailable,
+    String? q,
+    String? sort,
+    String? cursor,
+    num? limit = 20,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/v1/customer/feed/listings';
+    final _options = Options(
+      method: r'GET',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearer',
+          },
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _queryParameters = <String, dynamic>{
+      if (near != null) r'near': near,
+      if (typeId != null) r'typeId': typeId,
+      if (city != null) r'city': city,
+      if (priceMin != null) r'priceMin': priceMin,
+      if (priceMax != null) r'priceMax': priceMax,
+      if (deliveryAvailable != null) r'deliveryAvailable': deliveryAvailable,
+      if (q != null) r'q': q,
+      if (sort != null) r'sort': sort,
+      if (cursor != null) r'cursor': cursor,
+      if (limit != null) r'limit': limit,
+    };
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      queryParameters: _queryParameters,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    FeedListingPageResponseDto? _responseData;
+
+    try {
+final rawData = _response.data;
+_responseData = rawData == null ? null : deserialize<FeedListingPageResponseDto, FeedListingPageResponseDto>(rawData, 'FeedListingPageResponseDto', growable: true);
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<FeedListingPageResponseDto>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,

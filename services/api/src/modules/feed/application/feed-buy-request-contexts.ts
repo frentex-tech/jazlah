@@ -41,9 +41,14 @@ export class FeedBuyRequestContexts implements FeedContextSource {
     private readonly responses: Pick<RecordFeedBuyRequestResponse, 'record'>,
   ) {}
 
-  async opened(contextId: string, callerId: string): Promise<void> {
+  async opened(
+    contextId: string,
+    callerId: string,
+    conversationId: string,
+  ): Promise<void> {
     const request = await this.requests.findById(contextId);
-    if (request !== null) await this.responses.record(request, callerId);
+    if (request !== null)
+      await this.responses.record(request, callerId, conversationId);
   }
 
   async open(

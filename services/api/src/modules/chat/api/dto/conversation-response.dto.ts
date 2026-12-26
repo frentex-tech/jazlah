@@ -80,6 +80,7 @@ export class ConversationResponseDto {
   @ApiProperty({
     enum: [
       'blocked_by_me',
+      'feed_banned',
       'blocked_me',
       'counterpart_deactivated',
       'context_unavailable',
@@ -92,6 +93,7 @@ export class ConversationResponseDto {
   })
   readOnlyReason!:
     | 'blocked_by_me'
+    | 'feed_banned'
     | 'blocked_me'
     | 'counterpart_deactivated'
     | 'context_unavailable'

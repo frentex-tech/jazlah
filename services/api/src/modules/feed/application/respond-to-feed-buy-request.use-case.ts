@@ -98,7 +98,7 @@ export class RespondToFeedBuyRequestUseCase {
     });
     // Chat's `opened` hook records a new conversation already; this covers one opened
     // before it (a pair without its row) and answers the same either way.
-    await this.responses.record(request, sellerId);
+    await this.responses.record(request, sellerId, conversation.id);
     return conversation;
   }
 }

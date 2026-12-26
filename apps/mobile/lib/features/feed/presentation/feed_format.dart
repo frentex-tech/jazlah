@@ -45,8 +45,34 @@ String feedRequestTitle(AppLocalizations l10n, FeedBuyRequest r) => l10n.feedReq
 /// The requester's first name, or «عميل جزلة» (D-4).
 String feedRequester(AppLocalizations l10n, FeedBuyRequest r) => r.requesterFirstName ?? l10n.feedCustomerFallback;
 
-/// «12.4 كم», or null without `near`.
-String? feedDistance(AppLocalizations l10n, double? km) => km == null ? null : l10n.feedKm(km.toStringAsFixed(1));
+/// An API value (city, name) as a bidi isolate, so Arabic values keep an English line's order and vice versa (F-6).
+String feedIsolate(String value) => '\u2068$value\u2069';
+
+/// Business-type words a seller name starts with; the avatar letter comes from the word after them (F-5).
+const _genericNameWords = {
+  'مؤسسة', 'شركة', 'مصنع', 'مزرعة', 'مكتب', 'متجر', 'محل', 'مجموعة', //
+  'est', 'est.', 'establishment', 'co', 'co.', 'company', 'corp', 'corp.', 'factory', 'farm', 'office', 'store', 'shop',
+  'the',
+};
+
+/// One avatar letter: «مؤسسة وادي الخير للأعلاف» → «و», "Green Farm Co." → "G" (D-11: no seller photo).
+/// Skips the generic words above and a leading «ال» / «لل»; Latin is uppercased.
+String feedSellerInitial(String name) {
+  final words = name.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
+  if (words.isEmpty) return '';
+  final word = words.firstWhere((w) => !_genericNameWords.contains(w.toLowerCase()), orElse: () => words.first);
+  final bare = word.length > 2 && (word.startsWith('ال') || word.startsWith('لل')) ? word.substring(2) : word;
+  return String.fromCharCode(bare.runes.first).toUpperCase();
+}
+
+/// Whole kilometres as in Figma; null without `near`, or under half a km (same place: the city says it).
+int? feedWholeKm(double? km) => km == null || km.round() == 0 ? null : km.round();
+
+/// «12 كم», or null (see [feedWholeKm]).
+String? feedDistance(AppLocalizations l10n, double? km) => switch (feedWholeKm(km)) {
+  final whole? => l10n.feedKm('$whole'),
+  null => null,
+};
 
 String feedListingStatusLabel(AppLocalizations l10n, FeedListingStatus s) => switch (s) {
   FeedListingStatus.active => l10n.feedStatusActive,

@@ -16,7 +16,8 @@ import {
  * A seller's response to a buy request, recorded once (feed.md §4.5): the pair's row
  * and, only when the row is new, `responsesCount` + 1 and the
  * `feed_buy_request_responded` notice, in one transaction. Respond and a buy-request
- * conversation opened through chat both come here, so neither path skips it.
+ * conversation opened through chat both come here, so neither path skips it. The notice
+ * carries the seller's conversation so the push opens it (#998).
  */
 @Injectable()
 export class RecordFeedBuyRequestResponse {
@@ -29,7 +30,11 @@ export class RecordFeedBuyRequestResponse {
     @Inject(CLOCK) private readonly clock: Clock,
   ) {}
 
-  async record(request: FeedBuyRequest, sellerId: string): Promise<void> {
+  async record(
+    request: FeedBuyRequest,
+    sellerId: string,
+    conversationId: string,
+  ): Promise<void> {
     await this.transactions.run(async () => {
       const added = await this.requests.recordResponse(
         request.id,
@@ -41,6 +46,7 @@ export class RecordFeedBuyRequestResponse {
           {
             requestId: request.id,
             requesterId: request.requesterId,
+            conversationId,
             ...feedBuyRequestTitles(request),
           },
           sellerId,

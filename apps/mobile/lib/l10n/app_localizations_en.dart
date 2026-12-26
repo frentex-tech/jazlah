@@ -3983,9 +3983,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get feedPriceBySeller => 'Price set by the seller';
-
-  @override
   String get feedTypeLabel => 'Feed type';
 
   @override
@@ -4489,7 +4486,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get feedPricePlaceholder => 'e.g. 38.00';
 
   @override
-  String get feedPriceHint => 'Your price per unit';
+  String get feedPriceHint => 'Price in Saudi riyals';
 
   @override
   String get feedPriceRequired => 'Price is required';
@@ -4599,7 +4596,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get feedRejectedTitle => 'We couldn\'t approve your application';
 
   @override
-  String get feedApplyAgain => 'Apply again';
+  String get feedApplyAgain => 'Edit application';
+
+  @override
+  String get feedRejectedNext => 'Upload a clearer photo, then send the application.';
 
   @override
   String get feedMyListingsTitle => 'My listings';
@@ -4621,7 +4621,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String feedTabRemoved(int count) {
-    return 'Removed by admin ($count)';
+    return 'Removed ($count)';
   }
 
   @override
@@ -4722,7 +4722,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get feedReqTabExpired => 'Expired';
 
   @override
-  String get feedReqTabRemoved => 'Removed by admin';
+  String get feedReqTabRemoved => 'Removed';
 
   @override
   String get feedRequestsTabEmpty => 'No requests here';

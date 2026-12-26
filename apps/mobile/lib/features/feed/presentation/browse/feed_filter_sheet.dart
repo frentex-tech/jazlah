@@ -13,6 +13,7 @@ Future<FeedListingFilters?> showFeedFilterSheet(BuildContext context, FeedListin
     showJBottomSheet<FeedListingFilters>(
       context,
       title: AppLocalizations.of(context).feedFiltersTitle,
+      useRootNavigator: true,
       builder: (_) => FeedFilterSheet(filters: filters),
     );
 
@@ -57,7 +58,8 @@ class _FeedFilterSheetState extends State<FeedFilterSheet> {
     children: [
       Text(label, style: JText.labelM),
       const SizedBox(height: JSpace.s8),
-      Wrap(spacing: JSpace.s8, runSpacing: JSpace.s8, children: chips),
+      // Packed to the end edge as drawn (F-14, Figma 131-49197 … 131-49916).
+      Wrap(spacing: JSpace.s8, runSpacing: JSpace.s8, alignment: WrapAlignment.end, children: chips),
     ],
   );
 
@@ -78,92 +80,97 @@ class _FeedFilterSheetState extends State<FeedFilterSheet> {
             : max == null
             ? l10n.feedPriceOver(min)
             : l10n.feedPriceBetween(min, max);
-        return Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            ConstrainedBox(
-              constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.5),
-              child: SingleChildScrollView(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _group(l10n.feedTypeLabel, [
-                      JChip(
-                        label: l10n.seeAll,
-                        selected: draft.typeId == null,
-                        onTap: () => _set(draft.copyWith(typeId: null)),
-                      ),
-                      for (final t in types)
+        // The whole sheet stays within ~85% of the screen: the grip, title and padding above this take ~120 (F-7).
+        final maxHeight = MediaQuery.sizeOf(context).height * 0.85 - 120 - MediaQuery.viewPaddingOf(context).bottom;
+        return ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: maxHeight),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Flexible(
+                child: SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _group(l10n.feedTypeLabel, [
                         JChip(
-                          label: t.name.of(context.lang),
-                          selected: draft.typeId == t.id,
-                          onTap: () => _set(draft.copyWith(typeId: t.id)),
+                          label: l10n.seeAll,
+                          selected: draft.typeId == null,
+                          onTap: () => _set(draft.copyWith(typeId: null)),
                         ),
-                    ]),
-                    const SizedBox(height: JSpace.s16),
-                    _group(l10n.feedCityLabel, [
-                      for (final c in cities)
-                        JChip(
-                          label: c,
-                          selected: draft.city == c,
-                          onTap: () => _set(draft.copyWith(city: draft.city == c ? null : c)),
-                        ),
-                    ]),
-                    const SizedBox(height: JSpace.s16),
-                    _group(l10n.feedFilterPrice, [
-                      for (final (min, max) in _bands)
-                        Builder(
-                          builder: (_) {
-                            final on = draft.priceMin == _min(min) && draft.priceMax == _max(max);
-                            return JChip(
-                              label: band(min, max),
-                              selected: on,
-                              onTap: () => _set(
-                                draft.copyWith(priceMin: on ? null : _min(min), priceMax: on ? null : _max(max)),
-                              ),
-                            );
-                          },
-                        ),
-                    ]),
-                    const SizedBox(height: JSpace.s16),
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: JSwitch(
-                        checked: draft.deliveryAvailable,
-                        label: l10n.feedDeliveryOnly,
-                        onChanged: (v) => _set(draft.copyWith(deliveryAvailable: v)),
-                      ),
-                    ),
-                    if (_filtered) ...[
+                        for (final t in types)
+                          JChip(
+                            label: t.name.of(context.lang),
+                            selected: draft.typeId == t.id,
+                            onTap: () => _set(draft.copyWith(typeId: t.id)),
+                          ),
+                      ]),
                       const SizedBox(height: JSpace.s16),
-                      JButton(
-                        label: l10n.feedClearFilters,
-                        variant: JButtonVariant.ghost,
-                        expand: true,
-                        onPressed: () => _set(FeedListingFilters(q: draft.q, near: draft.near, sort: draft.sort)),
+                      _group(l10n.feedCityLabel, [
+                        for (final c in cities)
+                          JChip(
+                            label: c,
+                            selected: draft.city == c,
+                            onTap: () => _set(draft.copyWith(city: draft.city == c ? null : c)),
+                          ),
+                      ]),
+                      const SizedBox(height: JSpace.s16),
+                      _group(l10n.feedFilterPrice, [
+                        for (final (min, max) in _bands)
+                          Builder(
+                            builder: (_) {
+                              final on = draft.priceMin == _min(min) && draft.priceMax == _max(max);
+                              return JChip(
+                                label: band(min, max),
+                                selected: on,
+                                onTap: () => _set(
+                                  draft.copyWith(priceMin: on ? null : _min(min), priceMax: on ? null : _max(max)),
+                                ),
+                              );
+                            },
+                          ),
+                      ]),
+                      const SizedBox(height: JSpace.s16),
+                      Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: JSwitch(
+                          checked: draft.deliveryAvailable,
+                          label: l10n.feedDeliveryOnly,
+                          onChanged: (v) => _set(draft.copyWith(deliveryAvailable: v)),
+                        ),
                       ),
                     ],
-                    if (failed) ...[const SizedBox(height: JSpace.s16), JNotice(l10n.feedCountError)],
-                  ],
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: JSpace.s16),
-            if (failed)
-              JButton(
-                label: l10n.retry,
-                expand: true,
-                onPressed: () => ref.invalidate(feedFilterCountProvider(draft)),
-              )
-            else
-              JButton(
-                label: _count == null ? l10n.searchShowResults : l10n.feedShowCount(_count!),
-                expand: true,
-                loading: count.isLoading,
-                onPressed: _count == 0 ? null : () => Navigator.of(context).pop(draft),
-              ),
-          ],
+              // Right above the button and never scrolled away, whatever the chip count (Figma 131-49375, 131-49916).
+              if (failed) ...[const SizedBox(height: JSpace.s16), JNotice(l10n.feedCountError)],
+              if (_filtered) ...[
+                const SizedBox(height: JSpace.s16),
+                JButton(
+                  label: l10n.feedClearFilters,
+                  variant: JButtonVariant.ghost,
+                  expand: true,
+                  onPressed: () => _set(FeedListingFilters(q: draft.q, near: draft.near, sort: draft.sort)),
+                ),
+              ],
+              const SizedBox(height: JSpace.s16),
+              if (failed)
+                JButton(
+                  label: l10n.retry,
+                  expand: true,
+                  onPressed: () => ref.invalidate(feedFilterCountProvider(draft)),
+                )
+              else
+                JButton(
+                  label: _count == null ? l10n.searchShowResults : l10n.feedShowCount(_count!),
+                  expand: true,
+                  loading: count.isLoading,
+                  onPressed: _count == 0 ? null : () => Navigator.of(context).pop(draft),
+                ),
+            ],
+          ),
         );
       },
     );

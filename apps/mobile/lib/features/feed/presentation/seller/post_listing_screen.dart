@@ -88,8 +88,9 @@ class FeedFieldGroup extends StatelessWidget {
   );
 }
 
-/// Chips in a wrap, gap 8.
-Widget feedChips(List<JChip> chips) => Wrap(spacing: JSpace.s8, runSpacing: JSpace.s8, children: chips);
+/// Chips in a wrap, gap 8, packed to the end edge as Figma draws them (131-51364, 131-51841; like the request form).
+Widget feedChips(List<JChip> chips) =>
+    Wrap(spacing: JSpace.s8, runSpacing: JSpace.s8, alignment: WrapAlignment.end, children: chips);
 
 /// The city of a form (D-3): a chip from `/public/feed/cities`, or «مدينة أخرى» and free text (2–50 characters
 /// after trim, as the API checks).
@@ -635,8 +636,9 @@ class _PostListingScreenState extends ConsumerState<PostListingScreen> {
               onTap: () => _pickLocation(cities),
             ),
           ),
+          // Figma 131-51364: the delivery switch sits at the end edge.
           Align(
-            alignment: AlignmentDirectional.centerStart,
+            alignment: AlignmentDirectional.centerEnd,
             child: JSwitch(
               checked: _delivery,
               label: l10n.feedOffersDelivery,

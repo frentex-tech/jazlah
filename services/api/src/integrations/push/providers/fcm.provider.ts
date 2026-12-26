@@ -111,6 +111,9 @@ export class FcmPushProvider implements NotificationProvider {
             linkKind: message.data.link.kind,
             linkId: message.data.link.id,
           }),
+          ...(message.data.conversationId !== undefined && {
+            conversationId: message.data.conversationId,
+          }),
         },
       }),
       // A thread key stacks one thread's pushes: Android replaces by tag, iOS groups by thread-id.
