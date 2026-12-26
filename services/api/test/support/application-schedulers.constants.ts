@@ -1,6 +1,7 @@
 import type { Type } from '@nestjs/common';
 import { CharityScheduler } from '@modules/charity/charity.scheduler';
 import { FinanceScheduler } from '@modules/finance/finance.scheduler';
+import { FeedScheduler } from '@modules/feed/feed.scheduler';
 import { LoyaltyScheduler } from '@modules/loyalty/loyalty.scheduler';
 import { MediaCleanupScheduler } from '@modules/media/media-cleanup.scheduler';
 import { NotificationScheduler } from '@modules/notifications/notification.scheduler';
@@ -18,6 +19,7 @@ import { CardRefundsScheduler } from '@modules/refunds/card-refunds.scheduler';
  */
 export const APPLICATION_SCHEDULERS: readonly Type[] = [
   CharityScheduler,
+  FeedScheduler,
   FinanceScheduler,
   LoyaltyScheduler,
   MediaCleanupScheduler,
