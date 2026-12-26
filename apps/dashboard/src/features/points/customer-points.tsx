@@ -160,14 +160,14 @@ export function CustomerPoints({ customerId }: { customerId: string }) {
   return (
     <>
       {header}
-      <div className="flex w-full flex-wrap gap-s16">
-        <section aria-label={t('balance')} className="flex w-full flex-col gap-s8 rounded-md border border-line bg-paper p-s20 sm:w-[342px]">
+      <div className="grid w-full grid-cols-2 gap-s16 border-b border-line pb-s16">
+        <section aria-label={t('balance')} className="flex min-w-0 flex-col gap-s4 tabular-nums">
           <h2 className="text-body-m text-ink-2">{t('balance')}</h2>
           <p className="break-words text-display-l text-ink max-md:text-h1">{count.format(points.balancePoints)}</p>
           <p className="text-body-m text-ink-2">{t('worth', { value: sar(points.balanceValueHalalas, locale) })}</p>
           {points.expiringPoints > 0 && points.expiringAt && <p className="text-body-m text-warning">{t('expiring', { points: count.format(points.expiringPoints), date: dayOf(points.expiringAt, locale) })}</p>}
         </section>
-        <section aria-label={t('tier')} className="flex w-full flex-col gap-s8 rounded-md border border-line bg-paper p-s20 sm:w-[342px]">
+        <section aria-label={t('tier')} className="flex min-w-0 flex-col gap-s4 tabular-nums">
           <h2 className="text-body-m text-ink-2">{t('tier')}</h2>
           <p className="text-h1 text-ink">{t(`tiers.${tier.current}`)}</p>
           <p className="text-body-m text-ink-2">
@@ -187,6 +187,14 @@ export function CustomerPoints({ customerId }: { customerId: string }) {
           <StateCard kind="search" className="h-[280px]" title={t('empty.title')} body={t('empty.body')} />
         ) : (
           <DataTable
+            mobileLabels={['balance']}
+            mobileCells={{
+              kind: 'max-lg:order-1',
+              amount: 'max-lg:order-2 max-lg:justify-end',
+              date: 'max-lg:order-3 max-lg:col-span-2',
+              balance: 'max-lg:order-4 max-lg:col-span-2',
+              note: 'max-lg:order-5 max-lg:col-span-2',
+            }}
             label={t('history')}
             columns={columns}
             data={page === 'loading' ? [] : page.items}

@@ -180,7 +180,7 @@ export function StoriesReview() {
           <ul className="grid grid-cols-1 gap-s16 sm:grid-cols-2 xl:grid-cols-4" aria-busy={data === 'loading'}>
             {data === 'loading'
               ? Array.from({ length: 4 }, (_, i) => (
-                  <li key={i} className="flex flex-col gap-[10px] rounded-md border border-line bg-paper p-s12">
+                  <li key={i} className="flex min-w-0 flex-col gap-s12 border-b border-line pb-s16">
                     <Skeleton className="h-[190px] w-full" />
                     <Skeleton className="h-4 w-24" />
                     <Skeleton className="h-4 w-32" />
@@ -233,7 +233,7 @@ export function StoriesReview() {
 
 function Kpi({ label, value }: { label: string; value: string | null }) {
   return (
-    <section aria-label={label} className="flex flex-col gap-[6px] rounded-md border border-line bg-paper px-s20 py-s16">
+    <section aria-label={label} className="flex min-w-0 flex-col gap-s4 tabular-nums">
       <h2 className="text-caption text-muted">{label}</h2>
       {value ? <p className="text-[28px] font-bold leading-tight text-ink">{value}</p> : <Skeleton className="h-[35px] w-16" />}
     </section>
@@ -248,8 +248,8 @@ export function StoryCard({ s, busy = false, disabled = false, onApprove, onReje
   const sub = s.authorType === 'customer' ? [s.orderNumber && t('order', { number: s.orderNumber }), store] : [t(`authors.${s.authorType}`), s.link && t(`linksTo.${s.link.kind}`)];
   const live = isLive(s);
   return (
-    <li className="flex flex-col gap-[10px] rounded-md border border-line bg-paper p-s12">
-      <div className="relative h-[190px] overflow-hidden rounded-[12px] bg-sand">
+    <li className="flex min-w-0 flex-col gap-s12 border-b border-line pb-s16">
+      <div className="relative h-[190px] overflow-hidden rounded-sm bg-sand">
         {s.mediaUrl &&
           (s.mediaKind === 'video' ? (
             <video src={s.mediaUrl} controls preload="metadata" aria-label={t('media', { name: s.authorName })} className="size-full object-cover" />
@@ -274,14 +274,14 @@ export function StoryCard({ s, busy = false, disabled = false, onApprove, onReje
       </div>
       {s.status === 'pending' && onApprove ? (
         <div className="mt-auto flex gap-s8">
-          <Button size="S" className="flex-1 rounded-[12px]" loading={busy} disabled={disabled} onClick={onApprove}>{t('approve')}</Button>
-          <Button size="S" variant="ghost" className="rounded-[12px]" disabled={disabled} onClick={onReject}>{t('reject')}</Button>
+          <Button variant="secondary" className="flex-1 min-h-11" loading={busy} disabled={disabled} onClick={onApprove}>{t('approve')}</Button>
+          <Button size="S" variant="ghost" className="min-h-11" disabled={disabled} onClick={onReject}>{t('reject')}</Button>
         </div>
       ) : (
         <div className="mt-auto flex items-center justify-between gap-s8">
           <Badge type={s.status === 'approved' ? (live ? 'success' : 'neutral') : s.status === 'pending' ? 'info' : s.status === 'hidden' ? 'warning' : 'danger'}>{t(s.status === 'approved' && !live ? 'tabs.expired' : `tabs.${s.status}`)}</Badge>
           {s.status === 'approved' && onHide && (
-            <Button size="S" variant="ghost" className="rounded-[12px]" loading={busy} disabled={disabled} onClick={onHide} aria-label={t('hideStory', { name: s.authorName })}>{t('hide')}</Button>
+            <Button size="S" variant="ghost" className="min-h-11" loading={busy} disabled={disabled} onClick={onHide} aria-label={t('hideStory', { name: s.authorName })}>{t('hide')}</Button>
           )}
         </div>
       )}

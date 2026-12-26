@@ -160,7 +160,7 @@ export function CustomerWallet({ customerId }: { customerId: string }) {
   return (
     <>
       {header}
-      <section aria-label={t('balance')} className="flex w-full flex-col gap-s8 rounded-md border border-line bg-paper p-s20 sm:w-[342px]">
+      <section aria-label={t('balance')} className="flex min-w-0 flex-col gap-s4 tabular-nums">
         <h2 className="text-body-m text-ink-2">{t('balance')}</h2>
         <p className="break-words text-display-l text-ink max-md:text-h1">{sar(wallet.balanceHalalas, locale)}</p>
       </section>
@@ -175,6 +175,14 @@ export function CustomerWallet({ customerId }: { customerId: string }) {
           <StateCard kind="search" className="h-[280px]" title={t('empty.title')} body={t('empty.body')} />
         ) : (
           <DataTable
+            mobileLabels={['balance']}
+            mobileCells={{
+              kind: 'max-lg:order-1',
+              amount: 'max-lg:order-2 max-lg:justify-end',
+              date: 'max-lg:order-3 max-lg:col-span-2',
+              balance: 'max-lg:order-4 max-lg:col-span-2',
+              note: 'max-lg:order-5 max-lg:col-span-2',
+            }}
             label={t('history')}
             columns={columns}
             data={page === 'loading' ? [] : page.items}

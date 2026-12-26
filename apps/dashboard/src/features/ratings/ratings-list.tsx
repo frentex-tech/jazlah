@@ -182,6 +182,14 @@ export function RatingsList() {
             />
           ) : (
             <DataTable
+              mobileCells={{
+                order: 'max-lg:order-1 max-lg:col-span-2',
+                stars: 'max-lg:order-2',
+                date: 'max-lg:order-3 max-lg:justify-end',
+                comment: 'max-lg:order-4 max-lg:col-span-2',
+                store: 'max-lg:order-5',
+                author: 'max-lg:order-6 max-lg:justify-end',
+              }}
               inset
               label={t('title')}
               columns={columns}

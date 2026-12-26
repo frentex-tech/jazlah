@@ -100,6 +100,15 @@ export function CustomersList() {
               action={filtered ? <Button variant="secondary" onClick={clear}>{t('empty.action')}</Button> : undefined} />
           ) : (
             <DataTable
+              mobileLabels={['orders','last']}
+              mobileCells={{
+                name: 'max-lg:order-1',
+                status: 'max-lg:order-2 max-lg:justify-end',
+                phone: 'max-lg:order-3',
+                spent: 'max-lg:order-4 max-lg:justify-end',
+                orders: 'max-lg:order-5 max-lg:col-span-2',
+                last: 'max-lg:order-6 max-lg:col-span-2',
+              }}
               inset
               label={t('title')}
               columns={columns}

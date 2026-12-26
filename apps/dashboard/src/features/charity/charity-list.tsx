@@ -50,9 +50,9 @@ export function SharesMeter({ s }: { s: Pick<Sacrifice, 'totalShares' | 'remaini
 
 function Kpi({ label, value, tone }: { label: string; value: string | null; tone?: 'success' }) {
   return (
-    <section aria-label={label} className="flex min-w-0 flex-col gap-s8 rounded-md border border-line bg-paper p-s16">
+    <section aria-label={label} className="flex min-w-0 flex-col gap-s4 tabular-nums">
       <h2 className="text-body-m text-ink-2">{label}</h2>
-      {value === null ? <Skeleton className="h-8 w-20" /> : <p className={cn('text-h1', tone === 'success' ? 'text-success-text' : 'text-ink')}>{value}</p>}
+      {value === null ? <Skeleton className="h-8 w-20" /> : <p className={cn('break-words text-h3 md:text-h2', tone === 'success' ? 'text-success-text' : 'text-ink')}>{value}</p>}
     </section>
   );
 }
@@ -146,7 +146,7 @@ export function CharityList() {
               );
             })}
           </div>
-          <div role="group" aria-label={t('kpi.label')} className="grid w-full grid-cols-1 gap-s16 sm:grid-cols-2 xl:grid-cols-4">
+          <div role="group" aria-label={t('kpi.label')} className="grid w-full grid-cols-2 gap-s16 border-b border-line pb-s16 xl:grid-cols-4">
             <Kpi label={t('kpi.shares')} value={kpi((r) => r.sharesSold.toLocaleString('en'))} />
             <Kpi label={t('kpi.executed')} value={kpi((r) => r.sacrificesExecuted.toLocaleString('en'))} />
             <Kpi label={t('kpi.contributors')} value={kpi((r) => r.contributorsCount.toLocaleString('en'))} tone="success" />
@@ -159,6 +159,16 @@ export function CharityList() {
               action={status === 'open' ? <Button onClick={() => setCreating(true)}>{t('new')}</Button> : undefined} />
           ) : (
             <DataTable
+              mobileLabels={['executedAt']}
+              mobileCells={{
+                batch: 'max-lg:order-1',
+                status: 'max-lg:order-2 max-lg:justify-end',
+                animal: 'max-lg:order-3',
+                price: 'max-lg:order-4 max-lg:justify-end',
+                shares: 'max-lg:order-5 max-lg:col-span-2',
+                executedAt: 'max-lg:order-6 max-lg:col-span-2',
+                actions: 'max-lg:order-7 max-lg:col-span-2',
+              }}
               inset
               label={t('title')}
               columns={columns}
