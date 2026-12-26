@@ -6,7 +6,7 @@ import { useFeatures } from '@/features/flags/context';
 import { Link } from '@/i18n/navigation';
 import { panelFetch } from '@/lib/panel-fetch';
 import { cn } from '@/lib/utils';
-import type { ReportCounts } from './types';
+import type { ReportCounts, SellerApplicationCounts } from './types';
 
 export const FEED_PAGES = {
   listings: '/admin/feed/listings',
@@ -19,10 +19,10 @@ export const FEED_PAGES = {
 export type FeedPage = keyof typeof FEED_PAGES;
 
 /**
- * P4U-8: the pages whose tab shows the work waiting there, read from a counts route on each mount. A page with a counts
- * endpoint is one line here (the seller applications' `pending` waits for its API).
+ * P4U-8: the pages whose tab shows the work waiting there, read from a counts route on each mount.
  */
 const TAB_COUNTS: Partial<Record<FeedPage, { url: string; of: (body: never) => number }>> = {
+  sellers: { url: '/api/admin/feed/seller-applications/counts', of: (c: SellerApplicationCounts) => c.pending },
   reports: { url: '/api/admin/feed/reports/counts', of: (c: ReportCounts) => c.conversation.open },
 };
 

@@ -20,7 +20,7 @@ import { FEED_PAGES, FeedTabs, type FeedPage } from './feed-tabs';
 import { Kv } from './kv';
 import { RemoveDialog } from './remove-dialog';
 import { Transcript } from './transcript';
-import { NOTE_MAX, type RemoveBody, type Report, type ReportAction, type ReportActionBody, nameOr, reportBadge } from './types';
+import { FEED_CHANGED, NOTE_MAX, type RemoveBody, type Report, type ReportAction, type ReportActionBody, nameOr, reportBadge } from './types';
 
 const box = 'flex w-full flex-col gap-s16 rounded-md border border-line bg-paper p-s24 max-md:p-s16';
 /** The API's «not now» answers: its message is shown and the report re-read (§3.2 concurrency). */
@@ -64,6 +64,7 @@ export function ReportDetail({ id }: { id: string }) {
       setDialog(null);
       setNote('');
       toast('success', t(`done.${body.action}`));
+      window.dispatchEvent(new Event(FEED_CHANGED));
     } catch (e) {
       const code = e instanceof ApiError ? e.code : '';
       if (STALE.includes(code)) {

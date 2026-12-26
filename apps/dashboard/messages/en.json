@@ -5399,7 +5399,8 @@
         "rejected": "{name}'s application was rejected",
         "notPending": "This application was already decided",
         "failed": "Couldn't save the decision. Try again."
-      }
+      },
+      "tabCount": "{label} ({count})"
     },
     "banned": {
       "title": "Suspended users",

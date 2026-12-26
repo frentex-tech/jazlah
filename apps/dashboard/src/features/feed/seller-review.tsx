@@ -21,7 +21,7 @@ import { at, dayOf } from '@/lib/date';
 import { ApiError, PERMISSION_DENIED, failedState, panelFetch } from '@/lib/panel-fetch';
 import { Kv } from './kv';
 import { APPLICATION_BADGE, Phone } from './sellers-list';
-import { FEATURE_DISABLED, NOTE_MAX, REJECTION_CODES, isMediaUrl, nameOr, noteFor, type RejectionCode, type SellerApplication } from './types';
+import { FEATURE_DISABLED, FEED_CHANGED, NOTE_MAX, REJECTION_CODES, isMediaUrl, nameOr, noteFor, type RejectionCode, type SellerApplication } from './types';
 
 const card = 'flex w-full flex-col gap-s16 rounded-md border border-line bg-paper p-s24 max-md:p-s16';
 type Dialog = 'approve' | 'reject' | null;
@@ -96,6 +96,7 @@ export function SellerReview({ id }: { id: string }) {
       const next = await panelFetch<SellerApplication>('admin', `/api/admin/feed/seller-applications/${id}/${dialog}`, { method: 'POST', body: JSON.stringify(body) });
       setData(next);
       setDialog(null);
+      window.dispatchEvent(new Event(FEED_CHANGED));
       toast('success', t(dialog === 'approve' ? 'sellers.toast.approved' : 'sellers.toast.rejected', { name }));
     } catch (e) {
       const f = fieldErrors(e);

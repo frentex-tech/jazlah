@@ -21,7 +21,7 @@ import { formatNational } from '@/lib/phone';
 import { FeedTabs, STATUS_TABS } from './feed-tabs';
 import { ApplicationQuerySchema } from './schema';
 import { useListQuery, useSearchField } from './use-list-query';
-import { APPLICATION_STATUSES, FEATURE_DISABLED, type ApplicationStatus, type Page, type SellerApplication, nameOr } from './types';
+import { APPLICATION_STATUSES, FEATURE_DISABLED, type ApplicationStatus, type Page, type SellerApplication, type SellerApplicationCounts, nameOr } from './types';
 
 export const APPLICATION_BADGE: Record<ApplicationStatus, BadgeType> = { pending: 'warning', approved: 'success', rejected: 'danger' };
 /** «+966 50 000 0001», as the login screen shows a number; anything else as it came. */
@@ -64,6 +64,11 @@ export function SellersList() {
     }
   }, [tab, q, cursor]);
   useEffect(() => void load(), [load]);
+  // P4U-8: each status tab with its count; a failed count only leaves the tabs without numbers.
+  const [counts, setCounts] = useState<SellerApplicationCounts | null>(null);
+  useEffect(() => {
+    panelFetch<SellerApplicationCounts>('admin', '/api/admin/feed/seller-applications/counts').then(setCounts, () => setCounts(null));
+  }, []);
 
   const columns = useMemo<ColumnDef<SellerApplication, unknown>[]>(
     () => [
@@ -124,7 +129,7 @@ export function SellersList() {
           <FiltersBar search={search} onSearch={setSearch} searchLabel={t('sellers.search')} searchPlaceholder={t('sellers.searchShort')} searchWidth={320} clearLabel={t('clear')} />
           <div className={STATUS_TABS}>
             <Tabs
-              tabs={APPLICATION_STATUSES.map((k) => ({ key: k, label: t(`applicationStatus.${k}`) }))}
+              tabs={APPLICATION_STATUSES.map((k) => ({ key: k, label: counts ? t('sellers.tabCount', { label: t(`applicationStatus.${k}`), count: counts[k] }) : t(`applicationStatus.${k}`) }))}
               value={tab}
               onChange={setTab}
               label={t('sellers.tabsLabel')}
