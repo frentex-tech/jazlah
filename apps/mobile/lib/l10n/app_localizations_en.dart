@@ -4117,6 +4117,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get feedBannedBody => 'Your account is restricted due to past violations. Contact support to review it.';
 
   @override
+  String get feedSellerBannedTitle => 'Your feed marketplace account is suspended';
+
+  @override
+  String get feedSellerBannedBody =>
+      'You can\'t post or edit listings or respond to requests. Contact support to review it.';
+
+  @override
+  String get feedSellerBannedNotice =>
+      'Your feed marketplace account is suspended. You can view your listings and why any were removed, and only pause or delete them.';
+
+  @override
+  String get feedLocPermTitle => 'Set the feed location';
+
+  @override
+  String get feedLocPermBody => 'We use your location to drop the pin where the feed is; you can move it after.';
+
+  @override
   String get feedSearchHint => 'Search feed or sellers';
 
   @override
@@ -4211,7 +4228,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String feedRequestCardTitle(String quantity, String unit, String type) {
-    return 'Wanted: $quantity $unit $type';
+    return 'Wanted: $quantity $unit of $type';
   }
 
   @override
@@ -4401,6 +4418,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get feedListingRemovedBody => 'The seller removed it or it expired. Browse similar listings.';
+
+  @override
+  String get feedListingAdminRemovedBody => 'Removed by Jazlah for breaking the marketplace rules.';
+
+  @override
+  String get feedListingGoneBody => 'Browse similar listings.';
 
   @override
   String get feedListingUnavailableTitle => 'This listing isn\'t available';

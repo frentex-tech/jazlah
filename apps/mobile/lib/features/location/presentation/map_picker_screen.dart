@@ -30,11 +30,34 @@ enum _Phase { moving, resolving, ready, outOfCoverage, checkFailed }
 /// 86-3490 loading, 86-3535 error) with the location permission sheet over it (86-3583 ask,
 /// 86-3642 denied, 86-3701 locating, 86-3762 error).
 /// Outside coverage the confirm stays disabled (Figma) unless [allowOutOfCoverage] (saving an address).
+/// [title], [pinLabel] and [checkCoverage] let a non-delivery caller (the feed listing location) reuse it.
 class MapPickerScreen extends ConsumerStatefulWidget {
-  const MapPickerScreen({this.initial, this.allowOutOfCoverage = false, super.key});
+  const MapPickerScreen({
+    this.initial,
+    this.allowOutOfCoverage = false,
+    this.title,
+    this.pinLabel,
+    this.checkCoverage = true,
+    this.permissionTitle,
+    this.permissionBody,
+    super.key,
+  });
 
   final GeoPoint? initial;
   final bool allowOutOfCoverage;
+
+  /// The header; null → «إضافة عنوان».
+  final String? title;
+
+  /// The pin's label and the no-address fallback; null → «موقع التوصيل».
+  final String? pinLabel;
+
+  /// False: no delivery-coverage check, warning or out-of-coverage screen (feed.md D-3: anywhere in Saudi Arabia).
+  final bool checkCoverage;
+
+  /// The location-permission ask sheet; null → the delivery copy («تحديد موقع التوصيل»).
+  final String? permissionTitle;
+  final String? permissionBody;
 
   @override
   ConsumerState<MapPickerScreen> createState() => _MapPickerScreenState();
@@ -121,6 +144,7 @@ class _MapPickerScreenState extends ConsumerState<MapPickerScreen> with WidgetsB
     if (!mounted) return;
     setState(() => _sheet = _Sheet.none);
     _map.moveTo(here);
+    if (!widget.checkCoverage) return;
     try {
       final coverage = await ref.read(coverageRepositoryProvider).check(here);
       if (!mounted || coverage.covered || widget.allowOutOfCoverage) return;
@@ -154,7 +178,10 @@ class _MapPickerScreenState extends ConsumerState<MapPickerScreen> with WidgetsB
     });
     final address = _reverse(p);
     try {
-      final coverage = await ref.read(coverageRepositoryProvider).check(p);
+      // Without the check every point counts as served (the caller ignores coverage).
+      final coverage = widget.checkCoverage
+          ? await ref.read(coverageRepositoryProvider).check(p)
+          : const Coverage(covered: true);
       final place = await address;
       if (!mounted || id != _request) return;
       setState(() {
@@ -204,7 +231,11 @@ class _MapPickerScreenState extends ConsumerState<MapPickerScreen> with WidgetsB
             bottom: false,
             child: Column(
               children: [
-                JAppHeader.page(title: l10n.locAddAddressTitle, cartLabel: l10n.cart, onBack: () => context.pop()),
+                JAppHeader.page(
+                  title: widget.title ?? l10n.locAddAddressTitle,
+                  cartLabel: l10n.cart,
+                  onBack: () => context.pop(),
+                ),
                 Expanded(
                   child: Padding(
                     padding: framed ? const EdgeInsets.all(JSpace.s16) : EdgeInsets.zero,
@@ -249,7 +280,7 @@ class _MapPickerScreenState extends ConsumerState<MapPickerScreen> with WidgetsB
             pin: JMapPin(
               type: JMapPinType.address,
               selected: selectedPin,
-              label: selectedPin ? l10n.locPinLabel : null,
+              label: selectedPin ? widget.pinLabel ?? l10n.locPinLabel : null,
             ),
           ),
         ),
@@ -334,7 +365,7 @@ class _MapPickerScreenState extends ConsumerState<MapPickerScreen> with WidgetsB
                 // No geocode result: the pin still counts; the address is typed on the next screen.
                 switch (_address?.line(l10n.listSeparator)) {
                   final line? when line.isNotEmpty => line,
-                  _ => l10n.locPinLabel,
+                  _ => widget.pinLabel ?? l10n.locPinLabel,
                 },
                 style: JText.labelM,
                 maxLines: 1,
@@ -399,7 +430,14 @@ class _MapPickerScreenState extends ConsumerState<MapPickerScreen> with WidgetsB
         null,
       ),
       _Sheet.failed => (l10n.locPermErrorTitle, l10n.locPermErrorBody, JIcons.warning, true, l10n.retry, _bootstrap),
-      _ => (l10n.locPermTitle, l10n.locPermBody, JIcons.mapPin, false, l10n.locPermAllow, _allow),
+      _ => (
+        widget.permissionTitle ?? l10n.locPermTitle,
+        widget.permissionBody ?? l10n.locPermBody,
+        JIcons.mapPin,
+        false,
+        l10n.locPermAllow,
+        _allow,
+      ),
     };
     return Container(
       width: double.infinity,

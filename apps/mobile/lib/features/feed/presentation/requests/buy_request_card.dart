@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:jazlah/app/router/router.dart';
 import 'package:jazlah/app/theme/theme.dart';
 import 'package:jazlah/core/errors/api_error.dart';
@@ -33,8 +34,9 @@ bool feedBannedOf(WidgetRef ref) {
 /// The requests with a «أرسل عرضك» in flight: a second tap is ignored and the card's button spins.
 final _responding = ValueNotifier<Set<String>>(const {});
 
-/// Figma 131-50100 request card: «مطلوب 5 طن برسيم» + responses badge, «city · time ago · first name», and
-/// «أرسل عرضك» (hidden when [onRespond] is null or the request is the user's own). Paper, line stroke, no shadow.
+/// Figma 131-50100 request card: «مطلوب 5 طن برسيم» + responses badge, «city · time ago · first name», the budget,
+/// needed-by and notes when set, and «أرسل عرضك» (hidden when [onRespond] is null or the request is the user's own).
+/// Paper, line stroke, no shadow.
 class FeedBuyRequestCard extends ConsumerWidget {
   const FeedBuyRequestCard({required this.request, super.key, this.onRespond});
 
@@ -74,6 +76,25 @@ class FeedBuyRequestCard extends ConsumerWidget {
             ].join(' · '),
             style: JText.bodyM.copyWith(color: JColors.ink2),
           ),
+          // P4M-6: Figma has no request detail screen, so the card carries what the buyer gave (only what is set).
+          for (final line in [
+            if (r.budgetHalalasPerUnit case final b?)
+              '${l10n.feedBudgetRow}: ${feedPrice(l10n, b, r.unit, r.unitWeightKg)}',
+            if (r.neededBy case final day?)
+              '${l10n.feedNeededByRow}: ${DateFormat('d MMMM', l10n.localeName).format(DateTime.parse(day))}',
+          ]) ...[
+            const SizedBox(height: JSpace.s4),
+            Text(line, style: JText.bodyM.copyWith(color: JColors.ink2)),
+          ],
+          if (r.notes case final notes? when notes.trim().isNotEmpty) ...[
+            const SizedBox(height: JSpace.s4),
+            Text(
+              notes.trim(),
+              style: JText.bodyM.copyWith(color: JColors.ink2),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ],
           if (onRespond != null && !mine) ...[
             const SizedBox(height: JSpace.s8),
             ValueListenableBuilder(
