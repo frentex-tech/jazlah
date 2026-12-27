@@ -54,7 +54,11 @@ export function ConfirmDialog({
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-scrim/55" />
         <Dialog.Content ref={content} {...(!body && { 'aria-describedby': undefined })} className={cn('fixed z-50 flex flex-col gap-s16 border border-line bg-paper p-s16 sm:p-s24 overscroll-contain [overflow-wrap:anywhere] [&>*]:shrink-0 shadow-float sm:max-h-[90dvh] sm:overflow-y-auto', sheet, wide ? 'sm:w-[520px]' : 'sm:w-[360px]')}>
-          <Dialog.Title className="font-display text-h2 text-ink">{title}</Dialog.Title>
+          <Dialog.Title aria-label={title} className="font-display text-h2 text-ink">
+            {title.split(/(JZ-\d{6}-\d{4})/g).map((part, index) =>
+              index % 2 ? <bdi key={index} dir="ltr" className="whitespace-nowrap">{part}</bdi> : part,
+            )}
+          </Dialog.Title>
           {body && <Dialog.Description className="text-body-m text-ink-2">{body}</Dialog.Description>}
           {children}
           <div className="sticky -bottom-s16 flex gap-s12 bg-paper py-s8 sm:-bottom-s24">

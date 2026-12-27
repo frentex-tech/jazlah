@@ -326,7 +326,8 @@ function RescheduleDialog({ shipment, onClose, onDone }: { shipment: Shipment; o
       body={chosen && slotWindow ? t('rescheduleDialog.body', { date: dateOf(chosen.date, locale), start: hm(slotWindow.start, locale), end: hm(slotWindow.end, locale) }) : t('rescheduleDialog.pick')}
       confirmLabel={t('rescheduleDialog.confirm')}
       loading={busy}
-      disabled={!!slots && !slotId}
+      wide
+      disabled={!chosen || (!!slots && !slotId)}
       onConfirm={() => void save()}
     >
       {days === 'loading' ? (

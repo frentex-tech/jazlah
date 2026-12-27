@@ -385,8 +385,8 @@ function ReviewDialog({ item, pending, lists, onClose, onDecided, onStale, onDen
           <div className="grid gap-s12 sm:grid-flow-col sm:auto-cols-fr">
             {pending && (
               <>
-                <Button className="flex-1" loading={busy === 'approve'} disabled={!content || (busy !== null && busy !== 'approve')} onClick={() => void decide('approve')}>{t('approve')}</Button>
-                <Button variant="danger" className="flex-1" loading={busy === 'reject'} disabled={!content || (busy !== null && busy !== 'reject')} onClick={() => void decide('reject')}>{t('reject')}</Button>
+                <Button className="h-auto min-h-11 flex-1 whitespace-normal px-s12 py-s8" loading={busy === 'approve'} disabled={!content || (busy !== null && busy !== 'approve')} onClick={() => void decide('approve')}>{t('approve')}</Button>
+                <Button variant="secondary" className="h-auto min-h-11 flex-1 whitespace-normal border-danger px-s12 py-s8 text-danger hover:border-danger hover:bg-danger-bg" loading={busy === 'reject'} disabled={!content || (busy !== null && busy !== 'reject')} onClick={() => void decide('reject')}>{t('reject')}</Button>
               </>
             )}
             <Dialog.Close asChild>

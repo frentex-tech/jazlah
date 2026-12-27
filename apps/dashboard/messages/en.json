@@ -1820,6 +1820,7 @@
   "orderDetail": {
     "freshness": {
       "title": "Freshness proof",
+      "confirmTitle": "Save freshness evidence for order {number}?",
       "replaces": "Saving a photo or video replaces the existing freshness proof, including any veterinarian details.",
       "media": "Slaughter photo or video",
       "limits": "One photo or video up to 30 MB. Videos may be up to 30 seconds.",
@@ -1951,7 +1952,7 @@
       "amountInvalid": "Enter an amount above 0, up to {max}"
     },
     "rescheduleDialog": {
-      "title": "Reschedule delivery",
+      "title": "Reschedule delivery for order {number}",
       "body": "The customer will be told the new slot: {date}, {start} – {end}.",
       "pick": "Choose an available day",
       "day": "New day",
