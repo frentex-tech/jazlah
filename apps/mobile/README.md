@@ -78,7 +78,7 @@ flutter test integration_test --flavor dev --dart-define=USE_MOCKS=true -d <devi
 
 ## Store release
 
-The version is `version:` in `pubspec.yaml` (`1.0.0+1`: name+build number); raise the build number for every upload. Prod talks to `https://api.jazla-sa.com`. The Services tab is hidden from the tab bar until its feature lands (`MainShell._paths`).
+`pubspec.yaml` stays `1.0.0+1`; each store build passes `--build-name`/`--build-number`, recorded per upload in [RELEASES.md](RELEASES.md). Raise the build number for every upload. Prod talks to `https://api.jazla-sa.com`. The Services tab is hidden from the tab bar until its feature lands (`MainShell._paths`).
 
 Files to place first (all git-ignored, from the team's secret store):
 
