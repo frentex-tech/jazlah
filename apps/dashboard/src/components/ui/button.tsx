@@ -15,6 +15,8 @@ const variants = cva(
           'border-line bg-paper text-ink hover:border-ember/50 hover:bg-sand active:bg-sand [&:disabled:not([aria-busy])]:border-line [&:disabled:not([aria-busy])]:bg-paper [&:disabled:not([aria-busy])]:text-muted-soft',
         ghost:
           'text-ink-2 hover:bg-sand hover:text-ink active:bg-sand [&:disabled:not([aria-busy])]:text-muted-soft',
+        dangerOutline:
+          'border-danger bg-paper text-danger hover:bg-danger-bg active:bg-danger-bg [&:disabled:not([aria-busy])]:border-line [&:disabled:not([aria-busy])]:text-muted-soft',
         danger:
           'bg-danger text-paper hover:bg-danger-pressed active:bg-danger-pressed [&:disabled:not([aria-busy])]:bg-sand [&:disabled:not([aria-busy])]:text-muted-soft',
       },

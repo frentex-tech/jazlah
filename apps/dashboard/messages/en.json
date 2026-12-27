@@ -4822,7 +4822,7 @@
       }
     },
     "reject": {
-      "title": "Reject this request?",
+      "title": "Reject request {number}?",
       "body": "The customer will be notified that the request was rejected, with the reason.",
       "reason": "Reason for rejection",
       "confirm": "Reject request",

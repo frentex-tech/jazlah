@@ -373,7 +373,7 @@ function AssignDialog({ job, onClose, onChanged, onBlocked }: { job: AdminCookin
 
   return (
     <ConfirmDialog wide open onOpenChange={(o) => !o && !saving && onClose()} title={t(job.kitchen ? 'reassignTitle' : 'title', { number: job.orderNumber })} body={t('body')}
-      confirmLabel={t('confirm')} loading={saving} onConfirm={() => void submit()}>
+      confirmLabel={t('confirm')} disabled={!Array.isArray(list) || list.length === 0} loading={saving} onConfirm={() => void submit()}>
       {list === 'loading' ? (
         <div className="flex flex-col gap-s8">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-16 w-full" />)}</div>
       ) : list === 'error' ? (
@@ -387,7 +387,7 @@ function AssignDialog({ job, onClose, onChanged, onBlocked }: { job: AdminCookin
             const disabled = !c.available;
             return (
               <label key={c.kitchenId} className={cn('flex items-center gap-s12 rounded-md border p-s12', chosen === c.kitchenId ? 'border-ember bg-sand' : 'border-line', disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer')}>
-                <input type="radio" name="kitchen" value={c.kitchenId} checked={chosen === c.kitchenId} disabled={disabled} onChange={() => { setChosen(c.kitchenId); setError(null); }} className="size-4 accent-ember" />
+                <input type="radio" name="kitchen" aria-invalid={(!!error && !chosen && !disabled) || undefined} aria-describedby={error ? 'kitchen-choice-error' : undefined} value={c.kitchenId} checked={chosen === c.kitchenId} disabled={disabled} onChange={() => { setChosen(c.kitchenId); setError(null); }} className="size-4 accent-ember" />
                 <span className="flex min-w-0 flex-1 flex-col gap-s4">
                   <span className="text-label-m text-ink">
                     {c.name[lang]}
@@ -406,7 +406,7 @@ function AssignDialog({ job, onClose, onChanged, onBlocked }: { job: AdminCookin
           })}
         </div>
       )}
-      {error && <p role="alert" className="text-body-m text-danger">{error}</p>}
+      {error && <p id="kitchen-choice-error" role="alert" className="text-body-m text-danger">{error}</p>}
     </ConfirmDialog>
   );
 }

@@ -433,6 +433,7 @@ export function NewStoryDialog({ panel = 'admin', onClose, onCreated }: { panel?
   return (
     <ConfirmDialog open wide onOpenChange={(o) => !o && !busy && onClose()} title={t(panel === 'admin' ? 'title' : 'vendorTitle')} body={t(panel === 'admin' ? 'body' : 'vendorBody')} confirmLabel={t('publish')} loading={busy} onConfirm={() => void create()}>
       <FileUpload
+        error={errors.mediaId}
         label={t('media')}
         accept={STORY_MEDIA.join(',')}
         requestTicket={(file) => panelFetch<UploadTicket>(panel, `/api/${panel}/media/uploads`, { method: 'POST', body: JSON.stringify({ purpose: 'stories.media', contentType: file.type, fileName: file.name.slice(0, 255) }) })}
@@ -440,7 +441,6 @@ export function NewStoryDialog({ panel = 'admin', onClose, onCreated }: { panel?
         onUploaded={(id) => (setMediaId(id), setErrors(({ mediaId: _, ...rest }) => rest))}
         onRemove={() => setMediaId('')}
       />
-      {errors.mediaId && <p role="alert" className="text-caption text-danger">{errors.mediaId}</p>}
       <InputField label={t('caption')} hint={t('captionHint', { max: CAPTION_MAX })} maxLength={CAPTION_MAX} value={caption} error={errors.caption} onChange={(e) => setCaption(e.target.value)} />
       <FormField label={t('link')}>
         {({ id }) => (
