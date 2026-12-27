@@ -80,7 +80,7 @@ function SheetBody({ job: j, busy, onAct, onPrint }: { job: KitchenJob; busy: bo
           <p className="text-body-m text-ink-2">{lines.order}</p>
         </div>
         <Dialog.Close asChild>
-          <Button variant="ghost" size="S" disabled={busy}>
+          <Button variant="ghost" className="min-h-11" disabled={busy}>
             {t('details.close')}
             <X size={16} aria-hidden />
           </Button>
