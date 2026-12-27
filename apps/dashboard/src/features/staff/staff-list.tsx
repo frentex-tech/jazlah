@@ -160,7 +160,7 @@ export function StaffList() {
           onNext={() => typeof data === 'object' && data.nextCursor && setCursors([...cursors, data.nextCursor])}
           onRowClick={(m) => setEdit({ member: m, roleId: m.role.id, isActive: m.isActive })}
           rowActions={(m) => (
-            <button type="button" aria-label={t('edit', { name: m.name })} onClick={() => setEdit({ member: m, roleId: m.role.id, isActive: m.isActive })} className="-m-s8 flex size-10 shrink-0 items-center justify-center rounded-sm text-ink-2">
+            <button type="button" aria-label={t('edit', { name: m.name })} onClick={() => setEdit({ member: m, roleId: m.role.id, isActive: m.isActive })} className="-m-s8 flex size-11 shrink-0 items-center justify-center rounded-sm text-ink-2">
               <DotsThree size={22} aria-hidden />
             </button>
           )}
@@ -177,7 +177,7 @@ export function StaffList() {
         )}
       </ConfirmDialog>
 
-      <ConfirmDialog wide open={!!edit} onOpenChange={(o) => !o && !busy && setEdit(null)} title={edit?.member.name ?? ''} body={edit ? `${edit.member.phone}` : undefined} confirmLabel={t('save')} loading={busy} onConfirm={() => void saveEdit()}>
+      <ConfirmDialog wide open={!!edit} onOpenChange={(o) => !o && !busy && setEdit(null)} title={edit ? t('edit', { name: edit.member.name }) : ''} body={edit ? `${edit.member.phone}` : undefined} confirmLabel={t('save')} loading={busy} onConfirm={() => void saveEdit()}>
         {edit && (
           <>
             <RoleSelect label={t('role')} roles={roles} value={edit.roleId} onChange={(roleId) => setEdit({ ...edit, roleId })} />
