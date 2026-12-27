@@ -1,7 +1,7 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { DateTimeInput } from '@/components/ui/date-picker';
@@ -16,6 +16,8 @@ import type { Order } from './types';
 export function FreshnessForm({ panel, order }: { panel: OrdersPanel; order: Order }) {
   const t = useTranslations('orderDetail');
   const locale = useLocale();
+  const dateFields = useRef<HTMLDivElement>(null);
+  const [timeError, setTimeError] = useState<string>();
   const [local, setLocal] = useState('');
   const [file, setFile] = useState<File>();
   const [uploaded, setUploaded] = useState<string>();
@@ -28,7 +30,8 @@ export function FreshnessForm({ panel, order }: { panel: OrdersPanel; order: Ord
   function confirmSave() {
     const time = fixedTime ? { slaughteredAt: fixedTime } : validateSlaughterTime(local);
     if (time.error) {
-      setError(t(time.error));
+      setTimeError(t(time.error));
+      dateFields.current?.querySelector<HTMLElement>(local.split('T')[0] ? 'input[type=time]' : 'button')?.focus();
       return;
     }
     setError(undefined);
@@ -69,9 +72,11 @@ export function FreshnessForm({ panel, order }: { panel: OrdersPanel; order: Ord
           {t('freshness.recorded', { time: new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Riyadh' }).format(new Date(fixedTime)) })}
         </p>
       ) : (
-        <FormField label={t('slaughter.date')} hint={t('slaughter.hint')}>
-          {({ id, describedBy }) => <DateTimeInput id={id} value={local} aria-describedby={describedBy} timeLabel={t('slaughter.time')} defaultTime="" onChange={setLocal} />}
-        </FormField>
+        <div ref={dateFields}>
+          <FormField label={t('slaughter.date')} hint={t('slaughter.hint')} error={timeError}>
+            {({ id, describedBy, invalid }) => <DateTimeInput id={id} invalid={invalid} value={local} aria-describedby={describedBy} timeLabel={t('slaughter.time')} defaultTime="" onChange={(value) => { setLocal(value); setTimeError(undefined); }} />}
+          </FormField>
+        </div>
       )}
       <InputField type="file" label={t('freshness.media')} hint={t('freshness.limits')} accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime"
         disabled={busy} onChange={(event) => {
@@ -82,9 +87,9 @@ export function FreshnessForm({ panel, order }: { panel: OrdersPanel; order: Ord
           setError(oversized ? t('freshness.limits') : undefined);
         }} />
       {error && <p role="alert" className="text-body-m text-danger">{error}</p>}
-      <Button size="S" disabled={!file || busy} loading={busy} onClick={confirmSave}>{t('freshness.save')}</Button>
+      <Button size="S" className="min-h-11" disabled={!file || busy} loading={busy} onClick={confirmSave}>{t('freshness.save')}</Button>
       <ConfirmDialog open={!!confirmedTime} onOpenChange={(open) => !open && setConfirmedTime(undefined)}
-        title={t('freshness.save')} body={t('freshness.replaces')} confirmLabel={t('freshness.save')}
+        title={t('freshness.confirmTitle', { number: order.number })} body={t('freshness.replaces')} confirmLabel={t('freshness.save')}
         onConfirm={() => void save()} />
     </>
   );

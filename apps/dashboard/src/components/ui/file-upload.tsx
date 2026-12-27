@@ -2,7 +2,7 @@
 
 import { CheckCircle, Paperclip, X } from '@phosphor-icons/react';
 import { useTranslations } from 'next-intl';
-import { useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { Spinner } from './spinner';
 
@@ -25,6 +25,7 @@ export async function uploadWithTicket(file: File, ticket: UploadTicket): Promis
 export function FileUpload({
   accept,
   label,
+  error,
   requestTicket,
   confirm,
   onUploaded,
@@ -32,12 +33,14 @@ export function FileUpload({
 }: {
   accept?: string;
   label: string;
+  error?: string;
   requestTicket: (file: File) => Promise<UploadTicket>;
   confirm: (mediaId: string) => Promise<void>;
   onUploaded: (mediaId: string) => void;
   onRemove?: () => void;
 }) {
   const t = useTranslations('upload');
+  const errorId = useId();
   const input = useRef<HTMLInputElement>(null);
   const [status, setStatus] = useState<Status>({ kind: 'idle' });
 
@@ -86,7 +89,7 @@ export function FileUpload({
             <X size={18} aria-hidden />
           </button>
         ) : (
-          <button type="button" className="text-label-m text-ember" disabled={status.kind === 'uploading'} onClick={() => input.current?.click()}>
+          <button type="button" data-invalid={!!error || undefined} aria-describedby={error ? errorId : undefined} className="min-h-11 text-label-m text-ember" disabled={status.kind === 'uploading'} onClick={() => input.current?.click()}>
             {t('choose')}
           </button>
         )}
@@ -102,6 +105,7 @@ export function FileUpload({
           }}
         />
       </div>
+      {error && <p id={errorId} role="alert" className="text-caption text-danger">{error}</p>}
       <p role="status" aria-live="polite" className="text-body-m text-danger">
         {status.kind === 'error' ? t('failed') : status.kind === 'done' ? <span className="sr-only">{t('done')}</span> : null}
       </p>

@@ -17,6 +17,9 @@ const all = () =>
     id: `c0570000-0000-4000-8000-${String(i + 1).padStart(12, '0')}`, name, phone, status: 'active', ordersCount, totalSpentHalalas,
     lastOrderAt: new Date(Date.now() - days * 86_400_000).toISOString(), createdAt: '2026-03-14T09:00:00.000Z', email: null,
     walletBalanceHalalas: 16_300, marketingConsent: true, blockedReason: null, blockedAt: null,
+    ...(process.env.DASHBOARD_DIALOG_FIXTURES === '1' && i === 1 && {
+      status: 'blocked' as const, blockedReason: 'مراجعة الحساب', blockedAt: new Date().toISOString(),
+    }),
   })));
 const denied = { ok: false, code: 'PERMISSION_DENIED', status: 403 } as const;
 const notFound = { ok: false, code: 'NOT_FOUND', status: 404 } as const;

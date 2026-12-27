@@ -13845,6 +13845,31 @@ export interface components {
             /** @description The 10 best-selling products by net sales. */
             topProducts: components["schemas"]["DashboardTopProductResponseDto"][];
         };
+        WaitingOrdersResponseDto: {
+            /**
+             * @description Number of new and confirmed orders.
+             * @example 2
+             */
+            count: number;
+            /**
+             * Format: date
+             * @description Earliest Riyadh fulfilment date, null when the lane is empty.
+             * @example 2026-12-27
+             */
+            firstDate: string | null;
+        };
+        StoreProductCountsResponseDto: {
+            /**
+             * @description All products, including drafts.
+             * @example 3
+             */
+            total: number;
+            /**
+             * @description Published products visible on the public product page.
+             * @example 1
+             */
+            published: number;
+        };
         VendorDashboardOverviewResponseDto: {
             /**
              * @description The window used for `ordersPerDay` (and the admin’s `topVendors`).
@@ -13864,6 +13889,10 @@ export interface components {
             ordersPerDay: components["schemas"]["DashboardDayOrdersResponseDto"][];
             /** @description Today’s orders by status group (حالات الطلبات اليوم). */
             todayByStatus: components["schemas"]["DashboardStatusSplitResponseDto"];
+            /** @description New and confirmed orders across all delivery days. */
+            waitingOrders: components["schemas"]["WaitingOrdersResponseDto"];
+            /** @description The store’s catalog across all statuses. */
+            products: components["schemas"]["StoreProductCountsResponseDto"];
         };
         CreateStoryDto: {
             /**

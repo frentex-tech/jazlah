@@ -39,6 +39,7 @@ export function ProofForm({ id }: { id: string }) {
   const tp = useTranslations('charity.proof');
   const router = useRouter();
   const { batch, rows, load } = useBatch(id);
+  const proof = useRef<HTMLElement>(null);
   const [items, setItems] = useState<Item[]>([]);
   const [error, setError] = useState<string>();
   const [asking, setAsking] = useState(false);
@@ -79,10 +80,22 @@ export function ProofForm({ id }: { id: string }) {
     setDetails((d) => ({ ...d, [k]: v }));
     setDetailErrors((e) => Object.fromEntries(Object.entries(e).filter(([f]) => f !== k && !(k.startsWith('area') && f.startsWith('area')))));
   };
+  const focusDetails = useRef(false);
+  useEffect(() => {
+    if (!focusDetails.current) return;
+    focusDetails.current = false;
+    proof.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+  }, [detailErrors]);
+
   function ask() {
     const checked = executeDetails(details, riyadhToday());
+    focusDetails.current = !!checked.errors;
     if (checked.errors) return setDetailErrors(Object.fromEntries(Object.entries(checked.errors).map(([k, c]) => [k, detailError(c)])));
-    if (ready.length === 0) return setError(tp('needOne'));
+    if (ready.length === 0) {
+      setError(tp('needOne'));
+      proof.current?.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus();
+      return;
+    }
     if (busy || items.some((i) => i.failed)) return setError(tp('notReady'));
     setError(undefined);
     setAsking(true);
@@ -119,7 +132,7 @@ export function ProofForm({ id }: { id: string }) {
       ) : (
         <div className="flex w-full flex-col items-start gap-s20 lg:flex-row">
           {full ? (
-            <section aria-labelledby="proof-files" className="flex w-full min-w-0 flex-col gap-s20">
+            <section ref={proof} aria-labelledby="proof-files" className="flex w-full min-w-0 flex-col gap-s20">
               <h2 id="proof-files" className="text-h3 text-ink">{tp('files')}</h2>
               <div className="grid grid-cols-1 gap-s16 md:grid-cols-2">
                 <Zone label={tp('video')} accept={VIDEO} items={items.filter((i) => i.video)} disabled={sending} onAdd={(f) => add(f, true)} onRemove={remove} />

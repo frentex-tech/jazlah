@@ -57,24 +57,32 @@ export function Overview({ panel }: { panel: 'admin' | 'vendor' }) {
   useEffect(() => () => clearTimeout(timer.current), []);
 
   const ready = typeof data === 'object' ? data : null;
+  const store = panel === 'vendor' && ready && 'waitingOrders' in ready ? ready : null;
+  const firstProduct = store?.products.total === 0 && !store.waitingOrders.count;
+  const day = store?.waitingOrders.firstDate;
   return (
     <>
       <PageHeader
         breadcrumb={t(`${panel}.breadcrumb`)}
         title={t(`${panel}.title`)}
-        actions={
+        actions={!firstProduct && (
           <>
             <Button variant={panel === 'vendor' ? 'secondary' : 'primary'} disabled={!ready} onClick={() => ready && download(ready, t)}>{t('export')}</Button>
             <Select aria-label={t('range')} value={range} onChange={(e) => setRange(e.target.value as Range)} className="h-11 w-[140px] text-label-m">
               {RANGES.map((r) => <option key={r} value={r}>{t('lastDays', { n: Number(r.slice(0, -1)) })}</option>)}
             </Select>
           </>
-        }
+        )}
       />
       {data === 'denied' ? (
         <StateCard kind="denied" title={t('denied.title')} body={t('denied.body')} />
       ) : data === 'error' ? (
         <StateCard kind="error" title={t('error.title')} body={t('error.body')} action={<Button onClick={() => void load()}>{t('error.action')}</Button>} />
+      ) : firstProduct ? (
+        <section className="flex flex-col items-start gap-s16">
+          <h2 className="text-h2 text-ink">{t('start')}</h2>
+          <Link href="/vendor/products/new" className={buttonVariants()}>{t('firstProduct')}</Link>
+        </section>
       ) : (
         <div className="flex flex-col gap-s24" aria-busy={!ready}>
           {panel === 'admin' && (
@@ -83,9 +91,15 @@ export function Overview({ panel }: { panel: 'admin' | 'vendor' }) {
               {ready ? <Attention a={(ready as AdminOverview).attention} /> : <Skeleton className="h-[90px] w-full" />}
             </section>
           )}
-          {panel === 'vendor' && (
+          {store && store.products.total > 0 && !store.products.published && (
+            <Link href="/vendor/products" className="flex min-h-11 items-center text-label-m text-brand underline">{t('unpublished')}</Link>
+          )}
+          {store && (
             <div className="flex flex-wrap items-center gap-s12 border-b border-line pb-s16">
-              <Link href="/vendor/orders/board" className={buttonVariants()}>{t('reviewOrders')}</Link>
+              {!store.waitingOrders.count && <span className="text-body-m text-ink-2">{t('quiet')}</span>}
+              <Link href={day ? `/vendor/orders/board?date=${day}` : '/vendor/orders/board'} className={buttonVariants({ variant: store.waitingOrders.count ? 'primary' : 'secondary' })}>
+                {store.waitingOrders.count ? <>{t('reviewOrders')} <strong>{store.waitingOrders.count}</strong></> : t('board')}
+              </Link>
               <Link href="/vendor/products/new" className={buttonVariants({ variant: 'ghost' })}>{t('addProduct')}</Link>
               <p className="flex items-center gap-s12 text-label-m text-ink-2 max-md:w-full max-md:justify-between md:ms-auto">
                 {t('preparingToday')}

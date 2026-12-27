@@ -1,3 +1,5 @@
+import { CountStoreProductsUseCase } from '@modules/catalog';
+import type { DashboardOverviewResponseDto } from './dto/dashboard-overview-response.dto';
 import { Injectable } from '@nestjs/common';
 import type { CalendarDate } from '@common/time/calendar-date.type';
 import { RiyadhCalendar } from '@common/time/riyadh-calendar';
@@ -5,6 +7,7 @@ import { ComplaintCountsService } from '@modules/complaints';
 import { CountCookingJobsWithoutKitchenUseCase } from '@modules/cooking';
 import { CountPayoutsAwaitingApprovalUseCase } from '@modules/finance';
 import {
+  CountWaitingOrdersUseCase,
   GetOrderKpisUseCase,
   GetOrderOverviewUseCase,
   netSalesOf,
@@ -34,6 +37,8 @@ export class DashboardService {
     private readonly complaints: ComplaintCountsService,
     private readonly payouts: CountPayoutsAwaitingApprovalUseCase,
     private readonly cookingJobs: CountCookingJobsWithoutKitchenUseCase,
+    private readonly waiting: CountWaitingOrdersUseCase,
+    private readonly catalog: CountStoreProductsUseCase,
   ) {}
 
   /**
@@ -114,18 +119,19 @@ export class DashboardService {
     vendorId: string,
     range: DashboardRange,
   ): Promise<VendorDashboardOverviewResponseDto> {
-    const overview = await this.orderOverview.execute(
-      { vendorId },
-      DASHBOARD_RANGES[range],
-    );
-    return toOverviewResponse(overview, range);
+    const [overview, waitingOrders, products] = await Promise.all([
+      this.orderOverview.execute({ vendorId }, DASHBOARD_RANGES[range]),
+      this.waiting.execute(vendorId),
+      this.catalog.execute(vendorId),
+    ]);
+    return { ...toOverviewResponse(overview, range), waitingOrders, products };
   }
 }
 
 function toOverviewResponse(
   overview: OrderOverview,
   range: DashboardRange,
-): VendorDashboardOverviewResponseDto {
+): DashboardOverviewResponseDto {
   const { orders, revenue, averageOrderValue, onTimeDeliveryPercent } =
     overview;
   return {

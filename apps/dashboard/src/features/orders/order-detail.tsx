@@ -504,7 +504,7 @@ export function OrderDetail({ panel, id }: { panel: OrdersPanel; id: string }) {
       <ConfirmDialog
         open={dialog !== null}
         onOpenChange={(v) => !v && !busy && setDialog(null)}
-        title={dialog === 'startPreparing' ? t('next.preparing') : dialog === 'reschedule' ? t('rescheduleDialog.title') : dialog === 'codReject' ? t('codReject.title', { number: o.number }) : dialog === 'refund' ? t('refund.title', { number: o.number }) : t('cancel.title', { number: o.number })}
+        title={dialog === 'startPreparing' ? t('next.preparing') : dialog === 'reschedule' ? t('rescheduleDialog.title', { number: o.number }) : dialog === 'codReject' ? t('codReject.title', { number: o.number }) : dialog === 'refund' ? t('refund.title', { number: o.number }) : t('cancel.title', { number: o.number })}
         body={
           dialog === 'startPreparing' ? t('slaughter.hint') : dialog === 'reschedule'
             ? chosen && slotWindow
@@ -516,9 +516,9 @@ export function OrderDetail({ panel, id }: { panel: OrdersPanel; id: string }) {
         }
         confirmLabel={dialog === 'startPreparing' ? t('next.preparing') : dialog === 'reschedule' ? t('rescheduleDialog.confirm') : dialog === 'codReject' ? t('codReject.confirm') : dialog === 'refund' ? t('refund.confirm') : t('cancel.confirm')}
         cancelLabel={dialog === 'cancel' || dialog === 'codReject' || dialog === 'refund' ? t('cancel.back') : undefined}
-        destructive={dialog === 'cancel' || dialog === 'codReject'}
+        destructive={dialog === 'cancel' || dialog === 'codReject' || dialog === 'refund'}
         loading={busy === 'cancel' || busy === 'refund' || busy === 'reschedule' || busy === 'preparing'}
-        disabled={dialog === 'reschedule' && !!slots && !slotId}
+        disabled={dialog === 'reschedule' && (!chosen || (!!slots && !slotId))}
         wide
         onConfirm={confirmDialog}
       >

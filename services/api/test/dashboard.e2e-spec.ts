@@ -58,6 +58,7 @@ describe('Dashboard overview (e2e)', () => {
   let admin: TestUser;
   let ownerA: TestUser;
   let ownerB: TestUser;
+  const categoryId = randomUUID();
   let vendorA: string;
   let vendorB: string;
   let customer: TestUser;
@@ -87,6 +88,31 @@ describe('Dashboard overview (e2e)', () => {
     vendorA = first.vendorId;
     vendorB = second.vendorId;
     customer = await vendors.customer('dashboard-customer');
+    await prisma.category.create({
+      data: { id: categoryId, nameAr: tag, nameEn: tag },
+    });
+    await prisma.product.createMany({
+      data: [
+        {
+          vendorId: vendorA,
+          categoryId,
+          nameAr: tag,
+          nameEn: tag,
+          fulfilment: 'delivery',
+          status: 'published',
+          publishedAt: new Date(),
+          minPriceHalalas: 95_000,
+        },
+        {
+          vendorId: vendorA,
+          categoryId,
+          nameAr: tag + '2',
+          nameEn: tag + '2',
+          fulfilment: 'delivery',
+          status: 'draft',
+        },
+      ],
+    });
 
     // Store A, today (the 12th): handed over on time, new, cancelled, unpaid, and one
     // placed at the very first instant of the day.
@@ -145,6 +171,8 @@ describe('Dashboard overview (e2e)', () => {
     await prisma.order.deleteMany({
       where: { vendorId: { in: [vendorA, vendorB] } },
     });
+    await prisma.product.deleteMany({ where: { categoryId } });
+    await prisma.category.deleteMany({ where: { id: categoryId } });
     await vendors.cleanUp();
     await app.close();
   });
@@ -242,6 +270,38 @@ describe('Dashboard overview (e2e)', () => {
   };
   const codeOf = (body: unknown) => (body as ErrorResponseBody).code;
 
+  it('isolates catalog visibility and waiting days even outside the chart', async () => {
+    const path = '/v1/vendor/dashboard/overview';
+    const empty = await get(path, ownerB).expect(200);
+    expect(empty.body).toMatchObject({
+      waitingOrders: { count: 0, firstDate: null },
+      products: { total: 0, published: 0 },
+    });
+    const id = await save(
+      vendorA,
+      'confirmed',
+      '2025-01-01T10:00',
+      5000,
+      '2025-03-13',
+    );
+    try {
+      expect((await get(path, ownerA).expect(200)).body).toMatchObject({
+        waitingOrders: { count: 2, firstDate: '2025-03-13' },
+        products: { total: 2, published: 1 },
+      });
+      expect((await get(path, ownerB).expect(200)).body).toMatchObject({
+        waitingOrders: { count: 0, firstDate: null },
+        products: { total: 0, published: 0 },
+      });
+      const platform = await get('/v1/admin/dashboard/overview', admin).expect(
+        200,
+      );
+      expect(platform.body).not.toHaveProperty('waitingOrders');
+      expect(platform.body).not.toHaveProperty('products');
+    } finally {
+      await prisma.order.delete({ where: { id } });
+    }
+  });
   it('gives a store its own figures: today against yesterday, by Riyadh day', async () => {
     const res = await get('/v1/vendor/dashboard/overview', ownerA).expect(200);
     const body = res.body as Overview;

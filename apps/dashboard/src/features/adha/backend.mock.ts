@@ -64,7 +64,22 @@ const LABELS = [
 const UPDATED_BY = { id: 'c0ffee00-1111-4222-8333-444455556666', name: 'سارة' };
 
 const g = globalThis as { __adha?: { season: Omit<Season, 'phase'> | null } };
-const state = () => (g.__adha ??= { season: null });
+function initialSeason(): Omit<Season, 'phase'> | null {
+  if (process.env.DASHBOARD_DIALOG_FIXTURES !== '1') return null;
+  const day = BOARD.days[0]!;
+  return {
+    id: '6f1c2a8e-3b4d-4e5f-9a0b-1c2d3e4f5a6b', hijriYear: BOARD.hijriYear, isActive: false,
+    bookingOpensAt: '2027-04-25T21:00:00.000Z', earlyBookingEndsAt: '2027-05-05T20:59:59.000Z',
+    lastBookingDate: '2027-05-15', eidDate: day.date, cancelUntilHoursBefore: 48,
+    days: [{
+      date: day.date, label: LABELS[0]!, hijriDay: 10, methods: 'both', cookingAllowed: false,
+      allowedCuts: [CUTS[0]!], capacity: day.capacity,
+      slots: day.slots.map(({ id, start, end, capacity }) => ({ id, start, end, capacity })),
+    }],
+    updatedAt: new Date().toISOString(), updatedBy: UPDATED_BY,
+  };
+}
+const state = () => (g.__adha ??= { season: initialSeason() });
 
 const denied = { ok: false, code: 'PERMISSION_DENIED', status: 403 } as const;
 const notFound = { ok: false, code: 'NOT_FOUND', status: 404 } as const;

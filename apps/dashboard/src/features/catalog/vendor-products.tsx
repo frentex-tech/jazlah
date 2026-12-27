@@ -1,13 +1,13 @@
 'use client';
 
-import { CalendarBlank, DotsThree } from '@phosphor-icons/react';
+import { CalendarBlank } from '@phosphor-icons/react';
 import type { ColumnDef } from '@tanstack/react-table';
 import { useLocale, useTranslations } from 'next-intl';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { PageHeader } from '@/components/shell/page-header';
 import { Badge, type BadgeType } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
-import { DataTable } from '@/components/ui/data-table';
+import { DataTable, RowActionsTrigger } from '@/components/ui/data-table';
 import { FiltersBar } from '@/components/ui/filters-bar';
 import { Notice } from '@/components/ui/notice';
 import { Select } from '@/components/ui/select';
@@ -249,10 +249,37 @@ export function VendorProducts() {
 function RowMenu({ label, items, disabled }: { label: string; items: { key: string; label: string; run: () => void }[]; disabled?: boolean }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
+  const menu = useRef<HTMLUListElement>(null);
+  // Keep the last row's actions outside the table's scrolling box.
+  useLayoutEffect(() => {
+    const list = menu.current;
+    const trigger = root.current?.querySelector('button');
+    if (!open || !list || !trigger) return;
+    const place = () => {
+      const rect = trigger.getBoundingClientRect();
+      const width = document.documentElement.clientWidth;
+      const end = getComputedStyle(trigger).direction === 'rtl' ? rect.left : width - rect.right;
+      list.style.insetInlineEnd = `${Math.max(8, Math.min(end, width - list.offsetWidth - 8))}px`;
+      const below = rect.bottom + 4;
+      const above = rect.top - list.offsetHeight - 4;
+      list.style.top = `${below + list.offsetHeight <= window.innerHeight - 8 ? below : Math.max(8, above)}px`;
+    };
+    place();
+    window.addEventListener('resize', place);
+    window.addEventListener('scroll', place, true);
+    return () => {
+      window.removeEventListener('resize', place);
+      window.removeEventListener('scroll', place, true);
+    };
+  }, [open]);
   useEffect(() => {
     if (!open) return;
     const close = (e: Event) => {
-      if (e instanceof KeyboardEvent ? e.key === 'Escape' : !root.current?.contains(e.target as Node)) setOpen(false);
+      if (e instanceof KeyboardEvent) {
+        if (e.key !== 'Escape') return;
+        root.current?.querySelector('button')?.focus();
+      } else if (root.current?.contains(e.target as Node)) return;
+      setOpen(false);
     };
     document.addEventListener('mousedown', close);
     document.addEventListener('keydown', close);
@@ -263,11 +290,9 @@ function RowMenu({ label, items, disabled }: { label: string; items: { key: stri
   }, [open]);
   return (
     <div ref={root} className="relative">
-      <button type="button" aria-label={label} aria-expanded={open} disabled={disabled} onClick={() => setOpen(!open)} className="flex text-ink-2 disabled:opacity-50">
-        <DotsThree size={22} aria-hidden />
-      </button>
+      <RowActionsTrigger aria-label={label} aria-expanded={open} disabled={disabled} onClick={() => setOpen(!open)} />
       {open && (
-        <ul role="list" aria-label={label} className="absolute end-0 top-full z-10 mt-s4 flex w-[200px] flex-col rounded-sm border border-line bg-paper py-s4 shadow-float">
+        <ul ref={menu} role="list" aria-label={label} className="fixed z-50 flex max-h-[calc(100dvh-16px)] w-[200px] flex-col overflow-y-auto rounded-sm border border-line bg-paper py-s4 shadow-float">
           {items.map((i) => (
             <li key={i.key}>
               <button
@@ -276,7 +301,7 @@ function RowMenu({ label, items, disabled }: { label: string; items: { key: stri
                   setOpen(false);
                   i.run();
                 }}
-                className="w-full px-s16 py-s8 text-start text-body-m text-ink hover:bg-bg"
+                className="min-h-11 w-full px-s16 py-s8 text-start text-body-m text-ink hover:bg-bg"
               >
                 {i.label}
               </button>

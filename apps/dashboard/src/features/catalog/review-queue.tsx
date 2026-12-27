@@ -272,6 +272,7 @@ function ReviewDialog({ item, pending, lists, onClose, onDecided, onStale, onDen
   const tk = useTranslations('kitchens.product.type');
   const locale = useLocale();
   const [product, setProduct] = useState<Product | null>(null);
+  const reasonField = useRef<HTMLInputElement>(null);
   const [reason, setReason] = useState('');
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState<'approve' | 'reject' | null>(null);
@@ -299,7 +300,11 @@ function ReviewDialog({ item, pending, lists, onClose, onDecided, onStale, onDen
   async function decide(action: 'approve' | 'reject') {
     if (!item) return;
     const r = reason.trim();
-    if (action === 'reject' && (r.length === 0 || r.length > 500)) return setError(t(r.length ? 'tooLong' : 'required'));
+    if (action === 'reject' && (r.length === 0 || r.length > 500)) {
+      setError(t(r.length ? 'tooLong' : 'required'));
+      reasonField.current?.focus();
+      return;
+    }
     const url = item.changeRequestId ? `${BASE}/change-requests/${item.changeRequestId}/${action}` : `${BASE}/products/${item.productId}/${action}`;
     // A product is decided as submitted: the `submittedAt` this dialog loaded, so a resubmission since is refused (stale).
     const submittedAt = product?.submittedAt;
@@ -326,8 +331,8 @@ function ReviewDialog({ item, pending, lists, onClose, onDecided, onStale, onDen
     <Dialog.Root open={item !== null} onOpenChange={(o) => !o && !busy && onClose()}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-scrim/55" />
-        <Dialog.Content aria-describedby={undefined} className={cn('fixed z-50 flex flex-col gap-s16 overflow-y-auto bg-paper p-s24 shadow-float sm:max-h-[90vh] sm:w-[680px]', sheet)}>
-          <Dialog.Title className="text-h2 text-ink">{t('title', { name })}</Dialog.Title>
+        <Dialog.Content aria-describedby={undefined} className={cn('fixed z-50 flex flex-col gap-s16 overflow-y-auto bg-paper p-s24 shadow-float sm:max-h-[90dvh] sm:w-[min(680px,94vw)] [&>*]:shrink-0', sheet)}>
+          <Dialog.Title className="font-display text-h2 text-ink [overflow-wrap:anywhere]">{t('title', { name })}</Dialog.Title>
           <div className="flex items-start gap-s16">
             <dl className="flex min-w-0 flex-1 flex-col gap-s12">
               <Row label={t('vendor')} value={nameOf(item?.vendor)} />
@@ -364,6 +369,7 @@ function ReviewDialog({ item, pending, lists, onClose, onDecided, onStale, onDen
                 ))}
               </div>
               <InputField
+                ref={reasonField}
                 label={t('reason')}
                 hint={t('hint')}
                 error={error}
@@ -376,11 +382,11 @@ function ReviewDialog({ item, pending, lists, onClose, onDecided, onStale, onDen
               />
             </>
           )}
-          <div className="flex gap-s12">
+          <div className="grid gap-s12 sm:grid-flow-col sm:auto-cols-fr">
             {pending && (
               <>
-                <Button className="flex-1" loading={busy === 'approve'} disabled={!content || (busy !== null && busy !== 'approve')} onClick={() => void decide('approve')}>{t('approve')}</Button>
-                <Button variant="danger" className="flex-1" loading={busy === 'reject'} disabled={!content || (busy !== null && busy !== 'reject')} onClick={() => void decide('reject')}>{t('reject')}</Button>
+                <Button className="h-auto min-h-11 flex-1 whitespace-normal px-s12 py-s8" loading={busy === 'approve'} disabled={!content || (busy !== null && busy !== 'approve')} onClick={() => void decide('approve')}>{t('approve')}</Button>
+                <Button variant="dangerOutline" className="h-auto min-h-11 flex-1 whitespace-normal px-s12 py-s8" loading={busy === 'reject'} disabled={!content || (busy !== null && busy !== 'reject')} onClick={() => void decide('reject')}>{t('reject')}</Button>
               </>
             )}
             <Dialog.Close asChild>

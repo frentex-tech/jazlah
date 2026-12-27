@@ -1,6 +1,7 @@
 'use client';
 
 import * as Dialog from '@radix-ui/react-dialog';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { cn } from '@/lib/utils';
 import { Button } from './button';
@@ -40,20 +41,35 @@ export function ConfirmDialog({
   wide?: boolean;
 }) {
   const t = useTranslations('dialog');
+  const content = useRef<HTMLDivElement>(null);
+  const [attempt, setAttempt] = useState(0);
+  // Wait for React to commit field errors, including a response from an async save.
+  useEffect(() => {
+    if (open && attempt && !loading) {
+      content.current?.querySelector<HTMLElement>(':is([aria-invalid="true"], [data-invalid="true"]):not(:disabled)')?.focus();
+    }
+  }, [attempt, loading, open]);
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-scrim/55" />
-        <Dialog.Content {...(!body && { 'aria-describedby': undefined })} className={cn('fixed z-50 flex flex-col gap-s16 border border-line bg-paper p-s24 shadow-float sm:max-h-[90dvh] sm:overflow-y-auto', sheet, wide ? 'sm:w-[520px]' : 'sm:w-[360px]')}>
-          <Dialog.Title className="font-display text-h2 text-ink">{title}</Dialog.Title>
+        <Dialog.Content ref={content} {...(!body && { 'aria-describedby': undefined })} className={cn('fixed z-50 flex flex-col gap-s16 border border-line bg-paper p-s16 sm:p-s24 overscroll-contain [overflow-wrap:anywhere] [&>*]:shrink-0 shadow-float sm:max-h-[90dvh] sm:overflow-y-auto', sheet, wide ? 'sm:w-[520px]' : 'sm:w-[360px]')}>
+          <Dialog.Title aria-label={title} className="font-display text-h2 text-ink">
+            {title.split(/(JZ-\d{6}-\d{4})/g).map((part, index) =>
+              index % 2 ? <bdi key={index} dir="ltr" className="whitespace-nowrap">{part}</bdi> : part,
+            )}
+          </Dialog.Title>
           {body && <Dialog.Description className="text-body-m text-ink-2">{body}</Dialog.Description>}
           {children}
-          <div className="flex gap-s12">
-            <Button variant={destructive ? 'danger' : 'primary'} className="flex-1" loading={loading} disabled={disabled} onClick={onConfirm}>
+          <div className="sticky -bottom-s16 flex gap-s12 bg-paper py-s8 sm:-bottom-s24">
+            <Button variant={destructive ? 'danger' : 'primary'} className="h-auto min-h-11 min-w-0 flex-1 whitespace-normal px-s12 py-s8" loading={loading} disabled={disabled} onClick={() => {
+                setAttempt((previous) => previous + 1);
+                onConfirm();
+              }}>
               {confirmLabel ?? (destructive ? t('delete') : t('confirm'))}
             </Button>
             <Dialog.Close asChild>
-              <Button variant="secondary" className="flex-1">
+              <Button variant="secondary" className="h-auto min-h-11 min-w-0 flex-1 whitespace-normal px-s12 py-s8">
                 {cancelLabel ?? t('cancel')}
               </Button>
             </Dialog.Close>

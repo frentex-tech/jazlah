@@ -60296,6 +60296,46 @@
           "topProducts"
         ]
       },
+      "WaitingOrdersResponseDto": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "number",
+            "example": 2,
+            "description": "Number of new and confirmed orders."
+          },
+          "firstDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "example": "2026-12-27",
+            "description": "Earliest Riyadh fulfilment date, null when the lane is empty."
+          }
+        },
+        "required": [
+          "count",
+          "firstDate"
+        ]
+      },
+      "StoreProductCountsResponseDto": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "number",
+            "example": 3,
+            "description": "All products, including drafts."
+          },
+          "published": {
+            "type": "number",
+            "example": 1,
+            "description": "Published products visible on the public product page."
+          }
+        },
+        "required": [
+          "total",
+          "published"
+        ]
+      },
       "VendorDashboardOverviewResponseDto": {
         "type": "object",
         "properties": {
@@ -60355,6 +60395,22 @@
                 "$ref": "#/components/schemas/DashboardStatusSplitResponseDto"
               }
             ]
+          },
+          "waitingOrders": {
+            "description": "New and confirmed orders across all delivery days.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WaitingOrdersResponseDto"
+              }
+            ]
+          },
+          "products": {
+            "description": "The store’s catalog across all statuses.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StoreProductCountsResponseDto"
+              }
+            ]
           }
         },
         "required": [
@@ -60364,7 +60420,9 @@
           "averageOrderValue",
           "onTimeDelivery",
           "ordersPerDay",
-          "todayByStatus"
+          "todayByStatus",
+          "waitingOrders",
+          "products"
         ]
       },
       "CreateStoryDto": {

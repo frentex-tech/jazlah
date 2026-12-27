@@ -167,7 +167,7 @@ export function OccasionDetail({ id }: { id: string }) {
       ) : (
         body(o)
       )}
-      <ConfirmDialog wide destructive open={rejecting} onOpenChange={(v) => !busy && setRejecting(v)} title={t('reject.title')} body={t('reject.body')} confirmLabel={t('reject.confirm')} cancelLabel={t('reject.cancel')}
+      <ConfirmDialog wide destructive open={rejecting} onOpenChange={(v) => !busy && setRejecting(v)} title={t('reject.title', { number: typeof o === 'object' ? `\u2066${o.number}\u2069` : '' })} body={t('reject.body')} confirmLabel={t('reject.confirm')} cancelLabel={t('reject.cancel')}
         loading={busy === 'reject'} onConfirm={() => void reject()}>
         <FormField label={t('reject.reason')} error={reasonError}>
           {({ id: fid, describedBy, invalid }) => (
@@ -299,7 +299,7 @@ export function OccasionDetail({ id }: { id: string }) {
             {o.quotedHalalas == null && !cancelled && <Notice tone="info" role="status" text={t('detail.noQuote')} />}
             {o.quoteExpiresAt && ['quoted', 'accepted', 'expired'].includes(o.status) && <Notice tone={o.status === 'expired' ? 'warning' : 'info'} role="status" text={t('detail.expires', { date: at(o.quoteExpiresAt) })} />}
             {can('quote') && <Button loading={busy === 'quote'} onClick={() => void sendQuote()}>{t('detail.send')}</Button>}
-            {can('reject') && <Button variant="danger" disabled={busy !== null} onClick={() => { setReasonError(undefined); setRejecting(true); }}>{t('detail.reject')}</Button>}
+            {can('reject') && <Button variant="dangerOutline" disabled={busy !== null} onClick={() => { setReasonError(undefined); setRejecting(true); }}>{t('detail.reject')}</Button>}
           </section>
           <section aria-labelledby="occ-payment" className={box}>
             <h2 id="occ-payment" className="text-h3 text-ink">{t('detail.payment.title')}</h2>

@@ -52,6 +52,7 @@ const mock: MockState = (g.__adminVendors ??= (() => {
     mockApplications.set(s.key, a);
     if (s.status !== 'approved') return;
     const v = vendorFrom(a, commission[i]!, a.reviewedAt!);
+    if (s.key === 'seed-falah' && process.env.DASHBOARD_DIALOG_FIXTURES === '1') v.id = '7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b';
     if (s.key === 'seed-rai') Object.assign(v, { status: 'suspended', suspendedAt: '2026-11-01T09:00:00.000Z', suspensionReason: 'تكرار شكاوى جودة التغليف خلال أكتوبر' });
     vendors.set(v.id, v);
   });

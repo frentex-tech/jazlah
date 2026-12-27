@@ -12,3 +12,5 @@ One line per building block: name, path, purpose; the detail is in that file's d
 - **DISH_KITCHEN_COUNTS** — `src/modules/catalog/domain/ports/dish-kitchen-counts.port.ts` — exported port: how many kitchens cook each dish (`kitchensCount` on admin dishes), bound by the global KitchensModule; fake in `domain/fakes/`.
 - **COOK_SCHEDULE** — `src/modules/catalog/domain/ports/cook-schedule.port.ts` — exported optional port: the first open cooked day (`CookingDay`) behind `cookReadyDate`, `readyInMinutes` and `cookAvailability` on public products; unbound means none; fake in `domain/fakes/`.
 - **ADHA_BOOKING** — `src/modules/catalog/domain/ports/adha-booking.port.ts` — exported optional port: whether Adha booking is open (flag on, season active, phase not closed); closed or unbound hides Adha products from the public list and page. Bound by the global AdhaModule.
+
+- **CountStoreProductsUseCase** — `src/modules/catalog/application/count-store-products.use-case.ts` — vendor totals and products visible on the public page.

@@ -8,6 +8,8 @@ import 'package:jazla_api/src/model/dashboard_amount_kpi_response_dto.dart';
 import 'package:jazla_api/src/model/dashboard_on_time_kpi_response_dto.dart';
 import 'package:jazla_api/src/model/dashboard_status_split_response_dto.dart';
 import 'package:jazla_api/src/model/dashboard_count_kpi_response_dto.dart';
+import 'package:jazla_api/src/model/waiting_orders_response_dto.dart';
+import 'package:jazla_api/src/model/store_product_counts_response_dto.dart';
 import 'package:json_annotation/json_annotation.dart';
 
 part 'vendor_dashboard_overview_response_dto.g.dart';
@@ -36,6 +38,10 @@ class VendorDashboardOverviewResponseDto {
     required  this.ordersPerDay,
 
     required  this.todayByStatus,
+
+    required  this.waitingOrders,
+
+    required  this.products,
   });
 
       /// The window used for `ordersPerDay` (and the admin’s `topVendors`).
@@ -130,6 +136,32 @@ class VendorDashboardOverviewResponseDto {
 
 
 
+      /// New and confirmed orders across all delivery days.
+  @JsonKey(
+    
+    name: r'waitingOrders',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final WaitingOrdersResponseDto waitingOrders;
+
+
+
+      /// The store’s catalog across all statuses.
+  @JsonKey(
+    
+    name: r'products',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final StoreProductCountsResponseDto products;
+
+
+
 
 
     @override
@@ -140,7 +172,9 @@ class VendorDashboardOverviewResponseDto {
       other.averageOrderValue == averageOrderValue &&
       other.onTimeDelivery == onTimeDelivery &&
       other.ordersPerDay == ordersPerDay &&
-      other.todayByStatus == todayByStatus;
+      other.todayByStatus == todayByStatus &&
+      other.waitingOrders == waitingOrders &&
+      other.products == products;
 
     @override
     int get hashCode =>
@@ -150,7 +184,9 @@ class VendorDashboardOverviewResponseDto {
         averageOrderValue.hashCode +
         onTimeDelivery.hashCode +
         ordersPerDay.hashCode +
-        todayByStatus.hashCode;
+        todayByStatus.hashCode +
+        waitingOrders.hashCode +
+        products.hashCode;
 
   factory VendorDashboardOverviewResponseDto.fromJson(Map<String, dynamic> json) => _$VendorDashboardOverviewResponseDtoFromJson(json);
 

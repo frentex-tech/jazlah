@@ -304,6 +304,19 @@ export class PrismaOrderStatsRepository implements OrderStatsRepository {
     return rows.map((row) => row.id);
   }
 
+  async waitingOrders(vendorId: string) {
+    const result = await this.query(() =>
+      this.db.client.order.aggregate({
+        where: { vendorId, status: { in: ['new', 'confirmed'] } },
+        _count: true,
+        _min: { fulfilmentDate: true },
+      }),
+    );
+    return {
+      count: result._count,
+      firstDate: result._min.fulfilmentDate?.toISOString().slice(0, 10) ?? null,
+    };
+  }
   private async query<T>(run: () => Promise<T>): Promise<T> {
     try {
       return await run();

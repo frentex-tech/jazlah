@@ -332,8 +332,8 @@ export function CoverageEditor() {
 
       {editing && (
         <form onSubmit={save} className="flex w-full flex-col gap-s24" noValidate>
-          <section className="flex w-full gap-s32 rounded-md border border-line bg-paper p-s24">
-            <div className="flex w-[280px] shrink-0 flex-col gap-s8">
+          <section className="flex w-full flex-col gap-s24 rounded-md xl:flex-row xl:gap-s32 border border-line bg-paper p-s24">
+            <div className="flex shrink-0 flex-col xl:w-[280px] gap-s8">
               <h2 className="text-h2 text-ink">{selected ? t('form.editTitle') : t('form.newTitle')}</h2>
               <p className="text-body-m text-ink-2">{t('form.body')}</p>
               {selected && mode !== 'edit' && (
@@ -342,7 +342,7 @@ export function CoverageEditor() {
                 </Button>
               )}
             </div>
-            <div className="grid grid-cols-[342px_342px] max-xl:grid-cols-2 max-md:grid-cols-1 gap-x-s24 gap-y-s20">
+            <div className="grid min-w-0 flex-1 grid-cols-1 md:grid-cols-2 gap-x-s24 gap-y-s20">
               <InputField label={t('nameAr')} {...form.register('nameAr')} error={err('nameAr')} />
               <InputField label={t('nameEn')} dir="ltr" {...form.register('nameEn')} error={err('nameEn')} />
               <InputField
@@ -363,7 +363,7 @@ export function CoverageEditor() {
                   control={form.control}
                   name="color"
                   render={({ field }) => (
-                    <div role="radiogroup" aria-label={t('color')} className="flex h-11 items-center gap-s12">
+                    <div role="radiogroup" aria-label={t('color')} className="flex min-h-11 flex-wrap items-center gap-s4">
                       {(ZONE_COLORS.includes(field.value.toUpperCase()) ? ZONE_COLORS : [field.value, ...ZONE_COLORS]).map((c) => (
                         <button
                           key={c}
@@ -372,7 +372,7 @@ export function CoverageEditor() {
                           aria-checked={field.value.toUpperCase() === c.toUpperCase()}
                           aria-label={ZONE_COLOR_NAMES[c.toUpperCase()] ? t(`colors.${ZONE_COLOR_NAMES[c.toUpperCase()]!}`) : t('colors.custom', { hex: c })}
                           onClick={() => field.onChange(c)}
-                          className={cn('size-8 rounded-pill border-2 ring-1 ring-line', field.value.toUpperCase() === c.toUpperCase() ? 'border-ink' : 'border-paper')}
+                          className={cn('size-11 shrink-0 rounded-full border-2 ring-1 ring-line', field.value.toUpperCase() === c.toUpperCase() ? 'border-ink' : 'border-paper')}
                           style={{ background: c }}
                         />
                       ))}
@@ -397,8 +397,8 @@ export function CoverageEditor() {
               {saveError}
             </p>
           )}
-          <div className="flex w-full items-center justify-between rounded-md border border-line bg-paper px-s24 py-s16">
-            <div className="flex gap-s12">
+          <div className="flex w-full flex-wrap items-center justify-between gap-s12 rounded-md border border-line bg-paper px-s16 py-s16 sm:px-s24">
+            <div className="flex flex-wrap gap-s12">
               <Button type="submit" loading={busy}>{tt('form.save')}</Button>
               <Button variant="secondary" onClick={reset}>{tt('dialog.cancel')}</Button>
             </div>

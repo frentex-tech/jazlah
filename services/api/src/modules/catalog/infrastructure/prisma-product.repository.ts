@@ -531,6 +531,18 @@ export class PrismaProductRepository implements ProductRepository {
     };
   }
 
+  async storeCounts(vendorId: string) {
+    try {
+      const products = this.db.client.product;
+      const [total, published] = await Promise.all([
+        products.count({ where: { vendorId } }),
+        products.count({ where: { vendorId, ...this.visibleWhere() } }),
+      ]);
+      return { total, published };
+    } catch (error) {
+      mapPrismaError(error);
+    }
+  }
   private async summaries(
     where: Prisma.ProductWhereInput,
     page: PageRequest,

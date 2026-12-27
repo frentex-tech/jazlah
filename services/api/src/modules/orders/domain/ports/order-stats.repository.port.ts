@@ -17,6 +17,9 @@ export const ORDER_STATS_REPOSITORY = Symbol('ORDER_STATS_REPOSITORY');
  * (Riyadh has no daylight saving time, RIYADH_UTC_OFFSET_MS); nothing is read before it.
  */
 export interface OrderStatsRepository {
+  waitingOrders(
+    vendorId: string,
+  ): Promise<{ count: number; firstDate: string | null }>;
   /** Orders placed since `from`, by day of placing and current status. */
   countByDayAndStatus(
     scope: OrderOverviewScope,

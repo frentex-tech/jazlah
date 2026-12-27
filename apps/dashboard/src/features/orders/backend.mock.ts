@@ -35,7 +35,7 @@ const ribeye = (q = 2) =>
 const lamb = () => item(n('فخذ ضأن نعيمي', 'Naimi lamb leg'), 5200, 1, 1, { size: size(1000, n('كيلو', '1 kg')), cutting: option('مكعبات', 'Cubes') });
 const strips = () => item(n('ستربس بقري شرائح', 'Beef strips'), 1500, 1, 2, { size: size(250), packaging: 'trays' });
 
-type Seed = { cooking?: true; no: number; customer: string; phone: string; vendor: string; status: OrderStatus; method: PaymentMethod; total: number; at: string; pickup?: boolean; items?: OrderItem[]; wallet?: number };
+type Seed = { id?: string; cooking?: true; no: number; customer: string; phone: string; vendor: string; status: OrderStatus; method: PaymentMethod; total: number; at: string; pickup?: boolean; items?: OrderItem[]; wallet?: number };
 // The rows of 135:47501 (newest first), plus a COD order waiting for review and a pickup order, both «مجازر الفلاح».
 const SEEDS: Seed[] = [
   { no: 483, customer: 'عبدالله الزهراني', phone: '+966 55 777 1290', vendor: 'Al Falah Butchery', status: 'new', method: 'cod', total: 17800, at: '2026-11-10T09:40:00.000Z', items: [ribeye()] },
@@ -55,6 +55,15 @@ const SEEDS: Seed[] = [
   { no: 473, customer: 'سلمان الغامدي', phone: '+966 50 640 2231', vendor: 'Al Rai Markets', status: 'delivered', method: 'cod', total: 23400, at: '2026-11-07T07:00:00.000Z' },
 ];
 
+// Optional delivery scenarios for local dialog review. Keep the standard e2e list unchanged.
+if (process.env.DASHBOARD_DIALOG_FIXTURES === '1') {
+  const delivery = { customer: 'عميل تجريبي', phone: '••••', vendor: 'Al Falah Butchery', method: 'wallet', total: 5200 } as const;
+  SEEDS.push(
+    { ...delivery, items: [lamb()], id: '00000000-0000-4000-8000-000000000490', no: 490, status: 'ready', at: '2026-11-10T10:00:00.000Z' },
+    { ...delivery, items: [lamb()], no: 491, status: 'delivery_failed', at: '2026-11-10T10:10:00.000Z' },
+  );
+}
+
 // The path each status took from `confirmed`, for the history of the seeds (one step every 15 minutes).
 const PATH: OrderStatus[] = ['confirmed', 'preparing', 'ready', 'picked_up', 'out_for_delivery', 'delivered'];
 function historyOf(status: OrderStatus, at: string, method: PaymentMethod, pickup: boolean): Order['history'] {
@@ -63,9 +72,11 @@ function historyOf(status: OrderStatus, at: string, method: PaymentMethod, picku
   const h: Order['history'] = [{ from: null, to: first, actorType: 'customer', note: null, at: t(0) }];
   if (status === 'new') return h;
   if (status === 'cancelled') return [...h, { from: first, to: 'cancelled', actorType: 'admin', note: null, at: t(1) }];
-  if (status === 'returned') {
+  if (status === 'returned' || status === 'delivery_failed') {
     const r = historyOf('out_for_delivery', at, method, pickup);
-    return [...r, { from: 'out_for_delivery', to: 'delivery_failed', actorType: 'delivery', note: null, at: t(7) }, { from: 'delivery_failed', to: 'returned', actorType: 'admin', note: null, at: t(8) }];
+    r.push({ from: 'out_for_delivery', to: 'delivery_failed', actorType: 'delivery', note: null, at: t(7) });
+    if (status === 'returned') r.push({ from: 'delivery_failed', to: 'returned', actorType: 'admin', note: null, at: t(8) });
+    return r;
   }
   const path = pickup ? ['confirmed', 'preparing', 'ready', 'collected'] : PATH;
   const end = path.indexOf(status);
@@ -89,7 +100,7 @@ function build(s: Seed): Stored {
   // Cash on delivery and wallet only charge nothing online: no payment record (status null).
   const online = s.method !== 'cod' && s.method !== 'wallet';
   return {
-    id: crypto.randomUUID(), number: numberOf(s.at, s.no), status: s.status, orderType: 'ready_meat', fulfilment: pickup ? 'pickup' : 'delivery',
+    id: s.id ?? crypto.randomUUID(), number: numberOf(s.at, s.no), status: s.status, orderType: 'ready_meat', fulfilment: pickup ? 'pickup' : 'delivery',
     vendor: { id: v.id, name: v.name, phone: v.contactPhone, location: v.location, city: v.city }, customer: { id: crypto.randomUUID(), name: s.customer, phone: s.phone },
     paymentMethod: s.method, totalHalalas: s.total, fulfilmentDate: OPEN.includes(s.status) ? addDays(riyadhToday(), 1) : riyadhToday(new Date(s.at)), createdAt: s.at, items,
     address: pickup
@@ -166,6 +177,7 @@ const limited = (token: string) => token.endsWith('-limited');
 const ok = <T>(data: T): ApiResult<T> => ({ ok: true, data: structuredClone(data) });
 const summary = (o: Stored): OrderSummary => ({
   id: o.id, number: o.number, status: o.status, orderType: o.orderType, fulfilment: o.fulfilment, fulfilmentDate: o.fulfilmentDate, vendor: o.vendor,
+  itemCount: o.items.length, itemNames: o.items.slice(0, 3).map((line) => line.name),
   customer: o.customer, paymentMethod: o.paymentMethod, totalHalalas: o.totalHalalas, createdAt: o.createdAt,
   refundPendingHalalas: ['returned', 'cancelled'].includes(o.status) ? o.refundableHalalas : 0, hasCookingJob: !!o.cookingJob,
 });

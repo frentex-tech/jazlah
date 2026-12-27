@@ -5,6 +5,7 @@ import { GetCustomerOrderSummariesUseCase } from './application/get-customer-ord
 import { FilterHandedOverOrdersUseCase } from './application/filter-handed-over-orders.use-case';
 import { GetHandedOverVatUseCase } from './application/get-handed-over-vat.use-case';
 import { GetOrderKpisUseCase } from './application/get-order-kpis.use-case';
+import { CountWaitingOrdersUseCase } from './application/count-waiting-orders.use-case';
 import { GetOrderOverviewUseCase } from './application/get-order-overview.use-case';
 import { GetOrderReferencesUseCase } from './application/get-order-references.use-case';
 import { FindOccasionOrdersNumberedUseCase } from './application/find-occasion-orders-numbered.use-case';
@@ -19,6 +20,7 @@ import { PrismaOrderStatsRepository } from './infrastructure/prisma-order-stats.
  */
 @Module({
   providers: [
+    CountWaitingOrdersUseCase,
     GetOrderOverviewUseCase,
     GetOrderKpisUseCase,
     GetCustomerOrderSummariesUseCase,
@@ -34,6 +36,7 @@ import { PrismaOrderStatsRepository } from './infrastructure/prisma-order-stats.
     { provide: CLOCK, useClass: SystemClock },
   ],
   exports: [
+    CountWaitingOrdersUseCase,
     GetOrderOverviewUseCase,
     GetOrderKpisUseCase,
     GetCustomerOrderSummariesUseCase,

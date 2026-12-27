@@ -6,6 +6,7 @@ import { PageHeader } from '@/components/shell/page-header';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
+import { useFormErrors } from '@/components/ui/use-form-errors';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { DateTimeInput } from '@/components/ui/date-picker';
 import { FormField, InputField } from '@/components/ui/form-field';
@@ -43,7 +44,7 @@ export function CouponPage({ id }: { id?: string }) {
   const router = useRouter();
   const [state, setState] = useState<Loaded | 'loading' | 'error' | 'denied' | 'missing'>('loading');
   const [draft, setDraft] = useState<Draft>(() => emptyDraft());
-  const [errors, setErrors] = useState<FieldErrors>({});
+  const { formRef, errors, setErrors, reportErrors } = useFormErrors<FieldErrors>({});
   const [saving, setSaving] = useState(false);
   const [confirming, setConfirming] = useState(false);
 
@@ -57,7 +58,7 @@ export function CouponPage({ id }: { id?: string }) {
     } catch (e) {
       setState(e instanceof ApiError && e.code === 'NOT_FOUND' ? 'missing' : failedState(e) === 'denied' ? 'denied' : 'error');
     }
-  }, [id]);
+  }, [id, setErrors]);
   useEffect(() => void load(), [load]);
   // The multi-selects' options from the marketing permission's link targets (QA G-5): the active stores and categories,
   // searched on the server, and the coupon's own by id whatever their state (a suspended store stays listed while
@@ -113,10 +114,10 @@ export function CouponPage({ id }: { id?: string }) {
   function failed(e: unknown) {
     const fields = fieldErrors(e);
     if (e instanceof ApiError && e.code === COUPON_CODE_TAKEN) {
-      setErrors({ code: 'taken' });
+      reportErrors({ code: 'taken' });
       toast('error', t('invalid'));
     } else if (fields) {
-      setErrors(fields);
+      reportErrors(fields);
       toast('error', t('invalid'));
     } else if (e instanceof ApiError && e.code === PERMISSION_DENIED) setState('denied');
     else toast('error', t('failed'));
@@ -125,7 +126,7 @@ export function CouponPage({ id }: { id?: string }) {
   async function save() {
     const parsed = CouponSchema.safeParse(fromDraft(d));
     if (!parsed.success) {
-      setErrors(zodErrors(parsed.error));
+      reportErrors(zodErrors(parsed.error));
       return toast('error', t('invalid'));
     }
     setSaving(true);
@@ -181,7 +182,7 @@ export function CouponPage({ id }: { id?: string }) {
           </>
         ),
       )}
-      <form
+      <form ref={formRef}
         noValidate
         className="flex w-full flex-col gap-s24"
         onSubmit={(e) => {

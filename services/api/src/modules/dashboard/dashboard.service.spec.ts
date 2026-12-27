@@ -1,8 +1,10 @@
+import type { CountStoreProductsUseCase } from '@modules/catalog';
 import { Money } from '@common/money/money';
 import type { ComplaintCountsService } from '@modules/complaints';
 import type { CountPayoutsAwaitingApprovalUseCase } from '@modules/finance';
 import type { CountCookingJobsWithoutKitchenUseCase } from '@modules/cooking';
 import type {
+  CountWaitingOrdersUseCase,
   GetOrderKpisUseCase,
   GetOrderOverviewUseCase,
   OrderKpis,
@@ -31,6 +33,8 @@ function setUp(sales: OrderKpis['sales']) {
     {} as ComplaintCountsService,
     {} as CountPayoutsAwaitingApprovalUseCase,
     {} as CountCookingJobsWithoutKitchenUseCase,
+    {} as CountWaitingOrdersUseCase,
+    {} as CountStoreProductsUseCase,
   );
   return { service, asked };
 }
@@ -118,7 +122,31 @@ describe('DashboardService.adminOverview', () => {
       {
         execute: () => Promise.resolve(4),
       } as unknown as CountCookingJobsWithoutKitchenUseCase,
+      {
+        execute: (id: string) =>
+          Promise.resolve(
+            id === 'own'
+              ? { count: 1, firstDate: '2026-11-22' }
+              : { count: 0, firstDate: null },
+          ),
+      } as CountWaitingOrdersUseCase,
+      {
+        execute: (id: string) =>
+          Promise.resolve(
+            id === 'own'
+              ? { total: 3, published: 1 }
+              : { total: 0, published: 0 },
+          ),
+      } as CountStoreProductsUseCase,
     );
+    expect(await service.vendorOverview('own', '7d')).toMatchObject({
+      waitingOrders: { count: 1, firstDate: '2026-11-22' },
+      products: { total: 3, published: 1 },
+    });
+    expect(await service.vendorOverview('empty', '7d')).toMatchObject({
+      waitingOrders: { count: 0, firstDate: null },
+      products: { total: 0, published: 0 },
+    });
 
     const { attention } = await service.adminOverview('7d');
 

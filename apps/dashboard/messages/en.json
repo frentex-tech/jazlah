@@ -98,6 +98,11 @@
       "breadcrumb": "Vendor / Home",
       "title": "Your store"
     },
+    "start": "Start your store’s catalog",
+    "firstProduct": "Add your first product",
+    "unpublished": "Your products are waiting to be published. Review products",
+    "quiet": "No new orders right now",
+    "board": "Orders board",
     "reviewOrders": "Review new orders",
     "preparingToday": "Preparing today",
     "addProduct": "Add product",
@@ -1781,6 +1786,9 @@
       "title": "Live orders",
       "list": "List view",
       "open": "Live board",
+      "overview": "Order stages",
+      "placed": "Placed {time}",
+      "overdue": "Past due",
       "lanes": {
         "new": "New",
         "preparing": "Preparing",
@@ -1812,6 +1820,7 @@
   "orderDetail": {
     "freshness": {
       "title": "Freshness proof",
+      "confirmTitle": "Save freshness evidence for order {number}?",
       "replaces": "Saving a photo or video replaces the existing freshness proof, including any veterinarian details.",
       "media": "Slaughter photo or video",
       "limits": "One photo or video up to 30 MB. Videos may be up to 30 seconds.",
@@ -1943,7 +1952,7 @@
       "amountInvalid": "Enter an amount above 0, up to {max}"
     },
     "rescheduleDialog": {
-      "title": "Reschedule delivery",
+      "title": "Reschedule delivery for order {number}",
       "body": "The customer will be told the new slot: {date}, {start} – {end}.",
       "pick": "Choose an available day",
       "day": "New day",
@@ -3412,12 +3421,12 @@
     "sentToast": "Campaign sent to {count, plural, one {{count} customer} other {{count} customers}}",
     "cancel": "Cancel schedule",
     "cancelTitle": "Cancel this campaign?",
-    "cancelBody": "It will not be sent. This can't be undone.",
+    "cancelBody": "“{title}” will not be sent. This can't be undone.",
     "keep": "Keep",
     "cancelled": "Campaign cancelled",
     "delete": "Delete draft",
     "deleteTitle": "Delete this draft?",
-    "deleteBody": "The draft will be deleted for good.",
+    "deleteBody": "The draft “{title}” will be deleted for good.",
     "deleted": "Draft deleted",
     "sentAt": "Sent at",
     "scheduledAt": "Send time",
@@ -3514,7 +3523,7 @@
       "reordered": "Order saved.",
       "failed": "Couldn't save. Try again.",
       "deleteTitle": "Delete the banner?",
-      "deleteBody": "It disappears from the app and can't be restored.",
+      "deleteBody": "Banner {position} disappears from the app and can't be restored.",
       "error": "Couldn't load banners",
       "empty": {
         "title": "No banners",
@@ -3558,7 +3567,7 @@
       "deleted": "Pop-up deleted.",
       "failed": "Couldn't save. Try again.",
       "deleteTitle": "Delete the pop-up?",
-      "deleteBody": "Customers won't see it anymore, and it can't be restored.",
+      "deleteBody": "Customers won't see “{title}” anymore, and it can't be restored.",
       "error": "Couldn't load pop-ups",
       "empty": {
         "title": "No pop-ups",
@@ -3969,7 +3978,8 @@
         "reference": "Settlement reference",
         "referenceHint": "The receipt number or transfer reference; must be unique.",
         "period": "Period",
-        "required": "Required"
+        "required": "Enter the receipt number or transfer reference",
+        "periodRequired": "Enter the settlement period"
       }
     },
     "from": "Delivery from",
@@ -4812,7 +4822,7 @@
       }
     },
     "reject": {
-      "title": "Reject this request?",
+      "title": "Reject request {number}?",
       "body": "The customer will be notified that the request was rejected, with the reason.",
       "reason": "Reason for rejection",
       "confirm": "Reject request",
