@@ -320,6 +320,27 @@ describe('GeideaPaymentProvider', () => {
       });
     });
 
+    it.each(['ar', 'en'] as const)(
+      'sends the ASCII merchant name for lang=%s, which Geidea requires',
+      async (lang) => {
+        const { provider, calls } = setUp(
+          json({ session: { id: 'session-1' }, responseCode: '000' }),
+        );
+        await provider.createIntent({
+          paymentId: PAYMENT_ID,
+          amount: Money.of(1999),
+          returnUrl: 'https://api.jazla.test/return',
+          callbackUrl: 'https://api.jazla.test/v1/webhooks/payments/geidea',
+          lang,
+        });
+        const body = calls[0]?.body as {
+          appearance: { merchant: { name: string } };
+        };
+        expect(body.appearance.merchant.name).toBe('Jazla');
+        expect(body.appearance.merchant.name).toMatch(/^[\x20-\x7E]+$/);
+      },
+    );
+
     it.each([
       [
         'a timeout',

@@ -47,7 +47,8 @@ export interface GeideaProviderConfig {
 
 /** The brand maroon (`primary-deep` of the design tokens), behind the gold logo. */
 const HEADER_COLOR = '#4A0D18';
-const MERCHANT_NAME = { ar: 'جزلة', en: 'Jazla' } as const;
+/** ASCII in every language: Geidea refuses «جزلة» as merchantName (110/045, prod 2026-12-27). */
+const MERCHANT_NAME = 'Jazla';
 
 export type GeideaFetch = (url: string, init: RequestInit) => Promise<Response>;
 
@@ -247,7 +248,7 @@ export class GeideaPaymentProvider implements PaymentProvider {
       // The hosted page in our colours, for the website and the app's webview alike.
       appearance: {
         merchant: {
-          name: MERCHANT_NAME[request.lang],
+          name: MERCHANT_NAME,
           ...(this.config.logoUrl ? { logoUrl: this.config.logoUrl } : {}),
         },
         styles: { headerColor: HEADER_COLOR },
