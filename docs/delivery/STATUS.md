@@ -7,8 +7,8 @@
 | Item           | Value                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Phase          | **iOS 1.1.0 live on the App Store since 2026-12-25 (Parts 1–3); production live on our server. Building the rest of update v1.1 (Parts 4–6, see "Update v1.1 — Parts 1–6")** |
-| Current work   | **v1.1 Part 4 closed on 2026-12-27** (feed marketplace, in-app chat; 100% on the progress page, 8 of 8 issues; board 82%). All Part 4 code is merged (develop `3089eda8`). The staging journey for #152 AC1 passed: 8 of 8 steps (row MOB-01 in `docs/qa/feed-chat-test-plan.md`). #152 and #147 are closed. The new `feed` and `chat` flags stay off in production until the manager's release step. The prepared deploy checklist is waiting for the owner's approval. Parts 1, 2, 3 and 4 are closed. iOS 1.1.0 is live on the App Store, and production has all 14 `features.*` flags on. Next is Part 5 |
-| Last release   | iOS 1.1.0 approved by Apple and released on the App Store 2026-12-25 (READY_FOR_SALE). The TestFlight external beta of build 5 still shows "waiting for review", which no longer matters. Production: `api.jazla-sa.com`, `dashboard.jazla-sa.com`, at develop `957c48f0` since the third deploy on 2026-12-25 (Part 3, all 14 flags on, Part 3 demo content seeded) |
+| Current work   | **v1.1 Part 4 closed and live in production on 2026-12-27** (feed marketplace, in-app chat; 100% on the progress page, 8 of 8 issues; board 82%). The staging journey for #152 AC1 passed (row MOB-01 in `docs/qa/feed-chat-test-plan.md`). Production runs develop `4a9924a3`, and `feed` and `chat` are on with the owner's approval (16 flags on). iOS 1.2.0 (6) (#1025), the first build with the feed and chat screens, is **pending upload and review**. Parts 1, 2, 3 and 4 are closed. Next is Part 5 |
+| Last release   | Production: `api.jazla-sa.com`, `dashboard.jazla-sa.com`, at develop `4a9924a3` since 2026-12-27 20:46Z (Part 4, with the Geidea name fix #1027; all 16 flags on). iOS 1.1.0 is live on the App Store since 2026-12-25 (READY_FOR_SALE). iOS 1.2.0 (6) is pending upload and review |
 | Feature flags  | Every v1.1 feature ships behind a `features.<name>` setting, **off by default**, so build 4 sees no change until the admin turns it on                                                                                                                                                                                                                                                                                                                                                                    |
 | Scope baseline | SRS v1.0 (approved 2026-11-09), 44 client decisions (`docs/decisions/`)                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | Team           | Abdulrhman Magdy (`@abdulrhmanmagdy1`), Kerolles Sobhy (`@kerolles2003`)                                                                                                                                                                                                                                                                                                                                                                                                                                  |
@@ -53,6 +53,23 @@ All remaining app and dashboard features ship in one update, v1.1, built in six 
 Not in v1.1: #253 (the public page; the landing site is Kerolles') and the post-launch epics (#184–#198, #202), unless the owner moves them in. The old sprint release issues (#36–#40) are replaced by the v1.1 release.
 
 ## Log
+
+### 2026-12-27 — Part 4 released to production (manager)
+
+- **20:03Z: deploy of `2b9a216b`, then rolled back.**
+  - All 6 migrations applied.
+  - Geidea then refused every card session with 110/045 "merchantName invalid character". The cause was #892's `appearance.merchant.name`, which sent the Arabic «جزلة».
+  - The code was rolled back to `957c48f0`. The new tables were kept, which is safe because the migrations are additive.
+- **The fix, #1027:** the merchant name is the ASCII "Jazla" in every language.
+- **20:46Z: redeploy of develop `4a9924a3`.**
+  - The migrate step reported "No pending".
+  - Health, the dashboard, the product list and the payment logo all answered OK.
+  - A card session returned the Geidea payment page. This was test order `JZ-261227-0004`, left unpaid; the Geidea keys are still the TEST keys.
+  - Backups: `db_before-part4-deploy_20261227224101.dump` and `db_before-part4-redeploy_20261227233356.dump`.
+  - Rollback: the `*:rollback-957c48f0` images and `src.prev-499a`.
+- **20:58Z: `feed` and `chat` are on in production** with the owner's approval. They were turned on through `PATCH /v1/admin/settings/features`, and both changes are audited. A read-only smoke test of the feed and chat endpoints answered 200 everywhere. 16 flags are on.
+- **iOS 1.2.0 (6)** (#1025) carries the feed and chat screens. It is **pending upload and review**; the upload waits for the user. iOS 1.0 and 1.1.0 have no feed or chat screens.
+- **Lesson for every payments deploy:** send only ASCII in the Geidea `appearance` fields, and run the card-session check right after the deploy. Both are now in the deploy runbook.
 
 ### 2026-12-27 — Part 4 closed: staging journey passed (manager)
 
