@@ -50,7 +50,7 @@ export function FiltersBar({
             />
             {/* The DS «x» instead of the browser's own search clear button. */}
             {search !== '' && (
-              <button type="button" onClick={() => onSearch('')} aria-label={`${clearLabel}: ${searchLabel}`} className="shrink-0 text-ink-2">
+              <button type="button" onClick={() => onSearch('')} aria-label={`${clearLabel}: ${searchLabel}`} className="-me-s12 flex size-11 shrink-0 items-center justify-center text-ink-2">
                 <X size={16} aria-hidden />
               </button>
             )}
@@ -63,12 +63,12 @@ export function FiltersBar({
             {applied.length > 0 && <span className="flex h-5 min-w-5 items-center justify-center rounded-sm bg-ember px-1 text-caption tabular-nums text-paper">{applied.length}</span>}
           </Button>
         )}
-        <div id={filtersId} className={cn('contents', !open && 'max-md:hidden')}>{children}</div>
+        <div id={filtersId} className={cn('md:contents', open ? 'max-md:flex max-md:w-full max-md:flex-wrap max-md:gap-s12' : 'max-md:hidden')}>{children}</div>
         <span className="flex-1 max-md:hidden" />
         <Button
           variant="ghost"
           size="S"
-          className={cn(!open && 'max-md:hidden')}
+          className={cn('min-h-11', !open && 'max-md:hidden')}
           disabled={!active}
           onClick={() => {
             onSearch?.('');
