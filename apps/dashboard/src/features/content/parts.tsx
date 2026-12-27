@@ -168,6 +168,7 @@ export function ImageField({ label, url, error, onUploaded, onRemove }: { label:
       {/* eslint-disable-next-line @next/next/no-img-element -- the API's public CDN URL, shown as is */}
       {url && <img src={url} alt="" className="h-24 w-full rounded-sm border border-line object-cover" />}
       <FileUpload
+        error={error}
         label={label}
         accept={CMS_IMAGES.join(',')}
         requestTicket={(file) => panelFetch<UploadTicket>('admin', '/api/admin/media/uploads', { method: 'POST', body: JSON.stringify({ purpose: 'cms.image', contentType: file.type, fileName: file.name.slice(0, 255) }) })}
@@ -175,7 +176,6 @@ export function ImageField({ label, url, error, onUploaded, onRemove }: { label:
         onUploaded={onUploaded}
         onRemove={onRemove}
       />
-      {error && <p role="alert" className="text-caption text-danger">{error}</p>}
     </div>
   );
 }

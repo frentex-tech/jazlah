@@ -106,7 +106,7 @@ export function Popups() {
         </ul>
       )}
       {editing && <PopupDialog names={names} popup={editing === 'new' ? null : editing} onClose={() => setEditing(null)} onSaved={() => (setEditing(null), void load())} />}
-      {deleting && <ConfirmDialog open destructive onOpenChange={(o) => !o && !busy && setDeleting(null)} title={t('deleteTitle')} body={t('deleteBody')} loading={busy} onConfirm={() => void remove(deleting)} />}
+      {deleting && <ConfirmDialog open destructive onOpenChange={(o) => !o && !busy && setDeleting(null)} title={t('deleteTitle')} body={t('deleteBody', { title: locale === 'en' ? deleting.titleEn : deleting.titleAr })} loading={busy} onConfirm={() => void remove(deleting)} />}
     </>
   );
 }

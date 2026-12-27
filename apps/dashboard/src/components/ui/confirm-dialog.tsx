@@ -46,7 +46,7 @@ export function ConfirmDialog({
   // Wait for React to commit field errors, including a response from an async save.
   useEffect(() => {
     if (open && attempt && !loading) {
-      content.current?.querySelector<HTMLElement>('[aria-invalid="true"]:not(:disabled)')?.focus();
+      content.current?.querySelector<HTMLElement>(':is([aria-invalid="true"], [data-invalid="true"]):not(:disabled)')?.focus();
     }
   }, [attempt, loading, open]);
   return (

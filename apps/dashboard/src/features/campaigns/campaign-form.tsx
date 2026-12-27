@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { PageHeader } from '@/components/shell/page-header';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
+import { useFormErrors } from '@/components/ui/use-form-errors';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { DateTimeInput } from '@/components/ui/date-picker';
 import { fieldClass, FormField, InputField } from '@/components/ui/form-field';
@@ -42,7 +43,7 @@ export function CampaignPage({ id }: { id?: string }) {
   const segmentText = useSegmentText();
   const [state, setState] = useState<Campaign | null | 'loading' | 'error' | 'denied' | 'soon' | 'missing'>(id ? 'loading' : null);
   const [draft, setDraft] = useState<Draft>(emptyDraft);
-  const [errors, setErrors] = useState<FieldErrors>({});
+  const { formRef, errors, setErrors, reportErrors } = useFormErrors<FieldErrors>({});
   const [busy, setBusy] = useState<'save' | 'send' | 'cancel' | 'delete' | null>(null);
   const [confirm, setConfirm] = useState<'cancel' | 'delete' | null>(null);
   const [count, setCount] = useState<number | null>(null);
@@ -58,7 +59,7 @@ export function CampaignPage({ id }: { id?: string }) {
     } catch (e) {
       setState(e instanceof ApiError && e.code === 'NOT_FOUND' ? 'missing' : failedState(e));
     }
-  }, [id]);
+  }, [id, setErrors]);
   useEffect(() => void load(), [load]);
 
   // The live audience count, a moment after the segment settles.
@@ -98,7 +99,7 @@ export function CampaignPage({ id }: { id?: string }) {
     const fields = fieldErrors(e);
     const code = e instanceof ApiError ? e.code : 'NETWORK';
     if (fields) {
-      setErrors(fields);
+      reportErrors(fields);
       return toast('error', t('invalid'));
     }
     if (code === PERMISSION_DENIED) return setState('denied');
@@ -119,7 +120,7 @@ export function CampaignPage({ id }: { id?: string }) {
     const scheduled = sendBodyOf(draft);
     const scheduleBad = send && draft.scheduledAt && (!scheduled.scheduledAt || Date.parse(scheduled.scheduledAt) <= Date.now());
     if (!parsed.success || scheduleBad) {
-      setErrors({ ...(parsed.success ? {} : zodErrors(parsed.error)), ...(scheduleBad && { scheduledAt: 'inFuture' }) });
+      reportErrors({ ...(parsed.success ? {} : zodErrors(parsed.error)), ...(scheduleBad && { scheduledAt: 'inFuture' }) });
       return toast('error', t('invalid'));
     }
     setBusy(send ? 'send' : 'save');
@@ -195,7 +196,7 @@ export function CampaignPage({ id }: { id?: string }) {
         {c.stats.skipped.unreachable > 0 && (
           <p className="text-body-m text-ink-2">{t('unreachable', { count: c.stats.skipped.unreachable })}</p>
         )}
-        <ConfirmDialog open={confirm === 'cancel'} onOpenChange={(o) => !o && setConfirm(null)} title={t('cancelTitle')} body={t('cancelBody')} confirmLabel={t('cancel')} cancelLabel={t('keep')} destructive loading={busy === 'cancel'} onConfirm={() => void act('cancel')} />
+        <ConfirmDialog open={confirm === 'cancel'} onOpenChange={(o) => !o && setConfirm(null)} title={t('cancelTitle')} body={t('cancelBody', { title })} confirmLabel={t('cancel')} cancelLabel={t('keep')} destructive loading={busy === 'cancel'} onConfirm={() => void act('cancel')} />
       </>
     );
   }
@@ -224,7 +225,7 @@ export function CampaignPage({ id }: { id?: string }) {
     <>
       {header(c && <Button variant="secondary" onClick={() => setConfirm('delete')}>{t('delete')}</Button>)}
       <div className="flex w-full items-start gap-s24 max-xl:flex-col">
-        <form noValidate className={cn(card, 'flex-1')} onSubmit={(e) => (e.preventDefault(), void submit(true))}>
+        <form ref={formRef} noValidate className={cn(card, 'flex-1')} onSubmit={(e) => (e.preventDefault(), void submit(true))}>
           <h2 className="text-h3 text-ink">{t('details')}</h2>
           <div className="grid grid-cols-2 gap-s16 max-md:grid-cols-1">
             {text('titleAr', t('form.titleAr'), 'rtl')}
@@ -294,7 +295,7 @@ export function CampaignPage({ id }: { id?: string }) {
           <Notice tone="info" icon={Info} text={t('rules')} />
         </aside>
       </div>
-      <ConfirmDialog open={confirm === 'delete'} onOpenChange={(o) => !o && setConfirm(null)} title={t('deleteTitle')} body={t('deleteBody')} confirmLabel={t('delete')} cancelLabel={t('keep')} destructive loading={busy === 'delete'} onConfirm={() => void act('delete')} />
+      <ConfirmDialog open={confirm === 'delete'} onOpenChange={(o) => !o && setConfirm(null)} title={t('deleteTitle')} body={t('deleteBody', { title })} confirmLabel={t('delete')} cancelLabel={t('keep')} destructive loading={busy === 'delete'} onConfirm={() => void act('delete')} />
     </>
   );
 }

@@ -29,7 +29,7 @@ export function Banners() {
   const [data, setData] = useState<Banner[] | 'loading' | 'error' | 'denied' | 'soon'>('loading');
   const names = useLinkNames(Array.isArray(data) ? data.map((x) => x.link) : []);
   const [editing, setEditing] = useState<Banner | 'new' | null>(null);
-  const [deleting, setDeleting] = useState<Banner | null>(null);
+  const [deleting, setDeleting] = useState<{ banner: Banner; position: number } | null>(null);
   const [busy, setBusy] = useState(false);
   const [dragged, setDragged] = useState<string | null>(null);
   const load = useCallback(async () => {
@@ -125,7 +125,7 @@ export function Banners() {
                 <Button size="S" className="min-h-11 min-w-11" variant="ghost" aria-label={t('up', { position: i + 1 })} disabled={busy || i === 0} onClick={() => void reorder(b.id, i - 1)}><ArrowUp size={18} aria-hidden /></Button>
                 <Button size="S" className="min-h-11 min-w-11" variant="ghost" aria-label={t('down', { position: i + 1 })} disabled={busy || i === data.length - 1} onClick={() => void reorder(b.id, i + 1)}><ArrowDown size={18} aria-hidden /></Button>
                 <Button size="S" className="min-h-11 min-w-11" variant="secondary" aria-label={t('editFor', { position: i + 1 })} onClick={() => setEditing(b)}><PencilSimple size={18} aria-hidden /></Button>
-                <Button size="S" className="min-h-11 min-w-11" variant="secondary" aria-label={t('deleteFor', { position: i + 1 })} onClick={() => setDeleting(b)}><Trash size={18} aria-hidden /></Button>
+                <Button size="S" className="min-h-11 min-w-11" variant="secondary" aria-label={t('deleteFor', { position: i + 1 })} onClick={() => setDeleting({ banner: b, position: i + 1 })}><Trash size={18} aria-hidden /></Button>
               </div>
             </li>
           ))}
@@ -133,7 +133,7 @@ export function Banners() {
       )}
       {editing && <BannerDialog names={names} banner={editing === 'new' ? null : editing} nextOrder={Array.isArray(data) ? data.length : 0} onClose={() => setEditing(null)} onSaved={() => (setEditing(null), void load())} />}
       {deleting && (
-        <ConfirmDialog open destructive onOpenChange={(o) => !o && !busy && setDeleting(null)} title={t('deleteTitle')} body={t('deleteBody')} loading={busy} onConfirm={() => void remove(deleting)} />
+        <ConfirmDialog open destructive onOpenChange={(o) => !o && !busy && setDeleting(null)} title={t('deleteTitle')} body={t('deleteBody', { position: deleting.position })} loading={busy} onConfirm={() => void remove(deleting.banner)} />
       )}
     </>
   );
