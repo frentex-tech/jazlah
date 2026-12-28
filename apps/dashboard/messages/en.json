@@ -5702,7 +5702,8 @@
     },
     "detail": {
       "breadcrumb": "Visits / Booking",
-      "title": "Visit booking",
+      "title": "Visit booking {number}",
+      "heading": "Visit booking",
       "booking": "Booking",
       "date": "Date",
       "time": "Time",
@@ -5875,7 +5876,12 @@
         "address": "Address",
         "latitudeError": "A latitude in Saudi Arabia, 16 to 33.",
         "longitudeError": "A longitude in Saudi Arabia, 34 to 56.",
-        "addressError": "An address of 2 to 200 characters."
+        "addressError": "An address of 2 to 200 characters.",
+        "instructionsAr": "Arrival instructions (Arabic)",
+        "instructionsEn": "Arrival instructions (English)",
+        "instructionsHint": "Optional; the customer sees them in the booking. Up to 500 characters.",
+        "instructionsArError": "Up to 500 characters.",
+        "instructionsEnError": "Up to 500 characters."
       },
       "save": "Save settings",
       "saved": "Visit settings saved."

@@ -21,9 +21,13 @@ assert.deepEqual(animalBody({ ...form, weight: '38.55', age: '1.5', tag: 'x'.rep
 // Visit settings (visits.md §5.3): fee 0–1,000 SAR, farm in Saudi Arabia or none at all.
 {
   const { settingsBody } = await import('./schema.ts');
-  const s = { fee: '50', credit: true, noFarm: false, latitude: ' 24.7136', longitude: '٤٦٫٦٧٥٣', address: ' مزرعة الخير ' };
-  assert.deepEqual(settingsBody(s), { body: { visitFeeHalalas: 5000, feeCreditAvailable: true, farm: { latitude: 24.7136, longitude: 46.6753, address: 'مزرعة الخير' } } });
+  const s = { fee: '50', credit: true, noFarm: false, latitude: ' 24.7136', longitude: '٤٦٫٦٧٥٣', address: ' مزرعة الخير ', instructionsAr: '', instructionsEn: ' ' };
+  assert.deepEqual(settingsBody(s), { body: { visitFeeHalalas: 5000, feeCreditAvailable: true, farm: { latitude: 24.7136, longitude: 46.6753, address: 'مزرعة الخير', instructions: null } } });
   assert.deepEqual(settingsBody({ ...s, fee: '0', noFarm: true, latitude: 'x' }), { body: { visitFeeHalalas: 0, feeCreditAvailable: true, farm: null } });
   assert.ok('body' in settingsBody({ ...s, fee: '1,000' }));
   assert.deepEqual(settingsBody({ ...s, fee: '1000.01', latitude: '15.9', longitude: '56.1', address: 'x' }), { errors: ['fee', 'latitude', 'longitude', 'address'] });
+  // Arrival instructions: either side alone, trimmed; over 500 refused.
+  const one = settingsBody({ ...s, instructionsAr: ' ادخل من البوابة ' });
+  assert.deepEqual('body' in one && one.body.farm?.instructions, { ar: 'ادخل من البوابة', en: null });
+  assert.deepEqual(settingsBody({ ...s, instructionsAr: 'x'.repeat(501), instructionsEn: 'y'.repeat(501) }), { errors: ['instructionsAr', 'instructionsEn'] });
 }

@@ -165,8 +165,9 @@ test('close an empty day and open it again; closing a day with bookings says the
 
 test('booking detail: status, phone, fee; check-in equals a fresh GET; cancel needs a reason and refunds', async ({ page, context }) => {
   await calendar(page, context);
+  await expect(panel(page).getByRole('link', { name: /4:00 م · محمد العتيبي/ })).toContainText('VS-4821');
   await follow(page, panel(page).getByRole('link', { name: /4:00 م · محمد العتيبي/ }), new RegExp(`/vendor/visits/${booking(1)}$`));
-  await h1(page, 'حجز زيارة');
+  await h1(page, 'حجز زيارة VS-4821');
   const card = section(page, 'الحجز');
   await expect(kv(card, 'الحالة')).toHaveText('مؤكدة');
   await expect(kv(card, 'الوقت')).toHaveText('4:00 م – 7:00 م');
@@ -290,7 +291,7 @@ test('register animals from a checked-in booking: checks, sizes, duplicate tag, 
   await dialog.getByLabel('السبب').fill('العميل غيّر رأيه');
   await dialog.getByRole('button', { name: 'إلغاء الحيوان' }).click();
   await expect(dialog).toBeHidden();
-  await expect(row(first)).toContainText('ملغاة');
+  await expect(row(first)).toContainText('ملغى');
   await expect(row(first).getByRole('button')).toHaveCount(0);
   await expect(row(second)).toContainText('عربون مدفوع');
 });
@@ -357,6 +358,20 @@ test('settings: fee and credit saved and kept after a reload; a latitude outside
   await page.reload();
   await expect(fee).toHaveValue('75.00');
   await expect(credit).toHaveAttribute('aria-checked', 'false');
+
+  // Arrival instructions (AR/EN, optional): the seed has Arabic only; English is added, kept after a reload, then cleared.
+  const ar = page.getByLabel('تعليمات الوصول (عربي)');
+  const en = page.getByLabel('تعليمات الوصول (إنجليزي)');
+  await expect(ar).toHaveValue('ادخل من البوابة الشمالية واتصل عند الوصول.');
+  await expect(en).toHaveValue('');
+  await en.fill('Use the north gate.');
+  await save.click();
+  await expect(page.getByText('حُفظت إعدادات الزيارات.').first()).toBeVisible();
+  await page.reload();
+  await expect(en).toHaveValue('Use the north gate.');
+  await en.fill('');
+  await save.click();
+  await expect(page.getByText('حُفظت إعدادات الزيارات.').first()).toBeVisible();
 
   await page.getByLabel('خط العرض').fill('40');
   await save.click();

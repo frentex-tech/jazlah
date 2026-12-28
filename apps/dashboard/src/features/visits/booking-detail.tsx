@@ -48,7 +48,7 @@ export function BookingDetail({ id }: { id: string }) {
   useEffect(() => void load(), [load]);
 
   if (b === 'missing') notFound();
-  const header = <PageHeader breadcrumb={t('detail.breadcrumb')} title={t('detail.title')} />;
+  const header = <PageHeader breadcrumb={t('detail.breadcrumb')} title={t('detail.heading')} />;
   if (b === 'loading') {
     return (
       <>
@@ -128,7 +128,7 @@ export function BookingDetail({ id }: { id: string }) {
     <>
       <PageHeader
         breadcrumb={t('detail.breadcrumb')}
-        title={t('detail.title')}
+        title={t('detail.title', { number: b.number })}
         actions={(registers || b.allowedActions.length > 0) && (
           <>
             {registers && <Link href={`${VISITS_URL}/${b.id}/animal`} className={buttonVariants()}>{t('detail.actions.register')}</Link>}

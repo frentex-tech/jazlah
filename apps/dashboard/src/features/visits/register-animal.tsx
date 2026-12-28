@@ -53,11 +53,11 @@ export function RegisterAnimal({ bookingId }: { bookingId: string }) {
   const load = useCallback(async () => {
     setData('loading');
     try {
-      const [booking, products] = await Promise.all([
-        panelFetch<VisitBooking>('vendor', `/api/vendor/visits/${bookingId}`),
-        panelFetch<{ items: AnimalProduct[] }>('vendor', '/api/vendor/animals/products'),
-      ]);
-      setData({ booking, products: products.items });
+      // Both start together; the booking's answer decides the state first (not found beats not enabled).
+      const products = panelFetch<{ items: AnimalProduct[] }>('vendor', '/api/vendor/animals/products');
+      products.catch(() => {});
+      const booking = await panelFetch<VisitBooking>('vendor', `/api/vendor/visits/${bookingId}`);
+      setData({ booking, products: (await products).items });
     } catch (e) {
       const code = e instanceof ApiError ? e.code : '';
       setData(code === 'NOT_FOUND' ? 'missing' : code === VISITS_NOT_ENABLED ? 'off' : failedState(e));

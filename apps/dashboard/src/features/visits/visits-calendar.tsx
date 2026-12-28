@@ -140,7 +140,7 @@ export function VisitsCalendar() {
       {/* An empty week keeps its columns, so its days can still be closed (review of #168). */}
       {empty && <Notice tone="sand" role="status" text={`${t('empty.title')}. ${t('empty.body')}`} />}
       {week && (
-        <VisitsWeek days={week} selected={selected} onSelect={setSelected} canChange={(d) => d >= today} onCloseDay={setAsking} onOpenDay={(d) => !busy && void setClosed(d, false)} />
+        <VisitsWeek days={week} selected={selected} onSelect={setSelected} canChange={(d) => d >= today} onCloseDay={setAsking} busy={busy} onOpenDay={(d) => void setClosed(d, false)} />
       )}
       {asking && (
         <ConfirmDialog

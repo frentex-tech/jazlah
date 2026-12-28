@@ -57,7 +57,7 @@ function seed(): State {
     const startsAt = instant(date, start);
     const bookedAt = plus(startsAt, -3 * D - 5 * H);
     return {
-      id: uid('5a000000', n), status: 'booked', customer: who, date, start, end, startsAt, endsAt: instant(date, end), visitors,
+      id: uid('5a000000', n), number: `VS-${4820 + n}`, status: 'booked', customer: who, date, start, end, startsAt, endsAt: instant(date, end), visitors,
       feeHalalas: paidWith ? 5000 : 0, feeCreditAvailable: true, feePaid: !!paidWith, paidWith, feePaidAt: paidWith && bookedAt,
       cancelledBy: null, cancelReason: null, refundHalalas: null, refundStatus: null, bookedAt, checkedInAt: null, completedAt: null, cancelledAt: null, noShowAt: null,
       createdAt: plus(bookedAt, -MIN), ...extra,
@@ -94,7 +94,7 @@ function seed(): State {
     registeredAt, depositPaidAt: plus(registeredAt, 2 * H), scheduledAt: null, slaughteredAt: null, cancelledAt: null, updatedAt: plus(registeredAt, 2 * H), order: null,
   };
   return {
-    settings: { visitFeeHalalas: 5000, feeCreditAvailable: true, farm: { latitude: 24.7136, longitude: 46.6753, address: 'مزرعة الخير، طريق الثمامة، الرياض' } },
+    settings: { visitFeeHalalas: 5000, feeCreditAvailable: true, farm: { latitude: 24.7136, longitude: 46.6753, address: 'مزرعة الخير، طريق الثمامة، الرياض', instructions: { ar: 'ادخل من البوابة الشمالية واتصل عند الوصول.', en: null } } },
     weekdays: { fri: { closed: true, slots: [] } },
     dates: { [addDays(today, 4)]: { closed: false, slots: [{ start: '08:00', end: '11:00', capacity: 10 }] } },
     bookings,

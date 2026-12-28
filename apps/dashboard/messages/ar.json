@@ -5677,9 +5677,9 @@
       "reserved": "عربون مستحق",
       "deposit_paid": "عربون مدفوع",
       "scheduled": "مجدول",
-      "linked_occasion": "مرتبطة بطلب مناسبة",
+      "linked_occasion": "مرتبط بطلب مناسبة",
       "slaughtered": "تم الذبح",
-      "cancelled": "ملغاة"
+      "cancelled": "ملغى"
     },
     "customer": "عميل",
     "failed": "تعذّر الحفظ. حاول مرة أخرى.",
@@ -5702,7 +5702,8 @@
     },
     "detail": {
       "breadcrumb": "الزيارات / تفاصيل الحجز",
-      "title": "حجز زيارة",
+      "title": "حجز زيارة {number}",
+      "heading": "حجز زيارة",
       "booking": "الحجز",
       "date": "التاريخ",
       "time": "الوقت",
@@ -5875,7 +5876,12 @@
         "address": "العنوان",
         "latitudeError": "خط عرض داخل المملكة، من 16 إلى 33.",
         "longitudeError": "خط طول داخل المملكة، من 34 إلى 56.",
-        "addressError": "عنوان من 2 إلى 200 حرف."
+        "addressError": "عنوان من 2 إلى 200 حرف.",
+        "instructionsAr": "تعليمات الوصول (عربي)",
+        "instructionsEn": "تعليمات الوصول (إنجليزي)",
+        "instructionsHint": "اختيارية، تظهر للعميل في تفاصيل الحجز. حتى 500 حرف.",
+        "instructionsArError": "حتى 500 حرف.",
+        "instructionsEnError": "حتى 500 حرف."
       },
       "save": "حفظ الإعدادات",
       "saved": "حُفظت إعدادات الزيارات."

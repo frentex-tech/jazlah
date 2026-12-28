@@ -321,3 +321,4 @@ When one of these lands, its endpoints appear in `openapi.json`, and this file a
 | Deposit field; product **and size** chips | «تسجيل حيوان» (131:79063) | The frame has no deposit or size; animals.md §4.1 needs both | — |
 | Several photos | «تسجيل حيوان»: «صور الحيوان» | animals.md has one optional `photoMediaId` | VIS-API-2 #167 |
 | A vendor «المواشي» list | «تسجيل حيوان» breadcrumb | No frame; the vendor sees and cancels animals on the booking they came from (`GET /v1/vendor/animals` is in the contract for later) | — |
+| The slaughter date in «مجدول: {date}» | Booking detail: the booking's animals | The booking's `animals[]` (animals.md §4.5) has no order; the date is on the animal (`order.fulfilmentDate`), which the vendor opens from its order | VIS-API-2 #167 |

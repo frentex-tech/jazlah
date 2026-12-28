@@ -51,8 +51,8 @@ export function animalBody(f: AnimalForm): { body: RegisterAnimal } | { errors: 
   };
 }
 
-export type SettingsForm = { fee: string; credit: boolean; noFarm: boolean; latitude: string; longitude: string; address: string };
-export type SettingsField = 'fee' | 'latitude' | 'longitude' | 'address';
+export type SettingsForm = { fee: string; credit: boolean; noFarm: boolean; latitude: string; longitude: string; address: string; instructionsAr: string; instructionsEn: string };
+export type SettingsField = 'fee' | 'latitude' | 'longitude' | 'address' | 'instructionsAr' | 'instructionsEn';
 
 export const settingsForm = (s: VisitSettings): SettingsForm => ({
   fee: sarInput(s.visitFeeHalalas),
@@ -61,6 +61,8 @@ export const settingsForm = (s: VisitSettings): SettingsForm => ({
   latitude: s.farm ? String(s.farm.latitude) : '',
   longitude: s.farm ? String(s.farm.longitude) : '',
   address: s.farm?.address ?? '',
+  instructionsAr: s.farm?.instructions?.ar ?? '',
+  instructionsEn: s.farm?.instructions?.en ?? '',
 });
 const coordinate = (s: string, min: number, max: number) => {
   const v = toLatin(s.trim()).replace('٫', '.');
@@ -73,13 +75,17 @@ export function settingsBody(f: SettingsForm): { body: VisitSettingsWrite } | { 
   const latitude = coordinate(f.latitude, 16, 33);
   const longitude = coordinate(f.longitude, 34, 56);
   const address = f.address.trim();
+  const ar = f.instructionsAr.trim();
+  const en = f.instructionsEn.trim();
   const errors: SettingsField[] = [];
   if (fee === null || fee > 100_000) errors.push('fee');
   if (!f.noFarm) {
     if (latitude === null) errors.push('latitude');
     if (longitude === null) errors.push('longitude');
     if (address.length < 2 || address.length > 200) errors.push('address');
+    if (ar.length > 500) errors.push('instructionsAr');
+    if (en.length > 500) errors.push('instructionsEn');
   }
   if (errors.length) return { errors };
-  return { body: { visitFeeHalalas: fee!, feeCreditAvailable: f.credit, farm: f.noFarm ? null : { latitude: latitude!, longitude: longitude!, address } } };
+  return { body: { visitFeeHalalas: fee!, feeCreditAvailable: f.credit, farm: f.noFarm ? null : { latitude: latitude!, longitude: longitude!, address, instructions: ar || en ? { ar: ar || null, en: en || null } : null } } };
 }

@@ -6,7 +6,7 @@ import { BackButton } from '@/components/shell/back-button';
 import { PageHeader } from '@/components/shell/page-header';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { InputField } from '@/components/ui/form-field';
+import { fieldClass, FormField, InputField } from '@/components/ui/form-field';
 import { FormSection } from '@/components/ui/form-section';
 import { Notice } from '@/components/ui/notice';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -16,13 +16,14 @@ import { toast } from '@/components/ui/toast';
 import { fieldErrors } from '@/features/catalog/client';
 import { Kv } from '@/features/feed/kv';
 import { ApiError, failedState, NOT_IMPLEMENTED, panelFetch } from '@/lib/panel-fetch';
+import { cn } from '@/lib/utils';
 import { VISITS_NOT_ENABLED, VisitsTabs } from './parts';
 import { settingsBody, settingsForm, type SettingsField, type SettingsForm } from './schema';
 import type { VisitSettings } from './types';
 
 const URL = '/api/vendor/visits/settings';
 /** The API's fields → the form's (visits.md §5.3). */
-const FIELD: Record<string, SettingsField> = { visitFeeHalalas: 'fee', 'farm.latitude': 'latitude', 'farm.longitude': 'longitude', 'farm.address': 'address' };
+const FIELD: Record<string, SettingsField> = { visitFeeHalalas: 'fee', 'farm.latitude': 'latitude', 'farm.longitude': 'longitude', 'farm.address': 'address', 'farm.instructions.ar': 'instructionsAr', 'farm.instructions.en': 'instructionsEn' };
 
 /** «إعدادات الزيارات»: the store's visit fee, fee credit and farm location (visits.md §3.5). No Figma frame. */
 export function VisitSettingsForm() {
@@ -134,6 +135,13 @@ export function VisitSettingsForm() {
             <div className="col-span-2 max-md:col-span-1">
               <InputField label={t('farm.address')} error={error('address')} dir="auto" maxLength={200} value={f.address} onChange={(e) => set({ address: e.target.value }, 'address')} />
             </div>
+            {(['instructionsAr', 'instructionsEn'] as const).map((k) => (
+              <FormField key={k} label={t(`farm.${k}`)} hint={t('farm.instructionsHint')} error={error(k)}>
+                {({ id, describedBy, invalid }) => (
+                  <textarea id={id} rows={3} maxLength={500} dir={k === 'instructionsAr' ? 'rtl' : 'ltr'} aria-describedby={describedBy} aria-invalid={invalid || undefined} value={f[k]} onChange={(e) => set({ [k]: e.target.value }, k)} className={cn(fieldClass(invalid), 'h-auto py-s12')} />
+                )}
+              </FormField>
+            ))}
           </div>
         )}
         <Button className="self-start max-sm:w-full" loading={busy} disabled={!s.visitsEnabled} onClick={() => void save()}>{t('save')}</Button>

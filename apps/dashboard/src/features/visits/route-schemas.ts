@@ -47,7 +47,7 @@ export const DaySchemaParam = z.object({ date: DaySchema });
 export const VisitSettingsWriteSchema = z.object({
   visitFeeHalalas: z.number().int().min(0).max(100_000),
   feeCreditAvailable: z.boolean(),
-  farm: z.object({ latitude: z.number().min(16).max(33), longitude: z.number().min(34).max(56), address: z.string().trim().min(2).max(200) }).nullable(),
+  farm: z.object({ latitude: z.number().min(16).max(33), longitude: z.number().min(34).max(56), address: z.string().trim().min(2).max(200), instructions: z.object({ ar: z.string().trim().max(500).nullable(), en: z.string().trim().max(500).nullable() }).nullable().default(null) }).nullable(),
 });
 
 export const CancelVisitSchema = z.object({ reason: z.string().trim().min(2).max(300) });

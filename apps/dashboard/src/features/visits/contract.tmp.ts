@@ -9,6 +9,8 @@ export type AnimalStatus = 'reserved' | 'deposit_paid' | 'scheduled' | 'linked_o
 /** visits.md §3.4, the vendor view, with animals.md §4.5 `animals` on the detail only. */
 export type TmpBooking = {
   id: string;
+  /** «VS-4821» (manager, 2026-12-28; API-1 adds it to visits.md): on list items and the detail. */
+  number: string;
   status: VisitStatus;
   customer: { id: string; name: string | null; phone: string };
   date: string;
@@ -50,7 +52,8 @@ export type TmpOverrides = {
   defaults: Record<Weekday, TmpSlot[]>;
 };
 
-export type TmpFarm = { latitude: number; longitude: number; address: string };
+/** `instructions` (manager, 2026-12-28; API-1 adds it to visits.md): null when unset, either side may be null. */
+export type TmpFarm = { latitude: number; longitude: number; address: string; instructions: { ar: string | null; en: string | null } | null };
 /** visits.md §3.5. */
 export type TmpVisitSettings = { vendorId: string; visitsEnabled: boolean; visitFeeHalalas: number; feeCreditAvailable: boolean; farm: (TmpFarm & { directionsUrl: string }) | null; offered: boolean };
 export type TmpVisitSettingsWrite = { visitFeeHalalas: number; feeCreditAvailable: boolean; farm: TmpFarm | null };
