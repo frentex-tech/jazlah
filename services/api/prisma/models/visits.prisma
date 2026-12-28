@@ -1,0 +1,103 @@
+// Domain: visits (VIS-API-1, docs/contracts/v11-part5/visits.md).
+
+/// The admin's visit settings, one row (§8).
+model VisitSettings {
+  id                    String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  singleton             Boolean  @default(true)
+  /// Weekday (`sun`…`sat`) → slots `[{start, end, capacity}]`; an empty list is closed.
+  defaultSlots          Json     @map("default_slots")
+  maxVisitorsPerBooking Int      @map("max_visitors_per_booking")
+  bookingHorizonDays    Int      @map("booking_horizon_days")
+  minLeadMinutes        Int      @map("min_lead_minutes")
+  /// Used by reserved animals (#167): hours to pay the deposit.
+  depositPayHours       Int      @map("deposit_pay_hours")
+  updatedAt             DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@unique([singleton], map: "visit_settings_singleton_key")
+  @@map("visit_settings")
+}
+
+/// A vendor's weekday or date override of the default slots; exactly one of the two.
+model VendorVisitOverride {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  vendorId  String    @map("vendor_id") @db.Uuid
+  /// Nullable: null for a date override. `sun`…`sat`.
+  weekday   String?
+  /// Nullable: null for a weekday override. A Riyadh day.
+  date      DateTime? @db.Date
+  closed    Boolean
+  /// `[{start, end, capacity}]`; `[]` when closed.
+  slots     Json
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  vendor    Vendor    @relation(fields: [vendorId], references: [id], onDelete: Restrict)
+
+  @@unique([vendorId, weekday], map: "vendor_visit_overrides_vendor_id_weekday_key")
+  @@unique([vendorId, date], map: "vendor_visit_overrides_vendor_id_date_key")
+  @@map("vendor_visit_overrides")
+}
+
+/// A customer's visit booking. Status is text with a check (7 values, §2).
+model VisitBooking {
+  id                 String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId             String    @map("user_id") @db.Uuid
+  vendorId           String    @map("vendor_id") @db.Uuid
+  date               DateTime  @db.Date
+  startMinute        Int       @map("start_minute")
+  endMinute          Int       @map("end_minute")
+  startsAt           DateTime  @map("starts_at") @db.Timestamptz(3)
+  endsAt             DateTime  @map("ends_at") @db.Timestamptz(3)
+  visitors           Int
+  status             String
+  /// Copied from the vendor when booked.
+  feeHalalas         Int       @map("fee_halalas")
+  /// Copied from the vendor when booked.
+  feeCreditAvailable Boolean   @map("fee_credit_available")
+  /// Nullable: null until paid (free, or not paid yet). `mada`, `card` or `wallet`.
+  feePaidWith        String?   @map("fee_paid_with")
+  /// Nullable: null until paid.
+  feePaidAt          DateTime? @map("fee_paid_at") @db.Timestamptz(3)
+  /// Nullable: set only while `pending_payment`.
+  paymentExpiresAt   DateTime? @map("payment_expires_at") @db.Timestamptz(3)
+  /// Nullable: null until the booking becomes `booked`.
+  bookedAt           DateTime? @map("booked_at") @db.Timestamptz(3)
+  /// Nullable: null until checked in.
+  checkedInAt        DateTime? @map("checked_in_at") @db.Timestamptz(3)
+  /// Nullable: null until completed.
+  completedAt        DateTime? @map("completed_at") @db.Timestamptz(3)
+  /// Nullable: null unless cancelled.
+  cancelledAt        DateTime? @map("cancelled_at") @db.Timestamptz(3)
+  /// Nullable: null unless a no-show.
+  noShowAt           DateTime? @map("no_show_at") @db.Timestamptz(3)
+  /// Nullable: null unless cancelled. `customer` or `vendor`.
+  cancelledBy        String?   @map("cancelled_by")
+  /// Nullable: the vendor's reason, or the customer's optional one.
+  cancelReason       String?   @map("cancel_reason")
+  /// Nullable: set on `cancelled` and `expired`; the amount owed back.
+  refundHalalas      Int?      @map("refund_halalas")
+  /// Nullable: null when nothing is owed. `pending` or `refunded`.
+  refundStatus       String?   @map("refund_status")
+  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  user               User      @relation(fields: [userId], references: [id], onDelete: Restrict)
+  vendor             Vendor    @relation(fields: [vendorId], references: [id], onDelete: Restrict)
+  payments           Payment[]
+
+  @@index([vendorId, startsAt, id], map: "visit_bookings_vendor_id_starts_at_idx")
+  @@index([userId, startsAt(sort: Desc), id(sort: Desc)], map: "visit_bookings_user_id_starts_at_idx")
+  @@index([status, startsAt], map: "visit_bookings_status_starts_at_idx")
+  @@index([status, paymentExpiresAt], map: "visit_bookings_status_payment_expires_at_idx")
+  @@map("visit_bookings")
+}
+
+/// The seat counter per vendor slot: visitors taken at (vendor, date, start).
+model VisitSlotLoad {
+  vendorId       String   @map("vendor_id") @db.Uuid
+  date           DateTime @db.Date
+  startMinute    Int      @map("start_minute")
+  visitorsBooked Int      @default(0) @map("visitors_booked")
+  vendor         Vendor   @relation(fields: [vendorId], references: [id], onDelete: Restrict)
+
+  @@id([vendorId, date, startMinute], map: "visit_slot_loads_pkey")
+  @@map("visit_slot_loads")
+}

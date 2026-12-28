@@ -644,4 +644,28 @@ export const ERROR_MESSAGES: Readonly<Record<ErrorCode, LocalizedText>> = {
     ar: 'هذه المحادثة للقراءة فقط',
     en: 'This chat is read-only.',
   },
+  [ErrorCode.SLOT_FULL]: {
+    ar: 'الموعد اكتمل، اختر موعدًا آخر',
+    en: 'This slot is full. Pick another one.',
+  },
+  [ErrorCode.VISIT_SLOT_NOT_AVAILABLE]: {
+    ar: 'هذا الموعد غير متاح للحجز',
+    en: "This visit slot isn't available.",
+  },
+  [ErrorCode.VISIT_VISITORS_LIMIT]: {
+    ar: 'عدد الزوار أكثر من المسموح في الحجز الواحد',
+    en: 'Too many visitors for one booking.',
+  },
+  [ErrorCode.VISIT_ALREADY_BOOKED]: {
+    ar: 'عندك حجز في نفس الموعد',
+    en: 'You already have a booking at this time.',
+  },
+  [ErrorCode.VISIT_ACTION_NOT_ALLOWED]: {
+    ar: 'لا يمكن تنفيذ هذا الإجراء على الحجز الآن',
+    en: "This action isn't allowed on the booking now.",
+  },
+  [ErrorCode.VISITS_NOT_ENABLED]: {
+    ar: 'الزيارات غير مفعّلة لمتجرك',
+    en: "Visits aren't enabled for your store.",
+  },
 };

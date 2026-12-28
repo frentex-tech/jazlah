@@ -165,4 +165,10 @@ export const ERROR_STATUSES: Readonly<Record<ErrorCode, number>> = {
   [ErrorCode.USER_BLOCKED]: 403,
   [ErrorCode.CONVERSATION_SELF]: 409,
   [ErrorCode.CONVERSATION_READ_ONLY]: 409,
+  [ErrorCode.SLOT_FULL]: 409,
+  [ErrorCode.VISIT_SLOT_NOT_AVAILABLE]: 422,
+  [ErrorCode.VISIT_VISITORS_LIMIT]: 422,
+  [ErrorCode.VISIT_ALREADY_BOOKED]: 409,
+  [ErrorCode.VISIT_ACTION_NOT_ALLOWED]: 409,
+  [ErrorCode.VISITS_NOT_ENABLED]: 403,
 };
