@@ -110,6 +110,11 @@ model Vendor {
   farmLongitude                Float?       @map("farm_longitude")
   /// Nullable: free text, 2 to 200 characters, or none.
   farmAddress                  String?      @map("farm_address")
+  /// Nullable: the vendor's Arabic arrival notes, 1 to 500 characters (check
+  /// `vendors_farm_instructions_check`). Both languages null means no instructions.
+  farmInstructionsAr           String?      @map("farm_instructions_ar")
+  /// Nullable: see farmInstructionsAr.
+  farmInstructionsEn           String?      @map("farm_instructions_en")
   createdAt                    DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt                    DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
 

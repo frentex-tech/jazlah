@@ -40,6 +40,8 @@ model VendorVisitOverride {
 /// A customer's visit booking. Status is text with a check (7 values, §2).
 model VisitBooking {
   id                 String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  /// Shown as `VS-<number>`; starts at 1001.
+  number             Int       @unique(map: "visit_bookings_number_key") @default(autoincrement())
   userId             String    @map("user_id") @db.Uuid
   vendorId           String    @map("vendor_id") @db.Uuid
   date               DateTime  @db.Date
