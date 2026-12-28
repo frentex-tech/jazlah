@@ -36,6 +36,27 @@ import { TabBar } from "./TabBar";
 import { CollectionState } from "./catalog/CollectionState";
 import { SectionHeader } from "./SectionHeader";
 
+/** Marks the categories that wrapped out of the one-line bar, so they are neither half shown nor focusable. */
+function useWholeLinks(count: number) {
+  const bar = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const nav = bar.current;
+    if (!nav || !count) return;
+    const links = [...nav.querySelectorAll<HTMLElement>("[data-category]")];
+    const mark = () => {
+      const top = links[0]?.offsetTop;
+      const room = parseFloat(getComputedStyle(nav).width) - 2 * parseFloat(getComputedStyle(nav).paddingInlineStart);
+      for (const link of links)
+        link.style.visibility = link.offsetTop > top || link.offsetWidth > room + 1 ? "hidden" : "";
+    };
+    // The links too: they change width when the font arrives.
+    const watch = new ResizeObserver(mark);
+    [nav, ...links].forEach((el) => watch.observe(el));
+    return () => watch.disconnect();
+  }, [count]);
+  return bar;
+}
+
 export function CategoriesNav({
   lang,
   mode = "bar",
@@ -49,6 +70,7 @@ export function CategoriesNav({
   const t = store[lang],
     tiles = mode === "tiles",
     bar = mode === "bar";
+  const row = useWholeLinks(bar ? (items?.length ?? 0) : 0);
   if (!items?.length)
     return !items && tiles ? (
       <div className="wrap pt-section">
@@ -69,7 +91,7 @@ export function CategoriesNav({
       aria-current={bar && here === url(lang, categoryPath(cat, items)) ? "page" : undefined}
       className={
         bar
-          ? "header-nav-link shrink"
+          ? "header-nav-link shrink-0"
           : "category-tile group relative isolate flex min-w-0 items-end overflow-hidden rounded-card bg-primary-deep text-white " +
             (tiles ? "h-s160 lg:h-auto" : "h-s88")
       }
@@ -87,7 +109,7 @@ export function CategoriesNav({
       <bdi
         className={
           bar
-            ? "truncate"
+            ? undefined
             : "w-full break-words bg-gradient-to-t from-primary-night to-transparent px-s14 pb-s12 pt-s40 font-bold leading-heading " +
               (tiles ? "font-display text-web-lg md:p-s20 md:pt-s64 md:text-web-2xl" : "text-web-sm")
         }
@@ -100,7 +122,8 @@ export function CategoriesNav({
   const content = (
     <nav
       aria-label={tiles ? t.categories : t.browse}
-      className={bar ? "flex min-w-0 flex-1 gap-s28" : "min-w-0"}
+      ref={row}
+      className={bar ? "-m-s8 flex h-s64 min-w-0 flex-1 flex-wrap gap-x-s28 gap-y-s16 overflow-hidden p-s8" : "min-w-0"}
     >
       <div
         className={bar ? "contents" : grid}
