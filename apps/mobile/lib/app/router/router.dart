@@ -12,6 +12,10 @@ import 'package:jazlah/features/addresses/presentation/addresses_screen.dart';
 import 'package:jazlah/features/adha/presentation/adha_day_screen.dart';
 import 'package:jazlah/features/adha/presentation/adha_gate.dart';
 import 'package:jazlah/features/adha/presentation/adha_landing_screen.dart';
+import 'package:jazlah/features/animals/presentation/animal_detail_screen.dart';
+import 'package:jazlah/features/animals/presentation/animal_schedule_screen.dart';
+import 'package:jazlah/features/animals/presentation/animals_gate.dart';
+import 'package:jazlah/features/animals/presentation/animals_list_screen.dart';
 import 'package:jazlah/features/auth/domain/otp_challenge.dart';
 import 'package:jazlah/features/auth/presentation/complete_profile_screen.dart';
 import 'package:jazlah/features/auth/presentation/onboarding_controller.dart';
@@ -276,6 +280,21 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/occasions/:id',
         builder: (_, state) => OccasionsGate(child: OccasionDetailScreen(id: state.pathParameters['id']!)),
       ),
+      // A reserved animal (the `visits` flag), full screen; its list is in the tab shell. A guest is sent to the account
+      // tab, like every /account/ page.
+      GoRoute(
+        path: '/account/animals/:id',
+        builder: (_, state) => AnimalsGate(child: AnimalDetailScreen(id: state.pathParameters['id']!)),
+      ),
+      GoRoute(
+        path: '/account/animals/:id/schedule',
+        builder: (_, state) => AnimalsGate(
+          child: AnimalScheduleScreen(
+            id: state.pathParameters['id']!,
+            date: state.uri.queryParameters['date'],
+          ),
+        ),
+      ),
       // The Adha season (the `adha` flag, ADH #133): from the Services tab and the home banner. Full screen.
       GoRoute(
         path: Routes.adha,
@@ -436,6 +455,10 @@ final routerProvider = Provider<GoRouter>((ref) {
               location: state.uri.toString(),
               child: ChatsScreen(requestId: state.uri.queryParameters['request']),
             ),
+          ),
+          GoRoute(
+            path: Routes.animals,
+            builder: (_, _) => const AnimalsGate(child: AnimalsListScreen()),
           ),
           GoRoute(path: Routes.orders, builder: (_, _) => const OrdersScreen()),
           GoRoute(path: Routes.account, builder: (_, _) => const AccountScreen()),

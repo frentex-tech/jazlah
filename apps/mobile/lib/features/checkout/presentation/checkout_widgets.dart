@@ -403,6 +403,9 @@ class PausedBanner extends StatelessWidget {
   _ => (JIcons.prohibit, l10n.checkoutDayUnavailable),
 };
 
+/// Why a day cannot be chosen, for a message.
+String dayReasonText(AppLocalizations l10n, String? reason) => _reason(l10n, reason).$2;
+
 /// The days in a row. Disabled days stay tappable: the card below then explains why.
 class DayStrip extends StatelessWidget {
   const DayStrip({
