@@ -2320,7 +2320,7 @@
       "payment_restored": "Payment restored",
       "order_refund": "Order refund",
       "charity_payment": "Sahm Al-Khair contribution",
-      "visit_payment": "Visit fee",
+      "visit_payment": "Visit fee payment",
       "visit_refund": "Visit fee refund"
     },
     "empty": {
