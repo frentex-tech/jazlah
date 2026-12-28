@@ -252,7 +252,12 @@ async function handle(
       ),
       api,
     );
-    if (method === "get") url.search = req.nextUrl.search;
+    if (match === "/v1/customer/conversations/{id}/messages/{messageId}") {
+      const messageId = req.nextUrl.searchParams.get("messageId") ?? "";
+      if (!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(messageId))
+        return reply({ code: "VALIDATION_FAILED" }, 400);
+      url.pathname = url.pathname.slice(0, url.pathname.lastIndexOf("/") + 1) + messageId;
+    } else if (method === "get") url.search = req.nextUrl.search;
     if (method === "delete" && match === "/v1/customer/me") {
       const reason = req.nextUrl.searchParams.get("reason");
       if (reason) url.searchParams.set("reason", reason);

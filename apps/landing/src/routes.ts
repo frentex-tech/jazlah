@@ -10,6 +10,11 @@ type Contract = {
   >;
 };
 export const routes = {
+  "/v1/customer/chat/unread": ["get"],
+  "/v1/customer/conversations/{id}": ["get"],
+  "/v1/customer/conversations/{id}/messages": ["get", "post"],
+  "/v1/customer/conversations/{id}/messages/{messageId}": ["get"],
+  "/v1/customer/conversations/{id}/read": ["post"],
   "/v1/customer/feed/me": ["get"],
   "/v1/customer/feed/seller-applications": ["post"],
   "/v1/customer/feed/my/listings": ["get", "post"],
@@ -83,4 +88,4 @@ export const routes = {
   "/v1/customer/occasions/{id}/balance-cod": ["post"],
 } as const satisfies { [P in keyof Contract]?: readonly Contract[P][] };
 export const localPath = (path: keyof typeof routes) =>
-  path.replace(/^\/v1\/(public|customer)/, "/bff");
+  path.replace("/{messageId}", "/single").replace(/^\/v1\/(public|customer)/, "/bff");
