@@ -134,6 +134,13 @@ abstract final class Routes {
   static String feedEdit(String id) => '/feed/listings/$id/edit';
   static const feedRequestNew = '/feed/requests/new';
   static const feedSellerApply = '/feed/seller-apply';
+  static const visits = '/services/visits';
+
+  /// «مواشيّ» and one reserved animal (the `visits` flag).
+  static const animals = '/account/animals';
+  static String animal(String id) => '$animals/$id';
+  static String animalSchedule(String id, {String? date}) =>
+      Uri(path: '$animals/$id/schedule', queryParameters: date == null ? null : {'date': date}).toString();
   static const charity = '/charity';
   static const charityChoose = '/charity/choose';
   static const charityIntention = '/charity/intention';
