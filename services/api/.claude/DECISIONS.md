@@ -943,6 +943,15 @@ The contract is `docs/contracts/v11-part3/kitchens.md` (#830, locked), and its �
 - **The ban lives on `users`** (`feed_banned` and its four columns, one check keeps them consistent), written only by moderation, as `is_feed_seller` is written only by feed.
 - **Every moderation step is a `feed_moderation_actions` row**, the key of its notification (`feed-moderation:<id>`) and the parent of the reports its cascade closes.
 
+## Visits module (VIS-API-1 #166; v1.1 Part 5, 2026-12-28)
+
+- **Four layers**: bookings have a status machine (pending_payment → booked → checked_in → completed, plus cancelled, no_show, expired) and jobs. `visits` joins `FOUR_LAYER_MODULES`. The contract is `docs/contracts/v11-part5/visits.md`. D1, D4, D5 and D6 were approved by the manager on 2026-12-28, along with the amendment (booking number, vendor card cover and rating, farm instructions and phone).
+- **Two sub-modules under `VisitsModule`**: `VisitScheduleModule` (settings, overrides, slots, public routes) is imported before `VisitBookingsModule` (bookings, payments, jobs, realtime), so `admin/visits/settings` and `admin/visits/vendors` register before `admin/visits/:id`. Reserved animals (#167) adds its own module next to them.
+- **A visit fee is a `Payment` whose target is `visit_booking_id`** (contract D10, the charity pattern). The payment webhook gets a third branch through `VISIT_PAYMENT_STATUS`, a port declared in payments and provided by the global `VisitBookingsModule`, so payments never imports visits. A wallet fee has no `Payment` row (D8).
+- **Seats** are counted in `visit_slot_loads`, per (vendor, date, start), with a conditional `UPDATE … WHERE visitors_booked + n <= capacity` in the booking's transaction, as the Adha slots do. Zero rows changed means `SLOT_FULL`.
+- **A visit card refund reuses the `refunds` row** (one full refund per payment, reason `visit_cancel`), retried by the `visit-refunds` job until the provider confirms it. `order_refunds` is not used: it needs an order.
+- **The vendor's visit-fee earning is not written here.** Its timing (visits.md §4.4) is #170's (JAZ-API-3).
+
 ## Vendor application number and optional fields (NOT-API-2 #252; v1.1 Part 5, 2026-12-28)
 
 - **`vendor_applications.number`** is a serial (`vendor_applications_number_seq`, `@default(autoincrement())`): migration `20261228000300_vendor_application_messages` numbers existing rows by `created_at, id` from 1001 and sets the sequence after them. Shown as `V-<n>` by `formatVendorApplicationNumber` only; the stored value stays an integer.

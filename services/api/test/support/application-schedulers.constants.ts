@@ -9,6 +9,7 @@ import { OccasionsScheduler } from '@modules/occasions/occasions.scheduler';
 import { WalletHoldReleaseScheduler } from '@modules/orders/wallet-hold-release.scheduler';
 import { RatingsScheduler } from '@modules/ratings/ratings.scheduler';
 import { CardRefundsScheduler } from '@modules/refunds/card-refunds.scheduler';
+import { VisitBookingsScheduler } from '@modules/visits/visit-bookings.scheduler';
 import { VendorApplicationMessagesScheduler } from '@modules/vendors/vendor-application-messages.scheduler';
 
 /**
@@ -29,5 +30,6 @@ export const APPLICATION_SCHEDULERS: readonly Type[] = [
   WalletHoldReleaseScheduler,
   RatingsScheduler,
   CardRefundsScheduler,
+  VisitBookingsScheduler,
   VendorApplicationMessagesScheduler,
 ];

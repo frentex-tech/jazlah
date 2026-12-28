@@ -50,6 +50,8 @@ model Payment {
   orderId               String?              @map("order_id") @db.Uuid
   /// Null for an order's payment; set for a Sahm Al-Khair contribution's.
   charityContributionId String?              @map("charity_contribution_id") @db.Uuid
+  /// Null unless the payment is a visit fee (purpose `visit_fee`, VIS-API-1).
+  visitBookingId        String?              @map("visit_booking_id") @db.Uuid
   provider              PaymentProviderName
   method                OnlinePaymentMethod
   amountHalalas         BigInt               @map("amount_halalas")
@@ -66,6 +68,7 @@ model Payment {
   updatedAt             DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
   order                 Order?               @relation(fields: [orderId], references: [id], onDelete: Restrict)
   charityContribution   CharityContribution? @relation(fields: [charityContributionId], references: [id], onDelete: Restrict)
+  visitBooking          VisitBooking?        @relation(fields: [visitBookingId], references: [id], onDelete: Restrict)
   events                PaymentEvent[]
   refund                Refund?
   ledgerEntries         PaymentLedgerEntry[]
@@ -74,6 +77,7 @@ model Payment {
   @@unique([provider, providerRef], map: "payments_provider_provider_ref_key")
   @@index([orderId, createdAt(sort: Desc), id(sort: Desc)], map: "payments_order_id_created_at_id_idx")
   @@index([charityContributionId], map: "payments_charity_contribution_id_idx")
+  @@index([visitBookingId], map: "payments_visit_booking_id_idx")
   @@map("payments")
 }
 

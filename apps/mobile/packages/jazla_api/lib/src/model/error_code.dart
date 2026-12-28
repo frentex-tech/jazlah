@@ -482,6 +482,24 @@ enum ErrorCode {
       @JsonValue(r'CONVERSATION_READ_ONLY')
       CONVERSATION_READ_ONLY(r'CONVERSATION_READ_ONLY'),
           /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'SLOT_FULL')
+      SLOT_FULL(r'SLOT_FULL'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'VISIT_SLOT_NOT_AVAILABLE')
+      VISIT_SLOT_NOT_AVAILABLE(r'VISIT_SLOT_NOT_AVAILABLE'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'VISIT_VISITORS_LIMIT')
+      VISIT_VISITORS_LIMIT(r'VISIT_VISITORS_LIMIT'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'VISIT_ALREADY_BOOKED')
+      VISIT_ALREADY_BOOKED(r'VISIT_ALREADY_BOOKED'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'VISIT_ACTION_NOT_ALLOWED')
+      VISIT_ACTION_NOT_ALLOWED(r'VISIT_ACTION_NOT_ALLOWED'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'VISITS_NOT_ENABLED')
+      VISITS_NOT_ENABLED(r'VISITS_NOT_ENABLED'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
       @JsonValue(r'unknown_default_open_api')
       unknownDefaultOpenApi(r'unknown_default_open_api');
 

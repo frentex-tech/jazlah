@@ -70,6 +70,17 @@ export class RiyadhCalendar {
       .join(' ');
   }
 
+  /**
+   * A time of day (`HH:mm`) as people read it, 12 h with Latin digits: `'16:00'` is
+   * `'4:00 م'` in Arabic, `'4:00 PM'` in English (text the server writes, a push).
+   */
+  static clockTimeOf(timeOfDay: string, language: 'ar' | 'en'): string {
+    const hour = Math.floor(RiyadhCalendar.minutesOf(timeOfDay) / 60);
+    const clock = `${hour % 12 === 0 ? 12 : hour % 12}:${timeOfDay.slice(3)}`;
+    if (language === 'en') return `${clock} ${hour < 12 ? 'AM' : 'PM'}`;
+    return `${clock} ${hour < 12 ? 'ص' : 'م'}`;
+  }
+
   /** The instant `date` starts in Riyadh (00:00 Riyadh, 21:00 UTC the day before). */
   static startOf(date: CalendarDate): Date {
     return new Date(RiyadhCalendar.utcMidnightOf(date) - RIYADH_UTC_OFFSET_MS);

@@ -6,4 +6,6 @@ export const WALLET_TRANSACTION_KINDS = [
   'payment_restored',
   'order_refund',
   'charity_payment',
+  'visit_payment',
+  'visit_refund',
 ] as const;

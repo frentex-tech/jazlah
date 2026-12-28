@@ -2327,7 +2327,9 @@
       "order_payment": "دفع طلب",
       "payment_restored": "إرجاع دفعة",
       "order_refund": "استرداد طلب",
-      "charity_payment": "مساهمة سهم الخير"
+      "charity_payment": "مساهمة سهم الخير",
+      "visit_payment": "دفع رسوم زيارة",
+      "visit_refund": "استرداد رسوم زيارة"
     },
     "empty": {
       "title": "لا توجد حركات بعد",
@@ -2991,6 +2993,18 @@
         "conversation": {
           "transcript_viewed": "عرض محادثة مُبلّغ عنها"
         }
+      },
+      "visits": {
+        "settings": {
+          "updated": "تعديل إعدادات الزيارات"
+        },
+        "vendor": {
+          "updated": "تعديل زيارات المتجر"
+        },
+        "override": {
+          "set": "تعديل مواعيد زيارة",
+          "deleted": "إلغاء تعديل مواعيد زيارة"
+        }
       }
     },
     "system": "النظام",
@@ -3038,7 +3052,8 @@
       "feed_listing": "إعلان علف",
       "feed_buy_request": "طلب شراء علف",
       "feed_report": "بلاغ",
-      "conversation": "محادثة"
+      "conversation": "محادثة",
+      "visit_settings": "إعدادات الزيارات"
     },
     "flag": {
       "on": "مفعّلة",
