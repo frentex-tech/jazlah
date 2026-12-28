@@ -60,6 +60,12 @@ function connect(backend: Pick<OrdersBackend, 'get'>, panel: OrdersPanel, token:
   socket.on('order.updated', (payload: OrderChangeHint) => {
     connections.get(key)?.listeners.forEach((listener) => listener.onChanged(payload));
   });
+  // The vendor's visit events share the session's socket (same `vendor:{id}` room); relayed as a bare hint.
+  for (const event of ['visit.booked', 'visit.cancelled']) {
+    socket.on(event, (payload: { bookingId?: string }) => {
+      connections.get(key)?.listeners.forEach((listener) => listener.onVisit?.({ bookingId: payload?.bookingId }));
+    });
+  }
   socket.on('connect_error', () => {
     const connection = connections.get(key);
     // A socket that has never connected (an API without the gateway, or one that is

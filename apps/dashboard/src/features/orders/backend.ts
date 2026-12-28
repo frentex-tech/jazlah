@@ -56,6 +56,8 @@ export interface OrdersWatch {
   onChanged: (hint: OrderChangeHint | undefined) => void;
   /** Live delivery is down (the socket cannot connect): end the stream, so the board polls. */
   onUnavailable?: () => void;
+  /** A farm visit was booked or cancelled (visits.md §6 `visit.booked`/`visit.cancelled`): a hint, the calendar re-reads. */
+  onVisit?: (hint: { bookingId?: string }) => void;
 }
 
 /** A committed status change elsewhere: ids and the new status only, never an order object. */

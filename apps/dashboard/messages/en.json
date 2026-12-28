@@ -5602,7 +5602,19 @@
       "visitors": "{n, plural, =1 {1 visitor} other {# visitors}}",
       "dayEmpty": "No bookings on this day.",
       "dayClosed": "This day is closed to visits.",
-      "closeDay": "Close the day"
+      "closeDay": "Close the day",
+      "prev": "Previous week",
+      "next": "Next week",
+      "range": "{from} – {to}",
+      "openDay": "Open the day",
+      "ask": {
+        "title": "Close {day}?",
+        "body": "Customers won't be able to book a visit on this day.",
+        "bodyKept": "Customers won't be able to book on this day. The {n, plural, one {booking} other {# bookings}} on this day stay as they are; you can cancel each from its details.",
+        "confirm": "Close the day"
+      },
+      "closedDone": "{day} is closed.",
+      "openedDone": "{day} is open."
     },
     "animal": {
       "breadcrumb": "Livestock / New",
@@ -5618,7 +5630,255 @@
       "price": "Price (SAR)",
       "priceHint": "Includes slaughter and cutting",
       "deposit": "Deposit (SAR)",
-      "placeholder": "Type here"
+      "placeholder": "Type here",
+      "product": "Product",
+      "size": "Size",
+      "visit": "Visit",
+      "customerTitle": "Customer",
+      "customerBody": "The animal is registered for this visit's customer.",
+      "depositHint": "0 = no deposit. Not above the price; the customer pays it within 48 hours.",
+      "photoLabel": "Animal photo (optional, JPG, PNG or WebP up to 5 MB)",
+      "photoTooBig": "Pick a JPG, PNG or WebP photo up to 5 MB.",
+      "photoFailed": "The photo didn't upload. You can register without it.",
+      "errors": {
+        "product": "Pick the product and the size.",
+        "tag": "Write the ear tag, up to 32 characters.",
+        "tagTaken": "This ear tag is used for another animal.",
+        "weight": "A weight from 0.1 to 2000 kg, one decimal.",
+        "age": "An age in months from 0 to 240.",
+        "price": "Write the agreed price.",
+        "deposit": "The deposit can't be above the price."
+      },
+      "invalid": "Check the highlighted fields.",
+      "notAllowed": "Check the visit in first, then register the animal.",
+      "noProducts": {
+        "title": "No carcass products",
+        "body": "Add a carcass product in My products to register the animal under it.",
+        "action": "My products"
+      },
+      "saved": "Animal {tag} is registered; the customer got a notice."
+    },
+    "tabs": {
+      "label": "Visits pages",
+      "calendar": "Schedule",
+      "slots": "Slots",
+      "settings": "Settings"
+    },
+    "status": {
+      "pending_payment": "Awaiting payment",
+      "booked": "Booked",
+      "checked_in": "Checked in",
+      "completed": "Visit done",
+      "cancelled": "Cancelled",
+      "no_show": "No-show",
+      "expired": "Payment expired"
+    },
+    "animalStatus": {
+      "reserved": "Reserved · deposit due",
+      "deposit_paid": "Deposit paid",
+      "scheduled": "Slaughter scheduled",
+      "linked_occasion": "Linked to an occasion",
+      "slaughtered": "Slaughtered",
+      "cancelled": "Cancelled"
+    },
+    "customer": "Customer",
+    "failed": "Couldn't save. Try again.",
+    "off": {
+      "title": "Visits aren't on for your store",
+      "body": "The platform admin hasn't turned visits on for your store yet. You can view your visit settings.",
+      "action": "View settings"
+    },
+    "empty": {
+      "title": "No visits this week",
+      "body": "Bookings show here as soon as customers book."
+    },
+    "csv": {
+      "date": "Date",
+      "time": "Time",
+      "customer": "Customer",
+      "phone": "Phone",
+      "visitors": "Visitors",
+      "status": "Status"
+    },
+    "detail": {
+      "breadcrumb": "Visits / Booking",
+      "title": "Visit booking",
+      "booking": "Booking",
+      "date": "Date",
+      "time": "Time",
+      "timeRange": "{start} – {end}",
+      "visitors": "Visitors",
+      "customer": "Customer",
+      "name": "Name",
+      "phone": "Phone",
+      "payment": "Payment",
+      "fee": "Visit fee",
+      "free": "Free",
+      "paidWith": "Paid with",
+      "methods": {
+        "mada": "mada",
+        "card": "Card",
+        "wallet": "Wallet"
+      },
+      "notPaid": "Not paid",
+      "feeCredit": "Fee off the animal price",
+      "feeCreditOn": "Offered",
+      "feeCreditOff": "Not offered",
+      "feeCreditNow": "Off now",
+      "refund": "Refund",
+      "refundStatus": {
+        "pending": "Being refunded",
+        "refunded": "Refunded"
+      },
+      "cancelledBy": "Cancelled by",
+      "by": {
+        "customer": "The customer",
+        "vendor": "The store"
+      },
+      "cancelReason": "Cancel reason",
+      "history": "History",
+      "times": {
+        "createdAt": "Created",
+        "bookedAt": "Booked",
+        "feePaidAt": "Fee paid",
+        "checkedInAt": "Checked in",
+        "completedAt": "Visit done",
+        "noShowAt": "No-show",
+        "cancelledAt": "Cancelled"
+      },
+      "actions": {
+        "check_in": "Check in",
+        "no_show": "No-show",
+        "cancel": "Cancel the visit",
+        "register": "Register an animal"
+      },
+      "done": {
+        "check_in": "Checked in.",
+        "no_show": "Marked as no-show.",
+        "cancel": "The visit is cancelled; the customer gets a full refund."
+      },
+      "noShowAsk": {
+        "title": "Mark as no-show?",
+        "body": "The customer gets no refund of the visit fee."
+      },
+      "cancelAsk": {
+        "title": "Cancel the visit?",
+        "body": "The customer gets a full refund of the visit fee and a notice.",
+        "reason": "Reason",
+        "hint": "The customer sees it; 2 to 300 characters.",
+        "error": "Write a reason of 2 to 300 characters."
+      },
+      "keep": "Keep it",
+      "animals": {
+        "title": "Animals",
+        "empty": "No animal registered from this visit yet.",
+        "number": "Number",
+        "tag": "Ear tag",
+        "status": "Status",
+        "price": "Agreed price",
+        "cancel": "Cancel",
+        "ask": {
+          "title": "Cancel animal {tag}?",
+          "body": "A paid deposit is refunded to the customer in full, with your reason.",
+          "note": "Reason",
+          "hint": "The customer sees it; 3 to 300 characters.",
+          "error": "Write a reason of 3 to 300 characters.",
+          "confirm": "Cancel the animal"
+        },
+        "cancelled": "Animal {tag} is cancelled."
+      },
+      "notFound": {
+        "title": "Booking not found",
+        "body": "The link may be wrong, or the booking is another store's.",
+        "action": "Visits schedule"
+      }
+    },
+    "slots": {
+      "breadcrumb": "Visits / Slots",
+      "title": "Visit slots",
+      "weekdays": {
+        "title": "Days of the week",
+        "body": "Each weekday's slots. A day you don't change follows the platform default. Existing bookings stay as they are."
+      },
+      "default": "Platform default",
+      "custom": "Custom",
+      "closed": "Closed",
+      "noSlots": "No slots",
+      "slot": "{start} – {end} · capacity {capacity}",
+      "edit": "Edit",
+      "save": "Save",
+      "cancel": "Cancel",
+      "reset": "Back to default",
+      "add": "Add a slot",
+      "remove": "Remove slot {n}",
+      "start": "From",
+      "end": "To",
+      "capacity": "Capacity (visitors)",
+      "closedSwitch": "Closed all day",
+      "saved": "Slots saved.",
+      "resetDone": "{day} is back to the default.",
+      "dates": {
+        "title": "Specific days",
+        "body": "Change a single day's slots or close it, within 30 days. It overrides the weekday.",
+        "add": "Add a day",
+        "date": "Day",
+        "empty": "No specific days.",
+        "remove": "Remove",
+        "removed": "{day} is removed; it follows the weekday.",
+        "kept": "{n, plural, one {# booking} other {# bookings}} outside this day's slots stay as they are.",
+        "taken": "This day already has its own slots; edit them in the list."
+      },
+      "errors": {
+        "closedHasSlots": "A closed day has no slots.",
+        "openWithoutSlots": "Add at least one slot, or pick closed all day.",
+        "maxSlots": "8 slots at most.",
+        "capacity": "Capacity is 1 to 500 visitors.",
+        "timeFormat": "Pick a start and an end for each slot.",
+        "quarterHour": "Times are on quarter hours: 00, 15, 30 or 45.",
+        "startBeforeEnd": "Each slot starts before it ends.",
+        "inOrder": "Put the slots in time order.",
+        "noOverlap": "The slots overlap.",
+        "date": "Pick a day from today to 30 days ahead.",
+        "server": "The platform refused these slots; check them."
+      }
+    },
+    "settings": {
+      "breadcrumb": "Visits / Settings",
+      "title": "Visit settings",
+      "state": {
+        "title": "Visits status",
+        "body": "The platform admin turns visits on for your store; customers see them once the farm has a location.",
+        "enabled": "Visits",
+        "on": "On",
+        "off": "Off",
+        "offered": "Shown to customers",
+        "yes": "Yes",
+        "no": "No",
+        "adminNotice": "The platform admin hasn't turned visits on for your store yet, so the settings can't be saved until then."
+      },
+      "fee": {
+        "title": "Visit fee",
+        "body": "Paid when booking, per booking, not per visitor.",
+        "label": "Fee (SAR)",
+        "hint": "0 = a free visit. Up to SAR 1,000.",
+        "error": "An amount from 0 to SAR 1,000.",
+        "credit": "Take the fee off the animal price",
+        "creditHint": "If the customer buys an animal from the visit, the fee comes off its price once."
+      },
+      "farm": {
+        "title": "Farm location",
+        "body": "Customers reach the farm with this location. It can differ from the store's.",
+        "none": "No location",
+        "noneHint": "Without a location customers can't book a visit.",
+        "latitude": "Latitude",
+        "longitude": "Longitude",
+        "address": "Address",
+        "latitudeError": "A latitude in Saudi Arabia, 16 to 33.",
+        "longitudeError": "A longitude in Saudi Arabia, 34 to 56.",
+        "addressError": "An address of 2 to 200 characters."
+      },
+      "save": "Save settings",
+      "saved": "Visit settings saved."
     }
   }
 }

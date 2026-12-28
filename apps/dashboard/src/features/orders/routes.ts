@@ -88,6 +88,7 @@ export function orderEvents(req: NextRequest, panel: OrdersPanel) {
       const off = backend.watch!(token, panel, {
         onOrder: (o) => send(`event: order.created\ndata: ${JSON.stringify(o)}\n\n`),
         onChanged: (hint) => send(`event: order.updated\ndata: ${JSON.stringify(hint ?? {})}\n\n`),
+        onVisit: (hint) => send(`event: visit.changed\ndata: ${JSON.stringify(hint)}\n\n`),
         // The relay's socket cannot connect: tell the browser deterministically, then end
         // the stream — a plain close is not fatal for EventSource, which would reconnect.
         onUnavailable: () => {

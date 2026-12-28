@@ -17,3 +17,13 @@ assert.equal(RegisterAnimalSchema.safeParse({ productId: P, sizeId: S, tagNumber
 // Every wrong field at once.
 assert.deepEqual(animalBody({ productId: P, sizeId: '', tag: ' ', weight: '0', age: '241', price: '0', deposit: 'x' }), { errors: ['product', 'tag', 'weight', 'age', 'price', 'deposit'] });
 assert.deepEqual(animalBody({ ...form, weight: '38.55', age: '1.5', tag: 'x'.repeat(33) }), { errors: ['tag', 'weight', 'age'] });
+
+// Visit settings (visits.md §5.3): fee 0–1,000 SAR, farm in Saudi Arabia or none at all.
+{
+  const { settingsBody } = await import('./schema.ts');
+  const s = { fee: '50', credit: true, noFarm: false, latitude: ' 24.7136', longitude: '٤٦٫٦٧٥٣', address: ' مزرعة الخير ' };
+  assert.deepEqual(settingsBody(s), { body: { visitFeeHalalas: 5000, feeCreditAvailable: true, farm: { latitude: 24.7136, longitude: 46.6753, address: 'مزرعة الخير' } } });
+  assert.deepEqual(settingsBody({ ...s, fee: '0', noFarm: true, latitude: 'x' }), { body: { visitFeeHalalas: 0, feeCreditAvailable: true, farm: null } });
+  assert.ok('body' in settingsBody({ ...s, fee: '1,000' }));
+  assert.deepEqual(settingsBody({ ...s, fee: '1000.01', latitude: '15.9', longitude: '56.1', address: 'x' }), { errors: ['fee', 'latitude', 'longitude', 'address'] });
+}
