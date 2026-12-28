@@ -142,7 +142,7 @@ Subject: `استلمنا طلب انضمامك إلى جزلة ({number}) · We 
 أهلًا {businessNameAr}،
 
 استلمنا طلب انضمامك إلى جزلة، ورقم طلبك {number}.
-فريقنا بيراجع الطلب والمستندات، ونبلغك بالنتيجة على هذا البريد.
+يراجع فريقنا الطلب والمستندات، وسنبلغك بالنتيجة على هذا البريد.
 
 فريق جزلة
 
@@ -158,14 +158,14 @@ The Jazlah team
 
 ### 5.2 `approved`
 
-Subject: `تم قبول طلب انضمامك إلى جزلة ({number}) · Your Jazlah application is approved ({number})`
+Subject: `تم قبول طلب انضمامك إلى جزلة · Your Jazlah application is approved`
 
 ```
 أهلًا {businessNameAr}،
 
-يسعدنا نبلغك إن طلب انضمامك {number} انقبل، ومتجرك صار جاهز على جزلة.
+يسعدنا إبلاغك بقبول طلب انضمامك {number}، ومتجرك جاهز الآن على جزلة.
 نسبة العمولة: {commission} من كل طلب.
-ادخل لوحة التحكم برقم جوالك المسجل: {dashboardUrlAr}
+ادخل إلى لوحة التحكم برقم جوالك المسجّل: {dashboardUrlAr}
 
 فريق جزلة
 
@@ -187,9 +187,9 @@ Subject: `بخصوص طلب انضمامك إلى جزلة ({number}) · About y
 ```
 أهلًا {businessNameAr}،
 
-راجعنا طلب انضمامك {number}، وللأسف ما قدرنا نقبله حاليًا.
+راجعنا طلب انضمامك {number}، ونعتذر عن عدم قبوله حاليًا.
 السبب: {note}
-تقدر تعدّل البيانات وتقدّم من جديد: {reapplyUrlAr}
+يمكنك تعديل البيانات والتقديم من جديد: {reapplyUrlAr}
 
 فريق جزلة
 
@@ -209,7 +209,7 @@ The Jazlah team
 Sent to the applicant's account phone through `SmsService` (the SMS integration, not Twilio Verify). No link, Arabic only (as every SMS today), under 70 characters so it is one Arabic SMS part:
 
 - with an email: `جزلة: تم قبول طلبك {number}. التفاصيل في بريدك.`
-- without an email: `جزلة: تم قبول طلبك {number}. ادخل لوحة التاجر برقم جوالك.`
+- without an email: `جزلة: تم قبول طلبك {number}. ادخل إلى لوحة التاجر برقم جوالك.`
 
 On prod `SMS_PROVIDERS=log` for this kind of SMS, so it is logged until a Twilio Messaging Service SID is set. OTP sign-in codes are unaffected.
 
