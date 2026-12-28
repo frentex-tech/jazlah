@@ -54,6 +54,7 @@ describe('FeatureFlagsService', () => {
       adha: false,
       feed: false,
       chat: false,
+      visits: false,
     });
   });
 

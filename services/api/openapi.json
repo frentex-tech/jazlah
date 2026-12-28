@@ -53935,6 +53935,11 @@
             "type": "boolean",
             "example": false,
             "description": "In-app chat between a feed buyer and seller: text, images and read receipts (CHT-API-1)."
+          },
+          "visits": {
+            "type": "boolean",
+            "example": false,
+            "description": "Farm visits: booking a slot at a vendor's farm, with an optional visit fee (VIS-API-1)."
           }
         },
         "required": [
@@ -53953,7 +53958,8 @@
           "kitchens",
           "adha",
           "feed",
-          "chat"
+          "chat",
+          "visits"
         ]
       },
       "UpdateFeatureFlagsDto": {
@@ -54038,6 +54044,11 @@
             "type": "boolean",
             "example": true,
             "description": "In-app chat between a feed buyer and seller: text, images and read receipts (CHT-API-1)."
+          },
+          "visits": {
+            "type": "boolean",
+            "example": true,
+            "description": "Farm visits: booking a slot at a vendor's farm, with an optional visit fee (VIS-API-1)."
           }
         }
       },
