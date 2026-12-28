@@ -295,6 +295,19 @@ Behind `chat` ([chat.md](../contracts/v11-part4/chat.md)): the list, the chat sc
 
 When one of these lands, its endpoints appear in `openapi.json`, and this file and the module guides are updated in the same pull request.
 
+### Reserved animals «مواشيّ» (VIS-MOB-1 #169, part B)
+
+Behind `visits` ([animals.md](../contracts/v11-part5/animals.md)): a row in «حسابي» opens «مواشيّ» and an animal's page (pay the deposit, pick the slaughter day, schedule, link to an occasion, cancel). Figma has the list (131-73517, 131-73587, 131-73643, 131-73698) and the page while the deposit is due, paid and scheduled, loading and error (131-73744, 131-73817, 131-73884, 131-73951, 131-73990). These have **no Figma frame** and are built from the checkout, product and occasions parts:
+
+| Part | Screen | Built from | To design |
+|---|---|---|---|
+| Scheduling: delivery or pickup, address, day, cut, packaging, exclusions, notes, the amount left and how to pay it | «موعد الذبح» | Checkout step 1, the product options and the review step, on one page | Yes |
+| The deposit's payment method | A sheet over the animal's page | The review step's methods card | Yes |
+| Payment being confirmed, order not paid yet, linked to an occasion, slaughtered, cancelled (with the refund) | The animal's page | The frame's banner with other text | Yes |
+| Link to an occasion request, cancel, track the order, view the occasion | The animal's page, under the banner | Secondary buttons, a sheet and the confirm dialog | Yes |
+
+Where the page differs from its frames, on purpose: the deposit has no percentage, the texts about changing the day up to 48 hours before and the notice two hours before are left out (neither exists), and a scheduled animal shows its own day only (the API answers no other days then).
+
 ### #151 FED-DSH-1
 
 | Not built | Screen | Why | Issue |
