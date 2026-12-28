@@ -46,7 +46,7 @@ Animals that already exist are kept unchanged. The order of an already-scheduled
 | `scheduled` | the order expires unpaid, or is cancelled before slaughter | `deposit_paid` | system | `orderId` is cleared and `previousOrderIds` keeps it. The customer can schedule again. The deposit and credit are untouched. |
 | `scheduled` | the order is slaughtered (`slaughteredAt` set) or reaches `delivered`/`collected` | `slaughtered` | system | Final. |
 | `deposit_paid` | link to occasion | `linked_occasion` | customer | §4.4. `occasionRequestId` is set. |
-| `linked_occasion` | the occasion request is cancelled or expires before it is paid | `deposit_paid` | system | `occasionRequestId` is cleared. |
+| `linked_occasion` | the occasion request is cancelled (paid or not) or expires, before slaughter | `deposit_paid` | system | `occasionRequestId` is cleared. The occasion's own refund follows the occasion rules; the animal's deposit and credit stay with the animal (C10). |
 | `linked_occasion` | the occasion order is slaughtered/delivered | `slaughtered` | system | Final. |
 
 - Final states: `slaughtered` and `cancelled`.
@@ -57,9 +57,9 @@ Client text (AR / EN):
 
 | Status | AR | EN |
 |---|---|---|
-| `reserved` | محجوزة · بانتظار العربون | Reserved · deposit due |
-| `deposit_paid` | العربون مدفوع | Deposit paid |
-| `scheduled` | موعد الذبح محدد | Slaughter scheduled |
+| `reserved` | عربون مستحق | Deposit due |
+| `deposit_paid` | عربون مدفوع | Deposit paid |
+| `scheduled` | مجدول: {date} (`order.fulfilmentDate`, Riyadh date, shared formatter) | Scheduled: {date} |
 | `linked_occasion` | مرتبطة بطلب مناسبة | Linked to an occasion |
 | `slaughtered` | تم الذبح | Slaughtered |
 | `cancelled` | ملغاة | Cancelled |
@@ -78,13 +78,13 @@ The list is ordered and computed on the server; the client shows only these.
 | Status | `allowedActions` |
 |---|---|
 | `reserved`, no payment pending | `pay_deposit`, `cancel` |
-| `reserved`, a deposit payment pending (`initiated`) | `cancel` (the deposit's payment screen is resumed by `pay_deposit` with the same Idempotency-Key, so `pay_deposit` stays: see the note) |
-| `deposit_paid` | `schedule`, `link_occasion` (only when D7 holds and the customer has an open request), `cancel` |
+| `reserved`, a deposit payment pending (`initiated`) | `pay_deposit`, `cancel` (C9) |
+| `deposit_paid` | `schedule`, `link_occasion` (only when D7 holds, the `occasions` flag is on (C11) and the customer has a `needs_quote` request with no animal), `cancel` |
 | `scheduled` | — (the order screen has its own actions; `order.id` is in the response) |
 | `linked_occasion` | — |
 | `slaughtered`, `cancelled` | — |
 
-Note: while a card/mada deposit is pending, `pay_deposit` is listed so the client can reopen the same session (same key → same payment, §4.2).
+Note (C9): while a card/mada deposit is pending, `pay_deposit` stays listed. The same Idempotency-Key resumes the same attempt; a new key cancels the pending attempt at the provider and opens a new one, the way occasions do (#962).
 
 Vendor `allowedActions`: `cancel` while `reserved` or `deposit_paid`.
 
@@ -114,9 +114,17 @@ Vendor `allowedActions`: `cancel` while `reserved` or `deposit_paid`.
   "depositPaidWith": "mada",
   "paymentPending": false,
   "refundStatus": null,
-  "orderId": null,
+  "paymentMethods": {
+    "items": [ { "method": "mada", "isAvailable": true, "reason": null },
+               { "method": "card", "isAvailable": true, "reason": null },
+               { "method": "wallet", "isAvailable": false, "reason": "INSUFFICIENT_BALANCE" } ],
+    "walletBalanceHalalas": 12000,
+    "totalHalalas": 50000
+  },
+  "order": null,
   "occasionRequestId": null,
   "cancelReason": null,
+  "cancelNote": null,
   "allowedActions": ["schedule", "cancel"],
   "registeredAt": "2026-12-28T09:00:00.000Z",
   "depositPaidAt": "2026-12-28T10:06:12.000Z",
@@ -135,19 +143,25 @@ Field rules:
   - If the credited animal is cancelled, the next animal registered from that booking can take it.
   - The database holds this with a partial unique index on `credited_booking_id` (§9).
   - It is fixed at registration and subtracted once, in the order.
+  - **Capped (A1):** credit = min(booking `feeCreditHalalas`, agreed − deposit). So deposit + credit never exceeds agreed, and `priceOrder` never throws. With deposit = agreed the credit is 0, and the order total is packaging + delivery.
 - **`remainingBeforeFeesHalalas`** = agreed − deposit − credit, never below 0. Delivery and packaging come on top (§4.3).
 - **`depositPayment`**: the latest deposit payment attempt, or `null` before any. Same shape as `PaymentResponseDto`.
 - **`depositPaidWith`**: `mada | card | wallet`, or `null` before the deposit is paid. A wallet deposit has no Payment row (payments are `mada | card` only, as visits.md), so `depositPayment` stays `null` for it.
 - **`refundStatus`**: `null`, or `pending | refunded` after a vendor cancel of a paid deposit. A card refund retries through the outbox (`payments.animal-deposit-refund`); a wallet refund is `refunded` at once.
 - **`paymentPending`**: `true` while `depositPayment.status = initiated`. The client shows «جاري تأكيد الدفع» / "Confirming your payment".
 - **`number`**: a readable reference, `AN-` + 6 digits, sequential.
+- **`paymentMethods`** (B3): the deposit's methods in the checkout shape (`PaymentMethodListResponseDto`: `items[{method, isAvailable, reason}]`, `walletBalanceHalalas`, `totalHalalas` = the deposit).
+  - Only `mada`, `card` and `wallet` are listed; `wallet` only when the `wallet` flag is on, and unavailable with `INSUFFICIENT_BALANCE` below the deposit (no split for the deposit).
+  - `null` when the animal isn't `reserved`.
+- **`order`** (B4): `{ id, number, status, fulfilmentDate, expiresAt } | null`, the current schedule order. `expiresAt` is the payment window end while `pending_payment`, else `null`.
+- **`cancelNote`** (B5): the vendor's note on a vendor cancel, else `null`.
 
 ### 3.2 `VendorReservedAnimal` (vendor)
 
-The same as 3.1, minus `allowedActions`, `depositPayment.nextAction` and `paymentPending`, plus:
+The same as 3.1, minus `allowedActions`, `depositPayment.nextAction`, `paymentPending` and `paymentMethods`, plus:
 - `customer { id, name, phone }`, with the phone shown in full to the booking's vendor as for orders;
 - `vendorAllowedActions` (`["cancel"]` or `[]`);
-- `order { id, number, status, fulfilmentDate } | null`.
+- `order` as in 3.1 (`{ id, number, status, fulfilmentDate, expiresAt } | null`).
 
 ### 3.3 List items
 
@@ -194,6 +208,12 @@ Errors:
 - `422 ANIMAL_DEPOSIT_TOO_HIGH`: deposit > agreed.
 - `404 MEDIA_NOT_FOUND`: not an own confirmed upload of this purpose.
 - `400 VALIDATION_FAILED`.
+
+**`GET /v1/vendor/animals/products`** (for the register form): this vendor's active carcass products and their sizes.
+```json
+{ "items": [ { "id": "5d4c3b2a-…", "nameAr": "نعيمي", "nameEn": "Naimi", "sizes": [ { "id": "9e8d7c6b-…", "nameAr": "جذع", "nameEn": "Jadha" } ] } ] }
+```
+Ordered as the vendor's catalog; no cursor (a vendor has few carcass products).
 
 **`GET /v1/vendor/animals`**: `?status=` (one of §2.1), `?bookingId=`, `?cursor=&limit=`. Answers the §3.3 list of `VendorReservedAnimal`.
 
@@ -251,7 +271,9 @@ Answer `200`:
 
 ### 4.3 Customer: schedule (no cart)
 
-All of these are allowed only in `deposit_paid`. Otherwise they answer `409 ANIMAL_STATUS_CONFLICT`.
+`/days` is read-only and allowed in `reserved` and `deposit_paid` (B6), so the customer can look at days before paying. `/options`, `/quote` and `/schedule` are allowed only in `deposit_paid`. Otherwise they answer `409 ANIMAL_STATUS_CONFLICT`.
+
+Carcass days have no slots (slots exist only on Adha season days), so `slots` is always `[]` here and the animal requests take no `slotId` (C14).
 
 **`GET /v1/customer/animals/:id/days?method=delivery|pickup&deliveryAddressId=`**
 
@@ -268,16 +290,19 @@ Answers the cut, packaging and exclusion choices of the animal's product/size, w
   "packagings": [ { "packaging": "bags", "nameAr": "أكياس", "nameEn": "Bags", "priceHalalas": 0, "isDefault": true },
                   { "packaging": "vacuum", "nameAr": "تفريغ هواء", "nameEn": "Vacuum", "priceHalalas": 1500, "isDefault": false } ],
   "exclusionItems": [ { "id": "4d5e…", "nameAr": "بدون رأس", "nameEn": "No head" } ],
-  "fulfilmentMethods": ["delivery", "pickup"]
+  "fulfilmentMethods": ["delivery", "pickup"],
+  "pickupPoint": { "name": { "ar": "مزرعة الخير", "en": "Al Khair Farm" }, "address": "طريق الخرج، الرياض", "location": { "latitude": 24.48, "longitude": 46.98 }, "phone": "+966550000000", "hours": null }
 }
 ```
+
+`pickupPoint` (B8) is the animal vendor's pickup point in the cart's shape (`PickupPointResponseDto`). It is `null` when pickup isn't offered, and `hours` is `null` until a day is chosen.
 
 **`POST /v1/customer/animals/:id/quote`**
 
 Request (the same body as schedule, minus `paymentMethod`):
 ```json
 {
-  "fulfilment": { "method": "delivery", "addressId": "a1b2…", "date": "2027-01-04", "slotId": null },
+  "fulfilment": { "method": "delivery", "addressId": "a1b2…", "date": "2027-01-04" },
   "cuttingStyleId": "1b2c…", "packaging": "vacuum", "exclusionItemIds": ["4d5e…"], "notes": null
 }
 ```
@@ -293,11 +318,13 @@ Answer `200`:
   "totalHalalas": 159000,
   "vatHalalas": 27913,
   "isAvailable": true,
-  "reason": null
+  "reason": null,
+  "paymentMethods": { "items": [ { "method": "mada", "isAvailable": true, "reason": null }, { "method": "card", "isAvailable": true, "reason": null }, { "method": "applepay", "isAvailable": true, "reason": null }, { "method": "wallet", "isAvailable": true, "reason": null } ], "walletBalanceHalalas": 12000, "totalHalalas": 159000 }
 }
 ```
 
 - `isAvailable = false` with a day reason (same codes as checkout days) when the day can't be taken now.
+- `paymentMethods` (B3) are the methods for the remaining amount, in the checkout shape and by checkout's rules (COD per the operations settings and its limit; the wallet can pay part, with the rest by another method).
 - The quote takes no capacity and creates nothing.
 
 **`POST /v1/customer/animals/:id/schedule`**: header `Idempotency-Key` (UUID, required).
@@ -305,7 +332,7 @@ Answer `200`:
 Request:
 ```json
 {
-  "fulfilment": { "method": "delivery", "addressId": "a1b2…", "date": "2027-01-04", "slotId": null },
+  "fulfilment": { "method": "delivery", "addressId": "a1b2…", "date": "2027-01-04" },
   "cuttingStyleId": "1b2c…", "packaging": "vacuum", "exclusionItemIds": ["4d5e…"], "notes": "بدون رأس",
   "paymentMethod": "mada", "walletAmountHalalas": 0, "channel": "app", "locale": "ar"
 }
@@ -329,6 +356,7 @@ Answer `201`: the **same shape as place-order**, `OrderWithPaymentResponseDto`:
 ```
 
 - The existing payment screen pays it as any order (`customerCreateOrderPayment` with the order id).
+- **Order views (B7):** `GET /v1/customer/orders/:id`, the vendor and admin order details and the list items carry `source` (`cart | occasion | animal`), `reservedAnimalId` (`null` for other orders), `depositHalalas` and `visitFeeCreditHalalas` (0 for other orders). They are additive fields; the 1.x apps ignore them (§10).
 - **Remaining = 0** (`totalHalalas = 0`, e.g. pickup with agreed = deposit + credit): the order is created with no payment step, as `new`. `payment = null`, and `paymentMethod` is still required and kept.
 - **Unpaid past the payment window** (15 minutes, the normal `pending_payment` expiry), or **cancelled before slaughter**: the animal goes back to `deposit_paid` (§2.1). The customer can schedule again; a new order is created.
 - The same Idempotency-Key answers the same order.
@@ -371,19 +399,44 @@ Request:
 Allowed when:
 - the animal is `deposit_paid`;
 - the animal's vendor is the platform vendor (D7);
-- the request is the same customer's and still open, i.e. `needs_quote` or `quoted` (unpaid and not expired);
-- the request has no other linked animal.
+- the request is the same customer's and is `needs_quote` (not yet quoted, A2);
+- the request has no other linked animal;
+- the `occasions` flag is on (C11).
 
 Effect:
 - The animal becomes `linked_occasion` with `occasionRequestId`.
-- The occasion request gains `linkedAnimal { id, number, productId, sizeId, tagNumber, agreedPriceHalalas, depositHalalas, visitFeeCreditHalalas }`, so the admin quotes with it.
-- When the occasion's order is placed, it carries `reservedAnimalId`, `depositHalalas` and `visitFeeCreditHalalas` the same way (§4.3), so the deposit and credit are subtracted once.
+- The occasion request (customer and admin views) gains `linkedAnimal { id, number, product { id, nameAr, nameEn }, size { id, nameAr, nameEn }, tagNumber, agreedPriceHalalas, depositHalalas, visitFeeCreditHalalas, prepaidHalalas }`, where `prepaidHalalas` = deposit + credit. It is `null` without a linked animal.
+- **The admin's quote must include the animal (A2):** one quote line for the animal's product/size, quantity 1, at `agreedPriceHalalas`. Otherwise the quote is refused with `422 OCCASION_QUOTE_ANIMAL_MISSING`. This is a change to the occasions quote use case, made in #167.
+- **The animal's deposit and credit count as already paid toward the occasion (A2):**
+  - They are subtracted from the occasion's deposit first, then from the balance.
+  - The occasion request shows `prepaidHalalas`, and the occasion's `depositDueHalalas` and `balanceDueHalalas` after the subtraction.
+  - The occasion's order carries `reservedAnimalId`, `depositHalalas` and `visitFeeCreditHalalas` (§4.3), so the order nets them once and VAT covers the whole sale (D4).
+
+**Worked example (halalas):**
+
+| Item | Halalas |
+|---|---|
+| Admin quote: the animal line (agreed) | 210,000 |
+| Other lines (rice, cooking, …) | 180,000 |
+| Delivery + services | 10,000 |
+| **Occasion total** | **400,000** |
+| Occasion deposit (30%, `depositPct`) | 120,000 |
+| Animal prepaid: deposit 50,000 + credit 5,000 | 55,000 |
+| **Deposit due** = 120,000 − 55,000 | **65,000** |
+| **Balance due** = 400,000 − 120,000 | **280,000** |
+| Paid through the occasion = 65,000 + 280,000 = 400,000 − 55,000 | 345,000 |
+
+If the animal prepaid more than the occasion deposit (say 150,000 against 120,000):
+- deposit due is 0;
+- the extra 30,000 comes off the balance (balance due 250,000);
+- the request has no deposit step, so `allowedActions` offers the balance payment as the next step.
 
 Answers `200 ReservedAnimal`.
 
 Errors:
 - `409 ANIMAL_STATUS_CONFLICT`
 - `422 ANIMAL_NOT_LINKABLE` (`details.reason`: `vendor_not_platform | occasion_not_open | occasion_has_animal`)
+- `404 FEATURE_DISABLED` (`details.feature = "occasions"`) when the occasions flag is off
 - `404 OCCASION_NOT_FOUND` (also for another customer's request)
 
 ### 4.5 Booking views (added to visits.md §3.4 by #167)
@@ -421,21 +474,21 @@ Read rules:
 - Runs every minute (`keepJobScheduled`; scheduler `VisitsScheduler`, listed in `APPLICATION_SCHEDULERS`).
 - Cancels in batches with a conditional update (`status = reserved AND deposit_due_at <= now`), one transaction per batch, so it's idempotent and safe beside a retry.
 - It cancels an `initiated` deposit payment at the provider after the commit.
-- In the same run, it sends `animal_deposit_due_soon` once for animals 6 h or less from `depositDueAt` (keyed by the animal id, so a rerun doesn't send it twice).
+- In the same run, it sends `animal_deposit_due_soon` once, when an animal still `reserved` is within `lead` of `depositDueAt`, where `lead` = max(1 h, min(6 h, depositPayHours / 2)) (C12; 6 h at the default 48 h). It is keyed by the animal id, so a rerun doesn't send it twice.
 - It does nothing while `visits` is off.
 
 Notices: push + inbox through the outbox (`notifications.transactional`). They carry the route `animal` with the animal id, `data { route: "animal", id: "<animalId>" }` (the name mobile already uses), and the new kinds below. The 1.x apps map an unknown route to nothing (§10).
 
 | Kind | To | When | AR | EN |
 |---|---|---|---|---|
-| `animal_registered` | customer | register | «سجّل لك {vendor} ذبيحتك ({tag}). ادفع العربون خلال {hours} ساعة عشان نثبت الحجز.» | "{vendor} registered your animal ({tag}). Pay the deposit within {hours} hours to keep it." |
-| `animal_deposit_due_soon` | customer | job: 6 h before `depositDueAt`, still `reserved` (once) | «باقي ٦ ساعات على مهلة عربون الذبيحة ({tag}). ادفعه عشان ما ينلغي الحجز.» | "6 hours left to pay the deposit for animal {tag}. Pay it to keep the reservation." |
+| `animal_registered` | customer | register | With a deposit: «سجّل لك {vendor} ذبيحتك ({tag}). ادفع العربون خلال {hours} عشان نثبت الحجز.» With deposit 0: «سجّل لك {vendor} ذبيحتك ({tag}). تقدر الحين تحدد موعد الذبح.» | With a deposit: "{vendor} registered your animal ({tag}). Pay the deposit within {hours} to keep it." With deposit 0: "{vendor} registered your animal ({tag}). You can now schedule the slaughter." |
+| `animal_deposit_due_soon` | customer | job: `lead` before `depositDueAt`, still `reserved` (once) | «باقي {hours} على مهلة عربون الذبيحة ({tag}). ادفعه عشان ما ينلغي الحجز.» | "{hours} left to pay the deposit for animal {tag}. Pay it to keep the reservation." |
 | `animal_deposit_paid` | customer, vendor | the deposit is captured | «وصلنا عربون الذبيحة ({tag}). تقدر الحين تحدد موعد الذبح.» / vendor: «دفع العميل عربون الذبيحة ({tag}).» | "We got the deposit for animal {tag}. You can now schedule the slaughter." / vendor: "The customer paid the deposit for animal {tag}." |
 | `animal_deposit_expired` | customer, vendor | job | «انتهت مهلة دفع عربون الذبيحة ({tag}) وتم إلغاء الحجز.» | "The deposit for animal {tag} wasn't paid in time, so the reservation was cancelled." |
-| `animal_cancelled_by_vendor` | customer | vendor cancel | «ألغى {vendor} حجز الذبيحة ({tag}). بيرجع لك العربون كامل.» | "{vendor} cancelled animal {tag}. Your deposit will be refunded in full." |
+| `animal_cancelled_by_vendor` | customer | vendor cancel | With a paid deposit: «ألغى {vendor} حجز الذبيحة ({tag}). بيرجع لك العربون كامل.» Without: «ألغى {vendor} حجز الذبيحة ({tag}).» | With a paid deposit: "{vendor} cancelled animal {tag}. Your deposit will be refunded in full." Without: "{vendor} cancelled animal {tag}." |
 | `animal_cancelled_by_customer` | vendor | customer cancel | «ألغى العميل حجز الذبيحة ({tag}).» | "The customer cancelled animal {tag}." |
 
-- `{hours}` uses the Arabic plural forms (ساعة / ساعتين / ساعات), as the existing templates do.
+- `{hours}` is the real number of hours, with the unit: Arabic plural forms (ساعة / ساعتين / 3 ساعات / 11 ساعة), the same in EN (1 hour / 6 hours). Numbers use Latin digits (C12), as all app text does.
 - There's no reminder before slaughter; the normal order notices cover the scheduled order (§11).
 - The vendor's notices go to the vendor's staff devices as the other vendor notices do. If vendor push is not built for this audience, it is inbox-only, and the PR says so.
 
@@ -447,6 +500,7 @@ Notices: push + inbox through the outbox (`notifications.transactional`). They c
 | `ANIMAL_DEPOSIT_EXPIRED` | 409 | انتهت مهلة دفع العربون. | The deposit time has run out. |
 | `ANIMAL_DEPOSIT_TOO_HIGH` | 422 | العربون لازم يكون أقل من السعر المتفق عليه أو يساويه. | The deposit can't be more than the agreed price. |
 | `ANIMAL_TAG_TAKEN` | 409 | رقم الأذن مستخدم لذبيحة ثانية. | This tag number is already used for another animal. |
+| `OCCASION_QUOTE_ANIMAL_MISSING` | 422 | العرض لازم يشمل الذبيحة المرتبطة بالطلب. | The quote must include the animal linked to the request. |
 | `ANIMAL_NOT_LINKABLE` | 422 | ما تقدر تربط هذي الذبيحة بهذا الطلب. | This animal can't be linked to that request. |
 
 Reused: `NOT_FOUND` (another customer's or vendor's animal or booking, as visits.md), `FEATURE_DISABLED`, `VISIT_ACTION_NOT_ALLOWED` and `VISITS_NOT_ENABLED` (visits.md), `PRODUCT_NOT_FOUND`, `MEDIA_NOT_FOUND`, `OCCASION_NOT_FOUND`, `DAY_FULL`, `DAY_NOT_AVAILABLE`, `ADDRESS_NOT_FOUND`, `ADDRESS_NOT_COVERED`, `CUT_NOT_ALLOWED`, `WALLET_INSUFFICIENT`, `IDEMPOTENCY_KEY_REUSED`, `ORDERING_PAUSED`, `VALIDATION_FAILED`.
@@ -499,11 +553,15 @@ Checked at 1.0 `67799505`, 1.1.0 `957c48f0` and 1.2.0 `6ba97aeb` (#1025; `bec736
   - flag off → `FEATURE_DISABLED` on every route;
   - another customer's animal → 404; another vendor's booking → 404; a vendor without `visitsEnabled` → 403;
   - deposit > agreed → 422;
+  - `/days` answers in `reserved` (B6); `/schedule` in `reserved` → 409;
+  - `GET /v1/customer/orders/:id` of the schedule order carries `reservedAnimalId`, `depositHalalas`, `visitFeeCreditHalalas` and `source = animal` (B7);
   - double schedule with one key → one order; two keys → one `scheduled`, the second gets `ANIMAL_STATUS_CONFLICT`;
   - the schedule order expires unpaid → the animal is back to `deposit_paid` and can schedule again;
   - remaining 0 → order `new` with `payment = null`;
+  - deposit = agreed → credit 0, order total = packaging + delivery, no RangeError (A1);
+  - a credit larger than agreed − deposit is capped (A1);
   - customer cancel after the deposit → no refund row; vendor cancel → a full refund to the original method; a late capture after cancel → an automatic refund;
-  - link-occasion: a non-platform vendor → 422; an open request → `linked_occasion`;
+  - link-occasion: a non-platform vendor → 422; a `quoted` request → 422 `occasion_not_open`; occasions flag off → `FEATURE_DISABLED` and no `link_occasion` in `allowedActions`; a `needs_quote` request → `linked_occasion`; the admin quote without the animal line → `OCCASION_QUOTE_ANIMAL_MISSING`; the §4.4 example's deposit due 65,000 and balance due 280,000; the occasion cancelled before slaughter (paid or not) → the animal back to `deposit_paid` (C10);
   - the action answer equals the next GET.
 - Unit tests: the state machine (every row of §2.1), `priceOrder` with deposit and credit (0, 1 halala, deposit + credit = subtotal, over the subtotal → RangeError), and the expiry job twice → one cancel.
 
@@ -512,5 +570,5 @@ Checked at 1.0 `67799505`, 1.1.0 `957c48f0` and 1.2.0 `6ba97aeb` (#1025; `bec736
 1. **visits.md names: aligned** with API-1's draft (#1044, 2026-12-28): booking routes `/v1/{customer,vendor}/visits/:id`, statuses `pending_payment | booked | checked_in | completed | cancelled | no_show | expired`, plain `NOT_FOUND`, `VISIT_ACTION_NOT_ALLOWED`, `VISITS_NOT_ENABLED`, booking `feeCreditHalalas`, and the `visit_settings` row. Re-checked when visits.md merges.
 2. **VAT (D4): on the whole sale.** The deposit is an advance payment of the same supply, so the order's VAT covers the full consideration (27,913 in the example, not 20,739). The deposit receipt shows its VAT part as an advance, and the order nets it, so VAT is never counted twice. #170 and ZATCA follow this.
 3. **Capacity (D8): yes.** Each animal order takes 1 carcass of capacity on its day.
-4. **Linking (D7): yes.** Only platform-vendor animals can link, only to a `needs_quote` or `quoted` request, one animal per request. Otherwise `link_occasion` is left out of `allowedActions`, so the client hides it.
+4. **Linking (D7): yes, narrowed by A2.** Only platform-vendor animals can link, only to a `needs_quote` request, one animal per request. Otherwise `link_occasion` is left out of `allowedActions`, so the client hides it.
 5. **D2, D3, D5, D7, D8** are accepted as designed.
