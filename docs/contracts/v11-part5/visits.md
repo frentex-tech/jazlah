@@ -126,7 +126,7 @@ Rules:
 ```
 
 - `address` is free text, 2–200 characters, or `null`.
-- `instructions` (amendment, #166) are the vendor's arrival notes, `{ ar, en }`, each 1–500 characters, or `null` when the vendor set none. Both languages are required when set. They show on the customer booking detail, the vendor settings and the admin vendors list, and are `null` on the public lists.
+- `instructions` (amendment, #166) are the vendor's arrival notes, `{ ar, en }`, or `null` when the vendor set none. When set, either side can be `null` (at least one is set), and a set side is 1–500 characters. They show on the customer booking detail, the vendor settings and the admin vendors list, and are `null` on the public lists.
 - `phone` (amendment, #166) is the store's contact phone (E.164). It is shown **only** in the customer view of the caller's own booking while the booking is `pending_payment`, `booked` or `checked_in`. It is `null` in every other status, in the vendor and admin views, in the settings, and on the public lists.
 - `directionsUrl` is always built from the coordinates (D7).
 
@@ -195,7 +195,7 @@ The customer view:
 ```
 
 Fields:
-- `number` (amendment, #166) is `VS-<n>` from a sequence that starts at 1001, the same on every view and never reused.
+- `number` (amendment, #166) is `VS-<n>` from a sequence that starts at 1001, the same on every view and never reused. It is on the list items and the detail, for every audience.
 - `farm` is the vendor's farm **now**. It is `null` only if the vendor removed it later; the booking still shows. `farm.phone` follows §3.2.
 - `feeHalalas` and `feeCreditAvailable` are copied from the vendor when the booking is made. Later vendor changes don't touch the booking.
 - `feeCreditHalalas` is what the animal price may take off (§4.3). It is `feeHalalas` when all three hold, else 0:
@@ -467,7 +467,7 @@ These routes take the vendor's own store from the token, as for vendor orders.
 
 - Every field is required. `farm` can be `null`, which takes the vendor off the public list.
 - `latitude` must be from 16 to 33 and `longitude` from 34 to 56 (Saudi Arabia), or `400 VALIDATION_FAILED`.
-- `farm.instructions` is optional: `{ ar, en }`, each 1–500 characters, or `null` to clear. The phone is not sent here; it is the store's contact phone.
+- `farm.instructions` is optional: `{ ar, en }`, each side 1–500 characters or `null` (at least one set), or `null` to clear. The phone is not sent here; it is the store's contact phone.
 - `visitsEnabled` can't be sent here. It is the admin's.
 
 #### `GET /v1/vendor/visit-slots/overrides` → `VendorVisitOverridesDto` (§3.6)
@@ -685,7 +685,7 @@ Vendor fields (§3.5):
 | `visitsEnabled` | `false` | boolean | admin only |
 | `visitFeeHalalas` | 0 | 0–100,000 | vendor, admin |
 | `feeCreditAvailable` | `false` | boolean | vendor, admin |
-| `farm` | `null` | latitude 16–33, longitude 34–56, address 2–200 characters or `null`, instructions `{ar, en}` 1–500 characters each or `null` | vendor, admin |
+| `farm` | `null` | latitude 16–33, longitude 34–56, address 2–200 characters or `null`, instructions `null` or `{ar, en}` with each side 1–500 characters or `null`, at least one set | vendor, admin |
 
 ## 8a. Media
 
@@ -714,7 +714,7 @@ The Prisma models are `VisitSettings`, `VendorVisitOverride`, `VisitBooking` and
 | Change | Detail |
 |---|---|
 | `visit_bookings` | add `number` SERIAL, unique, starting at 1001 (shown `VS-<number>`). |
-| `vendors` | add `farm_instructions_ar` and `farm_instructions_en` text null; both null or both set, each 1–500 characters. |
+| `vendors` | add `farm_instructions_ar` and `farm_instructions_en` text null, each null or 1–500 characters. Both null means `instructions: null`. |
 
 ## 10. Error codes (new)
 
