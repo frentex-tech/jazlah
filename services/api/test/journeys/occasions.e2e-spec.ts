@@ -226,9 +226,13 @@ const ORDER_ADDITIVE = [
   'adha',
   'cashToCollectHalalas',
   'cookingJob',
+  'depositHalalas',
   'occasionRequestId',
   'paidHalalas',
+  'reservedAnimalId',
   'serviceFeeHalalas',
+  'source',
+  'visitFeeCreditHalalas',
 ];
 const ORDER_STATUSES_1_0 = [
   'pending_payment',
@@ -3102,6 +3106,10 @@ describe('Occasion journeys (e2e)', () => {
         occasionRequestId: null,
         serviceFeeHalalas: 0,
         cashToCollectHalalas: order.totalHalalas,
+        source: 'cart',
+        reservedAnimalId: null,
+        depositHalalas: 0,
+        visitFeeCreditHalalas: 0,
       });
       const extra = Object.keys(order).filter(
         (key) => !ORDER_KEYS_1_0.includes(key),
