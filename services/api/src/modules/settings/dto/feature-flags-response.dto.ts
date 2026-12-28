@@ -106,4 +106,11 @@ export class FeatureFlagsResponseDto {
       'In-app chat between a feed buyer and seller: text, images and read receipts (CHT-API-1).',
   })
   chat!: boolean;
+
+  @ApiProperty({
+    example: false,
+    description:
+      "Farm visits: booking a slot at a vendor's farm, with an optional visit fee (VIS-API-1).",
+  })
+  visits!: boolean;
 }

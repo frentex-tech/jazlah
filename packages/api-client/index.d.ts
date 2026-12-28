@@ -10336,6 +10336,11 @@ export interface components {
              * @example false
              */
             chat: boolean;
+            /**
+             * @description Farm visits: booking a slot at a vendor's farm, with an optional visit fee (VIS-API-1).
+             * @example false
+             */
+            visits: boolean;
         };
         UpdateFeatureFlagsDto: {
             /**
@@ -10418,6 +10423,11 @@ export interface components {
              * @example true
              */
             chat?: boolean;
+            /**
+             * @description Farm visits: booking a slot at a vendor's farm, with an optional visit fee (VIS-API-1).
+             * @example true
+             */
+            visits?: boolean;
         };
         ClientSettingsResponseDto: {
             /** @description The delivery window, Riyadh time. */

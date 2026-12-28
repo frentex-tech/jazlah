@@ -28,6 +28,7 @@ FeatureFlagsResponseDto _$FeatureFlagsResponseDtoFromJson(
       'adha',
       'feed',
       'chat',
+      'visits',
     ],
   );
   final val = FeatureFlagsResponseDto(
@@ -47,6 +48,7 @@ FeatureFlagsResponseDto _$FeatureFlagsResponseDtoFromJson(
     adha: $checkedConvert('adha', (v) => v as bool),
     feed: $checkedConvert('feed', (v) => v as bool),
     chat: $checkedConvert('chat', (v) => v as bool),
+    visits: $checkedConvert('visits', (v) => v as bool),
   );
   return val;
 });
@@ -70,4 +72,5 @@ Map<String, dynamic> _$FeatureFlagsResponseDtoToJson(
   'adha': instance.adha,
   'feed': instance.feed,
   'chat': instance.chat,
+  'visits': instance.visits,
 };
