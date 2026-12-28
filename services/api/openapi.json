@@ -32123,7 +32123,7 @@
     },
     "/v1/admin/occasions/{id}/quote": {
       "post": {
-        "description": "Admin dashboard, «تسعير الطلب»: the price per carcass replaces every line’s unit price; total = carcass price × carcasses + cook extras + services + delivery. Only from `needs_quote` or `expired` (QUOTE_NOT_ALLOWED otherwise). OCCASION_COOKING_MIXED (`details.lineIndex`) for a request mixing cooked and raw lines (made before that rule). The customer is notified; audited.",
+        "description": "Admin dashboard, «تسعير الطلب»: the price per carcass replaces every line’s unit price; total = carcass price × carcasses + cook extras + services + delivery. Only from `needs_quote` or `expired` (QUOTE_NOT_ALLOWED otherwise). OCCASION_COOKING_MIXED (`details.lineIndex`) for a request mixing cooked and raw lines (made before that rule). OCCASION_QUOTE_ANIMAL_MISSING when a linked animal (`linkedAnimal`) is not one line of its product and size, quantity 1, at its agreed price. The customer is notified; audited.",
         "operationId": "adminQuoteOccasion",
         "parameters": [
           {
@@ -32201,6 +32201,16 @@
           },
           "409": {
             "description": "Error. code: QUOTE_NOT_ALLOWED, OCCASION_COOKING_MIXED, TRANSACTION_CONFLICT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error. code: OCCASION_QUOTE_ANIMAL_MISSING.",
             "content": {
               "application/json": {
                 "schema": {
