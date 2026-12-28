@@ -18,7 +18,7 @@ import { toast } from '@/components/ui/toast';
 import { fieldErrors } from '@/features/catalog/client';
 import { Link } from '@/i18n/navigation';
 import { longDay, weekdays } from '@/lib/calendar';
-import { addDays, riyadhToday, slotTime } from '@/lib/date';
+import { riyadhToday, slotTime } from '@/lib/date';
 import { ApiError, failedState, NOT_IMPLEMENTED, panelFetch } from '@/lib/panel-fetch';
 import { dayRuleErrors, SLOTS_MAX } from './route-schemas';
 import { VISITS_NOT_ENABLED, VISITS_URL, VisitsTabs } from './parts';
@@ -27,7 +27,6 @@ import type { DayRule, Overrides, Slot, Weekday } from './types';
 /** The weekdays from Saturday, as the calendar and lib/calendar's `weekdays`. */
 const WEEK: Weekday[] = ['sat', 'sun', 'mon', 'tue', 'wed', 'thu', 'fri'];
 /** How far ahead a date override goes (visits.md §5.3 `bookingHorizonDays`, default 30). */
-const HORIZON = 30;
 const URL = '/api/vendor/visits/overrides';
 
 type Row = { start: string; end: string; capacity: string };
@@ -104,7 +103,7 @@ export function SlotsEditor() {
     if (method === 'PUT') {
       const slots: Slot[] = closed ? [] : rows.map((r) => ({ start: r.start, end: r.end, capacity: Number(r.capacity) }));
       const found = dayRuleErrors({ closed, slots });
-      if (e.kind === 'date' && (!date || date < today || date > addDays(today, HORIZON))) found.unshift('date');
+      if (e.kind === 'date' && (!date || date < today)) found.unshift('date');
       else if (e.kind === 'date' && e.isNew && o.dates.some((d) => d.date === date)) found.unshift('taken');
       if (found.length) return setErrors(found);
       body = { closed, slots };

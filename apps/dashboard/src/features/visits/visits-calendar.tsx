@@ -7,6 +7,7 @@ import { PageHeader } from '@/components/shell/page-header';
 import { BackButton } from '@/components/shell/back-button';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { Notice } from '@/components/ui/notice';
 import { Skeleton } from '@/components/ui/skeleton';
 import { StateCard } from '@/components/ui/state-card';
 import { toast } from '@/components/ui/toast';
@@ -41,10 +42,14 @@ export function VisitsCalendar() {
   const [asking, setAsking] = useState<WeekDay | null>(null);
   const [busy, setBusy] = useState(false);
   const latest = useRef(0);
+  const loud = useRef(false);
 
   /** `quiet` keeps what is shown while it re-reads (after an action, on the poll), and keeps it if the re-read fails. */
   const load = useCallback(async (quiet = false) => {
+    // A quiet re-read never replaces a full load in flight (it could fail quietly and leave the skeleton up).
+    if (quiet && loud.current) return;
     const req = ++latest.current;
+    loud.current = !quiet;
     if (!quiet) setDays('loading');
     try {
       const range = new URLSearchParams({ from, to });
@@ -57,15 +62,13 @@ export function VisitsCalendar() {
     } catch (e) {
       if (req !== latest.current || quiet) return;
       setDays(e instanceof ApiError && e.code === VISITS_NOT_ENABLED ? 'off' : failedState(e));
+    } finally {
+      if (req === latest.current) loud.current = false;
     }
   }, [from, to]);
   useEffect(() => void load(), [load]);
   // `visit.booked`/`visit.cancelled` through the session's relayed stream (visits.md §6); the poll covers a stream that is down.
   useVisitEvents(() => void load(true));
-  useEffect(() => {
-    const id = setInterval(() => !document.hidden && void load(true), 15_000);
-    return () => clearInterval(id);
-  }, [load]);
 
   const dayName = (date: string) => fmt(locale, { weekday: 'long', day: 'numeric', month: 'long' }).format(utc(date));
   const goWeek = (n: number) => {
@@ -134,8 +137,9 @@ export function VisitsCalendar() {
       {days === 'denied' && <StateCard kind="denied" title={ts('denied.title')} body={ts('denied.body')} action={<BackButton label={ts('denied.action')} panel="vendor" />} />}
       {days === 'soon' && <StateCard kind="soon" title={ts('soon.title')} body={ts('soon.body')} />}
       {days === 'off' && <StateCard kind="denied" title={t('off.title')} body={t('off.body')} action={<Link href={`${VISITS_URL}/settings`} className={buttonVariants({ variant: 'secondary' })}>{t('off.action')}</Link>} />}
-      {empty && <StateCard kind="orders" title={t('empty.title')} body={t('empty.body')} />}
-      {week && !empty && (
+      {/* An empty week keeps its columns, so its days can still be closed (review of #168). */}
+      {empty && <Notice tone="sand" role="status" text={`${t('empty.title')}. ${t('empty.body')}`} />}
+      {week && (
         <VisitsWeek days={week} selected={selected} onSelect={setSelected} canChange={(d) => d >= today} onCloseDay={setAsking} onOpenDay={(d) => !busy && void setClosed(d, false)} />
       )}
       {asking && (

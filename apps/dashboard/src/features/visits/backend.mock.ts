@@ -53,7 +53,7 @@ function seed(): State {
   const today = riyadhToday();
   const customer = (n: number, name: string | null) => ({ id: uid('5c000000', n), name, phone: `+9665${String(n).padStart(8, '0')}` });
   const booking = (n: number, who: ReturnType<typeof customer>, date: string, start: string, visitors: number, paidWith: Stored['paidWith'], extra: Partial<Stored> = {}): Stored => {
-    const end = start === '09:00' ? '12:00' : start === '08:00' ? '11:00' : '19:00';
+    const end = start === '09:00' ? '12:00' : start === '08:00' ? '11:00' : start === '00:00' ? '03:00' : '19:00';
     const startsAt = instant(date, start);
     const bookedAt = plus(startsAt, -3 * D - 5 * H);
     return {
@@ -69,7 +69,9 @@ function seed(): State {
   });
   const bookings: Stored[] = [
     booking(1, customer(11, 'محمد العتيبي'), today, '16:00', 3, 'card'),
-    booking(2, customer(12, 'فهد القحطاني'), today, '09:00', 2, 'wallet'),
+    // At 00:00 (no such slot, so a kept booking): started at any hour of today, so no-show is always offered. The 16:00
+    // one above offers check-in at any hour; its no-show depends on the clock, so specs don't assert it.
+    booking(2, customer(12, 'فهد القحطاني'), today, '00:00', 2, 'wallet'),
     booking(3, customer(13, 'عبدالرحمن الدوسري'), today, '09:00', 4, 'mada', { status: 'checked_in', checkedInAt: instant(today, '09:10') }),
     booking(4, customer(14, null), addDays(today, 1), '09:00', 1, 'card'),
     done,

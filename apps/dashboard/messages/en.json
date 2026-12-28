@@ -5819,7 +5819,7 @@
       "resetDone": "{day} is back to the default.",
       "dates": {
         "title": "Specific days",
-        "body": "Change a single day's slots or close it, within 30 days. It overrides the weekday.",
+        "body": "Change a single day's slots or close it, within the booking window. It overrides the weekday.",
         "add": "Add a day",
         "date": "Day",
         "empty": "No specific days.",
@@ -5838,7 +5838,7 @@
         "startBeforeEnd": "Each slot starts before it ends.",
         "inOrder": "Put the slots in time order.",
         "noOverlap": "The slots overlap.",
-        "date": "Pick a day from today to 30 days ahead.",
+        "date": "Pick a day from today on, within the booking window.",
         "server": "The platform refused these slots; check them."
       }
     },
