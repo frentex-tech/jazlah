@@ -135,6 +135,9 @@ feedSeller(r'feed_seller'),
 @JsonValue(r'feed')
 feed(r'feed'),
     /// Allowlisted route key: `order` opens the authenticated order detail, `charity` one Sahm Al-Khair batch, `campaign` a marketing message (its `link`, if any), `occasion` the customer’s occasion request detail, `feed_listing` a feed listing, `feed_buy_request` a feed buy request, `feed_seller` the feed seller application, `feed` the feed home, `visit` the customer’s visit booking detail. Show an unknown route as a plain message.
+@JsonValue(r'animal')
+animal(r'animal'),
+    /// Allowlisted route key: `order` opens the authenticated order detail, `charity` one Sahm Al-Khair batch, `campaign` a marketing message (its `link`, if any), `occasion` the customer’s occasion request detail, `feed_listing` a feed listing, `feed_buy_request` a feed buy request, `feed_seller` the feed seller application, `feed` the feed home, `visit` the customer’s visit booking detail. Show an unknown route as a plain message.
 @JsonValue(r'visit')
 visit(r'visit'),
     /// Allowlisted route key: `order` opens the authenticated order detail, `charity` one Sahm Al-Khair batch, `campaign` a marketing message (its `link`, if any), `occasion` the customer’s occasion request detail, `feed_listing` a feed listing, `feed_buy_request` a feed buy request, `feed_seller` the feed seller application, `feed` the feed home, `visit` the customer’s visit booking detail. Show an unknown route as a plain message.

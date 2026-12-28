@@ -6,6 +6,7 @@
 import 'package:jazla_api/src/model/visit_booking_status.dart';
 import 'package:jazla_api/src/model/visit_booking_vendor_action.dart';
 import 'package:jazla_api/src/model/payment_response_dto.dart';
+import 'package:jazla_api/src/model/visit_booking_animal_response_dto.dart';
 import 'package:jazla_api/src/model/visit_booking_vendor_response_dto.dart';
 import 'package:jazla_api/src/model/visit_booking_customer_response_dto.dart';
 import 'package:json_annotation/json_annotation.dart';
@@ -76,6 +77,8 @@ class AdminVisitBookingResponseDto {
     required  this.feePaid,
 
     required  this.allowedActions,
+
+     this.animals,
 
     required  this.vendor,
 
@@ -437,6 +440,19 @@ class AdminVisitBookingResponseDto {
 
 
 
+      /// The animals registered from this booking, oldest first, cancelled ones included; `[]` before any. Always sent on the booking detail; absent in list rows. Optional in the schema only so clients built before it still compile.
+  @JsonKey(
+    
+    name: r'animals',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final List<VisitBookingAnimalResponseDto>? animals;
+
+
+
       /// The vendor visited.
   @JsonKey(
     
@@ -494,6 +510,7 @@ class AdminVisitBookingResponseDto {
       other.customer == customer &&
       other.feePaid == feePaid &&
       other.allowedActions == allowedActions &&
+      other.animals == animals &&
       other.vendor == vendor &&
       other.payment == payment;
 
@@ -526,6 +543,7 @@ class AdminVisitBookingResponseDto {
         customer.hashCode +
         feePaid.hashCode +
         allowedActions.hashCode +
+        animals.hashCode +
         vendor.hashCode +
         (payment == null ? 0 : payment.hashCode);
 

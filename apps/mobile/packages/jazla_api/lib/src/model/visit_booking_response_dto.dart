@@ -6,6 +6,7 @@
 import 'package:jazla_api/src/model/visit_booking_status.dart';
 import 'package:jazla_api/src/model/visit_booking_customer_action.dart';
 import 'package:jazla_api/src/model/payment_response_dto.dart';
+import 'package:jazla_api/src/model/visit_booking_animal_response_dto.dart';
 import 'package:jazla_api/src/model/visit_booking_vendor_response_dto.dart';
 import 'package:jazla_api/src/model/visit_farm_response_dto.dart';
 import 'package:json_annotation/json_annotation.dart';
@@ -82,6 +83,8 @@ class VisitBookingResponseDto {
     required  this.freeCancelUntil,
 
     required  this.allowedActions,
+
+     this.animals,
   });
 
       /// The booking.
@@ -478,6 +481,19 @@ class VisitBookingResponseDto {
 
 
 
+      /// The animals registered from this booking, oldest first, cancelled ones included; `[]` before any. Always sent on the booking detail; absent in list rows. Optional in the schema only so clients built before it still compile.
+  @JsonKey(
+    
+    name: r'animals',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final List<VisitBookingAnimalResponseDto>? animals;
+
+
+
 
 
     @override
@@ -511,7 +527,8 @@ class VisitBookingResponseDto {
       other.payment == payment &&
       other.paymentExpiresAt == paymentExpiresAt &&
       other.freeCancelUntil == freeCancelUntil &&
-      other.allowedActions == allowedActions;
+      other.allowedActions == allowedActions &&
+      other.animals == animals;
 
     @override
     int get hashCode =>
@@ -544,7 +561,8 @@ class VisitBookingResponseDto {
         (payment == null ? 0 : payment.hashCode) +
         (paymentExpiresAt == null ? 0 : paymentExpiresAt.hashCode) +
         freeCancelUntil.hashCode +
-        allowedActions.hashCode;
+        allowedActions.hashCode +
+        animals.hashCode;
 
   factory VisitBookingResponseDto.fromJson(Map<String, dynamic> json) => _$VisitBookingResponseDtoFromJson(json);
 
