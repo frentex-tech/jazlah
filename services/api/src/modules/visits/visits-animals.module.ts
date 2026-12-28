@@ -7,6 +7,11 @@ import { QueueRegistrationModule } from '@infra/queue/queue-registration.module'
 import { QUEUE_NAMES } from '@infra/queue/queue-names.constants';
 import { CatalogModule } from '@modules/catalog';
 import { CheckoutModule } from '@modules/checkout';
+import {
+  OCCASION_ANIMAL_RELEASE,
+  OCCASION_LINKED_ANIMALS,
+  OccasionsModule,
+} from '@modules/occasions';
 import { CustomersModule } from '@modules/customers';
 import { MediaModule } from '@modules/media';
 import { OrdersModule } from '@modules/orders';
@@ -26,7 +31,9 @@ import { FollowAnimalOrderUseCase } from './application/follow-animal-order.use-
 import { GetAnimalOptionsUseCase } from './application/get-animal-options.use-case';
 import { GetMyReservedAnimalUseCase } from './application/get-my-reserved-animal.use-case';
 import { GetVendorReservedAnimalUseCase } from './application/get-vendor-reserved-animal.use-case';
+import { FindOccasionLinkedAnimalUseCase } from './application/find-occasion-linked-animal.use-case';
 import { LinkAnimalOccasionUseCase } from './application/link-animal-occasion.use-case';
+import { ReleaseOccasionAnimalUseCase } from './application/release-occasion-animal.use-case';
 import { ListAnimalDaysUseCase } from './application/list-animal-days.use-case';
 import { ListMyReservedAnimalsUseCase } from './application/list-my-reserved-animals.use-case';
 import { ListVendorAnimalProductsUseCase } from './application/list-vendor-animal-products.use-case';
@@ -100,6 +107,7 @@ import { VisitsScheduler } from './visits.scheduler';
     OrdersModule,
     SchedulingModule,
     CheckoutModule,
+    OccasionsModule,
   ],
   controllers: [CustomerAnimalsController, VendorAnimalsController],
   providers: [
@@ -145,6 +153,16 @@ import { VisitsScheduler } from './visits.scheduler';
     FollowAnimalOrderUseCase,
     VisitsAnimalOrderEventsSubscriber,
     LinkAnimalOccasionUseCase,
+    FindOccasionLinkedAnimalUseCase,
+    ReleaseOccasionAnimalUseCase,
+    {
+      provide: OCCASION_LINKED_ANIMALS,
+      useExisting: FindOccasionLinkedAnimalUseCase,
+    },
+    {
+      provide: OCCASION_ANIMAL_RELEASE,
+      useExisting: ReleaseOccasionAnimalUseCase,
+    },
     ApplyAnimalDepositPaymentStatusUseCase,
     RefundAnimalDepositUseCase,
     SendAnimalDepositRefundsUseCase,
@@ -173,6 +191,10 @@ import { VisitsScheduler } from './visits.scheduler';
       VisitsAnimalOrderEventsProcessor,
     ),
   ],
-  exports: [ANIMAL_PAYMENT_STATUS],
+  exports: [
+    ANIMAL_PAYMENT_STATUS,
+    OCCASION_LINKED_ANIMALS,
+    OCCASION_ANIMAL_RELEASE,
+  ],
 })
 export class VisitsAnimalsModule {}

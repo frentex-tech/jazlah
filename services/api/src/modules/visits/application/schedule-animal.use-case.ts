@@ -297,7 +297,8 @@ export class ScheduleAnimalUseCase {
       );
     }
     const provider = this.providers.activeProvider;
-    if (method !== 'cod' && method !== 'wallet' && provider !== undefined) {
+    // Only mada/card pass `assertPaymentAllowed` online.
+    if ((method === 'mada' || method === 'card') && provider !== undefined) {
       await this.payments.create(
         {
           orderId: order.id,

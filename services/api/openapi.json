@@ -48949,16 +48949,6 @@
               }
             }
           },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
           "503": {
             "description": "Error. code: SERVICE_UNAVAILABLE.",
             "content": {
@@ -49050,7 +49040,7 @@
             }
           },
           "409": {
-            "description": "Error. code: ANIMAL_STATUS_CONFLICT.",
+            "description": "Error. code: ANIMAL_STATUS_CONFLICT, PRODUCT_UNAVAILABLE.",
             "content": {
               "application/json": {
                 "schema": {
@@ -49071,16 +49061,6 @@
           },
           "500": {
             "description": "Error. code: INTERNAL_ERROR.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -49190,7 +49170,7 @@
             }
           },
           "409": {
-            "description": "Error. code: ANIMAL_STATUS_CONFLICT.",
+            "description": "Error. code: ANIMAL_STATUS_CONFLICT, PRODUCT_UNAVAILABLE, SIZE_UNAVAILABLE.",
             "content": {
               "application/json": {
                 "schema": {
@@ -49221,16 +49201,6 @@
           },
           "500": {
             "description": "Error. code: INTERNAL_ERROR.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -49351,7 +49321,7 @@
             }
           },
           "409": {
-            "description": "Error. code: ANIMAL_STATUS_CONFLICT, DAY_FULL, DAY_NOT_AVAILABLE, WALLET_INSUFFICIENT, ORDERING_PAUSED, TRANSACTION_CONFLICT.",
+            "description": "Error. code: ANIMAL_STATUS_CONFLICT, PRODUCT_UNAVAILABLE, SIZE_UNAVAILABLE, PROFILE_INCOMPLETE, DAY_FULL, DAY_NOT_AVAILABLE, WALLET_INSUFFICIENT, ORDERING_PAUSED, TRANSACTION_CONFLICT.",
             "content": {
               "application/json": {
                 "schema": {
@@ -49382,16 +49352,6 @@
           },
           "500": {
             "description": "Error. code: INTERNAL_ERROR.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -49532,16 +49492,6 @@
           },
           "500": {
             "description": "Error. code: INTERNAL_ERROR.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
             "content": {
               "application/json": {
                 "schema": {

@@ -1,8 +1,62 @@
+import { linkedAnimal } from '../domain/fakes/linked-animal.fake';
 import { Money } from '@common/money/money';
 import { occasionTestKit } from '../application/occasion-test-kit.fake';
 import { toOccasionResponse } from './to-occasion-response';
 
 describe('toOccasionResponse', () => {
+  it('shows the linked animal and what is still due after its prepaid amount (animals.md §4.4)', async () => {
+    const kit = occasionTestKit();
+    const accepted = await kit.seed({ status: 'accepted' });
+    const view = {
+      request: accepted,
+      pickupPoint: null,
+      actorNames: new Map(),
+      order: null,
+      codBalance: false,
+      now: kit.clock.now(),
+    };
+    const body = toOccasionResponse({
+      ...view,
+      linkedAnimal: linkedAnimal(50_000, 5_000),
+    });
+    expect(body).toMatchObject({
+      linkedAnimal: {
+        id: 'animal-1',
+        number: 'AN-000001',
+        product: { id: 'product-1', nameAr: 'نعيمي', nameEn: 'Naimi' },
+        size: { id: 'size-1', nameAr: 'جذع', nameEn: 'Jadha' },
+        agreedPriceHalalas: 150_000,
+        depositHalalas: 50_000,
+        visitFeeCreditHalalas: 5_000,
+        prepaidHalalas: 55_000,
+      },
+      prepaidHalalas: 55_000,
+      depositHalalas: 90_750,
+      depositDueHalalas: 35_750,
+      balanceDueHalalas: 211_750,
+    });
+    expect(body.payments.map((p) => p.amountHalalas)).toEqual([
+      35_750, 211_750,
+    ]);
+    const covered = toOccasionResponse({
+      ...view,
+      linkedAnimal: linkedAnimal(100_000, 0),
+    });
+    expect(covered).toMatchObject({
+      depositDueHalalas: 0,
+      balanceDueHalalas: 202_500,
+    });
+    expect(covered.allowedActions).not.toContain('pay_deposit');
+    expect(covered.allowedActions).toContain('pay_full');
+    const none = toOccasionResponse({ ...view, linkedAnimal: null });
+    expect(none).toMatchObject({
+      linkedAnimal: null,
+      prepaidHalalas: 0,
+      depositDueHalalas: 90_750,
+      balanceDueHalalas: 211_750,
+    });
+  });
+
   it('writes Ex A, auto quoted, as the customer detail', async () => {
     const kit = occasionTestKit();
     const request = await kit.seed();

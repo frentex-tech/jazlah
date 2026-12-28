@@ -1,3 +1,4 @@
+import { linkedAnimal } from '../domain/fakes/linked-animal.fake';
 import { Money } from '@common/money/money';
 import { adminOccasionTestKit } from './admin-occasion-test-kit.fake';
 import { ExpireOccasionQuotesUseCase } from './expire-occasion-quotes.use-case';
@@ -21,8 +22,10 @@ it('expires the quotes that ran out once, with one notification each, and leaves
     kit.linkedAnimals,
   );
   kit.clock.set(new Date('2027-01-06T09:00:00.000Z'));
+  kit.linkedAnimals.animals.set(due.id, linkedAnimal(50_000, 5_000));
   expect(await useCase.execute()).toBe(1);
   expect(await useCase.execute()).toBe(0);
+  expect(kit.linkedAnimals.released).toEqual([due.id]);
   const statusOf = async (id: string) =>
     (await kit.requests.findForAdmin(id))?.status;
   expect(await statusOf(due.id)).toBe('expired');

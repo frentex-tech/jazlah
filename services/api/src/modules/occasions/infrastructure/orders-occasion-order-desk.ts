@@ -11,6 +11,7 @@ import {
 import { CancelOrderUseCase } from '@modules/refunds';
 import { SchedulingService } from '@modules/scheduling';
 import { PlatformVendorIdentity, VendorDirectory } from '@modules/vendors';
+import { occasionPrepaid } from '../domain/occasion-prepaid';
 import { countOccasionCarcasses } from '../domain/count-occasion-carcasses';
 import type { OccasionLinkedAnimal } from '../domain/occasion-linked-animal.type';
 import type { OccasionOrderCancel } from '../domain/occasion-order-cancel.type';
@@ -27,7 +28,8 @@ import { toOccasionOrderLine } from './to-occasion-order-line';
  * `OccasionOrderDesk` on the orders module's exports (`CreateOrderUseCase`,
  * `SetOrderCashPartUseCase`, `TransitionOrderUseCase`) and the refunds module's
  * `CancelOrderUseCase`; the snapshots from the vendors, scheduling and users modules as
- * checkout takes them. The order placed must total the quote (INTERNAL_ERROR otherwise,
+ * checkout takes them. The order placed must total the quote less a linked animal's
+ * deposit and credit (INTERNAL_ERROR otherwise,
  * rolling the payment back): the request and its order never disagree on the price.
  *
  * ASSUMPTION: the request's address snapshot holds one line of text, so it goes to the
@@ -103,19 +105,19 @@ export class OrdersOccasionOrderDesk implements OccasionOrderDesk {
       adhaSlotId: null,
       occasionRequestId: request.id,
       paymentWindow: 'none',
-      // TODO(#167): `NewOrder` has no `reservedAnimalId`, `depositHalalas`,
-      // `visitFeeCreditHalalas` yet (orders, the schedule track): set them from `animal`
-      // (its id, deposit, visit-fee credit) once they exist, and compare the total below
-      // with the quote less them. Until then a linked animal's order totals the whole quote.
+      // A linked animal's deposit and credit are netted once by the order (animals.md §4.4, D4).
+      reservedAnimalId: animal?.id ?? null,
+      deposit: animal?.deposit ?? Money.zero(),
+      visitFeeCredit: animal?.visitFeeCredit ?? Money.zero(),
     } satisfies NewOrder);
-    void animal;
+    const prepaid = occasionPrepaid(animal);
     if (
       request.quoted === null ||
-      order.total.halalas !== request.quoted.halalas
+      order.total.halalas !== request.quoted.subtract(prepaid).halalas
     )
       throw new AppError(ErrorCode.INTERNAL_ERROR, {
         cause: new Error(
-          `Occasion order ${order.id} totals ${order.total.halalas}, not the quote`,
+          `Occasion order ${order.id} totals ${order.total.halalas}, not the quote less its animal's prepaid amount`,
         ),
       });
     return order.id;

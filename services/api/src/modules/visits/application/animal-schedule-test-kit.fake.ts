@@ -168,7 +168,7 @@ export function animalScheduleKit() {
     addresses,
     scheduling,
     pricer: new AnimalOrderPricer(catalog, addresses, settings),
-    checkoutSettings: {
+    checkoutSettings: <CheckoutSettings>{
       pause: () =>
         Promise.resolve({ isPaused: false, messageAr: null, messageEn: null }),
       cod: () => Promise.resolve(state.cod),
