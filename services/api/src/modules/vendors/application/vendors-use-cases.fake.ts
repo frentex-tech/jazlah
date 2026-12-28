@@ -1,3 +1,4 @@
+import type { OutboxWriter } from '@infra/database/outbox-writer';
 import type { TransactionRunner } from '@infra/database/transaction-runner';
 import { InMemoryAuditLog } from '@infra/audit/in-memory-audit-log.fake';
 import { InMemoryApplicantAccounts } from '../domain/fakes/in-memory-applicant-accounts.fake';
@@ -43,6 +44,20 @@ export function buildVendorsUseCases() {
   const access = new InMemoryVendorAccess();
   const accounts = new InMemoryApplicantAccounts();
   const audit = new InMemoryAuditLog();
+  // The outbox entries written, in order; a repeated source key is a no-op (as OutboxWriter).
+  const outbox = {
+    rows: [] as { sourceKey: string; topic: string; payload: unknown }[],
+    write(
+      sourceKey: string,
+      topic: string,
+      payload: Readonly<Record<string, string>>,
+    ): Promise<void> {
+      if (!outbox.rows.some((row) => row.sourceKey === sourceKey)) {
+        outbox.rows = [...outbox.rows, { sourceKey, topic, payload }];
+      }
+      return Promise.resolve();
+    },
+  } satisfies Pick<OutboxWriter, 'write'> & { rows: unknown[] };
 
   const transactions: Pick<TransactionRunner, 'run'> = {
     async run<T>(work: () => Promise<T>): Promise<T> {
@@ -52,6 +67,7 @@ export function buildVendorsUseCases() {
         history: history.rows,
         access: access.grants,
         audit: audit.rows,
+        outbox: outbox.rows,
       };
       try {
         return await work();
@@ -61,6 +77,7 @@ export function buildVendorsUseCases() {
         history.rows = before.history;
         access.grants = before.access;
         audit.rows = before.audit;
+        outbox.rows = before.outbox;
         throw error;
       }
     },
@@ -76,6 +93,7 @@ export function buildVendorsUseCases() {
     access,
     accounts,
     audit,
+    outbox,
     submitApplication: new SubmitVendorApplicationUseCase(
       applications,
       media,
@@ -84,6 +102,7 @@ export function buildVendorsUseCases() {
       accounts,
       vendors,
       transactions,
+      outbox,
     ),
     eraseApplicantData: new EraseApplicantDataUseCase(applications, media),
     getLatestApplication: new GetLatestVendorApplicationUseCase(applications),
@@ -96,11 +115,13 @@ export function buildVendorsUseCases() {
       access,
       audit,
       transactions,
+      outbox,
     ),
     rejectApplication: new RejectVendorApplicationUseCase(
       applications,
       audit,
       transactions,
+      outbox,
     ),
     listVendors: new ListVendorsUseCase(vendors, media),
     getVendor: new GetVendorUseCase(vendors, media),

@@ -15,7 +15,8 @@ export type PushMessage = Readonly<{
       | 'feed_listing'
       | 'feed_buy_request'
       | 'feed_seller'
-      | 'feed';
+      | 'feed'
+      | 'visit';
     id: string;
     /** A campaign's deep link; sent as the string keys `linkKind` and `linkId`. */
     link?: Readonly<{ kind: 'product' | 'category'; id: string }>;

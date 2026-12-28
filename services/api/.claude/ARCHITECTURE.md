@@ -79,7 +79,7 @@ src/
   generate-openapi.ts         pnpm openapi:generate / openapi:check (Nest preview mode: nothing connects)
   config/                     env.schema.ts (zod), validate-env.ts, load-env.ts (the one reader of process.env),
                               namespaces app, logger, database, redis, queue, http (build-http-config.ts), rateLimit,
-                              storage, media, sms, vendors (the IBAN key),
+                              storage, media, sms, vendors (the IBAN key, the dashboard origin for emails),
                               each with its -config.type.ts; is-postgres-url.ts, is-redis-url.ts,
                               is-cors-origin.ts, integer-env-var.ts, *.constants.ts
   common/

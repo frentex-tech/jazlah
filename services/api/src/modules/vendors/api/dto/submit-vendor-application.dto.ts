@@ -5,6 +5,7 @@ import {
   ArrayMinSize,
   IsArray,
   IsDefined,
+  IsIn,
   IsOptional,
   IsString,
   Matches,
@@ -27,6 +28,12 @@ import { CharLength } from '@common/decorators/char-length.decorator';
 import { toCompactText } from '@common/dto/to-compact-text';
 import { VENDOR_FIELD_LIMITS } from '../../domain/vendor-field-limits.constants';
 import { VAT_NUMBER_PATTERN } from './vat-number-pattern.constants';
+import { toEmail } from '@common/dto/to-email';
+import { VENDOR_BUSINESS_TYPES } from '../../domain/vendor-business-types.constants';
+import type { VendorBusinessType } from '../../domain/vendor-business-type.type';
+
+/** A plain address with no display name, as MailService accepts (mail.service.ts ADDRESS). */
+const PLAIN_EMAIL = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/u;
 
 /** The body of a vendor application (FR-VND-01). */
 export class SubmitVendorApplicationDto {
@@ -103,6 +110,42 @@ export class SubmitVendorApplicationDto {
   @MinLength(2)
   @MaxLength(100)
   accountHolderName!: string;
+
+  @ApiPropertyOptional({
+    maxLength: VENDOR_FIELD_LIMITS.contactEmailMax,
+    description: `Optional email for messages about the application (received, approved, rejected): a plain address (name@domain.tld, no display name), up to ${VENDOR_FIELD_LIMITS.contactEmailMax} characters; trimmed and stored lowercase, not verified. Copied to the vendor's contact email on approval. Omit it and no email is sent.`,
+    example: 'owner@alwaha.sa',
+  })
+  @Transform(toEmail)
+  @IsOptional()
+  @IsString()
+  @MaxLength(VENDOR_FIELD_LIMITS.contactEmailMax)
+  @Matches(PLAIN_EMAIL)
+  contactEmail?: string;
+
+  @ApiPropertyOptional({
+    enum: VENDOR_BUSINESS_TYPES,
+    description:
+      'Optional kind of business: butcher (a butchery), slaughterhouse or farm.',
+    example: 'butcher',
+  })
+  @IsOptional()
+  @IsIn(VENDOR_BUSINESS_TYPES)
+  businessType?: VendorBusinessType;
+
+  @ApiPropertyOptional({
+    minLength: 2,
+    maxLength: 100,
+    description:
+      'Optional name of the payout bank, 2 to 100 characters; trimmed.',
+    example: 'مصرف الراجحي',
+  })
+  @Transform(trimText)
+  @IsOptional()
+  @IsString()
+  @MinLength(2)
+  @MaxLength(100)
+  bankName?: string;
 
   @ApiProperty({
     type: GeoPointDto,

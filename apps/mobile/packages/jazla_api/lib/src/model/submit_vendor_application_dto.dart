@@ -36,6 +36,12 @@ class SubmitVendorApplicationDto {
 
     required  this.accountHolderName,
 
+     this.contactEmail,
+
+     this.businessType,
+
+     this.bankName,
+
     required  this.location,
 
     required  this.documents,
@@ -132,6 +138,46 @@ class SubmitVendorApplicationDto {
 
 
 
+      /// Optional email for messages about the application (received, approved, rejected): a plain address (name@domain.tld, no display name), up to 254 characters; trimmed and stored lowercase, not verified. Copied to the vendor's contact email on approval. Omit it and no email is sent.
+  @JsonKey(
+    
+    name: r'contactEmail',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final String? contactEmail;
+
+
+
+      /// Optional kind of business: butcher (a butchery), slaughterhouse or farm.
+  @JsonKey(
+    
+    name: r'businessType',
+    required: false,
+    includeIfNull: false,
+  unknownEnumValue: SubmitVendorApplicationDtoBusinessTypeEnum.unknownDefaultOpenApi,
+  )
+
+
+  final SubmitVendorApplicationDtoBusinessTypeEnum? businessType;
+
+
+
+      /// Optional name of the payout bank, 2 to 100 characters; trimmed.
+  @JsonKey(
+    
+    name: r'bankName',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final String? bankName;
+
+
+
       /// Where the facility (shop or slaughterhouse) is.
   @JsonKey(
     
@@ -169,6 +215,9 @@ class SubmitVendorApplicationDto {
       other.city == city &&
       other.iban == iban &&
       other.accountHolderName == accountHolderName &&
+      other.contactEmail == contactEmail &&
+      other.businessType == businessType &&
+      other.bankName == bankName &&
       other.location == location &&
       other.documents == documents;
 
@@ -181,6 +230,9 @@ class SubmitVendorApplicationDto {
         city.hashCode +
         iban.hashCode +
         accountHolderName.hashCode +
+        contactEmail.hashCode +
+        businessType.hashCode +
+        bankName.hashCode +
         location.hashCode +
         documents.hashCode;
 
@@ -194,4 +246,28 @@ class SubmitVendorApplicationDto {
   }
 
 }
+
+/// Optional kind of business: butcher (a butchery), slaughterhouse or farm.
+enum SubmitVendorApplicationDtoBusinessTypeEnum {
+    /// Optional kind of business: butcher (a butchery), slaughterhouse or farm.
+@JsonValue(r'butcher')
+butcher(r'butcher'),
+    /// Optional kind of business: butcher (a butchery), slaughterhouse or farm.
+@JsonValue(r'slaughterhouse')
+slaughterhouse(r'slaughterhouse'),
+    /// Optional kind of business: butcher (a butchery), slaughterhouse or farm.
+@JsonValue(r'farm')
+farm(r'farm'),
+    /// Optional kind of business: butcher (a butchery), slaughterhouse or farm.
+@JsonValue(r'unknown_default_open_api')
+unknownDefaultOpenApi(r'unknown_default_open_api');
+
+const SubmitVendorApplicationDtoBusinessTypeEnum(this.value);
+
+final String value;
+
+@override
+String toString() => value;
+}
+
 

@@ -405,6 +405,26 @@ export const API_TAGS = {
     description:
       'The feed moderation desk: seller applications, listings and buy requests, reports with the audited chat transcript, and feed bans. Admin dashboard.',
   },
+  publicVisits: {
+    name: 'Public visits',
+    description:
+      'Farm visits (زيارات المزارع): the vendors offering visits and their bookable slots. Public.',
+  },
+  customerVisits: {
+    name: 'Customer visits',
+    description:
+      'Farm visits: booking a slot, paying the visit fee, the customer’s bookings and cancelling. Customer app.',
+  },
+  vendorVisits: {
+    name: 'Vendor visits',
+    description:
+      'Farm visits: the store’s visit settings, slot overrides, calendar and bookings (check-in, no-show, cancel). Vendor dashboard.',
+  },
+  adminVisits: {
+    name: 'Admin visits',
+    description:
+      'Farm visits: the visit settings, each vendor’s visit switch and every booking. Admin dashboard.',
+  },
 } as const satisfies Record<
   string,
   Readonly<{ name: string; description: string }>

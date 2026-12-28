@@ -12,7 +12,7 @@ import {
 const UNKNOWN = '00000000-0000-4000-8000-0000000000ff';
 
 describe('ApproveVendorApplicationUseCase', () => {
-  it('approves, creates the vendor with its commission, VAT number and city, records the history, grants access and audits, together', async () => {
+  it('approves, creates the vendor with its commission, VAT number, city and contact email, records the history, grants access and audits, together', async () => {
     const kit = buildVendorsUseCases();
     const application = await submitted(kit);
 
@@ -32,7 +32,7 @@ describe('ApproveVendorApplicationUseCase', () => {
       vatNumber: '310123456700003',
       city: 'الرياض',
       contactPhone: null,
-      contactEmail: null,
+      contactEmail: 'owner@alnokhba.sa',
       coverMediaId: null,
     });
     expect(kit.vendors.rows[0]?.iban).toEqual(kit.applications.rows[0]?.iban);
@@ -60,6 +60,23 @@ describe('ApproveVendorApplicationUseCase', () => {
         metadata: { vendorId: vendor.id, commissionBasisPoints: 1250 },
       },
     ]);
+  });
+
+  it('leaves the vendor without a contact email when the application has none', async () => {
+    const kit = buildVendorsUseCases();
+    const input = applicationInput(kit);
+    const application = await kit.submitApplication.execute({
+      ...input,
+      details: { ...input.details, contactEmail: null },
+    });
+
+    const vendor = await kit.approveApplication.execute({
+      applicationId: application.id,
+      reviewerId: ADMIN,
+      commissionBasisPoints: 1250,
+    });
+
+    expect(vendor.contactEmail).toBeNull();
   });
 
   it('leaves the application pending, and nothing written, when granting access fails', async () => {
@@ -192,5 +209,54 @@ describe('ApproveVendorApplicationUseCase', () => {
       }),
     ).rejects.toMatchObject({ code: ErrorCode.VALIDATION_FAILED });
     expect(kit.vendors.rows).toEqual([]);
+  });
+});
+
+describe('ApproveVendorApplicationUseCase: the approved email and SMS', () => {
+  it('writes one `approved` outbox entry with the approved commission', async () => {
+    const kit = buildVendorsUseCases();
+    const application = await submitted(kit);
+
+    await kit.approveApplication.execute({
+      applicationId: application.id,
+      reviewerId: ADMIN,
+      commissionBasisPoints: 1275,
+    });
+
+    expect(kit.outbox.rows.slice(1)).toEqual([
+      {
+        sourceKey: `vendor-application:${application.id}:approved`,
+        topic: 'vendors.application-messages',
+        payload: {
+          applicationId: application.id,
+          kind: 'approved',
+          commissionBasisPoints: '1275',
+        },
+      },
+    ]);
+  });
+
+  it('writes nothing on a failed approval, nor on a second one (VENDOR_APPLICATION_NOT_PENDING)', async () => {
+    const kit = buildVendorsUseCases();
+    const application = await submitted(kit);
+    const input = {
+      applicationId: application.id,
+      reviewerId: ADMIN,
+      commissionBasisPoints: 1250,
+    };
+    kit.access.failNextWith(new AppError(ErrorCode.VENDOR_ACCESS_ALREADY_HELD));
+    await expect(kit.approveApplication.execute(input)).rejects.toMatchObject({
+      code: ErrorCode.VENDOR_ACCESS_ALREADY_HELD,
+    });
+    expect(kit.outbox.rows).toHaveLength(1);
+
+    await kit.approveApplication.execute(input);
+    await expect(kit.approveApplication.execute(input)).rejects.toMatchObject({
+      code: ErrorCode.VENDOR_APPLICATION_NOT_PENDING,
+    });
+    expect(kit.outbox.rows.map((row) => row.sourceKey)).toEqual([
+      `vendor-application:${application.id}:received`,
+      `vendor-application:${application.id}:approved`,
+    ]);
   });
 });

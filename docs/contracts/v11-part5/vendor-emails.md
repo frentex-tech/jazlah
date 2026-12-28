@@ -217,7 +217,8 @@ On prod `SMS_PROVIDERS=log` for this kind of SMS, so it is logged until a Twilio
 
 - The submit, approve and reject transactions each write one outbox row (`OutboxWriter`, topic `vendors.application-messages`) with source key `vendor-application:{applicationId}:{received|approved|rejected}`. The key makes a second write a no-op. If the transaction rolls back, nothing is sent.
 - A relay job (every 30 s, as the notification relay) turns pending rows into queue jobs after the commit: one `mail` job when the application has an email, and one `sms` job for `approved`. The job id is `buildJobId('vendor-application-message', <outbox row id>, 'mail' | 'sms')`. The mail job passes it as the provider `idempotencyKey`.
-- A job reads the application at send time (number, names, email, commission or reason), renders the template and sends it.
+- A job reads the application at send time (number, names, email, rejection reason), renders the template and sends it. The approved commission travels in the outbox row, so the email shows the rate the admin approved even if it changes before the send.
+- The SMS port has no idempotency key: a provider timeout on a send that did go through can, rarely, send the approval SMS twice.
 - Retries: the queue's default, 5 attempts with exponential backoff from 1 s. A retryable failure (`unavailable`, `timeout`, `throttled`, `unknown`) is retried; a non-retryable one (`invalid-message`, `sender-rejected`, `provider-misconfigured`, `quota-exceeded`, an invalid phone) fails the job at once. After the last attempt the job stays failed and is logged with the application id only (no address, no text).
 - A failed or slow send never touches the application: it stays approved or rejected, and the review answer does not wait for the send.
 

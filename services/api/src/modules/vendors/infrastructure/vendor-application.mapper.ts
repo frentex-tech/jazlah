@@ -3,6 +3,7 @@ import type {
   VendorApplicationDocument as VendorApplicationDocumentRow,
 } from '@infra/database/generated/prisma/client';
 import { VendorApplication } from '../domain/vendor-application.entity';
+import type { VendorBusinessType } from '../domain/vendor-business-type.type';
 
 /**
  * A row of `vendor_applications` with its documents as the domain's entity; the
@@ -13,6 +14,7 @@ export function toVendorApplication(
 ): VendorApplication {
   return new VendorApplication(
     row.id,
+    row.number,
     row.applicantId,
     {
       name: { ar: row.nameAr, en: row.nameEn },
@@ -21,6 +23,10 @@ export function toVendorApplication(
       vatNumber: row.vatNumber,
       city: row.city,
       accountHolderName: row.accountHolderName,
+      contactEmail: row.contactEmail,
+      // The check constraint vendor_applications_business_type_check keeps it to VENDOR_BUSINESS_TYPES.
+      businessType: row.businessType as VendorBusinessType | null,
+      bankName: row.bankName,
       location: { latitude: row.latitude, longitude: row.longitude },
     },
     row.ibanLast4,

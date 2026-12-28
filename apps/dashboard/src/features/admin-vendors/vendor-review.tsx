@@ -220,6 +220,8 @@ export function VendorReview({ id: routeId }: { id: string }) {
             <h2 className="text-h2 text-ink">{t('summary.title')}</h2>
             <dl className="flex flex-col gap-s12">
               <Row label={t('summary.store')} value={name} />
+              {application && <Row label={t('summary.number')} value={<bdi dir="ltr">{application.number}</bdi>} />}
+              {application?.contactEmail && <Row label={t('summary.email')} value={<bdi dir="ltr">{application.contactEmail}</bdi>} />}
               <Row
                 label={t('summary.cr')}
                 value={source.commercialRegistrationNumber ?? t('summary.none')}

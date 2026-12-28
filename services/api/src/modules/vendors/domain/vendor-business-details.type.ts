@@ -1,5 +1,6 @@
 import type { LocalizedText } from '@common/i18n/localized-text.type';
 import type { GeoPoint } from './geo-point.type';
+import type { VendorBusinessType } from './vendor-business-type.type';
 import type { OptionalLocalizedText } from '@common/i18n/optional-localized-text.type';
 
 /** What an applicant tells about the business, apart from the IBAN and the documents. */
@@ -16,5 +17,11 @@ export type VendorBusinessDetails = Readonly<{
    */
   city: string | null;
   accountHolderName: string;
+  /** Null when the applicant gave none (optional). Lowercase. */
+  contactEmail: string | null;
+  /** Null when the applicant gave none (optional). */
+  businessType: VendorBusinessType | null;
+  /** Null when the applicant gave none (optional). 2 to 100 characters. */
+  bankName: string | null;
   location: GeoPoint;
 }>;
