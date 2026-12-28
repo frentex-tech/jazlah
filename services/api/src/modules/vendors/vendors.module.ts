@@ -2,6 +2,15 @@ import { AddVendorRatingUseCase } from './application/add-vendor-rating.use-case
 import { VENDOR_RATINGS } from './domain/ports/vendor-ratings.port';
 import { PrismaVendorRatings } from './infrastructure/prisma-vendor-ratings';
 import { Module, forwardRef } from '@nestjs/common';
+import { MailModule } from '@integrations/mail';
+import { SmsModule } from '@integrations/sms';
+import { provideWorkers } from '@infra/queue/provide-workers';
+import { QueueRegistrationModule } from '@infra/queue/queue-registration.module';
+import { QUEUE_NAMES } from '@infra/queue/queue-names.constants';
+import { RelayVendorApplicationMessagesUseCase } from './application/relay-vendor-application-messages.use-case';
+import { SendVendorApplicationMessageUseCase } from './application/send-vendor-application-message.use-case';
+import { VendorApplicationMessagesProcessor } from './vendor-application-messages.processor';
+import { VendorApplicationMessagesScheduler } from './vendor-application-messages.scheduler';
 import { VENDOR_STATUS_CHECKER } from '@common/auth/vendor-status-checker.constants';
 import { AuditModule } from '@infra/audit/audit.module';
 import { MediaModule } from '@modules/media';
@@ -52,6 +61,8 @@ import { PlatformVendorModule } from './platform-vendor.module';
  * the auth module use to refuse suspended vendors, VendorDirectory (exported), the
  * reads other modules need (the catalog: the platform vendor, vendor names), and
  * EraseApplicantDataUseCase (exported), which the auth module's account deletion calls.
+ * The applicant's emails and approval SMS go through an outbox relay and the
+ * `vendor-application-messages` queue (vendor-emails.md §7).
  */
 @Module({
   imports: [
@@ -59,6 +70,11 @@ import { PlatformVendorModule } from './platform-vendor.module';
     forwardRef(() => MediaModule),
     UsersModule,
     PlatformVendorModule,
+    MailModule,
+    SmsModule,
+    QueueRegistrationModule.register({
+      name: QUEUE_NAMES.vendorApplicationMessages,
+    }),
   ],
   controllers: [
     CustomerVendorsController,
@@ -96,6 +112,12 @@ import { PlatformVendorModule } from './platform-vendor.module';
     { provide: VENDOR_STATUS_CHECKER, useClass: RepositoryVendorStatusChecker },
     { provide: VENDOR_RATINGS, useClass: PrismaVendorRatings },
     AddVendorRatingUseCase,
+    RelayVendorApplicationMessagesUseCase,
+    SendVendorApplicationMessageUseCase,
+    ...provideWorkers(
+      VendorApplicationMessagesProcessor,
+      VendorApplicationMessagesScheduler,
+    ),
   ],
   exports: [
     VENDOR_STATUS_CHECKER,

@@ -137,6 +137,8 @@ model Vendor {
 /// `vendor_applications_review_check`).
 model VendorApplication {
   id                           String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  /// Shown as `V-<number>`; existing applications numbered in creation order from 1001.
+  number                       Int                     @unique @default(autoincrement())
   applicantId                  String                  @map("applicant_id") @db.Uuid
   nameAr                       String                  @map("name_ar")
   nameEn                       String                  @map("name_en")
@@ -157,6 +159,14 @@ model VendorApplication {
   ibanKeyId                    String                  @map("iban_key_id")
   ibanLast4                    String                  @map("iban_last4")
   accountHolderName            String                  @map("account_holder_name")
+  /// Nullable: null when the applicant gave none (optional). Stored lowercase (check
+  /// constraint `vendor_applications_contact_email_check`); copied to the vendor on approval.
+  contactEmail                 String?                 @map("contact_email")
+  /// Nullable: null when the applicant gave none (optional). butcher, slaughterhouse or
+  /// farm (check constraint `vendor_applications_business_type_check`).
+  businessType                 String?                 @map("business_type")
+  /// Nullable: null when the applicant gave none (optional). 2 to 100 characters.
+  bankName                     String?                 @map("bank_name")
   /// Degrees, -90 to 90 (check constraint `vendor_applications_location_check`).
   latitude                     Float
   /// Degrees, -180 to 180.

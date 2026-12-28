@@ -28,9 +28,10 @@ function seedApplication(s: Seed, i: number): Application {
     return { kind, mediaId };
   });
   return {
-    id: seedId(i, 'a'), applicantId: seedId(i, 'u'), status: s.status, name: { ar: s.ar, en: s.en },
+    id: seedId(i, 'a'), number: `V-${1001 + i}`, applicantId: seedId(i, 'u'), status: s.status, name: { ar: s.ar, en: s.en },
     description: { ar: null, en: null }, commercialRegistrationNumber: s.cr, vatNumber: i === 1 ? '300198765400003' : null, city: s.city,
     ibanMasked: `SA** **** **** **** **** ${1234 + i}`, accountHolderName: s.holder, location: { latitude: s.lat, longitude: s.lng }, documents,
+    contactEmail: null, businessType: null, bankName: null,
     rejectionReason: null, reviewedAt: s.status === 'pending' ? null : new Date(Date.parse(s.created) + 172_800_000).toISOString(), createdAt: s.created,
   };
 }

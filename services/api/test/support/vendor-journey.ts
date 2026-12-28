@@ -269,6 +269,18 @@ export class VendorJourney {
     await prisma.vendorApplication.deleteMany({
       where: { id: { in: applicationIds } },
     });
+    // The applications' message entries (vendor-emails.md §7).
+    await prisma.outboxEvent.deleteMany({
+      where: {
+        sourceKey: {
+          in: applicationIds.flatMap((id) =>
+            ['received', 'approved', 'rejected'].map(
+              (kind) => `vendor-application:${id}:${kind}`,
+            ),
+          ),
+        },
+      },
+    });
     await prisma.media.deleteMany({ where: { id: { in: this.mediaIds } } });
     await prisma.auditLog.deleteMany({
       where: { entityId: { in: [...applicationIds, ...vendorIds] } },
