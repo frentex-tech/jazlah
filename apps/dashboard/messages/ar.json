@@ -2322,7 +2322,9 @@
       "order_payment": "دفع طلب",
       "payment_restored": "إرجاع دفعة",
       "order_refund": "استرداد طلب",
-      "charity_payment": "مساهمة سهم الخير"
+      "charity_payment": "مساهمة سهم الخير",
+      "visit_payment": "رسوم زيارة مزرعة",
+      "visit_refund": "استرداد رسوم زيارة"
     },
     "empty": {
       "title": "لا توجد حركات بعد",

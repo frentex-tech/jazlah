@@ -32,7 +32,7 @@ function seed(): AdminVisit[] {
     b(1, '2027-01-08', '09:00', '12:00', {
       status: 'pending_payment', customer: { id: crypto.randomUUID(), name: 'سارة الحربي', phone: '+966501234501' }, visitors: 2,
       feePaid: false, paidWith: null, feePaidAt: null, bookedAt: null, createdAt: '2027-01-02T11:00:00.000Z',
-      payment: { ...BOOKING.payment!, id: crypto.randomUUID(), status: 'initiated', createdAt: '2027-01-02T11:00:00.000Z', nextAction: { redirectUrl: 'https://pay.example/hosted' } },
+      payment: { ...BOOKING.payment!, id: crypto.randomUUID(), status: 'initiated', createdAt: '2027-01-02T11:00:00.000Z', nextAction: { type: 'redirect', redirectUrl: 'https://pay.example/hosted', returnUrl: 'https://api.example/v1/webhooks/payments/geidea/return/visit/x' } },
     }),
     b(2, '2027-01-05', '09:00', '12:00', {
       status: 'checked_in', customer: { id: crypto.randomUUID(), name: 'فهد الدوسري', phone: '+966501234502' }, visitors: 5, paidWith: 'mada', feeCreditHalalas: 5000,

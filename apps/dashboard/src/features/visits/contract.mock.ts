@@ -3,7 +3,8 @@
 import type { AdminVisit, VendorVisits, VisitSettings, VisitVendor } from './types.ts';
 
 const TWO = [{ start: '09:00', end: '12:00', capacity: 20 }, { start: '16:00', end: '19:00', capacity: 20 }];
-const FARM = { latitude: 24.7136, longitude: 46.6753, address: 'مزرعة الخير، طريق الثمامة، الرياض', instructions: { ar: 'ادخل من البوابة الشمالية واتصل عند الوصول', en: 'Use the north gate and call on arrival' }, directionsUrl: 'https://www.google.com/maps/dir/?api=1&destination=24.7136,46.6753' };
+/** `phone` is null in every admin view (§3.2). */
+const FARM = { latitude: 24.7136, longitude: 46.6753, address: 'مزرعة الخير، طريق الثمامة، الرياض', instructions: { ar: 'ادخل من البوابة الشمالية واتصل عند الوصول', en: 'Use the north gate and call on arrival' }, phone: null, directionsUrl: 'https://www.google.com/maps/dir/?api=1&destination=24.7136,46.6753' };
 
 /** §5.4 GET /v1/admin/visits/settings (the migration's seed, §8). */
 export const SETTINGS: VisitSettings = {

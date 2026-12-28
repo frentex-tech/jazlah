@@ -13,15 +13,11 @@ export interface VisitsBackend {
   get(token: string, lang: string, id: string): Promise<ApiResult<AdminVisit>>;
 }
 
-type Init = { params?: { query?: object; path?: object }; headers: Record<string, string> };
-type Reply<T> = Promise<{ data?: T; error?: unknown; response: Response }>;
-
 function apiBackend(): VisitsBackend {
-  // TEMP until #166 OpenAPI: the generated client has no /v1/admin/visits paths yet; drop the cast after the regen.
-  const api = apiClient() as unknown as { GET: <T>(path: string, init: Init) => Reply<T> };
+  const api = apiClient();
   return {
-    list: (token, lang, query) => call(api.GET<AdminVisitPage>('/v1/admin/visits', { params: { query }, headers: headers(token, lang) })),
-    get: (token, lang, id) => call(api.GET<AdminVisit>('/v1/admin/visits/{id}', { params: { path: { id } }, headers: headers(token, lang) })),
+    list: (token, lang, query) => call(api.GET('/v1/admin/visits', { params: { query }, headers: headers(token, lang) })),
+    get: (token, lang, id) => call(api.GET('/v1/admin/visits/{id}', { params: { path: { id } }, headers: headers(token, lang) })),
   };
 }
 

@@ -28,7 +28,7 @@ assert.deepEqual(nextSlot([{ start: '16:00', end: '19:00', capacity: '30' }]), {
 assert.deepEqual(nextSlot([{ start: '22:00', end: '23:00', capacity: '5' }]), { start: '', end: '', capacity: '5' });
 
 // §3.5 / §5.4: why a vendor isn't offered.
-const farm = { latitude: 24.7, longitude: 46.6, address: null, instructions: null, directionsUrl: '' };
+const farm = { latitude: 24.7, longitude: 46.6, address: null, instructions: null, phone: null, directionsUrl: '' };
 assert.equal(notOfferedReason({ status: 'active', visitsEnabled: true, farm, offered: true }), null);
 assert.equal(notOfferedReason({ status: 'suspended', visitsEnabled: true, farm, offered: false }), 'suspended');
 assert.equal(notOfferedReason({ status: 'active', visitsEnabled: false, farm: null, offered: false }), 'disabled');

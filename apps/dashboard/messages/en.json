@@ -2322,7 +2322,9 @@
       "order_payment": "Order payment",
       "payment_restored": "Payment restored",
       "order_refund": "Order refund",
-      "charity_payment": "Sahm Al-Khair contribution"
+      "charity_payment": "Sahm Al-Khair contribution",
+      "visit_payment": "Farm visit fee",
+      "visit_refund": "Farm visit fee refund"
     },
     "empty": {
       "title": "No movements yet",

@@ -1,29 +1,18 @@
 // Farm visits for the admin (#168 part B), as docs/contracts/v11-part5/visits.md types them. Type-only imports: the
 // unit tests run under plain node.
-// TEMP: from contract.tmp.ts until #166 ships its OpenAPI; then `Schemas['…']` from '../../api/client.ts'.
-import type {
-  AdminVendorVisitsInput,
-  AdminVisitBookingDto,
-  AdminVisitBookingPageDto,
-  AdminVisitVendorDto,
-  AdminVisitVendorPageDto,
-  VendorVisitSettingsDto,
-  VisitSettingsDto,
-  VisitSlotDto,
-  VisitStatus,
-  Weekday,
-} from './contract.tmp.ts';
+import type { Schemas } from '../../api/client.ts';
 
-export type VisitSettings = VisitSettingsDto;
-export type Slot = VisitSlotDto;
-export type VisitVendor = AdminVisitVendorDto;
-export type VisitVendorPage = AdminVisitVendorPageDto;
-export type VendorVisits = VendorVisitSettingsDto;
-export type VendorVisitsBody = AdminVendorVisitsInput;
-export type AdminVisit = AdminVisitBookingDto;
-export type AdminVisitPage = AdminVisitBookingPageDto;
-export type Status = VisitStatus;
-export type Day = Weekday;
+export type VisitSettings = Schemas['AdminVisitSettingsResponseDto'];
+export type VisitSettingsBody = Schemas['UpdateAdminVisitSettingsDto'];
+export type Slot = Schemas['VisitSlotDto'];
+export type VisitVendor = Schemas['AdminVisitVendorResponseDto'];
+export type VisitVendorPage = Schemas['AdminVisitVendorPageResponseDto'];
+export type VendorVisits = Schemas['VendorVisitSettingsResponseDto'];
+export type VendorVisitsBody = Schemas['UpdateAdminVendorVisitsDto'];
+export type AdminVisit = Schemas['AdminVisitBookingResponseDto'];
+export type AdminVisitPage = Schemas['AdminVisitBookingPageResponseDto'];
+export type Status = Schemas['VisitBookingStatus'];
+export type Day = keyof Schemas['VisitWeekSlotsResponseDto'];
 
 /** §3.6, Sunday first (the Saudi week). */
 export const WEEKDAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const satisfies readonly Day[];

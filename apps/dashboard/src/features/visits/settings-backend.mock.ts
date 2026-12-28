@@ -13,7 +13,7 @@ type State = { settings: VisitSettings; vendors: VisitVendor[] };
 const g = globalThis as { __visitSettings?: State };
 const SUSPENDED: VisitVendor = {
   vendorId: '8b3e4c0a-6d3f-4e5a-9c99-3f4051627282', name: { ar: 'ملحمة النخيل', en: 'Al Nakheel Butchery' }, isPlatform: false, status: 'suspended',
-  visitsEnabled: true, visitFeeHalalas: 2500, feeCreditAvailable: false, farm: { latitude: 21.4858, longitude: 39.1925, address: null, instructions: null, directionsUrl: mapsDirections({ latitude: 21.4858, longitude: 39.1925 }) }, offered: false,
+  visitsEnabled: true, visitFeeHalalas: 2500, feeCreditAvailable: false, farm: { latitude: 21.4858, longitude: 39.1925, address: null, instructions: null, phone: null, directionsUrl: mapsDirections({ latitude: 21.4858, longitude: 39.1925 }) }, offered: false,
 };
 const state = () => (g.__visitSettings ??= { settings: structuredClone(SETTINGS), vendors: structuredClone([...VENDORS, SUSPENDED]).map((v) => (v.isPlatform ? { ...v, vendorId: MOCK_PLATFORM.id } : v)) });
 
@@ -48,7 +48,13 @@ export const mockVisitSettings: VisitSettingsBackend = {
     v.visitsEnabled = body.visitsEnabled;
     if (body.visitFeeHalalas !== undefined) v.visitFeeHalalas = body.visitFeeHalalas;
     if (body.feeCreditAvailable !== undefined) v.feeCreditAvailable = body.feeCreditAvailable;
-    if (body.farm !== undefined) v.farm = body.farm && { ...body.farm, instructions: body.farm.instructions ?? null, directionsUrl: mapsDirections(body.farm) };
+    if (body.farm !== undefined) v.farm = body.farm && {
+      ...body.farm,
+      // Left out, they stay; null clears them (§5.3).
+      instructions: body.farm.instructions === undefined ? (v.farm?.instructions ?? null) : body.farm.instructions && { ar: body.farm.instructions.ar ?? null, en: body.farm.instructions.en ?? null },
+      phone: null,
+      directionsUrl: mapsDirections(body.farm),
+    };
     v.offered = v.visitsEnabled && v.farm !== null && v.status === 'active';
     return ok(view(v));
   },

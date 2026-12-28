@@ -7362,6 +7362,470 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/visits/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The visit settings
+         * @description Admin dashboard, visits settings: the default slots per weekday, the most visitors per booking, the booking horizon, the lead time and the deposit window (#167). Open while the `visits` flag is off.
+         */
+        get: operations["adminGetVisitSettings"];
+        /**
+         * Replace the visit settings
+         * @description Admin dashboard, visits settings: a full replace, applied to the next slot read and booking; bookings already made stay as they are. Recorded in the audit log. VALIDATION_FAILED on `defaultSlots.<weekday>` for a list breaking the slot rules. Open while the `visits` flag is off.
+         */
+        put: operations["adminUpdateVisitSettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/visits/vendors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Vendors and their visits
+         * @description Admin dashboard, visits → vendors: every vendor with its visit switch, fee, credit, farm and whether customers see it now; platform first, then by Arabic name. `visitsEnabled` narrows it. Open while the `visits` flag is off.
+         */
+        get: operations["adminListVisitVendors"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/vendors/{id}/visits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Switch a vendor’s visits
+         * @description Admin dashboard, visits → vendors: turns visits on or off for a vendor, and may set its fee, credit and farm (the platform store has no vendor to do it); a field left out stays. Bookings already made stay. Recorded in the audit log. NOT_FOUND for an unknown vendor. Open while the `visits` flag is off.
+         */
+        put: operations["adminUpdateVendorVisits"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/vendor/visit-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The store’s visit settings
+         * @description Vendor dashboard, «الزيارات» → settings: the admin’s switch, the fee, the credit, the farm and whether customers see the store now. Answers also while the admin keeps visits off, so the dashboard can say why.
+         */
+        get: operations["vendorGetVisitSettings"];
+        /**
+         * Replace the store’s visit settings
+         * @description Vendor dashboard, «الزيارات» → settings: the fee, the credit and the farm, every field required; a null farm takes the store off the public list; `farm.instructions` left out stay. VISITS_NOT_ENABLED unless the admin turned visits on.
+         */
+        put: operations["vendorUpdateVisitSettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/vendor/visit-slots/overrides": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The store’s slot overrides
+         * @description Vendor dashboard, «الزيارات» → slots: the weekday overrides, the date overrides from today on (with the bookings each keeps) and the admin template a weekday without an override uses. VISITS_NOT_ENABLED unless the admin turned visits on.
+         */
+        get: operations["vendorGetVisitOverrides"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/vendor/visit-slots/weekdays/{weekday}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set a weekday’s slots
+         * @description Vendor dashboard, «الزيارات» → slots: sets or replaces the weekday’s override (closed, or its own slots). Bookings already made stay. Audited. VALIDATION_FAILED on `slots` for a list breaking the slot rules; VISITS_NOT_ENABLED unless the admin turned visits on.
+         */
+        put: operations["vendorSetVisitWeekdayOverride"];
+        post?: never;
+        /**
+         * Reset a weekday to the default
+         * @description Vendor dashboard, «الزيارات» → slots: the weekday goes back to the admin default. Bookings already made stay. Audited. VISITS_NOT_ENABLED unless the admin turned visits on.
+         */
+        delete: operations["vendorDeleteVisitWeekdayOverride"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/vendor/visit-slots/dates/{date}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set a date’s slots
+         * @description Vendor dashboard, «الزيارات» → calendar: sets or replaces one day’s override (closed, or its own slots), today up to the booking horizon (VALIDATION_FAILED on `date`, `dateRange`). Bookings already made stay, counted in `keptBookings`. Audited. VALIDATION_FAILED on `slots` for a list breaking the slot rules; VISITS_NOT_ENABLED unless the admin turned visits on.
+         */
+        put: operations["vendorSetVisitDateOverride"];
+        post?: never;
+        /**
+         * Reset a date
+         * @description Vendor dashboard, «الزيارات» → calendar: the day goes back to its weekday’s slots. Bookings already made stay. Audited. VISITS_NOT_ENABLED unless the admin turned visits on.
+         */
+        delete: operations["vendorDeleteVisitDateOverride"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/vendor/visit-slots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The store’s visit calendar
+         * @description Vendor dashboard, «الزيارات» → calendar: each day from `from` to `to` (at most 31, the past allowed) with where its slots come from, the seats taken and left, the kept bookings and the confirmed bookings. VISITS_NOT_ENABLED unless the admin turned visits on.
+         */
+        get: operations["vendorGetVisitCalendar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/public/visit-vendors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Vendors offering farm visits
+         * @description Customer app, Services → «زيارات المزارع»: the stores offering visits now, the platform store first, then by Arabic name. FEATURE_DISABLED while the `visits` flag is off.
+         */
+        get: operations["publicListVisitVendors"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/public/vendors/{id}/visit-slots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A vendor’s visit slots
+         * @description Customer app, «احجز زيارة»: the bookable days from `from` (today by default) to `to` (`from` + 13 by default, at most 31 days), within the booking horizon, each slot with its seats left; slots starting within the lead time are left out. A closed day has no slots; an open day whose slots are all unavailable shows «اليوم مكتمل». NOT_FOUND alike for an unknown, suspended or not offered vendor; FEATURE_DISABLED while the `visits` flag is off.
+         */
+        get: operations["publicGetVisitSlots"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer/visits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My visit bookings
+         * @description Customer app, profile → «زياراتي»: `upcoming` (default) the active bookings from today on, soonest first; `past` the rest, newest first.
+         */
+        get: operations["customerListVisitBookings"];
+        put?: never;
+        /**
+         * Book a farm visit
+         * @description Customer app, «احجز زيارة» → confirm. A free visit, or one paid from the wallet (the whole fee), answers `booked` with `payment` null. `mada`/`card` answers `pending_payment`: the seats are held for 15 minutes and `payment.nextAction.redirectUrl` opens the hosted page. Refusals keep nothing: VISIT_SLOT_NOT_AVAILABLE (`details.reason`), VISIT_VISITORS_LIMIT (`details.max`), SLOT_FULL (`details: {date, start, remaining}`), VISIT_ALREADY_BOOKED (`details.bookingId`), WALLET_INSUFFICIENT, PAYMENT_METHOD_NOT_AVAILABLE (`applepay`, or `wallet` while the wallet is off).
+         */
+        post: operations["customerCreateVisitBooking"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer/visits/{id}/pay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Pay a pending visit booking
+         * @description Customer app, booking detail → «ادفع». Only while `pending_payment` (VISIT_ACTION_NOT_ALLOWED otherwise); the hold does not move. With an attempt open, the same method answers its page again and another method, `wallet` too, is PAYMENT_IN_PROGRESS (`details.paymentId`). After 10 minutes the provider is asked and a dead attempt is closed so a new one opens. `wallet` with none open pays and books.
+         */
+        post: operations["customerPayVisitBooking"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer/visits/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A visit booking
+         * @description Customer app, booking detail (poll after the payment page closes). NOT_FOUND for an unknown id or another customer’s.
+         */
+        get: operations["customerGetVisitBooking"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer/visits/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel a visit booking
+         * @description Customer app, booking detail → «إلغاء الحجز». From `pending_payment`, or `booked` before `startsAt`. At least 24 h before (`freeCancelUntil`) the whole fee goes back to the card or the wallet; later, nothing. A repeat on a cancelled booking answers it and refunds nothing more. VISIT_ACTION_NOT_ALLOWED otherwise.
+         */
+        post: operations["customerCancelVisitBooking"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/vendor/visits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The store’s visit bookings
+         * @description Vendor dashboard, «الزيارات» → bookings: `startsAt` ascending, then id. `from`/`to` are visit days (`to − from` up to 31); `status` one or more of booked, checked_in, completed, cancelled, no_show.
+         */
+        get: operations["vendorListVisitBookings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/vendor/visits/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A visit booking
+         * @description Vendor dashboard, booking detail, with the customer’s name and mobile and the store’s `allowedActions`. NOT_FOUND for another store’s booking.
+         */
+        get: operations["vendorGetVisitBooking"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/vendor/visits/{id}/check-in": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check the visitors in
+         * @description Vendor dashboard, «تسجيل الحضور»: from `booked`, on the visit day or the day after (Riyadh).
+         */
+        post: operations["vendorCheckInVisitBooking"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/vendor/visits/{id}/no-show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mark a no-show
+         * @description Vendor dashboard, «لم يحضر»: from `booked`, once the slot started. No refund.
+         */
+        post: operations["vendorMarkVisitNoShow"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/vendor/visits/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel a visit booking
+         * @description Vendor dashboard, «إلغاء الزيارة»: from `booked`, with a reason the customer sees. The paid fee goes back in full and the customer gets a push.
+         */
+        post: operations["vendorCancelVisitBooking"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/visits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Visit bookings
+         * @description Admin dashboard, «الزيارات» → bookings: every status, `startsAt` ascending. Filters: a vendor, statuses (comma list) and visit days (`to − from` up to 31).
+         */
+        get: operations["adminListVisitBookings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/visits/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A visit booking
+         * @description Admin dashboard, booking detail: the vendor view plus the vendor and the payment. No actions in this part.
+         */
+        get: operations["adminGetVisitBooking"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/webhooks/payments/{provider}/return/visit/{bookingId}/web/{locale}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Return the browser to the visit booking result
+         * @description Redirects to the configured localized visit result page. The customer checks the booking through the authenticated API. Provider return fields are ignored.
+         */
+        get: operations["webhooksGetVisitPaymentReturn"];
+        put?: never;
+        /**
+         * Return the browser to the visit booking result
+         * @description Redirects to the configured localized visit result page. The customer checks the booking through the authenticated API. Provider return fields are ignored.
+         */
+        post: operations["webhooksPostVisitPaymentReturn"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -7415,7 +7879,7 @@ export interface components {
          * @description Stable error code. Clients branch on it; it is never renamed or reused.
          * @enum {string}
          */
-        ErrorCode: "SLAUGHTER_TIME_REQUIRED" | "SLAUGHTER_TIME_INVALID" | "VALIDATION_FAILED" | "BAD_REQUEST" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNAUTHORIZED" | "FORBIDDEN" | "PERMISSION_DENIED" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "UNSUPPORTED_MEDIA_TYPE" | "RATE_LIMITED" | "TRANSACTION_CONFLICT" | "SERVICE_UNAVAILABLE" | "INTERNAL_ERROR" | "MEDIA_CONTENT_TYPE_NOT_ALLOWED" | "MEDIA_NOT_FOUND" | "MEDIA_UPLOAD_EXPIRED" | "MEDIA_UPLOAD_REJECTED" | "MEDIA_NOT_READY" | "OTP_INVALID" | "OTP_EXPIRED" | "REFRESH_TOKEN_INVALID" | "ACCESS_TOKEN_EXPIRED" | "ACCOUNT_DISABLED" | "VENDOR_APPLICATION_ALREADY_PENDING" | "VENDOR_APPLICATION_NOT_PENDING" | "VENDOR_SUSPENDED" | "VENDOR_ACCESS_ALREADY_HELD" | "VENDOR_CR_EXISTS" | "PRODUCT_NOT_EDITABLE" | "PRODUCT_NOT_SUBMITTABLE" | "PRODUCT_CHANGE_REQUEST_SUPERSEDED" | "ADDRESS_LIMIT_REACHED" | "ADDRESS_IN_USE" | "ACCOUNT_HAS_STAFF_ACCESS" | "ACCOUNT_HAS_ACTIVE_ORDERS" | "RECENT_SIGN_IN_REQUIRED" | "INVALID_POLYGON" | "NOT_IMPLEMENTED" | "CART_EMPTY" | "CART_VENDOR_MISMATCH" | "PRODUCT_UNAVAILABLE" | "SIZE_UNAVAILABLE" | "OPTION_NOT_IN_PRODUCT" | "INCOMPATIBLE_CUTTING_PACKAGING" | "OPTION_REQUIRED" | "PRICE_CHANGED" | "ITEM_UNAVAILABLE" | "MIN_ORDER_NOT_MET" | "COUPON_NOT_FOUND" | "COUPON_EXPIRED" | "COUPON_NOT_APPLICABLE" | "COUPON_MIN_ORDER" | "COUPON_LIMIT_REACHED" | "COUPON_CODE_TAKEN" | "FULFILMENT_REQUIRED" | "FULFILMENT_NOT_SUPPORTED" | "ADDRESS_NOT_COVERED" | "DAY_FULL" | "DAY_NOT_AVAILABLE" | "ORDERING_PAUSED" | "PROFILE_INCOMPLETE" | "WALLET_INSUFFICIENT" | "PAYMENT_METHOD_NOT_AVAILABLE" | "ORDER_NOT_PAYABLE" | "PAYMENT_IN_PROGRESS" | "IDEMPOTENCY_KEY_REUSED" | "ORDER_TRANSITION_NOT_ALLOWED" | "ORDER_SHIPMENT_REQUIRED" | "STORY_ORDER_NOT_DELIVERED" | "STORY_ALREADY_EXISTS" | "STORY_ALREADY_REVIEWED" | "STORY_NOT_PUBLISHED" | "STORY_MEDIA_IN_USE" | "FEATURE_DISABLED" | "CHARITY_SHARES_UNAVAILABLE" | "CHARITY_SACRIFICE_NOT_FULL" | "CHARITY_SACRIFICE_ALREADY_EXECUTED" | "POINTS_INSUFFICIENT" | "CANCEL_NOT_ALLOWED" | "COMPLAINT_WINDOW_CLOSED" | "COMPLAINT_NOT_OPEN" | "COMPLAINT_ALREADY_OPEN" | "COMPLAINT_ASSIGNEE_NOT_ALLOWED" | "REFUND_EXCEEDS_PAID" | "PAYMENT_NOT_REFUNDABLE" | "REFUND_NOT_REDIRECTABLE" | "ORDER_NOT_RETURNED" | "STAFF_ALREADY_EXISTS" | "STAFF_PHONE_IS_CUSTOMER" | "ACCOUNT_IS_STAFF" | "STAFF_SELF_CHANGE" | "STAFF_SELF_ROLE_CHANGE" | "ROLE_LOCKED" | "ROLE_SELF_CHANGE" | "PERMISSION_NOT_HELD" | "TARGET_ABOVE_YOU" | "CAMPAIGN_NOT_CANCELLABLE" | "CAMPAIGN_CANCELLED" | "CAMPAIGN_ALREADY_SENT" | "CAMPAIGN_NOT_EDITABLE" | "POINTS_REDEMPTION_OUT_OF_RANGE" | "RATING_ORDER_NOT_RECEIVED" | "RATING_ALREADY_EXISTS" | "PAYOUT_NOT_PAYABLE" | "ORDER_NOT_RESCHEDULABLE" | "RESCHEDULE_SAME_DAY" | "KITCHEN_NAME_TAKEN" | "DISH_NAME_TAKEN" | "KITCHEN_ACCESS_ALREADY_HELD" | "COOKING_CART_ISOLATED" | "COOKING_PLATFORM_ONLY" | "OCCASION_ACTION_NOT_ALLOWED" | "OCCASION_QUOTE_EXPIRED" | "QUOTE_NOT_ALLOWED" | "OCCASION_PRODUCT_NOT_OFFERED" | "COOK_OPTION_INVALID" | "OCCASION_BALANCE_UNPAID" | "OCCASION_COOKING_MIXED" | "ADHA_SLOT_HAS_BOOKINGS" | "ADHA_CAPACITY_BELOW_BOOKED" | "ADHA_SEASON_EMPTIED" | "ADHA_SEASON_NO_DAYS" | "ADHA_SEASON_ENDED" | "COOKING_JOB_TRANSITION_NOT_ALLOWED" | "KITCHEN_FULL" | "KITCHEN_PAUSED" | "KITCHEN_ZONE_NOT_SERVED" | "KITCHEN_DISH_NOT_COOKED" | "ORDER_READY_BY_KITCHEN" | "ADHA_CANCEL_WINDOW_CLOSED" | "ADHA_CART_ISOLATED" | "ADHA_SLOT_REQUIRED" | "ADHA_CUT_NOT_ALLOWED" | "ADHA_COOKING_NOT_ALLOWED" | "FEED_BANNED" | "REPORT_OWN_CONTENT" | "REPORT_ACTION_NOT_ALLOWED" | "SELLER_APPLICATION_NOT_PENDING" | "LISTING_ACTION_NOT_ALLOWED" | "FEED_BAN_UNCHANGED" | "FEED_SELLER_REQUIRED" | "FEED_ALREADY_SELLER" | "FEED_TYPE_HIDDEN" | "FEED_TYPE_CODE_TAKEN" | "FEED_LISTING_NOT_FOUND" | "FEED_LISTING_ACTION_NOT_ALLOWED" | "FEED_LISTING_NOT_AVAILABLE" | "FEED_LISTING_LIMIT" | "FEED_BUY_REQUEST_NOT_FOUND" | "FEED_BUY_REQUEST_ACTION_NOT_ALLOWED" | "FEED_BUY_REQUEST_CLOSED" | "FEED_BUY_REQUEST_LIMIT" | "USER_BLOCKED" | "CONVERSATION_SELF" | "CONVERSATION_READ_ONLY";
+        ErrorCode: "SLAUGHTER_TIME_REQUIRED" | "SLAUGHTER_TIME_INVALID" | "VALIDATION_FAILED" | "BAD_REQUEST" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNAUTHORIZED" | "FORBIDDEN" | "PERMISSION_DENIED" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "UNSUPPORTED_MEDIA_TYPE" | "RATE_LIMITED" | "TRANSACTION_CONFLICT" | "SERVICE_UNAVAILABLE" | "INTERNAL_ERROR" | "MEDIA_CONTENT_TYPE_NOT_ALLOWED" | "MEDIA_NOT_FOUND" | "MEDIA_UPLOAD_EXPIRED" | "MEDIA_UPLOAD_REJECTED" | "MEDIA_NOT_READY" | "OTP_INVALID" | "OTP_EXPIRED" | "REFRESH_TOKEN_INVALID" | "ACCESS_TOKEN_EXPIRED" | "ACCOUNT_DISABLED" | "VENDOR_APPLICATION_ALREADY_PENDING" | "VENDOR_APPLICATION_NOT_PENDING" | "VENDOR_SUSPENDED" | "VENDOR_ACCESS_ALREADY_HELD" | "VENDOR_CR_EXISTS" | "PRODUCT_NOT_EDITABLE" | "PRODUCT_NOT_SUBMITTABLE" | "PRODUCT_CHANGE_REQUEST_SUPERSEDED" | "ADDRESS_LIMIT_REACHED" | "ADDRESS_IN_USE" | "ACCOUNT_HAS_STAFF_ACCESS" | "ACCOUNT_HAS_ACTIVE_ORDERS" | "RECENT_SIGN_IN_REQUIRED" | "INVALID_POLYGON" | "NOT_IMPLEMENTED" | "CART_EMPTY" | "CART_VENDOR_MISMATCH" | "PRODUCT_UNAVAILABLE" | "SIZE_UNAVAILABLE" | "OPTION_NOT_IN_PRODUCT" | "INCOMPATIBLE_CUTTING_PACKAGING" | "OPTION_REQUIRED" | "PRICE_CHANGED" | "ITEM_UNAVAILABLE" | "MIN_ORDER_NOT_MET" | "COUPON_NOT_FOUND" | "COUPON_EXPIRED" | "COUPON_NOT_APPLICABLE" | "COUPON_MIN_ORDER" | "COUPON_LIMIT_REACHED" | "COUPON_CODE_TAKEN" | "FULFILMENT_REQUIRED" | "FULFILMENT_NOT_SUPPORTED" | "ADDRESS_NOT_COVERED" | "DAY_FULL" | "DAY_NOT_AVAILABLE" | "ORDERING_PAUSED" | "PROFILE_INCOMPLETE" | "WALLET_INSUFFICIENT" | "PAYMENT_METHOD_NOT_AVAILABLE" | "ORDER_NOT_PAYABLE" | "PAYMENT_IN_PROGRESS" | "IDEMPOTENCY_KEY_REUSED" | "ORDER_TRANSITION_NOT_ALLOWED" | "ORDER_SHIPMENT_REQUIRED" | "STORY_ORDER_NOT_DELIVERED" | "STORY_ALREADY_EXISTS" | "STORY_ALREADY_REVIEWED" | "STORY_NOT_PUBLISHED" | "STORY_MEDIA_IN_USE" | "FEATURE_DISABLED" | "CHARITY_SHARES_UNAVAILABLE" | "CHARITY_SACRIFICE_NOT_FULL" | "CHARITY_SACRIFICE_ALREADY_EXECUTED" | "POINTS_INSUFFICIENT" | "CANCEL_NOT_ALLOWED" | "COMPLAINT_WINDOW_CLOSED" | "COMPLAINT_NOT_OPEN" | "COMPLAINT_ALREADY_OPEN" | "COMPLAINT_ASSIGNEE_NOT_ALLOWED" | "REFUND_EXCEEDS_PAID" | "PAYMENT_NOT_REFUNDABLE" | "REFUND_NOT_REDIRECTABLE" | "ORDER_NOT_RETURNED" | "STAFF_ALREADY_EXISTS" | "STAFF_PHONE_IS_CUSTOMER" | "ACCOUNT_IS_STAFF" | "STAFF_SELF_CHANGE" | "STAFF_SELF_ROLE_CHANGE" | "ROLE_LOCKED" | "ROLE_SELF_CHANGE" | "PERMISSION_NOT_HELD" | "TARGET_ABOVE_YOU" | "CAMPAIGN_NOT_CANCELLABLE" | "CAMPAIGN_CANCELLED" | "CAMPAIGN_ALREADY_SENT" | "CAMPAIGN_NOT_EDITABLE" | "POINTS_REDEMPTION_OUT_OF_RANGE" | "RATING_ORDER_NOT_RECEIVED" | "RATING_ALREADY_EXISTS" | "PAYOUT_NOT_PAYABLE" | "ORDER_NOT_RESCHEDULABLE" | "RESCHEDULE_SAME_DAY" | "KITCHEN_NAME_TAKEN" | "DISH_NAME_TAKEN" | "KITCHEN_ACCESS_ALREADY_HELD" | "COOKING_CART_ISOLATED" | "COOKING_PLATFORM_ONLY" | "OCCASION_ACTION_NOT_ALLOWED" | "OCCASION_QUOTE_EXPIRED" | "QUOTE_NOT_ALLOWED" | "OCCASION_PRODUCT_NOT_OFFERED" | "COOK_OPTION_INVALID" | "OCCASION_BALANCE_UNPAID" | "OCCASION_COOKING_MIXED" | "ADHA_SLOT_HAS_BOOKINGS" | "ADHA_CAPACITY_BELOW_BOOKED" | "ADHA_SEASON_EMPTIED" | "ADHA_SEASON_NO_DAYS" | "ADHA_SEASON_ENDED" | "COOKING_JOB_TRANSITION_NOT_ALLOWED" | "KITCHEN_FULL" | "KITCHEN_PAUSED" | "KITCHEN_ZONE_NOT_SERVED" | "KITCHEN_DISH_NOT_COOKED" | "ORDER_READY_BY_KITCHEN" | "ADHA_CANCEL_WINDOW_CLOSED" | "ADHA_CART_ISOLATED" | "ADHA_SLOT_REQUIRED" | "ADHA_CUT_NOT_ALLOWED" | "ADHA_COOKING_NOT_ALLOWED" | "FEED_BANNED" | "REPORT_OWN_CONTENT" | "REPORT_ACTION_NOT_ALLOWED" | "SELLER_APPLICATION_NOT_PENDING" | "LISTING_ACTION_NOT_ALLOWED" | "FEED_BAN_UNCHANGED" | "FEED_SELLER_REQUIRED" | "FEED_ALREADY_SELLER" | "FEED_TYPE_HIDDEN" | "FEED_TYPE_CODE_TAKEN" | "FEED_LISTING_NOT_FOUND" | "FEED_LISTING_ACTION_NOT_ALLOWED" | "FEED_LISTING_NOT_AVAILABLE" | "FEED_LISTING_LIMIT" | "FEED_BUY_REQUEST_NOT_FOUND" | "FEED_BUY_REQUEST_ACTION_NOT_ALLOWED" | "FEED_BUY_REQUEST_CLOSED" | "FEED_BUY_REQUEST_LIMIT" | "USER_BLOCKED" | "CONVERSATION_SELF" | "CONVERSATION_READ_ONLY" | "SLOT_FULL" | "VISIT_SLOT_NOT_AVAILABLE" | "VISIT_VISITORS_LIMIT" | "VISIT_ALREADY_BOOKED" | "VISIT_ACTION_NOT_ALLOWED" | "VISITS_NOT_ENABLED";
         ErrorResponseDto: {
             /**
              * @description Stable error code. Clients branch on it; it is never renamed or reused.
@@ -10792,14 +11256,14 @@ export interface components {
         };
         NotificationDataDto: {
             /**
-             * @description Allowlisted route key: `order` opens the authenticated order detail, `charity` one Sahm Al-Khair batch, `campaign` a marketing message (its `link`, if any), `occasion` the customer’s occasion request detail, `feed_listing` a feed listing, `feed_buy_request` a feed buy request, `feed_seller` the feed seller application, `feed` the feed home. Show an unknown route as a plain message.
+             * @description Allowlisted route key: `order` opens the authenticated order detail, `charity` one Sahm Al-Khair batch, `campaign` a marketing message (its `link`, if any), `occasion` the customer’s occasion request detail, `feed_listing` a feed listing, `feed_buy_request` a feed buy request, `feed_seller` the feed seller application, `feed` the feed home, `visit` the customer’s visit booking detail. Show an unknown route as a plain message.
              * @example order
              * @enum {string}
              */
-            route: "order" | "charity" | "campaign" | "occasion" | "feed_listing" | "feed_buy_request" | "feed_seller" | "feed";
+            route: "order" | "charity" | "campaign" | "occasion" | "feed_listing" | "feed_buy_request" | "feed_seller" | "feed" | "visit";
             /**
              * Format: uuid
-             * @description Order id for `order`, charity sacrifice id for `charity`, campaign id for `campaign`, occasion request id for `occasion`, listing id for `feed_listing`, buy request id for `feed_buy_request`, application id for `feed_seller`, the recipient’s own user id for `feed`; never empty. The target endpoint still enforces ownership.
+             * @description Order id for `order`, charity sacrifice id for `charity`, campaign id for `campaign`, occasion request id for `occasion`, listing id for `feed_listing`, buy request id for `feed_buy_request`, application id for `feed_seller`, the recipient’s own user id for `feed`, visit booking id for `visit`; never empty. The target endpoint still enforces ownership.
              * @example bbbbbbbb-bbbb-4bbb-bbbb-bbbbbbbbbbbb
              */
             id: string;
@@ -13355,7 +13819,7 @@ export interface components {
              * @example admin_credit
              * @enum {string}
              */
-            kind: "admin_credit" | "admin_debit" | "order_payment" | "payment_restored" | "order_refund" | "charity_payment";
+            kind: "admin_credit" | "admin_debit" | "order_payment" | "payment_restored" | "order_refund" | "charity_payment" | "visit_payment" | "visit_refund";
             /**
              * @description How much, in halalas: positive added, negative taken.
              * @example 5000
@@ -22552,6 +23016,1159 @@ export interface components {
             /**
              * @description Send as `cursor` for the next page; null on the last.
              * @example eyJrIjoiMDAxIn0
+             */
+            nextCursor: string | null;
+        };
+        VisitSlotResponseDto: {
+            /**
+             * @description Start, Riyadh time, `HH:mm`.
+             * @example 09:00
+             */
+            start: string;
+            /**
+             * @description End, Riyadh time, `HH:mm`.
+             * @example 12:00
+             */
+            end: string;
+            /**
+             * @description Visitors the slot takes.
+             * @example 20
+             */
+            capacity: number;
+        };
+        VisitWeekSlotsResponseDto: {
+            /** @description Sunday's slots, in time order; empty: closed. */
+            sun: components["schemas"]["VisitSlotResponseDto"][];
+            /** @description Monday's slots, in time order; empty: closed. */
+            mon: components["schemas"]["VisitSlotResponseDto"][];
+            /** @description Tuesday's slots, in time order; empty: closed. */
+            tue: components["schemas"]["VisitSlotResponseDto"][];
+            /** @description Wednesday's slots, in time order; empty: closed. */
+            wed: components["schemas"]["VisitSlotResponseDto"][];
+            /** @description Thursday's slots, in time order; empty: closed. */
+            thu: components["schemas"]["VisitSlotResponseDto"][];
+            /** @description Friday's slots, in time order; empty: closed. */
+            fri: components["schemas"]["VisitSlotResponseDto"][];
+            /** @description Saturday's slots, in time order; empty: closed. */
+            sat: components["schemas"]["VisitSlotResponseDto"][];
+        };
+        AdminVisitSettingsResponseDto: {
+            /** @description The default slots per weekday; a vendor can override them. */
+            defaultSlots: components["schemas"]["VisitWeekSlotsResponseDto"];
+            /**
+             * @description Most visitors in one booking.
+             * @example 10
+             */
+            maxVisitorsPerBooking: number;
+            /**
+             * @description How many days ahead customers can book.
+             * @example 30
+             */
+            bookingHorizonDays: number;
+            /**
+             * @description A slot starting sooner than this many minutes is not bookable.
+             * @example 60
+             */
+            minLeadMinutes: number;
+            /**
+             * @description Hours a reserved animal’s deposit can be paid in (#167).
+             * @example 48
+             */
+            depositPayHours: number;
+        };
+        VisitSlotDto: {
+            /**
+             * @description Start, Riyadh time, `HH:mm` on a 15-minute step (`HH:00`, `HH:15`, `HH:30`, `HH:45`).
+             * @example 09:00
+             */
+            start: string;
+            /**
+             * @description End, Riyadh time, `HH:mm` on a 15-minute step, after `start`.
+             * @example 12:00
+             */
+            end: string;
+            /**
+             * @description Visitors the slot takes, 1 to 500.
+             * @example 20
+             */
+            capacity: number;
+        };
+        VisitWeekSlotsDto: {
+            /** @description Sunday's slots, in time order; empty: closed by default. */
+            sun: components["schemas"]["VisitSlotDto"][];
+            /** @description Monday's slots, in time order; empty: closed by default. */
+            mon: components["schemas"]["VisitSlotDto"][];
+            /** @description Tuesday's slots, in time order; empty: closed by default. */
+            tue: components["schemas"]["VisitSlotDto"][];
+            /** @description Wednesday's slots, in time order; empty: closed by default. */
+            wed: components["schemas"]["VisitSlotDto"][];
+            /** @description Thursday's slots, in time order; empty: closed by default. */
+            thu: components["schemas"]["VisitSlotDto"][];
+            /** @description Friday's slots, in time order; empty: closed by default. */
+            fri: components["schemas"]["VisitSlotDto"][];
+            /** @description Saturday's slots, in time order; empty: closed by default. */
+            sat: components["schemas"]["VisitSlotDto"][];
+        };
+        UpdateAdminVisitSettingsDto: {
+            /** @description The default slots per weekday (`visits.defaultSlots`); each list follows the slot rules (at most 8, 15-minute steps, in order, no overlap, capacity 1 to 500), or VALIDATION_FAILED on `defaultSlots.<weekday>`. */
+            defaultSlots: components["schemas"]["VisitWeekSlotsDto"];
+            /**
+             * @description Most visitors in one booking, 1 to 50.
+             * @example 10
+             */
+            maxVisitorsPerBooking: number;
+            /**
+             * @description How many days ahead customers can book, 1 to 90.
+             * @example 30
+             */
+            bookingHorizonDays: number;
+            /**
+             * @description A slot starting sooner than this many minutes is not shown or bookable, 0 to 1440.
+             * @example 60
+             */
+            minLeadMinutes: number;
+            /**
+             * @description Hours a reserved animal’s deposit can be paid in (reserved animals, #167), 1 to 168.
+             * @example 48
+             */
+            depositPayHours: number;
+        };
+        VisitFarmResponseDto: {
+            /**
+             * @description Latitude in degrees.
+             * @example 24.7136
+             */
+            latitude: number;
+            /**
+             * @description Longitude in degrees.
+             * @example 46.6753
+             */
+            longitude: number;
+            /**
+             * @description Free text; null when the vendor gave none.
+             * @example مزرعة الخير، طريق الثمامة، الرياض
+             */
+            address: string | null;
+            /** @description The vendor’s arrival notes; null when none, and on the public lists. When set, one language may be null, never both. */
+            instructions: components["schemas"]["OptionalLocalizedTextResponseDto"] | null;
+            /**
+             * @description The store’s contact phone (E.164): only in the customer’s own active booking; null everywhere else.
+             * @example null
+             */
+            phone: string | null;
+            /**
+             * @description A Google Maps directions link built from the coordinates. On iOS the app opens Apple Maps with the coordinates itself.
+             * @example https://www.google.com/maps/dir/?api=1&destination=24.7136,46.6753
+             */
+            directionsUrl: string;
+        };
+        AdminVisitVendorResponseDto: {
+            /**
+             * Format: uuid
+             * @description The vendor.
+             * @example 6f1c2a8e-4b1d-4c3e-9a77-1d2e3f405060
+             */
+            vendorId: string;
+            /** @description The store name. */
+            name: components["schemas"]["LocalizedTextResponseDto"];
+            /**
+             * @description Whether it is the platform’s own store.
+             * @example true
+             */
+            isPlatform: boolean;
+            /**
+             * @description The vendor status; a suspended vendor is never offered.
+             * @example active
+             * @enum {string}
+             */
+            status: "active" | "suspended";
+            /**
+             * @description Whether visits are on for the vendor.
+             * @example true
+             */
+            visitsEnabled: boolean;
+            /**
+             * @description The visit fee per booking in halalas, VAT included; 0 is free.
+             * @example 5000
+             */
+            visitFeeHalalas: number;
+            /**
+             * @description Whether a paid fee comes off an animal’s price, once.
+             * @example true
+             */
+            feeCreditAvailable: boolean;
+            /** @description The farm; null until set. */
+            farm: components["schemas"]["VisitFarmResponseDto"] | null;
+            /**
+             * @description Whether customers can see and book the vendor now.
+             * @example true
+             */
+            offered: boolean;
+        };
+        AdminVisitVendorPageResponseDto: {
+            /** @description The vendors, platform first, then by Arabic name. */
+            items: components["schemas"]["AdminVisitVendorResponseDto"][];
+            /**
+             * @description The cursor of the next page; null on the last page.
+             * @example null
+             */
+            nextCursor: string | null;
+        };
+        VisitFarmInstructionsDto: {
+            /**
+             * @description In Arabic, 1 to 500 characters, or null.
+             * @example ادخل من البوابة الشرقية، والموقف بجانب الحظيرة
+             */
+            ar?: string | null;
+            /**
+             * @description In English, 1 to 500 characters, or null.
+             * @example Use the east gate; parking is next to the barn.
+             */
+            en?: string | null;
+        };
+        VisitFarmDto: {
+            /**
+             * @description Latitude in degrees, 16 to 33; a JSON number.
+             * @example 24.7136
+             */
+            latitude: number;
+            /**
+             * @description Longitude in degrees, 34 to 56; a JSON number.
+             * @example 46.6753
+             */
+            longitude: number;
+            /**
+             * @description Free text, 2 to 200 characters, or null (blank is null).
+             * @example مزرعة الخير، طريق الثمامة، الرياض
+             */
+            address: string | null;
+            /** @description The arrival notes, at least one language; null clears them; left out, they stay. The phone is not sent: it is the store’s contact phone. */
+            instructions?: components["schemas"]["VisitFarmInstructionsDto"] | null;
+        };
+        UpdateAdminVendorVisitsDto: {
+            /**
+             * @description Whether the vendor offers visits (with a farm set).
+             * @example true
+             */
+            visitsEnabled: boolean;
+            /**
+             * @description The visit fee per booking in halalas, VAT included, 0 (free) to 100000.
+             * @example 5000
+             */
+            visitFeeHalalas?: number;
+            /**
+             * @description Whether a paid fee comes off the price of an animal registered from the visit, once.
+             * @example true
+             */
+            feeCreditAvailable?: boolean;
+            /** @description The farm; null removes it; left out, it stays. */
+            farm?: components["schemas"]["VisitFarmDto"] | null;
+        };
+        VendorVisitSettingsResponseDto: {
+            /**
+             * Format: uuid
+             * @description The vendor.
+             * @example 6f1c2a8e-4b1d-4c3e-9a77-1d2e3f405060
+             */
+            vendorId: string;
+            /**
+             * @description Whether the admin turned visits on for the vendor.
+             * @example true
+             */
+            visitsEnabled: boolean;
+            /**
+             * @description The visit fee per booking in halalas, VAT included; 0 is free.
+             * @example 5000
+             */
+            visitFeeHalalas: number;
+            /**
+             * @description Whether a paid fee comes off the price of an animal registered from the visit, once.
+             * @example true
+             */
+            feeCreditAvailable: boolean;
+            /** @description The farm; null until set. */
+            farm: components["schemas"]["VisitFarmResponseDto"] | null;
+            /**
+             * @description Whether customers can see and book the vendor now: visits on, a farm set and the vendor active.
+             * @example true
+             */
+            offered: boolean;
+        };
+        UpdateVendorVisitSettingsDto: {
+            /**
+             * @description The visit fee per booking in halalas, VAT included, 0 (free) to 100000.
+             * @example 5000
+             */
+            visitFeeHalalas: number;
+            /**
+             * @description Whether a paid fee comes off the price of an animal registered from the visit, once.
+             * @example true
+             */
+            feeCreditAvailable: boolean;
+            /** @description The farm; null takes the vendor off the public list. */
+            farm: components["schemas"]["VisitFarmDto"] | null;
+        };
+        VisitWeekdayOverrideResponseDto: {
+            /**
+             * @description The weekday.
+             * @example fri
+             * @enum {string}
+             */
+            weekday: "sun" | "mon" | "tue" | "wed" | "thu" | "fri" | "sat";
+            /**
+             * @description True: no visits on that weekday.
+             * @example true
+             */
+            closed: boolean;
+            /** @description The weekday’s slots instead of the default; empty when closed. */
+            slots: components["schemas"]["VisitSlotResponseDto"][];
+        };
+        VisitDateOverrideResponseDto: {
+            /**
+             * @description The Riyadh day, `yyyy-MM-dd`.
+             * @example 2027-01-14
+             */
+            date: string;
+            /**
+             * @description True: no visits that day.
+             * @example true
+             */
+            closed: boolean;
+            /** @description The day’s slots instead of the weekday’s; empty when closed. */
+            slots: components["schemas"]["VisitSlotResponseDto"][];
+            /**
+             * @description Active bookings that day whose start is not one of these slots any more: they stay, and the vendor cancels them one by one if needed.
+             * @example 2
+             */
+            keptBookings: number;
+        };
+        VendorVisitOverridesResponseDto: {
+            /** @description The weekday overrides, Sunday first. */
+            weekdays: components["schemas"]["VisitWeekdayOverrideResponseDto"][];
+            /** @description The date overrides from today on, soonest first. */
+            dates: components["schemas"]["VisitDateOverrideResponseDto"][];
+            /** @description The admin template (read only), what a weekday without an override uses. */
+            defaults: components["schemas"]["VisitWeekSlotsResponseDto"];
+        };
+        VisitOverrideDto: {
+            /**
+             * @description True: no visits that day, with `slots: []`. False needs at least one slot.
+             * @example false
+             */
+            closed: boolean;
+            /** @description The day’s slots, in time order: at most 8, on 15-minute steps, not overlapping, capacity 1 to 500; otherwise VALIDATION_FAILED on `slots`. */
+            slots: components["schemas"]["VisitSlotDto"][];
+        };
+        VisitCalendarSlotResponseDto: {
+            /**
+             * @description Start, Riyadh time, `HH:mm`.
+             * @example 16:00
+             */
+            start: string;
+            /**
+             * @description End, Riyadh time, `HH:mm`.
+             * @example 19:00
+             */
+            end: string;
+            /**
+             * @description Visitors the slot takes.
+             * @example 20
+             */
+            capacity: number;
+            /**
+             * @description Seats taken (visitors), pending payments included.
+             * @example 17
+             */
+            booked: number;
+            /**
+             * @description Seats left, never below 0.
+             * @example 3
+             */
+            remaining: number;
+        };
+        VisitCalendarDayResponseDto: {
+            /**
+             * @description The Riyadh day, `yyyy-MM-dd`.
+             * @example 2027-01-07
+             */
+            date: string;
+            /**
+             * @description What decided the day’s slots: a date override, a weekday override or the admin default.
+             * @example weekday
+             * @enum {string}
+             */
+            source: "date" | "weekday" | "default";
+            /**
+             * @description True: no visits that day.
+             * @example false
+             */
+            closed: boolean;
+            /** @description The day’s slots in time order; empty when closed. */
+            slots: components["schemas"]["VisitCalendarSlotResponseDto"][];
+            /**
+             * @description Active bookings whose start is not one of the day’s slots any more.
+             * @example 0
+             */
+            keptBookings: number;
+            /**
+             * @description The day’s active bookings that reached «مؤكدة», kept ones included.
+             * @example 4
+             */
+            bookings: number;
+        };
+        VendorVisitCalendarResponseDto: {
+            /** @description Every day from `from` to `to`. */
+            days: components["schemas"]["VisitCalendarDayResponseDto"][];
+        };
+        VisitVendorResponseDto: {
+            /**
+             * Format: uuid
+             * @description The vendor.
+             * @example 6f1c2a8e-4b1d-4c3e-9a77-1d2e3f405060
+             */
+            id: string;
+            /** @description The store name. */
+            name: components["schemas"]["LocalizedTextResponseDto"];
+            /**
+             * @description The store logo; null without one.
+             * @example https://cdn.jazla-sa.com/vendors/6f1c2a8e/logo.png
+             */
+            logoUrl: string | null;
+            /**
+             * @description The store cover photo (the public vendor’s `coverUrl`); null without one.
+             * @example https://cdn.jazla-sa.com/vendors/6f1c2a8e/cover.jpg
+             */
+            coverImageUrl: string | null;
+            /**
+             * @description The average store stars, one decimal; null before the first rating and while `features.ratings` is off.
+             * @example 4.6
+             */
+            ratingAverage: number | null;
+            /**
+             * @description How many ratings `ratingAverage` averages; null before the first rating and while `features.ratings` is off.
+             * @example 128
+             */
+            ratingCount: number | null;
+            /**
+             * @description The store city; null for the platform store.
+             * @example null
+             */
+            city: string | null;
+            /**
+             * @description Whether it is the platform’s own store.
+             * @example true
+             */
+            isPlatform: boolean;
+            /**
+             * @description The visit fee per booking in halalas, VAT included; 0: free, no payment step.
+             * @example 5000
+             */
+            visitFeeHalalas: number;
+            /**
+             * @description Whether a paid fee comes off the price of an animal registered from the visit, once.
+             * @example true
+             */
+            feeCreditAvailable: boolean;
+            /** @description The farm; `instructions` and `phone` are null here. */
+            farm: components["schemas"]["VisitFarmResponseDto"];
+        };
+        VisitVendorPageResponseDto: {
+            /** @description The vendors, platform first, then by Arabic name. */
+            items: components["schemas"]["VisitVendorResponseDto"][];
+            /**
+             * @description The cursor of the next page; null on the last page.
+             * @example null
+             */
+            nextCursor: string | null;
+        };
+        VisitDaySlotResponseDto: {
+            /**
+             * @description Start, Riyadh time, `HH:mm`.
+             * @example 09:00
+             */
+            start: string;
+            /**
+             * @description End, Riyadh time, `HH:mm`.
+             * @example 12:00
+             */
+            end: string;
+            /**
+             * @description Visitors the slot takes.
+             * @example 20
+             */
+            capacity: number;
+            /**
+             * @description Seats left, never below 0.
+             * @example 3
+             */
+            remaining: number;
+            /**
+             * @description `remaining > 0`.
+             * @example true
+             */
+            available: boolean;
+        };
+        VisitSlotDayResponseDto: {
+            /**
+             * @description The Riyadh day, `yyyy-MM-dd`.
+             * @example 2027-01-07
+             */
+            date: string;
+            /**
+             * @description True: the vendor is closed that day (no slots). Open with every slot unavailable: «اليوم مكتمل».
+             * @example false
+             */
+            closed: boolean;
+            /** @description The slots in time order; those starting within the lead time are left out. */
+            slots: components["schemas"]["VisitDaySlotResponseDto"][];
+        };
+        PublicVisitSlotsResponseDto: {
+            /**
+             * Format: uuid
+             * @description The vendor.
+             * @example 6f1c2a8e-4b1d-4c3e-9a77-1d2e3f405060
+             */
+            vendorId: string;
+            /**
+             * @description The visit fee per booking in halalas, VAT included; 0: free, no payment step.
+             * @example 5000
+             */
+            visitFeeHalalas: number;
+            /**
+             * @description Whether a paid fee comes off the price of an animal registered from the visit, once.
+             * @example true
+             */
+            feeCreditAvailable: boolean;
+            /**
+             * @description Most visitors in one booking.
+             * @example 10
+             */
+            maxVisitorsPerBooking: number;
+            /** @description The days asked for, from today to the booking horizon. */
+            days: components["schemas"]["VisitSlotDayResponseDto"][];
+        };
+        /**
+         * @description Required when the vendor’s fee is above 0 (VALIDATION_FAILED on `method`), ignored when free. `wallet` takes the whole fee (while the `wallet` flag is on); `applepay` is PAYMENT_METHOD_NOT_AVAILABLE until it ships.
+         * @enum {string}
+         */
+        VisitPaymentMethod: "mada" | "card" | "wallet" | "applepay";
+        CreateVisitBookingDto: {
+            /**
+             * Format: uuid
+             * @description The vendor visited.
+             * @example 6f1c2a8e-4b1d-4c3e-9a77-1d2e3f405060
+             */
+            vendorId: string;
+            /**
+             * @description The visit day (Riyadh), `yyyy-MM-dd`.
+             * @example 2027-01-07
+             */
+            date: string;
+            /**
+             * @description The slot’s start, `HH:mm` Riyadh, as the slots list gives it.
+             * @example 16:00
+             */
+            start: string;
+            /**
+             * @description How many visitors, from 1; above `maxVisitorsPerBooking` it is VISIT_VISITORS_LIMIT (`details.max`).
+             * @example 3
+             */
+            visitors: number;
+            /**
+             * @description Required when the vendor’s fee is above 0 (VALIDATION_FAILED on `method`), ignored when free. `wallet` takes the whole fee (while the `wallet` flag is on); `applepay` is PAYMENT_METHOD_NOT_AVAILABLE until it ships.
+             * @example card
+             */
+            method?: components["schemas"]["VisitPaymentMethod"];
+            /**
+             * @description Hosted payment return channel. Omit for the app WebView.
+             * @example app
+             * @enum {string}
+             */
+            channel?: "app" | "web";
+            /**
+             * @description Payment page language. Defaults to Arabic.
+             * @example ar
+             * @enum {string}
+             */
+            locale?: "ar" | "en";
+        };
+        /**
+         * @description «بانتظار الدفع» `pending_payment`, «مؤكدة» `booked`, «تم الحضور» `checked_in`, «تمت الزيارة» `completed`, «ملغاة» `cancelled`, «لم يحضر» `no_show`, «انتهت مهلة الدفع» `expired`.
+         * @enum {string}
+         */
+        VisitBookingStatus: "pending_payment" | "booked" | "checked_in" | "completed" | "cancelled" | "no_show" | "expired";
+        VisitBookingVendorResponseDto: {
+            /**
+             * Format: uuid
+             * @description The vendor.
+             * @example 6f1c2a8e-4b1d-4c3e-9a77-1d2e3f405060
+             */
+            id: string;
+            /** @description The store name. */
+            name: components["schemas"]["LocalizedTextResponseDto"];
+            /**
+             * @description The store logo; null without one.
+             * @example https://cdn.jazla-sa.com/vendors/6f1c2a8e/logo.png
+             */
+            logoUrl: string | null;
+            /**
+             * @description Whether it is the platform’s own store (Jazlah).
+             * @example true
+             */
+            isPlatform: boolean;
+        };
+        /**
+         * @description What the customer can do now.
+         * @enum {string}
+         */
+        VisitBookingCustomerAction: "pay" | "cancel";
+        VisitBookingResponseDto: {
+            /**
+             * Format: uuid
+             * @description The booking.
+             * @example 0b8f3d6c-2a4e-4f1b-8c9d-7e6f5a4b3c21
+             */
+            id: string;
+            /**
+             * @description The booking number people quote, `VS-<n>` from 1001.
+             * @example VS-4821
+             */
+            number: string;
+            /**
+             * @description «بانتظار الدفع» `pending_payment`, «مؤكدة» `booked`, «تم الحضور» `checked_in`, «تمت الزيارة» `completed`, «ملغاة» `cancelled`, «لم يحضر» `no_show`, «انتهت مهلة الدفع» `expired`.
+             * @example booked
+             */
+            status: components["schemas"]["VisitBookingStatus"];
+            /**
+             * Format: date
+             * @description The visit day (Riyadh).
+             * @example 2027-01-07
+             */
+            date: string;
+            /**
+             * @description The slot start, `HH:mm` Riyadh.
+             * @example 16:00
+             */
+            start: string;
+            /**
+             * @description The slot end, `HH:mm` Riyadh.
+             * @example 19:00
+             */
+            end: string;
+            /**
+             * Format: date-time
+             * @description When the slot starts (UTC instant).
+             * @example 2027-01-07T13:00:00.000Z
+             */
+            startsAt: string;
+            /**
+             * Format: date-time
+             * @description When the slot ends (UTC instant).
+             * @example 2027-01-07T16:00:00.000Z
+             */
+            endsAt: string;
+            /**
+             * @description Visitors; each takes a seat.
+             * @example 3
+             */
+            visitors: number;
+            /**
+             * @description The visit fee in halalas, copied when booked; 0 is free.
+             * @example 5000
+             */
+            feeHalalas: number;
+            /**
+             * @description Whether the fee may come off an animal registered from this visit, copied when booked.
+             * @example true
+             */
+            feeCreditAvailable: boolean;
+            /**
+             * @description What an animal registered from this booking may take off its price: the fee when credit is allowed, it was paid and not refunded, and the booking is `checked_in` or `completed`; else 0.
+             * @example 0
+             */
+            feeCreditHalalas: number;
+            /**
+             * @description How the fee was paid; null when free or not paid yet.
+             * @example card
+             * @enum {string|null}
+             */
+            paidWith: "mada" | "card" | "wallet" | null;
+            /**
+             * Format: date-time
+             * @description When the fee was paid; null when not.
+             * @example 2027-01-02T10:01:12.000Z
+             */
+            feePaidAt: string | null;
+            /**
+             * @description Who cancelled; null unless `cancelled`.
+             * @example null
+             * @enum {string|null}
+             */
+            cancelledBy: "customer" | "vendor" | null;
+            /**
+             * @description The vendor’s reason, or the customer’s optional one.
+             * @example null
+             */
+            cancelReason: string | null;
+            /**
+             * @description Set on `cancelled` and `expired`: halalas owed back (0 when none); null otherwise.
+             * @example null
+             */
+            refundHalalas: number | null;
+            /**
+             * @description `pending` while a card refund waits for the provider, `refunded` once done (a wallet refund at once); null when nothing is owed.
+             * @example null
+             * @enum {string|null}
+             */
+            refundStatus: "pending" | "refunded" | null;
+            /**
+             * Format: date-time
+             * @description When it became `booked`; null before.
+             * @example 2027-01-02T10:01:12.000Z
+             */
+            bookedAt: string | null;
+            /**
+             * Format: date-time
+             * @description When the vendor checked the visitors in.
+             * @example null
+             */
+            checkedInAt: string | null;
+            /**
+             * Format: date-time
+             * @description When it became `completed`.
+             * @example null
+             */
+            completedAt: string | null;
+            /**
+             * Format: date-time
+             * @description When it was cancelled.
+             * @example null
+             */
+            cancelledAt: string | null;
+            /**
+             * Format: date-time
+             * @description When it became `no_show`.
+             * @example null
+             */
+            noShowAt: string | null;
+            /**
+             * Format: date-time
+             * @description When the customer booked.
+             * @example 2027-01-02T10:00:05.000Z
+             */
+            createdAt: string;
+            /** @description The vendor visited. */
+            vendor: components["schemas"]["VisitBookingVendorResponseDto"];
+            /** @description The vendor’s farm now, with its arrival notes; `phone` only while the booking is `pending_payment`, `booked` or `checked_in`. Null only if the vendor removed the farm later. */
+            farm: components["schemas"]["VisitFarmResponseDto"] | null;
+            /** @description The latest online attempt; null for a free or wallet booking. While `pending_payment`, `nextAction.redirectUrl` opens the hosted page. */
+            payment: components["schemas"]["PaymentResponseDto"] | null;
+            /**
+             * Format: date-time
+             * @description Until when the seats are held for the payment; set only while `pending_payment`.
+             * @example null
+             */
+            paymentExpiresAt: string | null;
+            /**
+             * Format: date-time
+             * @description A cancel until then refunds the whole fee (`startsAt` − 24 h).
+             * @example 2027-01-06T13:00:00.000Z
+             */
+            freeCancelUntil: string;
+            /**
+             * @description What the customer can do now.
+             * @example [
+             *       "cancel"
+             *     ]
+             */
+            allowedActions: components["schemas"]["VisitBookingCustomerAction"][];
+        };
+        PayVisitBookingDto: {
+            /**
+             * @description With an online attempt open, the same method answers it again and another (`wallet` too) is PAYMENT_IN_PROGRESS. `wallet` with none open pays at once and books.
+             * @example card
+             */
+            method: components["schemas"]["VisitPaymentMethod"];
+            /**
+             * @description Hosted payment return channel. Omit for the app WebView.
+             * @example app
+             * @enum {string}
+             */
+            channel?: "app" | "web";
+            /**
+             * @description Payment page language. Defaults to Arabic.
+             * @example ar
+             * @enum {string}
+             */
+            locale?: "ar" | "en";
+        };
+        VisitBookingPageResponseDto: {
+            /** @description The bookings on this page. */
+            items: components["schemas"]["VisitBookingResponseDto"][];
+            /**
+             * @description Send as `cursor` for the next page; null on the last.
+             * @example WyIyMDI3LTAxLTA3VDEzOjAwOjAwLjAwMFoiLCIwYjhmIl0
+             */
+            nextCursor: string | null;
+        };
+        CancelMyVisitBookingDto: {
+            /**
+             * @description Why, up to 300 characters; trimmed.
+             * @example ظرف طارئ
+             */
+            reason?: string;
+        };
+        VisitBookingCustomerResponseDto: {
+            /**
+             * Format: uuid
+             * @description The customer.
+             * @example 3c2b1a09-8f7e-4d6c-5b4a-392817160504
+             */
+            id: string;
+            /**
+             * @description The account’s name; null if the customer never set one.
+             * @example محمد العتيبي
+             */
+            name: string | null;
+            /**
+             * @description The account’s mobile (E.164); null once the account is deleted.
+             * @example +966501234567
+             */
+            phone: string | null;
+        };
+        /**
+         * @description What the vendor can do now; always empty in the admin view.
+         * @enum {string}
+         */
+        VisitBookingVendorAction: "check_in" | "no_show" | "cancel";
+        VendorVisitBookingResponseDto: {
+            /**
+             * Format: uuid
+             * @description The booking.
+             * @example 0b8f3d6c-2a4e-4f1b-8c9d-7e6f5a4b3c21
+             */
+            id: string;
+            /**
+             * @description The booking number people quote, `VS-<n>` from 1001.
+             * @example VS-4821
+             */
+            number: string;
+            /**
+             * @description «بانتظار الدفع» `pending_payment`, «مؤكدة» `booked`, «تم الحضور» `checked_in`, «تمت الزيارة» `completed`, «ملغاة» `cancelled`, «لم يحضر» `no_show`, «انتهت مهلة الدفع» `expired`.
+             * @example booked
+             */
+            status: components["schemas"]["VisitBookingStatus"];
+            /**
+             * Format: date
+             * @description The visit day (Riyadh).
+             * @example 2027-01-07
+             */
+            date: string;
+            /**
+             * @description The slot start, `HH:mm` Riyadh.
+             * @example 16:00
+             */
+            start: string;
+            /**
+             * @description The slot end, `HH:mm` Riyadh.
+             * @example 19:00
+             */
+            end: string;
+            /**
+             * Format: date-time
+             * @description When the slot starts (UTC instant).
+             * @example 2027-01-07T13:00:00.000Z
+             */
+            startsAt: string;
+            /**
+             * Format: date-time
+             * @description When the slot ends (UTC instant).
+             * @example 2027-01-07T16:00:00.000Z
+             */
+            endsAt: string;
+            /**
+             * @description Visitors; each takes a seat.
+             * @example 3
+             */
+            visitors: number;
+            /**
+             * @description The visit fee in halalas, copied when booked; 0 is free.
+             * @example 5000
+             */
+            feeHalalas: number;
+            /**
+             * @description Whether the fee may come off an animal registered from this visit, copied when booked.
+             * @example true
+             */
+            feeCreditAvailable: boolean;
+            /**
+             * @description What an animal registered from this booking may take off its price: the fee when credit is allowed, it was paid and not refunded, and the booking is `checked_in` or `completed`; else 0.
+             * @example 0
+             */
+            feeCreditHalalas: number;
+            /**
+             * @description How the fee was paid; null when free or not paid yet.
+             * @example card
+             * @enum {string|null}
+             */
+            paidWith: "mada" | "card" | "wallet" | null;
+            /**
+             * Format: date-time
+             * @description When the fee was paid; null when not.
+             * @example 2027-01-02T10:01:12.000Z
+             */
+            feePaidAt: string | null;
+            /**
+             * @description Who cancelled; null unless `cancelled`.
+             * @example null
+             * @enum {string|null}
+             */
+            cancelledBy: "customer" | "vendor" | null;
+            /**
+             * @description The vendor’s reason, or the customer’s optional one.
+             * @example null
+             */
+            cancelReason: string | null;
+            /**
+             * @description Set on `cancelled` and `expired`: halalas owed back (0 when none); null otherwise.
+             * @example null
+             */
+            refundHalalas: number | null;
+            /**
+             * @description `pending` while a card refund waits for the provider, `refunded` once done (a wallet refund at once); null when nothing is owed.
+             * @example null
+             * @enum {string|null}
+             */
+            refundStatus: "pending" | "refunded" | null;
+            /**
+             * Format: date-time
+             * @description When it became `booked`; null before.
+             * @example 2027-01-02T10:01:12.000Z
+             */
+            bookedAt: string | null;
+            /**
+             * Format: date-time
+             * @description When the vendor checked the visitors in.
+             * @example null
+             */
+            checkedInAt: string | null;
+            /**
+             * Format: date-time
+             * @description When it became `completed`.
+             * @example null
+             */
+            completedAt: string | null;
+            /**
+             * Format: date-time
+             * @description When it was cancelled.
+             * @example null
+             */
+            cancelledAt: string | null;
+            /**
+             * Format: date-time
+             * @description When it became `no_show`.
+             * @example null
+             */
+            noShowAt: string | null;
+            /**
+             * Format: date-time
+             * @description When the customer booked.
+             * @example 2027-01-02T10:00:05.000Z
+             */
+            createdAt: string;
+            /** @description Who booked. */
+            customer: components["schemas"]["VisitBookingCustomerResponseDto"];
+            /**
+             * @description Whether the fee was paid, even if refunded later (`refundStatus` shows that).
+             * @example true
+             */
+            feePaid: boolean;
+            /**
+             * @description What the vendor can do now; always empty in the admin view.
+             * @example [
+             *       "check_in",
+             *       "cancel"
+             *     ]
+             */
+            allowedActions: components["schemas"]["VisitBookingVendorAction"][];
+        };
+        VendorVisitBookingPageResponseDto: {
+            /** @description The bookings on this page. */
+            items: components["schemas"]["VendorVisitBookingResponseDto"][];
+            /**
+             * @description Send as `cursor` for the next page; null on the last.
+             * @example WyIyMDI3LTAxLTA3VDEzOjAwOjAwLjAwMFoiLCIwYjhmIl0
+             */
+            nextCursor: string | null;
+        };
+        CancelVendorVisitBookingDto: {
+            /**
+             * @description Why, 2 to 300 characters; trimmed. The customer sees it.
+             * @example المزرعة مغلقة لظرف طارئ
+             */
+            reason: string;
+        };
+        AdminVisitBookingResponseDto: {
+            /**
+             * Format: uuid
+             * @description The booking.
+             * @example 0b8f3d6c-2a4e-4f1b-8c9d-7e6f5a4b3c21
+             */
+            id: string;
+            /**
+             * @description The booking number people quote, `VS-<n>` from 1001.
+             * @example VS-4821
+             */
+            number: string;
+            /**
+             * @description «بانتظار الدفع» `pending_payment`, «مؤكدة» `booked`, «تم الحضور» `checked_in`, «تمت الزيارة» `completed`, «ملغاة» `cancelled`, «لم يحضر» `no_show`, «انتهت مهلة الدفع» `expired`.
+             * @example booked
+             */
+            status: components["schemas"]["VisitBookingStatus"];
+            /**
+             * Format: date
+             * @description The visit day (Riyadh).
+             * @example 2027-01-07
+             */
+            date: string;
+            /**
+             * @description The slot start, `HH:mm` Riyadh.
+             * @example 16:00
+             */
+            start: string;
+            /**
+             * @description The slot end, `HH:mm` Riyadh.
+             * @example 19:00
+             */
+            end: string;
+            /**
+             * Format: date-time
+             * @description When the slot starts (UTC instant).
+             * @example 2027-01-07T13:00:00.000Z
+             */
+            startsAt: string;
+            /**
+             * Format: date-time
+             * @description When the slot ends (UTC instant).
+             * @example 2027-01-07T16:00:00.000Z
+             */
+            endsAt: string;
+            /**
+             * @description Visitors; each takes a seat.
+             * @example 3
+             */
+            visitors: number;
+            /**
+             * @description The visit fee in halalas, copied when booked; 0 is free.
+             * @example 5000
+             */
+            feeHalalas: number;
+            /**
+             * @description Whether the fee may come off an animal registered from this visit, copied when booked.
+             * @example true
+             */
+            feeCreditAvailable: boolean;
+            /**
+             * @description What an animal registered from this booking may take off its price: the fee when credit is allowed, it was paid and not refunded, and the booking is `checked_in` or `completed`; else 0.
+             * @example 0
+             */
+            feeCreditHalalas: number;
+            /**
+             * @description How the fee was paid; null when free or not paid yet.
+             * @example card
+             * @enum {string|null}
+             */
+            paidWith: "mada" | "card" | "wallet" | null;
+            /**
+             * Format: date-time
+             * @description When the fee was paid; null when not.
+             * @example 2027-01-02T10:01:12.000Z
+             */
+            feePaidAt: string | null;
+            /**
+             * @description Who cancelled; null unless `cancelled`.
+             * @example null
+             * @enum {string|null}
+             */
+            cancelledBy: "customer" | "vendor" | null;
+            /**
+             * @description The vendor’s reason, or the customer’s optional one.
+             * @example null
+             */
+            cancelReason: string | null;
+            /**
+             * @description Set on `cancelled` and `expired`: halalas owed back (0 when none); null otherwise.
+             * @example null
+             */
+            refundHalalas: number | null;
+            /**
+             * @description `pending` while a card refund waits for the provider, `refunded` once done (a wallet refund at once); null when nothing is owed.
+             * @example null
+             * @enum {string|null}
+             */
+            refundStatus: "pending" | "refunded" | null;
+            /**
+             * Format: date-time
+             * @description When it became `booked`; null before.
+             * @example 2027-01-02T10:01:12.000Z
+             */
+            bookedAt: string | null;
+            /**
+             * Format: date-time
+             * @description When the vendor checked the visitors in.
+             * @example null
+             */
+            checkedInAt: string | null;
+            /**
+             * Format: date-time
+             * @description When it became `completed`.
+             * @example null
+             */
+            completedAt: string | null;
+            /**
+             * Format: date-time
+             * @description When it was cancelled.
+             * @example null
+             */
+            cancelledAt: string | null;
+            /**
+             * Format: date-time
+             * @description When it became `no_show`.
+             * @example null
+             */
+            noShowAt: string | null;
+            /**
+             * Format: date-time
+             * @description When the customer booked.
+             * @example 2027-01-02T10:00:05.000Z
+             */
+            createdAt: string;
+            /** @description Who booked. */
+            customer: components["schemas"]["VisitBookingCustomerResponseDto"];
+            /**
+             * @description Whether the fee was paid, even if refunded later (`refundStatus` shows that).
+             * @example true
+             */
+            feePaid: boolean;
+            /**
+             * @description What the vendor can do now; always empty in the admin view.
+             * @example [
+             *       "check_in",
+             *       "cancel"
+             *     ]
+             */
+            allowedActions: components["schemas"]["VisitBookingVendorAction"][];
+            /** @description The vendor visited. */
+            vendor: components["schemas"]["VisitBookingVendorResponseDto"];
+            /** @description The latest online attempt; null for a free or wallet booking. */
+            payment: components["schemas"]["PaymentResponseDto"] | null;
+        };
+        AdminVisitBookingPageResponseDto: {
+            /** @description The bookings on this page. */
+            items: components["schemas"]["AdminVisitBookingResponseDto"][];
+            /**
+             * @description Send as `cursor` for the next page; null on the last.
+             * @example WyIyMDI3LTAxLTA3VDEzOjAwOjAwLjAwMFoiLCIwYjhmIl0
              */
             nextCursor: string | null;
         };
@@ -58776,6 +60393,2463 @@ export interface operations {
             };
             /** @description Error. code: FEED_BAN_UNCHANGED, TRANSACTION_CONFLICT. */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminGetVisitSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The settings. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminVisitSettingsResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminUpdateVisitSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateAdminVisitSettingsDto"];
+            };
+        };
+        responses: {
+            /** @description The settings as saved, the same as the next GET. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminVisitSettingsResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminListVisitVendors: {
+        parameters: {
+            query?: {
+                /** @description The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it. */
+                cursor?: string;
+                /** @description How many items to return, 1 to 50. */
+                limit?: number;
+                /** @description Only vendors with visits on (`true`) or off (`false`); left out, every vendor. */
+                visitsEnabled?: "true" | "false";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of vendors. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminVisitVendorPageResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminUpdateVendorVisits: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateAdminVendorVisitsDto"];
+            };
+        };
+        responses: {
+            /** @description The vendor’s visit settings as saved. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorVisitSettingsResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    vendorGetVisitSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The settings. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorVisitSettingsResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, VENDOR_SUSPENDED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED, NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    vendorUpdateVisitSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateVendorVisitSettingsDto"];
+            };
+        };
+        responses: {
+            /** @description The settings as saved, the same as the next GET. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorVisitSettingsResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: VISITS_NOT_ENABLED, FORBIDDEN, VENDOR_SUSPENDED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    vendorGetVisitOverrides: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The overrides. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorVisitOverridesResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: VISITS_NOT_ENABLED, FORBIDDEN, VENDOR_SUSPENDED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    vendorSetVisitWeekdayOverride: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The weekday. */
+                weekday: "sun" | "mon" | "tue" | "wed" | "thu" | "fri" | "sat";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VisitOverrideDto"];
+            };
+        };
+        responses: {
+            /** @description The overrides after the change, the same as the next GET. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorVisitOverridesResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: VISITS_NOT_ENABLED, FORBIDDEN, VENDOR_SUSPENDED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    vendorDeleteVisitWeekdayOverride: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The weekday. */
+                weekday: "sun" | "mon" | "tue" | "wed" | "thu" | "fri" | "sat";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The overrides after the change, the same as the next GET. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorVisitOverridesResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: VISITS_NOT_ENABLED, FORBIDDEN, VENDOR_SUSPENDED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    vendorSetVisitDateOverride: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The Riyadh day, `yyyy-MM-dd`. */
+                date: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VisitOverrideDto"];
+            };
+        };
+        responses: {
+            /** @description The overrides after the change, the same as the next GET. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorVisitOverridesResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: VISITS_NOT_ENABLED, FORBIDDEN, VENDOR_SUSPENDED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    vendorDeleteVisitDateOverride: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The Riyadh day, `yyyy-MM-dd`. */
+                date: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The overrides after the change, the same as the next GET. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorVisitOverridesResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: VISITS_NOT_ENABLED, FORBIDDEN, VENDOR_SUSPENDED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    vendorGetVisitCalendar: {
+        parameters: {
+            query: {
+                /** @description The first Riyadh day, `yyyy-MM-dd`. */
+                from: string;
+                /** @description The last Riyadh day, `from` or later, at most 31 days with both included. */
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The days. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorVisitCalendarResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: VISITS_NOT_ENABLED, FORBIDDEN, VENDOR_SUSPENDED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    publicListVisitVendors: {
+        parameters: {
+            query?: {
+                /** @description The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it. */
+                cursor?: string;
+                /** @description How many items to return, 1 to 50. */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of vendors. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisitVendorPageResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    publicGetVisitSlots: {
+        parameters: {
+            query?: {
+                /** @description The first Riyadh day, `yyyy-MM-dd`; left out, today. */
+                from?: string;
+                /** @description The last Riyadh day, `from` or later, at most 31 days with both included (`minRange`, `maxRange`); left out, `from` + 13. */
+                to?: string;
+            };
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The vendor’s fee and days. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicVisitSlotsResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerListVisitBookings: {
+        parameters: {
+            query?: {
+                /** @description The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it. */
+                cursor?: string;
+                /** @description How many items to return, 1 to 50. */
+                limit?: number;
+                /** @description `upcoming`: the active bookings from today on, soonest first. `past`: every other one (expired too), newest first. */
+                when?: "upcoming" | "past";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of bookings. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisitBookingPageResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerCreateVisitBooking: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID the app makes once per attempt and sends again on a retry of it: the same key and body answer that booking as it is now; the same key with another body is IDEMPOTENCY_KEY_REUSED. Missing or not a UUID: VALIDATION_FAILED on `Idempotency-Key`. */
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateVisitBookingDto"];
+            };
+        };
+        responses: {
+            /** @description The booking. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisitBookingResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SLOT_FULL, VISIT_ALREADY_BOOKED, WALLET_INSUFFICIENT, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: VISIT_SLOT_NOT_AVAILABLE, VISIT_VISITORS_LIMIT, PAYMENT_METHOD_NOT_AVAILABLE, IDEMPOTENCY_KEY_REUSED. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerPayVisitBooking: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID the app makes once per attempt and sends again on a retry of it: the same key and body answer that booking as it is now; the same key with another body is IDEMPOTENCY_KEY_REUSED. Missing or not a UUID: VALIDATION_FAILED on `Idempotency-Key`. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayVisitBookingDto"];
+            };
+        };
+        responses: {
+            /** @description The booking. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisitBookingResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED, NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: VISIT_ACTION_NOT_ALLOWED, PAYMENT_IN_PROGRESS, WALLET_INSUFFICIENT, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: PAYMENT_METHOD_NOT_AVAILABLE, IDEMPOTENCY_KEY_REUSED. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerGetVisitBooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The booking. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisitBookingResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED, NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerCancelVisitBooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelMyVisitBookingDto"];
+            };
+        };
+        responses: {
+            /** @description The booking. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisitBookingResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED, NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: VISIT_ACTION_NOT_ALLOWED, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    vendorListVisitBookings: {
+        parameters: {
+            query?: {
+                /** @description The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it. */
+                cursor?: string;
+                /** @description How many items to return, 1 to 50. */
+                limit?: number;
+                /** @description Visit days from this one (Riyadh, included). */
+                from?: string;
+                /** @description Visit days up to this one (Riyadh, included); `to − from` up to 31. */
+                to?: string;
+                /** @description One or more of booked, checked_in, completed, cancelled, no_show, comma separated. */
+                status?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of bookings. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorVisitBookingPageResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, VENDOR_SUSPENDED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    vendorGetVisitBooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The booking. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorVisitBookingResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, VENDOR_SUSPENDED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED, NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    vendorCheckInVisitBooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The booking. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorVisitBookingResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, VENDOR_SUSPENDED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED, NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: VISIT_ACTION_NOT_ALLOWED, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    vendorMarkVisitNoShow: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The booking. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorVisitBookingResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, VENDOR_SUSPENDED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED, NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: VISIT_ACTION_NOT_ALLOWED, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    vendorCancelVisitBooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelVendorVisitBookingDto"];
+            };
+        };
+        responses: {
+            /** @description The booking. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorVisitBookingResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, VENDOR_SUSPENDED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED, NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: VISIT_ACTION_NOT_ALLOWED, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminListVisitBookings: {
+        parameters: {
+            query?: {
+                /** @description The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it. */
+                cursor?: string;
+                /** @description How many items to return, 1 to 50. */
+                limit?: number;
+                /** @description Only this vendor’s bookings. */
+                vendorId?: string;
+                /** @description One or more of pending_payment, booked, checked_in, completed, cancelled, no_show, expired, comma separated. */
+                status?: string;
+                /** @description Visit days from this one (Riyadh, included). */
+                from?: string;
+                /** @description Visit days up to this one (Riyadh, included); `to − from` up to 31. */
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of bookings. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminVisitBookingPageResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminGetVisitBooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The booking. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminVisitBookingResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED, NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    webhooksGetVisitPaymentReturn: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Hosted payment provider. */
+                provider: string;
+                /** @description The visit booking, for the authenticated lookup. */
+                bookingId: string;
+                /** @description Storefront language. Falls back to Arabic. */
+                locale: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Continue to the storefront for the authenticated booking lookup. */
+            303: {
+                headers: {
+                    /** @description Localized visit booking result URL. */
+                    Location?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    webhooksPostVisitPaymentReturn: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Hosted payment provider. */
+                provider: string;
+                /** @description The visit booking, for the authenticated lookup. */
+                bookingId: string;
+                /** @description Storefront language. Falls back to Arabic. */
+                locale: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Continue to the storefront for the authenticated booking lookup. */
+            303: {
+                headers: {
+                    /** @description Localized visit booking result URL. */
+                    Location?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
                 headers: {
                     [name: string]: unknown;
                 };
