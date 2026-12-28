@@ -119,11 +119,15 @@ Rules:
   "latitude": 24.7136,
   "longitude": 46.6753,
   "address": "مزرعة الخير، طريق الثمامة، الرياض",
+  "instructions": { "ar": "ادخل من البوابة الشرقية، والموقف بجانب الحظيرة", "en": "Use the east gate; parking is next to the barn." },
+  "phone": "+966112345678",
   "directionsUrl": "https://www.google.com/maps/dir/?api=1&destination=24.7136,46.6753"
 }
 ```
 
 - `address` is free text, 2–200 characters, or `null`.
+- `instructions` (amendment, #166) are the vendor's arrival notes, `{ ar, en }`, each 1–500 characters, or `null` when the vendor set none. Both languages are required when set. They show on the customer booking detail, the vendor settings and the admin vendors list, and are `null` on the public lists.
+- `phone` (amendment, #166) is the store's contact phone (E.164). It is shown **only** in the customer view of the caller's own booking while the booking is `pending_payment`, `booked` or `checked_in`. It is `null` in every other status, in the vendor and admin views, in the settings, and on the public lists.
 - `directionsUrl` is always built from the coordinates (D7).
 
 ### 3.3 Visit vendor (`VisitVendorDto`, public)
@@ -135,13 +139,20 @@ Rules:
   "logoUrl": "https://cdn.jazla-sa.com/vendors/6f1c2a8e/logo.png",
   "city": null,
   "isPlatform": true,
+  "coverImageUrl": "https://cdn.jazla-sa.com/vendors/6f1c2a8e/cover.jpg",
+  "ratingAverage": 4.6,
+  "ratingCount": 128,
   "visitFeeHalalas": 5000,
   "feeCreditAvailable": true,
-  "farm": { "latitude": 24.7136, "longitude": 46.6753, "address": "مزرعة الخير، طريق الثمامة، الرياض", "directionsUrl": "https://www.google.com/maps/dir/?api=1&destination=24.7136,46.6753" }
+  "farm": { "latitude": 24.7136, "longitude": 46.6753, "address": "مزرعة الخير، طريق الثمامة، الرياض", "instructions": null, "phone": null, "directionsUrl": "https://www.google.com/maps/dir/?api=1&destination=24.7136,46.6753" }
 }
 ```
 
 - `name`, `logoUrl` and `city` have the same shape and source as `GET /v1/public/vendors/:id`. `city` is `null` for the platform vendor.
+- Amendment (#166), for the Figma card:
+  - `coverImageUrl` is the store cover (the `coverUrl` of the public vendor), or `null`;
+  - `ratingAverage` (one decimal) and `ratingCount` come from the ratings module (the public vendor's `ratingAvg` and `ratingCount`). Both are `null` before the first rating and while `features.ratings` is off;
+  - every listed vendor is admin-approved, so the app shows «مزرعة معتمدة» without a field.
 - `visitFeeHalalas: 0` means a free visit with no payment step.
 
 ### 3.4 Booking (`VisitBookingResponseDto`)
@@ -151,9 +162,10 @@ The customer view:
 ```json
 {
   "id": "0b8f3d6c-2a4e-4f1b-8c9d-7e6f5a4b3c21",
+  "number": "VS-4821",
   "status": "booked",
   "vendor": { "id": "6f1c2a8e-4b1d-4c3e-9a77-1d2e3f405060", "name": { "ar": "جزلة", "en": "Jazlah" }, "logoUrl": "https://cdn.jazla-sa.com/vendors/6f1c2a8e/logo.png", "isPlatform": true },
-  "farm": { "latitude": 24.7136, "longitude": 46.6753, "address": "مزرعة الخير، طريق الثمامة، الرياض", "directionsUrl": "https://www.google.com/maps/dir/?api=1&destination=24.7136,46.6753" },
+  "farm": { "latitude": 24.7136, "longitude": 46.6753, "address": "مزرعة الخير، طريق الثمامة، الرياض", "instructions": { "ar": "ادخل من البوابة الشرقية، والموقف بجانب الحظيرة", "en": "Use the east gate; parking is next to the barn." }, "phone": "+966112345678", "directionsUrl": "https://www.google.com/maps/dir/?api=1&destination=24.7136,46.6753" },
   "date": "2027-01-07",
   "start": "16:00",
   "end": "19:00",
@@ -183,7 +195,8 @@ The customer view:
 ```
 
 Fields:
-- `farm` is the vendor's farm **now**. It is `null` only if the vendor removed it later; the booking still shows.
+- `number` (amendment, #166) is `VS-<n>` from a sequence that starts at 1001, the same on every view and never reused.
+- `farm` is the vendor's farm **now**. It is `null` only if the vendor removed it later; the booking still shows. `farm.phone` follows §3.2.
 - `feeHalalas` and `feeCreditAvailable` are copied from the vendor when the booking is made. Later vendor changes don't touch the booking.
 - `feeCreditHalalas` is what the animal price may take off (§4.3). It is `feeHalalas` when all three hold, else 0:
   - `feeCreditAvailable` is true;
@@ -201,6 +214,7 @@ The **vendor view** (`VendorVisitBookingResponseDto`, §5.3) drops `vendor`, `fa
 ```json
 {
   "id": "0b8f3d6c-2a4e-4f1b-8c9d-7e6f5a4b3c21",
+  "number": "VS-4821",
   "status": "booked",
   "customer": { "id": "3c2b1a09-8f7e-4d6c-5b4a-392817160504", "name": "محمد العتيبي", "phone": "+966501234567" },
   "date": "2027-01-07",
@@ -244,7 +258,7 @@ The **admin view** (`AdminVisitBookingResponseDto`) is the vendor view plus `ven
   "visitsEnabled": true,
   "visitFeeHalalas": 5000,
   "feeCreditAvailable": true,
-  "farm": { "latitude": 24.7136, "longitude": 46.6753, "address": "مزرعة الخير، طريق الثمامة، الرياض", "directionsUrl": "https://www.google.com/maps/dir/?api=1&destination=24.7136,46.6753" },
+  "farm": { "latitude": 24.7136, "longitude": 46.6753, "address": "مزرعة الخير، طريق الثمامة، الرياض", "instructions": { "ar": "ادخل من البوابة الشرقية، والموقف بجانب الحظيرة", "en": "Use the east gate; parking is next to the barn." }, "phone": null, "directionsUrl": "https://www.google.com/maps/dir/?api=1&destination=24.7136,46.6753" },
   "offered": true
 }
 ```
@@ -448,11 +462,12 @@ These routes take the vendor's own store from the token, as for vendor orders.
 #### `PUT /v1/vendor/visit-settings` → `VendorVisitSettingsDto`
 
 ```json
-{ "visitFeeHalalas": 5000, "feeCreditAvailable": true, "farm": { "latitude": 24.7136, "longitude": 46.6753, "address": "مزرعة الخير، طريق الثمامة، الرياض" } }
+{ "visitFeeHalalas": 5000, "feeCreditAvailable": true, "farm": { "latitude": 24.7136, "longitude": 46.6753, "address": "مزرعة الخير، طريق الثمامة، الرياض", "instructions": { "ar": "ادخل من البوابة الشرقية، والموقف بجانب الحظيرة", "en": "Use the east gate; parking is next to the barn." } } }
 ```
 
 - Every field is required. `farm` can be `null`, which takes the vendor off the public list.
 - `latitude` must be from 16 to 33 and `longitude` from 34 to 56 (Saudi Arabia), or `400 VALIDATION_FAILED`.
+- `farm.instructions` is optional: `{ ar, en }`, each 1–500 characters, or `null` to clear. The phone is not sent here; it is the store's contact phone.
 - `visitsEnabled` can't be sent here. It is the admin's.
 
 #### `GET /v1/vendor/visit-slots/overrides` → `VendorVisitOverridesDto` (§3.6)
@@ -568,7 +583,7 @@ The routes use the staff areas `settings` (settings and vendor switch) and `orde
       "visitsEnabled": true,
       "visitFeeHalalas": 5000,
       "feeCreditAvailable": true,
-      "farm": { "latitude": 24.7136, "longitude": 46.6753, "address": "مزرعة الخير، طريق الثمامة، الرياض", "directionsUrl": "https://www.google.com/maps/dir/?api=1&destination=24.7136,46.6753" },
+      "farm": { "latitude": 24.7136, "longitude": 46.6753, "address": "مزرعة الخير، طريق الثمامة، الرياض", "instructions": { "ar": "ادخل من البوابة الشرقية، والموقف بجانب الحظيرة", "en": "Use the east gate; parking is next to the barn." }, "phone": null, "directionsUrl": "https://www.google.com/maps/dir/?api=1&destination=24.7136,46.6753" },
       "offered": true
     }
   ],
@@ -670,7 +685,7 @@ Vendor fields (§3.5):
 | `visitsEnabled` | `false` | boolean | admin only |
 | `visitFeeHalalas` | 0 | 0–100,000 | vendor, admin |
 | `feeCreditAvailable` | `false` | boolean | vendor, admin |
-| `farm` | `null` | latitude 16–33, longitude 34–56, address 2–200 characters or `null` | vendor, admin |
+| `farm` | `null` | latitude 16–33, longitude 34–56, address 2–200 characters or `null`, instructions `{ar, en}` 1–500 characters each or `null` | vendor, admin |
 
 ## 8a. Media
 
@@ -693,6 +708,13 @@ The migration is additive.
 | `refunds` | no change. A visit refund is a row with `reason: visit_cancel` on the booking's payment (§4.2). |
 
 The Prisma models are `VisitSettings`, `VendorVisitOverride`, `VisitBooking` and `VisitSlotLoad`. The status and weekday are text with checks, so they add no Postgres enum.
+
+### 9.1 Amendment migration (#166, timestamp from the manager)
+
+| Change | Detail |
+|---|---|
+| `visit_bookings` | add `number` SERIAL, unique, starting at 1001 (shown `VS-<number>`). |
+| `vendors` | add `farm_instructions_ar` and `farm_instructions_en` text null; both null or both set, each 1–500 characters. |
 
 ## 10. Error codes (new)
 
