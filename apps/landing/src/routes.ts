@@ -10,6 +10,18 @@ type Contract = {
   >;
 };
 export const routes = {
+  "/v1/customer/feed/me": ["get"],
+  "/v1/customer/feed/seller-applications": ["post"],
+  "/v1/customer/feed/my/listings": ["get", "post"],
+  "/v1/customer/feed/my/listings/{id}": ["get", "patch", "delete"],
+  "/v1/customer/feed/my/listings/{id}/pause": ["post"],
+  "/v1/customer/feed/my/listings/{id}/resume": ["post"],
+  "/v1/customer/feed/my/listings/{id}/renew": ["post"],
+  "/v1/customer/feed/my/buy-requests": ["get", "post"],
+  "/v1/customer/feed/my/buy-requests/{id}": ["get", "patch"],
+  "/v1/customer/feed/my/buy-requests/{id}/close": ["post"],
+  "/v1/customer/feed/buy-requests/{id}/respond": ["post"],
+  "/v1/customer/conversations": ["get", "post"],
   "/v1/customer/feed/listings": ["get"],
   "/v1/customer/feed/listings/{id}": ["get"],
   "/v1/customer/feed/buy-requests": ["get"],

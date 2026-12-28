@@ -3,7 +3,7 @@ import { useCallback, useRef, useState } from "react";
 import type { components } from "@jazlah/api-client";
 import { BffError, useBff } from "@/client";
 
-export type UploadPurpose = "complaint.photo" | "stories.media";
+export type UploadPurpose = "feed.listing-image" | "feed.seller-document" | "chat.image" | "complaint.photo" | "stories.media";
 
 type Ticket = components["schemas"]["UploadTicketResponseDto"];
 type MediaFile = components["schemas"]["MediaFileResponseDto"];
@@ -12,6 +12,9 @@ export const UPLOAD_LIMITS: Record<
   UploadPurpose,
   { types: readonly string[]; maxBytes: number }
 > = {
+  "feed.listing-image": { types: ["image/jpeg", "image/png", "image/webp"], maxBytes: 5 * 1024 * 1024 },
+  "feed.seller-document": { types: ["image/jpeg", "image/png", "image/webp"], maxBytes: 10 * 1024 * 1024 },
+  "chat.image": { types: ["image/jpeg", "image/png", "image/webp"], maxBytes: 10 * 1024 * 1024 },
   "complaint.photo": {
     types: ["image/jpeg", "image/png", "image/webp", "image/heic"],
     maxBytes: 30 * 1024 * 1024,

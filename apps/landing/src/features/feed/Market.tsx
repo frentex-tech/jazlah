@@ -1,4 +1,5 @@
 "use client";
+import { useMutation } from "@tanstack/react-query";
 import { useState, useEffect } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
@@ -37,6 +38,17 @@ function Board({ lang, id, wanted }: Props) {
   const props = { lang, wanted, user: me.data?.userId };
   return (
     <div className="grid min-w-0 gap-s24">
+      <div className="flex flex-wrap gap-s16">
+        <Link className="nav-item" href={root + "sell/"}>
+          {t.sell}
+        </Link>
+        <Link className="nav-item" href={root + "my/listings/"}>
+          {t.myListings}
+        </Link>
+        <Link className="nav-item" href={root + "my/requests/"}>
+          {t.myRequests}
+        </Link>
+      </div>
       {!id && <h1 className="display text-web-3xl">{t.title}</h1>}
       <div className="flex flex-wrap gap-s12">
         <Link
@@ -335,6 +347,15 @@ function Detail({ lang, id, wanted, user }: Viewer & { id: string }) {
             signal,
           ),
   });
+  const open = useMutation({
+    mutationFn: () =>
+      wanted
+        ? request("/v1/customer/feed/buy-requests/{id}/respond", "post", { id })
+        : request("/v1/customer/conversations", "post", {
+            body: { contextType: "feed_listing", contextId: id },
+          }),
+    onSuccess: (c) => location.assign("/" + lang + "/chat/" + c.id + "/"),
+  });
   const x = result.data;
   if (!x) {
     const e = result.error;
@@ -381,6 +402,18 @@ function Detail({ lang, id, wanted, user }: Viewer & { id: string }) {
               {t.call}
             </Link>
           )}
+          {chat &&
+            (("canChat" in x && x.canChat) ||
+              ("canRespond" in x && x.canRespond)) && (
+              <Button
+                className="action-primary"
+                disabled={open.isPending || open.isSuccess}
+                onClick={() => open.mutate()}
+              >
+                {wanted ? t.offer : t.chat}
+              </Button>
+            )}
+          {open.error && <Failure lang={lang} error={open.error} />}
           {chat && !user && (
             <Button
               className="action-primary"

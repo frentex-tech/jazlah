@@ -64,7 +64,9 @@ export function Failure({
           description:
             error instanceof BffError && error.code === "VALIDATION_FAILED"
               ? t.invalid
-              : t.error,
+              : error instanceof BffError
+                ? (new Map(Object.entries(t)).get(error.code) ?? t.error)
+                : t.error,
           rateLimited: (s) => t.wait.replace("X", s),
         },
         error,
