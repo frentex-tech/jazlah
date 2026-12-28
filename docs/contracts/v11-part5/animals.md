@@ -512,4 +512,5 @@ Checked at 1.0 `67799505`, 1.1.0 `957c48f0` and 1.2.0 `6ba97aeb` (#1025; `bec736
 1. **visits.md names: aligned** with API-1's draft (#1044, 2026-12-28): booking routes `/v1/{customer,vendor}/visits/:id`, statuses `pending_payment | booked | checked_in | completed | cancelled | no_show | expired`, plain `NOT_FOUND`, `VISIT_ACTION_NOT_ALLOWED`, `VISITS_NOT_ENABLED`, booking `feeCreditHalalas`, and the `visit_settings` row. Re-checked when visits.md merges.
 2. **VAT (D4): on the whole sale.** The deposit is an advance payment of the same supply, so the order's VAT covers the full consideration (27,913 in the example, not 20,739). The deposit receipt shows its VAT part as an advance, and the order nets it, so VAT is never counted twice. #170 and ZATCA follow this.
 3. **Capacity (D8): yes.** Each animal order takes 1 carcass of capacity on its day.
-. **D2, D3, D5, D7, D8** are accepted as designed.
+4. **Linking (D7): yes.** Only platform-vendor animals can link, only to a `needs_quote` or `quoted` request, one animal per request. Otherwise `link_occasion` is left out of `allowedActions`, so the client hides it.
+5. **D2, D3, D5, D7, D8** are accepted as designed.
