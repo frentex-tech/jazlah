@@ -49593,6 +49593,29 @@
             "description": "The name on the payout bank account, 2 to 100 characters; trimmed.",
             "example": "مؤسسة النخبة للحوم"
           },
+          "contactEmail": {
+            "type": "string",
+            "maxLength": 254,
+            "description": "Optional email for messages about the application (received, approved, rejected): a plain address (name@domain.tld, no display name), up to 254 characters; trimmed and stored lowercase, not verified. Copied to the vendor's contact email on approval. Omit it and no email is sent.",
+            "example": "owner@alwaha.sa"
+          },
+          "businessType": {
+            "type": "string",
+            "enum": [
+              "butcher",
+              "slaughterhouse",
+              "farm"
+            ],
+            "description": "Optional kind of business: butcher (a butchery), slaughterhouse or farm.",
+            "example": "butcher"
+          },
+          "bankName": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100,
+            "description": "Optional name of the payout bank, 2 to 100 characters; trimmed.",
+            "example": "مصرف الراجحي"
+          },
           "location": {
             "description": "Where the facility (shop or slaughterhouse) is.",
             "allOf": [
@@ -49678,6 +49701,11 @@
             "description": "The application id, a UUID.",
             "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b"
           },
+          "number": {
+            "type": "string",
+            "description": "The application number shown to the applicant and the admin: V- and a running number.",
+            "example": "V-1042"
+          },
           "applicantId": {
             "type": "string",
             "format": "uuid",
@@ -49737,6 +49765,29 @@
             "description": "The name on the payout bank account.",
             "example": "مؤسسة النخبة للحوم"
           },
+          "contactEmail": {
+            "type": "string",
+            "nullable": true,
+            "description": "The email for messages about the application, lowercase; null when the applicant gave none.",
+            "example": "owner@alwaha.sa"
+          },
+          "businessType": {
+            "type": "string",
+            "enum": [
+              "butcher",
+              "slaughterhouse",
+              "farm"
+            ],
+            "nullable": true,
+            "description": "The kind of business: butcher, slaughterhouse or farm; null when the applicant gave none.",
+            "example": "butcher"
+          },
+          "bankName": {
+            "type": "string",
+            "nullable": true,
+            "description": "The name of the payout bank; null when the applicant gave none.",
+            "example": "مصرف الراجحي"
+          },
           "location": {
             "description": "Where the facility is.",
             "allOf": [
@@ -49774,6 +49825,7 @@
         },
         "required": [
           "id",
+          "number",
           "applicantId",
           "status",
           "name",
@@ -49783,6 +49835,9 @@
           "city",
           "ibanMasked",
           "accountHolderName",
+          "contactEmail",
+          "businessType",
+          "bankName",
           "location",
           "documents",
           "rejectionReason",
@@ -50041,6 +50096,11 @@
             "description": "The application id, a UUID.",
             "example": "7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b"
           },
+          "number": {
+            "type": "string",
+            "description": "The application number shown to the applicant and the admin: V- and a running number.",
+            "example": "V-1042"
+          },
           "applicantId": {
             "type": "string",
             "format": "uuid",
@@ -50100,6 +50160,29 @@
             "description": "The name on the payout bank account.",
             "example": "مؤسسة النخبة للحوم"
           },
+          "contactEmail": {
+            "type": "string",
+            "nullable": true,
+            "description": "The email for messages about the application, lowercase; null when the applicant gave none.",
+            "example": "owner@alwaha.sa"
+          },
+          "businessType": {
+            "type": "string",
+            "enum": [
+              "butcher",
+              "slaughterhouse",
+              "farm"
+            ],
+            "nullable": true,
+            "description": "The kind of business: butcher, slaughterhouse or farm; null when the applicant gave none.",
+            "example": "butcher"
+          },
+          "bankName": {
+            "type": "string",
+            "nullable": true,
+            "description": "The name of the payout bank; null when the applicant gave none.",
+            "example": "مصرف الراجحي"
+          },
           "location": {
             "description": "Where the facility is.",
             "allOf": [
@@ -50144,6 +50227,7 @@
         },
         "required": [
           "id",
+          "number",
           "applicantId",
           "status",
           "name",
@@ -50153,6 +50237,9 @@
           "city",
           "ibanMasked",
           "accountHolderName",
+          "contactEmail",
+          "businessType",
+          "bankName",
           "location",
           "rejectionReason",
           "reviewedAt",

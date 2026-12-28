@@ -42,6 +42,7 @@ export class InMemoryVendorApplicationRepository implements VendorApplicationRep
     this.clock += 1_000;
     const application = new VendorApplication(
       `00000000-0000-4000-8000-${String(this.sequence).padStart(12, '0')}`,
+      1000 + this.sequence,
       input.applicantId,
       input.details,
       input.iban.last4,
@@ -157,6 +158,7 @@ export class InMemoryVendorApplicationRepository implements VendorApplicationRep
     const old = stored.application;
     const reviewed = new VendorApplication(
       old.id,
+      old.number,
       old.applicantId,
       old.details,
       old.ibanLast4,

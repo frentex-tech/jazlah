@@ -1,6 +1,8 @@
 import { ApiProperty } from '@nestjs/swagger';
 import type { VendorApplicationStatus } from '../../domain/vendor-application-status.type';
 import { VENDOR_APPLICATION_STATUSES } from '../../domain/vendor-application-statuses.constants';
+import type { VendorBusinessType } from '../../domain/vendor-business-type.type';
+import { VENDOR_BUSINESS_TYPES } from '../../domain/vendor-business-types.constants';
 import { GeoPointDto } from '@common/dto/geo-point.dto';
 import { LocalizedTextResponseDto } from '@common/dto/localized-text-response.dto';
 import { OptionalLocalizedTextResponseDto } from '@common/dto/optional-localized-text-response.dto';
@@ -14,6 +16,13 @@ export class VendorApplicationResponseDto {
     example: '7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b',
   })
   id!: string;
+
+  @ApiProperty({
+    description:
+      'The application number shown to the applicant and the admin: V- and a running number.',
+    example: 'V-1042',
+  })
+  number!: string;
 
   @ApiProperty({
     format: 'uuid',
@@ -79,6 +88,34 @@ export class VendorApplicationResponseDto {
     example: 'مؤسسة النخبة للحوم',
   })
   accountHolderName!: string;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description:
+      'The email for messages about the application, lowercase; null when the applicant gave none.',
+    example: 'owner@alwaha.sa',
+  })
+  contactEmail!: string | null;
+
+  @ApiProperty({
+    type: String,
+    enum: VENDOR_BUSINESS_TYPES,
+    nullable: true,
+    description:
+      'The kind of business: butcher, slaughterhouse or farm; null when the applicant gave none.',
+    example: 'butcher',
+  })
+  businessType!: VendorBusinessType | null;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description:
+      'The name of the payout bank; null when the applicant gave none.',
+    example: 'مصرف الراجحي',
+  })
+  bankName!: string | null;
 
   @ApiProperty({ type: GeoPointDto, description: 'Where the facility is.' })
   location!: GeoPointDto;

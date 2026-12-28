@@ -24,6 +24,8 @@ class VendorApplicationResponseDto {
 
     required  this.id,
 
+    required  this.number,
+
     required  this.applicantId,
 
     required  this.status,
@@ -41,6 +43,12 @@ class VendorApplicationResponseDto {
     required  this.ibanMasked,
 
     required  this.accountHolderName,
+
+    required  this.contactEmail,
+
+    required  this.businessType,
+
+    required  this.bankName,
 
     required  this.location,
 
@@ -63,6 +71,19 @@ class VendorApplicationResponseDto {
 
 
   final String id;
+
+
+
+      /// The application number shown to the applicant and the admin: V- and a running number.
+  @JsonKey(
+    
+    name: r'number',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final String number;
 
 
 
@@ -184,6 +205,46 @@ class VendorApplicationResponseDto {
 
 
 
+      /// The email for messages about the application, lowercase; null when the applicant gave none.
+  @JsonKey(
+    
+    name: r'contactEmail',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final String? contactEmail;
+
+
+
+      /// The kind of business: butcher, slaughterhouse or farm; null when the applicant gave none.
+  @JsonKey(
+    
+    name: r'businessType',
+    required: true,
+    includeIfNull: true,
+  unknownEnumValue: VendorApplicationResponseDtoBusinessTypeEnum.unknownDefaultOpenApi,
+  )
+
+
+  final VendorApplicationResponseDtoBusinessTypeEnum? businessType;
+
+
+
+      /// The name of the payout bank; null when the applicant gave none.
+  @JsonKey(
+    
+    name: r'bankName',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final String? bankName;
+
+
+
       /// Where the facility is.
   @JsonKey(
     
@@ -254,6 +315,7 @@ class VendorApplicationResponseDto {
     @override
     bool operator ==(Object other) => identical(this, other) || other is VendorApplicationResponseDto &&
       other.id == id &&
+      other.number == number &&
       other.applicantId == applicantId &&
       other.status == status &&
       other.name == name &&
@@ -263,6 +325,9 @@ class VendorApplicationResponseDto {
       other.city == city &&
       other.ibanMasked == ibanMasked &&
       other.accountHolderName == accountHolderName &&
+      other.contactEmail == contactEmail &&
+      other.businessType == businessType &&
+      other.bankName == bankName &&
       other.location == location &&
       other.documents == documents &&
       other.rejectionReason == rejectionReason &&
@@ -272,6 +337,7 @@ class VendorApplicationResponseDto {
     @override
     int get hashCode =>
         id.hashCode +
+        number.hashCode +
         applicantId.hashCode +
         status.hashCode +
         name.hashCode +
@@ -281,6 +347,9 @@ class VendorApplicationResponseDto {
         (city == null ? 0 : city.hashCode) +
         ibanMasked.hashCode +
         accountHolderName.hashCode +
+        (contactEmail == null ? 0 : contactEmail.hashCode) +
+        (businessType == null ? 0 : businessType.hashCode) +
+        (bankName == null ? 0 : bankName.hashCode) +
         location.hashCode +
         documents.hashCode +
         (rejectionReason == null ? 0 : rejectionReason.hashCode) +
@@ -314,6 +383,30 @@ rejected(r'rejected'),
 unknownDefaultOpenApi(r'unknown_default_open_api');
 
 const VendorApplicationResponseDtoStatusEnum(this.value);
+
+final String value;
+
+@override
+String toString() => value;
+}
+
+
+/// The kind of business: butcher, slaughterhouse or farm; null when the applicant gave none.
+enum VendorApplicationResponseDtoBusinessTypeEnum {
+    /// The kind of business: butcher, slaughterhouse or farm; null when the applicant gave none.
+@JsonValue(r'butcher')
+butcher(r'butcher'),
+    /// The kind of business: butcher, slaughterhouse or farm; null when the applicant gave none.
+@JsonValue(r'slaughterhouse')
+slaughterhouse(r'slaughterhouse'),
+    /// The kind of business: butcher, slaughterhouse or farm; null when the applicant gave none.
+@JsonValue(r'farm')
+farm(r'farm'),
+    /// The kind of business: butcher, slaughterhouse or farm; null when the applicant gave none.
+@JsonValue(r'unknown_default_open_api')
+unknownDefaultOpenApi(r'unknown_default_open_api');
+
+const VendorApplicationResponseDtoBusinessTypeEnum(this.value);
 
 final String value;
 

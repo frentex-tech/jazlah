@@ -383,6 +383,17 @@ export const envSchema = z
         })
         .optional(),
     ),
+    // The dashboard's public origin (https, no path or trailing slash): the links in the
+    // vendor application emails (vendor-emails.md §5). Unset or empty: production's.
+    DASHBOARD_PUBLIC_BASE_URL: z.preprocess(
+      (value) => (value === '' ? undefined : value),
+      z
+        .url({ protocol: /^https$/u })
+        .refine((value) => value === new URL(value).origin, {
+          error: 'expected an https origin with no path or trailing slash',
+        })
+        .default('https://dashboard.jazla-sa.com'),
+    ),
     // Mail (src/integrations/mail/). Unset or empty RESEND_API_KEY: mail is written to the
     // log instead of sent. EMAIL_FROM is the sender, `Name <address>` or an address on a
     // domain verified with the provider; required once the key is set.

@@ -55,6 +55,7 @@ const validated: Env = {
   // base64 of `example-iban-key-not-a-real-key!`.
   VENDORS_IBAN_KEY: 'ZXhhbXBsZS1pYmFuLWtleS1ub3QtYS1yZWFsLWtleSE=',
   VENDORS_IBAN_KEY_ID: '1',
+  DASHBOARD_PUBLIC_BASE_URL: 'https://dashboard.jazla-sa.com',
   AUTH_ACCESS_TOKEN_TTL_SECONDS: 900,
   AUTH_REFRESH_TOKEN_TTL_SECONDS: 2_592_000,
   AUTH_OTP_DELIVERY: 'local',

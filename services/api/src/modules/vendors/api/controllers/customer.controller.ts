@@ -71,6 +71,9 @@ export class CustomerVendorsController {
           vatNumber: body.vatNumber ?? null,
           city: body.city,
           accountHolderName: body.accountHolderName,
+          contactEmail: body.contactEmail ?? null,
+          businessType: body.businessType ?? null,
+          bankName: body.bankName ?? null,
           location: {
             latitude: body.location.latitude,
             longitude: body.location.longitude,

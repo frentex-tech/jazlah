@@ -15,6 +15,8 @@ import type { VendorBusinessDetails } from './vendor-business-details.type';
 export class VendorApplication {
   constructor(
     readonly id: string,
+    /** Running number, shown as `V-<number>` (formatVendorApplicationNumber). */
+    readonly number: number,
     readonly applicantId: string,
     readonly details: VendorBusinessDetails,
     readonly ibanLast4: string,

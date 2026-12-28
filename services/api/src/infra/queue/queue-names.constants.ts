@@ -37,4 +37,6 @@ export const QUEUE_NAMES = {
   ratingRequests: 'rating-requests',
   /** Pushes a new chat message to a recipient with no open socket (chat module). */
   chatPush: 'chat-push',
+  /** Relays vendor application messages from the outbox and sends their emails and SMS (vendors module). */
+  vendorApplicationMessages: 'vendor-application-messages',
 } as const satisfies Readonly<Record<string, string>>;
