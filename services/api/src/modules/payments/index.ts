@@ -11,6 +11,10 @@ export {
   type CharityPaymentStatus,
 } from './domain/ports/charity-payment-status.port';
 export {
+  ANIMAL_PAYMENT_STATUS,
+  type AnimalPaymentStatus,
+} from './domain/ports/animal-payment-status.port';
+export {
   OCCASION_PAYMENT_STATUS,
   type OccasionPaymentStatus,
 } from './domain/ports/occasion-payment-status.port';

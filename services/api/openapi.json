@@ -48423,16 +48423,6 @@
               }
             }
           },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
           "503": {
             "description": "Error. code: SERVICE_UNAVAILABLE.",
             "content": {
@@ -48535,16 +48525,6 @@
           },
           "500": {
             "description": "Error. code: INTERNAL_ERROR.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -48704,16 +48684,6 @@
               }
             }
           },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
           "503": {
             "description": "Error. code: SERVICE_UNAVAILABLE.",
             "content": {
@@ -48826,16 +48796,6 @@
           },
           "500": {
             "description": "Error. code: INTERNAL_ERROR.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -49303,7 +49263,7 @@
     },
     "/v1/customer/animals/{id}/schedule": {
       "post": {
-        "description": "Customer app, «تأكيد الموعد», only while `deposit_paid` (else ANIMAL_STATUS_CONFLICT): creates a carcass order of one line (agreed + packaging) for the animal’s vendor, takes one carcass of the day’s capacity, and the animal becomes `scheduled`. Paid as place-order (same methods, wallet part and cash rules; no coupon or points); pay it again with customerCreateOrderPayment. A total of 0 creates the order `new` with `payment` null. Unpaid within 15 minutes or cancelled before slaughter, the animal goes back to `deposit_paid`. The same Idempotency-Key answers the same order.",
+        "description": "Customer app, «تأكيد الموعد», only while `deposit_paid` (else ANIMAL_STATUS_CONFLICT): creates a carcass order of one line (agreed + packaging) for the animal’s vendor, takes one carcass of the day’s capacity, and the animal becomes `scheduled`. Paid as place-order (same methods, wallet part and cash rules; no coupon or points); pay it again with customerCreateOrderPayment. A total of 0 creates the order `new` with `payment` null. Unpaid within 15 minutes or cancelled before slaughter, the animal goes back to `deposit_paid`. The same Idempotency-Key answers the same order. NOT_FOUND carries `details.resource`: `animal` (not this customer’s, or gone) or `address` (`fulfilment.addressId` is not one of the customer’s addresses).",
         "operationId": "customerScheduleAnimal",
         "parameters": [
           {
@@ -49730,16 +49690,6 @@
               }
             }
           },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
           "503": {
             "description": "Error. code: SERVICE_UNAVAILABLE.",
             "content": {
@@ -49820,16 +49770,6 @@
           },
           "500": {
             "description": "Error. code: INTERNAL_ERROR.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -49985,16 +49925,6 @@
               }
             }
           },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
           "503": {
             "description": "Error. code: SERVICE_UNAVAILABLE.",
             "content": {
@@ -50097,16 +50027,6 @@
           },
           "500": {
             "description": "Error. code: INTERNAL_ERROR.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -50237,16 +50157,6 @@
           },
           "500": {
             "description": "Error. code: INTERNAL_ERROR.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "Error. code: NOT_IMPLEMENTED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -53754,6 +53664,15 @@
         ],
         "description": "The method chosen (beside any wallet part)."
       },
+      "OrderSource": {
+        "type": "string",
+        "enum": [
+          "cart",
+          "occasion",
+          "animal"
+        ],
+        "description": "Where the order came from (animals.md D2): `animal` for a reserved animal’s slaughter order, `occasion` for an occasion request’s order (also with a linked animal), otherwise `cart`. Always sent by the API; optional in the schema only so clients built before it still compile."
+      },
       "OrderSummaryResponseDto": {
         "type": "object",
         "properties": {
@@ -53863,6 +53782,32 @@
             "type": "string",
             "example": "2026-11-22T10:00:00.000Z",
             "description": "When it was placed (UTC)."
+          },
+          "source": {
+            "example": "cart",
+            "description": "Where the order came from (animals.md D2): `animal` for a reserved animal’s slaughter order, `occasion` for an occasion request’s order (also with a linked animal), otherwise `cart`. Always sent by the API; optional in the schema only so clients built before it still compile.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OrderSource"
+              }
+            ]
+          },
+          "reservedAnimalId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "example": null,
+            "description": "The reserved animal the order slaughters (GET …/animals/{id}); null for every other order. Always sent by the API; optional in the schema only so clients built before it still compile."
+          },
+          "depositHalalas": {
+            "type": "number",
+            "example": 0,
+            "description": "The reserved animal’s deposit, already paid and subtracted from the total, halalas; 0 for every other order. Always sent by the API; optional in the schema only so clients built before it still compile."
+          },
+          "visitFeeCreditHalalas": {
+            "type": "number",
+            "example": 0,
+            "description": "The farm-visit fee credited to the reserved animal, subtracted from the total, halalas; 0 for every other order. Always sent by the API; optional in the schema only so clients built before it still compile."
           }
         },
         "required": [
@@ -54820,6 +54765,32 @@
             "nullable": true,
             "example": null,
             "description": "The occasion request the order was made for (GET …/occasions/{id}); null for every other order."
+          },
+          "source": {
+            "example": "cart",
+            "description": "Where the order came from (animals.md D2): `animal` for a reserved animal’s slaughter order, `occasion` for an occasion request’s order (also with a linked animal), otherwise `cart`. Always sent by the API; optional in the schema only so clients built before it still compile.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OrderSource"
+              }
+            ]
+          },
+          "reservedAnimalId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "example": null,
+            "description": "The reserved animal the order slaughters (GET …/animals/{id}); null for every other order. Always sent by the API; optional in the schema only so clients built before it still compile."
+          },
+          "depositHalalas": {
+            "type": "number",
+            "example": 0,
+            "description": "The reserved animal’s deposit, already paid and subtracted from the total, halalas; 0 for every other order. Always sent by the API; optional in the schema only so clients built before it still compile."
+          },
+          "visitFeeCreditHalalas": {
+            "type": "number",
+            "example": 0,
+            "description": "The farm-visit fee credited to the reserved animal, subtracted from the total, halalas; 0 for every other order. Always sent by the API; optional in the schema only so clients built before it still compile."
           },
           "paidHalalas": {
             "type": "integer",
@@ -56720,7 +56691,8 @@
               "feed_listing",
               "feed_buy_request",
               "feed_seller",
-              "feed"
+              "feed",
+              "animal"
             ],
             "example": "order"
           },
@@ -66241,6 +66213,100 @@
           "expiresAt"
         ]
       },
+      "OccasionAnimalRefResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "c7d8e9f0-1a2b-4c3d-8e4f-5a6b7c8d9e0f",
+            "description": "The product or size (UUID)."
+          },
+          "nameAr": {
+            "type": "string",
+            "example": "نعيمي",
+            "description": "Its Arabic name."
+          },
+          "nameEn": {
+            "type": "string",
+            "example": "Naimi",
+            "description": "Its English name."
+          }
+        },
+        "required": [
+          "id",
+          "nameAr",
+          "nameEn"
+        ]
+      },
+      "OccasionLinkedAnimalResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "0b5c2a4e-8f1d-4c3b-9a7e-6d2f1e0c9b8a",
+            "description": "The animal (UUID; GET /v1/customer/animals/{id})."
+          },
+          "number": {
+            "type": "string",
+            "example": "AN-000123",
+            "description": "A readable reference: `AN-` and 6 digits."
+          },
+          "product": {
+            "description": "Its product.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OccasionAnimalRefResponseDto"
+              }
+            ]
+          },
+          "size": {
+            "description": "Its size.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OccasionAnimalRefResponseDto"
+              }
+            ]
+          },
+          "tagNumber": {
+            "type": "string",
+            "example": "A-1042",
+            "description": "The ear tag number."
+          },
+          "agreedPriceHalalas": {
+            "type": "integer",
+            "example": 210000,
+            "description": "The agreed price, halalas; the quote’s animal line carries it."
+          },
+          "depositHalalas": {
+            "type": "integer",
+            "example": 50000,
+            "description": "The deposit paid for the animal, halalas."
+          },
+          "visitFeeCreditHalalas": {
+            "type": "integer",
+            "example": 5000,
+            "description": "The farm-visit fee credited to the animal, halalas."
+          },
+          "prepaidHalalas": {
+            "type": "integer",
+            "example": 55000,
+            "description": "Already paid toward the occasion: deposit + credit, halalas."
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "product",
+          "size",
+          "tagNumber",
+          "agreedPriceHalalas",
+          "depositHalalas",
+          "visitFeeCreditHalalas",
+          "prepaidHalalas"
+        ]
+      },
       "OccasionBalanceMethod": {
         "type": "string",
         "enum": [
@@ -66719,6 +66785,33 @@
             "nullable": true,
             "example": 211750,
             "description": "The balance («الباقي»), halalas: the quote less the deposit; null until quoted."
+          },
+          "linkedAnimal": {
+            "nullable": true,
+            "description": "The reserved animal linked to the request (animals.md §4.4); null without one. Always sent by the API; optional in the schema only so clients built before it still compile.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OccasionLinkedAnimalResponseDto"
+              }
+            ]
+          },
+          "prepaidHalalas": {
+            "type": "integer",
+            "example": 0,
+            "description": "Already paid toward the occasion by the linked animal (its deposit + visit-fee credit), halalas; 0 without one. Comes off the deposit first, then the balance. Always sent by the API; optional in the schema only so clients built before it still compile."
+          },
+          "depositDueHalalas": {
+            "type": "integer",
+            "nullable": true,
+            "example": 90750,
+            "description": "The deposit still to pay: `depositHalalas` less `prepaidHalalas`, never below 0, halalas; null until quoted. Equal to `depositHalalas` without a linked animal. Always sent by the API; optional in the schema only so clients built before it still compile."
+          },
+          "balanceDueHalalas": {
+            "type": "integer",
+            "nullable": true,
+            "example": 211750,
+            "description": "The balance still to pay: `balanceHalalas` less what `prepaidHalalas` leaves after the deposit, never below 0, halalas; null until quoted. Equal to `balanceHalalas` without a linked animal. Always sent by the API; optional in the schema only so clients built before it still compile."
           },
           "balanceOpensAt": {
             "type": "string",
@@ -67831,6 +67924,33 @@
             "nullable": true,
             "example": 211750,
             "description": "The balance («الباقي»), halalas: the quote less the deposit; null until quoted."
+          },
+          "linkedAnimal": {
+            "nullable": true,
+            "description": "The reserved animal linked to the request (animals.md §4.4); null without one. Always sent by the API; optional in the schema only so clients built before it still compile.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OccasionLinkedAnimalResponseDto"
+              }
+            ]
+          },
+          "prepaidHalalas": {
+            "type": "integer",
+            "example": 0,
+            "description": "Already paid toward the occasion by the linked animal (its deposit + visit-fee credit), halalas; 0 without one. Comes off the deposit first, then the balance. Always sent by the API; optional in the schema only so clients built before it still compile."
+          },
+          "depositDueHalalas": {
+            "type": "integer",
+            "nullable": true,
+            "example": 90750,
+            "description": "The deposit still to pay: `depositHalalas` less `prepaidHalalas`, never below 0, halalas; null until quoted. Equal to `depositHalalas` without a linked animal. Always sent by the API; optional in the schema only so clients built before it still compile."
+          },
+          "balanceDueHalalas": {
+            "type": "integer",
+            "nullable": true,
+            "example": 211750,
+            "description": "The balance still to pay: `balanceHalalas` less what `prepaidHalalas` leaves after the deposit, never below 0, halalas; null until quoted. Equal to `balanceHalalas` without a linked animal. Always sent by the API; optional in the schema only so clients built before it still compile."
           },
           "balanceOpensAt": {
             "type": "string",

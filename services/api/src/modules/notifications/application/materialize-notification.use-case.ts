@@ -12,8 +12,10 @@ import { NOTIFICATION_KINDS } from '../domain/notification-kinds.constants';
 import { notificationTargetOf } from '../domain/notification-target-of';
 import { criticalNotification } from '../domain/critical-notification';
 import { fillNotificationCopy } from '../domain/fill-notification-copy';
-import { AR_TEMPLATES } from '../templates/ar';
-import { EN_TEMPLATES } from '../templates/en';
+import { hoursText } from '../domain/hours-text';
+import { NOTIFICATION_VARIANTS } from '../domain/notification-variants.constants';
+import { AR_TEMPLATES, AR_VARIANTS } from '../templates/ar';
+import { EN_TEMPLATES, EN_VARIANTS } from '../templates/en';
 @Injectable()
 export class MaterializeNotificationUseCase {
   private readonly logger = new Logger(MaterializeNotificationUseCase.name);
@@ -53,6 +55,12 @@ export class MaterializeNotificationUseCase {
           titleEn: z.string().max(400).optional(),
           // A feed buy request's notice: the seller's conversation it opens (#998).
           conversationId: z.uuid().optional(),
+          // A reserved animal's notice (animals.md §7): its tag, its vendor's names, the hours left, and which copy.
+          tag: z.string().max(32).optional(),
+          vendorAr: z.string().max(200).optional(),
+          vendorEn: z.string().max(200).optional(),
+          hours: z.coerce.number().int().min(1).max(10_000).optional(),
+          variant: z.enum(NOTIFICATION_VARIANTS).optional(),
         })
         .and(
           z.union([
@@ -63,6 +71,7 @@ export class MaterializeNotificationUseCase {
             z.object({ feedBuyRequestId: z.uuid() }),
             z.object({ feedSellerApplicationId: z.uuid() }),
             z.object({ feedUserId: z.uuid() }),
+            z.object({ reservedAnimalId: z.uuid() }),
           ]),
         )
         // `notifications_feed_user_id_check`: the feed home target is the recipient.
@@ -90,10 +99,16 @@ export class MaterializeNotificationUseCase {
         title,
         titleAr,
         titleEn,
+        tag,
+        vendorAr,
+        vendorEn,
+        hours,
+        variant,
       } = parsed.data;
       const params = (language: 'ar' | 'en') => {
         const postTitle =
           language === 'en' ? (titleEn ?? title) : (titleAr ?? title);
+        const vendorName = language === 'en' ? vendorEn : vendorAr;
         return {
           ...(courierName === undefined ? {} : { courierName }),
           ...(date === undefined
@@ -112,6 +127,9 @@ export class MaterializeNotificationUseCase {
           ...(postTitle === undefined ? {} : { title: postTitle }),
           ...(titleAr === undefined ? {} : { titleAr }),
           ...(titleEn === undefined ? {} : { titleEn }),
+          ...(tag === undefined ? {} : { tag }),
+          ...(vendorName === undefined ? {} : { vendor: vendorName }),
+          ...(hours === undefined ? {} : { hours: hoursText(hours, language) }),
         };
       };
       const target = notificationTargetOf({
@@ -123,6 +141,7 @@ export class MaterializeNotificationUseCase {
         feedBuyRequestId: null,
         feedSellerApplicationId: null,
         feedUserId: null,
+        reservedAnimalId: null,
         ...parsed.data,
       });
       const user = await this.users.lockForWrite(userId);
@@ -133,8 +152,14 @@ export class MaterializeNotificationUseCase {
           userId,
           target,
           kind,
-          ar: fillNotificationCopy(AR_TEMPLATES[kind], params('ar')),
-          en: fillNotificationCopy(EN_TEMPLATES[kind], params('en')),
+          ar: fillNotificationCopy(
+            (variant && AR_VARIANTS[kind]?.[variant]) || AR_TEMPLATES[kind],
+            params('ar'),
+          ),
+          en: fillNotificationCopy(
+            (variant && EN_VARIANTS[kind]?.[variant]) || EN_TEMPLATES[kind],
+            params('en'),
+          ),
           sms: criticalNotification(kind),
         });
       }

@@ -7,13 +7,18 @@ import type { PaymentOrderEvent } from '../payment-order-event.type';
 export const PAYMENT_REPOSITORY = Symbol('PAYMENT_REPOSITORY');
 
 export interface PaymentRepository {
-  /** An order's payment (`orderId`), or a Sahm Al-Khair contribution's (`orderId` null, `charityContributionId` set). */
+  /** An order's payment (`orderId`), or a Sahm Al-Khair contribution's or a reserved animal's deposit (`orderId` null, `charityContributionId` or `reservedAnimalId` set). */
   create(
     payment: Pick<
       PaymentAttempt,
       'orderId' | 'provider' | 'method' | 'amount' | 'createdAt' | 'webLocale'
     > &
-      Partial<Pick<PaymentAttempt, 'charityContributionId' | 'occasionPart'>>,
+      Partial<
+        Pick<
+          PaymentAttempt,
+          'charityContributionId' | 'occasionPart' | 'reservedAnimalId'
+        >
+      >,
     idempotencyKey: string,
   ): Promise<PaymentAttempt>;
   find(id: string): Promise<PaymentAttempt | null>;
@@ -31,6 +36,8 @@ export interface PaymentRepository {
   latestOfCharityContribution(
     contributionId: string,
   ): Promise<PaymentAttempt | null>;
+  /** Every deposit payment of a reserved animal, newest first. */
+  listOfReservedAnimal(animalId: string): Promise<PaymentAttempt[]>;
   lockForWrite(id: string): Promise<PaymentAttempt | null>;
   storeIntent(
     id: string,
@@ -42,7 +49,8 @@ export interface PaymentRepository {
     status: PaymentAttempt['status'],
   ): Promise<void>;
   recordEvent(event: PaymentEventRecord): Promise<void>;
-  startRefund(payment: PaymentAttempt): Promise<void>;
+  /** The payment's one full refund (`refunds`, `pending`); `reason` defaults to `late_capture`. */
+  startRefund(payment: PaymentAttempt, reason?: string): Promise<void>;
   hasPendingRefund(paymentId: string): Promise<boolean>;
   /** The payment's late-capture auto refund; null for none. */
   lateRefundOf(paymentId: string): Promise<PaymentLateRefund | null>;

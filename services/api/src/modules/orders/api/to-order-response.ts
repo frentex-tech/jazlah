@@ -7,6 +7,7 @@ import type { OrderCourier } from '../domain/order-courier.type';
 import type { Order } from '../domain/order.type';
 import type { OrderItem } from '../domain/order-item.type';
 import { Money } from '@common/money/money';
+import { orderSourceOf } from '../domain/order-source-of';
 import { cashToCollectOf } from '../domain/cash-to-collect-of';
 import { orderPaidParts } from '../domain/order-paid-parts';
 import type { OrderResponseDto } from './dto/order-response.dto';
@@ -68,6 +69,10 @@ export function toOrderResponse(
     deliveryFeeHalalas: order.deliveryFee.halalas,
     serviceFeeHalalas: order.serviceFee.halalas,
     occasionRequestId: order.occasionRequestId,
+    source: orderSourceOf(order),
+    reservedAnimalId: order.reservedAnimalId,
+    depositHalalas: order.deposit.halalas,
+    visitFeeCreditHalalas: order.visitFeeCredit.halalas,
     paidHalalas: paid.walletPaid.add(paid.cardOrCashPaid).halalas,
     cashToCollectHalalas: cashToCollectOf(order).halalas,
     vatHalalas: order.vat.halalas,

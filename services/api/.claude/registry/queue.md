@@ -10,4 +10,4 @@ One line per building block: name, path, purpose; the detail is in that file's d
 - **Default job options** — `src/infra/queue/default-job-options.constants.ts` — `DEFAULT_JOB_OPTIONS`.
 - **provideWorkers** — `src/infra/queue/provide-workers.ts` — processors and schedulers, started only where QUEUE_WORKERS_ENABLED.
 - **keepJobScheduled** — `src/infra/queue/keep-job-scheduled.ts` — registers a repeating job; `src/infra/queue/job-schedule.type.ts`, `src/infra/queue/job-schedule-handle.type.ts`.
-- **Queue names** — `src/infra/queue/queue-names.constants.ts` — `QUEUE_NAMES`.
+- **Queue names** — `src/infra/queue/queue-names.constants.ts` — `QUEUE_NAMES` (latest: `visitsAnimalDepositExpiry`, the reserved-animal deposit job).

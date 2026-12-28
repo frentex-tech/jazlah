@@ -318,3 +318,51 @@ it('keeps an 80-emoji listing title and drops a longer one', async () => {
   expect(dropped.save).not.toHaveBeenCalled();
   expect(dropped.outbox.complete).toHaveBeenCalledWith('event');
 });
+it('fills the animal texts, picks the variant and opens the animal, without SMS (animals.md §7)', async () => {
+  const reservedAnimalId = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd';
+  const registered = setup('animal_registered', {
+    reservedAnimalId,
+    tag: 'SA-4471',
+    vendorAr: 'مزرعة الخير',
+    vendorEn: 'Al Khair Farm',
+    hours: '48',
+  });
+  await registered.service.execute('event');
+  expect(registered.save.mock.calls[0]?.[0]).toMatchObject({
+    target: { route: 'animal', id: reservedAnimalId },
+    sms: false,
+    ar: {
+      body: 'سجّل لك مزرعة الخير حيوانك (SA-4471). ادفع العربون خلال 48 ساعة عشان نثبت الحجز.',
+    },
+    en: {
+      body: 'Al Khair Farm registered your animal (SA-4471). Pay the deposit within 48 hours to keep it.',
+    },
+  });
+  const refunded = setup('animal_cancelled_by_vendor', {
+    reservedAnimalId,
+    tag: 'SA-4471',
+    vendorAr: 'مزرعة الخير',
+    vendorEn: 'Al Khair Farm',
+    variant: 'refund',
+  });
+  await refunded.service.execute('event');
+  expect(refunded.save.mock.calls[0]?.[0]).toMatchObject({
+    ar: {
+      body: 'ألغى مزرعة الخير حجز الحيوان (SA-4471). بيرجع لك العربون كامل.',
+    },
+    en: {
+      body: 'Al Khair Farm cancelled animal SA-4471. Your deposit will be refunded in full.',
+    },
+  });
+  const dueSoon = setup('animal_deposit_due_soon', {
+    reservedAnimalId,
+    tag: 'SA-4471',
+    hours: '2',
+  });
+  await dueSoon.service.execute('event');
+  expect(dueSoon.save.mock.calls[0]?.[0]).toMatchObject({
+    ar: {
+      body: 'باقي ساعتين على مهلة عربون الحيوان (SA-4471). ادفعه عشان ما ينلغي الحجز.',
+    },
+  });
+});

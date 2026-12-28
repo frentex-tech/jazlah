@@ -8,8 +8,10 @@ import {
   type PaymentWebhookHeaders,
 } from '@integrations/payments';
 import {
+  ANIMAL_PAYMENT_STATUS,
   CHARITY_PAYMENT_STATUS,
   PAYMENT_REPOSITORY,
+  type AnimalPaymentStatus,
   type CharityPaymentStatus,
   type PaymentRepository,
 } from '@modules/payments';
@@ -30,6 +32,8 @@ export class ReceivePaymentWebhookUseCase {
     private readonly apply: ApplyPaymentStatusUseCase,
     @Inject(CHARITY_PAYMENT_STATUS)
     private readonly applyCharity: CharityPaymentStatus,
+    @Inject(ANIMAL_PAYMENT_STATUS)
+    private readonly applyAnimal: AnimalPaymentStatus,
   ) {}
 
   async execute(
@@ -102,6 +106,8 @@ export class ReceivePaymentWebhookUseCase {
     }
     if (payment.charityContributionId !== null)
       await this.applyCharity.execute(payment, verified, event);
+    else if (payment.reservedAnimalId !== undefined)
+      await this.applyAnimal.execute(payment, verified, event);
     else await this.apply.execute(payment, verified, event);
   }
 }

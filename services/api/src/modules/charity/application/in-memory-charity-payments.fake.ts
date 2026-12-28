@@ -64,6 +64,14 @@ export class InMemoryCharityPayments implements PaymentRepository {
     );
   }
 
+  listOfReservedAnimal(animalId: string): Promise<PaymentAttempt[]> {
+    return Promise.resolve(
+      this.attempts
+        .filter((row) => row.reservedAnimalId === animalId)
+        .reverse(),
+    );
+  }
+
   lockForWrite(id: string): Promise<PaymentAttempt | null> {
     return this.find(id);
   }

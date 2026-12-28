@@ -1,6 +1,7 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { LocalizedTextResponseDto } from '@common/dto/localized-text-response.dto';
 import { TimeWindowDto } from '@common/dto/time-window.dto';
+import { OccasionLinkedAnimalResponseDto } from './occasion-linked-animal-response.dto';
 import { OCCASION_ACTIONS } from '../../domain/occasion-actions.constants';
 import type { OccasionActorType } from '../../domain/occasion-actor-type.type';
 import { OCCASION_ACTOR_TYPES } from '../../domain/occasion-actor-types.constants';
@@ -250,6 +251,40 @@ export class OccasionResponseDto {
       'The balance («الباقي»), halalas: the quote less the deposit; null until quoted.',
   })
   balanceHalalas!: number | null;
+
+  @ApiPropertyOptional({
+    type: OccasionLinkedAnimalResponseDto,
+    nullable: true,
+    description:
+      'The reserved animal linked to the request (animals.md §4.4); null without one. Always sent by the API; optional in the schema only so clients built before it still compile.',
+  })
+  linkedAnimal!: OccasionLinkedAnimalResponseDto | null;
+
+  @ApiPropertyOptional({
+    type: 'integer',
+    example: 0,
+    description:
+      'Already paid toward the occasion by the linked animal (its deposit + visit-fee credit), halalas; 0 without one. Comes off the deposit first, then the balance. Always sent by the API; optional in the schema only so clients built before it still compile.',
+  })
+  prepaidHalalas!: number;
+
+  @ApiPropertyOptional({
+    type: 'integer',
+    nullable: true,
+    example: 90_750,
+    description:
+      'The deposit still to pay: `depositHalalas` less `prepaidHalalas`, never below 0, halalas; null until quoted. Equal to `depositHalalas` without a linked animal. Always sent by the API; optional in the schema only so clients built before it still compile.',
+  })
+  depositDueHalalas!: number | null;
+
+  @ApiPropertyOptional({
+    type: 'integer',
+    nullable: true,
+    example: 211_750,
+    description:
+      'The balance still to pay: `balanceHalalas` less what `prepaidHalalas` leaves after the deposit, never below 0, halalas; null until quoted. Equal to `balanceHalalas` without a linked animal. Always sent by the API; optional in the schema only so clients built before it still compile.',
+  })
+  balanceDueHalalas!: number | null;
 
   @ApiProperty({
     type: String,

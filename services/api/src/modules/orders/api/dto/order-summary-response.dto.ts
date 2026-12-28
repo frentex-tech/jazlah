@@ -3,6 +3,8 @@ import { LocalizedTextResponseDto } from '@common/dto/localized-text-response.dt
 import { PAYMENT_METHOD_NAMES } from '@modules/payments';
 import { FULFILMENT_METHODS } from '../../domain/fulfilment-methods.constants';
 import { ORDER_STATUSES } from '../../domain/order-statuses.constants';
+import { ORDER_SOURCES } from '../../domain/order-sources.constants';
+import type { OrderSource } from '../../domain/order-source.type';
 import { ORDER_TYPES } from '../../domain/order-types.constants';
 import { OrderCustomerResponseDto } from './order-customer-response.dto';
 import { OrderVendorResponseDto } from './order-vendor-response.dto';
@@ -125,4 +127,37 @@ export class OrderSummaryResponseDto {
     description: 'When it was placed (UTC).',
   })
   createdAt!: Date;
+
+  @ApiPropertyOptional({
+    enum: ORDER_SOURCES,
+    enumName: 'OrderSource',
+    example: 'cart',
+    description:
+      'Where the order came from (animals.md D2): `animal` for a reserved animal’s slaughter order, `occasion` for an occasion request’s order (also with a linked animal), otherwise `cart`. Always sent by the API; optional in the schema only so clients built before it still compile.',
+  })
+  source!: OrderSource;
+
+  @ApiPropertyOptional({
+    type: String,
+    format: 'uuid',
+    nullable: true,
+    example: null,
+    description:
+      'The reserved animal the order slaughters (GET …/animals/{id}); null for every other order. Always sent by the API; optional in the schema only so clients built before it still compile.',
+  })
+  reservedAnimalId!: string | null;
+
+  @ApiPropertyOptional({
+    example: 0,
+    description:
+      'The reserved animal’s deposit, already paid and subtracted from the total, halalas; 0 for every other order. Always sent by the API; optional in the schema only so clients built before it still compile.',
+  })
+  depositHalalas!: number;
+
+  @ApiPropertyOptional({
+    example: 0,
+    description:
+      'The farm-visit fee credited to the reserved animal, subtracted from the total, halalas; 0 for every other order. Always sent by the API; optional in the schema only so clients built before it still compile.',
+  })
+  visitFeeCreditHalalas!: number;
 }

@@ -71,6 +71,13 @@ export class FakePaymentPagesController {
     this.returned();
   }
 
+  /** Where the fake sends the customer back after paying an animal's deposit (animals.md §4.2). */
+  @Get('return/animal/:id')
+  @Header('Cache-Control', 'no-store')
+  returnedFromAnimal(): void {
+    this.returned();
+  }
+
   private async complete(id: string, decision: 'captured' | 'failed') {
     const callback = this.sessions?.resolve(id, decision);
     if (!callback) throw new AppError(ErrorCode.NOT_FOUND);

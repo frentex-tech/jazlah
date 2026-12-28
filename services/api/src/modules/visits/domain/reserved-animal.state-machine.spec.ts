@@ -178,6 +178,31 @@ describe('ReservedAnimalStateMachine', () => {
     });
   });
 
+  describe('depositRefunded', () => {
+    it('marks a pending deposit refund refunded', () => {
+      const cancelled = M.cancelByVendor(
+        animal('deposit_paid', { depositPaidWith: 'mada' }),
+        'note',
+        later,
+      );
+      expect(M.depositRefunded(cancelled)).toMatchObject({
+        status: 'cancelled',
+        refundStatus: 'refunded',
+      });
+    });
+    it('refuses an animal with no pending refund', () => {
+      expectConflict(
+        () => M.depositRefunded(animal('deposit_paid')),
+        'deposit_paid',
+      );
+      expectConflict(
+        () =>
+          M.depositRefunded(animal('cancelled', { refundStatus: 'refunded' })),
+        'cancelled',
+      );
+    });
+  });
+
   describe('schedule and orderReleased', () => {
     it('schedules a deposit_paid animal and releases it back', () => {
       const scheduled = M.schedule(animal('deposit_paid'), 'order-1', later);

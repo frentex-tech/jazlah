@@ -43,8 +43,11 @@ import { ListPublicProductsUseCase } from './application/list-public-products.us
 import { CountStoreProductsUseCase } from './application/count-store-products.use-case';
 import { ReadCatalogNamesUseCase } from './application/read-catalog-names.use-case';
 import { ReadAdhaProductsUseCase } from './application/read-adha-products.use-case';
+import { ReadSizedProductsUseCase } from './application/read-sized-products.use-case';
 import { ADHA_PRODUCT_REPOSITORY } from './domain/ports/adha-product.repository.port';
+import { SIZED_PRODUCT_REPOSITORY } from './domain/ports/sized-product.repository.port';
 import { PrismaAdhaProductRepository } from './infrastructure/prisma-adha-product.repository';
+import { PrismaSizedProductRepository } from './infrastructure/prisma-sized-product.repository';
 import { InvalidatePublicCatalogUseCase } from './application/invalidate-public-catalog.use-case';
 import { ListPublicCategoriesUseCase } from './application/list-public-categories.use-case';
 import { ListReferenceItemsUseCase } from './application/list-reference-items.use-case';
@@ -120,6 +123,11 @@ import { VendorDirectoryCatalogVendors } from './infrastructure/vendor-directory
     {
       provide: ADHA_PRODUCT_REPOSITORY,
       useClass: PrismaAdhaProductRepository,
+    },
+    ReadSizedProductsUseCase,
+    {
+      provide: SIZED_PRODUCT_REPOSITORY,
+      useClass: PrismaSizedProductRepository,
     },
     GetPublicProductUseCase,
     PricingService,
@@ -208,6 +216,7 @@ import { VendorDirectoryCatalogVendors } from './infrastructure/vendor-directory
     CountStoreProductsUseCase,
     ReadCatalogNamesUseCase,
     ReadAdhaProductsUseCase,
+    ReadSizedProductsUseCase,
     AddProductRatingUseCase,
     ReadDishesUseCase,
     ListVendorPickerItemsUseCase,

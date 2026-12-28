@@ -118,6 +118,14 @@ export class ReservedAnimalStateMachine {
     };
   }
 
+  /** A vendor-cancelled card/mada deposit's refund went through: `refundStatus` `pending` → `refunded` (the status stays `cancelled`). */
+  static depositRefunded(animal: ReservedAnimal): ReservedAnimal {
+    if (animal.status !== 'cancelled' || animal.refundStatus !== 'pending') {
+      throw conflict(animal);
+    }
+    return { ...animal, refundStatus: 'refunded' };
+  }
+
   /** `deposit_paid` → `scheduled` with the schedule order. */
   static schedule(
     animal: ReservedAnimal,

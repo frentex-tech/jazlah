@@ -13,7 +13,7 @@ All amounts are integer halalas, VAT included (15%). All timestamps are UTC ISO-
 | # | Decision | Why |
 |---|---|---|
 | D1 | `agreedPriceHalalas` **includes slaughter and cutting** (the Figma copy says «شامل الذبح والتقطيع»). The scheduled order adds only the chosen packaging's price and the delivery fee, priced as in the normal checkout. | Manager, 2026-12-28. |
-| D2 | There is **no `source` column**. The order gets a nullable `reservedAnimalId` (like `occasionRequestId`) and a derived, response-only `source`: `animal` when `reservedAnimalId` is set, `occasion` when `occasionRequestId` is set, otherwise `cart`. `orderType` stays `carcass` (an existing value). | A response field the 1.x apps don't have is ignored by them (§10). No backfill is needed, and no stored enum can drift. |
+| D2 | There is **no `source` column**. The order gets a nullable `reservedAnimalId` (like `occasionRequestId`) and a derived, response-only `source`: `occasion` when `occasionRequestId` is set (also an occasion's order with a linked animal, §4.4), `animal` when only `reservedAnimalId` is set, otherwise `cart`. `orderType` stays `carcass` (an existing value). | A response field the 1.x apps don't have is ignored by them (§10). No backfill is needed, and no stored enum can drift. |
 | D3 | The order line carries the **full** agreed price. The deposit and the visit-fee credit are two new order amounts, `depositHalalas` and `visitFeeCreditHalalas`, subtracted from the total. | The order stays the one record of the sale. The deposit is counted once, in the order (§3 commission; #170). |
 | D4 | VAT on an animal order is computed on the whole sale (`total + deposit + credit`), not on the remaining amount. | The deposit and the credit are prepayments, not discounts. Approved by the manager (§13 Q2). |
 | D5 | `animal_deposit` is not a new enum value. A payment points at its target by column: a new nullable `payments.reserved_animal_id`, and `payments_one_target_check` widens to three targets. "Purpose `animal_deposit`" in the playbook means a payment with this target. | This is how the code models payment targets today (orders, charity contributions). |
@@ -361,7 +361,7 @@ Answer `201`: the **same shape as place-order**, `OrderWithPaymentResponseDto`:
 - **Unpaid past the payment window** (15 minutes, the normal `pending_payment` expiry), or **cancelled before slaughter**: the animal goes back to `deposit_paid` (§2.1). The customer can schedule again; a new order is created.
 - The same Idempotency-Key answers the same order.
 
-Errors: `409 ANIMAL_STATUS_CONFLICT`; `409 DAY_FULL` / `409 DAY_NOT_AVAILABLE` (`details.reason`); `404 NOT_FOUND` (address); `422 ADDRESS_NOT_COVERED`; `422 OPTION_REQUIRED` / `422 OPTION_NOT_IN_PRODUCT` / `422 INCOMPATIBLE_CUTTING_PACKAGING` (as the cart); `400 VALIDATION_FAILED`; checkout's payment-method errors (`PAYMENT_METHOD_NOT_AVAILABLE`, `WALLET_INSUFFICIENT`, …) as on place-order; `409 IDEMPOTENCY_KEY_REUSED`; `409 ORDERING_PAUSED`.
+Errors: `409 ANIMAL_STATUS_CONFLICT`; `409 DAY_FULL` / `409 DAY_NOT_AVAILABLE` (`details.reason`); `404 NOT_FOUND` with `details.resource` `animal` or `address`; `422 ADDRESS_NOT_COVERED`; `422 OPTION_REQUIRED` / `422 OPTION_NOT_IN_PRODUCT` / `422 INCOMPATIBLE_CUTTING_PACKAGING` (as the cart); `400 VALIDATION_FAILED`; checkout's payment-method errors (`PAYMENT_METHOD_NOT_AVAILABLE`, `WALLET_INSUFFICIENT`, …) as on place-order; `409 IDEMPOTENCY_KEY_REUSED`; `409 ORDERING_PAUSED`.
 
 **Worked example (halalas)**
 

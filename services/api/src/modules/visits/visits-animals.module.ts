@@ -1,8 +1,24 @@
-import { Module } from '@nestjs/common';
+import { Global, Module } from '@nestjs/common';
+import { CLOCK } from '@common/time/clock.port';
+import { SystemClock } from '@common/time/system-clock';
+import { AuditModule } from '@infra/audit/audit.module';
+import { provideWorkers } from '@infra/queue/provide-workers';
+import { QueueRegistrationModule } from '@infra/queue/queue-registration.module';
+import { QUEUE_NAMES } from '@infra/queue/queue-names.constants';
+import { CatalogModule } from '@modules/catalog';
+import { CustomersModule } from '@modules/customers';
+import { MediaModule } from '@modules/media';
+import { OrdersModule } from '@modules/orders';
+import { ANIMAL_PAYMENT_STATUS, PaymentsModule } from '@modules/payments';
+import { SettingsModule } from '@modules/settings';
+import { UsersModule } from '@modules/users';
+import { VendorsModule } from '@modules/vendors';
 import { CustomerAnimalsController } from './api/controllers/customer-animals.controller';
 import { VendorAnimalsController } from './api/controllers/vendor-animals.controller';
+import { ApplyAnimalDepositPaymentStatusUseCase } from './application/apply-animal-deposit-payment-status.use-case';
 import { CancelMyReservedAnimalUseCase } from './application/cancel-my-reserved-animal.use-case';
 import { CancelReservedAnimalByVendorUseCase } from './application/cancel-reserved-animal-by-vendor.use-case';
+import { ExpireAnimalDepositsUseCase } from './application/expire-animal-deposits.use-case';
 import { GetAnimalOptionsUseCase } from './application/get-animal-options.use-case';
 import { GetMyReservedAnimalUseCase } from './application/get-my-reserved-animal.use-case';
 import { GetVendorReservedAnimalUseCase } from './application/get-vendor-reserved-animal.use-case';
@@ -13,17 +29,92 @@ import { ListVendorAnimalProductsUseCase } from './application/list-vendor-anima
 import { ListVendorReservedAnimalsUseCase } from './application/list-vendor-reserved-animals.use-case';
 import { PayAnimalDepositUseCase } from './application/pay-animal-deposit.use-case';
 import { QuoteAnimalOrderUseCase } from './application/quote-animal-order.use-case';
+import { RefundAnimalDepositUseCase } from './application/refund-animal-deposit.use-case';
 import { RegisterReservedAnimalUseCase } from './application/register-reserved-animal.use-case';
 import { ScheduleAnimalUseCase } from './application/schedule-animal.use-case';
+import { ReservedAnimalViewLoader } from './application/reserved-animal-view-loader';
+import { SendAnimalDepositRefundsUseCase } from './application/send-animal-deposit-refunds.use-case';
+import { ANIMAL_DEPOSIT_DEADLINES } from './domain/ports/animal-deposit-deadlines.port';
+import { ANIMAL_DEPOSIT_REFUNDS } from './domain/ports/animal-deposit-refunds.port';
+import { ANIMAL_DEPOSIT_WALLET } from './domain/ports/animal-deposit-wallet.port';
+import { ANIMAL_NOTICES } from './domain/ports/animal-notices.port';
+import { RESERVED_ANIMAL_CATALOG } from './domain/ports/reserved-animal-catalog.port';
+import { RESERVED_ANIMAL_CUSTOMERS } from './domain/ports/reserved-animal-customers.port';
+import { RESERVED_ANIMAL_ORDERS } from './domain/ports/reserved-animal-orders.port';
+import { RESERVED_ANIMAL_PAYMENT_VIEWS } from './domain/ports/reserved-animal-payment-views.port';
+import { RESERVED_ANIMAL_PHOTOS } from './domain/ports/reserved-animal-photos.port';
+import { RESERVED_ANIMALS } from './domain/ports/reserved-animal-repository.port';
+import { RESERVED_ANIMAL_SETTINGS } from './domain/ports/reserved-animal-settings.port';
+import { RESERVED_ANIMAL_VENDORS } from './domain/ports/reserved-animal-vendors.port';
+import { VISIT_BOOKING_READER } from './domain/ports/visit-booking-reader.port';
+import { CatalogReservedAnimalCatalog } from './infrastructure/catalog-reserved-animal-catalog';
+import { LedgerAnimalDepositWallet } from './infrastructure/ledger-animal-deposit-wallet';
+import { MediaServiceReservedAnimalPhotos } from './infrastructure/media-service-reserved-animal-photos';
+import { OrdersReservedAnimalOrders } from './infrastructure/orders-reserved-animal-orders';
+import { OutboxAnimalNotices } from './infrastructure/outbox-animal-notices';
+import { PaymentsReservedAnimalPaymentViews } from './infrastructure/payments-reserved-animal-payment-views';
+import { PrismaAnimalDepositDeadlines } from './infrastructure/prisma-animal-deposit-deadlines';
+import { PrismaReservedAnimalSettings } from './infrastructure/prisma-reserved-animal-settings.repository';
+import { PrismaReservedAnimalsRepository } from './infrastructure/prisma-reserved-animals.repository';
+import { PrismaVisitBookingReader } from './infrastructure/prisma-visit-booking-reader.repository';
+import { UsersReservedAnimalCustomers } from './infrastructure/users-reserved-animal-customers';
+import { VendorDirectoryReservedAnimalVendors } from './infrastructure/vendor-directory-reserved-animal-vendors';
+import { VisitsAnimalDepositProcessor } from './visits-animal-deposit.processor';
+import { VisitsScheduler } from './visits.scheduler';
 
 /**
  * Reserved animals (VIS-API-2 #167, animals.md): the customer and vendor routes behind the
- * `visits` flag. For now every use case answers NOT_IMPLEMENTED, so the contract is in the
- * OpenAPI document before the logic lands; it joins the visits module once that exists.
+ * `visits` flag. Register, the lists, reads, both cancels and the deposit are built: paying
+ * online (mada/card) or from the wallet (`wallet` flag; the wallet module is global), the
+ * payment webhook's status, the expiry job and vendor-cancel refunds (wallet at once, card
+ * through the outbox and the deposit job). Days, options, quote, schedule and link-occasion
+ * still answer NOT_IMPLEMENTED. It joins the visits module once that exists. Global so the
+ * payments webhook (orders) reaches `ANIMAL_PAYMENT_STATUS` without importing this module
+ * (a file cycle through orders), as charity does.
  */
+@Global()
 @Module({
+  imports: [
+    AuditModule,
+    PaymentsModule,
+    SettingsModule,
+    QueueRegistrationModule.register({
+      name: QUEUE_NAMES.visitsAnimalDepositExpiry,
+    }),
+    CatalogModule,
+    MediaModule,
+    VendorsModule,
+    UsersModule,
+    CustomersModule,
+    OrdersModule,
+  ],
   controllers: [CustomerAnimalsController, VendorAnimalsController],
   providers: [
+    { provide: CLOCK, useClass: SystemClock },
+    { provide: RESERVED_ANIMALS, useClass: PrismaReservedAnimalsRepository },
+    { provide: VISIT_BOOKING_READER, useClass: PrismaVisitBookingReader },
+    {
+      provide: RESERVED_ANIMAL_SETTINGS,
+      useClass: PrismaReservedAnimalSettings,
+    },
+    {
+      provide: RESERVED_ANIMAL_CATALOG,
+      useClass: CatalogReservedAnimalCatalog,
+    },
+    {
+      provide: RESERVED_ANIMAL_VENDORS,
+      useClass: VendorDirectoryReservedAnimalVendors,
+    },
+    {
+      provide: RESERVED_ANIMAL_CUSTOMERS,
+      useClass: UsersReservedAnimalCustomers,
+    },
+    {
+      provide: RESERVED_ANIMAL_PHOTOS,
+      useClass: MediaServiceReservedAnimalPhotos,
+    },
+    { provide: RESERVED_ANIMAL_ORDERS, useClass: OrdersReservedAnimalOrders },
+    ReservedAnimalViewLoader,
     RegisterReservedAnimalUseCase,
     ListVendorAnimalProductsUseCase,
     ListVendorReservedAnimalsUseCase,
@@ -38,6 +129,30 @@ import { ScheduleAnimalUseCase } from './application/schedule-animal.use-case';
     QuoteAnimalOrderUseCase,
     ScheduleAnimalUseCase,
     LinkAnimalOccasionUseCase,
+    ApplyAnimalDepositPaymentStatusUseCase,
+    RefundAnimalDepositUseCase,
+    SendAnimalDepositRefundsUseCase,
+    ExpireAnimalDepositsUseCase,
+    {
+      provide: ANIMAL_PAYMENT_STATUS,
+      useExisting: ApplyAnimalDepositPaymentStatusUseCase,
+    },
+    {
+      provide: ANIMAL_DEPOSIT_REFUNDS,
+      useExisting: RefundAnimalDepositUseCase,
+    },
+    { provide: ANIMAL_NOTICES, useClass: OutboxAnimalNotices },
+    { provide: ANIMAL_DEPOSIT_WALLET, useClass: LedgerAnimalDepositWallet },
+    {
+      provide: ANIMAL_DEPOSIT_DEADLINES,
+      useClass: PrismaAnimalDepositDeadlines,
+    },
+    {
+      provide: RESERVED_ANIMAL_PAYMENT_VIEWS,
+      useClass: PaymentsReservedAnimalPaymentViews,
+    },
+    ...provideWorkers(VisitsAnimalDepositProcessor, VisitsScheduler),
   ],
+  exports: [ANIMAL_PAYMENT_STATUS],
 })
 export class VisitsAnimalsModule {}

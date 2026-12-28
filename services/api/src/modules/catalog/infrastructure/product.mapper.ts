@@ -90,7 +90,7 @@ export function toProductDetails(row: ProductDetailsRow): ProductDetails {
  * A stored product order type. The check `products_order_type_check` allows only the
  * three product types, so another value is a broken row: INTERNAL_ERROR.
  */
-function toProductOrderType(value: OrderType): ProductOrderType {
+export function toProductOrderType(value: OrderType): ProductOrderType {
   if (value === 'ready_meat' || value === 'cooked' || value === 'adha') {
     return value;
   }

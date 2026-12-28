@@ -8,6 +8,8 @@ export { ReadCatalogNamesUseCase } from './application/read-catalog-names.use-ca
 export type { CatalogName } from './application/catalog-name.type';
 export { ReadAdhaProductsUseCase } from './application/read-adha-products.use-case';
 export type { AdhaProduct } from './domain/adha-product.type';
+export { ReadSizedProductsUseCase } from './application/read-sized-products.use-case';
+export type { SizedProduct } from './domain/sized-product.type';
 export { AddProductRatingUseCase } from './application/add-product-rating.use-case';
 export { PRICE_LINE_ERRORS } from './domain/price-line-errors.constants';
 export type { LineSelection } from './domain/line-selection.type';

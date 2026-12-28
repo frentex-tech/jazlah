@@ -23,6 +23,7 @@ import { CurrentUser } from '@common/decorators/current-user.decorator';
 import { VENDOR_AUTH_ERRORS } from '@common/decorators/vendor-auth-errors.constants';
 import { IdParamDto } from '@common/dto/id-param.dto';
 import { ErrorCode } from '@common/errors/error-code.enum';
+import { toNextCursor } from '@common/pagination/to-next-cursor';
 import { toPageRequest } from '@common/pagination/to-page-request';
 import { API_TAGS } from '@infra/api-docs/api-tags.constants';
 import { RequireFeature } from '@modules/settings';
@@ -38,12 +39,13 @@ import { RegisterReservedAnimalDto } from '../dto/register-reserved-animal.dto';
 import { VendorAnimalProductsResponseDto } from '../dto/vendor-animal-products-response.dto';
 import { VendorReservedAnimalPageResponseDto } from '../dto/vendor-reserved-animal-page-response.dto';
 import { VendorReservedAnimalResponseDto } from '../dto/vendor-reserved-animal-response.dto';
+import { toVendorAnimalProductsResponse } from '../to-vendor-animal-products-response';
+import { toVendorReservedAnimalResponse } from '../to-vendor-reserved-animal-response';
 
-/** What every route here can answer: the flag, the vendor's `visitsEnabled`, the stub, the database, auth. */
+/** What every route here can answer: the flag, the vendor's `visitsEnabled`, the database, auth. */
 const VENDOR_ANIMAL_ERRORS = [
   ErrorCode.FEATURE_DISABLED,
   ErrorCode.VISITS_NOT_ENABLED,
-  ErrorCode.NOT_IMPLEMENTED,
   ErrorCode.SERVICE_UNAVAILABLE,
   ...VENDOR_AUTH_ERRORS,
 ] as const;
@@ -87,12 +89,12 @@ export class VendorAnimalsController {
     ErrorCode.TRANSACTION_CONFLICT,
     ...VENDOR_ANIMAL_ERRORS,
   )
-  registerAnimal(
+  async registerAnimal(
     @CurrentUser() user: AuthenticatedUser,
     @Param() params: AnimalBookingParamDto,
     @Body() body: RegisterReservedAnimalDto,
   ): Promise<VendorReservedAnimalResponseDto> {
-    return this.register.execute({
+    const view = await this.register.execute({
       vendorId: organisationOf(user),
       userId: user.userId,
       bookingId: params.bookingId,
@@ -105,6 +107,7 @@ export class VendorAnimalsController {
       agreedPriceHalalas: body.agreedPriceHalalas,
       depositHalalas: body.depositHalalas,
     });
+    return toVendorReservedAnimalResponse(view);
   }
 
   @Get('animals/products')
@@ -119,10 +122,12 @@ export class VendorAnimalsController {
     description: 'The products.',
   })
   @ApiErrorResponses(...VENDOR_ANIMAL_ERRORS)
-  listAnimalProducts(
+  async listAnimalProducts(
     @CurrentUser() user: AuthenticatedUser,
   ): Promise<VendorAnimalProductsResponseDto> {
-    return this.listProducts.execute(organisationOf(user));
+    return toVendorAnimalProductsResponse(
+      await this.listProducts.execute(organisationOf(user)),
+    );
   }
 
   @Get('animals')
@@ -137,16 +142,20 @@ export class VendorAnimalsController {
     description: 'One page of animals.',
   })
   @ApiErrorResponses(ErrorCode.VALIDATION_FAILED, ...VENDOR_ANIMAL_ERRORS)
-  listAnimals(
+  async listAnimals(
     @CurrentUser() user: AuthenticatedUser,
     @Query() query: ListVendorReservedAnimalsQueryDto,
   ): Promise<VendorReservedAnimalPageResponseDto> {
-    return this.list.execute({
+    const page = await this.list.execute({
       vendorId: organisationOf(user),
       status: query.status ?? null,
       bookingId: query.bookingId ?? null,
       page: toPageRequest(query),
     });
+    return {
+      items: page.items.map(toVendorReservedAnimalResponse),
+      nextCursor: toNextCursor(page),
+    };
   }
 
   @Get('animals/:id')
@@ -165,14 +174,16 @@ export class VendorAnimalsController {
     ErrorCode.NOT_FOUND,
     ...VENDOR_ANIMAL_ERRORS,
   )
-  getAnimal(
+  async getAnimal(
     @CurrentUser() user: AuthenticatedUser,
     @Param() params: IdParamDto,
   ): Promise<VendorReservedAnimalResponseDto> {
-    return this.get.execute({
-      vendorId: organisationOf(user),
-      animalId: params.id,
-    });
+    return toVendorReservedAnimalResponse(
+      await this.get.execute({
+        vendorId: organisationOf(user),
+        animalId: params.id,
+      }),
+    );
   }
 
   @Post('animals/:id/cancel')
@@ -194,16 +205,18 @@ export class VendorAnimalsController {
     ErrorCode.TRANSACTION_CONFLICT,
     ...VENDOR_ANIMAL_ERRORS,
   )
-  cancelAnimal(
+  async cancelAnimal(
     @CurrentUser() user: AuthenticatedUser,
     @Param() params: IdParamDto,
     @Body() body: CancelReservedAnimalByVendorDto,
   ): Promise<VendorReservedAnimalResponseDto> {
-    return this.cancel.execute({
-      vendorId: organisationOf(user),
-      userId: user.userId,
-      animalId: params.id,
-      note: body.note,
-    });
+    return toVendorReservedAnimalResponse(
+      await this.cancel.execute({
+        vendorId: organisationOf(user),
+        userId: user.userId,
+        animalId: params.id,
+        note: body.note,
+      }),
+    );
   }
 }

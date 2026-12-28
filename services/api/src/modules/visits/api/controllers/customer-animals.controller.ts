@@ -24,6 +24,7 @@ import { CUSTOMER_AUTH_ERRORS } from '@common/decorators/customer-auth-errors.co
 import { IdempotencyKey } from '@common/decorators/idempotency-key.decorator';
 import { IdParamDto } from '@common/dto/id-param.dto';
 import { ErrorCode } from '@common/errors/error-code.enum';
+import { toNextCursor } from '@common/pagination/to-next-cursor';
 import { toPageRequest } from '@common/pagination/to-page-request';
 import { API_TAGS } from '@infra/api-docs/api-tags.constants';
 import {
@@ -52,14 +53,18 @@ import { PayAnimalDepositDto } from '../dto/pay-animal-deposit.dto';
 import { ReservedAnimalPageResponseDto } from '../dto/reserved-animal-page-response.dto';
 import { ReservedAnimalResponseDto } from '../dto/reserved-animal-response.dto';
 import { ScheduleAnimalDto } from '../dto/schedule-animal.dto';
+import { toAnimalDepositPaymentResponse } from '../to-animal-deposit-payment-response';
+import { toReservedAnimalResponse } from '../to-reserved-animal-response';
 
-/** What every route here can answer: the flag, the stub, the database, auth. */
+/** What every route here can answer: the flag, the database, auth. */
 const CUSTOMER_ANIMAL_ERRORS = [
   ErrorCode.FEATURE_DISABLED,
-  ErrorCode.NOT_IMPLEMENTED,
   ErrorCode.SERVICE_UNAVAILABLE,
   ...CUSTOMER_AUTH_ERRORS,
 ] as const;
+
+/** The routes still answering NOT_IMPLEMENTED until the rest of #167 lands. */
+const STUB_ERRORS = [ErrorCode.NOT_IMPLEMENTED] as const;
 
 /** The errors of a route on one animal: its id, another customer's, its status. */
 const ONE_ANIMAL_ERRORS = [
@@ -125,15 +130,19 @@ export class CustomerAnimalsController {
     description: 'One page of animals.',
   })
   @ApiErrorResponses(ErrorCode.VALIDATION_FAILED, ...CUSTOMER_ANIMAL_ERRORS)
-  listAnimals(
+  async listAnimals(
     @CurrentUser() user: AuthenticatedUser,
     @Query() query: ListReservedAnimalsQueryDto,
   ): Promise<ReservedAnimalPageResponseDto> {
-    return this.listMine.execute({
+    const page = await this.listMine.execute({
       userId: user.userId,
       status: query.status ?? null,
       page: toPageRequest(query),
     });
+    return {
+      items: page.items.map(toReservedAnimalResponse),
+      nextCursor: toNextCursor(page),
+    };
   }
 
   @Get(':id')
@@ -152,11 +161,13 @@ export class CustomerAnimalsController {
     ErrorCode.NOT_FOUND,
     ...CUSTOMER_ANIMAL_ERRORS,
   )
-  getAnimal(
+  async getAnimal(
     @CurrentUser() user: AuthenticatedUser,
     @Param() params: IdParamDto,
   ): Promise<ReservedAnimalResponseDto> {
-    return this.getMine.execute({ userId: user.userId, animalId: params.id });
+    return toReservedAnimalResponse(
+      await this.getMine.execute({ userId: user.userId, animalId: params.id }),
+    );
   }
 
   @Post(':id/pay-deposit')
@@ -180,13 +191,13 @@ export class CustomerAnimalsController {
     ErrorCode.IDEMPOTENCY_KEY_REUSED,
     ErrorCode.TRANSACTION_CONFLICT,
   )
-  payAnimalDeposit(
+  async payAnimalDeposit(
     @CurrentUser() user: AuthenticatedUser,
     @IdempotencyKey() idempotencyKey: string,
     @Param() params: IdParamDto,
     @Body() body: PayAnimalDepositDto,
   ): Promise<AnimalWithPaymentResponseDto> {
-    return this.payDeposit.execute({
+    const paid = await this.payDeposit.execute({
       userId: user.userId,
       animalId: params.id,
       idempotencyKey,
@@ -194,6 +205,18 @@ export class CustomerAnimalsController {
       channel: body.channel ?? 'app',
       locale: body.locale ?? 'ar',
     });
+    return {
+      animal: toReservedAnimalResponse(
+        await this.getMine.execute({
+          userId: user.userId,
+          animalId: paid.animalId,
+        }),
+      ),
+      payment:
+        paid.payment === null
+          ? null
+          : toAnimalDepositPaymentResponse(paid.payment),
+    };
   }
 
   @Post(':id/cancel')
@@ -209,14 +232,16 @@ export class CustomerAnimalsController {
     description: 'The animal, `cancelled`.',
   })
   @ApiErrorResponses(...ONE_ANIMAL_ERRORS, ErrorCode.TRANSACTION_CONFLICT)
-  cancelAnimal(
+  async cancelAnimal(
     @CurrentUser() user: AuthenticatedUser,
     @Param() params: IdParamDto,
   ): Promise<ReservedAnimalResponseDto> {
-    return this.cancelMine.execute({
-      userId: user.userId,
-      animalId: params.id,
-    });
+    return toReservedAnimalResponse(
+      await this.cancelMine.execute({
+        userId: user.userId,
+        animalId: params.id,
+      }),
+    );
   }
 
   @Get(':id/days')
@@ -230,7 +255,7 @@ export class CustomerAnimalsController {
     type: CheckoutDayListResponseDto,
     description: 'The days.',
   })
-  @ApiErrorResponses(...ONE_ANIMAL_ERRORS)
+  @ApiErrorResponses(...ONE_ANIMAL_ERRORS, ...STUB_ERRORS)
   listAnimalDays(
     @CurrentUser() user: AuthenticatedUser,
     @Param() params: IdParamDto,
@@ -256,7 +281,7 @@ export class CustomerAnimalsController {
     type: AnimalOptionsResponseDto,
     description: 'The choices.',
   })
-  @ApiErrorResponses(...ONE_ANIMAL_ERRORS)
+  @ApiErrorResponses(...ONE_ANIMAL_ERRORS, ...STUB_ERRORS)
   getAnimalOptions(
     @CurrentUser() user: AuthenticatedUser,
     @Param() params: IdParamDto,
@@ -279,7 +304,7 @@ export class CustomerAnimalsController {
     type: AnimalQuoteResponseDto,
     description: 'The price.',
   })
-  @ApiErrorResponses(...ONE_ANIMAL_ERRORS, ...CHOICE_ERRORS)
+  @ApiErrorResponses(...ONE_ANIMAL_ERRORS, ...STUB_ERRORS, ...CHOICE_ERRORS)
   quoteAnimalOrder(
     @CurrentUser() user: AuthenticatedUser,
     @Param() params: IdParamDto,
@@ -293,7 +318,7 @@ export class CustomerAnimalsController {
     operationId: 'customerScheduleAnimal',
     summary: 'Schedule the slaughter',
     description:
-      'Customer app, «تأكيد الموعد», only while `deposit_paid` (else ANIMAL_STATUS_CONFLICT): creates a carcass order of one line (agreed + packaging) for the animal’s vendor, takes one carcass of the day’s capacity, and the animal becomes `scheduled`. Paid as place-order (same methods, wallet part and cash rules; no coupon or points); pay it again with customerCreateOrderPayment. A total of 0 creates the order `new` with `payment` null. Unpaid within 15 minutes or cancelled before slaughter, the animal goes back to `deposit_paid`. The same Idempotency-Key answers the same order.',
+      'Customer app, «تأكيد الموعد», only while `deposit_paid` (else ANIMAL_STATUS_CONFLICT): creates a carcass order of one line (agreed + packaging) for the animal’s vendor, takes one carcass of the day’s capacity, and the animal becomes `scheduled`. Paid as place-order (same methods, wallet part and cash rules; no coupon or points); pay it again with customerCreateOrderPayment. A total of 0 creates the order `new` with `payment` null. Unpaid within 15 minutes or cancelled before slaughter, the animal goes back to `deposit_paid`. The same Idempotency-Key answers the same order. NOT_FOUND carries `details.resource`: `animal` (not this customer’s, or gone) or `address` (`fulfilment.addressId` is not one of the customer’s addresses).',
   })
   @ApiHeader(IDEMPOTENCY_KEY_HEADER)
   @ApiCreatedResponse({
@@ -302,6 +327,7 @@ export class CustomerAnimalsController {
   })
   @ApiErrorResponses(
     ...ONE_ANIMAL_ERRORS,
+    ...STUB_ERRORS,
     ...CHOICE_ERRORS,
     ErrorCode.DAY_FULL,
     ErrorCode.DAY_NOT_AVAILABLE,
@@ -341,6 +367,7 @@ export class CustomerAnimalsController {
   })
   @ApiErrorResponses(
     ...ONE_ANIMAL_ERRORS,
+    ...STUB_ERRORS,
     ErrorCode.ANIMAL_NOT_LINKABLE,
     ErrorCode.TRANSACTION_CONFLICT,
   )

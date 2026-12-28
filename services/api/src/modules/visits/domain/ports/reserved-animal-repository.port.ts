@@ -12,8 +12,15 @@ export const RESERVED_ANIMALS = Symbol('RESERVED_ANIMALS');
  * `createdAt` carries `registeredAt`).
  */
 export interface ReservedAnimalRepository {
-  /** Stores a registered animal; the number comes from the sequence. */
+  /**
+   * Stores a registered animal; the number comes from the sequence. ANIMAL_TAG_TAKEN when
+   * a live animal of the vendor has the tag (any case); TRANSACTION_CONFLICT when another
+   * live animal took the booking's credit meanwhile (a retry reads `hasLiveCredit` true).
+   */
   create(animal: NewReservedAnimal): Promise<ReservedAnimal>;
+
+  /** Whether a live (not cancelled) animal took this booking's visit-fee credit. */
+  hasLiveCredit(bookingId: string): Promise<boolean>;
 
   findById(id: string): Promise<ReservedAnimal | null>;
 

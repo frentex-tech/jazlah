@@ -7,6 +7,8 @@ export interface PaymentAttempt {
   orderId: string | null;
   /** The Sahm Al-Khair contribution paid; null for an order's payment. */
   charityContributionId: string | null;
+  /** The reserved animal whose deposit it pays (animals.md D5); absent for every other payment. */
+  reservedAnimalId?: string;
   provider: 'fake' | 'geidea';
   method: 'mada' | 'card';
   amount: Money;

@@ -67,6 +67,9 @@ export const OrderMapper = {
       walletGivenBack: Money.of(row.walletGivenBackHalalas),
       carcasses: row.carcasses,
       occasionRequestId: row.occasionRequestId,
+      reservedAnimalId: row.reservedAnimalId,
+      deposit: Money.of(row.depositHalalas),
+      visitFeeCredit: Money.of(row.visitFeeCreditHalalas),
       codPart: Money.of(Number(row.codHalalas)),
       notes: row.notes,
       internalNote: row.internalNote,
@@ -124,6 +127,10 @@ export const OrderMapper = {
         row.cookingJob !== null ||
         row.orderType === 'cooked' ||
         names.some((line) => line.cook !== null || line.dish !== null),
+      occasionRequestId: row.occasionRequestId,
+      reservedAnimalId: row.reservedAnimalId,
+      deposit: Money.of(row.depositHalalas),
+      visitFeeCredit: Money.of(row.visitFeeCreditHalalas),
       firstItemImageUrl: row.items[0]?.imageUrl ?? null,
       refundPending: Money.of(row.refundPendingHalalas),
       createdAt: row.createdAt,

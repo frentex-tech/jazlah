@@ -125,6 +125,11 @@ export function toOccasionResponse(view: OccasionView): OccasionResponseDto {
     depositPct: request.depositPct,
     depositHalalas: split?.deposit.halalas ?? null,
     balanceHalalas: split?.balance.halalas ?? null,
+    // shortcut: no linked animal yet (#167 link-occasion fills these from the animal).
+    linkedAnimal: null,
+    prepaidHalalas: 0,
+    depositDueHalalas: split?.deposit.halalas ?? null,
+    balanceDueHalalas: split?.balance.halalas ?? null,
     balanceOpensAt: request.depositPaidAt?.toISOString() ?? null,
     // A cancelled request owes nothing (QA N-3).
     balanceDueAt:

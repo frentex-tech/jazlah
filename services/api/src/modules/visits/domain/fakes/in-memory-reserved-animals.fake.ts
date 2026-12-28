@@ -1,3 +1,5 @@
+import { AppError } from '@common/errors/app-error';
+import { ErrorCode } from '@common/errors/error-code.enum';
 import { keysetPage } from '@common/pagination/keyset-page.fake';
 import type { Page } from '@common/pagination/page.type';
 import type { PageRequest } from '@common/pagination/page-request.type';
@@ -10,9 +12,23 @@ import type { ReservedAnimalRepository } from '../ports/reserved-animal-reposito
 export class InMemoryReservedAnimals implements ReservedAnimalRepository {
   animals: ReservedAnimal[] = [];
   locks: string[] = [];
+  /** Refuse a live tag the vendor already has, as `reserved_animals_vendor_id_tag_number_key` does; off unless a test turns it on. */
+  uniqueTags = false;
   private nextNumber = 1;
 
   create(animal: NewReservedAnimal): Promise<ReservedAnimal> {
+    const tag = animal.tagNumber.toLowerCase();
+    if (
+      this.uniqueTags &&
+      this.animals.some(
+        (a) =>
+          a.vendorId === animal.vendorId &&
+          a.status !== 'cancelled' &&
+          a.tagNumber.toLowerCase() === tag,
+      )
+    ) {
+      return Promise.reject(new AppError(ErrorCode.ANIMAL_TAG_TAKEN));
+    }
     const number = this.nextNumber++;
     const stored: ReservedAnimal = {
       ...animal,
@@ -22,6 +38,14 @@ export class InMemoryReservedAnimals implements ReservedAnimalRepository {
     };
     this.animals = [...this.animals, stored];
     return Promise.resolve(stored);
+  }
+
+  hasLiveCredit(bookingId: string): Promise<boolean> {
+    return Promise.resolve(
+      this.animals.some(
+        (a) => a.creditedBookingId === bookingId && a.status !== 'cancelled',
+      ),
+    );
   }
 
   findById(id: string): Promise<ReservedAnimal | null> {
