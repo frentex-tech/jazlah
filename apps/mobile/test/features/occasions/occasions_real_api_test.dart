@@ -414,6 +414,32 @@ void main() {
     expect((await _error(repo.submit(_submit, idempotencyKey: 'k'))).code, 'IDEMPOTENCY_KEY_REUSED');
   });
 
+  test('detail with a linked animal (animals.md §4.4): what is left to pay, net of what the animal prepaid', () async {
+    final (repo, _) = _repo(
+      (_) => {
+        ..._detail(),
+        'depositHalalas': 120000,
+        'balanceHalalas': 280000,
+        'prepaidHalalas': 55000,
+        'depositDueHalalas': 65000,
+        'balanceDueHalalas': 280000,
+        'linkedAnimal': {
+          'id': '3f6d1c2a-9b1e-4c3e-a7c0-1e2f3a4b5c6d',
+          'number': 'AN-000123',
+          'product': {'id': _id, 'nameAr': 'نعيمي', 'nameEn': 'Naimi'},
+          'size': {'id': _id, 'nameAr': 'جذع', 'nameEn': 'Jadha'},
+          'tagNumber': 'SA-4471',
+          'agreedPriceHalalas': 210000,
+          'depositHalalas': 50000,
+          'visitFeeCreditHalalas': 5000,
+          'prepaidHalalas': 55000,
+        },
+      },
+    );
+    final d = await repo.detail(_id);
+    expect((d.prepaidHalalas, d.depositHalalas, d.balanceHalalas), (55000, 65000, 280000));
+  });
+
   test('detail: GET /v1/customer/occasions/:id, Ex A after the deposit, field by field', () async {
     final (repo, http) = _repo((r) => r.path == '/v1/customer/occasions/$_id' ? _detail() : null);
     final d = await repo.detail(_id);
