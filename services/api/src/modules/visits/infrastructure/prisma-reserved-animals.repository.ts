@@ -58,6 +58,18 @@ export class PrismaReservedAnimalsRepository implements ReservedAnimalRepository
     }
   }
 
+  async listForBooking(bookingId: string): Promise<ReservedAnimal[]> {
+    try {
+      const rows = await this.db.client.reservedAnimal.findMany({
+        where: { bookingId },
+        orderBy: [{ registeredAt: 'asc' }, { id: 'asc' }],
+      });
+      return rows.map(toReservedAnimal);
+    } catch (error) {
+      mapPrismaError(error);
+    }
+  }
+
   findById(id: string): Promise<ReservedAnimal | null> {
     return this.findOne({ id });
   }

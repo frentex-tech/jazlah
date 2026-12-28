@@ -952,6 +952,14 @@ The contract is `docs/contracts/v11-part3/kitchens.md` (#830, locked), and its �
 - **A visit card refund reuses the `refunds` row** (one full refund per payment, reason `visit_cancel`), retried by the `visit-refunds` job until the provider confirms it. `order_refunds` is not used: it needs an order.
 - **The vendor's visit-fee earning is not written here.** Its timing (visits.md §4.4) is #170's (JAZ-API-3).
 
+## Reserved animals (VIS-API-2 #167; v1.1 Part 5, 2026-12-28)
+
+- **Own module `VisitsAnimalsModule`** beside `VisitsModule`, four layers, contract `docs/contracts/v11-part5/animals.md` (D1–D8, A1–A2, B3–B8, C9–C14 approved by the manager on 2026-12-28). Global, as charity, so the payments webhook reaches `ANIMAL_PAYMENT_STATUS` and occasions reach `OCCASION_LINKED_ANIMALS` / `OCCASION_ANIMAL_RELEASE` (ports declared by payments and occasions, provided here) without either importing visits.
+- **An order's source is derived, not stored**: `orders.reserved_animal_id` plus `orderSourceOf` (`occasion` wins over `animal` for an occasion's order with a linked animal; approved 2026-12-28). The deposit and visit-fee credit are two order amounts (`deposit_halalas`, `visit_fee_credit_halalas`) subtracted in `priceOrder`, with VAT on the whole sale (D4); `orders_total_check` includes them.
+- **A deposit is a `Payment` targeting `reserved_animal_id`** (the charity / visit-fee pattern); a wallet deposit has no `Payment` row. Refunds reuse the `refunds` row (reason `animal_deposit_refund`, or `late_capture`), sent by the every-minute `visits-animal-deposit-expiry` job that also expires deposits and sends the due-soon notice once.
+- **The animal follows its order through an orders event** (`OrderStatusChangedEvent` → a keyed job on `visitsAnimalOrderEvents`): cancelled before slaughter → `deposit_paid`, `preparing` / delivered / collected → `slaughtered`. Occasions release a linked animal inside their own cancel or expiry transaction (a call, not an event), so the release cannot be lost.
+- **Carcass products are the vendor's `ready_meat` products with sizes** (the catalog has no carcass type; approved 2026-12-28). **Vendors get no animal notices yet** (no vendor inbox or push; approved as a shortcut, the dashboard sees changes live).
+
 ## Vendor application number and optional fields (NOT-API-2 #252; v1.1 Part 5, 2026-12-28)
 
 - **`vendor_applications.number`** is a serial (`vendor_applications_number_seq`, `@default(autoincrement())`): migration `20261228000300_vendor_application_messages` numbers existing rows by `created_at, id` from 1001 and sets the sequence after them. Shown as `V-<n>` by `formatVendorApplicationNumber` only; the stored value stays an integer.

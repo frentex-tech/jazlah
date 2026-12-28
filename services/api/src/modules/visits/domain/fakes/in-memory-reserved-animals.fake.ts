@@ -50,6 +50,18 @@ export class InMemoryReservedAnimals implements ReservedAnimalRepository {
     );
   }
 
+  listForBooking(bookingId: string): Promise<ReservedAnimal[]> {
+    return Promise.resolve(
+      this.animals
+        .filter((a) => a.bookingId === bookingId)
+        .sort(
+          (a, b) =>
+            a.registeredAt.getTime() - b.registeredAt.getTime() ||
+            (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
+        ),
+    );
+  }
+
   findById(id: string): Promise<ReservedAnimal | null> {
     return Promise.resolve(this.animals.find((a) => a.id === id) ?? null);
   }

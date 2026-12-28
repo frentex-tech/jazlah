@@ -83652,6 +83652,48 @@
         ],
         "description": "What the customer can do now."
       },
+      "VisitBookingAnimalResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "3f6d1c2a-9b1e-4c3e-a7c0-1e2f3a4b5c6d",
+            "description": "The animal (UUID)."
+          },
+          "number": {
+            "type": "string",
+            "example": "AN-000123",
+            "description": "A readable reference: `AN-` and 6 digits, sequential."
+          },
+          "status": {
+            "example": "deposit_paid",
+            "description": "`reserved` (deposit due), `deposit_paid`, `scheduled` (an order exists), `linked_occasion`, `slaughtered` or `cancelled`; the last two are final.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReservedAnimalStatus"
+              }
+            ]
+          },
+          "tagNumber": {
+            "type": "string",
+            "example": "SA-4471",
+            "description": "The ear tag number."
+          },
+          "agreedPriceHalalas": {
+            "type": "integer",
+            "example": 210000,
+            "description": "The agreed price in halalas, VAT included; it includes slaughter and cutting."
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "status",
+          "tagNumber",
+          "agreedPriceHalalas"
+        ]
+      },
       "VisitBookingResponseDto": {
         "type": "object",
         "properties": {
@@ -83863,6 +83905,13 @@
             "description": "What the customer can do now.",
             "items": {
               "$ref": "#/components/schemas/VisitBookingCustomerAction"
+            }
+          },
+          "animals": {
+            "description": "The animals registered from this booking, oldest first, cancelled ones included; `[]` before any. Always sent on the booking detail; absent in list rows. Optional in the schema only so clients built before it still compile.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VisitBookingAnimalResponseDto"
             }
           }
         },
@@ -84189,6 +84238,13 @@
             "items": {
               "$ref": "#/components/schemas/VisitBookingVendorAction"
             }
+          },
+          "animals": {
+            "description": "The animals registered from this booking, oldest first, cancelled ones included; `[]` before any. Always sent on the booking detail; absent in list rows. Optional in the schema only so clients built before it still compile.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VisitBookingAnimalResponseDto"
+            }
           }
         },
         "required": [
@@ -84442,6 +84498,13 @@
             "description": "What the vendor can do now; always empty in the admin view.",
             "items": {
               "$ref": "#/components/schemas/VisitBookingVendorAction"
+            }
+          },
+          "animals": {
+            "description": "The animals registered from this booking, oldest first, cancelled ones included; `[]` before any. Always sent on the booking detail; absent in list rows. Optional in the schema only so clients built before it still compile.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VisitBookingAnimalResponseDto"
             }
           },
           "vendor": {

@@ -22,6 +22,9 @@ export interface ReservedAnimalRepository {
   /** Whether a live (not cancelled) animal took this booking's visit-fee credit. */
   hasLiveCredit(bookingId: string): Promise<boolean>;
 
+  /** Every animal registered from this booking, cancelled ones included, oldest `registeredAt` first, then id (animals.md §4.5). */
+  listForBooking(bookingId: string): Promise<ReservedAnimal[]>;
+
   findById(id: string): Promise<ReservedAnimal | null>;
 
   /** The customer's own animal; null for none or another customer's. */

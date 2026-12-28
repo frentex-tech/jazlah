@@ -8,7 +8,7 @@ import {
   type VisitBookingRepository,
 } from '../domain/ports/visit-bookings.port';
 import { visitBookingCustomerActions } from '../domain/visit-booking-customer-actions';
-import type { VisitBookingView } from './visit-booking-view.type';
+import type { VisitBookingDetailView } from './visit-booking-detail-view.type';
 import { VisitBookingCanceller } from './visit-booking-canceller';
 import { VisitBookingViews } from './visit-booking-views';
 
@@ -36,7 +36,7 @@ export class CancelMyVisitBookingUseCase {
     userId: string,
     bookingId: string,
     reason: string | null,
-  ): Promise<VisitBookingView> {
+  ): Promise<VisitBookingDetailView> {
     const booking = await this.transactions.run(async () => {
       const locked = await this.bookings.lockForWrite(bookingId);
       if (locked === null || locked.userId !== userId)

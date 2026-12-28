@@ -35,6 +35,7 @@ type Animal = {
   number: string;
   status: string;
   bookingId: string;
+  tagNumber: string;
   agreedPriceHalalas: number;
   depositHalalas: number;
   visitFeeCreditHalalas: number;
@@ -1302,6 +1303,41 @@ describe('Reserved animals (e2e)', () => {
     const expiredNotices = (await noticesOf(animal.id)).length;
     await job.execute();
     expect(await noticesOf(animal.id)).toHaveLength(expiredNotices);
+  });
+
+  it('lists the booking’s animals in the customer, vendor and admin detail (§4.5): [] before any, oldest first, cancelled included, not in the list items', async () => {
+    const bookingId = await visited(vendorId, owner);
+    const detail = async (path: string, user: TestUser) =>
+      (
+        await http()
+          .get(`/v1/${path}/visits/${bookingId}`)
+          .set('Authorization', as(user))
+          .expect(200)
+      ).body as { animals: unknown[] };
+    expect((await detail('customer', customer)).animals).toEqual([]);
+    const first = await registered(bookingId);
+    const second = await registered(bookingId);
+    await cancelByVendor(first.id).expect(200);
+    const brief = (animal: Animal, status: string) => ({
+      id: animal.id,
+      number: animal.number,
+      status,
+      tagNumber: animal.tagNumber,
+      agreedPriceHalalas: 210_000,
+    });
+    const expected = [brief(first, 'cancelled'), brief(second, 'reserved')];
+    expect((await detail('customer', customer)).animals).toEqual(expected);
+    expect((await detail('vendor', owner)).animals).toEqual(expected);
+    expect((await detail('admin', admin)).animals).toEqual(expected);
+    for (const when of ['upcoming', 'past']) {
+      const page = (
+        await http()
+          .get(`/v1/customer/visits?when=${when}`)
+          .set('Authorization', as(customer))
+          .expect(200)
+      ).body as { items: object[] };
+      for (const item of page.items) expect(item).not.toHaveProperty('animals');
+    }
   });
 
   it('answers 404 for another customer’s animal and another vendor’s booking or animal, 422 for a deposit above the agreed price, and 403 VISITS_NOT_ENABLED', async () => {

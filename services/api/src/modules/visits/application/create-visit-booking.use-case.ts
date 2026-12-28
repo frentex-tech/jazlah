@@ -21,7 +21,7 @@ import {
 import type { CreateVisitBookingCommand } from './create-visit-booking-command.type';
 import { FindBookableVisitSlotUseCase } from './find-bookable-visit-slot.use-case';
 import { OpenVisitPaymentSessionUseCase } from './open-visit-payment-session.use-case';
-import type { VisitBookingView } from './visit-booking-view.type';
+import type { VisitBookingDetailView } from './visit-booking-detail-view.type';
 import { VisitBookingBooker } from './visit-booking-booker';
 import { VisitBookingViews } from './visit-booking-views';
 import { visitPaymentMethodOf } from './visit-payment-method-of';
@@ -77,7 +77,7 @@ export class CreateVisitBookingUseCase {
   async execute(
     command: CreateVisitBookingCommand,
     lang: Language,
-  ): Promise<VisitBookingView> {
+  ): Promise<VisitBookingDetailView> {
     const key = `${command.userId}:${command.idempotencyKey}`;
     const fingerprint = hashRequestBody({
       ...command,

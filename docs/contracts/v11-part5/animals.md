@@ -572,3 +572,18 @@ Checked at 1.0 `67799505`, 1.1.0 `957c48f0` and 1.2.0 `6ba97aeb` (#1025; `bec736
 3. **Capacity (D8): yes.** Each animal order takes 1 carcass of capacity on its day.
 4. **Linking (D7): yes, narrowed by A2.** Only platform-vendor animals can link, only to a `needs_quote` request, one animal per request. Otherwise `link_occasion` is left out of `allowedActions`, so the client hides it.
 5. **D2, D3, D5, D7, D8** are accepted as designed.
+
+## 14. Readings made in #167 (where this contract was silent)
+
+Approved by the manager on 2026-12-28 unless marked *for review*.
+
+1. **Carcass products** are the vendor's `ready_meat` products that have at least one size (the catalog has no carcass type).
+2. **A size's name** is its tag, otherwise its weight: «38.5 كجم» / "38.5 kg" (sizes have no name).
+3. **Order `source`**: an occasion's order with a linked animal is `occasion`; `linkedAnimal` on the occasion carries the animal.
+4. **Vendors get no animal notices** yet (no vendor inbox or push); the dashboard sees changes live.
+5. **The provider has no cancel call**: a replaced or abandoned card attempt is cancelled on our side, and a capture that lands later is refunded in full (`late_capture`).
+6. **Options** *(for review)*: the catalog has no default cut or packaging, so the first of each is `isDefault`. A product the public can no longer see answers `PRODUCT_UNAVAILABLE`, as the cart does. Packaging names (AR/EN) are the API's: صحون، أكياس، تفريغ هواء، بدون تغليف / Trays, Bags, Vacuum, No packaging.
+7. **A total of 0** on schedule *(for review)*: nothing is paid or checked; the order is `new` and the chosen method is only kept.
+8. **The animal line in an occasion quote** *(for review)*: the admin quote has one carcass unit price, so "at the agreed price" means that price equals `agreedPriceHalalas`.
+9. **Slaughtered** *(for review)*: the animal is `slaughtered` when its order reaches `preparing` (a carcass order enters `preparing` only with a slaughter time), or is delivered or collected. A cancelled occasion order counts as before slaughter.
+10. **Field limits**: `notes` 1–500 characters, `exclusionItemIds` at most 20, `product.imageUrl` nullable; the vendor sees the customer's phone in full; `pickupPoint` is `PickupPointResponseDto`.

@@ -1,4 +1,5 @@
 import { FakePaymentProvider } from '@integrations/payments/testing';
+import { seedAnimal } from './reserved-animals-test-kit.fake';
 import { visitErrorOf } from './visit-schedule-test-kit.fake';
 import { GetMyVisitBookingUseCase } from './get-my-visit-booking.use-case';
 import { GetVisitBookingUseCase } from './get-visit-booking.use-case';
@@ -62,5 +63,38 @@ describe('visit booking reads', () => {
       undefined,
     ]);
     expect((await get.execute(null, pending.id)).booking.id).toBe(pending.id);
+  });
+
+  it('answers the detail with the booking’s animals, oldest first, cancelled included', async () => {
+    const kit = visitBookingTestKit(new FakePaymentProvider());
+    const mine = new GetMyVisitBookingUseCase(kit.bookings, kit.views);
+    const get = new GetVisitBookingUseCase(kit.bookings, kit.views);
+    const booking = kit.bookings.seed();
+    expect((await mine.execute('user-1', booking.id)).animals).toEqual([]);
+    const later = await seedAnimal(kit.animals, (a) => ({
+      ...a,
+      bookingId: booking.id,
+      registeredAt: new Date('2027-01-07T07:00:00.000Z'),
+    }));
+    const earlier = await seedAnimal(kit.animals, (a) => ({
+      ...a,
+      bookingId: booking.id,
+      status: 'cancelled',
+      registeredAt: new Date('2027-01-07T06:00:00.000Z'),
+    }));
+    await seedAnimal(kit.animals, (a) => ({
+      ...a,
+      bookingId: 'another-booking',
+    }));
+    const ids = [earlier.id, later.id];
+    expect(
+      (await mine.execute('user-1', booking.id)).animals.map((a) => a.id),
+    ).toEqual(ids);
+    expect(
+      (await get.execute('vendor-1', booking.id)).animals.map((a) => a.id),
+    ).toEqual(ids);
+    expect(
+      (await get.execute(null, booking.id)).animals.map((a) => a.status),
+    ).toEqual(['cancelled', 'reserved']);
   });
 });

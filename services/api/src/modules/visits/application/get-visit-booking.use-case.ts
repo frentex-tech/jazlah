@@ -5,7 +5,7 @@ import {
   VISIT_BOOKINGS,
   type VisitBookingRepository,
 } from '../domain/ports/visit-bookings.port';
-import type { VisitBookingView } from './visit-booking-view.type';
+import type { VisitBookingDetailView } from './visit-booking-detail-view.type';
 import { VisitBookingViews } from './visit-booking-views';
 
 /**
@@ -24,7 +24,7 @@ export class GetVisitBookingUseCase {
   async execute(
     vendorId: string | null,
     bookingId: string,
-  ): Promise<VisitBookingView> {
+  ): Promise<VisitBookingDetailView> {
     const booking = await this.bookings.find(bookingId);
     if (
       booking === null ||
