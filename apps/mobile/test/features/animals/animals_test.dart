@@ -468,7 +468,7 @@ void main() {
       expect(repo.of('a1')['status'], 'deposit_paid');
       await tapText(t, 'إلغاء حجز الحيوان');
       await tapText(t, 'إلغاء حجز الحيوان');
-      expect(find.text('ألغيتها أنت'), findsOneWidget);
+      expect(find.text('ألغيته أنت'), findsOneWidget);
       expect(find.byType(DayStrip), findsNothing);
       expect(find.text('تأكيد موعد الذبح'), findsNothing);
     });
@@ -481,7 +481,7 @@ void main() {
         ..['cancelNote'] = 'مرض الحيوان'
         ..['refundStatus'] = 'pending';
       await pumpAnimals(t, detail, repo);
-      expect(find.text('ألغاها البائع'), findsOneWidget);
+      expect(find.text('ألغاه البائع'), findsOneWidget);
       expect(find.text('مرض الحيوان\nجاري رد العربون إليك.'), findsOneWidget);
     });
 
@@ -494,7 +494,7 @@ void main() {
       await t.pumpAndSettle();
       await tapText(t, 'ربط الحيوان');
       expect(repo.linked, 'oc-1042');
-      expect(find.text('مرتبطة بطلب مناسبة'), findsOneWidget);
+      expect(find.text('مرتبط بطلب مناسبة'), findsOneWidget);
       expect(find.text('عرض طلب المناسبة'), findsOneWidget);
     });
 

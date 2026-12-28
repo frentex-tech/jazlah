@@ -5170,7 +5170,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get animalVisitCredit => 'Visit fee credit';
 
   @override
-  String get animalRemaining => 'Left before packaging and delivery';
+  String get animalRemaining => 'Remaining before fees';
 
   @override
   String get animalSlaughterDay => 'Slaughter day';

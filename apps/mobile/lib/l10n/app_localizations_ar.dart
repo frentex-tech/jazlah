@@ -5195,13 +5195,13 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get animalStatusLinked => 'مرتبطة بطلب مناسبة';
+  String get animalStatusLinked => 'مرتبط بطلب مناسبة';
 
   @override
   String get animalStatusSlaughtered => 'تم الذبح';
 
   @override
-  String get animalStatusCancelled => 'ملغاة';
+  String get animalStatusCancelled => 'ملغى';
 
   @override
   String get animalStatusUnknown => 'قيد المتابعة';
@@ -5350,10 +5350,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get animalCancelledExpired => 'انتهت مهلة دفع العربون';
 
   @override
-  String get animalCancelledCustomer => 'ألغيتها أنت';
+  String get animalCancelledCustomer => 'ألغيته أنت';
 
   @override
-  String get animalCancelledVendor => 'ألغاها البائع';
+  String get animalCancelledVendor => 'ألغاه البائع';
 
   @override
   String get animalRefundPending => 'جاري رد العربون إليك.';

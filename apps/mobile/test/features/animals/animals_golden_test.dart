@@ -113,7 +113,7 @@ void main() {
     });
 
     testWidgets('link_sheet ($lang)', skip: !Platform.isLinux, (t) async {
-      await pumpAnimals(t, paid, FakeAnimals(), locale: lang, height: 844, occasions: await waitingOccasion());
+      await pumpAnimals(t, paid, FakeAnimals(), locale: lang, height: 1200, occasions: await waitingOccasion());
       await tapText(t, lang == 'ar' ? 'اربطه بطلب مناسبة' : 'Link to an occasion request');
       await expectLater(find.byType(JBottomSheet), matchesGoldenFile('goldens/animals_link_sheet_$lang.png'));
     });

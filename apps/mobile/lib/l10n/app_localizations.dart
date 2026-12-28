@@ -8879,7 +8879,7 @@ abstract class AppLocalizations {
   /// No description provided for @animalStatusLinked.
   ///
   /// In ar, this message translates to:
-  /// **'مرتبطة بطلب مناسبة'**
+  /// **'مرتبط بطلب مناسبة'**
   String get animalStatusLinked;
 
   /// No description provided for @animalStatusSlaughtered.
@@ -8891,7 +8891,7 @@ abstract class AppLocalizations {
   /// No description provided for @animalStatusCancelled.
   ///
   /// In ar, this message translates to:
-  /// **'ملغاة'**
+  /// **'ملغى'**
   String get animalStatusCancelled;
 
   /// No description provided for @animalStatusUnknown.
@@ -9161,13 +9161,13 @@ abstract class AppLocalizations {
   /// No description provided for @animalCancelledCustomer.
   ///
   /// In ar, this message translates to:
-  /// **'ألغيتها أنت'**
+  /// **'ألغيته أنت'**
   String get animalCancelledCustomer;
 
   /// No description provided for @animalCancelledVendor.
   ///
   /// In ar, this message translates to:
-  /// **'ألغاها البائع'**
+  /// **'ألغاه البائع'**
   String get animalCancelledVendor;
 
   /// No description provided for @animalRefundPending.

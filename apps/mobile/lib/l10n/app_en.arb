@@ -1539,7 +1539,7 @@
   "animalDepositPaid": "{amount} · paid",
   "animalDepositPaidLine": "Deposit paid",
   "animalVisitCredit": "Visit fee credit",
-  "animalRemaining": "Left before packaging and delivery",
+  "animalRemaining": "Remaining before fees",
   "animalSlaughterDay": "Slaughter day",
   "animalPayFirstTitle": "Pay the deposit to open the days",
   "animalPayFirstBody": "The animal is held for you until {time}.",
