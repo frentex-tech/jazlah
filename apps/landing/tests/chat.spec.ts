@@ -1,3 +1,4 @@
+import { EMPTY_CART } from "../src/features/checkout/helpers";
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import type { Conversation, Message } from "../src/features/chat/helpers";
@@ -43,6 +44,9 @@ for (const blocked of [true, false])
           path = new URL(req.url()).pathname;
         const respond = (json: object, status = 200) =>
           route.fulfill({ status, json });
+        if (path === "/bff/cart/") return respond(EMPTY_CART);
+        if (path === "/bff/notifications/unread-count/")
+          return respond({ count: 0 });
         if (path.endsWith("/events/")) return route.abort();
         if (path.endsWith("/settings/client/"))
           return respond({ features: { feed: true, chat: true } });
@@ -148,6 +152,8 @@ test("a reconnect fills an entire missed page once and advances the cursor", asy
     const url = new URL(r.request().url()),
       path = url.pathname;
     const ok = (json: object) => r.fulfill({ json });
+    if (path === "/bff/cart/") return ok(EMPTY_CART);
+    if (path === "/bff/notifications/unread-count/") return ok({ count: 0 });
     if (path.endsWith("/settings/client/"))
       return ok({ features: { chat: true, feed: false } });
     if (path.endsWith("/me/"))

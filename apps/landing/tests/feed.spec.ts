@@ -1,3 +1,4 @@
+import { EMPTY_CART } from "../src/features/checkout/helpers";
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import type { Schema } from "../src/features/feed/shared";
@@ -24,6 +25,11 @@ const item: Schema["FeedBuyRequestResponseDto"] = {
 test.beforeEach(async ({ page }) => {
   await page.route("**/bff/**", (route) => {
     const path = new URL(route.request().url()).pathname;
+    if (path === "/bff/cart/") return route.fulfill({ json: EMPTY_CART });
+    if (path === "/bff/notifications/unread-count/")
+      return route.fulfill({ json: { count: 0 } });
+    if (path === "/bff/chat/unread/")
+      return route.fulfill({ json: { conversations: 0, messages: 0 } });
     if (path === "/bff/me/")
       return route.fulfill({ status: 401, json: { code: "UNAUTHORIZED" } });
     if (path.endsWith("/settings/client/"))
@@ -106,20 +112,31 @@ for (const lang of ["ar", "en"])
         await expect
           .poll(() =>
             page.locator(".site-nav").evaluate((nav) => {
-              const boxes = Array.from(nav.querySelectorAll("a,summary"))
+              // The collapsed help panel has its own vertical layout.
+              const boxes = Array.from(
+                nav.querySelectorAll(
+                  ":scope > a, :scope > nav a, :scope > details > summary",
+                ),
+              )
                 .filter((x) => getComputedStyle(x).visibility === "visible")
                 .map((x) => x.getBoundingClientRect())
                 .filter((x) => x.width > 0)
                 .sort((a, b) => a.x - b.x);
-              return boxes.every(
-                (x, i) =>
-                  x.left >= 0 &&
-                  x.right <= innerWidth &&
-                  (!i || boxes[i - 1].right <= x.left + 1),
-              );
+              return boxes
+                .filter(
+                  (x, i) =>
+                    x.left < 0 ||
+                    x.right > innerWidth ||
+                    (i > 0 && boxes[i - 1].right > x.left + 1),
+                )
+                .map((x) => ({
+                  width: innerWidth,
+                  left: x.left,
+                  right: x.right,
+                }));
             }),
           )
-          .toBe(true);
+          .toEqual([]);
       }
     }
   });
