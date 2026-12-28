@@ -128,7 +128,11 @@ Vendor `allowedActions`: `cancel` while `reserved` or `deposit_paid`.
 Field rules:
 - **`weightKg`** (number, 1 decimal, 0.1–2000) and **`ageMonths`** (integer, 0–240) are optional; they are `null` when the vendor didn't enter them.
 - **`photo`** is `null` without a photo. Its `url` is a presigned GET that lives 15 minutes; the client re-reads the animal for a new one.
-- **`visitFeeCreditHalalas`**: the booking's paid visit fee when that booking's `feeCreditAvailable` (visits.md, as saved on the booking) was true, else `0`. It is fixed at registration and applied once, in the order.
+- **`visitFeeCreditHalalas`** comes from the booking's `feeCreditHalalas` (visits.md). That is the booking-time `feeHalalas` when `feeCreditAvailable` was true and the fee was captured and not refunded; otherwise it is 0.
+  - **Once per booking:** only the first animal registered from a booking takes the credit. Later animals from the same booking get `0`.
+  - If the credited animal is cancelled, the next animal registered from that booking can take it.
+  - The database holds this with a partial unique index on `credited_booking_id` (§9).
+  - It is fixed at registration and subtracted once, in the order.
 - **`remainingBeforeFeesHalalas`** = agreed − deposit − credit, never below 0. Delivery and packaging come on top (§4.3).
 - **`depositPayment`**: the latest deposit payment attempt, or `null` before any. Same shape as `PaymentResponseDto`.
 - **`paymentPending`**: `true` while `depositPayment.status = initiated`. The client shows «جاري تأكيد الدفع» / "Confirming your payment".
@@ -151,7 +155,7 @@ All are under the `visits` flag. Customer routes need the customer audience; ven
 
 ### 4.1 Vendor: register and cancel
 
-**`POST /v1/vendor/visits/:bookingId/animals`** (path naming per visits.md)
+**`POST /v1/vendor/visits/:bookingId/animals`** (`:bookingId` = `VisitBooking.id`, visits.md)
 
 Request:
 ```json
@@ -179,8 +183,8 @@ Rules:
 Answer `201` with `VendorReservedAnimal`, the same shape as the next GET. The customer gets a push and inbox entry: §7.
 
 Errors:
-- `404 BOOKING_NOT_FOUND` (visits.md): the booking doesn't exist or is another vendor's.
-- `409 BOOKING_NOT_CHECKED_IN`: the booking isn't `checked_in`/`completed`.
+- `404 NOT_FOUND`: the booking doesn't exist or is another vendor's (as visits.md answers for bookings).
+- `409 VISIT_ACTION_NOT_ALLOWED` (visits.md, `details { status, action: "register_animal" }`): the booking isn't `checked_in`/`completed`.
 - `404 PRODUCT_NOT_FOUND`: wrong product or size, not this vendor's, or not a carcass.
 - `409 ANIMAL_TAG_TAKEN`.
 - `422 ANIMAL_DEPOSIT_TOO_HIGH`: deposit > agreed.
@@ -189,7 +193,7 @@ Errors:
 
 **`GET /v1/vendor/animals`**: `?status=` (one of §2.1), `?bookingId=`, `?cursor=&limit=`. Answers the §3.3 list of `VendorReservedAnimal`.
 
-**`GET /v1/vendor/animals/:id`** answers `VendorReservedAnimal`, or `404 ANIMAL_NOT_FOUND` if it's another vendor's.
+**`GET /v1/vendor/animals/:id`** answers `VendorReservedAnimal`, or `404 NOT_FOUND` if it's another vendor's.
 
 **`POST /v1/vendor/animals/:id/cancel`**
 
@@ -201,13 +205,13 @@ Request:
 
 Allowed in `reserved` or `deposit_paid`. A paid deposit is refunded in full to the original method (wallet → wallet, card/mada → provider refund). Answers `200 VendorReservedAnimal`.
 
-Errors: `409 ANIMAL_STATUS_CONFLICT` (`details.status`), `404 ANIMAL_NOT_FOUND`.
+Errors: `409 ANIMAL_STATUS_CONFLICT` (`details.status`), `404 NOT_FOUND`.
 
 ### 4.2 Customer: list, read, pay deposit, cancel
 
 **`GET /v1/customer/animals`** («مواشيّ»): `?status=`, `?cursor=&limit=`. Answers the §3.3 list.
 
-**`GET /v1/customer/animals/:id`** answers `ReservedAnimal`. Errors: `404 ANIMAL_NOT_FOUND` (also for another customer's animal).
+**`GET /v1/customer/animals/:id`** answers `ReservedAnimal`. Errors: `404 NOT_FOUND` (also for another customer's animal).
 
 **`POST /v1/customer/animals/:id/pay-deposit`**: header `Idempotency-Key` (UUID, required).
 
@@ -378,6 +382,17 @@ Errors:
 - `422 ANIMAL_NOT_LINKABLE` (`details.reason`: `vendor_not_platform | occasion_not_open | occasion_has_animal`)
 - `404 OCCASION_NOT_FOUND` (also for another customer's request)
 
+### 4.5 Booking views (added to visits.md §3.4 by #167)
+
+The customer, vendor and admin booking responses (visits.md) gain:
+```json
+"animals": [ { "id": "3f6d1c2a-…", "number": "AN-000123", "status": "deposit_paid", "tagNumber": "SA-4471", "agreedPriceHalalas": 210000 } ]
+```
+
+- The list holds the animals registered from this booking, oldest first, cancelled ones included. It is `[]` before any.
+- The booking list items don't carry it; only the booking detail does.
+- The client opens an animal with `GET /v1/customer/animals/:id` (MOB-2's `openAnimal(animalId)`).
+
 ## 5. Media
 
 New upload purpose `visits.animal-photo`:
@@ -394,7 +409,7 @@ Read rules:
 
 | Key | Default | Range | Notes |
 |---|---|---|---|
-| `depositPayHours` | 48 | 1–168 | In the visits settings row (visits.md; `visits.depositPayHours`). Read at registration and stored on the animal as `depositDueAt`. A later change doesn't move existing animals. |
+| `depositPayHours` | 48 | 1–168 | Stored in the `visit_settings` row and edited on `GET/PUT /v1/admin/visits/settings` (visits.md, API-1), so the admin has one visits page. Defined and used here: read at registration and stored on the animal as `depositDueAt`. A later change doesn't move existing animals. |
 
 ## 7. Notifications and jobs
 
@@ -402,13 +417,16 @@ Read rules:
 - Runs every minute (`keepJobScheduled`; scheduler `VisitsScheduler`, listed in `APPLICATION_SCHEDULERS`).
 - Cancels in batches with a conditional update (`status = reserved AND deposit_due_at <= now`), one transaction per batch, so it's idempotent and safe beside a retry.
 - It cancels an `initiated` deposit payment at the provider after the commit.
+- In the same run, it sends `animal_deposit_due_soon` once for animals 6 h or less from `depositDueAt` (keyed by the animal id, so a rerun doesn't send it twice).
 - It does nothing while `visits` is off.
 
-Notices: push + inbox through the outbox (`notifications.transactional`). New route `animal`; new kinds below. The 1.x apps map an unknown route to nothing (§10).
+Notices: push + inbox through the outbox (`notifications.transactional`). They carry the route `animal` with the animal id, `data { route: "animal", id: "<animalId>" }` (the name mobile already uses), and the new kinds below. The 1.x apps map an unknown route to nothing (§10).
 
 | Kind | To | When | AR | EN |
 |---|---|---|---|---|
 | `animal_registered` | customer | register | «سجّل لك {vendor} ذبيحتك ({tag}). ادفع العربون خلال {hours} ساعة عشان نثبت الحجز.» | "{vendor} registered your animal ({tag}). Pay the deposit within {hours} hours to keep it." |
+| `animal_deposit_due_soon` | customer | job: 6 h before `depositDueAt`, still `reserved` (once) | «باقي ٦ ساعات على مهلة عربون الذبيحة ({tag}). ادفعه عشان ما ينلغي الحجز.» | "6 hours left to pay the deposit for animal {tag}. Pay it to keep the reservation." |
+| `animal_deposit_paid` | customer, vendor | the deposit is captured | «وصلنا عربون الذبيحة ({tag}). تقدر الحين تحدد موعد الذبح.» / vendor: «دفع العميل عربون الذبيحة ({tag}).» | "We got the deposit for animal {tag}. You can now schedule the slaughter." / vendor: "The customer paid the deposit for animal {tag}." |
 | `animal_deposit_expired` | customer, vendor | job | «انتهت مهلة دفع عربون الذبيحة ({tag}) وتم إلغاء الحجز.» | "The deposit for animal {tag} wasn't paid in time, so the reservation was cancelled." |
 | `animal_cancelled_by_vendor` | customer | vendor cancel | «ألغى {vendor} حجز الذبيحة ({tag}). بيرجع لك العربون كامل.» | "{vendor} cancelled animal {tag}. Your deposit will be refunded in full." |
 | `animal_cancelled_by_customer` | vendor | customer cancel | «ألغى العميل حجز الذبيحة ({tag}).» | "The customer cancelled animal {tag}." |
@@ -421,15 +439,13 @@ Notices: push + inbox through the outbox (`notifications.transactional`). New ro
 
 | Code | HTTP | AR | EN |
 |---|---|---|---|
-| `ANIMAL_NOT_FOUND` | 404 | ما لقينا هذي الذبيحة. | We couldn't find this animal. |
 | `ANIMAL_STATUS_CONFLICT` | 409 | ما تقدر تسوي هذا الحين، حالة الذبيحة تغيّرت. حدّث الصفحة. | You can't do this now; the animal's status changed. Refresh. |
 | `ANIMAL_DEPOSIT_EXPIRED` | 409 | انتهت مهلة دفع العربون. | The deposit time has run out. |
 | `ANIMAL_DEPOSIT_TOO_HIGH` | 422 | العربون لازم يكون أقل من السعر المتفق عليه أو يساويه. | The deposit can't be more than the agreed price. |
 | `ANIMAL_TAG_TAKEN` | 409 | رقم الأذن مستخدم لذبيحة ثانية. | This tag number is already used for another animal. |
 | `ANIMAL_NOT_LINKABLE` | 422 | ما تقدر تربط هذي الذبيحة بهذا الطلب. | This animal can't be linked to that request. |
-| `BOOKING_NOT_CHECKED_IN` | 409 | سجّل حضور الزيارة أول. | Check the visit in first. |
 
-Reused: `FEATURE_DISABLED`, `BOOKING_NOT_FOUND` and `VISITS_NOT_ENABLED` (visits.md), `PRODUCT_NOT_FOUND`, `MEDIA_NOT_FOUND`, `OCCASION_NOT_FOUND`, `DAY_FULL`, `DAY_NOT_AVAILABLE`, `ADDRESS_NOT_FOUND`, `ADDRESS_NOT_COVERED`, `CUT_NOT_ALLOWED`, `WALLET_INSUFFICIENT`, `IDEMPOTENCY_KEY_REUSED`, `ORDERING_PAUSED`, `VALIDATION_FAILED`.
+Reused: `NOT_FOUND` (another customer's or vendor's animal or booking, as visits.md), `FEATURE_DISABLED`, `VISIT_ACTION_NOT_ALLOWED` and `VISITS_NOT_ENABLED` (visits.md), `PRODUCT_NOT_FOUND`, `MEDIA_NOT_FOUND`, `OCCASION_NOT_FOUND`, `DAY_FULL`, `DAY_NOT_AVAILABLE`, `ADDRESS_NOT_FOUND`, `ADDRESS_NOT_COVERED`, `CUT_NOT_ALLOWED`, `WALLET_INSUFFICIENT`, `IDEMPOTENCY_KEY_REUSED`, `ORDERING_PAUSED`, `VALIDATION_FAILED`.
 
 ## 9. Migration `20261228000200_reserved_animals`
 
@@ -438,6 +454,7 @@ All of it is additive:
 - **Table `reserved_animals`:** id, number (sequence), booking_id, vendor_id, user_id, product_id, size_id, tag_number, weight_kg `numeric(6,1)` null, age_months int null, photo_media_id null, agreed_price_halalas, deposit_halalas, visit_fee_credit_halalas, deposit_due_at null, status, cancel_reason null, cancel_note null, order_id null, occasion_request_id null, registered_at, deposit_paid_at null, scheduled_at null, slaughtered_at null, cancelled_at null, created_at, updated_at.
   - Checks: `deposit_halalas BETWEEN 0 AND agreed_price_halalas`, `visit_fee_credit_halalas >= 0`.
   - Indexes on every FK.
+  - `credited_booking_id uuid null`: the booking whose fee this animal took as credit. Partial unique `reserved_animals_credited_booking_id_key` WHERE status <> 'cancelled', so one booking credits one live animal.
   - Partial unique `reserved_animals_vendor_id_tag_number_key` (vendor_id, lower(tag_number)) WHERE status <> 'cancelled'.
   - Unique `reserved_animals_order_id_key`.
 - **Table `reserved_animal_orders`:** the history of `previousOrderIds`: animal_id, order_id, created_at.
@@ -445,7 +462,8 @@ All of it is additive:
   - `reserved_animal_id uuid null` (FK, indexed);
   - `deposit_halalas int NOT NULL DEFAULT 0` and `visit_fee_credit_halalas int NOT NULL DEFAULT 0` (metadata-only on PG17);
   - the total check is extended to include both.
-- **`payments`:** `reserved_animal_id uuid null` (FK, indexed); `payments_one_target_check` → `num_nonnulls(order_id, charity_contribution_id, reserved_animal_id) = 1`.
+- **`payments`:** `reserved_animal_id uuid null` (FK, indexed). `payments_one_target_check`, which #166 replaces to allow `visit_booking_id`, is replaced again: `num_nonnulls(order_id, charity_contribution_id, visit_booking_id, reserved_animal_id) = 1`.
+- **`wallet_transaction_kind`:** adds `animal_deposit_payment` and `animal_deposit_refund` (`ALTER TYPE … ADD VALUE`), next to #166's `visit_payment` and `visit_refund`.
 - **`refunds`** (the per-payment refund table charity uses) is reused for deposit refunds; no change, unless it is order-only, in which case the PR widens it the same way.
 - **`notifications`:** `reserved_animal_id uuid null` (FK, indexed); the one-target check is widened.
 
@@ -487,7 +505,7 @@ Checked at 1.0 `67799505`, 1.1.0 `957c48f0` and 1.2.0 `6ba97aeb` (#1025; `bec736
 
 ## 13. Open questions for the manager
 
-1. **visits.md names**: the booking route (`/v1/vendor/visits/:id` vs `/bookings/:id`), the booking statuses, the settings row and the error codes marked (visits.md). I'll align them when API-1's draft is up.
+1. **visits.md names**: aligned with API-1's draft (2026-12-28): booking routes `/v1/{customer,vendor}/visits/:id`, statuses `pending_payment | booked | checked_in | completed | cancelled | no_show | expired`, plain `NOT_FOUND`, `VISIT_ACTION_NOT_ALLOWED`, `VISITS_NOT_ENABLED`, booking `feeCreditHalalas`, and the `visit_settings` row. Re-checked when visits.md merges.
 2. **VAT on an animal order (D4)**: on the whole sale (27,913 in the example) or only on what is paid now (20,739)? D4 proposes the whole sale, since the deposit is a prepayment. This is for #170/ZATCA to confirm.
 3. **Capacity (D8)**: 1 carcass per animal order, unlike checkout's current 0 on ordinary days. Confirm.
 4. **Linking (D7)**: platform-vendor animals only, an open request = `needs_quote | quoted`, and one animal per request. Confirm.
