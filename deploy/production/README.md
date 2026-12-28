@@ -2,6 +2,8 @@
 
 One server runs the whole stack with Docker Compose (`compose.yml`): PostgreSQL + PostGIS, Redis, MinIO (S3 storage), the API, the queue worker (notifications), the dashboard, and Caddy (HTTPS, automatic certificates).
 
+**Third-party images** (PostGIS, Redis, MinIO, Caddy) are pulled from our mirror, `ghcr.io/frentex-tech/mirror/*`, pinned by digest. `.github/workflows/mirror-images.yml` copies each one unchanged from the upstream named on its `image:` line, on every push to develop or main that changes `compose.yml`. To upgrade one, put the new upstream digest on its line; the mirror copies it on merge. A new mirror package starts private: an org owner sets it public once (package settings, Change visibility), because the server pulls without signing in.
+
 - **Server:** `/opt/jazla/src` holds the deployed commit (copied by the workflow; the repository does not allow deploy keys), `/opt/jazla/.env` holds the secrets (`env.example` lists them), `/opt/jazla/backups` the backups.
 - **Deploy:** every push to `main` runs `.github/workflows/deploy-production.yml`, which copies the commit to the server with rsync and runs `deploy.sh`: build, migrate (the `migrate` service), restart.
 - **Backups:** `backup.sh` from cron (`/etc/cron.d/jazla-backup`): the database every day and the media on Sundays, 14 days locally. With an rclone remote named `backup:` (e.g. Google Drive) the files are copied there too and kept for 30 days.
