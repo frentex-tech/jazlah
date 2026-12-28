@@ -26,6 +26,7 @@ UpdateFeatureFlagsDto _$UpdateFeatureFlagsDtoFromJson(
     adha: $checkedConvert('adha', (v) => v as bool?),
     feed: $checkedConvert('feed', (v) => v as bool?),
     chat: $checkedConvert('chat', (v) => v as bool?),
+    visits: $checkedConvert('visits', (v) => v as bool?),
   );
   return val;
 });
@@ -49,4 +50,5 @@ Map<String, dynamic> _$UpdateFeatureFlagsDtoToJson(
   'adha': ?instance.adha,
   'feed': ?instance.feed,
   'chat': ?instance.chat,
+  'visits': ?instance.visits,
 };

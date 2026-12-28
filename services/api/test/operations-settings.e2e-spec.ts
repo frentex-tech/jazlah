@@ -151,6 +151,7 @@ describe('Operations settings (e2e)', () => {
         adha: false,
         feed: false,
         chat: false,
+        visits: false,
       },
       support: { whatsapp: null, phone: null },
     });
@@ -575,6 +576,24 @@ describe('Operations settings (e2e)', () => {
     const client = await http().get('/v1/public/settings/client').expect(200);
 
     const on = { feed: true, chat: true, adha: false };
+    expect(res.body).toEqual(after.body);
+    expect(res.body).toMatchObject(on);
+    expect(client.body).toMatchObject({ features: on });
+  });
+
+  it('turns the Part 5 flag (visits) on and the apps see it', async () => {
+    const res = await http()
+      .patch('/v1/admin/settings/features')
+      .set(...token(admin))
+      .send({ visits: true })
+      .expect(200);
+    const after = await http()
+      .get('/v1/admin/settings/features')
+      .set(...token(admin))
+      .expect(200);
+    const client = await http().get('/v1/public/settings/client').expect(200);
+
+    const on = { visits: true };
     expect(res.body).toEqual(after.body);
     expect(res.body).toMatchObject(on);
     expect(client.body).toMatchObject({ features: on });

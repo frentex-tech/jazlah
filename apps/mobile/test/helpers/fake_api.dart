@@ -283,6 +283,7 @@ Map<String, Object?> clientSettingsJson({bool paused = false}) => {
     'adha': false,
     'feed': false,
     'chat': false,
+    'visits': false,
   },
   'support': {'whatsapp': null, 'phone': null},
 };

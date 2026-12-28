@@ -21,4 +21,5 @@ export const FEATURE_FLAGS = [
   'adha',
   'feed',
   'chat',
+  'visits',
 ] as const;
