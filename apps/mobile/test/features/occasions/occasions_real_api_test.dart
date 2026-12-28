@@ -1,11 +1,15 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/widgets.dart' show Size;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jazla_api/jazla_api.dart' show JazlaApi;
 import 'package:jazlah/core/errors/api_error.dart';
 import 'package:jazlah/features/occasions/data/occasions_repository.dart';
 import 'package:jazlah/features/occasions/domain/occasion.dart';
+import 'package:jazlah/features/occasions/presentation/occasion_detail_screen.dart';
+import 'package:jazlah/features/occasions/presentation/occasions_providers.dart';
 
 import '../../helpers/fake_api.dart';
+import '../../helpers/pump_screen.dart';
 
 /// OCC-MOB-1 #124 on the generated client (#121): each endpoint's path, query and body, the contract JSON (§5.1, §5.3)
 /// mapped into the domain, and the contract's error codes as [ApiError].
@@ -438,6 +442,45 @@ void main() {
     );
     final d = await repo.detail(_id);
     expect((d.prepaidHalalas, d.depositHalalas, d.balanceHalalas), (55000, 65000, 280000));
+  });
+
+  testWidgets('with a linked animal, the buttons ask only for what is left and the prepaid amount shows', (t) async {
+    final (repo, _) = _repo(
+      (_) => {
+        ..._detail(status: 'accepted', actions: ['pay_deposit', 'pay_full', 'cancel']),
+        'totalHalalas': 400000,
+        'depositHalalas': 120000,
+        'balanceHalalas': 280000,
+        'prepaidHalalas': 55000,
+        'depositDueHalalas': 65000,
+        'balanceDueHalalas': 280000,
+        'payments': [
+          for (final (part, status, amount) in [('deposit', 'due', 65000), ('balance', 'locked', 280000)])
+            {
+              'part': part,
+              'status': status,
+              'amountHalalas': amount,
+              'refundedHalalas': 0,
+              'method': null,
+              'paidAt': null,
+              'opensAt': null,
+            },
+        ],
+        'paidHalalas': 0,
+      },
+    );
+    await t.pumpScreen(
+      const OccasionDetailScreen(id: _id),
+      overrides: [occasionsRepositoryProvider.overrideWithValue(repo)],
+    );
+    t.view.physicalSize = const Size(390, 3000);
+    await t.pumpAndSettle();
+    expect(find.text('ادفع العربون 650.00 ر.س'), findsOneWidget);
+    expect(find.text('ادفع المبلغ كاملًا 3,450.00 ر.س'), findsOneWidget);
+    expect(find.text('المدفوع مسبقًا للحيوان المرتبط'), findsOneWidget);
+    expect(find.text('550.00 ر.س'), findsOneWidget);
+    expect(find.text('4,000.00 ر.س'), findsWidgets);
+    expect(find.textContaining('30%'), findsNothing); // 650 is not 30% of the total
   });
 
   test('detail: GET /v1/customer/occasions/:id, Ex A after the deposit, field by field', () async {
