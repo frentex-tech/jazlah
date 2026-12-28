@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { createHash } from 'node:crypto';
 import http from 'node:http';
 
 const PRODUCT_ID = '11111111-1111-4111-8111-111111111111';
@@ -182,6 +183,14 @@ test.describe('Phase 8 SEO', () => {
       const html = await res.text();
       expect(html, path).toMatch(/<meta name="robots" content="noindex,\s*nofollow"/);
     }
+  });
+
+  test('the Apple Pay domain file is served byte for byte, without a redirect', async ({ request }) => {
+    const res = await request.get('/.well-known/apple-developer-merchantid-domain-association', { maxRedirects: 0 });
+    expect(res.status()).toBe(200);
+    expect(createHash('sha256').update(await res.body()).digest('hex')).toBe(
+      '576b62156cdb73e789ec0a2cba1c9b03aae0623ab39d3c0d505b193848f15f21',
+    );
   });
 
   test('redirects return 301/308 for root and legacy product query URLs', async ({ request }) => {
