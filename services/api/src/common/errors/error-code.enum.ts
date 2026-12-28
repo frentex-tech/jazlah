@@ -369,4 +369,16 @@ export enum ErrorCode {
   VISIT_ACTION_NOT_ALLOWED = 'VISIT_ACTION_NOT_ALLOWED',
   /** The vendor doesn't have visits enabled by the admin (visits.md §5.3). */
   VISITS_NOT_ENABLED = 'VISITS_NOT_ENABLED',
+  /** The animal's status doesn't allow this action. Details: `{ status }` (animals.md §2.1). */
+  ANIMAL_STATUS_CONFLICT = 'ANIMAL_STATUS_CONFLICT',
+  /** The deposit is above the agreed price (animals.md §4.1). */
+  ANIMAL_DEPOSIT_TOO_HIGH = 'ANIMAL_DEPOSIT_TOO_HIGH',
+  /** The deposit wasn't paid by `depositDueAt`; the expiry job cancels the animal (animals.md §4.2). */
+  ANIMAL_DEPOSIT_EXPIRED = 'ANIMAL_DEPOSIT_EXPIRED',
+  /** The tag number is used by another of this vendor's animals that isn't cancelled (animals.md §4.1). */
+  ANIMAL_TAG_TAKEN = 'ANIMAL_TAG_TAKEN',
+  /** The animal can't be linked to that occasion request. Details: `{ reason }`: `vendor_not_platform`, `occasion_not_open` or `occasion_has_animal` (animals.md §4.4). */
+  ANIMAL_NOT_LINKABLE = 'ANIMAL_NOT_LINKABLE',
+  /** The admin's quote of a request with a linked animal has no line for that animal at its agreed price (animals.md §4.4). */
+  OCCASION_QUOTE_ANIMAL_MISSING = 'OCCASION_QUOTE_ANIMAL_MISSING',
 }
