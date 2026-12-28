@@ -30,11 +30,11 @@ These are the choices this file makes inside the owner's decisions, for the mana
 | D2 | **Capacity counts visitors, not bookings.** A slot has `capacity` visitors. A booking of 3 visitors takes 3 seats. `SLOT_FULL` means the slot has fewer free seats than asked. | "Visitors count" is the customer's input (FR-VIS-01). |
 | D3 | **Slot resolution, per vendor and day:** a date override, else a weekday override, else the admin default for that weekday (`visits.defaultSlots`). `closed: true` at the chosen level means no slots that day. | FR-VIS-02: platform defaults that each vendor can change and close. |
 | D4 | **Bookings are kept when slots change.** A template change, an override or a closed day never cancels or moves a booking. Each booking keeps its own `date`, `start` and `end`. New bookings see the new slots. A slot that shrank shows `remaining = max(0, capacity − booked)`. The vendor sees kept bookings in the calendar (`keptBookings`) and cancels them one by one if needed, which refunds them in full. | No silent cancels and no stranded refunds. One rule for the admin and the vendor. |
-| D5 | **`completed` is set by the system.** A `checked_in` booking becomes `completed` at 00:00 Riyadh after its day (job). There is no vendor "complete" action. A `booked` booking that is never checked in stays `booked`; the vendor can mark `no_show` any time after `startsAt`. | Fewer buttons. The animal flow (#167) accepts `checked_in` and `completed` alike. |
+| D5 | **`completed` and the late `no_show` are set by the system.** A `checked_in` booking becomes `completed` at 00:00 Riyadh after its day (job). There is no vendor "complete" action. The vendor can mark `no_show` any time after `startsAt`. A `booked` booking still not checked in when the check-in window closes (00:00 Riyadh two days after `date`) becomes `no_show` by the job, so nothing stays «مؤكدة» in the past. | Fewer buttons. The animal flow (#167) accepts `checked_in` and `completed` alike. |
 | D6 | **The farm location** is on the vendor (`farm`: latitude, longitude, address), apart from the store pin. The vendor sets it; the admin can set it too (for the platform store). A vendor offers visits publicly only when `visitsEnabled` **and** `farm` is set. | The farm is often not the shop. The platform vendor has no store pin. |
 | D7 | **Directions:** the API sends the coordinates and a ready `directionsUrl` (Google Maps universal link). On iOS the app opens Apple Maps with the coordinates itself (DoD: Maps). No Maps API key is needed. | One link that works everywhere, plus the native app on iOS. |
-| D8 | **Wallet pays the whole fee or nothing.** There is no split tender. Wallet is offered only while the `wallet` flag is on. A refund goes back to the wallet. Card and mada refunds go back to the card. | §3: existing methods (card, mada, wallet), never cash. |
-| D9 | **One active booking per customer per vendor slot.** A second `POST` for the same vendor, date and start while one is `pending_payment`, `booked` or `checked_in` answers `409 VISIT_ALREADY_BOOKED` with that booking's id. A retry with the same `Idempotency-Key` answers the first booking. | Safe double submit (DoD). |
+| D8 | **Wallet pays the whole fee or nothing.** There is no split tender. Wallet is offered only while the `wallet` flag is on. A wallet payment is one `visit_payment` wallet movement and **no `Payment` row** (as for the wallet part of an order: `payments.method` is `mada\|card` only), so the booking's `payment` is `null` and `paidWith` says `wallet`. A refund goes back to the wallet. Card and mada refunds go back to the card. | §3: existing methods (card, mada, wallet), never cash. |
+| D9 | **One active booking per customer per vendor slot.** *Active* means `pending_payment`, `booked` or `checked_in`, everywhere in this file. A second `POST` for the same vendor, date and start while one is active answers `409 VISIT_ALREADY_BOOKED` with that booking's id. A retry with the same `Idempotency-Key` answers that booking **as it is now** (it stores the booking id and re-reads, as charity does). | Safe double submit (DoD). |
 | D10 | **Purpose `visit_fee`** is a payment whose target is a visit booking: a new `payments.visit_booking_id` column, alongside `order_id` and `charity_contribution_id`. There is no purpose column. `PaymentResponseDto` keeps its shape. | It follows the charity pattern. The 1.x clients parse `PaymentResponseDto`. |
 
 ## 1. Flag
@@ -48,7 +48,7 @@ These are the choices this file makes inside the owner's decisions, for the mana
 - Clients hide every entry point while the flag is off:
   - mobile: the Services tile, the CMS link `visits`, a vendor's "Book a visit", and the bookings list in the profile;
   - dashboard: the vendor nav item «الزيارات» and the admin nav items.
-- Mobile reads `features.visits` from `GET /v1/public/settings/client` (#1039).
+- The flag itself is in `FEATURE_FLAGS`, `FeatureFlagsResponseDto` and `UpdateFeatureFlagsDto` (#1039, off by default). Mobile reads `features.visits` from `GET /v1/public/settings/client`.
 
 ## 2. Booking status machine
 
@@ -59,7 +59,7 @@ These are the choices this file makes inside the owner's decisions, for the mana
 | `checked_in` | تم الحضور | Checked in | The vendor checked the visitors in |
 | `completed` | تمت الزيارة | Visit done | The day after a check-in (D5) |
 | `cancelled` | ملغاة | Cancelled | See `cancelledBy`, `cancelReason` and `refundHalalas` |
-| `no_show` | لم يحضر | No-show | The vendor marked it after `startsAt`; no refund |
+| `no_show` | لم يحضر | No-show | The vendor marked it after `startsAt`, or the check-in window closed (D5); no refund |
 | `expired` | انتهت مهلة الدفع | Payment expired | Nothing was captured within 15 minutes; the seats were freed |
 
 ### Transitions
@@ -74,15 +74,17 @@ These are the choices this file makes inside the owner's decisions, for the mana
 | `pending_payment` | `paymentExpiresAt` passes with no capture | `expired`, seats freed | system (job, every minute) | a capture that arrives later is refunded whole, and the booking stays `expired` |
 | `pending_payment` | `cancel` | `cancelled` (`cancelledBy: customer`), seats freed | customer | nothing captured; a late capture is refunded whole |
 | `booked` | `cancel`, at least 24 h before `startsAt` | `cancelled` (`cancelledBy: customer`) | customer | full refund to the original method |
-| `booked` | `cancel`, less than 24 h before `startsAt` | `cancelled` (`cancelledBy: customer`) | customer | no refund |
+| `booked` | `cancel`, less than 24 h before `startsAt` and before `startsAt` | `cancelled` (`cancelledBy: customer`) | customer | no refund |
 | `booked` | vendor `cancel {reason}` | `cancelled` (`cancelledBy: vendor`) | vendor | full refund + push to the customer |
 | `booked` | `check-in`, on the visit day or the day after (Riyadh) | `checked_in` | vendor | none |
 | `booked` | `no-show`, after `startsAt` | `no_show` | vendor | no refund |
+| `booked` | 00:00 Riyadh two days after `date` (the check-in window closed) | `no_show` | system (job) | no refund |
 | `checked_in` | 00:00 Riyadh after `date` | `completed` | system (job) | none |
 
 Rules:
 - An action not in the table answers `409 VISIT_ACTION_NOT_ALLOWED` with `details: { status, action }`.
 - The 24 h line is exact: free cancel while `now ≤ startsAt − 24 h`. The booking shows it as `freeCancelUntil`.
+- The customer can't cancel once `now ≥ startsAt`; `cancel` leaves `allowedActions` then.
 - `allowedActions[]` lists exactly the rows the caller can use now:
   - customer: `pay`, `cancel`;
   - vendor: `check_in`, `no_show`, `cancel`.
@@ -131,7 +133,7 @@ Rules:
   "id": "6f1c2a8e-4b1d-4c3e-9a77-1d2e3f405060",
   "name": { "ar": "جزلة", "en": "Jazlah" },
   "logoUrl": "https://cdn.jazla-sa.com/vendors/6f1c2a8e/logo.png",
-  "city": "الرياض",
+  "city": null,
   "isPlatform": true,
   "visitFeeHalalas": 5000,
   "feeCreditAvailable": true,
@@ -139,7 +141,7 @@ Rules:
 }
 ```
 
-- `name` and `logoUrl` have the same shape and source as `GET /v1/public/vendors/:id`.
+- `name`, `logoUrl` and `city` have the same shape and source as `GET /v1/public/vendors/:id`. `city` is `null` for the platform vendor.
 - `visitFeeHalalas: 0` means a free visit with no payment step.
 
 ### 3.4 Booking (`VisitBookingResponseDto`)
@@ -161,12 +163,15 @@ The customer view:
   "feeHalalas": 5000,
   "feeCreditAvailable": true,
   "feeCreditHalalas": 5000,
-  "payment": { "id": "9a1b2c3d-…", "method": "card", "status": "captured", "amountHalalas": 5000, "nextAction": null, "createdAt": "2027-01-02T10:00:05.000Z" },
+  "paidWith": "card",
+  "feePaidAt": "2027-01-02T10:01:12.000Z",
+  "payment": { "id": "9a1b2c3d-5e6f-4a7b-8c9d-0e1f2a3b4c5d", "method": "card", "status": "captured", "amountHalalas": 5000, "nextAction": null, "createdAt": "2027-01-02T10:00:05.000Z" },
   "paymentExpiresAt": null,
   "freeCancelUntil": "2027-01-06T13:00:00.000Z",
   "cancelledBy": null,
   "cancelReason": null,
   "refundHalalas": null,
+  "refundStatus": null,
   "bookedAt": "2027-01-02T10:01:12.000Z",
   "checkedInAt": null,
   "completedAt": null,
@@ -182,18 +187,52 @@ Fields:
 - `feeHalalas` and `feeCreditAvailable` are copied from the vendor when the booking is made. Later vendor changes don't touch the booking.
 - `feeCreditHalalas` is what the animal price may take off (§4.3). It is `feeHalalas` when all three hold, else 0:
   - `feeCreditAvailable` is true;
-  - the fee was captured and not refunded;
-  - the status is `booked`, `checked_in` or `completed`.
-- `payment` is the latest attempt in the existing `PaymentResponseDto` shape (unchanged), or `null` for a free booking. While `pending_payment`, `nextAction.redirectUrl` opens the hosted page.
+  - the fee was paid (card capture or wallet) and not refunded;
+  - the status is `checked_in` or `completed` (the statuses an animal can be registered from).
+- `paidWith` is `mada`, `card` or `wallet` once the fee is paid, else `null` (free, or not paid yet). `feePaidAt` is when it was paid.
+- `payment` is the latest **online** attempt in the existing `PaymentResponseDto` shape (unchanged). It is `null` for a free booking and for a wallet booking (D8). While `pending_payment`, `payment.nextAction.redirectUrl` opens the hosted page.
 - `paymentExpiresAt` is set only while `pending_payment`.
 - `cancelledBy` is `customer` or `vendor`. `cancelReason` is the vendor's reason, or the customer's optional one.
-- `refundHalalas` is set on `cancelled` and `expired`: the amount refunded (0 when none). It is `null` otherwise.
+- `refundHalalas` is set on `cancelled` and `expired`: the amount owed back (0 when none). It is `null` otherwise.
+- `refundStatus` is `pending` while a card refund waits for the provider, `refunded` once it went through (a wallet refund is `refunded` at once), and `null` when nothing is owed.
 
-The **vendor view** (§5.3, §5.4) is the same object with two changes:
-- it adds `customer: { "id": "…", "name": "محمد العتيبي", "phone": "+9665XXXXXXXX" }`, the account's name and phone so the vendor can call;
-- it drops `payment`, keeping only `feePaid: true|false`.
+The **vendor view** (`VendorVisitBookingResponseDto`, §5.3) drops `vendor`, `farm`, `payment`, `paymentExpiresAt` and `freeCancelUntil`, and adds `customer`, `feePaid` and the vendor's `allowedActions`:
 
-The **admin view** is the vendor view plus `payment`.
+```json
+{
+  "id": "0b8f3d6c-2a4e-4f1b-8c9d-7e6f5a4b3c21",
+  "status": "booked",
+  "customer": { "id": "3c2b1a09-8f7e-4d6c-5b4a-392817160504", "name": "محمد العتيبي", "phone": "+966501234567" },
+  "date": "2027-01-07",
+  "start": "16:00",
+  "end": "19:00",
+  "startsAt": "2027-01-07T13:00:00.000Z",
+  "endsAt": "2027-01-07T16:00:00.000Z",
+  "visitors": 3,
+  "feeHalalas": 5000,
+  "feeCreditAvailable": true,
+  "feeCreditHalalas": 0,
+  "feePaid": true,
+  "paidWith": "card",
+  "feePaidAt": "2027-01-02T10:01:12.000Z",
+  "cancelledBy": null,
+  "cancelReason": null,
+  "refundHalalas": null,
+  "refundStatus": null,
+  "bookedAt": "2027-01-02T10:01:12.000Z",
+  "checkedInAt": null,
+  "completedAt": null,
+  "cancelledAt": null,
+  "noShowAt": null,
+  "createdAt": "2027-01-02T10:00:05.000Z",
+  "allowedActions": ["check_in", "cancel"]
+}
+```
+
+- `customer.name` and `customer.phone` are the account's, so the vendor can call. `name` is `null` if the customer never set one.
+- `feePaid` is true when the fee was paid, even if it was refunded later (`refundStatus` shows that).
+
+The **admin view** (`AdminVisitBookingResponseDto`) is the vendor view plus `vendor` and `payment` (as in the customer view), with `allowedActions: []`.
 
 `animals.md` (#167, JAZ-API-2) adds the booking's reserved animals to the customer, vendor and admin **detail** (not the list items) in its own PR, with a line here. This file does not define that field.
 
@@ -232,7 +271,7 @@ The **admin view** is the vendor view plus `payment`.
 
 - Weekdays are `sun mon tue wed thu fri sat`.
 - `defaults` is the admin template (read only here), so the dashboard can show what an unset weekday uses. The example cuts it short; the real object has every weekday.
-- `dates` lists today and later only. `keptBookings` counts the active bookings (`pending_payment`, `booked`) on that date that are not in its slots any more (D4).
+- `dates` lists today and later only. `keptBookings` counts the active bookings (D9) on that date whose start is not in its slots any more (D4).
 
 A **slot list** in any write (`slots`) follows these rules, or the write answers `400 VALIDATION_FAILED` on `slots`:
 - at most 8 slots;
@@ -242,38 +281,45 @@ A **slot list** in any write (`slots`) follows these rules, or the write answers
 - `closed: true` requires `slots: []`;
 - `closed: false` with `slots: []` is refused (send `closed: true`).
 
+**Seat counting when slots change (D4):** seats are counted per (vendor, date, start). A new slot with the same start as a kept booking counts that booking's seats. A kept booking whose start is not offered any more counts against no slot. A slot whose start moved (e.g. 16:00 to 16:30) is a new slot with no seats taken.
+
 ## 4. Money
 
 ### 4.1 The fee
 
 - `visitFeeHalalas` is 0–100,000 (up to 1,000 SAR), set by the vendor (or the admin). Prices include VAT, as everywhere.
 - The fee is per booking, not per visitor.
-- Methods are `mada`, `card` and `wallet` (D8). Cash is never offered. `applepay` follows the order rule: refused until Apple Pay ships (`422 PAYMENT_METHOD_NOT_AVAILABLE`).
+- `method` accepts `mada`, `card`, `wallet` and `applepay` (D8). Cash is not a value. `applepay` follows the order rule: refused until Apple Pay ships, with `422 PAYMENT_METHOD_NOT_AVAILABLE`.
 - The online attempt is a normal `Payment` row (purpose `visit_fee`, D10), with the same provider, hosted page, webhook, return URL pattern and idempotent capture as charity:
   - return URL: `/v1/webhooks/payments/:provider/return/visit/:bookingId[/web/:locale]`;
   - a second webhook event for the same capture changes nothing (`payment_events` unique);
   - a capture whose amount or reference doesn't match is refused, as today.
-- Wallet: one `visit_payment` movement for the fee. It is refused with `409 WALLET_INSUFFICIENT` when the balance is short, and `422 PAYMENT_METHOD_NOT_AVAILABLE` when the `wallet` flag is off.
+- Wallet: one `visit_payment` movement for the fee, keyed by the booking id, in the booking's transaction. There is no `Payment` row (D8). It is refused with `409 WALLET_INSUFFICIENT` when the balance is short, and `422 PAYMENT_METHOD_NOT_AVAILABLE` when the `wallet` flag is off.
 
 ### 4.2 Refunds (playbook §3)
 
 | Path | Refund | Where to |
 |---|---|---|
-| Customer cancel, at least 24 h before `startsAt` | the whole fee | the original method: the card (`Refund` row + ledger `refund`) or the wallet (`visit_refund` movement) |
+| Customer cancel, at least 24 h before `startsAt` | the whole fee | the original method: the card or the wallet (below) |
 | Customer cancel, less than 24 h before | 0 | — |
 | No-show | 0 | — |
 | Vendor cancel, any time while `booked` | the whole fee + push | the original method |
 | Capture after `expired` or after a `pending_payment` cancel | the whole capture | the card |
 | Free booking (fee 0) | nothing to refund | — |
 
-- Each refund is sent once. The key is the booking id plus the path, through the existing `idempotency.runOnce`. Card refunds use `provider.refund`, which is safe to repeat on the merchant payment id.
-- A card refund that the provider refuses stays queued in the outbox and is retried, as for orders. The booking is `cancelled` at once either way, with `refundHalalas` set to the amount owed.
+How a refund is stored and retried:
+- **Card or mada.** Every visit refund is a full refund of one captured payment, so it uses the existing `refunds` row: one per payment (`payment_id` unique), `status pending → refunded`, `reason: visit_cancel`. That is the late-capture path, so no new table is needed.
+  - The cancel transaction writes the `pending` row and an outbox message `payments.visit-refund {paymentId}`. The outbox worker calls `provider.refund` and retries with its normal backoff until it goes through. `provider.refund` is safe to repeat on the merchant payment id.
+  - On success, one transaction sets the row to `refunded`, moves the payment to `refunded` and writes one ledger `refund` entry (`order_refund_id` null, as for a late-capture refund).
+  - The booking shows `refundStatus: pending`, then `refunded`. The booking is `cancelled` at once either way.
+- **Wallet.** One `visit_refund` movement, keyed by the booking id, in the cancel transaction. `refundStatus` is `refunded` at once.
+- A refund is owed once per booking: the unique `refunds.payment_id` and the wallet movement key make a repeated cancel, or a cancel racing the expiry job, refund nothing more.
 
 ### 4.3 Fee credit (for #167)
 
 - While `feeCreditHalalas > 0`, the animal registered from this booking takes it off its price, **once** (playbook §3). The order total is `agreed − deposit − credit`.
 - The "once" mark is on the animal side (#167, JAZ-API-2). A booking has at most one credited animal.
-- After check-in the fee can't be refunded: the vendor can cancel only a `booked` booking, and there is no admin refund in this part. So `feeCreditHalalas` never drops once an animal can be registered, and an animal that took the credit keeps it.
+- After check-in the fee can't be refunded: the vendor can cancel only a `booked` booking, and there is no admin refund in this part. `feeCreditHalalas` is above 0 only from `checked_in` on (§3.4), so it never drops once an animal can be registered, and an animal that took the credit keeps it.
 
 Worked example (the full chain is in `animals.md`):
 
@@ -300,7 +346,7 @@ The visit fee takes the vendor's normal commission rate. This module records onl
 |---|---|
 | `feeCreditAvailable: false`, fee captured | when the booking becomes `completed` |
 | `feeCreditAvailable: true`, fee captured | deferred at completion. Then **either** the fee is credited into an animal order, and it is counted once, inside that order (#167/#170), with no separate visit-fee earning; **or** the credit lapses, and the visit-fee earning is written then. It lapses when no animal is registered within 7 days of `completedAt`, or when the credited animal is cancelled. |
-| `no_show` with a captured fee | when it becomes `no_show` (nothing to credit) |
+| `no_show` with a paid fee | when it becomes `no_show` (nothing to credit) |
 | cancelled with no refund (customer, less than 24 h) | at the cancel |
 | refunded in full | never |
 
@@ -311,6 +357,10 @@ The exact entries are agreed with JAZ-API-3 in `#170`. This file fixes only the 
 ### 5.1 Public (`visits` flag)
 
 #### `GET /v1/public/visit-vendors?cursor&limit` → page of `VisitVendorDto` (§3.3)
+
+```json
+{ "items": [ <VisitVendorDto §3.3> ], "nextCursor": null }
+```
 
 - The vendors offering visits now (`offered`, §3.5), active (not suspended).
 - The platform vendor comes first, then by Arabic name.
@@ -333,38 +383,45 @@ The exact entries are agreed with JAZ-API-3 in `#170`. This file fixes only the 
 
 ### 5.2 Customer (`visits` flag)
 
-#### `POST /v1/customer/visits` → `201 { "booking": <§3.4>, "payment": <PaymentResponseDto> | null }`
+#### `POST /v1/customer/visits` → `201` booking (§3.4)
 
-Header `Idempotency-Key: <uuid>` is required. The same key with the same body answers the first result. The same key with another body answers `422 IDEMPOTENCY_KEY_REUSED`.
+Header `Idempotency-Key: <uuid>` is required. The same key with the same body answers that booking as it is now (D9). The same key with another body answers `422 IDEMPOTENCY_KEY_REUSED`.
 
 ```json
 { "vendorId": "6f1c2a8e-4b1d-4c3e-9a77-1d2e3f405060", "date": "2027-01-07", "start": "16:00", "visitors": 3, "method": "card", "channel": "app", "locale": "ar" }
 ```
 
 - `visitors` is an integer from 1 to `maxVisitorsPerBooking`, or `422 VISIT_VISITORS_LIMIT` with `details: { max }`.
-- `method` (`mada|card|wallet`) is required when the fee is above 0. It is ignored when the fee is 0. `channel` (`app|web`) and `locale` (`ar|en`) pick the return page, as for occasion pay.
+- `method` is required when the vendor's fee is above 0: missing → `400 VALIDATION_FAILED` on `method`. It is ignored when the fee is 0. `channel` (`app|web`) and `locale` (`ar|en`) pick the return page, as for occasion pay.
 - The slot must exist for that vendor and date now (D3), and its `startsAt` must be at least `minLeadMinutes` away. Otherwise the answer is `422 VISIT_SLOT_NOT_AVAILABLE` with `details.reason`:
-  - `not_offered`: the vendor isn't offered;
+  - `not_offered`: the vendor is unknown, suspended or not offered (one answer for all three, as the public slots' 404);
   - `closed`: the day is closed;
   - `no_slot`: there is no slot at that start;
   - `too_soon`: the slot starts within `minLeadMinutes`;
   - `out_of_range`: the date is before today or after the booking horizon.
 - **Seats** are taken in the same transaction as the insert, with a conditional `UPDATE … SET visitors_booked = visitors_booked + :n WHERE visitors_booked + :n <= :capacity` on the slot load row (the Adha pattern). Zero rows changed → `409 SLOT_FULL` with `details: { date, start, remaining }`, the same status and shape as `DAY_FULL` and `KITCHEN_FULL` (`{ date, remaining }`), plus the slot `start`. Two customers racing for the last seats get one success and one `SLOT_FULL`.
 - `409 VISIT_ALREADY_BOOKED` with `details: { bookingId }` (D9).
-- Answer: a free or wallet booking is `booked`, with `payment: null` for free and the captured wallet payment for wallet. A card or mada booking is `pending_payment`, and the answer's `payment.nextAction.redirectUrl` opens the hosted page.
+- Answer: a free or wallet booking is `booked`, with `payment: null`. A card or mada booking is `pending_payment`, and `booking.payment.nextAction.redirectUrl` opens the hosted page.
 
-#### `POST /v1/customer/visits/:id/pay` → `200 { "booking", "payment" }`
+#### `POST /v1/customer/visits/:id/pay` → `200` booking
 
 - Header: `Idempotency-Key`.
 - Body: `{ "method": "card", "channel": "app", "locale": "ar" }`.
 - Only from `pending_payment`, otherwise `409 VISIT_ACTION_NOT_ALLOWED`.
-- An attempt under 10 minutes old that is still open answers `409 PAYMENT_IN_PROGRESS` with `details.paymentId`, as today.
-- `method: wallet` captures at once and books.
+- The order retry rule applies while an online attempt is open:
+  - the same method answers the open attempt again (same `redirectUrl`);
+  - another method, `wallet` included, answers `409 PAYMENT_IN_PROGRESS` with `details.paymentId`, so a card and the wallet can't both be charged;
+  - after 10 minutes the provider is asked, and a dead attempt is closed so a new one can open.
+- `method: wallet` with no open attempt pays at once and books.
 
 #### `GET /v1/customer/visits?when=upcoming|past&cursor&limit` → page of bookings (§3.4)
 
-- `upcoming`: `pending_payment`, `booked` and `checked_in` whose day is today or later, soonest first.
-- `past`: everything else, newest first.
+```json
+{ "items": [ <VisitBookingResponseDto §3.4> ], "nextCursor": "WyIyMDI3LTAxLTA3VDEzOjAwOjAwLjAwMFoiLCIwYjhmIl0" }
+```
+
+- `upcoming`: the active bookings (D9) whose day is today or later, soonest first.
+- `past`: everything else, newest first. Expired bookings are listed here too.
 - The default is `upcoming`.
 
 #### `GET /v1/customer/visits/:id` → booking
@@ -437,14 +494,18 @@ Every override write is audited and leaves bookings as they are (D4).
 
 - `source` is `date`, `weekday` or `default` (D3).
 - `booked` counts seats.
-- `bookings` counts the day's active bookings, kept ones included.
+- `bookings` counts the day's active bookings (D9) that reached `booked`, kept ones included.
 - At most 31 days are asked at once. The past is allowed (history).
 
 #### `GET /v1/vendor/visits?from&to&status&cursor&limit` → page of bookings (vendor view §3.4)
 
-- Filters: `from`/`to` are days (`to − from` up to 31), and `status` is one status or a comma list.
+- Filters: `from`/`to` are days (`to − from` up to 31), and `status` is one or more of `booked`, `checked_in`, `completed`, `cancelled`, `no_show` (comma list); any other value → `400 VALIDATION_FAILED`.
 - Order: `startsAt` ascending, then `id`.
-- `pending_payment` and `expired` are not listed for the vendor. Their seats still count in the calendar.
+- The vendor sees only bookings that reached `booked` (`bookedAt` set): `pending_payment`, `expired` and bookings cancelled while `pending_payment` are not listed. Pending seats still count in the calendar.
+
+```json
+{ "items": [ <VendorVisitBookingResponseDto §3.4> ], "nextCursor": null }
+```
 
 #### `GET /v1/vendor/visits/:id` → booking (vendor view)
 
@@ -494,7 +555,28 @@ The routes use the staff areas `settings` (settings and vendor switch) and `orde
 - The same body, every field required. The ranges are in §8. The slot list rules are in §3.6; an empty list means that weekday is closed by default.
 - It is audited.
 
-#### `GET /v1/admin/visits/vendors?visitsEnabled&cursor&limit` → page of `VendorVisitSettingsDto` plus `name`, `isPlatform` and `status` (open while the flag is off)
+#### `GET /v1/admin/visits/vendors?visitsEnabled&cursor&limit` → page of vendors (open while the flag is off)
+
+```json
+{
+  "items": [
+    {
+      "vendorId": "6f1c2a8e-4b1d-4c3e-9a77-1d2e3f405060",
+      "name": { "ar": "جزلة", "en": "Jazlah" },
+      "isPlatform": true,
+      "status": "active",
+      "visitsEnabled": true,
+      "visitFeeHalalas": 5000,
+      "feeCreditAvailable": true,
+      "farm": { "latitude": 24.7136, "longitude": 46.6753, "address": "مزرعة الخير، طريق الثمامة، الرياض", "directionsUrl": "https://www.google.com/maps/dir/?api=1&destination=24.7136,46.6753" },
+      "offered": true
+    }
+  ],
+  "nextCursor": null
+}
+```
+
+`status` is the vendor status (`active` or `suspended`). A suspended vendor is never offered.
 
 Every vendor, platform first, then by Arabic name. `visitsEnabled=true|false` filters.
 
@@ -506,7 +588,11 @@ Every vendor, platform first, then by Arabic name. `visitsEnabled=true|false` fi
 
 #### `GET /v1/admin/visits?vendorId&status&from&to&cursor&limit` → page of bookings (admin view)
 
-Every status, `startsAt` ascending.
+```json
+{ "items": [ <AdminVisitBookingResponseDto §3.4> ], "nextCursor": null }
+```
+
+Every status (any of the 7), `startsAt` ascending. `from`/`to` as for the vendor list.
 
 #### `GET /v1/admin/visits/:id` → booking (admin view)
 
@@ -538,7 +624,7 @@ They are sent only while `visits` is on. Every one has route `visit` and id `<bo
 | `visit_booked` | the booking becomes `booked` | «تم تأكيد زيارتك» / «زيارتك لـ{vendorName} يوم {day} الساعة {time}» | "Your visit is booked" / "Your visit to {vendorName} on {day} at {time}" |
 | `visit_reminder_24h` | 24 h before `startsAt` | «تذكير بزيارتك» / «زيارتك لـ{vendorName} يوم {day} الساعة {time}» | "Visit reminder" / "Your visit to {vendorName} is on {day} at {time}" |
 | `visit_reminder_2h` | 2 h before `startsAt` | «زيارتك بعد ساعتين» / «موعدك في {vendorName} الساعة {time}، والاتجاهات في تفاصيل الحجز» | "Your visit is in 2 hours" / "Your visit to {vendorName} is at {time}. Directions are in the booking." |
-| `visit_cancelled_by_vendor` | the vendor cancels | «ألغى البائع زيارتك» / «ألغى {vendorName} زيارتك يوم {day}، ونرجّع لك رسوم الزيارة كاملة» (the part after the comma only when the fee is above 0) | "The vendor cancelled your visit" / "{vendorName} cancelled your visit on {day}. We'll refund the visit fee in full." (the second sentence only when the fee is above 0) |
+| `visit_cancelled_by_vendor` | the vendor cancels | «ألغى البائع زيارتك» / «ألغى {vendorName} زيارتك يوم {day}، وسنعيد لك رسوم الزيارة كاملة» (the part after the comma only when the fee is above 0) | "The vendor cancelled your visit" / "{vendorName} cancelled your visit on {day}. We'll refund the visit fee in full." (the second sentence only when the fee is above 0) |
 
 Template values:
 - `{vendorName}`: in the recipient's language.
@@ -556,9 +642,9 @@ They are repeating BullMQ jobs (`keepJobScheduled`), and each one locks and re-c
 |---|---|---|
 | `visit-payment-expiry` | every minute | `pending_payment` past `paymentExpiresAt` → `expired`, seats freed. A late capture is refunded whole by the webhook path. |
 | `visit-reminders` | every 5 minutes | `booked` bookings. The 24 h reminder is sent when `startsAt − 24 h ≤ now < startsAt − 2 h` and the booking was booked before `startsAt − 24 h`. The 2 h reminder is sent when `startsAt − 2 h ≤ now < startsAt` and the booking was booked before `startsAt − 2 h`. Each goes once, through the outbox key `visit-reminder-24h:{bookingId}` or `visit-reminder-2h:{bookingId}`. None goes while the flag is off. |
-| `visit-completion` | every 15 minutes | `checked_in` whose `date` is before today (Riyadh) → `completed`. |
+| `visit-completion` | every 15 minutes | `checked_in` whose `date` is before today (Riyadh) → `completed`. `booked` whose `date` is two or more days before today → `no_show` (D5). |
 
-There is no SMS and no email.
+There is no SMS and no email. An `expired` booking sends nothing: the customer is on the payment page or comes back to the booking detail, which shows «انتهت مهلة الدفع».
 
 ## 8. Settings
 
@@ -586,6 +672,10 @@ Vendor fields (§3.5):
 | `feeCreditAvailable` | `false` | boolean | vendor, admin |
 | `farm` | `null` | latitude 16–33, longitude 34–56, address 2–200 characters or `null` | vendor, admin |
 
+## 8a. Media
+
+None. Visits upload no files. The animal photo is `animals.md` (#167).
+
 ## 9. Migration `20261228000100_visits`
 
 The migration is additive.
@@ -595,11 +685,12 @@ The migration is additive.
 | `vendors` | add `visits_enabled` boolean not null default false; `visit_fee_halalas` int not null default 0, check 0–100000; `fee_credit_available` boolean not null default false; `farm_latitude` and `farm_longitude` double null; `farm_address` text null. Check: both coordinates null or both set. |
 | `visit_settings` (new) | singleton: `default_slots` jsonb, `max_visitors_per_booking`, `booking_horizon_days`, `min_lead_minutes`, `deposit_pay_hours`, with range checks. One row is seeded with the §8 defaults. |
 | `vendor_visit_overrides` (new) | `id`, `vendor_id` → vendors, `weekday` text null, `date` date null, `closed` boolean, `slots` jsonb, `created_at`, `updated_at`. Checks: exactly one of `weekday`/`date`; `weekday in ('sun','mon','tue','wed','thu','fri','sat')`; closed ⇒ `slots = '[]'`. Unique (`vendor_id`, `weekday`) and (`vendor_id`, `date`). |
-| `visit_bookings` (new) | `id`, `user_id` → users, `vendor_id` → vendors, `date` date, `start_minute` and `end_minute` int, `starts_at` and `ends_at` timestamptz, `visitors` int check ≥ 1, `status` text with a check on the 7 values, `fee_halalas` int ≥ 0, `fee_credit_available` boolean, `payment_expires_at`, `booked_at`, `checked_in_at`, `completed_at`, `cancelled_at`, `no_show_at` timestamptz null, `cancelled_by` text null check (`customer`, `vendor`), `cancel_reason` text null, `refund_halalas` int null, `created_at`, `updated_at`. Partial unique (`user_id`, `vendor_id`, `date`, `start_minute`) where `status in ('pending_payment','booked','checked_in')`. Indexes: (`vendor_id`, `starts_at`), (`user_id`, `starts_at` desc), (`status`, `starts_at`), (`status`, `payment_expires_at`). |
+| `visit_bookings` (new) | `id`, `user_id` → users, `vendor_id` → vendors, `date` date, `start_minute` and `end_minute` int, `starts_at` and `ends_at` timestamptz, `visitors` int check ≥ 1, `status` text with a check on the 7 values, `fee_halalas` int ≥ 0, `fee_credit_available` boolean, `fee_paid_with` text null check (`mada`, `card`, `wallet`), `fee_paid_at` timestamptz null, `payment_expires_at`, `booked_at`, `checked_in_at`, `completed_at`, `cancelled_at`, `no_show_at` timestamptz null, `cancelled_by` text null check (`customer`, `vendor`), `cancel_reason` text null, `refund_halalas` int null, `refund_status` text null check (`pending`, `refunded`), `created_at`, `updated_at`. Partial unique (`user_id`, `vendor_id`, `date`, `start_minute`) where `status in ('pending_payment','booked','checked_in')`. Indexes: (`vendor_id`, `starts_at`), (`user_id`, `starts_at` desc), (`status`, `starts_at`), (`status`, `payment_expires_at`). |
 | `visit_slot_loads` (new) | `vendor_id`, `date`, `start_minute`, `visitors_booked` int check ≥ 0. Primary key (`vendor_id`, `date`, `start_minute`). It is the seat counter (§5.2). |
 | `payments` | add `visit_booking_id` uuid null → visit_bookings. `payments_one_target_check` is replaced to allow exactly one of `order_id`, `charity_contribution_id`, `visit_booking_id`. Index on `visit_booking_id`. |
 | `notifications` | add `visit_booking_id` uuid null → visit_bookings. The one-target check is replaced to include it. It gives route `visit`. |
 | `wallet_transaction_kind` | add the values `visit_payment` and `visit_refund` (`ALTER TYPE … ADD VALUE`). |
+| `refunds` | no change. A visit refund is a row with `reason: visit_cancel` on the booking's payment (§4.2). |
 
 The Prisma models are `VisitSettings`, `VendorVisitOverride`, `VisitBooking` and `VisitSlotLoad`. The status and weekday are text with checks, so they add no Postgres enum.
 
@@ -660,4 +751,6 @@ An unchanged store app (1.0, 1.1 or 1.2), with `visits` off in production:
 | VIS-10 | **Kept bookings (D4):** closing a day with bookings keeps them (`keptBookings: 2`), and they stay in the vendor list and the customer detail. |
 | VIS-11 | **Action = GET:** every action answer equals the next GET for that audience (create, pay, cancel, check-in, no-show, vendor cancel, settings, overrides). |
 | VIS-12 | **Fee credit:** `feeCreditHalalas` is the fee when it is allowed and paid, and 0 when cancelled, refunded, free or not allowed. |
-| VIS-13 | **Completion:** a `checked_in` booking reads `completed` after the job runs the next day. |
+| VIS-13 | **Completion:** a `checked_in` booking reads `completed` after the job runs the next day; a `booked` one never checked in reads `no_show` two days after its date. |
+| VIS-14 | **Card refund retry:** the provider refuses the first refund → `refundStatus: pending`; the outbox retry succeeds → `refunded`, one ledger `refund` entry, payment `refunded`. |
+| VIS-15 | **Pay rule:** with a card attempt open, `pay` with `wallet` → `PAYMENT_IN_PROGRESS` and the wallet is not debited; the same method answers the same `redirectUrl`. |
