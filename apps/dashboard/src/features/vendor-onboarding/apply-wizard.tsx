@@ -20,17 +20,19 @@ import type { GeoPoint } from './pin-map';
 import {
   DOC_KINDS, DOC_MAX_BYTES, DOC_TYPES, REQUIRED_DOCS, type DocKind, type SubmitApplication, type UploadTicket, type VendorApplication,
 } from './types';
-import { bankOfIban, formatIban, ibanElectronic, isCrNumber, isSaudiIban, isVatNumber, lengthOk } from './validators';
+import { bankOfIban, formatIban, ibanElectronic, isCrNumber, isEmail, isSaudiIban, isVatNumber, lengthOk } from './validators';
 
 const PinMap = dynamic(() => import('./pin-map').then((m) => m.PinMap), { ssr: false });
 
 const STEPS = ['business', 'documents', 'bank', 'location', 'review'] as const;
 const TYPES = ['butchery', 'slaughterhouse', 'farm'] as const;
+/** The page's type → the API's `businessType` (vendor-emails.md §3: `butcher` for a butchery). */
+const BUSINESS_TYPE = { butchery: 'butcher', slaughterhouse: 'slaughterhouse', farm: 'farm' } as const satisfies Record<(typeof TYPES)[number], SubmitApplication['businessType'] & string>;
 
 type Doc = { mediaId: string; name?: string; size?: number }; // no name: a file of the previous application
 type Values = {
-  // shortcut: API gap, the business type is not in SubmitVendorApplicationDto; kept on the page only, never sent (#45).
   type: (typeof TYPES)[number];
+  email: string;
   nameAr: string;
   nameEn: string;
   cr: string;
@@ -47,17 +49,17 @@ type Field = Exclude<keyof Values, 'type' | 'docs'> | DocKind;
 type Errors = Partial<Record<Field, string>>; // message keys under `apply`
 
 const blank: Values = {
-  type: 'butchery', nameAr: '', nameEn: '', cr: '', vat: '', city: '', description: '', holder: '', iban: '', location: null, docs: {}, agreed: false,
+  type: 'butchery', email: '', nameAr: '', nameEn: '', cr: '', vat: '', city: '', description: '', holder: '', iban: '', location: null, docs: {}, agreed: false,
 };
 const STEP_OF: Record<Field, number> = {
-  nameAr: 0, nameEn: 0, cr: 0, vat: 0, city: 0, description: 0,
+  nameAr: 0, nameEn: 0, cr: 0, vat: 0, city: 0, email: 0, description: 0,
   commercial_registration: 1, health_certificate: 1, facility_photo: 1, municipality_licence: 1, national_id: 1,
   holder: 2, iban: 2, location: 3, agreed: 4,
 };
 /** API field (VALIDATION_FAILED details) → form field. */
 const FIELD_OF: Record<string, Field> = {
   'name.ar': 'nameAr', 'name.en': 'nameEn', commercialRegistrationNumber: 'cr', vatNumber: 'vat', city: 'city', 'description.ar': 'description',
-  accountHolderName: 'holder', iban: 'iban', location: 'location', 'location.latitude': 'location', 'location.longitude': 'location',
+  contactEmail: 'email', bankName: 'iban', accountHolderName: 'holder', iban: 'iban', location: 'location', 'location.latitude': 'location', 'location.longitude': 'location',
 };
 
 /** The checks of one step, mirroring SubmitVendorApplicationDto. */
@@ -69,12 +71,15 @@ function check(step: number, v: Values): Errors {
     if (!isCrNumber(v.cr)) e.cr = v.cr.trim() ? 'errors.cr' : 'errors.required';
     if (v.vat.trim() && !isVatNumber(v.vat)) e.vat = 'errors.vat';
     if (!lengthOk(v.city, 2, 50)) e.city = v.city.trim() ? 'errors.city' : 'errors.required';
+    if (!isEmail(v.email)) e.email = v.email.trim() ? 'errors.email' : 'errors.required';
     if (!lengthOk(v.description, 0, 1000)) e.description = 'errors.description';
   }
   if (step === 1) for (const k of REQUIRED_DOCS) if (!v.docs[k]) e[k] = 'documents.missing';
   if (step === 2) {
     if (!lengthOk(v.holder, 2, 100)) e.holder = v.holder.trim() ? 'errors.holder' : 'errors.required';
     if (!isSaudiIban(v.iban)) e.iban = v.iban.trim() ? 'errors.iban' : 'errors.required';
+    // The bank name is sent with the application (vendor-emails.md §3), so the IBAN's bank must be one we know.
+    else if (!bankOfIban(v.iban)) e.iban = 'errors.bankUnknown';
   }
   if (step === 3 && !v.location) e.location = 'location.pinRequired';
   if (step === 4 && !v.agreed) e.agreed = 'review.agreeRequired';
@@ -84,6 +89,8 @@ function check(step: number, v: Values): Errors {
 /** A rejected application as the start of the next one: everything but the IBAN, which the API never returns. */
 const fromApplication = (a: VendorApplication): Values => ({
   ...blank,
+  type: TYPES.find((k) => BUSINESS_TYPE[k] === a.businessType) ?? blank.type,
+  email: a.contactEmail ?? '',
   nameAr: a.name.ar,
   nameEn: a.name.en,
   cr: a.commercialRegistrationNumber,
@@ -182,6 +189,9 @@ export function ApplyWizard({ phone, owner, reapply }: { phone: string; owner: s
       accountHolderName: v.holder.trim(),
       location: v.location!,
       documents: DOC_KINDS.flatMap((kind) => (v.docs[kind] ? [{ kind, mediaId: v.docs[kind].mediaId }] : [])),
+      contactEmail: v.email.trim().toLowerCase(),
+      businessType: BUSINESS_TYPE[v.type],
+      bankName: bankOfIban(v.iban)!.ar,
     };
     setSending(true);
     setSubmitError(undefined);
@@ -324,8 +334,7 @@ export function ApplyWizard({ phone, owner, reapply }: { phone: string; owner: s
                 <InputField label={t('business.cr')} hint={t('business.crHint')} inputMode="numeric" value={v.cr} onChange={(e) => set('cr', e.target.value)} error={err('cr')} />
                 <InputField label={t('business.vat')} hint={t('business.vatHint')} placeholder="3XXXXXXXXXXXXX3" inputMode="numeric" value={v.vat} onChange={(e) => set('vat', e.target.value)} error={err('vat')} />
                 <InputField label={t('business.city')} hint={t('business.cityHint')} value={v.city} onChange={(e) => set('city', e.target.value)} error={err('city')} />
-                {/* shortcut: API gap, no email in SubmitVendorApplicationDto; shown disabled until the API takes it (#45). */}
-                <InputField label={t('business.email')} hint={t('business.emailHint')} type="email" dir="ltr" className="rtl:text-end" disabled />
+                <InputField label={t('business.email')} hint={t('business.emailHint')} type="email" inputMode="email" autoComplete="email" maxLength={254} dir="ltr" className="rtl:text-end" value={v.email} onChange={(e) => set('email', e.target.value)} error={err('email')} />
                 <FormField label={t('business.phone')} hint={t('business.phoneHint')}>
                   {({ id, describedBy }) => <TextInput id={id} aria-describedby={describedBy} value={phone} disabled dir="ltr" className="rtl:text-end" />}
                 </FormField>
@@ -419,6 +428,7 @@ export function ApplyWizard({ phone, owner, reapply }: { phone: string; owner: s
                   {[
                     [t('review.store'), `${v.nameAr} · ${t(`business.types.${v.type}`)}`],
                     [t('review.cr'), v.cr],
+                    [t('review.email'), ltr(v.email.trim().toLowerCase())],
                     [
                       t('review.docs'),
                       t('review.docsValue', {
