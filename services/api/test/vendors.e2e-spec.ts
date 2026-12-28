@@ -143,6 +143,11 @@ describe('Vendors (e2e)', () => {
           sent.commercialRegistrationNumber,
         ).replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660)),
         rejectionReason: null,
+        number: expect.stringMatching(/^V-\d+$/) as unknown,
+        // Not sent: the optional fields are stored null.
+        contactEmail: null,
+        businessType: null,
+        bankName: null,
       });
       expect(body.documents).toHaveLength(3);
       expect(latest.body).toEqual(res.body);
@@ -230,6 +235,80 @@ describe('Vendors (e2e)', () => {
       expect(badVat.body).toMatchObject({
         details: [{ field: 'vatNumber', constraints: ['matches'] }],
       });
+      const badEmail = await send(
+        journey.applicationBody(documents, {
+          contactEmail: 'Owner <owner@alwaha.sa>',
+        }),
+      );
+      const badType = await send(
+        journey.applicationBody(documents, { businessType: 'butchery' }),
+      );
+      const shortBank = await send(
+        journey.applicationBody(documents, { bankName: ' م ' }),
+      );
+      expect(badEmail.body).toMatchObject({
+        code: 'VALIDATION_FAILED',
+        details: [{ field: 'contactEmail', constraints: ['matches'] }],
+      });
+      expect(badType.body).toMatchObject({
+        code: 'VALIDATION_FAILED',
+        details: [{ field: 'businessType', constraints: ['isIn'] }],
+      });
+      expect(shortBank.body).toMatchObject({
+        code: 'VALIDATION_FAILED',
+        details: [{ field: 'bankName', constraints: ['minLength'] }],
+      });
+    });
+
+    it('numbers the application and keeps the contact email, business type and bank name; approval copies the email to the vendor', async () => {
+      const customer = await journey.customer();
+      const documents = await journey.documents(customer);
+
+      const res = await journey.http
+        .post('/v1/customer/vendor-applications')
+        .set(...bearer(customer))
+        .send(
+          journey.applicationBody(documents, {
+            contactEmail: '  Owner@AlWaha.SA ',
+            businessType: 'butcher',
+            bankName: ' مصرف الراجحي ',
+          }),
+        )
+        .expect(201);
+      const latest = await journey.http
+        .get('/v1/customer/vendor-applications/latest')
+        .set(...bearer(customer))
+        .expect(200);
+      const body = res.body as ApplicationBody & { number: string };
+      const admin = await journey.admin();
+      const detail = await journey.http
+        .get(`/v1/admin/vendor-applications/${body.id}`)
+        .set(...bearer(admin))
+        .expect(200);
+      const approved = await journey.http
+        .post(`/v1/admin/vendor-applications/${body.id}/approve`)
+        .set(...bearer(admin))
+        .send({ commissionBasisPoints: 1000 })
+        .expect(200);
+
+      expect(res.body).toMatchObject({
+        number: expect.stringMatching(/^V-\d+$/) as unknown,
+        contactEmail: 'owner@alwaha.sa',
+        businessType: 'butcher',
+        bankName: 'مصرف الراجحي',
+      });
+      expect(latest.body).toEqual(res.body);
+      const row = await prisma.vendorApplication.findUniqueOrThrow({
+        where: { id: body.id },
+      });
+      expect(body.number).toBe(`V-${row.number}`);
+      expect(detail.body).toMatchObject({
+        number: body.number,
+        contactEmail: 'owner@alwaha.sa',
+        businessType: 'butcher',
+        bankName: 'مصرف الراجحي',
+      });
+      expect(approved.body).toMatchObject({ contactEmail: 'owner@alwaha.sa' });
     });
 
     it('accepts the optional document kinds and a VAT number, which approval copies to the vendor with the city', async () => {

@@ -40,6 +40,17 @@ SubmitVendorApplicationDto _$SubmitVendorApplicationDtoFromJson(
     city: $checkedConvert('city', (v) => v as String),
     iban: $checkedConvert('iban', (v) => v as String),
     accountHolderName: $checkedConvert('accountHolderName', (v) => v as String),
+    contactEmail: $checkedConvert('contactEmail', (v) => v as String?),
+    businessType: $checkedConvert(
+      'businessType',
+      (v) => $enumDecodeNullable(
+        _$SubmitVendorApplicationDtoBusinessTypeEnumEnumMap,
+        v,
+        unknownValue:
+            SubmitVendorApplicationDtoBusinessTypeEnum.unknownDefaultOpenApi,
+      ),
+    ),
+    bankName: $checkedConvert('bankName', (v) => v as String?),
     location: $checkedConvert(
       'location',
       (v) => GeoPointDto.fromJson(v as Map<String, dynamic>),
@@ -68,6 +79,19 @@ Map<String, dynamic> _$SubmitVendorApplicationDtoToJson(
   'city': instance.city,
   'iban': instance.iban,
   'accountHolderName': instance.accountHolderName,
+  'contactEmail': ?instance.contactEmail,
+  'businessType':
+      ?_$SubmitVendorApplicationDtoBusinessTypeEnumEnumMap[instance
+          .businessType],
+  'bankName': ?instance.bankName,
   'location': instance.location.toJson(),
   'documents': instance.documents.map((e) => e.toJson()).toList(),
+};
+
+const _$SubmitVendorApplicationDtoBusinessTypeEnumEnumMap = {
+  SubmitVendorApplicationDtoBusinessTypeEnum.butcher: 'butcher',
+  SubmitVendorApplicationDtoBusinessTypeEnum.slaughterhouse: 'slaughterhouse',
+  SubmitVendorApplicationDtoBusinessTypeEnum.farm: 'farm',
+  SubmitVendorApplicationDtoBusinessTypeEnum.unknownDefaultOpenApi:
+      'unknown_default_open_api',
 };

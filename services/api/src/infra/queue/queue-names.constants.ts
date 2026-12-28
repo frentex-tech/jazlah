@@ -45,4 +45,6 @@ export const QUEUE_NAMES = {
   visitCompletion: 'visit-completion',
   /** Sends visit fee card refunds waiting for the provider (visits module). */
   visitRefunds: 'visit-refunds',
+  /** Relays vendor application messages from the outbox and sends their emails and SMS (vendors module). */
+  vendorApplicationMessages: 'vendor-application-messages',
 } as const satisfies Readonly<Record<string, string>>;

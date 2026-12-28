@@ -13,6 +13,7 @@ const g = globalThis as { __vendorOnboarding?: MockState };
 const SEED_DOCS = ['0f6c1d1e-1a2b-4c3d-8e4f-5a6b7c8d9e01', '0f6c1d1e-1a2b-4c3d-8e4f-5a6b7c8d9e02', '0f6c1d1e-1a2b-4c3d-8e4f-5a6b7c8d9e03'];
 const seedApplication = (status: 'rejected' | 'approved', applicant: string): VendorApplication => ({
   id: status === 'rejected' ? '2a41c7d0-5e6f-4a1b-9c2d-3e4f5a6b7c8d' : '3b52d8e1-6f70-4b2c-8d3e-4f5a6b7c8d9e',
+  number: status === 'rejected' ? 'V-1041' : 'V-1042',
   applicantId: applicant,
   status,
   name: { ar: 'ملحمة النخبة', en: 'Al Nokhba Butchery' },
@@ -22,6 +23,9 @@ const seedApplication = (status: 'rejected' | 'approved', applicant: string): Ve
   city: 'الرياض',
   ibanMasked: 'SA** **** **** **** **** 7519',
   accountHolderName: 'مؤسسة النخبة للحوم',
+  contactEmail: 'owner@alnokhba.sa',
+  businessType: 'butcher',
+  bankName: 'مصرف الراجحي',
   location: { latitude: 24.7136, longitude: 46.6753 },
   documents: [
     { kind: 'commercial_registration', mediaId: SEED_DOCS[0]! },
@@ -134,6 +138,7 @@ export const mockOnboarding: VendorOnboardingBackend = {
     const iban = ibanElectronic(body.iban);
     const application: VendorApplication = {
       id: crypto.randomUUID(),
+      number: `V-${1043 + state.applications.size}`,
       applicantId: `mock-applicant-${key}`,
       status: 'pending',
       name: body.name,
@@ -143,6 +148,9 @@ export const mockOnboarding: VendorOnboardingBackend = {
       city: body.city,
       ibanMasked: `SA** **** **** **** **** ${iban.slice(-4)}`,
       accountHolderName: body.accountHolderName,
+      contactEmail: body.contactEmail ?? null,
+      businessType: body.businessType ?? null,
+      bankName: body.bankName ?? null,
       location: body.location,
       documents: body.documents,
       rejectionReason: null,

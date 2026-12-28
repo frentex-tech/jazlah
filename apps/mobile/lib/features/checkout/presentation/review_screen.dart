@@ -20,7 +20,7 @@ import 'package:jazlah/features/checkout/data/order_repository.dart';
 import 'package:jazlah/features/checkout/domain/fulfilment.dart';
 import 'package:jazlah/features/checkout/domain/order.dart';
 import 'package:jazlah/features/checkout/presentation/checkout_providers.dart';
-import 'package:jazlah/features/checkout/presentation/checkout_screen.dart';
+import 'package:jazlah/features/checkout/presentation/checkout_widgets.dart';
 import 'package:jazlah/features/loyalty/presentation/loyalty_providers.dart';
 import 'package:jazlah/features/payment/domain/payment_method.dart';
 import 'package:jazlah/features/payment/presentation/payment_providers.dart';

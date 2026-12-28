@@ -10,4 +10,7 @@ export interface ApplicantAccounts {
    * never name a deleted account.
    */
   holdLive(userId: string): Promise<boolean>;
+
+  /** The account's phone (E.164), for the approval SMS; null once it was deleted. */
+  phoneOf(userId: string): Promise<string | null>;
 }

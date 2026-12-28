@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { AppError } from '@common/errors/app-error';
 import { ErrorCode } from '@common/errors/error-code.enum';
 import { AuditLogWriter } from '@infra/audit/audit-log-writer';
+import { OutboxWriter } from '@infra/database/outbox-writer';
 import { TransactionRunner } from '@infra/database/transaction-runner';
 import {
   VENDOR_ACCESS,
@@ -23,6 +24,7 @@ import { Vendor } from '../domain/vendor.entity';
 import { VendorApplicationReviewMachine } from '../domain/vendor-application-review.state-machine';
 import { VENDOR_AUDIT } from '../domain/vendor-audit-actions.constants';
 import type { ReviewVendorApplicationInput } from './review-vendor-application-input.type';
+import { VENDOR_APPLICATION_MESSAGES } from './vendor-application-messages.constants';
 
 /**
  * An admin approves a pending application with a commission (FR-ADM-04). One
@@ -37,7 +39,7 @@ import type { ReviewVendorApplicationInput } from './review-vendor-application-i
  *    created from the application, with the commission and its first history entry.
  * 3. The applicant is granted vendor access for it (VENDOR_ACCESS_ALREADY_HELD if
  *    they came to work for another vendor after applying).
- * 4. The audit entry is written.
+ * 4. The audit entry is written, and the `approved` email and SMS are queued (outbox).
  *
  * Any failure rolls all of it back: the application stays pending.
  */
@@ -55,6 +57,7 @@ export class ApproveVendorApplicationUseCase {
     // Narrowed to what is used, so a unit test passes a plain object.
     @Inject(TransactionRunner)
     private readonly transactions: Pick<TransactionRunner, 'run'>,
+    @Inject(OutboxWriter) private readonly outbox: Pick<OutboxWriter, 'write'>,
   ) {}
 
   async execute(
@@ -103,6 +106,16 @@ export class ApproveVendorApplicationUseCase {
           commissionBasisPoints: input.commissionBasisPoints,
         },
       });
+      // The `approved` email and SMS, sent after the commit (vendor-emails.md §7).
+      await this.outbox.write(
+        `vendor-application:${application.id}:approved`,
+        VENDOR_APPLICATION_MESSAGES.topic,
+        {
+          applicationId: application.id,
+          kind: 'approved',
+          commissionBasisPoints: String(input.commissionBasisPoints),
+        },
+      );
       return vendor;
     });
   }

@@ -8296,6 +8296,22 @@ export interface components {
              * @example مؤسسة النخبة للحوم
              */
             accountHolderName: string;
+            /**
+             * @description Optional email for messages about the application (received, approved, rejected): a plain address (name@domain.tld, no display name), up to 254 characters; trimmed and stored lowercase, not verified. Copied to the vendor's contact email on approval. Omit it and no email is sent.
+             * @example owner@alwaha.sa
+             */
+            contactEmail?: string;
+            /**
+             * @description Optional kind of business: butcher (a butchery), slaughterhouse or farm.
+             * @example butcher
+             * @enum {string}
+             */
+            businessType?: "butcher" | "slaughterhouse" | "farm";
+            /**
+             * @description Optional name of the payout bank, 2 to 100 characters; trimmed.
+             * @example مصرف الراجحي
+             */
+            bankName?: string;
             /** @description Where the facility (shop or slaughterhouse) is. */
             location: components["schemas"]["GeoPointDto"];
             /** @description At least one document of each required kind (commercial_registration, health_certificate, facility_photo); the other kinds (municipality_licence, national_id) are optional. Each file once, at most 10 in all. */
@@ -8334,6 +8350,11 @@ export interface components {
              * @example 7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b
              */
             id: string;
+            /**
+             * @description The application number shown to the applicant and the admin: V- and a running number.
+             * @example V-1042
+             */
+            number: string;
             /**
              * Format: uuid
              * @description The user (UUID) who applied.
@@ -8375,6 +8396,22 @@ export interface components {
              * @example مؤسسة النخبة للحوم
              */
             accountHolderName: string;
+            /**
+             * @description The email for messages about the application, lowercase; null when the applicant gave none.
+             * @example owner@alwaha.sa
+             */
+            contactEmail: string | null;
+            /**
+             * @description The kind of business: butcher, slaughterhouse or farm; null when the applicant gave none.
+             * @example butcher
+             * @enum {string|null}
+             */
+            businessType: "butcher" | "slaughterhouse" | "farm" | null;
+            /**
+             * @description The name of the payout bank; null when the applicant gave none.
+             * @example مصرف الراجحي
+             */
+            bankName: string | null;
             /** @description Where the facility is. */
             location: components["schemas"]["GeoPointDto"];
             /** @description The attached documents, with their kinds. */
@@ -8550,6 +8587,11 @@ export interface components {
              */
             id: string;
             /**
+             * @description The application number shown to the applicant and the admin: V- and a running number.
+             * @example V-1042
+             */
+            number: string;
+            /**
              * Format: uuid
              * @description The user (UUID) who applied.
              * @example 5b1d9e2a-3c4f-4a6b-8d7e-9f0a1b2c3d4e
@@ -8590,6 +8632,22 @@ export interface components {
              * @example مؤسسة النخبة للحوم
              */
             accountHolderName: string;
+            /**
+             * @description The email for messages about the application, lowercase; null when the applicant gave none.
+             * @example owner@alwaha.sa
+             */
+            contactEmail: string | null;
+            /**
+             * @description The kind of business: butcher, slaughterhouse or farm; null when the applicant gave none.
+             * @example butcher
+             * @enum {string|null}
+             */
+            businessType: "butcher" | "slaughterhouse" | "farm" | null;
+            /**
+             * @description The name of the payout bank; null when the applicant gave none.
+             * @example مصرف الراجحي
+             */
+            bankName: string | null;
             /** @description Where the facility is. */
             location: components["schemas"]["GeoPointDto"];
             /**
