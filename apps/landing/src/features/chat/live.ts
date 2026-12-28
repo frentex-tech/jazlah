@@ -58,7 +58,10 @@ export function useLive(user: string) {
         }
       };
       stream.onerror = () => {
-        if (stream === source) close();
+        if (stream === source) {
+          close();
+          void sync();
+        }
       };
       for (const name of ["chat.message", "chat.read", "chat.conversation"])
         stream.addEventListener(name, () => void sync());

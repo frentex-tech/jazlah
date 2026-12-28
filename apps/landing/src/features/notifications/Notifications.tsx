@@ -176,7 +176,7 @@ function InboxContent({ lang }: { lang: Locale }) {
   }
 
   const items = query.data.pages.flatMap((p) => p.items).filter((item) => feedOn || !item.data.route.startsWith("feed"));
-  if (items.length === 0) {
+  if (items.length === 0 && !query.hasNextPage) {
     return (
       <Card>
         <EmptyState

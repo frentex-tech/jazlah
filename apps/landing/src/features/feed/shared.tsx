@@ -142,6 +142,11 @@ export function Summary({
         </p>
       ) : (
         <p>
+          {price === null && x.unitWeightKg && (
+            <>
+              {x.unitWeightKg} {t.kg} / {t[x.unit]} ·{" "}
+            </>
+          )}
           {x.requester.firstName || t.customer} · {t.reply} ({x.responsesCount})
         </p>
       )}

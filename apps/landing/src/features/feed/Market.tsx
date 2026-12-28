@@ -1,4 +1,5 @@
 "use client";
+import { chat as chatCopy } from "@/content/chat";
 import { Report } from "@/features/chat/Moderation";
 import { useMutation } from "@tanstack/react-query";
 import { useState, useEffect } from "react";
@@ -137,6 +138,7 @@ function Browse({ lang, wanted, user }: Viewer) {
       params.toString(),
     ],
     enabled: !nearest || !!near,
+    gcTime: nearest ? 0 : undefined,
     initialPageParam: "",
     getNextPageParam: (
       p:
@@ -355,10 +357,14 @@ function Detail({ lang, id, wanted, user }: Viewer & { id: string }) {
         : request("/v1/customer/conversations", "post", {
             body: { contextType: "feed_listing", contextId: id },
           }),
+    onError: (error) => {
+      if (error instanceof BffError && [403, 404, 409].includes(error.status))
+        void result.refetch();
+    },
     onSuccess: (c) => location.assign("/" + lang + "/chat/" + c.id + "/"),
   });
   const x = result.data;
-  if (!x) {
+  if (!x || (result.error instanceof BffError && result.error.status === 404)) {
     const e = result.error;
     if (e instanceof BffError && e.status === 404)
       return (
@@ -404,7 +410,41 @@ function Detail({ lang, id, wanted, user }: Viewer & { id: string }) {
               targetType={wanted ? "buy_request" : "listing"}
             />
           )}
-          {"isMine" in x && x.isMine && <p>{t.mine}</p>}
+          {"isMine" in x && x.isMine && (
+            <Link
+              className="action-outline"
+              href={
+                "/" +
+                lang +
+                "/feed/my/" +
+                (wanted ? "requests" : "listings") +
+                "/?id=" +
+                id
+              }
+            >
+              {t.mine}
+            </Link>
+          )}
+          {chat && "blockedByMe" in x && x.blockedByMe && (
+            <Link
+              className="action-outline"
+              href={"/" + lang + "/chat/blocked/"}
+            >
+              {chatCopy[lang].blocks}
+            </Link>
+          )}
+          {chat &&
+            "canRespond" in x &&
+            !x.canRespond &&
+            !x.isMine &&
+            !x.blockedByMe && (
+              <Link
+                className="action-outline"
+                href={"/" + lang + "/feed/sell/"}
+              >
+                {t.sell}
+              </Link>
+            )}
           {"canChat" in x && !x.isMine && (
             <Link className="action-outline" href={"tel:" + x.seller.phone}>
               {t.call}

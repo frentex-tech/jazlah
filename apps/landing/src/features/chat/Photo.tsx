@@ -32,7 +32,6 @@ export function Photo({ lang, message }: Lang & { message: Message }) {
       );
       if (!x.image) fail(true);
       else {
-        set(null);
         set(x.image);
       }
     } catch {

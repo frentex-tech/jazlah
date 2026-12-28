@@ -18,7 +18,7 @@ import { common } from "@/content/common";
 import { products } from "@/content/products";
 import { store } from "@/content/store";
 import { feed } from "@/content/feed";
-import { Badge } from "@/features/chat/Badge";
+import { ChatBadgeLink } from "@/features/chat/Badge";
 import { AccountMenu, useMe } from "@/features/customer/session";
 import { customer } from "@/content/customer";
 import { landing } from "@/content/landing";
@@ -383,7 +383,7 @@ export function Header({ lang, path }: { lang: Locale; path?: PagePath }) {
         </div>
         <div className="ms-auto flex shrink-0 items-center lg:ms-0 lg:gap-s4">
           <LanguageLink lang={lang} icon />
-          <Badge lang={lang} />
+          <ChatBadgeLink lang={lang} />
           <NotificationsBell lang={lang} />
           <CartBadgeLink lang={lang} />
           <div className="ms-s8 hidden lg:block">

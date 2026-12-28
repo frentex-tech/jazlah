@@ -57,7 +57,7 @@ for (const blocked of [true, false])
             email: null,
             preferredLanguage: "en",
             profileComplete: true,
-            marketingConsent: false,
+            marketingConsent: { granted: false, changedAt: null },
           });
         if (path.endsWith("/session/"))
           return respond({ authenticated: true, csrf: "fixture" });

@@ -78,10 +78,14 @@ export function Thread({ lang, user, c }: Props) {
     last = messages.at(-1),
     cursor = history.data?.nextCursor;
   const [own, setOwn] = useState<Message[]>([]);
-  const all = merge(
-    messages,
-    own.filter((x) => !messages.some((m) => m.id === x.id)),
-  );
+  const all = merge(own, messages);
+  // Keep acknowledged sends outside the resync cursor until REST has caught up.
+  useEffect(() => {
+    if (!own.length) return;
+    const known = new Set(history.data?.items.map((m) => m.id));
+    if (own.some((m) => known.has(m.id)))
+      setOwn((prev) => prev.filter((m) => !known.has(m.id)));
+  }, [history.data, own]);
   const [draft, setDraft] = useState(""),
     [files, change] = useState<FileUploadItem[]>([]),
     [busy, setBusy] = useState(false);
@@ -110,7 +114,13 @@ export function Thread({ lang, user, c }: Props) {
     }
   }, [matched]);
   function submit() {
-    if (sending.current || busy || (!draft.trim() && !files.length)) return;
+    if (
+      composing.current ||
+      sending.current ||
+      busy ||
+      (!draft.trim() && !files.length)
+    )
+      return;
     const body: Send = pending ?? {
       clientMessageId: crypto.randomUUID(),
       type: files.length ? "image" : "text",
@@ -206,6 +216,9 @@ export function Thread({ lang, user, c }: Props) {
             {t.older}
           </Button>
         )}
+        {history.error && (
+          <Failure lang={lang} error={history.error} retry={history.refetch} />
+        )}
         {older.error && <Failure lang={lang} error={older.error} />}
         {!all.length && !pending && <p>{t.start}</p>}
         {all.map((m, i) => {
@@ -231,7 +244,7 @@ export function Thread({ lang, user, c }: Props) {
                 <small>
                   {formatRiyadhDateTime(lang, m.createdAt)}{" "}
                   {m.sentByMe && (
-                    <span aria-label={tick ? t.read : t.sent}>
+                    <span role="img" aria-label={tick ? t.read : t.sent}>
                       {tick ? "✓✓" : "✓"}
                     </span>
                   )}

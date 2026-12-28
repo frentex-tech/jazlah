@@ -1,4 +1,5 @@
 "use client";
+import { useUnread } from "./Badge";
 import { useLive } from "./live";
 import { useQuery } from "@tanstack/react-query";
 import { Link, Button } from "@jazlah/ui";
@@ -25,7 +26,7 @@ export function Chat(props: Props) {
     </FeatureGate>
   );
 }
-import { useUnread } from "./Badge";
+
 function Preview({ lang, c }: Lang & { c: Conversation }) {
   const show = useFeature("feed"),
     x = c.context,
