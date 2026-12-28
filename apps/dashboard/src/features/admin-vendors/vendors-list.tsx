@@ -28,7 +28,7 @@ const CITIES = [
 /** A city as stored (Arabic), in the page's language when it is one of the list. */
 const cityName = (v: string, locale: string) => CITIES.find(([ar]) => ar === v)?.[locale === 'en' ? 1 : 0] ?? v;
 const DEFAULT_TAB: Tab = 'active'; // as in 131:16744
-type Row = { id: string; name: string; logoUrl: string | null; city: string | null; badge: BadgeType; status: string; date: string; commission: number | null };
+type Row = { id: string; number: string | null; name: string; logoUrl: string | null; city: string | null; badge: BadgeType; status: string; date: string; commission: number | null };
 
 /**
  * VND-DSH-2: the admin stores list (131:16744 and its states). The «pending» tab lists vendor applications waiting for
@@ -99,7 +99,11 @@ export function VendorsList() {
             ) : (
               <span aria-hidden className="flex size-11 items-center justify-center rounded-pill bg-brand text-[20px] text-gold-light">{monogram(r.name)}</span>
             )}
-            {r.name}
+            <span className="flex min-w-0 flex-col">
+              {r.name}
+              {/* The application number (vendor-emails.md §3), outside the link's name. */}
+              {r.number && <bdi aria-hidden dir="ltr" className="self-start text-caption text-muted">{r.number}</bdi>}
+            </span>
           </RowLink>
         ),
       },
@@ -237,11 +241,11 @@ export const monogram = (name: string) => (name.trim().split(/\s+/).pop() ?? '')
 
 const nameOf = (n: { ar: string; en: string }, locale: string) => (locale === 'en' ? n.en : n.ar);
 const applicationRow = (a: Application, locale: string): Row => ({
-  id: a.id, name: nameOf(a.name, locale), logoUrl: null, city: a.city, badge: a.status === 'pending' ? 'info' : a.status === 'approved' ? 'success' : 'danger',
+  id: a.id, number: a.number, name: nameOf(a.name, locale), logoUrl: null, city: a.city, badge: a.status === 'pending' ? 'info' : a.status === 'approved' ? 'success' : 'danger',
   status: a.status, date: dayOf(a.createdAt, locale), commission: null,
 });
 // A vendor's date is its approval (createdAt): the vendor answer has no application date.
 const vendorRow = (v: Vendor, locale: string): Row => ({
-  id: v.id, name: nameOf(v.name, locale), logoUrl: v.logoUrl, city: v.city, badge: v.status === 'active' ? 'success' : 'neutral',
+  id: v.id, number: null, name: nameOf(v.name, locale), logoUrl: v.logoUrl, city: v.city, badge: v.status === 'active' ? 'success' : 'neutral',
   status: v.status, date: dayOf(v.createdAt, locale), commission: v.commissionBasisPoints,
 });

@@ -38,6 +38,11 @@ test('a full application, from the phone to the pending status, survives a sessi
   await page.getByLabel('رقم السجل التجاري').fill('1010123456');
   await page.getByLabel('الرقم الضريبي (اختياري)').fill('310123456700003');
   await page.getByLabel('المدينة').fill('الرياض');
+  // The email is required (vendor-emails.md §3): a bad one stays on this step.
+  await page.getByLabel('البريد الإلكتروني').fill('owner@');
+  await page.getByRole('button', { name: 'التالي' }).click();
+  await expect(page.getByText('اكتب بريدًا إلكترونيًا صحيحًا، مثل name@example.com')).toBeVisible();
+  await page.getByLabel('البريد الإلكتروني').fill(' Owner@Example.SA ');
   await page.getByRole('button', { name: 'التالي' }).click();
 
   // 2. Documents: presigned uploads (ticket, storage, confirm).
@@ -58,8 +63,13 @@ test('a full application, from the phone to the pending status, survives a sessi
   await page.getByLabel('رقم الآيبان (IBAN)').fill('SA03 8000 0000 6080 1016 7518');
   await page.getByRole('button', { name: 'التالي' }).click();
   await expect(page.getByText('آيبان سعودي غير صحيح. يبدأ بـ SA ثم 22 خانة')).toBeVisible();
+  // A bank code we don't know never blocks the application: the bank name is typed instead (vendor-emails.md §3).
+  await page.getByLabel('رقم الآيبان (IBAN)').fill('SA3399000000608010167519');
+  await page.getByRole('button', { name: 'التالي' }).click();
+  await expect(page.getByLabel('اسم البنك')).toHaveAccessibleDescription(/هذا الحقل مطلوب/);
+  await page.getByLabel('اسم البنك').fill('بنك الاختبار');
   await page.getByLabel('رقم الآيبان (IBAN)').fill('sa0380000000608010167519');
-  await expect(page.getByLabel('البنك')).toHaveValue('مصرف الراجحي');
+  await expect(page.getByLabel('البنك', { exact: true })).toHaveValue('مصرف الراجحي');
 
   // The session ends here: signing in again brings the draft back.
   await context.clearCookies();
@@ -97,6 +107,9 @@ test('a full application, from the phone to the pending status, survives a sessi
 
   await expect(page).toHaveURL(/\/vendor\/application$/);
   await expect(page.getByRole('heading', { name: 'استلمنا طلبك' })).toBeVisible();
+  // The API's application number (V-…), not one made up on the page.
+  await expect(page.getByText(/رقم الطلب \u2066V-\d+\u2069 · أُرسل/)).toBeVisible();
+  await expect(page.getByText('ونرسل النتيجة إلى \u2066owner@example.sa\u2069', { exact: false })).toBeVisible();
   await expect(page.getByText('قيد المراجعة', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'عرض الطلب المرسل' }).click();
   await expect(page.getByText(`${nameAr} · ${nameEn}`)).toBeVisible();
@@ -113,6 +126,9 @@ test('a full application, from the phone to the pending status, survives a sessi
   await expect(application).toHaveCount(1);
   await application.click();
   await expect(page.getByRole('heading', { level: 1, name: `مراجعة: ${nameAr}` })).toBeVisible();
+  // Sent with the application (vendor-emails.md §3): the number and the email, lower-cased.
+  await expect(page.getByText(/^V-\d+$/)).toBeVisible();
+  await expect(page.getByText('owner@example.sa', { exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: 'فتح الملف' })).toBeVisible();
   // Its registration number is held by an active store: the approval is refused on that field, the application stays pending.
   await page.getByRole('button', { name: 'اعتماد المتجر' }).click();

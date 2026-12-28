@@ -644,7 +644,9 @@
       "holderHint": "As at the bank",
       "iban": "IBAN",
       "ibanHint": "SA followed by 22 characters",
-      "note": "The IBAN is stored encrypted; after saving only its last 4 digits are shown, to you and the JAZLA team."
+      "note": "The IBAN is stored encrypted; after saving only its last 4 digits are shown, to you and the JAZLA team.",
+      "bankName": "Bank name",
+      "bankNameHint": "We couldn't tell the bank from the IBAN; type its name"
     },
     "location": {
       "title": "Facility location",
@@ -670,7 +672,8 @@
       "bank": "Bank account",
       "location": "Location",
       "agree": "I confirm the details are correct and accept the JAZLA vendor terms",
-      "agreeRequired": "Accept the statement to submit"
+      "agreeRequired": "Accept the statement to submit",
+      "email": "Email"
     },
     "errors": {
       "required": "This field is required",
@@ -686,7 +689,9 @@
       "alreadyHeld": "Your number already works for a JAZLA store. Sign in to the vendor dashboard.",
       "crExists": "A JAZLA store is already registered with this commercial registration number",
       "submit": "The application could not be sent. Try again.",
-      "rateLimited": "Too many attempts. Wait a little, then send the application again."
+      "rateLimited": "Too many attempts. Wait a little, then send the application again.",
+      "email": "Enter a valid email, like name@example.com",
+      "bankName": "Type the bank name, 2 to 100 characters"
     }
   },
   "application": {
@@ -699,6 +704,7 @@
     "pending": {
       "title": "We received your application",
       "body": "We review applications within 2 to 3 working days, and you'll get a text message once approved.",
+      "bodyEmail": "We review applications within 2 to 3 working days, and you'll get a text message once approved. We also email the result to {email}.",
       "view": "View the application",
       "hide": "Hide the application"
     },
@@ -871,7 +877,9 @@
       "holder": "Account holder",
       "phone": "Phone",
       "iban": "IBAN",
-      "none": "—"
+      "none": "—",
+      "number": "Application number",
+      "email": "Email"
     },
     "location": "Location",
     "docs": {
