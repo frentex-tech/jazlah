@@ -2319,7 +2319,11 @@
       "order_payment": "Order payment",
       "payment_restored": "Payment restored",
       "order_refund": "Order refund",
-      "charity_payment": "Sahm Al-Khair contribution"
+      "charity_payment": "Sahm Al-Khair contribution",
+      "visit_payment": "Visit fee payment",
+      "visit_refund": "Visit fee refund",
+      "animal_deposit_payment": "Animal deposit payment",
+      "animal_deposit_refund": "Animal deposit refund"
     },
     "empty": {
       "title": "No movements yet",
@@ -2821,6 +2825,9 @@
       "payments": {
         "payment": {
           "late_captured": "Late payment captured"
+        },
+        "animal_deposit_refund": {
+          "failed": "Animal deposit refund failed"
         }
       },
       "refunds": {
@@ -2983,6 +2990,18 @@
         "conversation": {
           "transcript_viewed": "Reported conversation viewed"
         }
+      },
+      "visits": {
+        "settings": {
+          "updated": "Visit settings updated"
+        },
+        "vendor": {
+          "updated": "Store visits updated"
+        },
+        "override": {
+          "set": "Visit times changed",
+          "deleted": "Visit times change removed"
+        }
       }
     },
     "system": "System",
@@ -3002,6 +3021,7 @@
       "occasion_settings": "Occasion settings",
       "operations_settings": "Operations settings",
       "order": "Order",
+      "outbox_event": "System event",
       "payment": "Payment",
       "points_transaction": "Points entry",
       "product": "Product",
@@ -3030,7 +3050,8 @@
       "feed_listing": "Feed listing",
       "feed_buy_request": "Feed buy request",
       "feed_report": "Report",
-      "conversation": "Conversation"
+      "conversation": "Conversation",
+      "visit_settings": "Visit settings"
     },
     "flag": {
       "on": "On",

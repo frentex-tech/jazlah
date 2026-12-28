@@ -2319,7 +2319,11 @@
       "order_payment": "دفع طلب",
       "payment_restored": "إرجاع دفعة",
       "order_refund": "استرداد طلب",
-      "charity_payment": "مساهمة سهم الخير"
+      "charity_payment": "مساهمة سهم الخير",
+      "visit_payment": "دفع رسوم زيارة",
+      "visit_refund": "استرداد رسوم زيارة",
+      "animal_deposit_payment": "دفع عربون حيوان",
+      "animal_deposit_refund": "استرداد عربون حيوان"
     },
     "empty": {
       "title": "لا توجد حركات بعد",
@@ -2821,6 +2825,9 @@
       "payments": {
         "payment": {
           "late_captured": "تحصيل دفعة متأخرة"
+        },
+        "animal_deposit_refund": {
+          "failed": "فشل استرداد عربون الحيوان"
         }
       },
       "refunds": {
@@ -2983,6 +2990,18 @@
         "conversation": {
           "transcript_viewed": "عرض محادثة مُبلّغ عنها"
         }
+      },
+      "visits": {
+        "settings": {
+          "updated": "تعديل إعدادات الزيارات"
+        },
+        "vendor": {
+          "updated": "تعديل زيارات المتجر"
+        },
+        "override": {
+          "set": "تعديل مواعيد زيارة",
+          "deleted": "إلغاء تعديل مواعيد زيارة"
+        }
       }
     },
     "system": "النظام",
@@ -3002,6 +3021,7 @@
       "occasion_settings": "إعدادات المناسبات",
       "operations_settings": "إعدادات التشغيل",
       "order": "طلب",
+      "outbox_event": "حدث بالنظام",
       "payment": "دفعة",
       "points_transaction": "حركة نقاط",
       "product": "منتج",
@@ -3030,7 +3050,8 @@
       "feed_listing": "إعلان علف",
       "feed_buy_request": "طلب شراء علف",
       "feed_report": "بلاغ",
-      "conversation": "محادثة"
+      "conversation": "محادثة",
+      "visit_settings": "إعدادات الزيارات"
     },
     "flag": {
       "on": "مفعّلة",
