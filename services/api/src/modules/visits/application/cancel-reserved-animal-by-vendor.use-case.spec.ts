@@ -20,6 +20,7 @@ describe('CancelReservedAnimalByVendorUseCase', () => {
       kit.transactions,
       kit.clock,
       kit.views,
+      kit.schedule,
     );
     return { kit, payments, useCase };
   }
@@ -101,5 +102,16 @@ describe('CancelReservedAnimalByVendorUseCase', () => {
 
     expect(view.animal.status).toBe('cancelled');
     expect(payments.moves).toEqual([{ id: attempt.id, to: 'cancelled' }]);
+  });
+
+  it('answers VISITS_NOT_ENABLED while the vendor’s visits are off', async () => {
+    const { kit, useCase } = setup();
+    const animal = await seedAnimal(kit.animals);
+    await kit.schedule.updateVendor(KIT.vendor, { visitsEnabled: false });
+    await expect(cancel(useCase, animal.id)).rejects.toMatchObject(
+      new AppError(ErrorCode.VISITS_NOT_ENABLED),
+    );
+    expect(kit.animals.animals[0]?.status).toBe('reserved');
+    expect(kit.notices.sent).toEqual([]);
   });
 });

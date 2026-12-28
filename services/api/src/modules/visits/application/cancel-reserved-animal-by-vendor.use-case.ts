@@ -17,6 +17,11 @@ import {
   RESERVED_ANIMALS,
   type ReservedAnimalRepository,
 } from '../domain/ports/reserved-animal-repository.port';
+import {
+  VISIT_SCHEDULE,
+  type VisitSchedule,
+} from '../domain/ports/visit-schedule.port';
+import { assertVisitsEnabled } from './assert-visits-enabled';
 import { cancelOpenAnimalDepositPayments } from './cancel-open-animal-deposit-payments';
 import type { CancelReservedAnimalByVendorCommand } from './cancel-reserved-animal-by-vendor-command.type';
 import { loadOneAnimalView } from './load-one-animal-view';
@@ -52,11 +57,14 @@ export class CancelReservedAnimalByVendorUseCase {
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(ReservedAnimalViewLoader)
     private readonly views: Pick<ReservedAnimalViewLoader, 'load'>,
+    @Inject(VISIT_SCHEDULE)
+    private readonly schedule: Pick<VisitSchedule, 'vendor'>,
   ) {}
 
   async execute(
     input: CancelReservedAnimalByVendorCommand,
   ): Promise<ReservedAnimalView> {
+    await assertVisitsEnabled(this.schedule, input.vendorId);
     const animal = await this.transactions.run(async () => {
       const owned = await this.animals.findForVendor(
         input.animalId,

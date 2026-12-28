@@ -38,6 +38,7 @@ describe('RegisterReservedAnimalUseCase', () => {
       kit.transactions,
       kit.clock,
       kit.views,
+      kit.schedule,
     );
     return { kit, useCase };
   }
@@ -160,5 +161,12 @@ describe('RegisterReservedAnimalUseCase', () => {
     await seedAnimal(kit.animals, (a) => ({ ...a, tagNumber: 'sa-4471' }));
     await rejects(useCase.execute(command()), ErrorCode.ANIMAL_TAG_TAKEN);
     expect(kit.notices.sent).toEqual([]);
+  });
+
+  it('answers VISITS_NOT_ENABLED while the vendor’s visits are off', async () => {
+    const { kit, useCase } = setup();
+    await kit.schedule.updateVendor(KIT.vendor, { visitsEnabled: false });
+    await rejects(useCase.execute(command()), ErrorCode.VISITS_NOT_ENABLED);
+    expect(kit.animals.animals).toEqual([]);
   });
 });

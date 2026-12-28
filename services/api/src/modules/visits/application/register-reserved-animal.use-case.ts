@@ -30,6 +30,11 @@ import {
   VISIT_BOOKING_READER,
   type VisitBookingReader,
 } from '../domain/ports/visit-booking-reader.port';
+import {
+  VISIT_SCHEDULE,
+  type VisitSchedule,
+} from '../domain/ports/visit-schedule.port';
+import { assertVisitsEnabled } from './assert-visits-enabled';
 import type { RegisterReservedAnimalCommand } from './register-reserved-animal-command.type';
 import { loadOneAnimalView } from './load-one-animal-view';
 import { ReservedAnimalViewLoader } from './reserved-animal-view-loader';
@@ -65,11 +70,14 @@ export class RegisterReservedAnimalUseCase {
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(ReservedAnimalViewLoader)
     private readonly views: Pick<ReservedAnimalViewLoader, 'load'>,
+    @Inject(VISIT_SCHEDULE)
+    private readonly schedule: Pick<VisitSchedule, 'vendor'>,
   ) {}
 
   async execute(
     input: RegisterReservedAnimalCommand,
   ): Promise<ReservedAnimalView> {
+    await assertVisitsEnabled(this.schedule, input.vendorId);
     const booking = await this.bookings.findForVendor(
       input.bookingId,
       input.vendorId,

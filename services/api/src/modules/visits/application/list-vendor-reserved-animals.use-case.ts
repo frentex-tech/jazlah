@@ -4,6 +4,11 @@ import {
   RESERVED_ANIMALS,
   type ReservedAnimalRepository,
 } from '../domain/ports/reserved-animal-repository.port';
+import {
+  VISIT_SCHEDULE,
+  type VisitSchedule,
+} from '../domain/ports/visit-schedule.port';
+import { assertVisitsEnabled } from './assert-visits-enabled';
 import type { ListVendorReservedAnimalsQuery } from './list-vendor-reserved-animals-query.type';
 import { ReservedAnimalViewLoader } from './reserved-animal-view-loader';
 import type { ReservedAnimalView } from './reserved-animal-view.type';
@@ -16,11 +21,14 @@ export class ListVendorReservedAnimalsUseCase {
     private readonly animals: Pick<ReservedAnimalRepository, 'listForVendor'>,
     @Inject(ReservedAnimalViewLoader)
     private readonly views: Pick<ReservedAnimalViewLoader, 'load'>,
+    @Inject(VISIT_SCHEDULE)
+    private readonly schedule: Pick<VisitSchedule, 'vendor'>,
   ) {}
 
   async execute(
     input: ListVendorReservedAnimalsQuery,
   ): Promise<Page<ReservedAnimalView>> {
+    await assertVisitsEnabled(this.schedule, input.vendorId);
     const page = await this.animals.listForVendor(
       input.vendorId,
       {

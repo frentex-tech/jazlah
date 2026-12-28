@@ -10,6 +10,7 @@ import { FixedReservedAnimalSettings } from '../domain/fakes/fixed-reserved-anim
 import { FixedReservedAnimalVendors } from '../domain/fakes/fixed-reserved-animal-vendors.fake';
 import { FixedVisitBookingReader } from '../domain/fakes/fixed-visit-booking-reader.fake';
 import { InMemoryReservedAnimals } from '../domain/fakes/in-memory-reserved-animals.fake';
+import { InMemoryVisitSchedule } from '../domain/fakes/in-memory-visit-schedule.fake';
 import { RecordedAnimalDepositRefunds } from '../domain/fakes/recorded-animal-deposit-refunds.fake';
 import { RecordedAnimalNotices } from '../domain/fakes/recorded-animal-notices.fake';
 import { ReservedAnimalStateMachine } from '../domain/reserved-animal.state-machine';
@@ -68,6 +69,10 @@ export function reservedAnimalsKit() {
     purpose: 'visits.animal-photo',
     isReady: true,
   });
+  /** Visits are on for both vendors, so another vendor's call reaches the ownership check. */
+  const schedule = new InMemoryVisitSchedule();
+  schedule.addVendor({ vendorId: KIT.vendor });
+  schedule.addVendor({ vendorId: KIT.otherVendor });
   const orders = new FixedReservedAnimalOrders();
   const payments = new FixedReservedAnimalPaymentViews();
   const animals = new InMemoryReservedAnimals();
@@ -94,6 +99,7 @@ export function reservedAnimalsKit() {
     animals,
     views,
     occasionLinks,
+    schedule,
     settings: new FixedReservedAnimalSettings(),
     notices: new RecordedAnimalNotices(),
     refunds: new RecordedAnimalDepositRefunds(),

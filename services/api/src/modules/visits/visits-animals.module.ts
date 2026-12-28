@@ -68,6 +68,7 @@ import { PrismaReservedAnimalSettings } from './infrastructure/prisma-reserved-a
 import { PrismaReservedAnimalsRepository } from './infrastructure/prisma-reserved-animals.repository';
 import { UsersReservedAnimalCustomers } from './infrastructure/users-reserved-animal-customers';
 import { VendorDirectoryReservedAnimalVendors } from './infrastructure/vendor-directory-reserved-animal-vendors';
+import { VisitScheduleModule } from './visit-schedule.module';
 import { VisitsAnimalDepositProcessor } from './visits-animal-deposit.processor';
 import { VisitsAnimalOrderEventsProcessor } from './visits-animal-order-events.processor';
 import { VisitsAnimalOrderEventsSubscriber } from './visits-animal-order-events.subscriber';
@@ -106,6 +107,7 @@ import { VisitsScheduler } from './visits.scheduler';
     SchedulingModule,
     CheckoutModule,
     OccasionsModule,
+    VisitScheduleModule,
   ],
   controllers: [CustomerAnimalsController, VendorAnimalsController],
   providers: [

@@ -1,3 +1,5 @@
+import { AppError } from '@common/errors/app-error';
+import { ErrorCode } from '@common/errors/error-code.enum';
 import { ListVendorReservedAnimalsUseCase } from './list-vendor-reserved-animals.use-case';
 import {
   KIT,
@@ -18,6 +20,7 @@ describe('ListVendorReservedAnimalsUseCase', () => {
     const useCase = new ListVendorReservedAnimalsUseCase(
       kit.animals,
       kit.views,
+      kit.schedule,
     );
 
     const page = await useCase.execute({
@@ -44,5 +47,23 @@ describe('ListVendorReservedAnimalsUseCase', () => {
       page: { cursor: null, limit: 20 },
     });
     expect(reserved.items.map((v) => v.animal.id)).toEqual([first.id]);
+  });
+
+  it('answers VISITS_NOT_ENABLED while the vendor’s visits are off', async () => {
+    const kit = reservedAnimalsKit();
+    await kit.schedule.updateVendor(KIT.vendor, { visitsEnabled: false });
+    const useCase = new ListVendorReservedAnimalsUseCase(
+      kit.animals,
+      kit.views,
+      kit.schedule,
+    );
+    await expect(
+      useCase.execute({
+        vendorId: KIT.vendor,
+        status: null,
+        bookingId: null,
+        page: { cursor: null, limit: 20 },
+      }),
+    ).rejects.toMatchObject(new AppError(ErrorCode.VISITS_NOT_ENABLED));
   });
 });

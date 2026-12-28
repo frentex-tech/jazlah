@@ -22,7 +22,11 @@ describe('GetVendorReservedAnimalUseCase', () => {
       status: 'scheduled',
       orderId: 'order-1',
     }));
-    const useCase = new GetVendorReservedAnimalUseCase(kit.animals, kit.views);
+    const useCase = new GetVendorReservedAnimalUseCase(
+      kit.animals,
+      kit.views,
+      kit.schedule,
+    );
 
     const view = await useCase.execute({
       vendorId: KIT.vendor,
@@ -35,5 +39,19 @@ describe('GetVendorReservedAnimalUseCase', () => {
     await expect(
       useCase.execute({ vendorId: KIT.otherVendor, animalId: animal.id }),
     ).rejects.toMatchObject(new AppError(ErrorCode.NOT_FOUND));
+  });
+
+  it('answers VISITS_NOT_ENABLED while the vendor’s visits are off', async () => {
+    const kit = reservedAnimalsKit();
+    const animal = await seedAnimal(kit.animals);
+    await kit.schedule.updateVendor(KIT.vendor, { visitsEnabled: false });
+    const useCase = new GetVendorReservedAnimalUseCase(
+      kit.animals,
+      kit.views,
+      kit.schedule,
+    );
+    await expect(
+      useCase.execute({ vendorId: KIT.vendor, animalId: animal.id }),
+    ).rejects.toMatchObject(new AppError(ErrorCode.VISITS_NOT_ENABLED));
   });
 });
