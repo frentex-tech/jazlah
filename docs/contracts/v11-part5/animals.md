@@ -15,7 +15,7 @@ All amounts are integer halalas, VAT included (15%). All timestamps are UTC ISO-
 | D1 | `agreedPriceHalalas` **includes slaughter and cutting** (the Figma copy says «شامل الذبح والتقطيع»). The scheduled order adds only the chosen packaging's price and the delivery fee, priced as in the normal checkout. | Manager, 2026-12-28. |
 | D2 | There is **no `source` column**. The order gets a nullable `reservedAnimalId` (like `occasionRequestId`) and a derived, response-only `source`: `animal` when `reservedAnimalId` is set, `occasion` when `occasionRequestId` is set, otherwise `cart`. `orderType` stays `carcass` (an existing value). | A response field the 1.x apps don't have is ignored by them (§10). No backfill is needed, and no stored enum can drift. |
 | D3 | The order line carries the **full** agreed price. The deposit and the visit-fee credit are two new order amounts, `depositHalalas` and `visitFeeCreditHalalas`, subtracted from the total. | The order stays the one record of the sale. The deposit is counted once, in the order (§3 commission; #170). |
-| D4 | VAT on an animal order is computed on the whole sale (`total + deposit + credit`), not on the remaining amount. | The deposit and the credit are prepayments, not discounts. **For #170 / ZATCA to confirm** (§13 Q2). |
+| D4 | VAT on an animal order is computed on the whole sale (`total + deposit + credit`), not on the remaining amount. | The deposit and the credit are prepayments, not discounts. Approved by the manager (§13 Q2). |
 | D5 | `animal_deposit` is not a new enum value. A payment points at its target by column: a new nullable `payments.reserved_animal_id`, and `payments_one_target_check` widens to three targets. "Purpose `animal_deposit`" in the playbook means a payment with this target. | This is how the code models payment targets today (orders, charity contributions). |
 | D6 | The animal gets its own scheduling calls (days, options, quote, schedule) and does **not** use the cart. `POST /schedule` answers the same shape as place-order (`{ order, payment }`). | Manager, 2026-12-28: the animal can't go into a cart, and the existing payment screen must work with the order id. |
 | D7 | Linking to an occasion is possible only for **Jazlah's own store** (platform vendor) animals. Occasion requests have no vendor: every occasion order goes to the platform vendor. "Same vendor" (§3) therefore means "the animal's vendor is the platform vendor". | It follows from the occasions model. |
@@ -352,7 +352,7 @@ The checks:
 - 211,500 + 2,500 − 50,000 − 5,000 = 159,000.
 - In the issue's words, agreed − deposit − credit = 210,000 − 50,000 − 5,000 = 155,000 = `remainingBeforeFeesHalalas`, and packaging and delivery come on top.
 
-If D4 is not approved, VAT is on the 159,000 paid now: 20,739. §13 Q2 decides which; the quote example uses D4.
+VAT covers the full consideration (D4, approved). The deposit receipt shows its VAT part as an advance, and the order nets it, so VAT is never counted twice (#170 / ZATCA follow this).
 
 The order's priced money becomes:
 - `subtotal − discount − points − deposit − visitFeeCredit + deliveryFee + serviceFee = total`;
@@ -507,9 +507,9 @@ Checked at 1.0 `67799505`, 1.1.0 `957c48f0` and 1.2.0 `6ba97aeb` (#1025; `bec736
   - the action answer equals the next GET.
 - Unit tests: the state machine (every row of §2.1), `priceOrder` with deposit and credit (0, 1 halala, deposit + credit = subtotal, over the subtotal → RangeError), and the expiry job twice → one cancel.
 
-## 13. Open questions for the manager
+## 13. Manager decisions (resolved 2026-12-28)
 
-1. **visits.md names**: aligned with API-1's draft (2026-12-28): booking routes `/v1/{customer,vendor}/visits/:id`, statuses `pending_payment | booked | checked_in | completed | cancelled | no_show | expired`, plain `NOT_FOUND`, `VISIT_ACTION_NOT_ALLOWED`, `VISITS_NOT_ENABLED`, booking `feeCreditHalalas`, and the `visit_settings` row. Re-checked when visits.md merges.
-2. **VAT on an animal order (D4)**: on the whole sale (27,913 in the example) or only on what is paid now (20,739)? D4 proposes the whole sale, since the deposit is a prepayment. This is for #170/ZATCA to confirm.
-3. **Capacity (D8)**: 1 carcass per animal order, unlike checkout's current 0 on ordinary days. Confirm.
-4. **Linking (D7)**: platform-vendor animals only, an open request = `needs_quote | quoted`, and one animal per request. Confirm.
+1. **visits.md names: aligned** with API-1's draft (#1044, 2026-12-28): booking routes `/v1/{customer,vendor}/visits/:id`, statuses `pending_payment | booked | checked_in | completed | cancelled | no_show | expired`, plain `NOT_FOUND`, `VISIT_ACTION_NOT_ALLOWED`, `VISITS_NOT_ENABLED`, booking `feeCreditHalalas`, and the `visit_settings` row. Re-checked when visits.md merges.
+2. **VAT (D4): on the whole sale.** The deposit is an advance payment of the same supply, so the order's VAT covers the full consideration (27,913 in the example, not 20,739). The deposit receipt shows its VAT part as an advance, and the order nets it, so VAT is never counted twice. #170 and ZATCA follow this.
+3. **Capacity (D8): yes.** Each animal order takes 1 carcass of capacity on its day.
+. **D2, D3, D5, D7, D8** are accepted as designed.
