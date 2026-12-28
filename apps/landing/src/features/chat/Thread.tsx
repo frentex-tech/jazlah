@@ -188,7 +188,7 @@ export function Thread({ lang, user, c }: Props) {
     <>
       <div
         ref={box}
-        className="grid h-[50vh] min-w-0 content-start gap-s12 overflow-y-auto border-y border-border py-s12"
+        className="grid h-phone md:h-pick min-w-0 content-start gap-s12 overflow-y-auto border-y border-border py-s12"
         onScroll={(e) => {
           const el = e.currentTarget;
           bottom.current =
@@ -218,7 +218,7 @@ export function Thread({ lang, user, c }: Props) {
               )}
               <div
                 className={
-                  "min-w-0 max-w-full rounded-card p-s12 md:max-w-2/3 " +
+                  "min-w-0 max-w-full rounded-card p-s12 md:max-w-profile " +
                   (m.sentByMe
                     ? "justify-self-end bg-primary-soft"
                     : "justify-self-start bg-surface-muted")

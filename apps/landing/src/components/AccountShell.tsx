@@ -14,6 +14,7 @@ import {
 } from "@jazlah/icons";
 import { useBff } from "@/client";
 import { toastNext } from "@/components/toast";
+import { chat } from "@/content/chat";
 import { accountCopy } from "@/content/account";
 import { customer } from "@/content/customer";
 import { occasionsCopy } from "@/content/occasions";
@@ -58,6 +59,7 @@ export function AccountShell({
   const [logoutError, setLogoutError] = useState("");
 
   const flagState: Record<string, boolean> = {
+    chat: useFeature("chat") === true,
     wallet: walletOn,
     loyalty: loyaltyOn,
     complaints: complaintsOn,
@@ -66,6 +68,7 @@ export function AccountShell({
   };
 
   const allEntries: NavEntry[] = [
+    { path: "chat/blocked/", label: chat[lang].blocks, icon: <ChatCircleTextIcon size={20} />, flag: "chat" },
     { path: "account/", label: a.profile, icon: <UserIcon size={20} /> },
     {
       path: "orders/",

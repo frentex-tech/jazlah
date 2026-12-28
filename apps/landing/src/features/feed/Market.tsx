@@ -1,4 +1,5 @@
 "use client";
+import { Report } from "@/features/chat/Moderation";
 import { useMutation } from "@tanstack/react-query";
 import { useState, useEffect } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
@@ -396,6 +397,13 @@ function Detail({ lang, id, wanted, user }: Viewer & { id: string }) {
       <div className="min-w-0">
         <Summary lang={lang} item={x} detail />
         <div className="flex flex-wrap gap-s12 px-s16">
+          {"isMine" in x && !x.isMine && (
+            <Report
+              lang={lang}
+              targetId={id}
+              targetType={wanted ? "buy_request" : "listing"}
+            />
+          )}
           {"isMine" in x && x.isMine && <p>{t.mine}</p>}
           {"canChat" in x && !x.isMine && (
             <Link className="action-outline" href={"tel:" + x.seller.phone}>

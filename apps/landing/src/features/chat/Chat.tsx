@@ -13,6 +13,7 @@ import { FeatureGate, useFeature } from "@/features/settings/useFeatures";
 import { StoreCover } from "@/features/stores/StorePhoto";
 import { amount, Busy, Failure, type Lang } from "@/features/feed/shared";
 import type { Conversation } from "./helpers";
+import { Block, Report } from "./Moderation";
 import { Thread } from "./Thread";
 type Props = Lang & { id?: string };
 export function Chat(props: Props) {
@@ -95,6 +96,9 @@ function Inbox({ lang, id, user }: Props & { user: string }) {
         <Link href={root}>{t.title}</Link>{" "}
         {unread.data && "(" + unread.data.messages + ")"}
       </h1>
+      <Link className="nav-item" href={root + "blocked/"}>
+        {t.blocks}
+      </Link>
       <div
         className={
           id ? "grid min-w-0 items-start gap-s20 lg:grid-cols-3" : "grid"
@@ -150,6 +154,19 @@ function Inbox({ lang, id, user }: Props & { user: string }) {
             {current.data ? (
               <>
                 <Preview lang={lang} c={current.data} />
+                <div className="flex flex-wrap gap-s8">
+                  <Block
+                    lang={lang}
+                    id={current.data.counterpart.userId}
+                    unblock={current.data.readOnlyReason === "blocked_by_me"}
+                  />
+                  <Report
+                    key={id}
+                    lang={lang}
+                    targetId={id}
+                    targetType="conversation"
+                  />
+                </div>
                 <Thread key={id} lang={lang} user={user} c={current.data} />
               </>
             ) : current.error instanceof BffError &&
