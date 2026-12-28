@@ -36,6 +36,8 @@ function rules(over: Partial<DayRules> = {}): DayRules {
     bookings: new Map<string, DayBooking>(),
     vendorWeek: { closedWeekdays: [], ordersPerDay: null },
     defaultOrdersLimit: 40,
+    carcasses: 0,
+    dailyCarcassesLimit: 5,
     ...over,
   };
 }
@@ -334,5 +336,49 @@ describe('checkoutDayOf', () => {
     expect(checkoutDayOf(rules(), day(-1)).reason).toBe('PAST_CUTOFF');
     expect(checkoutDayOf(rules(), day(14)).reason).toBe('OUTSIDE_HORIZON');
     expect(checkoutDayOf(rules(), day(13)).reason).toBeNull();
+  });
+
+  describe('carcasses (animals.md D8)', () => {
+    const booked = (carcassesBooked: number, carcassesLimit: number | null) =>
+      new Map<string, DayBooking>([
+        [
+          TODAY,
+          {
+            ordersBooked: 1,
+            carcassesBooked,
+            ordersLimit: null,
+            carcassesLimit,
+            isClosedByVendor: null,
+          },
+        ],
+      ]);
+
+    it('ignores carcasses when the request needs none', () => {
+      expect(reasons(rules({ bookings: booked(5, null) }))[0]).toBeNull();
+    });
+
+    it('is FULL when the carcasses needed pass the daily limit', () => {
+      expect(
+        reasons(rules({ carcasses: 1, bookings: booked(4, null) }))[0],
+      ).toBeNull();
+      expect(
+        reasons(rules({ carcasses: 1, bookings: booked(5, null) }))[0],
+      ).toBe('FULL');
+    });
+
+    it('reads the day’s own carcass limit before the daily one', () => {
+      expect(
+        reasons(rules({ carcasses: 1, bookings: booked(5, 6) }))[0],
+      ).toBeNull();
+      expect(reasons(rules({ carcasses: 1, bookings: booked(0, 0) }))[0]).toBe(
+        'FULL',
+      );
+    });
+
+    it('is FULL on a day without bookings when the limit is 0', () => {
+      expect(reasons(rules({ carcasses: 1, dailyCarcassesLimit: 0 }))[0]).toBe(
+        'FULL',
+      );
+    });
   });
 });

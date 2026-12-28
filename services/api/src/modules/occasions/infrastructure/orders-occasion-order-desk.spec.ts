@@ -53,7 +53,7 @@ describe('OrdersOccasionOrderDesk.place', () => {
   it('places Ex A’s order at its quote of 302,500, carrying the request', async () => {
     const request = await occasionTestKit().seed();
     const { desk, placed } = deskCreatingAt(302_500);
-    expect(await desk.place(request, 'mada')).toBe('order-1');
+    expect(await desk.place(request, 'mada', null)).toBe('order-1');
     expect(placed[0]).toMatchObject({
       orderType: 'occasion',
       occasionRequestId: request.id,
@@ -71,7 +71,7 @@ describe('OrdersOccasionOrderDesk.place', () => {
       savedAddressId: null,
     });
     const { desk, placed } = deskCreatingAt(302_500);
-    await desk.place(request, 'mada');
+    await desk.place(request, 'mada', null);
     expect(placed[0]).toMatchObject({
       fulfilment: 'pickup',
       window: null,
@@ -80,10 +80,30 @@ describe('OrdersOccasionOrderDesk.place', () => {
     });
   });
 
+  it('carries a linked animal, netting its deposit and credit once (animals.md §4.4)', async () => {
+    const request = await occasionTestKit().seed();
+    const { desk, placed } = deskCreatingAt(302_500 - 55_000);
+    await desk.place(request, 'mada', {
+      id: 'animal-1',
+      number: 'AN-000001',
+      product: { id: 'p', name: { ar: 'نعيمي', en: 'Naimi' } },
+      size: { id: 's', name: { ar: 'جذع', en: 'Jadha' } },
+      tagNumber: 'SA-1',
+      agreedPrice: Money.of(150_000),
+      deposit: Money.of(50_000),
+      visitFeeCredit: Money.of(5_000),
+    });
+    expect(placed[0]).toMatchObject({
+      reservedAnimalId: 'animal-1',
+      deposit: Money.of(50_000),
+      visitFeeCredit: Money.of(5_000),
+    });
+  });
+
   it('refuses INTERNAL_ERROR when the order would total one halala off the quote', async () => {
     const request = await occasionTestKit().seed();
     await expect(
-      deskCreatingAt(302_501).desk.place(request, 'mada'),
+      deskCreatingAt(302_501).desk.place(request, 'mada', null),
     ).rejects.toMatchObject({ code: 'INTERNAL_ERROR' });
   });
 });

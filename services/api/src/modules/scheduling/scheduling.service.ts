@@ -174,6 +174,9 @@ export class SchedulingService {
       vendorWeek,
       defaultOrdersLimit:
         own.ordersPerDay ?? settings.defaultCapacity.ordersPerDay,
+      carcasses: request.carcasses ?? 0,
+      dailyCarcassesLimit:
+        own.carcassesPerDay ?? settings.defaultCapacity.carcassesPerDay,
     };
   }
 }

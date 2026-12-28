@@ -57,6 +57,14 @@ export class InMemoryVisitPayments implements PaymentRepository {
     return Promise.resolve(null);
   }
 
+  listOfReservedAnimal(animalId: string): Promise<PaymentAttempt[]> {
+    return Promise.resolve(
+      this.attempts
+        .filter((row) => row.reservedAnimalId === animalId)
+        .reverse(),
+    );
+  }
+
   listOfVisitBooking(bookingId: string): Promise<PaymentAttempt[]> {
     return Promise.resolve(
       this.attempts.filter((row) => row.visitBookingId === bookingId).reverse(),

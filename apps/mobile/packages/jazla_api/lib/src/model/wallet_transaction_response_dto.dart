@@ -185,6 +185,12 @@ visitPayment(r'visit_payment'),
 @JsonValue(r'visit_refund')
 visitRefund(r'visit_refund'),
     /// Why it moved.
+@JsonValue(r'animal_deposit_payment')
+animalDepositPayment(r'animal_deposit_payment'),
+    /// Why it moved.
+@JsonValue(r'animal_deposit_refund')
+animalDepositRefund(r'animal_deposit_refund'),
+    /// Why it moved.
 @JsonValue(r'unknown_default_open_api')
 unknownDefaultOpenApi(r'unknown_default_open_api');
 

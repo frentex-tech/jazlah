@@ -30,6 +30,7 @@ import { VisitBookingBooker } from './application/visit-booking-booker';
 import { VisitBookingCanceller } from './application/visit-booking-canceller';
 import { VisitBookingViews } from './application/visit-booking-views';
 import { VisitRefundCompleter } from './application/visit-refund-completer';
+import { RESERVED_ANIMALS } from './domain/ports/reserved-animal-repository.port';
 import { VISIT_BOOKING_NOTICES } from './domain/ports/visit-booking-notices.port';
 import { VISIT_BOOKING_PARTIES } from './domain/ports/visit-booking-parties.port';
 import { VISIT_BOOKING_READER } from './domain/ports/visit-booking-reader.port';
@@ -39,6 +40,7 @@ import { VISIT_REFUND_REQUESTS } from './domain/ports/visit-refund-requests.port
 import { LedgerVisitBookingWallet } from './infrastructure/ledger-visit-booking-wallet';
 import { OutboxVisitBookingNotices } from './infrastructure/outbox-visit-booking-notices';
 import { OutboxVisitRefundRequests } from './infrastructure/outbox-visit-refund-requests';
+import { PrismaReservedAnimalsRepository } from './infrastructure/prisma-reserved-animals.repository';
 import { PrismaVisitBookingParties } from './infrastructure/prisma-visit-booking-parties';
 import { PrismaVisitBookingRepository } from './infrastructure/prisma-visit-booking.repository';
 import { RepositoryVisitBookingReader } from './infrastructure/repository-visit-booking-reader';
@@ -56,7 +58,8 @@ import { VisitScheduleModule } from './visit-schedule.module';
  * cancel, the admin's read, the vendor's realtime, the customer's notifications and the
  * expiry, reminder, completion and refund jobs. Behind the `visits` flag. Global so the
  * payments webhook (orders) reaches `VISIT_PAYMENT_STATUS` without importing this
- * module, as charity's. Exports `VISIT_BOOKING_READER` for reserved animals (#167).
+ * module, as charity's. Exports `VISIT_BOOKING_READER` for reserved animals (#167) and
+ * reads their `RESERVED_ANIMALS` for the booking detail.
  */
 @Global()
 @Module({
@@ -105,6 +108,8 @@ import { VisitScheduleModule } from './visit-schedule.module';
     { provide: VISIT_BOOKING_NOTICES, useClass: OutboxVisitBookingNotices },
     { provide: VISIT_REFUND_REQUESTS, useClass: OutboxVisitRefundRequests },
     { provide: VISIT_BOOKING_READER, useClass: RepositoryVisitBookingReader },
+    // The booking detail's animals (animals.md §4.5); stateless, so a second instance beside the animals module's is harmless.
+    { provide: RESERVED_ANIMALS, useClass: PrismaReservedAnimalsRepository },
     {
       provide: VISIT_PAYMENT_STATUS,
       useExisting: ApplyVisitPaymentStatusUseCase,

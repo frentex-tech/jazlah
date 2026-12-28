@@ -2329,7 +2329,9 @@
       "order_refund": "Order refund",
       "charity_payment": "Sahm Al-Khair contribution",
       "visit_payment": "Visit fee payment",
-      "visit_refund": "Visit fee refund"
+      "visit_refund": "Visit fee refund",
+      "animal_deposit_payment": "Animal deposit payment",
+      "animal_deposit_refund": "Animal deposit refund"
     },
     "empty": {
       "title": "No movements yet",
@@ -2831,6 +2833,9 @@
       "payments": {
         "payment": {
           "late_captured": "Late payment captured"
+        },
+        "animal_deposit_refund": {
+          "failed": "Animal deposit refund failed"
         }
       },
       "refunds": {
@@ -3024,6 +3029,7 @@
       "occasion_settings": "Occasion settings",
       "operations_settings": "Operations settings",
       "order": "Order",
+      "outbox_event": "System event",
       "payment": "Payment",
       "points_transaction": "Points entry",
       "product": "Product",

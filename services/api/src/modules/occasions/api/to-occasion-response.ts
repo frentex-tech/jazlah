@@ -10,7 +10,8 @@ import { isOccasionOrderCancellable } from '../domain/is-occasion-order-cancella
 import { occasionPaymentParts } from '../domain/occasion-payment-parts';
 import { priceOccasion } from '../domain/price-occasion';
 import { refundOnCancel } from '../domain/refund-on-cancel';
-import { splitOccasionDeposit } from '../domain/split-occasion-deposit';
+import { occasionDueAmounts } from '../domain/occasion-due-amounts';
+import { occasionPrepaid } from '../domain/occasion-prepaid';
 import type { OccasionResponseDto } from './dto/occasion-response.dto';
 import { toOccasionCity } from './to-occasion-city';
 import { toOccasionPickupPointResponse } from './to-occasion-pickup-point-response';
@@ -24,7 +25,10 @@ import { toOccasionSummary } from './to-occasion-summary';
  * parts (`occasionPaymentParts`), the order's refunds, `mada`/`card` for the next payable
  * part plus `cod` for a balance that may go to cash, and what a cancel would refund now
  * (`refundOnCancel`; null when the customer can't cancel). `paidHalalas` is what the
- * `paid` parts hold after their refunds.
+ * `paid` parts hold after their refunds. A linked animal's deposit and credit
+ * (`linkedAnimal`) come off the deposit first, then the balance (`occasionDueAmounts`):
+ * the parts and the due amounts are what the customer still pays; with nothing left of the
+ * deposit, `pay_deposit` is left out (the first payment is `pay_full`, for the rest).
  */
 export function toOccasionResponse(view: OccasionView): OccasionResponseDto {
   const { request, now } = view;
@@ -34,15 +38,17 @@ export function toOccasionResponse(view: OccasionView): OccasionResponseDto {
     delivery: request.delivery,
   });
   const total = request.quoted ?? request.estimate;
+  const { order, linkedAnimal } = view;
+  const prepaid = occasionPrepaid(linkedAnimal);
   const split =
     request.quoted === null || request.depositPct === null
       ? null
-      : splitOccasionDeposit(request.quoted, request.depositPct);
-  const { order } = view;
+      : occasionDueAmounts(request.quoted, request.depositPct, prepaid);
+  const noDeposit = split !== null && split.depositDue.halalas === 0;
   const allowedActions = allowedOccasionActions(request, 'customer', now, {
     orderCancellable: isOccasionOrderCancellable(order),
     codBalance: view.codBalance,
-  });
+  }).filter((action) => !(noDeposit && action === 'pay_deposit'));
   const payable =
     allowedActions.includes('pay_deposit') ||
     allowedActions.includes('pay_full') ||
@@ -52,6 +58,7 @@ export function toOccasionResponse(view: OccasionView): OccasionResponseDto {
     order,
     now,
     PAYMENT_ATTEMPT_WINDOW_MS,
+    prepaid,
   );
   const payments = parts.map((part) => ({
     part: part.part,
@@ -125,6 +132,31 @@ export function toOccasionResponse(view: OccasionView): OccasionResponseDto {
     depositPct: request.depositPct,
     depositHalalas: split?.deposit.halalas ?? null,
     balanceHalalas: split?.balance.halalas ?? null,
+    linkedAnimal:
+      linkedAnimal === null
+        ? null
+        : {
+            id: linkedAnimal.id,
+            number: linkedAnimal.number,
+            product: {
+              id: linkedAnimal.product.id,
+              nameAr: linkedAnimal.product.name.ar,
+              nameEn: linkedAnimal.product.name.en,
+            },
+            size: {
+              id: linkedAnimal.size.id,
+              nameAr: linkedAnimal.size.name.ar,
+              nameEn: linkedAnimal.size.name.en,
+            },
+            tagNumber: linkedAnimal.tagNumber,
+            agreedPriceHalalas: linkedAnimal.agreedPrice.halalas,
+            depositHalalas: linkedAnimal.deposit.halalas,
+            visitFeeCreditHalalas: linkedAnimal.visitFeeCredit.halalas,
+            prepaidHalalas: prepaid.halalas,
+          },
+    prepaidHalalas: prepaid.halalas,
+    depositDueHalalas: split?.depositDue.halalas ?? null,
+    balanceDueHalalas: split?.balanceDue.halalas ?? null,
     balanceOpensAt: request.depositPaidAt?.toISOString() ?? null,
     // A cancelled request owes nothing (QA N-3).
     balanceDueAt:

@@ -13,4 +13,10 @@ export type AvailableDaysRequest = Readonly<{
    * carcass, no line checked, a booking.
    */
   adha?: AdhaDemand;
+  /**
+   * Whole carcasses the order will hold on the day (a reserved animal's 1, animals.md D8):
+   * a day without that many left is FULL, as `CapacityService.reserve` would refuse it.
+   * Left out: 0, the carcasses are not weighed (an ordinary cart, D8's ASSUMPTION).
+   */
+  carcasses?: number;
 }>;

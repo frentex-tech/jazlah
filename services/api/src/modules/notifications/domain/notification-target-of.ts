@@ -17,6 +17,7 @@ export function notificationTargetOf(
     feedBuyRequestId: string | null;
     feedSellerApplicationId: string | null;
     feedUserId: string | null;
+    reservedAnimalId?: string | null;
     conversationId?: string | null;
     visitBookingId?: string | null;
   }>,
@@ -40,6 +41,8 @@ export function notificationTargetOf(
   if (ids.feedSellerApplicationId !== null)
     return { route: 'feed_seller', id: ids.feedSellerApplicationId };
   if (ids.feedUserId !== null) return { route: 'feed', id: ids.feedUserId };
+  if (ids.reservedAnimalId != null)
+    return { route: 'animal', id: ids.reservedAnimalId };
   if (ids.visitBookingId != null)
     return { route: 'visit', id: ids.visitBookingId };
   if (ids.campaignId !== null)

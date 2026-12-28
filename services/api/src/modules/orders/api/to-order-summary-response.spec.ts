@@ -32,6 +32,10 @@ function summary(
     itemNames: [NAIMI, HARRI],
     firstItemImageUrl,
     hasCookingJob: false,
+    occasionRequestId: null,
+    reservedAnimalId: null,
+    deposit: Money.zero(),
+    visitFeeCredit: Money.zero(),
     refundPending: Money.zero(),
     createdAt: new Date('2026-11-22T10:00:00.000Z'),
   };

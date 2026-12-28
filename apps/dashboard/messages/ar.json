@@ -2329,7 +2329,9 @@
       "order_refund": "استرداد طلب",
       "charity_payment": "مساهمة سهم الخير",
       "visit_payment": "دفع رسوم زيارة",
-      "visit_refund": "استرداد رسوم زيارة"
+      "visit_refund": "استرداد رسوم زيارة",
+      "animal_deposit_payment": "دفع عربون حيوان",
+      "animal_deposit_refund": "استرداد عربون حيوان"
     },
     "empty": {
       "title": "لا توجد حركات بعد",
@@ -2831,6 +2833,9 @@
       "payments": {
         "payment": {
           "late_captured": "تحصيل دفعة متأخرة"
+        },
+        "animal_deposit_refund": {
+          "failed": "فشل استرداد عربون الحيوان"
         }
       },
       "refunds": {
@@ -3024,6 +3029,7 @@
       "occasion_settings": "إعدادات المناسبات",
       "operations_settings": "إعدادات التشغيل",
       "order": "طلب",
+      "outbox_event": "حدث بالنظام",
       "payment": "دفعة",
       "points_transaction": "حركة نقاط",
       "product": "منتج",

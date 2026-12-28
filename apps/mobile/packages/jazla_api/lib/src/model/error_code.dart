@@ -500,6 +500,24 @@ enum ErrorCode {
       @JsonValue(r'VISITS_NOT_ENABLED')
       VISITS_NOT_ENABLED(r'VISITS_NOT_ENABLED'),
           /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'ANIMAL_STATUS_CONFLICT')
+      ANIMAL_STATUS_CONFLICT(r'ANIMAL_STATUS_CONFLICT'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'ANIMAL_DEPOSIT_TOO_HIGH')
+      ANIMAL_DEPOSIT_TOO_HIGH(r'ANIMAL_DEPOSIT_TOO_HIGH'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'ANIMAL_DEPOSIT_EXPIRED')
+      ANIMAL_DEPOSIT_EXPIRED(r'ANIMAL_DEPOSIT_EXPIRED'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'ANIMAL_TAG_TAKEN')
+      ANIMAL_TAG_TAKEN(r'ANIMAL_TAG_TAKEN'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'ANIMAL_NOT_LINKABLE')
+      ANIMAL_NOT_LINKABLE(r'ANIMAL_NOT_LINKABLE'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'OCCASION_QUOTE_ANIMAL_MISSING')
+      OCCASION_QUOTE_ANIMAL_MISSING(r'OCCASION_QUOTE_ANIMAL_MISSING'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
       @JsonValue(r'unknown_default_open_api')
       unknownDefaultOpenApi(r'unknown_default_open_api');
 

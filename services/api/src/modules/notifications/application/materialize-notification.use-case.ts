@@ -12,8 +12,10 @@ import { NOTIFICATION_KINDS } from '../domain/notification-kinds.constants';
 import { notificationTargetOf } from '../domain/notification-target-of';
 import { criticalNotification } from '../domain/critical-notification';
 import { fillNotificationCopy } from '../domain/fill-notification-copy';
-import { AR_TEMPLATES } from '../templates/ar';
-import { EN_TEMPLATES } from '../templates/en';
+import { hoursText } from '../domain/hours-text';
+import { NOTIFICATION_VARIANTS } from '../domain/notification-variants.constants';
+import { AR_TEMPLATES, AR_VARIANTS } from '../templates/ar';
+import { EN_TEMPLATES, EN_VARIANTS } from '../templates/en';
 import { VISIT_REFUND_NOTES } from '../templates/visit-refund-notes.constants';
 @Injectable()
 export class MaterializeNotificationUseCase {
@@ -54,6 +56,12 @@ export class MaterializeNotificationUseCase {
           titleEn: z.string().max(400).optional(),
           // A feed buy request's notice: the seller's conversation it opens (#998).
           conversationId: z.uuid().optional(),
+          // A reserved animal's notice (animals.md §7): its tag, its vendor's names, the hours left, and which copy.
+          tag: z.string().max(32).optional(),
+          vendorAr: z.string().max(200).optional(),
+          vendorEn: z.string().max(200).optional(),
+          hours: z.coerce.number().int().min(1).max(10_000).optional(),
+          variant: z.enum(NOTIFICATION_VARIANTS).optional(),
           // A visit notice (visits.md §7.1): the vendor's names, the slot's start, whether the fee is refunded.
           vendorNameAr: z.string().max(200).optional(),
           vendorNameEn: z.string().max(200).optional(),
@@ -69,6 +77,7 @@ export class MaterializeNotificationUseCase {
             z.object({ feedBuyRequestId: z.uuid() }),
             z.object({ feedSellerApplicationId: z.uuid() }),
             z.object({ feedUserId: z.uuid() }),
+            z.object({ reservedAnimalId: z.uuid() }),
             z.object({ visitBookingId: z.uuid() }),
           ]),
         )
@@ -97,6 +106,11 @@ export class MaterializeNotificationUseCase {
         title,
         titleAr,
         titleEn,
+        tag,
+        vendorAr,
+        vendorEn,
+        hours,
+        variant,
         vendorNameAr,
         vendorNameEn,
         start,
@@ -105,6 +119,7 @@ export class MaterializeNotificationUseCase {
       const params = (language: 'ar' | 'en') => {
         const postTitle =
           language === 'en' ? (titleEn ?? title) : (titleAr ?? title);
+        const vendorName = language === 'en' ? vendorEn : vendorAr;
         return {
           ...(courierName === undefined ? {} : { courierName }),
           ...(date === undefined
@@ -123,6 +138,9 @@ export class MaterializeNotificationUseCase {
           ...(postTitle === undefined ? {} : { title: postTitle }),
           ...(titleAr === undefined ? {} : { titleAr }),
           ...(titleEn === undefined ? {} : { titleEn }),
+          ...(tag === undefined ? {} : { tag }),
+          ...(vendorName === undefined ? {} : { vendor: vendorName }),
+          ...(hours === undefined ? {} : { hours: hoursText(hours, language) }),
           ...(vendorNameAr === undefined || vendorNameEn === undefined
             ? {}
             : {
@@ -148,6 +166,7 @@ export class MaterializeNotificationUseCase {
         feedBuyRequestId: null,
         feedSellerApplicationId: null,
         feedUserId: null,
+        reservedAnimalId: null,
         visitBookingId: null,
         ...parsed.data,
       });
@@ -159,8 +178,14 @@ export class MaterializeNotificationUseCase {
           userId,
           target,
           kind,
-          ar: fillNotificationCopy(AR_TEMPLATES[kind], params('ar')),
-          en: fillNotificationCopy(EN_TEMPLATES[kind], params('en')),
+          ar: fillNotificationCopy(
+            (variant && AR_VARIANTS[kind]?.[variant]) || AR_TEMPLATES[kind],
+            params('ar'),
+          ),
+          en: fillNotificationCopy(
+            (variant && EN_VARIANTS[kind]?.[variant]) || EN_TEMPLATES[kind],
+            params('en'),
+          ),
           sms: criticalNotification(kind),
         });
       }

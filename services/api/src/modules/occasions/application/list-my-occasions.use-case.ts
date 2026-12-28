@@ -3,6 +3,10 @@ import type { PageRequest } from '@common/pagination/page-request.type';
 import { CLOCK, type Clock } from '@common/time/clock.port';
 import { TransactionRunner } from '@infra/database/transaction-runner';
 import {
+  OCCASION_ANIMAL_RELEASE,
+  type OccasionAnimalRelease,
+} from '../domain/ports/occasion-animal-release.port';
+import {
   OCCASION_NOTICES,
   type OccasionNotices,
 } from '../domain/ports/occasion-notices.port';
@@ -54,6 +58,8 @@ export class ListMyOccasionsUseCase {
     private readonly orders: Pick<OccasionOrders, 'stateOf'>,
     @Inject(OCCASION_OPERATIONS)
     private readonly operations: OccasionOperationsSource,
+    @Inject(OCCASION_ANIMAL_RELEASE)
+    private readonly release: OccasionAnimalRelease,
   ) {}
 
   async execute(userId: string, page: PageRequest): Promise<OccasionPageView> {
@@ -86,6 +92,7 @@ export class ListMyOccasionsUseCase {
     return {
       requests: this.requests,
       notices: this.notices,
+      release: this.release,
       transactions: this.transactions,
     };
   }

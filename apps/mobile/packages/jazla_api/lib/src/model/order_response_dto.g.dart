@@ -163,6 +163,20 @@ OrderResponseDto _$OrderResponseDtoFromJson(
       'occasionRequestId',
       (v) => v as String?,
     ),
+    source_: $checkedConvert(
+      'source',
+      (v) => $enumDecodeNullable(
+        _$OrderSourceEnumMap,
+        v,
+        unknownValue: OrderSource.unknownDefaultOpenApi,
+      ),
+    ),
+    reservedAnimalId: $checkedConvert('reservedAnimalId', (v) => v as String?),
+    depositHalalas: $checkedConvert('depositHalalas', (v) => v as num?),
+    visitFeeCreditHalalas: $checkedConvert(
+      'visitFeeCreditHalalas',
+      (v) => v as num?,
+    ),
     paidHalalas: $checkedConvert('paidHalalas', (v) => (v as num).toInt()),
     cashToCollectHalalas: $checkedConvert(
       'cashToCollectHalalas',
@@ -239,7 +253,7 @@ OrderResponseDto _$OrderResponseDtoFromJson(
     ),
   );
   return val;
-});
+}, fieldKeyMap: const {'source_': 'source'});
 
 Map<String, dynamic> _$OrderResponseDtoToJson(OrderResponseDto instance) =>
     <String, dynamic>{
@@ -267,6 +281,10 @@ Map<String, dynamic> _$OrderResponseDtoToJson(OrderResponseDto instance) =>
       'deliveryFeeHalalas': instance.deliveryFeeHalalas,
       'serviceFeeHalalas': instance.serviceFeeHalalas,
       'occasionRequestId': instance.occasionRequestId,
+      'source': ?_$OrderSourceEnumMap[instance.source_],
+      'reservedAnimalId': ?instance.reservedAnimalId,
+      'depositHalalas': ?instance.depositHalalas,
+      'visitFeeCreditHalalas': ?instance.visitFeeCreditHalalas,
       'paidHalalas': instance.paidHalalas,
       'cashToCollectHalalas': instance.cashToCollectHalalas,
       'vatHalalas': instance.vatHalalas,
@@ -329,4 +347,11 @@ const _$PaymentMethodEnumMap = {
   PaymentMethod.cod: 'cod',
   PaymentMethod.wallet: 'wallet',
   PaymentMethod.unknownDefaultOpenApi: 'unknown_default_open_api',
+};
+
+const _$OrderSourceEnumMap = {
+  OrderSource.cart: 'cart',
+  OrderSource.occasion: 'occasion',
+  OrderSource.animal: 'animal',
+  OrderSource.unknownDefaultOpenApi: 'unknown_default_open_api',
 };

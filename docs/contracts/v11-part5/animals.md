@@ -13,7 +13,7 @@ All amounts are integer halalas, VAT included (15%). All timestamps are UTC ISO-
 | # | Decision | Why |
 |---|---|---|
 | D1 | `agreedPriceHalalas` **includes slaughter and cutting** (the Figma copy says «شامل الذبح والتقطيع»). The scheduled order adds only the chosen packaging's price and the delivery fee, priced as in the normal checkout. | Manager, 2026-12-28. |
-| D2 | There is **no `source` column**. The order gets a nullable `reservedAnimalId` (like `occasionRequestId`) and a derived, response-only `source`: `animal` when `reservedAnimalId` is set, `occasion` when `occasionRequestId` is set, otherwise `cart`. `orderType` stays `carcass` (an existing value). | A response field the 1.x apps don't have is ignored by them (§10). No backfill is needed, and no stored enum can drift. |
+| D2 | There is **no `source` column**. The order gets a nullable `reservedAnimalId` (like `occasionRequestId`) and a derived, response-only `source`: `occasion` when `occasionRequestId` is set (also an occasion's order with a linked animal, §4.4), `animal` when only `reservedAnimalId` is set, otherwise `cart`. `orderType` stays `carcass` (an existing value). | A response field the 1.x apps don't have is ignored by them (§10). No backfill is needed, and no stored enum can drift. |
 | D3 | The order line carries the **full** agreed price. The deposit and the visit-fee credit are two new order amounts, `depositHalalas` and `visitFeeCreditHalalas`, subtracted from the total. | The order stays the one record of the sale. The deposit is counted once, in the order (§3 commission; #170). |
 | D4 | VAT on an animal order is computed on the whole sale (`total + deposit + credit`), not on the remaining amount. | The deposit and the credit are prepayments, not discounts. Approved by the manager (§13 Q2). |
 | D5 | `animal_deposit` is not a new enum value. A payment points at its target by column: a new nullable `payments.reserved_animal_id`, and `payments_one_target_check` widens to three targets. "Purpose `animal_deposit`" in the playbook means a payment with this target. | This is how the code models payment targets today (orders, charity contributions). |
@@ -60,14 +60,14 @@ Client text (AR / EN):
 | `reserved` | عربون مستحق | Deposit due |
 | `deposit_paid` | عربون مدفوع | Deposit paid |
 | `scheduled` | مجدول: {date} (`order.fulfilmentDate`, Riyadh date, shared formatter) | Scheduled: {date} |
-| `linked_occasion` | مرتبطة بطلب مناسبة | Linked to an occasion |
+| `linked_occasion` | مرتبط بطلب مناسبة | Linked to an occasion |
 | `slaughtered` | تم الذبح | Slaughtered |
-| `cancelled` | ملغاة | Cancelled |
+| `cancelled` | ملغى | Cancelled |
 
 Cancel reasons (`cancelReason`):
 - `deposit_expired`: «انتهت مهلة دفع العربون» / "The deposit wasn't paid in time"
-- `customer_cancelled`: «ألغيتها أنت» / "You cancelled it"
-- `vendor_cancelled`: «ألغاها البائع» / "The seller cancelled it"
+- `customer_cancelled`: «ألغيته أنت» / "You cancelled it"
+- `vendor_cancelled`: «ألغاه البائع» / "The seller cancelled it"
 
 The vendor sees the same codes with vendor wording in the dashboard.
 
@@ -203,7 +203,7 @@ Answer `201` with `VendorReservedAnimal`, the same shape as the next GET. The cu
 Errors:
 - `404 NOT_FOUND`: the booking doesn't exist or is another vendor's (as visits.md answers for bookings).
 - `409 VISIT_ACTION_NOT_ALLOWED` (visits.md, `details { status, action: "register_animal" }`): the booking isn't `checked_in`/`completed`.
-- `404 PRODUCT_NOT_FOUND`: wrong product or size, not this vendor's, or not a carcass.
+- `404 NOT_FOUND`: wrong product or size, not this vendor's, or not a carcass.
 - `409 ANIMAL_TAG_TAKEN`.
 - `422 ANIMAL_DEPOSIT_TOO_HIGH`: deposit > agreed.
 - `404 MEDIA_NOT_FOUND`: not an own confirmed upload of this purpose.
@@ -223,7 +223,7 @@ Ordered as the vendor's catalog; no cursor (a vendor has few carcass products).
 
 Request:
 ```json
-{ "note": "الذبيحة مرضت" }
+{ "note": "الحيوان مرض" }
 ```
 `note` is required, 3–300 characters, and shown to the customer.
 
@@ -361,7 +361,7 @@ Answer `201`: the **same shape as place-order**, `OrderWithPaymentResponseDto`:
 - **Unpaid past the payment window** (15 minutes, the normal `pending_payment` expiry), or **cancelled before slaughter**: the animal goes back to `deposit_paid` (§2.1). The customer can schedule again; a new order is created.
 - The same Idempotency-Key answers the same order.
 
-Errors: `409 ANIMAL_STATUS_CONFLICT`; `409 DAY_FULL` / `409 DAY_NOT_AVAILABLE` (`details.reason`); `404 ADDRESS_NOT_FOUND`; `422 ADDRESS_NOT_COVERED`; `422 CUT_NOT_ALLOWED`; `400 VALIDATION_FAILED`; checkout's payment-method errors (`COD_NOT_ALLOWED`, `WALLET_INSUFFICIENT`, …) as on place-order; `409 IDEMPOTENCY_KEY_REUSED`; `409 ORDERING_PAUSED`.
+Errors: `409 ANIMAL_STATUS_CONFLICT`; `409 DAY_FULL` / `409 DAY_NOT_AVAILABLE` (`details.reason`); `404 NOT_FOUND` with `details.resource` `animal` or `address`; `422 ADDRESS_NOT_COVERED`; `422 OPTION_REQUIRED` / `422 OPTION_NOT_IN_PRODUCT` / `422 INCOMPATIBLE_CUTTING_PACKAGING` (as the cart); `400 VALIDATION_FAILED`; checkout's payment-method errors (`PAYMENT_METHOD_NOT_AVAILABLE`, `WALLET_INSUFFICIENT`, …) as on place-order; `409 IDEMPOTENCY_KEY_REUSED`; `409 ORDERING_PAUSED`.
 
 **Worked example (halalas)**
 
@@ -437,7 +437,7 @@ Errors:
 - `409 ANIMAL_STATUS_CONFLICT`
 - `422 ANIMAL_NOT_LINKABLE` (`details.reason`: `vendor_not_platform | occasion_not_open | occasion_has_animal`)
 - `404 FEATURE_DISABLED` (`details.feature = "occasions"`) when the occasions flag is off
-- `404 OCCASION_NOT_FOUND` (also for another customer's request)
+- `404 NOT_FOUND` (also for another customer's request)
 
 ### 4.5 Booking views (added to visits.md §3.4 by #167)
 
@@ -481,12 +481,12 @@ Notices: push + inbox through the outbox (`notifications.transactional`). They c
 
 | Kind | To | When | AR | EN |
 |---|---|---|---|---|
-| `animal_registered` | customer | register | With a deposit: «سجّل لك {vendor} ذبيحتك ({tag}). ادفع العربون خلال {hours} عشان نثبت الحجز.» With deposit 0: «سجّل لك {vendor} ذبيحتك ({tag}). تقدر الحين تحدد موعد الذبح.» | With a deposit: "{vendor} registered your animal ({tag}). Pay the deposit within {hours} to keep it." With deposit 0: "{vendor} registered your animal ({tag}). You can now schedule the slaughter." |
-| `animal_deposit_due_soon` | customer | job: `lead` before `depositDueAt`, still `reserved` (once) | «باقي {hours} على مهلة عربون الذبيحة ({tag}). ادفعه عشان ما ينلغي الحجز.» | "{hours} left to pay the deposit for animal {tag}. Pay it to keep the reservation." |
-| `animal_deposit_paid` | customer, vendor | the deposit is captured | «وصلنا عربون الذبيحة ({tag}). تقدر الحين تحدد موعد الذبح.» / vendor: «دفع العميل عربون الذبيحة ({tag}).» | "We got the deposit for animal {tag}. You can now schedule the slaughter." / vendor: "The customer paid the deposit for animal {tag}." |
-| `animal_deposit_expired` | customer, vendor | job | «انتهت مهلة دفع عربون الذبيحة ({tag}) وتم إلغاء الحجز.» | "The deposit for animal {tag} wasn't paid in time, so the reservation was cancelled." |
-| `animal_cancelled_by_vendor` | customer | vendor cancel | With a paid deposit: «ألغى {vendor} حجز الذبيحة ({tag}). بيرجع لك العربون كامل.» Without: «ألغى {vendor} حجز الذبيحة ({tag}).» | With a paid deposit: "{vendor} cancelled animal {tag}. Your deposit will be refunded in full." Without: "{vendor} cancelled animal {tag}." |
-| `animal_cancelled_by_customer` | vendor | customer cancel | «ألغى العميل حجز الذبيحة ({tag}).» | "The customer cancelled animal {tag}." |
+| `animal_registered` | customer | register | With a deposit: «سجّل لك {vendor} حيوانك ({tag}). ادفع العربون خلال {hours} عشان نثبت الحجز.» With deposit 0: «سجّل لك {vendor} حيوانك ({tag}). تقدر الحين تحدد موعد الذبح.» | With a deposit: "{vendor} registered your animal ({tag}). Pay the deposit within {hours} to keep it." With deposit 0: "{vendor} registered your animal ({tag}). You can now schedule the slaughter." |
+| `animal_deposit_due_soon` | customer | job: `lead` before `depositDueAt`, still `reserved` (once) | «باقي {hours} على مهلة عربون الحيوان ({tag}). ادفعه عشان ما ينلغي الحجز.» | "{hours} left to pay the deposit for animal {tag}. Pay it to keep the reservation." |
+| `animal_deposit_paid` | customer, vendor | the deposit is captured | «وصلنا عربون الحيوان ({tag}). تقدر الحين تحدد موعد الذبح.» / vendor: «دفع العميل عربون الحيوان ({tag}).» | "We got the deposit for animal {tag}. You can now schedule the slaughter." / vendor: "The customer paid the deposit for animal {tag}." |
+| `animal_deposit_expired` | customer, vendor | job | «انتهت مهلة دفع عربون الحيوان ({tag}) وتم إلغاء الحجز.» | "The deposit for animal {tag} wasn't paid in time, so the reservation was cancelled." |
+| `animal_cancelled_by_vendor` | customer | vendor cancel | With a paid deposit: «ألغى {vendor} حجز الحيوان ({tag}). بيرجع لك العربون كامل.» Without: «ألغى {vendor} حجز الحيوان ({tag}).» | With a paid deposit: "{vendor} cancelled animal {tag}. Your deposit will be refunded in full." Without: "{vendor} cancelled animal {tag}." |
+| `animal_cancelled_by_customer` | vendor | customer cancel | «ألغى العميل حجز الحيوان ({tag}).» | "The customer cancelled animal {tag}." |
 
 - `{hours}` is the real number of hours, with the unit: Arabic plural forms (ساعة / ساعتين / 3 ساعات / 11 ساعة), the same in EN (1 hour / 6 hours). Numbers use Latin digits (C12), as all app text does.
 - There's no reminder before slaughter; the normal order notices cover the scheduled order (§11).
@@ -496,14 +496,14 @@ Notices: push + inbox through the outbox (`notifications.transactional`). They c
 
 | Code | HTTP | AR | EN |
 |---|---|---|---|
-| `ANIMAL_STATUS_CONFLICT` | 409 | ما تقدر تسوي هذا الحين، حالة الذبيحة تغيّرت. حدّث الصفحة. | You can't do this now; the animal's status changed. Refresh. |
+| `ANIMAL_STATUS_CONFLICT` | 409 | ما تقدر تسوي هذا الحين، حالة الحيوان تغيّرت. حدّث الصفحة. | You can't do this now; the animal's status changed. Refresh. |
 | `ANIMAL_DEPOSIT_EXPIRED` | 409 | انتهت مهلة دفع العربون. | The deposit time has run out. |
 | `ANIMAL_DEPOSIT_TOO_HIGH` | 422 | العربون لازم يكون أقل من السعر المتفق عليه أو يساويه. | The deposit can't be more than the agreed price. |
-| `ANIMAL_TAG_TAKEN` | 409 | رقم الأذن مستخدم لذبيحة ثانية. | This tag number is already used for another animal. |
-| `OCCASION_QUOTE_ANIMAL_MISSING` | 422 | العرض لازم يشمل الذبيحة المرتبطة بالطلب. | The quote must include the animal linked to the request. |
-| `ANIMAL_NOT_LINKABLE` | 422 | ما تقدر تربط هذي الذبيحة بهذا الطلب. | This animal can't be linked to that request. |
+| `ANIMAL_TAG_TAKEN` | 409 | رقم الأذن مستخدم لحيوان ثاني. | This tag number is already used for another animal. |
+| `OCCASION_QUOTE_ANIMAL_MISSING` | 422 | العرض لازم يشمل الحيوان المرتبط بالطلب. | The quote must include the animal linked to the request. |
+| `ANIMAL_NOT_LINKABLE` | 422 | ما تقدر تربط هذا الحيوان بهذا الطلب. | This animal can't be linked to that request. |
 
-Reused: `NOT_FOUND` (another customer's or vendor's animal or booking, as visits.md), `FEATURE_DISABLED`, `VISIT_ACTION_NOT_ALLOWED` and `VISITS_NOT_ENABLED` (visits.md), `PRODUCT_NOT_FOUND`, `MEDIA_NOT_FOUND`, `OCCASION_NOT_FOUND`, `DAY_FULL`, `DAY_NOT_AVAILABLE`, `ADDRESS_NOT_FOUND`, `ADDRESS_NOT_COVERED`, `CUT_NOT_ALLOWED`, `WALLET_INSUFFICIENT`, `IDEMPOTENCY_KEY_REUSED`, `ORDERING_PAUSED`, `VALIDATION_FAILED`.
+Reused: `NOT_FOUND` (another customer's or vendor's animal or booking, as visits.md), `FEATURE_DISABLED`, `VISIT_ACTION_NOT_ALLOWED` and `VISITS_NOT_ENABLED` (visits.md), `MEDIA_NOT_FOUND`, `DAY_FULL`, `DAY_NOT_AVAILABLE`, `ADDRESS_NOT_COVERED`, `OPTION_REQUIRED`, `OPTION_NOT_IN_PRODUCT`, `INCOMPATIBLE_CUTTING_PACKAGING`, `PAYMENT_METHOD_NOT_AVAILABLE`, `WALLET_INSUFFICIENT`, `IDEMPOTENCY_KEY_REUSED`, `ORDERING_PAUSED`, `VALIDATION_FAILED`.
 
 ## 9. Migration `20261228000200_reserved_animals`
 
@@ -572,3 +572,18 @@ Checked at 1.0 `67799505`, 1.1.0 `957c48f0` and 1.2.0 `6ba97aeb` (#1025; `bec736
 3. **Capacity (D8): yes.** Each animal order takes 1 carcass of capacity on its day.
 4. **Linking (D7): yes, narrowed by A2.** Only platform-vendor animals can link, only to a `needs_quote` request, one animal per request. Otherwise `link_occasion` is left out of `allowedActions`, so the client hides it.
 5. **D2, D3, D5, D7, D8** are accepted as designed.
+
+## 14. Readings made in #167 (where this contract was silent)
+
+Approved by the manager on 2026-12-28 unless marked *for review*.
+
+1. **Carcass products** are the vendor's `ready_meat` products that have at least one size (the catalog has no carcass type).
+2. **A size's name** is its tag, otherwise its weight: «38.5 كجم» / "38.5 kg" (sizes have no name).
+3. **Order `source`**: an occasion's order with a linked animal is `occasion`; `linkedAnimal` on the occasion carries the animal.
+4. **Vendors get no animal notices** yet (no vendor inbox or push); the dashboard sees changes live.
+5. **The provider has no cancel call**: a replaced or abandoned card attempt is cancelled on our side, and a capture that lands later is refunded in full (`late_capture`).
+6. **Options** *(for review)*: the catalog has no default cut or packaging, so the first of each is `isDefault`. A product the public can no longer see answers `PRODUCT_UNAVAILABLE`, as the cart does. Packaging names (AR/EN) are the API's: صحون، أكياس، تفريغ هواء، بدون تغليف / Trays, Bags, Vacuum, No packaging.
+7. **A total of 0** on schedule *(for review)*: nothing is paid or checked; the order is `new` and the chosen method is only kept.
+8. **The animal line in an occasion quote** *(for review)*: the admin quote has one carcass unit price, so "at the agreed price" means that price equals `agreedPriceHalalas`.
+9. **Slaughtered** *(for review)*: the animal is `slaughtered` when its order reaches `preparing` (a carcass order enters `preparing` only with a slaughter time), or is delivered or collected. A cancelled occasion order counts as before slaughter.
+10. **Field limits**: `notes` 1–500 characters, `exclusionItemIds` at most 20, `product.imageUrl` nullable; the vendor sees the customer's phone in full; `pickupPoint` is `PickupPointResponseDto`.

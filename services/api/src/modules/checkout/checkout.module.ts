@@ -67,5 +67,7 @@ import { SchedulingServiceCheckoutScheduling } from './infrastructure/scheduling
     },
     { provide: CHECKOUT_WALLET, useClass: WalletModuleCheckoutWallet },
   ],
+  // For the reserved animals' schedule order (visits), paid and listed as place-order.
+  exports: [CheckoutPaymentResponseUseCase, CHECKOUT_SETTINGS, CHECKOUT_WALLET],
 })
 export class CheckoutModule {}

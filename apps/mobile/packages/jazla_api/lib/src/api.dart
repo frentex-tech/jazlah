@@ -43,6 +43,7 @@ import 'package:jazla_api/src/api/admin_visits_api.dart';
 import 'package:jazla_api/src/api/admin_wallets_api.dart';
 import 'package:jazla_api/src/api/customer_account_api.dart';
 import 'package:jazla_api/src/api/customer_addresses_api.dart';
+import 'package:jazla_api/src/api/customer_animals_api.dart';
 import 'package:jazla_api/src/api/customer_cart_api.dart';
 import 'package:jazla_api/src/api/customer_charity_api.dart';
 import 'package:jazla_api/src/api/customer_chat_api.dart';
@@ -80,6 +81,7 @@ import 'package:jazla_api/src/api/public_stories_api.dart';
 import 'package:jazla_api/src/api/public_vendors_api.dart';
 import 'package:jazla_api/src/api/public_visits_api.dart';
 import 'package:jazla_api/src/api/vendor_account_api.dart';
+import 'package:jazla_api/src/api/vendor_animals_api.dart';
 import 'package:jazla_api/src/api/vendor_catalog_lists_api.dart';
 import 'package:jazla_api/src/api/vendor_dashboard_api.dart';
 import 'package:jazla_api/src/api/vendor_delivery_api.dart';
@@ -360,6 +362,12 @@ class JazlaApi {
     return CustomerAddressesApi(dio);
   }
 
+  /// Get CustomerAnimalsApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  CustomerAnimalsApi getCustomerAnimalsApi() {
+    return CustomerAnimalsApi(dio);
+  }
+
   /// Get CustomerCartApi instance, base route and serializer can be overridden by a given but be careful,
   /// by doing that all interceptors will not be executed
   CustomerCartApi getCustomerCartApi() {
@@ -580,6 +588,12 @@ class JazlaApi {
   /// by doing that all interceptors will not be executed
   VendorAccountApi getVendorAccountApi() {
     return VendorAccountApi(dio);
+  }
+
+  /// Get VendorAnimalsApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  VendorAnimalsApi getVendorAnimalsApi() {
+    return VendorAnimalsApi(dio);
   }
 
   /// Get VendorCatalogListsApi instance, base route and serializer can be overridden by a given but be careful,

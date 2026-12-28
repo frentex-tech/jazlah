@@ -1,6 +1,7 @@
 // Export the lookup tables first: settings imports ORDER_TYPES through this public
 // entrypoint, and OrdersModule imports scheduling (which imports settings).
 export { ORDER_TYPES } from './domain/order-types.constants';
+export { ORDER_STATUSES } from './domain/order-statuses.constants';
 export { REFUND_CHOICES } from './domain/refund-choices.constants';
 export { FULFILMENT_METHODS } from './domain/fulfilment-methods.constants';
 export { orderTypeOf } from './domain/order-type-of';
@@ -42,6 +43,7 @@ export type { ActiveOrderLookup } from './domain/ports/active-order-lookup.port'
 export { toOrderResponse } from './api/to-order-response';
 export { OrderDetailResponder } from './api/order-detail-responder';
 export type { NewOrder } from './domain/new-order.type';
+export { priceOrder } from './domain/price-order';
 export type { NewOrderLine } from './domain/new-order-line.type';
 export type { Order } from './domain/order.type';
 export type { OrderTransitionActor } from './domain/order-transition-actor.type';

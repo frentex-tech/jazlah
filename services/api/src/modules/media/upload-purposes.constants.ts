@@ -114,4 +114,11 @@ export const UPLOAD_PURPOSES = {
     maxSizeBytes: 10 * MEGABYTE,
     feature: 'chat',
   },
+  // A reserved animal's photo (animals.md §5): the vendor uploads it; the visits module hands its vendor and customer a signed link.
+  'visits.animal-photo': {
+    visibility: 'private',
+    contentTypes: ['image/jpeg', 'image/png', 'image/webp'],
+    maxSizeBytes: 5 * MEGABYTE,
+    feature: 'visits',
+  },
 } as const satisfies Readonly<Record<string, UploadPurposePolicy>>;

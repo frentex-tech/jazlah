@@ -86,9 +86,23 @@ OrderSummaryResponseDto _$OrderSummaryResponseDtoFromJson(
     ),
     hasCookingJob: $checkedConvert('hasCookingJob', (v) => v as bool?),
     createdAt: $checkedConvert('createdAt', (v) => DateTime.parse(v as String)),
+    source_: $checkedConvert(
+      'source',
+      (v) => $enumDecodeNullable(
+        _$OrderSourceEnumMap,
+        v,
+        unknownValue: OrderSource.unknownDefaultOpenApi,
+      ),
+    ),
+    reservedAnimalId: $checkedConvert('reservedAnimalId', (v) => v as String?),
+    depositHalalas: $checkedConvert('depositHalalas', (v) => v as num?),
+    visitFeeCreditHalalas: $checkedConvert(
+      'visitFeeCreditHalalas',
+      (v) => v as num?,
+    ),
   );
   return val;
-});
+}, fieldKeyMap: const {'source_': 'source'});
 
 Map<String, dynamic> _$OrderSummaryResponseDtoToJson(
   OrderSummaryResponseDto instance,
@@ -109,6 +123,10 @@ Map<String, dynamic> _$OrderSummaryResponseDtoToJson(
   'itemNames': ?instance.itemNames?.map((e) => e.toJson()).toList(),
   'hasCookingJob': ?instance.hasCookingJob,
   'createdAt': instance.createdAt.toIso8601String(),
+  'source': ?_$OrderSourceEnumMap[instance.source_],
+  'reservedAnimalId': ?instance.reservedAnimalId,
+  'depositHalalas': ?instance.depositHalalas,
+  'visitFeeCreditHalalas': ?instance.visitFeeCreditHalalas,
 };
 
 const _$OrderStatusEnumMap = {
@@ -150,4 +168,11 @@ const _$PaymentMethodEnumMap = {
   PaymentMethod.cod: 'cod',
   PaymentMethod.wallet: 'wallet',
   PaymentMethod.unknownDefaultOpenApi: 'unknown_default_open_api',
+};
+
+const _$OrderSourceEnumMap = {
+  OrderSource.cart: 'cart',
+  OrderSource.occasion: 'occasion',
+  OrderSource.animal: 'animal',
+  OrderSource.unknownDefaultOpenApi: 'unknown_default_open_api',
 };

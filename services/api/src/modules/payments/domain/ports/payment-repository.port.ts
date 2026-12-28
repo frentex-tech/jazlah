@@ -7,7 +7,7 @@ import type { PaymentOrderEvent } from '../payment-order-event.type';
 export const PAYMENT_REPOSITORY = Symbol('PAYMENT_REPOSITORY');
 
 export interface PaymentRepository {
-  /** An order's payment (`orderId`), a Sahm Al-Khair contribution's (`orderId` null, `charityContributionId` set) or a visit fee's (`orderId` null, `visitBookingId` set). */
+  /** An order's payment (`orderId`), or a Sahm Al-Khair contribution's, a visit fee's or a reserved animal's deposit (`orderId` null, `charityContributionId`, `visitBookingId` or `reservedAnimalId` set). */
   create(
     payment: Pick<
       PaymentAttempt,
@@ -16,7 +16,10 @@ export interface PaymentRepository {
       Partial<
         Pick<
           PaymentAttempt,
-          'charityContributionId' | 'occasionPart' | 'visitBookingId'
+          | 'charityContributionId'
+          | 'occasionPart'
+          | 'reservedAnimalId'
+          | 'visitBookingId'
         >
       >,
     idempotencyKey: string,
@@ -36,6 +39,8 @@ export interface PaymentRepository {
   latestOfCharityContribution(
     contributionId: string,
   ): Promise<PaymentAttempt | null>;
+  /** Every deposit payment of a reserved animal, newest first. */
+  listOfReservedAnimal(animalId: string): Promise<PaymentAttempt[]>;
   /** Every payment of a visit booking, newest first (visits.md D10). */
   listOfVisitBooking(bookingId: string): Promise<PaymentAttempt[]>;
   lockForWrite(id: string): Promise<PaymentAttempt | null>;
@@ -49,10 +54,10 @@ export interface PaymentRepository {
     status: PaymentAttempt['status'],
   ): Promise<void>;
   recordEvent(event: PaymentEventRecord): Promise<void>;
-  /** Opens the payment's one full refund (`refunds`, pending): a late capture's, or a cancelled visit's (visits.md §4.2). */
+  /** Opens the payment's one full refund (`refunds`, pending): a late capture's, a cancelled visit's (visits.md §4.2) or a cancelled reserved animal's deposit (animals.md §6). */
   startRefund(
     payment: PaymentAttempt,
-    reason?: 'late_capture' | 'visit_cancel',
+    reason?: 'late_capture' | 'visit_cancel' | 'animal_deposit_refund',
   ): Promise<void>;
   hasPendingRefund(paymentId: string): Promise<boolean>;
   /** The payment's late-capture auto refund; null for none. */

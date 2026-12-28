@@ -30,7 +30,7 @@ export const AUDIT_ACTIONS = [
   'loyalty.points.adjusted', 'loyalty.settings.updated', 'loyalty.tiers.updated',
   'occasions.request.quoted', 'occasions.request.rejected', 'occasions.settings.updated',
   'orders.status.transitioned', 'orders.order.courier-requested', 'orders.order.internal_note_changed',
-  'payments.payment.late_captured',
+  'payments.payment.late_captured', 'payments.animal_deposit_refund.failed',
   'ratings.rating.hidden', 'ratings.rating.unhidden',
   'refunds.refund.created', 'refunds.card_refund.refused', 'refunds.card_refund.failed', 'refunds.card_refund.to_wallet',
   'scheduling.vendor_capacity.updated', 'scheduling.day_capacity.updated', 'scheduling.day_capacity.cleared',
@@ -47,7 +47,7 @@ export const AUDIT_ACTIONS = [
 
 export const AUDIT_ENTITIES = [
   'adha_season', 'campaign', 'charity_sacrifice', 'charity_settings', 'cms_banner', 'cms_page', 'cms_popup', 'cod-settlement', 'complaint', 'conversation', 'cooking_job', 'coupon', 'coverage_zone', 'customer',
-  'dish', 'feed_buy_request', 'feed_listing', 'feed_report', 'feed_seller_application', 'feed_settings', 'feed_type', 'finance_settings', 'freshness-record', 'kitchen', 'kitchen_user', 'loyalty_settings', 'occasion_request', 'occasion_settings', 'operations_settings', 'order', 'payment', 'points_transaction',
+  'dish', 'feed_buy_request', 'feed_listing', 'feed_report', 'feed_seller_application', 'feed_settings', 'feed_type', 'finance_settings', 'freshness-record', 'kitchen', 'kitchen_user', 'loyalty_settings', 'occasion_request', 'occasion_settings', 'operations_settings', 'order', 'outbox_event', 'payment', 'points_transaction',
   'product', 'product_change_request', 'rating', 'shipment', 'staff_member', 'staff_role', 'story', 'story_settings', 'user', 'vendor', 'vendor_application',
   'vendor_payout', 'visit_settings',
 ] as const;

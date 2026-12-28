@@ -48,6 +48,7 @@ import { RatingsModule } from '@modules/ratings';
 import { StaffModule } from '@modules/staff';
 import { KitchensModule } from '@modules/kitchens';
 import { CookingModule } from '@modules/cooking';
+import { VisitsAnimalsModule } from '@modules/visits';
 
 @Module({
   imports: [
@@ -98,6 +99,7 @@ import { CookingModule } from '@modules/cooking';
     AdhaModule,
     ChatModule,
     ModerationModule,
+    VisitsAnimalsModule,
     VisitsModule,
   ],
   providers: [

@@ -150,6 +150,9 @@ export class InMemoryOrderRepository
       walletGivenBack: Money.zero(),
       carcasses: request.carcasses,
       occasionRequestId: request.occasionRequestId ?? null,
+      reservedAnimalId: request.reservedAnimalId ?? null,
+      deposit: pricing.deposit,
+      visitFeeCredit: pricing.visitFeeCredit,
       codPart: Money.zero(),
       notes: request.notes,
       internalNote: null,
@@ -395,6 +398,10 @@ export class InMemoryOrderRepository
       fulfilmentDate: order.fulfilmentDate,
       paymentMethod: order.paymentMethod,
       total: order.total,
+      occasionRequestId: order.occasionRequestId,
+      reservedAnimalId: order.reservedAnimalId,
+      deposit: order.deposit,
+      visitFeeCredit: order.visitFeeCredit,
       itemCount: order.items.length,
       itemNames: order.items
         .slice(0, ORDER_SUMMARY_ITEM_NAMES)

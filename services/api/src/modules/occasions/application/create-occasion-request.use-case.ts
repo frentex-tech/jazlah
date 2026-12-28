@@ -7,6 +7,10 @@ import { IdempotencyRunner } from '@infra/database/idempotency-runner';
 import { TransactionRunner } from '@infra/database/transaction-runner';
 import { openOccasionRequest } from '../domain/open-occasion-request';
 import {
+  OCCASION_LINKED_ANIMALS,
+  type OccasionLinkedAnimals,
+} from '../domain/ports/occasion-linked-animals.port';
+import {
   OCCASION_ACTOR_NAMES,
   type OccasionActorNames,
 } from '../domain/ports/occasion-actor-names.port';
@@ -52,6 +56,8 @@ export class CreateOccasionRequestUseCase {
     @Inject(IdempotencyRunner)
     private readonly idempotency: Pick<IdempotencyRunner, 'runOnce'>,
     @Inject(CLOCK) private readonly clock: Clock,
+    @Inject(OCCASION_LINKED_ANIMALS)
+    private readonly linkedAnimals: OccasionLinkedAnimals,
   ) {}
 
   async execute(command: CreateOccasionRequestCommand): Promise<OccasionView> {
@@ -78,7 +84,11 @@ export class CreateOccasionRequestUseCase {
     const request = await this.requests.findForUser(requestId, command.userId);
     if (request === null) throw new AppError(ErrorCode.NOT_FOUND);
     return loadOccasionView(
-      { pickupPoints: this.pickupPoints, names: this.names },
+      {
+        pickupPoints: this.pickupPoints,
+        names: this.names,
+        linkedAnimals: this.linkedAnimals,
+      },
       request,
       this.clock.now(),
     );

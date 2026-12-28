@@ -308,6 +308,15 @@ Class | Method | HTTP request | Description
 [*CustomerAddressesApi*](doc/CustomerAddressesApi.md) | [**customerListAddresses**](doc/CustomerAddressesApi.md#customerlistaddresses) | **GET** /v1/customer/addresses | My saved addresses
 [*CustomerAddressesApi*](doc/CustomerAddressesApi.md) | [**customerSetDefaultAddress**](doc/CustomerAddressesApi.md#customersetdefaultaddress) | **POST** /v1/customer/addresses/{id}/default | Make an address my default
 [*CustomerAddressesApi*](doc/CustomerAddressesApi.md) | [**customerUpdateAddress**](doc/CustomerAddressesApi.md#customerupdateaddress) | **PATCH** /v1/customer/addresses/{id} | Change a saved address
+[*CustomerAnimalsApi*](doc/CustomerAnimalsApi.md) | [**customerCancelReservedAnimal**](doc/CustomerAnimalsApi.md#customercancelreservedanimal) | **POST** /v1/customer/animals/{id}/cancel | Cancel my animal
+[*CustomerAnimalsApi*](doc/CustomerAnimalsApi.md) | [**customerGetAnimalOptions**](doc/CustomerAnimalsApi.md#customergetanimaloptions) | **GET** /v1/customer/animals/{id}/options | Slaughter choices
+[*CustomerAnimalsApi*](doc/CustomerAnimalsApi.md) | [**customerGetReservedAnimal**](doc/CustomerAnimalsApi.md#customergetreservedanimal) | **GET** /v1/customer/animals/{id} | An animal
+[*CustomerAnimalsApi*](doc/CustomerAnimalsApi.md) | [**customerLinkAnimalOccasion**](doc/CustomerAnimalsApi.md#customerlinkanimaloccasion) | **POST** /v1/customer/animals/{id}/link-occasion | Link my animal to an occasion request
+[*CustomerAnimalsApi*](doc/CustomerAnimalsApi.md) | [**customerListAnimalDays**](doc/CustomerAnimalsApi.md#customerlistanimaldays) | **GET** /v1/customer/animals/{id}/days | Days for the slaughter
+[*CustomerAnimalsApi*](doc/CustomerAnimalsApi.md) | [**customerListReservedAnimals**](doc/CustomerAnimalsApi.md#customerlistreservedanimals) | **GET** /v1/customer/animals | My animals
+[*CustomerAnimalsApi*](doc/CustomerAnimalsApi.md) | [**customerPayAnimalDeposit**](doc/CustomerAnimalsApi.md#customerpayanimaldeposit) | **POST** /v1/customer/animals/{id}/pay-deposit | Pay the deposit
+[*CustomerAnimalsApi*](doc/CustomerAnimalsApi.md) | [**customerQuoteAnimalOrder**](doc/CustomerAnimalsApi.md#customerquoteanimalorder) | **POST** /v1/customer/animals/{id}/quote | Price the slaughter order
+[*CustomerAnimalsApi*](doc/CustomerAnimalsApi.md) | [**customerScheduleAnimal**](doc/CustomerAnimalsApi.md#customerscheduleanimal) | **POST** /v1/customer/animals/{id}/schedule | Schedule the slaughter
 [*CustomerCartApi*](doc/CustomerCartApi.md) | [**customerAddCartItem**](doc/CustomerCartApi.md#customeraddcartitem) | **POST** /v1/customer/cart/items | Add to my cart
 [*CustomerCartApi*](doc/CustomerCartApi.md) | [**customerApplyCoupon**](doc/CustomerCartApi.md#customerapplycoupon) | **POST** /v1/customer/cart/coupon | Apply a coupon
 [*CustomerCartApi*](doc/CustomerCartApi.md) | [**customerClearCart**](doc/CustomerCartApi.md#customerclearcart) | **DELETE** /v1/customer/cart | Empty my cart
@@ -451,6 +460,11 @@ Class | Method | HTTP request | Description
 [*PublicVisitsApi*](doc/PublicVisitsApi.md) | [**publicListVisitVendors**](doc/PublicVisitsApi.md#publiclistvisitvendors) | **GET** /v1/public/visit-vendors | Vendors offering farm visits
 [*VendorAccountApi*](doc/VendorAccountApi.md) | [**vendorGetMe**](doc/VendorAccountApi.md#vendorgetme) | **GET** /v1/vendor/me | Who is signed in
 [*VendorAccountApi*](doc/VendorAccountApi.md) | [**vendorLogoutAll**](doc/VendorAccountApi.md#vendorlogoutall) | **POST** /v1/vendor/auth/logout-all | Sign out of every vendor session of this user
+[*VendorAnimalsApi*](doc/VendorAnimalsApi.md) | [**vendorCancelReservedAnimal**](doc/VendorAnimalsApi.md#vendorcancelreservedanimal) | **POST** /v1/vendor/animals/{id}/cancel | Cancel a reserved animal
+[*VendorAnimalsApi*](doc/VendorAnimalsApi.md) | [**vendorGetReservedAnimal**](doc/VendorAnimalsApi.md#vendorgetreservedanimal) | **GET** /v1/vendor/animals/{id} | A reserved animal
+[*VendorAnimalsApi*](doc/VendorAnimalsApi.md) | [**vendorListAnimalProducts**](doc/VendorAnimalsApi.md#vendorlistanimalproducts) | **GET** /v1/vendor/animals/products | Products an animal can be
+[*VendorAnimalsApi*](doc/VendorAnimalsApi.md) | [**vendorListReservedAnimals**](doc/VendorAnimalsApi.md#vendorlistreservedanimals) | **GET** /v1/vendor/animals | Reserved animals
+[*VendorAnimalsApi*](doc/VendorAnimalsApi.md) | [**vendorRegisterReservedAnimal**](doc/VendorAnimalsApi.md#vendorregisterreservedanimal) | **POST** /v1/vendor/visits/{bookingId}/animals | Register a reserved animal
 [*VendorCatalogListsApi*](doc/VendorCatalogListsApi.md) | [**vendorListCatalogListEntries**](doc/VendorCatalogListsApi.md#vendorlistcataloglistentries) | **GET** /v1/vendor/lists/{list} | The active entries of a list, for the product form
 [*VendorCatalogListsApi*](doc/VendorCatalogListsApi.md) | [**vendorListCuttingPackagingIncompatibilities**](doc/VendorCatalogListsApi.md#vendorlistcuttingpackagingincompatibilities) | **GET** /v1/vendor/cutting-packaging-incompatibilities | The cutting and packaging pairs a customer cannot choose
 [*VendorDashboardApi*](doc/VendorDashboardApi.md) | [**vendorGetDashboardOverview**](doc/VendorDashboardApi.md#vendorgetdashboardoverview) | **GET** /v1/vendor/dashboard/overview | Dashboard overview
@@ -587,6 +601,16 @@ Class | Method | HTTP request | Description
  - [AdminVisitSettingsResponseDto](doc/AdminVisitSettingsResponseDto.md)
  - [AdminVisitVendorPageResponseDto](doc/AdminVisitVendorPageResponseDto.md)
  - [AdminVisitVendorResponseDto](doc/AdminVisitVendorResponseDto.md)
+ - [AnimalCuttingStyleResponseDto](doc/AnimalCuttingStyleResponseDto.md)
+ - [AnimalDepositMethod](doc/AnimalDepositMethod.md)
+ - [AnimalExclusionItemResponseDto](doc/AnimalExclusionItemResponseDto.md)
+ - [AnimalFulfilmentInputDto](doc/AnimalFulfilmentInputDto.md)
+ - [AnimalOptionsResponseDto](doc/AnimalOptionsResponseDto.md)
+ - [AnimalPackagingResponseDto](doc/AnimalPackagingResponseDto.md)
+ - [AnimalQuoteRequestDto](doc/AnimalQuoteRequestDto.md)
+ - [AnimalQuoteResponseDto](doc/AnimalQuoteResponseDto.md)
+ - [AnimalRefundStatus](doc/AnimalRefundStatus.md)
+ - [AnimalWithPaymentResponseDto](doc/AnimalWithPaymentResponseDto.md)
  - [ApplyCouponDto](doc/ApplyCouponDto.md)
  - [ApplyFeedSellerDto](doc/ApplyFeedSellerDto.md)
  - [AssignComplaintDto](doc/AssignComplaintDto.md)
@@ -612,6 +636,7 @@ Class | Method | HTTP request | Description
  - [CancelMyVisitBookingDto](doc/CancelMyVisitBookingDto.md)
  - [CancelOccasionRequestDto](doc/CancelOccasionRequestDto.md)
  - [CancelOrderDto](doc/CancelOrderDto.md)
+ - [CancelReservedAnimalByVendorDto](doc/CancelReservedAnimalByVendorDto.md)
  - [CancelVendorVisitBookingDto](doc/CancelVendorVisitBookingDto.md)
  - [CancellationQuoteResponseDto](doc/CancellationQuoteResponseDto.md)
  - [CardRefundToWalletResponseDto](doc/CardRefundToWalletResponseDto.md)
@@ -739,6 +764,7 @@ Class | Method | HTTP request | Description
  - [DashboardStatusSplitResponseDto](doc/DashboardStatusSplitResponseDto.md)
  - [DashboardTopProductResponseDto](doc/DashboardTopProductResponseDto.md)
  - [DashboardTopVendorResponseDto](doc/DashboardTopVendorResponseDto.md)
+ - [DayUnavailableReason](doc/DayUnavailableReason.md)
  - [DefaultCapacityDto](doc/DefaultCapacityDto.md)
  - [DeviceResponseDto](doc/DeviceResponseDto.md)
  - [DishNameDto](doc/DishNameDto.md)
@@ -823,6 +849,7 @@ Class | Method | HTTP request | Description
  - [KitchenZoneResponseDto](doc/KitchenZoneResponseDto.md)
  - [LedgerEntryPageResponseDto](doc/LedgerEntryPageResponseDto.md)
  - [LedgerEntryResponseDto](doc/LedgerEntryResponseDto.md)
+ - [LinkAnimalOccasionDto](doc/LinkAnimalOccasionDto.md)
  - [LinkTargetListResponseDto](doc/LinkTargetListResponseDto.md)
  - [LinkTargetResponseDto](doc/LinkTargetResponseDto.md)
  - [LivenessResponseDto](doc/LivenessResponseDto.md)
@@ -856,6 +883,7 @@ Class | Method | HTTP request | Description
  - [OccasionActorType](doc/OccasionActorType.md)
  - [OccasionAddressResponseDto](doc/OccasionAddressResponseDto.md)
  - [OccasionAdminAction](doc/OccasionAdminAction.md)
+ - [OccasionAnimalRefResponseDto](doc/OccasionAnimalRefResponseDto.md)
  - [OccasionAvailabilityResponseDto](doc/OccasionAvailabilityResponseDto.md)
  - [OccasionBalanceMethod](doc/OccasionBalanceMethod.md)
  - [OccasionBreakdownEntryResponseDto](doc/OccasionBreakdownEntryResponseDto.md)
@@ -870,6 +898,7 @@ Class | Method | HTTP request | Description
  - [OccasionLineInputDto](doc/OccasionLineInputDto.md)
  - [OccasionLineResponseDto](doc/OccasionLineResponseDto.md)
  - [OccasionLineSizeResponseDto](doc/OccasionLineSizeResponseDto.md)
+ - [OccasionLinkedAnimalResponseDto](doc/OccasionLinkedAnimalResponseDto.md)
  - [OccasionListItemResponseDto](doc/OccasionListItemResponseDto.md)
  - [OccasionNamedResponseDto](doc/OccasionNamedResponseDto.md)
  - [OccasionOnlineMethod](doc/OccasionOnlineMethod.md)
@@ -916,6 +945,7 @@ Class | Method | HTTP request | Description
  - [OrderPaymentSummaryResponseDto](doc/OrderPaymentSummaryResponseDto.md)
  - [OrderRefundResponseDto](doc/OrderRefundResponseDto.md)
  - [OrderResponseDto](doc/OrderResponseDto.md)
+ - [OrderSource](doc/OrderSource.md)
  - [OrderStatus](doc/OrderStatus.md)
  - [OrderSummaryResponseDto](doc/OrderSummaryResponseDto.md)
  - [OrderTimelineEntryResponseDto](doc/OrderTimelineEntryResponseDto.md)
@@ -928,8 +958,11 @@ Class | Method | HTTP request | Description
  - [PackagingPriceDto](doc/PackagingPriceDto.md)
  - [PageListResponseDto](doc/PageListResponseDto.md)
  - [PageResponseDto](doc/PageResponseDto.md)
+ - [PayAnimalDepositDto](doc/PayAnimalDepositDto.md)
  - [PayOccasionDto](doc/PayOccasionDto.md)
  - [PayVisitBookingDto](doc/PayVisitBookingDto.md)
+ - [PaymentChannel](doc/PaymentChannel.md)
+ - [PaymentLocale](doc/PaymentLocale.md)
  - [PaymentMethod](doc/PaymentMethod.md)
  - [PaymentMethodListResponseDto](doc/PaymentMethodListResponseDto.md)
  - [PaymentMethodOptionResponseDto](doc/PaymentMethodOptionResponseDto.md)
@@ -966,6 +999,7 @@ Class | Method | HTTP request | Description
  - [ProductCuttingResponseDto](doc/ProductCuttingResponseDto.md)
  - [ProductDishResponseDto](doc/ProductDishResponseDto.md)
  - [ProductImageResponseDto](doc/ProductImageResponseDto.md)
+ - [ProductPackaging](doc/ProductPackaging.md)
  - [ProductPackagingDto](doc/ProductPackagingDto.md)
  - [ProductPackagingResponseDto](doc/ProductPackagingResponseDto.md)
  - [ProductResponseDto](doc/ProductResponseDto.md)
@@ -1005,6 +1039,7 @@ Class | Method | HTTP request | Description
  - [ReferenceItemResponseDto](doc/ReferenceItemResponseDto.md)
  - [RefreshTokenDto](doc/RefreshTokenDto.md)
  - [RegisterDeviceDto](doc/RegisterDeviceDto.md)
+ - [RegisterReservedAnimalDto](doc/RegisterReservedAnimalDto.md)
  - [RejectComplaintDto](doc/RejectComplaintDto.md)
  - [RejectProductDto](doc/RejectProductDto.md)
  - [RejectSellerApplicationDto](doc/RejectSellerApplicationDto.md)
@@ -1023,6 +1058,18 @@ Class | Method | HTTP request | Description
  - [RescheduleCookingJobDto](doc/RescheduleCookingJobDto.md)
  - [RescheduleDayListResponseDto](doc/RescheduleDayListResponseDto.md)
  - [RescheduleDeliveryDto](doc/RescheduleDeliveryDto.md)
+ - [ReservedAnimalCancelReason](doc/ReservedAnimalCancelReason.md)
+ - [ReservedAnimalCustomerAction](doc/ReservedAnimalCustomerAction.md)
+ - [ReservedAnimalCustomerResponseDto](doc/ReservedAnimalCustomerResponseDto.md)
+ - [ReservedAnimalOrderResponseDto](doc/ReservedAnimalOrderResponseDto.md)
+ - [ReservedAnimalPageResponseDto](doc/ReservedAnimalPageResponseDto.md)
+ - [ReservedAnimalPhotoResponseDto](doc/ReservedAnimalPhotoResponseDto.md)
+ - [ReservedAnimalProductResponseDto](doc/ReservedAnimalProductResponseDto.md)
+ - [ReservedAnimalResponseDto](doc/ReservedAnimalResponseDto.md)
+ - [ReservedAnimalSizeResponseDto](doc/ReservedAnimalSizeResponseDto.md)
+ - [ReservedAnimalStatus](doc/ReservedAnimalStatus.md)
+ - [ReservedAnimalVendorAction](doc/ReservedAnimalVendorAction.md)
+ - [ReservedAnimalVendorResponseDto](doc/ReservedAnimalVendorResponseDto.md)
  - [ResolveComplaintDto](doc/ResolveComplaintDto.md)
  - [ReviewPageResponseDto](doc/ReviewPageResponseDto.md)
  - [ReviewQueueItemResponseDto](doc/ReviewQueueItemResponseDto.md)
@@ -1034,6 +1081,7 @@ Class | Method | HTTP request | Description
  - [RoleResponseDto](doc/RoleResponseDto.md)
  - [SalesReportResponseDto](doc/SalesReportResponseDto.md)
  - [SalesReportRowResponseDto](doc/SalesReportRowResponseDto.md)
+ - [ScheduleAnimalDto](doc/ScheduleAnimalDto.md)
  - [SellerApplicantResponseDto](doc/SellerApplicantResponseDto.md)
  - [SendCampaignDto](doc/SendCampaignDto.md)
  - [SendChatMessageDto](doc/SendChatMessageDto.md)
@@ -1119,6 +1167,9 @@ Class | Method | HTTP request | Description
  - [UserBlockResponseDto](doc/UserBlockResponseDto.md)
  - [VatReportResponseDto](doc/VatReportResponseDto.md)
  - [VatReportRowResponseDto](doc/VatReportRowResponseDto.md)
+ - [VendorAnimalDepositPaymentResponseDto](doc/VendorAnimalDepositPaymentResponseDto.md)
+ - [VendorAnimalProductResponseDto](doc/VendorAnimalProductResponseDto.md)
+ - [VendorAnimalProductsResponseDto](doc/VendorAnimalProductsResponseDto.md)
  - [VendorApplicationDetailResponseDto](doc/VendorApplicationDetailResponseDto.md)
  - [VendorApplicationDocumentDto](doc/VendorApplicationDocumentDto.md)
  - [VendorApplicationDocumentLinkResponseDto](doc/VendorApplicationDocumentLinkResponseDto.md)
@@ -1136,6 +1187,8 @@ Class | Method | HTTP request | Description
  - [VendorIncompatibilityListResponseDto](doc/VendorIncompatibilityListResponseDto.md)
  - [VendorIncompatibilityResponseDto](doc/VendorIncompatibilityResponseDto.md)
  - [VendorProfileResponseDto](doc/VendorProfileResponseDto.md)
+ - [VendorReservedAnimalPageResponseDto](doc/VendorReservedAnimalPageResponseDto.md)
+ - [VendorReservedAnimalResponseDto](doc/VendorReservedAnimalResponseDto.md)
  - [VendorScheduleDayResponseDto](doc/VendorScheduleDayResponseDto.md)
  - [VendorScheduleResponseDto](doc/VendorScheduleResponseDto.md)
  - [VendorVisitBookingPageResponseDto](doc/VendorVisitBookingPageResponseDto.md)
@@ -1144,6 +1197,7 @@ Class | Method | HTTP request | Description
  - [VendorVisitOverridesResponseDto](doc/VendorVisitOverridesResponseDto.md)
  - [VendorVisitSettingsResponseDto](doc/VendorVisitSettingsResponseDto.md)
  - [VerifyOtpDto](doc/VerifyOtpDto.md)
+ - [VisitBookingAnimalResponseDto](doc/VisitBookingAnimalResponseDto.md)
  - [VisitBookingCustomerAction](doc/VisitBookingCustomerAction.md)
  - [VisitBookingCustomerResponseDto](doc/VisitBookingCustomerResponseDto.md)
  - [VisitBookingPageResponseDto](doc/VisitBookingPageResponseDto.md)

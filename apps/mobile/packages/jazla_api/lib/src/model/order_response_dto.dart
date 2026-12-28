@@ -21,6 +21,7 @@ import 'package:jazla_api/src/model/order_item_response_dto.dart';
 import 'package:jazla_api/src/model/order_timeline_entry_response_dto.dart';
 import 'package:jazla_api/src/model/order_address_response_dto.dart';
 import 'package:jazla_api/src/model/fulfilment_method.dart';
+import 'package:jazla_api/src/model/order_source.dart';
 import 'package:json_annotation/json_annotation.dart';
 
 part 'order_response_dto.g.dart';
@@ -83,6 +84,14 @@ class OrderResponseDto {
     required  this.serviceFeeHalalas,
 
     required  this.occasionRequestId,
+
+     this.source_,
+
+     this.reservedAnimalId,
+
+     this.depositHalalas,
+
+     this.visitFeeCreditHalalas,
 
     required  this.paidHalalas,
 
@@ -439,6 +448,59 @@ class OrderResponseDto {
 
 
 
+      /// Where the order came from (animals.md D2): `animal` for a reserved animal’s slaughter order, `occasion` for an occasion request’s order (also with a linked animal), otherwise `cart`. Always sent by the API; optional in the schema only so clients built before it still compile.
+  @JsonKey(
+    
+    name: r'source',
+    required: false,
+    includeIfNull: false,
+  unknownEnumValue: OrderSource.unknownDefaultOpenApi,
+  )
+
+
+  final OrderSource? source_;
+
+
+
+      /// The reserved animal the order slaughters (GET …/animals/{id}); null for every other order. Always sent by the API; optional in the schema only so clients built before it still compile.
+  @JsonKey(
+    
+    name: r'reservedAnimalId',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final String? reservedAnimalId;
+
+
+
+      /// The reserved animal’s deposit, already paid and subtracted from the total, halalas; 0 for every other order. Always sent by the API; optional in the schema only so clients built before it still compile.
+  @JsonKey(
+    
+    name: r'depositHalalas',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final num? depositHalalas;
+
+
+
+      /// The farm-visit fee credited to the reserved animal, subtracted from the total, halalas; 0 for every other order. Always sent by the API; optional in the schema only so clients built before it still compile.
+  @JsonKey(
+    
+    name: r'visitFeeCreditHalalas',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final num? visitFeeCreditHalalas;
+
+
+
       /// What was paid so far, in halalas: the wallet part, the card part and the cash collected (payment.walletPaidHalalas + payment.cardOrCashPaidHalalas). An occasion order with only its deposit captured shows the deposit.
   @JsonKey(
     
@@ -714,6 +776,10 @@ class OrderResponseDto {
       other.deliveryFeeHalalas == deliveryFeeHalalas &&
       other.serviceFeeHalalas == serviceFeeHalalas &&
       other.occasionRequestId == occasionRequestId &&
+      other.source_ == source_ &&
+      other.reservedAnimalId == reservedAnimalId &&
+      other.depositHalalas == depositHalalas &&
+      other.visitFeeCreditHalalas == visitFeeCreditHalalas &&
       other.paidHalalas == paidHalalas &&
       other.cashToCollectHalalas == cashToCollectHalalas &&
       other.vatHalalas == vatHalalas &&
@@ -760,6 +826,10 @@ class OrderResponseDto {
         deliveryFeeHalalas.hashCode +
         serviceFeeHalalas.hashCode +
         (occasionRequestId == null ? 0 : occasionRequestId.hashCode) +
+        source_.hashCode +
+        (reservedAnimalId == null ? 0 : reservedAnimalId.hashCode) +
+        depositHalalas.hashCode +
+        visitFeeCreditHalalas.hashCode +
         paidHalalas.hashCode +
         cashToCollectHalalas.hashCode +
         vatHalalas.hashCode +

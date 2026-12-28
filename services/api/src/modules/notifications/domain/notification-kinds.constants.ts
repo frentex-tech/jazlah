@@ -35,6 +35,13 @@ export const NOTIFICATION_KINDS = [
   'feed_warning',
   'feed_banned',
   'feed_unbanned',
+  // Contract v11-part5/animals.md §7.
+  'animal_registered',
+  'animal_deposit_due_soon',
+  'animal_deposit_paid',
+  'animal_deposit_expired',
+  'animal_cancelled_by_vendor',
+  'animal_cancelled_by_customer',
   // Contract v11-part5/visits.md §7.1.
   'visit_booked',
   'visit_reminder_24h',

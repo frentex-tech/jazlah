@@ -1,0 +1,104 @@
+import { Inject, Injectable } from '@nestjs/common';
+import { Money } from '@common/money/money';
+import type { PaymentsConfig } from '@config/payments-config.type';
+import { paymentsConfig } from '@config/payments.config';
+import {
+  PAYMENT_REPOSITORY,
+  type PaymentAttempt,
+  type PaymentRepository,
+} from '@modules/payments';
+import { FeatureFlagsService } from '@modules/settings';
+import { GetWalletUseCase } from '@modules/wallet';
+import type { ReservedAnimalPaymentViews } from '../domain/ports/reserved-animal-payment-views.port';
+import type { ReservedAnimalPayment } from '../domain/reserved-animal-payment.type';
+import type { ReservedAnimalPaymentMethods } from '../domain/reserved-animal-payment-methods.type';
+
+/**
+ * `ReservedAnimalPaymentViews` on the payments repository and the wallet (global module,
+ * behind the `wallet` flag, as checkout reads it). Reads only: `nextAction` is the page
+ * already kept on an `initiated` attempt (no provider call on a read), null otherwise or
+ * without a public base URL; return URL as `PayAnimalDepositUseCase` builds it.
+ */
+@Injectable()
+export class PaymentsReservedAnimalPaymentViews implements ReservedAnimalPaymentViews {
+  constructor(
+    @Inject(PAYMENT_REPOSITORY)
+    private readonly payments: Pick<PaymentRepository, 'listOfReservedAnimal'>,
+    @Inject(paymentsConfig.KEY)
+    private readonly config: Pick<PaymentsConfig, 'publicBaseUrl'>,
+    @Inject(FeatureFlagsService)
+    private readonly features: Pick<FeatureFlagsService, 'isEnabled'>,
+    @Inject(GetWalletUseCase)
+    private readonly wallets: Pick<GetWalletUseCase, 'execute'>,
+  ) {}
+
+  async latestDepositsOf(
+    animalIds: readonly string[],
+  ): Promise<ReadonlyMap<string, ReservedAnimalPayment>> {
+    // shortcut: one read per animal, at most a page (no batch read in payments); add `latestOfReservedAnimals` if pages grow.
+    const latest = await Promise.all(
+      animalIds.map(async (id) => {
+        const [attempt] = await this.payments.listOfReservedAnimal(id);
+        return attempt === undefined
+          ? null
+          : ([id, this.toView(attempt)] as const);
+      }),
+    );
+    return new Map(latest.filter((entry) => entry !== null));
+  }
+
+  async depositMethodsFor(
+    userId: string,
+    deposit: Money,
+  ): Promise<ReservedAnimalPaymentMethods> {
+    const balance = (await this.features.isEnabled('wallet'))
+      ? await this.wallets.execute(userId)
+      : null;
+    const online = [
+      { method: 'mada', isAvailable: true, reason: null },
+      { method: 'card', isAvailable: true, reason: null },
+    ] as const;
+    return {
+      items:
+        balance === null
+          ? online
+          : [
+              ...online,
+              balance.isLessThan(deposit)
+                ? {
+                    method: 'wallet',
+                    isAvailable: false,
+                    reason: 'INSUFFICIENT_BALANCE',
+                  }
+                : { method: 'wallet', isAvailable: true, reason: null },
+            ],
+      walletBalance: balance ?? Money.zero(),
+      total: deposit,
+    };
+  }
+
+  private toView(attempt: PaymentAttempt): ReservedAnimalPayment {
+    const base = this.config.publicBaseUrl;
+    return {
+      id: attempt.id,
+      method: attempt.method,
+      status: attempt.status,
+      amount: attempt.amount,
+      nextAction:
+        attempt.status === 'initiated' &&
+        attempt.redirectUrl !== null &&
+        base !== undefined &&
+        attempt.reservedAnimalId !== undefined
+          ? {
+              type: 'redirect',
+              redirectUrl: attempt.redirectUrl,
+              returnUrl: new URL(
+                `/v1/webhooks/payments/${attempt.provider}/return/animal/${attempt.reservedAnimalId}`,
+                base,
+              ).href,
+            }
+          : null,
+      createdAt: attempt.createdAt,
+    };
+  }
+}

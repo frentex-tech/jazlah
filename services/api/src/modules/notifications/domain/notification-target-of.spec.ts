@@ -47,6 +47,9 @@ describe('notificationTargetOf', () => {
       route: 'feed',
       id: 'user-1',
     });
+    expect(
+      notificationTargetOf({ ...NONE, reservedAnimalId: 'animal-1' }),
+    ).toEqual({ route: 'animal', id: 'animal-1' });
   });
   it('adds the conversation only to a buy request target, and only when set (#998)', () => {
     expect(

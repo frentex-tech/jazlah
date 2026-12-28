@@ -1,5 +1,6 @@
 import type { NotificationKind } from '../domain/notification-kind.type';
 import type { NotificationCopy } from '../domain/notification-copy.type';
+import type { NotificationVariant } from '../domain/notification-variant.type';
 export const EN_TEMPLATES = {
   confirmed: {
     title: 'Order confirmed',
@@ -138,6 +139,30 @@ export const EN_TEMPLATES = {
     title: 'Suspension lifted',
     body: 'Your suspension was lifted. You can use the feed marketplace again',
   },
+  animal_registered: {
+    title: 'Animal registered',
+    body: '{vendor} registered your animal ({tag}). Pay the deposit within {hours} to keep it.',
+  },
+  animal_deposit_due_soon: {
+    title: 'Deposit due soon',
+    body: '{hours} left to pay the deposit for animal {tag}. Pay it to keep the reservation.',
+  },
+  animal_deposit_paid: {
+    title: 'Deposit received',
+    body: 'We got the deposit for animal {tag}. You can now schedule the slaughter.',
+  },
+  animal_deposit_expired: {
+    title: 'Deposit time ran out',
+    body: "The deposit for animal {tag} wasn't paid in time, so the reservation was cancelled.",
+  },
+  animal_cancelled_by_vendor: {
+    title: 'Animal reservation cancelled',
+    body: '{vendor} cancelled animal {tag}.',
+  },
+  animal_cancelled_by_customer: {
+    title: 'Customer cancelled',
+    body: 'The customer cancelled animal {tag}.',
+  },
   visit_booked: {
     title: 'Your visit is booked',
     body: 'Your visit to {vendorName} on {date} at {time}',
@@ -155,3 +180,26 @@ export const EN_TEMPLATES = {
     body: '{vendorName} cancelled your visit on {date}.{refundNote}',
   },
 } as const satisfies Record<NotificationKind, NotificationCopy>;
+
+/** The other copy of a kind, picked by the event's `variant` (animals.md §7). */
+export const EN_VARIANTS: Readonly<
+  Partial<
+    Record<
+      NotificationKind,
+      Partial<Record<NotificationVariant, NotificationCopy>>
+    >
+  >
+> = {
+  animal_registered: {
+    no_deposit: {
+      title: 'Animal registered',
+      body: '{vendor} registered your animal ({tag}). You can now schedule the slaughter.',
+    },
+  },
+  animal_cancelled_by_vendor: {
+    refund: {
+      title: 'Animal reservation cancelled',
+      body: '{vendor} cancelled animal {tag}. Your deposit will be refunded in full.',
+    },
+  },
+};
