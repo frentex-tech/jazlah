@@ -275,3 +275,44 @@ test("Help menu opened while the page is still loading closes normally afterward
   }).toPass({ timeout: 10_000 });
   await expect(page.locator("header .help-menu > summary")).toBeFocused();
 });
+
+for (const lang of ["ar", "en"] as const)
+  test("The main bar never overlaps its links on a narrow desktop " + lang, async ({ page }) => {
+    const names = [
+      { ar: "الذبائح المذبوحة", en: "Slaughtered carcasses" },
+      { ar: "حاشي", en: "Camel" },
+      { ar: "لحوم بالكيلو", en: "Meat by the kilo" },
+      { ar: "عجل", en: "Veal" },
+    ];
+    await page.route("**/bff/catalog/categories/**", (route) =>
+      route.fulfill({ json: { items: names.map((name, i) => ({ id: String(i + 1), name })) } }),
+    );
+    await page.route("**/bff/catalog/settings/**", (route) =>
+      route.fulfill({ json: { features: { kitchens: true, charity: true, occasions: true } } }),
+    );
+    const bar = page.locator("header .site-nav");
+    const boxes = () =>
+      bar.locator(".header-nav-link:visible").evaluateAll((links) =>
+        links
+          .map((el) => el.getBoundingClientRect())
+          .map((r) => [r.left, r.right])
+          .sort((a, b) => a[0] - b[0]),
+      );
+    await page.setViewportSize({ width: 1024, height: 700 });
+    await page.goto(`/${lang}/`);
+    await expect(bar.locator(`a[href="/${lang}/occasions/"]`)).toBeVisible();
+    await expect(bar.locator("a[data-category]")).toHaveCount(4);
+    for (const width of [1024, 1152, 1280]) {
+      await page.setViewportSize({ width, height: 700 });
+      await expect(async () => {
+        const all = await boxes();
+        for (let i = 1; i < all.length; i++) expect(all[i][0]).toBeGreaterThanOrEqual(all[i - 1][1]);
+        expect(all[0][0]).toBeGreaterThanOrEqual(0);
+        expect(all[all.length - 1][1]).toBeLessThanOrEqual(width);
+      }).toPass({ timeout: 5000 });
+    }
+    // A wide screen brings the categories back; every one fits in Arabic.
+    await page.setViewportSize({ width: 1440, height: 800 });
+    if (lang === "ar") await expect(bar.locator("a[data-category]:visible")).toHaveCount(4);
+    else await expect(bar.locator("a[data-category]").first()).toBeVisible();
+  });
