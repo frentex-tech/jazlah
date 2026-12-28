@@ -21,6 +21,7 @@ test('a new applicant sends a full application with documents', async ({ page })
   await page.getByLabel('رقم السجل التجاري').fill('1010000101'); // the seeded ملحمة النخبة's: refused at submit
   await page.getByLabel('الرقم الضريبي (اختياري)').fill('310123456700003');
   await page.getByLabel('المدينة').fill('الرياض');
+  await page.getByLabel('البريد الإلكتروني').fill(`owner-${RUN}@example.sa`); // required since #252
   await page.getByRole('button', { name: 'التالي' }).click();
 
   await expect(page.getByRole('heading', { level: 1, name: 'المستندات' })).toBeVisible();
