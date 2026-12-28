@@ -1,6 +1,6 @@
 "use client";
 import { chat as chatCopy } from "@/content/chat";
-import { Report } from "@/features/chat/Moderation";
+import { Block, Report } from "@/features/chat/Moderation";
 import { useMutation } from "@tanstack/react-query";
 import { useState, useEffect } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
@@ -425,7 +425,7 @@ function Detail({ lang, id, wanted, user }: Viewer & { id: string }) {
               {t.mine}
             </Link>
           )}
-          {chat && "blockedByMe" in x && x.blockedByMe && (
+          {chat && "canRespond" in x && x.blockedByMe && (
             <Link
               className="action-outline"
               href={"/" + lang + "/chat/blocked/"}
@@ -445,7 +445,10 @@ function Detail({ lang, id, wanted, user }: Viewer & { id: string }) {
                 {t.sell}
               </Link>
             )}
-          {"canChat" in x && !x.isMine && (
+          {chat && "canChat" in x && x.blockedByMe && (
+            <Block lang={lang} id={x.seller.id} unblock />
+          )}
+          {"canChat" in x && !x.isMine && !x.blockedByMe && x.seller.phone && (
             <Link className="action-outline" href={"tel:" + x.seller.phone}>
               {t.call}
             </Link>

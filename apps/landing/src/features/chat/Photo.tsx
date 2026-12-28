@@ -56,7 +56,7 @@ export function Photo({ lang, message }: Lang & { message: Message }) {
     <img
       key={image.url + String(used.current)}
       alt={chat[lang].photo}
-      className="max-w-full rounded-image"
+      className="h-phone w-full rounded-image object-contain"
       src={image.url}
       referrerPolicy="no-referrer"
       onError={() => void refresh()}

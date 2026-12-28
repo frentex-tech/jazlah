@@ -253,3 +253,94 @@ test("rate limit keeps the retry delay", async ({ page }) => {
   await page.goto("/en/feed/");
   await expect(page.getByText(/Please wait 17 seconds/)).toBeVisible();
 });
+test("approved seller tools follow each supplied action set", async ({
+  page,
+}) => {
+  await page.route("**/bff/me/", (r) => r.fulfill({ json: customer }));
+  await page.route("**/bff/feed/me/", (r) =>
+    r.fulfill({
+      json: { ...profile, isSeller: true, sellerStatus: "approved" },
+    }),
+  );
+  const actions: Schema["FeedListingAction"][] = [
+    "edit",
+    "pause",
+    "resume",
+    "renew",
+    "delete",
+  ];
+  const rows = Array.from(
+    { length: 32 },
+    (_, i): Schema["MyFeedListingResponseDto"] => ({
+      id: id.slice(0, -2) + i.toString(16).padStart(2, "0"),
+      createdAt,
+      updatedAt: createdAt,
+      expiresAt: item.expiresAt,
+      status: "active",
+      title: "Hay " + i,
+      type: item.type,
+      city: item.city,
+      description: null,
+      quantity: 1,
+      minOrderQuantity: null,
+      unit: "bale",
+      unitWeightKg: null,
+      priceHalalasPerUnit: 500,
+      pricePerKgHalalas: null,
+      location: { latitude: 24, longitude: 46 },
+      distanceKm: null,
+      images: [
+        {
+          mediaId: id,
+          url: "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=",
+        },
+      ],
+      deliveryAvailable: false,
+      deliveryNotes: null,
+      seller: { id, city: item.city, name: "Farm", sellerSince: createdAt },
+      viewsCount: 0,
+      conversationsCount: 0,
+      removedNote: null,
+      removedReasonCode: null,
+      allowedActions: actions.filter((_, n) => i & (1 << n)),
+    }),
+  );
+  await page.route("**/bff/feed/my/listings/**", (r) =>
+    r.fulfill({ json: { items: rows, nextCursor: null } }),
+  );
+  await page.goto("/en/feed/my/listings/");
+  await expect(
+    page.getByRole("button", { name: "Post listing" }),
+  ).toBeVisible();
+  const cards = page.locator("main article");
+  await expect(cards).toHaveCount(rows.length);
+  expect(
+    await cards.evaluateAll((cards) =>
+      cards.map((card) =>
+        Array.from(card.querySelectorAll("button"), (b) =>
+          b.textContent?.toLowerCase(),
+        ),
+      ),
+    ),
+  ).toEqual(rows.map((x) => x.allowedActions));
+});
+test("nearest uses the browser point only in API requests", async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(["geolocation"]);
+  await context.setGeolocation({ latitude: 24.7136, longitude: 46.6753 });
+  await page.goto("/en/feed/");
+  await page.getByRole("combobox", { name: "Sort by" }).click();
+  await page.getByRole("option", { name: "Nearest" }).click();
+  const near = page.waitForRequest(
+    (req) =>
+      req.url().includes("/bff/catalog/feed/listings/") &&
+      new URL(req.url()).searchParams.has("near"),
+  );
+  await page.getByRole("button", { name: "Show results" }).click();
+  expect(new URL((await near).url()).searchParams.get("near")).toBe(
+    "24.7136,46.6753",
+  );
+  expect(new URL(page.url()).searchParams.has("near")).toBe(false);
+});

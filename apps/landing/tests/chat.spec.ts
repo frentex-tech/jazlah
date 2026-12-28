@@ -114,3 +114,77 @@ for (const blocked of [true, false])
       await expect(page.getByText("Hello", { exact: true })).toHaveCount(1);
     },
   );
+test("a reconnect fills an entire missed page once and advances the cursor", async ({
+  page,
+}) => {
+  const rows = Array.from({ length: 52 }, (_, i): Message => ({
+    id: id.slice(0, -2) + i.toString(16).padStart(2, "0"),
+    clientMessageId: userId.slice(0, -2) + i.toString(16).padStart(2, "0"),
+    conversationId: id,
+    createdAt,
+    senderId: id,
+    sentByMe: false,
+    type: "text",
+    image: null,
+    body: "Incoming " + i,
+    readAt: createdAt,
+  }));
+  const afters: string[] = [];
+  await page.addInitScript(() => {
+    class Stream extends EventTarget {
+      onopen?: () => void;
+      connect = () => this.onopen?.();
+      constructor() {
+        super();
+        window.addEventListener("test-reconnect", this.connect);
+      }
+      close() {
+        window.removeEventListener("test-reconnect", this.connect);
+      }
+    }
+    Object.defineProperty(window, "EventSource", { value: Stream });
+  });
+  await page.route("**/bff/**", (r) => {
+    const url = new URL(r.request().url()),
+      path = url.pathname;
+    const ok = (json: object) => r.fulfill({ json });
+    if (path.endsWith("/settings/client/"))
+      return ok({ features: { chat: true, feed: false } });
+    if (path.endsWith("/me/"))
+      return ok({
+        userId,
+        phone: "",
+        audience: "customer",
+        organisationId: null,
+        sessionId: id,
+        fullName: "Buyer",
+        email: null,
+        preferredLanguage: "en",
+        profileComplete: true,
+        marketingConsent: { granted: false, changedAt: null },
+      });
+    if (path.endsWith("/unread/")) return ok({ messages: 0, conversations: 0 });
+    if (path.endsWith("/conversations/" + id + "/")) return ok(c);
+    if (path.endsWith("/messages/")) {
+      const after = url.searchParams.get("after");
+      if (after) afters.push(after);
+      const start = rows.findIndex((m) => m.id === after) + 1;
+      return ok({
+        items: after ? rows.slice(start, start + 50) : rows.slice(0, 1),
+        nextCursor: null,
+      });
+    }
+    return ok({ items: [], nextCursor: null });
+  });
+  await page.goto("/en/chat/" + id + "/");
+  await expect(page.getByText("Incoming 0", { exact: true })).toBeVisible();
+  await page.evaluate(() => window.dispatchEvent(new Event("test-reconnect")));
+  await expect(page.getByText("Incoming 51", { exact: true })).toBeVisible();
+  expect(afters).toContain(rows[50].id);
+  await page.evaluate(() => window.dispatchEvent(new Event("test-reconnect")));
+  await expect.poll(() => afters.includes(rows[51].id)).toBe(true);
+  await expect(page.locator("main").getByText(/^Incoming [0-9]+$/)).toHaveCount(
+    52,
+  );
+  await expect(page.getByText("Hay", { exact: true })).toHaveCount(0);
+});

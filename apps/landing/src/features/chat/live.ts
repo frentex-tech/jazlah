@@ -40,7 +40,11 @@ export function useLive(user: string) {
             return;
           for (const part of ["unread", "list", "history", "detail"]) {
             if (!visible()) return;
+            // A request already underway may predate this event.
+            const busy =
+              cache.isFetching({ queryKey: ["chat", user, part] }) > 0;
             await refetch(part);
+            if (busy && visible()) await refetch(part);
           }
         } while (again);
       } finally {

@@ -1,5 +1,8 @@
 "use client";
-import { useState } from "react";
+import { MapPicker, type Point } from "@/features/customer/MapPicker";
+import { customer } from "@/content/customer";
+import { cityCentre } from "@/cities";
+import { useState, useCallback } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   Button,
@@ -46,8 +49,17 @@ export function Editor({
   const [busy, setBusy] = useState(false);
   const [unit, setUnit] = useState<Schema["FeedUnit"]>(item?.unit ?? "bale");
   const [delivery, setDelivery] = useState(listing?.deliveryAvailable ?? false);
+  const [city, setCity] = useState(item?.city ?? "");
+  const [map, showMap] = useState(false);
+  const [lat, setLat] = useState(String(item?.location?.latitude ?? ""));
+  const [lng, setLng] = useState(String(item?.location?.longitude ?? ""));
+  const move = useCallback((point: Point) => {
+    setLat(String(point.latitude));
+    setLng(String(point.longitude));
+  }, []);
   const price = listing?.priceHalalasPerUnit ?? buy?.budgetHalalasPerUnit;
   const save = useMutation({
+    networkMode: "always",
     mutationFn: async (data: FormData) => {
       const get = (key: string) => String(data.get(key) ?? "").trim();
       const city = get("city"),
@@ -147,12 +159,26 @@ export function Editor({
     ) : (
       <Busy />
     );
+  if (!types.data.items.length && !item)
+    return (
+      <div>
+        <p>{t.noTypes}</p>
+        <Button className="action-outline" onClick={() => void types.refetch()}>
+          {t.retry}
+        </Button>
+        {!seller && (
+          <Button className="action-outline" onClick={done}>
+            {t.cancel}
+          </Button>
+        )}
+      </div>
+    );
   return (
     <form
       className="grid gap-s16"
       onSubmit={(e) => {
         e.preventDefault();
-        if (!save.isPending && !busy)
+        if (!save.isPending && !save.isSuccess && !busy)
           save.mutate(new FormData(e.currentTarget));
       }}
     >
@@ -165,7 +191,8 @@ export function Editor({
           label={t.city}
           minLength={2}
           maxLength={50}
-          defaultValue={item?.city}
+          value={city}
+          onChange={(e) => setCity(e.target.value)}
           required
         />
         {seller ? (
@@ -185,6 +212,7 @@ export function Editor({
             />
             <fieldset>
               <legend>{t.type}</legend>
+              <p>{t.chooseType}</p>
               {types.data.items.map((x) => (
                 <CheckboxField
                   key={x.id}
@@ -200,7 +228,7 @@ export function Editor({
             <Select
               label={t.type}
               name="type"
-              defaultValue={item?.type.id}
+              defaultValue={item?.type.id ?? types.data.items[0]?.id}
               required
             >
               {item && !types.data.items.some((x) => x.id === item.type.id) && (
@@ -262,6 +290,27 @@ export function Editor({
               required={!wanted}
               defaultValue={price == null ? "" : price / 100}
             />
+            <div className="grid min-w-0 gap-s8 md:col-span-2">
+              <Button
+                type="button"
+                className="action-outline justify-self-start"
+                aria-expanded={map}
+                onClick={() => showMap(!map)}
+              >
+                {wanted ? t.optionalPin : t.pin}
+              </Button>
+              <p className="text-web-sm text-ink-2">{t.locationHint}</p>
+              {map && (
+                <MapPicker
+                  t={customer[lang]}
+                  move={move}
+                  near={cityCentre(city)}
+                  point={
+                    lat && lng ? { latitude: +lat, longitude: +lng } : undefined
+                  }
+                />
+              )}
+            </div>
             <TextField
               name="lat"
               label={t.lat}
@@ -270,7 +319,8 @@ export function Editor({
               min={16}
               max={33}
               required={!wanted}
-              defaultValue={item?.location?.latitude}
+              value={lat}
+              onChange={(e) => setLat(e.target.value)}
             />
             <TextField
               name="lng"
@@ -280,7 +330,8 @@ export function Editor({
               min={34}
               max={56}
               required={!wanted}
-              defaultValue={item?.location?.longitude}
+              value={lng}
+              onChange={(e) => setLng(e.target.value)}
             />
             {wanted ? (
               <TextField

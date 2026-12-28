@@ -89,48 +89,77 @@ export function Thread({ lang, user, c }: Props) {
   const [draft, setDraft] = useState(""),
     [files, change] = useState<FileUploadItem[]>([]),
     [busy, setBusy] = useState(false);
-  const [pending, queue] = useState<Send>();
+  const [outbox, setOutbox] = useState<{ body: Send; error?: Error }[]>([]);
   const sending = useRef(false);
+  const composing = useRef(false);
   const send = useMutation({
+    networkMode: "always",
     mutationFn: (body: Send) =>
       request("/v1/customer/conversations/{id}/messages", "post", { id, body }),
-    onSuccess: (m) => {
-      setOwn((old) => merge(old, [m]));
-      queue(undefined);
-      setDraft("");
-      change([]);
-    },
+    onSuccess: (m) => setOwn((old) => merge(old, [m])),
+    onError: (error, body) =>
+      setOutbox((rows) =>
+        rows.map((row) =>
+          row.body.clientMessageId === body.clientMessageId
+            ? { body, error }
+            : row,
+        ),
+      ),
     onSettled: () => {
       sending.current = false;
       void cache.invalidateQueries({ queryKey: ["chat", user] });
     },
   });
-  const matched = pending && delivered(all, pending);
+  // A response may be lost after commit. Only the matching draft can be cleared by reconciliation.
+  const matching = outbox.find(
+    ({ body }) =>
+      body.body === (draft.trim() || null) && body.mediaId === files[0]?.id,
+  );
   useEffect(() => {
-    if (matched) {
-      queue(undefined);
+    if (!outbox.length) return;
+    const confirmed = new Set(
+      [...own, ...(history.data?.items ?? [])]
+        .filter((m) => m.sentByMe)
+        .map((m) => m.clientMessageId),
+    );
+    if (matching && confirmed.has(matching.body.clientMessageId)) {
       setDraft("");
       change([]);
     }
-  }, [matched]);
-  function submit() {
+    if (outbox.some((x) => confirmed.has(x.body.clientMessageId)))
+      setOutbox((rows) =>
+        rows.filter((x) => !confirmed.has(x.body.clientMessageId)),
+      );
+  }, [own, history.data, outbox, matching]);
+  function deliver(body: Send) {
     if (
       composing.current ||
       sending.current ||
       busy ||
-      (!draft.trim() && !files.length)
+      !c.canSend ||
+      c.readOnlyReason
     )
       return;
-    const body: Send = pending ?? {
-      clientMessageId: crypto.randomUUID(),
-      type: files.length ? "image" : "text",
-      body: draft.trim() || null,
-      mediaId: files[0]?.id,
-    };
     sending.current = true;
     bottom.current = true;
-    queue(body);
+    setOutbox((rows) => [
+      ...rows.filter(
+        (row) => row.body.clientMessageId !== body.clientMessageId,
+      ),
+      { body },
+    ]);
     send.mutate(body);
+  }
+  function submit() {
+    if (!draft.trim() && !files.length) return;
+    deliver(
+      matching?.body ?? {
+        clientMessageId: crypto.randomUUID(),
+        type: files.length ? "image" : "text",
+        body: draft.trim() || null,
+        mediaId: files[0]?.id,
+      },
+    );
   }
   useLayoutEffect(() => {
     const el = box.current;
@@ -139,10 +168,11 @@ export function Thread({ lang, user, c }: Props) {
       el.scrollTop = el.scrollHeight - anchor.current;
       anchor.current = null;
     } else if (bottom.current) el.scrollTop = el.scrollHeight;
-  }, [messages.length, own.length, pending]);
+  }, [messages.length, own.length, outbox]);
   const seen = useRef<string>(""),
     end = useRef<HTMLDivElement>(null);
   const read = useMutation({
+    networkMode: "always",
     mutationFn: (upToMessageId: string) =>
       request("/v1/customer/conversations/{id}/read", "post", {
         id,
@@ -187,7 +217,6 @@ export function Thread({ lang, user, c }: Props) {
     };
   }, [last, c.unreadCount, mark]);
   const through = all.findIndex((x) => x.id === c.counterpartReadUpToMessageId);
-  const composing = useRef(false);
   if (!history.data)
     return history.error ? (
       <Failure lang={lang} error={history.error} retry={history.refetch} />
@@ -220,7 +249,7 @@ export function Thread({ lang, user, c }: Props) {
           <Failure lang={lang} error={history.error} retry={history.refetch} />
         )}
         {older.error && <Failure lang={lang} error={older.error} />}
-        {!all.length && !pending && <p>{t.start}</p>}
+        {!all.length && !outbox.length && <p>{t.start}</p>}
         {all.map((m, i) => {
           const day = formatRiyadhDate(lang, m.createdAt);
           const tick = m.readAt || i <= through;
@@ -253,22 +282,32 @@ export function Thread({ lang, user, c }: Props) {
             </div>
           );
         })}
-        {pending && !matched && (
-          <div className="min-w-0 justify-self-end break-words rounded-card bg-primary-soft p-s12">
-            <p>{pending.body || t.photo}</p>
-            {send.error ? (
-              <>
-                <Failure lang={lang} error={send.error} />
-                {c.canSend && (
-                  <Button className="action-outline" onClick={submit}>
-                    {feed[lang].retry}
-                  </Button>
+        {outbox.map(
+          ({ body, error }) =>
+            !delivered(all, body) && (
+              <div
+                key={body.clientMessageId}
+                className="min-w-0 justify-self-end break-words rounded-card bg-primary-soft p-s12"
+              >
+                <p dir="auto">{body.body || t.photo}</p>
+                {error ? (
+                  <>
+                    <Failure lang={lang} error={error} />
+                    {c.canSend && !c.readOnlyReason && (
+                      <Button
+                        className="action-outline"
+                        disabled={busy || send.isPending}
+                        onClick={() => deliver(body)}
+                      >
+                        {feed[lang].retry}
+                      </Button>
+                    )}
+                  </>
+                ) : (
+                  t.sending
                 )}
-              </>
-            ) : (
-              t.sending
-            )}
-          </div>
+              </div>
+            ),
         )}
         <div ref={end} className="h-s4" />
       </div>
@@ -276,7 +315,18 @@ export function Thread({ lang, user, c }: Props) {
         <Failure
           error={read.error}
           lang={lang}
-          retry={() => last && mark(last.id)}
+          retry={() => {
+            const el = end.current;
+            if (
+              last &&
+              el &&
+              document.hasFocus() &&
+              !document.hidden &&
+              el.getBoundingClientRect().bottom <= innerHeight &&
+              el.getBoundingClientRect().top >= 0
+            )
+              mark(last.id);
+          }}
         />
       )}
       {c.canSend && !c.readOnlyReason ? (
@@ -286,7 +336,6 @@ export function Thread({ lang, user, c }: Props) {
             value={draft}
             maxLength={2000}
             onChange={(e) => {
-              queue(undefined);
               setDraft(e.target.value);
             }}
             onCompositionStart={() => {
@@ -314,7 +363,6 @@ export function Thread({ lang, user, c }: Props) {
             items={files}
             busy={setBusy}
             change={(items) => {
-              queue(undefined);
               change(items);
             }}
           />

@@ -48,7 +48,7 @@ export function Photos({
     <div>
       <FileUpload
         label={purpose === "feed.seller-document" ? t.document : t.photos}
-        hint={limits.maxBytes / 1048576 + " MB"}
+        hint={limits.maxBytes / 1048576 + " " + t.mb}
         accept={limits.types.join(",")}
         maxFiles={max}
         maxBytes={limits.maxBytes}
@@ -77,6 +77,7 @@ export function Photos({
           type="button"
           className="action-outline"
           key={x.id}
+          disabled={upload.uploading}
           onClick={() => change([x, ...items.filter((y) => y !== x)])}
         >
           {t.first} ({i + 2})
