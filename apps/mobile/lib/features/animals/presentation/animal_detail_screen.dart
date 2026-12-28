@@ -28,6 +28,7 @@ import 'package:jazlah/features/payment/domain/payment_method.dart';
 import 'package:jazlah/features/payment/presentation/payment_providers.dart';
 import 'package:jazlah/features/payment/presentation/payment_widgets.dart';
 import 'package:jazlah/features/product/domain/product.dart' show Fulfilment;
+import 'package:jazlah/features/wallet/presentation/wallet_providers.dart';
 import 'package:jazlah/l10n/app_localizations.dart';
 
 /// «تفاصيل الحيوان» (Figma 131-73744 deposit due, 131-73817 deposit paid, 131-73884 scheduled, 131-73951 loading,
@@ -47,6 +48,9 @@ class AnimalDetailScreen extends ConsumerStatefulWidget {
 class _AnimalDetailScreenState extends ConsumerState<AnimalDetailScreen> {
   /// The action running now: its button spins, the others are disabled.
   AnimalAction? _busy;
+
+  /// The last action's answer, shown only while the read after it fails.
+  Animal? _answer;
   String? _date;
 
   /// The deposit attempt's key, kept only for a retry whose answer may have been lost, with the same method. Once the
@@ -73,20 +77,38 @@ class _AnimalDetailScreenState extends ConsumerState<AnimalDetailScreen> {
     super.dispose();
   }
 
-  Future<void> _act(AnimalAction a, Future<void> Function(AnimalsRepository repo) call) async {
+  /// Runs [call], then keeps the button busy until the animal is read again, so its old state never comes back. When
+  /// that read fails, the action's own answer is shown.
+  Future<void> _act(AnimalAction a, Future<Animal> Function(AnimalsRepository repo) call) async {
     if (_busy != null) return;
     setState(() => _busy = a);
     final container = ProviderScope.containerOf(context, listen: false);
+    Animal? answer;
     try {
-      await call(ref.read(animalsRepositoryProvider));
+      answer = await call(ref.read(animalsRepositoryProvider));
     } on Object catch (e) {
       if (mounted) showJToast(context, message: errorText(context, e), kind: JToastKind.error);
-    } finally {
-      container
-        ..invalidate(animalProvider(widget.id))
-        ..invalidate(animalsListProvider);
-      if (mounted) setState(() => _busy = null);
     }
+    container
+      ..invalidate(animalProvider(widget.id))
+      ..invalidate(animalsListProvider);
+    if (!mounted) return;
+    await quietly(ref.read(animalProvider(widget.id).future));
+    if (!mounted) return;
+    setState(() {
+      _busy = null;
+      _answer = answer;
+    });
+  }
+
+  /// Opens a page that can change this animal (its schedule, order or occasion) and reads it again on return.
+  Future<void> _open(String location) async {
+    await context.push(location);
+    if (!mounted) return;
+    ref
+      ..invalidate(animalProvider(widget.id))
+      ..invalidate(animalsListProvider)
+      ..invalidate(animalDaysProvider);
   }
 
   Future<void> _pay(Animal a) async {
@@ -97,6 +119,7 @@ class _AnimalDetailScreenState extends ConsumerState<AnimalDetailScreen> {
       builder: (_) => _DepositSheet(animal: a, initial: _payMethod),
     );
     if (method == null || !mounted) return;
+    final container = ProviderScope.containerOf(context, listen: false);
     await _act(AnimalAction.payDeposit, (repo) async {
       if (_payKey == null || _payMethod != method) _payKey = newIdempotencyKey();
       _payMethod = method;
@@ -108,6 +131,7 @@ class _AnimalDetailScreenState extends ConsumerState<AnimalDetailScreen> {
           locale: Localizations.localeOf(context).languageCode,
         );
         _payKey = null;
+        if (method == PaymentMethodCode.wallet) container.invalidate(walletBalanceProvider);
         if (r.next case final next? when mounted) {
           // The page says nothing of the outcome: the re-read animal does. Closed without paying: one read.
           final result = await ref.read(paymentGatewayProvider).startPayment(context, next);
@@ -115,7 +139,13 @@ class _AnimalDetailScreenState extends ConsumerState<AnimalDetailScreen> {
           if (mounted && after.status == AnimalStatus.reserved && !after.paymentPending) {
             showJToast(context, message: l10n.payNotCompleted, kind: JToastKind.error);
           }
+          return after;
         }
+        // Still unpaid with no page to open: the provider's session failed.
+        if (mounted && r.animal.status == AnimalStatus.reserved) {
+          showJToast(context, message: l10n.payNoPage, kind: JToastKind.error);
+        }
+        return r.animal;
       } on Object catch (e) {
         final code = ApiError.from(e).code;
         if (code != ApiError.network && code != ApiError.unknown) _payKey = null;
@@ -161,27 +191,19 @@ class _AnimalDetailScreenState extends ConsumerState<AnimalDetailScreen> {
     if (requestId == null || !mounted) return;
     final container = ProviderScope.containerOf(context, listen: false);
     await _act(AnimalAction.linkOccasion, (repo) async {
-      await repo.linkOccasion(widget.id, requestId);
+      final linked = await repo.linkOccasion(widget.id, requestId);
       container
         ..invalidate(occasionDetailProvider(requestId))
         ..invalidate(occasionsListProvider);
+      return linked;
     });
-  }
-
-  Future<void> _schedule(String? date) async {
-    await context.push(Routes.animalSchedule(Uri.encodeComponent(widget.id), date: date));
-    if (!mounted) return;
-    // Back without an order: the days or the animal may have changed there.
-    ref
-      ..invalidate(animalProvider(widget.id))
-      ..invalidate(animalDaysProvider);
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final async = ref.watch(animalProvider(widget.id));
-    final a = async.value;
+    final a = async.hasError ? _answer ?? async.value : async.value;
     void retry() => ref.invalidate(animalProvider(widget.id));
 
     if (a == null) {
@@ -244,9 +266,11 @@ class _AnimalDetailScreenState extends ConsumerState<AnimalDetailScreen> {
             child: SizedBox(height: 168, child: CatalogImage(a.imageUrl)),
           ),
           _FactsCard(animal: a),
-          if (days.isNotEmpty || (daysAsync?.isLoading ?? false)) ...[
+          if (days.isNotEmpty || (daysAsync != null && daysAsync.value == null)) ...[
             Text(l10n.animalSlaughterDay, style: JText.labelM),
-            if (days.isEmpty)
+            if (daysAsync != null && daysAsync.hasError && !daysAsync.isLoading && days.isEmpty)
+              DaysError(error: daysAsync.error!, onRetry: () => ref.invalidate(animalDaysProvider))
+            else if (days.isEmpty)
               const DaysSkeleton()
             else
               DayStrip(
@@ -307,7 +331,9 @@ class _AnimalDetailScreenState extends ConsumerState<AnimalDetailScreen> {
       return JButton(
         label: l10n.animalConfirmDay,
         expand: true,
-        onPressed: _busy == null ? () => unawaited(_schedule(date)) : null,
+        onPressed: _busy == null
+            ? () => unawaited(_open(Routes.animalSchedule(Uri.encodeComponent(widget.id), date: date)))
+            : null,
       );
     }
     if (a.status != AnimalStatus.scheduled || order == null) return null;
@@ -347,12 +373,12 @@ class _AnimalDetailScreenState extends ConsumerState<AnimalDetailScreen> {
       AnimalStatus.reserved when a.paymentPending => info(l10n.animalPendingTitle, l10n.animalPendingBody),
       AnimalStatus.reserved => warn(
         l10n.animalPayFirstTitle,
-        a.depositDueAt == null ? null : l10n.animalPayFirstBody(orderTimestamp(l10n, a.depositDueAt!)),
+        a.depositDueAt == null ? null : l10n.animalPayFirstBody(_moment(l10n, a.depositDueAt!)),
       ),
       AnimalStatus.depositPaid => info(l10n.animalPickDayTitle, l10n.animalPickDayBody),
       AnimalStatus.scheduled when order?.status == OrderStatus.pendingPayment => warn(
         l10n.animalUnpaidTitle,
-        order!.expiresAt == null ? null : l10n.animalUnpaidBody(orderTimestamp(l10n, order.expiresAt!)),
+        order!.expiresAt == null ? null : l10n.animalUnpaidBody(_moment(l10n, order.expiresAt!)),
       ),
       AnimalStatus.scheduled when order != null => done(
         l10n.animalScheduledTitle(occasionDayText(context, order.fulfilmentDate)),
@@ -386,16 +412,19 @@ class _AnimalDetailScreenState extends ConsumerState<AnimalDetailScreen> {
   /// What Figma has no place for: the order, the occasion, linking and cancelling, under the banner.
   List<(String, VoidCallback, AnimalAction?)> _more(AppLocalizations l10n, Animal a) => [
     if (a.order case final o? when o.status != OrderStatus.pendingPayment)
-      (l10n.occTrackOrder, () => unawaited(context.push(Routes.order(Uri.encodeComponent(o.id)))), null),
+      (l10n.occTrackOrder, () => unawaited(_open(Routes.order(Uri.encodeComponent(o.id)))), null),
     if (ref.watch(featureOnProvider(Feature.occasions))) ...[
       if (a.occasionRequestId case final id?)
-        (l10n.animalViewOccasion, () => unawaited(context.push(Routes.occasion(Uri.encodeComponent(id)))), null),
+        (l10n.animalViewOccasion, () => unawaited(_open(Routes.occasion(Uri.encodeComponent(id)))), null),
       if (a.actions.contains(AnimalAction.linkOccasion))
         (l10n.animalLinkOccasion, () => unawaited(_link()), AnimalAction.linkOccasion),
     ],
     if (a.actions.contains(AnimalAction.cancel)) (l10n.animalCancel, () => unawaited(_cancel(a)), AnimalAction.cancel),
   ];
 }
+
+/// The time on one line: its «م» never wraps alone.
+String _moment(AppLocalizations l10n, DateTime at) => orderTimestamp(l10n, at).replaceAll(' ', '\u00a0');
 
 extension on String {
   String? get nullIfEmpty => isEmpty ? null : this;

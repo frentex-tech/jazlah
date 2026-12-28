@@ -5273,7 +5273,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get animalPendingTitle => 'جاري تأكيد الدفع';
 
   @override
-  String get animalPendingBody => 'سنحدّث الحالة فور وصول النتيجة.';
+  String get animalPendingBody => 'اسحب الشاشة لأسفل لتحديث الحالة.';
 
   @override
   String get animalPickDayTitle => 'اختر يوم الذبح';

@@ -10,7 +10,7 @@ import 'package:jazlah/features/animals/presentation/animal_schedule_screen.dart
 import 'package:jazlah/features/animals/presentation/animals_list_screen.dart';
 
 import '../../helpers/golden_fonts.dart';
-import 'animals_test.dart' show FakeAnimals, pumpAnimals, tapText;
+import 'animals_test.dart' show FakeAnimals, pumpAnimals, tapText, waitingOccasion;
 
 /// The seeded animal [id] with [change] laid over it.
 FakeAnimals _with(String id, Json change) {
@@ -113,7 +113,7 @@ void main() {
     });
 
     testWidgets('link_sheet ($lang)', skip: !Platform.isLinux, (t) async {
-      await pumpAnimals(t, paid, FakeAnimals(), locale: lang, height: 844);
+      await pumpAnimals(t, paid, FakeAnimals(), locale: lang, height: 844, occasions: await waitingOccasion());
       await tapText(t, lang == 'ar' ? 'اربطه بطلب مناسبة' : 'Link to an occasion request');
       await expectLater(find.byType(JBottomSheet), matchesGoldenFile('goldens/animals_link_sheet_$lang.png'));
     });

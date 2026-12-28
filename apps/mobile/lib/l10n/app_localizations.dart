@@ -9023,7 +9023,7 @@ abstract class AppLocalizations {
   /// No description provided for @animalPendingBody.
   ///
   /// In ar, this message translates to:
-  /// **'سنحدّث الحالة فور وصول النتيجة.'**
+  /// **'اسحب الشاشة لأسفل لتحديث الحالة.'**
   String get animalPendingBody;
 
   /// No description provided for @animalPickDayTitle.

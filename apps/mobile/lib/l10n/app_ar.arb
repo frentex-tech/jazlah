@@ -2210,7 +2210,7 @@
   "animalPayFirstBody": "يُحجز الحيوان لك حتى {time}.",
   "@animalPayFirstBody": {"placeholders": {"time": {"type": "String"}}},
   "animalPendingTitle": "جاري تأكيد الدفع",
-  "animalPendingBody": "سنحدّث الحالة فور وصول النتيجة.",
+  "animalPendingBody": "اسحب الشاشة لأسفل لتحديث الحالة.",
   "animalPickDayTitle": "اختر يوم الذبح",
   "animalPickDayBody": "بعدها تختار التقطيع والتغليف وتدفع المتبقي.",
   "animalScheduledTitle": "الذبح {day}",

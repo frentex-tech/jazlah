@@ -5187,7 +5187,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get animalPendingTitle => 'Confirming your payment';
 
   @override
-  String get animalPendingBody => 'We\'ll update this as soon as the result arrives.';
+  String get animalPendingBody => 'Pull down to refresh the status.';
 
   @override
   String get animalPickDayTitle => 'Choose the slaughter day';
@@ -5250,10 +5250,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get animalViewOccasion => 'View the occasion request';
 
   @override
-  String get animalCancel => 'Cancel the animal';
+  String get animalCancel => 'Cancel the reservation';
 
   @override
-  String get animalCancelTitle => 'Cancel this animal?';
+  String get animalCancelTitle => 'Cancel this reservation?';
 
   @override
   String get animalCancelBody => 'The animal becomes available to others.';

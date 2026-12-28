@@ -28,7 +28,6 @@ import 'package:jazlah/features/checkout/presentation/checkout_widgets.dart';
 import 'package:jazlah/features/checkout/presentation/review_screen.dart' show OrderPlacedArgs;
 import 'package:jazlah/features/notifications/presentation/push_routing.dart';
 import 'package:jazlah/features/occasions/data/occasions_repository.dart';
-import 'package:jazlah/features/occasions/domain/occasion.dart' show OccasionStatus;
 import 'package:jazlah/features/occasions/presentation/occasions_providers.dart';
 import 'package:jazlah/features/payment/data/payment_gateway.dart';
 import 'package:jazlah/features/payment/domain/payment_method.dart';
@@ -171,6 +170,13 @@ Future<ProviderContainer> pumpAnimals(
   return c;
 }
 
+/// The seeded request `oc-1042`, back to waiting for its price.
+Future<OccasionsRepository> waitingOccasion() async {
+  final repo = MockOccasionsRepository(delay: Duration.zero);
+  await repo.requestChange('oc-1042', 'x');
+  return repo;
+}
+
 Future<void> tapText(WidgetTester t, String text) async {
   await t.tap(find.text(text).last);
   await t.pumpAndSettle();
@@ -252,13 +258,13 @@ void main() {
   group('list', () {
     testWidgets('the animals with their facts and status, and one opens its page', (t) async {
       await pumpAnimals(t, const AnimalsListScreen(), FakeAnimals());
-      expect(find.text('خروف نعيمي · 0142'), findsOneWidget);
+      expect(find.text('خروف نعيمي · \u20660142\u2069'), findsOneWidget);
       expect(find.text('48 كجم · عمر 9 أشهر'), findsOneWidget);
       expect(find.text('1,350.00 ر.س'), findsOneWidget);
       expect(find.text('عربون مدفوع'), findsOneWidget);
       expect(find.text('عربون مستحق'), findsOneWidget);
       expect(find.text('مجدول: 20 نوفمبر'), findsOneWidget);
-      await tapText(t, 'خروف نعيمي · 0142');
+      await tapText(t, 'خروف نعيمي · \u20660142\u2069');
       expect(find.text('route:/account/animals/a1'), findsOneWidget);
     });
 
@@ -286,7 +292,7 @@ void main() {
       expect(find.text('تعذّر تحميل مواشيك'), findsOneWidget);
       repo.failWith = null;
       await tapText(t, 'إعادة المحاولة');
-      expect(find.text('خروف نعيمي · 0142'), findsOneWidget);
+      expect(find.text('خروف نعيمي · \u20660142\u2069'), findsOneWidget);
     });
   });
 
@@ -345,6 +351,45 @@ void main() {
       }
       expect(find.text('جاري تأكيد الدفع'), findsOneWidget);
       expect(repo.payKeys.toSet(), hasLength(2));
+    });
+
+    testWidgets('no page to open: says so instead of stopping silently', (t) async {
+      await pumpAnimals(t, reserved, _NoPage());
+      await tapText(t, pay);
+      await tapText(t, 'بطاقة مدى');
+      await tapText(t, pay);
+      expect(find.textContaining('ما قدرنا نفتح صفحة الدفع'), findsOneWidget);
+      await toastsOut(t);
+    });
+
+    testWidgets('paid, but the read after it fails: the paid state is shown, not the old button', (t) async {
+      final repo = _PaidThenOffline();
+      await pumpAnimals(t, reserved, repo);
+      await tapText(t, pay);
+      await tapText(t, 'بطاقة مدى');
+      await tapText(t, pay);
+      expect(find.text('1,900.00 ر.س · مدفوع'), findsOneWidget);
+      expect(find.text(pay), findsNothing);
+    });
+
+    testWidgets('back from the order, the animal is read again', (t) async {
+      final repo = FakeAnimals();
+      await pumpAnimals(t, const AnimalDetailScreen(id: 'a3'), repo);
+      await tapText(t, 'تتبّع الطلب');
+      repo.of('a3') // the order was cancelled there
+        ..['status'] = 'deposit_paid'
+        ..['order'] = null;
+      t.element(find.textContaining('route:')).pop();
+      await t.pump(const Duration(seconds: 1));
+      await t.pumpAndSettle();
+      await t.pump(const Duration(seconds: 1)); // the address book, asked for only now
+      await t.pumpAndSettle();
+      expect(find.text('تأكيد موعد الذبح'), findsOneWidget);
+    });
+
+    testWidgets('days that do not load say so', (t) async {
+      await pumpAnimals(t, detail, _NoDays());
+      expect(find.byType(DaysError), findsOneWidget);
     });
 
     testWidgets('a declined payment says so', (t) async {
@@ -441,23 +486,24 @@ void main() {
     });
 
     testWidgets('linking lists only the requests that wait for a price', (t) async {
-      final occasions = MockOccasionsRepository(delay: Duration.zero);
-      final all = (await occasions.list()).items;
-      final open = all.where((o) => o.status == OccasionStatus.needsQuote).toList();
       final repo = FakeAnimals();
-      await pumpAnimals(t, detail, repo, occasions: occasions);
+      await pumpAnimals(t, detail, repo, occasions: await waitingOccasion());
       await tapText(t, 'اربطه بطلب مناسبة');
-      if (open.isEmpty) {
-        expect(find.textContaining('لا يوجد طلب مناسبة ينتظر التسعير'), findsOneWidget);
-        return;
-      }
-      expect(find.byType(JRadio), findsNWidgets(open.length));
-      await t.tap(find.byType(JRadio).first);
+      expect(find.byType(JRadio), findsOneWidget);
+      await t.tap(find.byType(JRadio));
       await t.pumpAndSettle();
       await tapText(t, 'ربط الحيوان');
-      expect(repo.linked, open.first.id);
+      expect(repo.linked, 'oc-1042');
       expect(find.text('مرتبطة بطلب مناسبة'), findsOneWidget);
       expect(find.text('عرض طلب المناسبة'), findsOneWidget);
+    });
+
+    testWidgets('a quoted request cannot be linked: make a new one', (t) async {
+      await pumpAnimals(t, detail, FakeAnimals(), occasions: MockOccasionsRepository(delay: Duration.zero));
+      await tapText(t, 'اربطه بطلب مناسبة');
+      expect(find.byType(JRadio), findsNothing);
+      await tapText(t, 'اطلب مناسبة');
+      expect(find.text('route:${Routes.occasionNew}'), findsOneWidget);
     });
 
     testWidgets('occasions off: no linking', (t) async {
@@ -478,7 +524,7 @@ void main() {
       repo.failWith = null;
       await tapText(t, 'إعادة المحاولة');
       await t.pump(const Duration(seconds: 1));
-      expect(find.text('خروف نعيمي · 0142'), findsOneWidget);
+      expect(find.text('خروف نعيمي · \u20660142\u2069'), findsOneWidget);
     });
   });
 
@@ -673,4 +719,34 @@ class _Unpaid extends FakeAnimals {
       createdAt: figmaNow(),
     ),
   );
+}
+
+class _NoPage extends FakeAnimals {
+  @override
+  Future<AnimalPayResult> payDeposit(
+    String id, {
+    required String method,
+    required String idempotencyKey,
+    required String locale,
+  }) async => (animal: await get(id), next: null);
+}
+
+class _PaidThenOffline extends FakeAnimals {
+  @override
+  Future<AnimalPayResult> payDeposit(
+    String id, {
+    required String method,
+    required String idempotencyKey,
+    required String locale,
+  }) async {
+    final r = await super.payDeposit(id, method: method, idempotencyKey: idempotencyKey, locale: locale);
+    failWith = const ApiError(code: ApiError.network);
+    return r;
+  }
+}
+
+class _NoDays extends FakeAnimals {
+  @override
+  Future<List<CheckoutDay>> days(String id, {required Fulfilment method, String? addressId}) async =>
+      throw const ApiError(code: 'INTERNAL');
 }

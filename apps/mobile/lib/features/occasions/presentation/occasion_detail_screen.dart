@@ -489,7 +489,11 @@ class _DepositCard extends StatelessWidget {
       gap: JSpace.s8,
       padding: JSpace.s16,
       children: [
-        OccasionKv(l10n.occDepositAtAccept(d.depositPct ?? 0), l10n.productPrice(formatHalalas(d.depositHalalas!))),
+        OccasionKv(
+          // Net of a linked animal's prepaid amount, the deposit is no longer that percentage.
+          d.prepaidHalalas > 0 ? l10n.animalDeposit : l10n.occDepositAtAccept(d.depositPct ?? 0),
+          l10n.productPrice(formatHalalas(d.depositHalalas!)),
+        ),
         if (d.prepaidHalalas > 0) _prepaid(l10n, d),
         if (d.balanceHalalas case final b?) OccasionKv(l10n.occBalance, l10n.productPrice(formatHalalas(b))),
       ],
@@ -521,8 +525,10 @@ class _PartsCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(switch (p.part) {
-                      OccasionPaymentPartKind.deposit => l10n.occDepositPart(pct),
-                      OccasionPaymentPartKind.balance => l10n.occBalancePart(100 - pct),
+                      OccasionPaymentPartKind.deposit =>
+                        d.prepaidHalalas > 0 ? l10n.animalDeposit : l10n.occDepositPart(pct),
+                      OccasionPaymentPartKind.balance =>
+                        d.prepaidHalalas > 0 ? l10n.occBalance : l10n.occBalancePart(100 - pct),
                       OccasionPaymentPartKind.full => l10n.occFullPart,
                     }, style: JText.bodyM.copyWith(color: JColors.ink2)),
                     Text(l10n.productPrice(formatHalalas(p.amountHalalas)), style: JText.h3),

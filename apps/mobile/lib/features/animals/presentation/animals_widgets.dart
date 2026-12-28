@@ -7,9 +7,9 @@ import 'package:jazlah/features/catalog/presentation/catalog_widgets.dart';
 import 'package:jazlah/features/checkout/domain/fulfilment.dart';
 import 'package:jazlah/l10n/app_localizations.dart';
 
-/// «خروف نعيمي · 0142».
+/// «خروف نعيمي · 0142»; the tag is isolated, so «12-A» is not reversed in Arabic.
 String animalTitle(BuildContext context, Animal a) =>
-    AppLocalizations.of(context).animalName(a.name.of(context.lang), a.tagNumber);
+    AppLocalizations.of(context).animalName(a.name.of(context.lang), '\u2066${a.tagNumber}\u2069');
 
 /// `48` → «48 كجم».
 String animalWeight(AppLocalizations l10n, num kg) => formatWeight(l10n, (kg * 1000).round());
