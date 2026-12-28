@@ -14,6 +14,8 @@ import {
 } from "@jazlah/icons";
 import { useBff } from "@/client";
 import { toastNext } from "@/components/toast";
+import { feed } from "@/content/feed";
+import { useUnread } from "@/features/chat/Badge";
 import { chat } from "@/content/chat";
 import { accountCopy } from "@/content/account";
 import { customer } from "@/content/customer";
@@ -58,8 +60,12 @@ export function AccountShell({
   const [pending, setPending] = useState(false);
   const [logoutError, setLogoutError] = useState("");
 
+  const chatOn = useFeature("chat") === true;
+  const unread = useUnread(chatOn && me.data ? me.data.userId : "");
+  const count = unread.data?.messages;
   const flagState: Record<string, boolean> = {
-    chat: useFeature("chat") === true,
+    feed: useFeature("feed") === true,
+    chat: chatOn,
     wallet: walletOn,
     loyalty: loyaltyOn,
     complaints: complaintsOn,
@@ -68,6 +74,9 @@ export function AccountShell({
   };
 
   const allEntries: NavEntry[] = [
+    { path: "feed/my/listings/", label: feed[lang].myListings, icon: <ReceiptIcon size={20} />, flag: "feed" },
+    { path: "feed/my/requests/", label: feed[lang].myRequests, icon: <ReceiptIcon size={20} />, flag: "feed" },
+    { path: "chat/", label: chat[lang].title + (count ? " (" + count + ")" : ""), icon: <ChatCircleTextIcon size={20} />, flag: "chat" },
     { path: "chat/blocked/", label: chat[lang].blocks, icon: <ChatCircleTextIcon size={20} />, flag: "chat" },
     { path: "account/", label: a.profile, icon: <UserIcon size={20} /> },
     {

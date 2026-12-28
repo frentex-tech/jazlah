@@ -25,16 +25,7 @@ export function Chat(props: Props) {
     </FeatureGate>
   );
 }
-export function useUnread(user: string) {
-  const request = useBff();
-  return useQuery({
-    queryKey: ["chat", user, "unread"],
-    queryFn: ({ signal }) =>
-      request("/v1/customer/chat/unread", "get", { signal }),
-    enabled: !!user,
-    staleTime: 10000,
-  });
-}
+import { useUnread } from "./Badge";
 function Preview({ lang, c }: Lang & { c: Conversation }) {
   const show = useFeature("feed"),
     x = c.context,

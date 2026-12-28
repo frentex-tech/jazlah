@@ -113,6 +113,8 @@ function InboxContent({ lang }: { lang: Locale }) {
   const queryClient = useQueryClient();
   const t = notificationsCopy[lang];
   const charityOn = useFeature("charity") === true;
+  const feedOn = useFeature("feed") === true;
+  const chatOn = useFeature("chat") === true;
   const occasionsOn = useFeature("occasions") === true;
 
   const query = useInfiniteQuery({
@@ -173,7 +175,7 @@ function InboxContent({ lang }: { lang: Locale }) {
     );
   }
 
-  const items = query.data.pages.flatMap((p) => p.items);
+  const items = query.data.pages.flatMap((p) => p.items).filter((item) => feedOn || !item.data.route.startsWith("feed"));
   if (items.length === 0) {
     return (
       <Card>
@@ -215,6 +217,8 @@ function InboxContent({ lang }: { lang: Locale }) {
           const targetHref = notificationTargetHref(lang, item.data, {
             charity: charityOn,
             occasions: occasionsOn,
+            feed: feedOn,
+            chat: chatOn,
           });
 
           const inner = (

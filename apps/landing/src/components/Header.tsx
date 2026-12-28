@@ -17,6 +17,8 @@ import { url, type Locale, type PagePath } from "@/site";
 import { common } from "@/content/common";
 import { products } from "@/content/products";
 import { store } from "@/content/store";
+import { feed } from "@/content/feed";
+import { Badge } from "@/features/chat/Badge";
 import { AccountMenu, useMe } from "@/features/customer/session";
 import { customer } from "@/content/customer";
 import { landing } from "@/content/landing";
@@ -255,6 +257,7 @@ function Menu({ lang, close }: { lang: Locale; close: () => void }) {
   const t = common[lang],
     s = store[lang];
   const more = useInfoLinks(lang);
+  const feedOn = useFeature("feed");
   const charityOn = useFeature("charity") === true;
   const kitchensOn = useFeature("kitchens") === true;
   const adhaOpen = useAdhaSeason().isOpen;
@@ -277,6 +280,7 @@ function Menu({ lang, close }: { lang: Locale; close: () => void }) {
             <StorefrontIcon aria-hidden size={22} className="shrink-0 text-primary" />
             {t.nav.stores}
           </Link>
+          {feedOn && <Link className="nav-item px-s12" href={url(lang, "feed/")} onClick={close}>{feed[lang].title}</Link>}
           {kitchensOn && (
             <Link className="nav-item px-s12" href={url(lang, "dishes/")} onClick={close}>
               <StorefrontIcon aria-hidden size={22} className="shrink-0 text-primary" />
@@ -324,6 +328,7 @@ export function Header({ lang, path }: { lang: Locale; path?: PagePath }) {
   const kitchensOn = useFeature("kitchens") === true;
   const adhaOpen = useAdhaSeason().isOpen;
   const occasionsOn = useFeature("occasions") === true;
+  const feedOn = useFeature("feed");
   const [drawer, setDrawer] = useState(false);
   return (
     <>
@@ -378,6 +383,7 @@ export function Header({ lang, path }: { lang: Locale; path?: PagePath }) {
         </div>
         <div className="ms-auto flex shrink-0 items-center lg:ms-0 lg:gap-s4">
           <LanguageLink lang={lang} icon />
+          <Badge lang={lang} />
           <NotificationsBell lang={lang} />
           <CartBadgeLink lang={lang} />
           <div className="ms-s8 hidden lg:block">
@@ -385,7 +391,7 @@ export function Header({ lang, path }: { lang: Locale; path?: PagePath }) {
           </div>
         </div>
       </div>
-      <div className="site-nav wrap hidden items-center gap-s28 text-web-base font-medium lg:flex">
+      <div className={"site-nav wrap hidden items-center text-web-base font-medium lg:flex " + (feedOn ? "gap-s12 xl:gap-s24" : "gap-s28")}>
         <Link className="header-nav-link shrink-0" aria-current={path === "" ? "page" : undefined} href={url(lang)}>
           {t.home}
         </Link>
@@ -396,6 +402,11 @@ export function Header({ lang, path }: { lang: Locale; path?: PagePath }) {
         >
           {t.nav.products}
         </Link>
+        {feedOn && (
+          <Link className="header-nav-link shrink-0" aria-current={path?.startsWith("feed/") ? "page" : undefined} href={url(lang, "feed/")}>
+            {feed[lang].title}
+          </Link>
+        )}
         <CategoriesNav lang={lang} />
         <Link
           className="header-nav-link shrink-0"

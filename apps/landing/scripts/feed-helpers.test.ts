@@ -19,3 +19,22 @@ test("validates filters, coordinates and resource-specific sort", () => {
     assert.equal(ok(q), false);
   assert.equal(ok("sort=price_desc", "buy-requests"), false);
 });
+import { notificationTargetHref } from "../src/features/notifications/target";
+test("reply notifications honor switches and fall back to owner detail", () => {
+  const id = "aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa",
+    conversationId = "bbbbbbbb-bbbb-4bbb-bbbb-bbbbbbbbbbbb";
+  const data = { route: "feed_buy_request" as const, id, conversationId };
+  const flags = { feed: true, chat: true, charity: false };
+  assert.equal(
+    notificationTargetHref("en", data, flags),
+    "/en/chat/" + conversationId + "/",
+  );
+  assert.equal(
+    notificationTargetHref("en", data, { ...flags, chat: false }),
+    "/en/feed/my/requests/?id=" + id,
+  );
+  assert.equal(
+    notificationTargetHref("en", data, { ...flags, feed: false }),
+    null,
+  );
+});

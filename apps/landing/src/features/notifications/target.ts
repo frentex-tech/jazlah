@@ -10,11 +10,23 @@ type NotificationData = components["schemas"]["NotificationDataDto"];
 export function notificationTargetHref(
   lang: Locale,
   data: NotificationData,
-  features: { charity: boolean; occasions?: boolean },
+  features: { charity: boolean; occasions?: boolean; feed?: boolean; chat?: boolean },
 ): string | null {
   const id = data.id?.trim();
   if (!id || /[/?#\\]/.test(id)) return null;
 
+  if (features.feed) {
+    if (data.route === "feed") return url(lang, "feed/");
+    if (data.route === "feed_seller") return url(lang, "feed/sell/");
+    const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
+    if (data.route === "feed_listing" && uuid.test(id))
+      return url(lang, "feed/my/listings/") + "?id=" + id;
+    if (data.route === "feed_buy_request" && uuid.test(id)) {
+      if (features.chat && data.conversationId && uuid.test(data.conversationId))
+        return url(lang, `chat/${data.conversationId}/`);
+      return url(lang, "feed/my/requests/") + "?id=" + id;
+    }
+  }
   if (data.route === "order") {
     return url(lang, `orders/${id}/`);
   }
