@@ -72,7 +72,7 @@ export function VisitsWeek({ days, selected, onSelect, canChange, busy, onCloseD
                   <span className="flex min-w-0 flex-col">
                     <span className="text-label-l text-ink [overflow-wrap:anywhere]">{t('week.line', { time: slotTime(b.start, locale), name: name(b) })} · <bdi dir="ltr">{b.number}</bdi></span>
                     <span className="text-body-m text-ink-2">
-                      {t('week.visitors', { n: b.visitors })} · <bdi dir="ltr">{phoneText(b.customer.phone)}</bdi>
+                      {t('week.visitors', { n: b.visitors })} {b.customer.phone && <> · <bdi dir="ltr">{phoneText(b.customer.phone)}</bdi></>}
                     </span>
                   </span>
                 </RowLink>

@@ -1,23 +1,24 @@
-// The visits shapes. Animals come from the generated client (#167); the visits ones are TEMP from contract.tmp.ts until
-// #166's OpenAPI has them (then Schemas[...]).
+// The visits and animals shapes from the generated client (#166, #167).
 import type { Schemas } from '@/api/client';
-import type {
-  TmpBooking, TmpCalendar, TmpCalendarDay, TmpDayRule, TmpOverrides, TmpPage, TmpSlot, TmpVisitSettings, TmpVisitSettingsWrite, VisitStatus, Weekday,
-} from './contract.tmp';
 
-export type { VendorVisitAction, VisitStatus, Weekday } from './contract.tmp';
+export type Weekday = Schemas['VisitWeekdayOverrideResponseDto']['weekday'];
+export type VisitStatus = Schemas['VisitBookingStatus'];
+export type VendorVisitAction = Schemas['VisitBookingVendorAction'];
 export type AnimalStatus = Schemas['ReservedAnimalStatus'];
-export type VisitBooking = TmpBooking;
-export type Calendar = TmpCalendar;
-export type CalendarDay = TmpCalendarDay;
-export type Slot = TmpSlot;
-export type DayRule = TmpDayRule;
-export type Overrides = TmpOverrides;
-export type VisitSettings = TmpVisitSettings;
-export type VisitSettingsWrite = TmpVisitSettingsWrite;
+// shortcut: animals.md §4.5 adds `animals` to the booking detail, but #167's OpenAPI can't extend #166's DTO before both
+// merge; drop the intersection when develop's openapi.json has it.
+type BookingAnimal = { id: string; number: string; status: AnimalStatus; tagNumber: string; agreedPriceHalalas: number };
+export type VisitBooking = Schemas['VendorVisitBookingResponseDto'] & { animals?: BookingAnimal[] };
+export type Calendar = Schemas['VendorVisitCalendarResponseDto'];
+export type CalendarDay = Schemas['VisitCalendarDayResponseDto'];
+export type Slot = Schemas['VisitSlotDto'];
+export type DayRule = Schemas['VisitOverrideDto'];
+export type Overrides = Schemas['VendorVisitOverridesResponseDto'];
+export type VisitSettings = Schemas['VendorVisitSettingsResponseDto'];
+export type VisitSettingsWrite = Schemas['UpdateVendorVisitSettingsDto'];
 export type VendorAnimal = Schemas['VendorReservedAnimalResponseDto'];
 export type AnimalProduct = Schemas['VendorAnimalProductResponseDto'];
-export type Page<T> = TmpPage<T>;
+export type Page<T> = { items: T[]; nextCursor: string | null };
 
 export type BookingQuery = { from?: string; to?: string; status?: VisitStatus[]; cursor?: string };
 

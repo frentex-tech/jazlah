@@ -25,14 +25,25 @@ export interface VisitsBackend {
   cancelAnimal(token: string, lang: string, id: string, note: string): Promise<ApiResult<VendorAnimal>>;
 }
 
-// shortcut: the visits routes aren't in openapi.json yet (#166), so they answer 501 and the page shows «قريبًا»; replace
-// with the generated client's typed calls when #166's OpenAPI lands, before this PR is ready.
-const soon = async () => ({ ok: false as const, code: 'NOT_IMPLEMENTED', status: 501 });
 function apiBackend(): VisitsBackend {
   const api = apiClient();
+  const h = headers;
   return {
-    settings: soon, saveSettings: soon, overrides: soon, setWeekday: soon, clearWeekday: soon, setDate: soon, clearDate: soon,
-    calendar: soon, bookings: soon, booking: soon, act: soon,
+    settings: (t, l) => call(api.GET('/v1/vendor/visit-settings', { headers: h(t, l) })),
+    saveSettings: (t, l, body) => call(api.PUT('/v1/vendor/visit-settings', { body, headers: h(t, l) })),
+    overrides: (t, l) => call(api.GET('/v1/vendor/visit-slots/overrides', { headers: h(t, l) })),
+    setWeekday: (t, l, weekday, body) => call(api.PUT('/v1/vendor/visit-slots/weekdays/{weekday}', { params: { path: { weekday } }, body, headers: h(t, l) })),
+    clearWeekday: (t, l, weekday) => call(api.DELETE('/v1/vendor/visit-slots/weekdays/{weekday}', { params: { path: { weekday } }, headers: h(t, l) })),
+    setDate: (t, l, date, body) => call(api.PUT('/v1/vendor/visit-slots/dates/{date}', { params: { path: { date } }, body, headers: h(t, l) })),
+    clearDate: (t, l, date) => call(api.DELETE('/v1/vendor/visit-slots/dates/{date}', { params: { path: { date } }, headers: h(t, l) })),
+    calendar: (t, l, from, to) => call(api.GET('/v1/vendor/visit-slots', { params: { query: { from, to } }, headers: h(t, l) })),
+    bookings: (t, l, { status, ...q }) =>
+      call(api.GET('/v1/vendor/visits', { params: { query: { ...q, status: status?.length ? status.join(',') : undefined } }, headers: h(t, l) })),
+    booking: (t, l, id) => call(api.GET('/v1/vendor/visits/{id}', { params: { path: { id } }, headers: h(t, l) })),
+    act: (t, l, id, action, reason) =>
+      action === 'cancel'
+        ? call(api.POST('/v1/vendor/visits/{id}/cancel', { params: { path: { id } }, body: { reason: reason ?? '' }, headers: h(t, l) }))
+        : call(api.POST(action === 'check-in' ? '/v1/vendor/visits/{id}/check-in' : '/v1/vendor/visits/{id}/no-show', { params: { path: { id } }, headers: h(t, l) })),
     animalProducts: (token, lang) => call(api.GET('/v1/vendor/animals/products', { headers: headers(token, lang) })),
     registerAnimal: (token, lang, bookingId, body) =>
       call(api.POST('/v1/vendor/visits/{bookingId}/animals', { params: { path: { bookingId } }, body, headers: headers(token, lang) })),

@@ -7363,6 +7363,470 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/visits/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The visit settings
+         * @description Admin dashboard, visits settings: the default slots per weekday, the most visitors per booking, the booking horizon, the lead time and the deposit window (#167). Open while the `visits` flag is off.
+         */
+        get: operations["adminGetVisitSettings"];
+        /**
+         * Replace the visit settings
+         * @description Admin dashboard, visits settings: a full replace, applied to the next slot read and booking; bookings already made stay as they are. Recorded in the audit log. VALIDATION_FAILED on `defaultSlots.<weekday>` for a list breaking the slot rules. Open while the `visits` flag is off.
+         */
+        put: operations["adminUpdateVisitSettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/visits/vendors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Vendors and their visits
+         * @description Admin dashboard, visits → vendors: every vendor with its visit switch, fee, credit, farm and whether customers see it now; platform first, then by Arabic name. `visitsEnabled` narrows it. Open while the `visits` flag is off.
+         */
+        get: operations["adminListVisitVendors"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/vendors/{id}/visits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Switch a vendor’s visits
+         * @description Admin dashboard, visits → vendors: turns visits on or off for a vendor, and may set its fee, credit and farm (the platform store has no vendor to do it); a field left out stays. Bookings already made stay. Recorded in the audit log. NOT_FOUND for an unknown vendor. Open while the `visits` flag is off.
+         */
+        put: operations["adminUpdateVendorVisits"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/vendor/visit-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The store’s visit settings
+         * @description Vendor dashboard, «الزيارات» → settings: the admin’s switch, the fee, the credit, the farm and whether customers see the store now. Answers also while the admin keeps visits off, so the dashboard can say why.
+         */
+        get: operations["vendorGetVisitSettings"];
+        /**
+         * Replace the store’s visit settings
+         * @description Vendor dashboard, «الزيارات» → settings: the fee, the credit and the farm, every field required; a null farm takes the store off the public list; `farm.instructions` left out stay. VISITS_NOT_ENABLED unless the admin turned visits on.
+         */
+        put: operations["vendorUpdateVisitSettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/vendor/visit-slots/overrides": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The store’s slot overrides
+         * @description Vendor dashboard, «الزيارات» → slots: the weekday overrides, the date overrides from today on (with the bookings each keeps) and the admin template a weekday without an override uses. VISITS_NOT_ENABLED unless the admin turned visits on.
+         */
+        get: operations["vendorGetVisitOverrides"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/vendor/visit-slots/weekdays/{weekday}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set a weekday’s slots
+         * @description Vendor dashboard, «الزيارات» → slots: sets or replaces the weekday’s override (closed, or its own slots). Bookings already made stay. Audited. VALIDATION_FAILED on `slots` for a list breaking the slot rules; VISITS_NOT_ENABLED unless the admin turned visits on.
+         */
+        put: operations["vendorSetVisitWeekdayOverride"];
+        post?: never;
+        /**
+         * Reset a weekday to the default
+         * @description Vendor dashboard, «الزيارات» → slots: the weekday goes back to the admin default. Bookings already made stay. Audited. VISITS_NOT_ENABLED unless the admin turned visits on.
+         */
+        delete: operations["vendorDeleteVisitWeekdayOverride"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/vendor/visit-slots/dates/{date}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set a date’s slots
+         * @description Vendor dashboard, «الزيارات» → calendar: sets or replaces one day’s override (closed, or its own slots), today up to the booking horizon (VALIDATION_FAILED on `date`, `dateRange`). Bookings already made stay, counted in `keptBookings`. Audited. VALIDATION_FAILED on `slots` for a list breaking the slot rules; VISITS_NOT_ENABLED unless the admin turned visits on.
+         */
+        put: operations["vendorSetVisitDateOverride"];
+        post?: never;
+        /**
+         * Reset a date
+         * @description Vendor dashboard, «الزيارات» → calendar: the day goes back to its weekday’s slots. Bookings already made stay. Audited. VISITS_NOT_ENABLED unless the admin turned visits on.
+         */
+        delete: operations["vendorDeleteVisitDateOverride"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/vendor/visit-slots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The store’s visit calendar
+         * @description Vendor dashboard, «الزيارات» → calendar: each day from `from` to `to` (at most 31, the past allowed) with where its slots come from, the seats taken and left, the kept bookings and the confirmed bookings. VISITS_NOT_ENABLED unless the admin turned visits on.
+         */
+        get: operations["vendorGetVisitCalendar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/public/visit-vendors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Vendors offering farm visits
+         * @description Customer app, Services → «زيارات المزارع»: the stores offering visits now, the platform store first, then by Arabic name. FEATURE_DISABLED while the `visits` flag is off.
+         */
+        get: operations["publicListVisitVendors"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/public/vendors/{id}/visit-slots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A vendor’s visit slots
+         * @description Customer app, «احجز زيارة»: the bookable days from `from` (today by default) to `to` (`from` + 13 by default, at most 31 days), within the booking horizon, each slot with its seats left; slots starting within the lead time are left out. A closed day has no slots; an open day whose slots are all unavailable shows «اليوم مكتمل». NOT_FOUND alike for an unknown, suspended or not offered vendor; FEATURE_DISABLED while the `visits` flag is off.
+         */
+        get: operations["publicGetVisitSlots"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer/visits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My visit bookings
+         * @description Customer app, profile → «زياراتي»: `upcoming` (default) the active bookings from today on, soonest first; `past` the rest, newest first.
+         */
+        get: operations["customerListVisitBookings"];
+        put?: never;
+        /**
+         * Book a farm visit
+         * @description Customer app, «احجز زيارة» → confirm. A free visit, or one paid from the wallet (the whole fee), answers `booked` with `payment` null. `mada`/`card` answers `pending_payment`: the seats are held for 15 minutes and `payment.nextAction.redirectUrl` opens the hosted page. Refusals keep nothing: VISIT_SLOT_NOT_AVAILABLE (`details.reason`), VISIT_VISITORS_LIMIT (`details.max`), SLOT_FULL (`details: {date, start, remaining}`), VISIT_ALREADY_BOOKED (`details.bookingId`), WALLET_INSUFFICIENT, PAYMENT_METHOD_NOT_AVAILABLE (`applepay`, or `wallet` while the wallet is off).
+         */
+        post: operations["customerCreateVisitBooking"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer/visits/{id}/pay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Pay a pending visit booking
+         * @description Customer app, booking detail → «ادفع». Only while `pending_payment` (VISIT_ACTION_NOT_ALLOWED otherwise); the hold does not move. With an attempt open, the same method answers its page again and another method, `wallet` too, is PAYMENT_IN_PROGRESS (`details.paymentId`). After 10 minutes the provider is asked and a dead attempt is closed so a new one opens. `wallet` with none open pays and books.
+         */
+        post: operations["customerPayVisitBooking"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer/visits/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A visit booking
+         * @description Customer app, booking detail (poll after the payment page closes). NOT_FOUND for an unknown id or another customer’s.
+         */
+        get: operations["customerGetVisitBooking"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer/visits/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel a visit booking
+         * @description Customer app, booking detail → «إلغاء الحجز». From `pending_payment`, or `booked` before `startsAt`. At least 24 h before (`freeCancelUntil`) the whole fee goes back to the card or the wallet; later, nothing. A repeat on a cancelled booking answers it and refunds nothing more. VISIT_ACTION_NOT_ALLOWED otherwise.
+         */
+        post: operations["customerCancelVisitBooking"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/vendor/visits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The store’s visit bookings
+         * @description Vendor dashboard, «الزيارات» → bookings: `startsAt` ascending, then id. `from`/`to` are visit days (`to − from` up to 31); `status` one or more of booked, checked_in, completed, cancelled, no_show.
+         */
+        get: operations["vendorListVisitBookings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/vendor/visits/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A visit booking
+         * @description Vendor dashboard, booking detail, with the customer’s name and mobile and the store’s `allowedActions`. NOT_FOUND for another store’s booking.
+         */
+        get: operations["vendorGetVisitBooking"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/vendor/visits/{id}/check-in": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check the visitors in
+         * @description Vendor dashboard, «تسجيل الحضور»: from `booked`, on the visit day or the day after (Riyadh).
+         */
+        post: operations["vendorCheckInVisitBooking"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/vendor/visits/{id}/no-show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mark a no-show
+         * @description Vendor dashboard, «لم يحضر»: from `booked`, once the slot started. No refund.
+         */
+        post: operations["vendorMarkVisitNoShow"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/vendor/visits/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel a visit booking
+         * @description Vendor dashboard, «إلغاء الزيارة»: from `booked`, with a reason the customer sees. The paid fee goes back in full and the customer gets a push.
+         */
+        post: operations["vendorCancelVisitBooking"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/visits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Visit bookings
+         * @description Admin dashboard, «الزيارات» → bookings: every status, `startsAt` ascending. Filters: a vendor, statuses (comma list) and visit days (`to − from` up to 31).
+         */
+        get: operations["adminListVisitBookings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/visits/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A visit booking
+         * @description Admin dashboard, booking detail: the vendor view plus the vendor and the payment. No actions in this part.
+         */
+        get: operations["adminGetVisitBooking"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/webhooks/payments/{provider}/return/visit/{bookingId}/web/{locale}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Return the browser to the visit booking result
+         * @description Redirects to the configured localized visit result page. The customer checks the booking through the authenticated API. Provider return fields are ignored.
+         */
+        get: operations["webhooksGetVisitPaymentReturn"];
+        put?: never;
+        /**
+         * Return the browser to the visit booking result
+         * @description Redirects to the configured localized visit result page. The customer checks the booking through the authenticated API. Provider return fields are ignored.
+         */
+        post: operations["webhooksPostVisitPaymentReturn"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/customer/animals": {
         parameters: {
             query?: never;
@@ -7514,7 +7978,7 @@ export interface paths {
         put?: never;
         /**
          * Schedule the slaughter
-         * @description Customer app, «تأكيد الموعد», only while `deposit_paid` (else ANIMAL_STATUS_CONFLICT): creates a carcass order of one line (agreed + packaging) for the animal’s vendor, takes one carcass of the day’s capacity, and the animal becomes `scheduled`. Paid as place-order (same methods, wallet part and cash rules; no coupon or points); pay it again with customerCreateOrderPayment. A total of 0 creates the order `new` with `payment` null. Unpaid within 15 minutes or cancelled before slaughter, the animal goes back to `deposit_paid`. The same Idempotency-Key answers the same order.
+         * @description Customer app, «تأكيد الموعد», only while `deposit_paid` (else ANIMAL_STATUS_CONFLICT): creates a carcass order of one line (agreed + packaging) for the animal’s vendor, takes one carcass of the day’s capacity, and the animal becomes `scheduled`. Paid as place-order (same methods, wallet part and cash rules; no coupon or points); pay it again with customerCreateOrderPayment. A total of 0 creates the order `new` with `payment` null. Unpaid within 15 minutes or cancelled before slaughter, the animal goes back to `deposit_paid`. The same Idempotency-Key answers the same order. NOT_FOUND carries `details.resource`: `animal` (not this customer’s, or gone) or `address` (`fulfilment.addressId` is not one of the customer’s addresses).
          */
         post: operations["customerScheduleAnimal"];
         delete?: never;
@@ -7702,7 +8166,7 @@ export interface components {
              * @description Stable error code. Clients branch on it; it is never renamed or reused.
              * @example NOT_FOUND
              */
-            code: components["schemas"]["ErrorCode"];
+            code: components["schemas"]["ErrorCode"] & components["schemas"]["ErrorCode"];
             /**
              * @description Message for a person, in Arabic unless Accept-Language prefers English. Never branch on it.
              * @example The requested resource was not found.
@@ -7716,10 +8180,18 @@ export interface components {
              *         "constraints": [
              *           "isDefined"
              *         ]
+             *       },
+             *       {
+             *         "field": "location",
+             *         "constraints": [
+             *           "isDefined"
+             *         ]
              *       }
              *     ]
              */
             details?: components["schemas"]["FieldErrorDto"][] | {
+                [key: string]: unknown;
+            } | components["schemas"]["FieldErrorDto"][] | {
                 [key: string]: unknown;
             };
             /**
@@ -7810,7 +8282,7 @@ export interface components {
              */
             refreshTokenExpiresInSeconds: number;
             /** @description Who signed in, for which audience and session. */
-            principal: components["schemas"]["PrincipalResponseDto"];
+            principal: components["schemas"]["PrincipalResponseDto"] & components["schemas"]["PrincipalResponseDto"];
             /**
              * @description Whether the customer's profile is complete (has a full name): when false the app may show the completion screen, which the customer can skip. Null for vendor, kitchen and admin sign-ins.
              * @example false
@@ -7911,7 +8383,7 @@ export interface components {
              */
             profileComplete: boolean;
             /** @description Whether the customer agreed to receive marketing messages. */
-            marketingConsent: components["schemas"]["MarketingConsentResponseDto"];
+            marketingConsent: components["schemas"]["MarketingConsentResponseDto"] & components["schemas"]["MarketingConsentResponseDto"];
         };
         LocalizedTextResponseDto: {
             /**
@@ -7938,12 +8410,12 @@ export interface components {
              */
             id: string;
             /** @description The kitchen name in Arabic and English. */
-            name: components["schemas"]["LocalizedTextResponseDto"];
+            name: components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"];
             /**
              * @description `paused`: the kitchen takes no new jobs, and keeps working on those it has.
              * @example active
              */
-            status: components["schemas"]["KitchenStatus"];
+            status: components["schemas"]["KitchenStatus"] & components["schemas"]["KitchenStatus"];
         };
         KitchenMeResponseDto: {
             /**
@@ -7976,7 +8448,7 @@ export interface components {
              */
             sessionId: string;
             /** @description The kitchen the user works for; null while the kitchens feature is off (hide the kitchen panel) or when the access names no kitchen. */
-            kitchen: components["schemas"]["KitchenSummaryResponseDto"] | null;
+            kitchen: (components["schemas"]["KitchenSummaryResponseDto"] & components["schemas"]["KitchenSummaryResponseDto"]) | null;
         };
         /**
          * @description The areas they may open; every area for an owner. Hide the others; their routes answer PERMISSION_DENIED.
@@ -8085,9 +8557,9 @@ export interface components {
         };
         SubmitVendorApplicationDto: {
             /** @description The store name customers will see, in Arabic and English (both required). */
-            name: components["schemas"]["LocalizedNameDto"];
+            name: components["schemas"]["LocalizedNameDto"] & components["schemas"]["LocalizedNameDto"];
             /** @description An optional store description in Arabic and English; omit it, or either language, when there is none. */
-            description?: components["schemas"]["LocalizedDescriptionDto"];
+            description?: components["schemas"]["LocalizedDescriptionDto"] & components["schemas"]["LocalizedDescriptionDto"];
             /**
              * @description The commercial registration number: 10 digits, Latin or Arabic.
              * @example 1010123456
@@ -8114,7 +8586,7 @@ export interface components {
              */
             accountHolderName: string;
             /** @description Where the facility (shop or slaughterhouse) is. */
-            location: components["schemas"]["GeoPointDto"];
+            location: components["schemas"]["GeoPointDto"] & components["schemas"]["GeoPointDto"];
             /** @description At least one document of each required kind (commercial_registration, health_certificate, facility_photo); the other kinds (municipality_licence, national_id) are optional. Each file once, at most 10 in all. */
             documents: components["schemas"]["VendorApplicationDocumentDto"][];
         };
@@ -8164,9 +8636,9 @@ export interface components {
              */
             status: "pending" | "approved" | "rejected";
             /** @description The store name in Arabic and English. */
-            name: components["schemas"]["LocalizedTextResponseDto"];
+            name: components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"];
             /** @description The store description in Arabic and English; either language is null when not written. */
-            description: components["schemas"]["OptionalLocalizedTextResponseDto"];
+            description: components["schemas"]["OptionalLocalizedTextResponseDto"] & components["schemas"]["OptionalLocalizedTextResponseDto"];
             /**
              * @description The commercial registration number, 10 Latin digits.
              * @example 1010123456
@@ -8193,7 +8665,7 @@ export interface components {
              */
             accountHolderName: string;
             /** @description Where the facility is. */
-            location: components["schemas"]["GeoPointDto"];
+            location: components["schemas"]["GeoPointDto"] & components["schemas"]["GeoPointDto"];
             /** @description The attached documents, with their kinds. */
             documents: components["schemas"]["VendorApplicationDocumentResponseDto"][];
             /**
@@ -8222,9 +8694,9 @@ export interface components {
              */
             id: string;
             /** @description The store name in Arabic and English, as approved from its application. */
-            name: components["schemas"]["LocalizedTextResponseDto"];
+            name: components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"];
             /** @description The store description in Arabic and English; either language is null when not written. */
-            description: components["schemas"]["OptionalLocalizedTextResponseDto"];
+            description: components["schemas"]["OptionalLocalizedTextResponseDto"] & components["schemas"]["OptionalLocalizedTextResponseDto"];
             /**
              * @description The logo’s stable public URL, to show as is (it does not expire); null when the vendor has no logo.
              * @example https://cdn.example.com/vendor/logo/2026/11/15/7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b/2c9d4e1f-6a7b-4c8d-9e0f-1a2b3c4d5e6f
@@ -8286,7 +8758,7 @@ export interface components {
              */
             accountHolderName: string | null;
             /** @description Where the facility is, from the application; null only for the platform vendor. */
-            location: components["schemas"]["GeoPointDto"] | null;
+            location: (components["schemas"]["GeoPointDto"] & components["schemas"]["GeoPointDto"]) | null;
             /**
              * Format: date-time
              * @description When the vendor was created (its application approved), UTC ISO 8601.
@@ -8323,7 +8795,7 @@ export interface components {
              */
             vatNumber?: string | null;
             /** @description The store description: an object, never null. Inside it a language left out stays as it is, and null or a blank text clears it. Omit the whole field to keep both. */
-            description?: components["schemas"]["LocalizedDescriptionDto"];
+            description?: components["schemas"]["LocalizedDescriptionDto"] & components["schemas"]["LocalizedDescriptionDto"];
         };
         VendorApplicationPageResponseDto: {
             /** @description The applications of this page, newest first. */
@@ -8379,9 +8851,9 @@ export interface components {
              */
             status: "pending" | "approved" | "rejected";
             /** @description The store name in Arabic and English. */
-            name: components["schemas"]["LocalizedTextResponseDto"];
+            name: components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"];
             /** @description The store description in Arabic and English; either language is null when not written. */
-            description: components["schemas"]["OptionalLocalizedTextResponseDto"];
+            description: components["schemas"]["OptionalLocalizedTextResponseDto"] & components["schemas"]["OptionalLocalizedTextResponseDto"];
             /**
              * @description The commercial registration number, 10 Latin digits.
              * @example 1010123456
@@ -8408,7 +8880,7 @@ export interface components {
              */
             accountHolderName: string;
             /** @description Where the facility is. */
-            location: components["schemas"]["GeoPointDto"];
+            location: components["schemas"]["GeoPointDto"] & components["schemas"]["GeoPointDto"];
             /**
              * @description The admin’s reason, written for the applicant to read (1 to 500 characters); null unless rejected.
              * @example null
@@ -8450,9 +8922,9 @@ export interface components {
              */
             id: string;
             /** @description The store name in Arabic and English, as approved from its application. */
-            name: components["schemas"]["LocalizedTextResponseDto"];
+            name: components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"];
             /** @description The store description in Arabic and English; either language is null when not written. */
-            description: components["schemas"]["OptionalLocalizedTextResponseDto"];
+            description: components["schemas"]["OptionalLocalizedTextResponseDto"] & components["schemas"]["OptionalLocalizedTextResponseDto"];
             /**
              * @description The logo’s stable public URL, to show as is (it does not expire); null when the vendor has no logo.
              * @example https://cdn.example.com/vendor/logo/2026/11/15/7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b/2c9d4e1f-6a7b-4c8d-9e0f-1a2b3c4d5e6f
@@ -8514,7 +8986,7 @@ export interface components {
              */
             accountHolderName: string | null;
             /** @description Where the facility is, from the application; null only for the platform vendor. */
-            location: components["schemas"]["GeoPointDto"] | null;
+            location: (components["schemas"]["GeoPointDto"] & components["schemas"]["GeoPointDto"]) | null;
             /**
              * Format: date-time
              * @description When the vendor was created (its application approved), UTC ISO 8601.
@@ -8595,7 +9067,7 @@ export interface components {
              */
             vatNumber?: string | null;
             /** @description The store description: an object, never null. Inside it a language left out stays as it is, and null or a blank text clears it. Omit the whole field to keep both. */
-            description?: components["schemas"]["LocalizedDescriptionDto"];
+            description?: components["schemas"]["LocalizedDescriptionDto"] & components["schemas"]["LocalizedDescriptionDto"];
             /**
              * @description The city the store is in, as written (Arabic expected): 2 to 50 characters after invisible format characters are removed and spaces trimmed. Shown on the public store page. Omit it to keep the current one; null is VALIDATION_FAILED (a city is changed, not removed).
              * @example جدة
@@ -8649,9 +9121,9 @@ export interface components {
              */
             id: string;
             /** @description The store name in Arabic and English, as approved from its application. */
-            name: components["schemas"]["LocalizedTextResponseDto"];
+            name: components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"];
             /** @description The store description in Arabic and English; either language is null when not written. */
-            description: components["schemas"]["OptionalLocalizedTextResponseDto"];
+            description: components["schemas"]["OptionalLocalizedTextResponseDto"] & components["schemas"]["OptionalLocalizedTextResponseDto"];
             /**
              * @description The logo’s stable public URL, to show as is (it does not expire); null when the vendor has no logo.
              * @example https://cdn.example.com/vendor/logo/2026/11/15/7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b/2c9d4e1f-6a7b-4c8d-9e0f-1a2b3c4d5e6f
@@ -8914,7 +9386,7 @@ export interface components {
              */
             label: string;
             /** @description The point on the map, in degrees. */
-            location: components["schemas"]["GeoPointDto"];
+            location: components["schemas"]["GeoPointDto"] & components["schemas"]["GeoPointDto"];
             /**
              * @description The city; null when the customer gave none.
              * @example الرياض
@@ -9014,7 +9486,7 @@ export interface components {
              */
             label: string;
             /** @description The point the customer picked on the map, in degrees (JSON numbers, not strings). Required. */
-            location: components["schemas"]["GeoPointDto"];
+            location: components["schemas"]["GeoPointDto"] & components["schemas"]["GeoPointDto"];
             /**
              * @description true makes this address the default instead of the current one; false or left out keeps the current default. The customer's first address becomes the default anyway.
              * @default false
@@ -9059,7 +9531,7 @@ export interface components {
              */
             label?: string;
             /** @description A new point on the map, in degrees (JSON numbers). Left out keeps the current one; null is VALIDATION_FAILED (an address always has a location). */
-            location?: components["schemas"]["GeoPointDto"];
+            location?: components["schemas"]["GeoPointDto"] & components["schemas"]["GeoPointDto"];
         };
         AdminCustomerSummaryResponseDto: {
             /**
@@ -9219,6 +9691,28 @@ export interface components {
              *           46.6,
              *           24.6
              *         ]
+             *       ],
+             *       [
+             *         [
+             *           46.6,
+             *           24.6
+             *         ],
+             *         [
+             *           46.8,
+             *           24.6
+             *         ],
+             *         [
+             *           46.8,
+             *           24.8
+             *         ],
+             *         [
+             *           46.6,
+             *           24.8
+             *         ],
+             *         [
+             *           46.6,
+             *           24.6
+             *         ]
              *       ]
              *     ]
              */
@@ -9232,14 +9726,14 @@ export interface components {
              */
             id: string;
             /** @description The zone name in Arabic and English. */
-            name: components["schemas"]["LocalizedTextResponseDto"];
+            name: components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"];
             /**
              * @description The city, as written.
              * @example الرياض
              */
             city: string;
             /** @description The boundary, a GeoJSON polygon (coordinates rounded to 9 decimal places). */
-            polygon: components["schemas"]["GeoJsonPolygonDto"];
+            polygon: components["schemas"]["GeoJsonPolygonDto"] & components["schemas"]["GeoJsonPolygonDto"];
             /**
              * @description Whether the zone counts in the coverage check.
              * @example true
@@ -9274,14 +9768,14 @@ export interface components {
         };
         CreateCoverageZoneDto: {
             /** @description The zone name in Arabic and English (a district or area name). */
-            name: components["schemas"]["LocalizedNameDto"];
+            name: components["schemas"]["LocalizedNameDto"] & components["schemas"]["LocalizedNameDto"];
             /**
              * @description The city the zone is in, as written (Arabic expected): 2 to 50 characters after invisible format characters are removed and spaces trimmed.
              * @example الرياض
              */
             city: string;
             /** @description The zone boundary, a GeoJSON polygon. */
-            polygon: components["schemas"]["GeoJsonPolygonDto"];
+            polygon: components["schemas"]["GeoJsonPolygonDto"] & components["schemas"]["GeoJsonPolygonDto"];
             /**
              * @description Whether the zone counts in the coverage check at once; true when left out.
              * @default true
@@ -9297,14 +9791,14 @@ export interface components {
         };
         UpdateCoverageZoneDto: {
             /** @description The new name in Arabic and English, both together; left out: unchanged. */
-            name?: components["schemas"]["LocalizedNameDto"];
+            name?: components["schemas"]["LocalizedNameDto"] & components["schemas"]["LocalizedNameDto"];
             /**
              * @description The city, 2 to 50 characters; left out: unchanged.
              * @example الرياض
              */
             city?: string;
             /** @description The new boundary, a GeoJSON polygon; left out: unchanged. */
-            polygon?: components["schemas"]["GeoJsonPolygonDto"];
+            polygon?: components["schemas"]["GeoJsonPolygonDto"] & components["schemas"]["GeoJsonPolygonDto"];
             /**
              * @description `false`: the zone stops counting in the coverage check at once (addresses in it show as not covered); `true`: it counts again. Left out: unchanged.
              * @example false
@@ -9324,7 +9818,7 @@ export interface components {
              */
             id: string;
             /** @description The zone name in Arabic and English. */
-            name: components["schemas"]["LocalizedTextResponseDto"];
+            name: components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"];
             /**
              * @description The city, as written.
              * @example الرياض
@@ -9338,7 +9832,7 @@ export interface components {
              */
             covered: boolean;
             /** @description The zone covering the point; null when `covered` is false. */
-            zone: components["schemas"]["CoveringZoneResponseDto"] | null;
+            zone: (components["schemas"]["CoveringZoneResponseDto"] & components["schemas"]["CoveringZoneResponseDto"]) | null;
         };
         CoverageCitiesResponseDto: {
             /**
@@ -9373,14 +9867,14 @@ export interface components {
              */
             id: string;
             /** @description The store’s name. */
-            name: components["schemas"]["LocalizedTextResponseDto"];
+            name: components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"];
             /**
              * @description The store’s contact number; null when it has none. Shown as "call the store".
              * @example +966500000002
              */
             phone: string | null;
             /** @description The store’s pin; null when it has none. */
-            location: components["schemas"]["GeoPointDto"] | null;
+            location: (components["schemas"]["GeoPointDto"] & components["schemas"]["GeoPointDto"]) | null;
             /**
              * @description The store’s city; null when not set.
              * @example الرياض
@@ -9426,31 +9920,31 @@ export interface components {
              * @description Where the order is.
              * @example confirmed
              */
-            status: components["schemas"]["OrderStatus"];
+            status: components["schemas"]["OrderStatus"] & components["schemas"]["OrderStatus"];
             /**
              * @description The kind of order, from its lines; `mixed` for several kinds.
              * @example carcass
              */
-            orderType: components["schemas"]["OrderType"];
+            orderType: components["schemas"]["OrderType"] & components["schemas"]["OrderType"];
             /**
              * @description Delivered or picked up.
              * @example delivery
              */
-            fulfilment: components["schemas"]["FulfilmentMethod"];
+            fulfilment: components["schemas"]["FulfilmentMethod"] & components["schemas"]["FulfilmentMethod"];
             /**
              * @description The delivery or pickup day, Riyadh calendar `yyyy-MM-dd`.
              * @example 2026-11-24
              */
             fulfilmentDate: string;
             /** @description The store that fulfils it. */
-            vendor: components["schemas"]["OrderVendorResponseDto"];
+            vendor: components["schemas"]["OrderVendorResponseDto"] & components["schemas"]["OrderVendorResponseDto"];
             /** @description Who placed it. */
-            customer: components["schemas"]["OrderCustomerResponseDto"];
+            customer: components["schemas"]["OrderCustomerResponseDto"] & components["schemas"]["OrderCustomerResponseDto"];
             /**
              * @description The method chosen (beside any wallet part).
              * @example mada
              */
-            paymentMethod: components["schemas"]["PaymentMethod"];
+            paymentMethod: components["schemas"]["PaymentMethod"] & components["schemas"]["PaymentMethod"];
             /**
              * @description What the customer pays in all, in halalas, VAT included.
              * @example 196500
@@ -9484,6 +9978,27 @@ export interface components {
              * @example 2026-11-22T10:00:00.000Z
              */
             createdAt: string;
+            /**
+             * @description Where the order came from (animals.md D2): `animal` for a reserved animal’s slaughter order, `occasion` for an occasion request’s order (also with a linked animal), otherwise `cart`. Always sent by the API; optional in the schema only so clients built before it still compile.
+             * @example cart
+             */
+            source?: components["schemas"]["OrderSource"];
+            /**
+             * Format: uuid
+             * @description The reserved animal the order slaughters (GET …/animals/{id}); null for every other order. Always sent by the API; optional in the schema only so clients built before it still compile.
+             * @example null
+             */
+            reservedAnimalId?: string | null;
+            /**
+             * @description The reserved animal’s deposit, already paid and subtracted from the total, halalas; 0 for every other order. Always sent by the API; optional in the schema only so clients built before it still compile.
+             * @example 0
+             */
+            depositHalalas?: number;
+            /**
+             * @description The farm-visit fee credited to the reserved animal, subtracted from the total, halalas; 0 for every other order. Always sent by the API; optional in the schema only so clients built before it still compile.
+             * @example 0
+             */
+            visitFeeCreditHalalas?: number;
         };
         OrderPageResponseDto: {
             /** @description The orders on this page. */
@@ -9564,7 +10079,7 @@ export interface components {
              */
             approxWeightGrams: number;
             /** @description The size’s label, null for none. */
-            tag: components["schemas"]["LocalizedTextResponseDto"] | null;
+            tag: (components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"]) | null;
         };
         OrderOptionResponseDto: {
             /**
@@ -9574,7 +10089,7 @@ export interface components {
              */
             id: string;
             /** @description Its name in Arabic and English, as when ordered. */
-            name: components["schemas"]["LocalizedTextResponseDto"];
+            name: components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"];
         };
         OrderItemResponseDto: {
             /**
@@ -9590,16 +10105,16 @@ export interface components {
              */
             productId: string;
             /** @description The product’s name when ordered. */
-            name: components["schemas"]["LocalizedTextResponseDto"];
+            name: components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"];
             /**
              * @description The product’s first image when ordered; null for none.
              * @example https://media.example.com/p/naimi.webp
              */
             imageUrl: string | null;
             /** @description The chosen size. */
-            size: components["schemas"]["OrderItemSizeResponseDto"];
+            size: components["schemas"]["OrderItemSizeResponseDto"] & components["schemas"]["OrderItemSizeResponseDto"];
             /** @description The chosen cutting style; null for none. */
-            cutting: components["schemas"]["OrderOptionResponseDto"] | null;
+            cutting: (components["schemas"]["OrderOptionResponseDto"] & components["schemas"]["OrderOptionResponseDto"]) | null;
             /**
              * @description The chosen packaging; null for none. Names are the apps’.
              * @example vacuum
@@ -9609,7 +10124,7 @@ export interface components {
             /** @description The "without" items chosen; empty for none. */
             exclusions: components["schemas"]["OrderOptionResponseDto"][];
             /** @description The cook option («اطبخها لي») as ordered: the dish’s id and name; null when not cooked (KIT-API-1). Kept while kitchens are off. Always sent by the API; optional in the schema only so clients built before it still compile. */
-            cook?: components["schemas"]["OrderOptionResponseDto"] | null;
+            cook?: (components["schemas"]["OrderOptionResponseDto"] & components["schemas"]["OrderOptionResponseDto"]) | null;
             /**
              * @description The customer’s note on the line; null for none.
              * @example بدون شحم
@@ -9638,7 +10153,7 @@ export interface components {
              */
             label: string;
             /** @description The pin. */
-            location: components["schemas"]["GeoPointDto"];
+            location: components["schemas"]["GeoPointDto"] & components["schemas"]["GeoPointDto"];
             /**
              * @description City; null when not given.
              * @example الرياض
@@ -9684,18 +10199,18 @@ export interface components {
         };
         PickupPointResponseDto: {
             /** @description The store’s name. */
-            name: components["schemas"]["LocalizedTextResponseDto"];
+            name: components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"];
             /** @description The pickup address in words; null when the store has none yet. */
-            address: components["schemas"]["LocalizedTextResponseDto"] | null;
+            address: (components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"]) | null;
             /** @description The pin, for directions; null when the store has none. */
-            location: components["schemas"]["GeoPointDto"] | null;
+            location: (components["schemas"]["GeoPointDto"] & components["schemas"]["GeoPointDto"]) | null;
             /**
              * @description The store’s contact number (`+9665…` or a landline); null when it has none.
              * @example +966500000002
              */
             phone: string | null;
             /** @description The store’s hours on the chosen day, Riyadh time; null before a day is chosen or when unknown. */
-            hours: components["schemas"]["TimeWindowDto"] | null;
+            hours: (components["schemas"]["TimeWindowDto"] & components["schemas"]["TimeWindowDto"]) | null;
         };
         OrderAdhaResponseDto: {
             /**
@@ -9731,12 +10246,12 @@ export interface components {
              * @description The method chosen for what the wallet does not cover.
              * @example mada
              */
-            method: components["schemas"]["PaymentMethod"];
+            method: components["schemas"]["PaymentMethod"] & components["schemas"]["PaymentMethod"];
             /**
              * @description The latest payment’s status; null when nothing is charged online (cash on delivery, wallet only).
              * @example captured
              */
-            status: components["schemas"]["PaymentStatus"] | null;
+            status: (components["schemas"]["PaymentStatus"] & components["schemas"]["PaymentStatus"]) | null;
             /**
              * Format: uuid
              * @description The latest payment (UUID); null as status is.
@@ -9820,12 +10335,12 @@ export interface components {
              * @description The status before; null for the first entry (placed).
              * @example pending_payment
              */
-            from: components["schemas"]["OrderStatus"] | null;
+            from: (components["schemas"]["OrderStatus"] & components["schemas"]["OrderStatus"]) | null;
             /**
              * @description The status after.
              * @example confirmed
              */
-            to: components["schemas"]["OrderStatus"];
+            to: components["schemas"]["OrderStatus"] & components["schemas"]["OrderStatus"];
             /**
              * @description Who moved it.
              * @example system
@@ -9865,7 +10380,7 @@ export interface components {
              * @description What happened: a status move, a card payment captured or failed, the wallet part paid or given back, a refund (its status now in the label), a courier assigned, a delivery rescheduled (to the date in the label), a complaint opened, resolved or rejected, a cooking job given to a kitchen, its meat sent, received by the kitchen, cooking started, ready, its day moved (to the date in the label) (KIT-API-2).
              * @example refund_created
              */
-            kind: components["schemas"]["OrderTimelineKind"];
+            kind: components["schemas"]["OrderTimelineKind"] & components["schemas"]["OrderTimelineKind"];
             /**
              * @description What to show, in Arabic.
              * @example استرداد إلى المحفظة (تم)
@@ -9890,7 +10405,7 @@ export interface components {
              * @description A payment line of an occasion order: the part it paid (`deposit`, `balance`, `full`; each captured payment is its own line). Null for every other line.
              * @example null
              */
-            occasionPart?: components["schemas"]["PaymentOccasionPart"] | null;
+            occasionPart?: (components["schemas"]["PaymentOccasionPart"] & components["schemas"]["PaymentOccasionPart"]) | null;
         };
         OrderCourierResponseDto: {
             /**
@@ -9906,7 +10421,7 @@ export interface components {
         };
         OrderResponseDto: {
             /** @description Optional freshness proof with private media links; included on authorized customer detail. Null without a record. */
-            freshness?: components["schemas"]["FreshnessResponseDto"] | null;
+            freshness?: (components["schemas"]["FreshnessResponseDto"] & components["schemas"]["FreshnessResponseDto"]) | null;
             /**
              * Format: date-time
              * @description Recorded slaughter time (UTC), null before it is supplied.
@@ -9928,31 +10443,31 @@ export interface components {
              * @description Where the order is.
              * @example confirmed
              */
-            status: components["schemas"]["OrderStatus"];
+            status: components["schemas"]["OrderStatus"] & components["schemas"]["OrderStatus"];
             /**
              * @description The kind of order, from its lines; `mixed` for several kinds.
              * @example carcass
              */
-            orderType: components["schemas"]["OrderType"];
+            orderType: components["schemas"]["OrderType"] & components["schemas"]["OrderType"];
             /**
              * @description Delivered or picked up.
              * @example delivery
              */
-            fulfilment: components["schemas"]["FulfilmentMethod"];
+            fulfilment: components["schemas"]["FulfilmentMethod"] & components["schemas"]["FulfilmentMethod"];
             /**
              * @description The delivery or pickup day, Riyadh calendar `yyyy-MM-dd`.
              * @example 2026-11-24
              */
             fulfilmentDate: string;
             /** @description The store that fulfils it. */
-            vendor: components["schemas"]["OrderVendorResponseDto"];
+            vendor: components["schemas"]["OrderVendorResponseDto"] & components["schemas"]["OrderVendorResponseDto"];
             /** @description Who placed it. */
-            customer: components["schemas"]["OrderCustomerResponseDto"];
+            customer: components["schemas"]["OrderCustomerResponseDto"] & components["schemas"]["OrderCustomerResponseDto"];
             /**
              * @description The method chosen (beside any wallet part).
              * @example mada
              */
-            paymentMethod: components["schemas"]["PaymentMethod"];
+            paymentMethod: components["schemas"]["PaymentMethod"] & components["schemas"]["PaymentMethod"];
             /**
              * @description What the customer pays in all, in halalas, VAT included.
              * @example 196500
@@ -9967,13 +10482,13 @@ export interface components {
             /** @description The lines, in the order added. */
             items: components["schemas"]["OrderItemResponseDto"][];
             /** @description The delivery address as placed; null for pickup. */
-            address: components["schemas"]["OrderAddressResponseDto"] | null;
+            address: (components["schemas"]["OrderAddressResponseDto"] & components["schemas"]["OrderAddressResponseDto"]) | null;
             /** @description Where to collect it; null for delivery. */
-            pickupPoint: components["schemas"]["PickupPointResponseDto"] | null;
+            pickupPoint: (components["schemas"]["PickupPointResponseDto"] & components["schemas"]["PickupPointResponseDto"]) | null;
             /** @description The delivery window, Riyadh time; null for pickup (see pickupPoint.hours), except an Eid al-Adha order, which answers its slot window, and an occasion order, which answers its request’s event window. */
-            window: components["schemas"]["TimeWindowDto"] | null;
+            window: (components["schemas"]["TimeWindowDto"] & components["schemas"]["TimeWindowDto"]) | null;
             /** @description An Eid al-Adha order’s slot and the customer’s cancel deadline (ADH-API-1 #131); null for every other order. */
-            adha: components["schemas"]["OrderAdhaResponseDto"] | null;
+            adha: (components["schemas"]["OrderAdhaResponseDto"] & components["schemas"]["OrderAdhaResponseDto"]) | null;
             /**
              * @description The lines’ total, in halalas, VAT included.
              * @example 194000
@@ -10047,7 +10562,7 @@ export interface components {
              */
             expiresAt: string | null;
             /** @description How it is paid. */
-            payment: components["schemas"]["OrderPaymentSummaryResponseDto"];
+            payment: components["schemas"]["OrderPaymentSummaryResponseDto"] & components["schemas"]["OrderPaymentSummaryResponseDto"];
             /** @description Refunds made; empty for none (Sprint 4). */
             refunds: components["schemas"]["OrderRefundResponseDto"][];
             /**
@@ -10083,9 +10598,30 @@ export interface components {
              */
             canComplain: boolean;
             /** @description The manual courier recorded on a delivery order’s shipment (by the admin or the store); null until one is recorded, and for pickup. */
-            courier: components["schemas"]["OrderCourierResponseDto"] | null;
+            courier: (components["schemas"]["OrderCourierResponseDto"] & components["schemas"]["OrderCourierResponseDto"]) | null;
             /** @description The cooking job of a cooking order (KIT-API-2): the customer’s steps, and the whole job in `job` for admins and the store; null without a job or while `features.kitchens` is off. Always sent by the API; optional in the schema only so clients built before it still compile. */
-            cookingJob?: components["schemas"]["OrderCookingJobResponseDto"] | null;
+            cookingJob?: (components["schemas"]["OrderCookingJobResponseDto"] & components["schemas"]["OrderCookingJobResponseDto"]) | null;
+            /**
+             * @description Where the order came from (animals.md D2): `animal` for a reserved animal’s slaughter order, `occasion` for an occasion request’s order (also with a linked animal), otherwise `cart`. Always sent by the API; optional in the schema only so clients built before it still compile.
+             * @example cart
+             */
+            source?: components["schemas"]["OrderSource"];
+            /**
+             * Format: uuid
+             * @description The reserved animal the order slaughters (GET …/animals/{id}); null for every other order. Always sent by the API; optional in the schema only so clients built before it still compile.
+             * @example null
+             */
+            reservedAnimalId?: string | null;
+            /**
+             * @description The reserved animal’s deposit, already paid and subtracted from the total, halalas; 0 for every other order. Always sent by the API; optional in the schema only so clients built before it still compile.
+             * @example 0
+             */
+            depositHalalas?: number;
+            /**
+             * @description The farm-visit fee credited to the reserved animal, subtracted from the total, halalas; 0 for every other order. Always sent by the API; optional in the schema only so clients built before it still compile.
+             * @example 0
+             */
+            visitFeeCreditHalalas?: number;
         };
         TransitionOrderDto: {
             /**
@@ -10098,7 +10634,7 @@ export interface components {
              * @description The status to move to; one of the order’s `allowedTransitions` (ORDER_TRANSITION_NOT_ALLOWED otherwise).
              * @example preparing
              */
-            to: components["schemas"]["OrderStatus"];
+            to: components["schemas"]["OrderStatus"] & components["schemas"]["OrderStatus"];
             /**
              * @description A note kept in the history, up to 500 characters; required when moving to `cancelled` (VALIDATION_FAILED on `note` without it): for a rejected cash-on-delivery order, the reason the customer sees.
              * @example العميل ما رد على الاتصال
@@ -10322,15 +10858,15 @@ export interface components {
         };
         CutoffsDto: {
             /** @description Ready meat (`ready_meat`); default 12:00, 0 days. */
-            readyMeat: components["schemas"]["CutoffRuleDto"];
+            readyMeat: components["schemas"]["CutoffRuleDto"] & components["schemas"]["CutoffRuleDto"];
             /** @description Whole carcasses (`carcass`); default 20:00, 1 day. */
-            carcass: components["schemas"]["CutoffRuleDto"];
+            carcass: components["schemas"]["CutoffRuleDto"] & components["schemas"]["CutoffRuleDto"];
             /** @description Cooked food (`cooked`); default 18:00, 1 day. */
-            cooked: components["schemas"]["CutoffRuleDto"];
+            cooked: components["schemas"]["CutoffRuleDto"] & components["schemas"]["CutoffRuleDto"];
             /** @description Occasion packages (`occasion`); default no time, 3 days. */
-            occasion: components["schemas"]["CutoffRuleDto"];
+            occasion: components["schemas"]["CutoffRuleDto"] & components["schemas"]["CutoffRuleDto"];
             /** @description Eid al-Adha sacrifices (`adha`); default no time, 3 days, until the Adha calendar lands (Sprint 6). */
-            adha: components["schemas"]["CutoffRuleDto"];
+            adha: components["schemas"]["CutoffRuleDto"] & components["schemas"]["CutoffRuleDto"];
         };
         DefaultCapacityDto: {
             /**
@@ -10424,13 +10960,13 @@ export interface components {
         };
         OperationsSettingsResponseDto: {
             /** @description The delivery window every delivery day uses, Riyadh time. */
-            deliveryWindow: components["schemas"]["TimeWindowDto"];
+            deliveryWindow: components["schemas"]["TimeWindowDto"] & components["schemas"]["TimeWindowDto"];
             /** @description The cut-off and lead days of each kind of order. */
-            cutoffs: components["schemas"]["CutoffsDto"];
+            cutoffs: components["schemas"]["CutoffsDto"] & components["schemas"]["CutoffsDto"];
             /** @description Each vendor’s daily capacity unless it has its own (PUT /v1/admin/vendors/{id}/capacity). */
-            defaultCapacity: components["schemas"]["DefaultCapacityDto"];
+            defaultCapacity: components["schemas"]["DefaultCapacityDto"] & components["schemas"]["DefaultCapacityDto"];
             /** @description Cash on delivery. */
-            cod: components["schemas"]["CodSettingsDto"];
+            cod: components["schemas"]["CodSettingsDto"] & components["schemas"]["CodSettingsDto"];
             /**
              * @description How many days ahead can be booked, counting today: 14 offers today to today + 13. 1 to 60.
              * @example 14
@@ -10459,9 +10995,9 @@ export interface components {
             /** @description The closed days, past ones included, in date order. */
             closedDays: components["schemas"]["ClosedDayDto"][];
             /** @description The pause; changed only with PUT /v1/admin/settings/operations/pause. */
-            paused: components["schemas"]["OrderingPauseResponseDto"];
+            paused: components["schemas"]["OrderingPauseResponseDto"] & components["schemas"]["OrderingPauseResponseDto"];
             /** @description How customers reach support, as the apps read it (GET /v1/public/settings/client). */
-            support: components["schemas"]["SupportContactsResponseDto"];
+            support: components["schemas"]["SupportContactsResponseDto"] & components["schemas"]["SupportContactsResponseDto"];
             /**
              * Format: date-time
              * @description When the settings last changed (UTC).
@@ -10483,13 +11019,13 @@ export interface components {
         };
         UpdateOperationsSettingsDto: {
             /** @description The delivery window every delivery day uses, Riyadh time. Left out: unchanged; null: VALIDATION_FAILED. */
-            deliveryWindow?: components["schemas"]["TimeWindowDto"];
+            deliveryWindow?: components["schemas"]["TimeWindowDto"] & components["schemas"]["TimeWindowDto"];
             /** @description The cut-off and lead days of each kind of order. Left out: unchanged; null: VALIDATION_FAILED. */
-            cutoffs?: components["schemas"]["CutoffsDto"];
+            cutoffs?: components["schemas"]["CutoffsDto"] & components["schemas"]["CutoffsDto"];
             /** @description Each vendor’s daily capacity unless it has its own (PUT /v1/admin/vendors/{id}/capacity). Left out: unchanged; null: VALIDATION_FAILED. */
-            defaultCapacity?: components["schemas"]["DefaultCapacityDto"];
+            defaultCapacity?: components["schemas"]["DefaultCapacityDto"] & components["schemas"]["DefaultCapacityDto"];
             /** @description Cash on delivery. Left out: unchanged; null: VALIDATION_FAILED. */
-            cod?: components["schemas"]["CodSettingsDto"];
+            cod?: components["schemas"]["CodSettingsDto"] & components["schemas"]["CodSettingsDto"];
             /**
              * @description How many days ahead can be booked, counting today: 14 offers today to today + 13. 1 to 60. Left out: unchanged; null: VALIDATION_FAILED.
              * @example 14
@@ -10518,7 +11054,7 @@ export interface components {
             /** @description The whole list of closed days, at most 366; replaces the saved list. A date twice: VALIDATION_FAILED `isNotRepeated` on `closedDays.<i>.date`. Left out: unchanged; null: VALIDATION_FAILED. */
             closedDays?: components["schemas"]["ClosedDayDto"][];
             /** @description The support WhatsApp and phone numbers the apps show; both replace the saved ones. A number that is not a Saudi mobile: VALIDATION_FAILED `isSaudiMobileNumber` on `support.whatsapp` or `support.phone`. Left out: unchanged; null: VALIDATION_FAILED. */
-            support?: components["schemas"]["SupportContactsDto"];
+            support?: components["schemas"]["SupportContactsDto"] & components["schemas"]["SupportContactsDto"];
         };
         SetOrderingPauseDto: {
             /**
@@ -10713,7 +11249,7 @@ export interface components {
         };
         ClientSettingsResponseDto: {
             /** @description The delivery window, Riyadh time. */
-            deliveryWindow: components["schemas"]["TimeWindowDto"];
+            deliveryWindow: components["schemas"]["TimeWindowDto"] & components["schemas"]["TimeWindowDto"];
             /**
              * @description How many days ahead can be booked, counting today.
              * @example 14
@@ -10740,11 +11276,11 @@ export interface components {
              */
             codMaxOrderHalalas: number | null;
             /** @description Whether new orders are paused, with the message to show. */
-            paused: components["schemas"]["OrderingPauseResponseDto"];
+            paused: components["schemas"]["OrderingPauseResponseDto"] & components["schemas"]["OrderingPauseResponseDto"];
             /** @description Which new features are on. False: hide every entry point of the feature (its routes answer FEATURE_DISABLED). */
-            features: components["schemas"]["FeatureFlagsResponseDto"];
+            features: components["schemas"]["FeatureFlagsResponseDto"] & components["schemas"]["FeatureFlagsResponseDto"];
             /** @description How to reach support; each null when not offered. */
-            support: components["schemas"]["SupportContactsResponseDto"];
+            support: components["schemas"]["SupportContactsResponseDto"] & components["schemas"]["SupportContactsResponseDto"];
         };
         StaffRoleResponseDto: {
             /**
@@ -10754,7 +11290,7 @@ export interface components {
              */
             id: string;
             /** @description Its name in both languages. */
-            name: components["schemas"]["LocalizedTextResponseDto"];
+            name: components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"];
         };
         StaffResponseDto: {
             /**
@@ -10774,7 +11310,7 @@ export interface components {
              */
             phone: string;
             /** @description The role they hold. */
-            role: components["schemas"]["StaffRoleResponseDto"];
+            role: components["schemas"]["StaffRoleResponseDto"] & components["schemas"]["StaffRoleResponseDto"];
             /**
              * Format: date-time
              * @description Their last sign-in to the admin dashboard (UTC); null if never.
@@ -10835,7 +11371,7 @@ export interface components {
              */
             id: string;
             /** @description Its name in both languages. */
-            name: components["schemas"]["LocalizedTextResponseDto"];
+            name: components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"];
             /**
              * @description The owner role: every area; cannot be changed (ROLE_LOCKED).
              * @example false
@@ -10866,7 +11402,7 @@ export interface components {
         };
         CreateRoleDto: {
             /** @description Its name in both languages. */
-            name: components["schemas"]["LocalizedNameDto"];
+            name: components["schemas"]["LocalizedNameDto"] & components["schemas"]["LocalizedNameDto"];
             /**
              * @description The areas it allows, no repeats; empty allows nothing (the dashboard fills it in afterwards).
              * @example [
@@ -10878,7 +11414,7 @@ export interface components {
         };
         UpdateRoleDto: {
             /** @description Its name in both languages. */
-            name?: components["schemas"]["LocalizedNameDto"];
+            name?: components["schemas"]["LocalizedNameDto"] & components["schemas"]["LocalizedNameDto"];
             /**
              * @description The areas it allows, no repeats; empty allows nothing (the dashboard fills it in afterwards).
              * @example [
@@ -10932,14 +11468,14 @@ export interface components {
              */
             number: string;
             /** @description Who did it; null for the system (a job, a webhook). */
-            actor: components["schemas"]["AuditActorResponseDto"] | null;
+            actor: (components["schemas"]["AuditActorResponseDto"] & components["schemas"]["AuditActorResponseDto"]) | null;
             /**
              * @description What happened, `domain.entity.action`.
              * @example orders.order.cancelled
              */
             action: string;
             /** @description What it was done to. */
-            entity: components["schemas"]["AuditEntityResponseDto"];
+            entity: components["schemas"]["AuditEntityResponseDto"] & components["schemas"]["AuditEntityResponseDto"];
             /**
              * @description The address the request came from; null for the system and for entries made before it was recorded.
              * @example 203.0.113.7
@@ -10991,14 +11527,14 @@ export interface components {
              */
             number: string;
             /** @description Who did it; null for the system (a job, a webhook). */
-            actor: components["schemas"]["AuditActorResponseDto"] | null;
+            actor: (components["schemas"]["AuditActorResponseDto"] & components["schemas"]["AuditActorResponseDto"]) | null;
             /**
              * @description What happened, `domain.entity.action`.
              * @example orders.order.cancelled
              */
             action: string;
             /** @description What it was done to. */
-            entity: components["schemas"]["AuditEntityResponseDto"];
+            entity: components["schemas"]["AuditEntityResponseDto"] & components["schemas"]["AuditEntityResponseDto"];
             /**
              * @description The address the request came from; null for the system and for entries made before it was recorded.
              * @example 203.0.113.7
@@ -11078,7 +11614,7 @@ export interface components {
              * @example order
              * @enum {string}
              */
-            route: "order" | "charity" | "campaign" | "occasion" | "feed_listing" | "feed_buy_request" | "feed_seller" | "feed";
+            route: "order" | "charity" | "campaign" | "occasion" | "feed_listing" | "feed_buy_request" | "feed_seller" | "feed" | "visit" | "animal";
             /**
              * Format: uuid
              * @description Order id for `order`, charity sacrifice id for `charity`, campaign id for `campaign`, occasion request id for `occasion`, listing id for `feed_listing`, buy request id for `feed_buy_request`, application id for `feed_seller`, the recipient’s own user id for `feed`; never empty. The target endpoint still enforces ownership.
@@ -11086,7 +11622,7 @@ export interface components {
              */
             id: string;
             /** @description Only with `campaign`, when it has a deep link; push sends it as `linkKind` and `linkId`. */
-            link?: components["schemas"]["NotificationLinkDto"];
+            link?: components["schemas"]["NotificationLinkDto"] & components["schemas"]["NotificationLinkDto"];
             /**
              * Format: uuid
              * @description Only with `feed_buy_request`, when a seller responded: the conversation to open (#998); push sends it as `conversationId`. Absent on older notices or once the conversation is gone: open the request.
@@ -11127,7 +11663,7 @@ export interface components {
              */
             bodyEn: string;
             /** @description Allowlisted navigation data without PII. */
-            data: components["schemas"]["NotificationDataDto"];
+            data: components["schemas"]["NotificationDataDto"] & components["schemas"]["NotificationDataDto"];
             /**
              * Format: date-time
              * @description UTC read timestamp, null until read.
@@ -11220,7 +11756,7 @@ export interface components {
              */
             readCount: number;
             /** @description Customers in the audience who were not sent to, by reason. targeted = sent + failed + skipped + those still pending. */
-            skipped: components["schemas"]["CampaignSkippedResponseDto"];
+            skipped: components["schemas"]["CampaignSkippedResponseDto"] & components["schemas"]["CampaignSkippedResponseDto"];
         };
         CampaignResponseDto: {
             /**
@@ -11250,9 +11786,9 @@ export interface components {
              */
             bodyEn: string;
             /** @description Who it goes to. */
-            segment: components["schemas"]["CampaignSegmentResponseDto"];
+            segment: components["schemas"]["CampaignSegmentResponseDto"] & components["schemas"]["CampaignSegmentResponseDto"];
             /** @description What it opens; null: the inbox only. */
-            link: components["schemas"]["NotificationLinkDto"] | null;
+            link: (components["schemas"]["NotificationLinkDto"] & components["schemas"]["NotificationLinkDto"]) | null;
             /**
              * @description `draft` (editable), `scheduled`, `sending`, `sent` or `cancelled`.
              * @example scheduled
@@ -11272,7 +11808,7 @@ export interface components {
              */
             sentAt: string | null;
             /** @description Its reach so far. */
-            stats: components["schemas"]["CampaignStatsResponseDto"];
+            stats: components["schemas"]["CampaignStatsResponseDto"] & components["schemas"]["CampaignStatsResponseDto"];
             /**
              * Format: date-time
              * @description When it was made (UTC).
@@ -11349,13 +11885,13 @@ export interface components {
              */
             bodyEn: string;
             /** @description Who gets it. */
-            segment: components["schemas"]["CampaignSegmentDto"];
+            segment: components["schemas"]["CampaignSegmentDto"] & components["schemas"]["CampaignSegmentDto"];
             /** @description What it opens; left out or null: the inbox only. */
-            link?: components["schemas"]["CampaignLinkDto"] | null;
+            link?: (components["schemas"]["CampaignLinkDto"] & components["schemas"]["CampaignLinkDto"]) | null;
         };
         PreviewCampaignAudienceDto: {
             /** @description Who would get it. */
-            segment: components["schemas"]["CampaignSegmentDto"];
+            segment: components["schemas"]["CampaignSegmentDto"] & components["schemas"]["CampaignSegmentDto"];
         };
         CampaignAudienceResponseDto: {
             /**
@@ -11386,9 +11922,9 @@ export interface components {
              */
             bodyEn?: string;
             /** @description Who gets it. */
-            segment?: components["schemas"]["CampaignSegmentDto"];
+            segment?: components["schemas"]["CampaignSegmentDto"] & components["schemas"]["CampaignSegmentDto"];
             /** @description What it opens; left out or null: the inbox only. */
-            link?: components["schemas"]["CampaignLinkDto"] | null;
+            link?: (components["schemas"]["CampaignLinkDto"] & components["schemas"]["CampaignLinkDto"]) | null;
         };
         SendCampaignDto: {
             /**
@@ -11406,7 +11942,7 @@ export interface components {
              */
             id: string;
             /** @description The entry’s name in Arabic and English. */
-            name: components["schemas"]["LocalizedTextResponseDto"];
+            name: components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"];
         };
         NamedReferenceListResponseDto: {
             /** @description Every active entry, with its Arabic and English name, oldest first; empty when there is none. */
@@ -11414,7 +11950,7 @@ export interface components {
         };
         VendorIncompatibilityResponseDto: {
             /** @description The cutting style (active), with its Arabic and English name. */
-            cuttingStyle: components["schemas"]["NamedReferenceResponseDto"];
+            cuttingStyle: components["schemas"]["NamedReferenceResponseDto"] & components["schemas"]["NamedReferenceResponseDto"];
             /**
              * @description The packaging it cannot be packed in: `trays`, `bags`, `vacuum`, `none`.
              * @example vacuum
@@ -11444,7 +11980,7 @@ export interface components {
              */
             priceHalalas: number;
             /** @description An optional label in Arabic and English, such as “يكفي لعقيقة” / “Enough for an aqiqah”; null or left out for none. */
-            tag?: components["schemas"]["LocalizedNameDto"] | null;
+            tag?: (components["schemas"]["LocalizedNameDto"] & components["schemas"]["LocalizedNameDto"]) | null;
         };
         ProductCuttingDto: {
             /**
@@ -11474,9 +12010,9 @@ export interface components {
         };
         CreateProductDto: {
             /** @description The product name in Arabic and English, as customers see it. */
-            name: components["schemas"]["LocalizedNameDto"];
+            name: components["schemas"]["LocalizedNameDto"] & components["schemas"]["LocalizedNameDto"];
             /** @description An optional longer description in Arabic, English, both or neither; left out: none. The whole content is replaced, so on an edit send the description again to keep it. */
-            description?: components["schemas"]["LocalizedDescriptionDto"];
+            description?: components["schemas"]["LocalizedDescriptionDto"] & components["schemas"]["LocalizedDescriptionDto"];
             /**
              * Format: uuid
              * @description The id (UUID) of an active category (GET /v1/public/categories); another one is VALIDATION_FAILED `isActiveCategory`.
@@ -11559,7 +12095,7 @@ export interface components {
              */
             priceHalalas: number;
             /** @description An optional label in Arabic and English, such as “Enough for an aqiqah”; null for none. */
-            tag: components["schemas"]["LocalizedTextResponseDto"] | null;
+            tag: (components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"]) | null;
             /**
              * @description Whether this size can be ordered now (switched by the availability edit); null only inside a change request, where a new size starts available and a kept one keeps its availability.
              * @example true
@@ -11574,7 +12110,7 @@ export interface components {
              */
             cuttingStyleId: string;
             /** @description The cutting style’s name in Arabic and English; null only inside a change request (look the name up on the live product or the list). */
-            name: components["schemas"]["LocalizedTextResponseDto"] | null;
+            name: (components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"]) | null;
             /**
              * @description The extra price for this cutting style, in halalas, VAT included (`1500` is 15.00 SAR); 0 for no extra charge.
              * @example 1500
@@ -11602,13 +12138,13 @@ export interface components {
              */
             id: string;
             /** @description The dish name in Arabic and English. */
-            name: components["schemas"]["LocalizedTextResponseDto"];
+            name: components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"];
         };
         ProductContentResponseDto: {
             /** @description The proposed name in Arabic and English. */
-            name: components["schemas"]["LocalizedTextResponseDto"];
+            name: components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"];
             /** @description The proposed description in Arabic and English, each null when absent. */
-            description: components["schemas"]["OptionalLocalizedTextResponseDto"];
+            description: components["schemas"]["OptionalLocalizedTextResponseDto"] & components["schemas"]["OptionalLocalizedTextResponseDto"];
             /**
              * Format: uuid
              * @description The id (UUID) of the proposed category.
@@ -11669,7 +12205,7 @@ export interface components {
              */
             status: "pending" | "approved" | "rejected" | "superseded";
             /** @description The content as the vendor proposed it. Prices of sizes and cuttings the product already has are as they were then: approval keeps their live prices (see the product), and only new sizes and cuttings take the prices shown. */
-            content: components["schemas"]["ProductContentResponseDto"];
+            content: components["schemas"]["ProductContentResponseDto"] & components["schemas"]["ProductContentResponseDto"];
             /**
              * @description The admin’s reason, shown to the vendor; set only when `status` is `rejected`, otherwise null.
              * @example null
@@ -11725,13 +12261,13 @@ export interface components {
              */
             fulfilment: "delivery" | "pickup" | "both";
             /** @description The product name in Arabic and English. */
-            name: components["schemas"]["LocalizedTextResponseDto"];
+            name: components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"];
             /** @description The description in Arabic and English, each null when absent. */
-            description: components["schemas"]["OptionalLocalizedTextResponseDto"];
+            description: components["schemas"]["OptionalLocalizedTextResponseDto"] & components["schemas"]["OptionalLocalizedTextResponseDto"];
             /** @description The product’s category, with its name. */
-            category: components["schemas"]["NamedReferenceResponseDto"];
+            category: components["schemas"]["NamedReferenceResponseDto"] & components["schemas"]["NamedReferenceResponseDto"];
             /** @description The product’s meat type, with its name; null when it has none. */
-            meatType: components["schemas"]["NamedReferenceResponseDto"] | null;
+            meatType: (components["schemas"]["NamedReferenceResponseDto"] & components["schemas"]["NamedReferenceResponseDto"]) | null;
             /** @description The images in display order, the first is the cover. */
             images: components["schemas"]["ProductImageResponseDto"][];
             /** @description The sizes in display order, with their live prices. */
@@ -11755,7 +12291,7 @@ export interface components {
              */
             dishId?: string | null;
             /** @description The dish a `cooked` product is; null for every other type. Always sent by the API; optional in the schema only so clients built before it still compile. */
-            dish?: components["schemas"]["ProductDishResponseDto"] | null;
+            dish?: (components["schemas"]["ProductDishResponseDto"] & components["schemas"]["ProductDishResponseDto"]) | null;
             /**
              * @description The lowest size price in halalas, VAT included (`95000` is 950.00 SAR); null while there is no size.
              * @example 95000
@@ -11797,7 +12333,7 @@ export interface components {
              */
             updatedAt: string;
             /** @description The latest change request of this product: the pending one (its proposed content waiting for review), or the last decided one (approved, rejected with its reason, or superseded); null when there has never been one. Filled by the product reads (GET) and by a content edit (PUT); the other writes answer null here even when a request exists, so read the product again to show it. */
-            changeRequest: components["schemas"]["ProductChangeRequestResponseDto"] | null;
+            changeRequest: (components["schemas"]["ProductChangeRequestResponseDto"] & components["schemas"]["ProductChangeRequestResponseDto"]) | null;
         };
         ProductVendorResponseDto: {
             /**
@@ -11807,7 +12343,7 @@ export interface components {
              */
             id: string;
             /** @description The vendor’s store name in Arabic and English; null only if the vendor cannot be read. */
-            name: components["schemas"]["LocalizedTextResponseDto"] | null;
+            name: (components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"]) | null;
         };
         ProductCardResponseDto: {
             /**
@@ -11817,9 +12353,9 @@ export interface components {
              */
             id: string;
             /** @description The vendor selling the product. */
-            vendor: components["schemas"]["ProductVendorResponseDto"];
+            vendor: components["schemas"]["ProductVendorResponseDto"] & components["schemas"]["ProductVendorResponseDto"];
             /** @description The product name in Arabic and English. */
-            name: components["schemas"]["LocalizedTextResponseDto"];
+            name: components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"];
             /**
              * Format: uuid
              * @description The id (UUID) of the product’s category.
@@ -11887,7 +12423,7 @@ export interface components {
              */
             dishId?: string | null;
             /** @description The dish a `cooked` product is; null for every other type. Always sent by the API; optional in the schema only so clients built before it still compile. */
-            dish?: components["schemas"]["ProductDishResponseDto"] | null;
+            dish?: (components["schemas"]["ProductDishResponseDto"] & components["schemas"]["ProductDishResponseDto"]) | null;
             /**
              * @description How many people one unit serves: a `cooked` product only (its dish); null otherwise. Always sent by the API; optional in the schema only so clients built before it still compile.
              * @example null
@@ -11916,9 +12452,9 @@ export interface components {
         };
         ProductContentDto: {
             /** @description The product name in Arabic and English, as customers see it. */
-            name: components["schemas"]["LocalizedNameDto"];
+            name: components["schemas"]["LocalizedNameDto"] & components["schemas"]["LocalizedNameDto"];
             /** @description An optional longer description in Arabic, English, both or neither; left out: none. The whole content is replaced, so on an edit send the description again to keep it. */
-            description?: components["schemas"]["LocalizedDescriptionDto"];
+            description?: components["schemas"]["LocalizedDescriptionDto"] & components["schemas"]["LocalizedDescriptionDto"];
             /**
              * Format: uuid
              * @description The id (UUID) of an active category (GET /v1/public/categories); another one is VALIDATION_FAILED `isActiveCategory`.
@@ -12043,7 +12579,7 @@ export interface components {
         };
         CreateReferenceItemDto: {
             /** @description The entry’s name in Arabic and English, as vendors and customers see it. */
-            name: components["schemas"]["LocalizedNameDto"];
+            name: components["schemas"]["LocalizedNameDto"] & components["schemas"]["LocalizedNameDto"];
             /**
              * @description Categories only: the display order, lower first (0 by default). Another list refuses it (VALIDATION_FAILED `isOrderedList`).
              * @example 1
@@ -12064,7 +12600,7 @@ export interface components {
              */
             id: string;
             /** @description The entry’s name in Arabic and English. */
-            name: components["schemas"]["LocalizedTextResponseDto"];
+            name: components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"];
             /**
              * @description Whether the entry can be chosen for a product; an inactive category also hides its products from the public. The public category list holds only active ones.
              * @example true
@@ -12098,7 +12634,7 @@ export interface components {
         };
         UpdateReferenceItemDto: {
             /** @description The new name in Arabic and English, both together; left out: the name stays. */
-            name?: components["schemas"]["LocalizedNameDto"];
+            name?: components["schemas"]["LocalizedNameDto"] & components["schemas"]["LocalizedNameDto"];
             /**
              * @description `false`: the entry can no longer be chosen for a product (products using it keep it), and an inactive category hides its products from the public catalog; `true`: back in use. Left out: unchanged.
              * @example false
@@ -12208,9 +12744,9 @@ export interface components {
              */
             changeRequestId: string | null;
             /** @description The vendor who sent it, with the store name. */
-            vendor: components["schemas"]["ProductVendorResponseDto"];
+            vendor: components["schemas"]["ProductVendorResponseDto"] & components["schemas"]["ProductVendorResponseDto"];
             /** @description The product’s live name in Arabic and English (an edit may propose another). */
-            name: components["schemas"]["LocalizedTextResponseDto"];
+            name: components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"];
             /**
              * Format: date-time
              * @description When it entered the queue, UTC ISO 8601: the product’s submission, or the vendor’s edit that opened the request.
@@ -12221,7 +12757,7 @@ export interface components {
              * @description `pending` while waiting; `approved` or `rejected` once an admin decided it (a product shows by its status now).
              * @example pending
              */
-            status: components["schemas"]["ReviewQueueStatus"];
+            status: components["schemas"]["ReviewQueueStatus"] & components["schemas"]["ReviewQueueStatus"];
             /**
              * Format: date-time
              * @description When an admin approved or rejected it, UTC ISO 8601; null while pending.
@@ -12260,7 +12796,7 @@ export interface components {
              */
             id: string;
             /** @description The dish name in Arabic and English. */
-            name: components["schemas"]["LocalizedTextResponseDto"];
+            name: components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"];
             /**
              * @description How many people one unit serves.
              * @example 4
@@ -12311,7 +12847,7 @@ export interface components {
         };
         CreateDishDto: {
             /** @description The dish name in Arabic and English, as customers see it. */
-            name: components["schemas"]["DishNameDto"];
+            name: components["schemas"]["DishNameDto"] & components["schemas"]["DishNameDto"];
             /**
              * @description How many people one unit serves, 1 to 200.
              * @example 4
@@ -12331,7 +12867,7 @@ export interface components {
         };
         UpdateDishDto: {
             /** @description The new name in Arabic and English, both together; left out: the name stays. */
-            name?: components["schemas"]["DishNameDto"];
+            name?: components["schemas"]["DishNameDto"] & components["schemas"]["DishNameDto"];
             /**
              * @description How many people one unit serves, 1 to 200.
              * @example 6
@@ -12356,7 +12892,7 @@ export interface components {
              */
             dishId: string;
             /** @description The dish name in Arabic and English. */
-            name: components["schemas"]["LocalizedTextResponseDto"];
+            name: components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"];
             /**
              * @description How many people one unit serves.
              * @example 6
@@ -12412,7 +12948,7 @@ export interface components {
              */
             id: string;
             /** @description The dish name in Arabic and English. */
-            name: components["schemas"]["LocalizedTextResponseDto"];
+            name: components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"];
             /**
              * @description How many people one unit serves.
              * @example 4
@@ -12441,7 +12977,7 @@ export interface components {
              */
             priceHalalas: number;
             /** @description An optional label in Arabic and English, such as “Enough for an aqiqah”; null for none. */
-            tag: components["schemas"]["LocalizedTextResponseDto"] | null;
+            tag: (components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"]) | null;
             /**
              * @description Whether this size can be ordered now; `false`: out of stock, shown disabled.
              * @example true
@@ -12456,7 +12992,7 @@ export interface components {
              */
             cuttingStyleId: string;
             /** @description The cutting style’s name in Arabic and English. */
-            name: components["schemas"]["LocalizedTextResponseDto"];
+            name: components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"];
             /**
              * @description The extra price for this cutting style, in halalas, VAT included (`1500` is 15.00 SAR); 0 for no extra charge.
              * @example 1500
@@ -12485,7 +13021,7 @@ export interface components {
              */
             dishId: string;
             /** @description The dish name in Arabic and English. */
-            name: components["schemas"]["LocalizedTextResponseDto"];
+            name: components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"];
             /**
              * @description How many people one unit serves.
              * @example 6
@@ -12518,15 +13054,15 @@ export interface components {
              */
             id: string;
             /** @description The vendor selling the product. */
-            vendor: components["schemas"]["ProductVendorResponseDto"];
+            vendor: components["schemas"]["ProductVendorResponseDto"] & components["schemas"]["ProductVendorResponseDto"];
             /** @description The product name in Arabic and English. */
-            name: components["schemas"]["LocalizedTextResponseDto"];
+            name: components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"];
             /** @description The description in Arabic and English, each null when absent. */
-            description: components["schemas"]["OptionalLocalizedTextResponseDto"];
+            description: components["schemas"]["OptionalLocalizedTextResponseDto"] & components["schemas"]["OptionalLocalizedTextResponseDto"];
             /** @description The product’s category, with its name. */
-            category: components["schemas"]["NamedReferenceResponseDto"];
+            category: components["schemas"]["NamedReferenceResponseDto"] & components["schemas"]["NamedReferenceResponseDto"];
             /** @description The product’s meat type, with its name; null when it has none. */
-            meatType: components["schemas"]["NamedReferenceResponseDto"] | null;
+            meatType: (components["schemas"]["NamedReferenceResponseDto"] & components["schemas"]["NamedReferenceResponseDto"]) | null;
             /**
              * @description How the product reaches the customer: `delivery`, `pickup` or `both`.
              * @example both
@@ -12589,7 +13125,7 @@ export interface components {
              */
             dishId?: string | null;
             /** @description The dish a `cooked` product is; null for every other type. Always sent by the API; optional in the schema only so clients built before it still compile. */
-            dish?: components["schemas"]["ProductDishResponseDto"] | null;
+            dish?: (components["schemas"]["ProductDishResponseDto"] & components["schemas"]["ProductDishResponseDto"]) | null;
             /**
              * @description How many people one unit serves: a `cooked` product only (its dish); null otherwise. Always sent by the API; optional in the schema only so clients built before it still compile.
              * @example null
@@ -12609,7 +13145,7 @@ export interface components {
             /** @description The dishes it can be cooked as, «اطبخها لي» (send one as `cookDishId` on the cart line), by dish name: only active dishes an active kitchen cooks; empty for none, for a `cooked` product, and while `features.kitchens` is off. Always sent by the API; optional in the schema only so clients built before it still compile. */
             cookOptions?: components["schemas"]["PublicCookOptionResponseDto"][];
             /** @description When it can arrive cooked if ordered now: set on a `cooked` product and on a product with a cook option; null otherwise, while `features.kitchens` is off, and when no day is open. Always sent by the API; optional in the schema only so clients built before it still compile. */
-            cookAvailability?: components["schemas"]["CookAvailabilityResponseDto"] | null;
+            cookAvailability?: (components["schemas"]["CookAvailabilityResponseDto"] & components["schemas"]["CookAvailabilityResponseDto"]) | null;
         };
         /**
          * @description The tier now: `silver` from 0, `gold` and `platinum` from the admin’s thresholds, on points earned in the last 12 months (expired ones count, points taken back with a returned order do not).
@@ -12621,12 +13157,12 @@ export interface components {
              * @description The tier now: `silver` from 0, `gold` and `platinum` from the admin’s thresholds, on points earned in the last 12 months (expired ones count, points taken back with a returned order do not).
              * @example gold
              */
-            current: components["schemas"]["LoyaltyTier"];
+            current: components["schemas"]["LoyaltyTier"] & components["schemas"]["LoyaltyTier"];
             /**
              * @description The tier above; null at `platinum`.
              * @example platinum
              */
-            nextTier: components["schemas"]["LoyaltyTier"] | null;
+            nextTier: (components["schemas"]["LoyaltyTier"] & components["schemas"]["LoyaltyTier"]) | null;
             /**
              * @description Points still to earn for `nextTier`, within the 12 months; null at `platinum`.
              * @example 3200
@@ -12679,7 +13215,7 @@ export interface components {
              */
             expiringAt: string | null;
             /** @description The tier and what the next one needs. */
-            tier: components["schemas"]["LoyaltyTierResponseDto"];
+            tier: components["schemas"]["LoyaltyTierResponseDto"] & components["schemas"]["LoyaltyTierResponseDto"];
             /**
              * @description Points earned per riyal once an order is delivered or collected, on its subtotal after the coupon and points discounts, without the delivery fee: this × its halalas ÷ 100, rounded down once.
              * @example 1
@@ -12719,7 +13255,7 @@ export interface components {
              * @description Why it moved.
              * @example earn
              */
-            type: components["schemas"]["PointsTransactionType"];
+            type: components["schemas"]["PointsTransactionType"] & components["schemas"]["PointsTransactionType"];
             /**
              * @description How many points: positive added, negative taken.
              * @example 191
@@ -12971,7 +13507,7 @@ export interface components {
              */
             status: "ok" | "unavailable";
             /** @description The answer of each dependency. */
-            checks: components["schemas"]["ReadinessChecksDto"];
+            checks: components["schemas"]["ReadinessChecksDto"] & components["schemas"]["ReadinessChecksDto"];
             /**
              * @description Present, true, while the instance shuts down: status is then unavailable (HTTP 503) whatever the checks say.
              * @example true
@@ -12987,7 +13523,7 @@ export interface components {
              */
             id: string;
             /** @description The store’s name. */
-            name: components["schemas"]["LocalizedTextResponseDto"];
+            name: components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"];
         };
         CartLineResponseDto: {
             /**
@@ -13003,16 +13539,16 @@ export interface components {
              */
             productId: string;
             /** @description The product’s name. */
-            name: components["schemas"]["LocalizedTextResponseDto"];
+            name: components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"];
             /**
              * @description The product’s first image; null for none.
              * @example https://media.example.com/p/naimi.webp
              */
             imageUrl: string | null;
             /** @description The chosen size. */
-            size: components["schemas"]["OrderItemSizeResponseDto"];
+            size: components["schemas"]["OrderItemSizeResponseDto"] & components["schemas"]["OrderItemSizeResponseDto"];
             /** @description The chosen cutting style; null for none. */
-            cutting: components["schemas"]["OrderOptionResponseDto"] | null;
+            cutting: (components["schemas"]["OrderOptionResponseDto"] & components["schemas"]["OrderOptionResponseDto"]) | null;
             /**
              * @description The chosen packaging; null for none.
              * @example vacuum
@@ -13022,12 +13558,12 @@ export interface components {
             /** @description The "without" items; empty for none. */
             exclusions: components["schemas"]["OrderOptionResponseDto"][];
             /** @description The chosen cook option («اطبخها لي»): the dish’s id and name; null when not cooked (KIT-API-1). Always sent by the API; optional in the schema only so clients built before it still compile. */
-            cook?: components["schemas"]["OrderOptionResponseDto"] | null;
+            cook?: (components["schemas"]["OrderOptionResponseDto"] & components["schemas"]["OrderOptionResponseDto"]) | null;
             /**
              * @description The kind of order the line makes: `adha` for an Adha product (even cooked), else `cooked` for a cooked product or a line with a cook dish, else the product’s type. Always sent by the API; optional in the schema only so clients built before it still compile.
              * @example ready_meat
              */
-            orderType?: components["schemas"]["OrderType"];
+            orderType?: components["schemas"]["OrderType"] & components["schemas"]["OrderType"];
             /**
              * @description The line’s note; null for none.
              * @example null
@@ -13089,7 +13625,7 @@ export interface components {
              * @description Delivered or picked up.
              * @example delivery
              */
-            method: components["schemas"]["FulfilmentMethod"];
+            method: components["schemas"]["FulfilmentMethod"] & components["schemas"]["FulfilmentMethod"];
             /**
              * Format: uuid
              * @description The saved address for delivery; null for pickup.
@@ -13102,11 +13638,11 @@ export interface components {
              */
             date: string;
             /** @description The delivery window, Riyadh time; null for pickup. An Eid al-Adha cart: its slot’s window, for pickup too. */
-            window: components["schemas"]["TimeWindowDto"] | null;
+            window: (components["schemas"]["TimeWindowDto"] & components["schemas"]["TimeWindowDto"]) | null;
             /** @description An Eid al-Adha cart’s slot (#131); null for every other cart, and when the slot was removed from the season (choose one again). */
-            slot: components["schemas"]["CartSlotResponseDto"] | null;
+            slot: (components["schemas"]["CartSlotResponseDto"] & components["schemas"]["CartSlotResponseDto"]) | null;
             /** @description Where to collect it; null for delivery. */
-            pickupPoint: components["schemas"]["PickupPointResponseDto"] | null;
+            pickupPoint: (components["schemas"]["PickupPointResponseDto"] & components["schemas"]["PickupPointResponseDto"]) | null;
         };
         CartIssueResponseDto: {
             /**
@@ -13134,13 +13670,13 @@ export interface components {
         };
         CartResponseDto: {
             /** @description The store; null while the cart is empty. */
-            vendor: components["schemas"]["CartVendorResponseDto"] | null;
+            vendor: (components["schemas"]["CartVendorResponseDto"] & components["schemas"]["CartVendorResponseDto"]) | null;
             /** @description The lines, in the order added; empty for an empty cart. */
             lines: components["schemas"]["CartLineResponseDto"][];
             /** @description The coupon applied; null for none. A coupon that stopped applying is removed and absent. */
-            coupon: components["schemas"]["CartCouponResponseDto"] | null;
+            coupon: (components["schemas"]["CartCouponResponseDto"] & components["schemas"]["CartCouponResponseDto"]) | null;
             /** @description The fulfilment chosen; null until set (PATCH /v1/customer/cart/fulfilment). */
-            fulfilment: components["schemas"]["CartFulfilmentResponseDto"] | null;
+            fulfilment: (components["schemas"]["CartFulfilmentResponseDto"] & components["schemas"]["CartFulfilmentResponseDto"]) | null;
             /**
              * @description The lines’ total, in halalas, VAT included.
              * @example 194000
@@ -13187,7 +13723,7 @@ export interface components {
              * @description The kind of order the cart makes, from its lines (`ready_meat`, `cooked`, `adha`…); null for an empty cart. A cooking cart holds only cooking lines (COOKING_CART_ISOLATED). Always sent by the API; optional in the schema only so clients built before it still compile.
              * @example ready_meat
              */
-            orderType?: components["schemas"]["OrderType"] | null;
+            orderType?: (components["schemas"]["OrderType"] & components["schemas"]["OrderType"]) | null;
         };
         AddCartItemDto: {
             /**
@@ -13317,7 +13853,7 @@ export interface components {
         };
         MergeCartResponseDto: {
             /** @description The account’s cart now. */
-            cart: components["schemas"]["CartResponseDto"];
+            cart: components["schemas"]["CartResponseDto"] & components["schemas"]["CartResponseDto"];
             /**
              * @description True when the account’s cart held another store’s products and was replaced by the guest cart.
              * @example false
@@ -13341,7 +13877,7 @@ export interface components {
              * @description `delivery` or `pickup`; one the cart’s products allow (FULFILMENT_NOT_SUPPORTED otherwise).
              * @example delivery
              */
-            method: components["schemas"]["FulfilmentMethod"];
+            method: components["schemas"]["FulfilmentMethod"] & components["schemas"]["FulfilmentMethod"];
             /**
              * Format: uuid
              * @description One of the customer’s saved addresses (UUID); required for delivery, ignored for pickup.
@@ -13744,9 +14280,9 @@ export interface components {
              */
             reason: "PAST_CUTOFF" | "CLOSED" | "FULL" | "OUTSIDE_HORIZON" | "VENDOR_CLOSED" | "CUT_NOT_ALLOWED" | "COOKING_NOT_ALLOWED" | "NOT_SEASON_DAY" | null;
             /** @description The delivery window (delivery) or the store’s hours that day (pickup); null when unavailable. An Eid al-Adha day: from its first slot’s start to its last slot’s end. */
-            window: components["schemas"]["TimeWindowDto"] | null;
+            window: (components["schemas"]["TimeWindowDto"] & components["schemas"]["TimeWindowDto"]) | null;
             /** @description An Eid al-Adha season day’s name («يوم العيد»…); null for an ordinary day. */
-            label: components["schemas"]["LocalizedTextResponseDto"] | null;
+            label: (components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"]) | null;
             /**
              * @description An Eid al-Adha season day’s day of Dhu al-Hijjah (10 to 13); null for an ordinary day.
              * @example 10
@@ -13764,7 +14300,7 @@ export interface components {
              * @description The method.
              * @example cod
              */
-            method: components["schemas"]["PaymentMethod"];
+            method: components["schemas"]["PaymentMethod"] & components["schemas"]["PaymentMethod"];
             /**
              * @description Whether it can be chosen now; `false`: shown disabled with `reason`.
              * @example true
@@ -13808,7 +14344,7 @@ export interface components {
              * @description The method, from GET /v1/customer/checkout/payment-methods?orderId=.
              * @example mada
              */
-            paymentMethod: components["schemas"]["PaymentMethod"];
+            paymentMethod: components["schemas"]["PaymentMethod"] & components["schemas"]["PaymentMethod"];
             /**
              * @description Part of the total to take from the wallet with another method, in halalas, 0 to less than the total; left out: 0. With `wallet` leave it out: the whole total is taken. More than the balance: WALLET_INSUFFICIENT.
              * @example 5000
@@ -13844,19 +14380,19 @@ export interface components {
              * @description How it is paid.
              * @example mada
              */
-            method: components["schemas"]["PaymentMethod"];
+            method: components["schemas"]["PaymentMethod"] & components["schemas"]["PaymentMethod"];
             /**
              * @description Where it is.
              * @example initiated
              */
-            status: components["schemas"]["PaymentStatus"];
+            status: components["schemas"]["PaymentStatus"] & components["schemas"]["PaymentStatus"];
             /**
              * @description How much this attempt charges, in halalas (the order total less the wallet part).
              * @example 191500
              */
             amountHalalas: number;
             /** @description What the app does next; null when nothing is paid online (cash on delivery, wallet only) or the payment is no longer `initiated`. */
-            nextAction: components["schemas"]["PaymentNextActionResponseDto"] | null;
+            nextAction: (components["schemas"]["PaymentNextActionResponseDto"] & components["schemas"]["PaymentNextActionResponseDto"]) | null;
             /**
              * Format: date-time
              * @description When it was started (UTC).
@@ -13867,13 +14403,13 @@ export interface components {
              * @description The part of an occasion request it pays (`deposit`, `balance`, or `full`); null for every other payment.
              * @example null
              */
-            occasionPart?: components["schemas"]["PaymentOccasionPart"] | null;
+            occasionPart?: (components["schemas"]["PaymentOccasionPart"] & components["schemas"]["PaymentOccasionPart"]) | null;
         };
         OrderWithPaymentResponseDto: {
             /** @description The order as it is now. */
-            order: components["schemas"]["OrderResponseDto"];
+            order: components["schemas"]["OrderResponseDto"] & components["schemas"]["OrderResponseDto"];
             /** @description The payment attempt; null when nothing is paid online (cash on delivery, wallet only): no payment record is made. */
-            payment: components["schemas"]["PaymentResponseDto"] | null;
+            payment: (components["schemas"]["PaymentResponseDto"] & components["schemas"]["PaymentResponseDto"]) | null;
         };
         PlaceOrderDto: {
             /**
@@ -13892,7 +14428,7 @@ export interface components {
              * @description The method, from GET /v1/customer/checkout/payment-methods.
              * @example mada
              */
-            paymentMethod: components["schemas"]["PaymentMethod"];
+            paymentMethod: components["schemas"]["PaymentMethod"] & components["schemas"]["PaymentMethod"];
             /**
              * @description Part of the total to take from the wallet with another method, in halalas, 0 to less than the total; left out: 0. With `wallet` leave it out: the whole total is taken. More than the balance: WALLET_INSUFFICIENT.
              * @example 5000
@@ -14003,7 +14539,7 @@ export interface components {
              */
             vendorId: string;
             /** @description The store’s name now. */
-            name: components["schemas"]["LocalizedTextResponseDto"];
+            name: components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"];
             /**
              * @description Its sales over the window, in halalas: totals of its orders placed in the window, not cancelled, returned or unpaid.
              * @example 1842000
@@ -14045,21 +14581,21 @@ export interface components {
              */
             range: "7d" | "14d" | "30d";
             /** @description Orders placed that count as sales (طلبات اليوم): not cancelled, returned or unpaid, as the KPIs. */
-            orders: components["schemas"]["DashboardCountKpiResponseDto"];
+            orders: components["schemas"]["DashboardCountKpiResponseDto"] & components["schemas"]["DashboardCountKpiResponseDto"];
             /** @description Sales (إيراد اليوم): the totals of those orders net of their succeeded refunds, as the KPIs’ `netSalesHalalas`; never null. */
-            revenue: components["schemas"]["DashboardAmountKpiResponseDto"];
+            revenue: components["schemas"]["DashboardAmountKpiResponseDto"] & components["schemas"]["DashboardAmountKpiResponseDto"];
             /** @description Average order value (متوسط قيمة الطلب): net sales divided by their orders, rounded down, never below zero; null on a day without sales. */
-            averageOrderValue: components["schemas"]["DashboardAmountKpiResponseDto"];
+            averageOrderValue: components["schemas"]["DashboardAmountKpiResponseDto"] & components["schemas"]["DashboardAmountKpiResponseDto"];
             /** @description On-time delivery (التسليم في الوقت). */
-            onTimeDelivery: components["schemas"]["DashboardOnTimeKpiResponseDto"];
+            onTimeDelivery: components["schemas"]["DashboardOnTimeKpiResponseDto"] & components["schemas"]["DashboardOnTimeKpiResponseDto"];
             /** @description Orders placed on each day of the window, oldest first, today last, zero-filled (7, 14 or 30 entries). */
             ordersPerDay: components["schemas"]["DashboardDayOrdersResponseDto"][];
             /** @description Today’s orders by status group (حالات الطلبات اليوم). */
-            todayByStatus: components["schemas"]["DashboardStatusSplitResponseDto"];
+            todayByStatus: components["schemas"]["DashboardStatusSplitResponseDto"] & components["schemas"]["DashboardStatusSplitResponseDto"];
             /** @description The five stores with the most sales over the window, biggest first (fewer when fewer sold). */
             topVendors: components["schemas"]["DashboardTopVendorResponseDto"][];
             /** @description Needs your attention (تحتاج انتباهك). */
-            attention: components["schemas"]["DashboardAttentionResponseDto"];
+            attention: components["schemas"]["DashboardAttentionResponseDto"] & components["schemas"]["DashboardAttentionResponseDto"];
         };
         DashboardTopProductResponseDto: {
             /**
@@ -14069,7 +14605,7 @@ export interface components {
              */
             productId: string;
             /** @description Its name. */
-            name: components["schemas"]["LocalizedTextResponseDto"];
+            name: components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"];
             /**
              * @description Units sold.
              * @example 42
@@ -14170,21 +14706,21 @@ export interface components {
              */
             range: "7d" | "14d" | "30d";
             /** @description Orders placed that count as sales (طلبات اليوم): not cancelled, returned or unpaid, as the KPIs. */
-            orders: components["schemas"]["DashboardCountKpiResponseDto"];
+            orders: components["schemas"]["DashboardCountKpiResponseDto"] & components["schemas"]["DashboardCountKpiResponseDto"];
             /** @description Sales (إيراد اليوم): the totals of those orders net of their succeeded refunds, as the KPIs’ `netSalesHalalas`; never null. */
-            revenue: components["schemas"]["DashboardAmountKpiResponseDto"];
+            revenue: components["schemas"]["DashboardAmountKpiResponseDto"] & components["schemas"]["DashboardAmountKpiResponseDto"];
             /** @description Average order value (متوسط قيمة الطلب): net sales divided by their orders, rounded down, never below zero; null on a day without sales. */
-            averageOrderValue: components["schemas"]["DashboardAmountKpiResponseDto"];
+            averageOrderValue: components["schemas"]["DashboardAmountKpiResponseDto"] & components["schemas"]["DashboardAmountKpiResponseDto"];
             /** @description On-time delivery (التسليم في الوقت). */
-            onTimeDelivery: components["schemas"]["DashboardOnTimeKpiResponseDto"];
+            onTimeDelivery: components["schemas"]["DashboardOnTimeKpiResponseDto"] & components["schemas"]["DashboardOnTimeKpiResponseDto"];
             /** @description Orders placed on each day of the window, oldest first, today last, zero-filled (7, 14 or 30 entries). */
             ordersPerDay: components["schemas"]["DashboardDayOrdersResponseDto"][];
             /** @description Today’s orders by status group (حالات الطلبات اليوم). */
-            todayByStatus: components["schemas"]["DashboardStatusSplitResponseDto"];
+            todayByStatus: components["schemas"]["DashboardStatusSplitResponseDto"] & components["schemas"]["DashboardStatusSplitResponseDto"];
             /** @description New and confirmed orders across all delivery days. */
-            waitingOrders: components["schemas"]["WaitingOrdersResponseDto"];
+            waitingOrders: components["schemas"]["WaitingOrdersResponseDto"] & components["schemas"]["WaitingOrdersResponseDto"];
             /** @description The store’s catalog across all statuses. */
-            products: components["schemas"]["StoreProductCountsResponseDto"];
+            products: components["schemas"]["StoreProductCountsResponseDto"] & components["schemas"]["StoreProductCountsResponseDto"];
         };
         CreateStoryDto: {
             /**
@@ -14220,7 +14756,7 @@ export interface components {
              * @description `product` or `store`.
              * @example product
              */
-            kind: components["schemas"]["StoryLinkKind"];
+            kind: components["schemas"]["StoryLinkKind"] & components["schemas"]["StoryLinkKind"];
             /**
              * Format: uuid
              * @description The product’s or the store’s id.
@@ -14236,7 +14772,7 @@ export interface components {
              */
             id: string;
             /** @description The store’s name. */
-            name: components["schemas"]["LocalizedTextResponseDto"];
+            name: components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"];
             /**
              * @description The store’s logo; null when it has none.
              * @example https://cdn.example.com/vendor/logo/2026/11/3c2b.jpg
@@ -14270,7 +14806,7 @@ export interface components {
              * @description `customer` (about an order), `vendor` (a store’s offers) or `platform` (Jazlah).
              * @example customer
              */
-            authorType: components["schemas"]["StoryAuthorType"];
+            authorType: components["schemas"]["StoryAuthorType"] & components["schemas"]["StoryAuthorType"];
             /**
              * @description Who posted it: the customer’s first name, or the store’s name (Jazlah’s for `platform`).
              * @example خالد
@@ -14282,9 +14818,9 @@ export interface components {
              */
             caption: string | null;
             /** @description Where tapping the story leads; null for nowhere. */
-            link: components["schemas"]["StoryLinkResponseDto"] | null;
+            link: (components["schemas"]["StoryLinkResponseDto"] & components["schemas"]["StoryLinkResponseDto"]) | null;
             /** @description The store: the order’s for a customer’s story, the poster’s for a vendor’s, Jazlah’s for `platform`. Null only if the store no longer exists. */
-            vendor: components["schemas"]["StoryVendorResponseDto"] | null;
+            vendor: (components["schemas"]["StoryVendorResponseDto"] & components["schemas"]["StoryVendorResponseDto"]) | null;
             /**
              * Format: date-time
              * @description When it was posted (UTC).
@@ -14356,7 +14892,7 @@ export interface components {
              * @description `product` or `store`.
              * @example product
              */
-            kind: components["schemas"]["StoryLinkKind"];
+            kind: components["schemas"]["StoryLinkKind"] & components["schemas"]["StoryLinkKind"];
             /**
              * Format: uuid
              * @description A published product, or an active store. A vendor links only its own product or its own store. Otherwise VALIDATION_FAILED on `link.id` (`notFound`).
@@ -14377,7 +14913,7 @@ export interface components {
              */
             caption?: string | null;
             /** @description Where the story leads; left out or null for nowhere. */
-            link?: components["schemas"]["StoryLinkDto"] | null;
+            link?: (components["schemas"]["StoryLinkDto"] & components["schemas"]["StoryLinkDto"]) | null;
         };
         StoryCountsResponseDto: {
             /**
@@ -14431,7 +14967,7 @@ export interface components {
              * @description `pre`: a new story waits for an admin before it shows (tell the author it is under review). `post`: it shows at once and an admin may hide it later. Jazlah’s own stories always show at once.
              * @example pre
              */
-            moderation: components["schemas"]["StoryModeration"];
+            moderation: components["schemas"]["StoryModeration"] & components["schemas"]["StoryModeration"];
             /**
              * @description How many hours a story shows once published.
              * @example 24
@@ -14443,7 +14979,7 @@ export interface components {
              * @description `pre` (review before showing) or `post` (show at once).
              * @example pre
              */
-            moderation: components["schemas"]["StoryModeration"];
+            moderation: components["schemas"]["StoryModeration"] & components["schemas"]["StoryModeration"];
             /**
              * @description Hours a story shows once published, 1 to 168. Stories already published keep their expiry.
              * @example 24
@@ -14477,7 +15013,7 @@ export interface components {
              * @description `customer` (about an order), `vendor` (a store’s offers) or `platform` (Jazlah).
              * @example customer
              */
-            authorType: components["schemas"]["StoryAuthorType"];
+            authorType: components["schemas"]["StoryAuthorType"] & components["schemas"]["StoryAuthorType"];
             /**
              * @description Who posted it: the customer’s first name, or the store’s name (Jazlah’s for `platform`).
              * @example خالد
@@ -14489,9 +15025,9 @@ export interface components {
              */
             caption: string | null;
             /** @description Where tapping the story leads; null for nowhere. */
-            link: components["schemas"]["StoryLinkResponseDto"] | null;
+            link: (components["schemas"]["StoryLinkResponseDto"] & components["schemas"]["StoryLinkResponseDto"]) | null;
             /** @description The store: the order’s for a customer’s story, the poster’s for a vendor’s, Jazlah’s for `platform`. Null only if the store no longer exists. */
-            vendor: components["schemas"]["StoryVendorResponseDto"] | null;
+            vendor: (components["schemas"]["StoryVendorResponseDto"] & components["schemas"]["StoryVendorResponseDto"]) | null;
             /**
              * Format: date-time
              * @description When it was posted (UTC).
@@ -14521,14 +15057,14 @@ export interface components {
              * @description Who posted them.
              * @example vendor
              */
-            authorType: components["schemas"]["StoryAuthorType"];
+            authorType: components["schemas"]["StoryAuthorType"] & components["schemas"]["StoryAuthorType"];
             /**
              * @description The name under the circle: the newest story’s `authorName`.
              * @example ملحمة الريان
              */
             authorName: string;
             /** @description The store (its logo is the circle) for `vendor` and `platform`; for `customer`, the newest story’s store. Null only if the store no longer exists. */
-            vendor: components["schemas"]["StoryVendorResponseDto"] | null;
+            vendor: (components["schemas"]["StoryVendorResponseDto"] & components["schemas"]["StoryVendorResponseDto"]) | null;
             /** @description The author’s live stories, oldest first (the order they play in). */
             stories: components["schemas"]["PublicStoryResponseDto"][];
         };
@@ -14555,12 +15091,12 @@ export interface components {
              * @description Previous status; null on creation.
              * @example null
              */
-            fromStatus: components["schemas"]["ShipmentStatus"] | null;
+            fromStatus: (components["schemas"]["ShipmentStatus"] & components["schemas"]["ShipmentStatus"]) | null;
             /**
              * @description Saved status.
              * @example Example
              */
-            toStatus: components["schemas"]["ShipmentStatus"];
+            toStatus: components["schemas"]["ShipmentStatus"] & components["schemas"]["ShipmentStatus"];
             /**
              * Format: uuid
              * @description Acting staff ID, null for system.
@@ -14599,7 +15135,7 @@ export interface components {
              */
             deliveryDate: string;
             /** @description The delivery window this shipment was made for, Riyadh time; null when the order has none. */
-            window: components["schemas"]["TimeWindowDto"] | null;
+            window: (components["schemas"]["TimeWindowDto"] & components["schemas"]["TimeWindowDto"]) | null;
             /**
              * Format: uuid
              * @description Fulfilling vendor.
@@ -14620,7 +15156,7 @@ export interface components {
              * @description Current status.
              * @example pending
              */
-            status: components["schemas"]["ShipmentStatus"];
+            status: components["schemas"]["ShipmentStatus"] & components["schemas"]["ShipmentStatus"];
             /**
              * @description Whether this is an open shipment.
              * @example true
@@ -14686,7 +15222,7 @@ export interface components {
              * @description Next adjacent status. Assignment requires the assign endpoint; retries and returns are admin-only.
              * @example pending
              */
-            status: components["schemas"]["ShipmentStatus"];
+            status: components["schemas"]["ShipmentStatus"] & components["schemas"]["ShipmentStatus"];
         };
         CodOutstandingItemResponseDto: {
             /**
@@ -14962,7 +15498,7 @@ export interface components {
              */
             vendorId: string;
             /** @description The store’s name. */
-            vendorName: components["schemas"]["LocalizedTextResponseDto"];
+            vendorName: components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"];
             /**
              * @description All its sales so far, net of VAT, minus refunds after delivery.
              * @example 7432000
@@ -15122,7 +15658,7 @@ export interface components {
              */
             vendorId: string;
             /** @description The store’s name. */
-            vendorName: components["schemas"]["LocalizedTextResponseDto"];
+            vendorName: components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"];
             /**
              * @description The last four digits of the IBAN it goes to; null when the store has none.
              * @example 7519
@@ -15169,7 +15705,7 @@ export interface components {
              */
             paidAt: string | null;
             /** @description Who marked it paid; null until paid. */
-            paidBy: components["schemas"]["PayoutActorResponseDto"] | null;
+            paidBy: (components["schemas"]["PayoutActorResponseDto"] & components["schemas"]["PayoutActorResponseDto"]) | null;
             /**
              * Format: date-time
              * @description When it was created (UTC).
@@ -15219,7 +15755,7 @@ export interface components {
              */
             key: string;
             /** @description The store’s name for a store row; null for a day. */
-            vendorName: components["schemas"]["LocalizedTextResponseDto"] | null;
+            vendorName: (components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"]) | null;
             /**
              * @description Orders delivered or collected.
              * @example 42
@@ -15240,7 +15776,7 @@ export interface components {
             /** @description The rows: every day of the range in order, or every store with sales, most first. */
             rows: components["schemas"]["SalesReportRowResponseDto"][];
             /** @description The whole range (`key` `total`, no store). */
-            total: components["schemas"]["SalesReportRowResponseDto"];
+            total: components["schemas"]["SalesReportRowResponseDto"] & components["schemas"]["SalesReportRowResponseDto"];
         };
         VatReportRowResponseDto: {
             /**
@@ -15395,13 +15931,13 @@ export interface components {
              */
             commissionBasisPoints: number;
             /** @description The range’s totals. */
-            current: components["schemas"]["EarningsTotalsResponseDto"];
+            current: components["schemas"]["EarningsTotalsResponseDto"] & components["schemas"]["EarningsTotalsResponseDto"];
             /** @description The totals of as many days just before the range, for the trend. */
-            previous: components["schemas"]["EarningsTotalsResponseDto"];
+            previous: components["schemas"]["EarningsTotalsResponseDto"] & components["schemas"]["EarningsTotalsResponseDto"];
             /** @description The next payout; null with nothing to pay. */
-            nextPayout: components["schemas"]["NextPayoutResponseDto"] | null;
+            nextPayout: (components["schemas"]["NextPayoutResponseDto"] & components["schemas"]["NextPayoutResponseDto"]) | null;
             /** @description Where payouts go; null until the store gave bank details. */
-            payoutAccount: components["schemas"]["PayoutAccountResponseDto"] | null;
+            payoutAccount: (components["schemas"]["PayoutAccountResponseDto"] & components["schemas"]["PayoutAccountResponseDto"]) | null;
             /**
              * @description The day of the week payouts are made (an admin setting).
              * @example sunday
@@ -15502,12 +16038,12 @@ export interface components {
              * @description The animal.
              * @example camel
              */
-            animal: components["schemas"]["CharityAnimal"];
+            animal: components["schemas"]["CharityAnimal"] & components["schemas"]["CharityAnimal"];
             /**
              * @description Where it is.
              * @example open
              */
-            status: components["schemas"]["CharitySacrificeStatus"];
+            status: components["schemas"]["CharitySacrificeStatus"] & components["schemas"]["CharitySacrificeStatus"];
             /**
              * @description How many shares it is split into.
              * @example 7
@@ -15540,7 +16076,7 @@ export interface components {
              */
             slaughteredAt: string | null;
             /** @description Where the meat was distributed; null before execution or when the admin left it out. */
-            distributionArea: components["schemas"]["LocalizedTextResponseDto"] | null;
+            distributionArea: (components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"]) | null;
             /**
              * @description How many families received the meat; null before execution or when the admin left it out.
              * @example 12
@@ -15585,7 +16121,7 @@ export interface components {
              * @description `self`, or `on_behalf` of the person in `onBehalfOf`.
              * @example on_behalf
              */
-            intention: components["schemas"]["CharityIntention"];
+            intention: components["schemas"]["CharityIntention"] & components["schemas"]["CharityIntention"];
             /**
              * @description Whom it is for, 2 to 100 characters: required with `on_behalf`, refused with `self`.
              * @example والدي رحمه الله
@@ -15595,7 +16131,7 @@ export interface components {
              * @description How to pay: `mada` or `card` online, or `wallet` (while the `wallet` flag is on) for the whole amount at once: no split with a card and no overdraft (WALLET_INSUFFICIENT, `details.balanceHalalas`, keeping nothing). `cod`, and `wallet` while its flag is off, are refused (PAYMENT_METHOD_NOT_AVAILABLE).
              * @example mada
              */
-            paymentMethod: components["schemas"]["PaymentMethod"];
+            paymentMethod: components["schemas"]["PaymentMethod"] & components["schemas"]["PaymentMethod"];
             /**
              * @description Hosted payment return channel. Omit for the app WebView.
              * @example app
@@ -15622,7 +16158,7 @@ export interface components {
              */
             id: string;
             /** @description The sacrifice, with its proof once executed («صدقاتي والتوثيق»). */
-            sacrifice: components["schemas"]["CharitySacrificeResponseDto"];
+            sacrifice: components["schemas"]["CharitySacrificeResponseDto"] & components["schemas"]["CharitySacrificeResponseDto"];
             /**
              * @description How many shares.
              * @example 1
@@ -15637,7 +16173,7 @@ export interface components {
              * @description The intention.
              * @example on_behalf
              */
-            intention: components["schemas"]["CharityIntention"];
+            intention: components["schemas"]["CharityIntention"] & components["schemas"]["CharityIntention"];
             /**
              * @description Whom it is for; null with `self`.
              * @example والدي رحمه الله
@@ -15647,7 +16183,7 @@ export interface components {
              * @description Where its payment is. Whether the sacrifice is executed is `sacrifice.status`.
              * @example paid
              */
-            status: components["schemas"]["CharityContributionStatus"];
+            status: components["schemas"]["CharityContributionStatus"] & components["schemas"]["CharityContributionStatus"];
             /**
              * Format: date-time
              * @description When it was paid (UTC); null before.
@@ -15669,9 +16205,9 @@ export interface components {
         };
         CharityContributionWithPaymentResponseDto: {
             /** @description The contribution as it is now: `pending_payment` online, `paid` from the wallet. */
-            contribution: components["schemas"]["CharityContributionResponseDto"];
+            contribution: components["schemas"]["CharityContributionResponseDto"] & components["schemas"]["CharityContributionResponseDto"];
             /** @description The payment attempt: open `nextAction.redirectUrl`, then poll GET /v1/customer/charity/contributions/{id}. Null when nothing is paid online (wallet only). */
-            payment: components["schemas"]["PaymentResponseDto"] | null;
+            payment: (components["schemas"]["PaymentResponseDto"] & components["schemas"]["PaymentResponseDto"]) | null;
         };
         CharityContributionPageResponseDto: {
             /** @description The contributions on this page. */
@@ -15687,7 +16223,7 @@ export interface components {
              * @description The animal.
              * @example camel
              */
-            animal: components["schemas"]["CharityAnimal"];
+            animal: components["schemas"]["CharityAnimal"] & components["schemas"]["CharityAnimal"];
             /**
              * @description How many shares, 1 to 100.
              * @example 7
@@ -15713,7 +16249,7 @@ export interface components {
              */
             slaughteredAt?: string | null;
             /** @description Where the meat was distributed, in Arabic and English (both, 2 to 100 characters each). Left out or null: not shown. */
-            distributionArea?: components["schemas"]["LocalizedNameDto"] | null;
+            distributionArea?: (components["schemas"]["LocalizedNameDto"] & components["schemas"]["LocalizedNameDto"]) | null;
             /**
              * @description How many families received the meat. Left out or null: not shown.
              * @example 12
@@ -15752,7 +16288,7 @@ export interface components {
              * @description The intention.
              * @example on_behalf
              */
-            intention: components["schemas"]["CharityIntention"];
+            intention: components["schemas"]["CharityIntention"] & components["schemas"]["CharityIntention"];
             /**
              * @description Whom it is for; null with `self`.
              * @example والدي رحمه الله
@@ -15762,7 +16298,7 @@ export interface components {
              * @description Where its payment is.
              * @example paid
              */
-            status: components["schemas"]["CharityContributionStatus"];
+            status: components["schemas"]["CharityContributionStatus"] & components["schemas"]["CharityContributionStatus"];
             /**
              * Format: date-time
              * @description When it was paid (UTC); null before.
@@ -15832,7 +16368,7 @@ export interface components {
              * @description The animal of the next batch.
              * @example camel
              */
-            nextAnimal: components["schemas"]["CharityAnimal"];
+            nextAnimal: components["schemas"]["CharityAnimal"] & components["schemas"]["CharityAnimal"];
             /**
              * @description Shares of the next batch.
              * @example 7
@@ -15859,7 +16395,7 @@ export interface components {
              * @description The animal of the next batch.
              * @example camel
              */
-            nextAnimal: components["schemas"]["CharityAnimal"];
+            nextAnimal: components["schemas"]["CharityAnimal"] & components["schemas"]["CharityAnimal"];
             /**
              * @description Shares of the next batch, 1 to 100.
              * @example 7
@@ -15889,9 +16425,9 @@ export interface components {
              */
             code: string;
             /** @description The name the chip shows, e.g. «عقيقة». */
-            name: components["schemas"]["LocalizedTextResponseDto"];
+            name: components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"];
             /** @description A short line under the name, e.g. «ذبيحة المولود». */
-            description: components["schemas"]["LocalizedTextResponseDto"];
+            description: components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"];
             /**
              * @description Its picture; null when it has none (the app shows its own icon).
              * @example null
@@ -15923,7 +16459,7 @@ export interface components {
              * @description `available`, `full` (no carcasses left: «مكتمل») or `closed` («مغلق»).
              * @example available
              */
-            status: components["schemas"]["OccasionDayStatus"];
+            status: components["schemas"]["OccasionDayStatus"] & components["schemas"]["OccasionDayStatus"];
             /**
              * @description How many carcasses that day can still take; 0 when full or closed.
              * @example 14
@@ -15932,9 +16468,9 @@ export interface components {
         };
         OccasionPickupPointResponseDto: {
             /** @description The store’s name, e.g. «جزلة». */
-            name: components["schemas"]["LocalizedTextResponseDto"];
+            name: components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"];
             /** @description The address text; null when the store has none. */
-            address: components["schemas"]["LocalizedTextResponseDto"] | null;
+            address: (components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"]) | null;
             /**
              * @description Latitude for the map; null when the store has no map point.
              * @example 24.7
@@ -15962,7 +16498,7 @@ export interface components {
             /** @description The arrival windows to choose from («وقت الوصول»). */
             arrivalWindows: components["schemas"]["TimeWindowDto"][];
             /** @description For pickup, where to collect; null for delivery. */
-            pickupPoint: components["schemas"]["OccasionPickupPointResponseDto"] | null;
+            pickupPoint: (components["schemas"]["OccasionPickupPointResponseDto"] & components["schemas"]["OccasionPickupPointResponseDto"]) | null;
         };
         OccasionLineInputDto: {
             /**
@@ -16029,13 +16565,13 @@ export interface components {
              */
             eventDate?: string;
             /** @description The arrival window; optional. When sent, one of the availability’s `arrivalWindows` (VALIDATION_FAILED `isArrivalWindow` otherwise). */
-            window?: components["schemas"]["TimeWindowDto"];
+            window?: components["schemas"]["TimeWindowDto"] & components["schemas"]["TimeWindowDto"];
             /**
              * @description `delivery` (the default) or `pickup`. Delivery is priced at the delivery fee with or without `addressId`, pickup at 0.
              * @default delivery
              * @example delivery
              */
-            fulfilment: components["schemas"]["OccasionFulfilment"];
+            fulfilment: components["schemas"]["OccasionFulfilment"] & components["schemas"]["OccasionFulfilment"];
             /**
              * Format: uuid
              * @description One of the customer’s saved addresses; optional. When sent for delivery: NOT_FOUND for another’s, ADDRESS_NOT_COVERED outside every zone; ignored for pickup.
@@ -16068,7 +16604,7 @@ export interface components {
              */
             approxWeightGrams: number;
             /** @description Its tag, e.g. «وسط»; null when it has none. */
-            tag: components["schemas"]["LocalizedTextResponseDto"] | null;
+            tag: (components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"]) | null;
         };
         OccasionNamedResponseDto: {
             /**
@@ -16078,7 +16614,7 @@ export interface components {
              */
             id: string;
             /** @description Its name, e.g. «تقطيع ثلاجة». */
-            name: components["schemas"]["LocalizedTextResponseDto"];
+            name: components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"];
         };
         OccasionCookDishResponseDto: {
             /**
@@ -16088,7 +16624,7 @@ export interface components {
              */
             id: string;
             /** @description Its name, e.g. «مندي». */
-            name: components["schemas"]["LocalizedTextResponseDto"];
+            name: components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"];
             /**
              * @description The cooking extra per animal, halalas, VAT included.
              * @example 25000
@@ -16109,16 +16645,16 @@ export interface components {
              */
             productId: string;
             /** @description The product’s name when the request was sent, e.g. «خروف نعيمي». */
-            name: components["schemas"]["LocalizedTextResponseDto"];
+            name: components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"];
             /**
              * @description The product’s first image; null when it had none.
              * @example https://cdn.jazla-sa.com/p/naemi.jpg
              */
             imageUrl: string | null;
             /** @description The size asked for. */
-            size: components["schemas"]["OccasionLineSizeResponseDto"];
+            size: components["schemas"]["OccasionLineSizeResponseDto"] & components["schemas"]["OccasionLineSizeResponseDto"];
             /** @description The cut: the one chosen, else the product’s first; null when the product has none. */
-            cutting: components["schemas"]["OccasionNamedResponseDto"] | null;
+            cutting: (components["schemas"]["OccasionNamedResponseDto"] & components["schemas"]["OccasionNamedResponseDto"]) | null;
             /**
              * @description The packaging: the one chosen, else the product’s first; null when the product has none.
              * @example vacuum
@@ -16128,7 +16664,7 @@ export interface components {
             /** @description The "without" items chosen («بدون»). */
             exclusions: components["schemas"]["OccasionNamedResponseDto"][];
             /** @description The cook dish with its extra per animal; null without one. */
-            cookDish: components["schemas"]["OccasionCookDishResponseDto"] | null;
+            cookDish: (components["schemas"]["OccasionCookDishResponseDto"] & components["schemas"]["OccasionCookDishResponseDto"]) | null;
             /**
              * @description How many carcasses, 1 to 100.
              * @example 2
@@ -16165,9 +16701,9 @@ export interface components {
              * @description `line` (one per line), `cook` (one per line with a dish), `services`, `delivery`, `vat` (informational: included, never added).
              * @example line
              */
-            kind: components["schemas"]["OccasionBreakdownKind"];
+            kind: components["schemas"]["OccasionBreakdownKind"] & components["schemas"]["OccasionBreakdownKind"];
             /** @description What the row shows, e.g. «2 × خروف نعيمي» or «التوصيل». */
-            label: components["schemas"]["LocalizedTextResponseDto"];
+            label: components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"];
             /**
              * @description Its amount, halalas, VAT included.
              * @example 300000
@@ -16218,7 +16754,7 @@ export interface components {
              * @description Why it would wait: `carcasses` or `amount` (notes are not part of an estimate); null when it would not.
              * @example null
              */
-            reviewReason: components["schemas"]["OccasionEstimateReviewReason"] | null;
+            reviewReason: (components["schemas"]["OccasionEstimateReviewReason"] & components["schemas"]["OccasionEstimateReviewReason"]) | null;
         };
         CreateOccasionRequestDto: {
             /**
@@ -16243,12 +16779,12 @@ export interface components {
              */
             eventDate: string;
             /** @description The arrival window, one of the availability’s `arrivalWindows` (VALIDATION_FAILED `isArrivalWindow` otherwise). */
-            window: components["schemas"]["TimeWindowDto"];
+            window: components["schemas"]["TimeWindowDto"] & components["schemas"]["TimeWindowDto"];
             /**
              * @description `delivery` or `pickup`.
              * @example delivery
              */
-            fulfilment: components["schemas"]["OccasionFulfilment"];
+            fulfilment: components["schemas"]["OccasionFulfilment"] & components["schemas"]["OccasionFulfilment"];
             /**
              * Format: uuid
              * @description One of the customer’s saved addresses; required for delivery (NOT_FOUND for another’s, ADDRESS_NOT_COVERED outside every zone), ignored for pickup.
@@ -16286,7 +16822,7 @@ export interface components {
              */
             code: string;
             /** @description Its name, e.g. «عقيقة». */
-            name: components["schemas"]["LocalizedTextResponseDto"];
+            name: components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"];
         };
         OccasionAddressResponseDto: {
             /**
@@ -16390,12 +16926,12 @@ export interface components {
              * @description `deposit` and `balance`, or `full` once paid in one go.
              * @example deposit
              */
-            part: components["schemas"]["OccasionPaymentPartKind"];
+            part: components["schemas"]["OccasionPaymentPartKind"] & components["schemas"]["OccasionPaymentPartKind"];
             /**
              * @description `locked` (not payable yet), `due`, `pending` (a payment is under way), `paid`, `cod` (the balance in cash), `void` (a part not paid when the request was cancelled, whatever its method: nothing is due), `refunded` (whole; also a payment captured late and refunded to its card).
              * @example due
              */
-            status: components["schemas"]["OccasionPaymentPartStatus"];
+            status: components["schemas"]["OccasionPaymentPartStatus"] & components["schemas"]["OccasionPaymentPartStatus"];
             /**
              * @description Its amount, halalas, VAT included.
              * @example 90750
@@ -16410,7 +16946,7 @@ export interface components {
              * @description How it was paid, or `cod`; null until then.
              * @example null
              */
-            method: components["schemas"]["OccasionPaymentMethod"] | null;
+            method: (components["schemas"]["OccasionPaymentMethod"] & components["schemas"]["OccasionPaymentMethod"]) | null;
             /**
              * Format: date-time
              * @description When it was paid (UTC); null until then.
@@ -16450,12 +16986,12 @@ export interface components {
              * @description `original`: back to the card; `wallet`: to the Jazlah wallet.
              * @example original
              */
-            destination: components["schemas"]["OccasionRefundDestination"];
+            destination: components["schemas"]["OccasionRefundDestination"] & components["schemas"]["OccasionRefundDestination"];
             /**
              * @description Where it is.
              * @example succeeded
              */
-            status: components["schemas"]["OccasionRefundStatus"];
+            status: components["schemas"]["OccasionRefundStatus"] & components["schemas"]["OccasionRefundStatus"];
             /**
              * Format: date-time
              * @description When it was made (UTC).
@@ -16483,7 +17019,7 @@ export interface components {
              * @description `customer`, `admin` or `system`.
              * @example customer
              */
-            type: components["schemas"]["OccasionActorType"];
+            type: components["schemas"]["OccasionActorType"] & components["schemas"]["OccasionActorType"];
             /**
              * @description The customer’s or staff member’s name; null for the system or one without a name.
              * @example أبو خالد
@@ -16495,7 +17031,7 @@ export interface components {
              * @description What happened.
              * @example created
              */
-            kind: components["schemas"]["OccasionTimelineKind"];
+            kind: components["schemas"]["OccasionTimelineKind"] & components["schemas"]["OccasionTimelineKind"];
             /**
              * Format: date-time
              * @description When (UTC).
@@ -16503,7 +17039,7 @@ export interface components {
              */
             at: string;
             /** @description Who did it. */
-            actor: components["schemas"]["OccasionTimelineActorResponseDto"];
+            actor: components["schemas"]["OccasionTimelineActorResponseDto"] & components["schemas"]["OccasionTimelineActorResponseDto"];
             /**
              * @description The note given with it (a change request, a quote note, a reason); null when none.
              * @example null
@@ -16526,11 +17062,11 @@ export interface components {
              * @description `needs_quote` «بانتظار التسعير», `quoted` «أُرسل العرض», `accepted` «قُبل العرض», `deposit_paid` «دُفع العربون», `scheduled` «مؤكد», `fulfilled` «تم التسليم», `cancelled` «ملغي», `expired` «انتهى العرض».
              * @example quoted
              */
-            status: components["schemas"]["OccasionRequestStatus"];
+            status: components["schemas"]["OccasionRequestStatus"] & components["schemas"]["OccasionRequestStatus"];
             /** @description The occasion type. */
-            type: components["schemas"]["OccasionTypeRefResponseDto"];
+            type: components["schemas"]["OccasionTypeRefResponseDto"] & components["schemas"]["OccasionTypeRefResponseDto"];
             /** @description The lines on one line, e.g. «2 × خروف نعيمي». */
-            summary: components["schemas"]["LocalizedTextResponseDto"];
+            summary: components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"];
             /**
              * @description The host’s name («اسم صاحب المناسبة»).
              * @example أبو خالد
@@ -16552,18 +17088,18 @@ export interface components {
              */
             eventDate: string;
             /** @description The arrival window, Riyadh time. */
-            window: components["schemas"]["TimeWindowDto"];
+            window: components["schemas"]["TimeWindowDto"] & components["schemas"]["TimeWindowDto"];
             /**
              * @description `delivery` («توصيل») or `pickup` («استلام»).
              * @example delivery
              */
-            fulfilment: components["schemas"]["OccasionFulfilment"];
+            fulfilment: components["schemas"]["OccasionFulfilment"] & components["schemas"]["OccasionFulfilment"];
             /** @description The delivery address as sent; null for pickup. */
-            address: components["schemas"]["OccasionAddressResponseDto"] | null;
+            address: (components["schemas"]["OccasionAddressResponseDto"] & components["schemas"]["OccasionAddressResponseDto"]) | null;
             /** @description The delivery city, as the customer wrote it (the same text in both languages), as in the list rows; null for pickup or without a city. */
-            city: components["schemas"]["LocalizedTextResponseDto"] | null;
+            city: (components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"]) | null;
             /** @description Where to collect, for pickup; null for delivery. */
-            pickupPoint: components["schemas"]["OccasionPickupPointResponseDto"] | null;
+            pickupPoint: (components["schemas"]["OccasionPickupPointResponseDto"] & components["schemas"]["OccasionPickupPointResponseDto"]) | null;
             /**
              * @description A note on the place («وصف المكان»); null when none.
              * @example استراحة الياسمين، البوابة الشرقية
@@ -16602,14 +17138,14 @@ export interface components {
              * @description Why it waits or waited for an admin quote: `carcasses`, `amount`, `notes`, `change_request`; null when quoted automatically.
              * @example null
              */
-            reviewReason: components["schemas"]["OccasionReviewReason"] | null;
+            reviewReason: (components["schemas"]["OccasionReviewReason"] & components["schemas"]["OccasionReviewReason"]) | null;
             /**
              * @description The customer’s note asking for another quote; null when none.
              * @example null
              */
             changeRequestNote: string | null;
             /** @description The quote; null while `needs_quote`. */
-            quote: components["schemas"]["OccasionQuoteResponseDto"] | null;
+            quote: (components["schemas"]["OccasionQuoteResponseDto"] & components["schemas"]["OccasionQuoteResponseDto"]) | null;
             /**
              * Format: date-time
              * @description Until when the quote can be accepted and the first payment made (UTC); null while `needs_quote`.
@@ -16647,7 +17183,7 @@ export interface components {
              * @description How the balance is paid: `online` or `cod` (cash); null until chosen.
              * @example null
              */
-            balanceMethod: components["schemas"]["OccasionBalanceMethod"] | null;
+            balanceMethod: (components["schemas"]["OccasionBalanceMethod"] & components["schemas"]["OccasionBalanceMethod"]) | null;
             /** @description `[deposit, balance]`, or `[full]` once paid in full; empty until quoted. */
             payments: components["schemas"]["OccasionPaymentPartResponseDto"][];
             /**
@@ -16659,7 +17195,7 @@ export interface components {
              * @description The `balance` part’s `status` in `payments`; null without a balance part (paid in full, or not quoted yet).
              * @example locked
              */
-            balanceStatus: components["schemas"]["OccasionPaymentPartStatus"] | null;
+            balanceStatus: (components["schemas"]["OccasionPaymentPartStatus"] & components["schemas"]["OccasionPaymentPartStatus"]) | null;
             /**
              * @description The methods for the next payable part; empty when none is payable. Clients filter nothing.
              * @example [
@@ -16699,7 +17235,7 @@ export interface components {
              * @description Who cancelled it: `customer`, `admin` (a rejection) or `system`; null unless cancelled.
              * @example null
              */
-            cancelledBy: components["schemas"]["OccasionActorType"] | null;
+            cancelledBy: (components["schemas"]["OccasionActorType"] & components["schemas"]["OccasionActorType"]) | null;
             /**
              * @description Why it was cancelled or rejected; null when not given.
              * @example null
@@ -16719,6 +17255,23 @@ export interface components {
              * @example 2027-01-04T09:00:00.000Z
              */
             updatedAt: string;
+            /** @description The reserved animal linked to the request (animals.md §4.4); null without one. Always sent by the API; optional in the schema only so clients built before it still compile. */
+            linkedAnimal?: components["schemas"]["OccasionLinkedAnimalResponseDto"] | null;
+            /**
+             * @description Already paid toward the occasion by the linked animal (its deposit + visit-fee credit), halalas; 0 without one. Comes off the deposit first, then the balance. Always sent by the API; optional in the schema only so clients built before it still compile.
+             * @example 0
+             */
+            prepaidHalalas?: number;
+            /**
+             * @description The deposit still to pay: `depositHalalas` less `prepaidHalalas`, never below 0, halalas; null until quoted. Equal to `depositHalalas` without a linked animal. Always sent by the API; optional in the schema only so clients built before it still compile.
+             * @example 90750
+             */
+            depositDueHalalas?: number | null;
+            /**
+             * @description The balance still to pay: `balanceHalalas` less what `prepaidHalalas` leaves after the deposit, never below 0, halalas; null until quoted. Equal to `balanceHalalas` without a linked animal. Always sent by the API; optional in the schema only so clients built before it still compile.
+             * @example 211750
+             */
+            balanceDueHalalas?: number | null;
         };
         OccasionListItemResponseDto: {
             /**
@@ -16736,13 +17289,13 @@ export interface components {
              * @description Its status (texts as in the detail).
              * @example quoted
              */
-            status: components["schemas"]["OccasionRequestStatus"];
+            status: components["schemas"]["OccasionRequestStatus"] & components["schemas"]["OccasionRequestStatus"];
             /** @description The occasion type. */
-            type: components["schemas"]["OccasionTypeRefResponseDto"];
+            type: components["schemas"]["OccasionTypeRefResponseDto"] & components["schemas"]["OccasionTypeRefResponseDto"];
             /** @description The lines on one line, e.g. «2 × خروف نعيمي». */
-            summary: components["schemas"]["LocalizedTextResponseDto"];
+            summary: components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"];
             /** @description The city, the same value as the detail’s: the delivery city as the customer wrote it (the same text in both languages), or the pickup point’s city; null without one. */
-            city: components["schemas"]["LocalizedTextResponseDto"] | null;
+            city: (components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"]) | null;
             /**
              * @description The event’s Riyadh day.
              * @example 2027-01-14
@@ -16763,7 +17316,7 @@ export interface components {
              * @description The first of the detail’s `allowedActions` (the row’s button); null when none.
              * @example accept
              */
-            nextAction: components["schemas"]["OccasionCustomerAction"] | null;
+            nextAction: (components["schemas"]["OccasionCustomerAction"] & components["schemas"]["OccasionCustomerAction"]) | null;
             /**
              * Format: date-time
              * @description When it was sent (UTC).
@@ -16802,7 +17355,7 @@ export interface components {
              * @description Where a refund goes once something is paid: `card` (default; any rest to the wallet) or `wallet`. Nothing is refunded before a payment.
              * @example card
              */
-            refundTo?: components["schemas"]["OccasionRefundTo"];
+            refundTo?: components["schemas"]["OccasionRefundTo"] & components["schemas"]["OccasionRefundTo"];
         };
         /**
          * @description `deposit` or `full` for the first payment (from `accepted`, before `quoteExpiresAt`); `balance` after the deposit.
@@ -16819,12 +17372,12 @@ export interface components {
              * @description `deposit` or `full` for the first payment (from `accepted`, before `quoteExpiresAt`); `balance` after the deposit.
              * @example deposit
              */
-            part: components["schemas"]["OccasionPayPart"];
+            part: components["schemas"]["OccasionPayPart"] & components["schemas"]["OccasionPayPart"];
             /**
              * @description How it is paid online.
              * @example mada
              */
-            method: components["schemas"]["OccasionOnlineMethod"];
+            method: components["schemas"]["OccasionOnlineMethod"] & components["schemas"]["OccasionOnlineMethod"];
             /**
              * @description Hosted payment return channel. Omit for the app WebView.
              * @example app
@@ -16840,9 +17393,9 @@ export interface components {
         };
         OccasionWithPaymentResponseDto: {
             /** @description The request after this call: the part `pending` while its payment runs. Re-read GET …/:id after the return. */
-            occasion: components["schemas"]["OccasionResponseDto"];
+            occasion: components["schemas"]["OccasionResponseDto"] & components["schemas"]["OccasionResponseDto"];
             /** @description The payment attempt: open `nextAction.redirectUrl`, then watch for `nextAction.returnUrl`. */
-            payment: components["schemas"]["PaymentResponseDto"];
+            payment: components["schemas"]["PaymentResponseDto"] & components["schemas"]["PaymentResponseDto"];
         };
         AdminOccasionCustomerResponseDto: {
             /**
@@ -16878,18 +17431,18 @@ export interface components {
              * @description Where the request is.
              * @example needs_quote
              */
-            status: components["schemas"]["OccasionRequestStatus"];
+            status: components["schemas"]["OccasionRequestStatus"] & components["schemas"]["OccasionRequestStatus"];
             /**
              * @description Why it needed an admin quote; null when quoted automatically.
              * @example carcasses
              */
-            reviewReason: components["schemas"]["OccasionReviewReason"] | null;
+            reviewReason: (components["schemas"]["OccasionReviewReason"] & components["schemas"]["OccasionReviewReason"]) | null;
             /** @description The occasion. */
-            type: components["schemas"]["OccasionTypeRefResponseDto"];
+            type: components["schemas"]["OccasionTypeRefResponseDto"] & components["schemas"]["OccasionTypeRefResponseDto"];
             /** @description Who made it. */
-            customer: components["schemas"]["AdminOccasionCustomerResponseDto"];
+            customer: components["schemas"]["AdminOccasionCustomerResponseDto"] & components["schemas"]["AdminOccasionCustomerResponseDto"];
             /** @description The lines in short (`8 × حري كبير`). */
-            summary: components["schemas"]["LocalizedTextResponseDto"];
+            summary: components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"];
             /**
              * @description Carcasses in all.
              * @example 8
@@ -16905,9 +17458,9 @@ export interface components {
              * @description Delivered, or collected.
              * @example delivery
              */
-            fulfilment: components["schemas"]["OccasionFulfilment"];
+            fulfilment: components["schemas"]["OccasionFulfilment"] & components["schemas"]["OccasionFulfilment"];
             /** @description The delivery city, as the customer wrote it (the same text in both languages); null for pickup or without a city. */
-            city: components["schemas"]["LocalizedTextResponseDto"] | null;
+            city: (components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"]) | null;
             /**
              * @description The quote, or the estimate while `needs_quote`, in halalas.
              * @example 1106500
@@ -17121,7 +17674,7 @@ export interface components {
              */
             expiresAt: string;
             /** @description Who quoted it; null on an automatic quote. */
-            quotedBy: components["schemas"]["AdminOccasionStaffResponseDto"] | null;
+            quotedBy: (components["schemas"]["AdminOccasionStaffResponseDto"] & components["schemas"]["AdminOccasionStaffResponseDto"]) | null;
         };
         /**
          * @description What an admin can do now.
@@ -17144,11 +17697,11 @@ export interface components {
              * @description `needs_quote` «بانتظار التسعير», `quoted` «أُرسل العرض», `accepted` «قُبل العرض», `deposit_paid` «دُفع العربون», `scheduled` «مؤكد», `fulfilled` «تم التسليم», `cancelled` «ملغي», `expired` «انتهى العرض».
              * @example quoted
              */
-            status: components["schemas"]["OccasionRequestStatus"];
+            status: components["schemas"]["OccasionRequestStatus"] & components["schemas"]["OccasionRequestStatus"];
             /** @description The occasion type. */
-            type: components["schemas"]["OccasionTypeRefResponseDto"];
+            type: components["schemas"]["OccasionTypeRefResponseDto"] & components["schemas"]["OccasionTypeRefResponseDto"];
             /** @description The lines on one line, e.g. «2 × خروف نعيمي». */
-            summary: components["schemas"]["LocalizedTextResponseDto"];
+            summary: components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"];
             /**
              * @description The host’s name («اسم صاحب المناسبة»).
              * @example أبو خالد
@@ -17170,18 +17723,18 @@ export interface components {
              */
             eventDate: string;
             /** @description The arrival window, Riyadh time. */
-            window: components["schemas"]["TimeWindowDto"];
+            window: components["schemas"]["TimeWindowDto"] & components["schemas"]["TimeWindowDto"];
             /**
              * @description `delivery` («توصيل») or `pickup` («استلام»).
              * @example delivery
              */
-            fulfilment: components["schemas"]["OccasionFulfilment"];
+            fulfilment: components["schemas"]["OccasionFulfilment"] & components["schemas"]["OccasionFulfilment"];
             /** @description The delivery address as sent; null for pickup. */
-            address: components["schemas"]["OccasionAddressResponseDto"] | null;
+            address: (components["schemas"]["OccasionAddressResponseDto"] & components["schemas"]["OccasionAddressResponseDto"]) | null;
             /** @description The delivery city, as the customer wrote it (the same text in both languages), as in the list rows; null for pickup or without a city. */
-            city: components["schemas"]["LocalizedTextResponseDto"] | null;
+            city: (components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"]) | null;
             /** @description Where to collect, for pickup; null for delivery. */
-            pickupPoint: components["schemas"]["OccasionPickupPointResponseDto"] | null;
+            pickupPoint: (components["schemas"]["OccasionPickupPointResponseDto"] & components["schemas"]["OccasionPickupPointResponseDto"]) | null;
             /**
              * @description A note on the place («وصف المكان»); null when none.
              * @example استراحة الياسمين، البوابة الشرقية
@@ -17220,7 +17773,7 @@ export interface components {
              * @description Why it waits or waited for an admin quote: `carcasses`, `amount`, `notes`, `change_request`; null when quoted automatically.
              * @example null
              */
-            reviewReason: components["schemas"]["OccasionReviewReason"] | null;
+            reviewReason: (components["schemas"]["OccasionReviewReason"] & components["schemas"]["OccasionReviewReason"]) | null;
             /**
              * @description The customer’s note asking for another quote; null when none.
              * @example null
@@ -17263,7 +17816,7 @@ export interface components {
              * @description How the balance is paid: `online` or `cod` (cash); null until chosen.
              * @example null
              */
-            balanceMethod: components["schemas"]["OccasionBalanceMethod"] | null;
+            balanceMethod: (components["schemas"]["OccasionBalanceMethod"] & components["schemas"]["OccasionBalanceMethod"]) | null;
             /** @description `[deposit, balance]`, or `[full]` once paid in full; empty until quoted. */
             payments: components["schemas"]["OccasionPaymentPartResponseDto"][];
             /**
@@ -17275,7 +17828,7 @@ export interface components {
              * @description The `balance` part’s `status` in `payments`; null without a balance part (paid in full, or not quoted yet).
              * @example locked
              */
-            balanceStatus: components["schemas"]["OccasionPaymentPartStatus"] | null;
+            balanceStatus: (components["schemas"]["OccasionPaymentPartStatus"] & components["schemas"]["OccasionPaymentPartStatus"]) | null;
             /** @description The order’s refunds, and the whole refund of a payment captured late (to its card), oldest first; empty while nothing is paid. */
             refunds: components["schemas"]["OccasionRefundResponseDto"][];
             /**
@@ -17293,7 +17846,7 @@ export interface components {
              * @description Who cancelled it: `customer`, `admin` (a rejection) or `system`; null unless cancelled.
              * @example null
              */
-            cancelledBy: components["schemas"]["OccasionActorType"] | null;
+            cancelledBy: (components["schemas"]["OccasionActorType"] & components["schemas"]["OccasionActorType"]) | null;
             /**
              * @description Why it was cancelled or rejected; null when not given.
              * @example null
@@ -17314,9 +17867,9 @@ export interface components {
              */
             updatedAt: string;
             /** @description Who made it. */
-            customer: components["schemas"]["AdminOccasionCustomerResponseDto"];
+            customer: components["schemas"]["AdminOccasionCustomerResponseDto"] & components["schemas"]["AdminOccasionCustomerResponseDto"];
             /** @description The quote; null while `needs_quote`. */
-            quote: components["schemas"]["AdminOccasionQuoteResponseDto"] | null;
+            quote: (components["schemas"]["AdminOccasionQuoteResponseDto"] & components["schemas"]["AdminOccasionQuoteResponseDto"]) | null;
             /**
              * @description What an admin can do now.
              * @example [
@@ -17324,6 +17877,23 @@ export interface components {
              *     ]
              */
             allowedActions: components["schemas"]["OccasionAdminAction"][];
+            /** @description The reserved animal linked to the request (animals.md §4.4); null without one. Always sent by the API; optional in the schema only so clients built before it still compile. */
+            linkedAnimal?: components["schemas"]["OccasionLinkedAnimalResponseDto"] | null;
+            /**
+             * @description Already paid toward the occasion by the linked animal (its deposit + visit-fee credit), halalas; 0 without one. Comes off the deposit first, then the balance. Always sent by the API; optional in the schema only so clients built before it still compile.
+             * @example 0
+             */
+            prepaidHalalas?: number;
+            /**
+             * @description The deposit still to pay: `depositHalalas` less `prepaidHalalas`, never below 0, halalas; null until quoted. Equal to `depositHalalas` without a linked animal. Always sent by the API; optional in the schema only so clients built before it still compile.
+             * @example 90750
+             */
+            depositDueHalalas?: number | null;
+            /**
+             * @description The balance still to pay: `balanceHalalas` less what `prepaidHalalas` leaves after the deposit, never below 0, halalas; null until quoted. Equal to `balanceHalalas` without a linked animal. Always sent by the API; optional in the schema only so clients built before it still compile.
+             * @example 211750
+             */
+            balanceDueHalalas?: number | null;
         };
         QuoteOccasionDto: {
             /**
@@ -17360,7 +17930,7 @@ export interface components {
              */
             code: string;
             /** @description The name, e.g. «برسيم». */
-            name: components["schemas"]["LocalizedTextResponseDto"];
+            name: components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"];
         };
         FeedSellerApplicationResponseDto: {
             /**
@@ -17467,9 +18037,9 @@ export interface components {
              */
             isSeller: boolean;
             /** @description The latest application; null when none. */
-            application: components["schemas"]["FeedSellerApplicationResponseDto"] | null;
+            application: (components["schemas"]["FeedSellerApplicationResponseDto"] & components["schemas"]["FeedSellerApplicationResponseDto"]) | null;
             /** @description The «إعلاناتي» tab counts; all zeros for a user who isn’t a seller. */
-            listingCounts: components["schemas"]["FeedListingCountsResponseDto"];
+            listingCounts: components["schemas"]["FeedListingCountsResponseDto"] & components["schemas"]["FeedListingCountsResponseDto"];
             /**
              * @description How many listings may be active or paused at once.
              * @example 20
@@ -17524,7 +18094,7 @@ export interface components {
              */
             code: string;
             /** @description The name, e.g. «برسيم». */
-            name: components["schemas"]["LocalizedTextResponseDto"];
+            name: components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"];
             /**
              * @description The display order, lowest first.
              * @example 1
@@ -17562,7 +18132,7 @@ export interface components {
              */
             code: string;
             /** @description The name, e.g. «برسيم». */
-            name: components["schemas"]["LocalizedTextResponseDto"];
+            name: components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"];
             /**
              * @description The display order, lowest first.
              * @example 1
@@ -17614,7 +18184,7 @@ export interface components {
              */
             code: string;
             /** @description The name. */
-            name: components["schemas"]["FeedTypeNameDto"];
+            name: components["schemas"]["FeedTypeNameDto"] & components["schemas"]["FeedTypeNameDto"];
             /**
              * @description The display order, 0 to 999, lowest first.
              * @example 6
@@ -17623,7 +18193,7 @@ export interface components {
         };
         UpdateFeedTypeDto: {
             /** @description The new name. */
-            name?: components["schemas"]["FeedTypeNameDto"];
+            name?: components["schemas"]["FeedTypeNameDto"] & components["schemas"]["FeedTypeNameDto"];
             /**
              * @description The display order, 0 to 999.
              * @example 6
@@ -17740,7 +18310,7 @@ export interface components {
              */
             city: string;
             /** @description Where the feed is, inside Saudi Arabia. Only the owner sees it exactly (D-5). */
-            location: components["schemas"]["FeedLocationDto"];
+            location: components["schemas"]["FeedLocationDto"] & components["schemas"]["FeedLocationDto"];
             /**
              * @description 1 to 5 different ready `feed.listing-image` uploads of the caller, in display order; the first is the cover.
              * @example [
@@ -17821,7 +18391,7 @@ export interface components {
              */
             id: string;
             /** @description Its feed type. */
-            type: components["schemas"]["FeedTypeRefResponseDto"];
+            type: components["schemas"]["FeedTypeRefResponseDto"] & components["schemas"]["FeedTypeRefResponseDto"];
             /**
              * @description The title as the seller wrote it.
              * @example برسيم حجازي درجة أولى
@@ -17869,7 +18439,7 @@ export interface components {
              */
             city: string;
             /** @description Where the feed is: rounded to 2 decimals here (D-5), exact for the owner. */
-            location: components["schemas"]["FeedLocationResponseDto"];
+            location: components["schemas"]["FeedLocationResponseDto"] & components["schemas"]["FeedLocationResponseDto"];
             /**
              * @description Kilometres from `near` to the exact point, to 0.1; null without `near` (always null for the owner).
              * @example 12.4
@@ -17900,7 +18470,7 @@ export interface components {
              */
             expiresAt: string;
             /** @description The seller (always approved: the client shows «بائع معتمد»). */
-            seller: components["schemas"]["FeedListingSellerResponseDto"];
+            seller: components["schemas"]["FeedListingSellerResponseDto"] & components["schemas"]["FeedListingSellerResponseDto"];
             /**
              * Format: date-time
              * @description When it was posted; a renew does not change it (D-8).
@@ -18002,7 +18572,7 @@ export interface components {
              */
             city?: string;
             /** @description Where the feed is, inside Saudi Arabia. */
-            location?: components["schemas"]["FeedLocationDto"];
+            location?: components["schemas"]["FeedLocationDto"] & components["schemas"]["FeedLocationDto"];
             /**
              * @description The new gallery, 1 to 5 ready `feed.listing-image` uploads of the caller, in order.
              * @example [
@@ -18029,7 +18599,7 @@ export interface components {
              */
             id: string;
             /** @description Its feed type. */
-            type: components["schemas"]["FeedTypeRefResponseDto"];
+            type: components["schemas"]["FeedTypeRefResponseDto"] & components["schemas"]["FeedTypeRefResponseDto"];
             /**
              * @description The title as the seller wrote it.
              * @example برسيم حجازي درجة أولى
@@ -18077,7 +18647,7 @@ export interface components {
              */
             city: string;
             /** @description Where the feed is: rounded to 2 decimals here (D-5), exact for the owner. */
-            location: components["schemas"]["FeedLocationResponseDto"];
+            location: components["schemas"]["FeedLocationResponseDto"] & components["schemas"]["FeedLocationResponseDto"];
             /**
              * @description Kilometres from `near` to the exact point, to 0.1; null without `near` (always null for the owner).
              * @example 12.4
@@ -18108,7 +18678,7 @@ export interface components {
              */
             expiresAt: string;
             /** @description The seller (always approved: the client shows «بائع معتمد»). */
-            seller: components["schemas"]["FeedListingSellerResponseDto"];
+            seller: components["schemas"]["FeedListingSellerResponseDto"] & components["schemas"]["FeedListingSellerResponseDto"];
             /**
              * Format: date-time
              * @description When it was posted; a renew does not change it (D-8).
@@ -18173,7 +18743,7 @@ export interface components {
              */
             id: string;
             /** @description Its feed type. */
-            type: components["schemas"]["FeedTypeRefResponseDto"];
+            type: components["schemas"]["FeedTypeRefResponseDto"] & components["schemas"]["FeedTypeRefResponseDto"];
             /**
              * @description The title as the seller wrote it.
              * @example برسيم حجازي درجة أولى
@@ -18221,7 +18791,7 @@ export interface components {
              */
             city: string;
             /** @description Where the feed is: rounded to 2 decimals here (D-5), exact for the owner. */
-            location: components["schemas"]["FeedLocationResponseDto"];
+            location: components["schemas"]["FeedLocationResponseDto"] & components["schemas"]["FeedLocationResponseDto"];
             /**
              * @description Kilometres from `near` to the exact point, to 0.1; null without `near` (always null for the owner).
              * @example 12.4
@@ -18264,7 +18834,7 @@ export interface components {
              */
             updatedAt: string;
             /** @description The seller, with the phone. */
-            seller: components["schemas"]["FeedListingSellerDetailResponseDto"];
+            seller: components["schemas"]["FeedListingSellerDetailResponseDto"] & components["schemas"]["FeedListingSellerDetailResponseDto"];
             /**
              * @description The caller is the seller.
              * @example false
@@ -18307,7 +18877,7 @@ export interface components {
              * @description The unit: `bale`, `ton`, `kg` or `bag`.
              * @example ton
              */
-            unit: components["schemas"]["FeedUnit"];
+            unit: components["schemas"]["FeedUnit"] & components["schemas"]["FeedUnit"];
             /**
              * @description The weight of one bale or bag in kg, 1 to 2000 (D-2). With `ton` or `kg`: VALIDATION_FAILED on `unitWeightKg` (`onlyForBaleOrBag`).
              * @example null
@@ -18324,7 +18894,7 @@ export interface components {
              */
             city: string;
             /** @description Where the feed is needed, inside Saudi Arabia. Only the owner sees it exactly; others see it rounded (D-5). */
-            location?: components["schemas"]["FeedLocationDto"] | null;
+            location?: (components["schemas"]["FeedLocationDto"] & components["schemas"]["FeedLocationDto"]) | null;
             /**
              * @description The Riyadh day it is needed by, `yyyy-MM-dd`, today to today + 60 days (VALIDATION_FAILED on `neededBy`, `withinHorizon`). The request expires at its end at the latest.
              * @example 2027-01-05
@@ -18361,7 +18931,7 @@ export interface components {
              */
             id: string;
             /** @description The feed type. */
-            type: components["schemas"]["FeedTypeRefResponseDto"];
+            type: components["schemas"]["FeedTypeRefResponseDto"] & components["schemas"]["FeedTypeRefResponseDto"];
             /**
              * @description How many units are wanted.
              * @example 5
@@ -18371,7 +18941,7 @@ export interface components {
              * @description The unit.
              * @example ton
              */
-            unit: components["schemas"]["FeedUnit"];
+            unit: components["schemas"]["FeedUnit"] & components["schemas"]["FeedUnit"];
             /**
              * @description One bale or bag in kg (D-2); null otherwise or when not given.
              * @example null
@@ -18388,7 +18958,7 @@ export interface components {
              */
             city: string;
             /** @description Where it is needed, rounded to 2 decimals (D-5; exact for the owner); null when not given. */
-            location: components["schemas"]["FeedLocationResponseDto"] | null;
+            location: (components["schemas"]["FeedLocationResponseDto"] & components["schemas"]["FeedLocationResponseDto"]) | null;
             /**
              * @description Kilometres from `near` (exact point, 0.1 km); null without `near` or a location.
              * @example null
@@ -18409,7 +18979,7 @@ export interface components {
              * @description As of now (D-7): an open request past `expiresAt` reads `expired`. AR/EN labels in feed.md §2.3.
              * @example open
              */
-            status: components["schemas"]["FeedBuyRequestStatus"];
+            status: components["schemas"]["FeedBuyRequestStatus"] & components["schemas"]["FeedBuyRequestStatus"];
             /**
              * Format: date-time
              * @description When it stops taking responses: the earlier of the end of `neededBy` (23:59:59 Riyadh) and `createdAt + buyRequestDays`.
@@ -18422,7 +18992,7 @@ export interface components {
              */
             responsesCount: number;
             /** @description Who posted it (first name only, D-4). */
-            requester: components["schemas"]["FeedBuyRequesterResponseDto"];
+            requester: components["schemas"]["FeedBuyRequesterResponseDto"] & components["schemas"]["FeedBuyRequesterResponseDto"];
             /**
              * Format: date-time
              * @description When it was posted (UTC).
@@ -18473,7 +19043,7 @@ export interface components {
              * @description The unit: `bale`, `ton`, `kg` or `bag`.
              * @example ton
              */
-            unit?: components["schemas"]["FeedUnit"];
+            unit?: components["schemas"]["FeedUnit"] & components["schemas"]["FeedUnit"];
             /**
              * @description The weight of one bale or bag in kg, 1 to 2000; null removes it.
              * @example 20
@@ -18490,7 +19060,7 @@ export interface components {
              */
             city?: string;
             /** @description Where the feed is needed, inside Saudi Arabia; null removes it. */
-            location?: components["schemas"]["FeedLocationDto"] | null;
+            location?: (components["schemas"]["FeedLocationDto"] & components["schemas"]["FeedLocationDto"]) | null;
             /**
              * @description A new Riyadh day, today to today + 60 days (`withinHorizon`); null removes it. `expiresAt` is recomputed from it and the original `createdAt`.
              * @example 2027-01-08
@@ -18512,7 +19082,7 @@ export interface components {
              */
             id: string;
             /** @description The feed type. */
-            type: components["schemas"]["FeedTypeRefResponseDto"];
+            type: components["schemas"]["FeedTypeRefResponseDto"] & components["schemas"]["FeedTypeRefResponseDto"];
             /**
              * @description How many units are wanted.
              * @example 5
@@ -18522,7 +19092,7 @@ export interface components {
              * @description The unit.
              * @example ton
              */
-            unit: components["schemas"]["FeedUnit"];
+            unit: components["schemas"]["FeedUnit"] & components["schemas"]["FeedUnit"];
             /**
              * @description One bale or bag in kg (D-2); null otherwise or when not given.
              * @example null
@@ -18539,7 +19109,7 @@ export interface components {
              */
             city: string;
             /** @description Where it is needed, rounded to 2 decimals (D-5; exact for the owner); null when not given. */
-            location: components["schemas"]["FeedLocationResponseDto"] | null;
+            location: (components["schemas"]["FeedLocationResponseDto"] & components["schemas"]["FeedLocationResponseDto"]) | null;
             /**
              * @description Kilometres from `near` (exact point, 0.1 km); null without `near` or a location.
              * @example null
@@ -18560,7 +19130,7 @@ export interface components {
              * @description As of now (D-7): an open request past `expiresAt` reads `expired`. AR/EN labels in feed.md §2.3.
              * @example open
              */
-            status: components["schemas"]["FeedBuyRequestStatus"];
+            status: components["schemas"]["FeedBuyRequestStatus"] & components["schemas"]["FeedBuyRequestStatus"];
             /**
              * Format: date-time
              * @description When it stops taking responses: the earlier of the end of `neededBy` (23:59:59 Riyadh) and `createdAt + buyRequestDays`.
@@ -18573,7 +19143,7 @@ export interface components {
              */
             responsesCount: number;
             /** @description Who posted it (first name only, D-4). */
-            requester: components["schemas"]["FeedBuyRequesterResponseDto"];
+            requester: components["schemas"]["FeedBuyRequesterResponseDto"] & components["schemas"]["FeedBuyRequesterResponseDto"];
             /**
              * Format: date-time
              * @description When it was posted (UTC).
@@ -18603,7 +19173,7 @@ export interface components {
              */
             id: string;
             /** @description The feed type. */
-            type: components["schemas"]["FeedTypeRefResponseDto"];
+            type: components["schemas"]["FeedTypeRefResponseDto"] & components["schemas"]["FeedTypeRefResponseDto"];
             /**
              * @description How many units are wanted.
              * @example 5
@@ -18613,7 +19183,7 @@ export interface components {
              * @description The unit.
              * @example ton
              */
-            unit: components["schemas"]["FeedUnit"];
+            unit: components["schemas"]["FeedUnit"] & components["schemas"]["FeedUnit"];
             /**
              * @description One bale or bag in kg (D-2); null otherwise or when not given.
              * @example null
@@ -18630,7 +19200,7 @@ export interface components {
              */
             city: string;
             /** @description Where it is needed, rounded to 2 decimals (D-5; exact for the owner); null when not given. */
-            location: components["schemas"]["FeedLocationResponseDto"] | null;
+            location: (components["schemas"]["FeedLocationResponseDto"] & components["schemas"]["FeedLocationResponseDto"]) | null;
             /**
              * @description Kilometres from `near` (exact point, 0.1 km); null without `near` or a location.
              * @example null
@@ -18651,7 +19221,7 @@ export interface components {
              * @description As of now (D-7): an open request past `expiresAt` reads `expired`. AR/EN labels in feed.md §2.3.
              * @example open
              */
-            status: components["schemas"]["FeedBuyRequestStatus"];
+            status: components["schemas"]["FeedBuyRequestStatus"] & components["schemas"]["FeedBuyRequestStatus"];
             /**
              * Format: date-time
              * @description When it stops taking responses: the earlier of the end of `neededBy` (23:59:59 Riyadh) and `createdAt + buyRequestDays`.
@@ -18664,7 +19234,7 @@ export interface components {
              */
             responsesCount: number;
             /** @description Who posted it (first name only, D-4). */
-            requester: components["schemas"]["FeedBuyRequesterResponseDto"];
+            requester: components["schemas"]["FeedBuyRequesterResponseDto"] & components["schemas"]["FeedBuyRequesterResponseDto"];
             /**
              * Format: date-time
              * @description When it was posted (UTC).
@@ -18714,7 +19284,7 @@ export interface components {
              * @description A listing or a buy request.
              * @example feed_listing
              */
-            type: components["schemas"]["ConversationContextType"];
+            type: components["schemas"]["ConversationContextType"] & components["schemas"]["ConversationContextType"];
             /**
              * Format: uuid
              * @description The listing’s or request’s id.
@@ -18727,7 +19297,7 @@ export interface components {
              */
             title: string | null;
             /** @description The feed type’s name; null when removed. */
-            typeName: components["schemas"]["LocalizedTypeNameResponseDto"] | null;
+            typeName: (components["schemas"]["LocalizedTypeNameResponseDto"] & components["schemas"]["LocalizedTypeNameResponseDto"]) | null;
             /**
              * @description The quantity in `unit`; null when removed.
              * @example 40
@@ -18799,7 +19369,7 @@ export interface components {
              * @description Text or image.
              * @example text
              */
-            type: components["schemas"]["ChatMessageType"];
+            type: components["schemas"]["ChatMessageType"] & components["schemas"]["ChatMessageType"];
             /**
              * @description The text, or an image’s caption; null for an image without one (show «📷 صورة» / "📷 Photo").
              * @example السلام عليكم، هل البرسيم متوفر؟
@@ -18830,16 +19400,16 @@ export interface components {
              */
             id: string;
             /** @description The listing’s or request’s card. */
-            context: components["schemas"]["ConversationContextResponseDto"];
+            context: components["schemas"]["ConversationContextResponseDto"] & components["schemas"]["ConversationContextResponseDto"];
             /**
              * @description The caller’s side.
              * @example buyer
              */
-            myRole: components["schemas"]["ChatRole"];
+            myRole: components["schemas"]["ChatRole"] & components["schemas"]["ChatRole"];
             /** @description The other participant. */
-            counterpart: components["schemas"]["ConversationCounterpartResponseDto"];
+            counterpart: components["schemas"]["ConversationCounterpartResponseDto"] & components["schemas"]["ConversationCounterpartResponseDto"];
             /** @description The newest message; null before the first. */
-            lastMessage: components["schemas"]["ConversationLastMessageResponseDto"] | null;
+            lastMessage: (components["schemas"]["ConversationLastMessageResponseDto"] & components["schemas"]["ConversationLastMessageResponseDto"]) | null;
             /**
              * @description The other user’s messages the caller has not read.
              * @example 0
@@ -18870,7 +19440,7 @@ export interface components {
              * @description Why the caller can’t send (chat.md §2.1), the first of this order; null when they can.
              * @example null
              */
-            readOnlyReason: components["schemas"]["ConversationReadOnlyReason"] | null;
+            readOnlyReason: (components["schemas"]["ConversationReadOnlyReason"] & components["schemas"]["ConversationReadOnlyReason"]) | null;
             /**
              * Format: date-time
              * @description The last message time, or `createdAt` before any; the list sorts on it.
@@ -19097,11 +19667,11 @@ export interface components {
              */
             photoUrls: string[];
             /** @description Who complained. */
-            customer: components["schemas"]["ComplaintCustomerResponseDto"];
+            customer: components["schemas"]["ComplaintCustomerResponseDto"] & components["schemas"]["ComplaintCustomerResponseDto"];
             /** @description The order. */
-            order: components["schemas"]["ComplaintOrderResponseDto"];
+            order: components["schemas"]["ComplaintOrderResponseDto"] & components["schemas"]["ComplaintOrderResponseDto"];
             /** @description Who handles it; null when nobody is assigned. */
-            assignee: components["schemas"]["ComplaintAssigneeResponseDto"] | null;
+            assignee: (components["schemas"]["ComplaintAssigneeResponseDto"] & components["schemas"]["ComplaintAssigneeResponseDto"]) | null;
             /**
              * @description The answer the customer sees; null while pending.
              * @example نعتذر منك، رجعنا لك المبلغ في المحفظة
@@ -19136,7 +19706,7 @@ export interface components {
              */
             resolvedAt: string | null;
             /** @description Who resolved or rejected it; null while pending. */
-            resolvedBy: components["schemas"]["ComplaintAssigneeResponseDto"] | null;
+            resolvedBy: (components["schemas"]["ComplaintAssigneeResponseDto"] & components["schemas"]["ComplaintAssigneeResponseDto"]) | null;
         };
         AdminComplaintPageResponseDto: {
             /** @description The items on this page. */
@@ -19206,9 +19776,9 @@ export interface components {
              */
             id: string;
             /** @description The product’s, category’s or store’s name. */
-            name: components["schemas"]["LocalizedTextResponseDto"];
+            name: components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"];
             /** @description A product’s store; null for a category or a store. */
-            vendorName: components["schemas"]["LocalizedTextResponseDto"] | null;
+            vendorName: (components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"]) | null;
         };
         LinkTargetListResponseDto: {
             /** @description Newest first for products and stores, display order for categories. */
@@ -19285,7 +19855,7 @@ export interface components {
              */
             phoneImageEnUrl: string | null;
             /** @description What it opens; null: nothing. */
-            link: components["schemas"]["CmsLinkResponseDto"] | null;
+            link: (components["schemas"]["CmsLinkResponseDto"] & components["schemas"]["CmsLinkResponseDto"]) | null;
             /**
              * Format: date-time
              * @description When it starts showing; null: at once.
@@ -19369,7 +19939,7 @@ export interface components {
              */
             phoneImageEnId?: string | null;
             /** @description What it opens; left out or null: nothing. */
-            link?: components["schemas"]["CmsLinkDto"] | null;
+            link?: (components["schemas"]["CmsLinkDto"] & components["schemas"]["CmsLinkDto"]) | null;
             /**
              * Format: date-time
              * @description When it starts showing (UTC; the dashboard enters Riyadh time). Null or left out: now.
@@ -19421,7 +19991,7 @@ export interface components {
              */
             phoneImageEnId?: string | null;
             /** @description What it opens; left out or null: nothing. */
-            link?: components["schemas"]["CmsLinkDto"] | null;
+            link?: (components["schemas"]["CmsLinkDto"] & components["schemas"]["CmsLinkDto"]) | null;
             /**
              * Format: date-time
              * @description When it starts showing (UTC; the dashboard enters Riyadh time). Null or left out: now.
@@ -19486,7 +20056,7 @@ export interface components {
              */
             imageUrl: string | null;
             /** @description What its button opens; null: it only closes. */
-            link: components["schemas"]["CmsLinkResponseDto"] | null;
+            link: (components["schemas"]["CmsLinkResponseDto"] & components["schemas"]["CmsLinkResponseDto"]) | null;
             /**
              * @description How often one customer sees it.
              * @example once
@@ -19560,7 +20130,7 @@ export interface components {
              */
             imageId?: string | null;
             /** @description What its button opens; left out or null: it only closes. */
-            link?: components["schemas"]["CmsLinkDto"] | null;
+            link?: (components["schemas"]["CmsLinkDto"] & components["schemas"]["CmsLinkDto"]) | null;
             /**
              * @description Left out: once. once: one time per customer; daily: once a Riyadh day; every_open: each time the app opens.
              * @example once
@@ -19620,7 +20190,7 @@ export interface components {
              */
             imageId?: string | null;
             /** @description What its button opens; left out or null: it only closes. */
-            link?: components["schemas"]["CmsLinkDto"] | null;
+            link?: (components["schemas"]["CmsLinkDto"] & components["schemas"]["CmsLinkDto"]) | null;
             /**
              * @description Left out: once. once: one time per customer; daily: once a Riyadh day; every_open: each time the app opens.
              * @example once
@@ -19733,7 +20303,7 @@ export interface components {
              */
             phoneImageEnUrl?: string | null;
             /** @description What a tap opens; null: nothing. */
-            link: components["schemas"]["CmsLinkResponseDto"] | null;
+            link: (components["schemas"]["CmsLinkResponseDto"] & components["schemas"]["CmsLinkResponseDto"]) | null;
         };
         PublicBannerListResponseDto: {
             /** @description In display order; empty: hide the banner row. */
@@ -19772,7 +20342,7 @@ export interface components {
              */
             imageUrl: string | null;
             /** @description What its button opens; null: it only closes. */
-            link: components["schemas"]["CmsLinkResponseDto"] | null;
+            link: (components["schemas"]["CmsLinkResponseDto"] & components["schemas"]["CmsLinkResponseDto"]) | null;
             /**
              * @description For a guest, the app keeps what was seen on the device: once, once a Riyadh day, or every open.
              * @example once
@@ -19889,7 +20459,7 @@ export interface components {
         };
         ReviewPageResponseDto: {
             /** @description The average and count over every rating, hidden ones included. */
-            summary: components["schemas"]["RatingSummaryResponseDto"];
+            summary: components["schemas"]["RatingSummaryResponseDto"] & components["schemas"]["RatingSummaryResponseDto"];
             /** @description The items on this page. */
             items: components["schemas"]["ReviewResponseDto"][];
             /**
@@ -20012,7 +20582,7 @@ export interface components {
              */
             id: string;
             /** @description The zone name in Arabic and English. */
-            name: components["schemas"]["LocalizedTextResponseDto"];
+            name: components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"];
         };
         KitchenDishResponseDto: {
             /**
@@ -20022,7 +20592,7 @@ export interface components {
              */
             id: string;
             /** @description The dish name in Arabic and English. */
-            name: components["schemas"]["LocalizedTextResponseDto"];
+            name: components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"];
             /**
              * @description How many people one dish serves.
              * @example 4
@@ -20049,7 +20619,7 @@ export interface components {
              */
             id: string;
             /** @description The kitchen name in Arabic and English. */
-            name: components["schemas"]["LocalizedTextResponseDto"];
+            name: components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"];
             /**
              * @description The city.
              * @example الرياض
@@ -20061,7 +20631,7 @@ export interface components {
              */
             address: string;
             /** @description The courier pickup point. */
-            location: components["schemas"]["KitchenLocationDto"];
+            location: components["schemas"]["KitchenLocationDto"] & components["schemas"]["KitchenLocationDto"];
             /**
              * @description The pickup point mobile, E.164; null when none.
              * @example +966551234567
@@ -20090,9 +20660,9 @@ export interface components {
              * @description `paused`: takes no new jobs, keeps those it has.
              * @example active
              */
-            status: components["schemas"]["KitchenStatus"];
+            status: components["schemas"]["KitchenStatus"] & components["schemas"]["KitchenStatus"];
             /** @description Its earliest-invited active user; null when none. */
-            supervisor: components["schemas"]["KitchenSupervisorResponseDto"] | null;
+            supervisor: (components["schemas"]["KitchenSupervisorResponseDto"] & components["schemas"]["KitchenSupervisorResponseDto"]) | null;
             /**
              * @description Its active users.
              * @example 2
@@ -20134,7 +20704,7 @@ export interface components {
         };
         CreateKitchenDto: {
             /** @description The kitchen name in Arabic and English. */
-            name: components["schemas"]["KitchenNameDto"];
+            name: components["schemas"]["KitchenNameDto"] & components["schemas"]["KitchenNameDto"];
             /**
              * @description The city, 2 to 60 characters after invisible format characters are removed and spaces trimmed.
              * @example الرياض
@@ -20146,7 +20716,7 @@ export interface components {
              */
             address: string;
             /** @description The pickup point on the map. Outside Saudi Arabia: VALIDATION_FAILED on `location` (constraint `isInSaudiArabia`). */
-            location: components["schemas"]["KitchenLocationDto"];
+            location: components["schemas"]["KitchenLocationDto"] & components["schemas"]["KitchenLocationDto"];
             /**
              * @description A Saudi mobile for the pickup point, any common form; stored E.164. Null or left out: none.
              * @example 0551234567
@@ -20175,11 +20745,11 @@ export interface components {
              * @description `paused`: takes no new jobs. Left out: `active`.
              * @example active
              */
-            status?: components["schemas"]["KitchenStatus"];
+            status?: components["schemas"]["KitchenStatus"] & components["schemas"]["KitchenStatus"];
         };
         UpdateKitchenDto: {
             /** @description The new name in Arabic and English, both together. */
-            name?: components["schemas"]["KitchenNameDto"];
+            name?: components["schemas"]["KitchenNameDto"] & components["schemas"]["KitchenNameDto"];
             /**
              * @description The city, 2 to 60 characters.
              * @example الرياض
@@ -20191,7 +20761,7 @@ export interface components {
              */
             address?: string;
             /** @description The new pickup point. Outside Saudi Arabia: VALIDATION_FAILED on `location` (constraint `isInSaudiArabia`). */
-            location?: components["schemas"]["KitchenLocationDto"];
+            location?: components["schemas"]["KitchenLocationDto"] & components["schemas"]["KitchenLocationDto"];
             /**
              * @description A Saudi mobile, any common form; null removes it.
              * @example 0551234567
@@ -20220,7 +20790,7 @@ export interface components {
              * @description `paused` stops new jobs (the jobs it has stay); `active` resumes.
              * @example paused
              */
-            status?: components["schemas"]["KitchenStatus"];
+            status?: components["schemas"]["KitchenStatus"] & components["schemas"]["KitchenStatus"];
         };
         KitchenUserResponseDto: {
             /**
@@ -20290,7 +20860,7 @@ export interface components {
              * @description The step.
              * @example cooking
              */
-            stage: components["schemas"]["CookingStage"];
+            stage: components["schemas"]["CookingStage"] & components["schemas"]["CookingStage"];
             /**
              * Format: date-time
              * @description When it was reached (UTC); null until then.
@@ -20311,11 +20881,11 @@ export interface components {
              */
             id: string;
             /** @description Its name in Arabic and English. */
-            name: components["schemas"]["LocalizedTextResponseDto"];
+            name: components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"];
         };
         CookingJobItemResponseDto: {
             /** @description The dish to cook, its name as ordered. */
-            dish: components["schemas"]["CookingNamedRefResponseDto"];
+            dish: components["schemas"]["CookingNamedRefResponseDto"] & components["schemas"]["CookingNamedRefResponseDto"];
             /**
              * @description How many of the dish.
              * @example 4
@@ -20427,12 +20997,12 @@ export interface components {
              * @description The order’s kind, as the order answers it (`adha` for an Eid al-Adha order).
              * @example cooked
              */
-            orderType: components["schemas"]["OrderType"];
+            orderType: components["schemas"]["OrderType"] & components["schemas"]["OrderType"];
             /**
              * @description Where the job is (§3). Labels: بانتظار الإسناد، مُسند للمطبخ، اللحم قيد التجهيز، اللحم في الطريق للمطبخ، استلم المطبخ اللحم، قيد الطبخ، جاهز · طلب المندوب، تم الاستلام، ملغاة.
              * @example meat_preparing
              */
-            status: components["schemas"]["CookingJobStatus"];
+            status: components["schemas"]["CookingJobStatus"] & components["schemas"]["CookingJobStatus"];
             /** @description The cooked lines, in the order’s line order. */
             items: components["schemas"]["CookingJobItemResponseDto"][];
             /**
@@ -20446,9 +21016,9 @@ export interface components {
              */
             servings: number;
             /** @description The kitchen that cooks it; null while unassigned. */
-            kitchen: components["schemas"]["CookingNamedRefResponseDto"] | null;
+            kitchen: (components["schemas"]["CookingNamedRefResponseDto"] & components["schemas"]["CookingNamedRefResponseDto"]) | null;
             /** @description The coverage zone of the delivery address; null when it is outside every zone. */
-            zone: components["schemas"]["CookingNamedRefResponseDto"] | null;
+            zone: (components["schemas"]["CookingNamedRefResponseDto"] & components["schemas"]["CookingNamedRefResponseDto"]) | null;
             /**
              * Format: date-time
              * @description When it is due (UTC): the order’s fulfilment day at its window start, Riyadh time.
@@ -20465,20 +21035,20 @@ export interface components {
              * @description Who gave it its kitchen: `auto` (on confirmation) or `admin`; null while unassigned.
              * @example auto
              */
-            assignedBy: components["schemas"]["CookingAssignedBy"] | null;
+            assignedBy: (components["schemas"]["CookingAssignedBy"] & components["schemas"]["CookingAssignedBy"]) | null;
             /**
              * @description The customer’s note on the order; null for none.
              * @example بدون بهارات حارة
              */
             customerNotes: string | null;
             /** @description The occasion type of an occasion order (عقيقة…); null for other orders. */
-            occasionTypeName: components["schemas"]["LocalizedTextResponseDto"] | null;
+            occasionTypeName: (components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"]) | null;
             /** @description The store that sold the order (Jazlah). */
-            vendorName: components["schemas"]["LocalizedTextResponseDto"];
+            vendorName: components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"];
             /** @description Jazlah’s driver who took the meat to the kitchen (meat-sent); null before. */
-            meatCourier: components["schemas"]["CookingCourierResponseDto"] | null;
+            meatCourier: (components["schemas"]["CookingCourierResponseDto"] & components["schemas"]["CookingCourierResponseDto"]) | null;
             /** @description When each step happened. */
-            timestamps: components["schemas"]["CookingJobTimestampsResponseDto"];
+            timestamps: components["schemas"]["CookingJobTimestampsResponseDto"] & components["schemas"]["CookingJobTimestampsResponseDto"];
             /**
              * @description How late the kitchen was: whole minutes from `dueAt` to `readyAt`, at least 0 (0: «في الموعد»); null until ready, and on cancelled jobs.
              * @example null
@@ -20490,9 +21060,9 @@ export interface components {
              * @description The current step: يتجهّز اللحم في جزلة، في المطبخ، يُطبخ الآن، جاهز، في الطريق إليك; `cancelled` shows the order’s cancelled state instead.
              * @example cooking
              */
-            stage: components["schemas"]["CookingStage"];
+            stage: components["schemas"]["CookingStage"] & components["schemas"]["CookingStage"];
             /** @description The kitchen cooking it; null while unassigned. All the customer learns of the kitchen. */
-            kitchenName: components["schemas"]["LocalizedTextResponseDto"] | null;
+            kitchenName: (components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"]) | null;
             /**
              * Format: date-time
              * @description When it is due (UTC).
@@ -20502,7 +21072,7 @@ export interface components {
             /** @description The five steps in order (`preparing`, `at_kitchen`, `cooking`, `ready`, `on_the_way`), each with when it was reached. */
             stages: components["schemas"]["CookingStageEntryResponseDto"][];
             /** @description Admin and store responses: the whole job, as GET /v1/admin/cooking-jobs/{id} answers it; always null in the customer app. */
-            job: components["schemas"]["AdminCookingJobResponseDto"] | null;
+            job: (components["schemas"]["AdminCookingJobResponseDto"] & components["schemas"]["AdminCookingJobResponseDto"]) | null;
         };
         AdminCookingJobPageResponseDto: {
             /** @description The jobs of this page, by `dueAt` then id; empty when none. */
@@ -20571,9 +21141,9 @@ export interface components {
              */
             date: string;
             /** @description The KPI groups of `date`. */
-            kpis: components["schemas"]["CookingJobKpisResponseDto"];
+            kpis: components["schemas"]["CookingJobKpisResponseDto"] & components["schemas"]["CookingJobKpisResponseDto"];
             /** @description The jobs of `date` that no kitchen can take now. */
-            noKitchen: components["schemas"]["CookingJobsNoKitchenResponseDto"];
+            noKitchen: components["schemas"]["CookingJobsNoKitchenResponseDto"] & components["schemas"]["CookingJobsNoKitchenResponseDto"];
         };
         CookingJobCandidateResponseDto: {
             /**
@@ -20583,12 +21153,12 @@ export interface components {
              */
             kitchenId: string;
             /** @description The kitchen name in Arabic and English. */
-            name: components["schemas"]["LocalizedTextResponseDto"];
+            name: components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"];
             /**
              * @description The kitchen’s status; a paused one takes no new job.
              * @example active
              */
-            status: components["schemas"]["KitchenStatus"];
+            status: components["schemas"]["KitchenStatus"] & components["schemas"]["KitchenStatus"];
             /**
              * @description Capacity left on the job’s day: daily capacity less what is booked.
              * @example 28
@@ -20674,12 +21244,12 @@ export interface components {
              * @description Where the job is (§3).
              * @example meat_sent
              */
-            status: components["schemas"]["CookingJobStatus"];
+            status: components["schemas"]["CookingJobStatus"] & components["schemas"]["CookingJobStatus"];
             /**
              * @description The board column (جديد، قيد الطبخ، جاهز، تم التسليم); null for a cancelled job, which shows only under «المنتهية».
              * @example new
              */
-            boardColumn: components["schemas"]["KitchenBoardColumn"] | null;
+            boardColumn: (components["schemas"]["KitchenBoardColumn"] & components["schemas"]["KitchenBoardColumn"]) | null;
             /** @description The dishes to cook. */
             items: components["schemas"]["CookingJobItemResponseDto"][];
             /**
@@ -20704,15 +21274,15 @@ export interface components {
              */
             customerNotes: string | null;
             /** @description The store that sold the order (Jazlah). */
-            vendorName: components["schemas"]["LocalizedTextResponseDto"];
+            vendorName: components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"];
             /** @description The occasion type of an occasion order (عقيقة…); null for other orders. */
-            occasionTypeName: components["schemas"]["LocalizedTextResponseDto"] | null;
+            occasionTypeName: (components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"]) | null;
             /** @description Jazlah’s driver bringing the meat; null before it is sent. */
-            meatCourier: components["schemas"]["CookingCourierResponseDto"] | null;
+            meatCourier: (components["schemas"]["CookingCourierResponseDto"] & components["schemas"]["CookingCourierResponseDto"]) | null;
             /** @description The customer shipment’s driver, once assigned; null before. */
-            courier: components["schemas"]["CookingCourierResponseDto"] | null;
+            courier: (components["schemas"]["CookingCourierResponseDto"] & components["schemas"]["CookingCourierResponseDto"]) | null;
             /** @description When each step happened. */
-            timestamps: components["schemas"]["CookingJobTimestampsResponseDto"];
+            timestamps: components["schemas"]["CookingJobTimestampsResponseDto"] & components["schemas"]["CookingJobTimestampsResponseDto"];
             /**
              * @description Whole minutes from `dueAt` to `readyAt`, at least 0 (0: «في الموعد»); null until ready, and on cancelled jobs.
              * @example null
@@ -20745,7 +21315,7 @@ export interface components {
             /** @description The kitchen’s jobs due in the days that are not cancelled, by `dueAt`; empty when none. */
             items: components["schemas"]["KitchenJobResponseDto"][];
             /** @description How many of `items` are in each column. */
-            counts: components["schemas"]["KitchenJobCountsResponseDto"];
+            counts: components["schemas"]["KitchenJobCountsResponseDto"] & components["schemas"]["KitchenJobCountsResponseDto"];
         };
         KitchenJobPageResponseDto: {
             /** @description The jobs of this page, newest first; empty when none. */
@@ -20769,7 +21339,7 @@ export interface components {
              */
             id: string;
             /** @description Its name in both languages. */
-            name: components["schemas"]["LocalizedTextResponseDto"];
+            name: components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"];
         };
         AdhaSlotResponseDto: {
             /**
@@ -20801,7 +21371,7 @@ export interface components {
              */
             date: string;
             /** @description Its name from its offset to `eidDate`: «يوم العيد», then the days of Tashreeq. */
-            label: components["schemas"]["LocalizedTextResponseDto"];
+            label: components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"];
             /**
              * @description Its day of Dhu al-Hijjah, 10 to 13.
              * @example 10
@@ -20862,7 +21432,7 @@ export interface components {
              * @description Where booking stands now: `closed` (inactive, not yet open, or ended), `early` or `direct`; computed on every read.
              * @example closed
              */
-            phase: components["schemas"]["AdhaPhase"];
+            phase: components["schemas"]["AdhaPhase"] & components["schemas"]["AdhaPhase"];
             /**
              * Format: date-time
              * @description When booking opens, UTC.
@@ -20899,7 +21469,7 @@ export interface components {
              */
             updatedAt: string;
             /** @description Who did it. */
-            updatedBy: components["schemas"]["AdhaUpdatedByResponseDto"];
+            updatedBy: components["schemas"]["AdhaUpdatedByResponseDto"] & components["schemas"]["AdhaUpdatedByResponseDto"];
         };
         AdhaSlotDto: {
             /**
@@ -21001,7 +21571,7 @@ export interface components {
              */
             meatTypeId: string | null;
             /** @description Its name in both languages. */
-            name: components["schemas"]["LocalizedTextResponseDto"];
+            name: components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"];
             /**
              * @description Carcasses booked.
              * @example 52
@@ -21090,7 +21660,7 @@ export interface components {
              */
             date: string;
             /** @description Its name: «يوم العيد», then the days of Tashreeq. */
-            label: components["schemas"]["LocalizedTextResponseDto"];
+            label: components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"];
             /**
              * @description Its day of Dhu al-Hijjah, 10 to 13.
              * @example 10
@@ -21135,7 +21705,7 @@ export interface components {
              */
             phase: "closed" | "early" | "direct";
             /** @description The thresholds of `status`. */
-            thresholds: components["schemas"]["AdhaBoardThresholdsResponseDto"];
+            thresholds: components["schemas"]["AdhaBoardThresholdsResponseDto"] & components["schemas"]["AdhaBoardThresholdsResponseDto"];
             /**
              * @description The vendors counted: active vendors with at least one published Adha product; 1 with `vendorId`.
              * @example 2
@@ -21175,7 +21745,7 @@ export interface components {
              */
             date: string;
             /** @description Its name: «يوم العيد», then the days of Tashreeq. */
-            label: components["schemas"]["LocalizedTextResponseDto"];
+            label: components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"];
             /**
              * @description Its day of Dhu al-Hijjah, 10 to 13.
              * @example 10
@@ -21205,7 +21775,7 @@ export interface components {
              * @description Where booking stands now: `closed` (not yet open, or ended; show `bookingOpensAt`), `early` or `direct` (both bookable).
              * @example early
              */
-            phase: components["schemas"]["AdhaPhase"];
+            phase: components["schemas"]["AdhaPhase"] & components["schemas"]["AdhaPhase"];
             /**
              * Format: date-time
              * @description When booking opens, UTC.
@@ -21277,14 +21847,14 @@ export interface components {
              */
             cutId: string;
             /** @description Its name in both languages. */
-            name: components["schemas"]["LocalizedTextResponseDto"];
+            name: components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"];
             /**
              * @description Whether the day allows it (its `allowedCutIds` hold it).
              * @example true
              */
             available: boolean;
             /** @description Why not, to show under the cut: «هذا التقطيع غير متاح في هذا اليوم» / "This cut is not available on this day"; null when available. */
-            unavailableReason: components["schemas"]["LocalizedTextResponseDto"] | null;
+            unavailableReason: (components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"]) | null;
         };
         PublicAdhaVendorDayResponseDto: {
             /**
@@ -21293,7 +21863,7 @@ export interface components {
              */
             date: string;
             /** @description Its name: «يوم العيد», then the days of Tashreeq. */
-            label: components["schemas"]["LocalizedTextResponseDto"];
+            label: components["schemas"]["LocalizedTextResponseDto"] & components["schemas"]["LocalizedTextResponseDto"];
             /**
              * @description Its day of Dhu al-Hijjah, 10 to 13.
              * @example 10
@@ -21351,7 +21921,7 @@ export interface components {
              * @description What the conversation is about: a listing («تواصل مع البائع», the caller is the buyer) or a buy request (the caller is the responding seller).
              * @example feed_listing
              */
-            contextType: components["schemas"]["ConversationContextType"];
+            contextType: components["schemas"]["ConversationContextType"] & components["schemas"]["ConversationContextType"];
             /**
              * Format: uuid
              * @description The listing’s or buy request’s id.
@@ -21432,14 +22002,14 @@ export interface components {
              * @description Text or image.
              * @example image
              */
-            type: components["schemas"]["ChatMessageType"];
+            type: components["schemas"]["ChatMessageType"] & components["schemas"]["ChatMessageType"];
             /**
              * @description The text (never null), or an image’s caption (null when none).
              * @example هذي صورة الحزمة
              */
             body: string | null;
             /** @description The image; null for text. */
-            image: components["schemas"]["ChatMessageImageResponseDto"] | null;
+            image: (components["schemas"]["ChatMessageImageResponseDto"] & components["schemas"]["ChatMessageImageResponseDto"]) | null;
             /**
              * Format: date-time
              * @description When the recipient read it: on my message ✓✓ «تمت القراءة», null ✓ «تم الإرسال».
@@ -21473,7 +22043,7 @@ export interface components {
              * @description Text or image.
              * @example text
              */
-            type: components["schemas"]["ChatMessageType"];
+            type: components["schemas"]["ChatMessageType"] & components["schemas"]["ChatMessageType"];
             /**
              * @description Trimmed. Text: required, 1 to 2,000 characters. Image: an optional caption up to 2,000; blank is none.
              * @example السلام عليكم، هل البرسيم متوفر؟
@@ -21542,7 +22112,7 @@ export interface components {
              * @description What is reported; a `conversation` report needs the `chat` flag, the others `feed`.
              * @example conversation
              */
-            targetType: components["schemas"]["FeedReportTargetType"];
+            targetType: components["schemas"]["FeedReportTargetType"] & components["schemas"]["FeedReportTargetType"];
             /**
              * Format: uuid
              * @description The listing, buy request or conversation (UUID).
@@ -21553,7 +22123,7 @@ export interface components {
              * @description Why, one of the sheet’s four rows (§3.3).
              * @example fraud
              */
-            reason: components["schemas"]["FeedReportReason"];
+            reason: components["schemas"]["FeedReportReason"] & components["schemas"]["FeedReportReason"];
             /**
              * @description A note, 0 to 500 characters; trimmed, empty becomes null.
              * @example null
@@ -21581,7 +22151,7 @@ export interface components {
              * @description What was reported.
              * @example conversation
              */
-            targetType: components["schemas"]["FeedReportTargetType"];
+            targetType: components["schemas"]["FeedReportTargetType"] & components["schemas"]["FeedReportTargetType"];
             /**
              * Format: uuid
              * @description The listing, buy request or conversation reported (UUID).
@@ -21592,12 +22162,12 @@ export interface components {
              * @description Why.
              * @example fraud
              */
-            reason: components["schemas"]["FeedReportReason"];
+            reason: components["schemas"]["FeedReportReason"] & components["schemas"]["FeedReportReason"];
             /**
              * @description Its status; the app does not show it.
              * @example open
              */
-            status: components["schemas"]["FeedReportStatus"];
+            status: components["schemas"]["FeedReportStatus"] & components["schemas"]["FeedReportStatus"];
             /**
              * Format: date-time
              * @description When it was made (UTC).
@@ -21682,9 +22252,9 @@ export interface components {
              * @description Where it stands.
              * @example pending
              */
-            status: components["schemas"]["FeedSellerApplicationStatus"];
+            status: components["schemas"]["FeedSellerApplicationStatus"] & components["schemas"]["FeedSellerApplicationStatus"];
             /** @description Who applied. */
-            applicant: components["schemas"]["SellerApplicantResponseDto"];
+            applicant: components["schemas"]["SellerApplicantResponseDto"] & components["schemas"]["SellerApplicantResponseDto"];
             /**
              * @description The business name.
              * @example مؤسسة الواحة للأعلاف
@@ -21708,7 +22278,7 @@ export interface components {
              */
             notes: string | null;
             /** @description The commercial registration document, signed anew on every read; null when none was uploaded. */
-            document: components["schemas"]["SignedFileResponseDto"] | null;
+            document: (components["schemas"]["SignedFileResponseDto"] & components["schemas"]["SignedFileResponseDto"]) | null;
             /**
              * Format: date-time
              * @description When they applied (UTC).
@@ -21722,7 +22292,7 @@ export interface components {
              */
             decidedAt: string | null;
             /** @description The staff member who decided; null while pending. */
-            decidedBy: components["schemas"]["ModerationUserResponseDto"] | null;
+            decidedBy: (components["schemas"]["ModerationUserResponseDto"] & components["schemas"]["ModerationUserResponseDto"]) | null;
             /**
              * @description Why it was rejected (§3.5); null unless rejected.
              * @example null
@@ -21779,7 +22349,7 @@ export interface components {
              * @description Why (§3.5); the app shows its label to the applicant.
              * @example incomplete_info
              */
-            reasonCode: components["schemas"]["FeedSellerRejectionReason"];
+            reasonCode: components["schemas"]["FeedSellerRejectionReason"] & components["schemas"]["FeedSellerRejectionReason"];
             /**
              * @description Shown after the label, 0 to 500 characters; trimmed, empty becomes null. Required with `other` (VALIDATION_FAILED `isNotEmpty`).
              * @example صورة السجل غير واضحة
@@ -21830,7 +22400,7 @@ export interface components {
              */
             id: string;
             /** @description Its feed type. */
-            type: components["schemas"]["FeedTypeRefResponseDto"];
+            type: components["schemas"]["FeedTypeRefResponseDto"] & components["schemas"]["FeedTypeRefResponseDto"];
             /**
              * @description Its title.
              * @example برسيم حجازي درجة أولى
@@ -21893,7 +22463,7 @@ export interface components {
              * @description Its status; `deleted` listings are never shown.
              * @example active
              */
-            status: components["schemas"]["AdminFeedListingStatus"];
+            status: components["schemas"]["AdminFeedListingStatus"] & components["schemas"]["AdminFeedListingStatus"];
             /**
              * Format: date-time
              * @description When it expires (UTC).
@@ -21901,7 +22471,7 @@ export interface components {
              */
             expiresAt: string;
             /** @description The seller. */
-            seller: components["schemas"]["AdminFeedListingSellerResponseDto"];
+            seller: components["schemas"]["AdminFeedListingSellerResponseDto"] & components["schemas"]["AdminFeedListingSellerResponseDto"];
             /**
              * @description Its `open` and `in_review` reports («مُبلّغ عنه» when above 0).
              * @example 1
@@ -22033,17 +22603,17 @@ export interface components {
              * @description What was reported: the post itself, or a conversation about it.
              * @example listing
              */
-            targetType: components["schemas"]["FeedReportTargetType"];
+            targetType: components["schemas"]["FeedReportTargetType"] & components["schemas"]["FeedReportTargetType"];
             /**
              * @description Why.
              * @example fraud
              */
-            reason: components["schemas"]["FeedReportReason"];
+            reason: components["schemas"]["FeedReportReason"] & components["schemas"]["FeedReportReason"];
             /**
              * @description Its status now.
              * @example actioned
              */
-            status: components["schemas"]["FeedReportStatus"];
+            status: components["schemas"]["FeedReportStatus"] & components["schemas"]["FeedReportStatus"];
             /**
              * Format: date-time
              * @description When it was made (UTC).
@@ -22064,7 +22634,7 @@ export interface components {
              */
             id: string;
             /** @description Its feed type. */
-            type: components["schemas"]["FeedTypeRefResponseDto"];
+            type: components["schemas"]["FeedTypeRefResponseDto"] & components["schemas"]["FeedTypeRefResponseDto"];
             /**
              * @description Its title.
              * @example برسيم حجازي درجة أولى
@@ -22127,7 +22697,7 @@ export interface components {
              * @description Its status; `deleted` listings are never shown.
              * @example active
              */
-            status: components["schemas"]["AdminFeedListingStatus"];
+            status: components["schemas"]["AdminFeedListingStatus"] & components["schemas"]["AdminFeedListingStatus"];
             /**
              * Format: date-time
              * @description When it expires (UTC).
@@ -22169,9 +22739,9 @@ export interface components {
              */
             updatedAt: string;
             /** @description The seller, with their mobile number. */
-            seller: components["schemas"]["AdminFeedListingSellerDetailResponseDto"];
+            seller: components["schemas"]["AdminFeedListingSellerDetailResponseDto"] & components["schemas"]["AdminFeedListingSellerDetailResponseDto"];
             /** @description The staff member who removed it; null unless removed. */
-            removedBy: components["schemas"]["ModerationUserResponseDto"] | null;
+            removedBy: (components["schemas"]["ModerationUserResponseDto"] & components["schemas"]["ModerationUserResponseDto"]) | null;
             /** @description Its newest 20 reports, conversation reports about it included. */
             reports: components["schemas"]["PostReportResponseDto"][];
             /**
@@ -22192,7 +22762,7 @@ export interface components {
              * @description Why (§3.5); the app shows its label to the owner.
              * @example misleading
              */
-            reasonCode: components["schemas"]["FeedPostRemovalReason"];
+            reasonCode: components["schemas"]["FeedPostRemovalReason"] & components["schemas"]["FeedPostRemovalReason"];
             /**
              * @description Shown after the label, 0 to 500 characters; trimmed, empty becomes null. Required with `other` (VALIDATION_FAILED `isNotEmpty`).
              * @example السعر لا يطابق الوصف
@@ -22235,7 +22805,7 @@ export interface components {
              */
             id: string;
             /** @description The feed type wanted. */
-            type: components["schemas"]["FeedTypeRefResponseDto"];
+            type: components["schemas"]["FeedTypeRefResponseDto"] & components["schemas"]["FeedTypeRefResponseDto"];
             /**
              * @description The quantity wanted, in `unit`.
              * @example 5
@@ -22277,7 +22847,7 @@ export interface components {
              * @description Its status.
              * @example open
              */
-            status: components["schemas"]["AdminFeedBuyRequestStatus"];
+            status: components["schemas"]["AdminFeedBuyRequestStatus"] & components["schemas"]["AdminFeedBuyRequestStatus"];
             /**
              * Format: date-time
              * @description When it expires (UTC).
@@ -22290,7 +22860,7 @@ export interface components {
              */
             responsesCount: number;
             /** @description Who asked. */
-            owner: components["schemas"]["AdminFeedBuyRequestOwnerResponseDto"];
+            owner: components["schemas"]["AdminFeedBuyRequestOwnerResponseDto"] & components["schemas"]["AdminFeedBuyRequestOwnerResponseDto"];
             /**
              * @description Its `open` and `in_review` reports.
              * @example 0
@@ -22364,7 +22934,7 @@ export interface components {
              */
             id: string;
             /** @description The feed type wanted. */
-            type: components["schemas"]["FeedTypeRefResponseDto"];
+            type: components["schemas"]["FeedTypeRefResponseDto"] & components["schemas"]["FeedTypeRefResponseDto"];
             /**
              * @description The quantity wanted, in `unit`.
              * @example 5
@@ -22406,7 +22976,7 @@ export interface components {
              * @description Its status.
              * @example open
              */
-            status: components["schemas"]["AdminFeedBuyRequestStatus"];
+            status: components["schemas"]["AdminFeedBuyRequestStatus"] & components["schemas"]["AdminFeedBuyRequestStatus"];
             /**
              * Format: date-time
              * @description When it expires (UTC).
@@ -22419,7 +22989,7 @@ export interface components {
              */
             responsesCount: number;
             /** @description Who asked. */
-            owner: components["schemas"]["AdminFeedBuyRequestOwnerResponseDto"];
+            owner: components["schemas"]["AdminFeedBuyRequestOwnerResponseDto"] & components["schemas"]["AdminFeedBuyRequestOwnerResponseDto"];
             /**
              * @description Its `open` and `in_review` reports.
              * @example 0
@@ -22449,7 +23019,7 @@ export interface components {
              */
             createdAt: string;
             /** @description The staff member who removed it; null unless removed. */
-            removedBy: components["schemas"]["ModerationUserResponseDto"] | null;
+            removedBy: (components["schemas"]["ModerationUserResponseDto"] & components["schemas"]["ModerationUserResponseDto"]) | null;
             /** @description Its newest 20 reports, conversation reports about it included. */
             reports: components["schemas"]["PostReportResponseDto"][];
             /**
@@ -22490,7 +23060,7 @@ export interface components {
              * @description A listing or a buy request.
              * @example feed_listing
              */
-            type: components["schemas"]["FeedPostType"];
+            type: components["schemas"]["FeedPostType"] & components["schemas"]["FeedPostType"];
             /**
              * Format: uuid
              * @description The post (UUID).
@@ -22519,23 +23089,23 @@ export interface components {
              * @description Its status: `open` «جديد», `in_review` «قيد المعالجة», `actioned` and `dismissed` «مغلق».
              * @example open
              */
-            status: components["schemas"]["FeedReportStatus"];
+            status: components["schemas"]["FeedReportStatus"] & components["schemas"]["FeedReportStatus"];
             /**
              * @description What was reported.
              * @example conversation
              */
-            targetType: components["schemas"]["FeedReportTargetType"];
+            targetType: components["schemas"]["FeedReportTargetType"] & components["schemas"]["FeedReportTargetType"];
             /**
              * @description Why.
              * @example fraud
              */
-            reason: components["schemas"]["FeedReportReason"];
+            reason: components["schemas"]["FeedReportReason"] & components["schemas"]["FeedReportReason"];
             /** @description Who reported. */
-            reporter: components["schemas"]["ModerationUserResponseDto"];
+            reporter: components["schemas"]["ModerationUserResponseDto"] & components["schemas"]["ModerationUserResponseDto"];
             /** @description Who is reported. */
-            reportedUser: components["schemas"]["ReportedUserResponseDto"];
+            reportedUser: components["schemas"]["ReportedUserResponseDto"] & components["schemas"]["ReportedUserResponseDto"];
             /** @description The post it is about. */
-            context: components["schemas"]["ReportContextResponseDto"];
+            context: components["schemas"]["ReportContextResponseDto"] & components["schemas"]["ReportContextResponseDto"];
             /**
              * Format: date-time
              * @description When it was made (UTC).
@@ -22571,18 +23141,18 @@ export interface components {
         };
         FeedReportCountsResponseDto: {
             /** @description Conversation reports. */
-            conversation: components["schemas"]["FeedReportTabCountsResponseDto"];
+            conversation: components["schemas"]["FeedReportTabCountsResponseDto"] & components["schemas"]["FeedReportTabCountsResponseDto"];
             /** @description Listing reports. */
-            listing: components["schemas"]["FeedReportTabCountsResponseDto"];
+            listing: components["schemas"]["FeedReportTabCountsResponseDto"] & components["schemas"]["FeedReportTabCountsResponseDto"];
             /** @description Buy request reports. */
-            buy_request: components["schemas"]["FeedReportTabCountsResponseDto"];
+            buy_request: components["schemas"]["FeedReportTabCountsResponseDto"] & components["schemas"]["FeedReportTabCountsResponseDto"];
         };
         ReportContextDetailResponseDto: {
             /**
              * @description A listing or a buy request.
              * @example feed_listing
              */
-            type: components["schemas"]["FeedPostType"];
+            type: components["schemas"]["FeedPostType"] & components["schemas"]["FeedPostType"];
             /**
              * Format: uuid
              * @description The post (UUID).
@@ -22610,7 +23180,7 @@ export interface components {
              * @description What was done; `closed_by_cascade` when a ban or removal elsewhere closed it.
              * @example warn
              */
-            action: components["schemas"]["FeedReportActionEntry"];
+            action: components["schemas"]["FeedReportActionEntry"] & components["schemas"]["FeedReportActionEntry"];
             /**
              * @description The note; for `closed_by_cascade`, the action that caused it (`ban #2050`, `remove`).
              * @example null
@@ -22623,7 +23193,7 @@ export interface components {
              */
             at: string;
             /** @description The staff member; null for `closed_by_cascade`. */
-            by: components["schemas"]["ModerationUserResponseDto"] | null;
+            by: (components["schemas"]["ModerationUserResponseDto"] & components["schemas"]["ModerationUserResponseDto"]) | null;
         };
         /**
          * @description The actions valid now; an open report always has `dismiss` or `close`, a closed one none.
@@ -22646,21 +23216,21 @@ export interface components {
              * @description Its status: `open` «جديد», `in_review` «قيد المعالجة», `actioned` and `dismissed` «مغلق».
              * @example open
              */
-            status: components["schemas"]["FeedReportStatus"];
+            status: components["schemas"]["FeedReportStatus"] & components["schemas"]["FeedReportStatus"];
             /**
              * @description What was reported.
              * @example conversation
              */
-            targetType: components["schemas"]["FeedReportTargetType"];
+            targetType: components["schemas"]["FeedReportTargetType"] & components["schemas"]["FeedReportTargetType"];
             /**
              * @description Why.
              * @example fraud
              */
-            reason: components["schemas"]["FeedReportReason"];
+            reason: components["schemas"]["FeedReportReason"] & components["schemas"]["FeedReportReason"];
             /** @description Who reported. */
-            reporter: components["schemas"]["ModerationUserResponseDto"];
+            reporter: components["schemas"]["ModerationUserResponseDto"] & components["schemas"]["ModerationUserResponseDto"];
             /** @description Who is reported. */
-            reportedUser: components["schemas"]["ReportedUserResponseDto"];
+            reportedUser: components["schemas"]["ReportedUserResponseDto"] & components["schemas"]["ReportedUserResponseDto"];
             /**
              * Format: date-time
              * @description When it was made (UTC).
@@ -22679,7 +23249,7 @@ export interface components {
              */
             note: string | null;
             /** @description The post it is about, with its status now. */
-            context: components["schemas"]["ReportContextDetailResponseDto"];
+            context: components["schemas"]["ReportContextDetailResponseDto"] & components["schemas"]["ReportContextDetailResponseDto"];
             /**
              * @description Reports against the same reported user made before this one, any status («بلاغات سابقة»).
              * @example 2
@@ -22708,7 +23278,7 @@ export interface components {
              * @description One of the detail’s `allowedActions` (REPORT_ACTION_NOT_ALLOWED otherwise).
              * @example remove_content
              */
-            action: components["schemas"]["FeedReportAction"];
+            action: components["schemas"]["FeedReportAction"] & components["schemas"]["FeedReportAction"];
             /**
              * @description The removal reason (§3.5): required for `remove_content` (`isDefined`), refused with any other action (`isEmpty`).
              * @example fraud
@@ -22743,14 +23313,14 @@ export interface components {
              * @description A text or an image message.
              * @example text
              */
-            type: components["schemas"]["TranscriptMessageType"];
+            type: components["schemas"]["TranscriptMessageType"] & components["schemas"]["TranscriptMessageType"];
             /**
              * @description Its text; null for an image without one.
              * @example السعر 148.00 ﷼ للكيس
              */
             body: string | null;
             /** @description The image as a short-lived signed URL; null for text. */
-            image: components["schemas"]["SignedFileResponseDto"] | null;
+            image: (components["schemas"]["SignedFileResponseDto"] & components["schemas"]["SignedFileResponseDto"]) | null;
             /**
              * Format: date-time
              * @description When the other side read it (UTC); null while unread.
@@ -22820,7 +23390,7 @@ export interface components {
              */
             feedBanReason: string | null;
             /** @description The staff member who banned them; null while not banned. */
-            bannedBy: components["schemas"]["ModerationUserResponseDto"] | null;
+            bannedBy: (components["schemas"]["ModerationUserResponseDto"] & components["schemas"]["ModerationUserResponseDto"]) | null;
             /**
              * Format: uuid
              * @description The report the ban came from; null for a ban without a report or while not banned.
@@ -22836,6 +23406,1224 @@ export interface components {
              * @example eyJrIjoiMDAxIn0
              */
             nextCursor: string | null;
+        };
+        VisitSlotResponseDto: {
+            /**
+             * @description Start, Riyadh time, `HH:mm`.
+             * @example 09:00
+             */
+            start: string;
+            /**
+             * @description End, Riyadh time, `HH:mm`.
+             * @example 12:00
+             */
+            end: string;
+            /**
+             * @description Visitors the slot takes.
+             * @example 20
+             */
+            capacity: number;
+        };
+        VisitWeekSlotsResponseDto: {
+            /** @description Sunday's slots, in time order; empty: closed. */
+            sun: components["schemas"]["VisitSlotResponseDto"][];
+            /** @description Monday's slots, in time order; empty: closed. */
+            mon: components["schemas"]["VisitSlotResponseDto"][];
+            /** @description Tuesday's slots, in time order; empty: closed. */
+            tue: components["schemas"]["VisitSlotResponseDto"][];
+            /** @description Wednesday's slots, in time order; empty: closed. */
+            wed: components["schemas"]["VisitSlotResponseDto"][];
+            /** @description Thursday's slots, in time order; empty: closed. */
+            thu: components["schemas"]["VisitSlotResponseDto"][];
+            /** @description Friday's slots, in time order; empty: closed. */
+            fri: components["schemas"]["VisitSlotResponseDto"][];
+            /** @description Saturday's slots, in time order; empty: closed. */
+            sat: components["schemas"]["VisitSlotResponseDto"][];
+        };
+        AdminVisitSettingsResponseDto: {
+            /** @description The default slots per weekday; a vendor can override them. */
+            defaultSlots: components["schemas"]["VisitWeekSlotsResponseDto"];
+            /**
+             * @description Most visitors in one booking.
+             * @example 10
+             */
+            maxVisitorsPerBooking: number;
+            /**
+             * @description How many days ahead customers can book.
+             * @example 30
+             */
+            bookingHorizonDays: number;
+            /**
+             * @description A slot starting sooner than this many minutes is not bookable.
+             * @example 60
+             */
+            minLeadMinutes: number;
+            /**
+             * @description Hours a reserved animal’s deposit can be paid in (#167).
+             * @example 48
+             */
+            depositPayHours: number;
+        };
+        VisitSlotDto: {
+            /**
+             * @description Start, Riyadh time, `HH:mm` on a 15-minute step (`HH:00`, `HH:15`, `HH:30`, `HH:45`).
+             * @example 09:00
+             */
+            start: string;
+            /**
+             * @description End, Riyadh time, `HH:mm` on a 15-minute step, after `start`.
+             * @example 12:00
+             */
+            end: string;
+            /**
+             * @description Visitors the slot takes, 1 to 500.
+             * @example 20
+             */
+            capacity: number;
+        };
+        VisitWeekSlotsDto: {
+            /** @description Sunday's slots, in time order; empty: closed by default. */
+            sun: components["schemas"]["VisitSlotDto"][];
+            /** @description Monday's slots, in time order; empty: closed by default. */
+            mon: components["schemas"]["VisitSlotDto"][];
+            /** @description Tuesday's slots, in time order; empty: closed by default. */
+            tue: components["schemas"]["VisitSlotDto"][];
+            /** @description Wednesday's slots, in time order; empty: closed by default. */
+            wed: components["schemas"]["VisitSlotDto"][];
+            /** @description Thursday's slots, in time order; empty: closed by default. */
+            thu: components["schemas"]["VisitSlotDto"][];
+            /** @description Friday's slots, in time order; empty: closed by default. */
+            fri: components["schemas"]["VisitSlotDto"][];
+            /** @description Saturday's slots, in time order; empty: closed by default. */
+            sat: components["schemas"]["VisitSlotDto"][];
+        };
+        UpdateAdminVisitSettingsDto: {
+            /** @description The default slots per weekday (`visits.defaultSlots`); each list follows the slot rules (at most 8, 15-minute steps, in order, no overlap, capacity 1 to 500), or VALIDATION_FAILED on `defaultSlots.<weekday>`. */
+            defaultSlots: components["schemas"]["VisitWeekSlotsDto"];
+            /**
+             * @description Most visitors in one booking, 1 to 50.
+             * @example 10
+             */
+            maxVisitorsPerBooking: number;
+            /**
+             * @description How many days ahead customers can book, 1 to 90.
+             * @example 30
+             */
+            bookingHorizonDays: number;
+            /**
+             * @description A slot starting sooner than this many minutes is not shown or bookable, 0 to 1440.
+             * @example 60
+             */
+            minLeadMinutes: number;
+            /**
+             * @description Hours a reserved animal’s deposit can be paid in (reserved animals, #167), 1 to 168.
+             * @example 48
+             */
+            depositPayHours: number;
+        };
+        VisitFarmResponseDto: {
+            /**
+             * @description Latitude in degrees.
+             * @example 24.7136
+             */
+            latitude: number;
+            /**
+             * @description Longitude in degrees.
+             * @example 46.6753
+             */
+            longitude: number;
+            /**
+             * @description Free text; null when the vendor gave none.
+             * @example مزرعة الخير، طريق الثمامة، الرياض
+             */
+            address: string | null;
+            /** @description The vendor’s arrival notes; null when none, and on the public lists. When set, one language may be null, never both. */
+            instructions: components["schemas"]["OptionalLocalizedTextResponseDto"] | null;
+            /**
+             * @description The store’s contact phone (E.164): only in the customer’s own active booking; null everywhere else.
+             * @example null
+             */
+            phone: string | null;
+            /**
+             * @description A Google Maps directions link built from the coordinates. On iOS the app opens Apple Maps with the coordinates itself.
+             * @example https://www.google.com/maps/dir/?api=1&destination=24.7136,46.6753
+             */
+            directionsUrl: string;
+        };
+        AdminVisitVendorResponseDto: {
+            /**
+             * Format: uuid
+             * @description The vendor.
+             * @example 6f1c2a8e-4b1d-4c3e-9a77-1d2e3f405060
+             */
+            vendorId: string;
+            /** @description The store name. */
+            name: components["schemas"]["LocalizedTextResponseDto"];
+            /**
+             * @description Whether it is the platform’s own store.
+             * @example true
+             */
+            isPlatform: boolean;
+            /**
+             * @description The vendor status; a suspended vendor is never offered.
+             * @example active
+             * @enum {string}
+             */
+            status: "active" | "suspended";
+            /**
+             * @description Whether visits are on for the vendor.
+             * @example true
+             */
+            visitsEnabled: boolean;
+            /**
+             * @description The visit fee per booking in halalas, VAT included; 0 is free.
+             * @example 5000
+             */
+            visitFeeHalalas: number;
+            /**
+             * @description Whether a paid fee comes off an animal’s price, once.
+             * @example true
+             */
+            feeCreditAvailable: boolean;
+            /** @description The farm; null until set. */
+            farm: components["schemas"]["VisitFarmResponseDto"] | null;
+            /**
+             * @description Whether customers can see and book the vendor now.
+             * @example true
+             */
+            offered: boolean;
+        };
+        AdminVisitVendorPageResponseDto: {
+            /** @description The vendors, platform first, then by Arabic name. */
+            items: components["schemas"]["AdminVisitVendorResponseDto"][];
+            /**
+             * @description The cursor of the next page; null on the last page.
+             * @example null
+             */
+            nextCursor: string | null;
+        };
+        VisitFarmInstructionsDto: {
+            /**
+             * @description In Arabic, 1 to 500 characters, or null.
+             * @example ادخل من البوابة الشرقية، والموقف بجانب الحظيرة
+             */
+            ar?: string | null;
+            /**
+             * @description In English, 1 to 500 characters, or null.
+             * @example Use the east gate; parking is next to the barn.
+             */
+            en?: string | null;
+        };
+        VisitFarmDto: {
+            /**
+             * @description Latitude in degrees, 16 to 33; a JSON number.
+             * @example 24.7136
+             */
+            latitude: number;
+            /**
+             * @description Longitude in degrees, 34 to 56; a JSON number.
+             * @example 46.6753
+             */
+            longitude: number;
+            /**
+             * @description Free text, 2 to 200 characters, or null (blank is null).
+             * @example مزرعة الخير، طريق الثمامة، الرياض
+             */
+            address: string | null;
+            /** @description The arrival notes, at least one language; null clears them; left out, they stay. The phone is not sent: it is the store’s contact phone. */
+            instructions?: components["schemas"]["VisitFarmInstructionsDto"] | null;
+        };
+        UpdateAdminVendorVisitsDto: {
+            /**
+             * @description Whether the vendor offers visits (with a farm set).
+             * @example true
+             */
+            visitsEnabled: boolean;
+            /**
+             * @description The visit fee per booking in halalas, VAT included, 0 (free) to 100000.
+             * @example 5000
+             */
+            visitFeeHalalas?: number;
+            /**
+             * @description Whether a paid fee comes off the price of an animal registered from the visit, once.
+             * @example true
+             */
+            feeCreditAvailable?: boolean;
+            /** @description The farm; null removes it; left out, it stays. */
+            farm?: components["schemas"]["VisitFarmDto"] | null;
+        };
+        VendorVisitSettingsResponseDto: {
+            /**
+             * Format: uuid
+             * @description The vendor.
+             * @example 6f1c2a8e-4b1d-4c3e-9a77-1d2e3f405060
+             */
+            vendorId: string;
+            /**
+             * @description Whether the admin turned visits on for the vendor.
+             * @example true
+             */
+            visitsEnabled: boolean;
+            /**
+             * @description The visit fee per booking in halalas, VAT included; 0 is free.
+             * @example 5000
+             */
+            visitFeeHalalas: number;
+            /**
+             * @description Whether a paid fee comes off the price of an animal registered from the visit, once.
+             * @example true
+             */
+            feeCreditAvailable: boolean;
+            /** @description The farm; null until set. */
+            farm: components["schemas"]["VisitFarmResponseDto"] | null;
+            /**
+             * @description Whether customers can see and book the vendor now: visits on, a farm set and the vendor active.
+             * @example true
+             */
+            offered: boolean;
+        };
+        UpdateVendorVisitSettingsDto: {
+            /**
+             * @description The visit fee per booking in halalas, VAT included, 0 (free) to 100000.
+             * @example 5000
+             */
+            visitFeeHalalas: number;
+            /**
+             * @description Whether a paid fee comes off the price of an animal registered from the visit, once.
+             * @example true
+             */
+            feeCreditAvailable: boolean;
+            /** @description The farm; null takes the vendor off the public list. */
+            farm: components["schemas"]["VisitFarmDto"] | null;
+        };
+        VisitWeekdayOverrideResponseDto: {
+            /**
+             * @description The weekday.
+             * @example fri
+             * @enum {string}
+             */
+            weekday: "sun" | "mon" | "tue" | "wed" | "thu" | "fri" | "sat";
+            /**
+             * @description True: no visits on that weekday.
+             * @example true
+             */
+            closed: boolean;
+            /** @description The weekday’s slots instead of the default; empty when closed. */
+            slots: components["schemas"]["VisitSlotResponseDto"][];
+        };
+        VisitDateOverrideResponseDto: {
+            /**
+             * @description The Riyadh day, `yyyy-MM-dd`.
+             * @example 2027-01-14
+             */
+            date: string;
+            /**
+             * @description True: no visits that day.
+             * @example true
+             */
+            closed: boolean;
+            /** @description The day’s slots instead of the weekday’s; empty when closed. */
+            slots: components["schemas"]["VisitSlotResponseDto"][];
+            /**
+             * @description Active bookings that day whose start is not one of these slots any more: they stay, and the vendor cancels them one by one if needed.
+             * @example 2
+             */
+            keptBookings: number;
+        };
+        VendorVisitOverridesResponseDto: {
+            /** @description The weekday overrides, Sunday first. */
+            weekdays: components["schemas"]["VisitWeekdayOverrideResponseDto"][];
+            /** @description The date overrides from today on, soonest first. */
+            dates: components["schemas"]["VisitDateOverrideResponseDto"][];
+            /** @description The admin template (read only), what a weekday without an override uses. */
+            defaults: components["schemas"]["VisitWeekSlotsResponseDto"];
+        };
+        VisitOverrideDto: {
+            /**
+             * @description True: no visits that day, with `slots: []`. False needs at least one slot.
+             * @example false
+             */
+            closed: boolean;
+            /** @description The day’s slots, in time order: at most 8, on 15-minute steps, not overlapping, capacity 1 to 500; otherwise VALIDATION_FAILED on `slots`. */
+            slots: components["schemas"]["VisitSlotDto"][];
+        };
+        VisitCalendarSlotResponseDto: {
+            /**
+             * @description Start, Riyadh time, `HH:mm`.
+             * @example 16:00
+             */
+            start: string;
+            /**
+             * @description End, Riyadh time, `HH:mm`.
+             * @example 19:00
+             */
+            end: string;
+            /**
+             * @description Visitors the slot takes.
+             * @example 20
+             */
+            capacity: number;
+            /**
+             * @description Seats taken (visitors), pending payments included.
+             * @example 17
+             */
+            booked: number;
+            /**
+             * @description Seats left, never below 0.
+             * @example 3
+             */
+            remaining: number;
+        };
+        VisitCalendarDayResponseDto: {
+            /**
+             * @description The Riyadh day, `yyyy-MM-dd`.
+             * @example 2027-01-07
+             */
+            date: string;
+            /**
+             * @description What decided the day’s slots: a date override, a weekday override or the admin default.
+             * @example weekday
+             * @enum {string}
+             */
+            source: "date" | "weekday" | "default";
+            /**
+             * @description True: no visits that day.
+             * @example false
+             */
+            closed: boolean;
+            /** @description The day’s slots in time order; empty when closed. */
+            slots: components["schemas"]["VisitCalendarSlotResponseDto"][];
+            /**
+             * @description Active bookings whose start is not one of the day’s slots any more.
+             * @example 0
+             */
+            keptBookings: number;
+            /**
+             * @description The day’s active bookings that reached «مؤكدة», kept ones included.
+             * @example 4
+             */
+            bookings: number;
+        };
+        VendorVisitCalendarResponseDto: {
+            /** @description Every day from `from` to `to`. */
+            days: components["schemas"]["VisitCalendarDayResponseDto"][];
+        };
+        VisitVendorResponseDto: {
+            /**
+             * Format: uuid
+             * @description The vendor.
+             * @example 6f1c2a8e-4b1d-4c3e-9a77-1d2e3f405060
+             */
+            id: string;
+            /** @description The store name. */
+            name: components["schemas"]["LocalizedTextResponseDto"];
+            /**
+             * @description The store logo; null without one.
+             * @example https://cdn.jazla-sa.com/vendors/6f1c2a8e/logo.png
+             */
+            logoUrl: string | null;
+            /**
+             * @description The store cover photo (the public vendor’s `coverUrl`); null without one.
+             * @example https://cdn.jazla-sa.com/vendors/6f1c2a8e/cover.jpg
+             */
+            coverImageUrl: string | null;
+            /**
+             * @description The average store stars, one decimal; null before the first rating and while `features.ratings` is off.
+             * @example 4.6
+             */
+            ratingAverage: number | null;
+            /**
+             * @description How many ratings `ratingAverage` averages; null before the first rating and while `features.ratings` is off.
+             * @example 128
+             */
+            ratingCount: number | null;
+            /**
+             * @description The store city; null for the platform store.
+             * @example null
+             */
+            city: string | null;
+            /**
+             * @description Whether it is the platform’s own store.
+             * @example true
+             */
+            isPlatform: boolean;
+            /**
+             * @description The visit fee per booking in halalas, VAT included; 0: free, no payment step.
+             * @example 5000
+             */
+            visitFeeHalalas: number;
+            /**
+             * @description Whether a paid fee comes off the price of an animal registered from the visit, once.
+             * @example true
+             */
+            feeCreditAvailable: boolean;
+            /** @description The farm; `instructions` and `phone` are null here. */
+            farm: components["schemas"]["VisitFarmResponseDto"];
+        };
+        VisitVendorPageResponseDto: {
+            /** @description The vendors, platform first, then by Arabic name. */
+            items: components["schemas"]["VisitVendorResponseDto"][];
+            /**
+             * @description The cursor of the next page; null on the last page.
+             * @example null
+             */
+            nextCursor: string | null;
+        };
+        VisitDaySlotResponseDto: {
+            /**
+             * @description Start, Riyadh time, `HH:mm`.
+             * @example 09:00
+             */
+            start: string;
+            /**
+             * @description End, Riyadh time, `HH:mm`.
+             * @example 12:00
+             */
+            end: string;
+            /**
+             * @description Visitors the slot takes.
+             * @example 20
+             */
+            capacity: number;
+            /**
+             * @description Seats left, never below 0.
+             * @example 3
+             */
+            remaining: number;
+            /**
+             * @description `remaining > 0`.
+             * @example true
+             */
+            available: boolean;
+        };
+        VisitSlotDayResponseDto: {
+            /**
+             * @description The Riyadh day, `yyyy-MM-dd`.
+             * @example 2027-01-07
+             */
+            date: string;
+            /**
+             * @description True: the vendor is closed that day (no slots). Open with every slot unavailable: «اليوم مكتمل».
+             * @example false
+             */
+            closed: boolean;
+            /** @description The slots in time order; those starting within the lead time are left out. */
+            slots: components["schemas"]["VisitDaySlotResponseDto"][];
+        };
+        PublicVisitSlotsResponseDto: {
+            /**
+             * Format: uuid
+             * @description The vendor.
+             * @example 6f1c2a8e-4b1d-4c3e-9a77-1d2e3f405060
+             */
+            vendorId: string;
+            /**
+             * @description The visit fee per booking in halalas, VAT included; 0: free, no payment step.
+             * @example 5000
+             */
+            visitFeeHalalas: number;
+            /**
+             * @description Whether a paid fee comes off the price of an animal registered from the visit, once.
+             * @example true
+             */
+            feeCreditAvailable: boolean;
+            /**
+             * @description Most visitors in one booking.
+             * @example 10
+             */
+            maxVisitorsPerBooking: number;
+            /** @description The days asked for, from today to the booking horizon. */
+            days: components["schemas"]["VisitSlotDayResponseDto"][];
+        };
+        /**
+         * @description Required when the vendor’s fee is above 0 (VALIDATION_FAILED on `method`), ignored when free. `wallet` takes the whole fee (while the `wallet` flag is on); `applepay` is PAYMENT_METHOD_NOT_AVAILABLE until it ships.
+         * @enum {string}
+         */
+        VisitPaymentMethod: "mada" | "card" | "wallet" | "applepay";
+        CreateVisitBookingDto: {
+            /**
+             * Format: uuid
+             * @description The vendor visited.
+             * @example 6f1c2a8e-4b1d-4c3e-9a77-1d2e3f405060
+             */
+            vendorId: string;
+            /**
+             * @description The visit day (Riyadh), `yyyy-MM-dd`.
+             * @example 2027-01-07
+             */
+            date: string;
+            /**
+             * @description The slot’s start, `HH:mm` Riyadh, as the slots list gives it.
+             * @example 16:00
+             */
+            start: string;
+            /**
+             * @description How many visitors, from 1; above `maxVisitorsPerBooking` it is VISIT_VISITORS_LIMIT (`details.max`).
+             * @example 3
+             */
+            visitors: number;
+            /**
+             * @description Required when the vendor’s fee is above 0 (VALIDATION_FAILED on `method`), ignored when free. `wallet` takes the whole fee (while the `wallet` flag is on); `applepay` is PAYMENT_METHOD_NOT_AVAILABLE until it ships.
+             * @example card
+             */
+            method?: components["schemas"]["VisitPaymentMethod"];
+            /**
+             * @description Hosted payment return channel. Omit for the app WebView.
+             * @example app
+             * @enum {string}
+             */
+            channel?: "app" | "web";
+            /**
+             * @description Payment page language. Defaults to Arabic.
+             * @example ar
+             * @enum {string}
+             */
+            locale?: "ar" | "en";
+        };
+        /**
+         * @description «بانتظار الدفع» `pending_payment`, «مؤكدة» `booked`, «تم الحضور» `checked_in`, «تمت الزيارة» `completed`, «ملغاة» `cancelled`, «لم يحضر» `no_show`, «انتهت مهلة الدفع» `expired`.
+         * @enum {string}
+         */
+        VisitBookingStatus: "pending_payment" | "booked" | "checked_in" | "completed" | "cancelled" | "no_show" | "expired";
+        VisitBookingVendorResponseDto: {
+            /**
+             * Format: uuid
+             * @description The vendor.
+             * @example 6f1c2a8e-4b1d-4c3e-9a77-1d2e3f405060
+             */
+            id: string;
+            /** @description The store name. */
+            name: components["schemas"]["LocalizedTextResponseDto"];
+            /**
+             * @description The store logo; null without one.
+             * @example https://cdn.jazla-sa.com/vendors/6f1c2a8e/logo.png
+             */
+            logoUrl: string | null;
+            /**
+             * @description Whether it is the platform’s own store (Jazlah).
+             * @example true
+             */
+            isPlatform: boolean;
+        };
+        /**
+         * @description What the customer can do now.
+         * @enum {string}
+         */
+        VisitBookingCustomerAction: "pay" | "cancel";
+        VisitBookingResponseDto: {
+            /**
+             * Format: uuid
+             * @description The booking.
+             * @example 0b8f3d6c-2a4e-4f1b-8c9d-7e6f5a4b3c21
+             */
+            id: string;
+            /**
+             * @description The booking number people quote, `VS-<n>` from 1001.
+             * @example VS-4821
+             */
+            number: string;
+            /**
+             * @description «بانتظار الدفع» `pending_payment`, «مؤكدة» `booked`, «تم الحضور» `checked_in`, «تمت الزيارة» `completed`, «ملغاة» `cancelled`, «لم يحضر» `no_show`, «انتهت مهلة الدفع» `expired`.
+             * @example booked
+             */
+            status: components["schemas"]["VisitBookingStatus"];
+            /**
+             * Format: date
+             * @description The visit day (Riyadh).
+             * @example 2027-01-07
+             */
+            date: string;
+            /**
+             * @description The slot start, `HH:mm` Riyadh.
+             * @example 16:00
+             */
+            start: string;
+            /**
+             * @description The slot end, `HH:mm` Riyadh.
+             * @example 19:00
+             */
+            end: string;
+            /**
+             * Format: date-time
+             * @description When the slot starts (UTC instant).
+             * @example 2027-01-07T13:00:00.000Z
+             */
+            startsAt: string;
+            /**
+             * Format: date-time
+             * @description When the slot ends (UTC instant).
+             * @example 2027-01-07T16:00:00.000Z
+             */
+            endsAt: string;
+            /**
+             * @description Visitors; each takes a seat.
+             * @example 3
+             */
+            visitors: number;
+            /**
+             * @description The visit fee in halalas, copied when booked; 0 is free.
+             * @example 5000
+             */
+            feeHalalas: number;
+            /**
+             * @description Whether the fee may come off an animal registered from this visit, copied when booked.
+             * @example true
+             */
+            feeCreditAvailable: boolean;
+            /**
+             * @description What an animal registered from this booking may take off its price: the fee when credit is allowed, it was paid and not refunded, and the booking is `checked_in` or `completed`; else 0.
+             * @example 0
+             */
+            feeCreditHalalas: number;
+            /**
+             * @description How the fee was paid; null when free or not paid yet.
+             * @example card
+             * @enum {string|null}
+             */
+            paidWith: "mada" | "card" | "wallet" | null;
+            /**
+             * Format: date-time
+             * @description When the fee was paid; null when not.
+             * @example 2027-01-02T10:01:12.000Z
+             */
+            feePaidAt: string | null;
+            /**
+             * @description Who cancelled; null unless `cancelled`.
+             * @example null
+             * @enum {string|null}
+             */
+            cancelledBy: "customer" | "vendor" | null;
+            /**
+             * @description The vendor’s reason, or the customer’s optional one.
+             * @example null
+             */
+            cancelReason: string | null;
+            /**
+             * @description Set on `cancelled` and `expired`: halalas owed back (0 when none); null otherwise.
+             * @example null
+             */
+            refundHalalas: number | null;
+            /**
+             * @description `pending` while a card refund waits for the provider, `refunded` once done (a wallet refund at once); null when nothing is owed.
+             * @example null
+             * @enum {string|null}
+             */
+            refundStatus: "pending" | "refunded" | null;
+            /**
+             * Format: date-time
+             * @description When it became `booked`; null before.
+             * @example 2027-01-02T10:01:12.000Z
+             */
+            bookedAt: string | null;
+            /**
+             * Format: date-time
+             * @description When the vendor checked the visitors in.
+             * @example null
+             */
+            checkedInAt: string | null;
+            /**
+             * Format: date-time
+             * @description When it became `completed`.
+             * @example null
+             */
+            completedAt: string | null;
+            /**
+             * Format: date-time
+             * @description When it was cancelled.
+             * @example null
+             */
+            cancelledAt: string | null;
+            /**
+             * Format: date-time
+             * @description When it became `no_show`.
+             * @example null
+             */
+            noShowAt: string | null;
+            /**
+             * Format: date-time
+             * @description When the customer booked.
+             * @example 2027-01-02T10:00:05.000Z
+             */
+            createdAt: string;
+            /** @description The vendor visited. */
+            vendor: components["schemas"]["VisitBookingVendorResponseDto"];
+            /** @description The vendor’s farm now, with its arrival notes; `phone` only while the booking is `pending_payment`, `booked` or `checked_in`. Null only if the vendor removed the farm later. */
+            farm: components["schemas"]["VisitFarmResponseDto"] | null;
+            /** @description The latest online attempt; null for a free or wallet booking. While `pending_payment`, `nextAction.redirectUrl` opens the hosted page. */
+            payment: components["schemas"]["PaymentResponseDto"] | null;
+            /**
+             * Format: date-time
+             * @description Until when the seats are held for the payment; set only while `pending_payment`.
+             * @example null
+             */
+            paymentExpiresAt: string | null;
+            /**
+             * Format: date-time
+             * @description A cancel until then refunds the whole fee (`startsAt` − 24 h).
+             * @example 2027-01-06T13:00:00.000Z
+             */
+            freeCancelUntil: string;
+            /**
+             * @description What the customer can do now.
+             * @example [
+             *       "cancel"
+             *     ]
+             */
+            allowedActions: components["schemas"]["VisitBookingCustomerAction"][];
+        };
+        PayVisitBookingDto: {
+            /**
+             * @description With an online attempt open, the same method answers it again and another (`wallet` too) is PAYMENT_IN_PROGRESS. `wallet` with none open pays at once and books.
+             * @example card
+             */
+            method: components["schemas"]["VisitPaymentMethod"];
+            /**
+             * @description Hosted payment return channel. Omit for the app WebView.
+             * @example app
+             * @enum {string}
+             */
+            channel?: "app" | "web";
+            /**
+             * @description Payment page language. Defaults to Arabic.
+             * @example ar
+             * @enum {string}
+             */
+            locale?: "ar" | "en";
+        };
+        VisitBookingPageResponseDto: {
+            /** @description The bookings on this page. */
+            items: components["schemas"]["VisitBookingResponseDto"][];
+            /**
+             * @description Send as `cursor` for the next page; null on the last.
+             * @example WyIyMDI3LTAxLTA3VDEzOjAwOjAwLjAwMFoiLCIwYjhmIl0
+             */
+            nextCursor: string | null;
+        };
+        CancelMyVisitBookingDto: {
+            /**
+             * @description Why, up to 300 characters; trimmed.
+             * @example ظرف طارئ
+             */
+            reason?: string;
+        };
+        VisitBookingCustomerResponseDto: {
+            /**
+             * Format: uuid
+             * @description The customer.
+             * @example 3c2b1a09-8f7e-4d6c-5b4a-392817160504
+             */
+            id: string;
+            /**
+             * @description The account’s name; null if the customer never set one.
+             * @example محمد العتيبي
+             */
+            name: string | null;
+            /**
+             * @description The account’s mobile (E.164); null once the account is deleted.
+             * @example +966501234567
+             */
+            phone: string | null;
+        };
+        /**
+         * @description What the vendor can do now; always empty in the admin view.
+         * @enum {string}
+         */
+        VisitBookingVendorAction: "check_in" | "no_show" | "cancel";
+        VendorVisitBookingResponseDto: {
+            /**
+             * Format: uuid
+             * @description The booking.
+             * @example 0b8f3d6c-2a4e-4f1b-8c9d-7e6f5a4b3c21
+             */
+            id: string;
+            /**
+             * @description The booking number people quote, `VS-<n>` from 1001.
+             * @example VS-4821
+             */
+            number: string;
+            /**
+             * @description «بانتظار الدفع» `pending_payment`, «مؤكدة» `booked`, «تم الحضور» `checked_in`, «تمت الزيارة» `completed`, «ملغاة» `cancelled`, «لم يحضر» `no_show`, «انتهت مهلة الدفع» `expired`.
+             * @example booked
+             */
+            status: components["schemas"]["VisitBookingStatus"];
+            /**
+             * Format: date
+             * @description The visit day (Riyadh).
+             * @example 2027-01-07
+             */
+            date: string;
+            /**
+             * @description The slot start, `HH:mm` Riyadh.
+             * @example 16:00
+             */
+            start: string;
+            /**
+             * @description The slot end, `HH:mm` Riyadh.
+             * @example 19:00
+             */
+            end: string;
+            /**
+             * Format: date-time
+             * @description When the slot starts (UTC instant).
+             * @example 2027-01-07T13:00:00.000Z
+             */
+            startsAt: string;
+            /**
+             * Format: date-time
+             * @description When the slot ends (UTC instant).
+             * @example 2027-01-07T16:00:00.000Z
+             */
+            endsAt: string;
+            /**
+             * @description Visitors; each takes a seat.
+             * @example 3
+             */
+            visitors: number;
+            /**
+             * @description The visit fee in halalas, copied when booked; 0 is free.
+             * @example 5000
+             */
+            feeHalalas: number;
+            /**
+             * @description Whether the fee may come off an animal registered from this visit, copied when booked.
+             * @example true
+             */
+            feeCreditAvailable: boolean;
+            /**
+             * @description What an animal registered from this booking may take off its price: the fee when credit is allowed, it was paid and not refunded, and the booking is `checked_in` or `completed`; else 0.
+             * @example 0
+             */
+            feeCreditHalalas: number;
+            /**
+             * @description How the fee was paid; null when free or not paid yet.
+             * @example card
+             * @enum {string|null}
+             */
+            paidWith: "mada" | "card" | "wallet" | null;
+            /**
+             * Format: date-time
+             * @description When the fee was paid; null when not.
+             * @example 2027-01-02T10:01:12.000Z
+             */
+            feePaidAt: string | null;
+            /**
+             * @description Who cancelled; null unless `cancelled`.
+             * @example null
+             * @enum {string|null}
+             */
+            cancelledBy: "customer" | "vendor" | null;
+            /**
+             * @description The vendor’s reason, or the customer’s optional one.
+             * @example null
+             */
+            cancelReason: string | null;
+            /**
+             * @description Set on `cancelled` and `expired`: halalas owed back (0 when none); null otherwise.
+             * @example null
+             */
+            refundHalalas: number | null;
+            /**
+             * @description `pending` while a card refund waits for the provider, `refunded` once done (a wallet refund at once); null when nothing is owed.
+             * @example null
+             * @enum {string|null}
+             */
+            refundStatus: "pending" | "refunded" | null;
+            /**
+             * Format: date-time
+             * @description When it became `booked`; null before.
+             * @example 2027-01-02T10:01:12.000Z
+             */
+            bookedAt: string | null;
+            /**
+             * Format: date-time
+             * @description When the vendor checked the visitors in.
+             * @example null
+             */
+            checkedInAt: string | null;
+            /**
+             * Format: date-time
+             * @description When it became `completed`.
+             * @example null
+             */
+            completedAt: string | null;
+            /**
+             * Format: date-time
+             * @description When it was cancelled.
+             * @example null
+             */
+            cancelledAt: string | null;
+            /**
+             * Format: date-time
+             * @description When it became `no_show`.
+             * @example null
+             */
+            noShowAt: string | null;
+            /**
+             * Format: date-time
+             * @description When the customer booked.
+             * @example 2027-01-02T10:00:05.000Z
+             */
+            createdAt: string;
+            /** @description Who booked. */
+            customer: components["schemas"]["VisitBookingCustomerResponseDto"];
+            /**
+             * @description Whether the fee was paid, even if refunded later (`refundStatus` shows that).
+             * @example true
+             */
+            feePaid: boolean;
+            /**
+             * @description What the vendor can do now; always empty in the admin view.
+             * @example [
+             *       "check_in",
+             *       "cancel"
+             *     ]
+             */
+            allowedActions: components["schemas"]["VisitBookingVendorAction"][];
+        };
+        VendorVisitBookingPageResponseDto: {
+            /** @description The bookings on this page. */
+            items: components["schemas"]["VendorVisitBookingResponseDto"][];
+            /**
+             * @description Send as `cursor` for the next page; null on the last.
+             * @example WyIyMDI3LTAxLTA3VDEzOjAwOjAwLjAwMFoiLCIwYjhmIl0
+             */
+            nextCursor: string | null;
+        };
+        CancelVendorVisitBookingDto: {
+            /**
+             * @description Why, 2 to 300 characters; trimmed. The customer sees it.
+             * @example المزرعة مغلقة لظرف طارئ
+             */
+            reason: string;
+        };
+        AdminVisitBookingResponseDto: {
+            /**
+             * Format: uuid
+             * @description The booking.
+             * @example 0b8f3d6c-2a4e-4f1b-8c9d-7e6f5a4b3c21
+             */
+            id: string;
+            /**
+             * @description The booking number people quote, `VS-<n>` from 1001.
+             * @example VS-4821
+             */
+            number: string;
+            /**
+             * @description «بانتظار الدفع» `pending_payment`, «مؤكدة» `booked`, «تم الحضور» `checked_in`, «تمت الزيارة» `completed`, «ملغاة» `cancelled`, «لم يحضر» `no_show`, «انتهت مهلة الدفع» `expired`.
+             * @example booked
+             */
+            status: components["schemas"]["VisitBookingStatus"];
+            /**
+             * Format: date
+             * @description The visit day (Riyadh).
+             * @example 2027-01-07
+             */
+            date: string;
+            /**
+             * @description The slot start, `HH:mm` Riyadh.
+             * @example 16:00
+             */
+            start: string;
+            /**
+             * @description The slot end, `HH:mm` Riyadh.
+             * @example 19:00
+             */
+            end: string;
+            /**
+             * Format: date-time
+             * @description When the slot starts (UTC instant).
+             * @example 2027-01-07T13:00:00.000Z
+             */
+            startsAt: string;
+            /**
+             * Format: date-time
+             * @description When the slot ends (UTC instant).
+             * @example 2027-01-07T16:00:00.000Z
+             */
+            endsAt: string;
+            /**
+             * @description Visitors; each takes a seat.
+             * @example 3
+             */
+            visitors: number;
+            /**
+             * @description The visit fee in halalas, copied when booked; 0 is free.
+             * @example 5000
+             */
+            feeHalalas: number;
+            /**
+             * @description Whether the fee may come off an animal registered from this visit, copied when booked.
+             * @example true
+             */
+            feeCreditAvailable: boolean;
+            /**
+             * @description What an animal registered from this booking may take off its price: the fee when credit is allowed, it was paid and not refunded, and the booking is `checked_in` or `completed`; else 0.
+             * @example 0
+             */
+            feeCreditHalalas: number;
+            /**
+             * @description How the fee was paid; null when free or not paid yet.
+             * @example card
+             * @enum {string|null}
+             */
+            paidWith: "mada" | "card" | "wallet" | null;
+            /**
+             * Format: date-time
+             * @description When the fee was paid; null when not.
+             * @example 2027-01-02T10:01:12.000Z
+             */
+            feePaidAt: string | null;
+            /**
+             * @description Who cancelled; null unless `cancelled`.
+             * @example null
+             * @enum {string|null}
+             */
+            cancelledBy: "customer" | "vendor" | null;
+            /**
+             * @description The vendor’s reason, or the customer’s optional one.
+             * @example null
+             */
+            cancelReason: string | null;
+            /**
+             * @description Set on `cancelled` and `expired`: halalas owed back (0 when none); null otherwise.
+             * @example null
+             */
+            refundHalalas: number | null;
+            /**
+             * @description `pending` while a card refund waits for the provider, `refunded` once done (a wallet refund at once); null when nothing is owed.
+             * @example null
+             * @enum {string|null}
+             */
+            refundStatus: "pending" | "refunded" | null;
+            /**
+             * Format: date-time
+             * @description When it became `booked`; null before.
+             * @example 2027-01-02T10:01:12.000Z
+             */
+            bookedAt: string | null;
+            /**
+             * Format: date-time
+             * @description When the vendor checked the visitors in.
+             * @example null
+             */
+            checkedInAt: string | null;
+            /**
+             * Format: date-time
+             * @description When it became `completed`.
+             * @example null
+             */
+            completedAt: string | null;
+            /**
+             * Format: date-time
+             * @description When it was cancelled.
+             * @example null
+             */
+            cancelledAt: string | null;
+            /**
+             * Format: date-time
+             * @description When it became `no_show`.
+             * @example null
+             */
+            noShowAt: string | null;
+            /**
+             * Format: date-time
+             * @description When the customer booked.
+             * @example 2027-01-02T10:00:05.000Z
+             */
+            createdAt: string;
+            /** @description Who booked. */
+            customer: components["schemas"]["VisitBookingCustomerResponseDto"];
+            /**
+             * @description Whether the fee was paid, even if refunded later (`refundStatus` shows that).
+             * @example true
+             */
+            feePaid: boolean;
+            /**
+             * @description What the vendor can do now; always empty in the admin view.
+             * @example [
+             *       "check_in",
+             *       "cancel"
+             *     ]
+             */
+            allowedActions: components["schemas"]["VisitBookingVendorAction"][];
+            /** @description The vendor visited. */
+            vendor: components["schemas"]["VisitBookingVendorResponseDto"];
+            /** @description The latest online attempt; null for a free or wallet booking. */
+            payment: components["schemas"]["PaymentResponseDto"] | null;
+        };
+        AdminVisitBookingPageResponseDto: {
+            /** @description The bookings on this page. */
+            items: components["schemas"]["AdminVisitBookingResponseDto"][];
+            /**
+             * @description Send as `cursor` for the next page; null on the last.
+             * @example WyIyMDI3LTAxLTA3VDEzOjAwOjAwLjAwMFoiLCIwYjhmIl0
+             */
+            nextCursor: string | null;
+        };
+        /**
+         * @description Where the order came from (animals.md D2): `animal` for a reserved animal’s slaughter order, `occasion` for an occasion request’s order (also with a linked animal), otherwise `cart`. Always sent by the API; optional in the schema only so clients built before it still compile.
+         * @enum {string}
+         */
+        OrderSource: "cart" | "occasion" | "animal";
+        OccasionAnimalRefResponseDto: {
+            /**
+             * Format: uuid
+             * @description The product or size (UUID).
+             * @example c7d8e9f0-1a2b-4c3d-8e4f-5a6b7c8d9e0f
+             */
+            id: string;
+            /**
+             * @description Its Arabic name.
+             * @example نعيمي
+             */
+            nameAr: string;
+            /**
+             * @description Its English name.
+             * @example Naimi
+             */
+            nameEn: string;
+        };
+        OccasionLinkedAnimalResponseDto: {
+            /**
+             * Format: uuid
+             * @description The animal (UUID; GET /v1/customer/animals/{id}).
+             * @example 0b5c2a4e-8f1d-4c3b-9a7e-6d2f1e0c9b8a
+             */
+            id: string;
+            /**
+             * @description A readable reference: `AN-` and 6 digits.
+             * @example AN-000123
+             */
+            number: string;
+            /** @description Its product. */
+            product: components["schemas"]["OccasionAnimalRefResponseDto"];
+            /** @description Its size. */
+            size: components["schemas"]["OccasionAnimalRefResponseDto"];
+            /**
+             * @description The ear tag number.
+             * @example A-1042
+             */
+            tagNumber: string;
+            /**
+             * @description The agreed price, halalas; the quote’s animal line carries it.
+             * @example 210000
+             */
+            agreedPriceHalalas: number;
+            /**
+             * @description The deposit paid for the animal, halalas.
+             * @example 50000
+             */
+            depositHalalas: number;
+            /**
+             * @description The farm-visit fee credited to the animal, halalas.
+             * @example 5000
+             */
+            visitFeeCreditHalalas: number;
+            /**
+             * @description Already paid toward the occasion: deposit + credit, halalas.
+             * @example 55000
+             */
+            prepaidHalalas: number;
         };
         /** @enum {string} */
         ReservedAnimalStatus: "reserved" | "deposit_paid" | "scheduled" | "linked_occasion" | "slaughtered" | "cancelled";
@@ -59962,6 +61750,2463 @@ export interface operations {
             };
         };
     };
+    adminGetVisitSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The settings. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminVisitSettingsResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminUpdateVisitSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateAdminVisitSettingsDto"];
+            };
+        };
+        responses: {
+            /** @description The settings as saved, the same as the next GET. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminVisitSettingsResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminListVisitVendors: {
+        parameters: {
+            query?: {
+                /** @description The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it. */
+                cursor?: string;
+                /** @description How many items to return, 1 to 50. */
+                limit?: number;
+                /** @description Only vendors with visits on (`true`) or off (`false`); left out, every vendor. */
+                visitsEnabled?: "true" | "false";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of vendors. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminVisitVendorPageResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminUpdateVendorVisits: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateAdminVendorVisitsDto"];
+            };
+        };
+        responses: {
+            /** @description The vendor’s visit settings as saved. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorVisitSettingsResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    vendorGetVisitSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The settings. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorVisitSettingsResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, VENDOR_SUSPENDED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED, NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    vendorUpdateVisitSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateVendorVisitSettingsDto"];
+            };
+        };
+        responses: {
+            /** @description The settings as saved, the same as the next GET. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorVisitSettingsResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: VISITS_NOT_ENABLED, FORBIDDEN, VENDOR_SUSPENDED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    vendorGetVisitOverrides: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The overrides. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorVisitOverridesResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: VISITS_NOT_ENABLED, FORBIDDEN, VENDOR_SUSPENDED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    vendorSetVisitWeekdayOverride: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The weekday. */
+                weekday: "sun" | "mon" | "tue" | "wed" | "thu" | "fri" | "sat";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VisitOverrideDto"];
+            };
+        };
+        responses: {
+            /** @description The overrides after the change, the same as the next GET. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorVisitOverridesResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: VISITS_NOT_ENABLED, FORBIDDEN, VENDOR_SUSPENDED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    vendorDeleteVisitWeekdayOverride: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The weekday. */
+                weekday: "sun" | "mon" | "tue" | "wed" | "thu" | "fri" | "sat";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The overrides after the change, the same as the next GET. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorVisitOverridesResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: VISITS_NOT_ENABLED, FORBIDDEN, VENDOR_SUSPENDED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    vendorSetVisitDateOverride: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The Riyadh day, `yyyy-MM-dd`. */
+                date: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VisitOverrideDto"];
+            };
+        };
+        responses: {
+            /** @description The overrides after the change, the same as the next GET. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorVisitOverridesResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: VISITS_NOT_ENABLED, FORBIDDEN, VENDOR_SUSPENDED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    vendorDeleteVisitDateOverride: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The Riyadh day, `yyyy-MM-dd`. */
+                date: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The overrides after the change, the same as the next GET. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorVisitOverridesResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: VISITS_NOT_ENABLED, FORBIDDEN, VENDOR_SUSPENDED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    vendorGetVisitCalendar: {
+        parameters: {
+            query: {
+                /** @description The first Riyadh day, `yyyy-MM-dd`. */
+                from: string;
+                /** @description The last Riyadh day, `from` or later, at most 31 days with both included. */
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The days. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorVisitCalendarResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: VISITS_NOT_ENABLED, FORBIDDEN, VENDOR_SUSPENDED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    publicListVisitVendors: {
+        parameters: {
+            query?: {
+                /** @description The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it. */
+                cursor?: string;
+                /** @description How many items to return, 1 to 50. */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of vendors. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisitVendorPageResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    publicGetVisitSlots: {
+        parameters: {
+            query?: {
+                /** @description The first Riyadh day, `yyyy-MM-dd`; left out, today. */
+                from?: string;
+                /** @description The last Riyadh day, `from` or later, at most 31 days with both included (`minRange`, `maxRange`); left out, `from` + 13. */
+                to?: string;
+            };
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The vendor’s fee and days. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicVisitSlotsResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerListVisitBookings: {
+        parameters: {
+            query?: {
+                /** @description The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it. */
+                cursor?: string;
+                /** @description How many items to return, 1 to 50. */
+                limit?: number;
+                /** @description `upcoming`: the active bookings from today on, soonest first. `past`: every other one (expired too), newest first. */
+                when?: "upcoming" | "past";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of bookings. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisitBookingPageResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerCreateVisitBooking: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID the app makes once per attempt and sends again on a retry of it: the same key and body answer that booking as it is now; the same key with another body is IDEMPOTENCY_KEY_REUSED. Missing or not a UUID: VALIDATION_FAILED on `Idempotency-Key`. */
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateVisitBookingDto"];
+            };
+        };
+        responses: {
+            /** @description The booking. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisitBookingResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SLOT_FULL, VISIT_ALREADY_BOOKED, WALLET_INSUFFICIENT, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: VISIT_SLOT_NOT_AVAILABLE, VISIT_VISITORS_LIMIT, PAYMENT_METHOD_NOT_AVAILABLE, IDEMPOTENCY_KEY_REUSED. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerPayVisitBooking: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID the app makes once per attempt and sends again on a retry of it: the same key and body answer that booking as it is now; the same key with another body is IDEMPOTENCY_KEY_REUSED. Missing or not a UUID: VALIDATION_FAILED on `Idempotency-Key`. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayVisitBookingDto"];
+            };
+        };
+        responses: {
+            /** @description The booking. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisitBookingResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED, NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: VISIT_ACTION_NOT_ALLOWED, PAYMENT_IN_PROGRESS, WALLET_INSUFFICIENT, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: PAYMENT_METHOD_NOT_AVAILABLE, IDEMPOTENCY_KEY_REUSED. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerGetVisitBooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The booking. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisitBookingResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED, NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerCancelVisitBooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelMyVisitBookingDto"];
+            };
+        };
+        responses: {
+            /** @description The booking. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisitBookingResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED, NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: VISIT_ACTION_NOT_ALLOWED, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    vendorListVisitBookings: {
+        parameters: {
+            query?: {
+                /** @description The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it. */
+                cursor?: string;
+                /** @description How many items to return, 1 to 50. */
+                limit?: number;
+                /** @description Visit days from this one (Riyadh, included). */
+                from?: string;
+                /** @description Visit days up to this one (Riyadh, included); `to − from` up to 31. */
+                to?: string;
+                /** @description One or more of booked, checked_in, completed, cancelled, no_show, comma separated. */
+                status?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of bookings. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorVisitBookingPageResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, VENDOR_SUSPENDED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    vendorGetVisitBooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The booking. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorVisitBookingResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, VENDOR_SUSPENDED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED, NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    vendorCheckInVisitBooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The booking. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorVisitBookingResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, VENDOR_SUSPENDED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED, NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: VISIT_ACTION_NOT_ALLOWED, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    vendorMarkVisitNoShow: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The booking. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorVisitBookingResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, VENDOR_SUSPENDED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED, NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: VISIT_ACTION_NOT_ALLOWED, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    vendorCancelVisitBooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelVendorVisitBookingDto"];
+            };
+        };
+        responses: {
+            /** @description The booking. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorVisitBookingResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, VENDOR_SUSPENDED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED, NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: VISIT_ACTION_NOT_ALLOWED, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminListVisitBookings: {
+        parameters: {
+            query?: {
+                /** @description The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it. */
+                cursor?: string;
+                /** @description How many items to return, 1 to 50. */
+                limit?: number;
+                /** @description Only this vendor’s bookings. */
+                vendorId?: string;
+                /** @description One or more of pending_payment, booked, checked_in, completed, cancelled, no_show, expired, comma separated. */
+                status?: string;
+                /** @description Visit days from this one (Riyadh, included). */
+                from?: string;
+                /** @description Visit days up to this one (Riyadh, included); `to − from` up to 31. */
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of bookings. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminVisitBookingPageResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    adminGetVisitBooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The booking. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminVisitBookingResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, PERMISSION_DENIED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED, NOT_FOUND. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    webhooksGetVisitPaymentReturn: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Hosted payment provider. */
+                provider: string;
+                /** @description The visit booking, for the authenticated lookup. */
+                bookingId: string;
+                /** @description Storefront language. Falls back to Arabic. */
+                locale: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Continue to the storefront for the authenticated booking lookup. */
+            303: {
+                headers: {
+                    /** @description Localized visit booking result URL. */
+                    Location?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    webhooksPostVisitPaymentReturn: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Hosted payment provider. */
+                provider: string;
+                /** @description The visit booking, for the authenticated lookup. */
+                bookingId: string;
+                /** @description Storefront language. Falls back to Arabic. */
+                locale: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Continue to the storefront for the authenticated booking lookup. */
+            303: {
+                headers: {
+                    /** @description Localized visit booking result URL. */
+                    Location?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
     customerListReservedAnimals: {
         parameters: {
             query?: {
@@ -60034,15 +64279,6 @@ export interface operations {
             };
             /** @description Error. code: INTERNAL_ERROR. */
             500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -60129,15 +64365,6 @@ export interface operations {
             };
             /** @description Error. code: INTERNAL_ERROR. */
             500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -60256,15 +64483,6 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
             /** @description Error. code: SERVICE_UNAVAILABLE. */
             503: {
                 headers: {
@@ -60353,15 +64571,6 @@ export interface operations {
             };
             /** @description Error. code: INTERNAL_ERROR. */
             500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -61044,15 +65253,6 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
             /** @description Error. code: SERVICE_UNAVAILABLE. */
             503: {
                 headers: {
@@ -61120,15 +65320,6 @@ export interface operations {
             };
             /** @description Error. code: INTERNAL_ERROR. */
             500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -61228,15 +65419,6 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
             /** @description Error. code: SERVICE_UNAVAILABLE. */
             503: {
                 headers: {
@@ -61316,15 +65498,6 @@ export interface operations {
             };
             /** @description Error. code: INTERNAL_ERROR. */
             500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -61424,15 +65597,6 @@ export interface operations {
             };
             /** @description Error. code: INTERNAL_ERROR. */
             500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Error. code: NOT_IMPLEMENTED. */
-            501: {
                 headers: {
                     [name: string]: unknown;
                 };

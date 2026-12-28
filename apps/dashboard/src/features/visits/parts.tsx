@@ -44,10 +44,11 @@ export function AnimalBadge({ status }: { status: AnimalStatus }) {
 }
 
 /** «0555 123 456» as the frame writes it (the wire is E.164). */
-export const phoneText = (p: string) => (p.startsWith('+966') ? `0${formatNational(p.slice(4))}` : p);
+export const phoneText = (p: string | null) => (!p ? '' : p.startsWith('+966') ? `0${formatNational(p.slice(4))}` : p);
 
 /** The customer's phone, LTR inside Arabic text, dialable. */
-export function PhoneLink({ phone }: { phone: string }) {
+export function PhoneLink({ phone }: { phone: string | null }) {
+  if (!phone) return '—';
   return (
     <a href={`tel:${phone}`} className="text-ember">
       <bdi dir="ltr">{phoneText(phone)}</bdi>

@@ -144,7 +144,7 @@ const settingsView = (token: string) => {
   const visitsEnabled = !notEnabled(token);
   return {
     vendorId: VENDOR_ID, visitsEnabled, ...rest,
-    farm: farm && { ...farm, directionsUrl: `https://www.google.com/maps/dir/?api=1&destination=${farm.latitude},${farm.longitude}` },
+    farm: farm && { ...farm, instructions: farm.instructions ? { ar: farm.instructions.ar ?? null, en: farm.instructions.en ?? null } : null, phone: '+966500000001', directionsUrl: `https://www.google.com/maps/dir/?api=1&destination=${farm.latitude},${farm.longitude}` },
     offered: visitsEnabled && farm !== null,
   };
 };
@@ -221,7 +221,7 @@ const ACTION_NAME: Record<BookingAction, VendorVisitAction> = { 'check-in': 'che
 
 const animalView = (a: Animal): VendorAnimal => {
   const b = bookingOf(a.bookingId)!;
-  return { ...a, customer: b.customer, vendorAllowedActions: a.status === 'reserved' || a.status === 'deposit_paid' ? ['cancel'] : [] };
+  return { ...a, customer: { ...b.customer, phone: b.customer.phone ?? '' }, vendorAllowedActions: a.status === 'reserved' || a.status === 'deposit_paid' ? ['cancel'] : [] };
 };
 
 export const mockVisits: VisitsBackend = {
