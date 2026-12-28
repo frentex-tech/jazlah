@@ -88,7 +88,7 @@ function seed(): State {
     product: { id: PRODUCTS[0]!.id, nameAr: 'نعيمي', nameEn: 'Naimi', imageUrl: null }, size: { ...PRODUCTS[0]!.sizes[0]! },
     tagNumber: 'SA-4471', weightKg: 38.5, ageMonths: 14, photo: { id: uid('5b000000', 1), url: `${PHOTO}?animal=1` },
     agreedPriceHalalas: 210000, depositHalalas: 50000, visitFeeCreditHalalas: 5000, remainingBeforeFeesHalalas: 155000,
-    depositDueAt: plus(registeredAt, DEPOSIT_HOURS * H), depositPaidWith: 'mada', refundStatus: null, orderId: null, occasionRequestId: null, cancelReason: null,
+    depositDueAt: plus(registeredAt, DEPOSIT_HOURS * H), depositPaidWith: 'mada', refundStatus: null, occasionRequestId: null, cancelReason: null, cancelNote: null,
     registeredAt, depositPaidAt: plus(registeredAt, 2 * H), scheduledAt: null, slaughteredAt: null, cancelledAt: null, updatedAt: plus(registeredAt, 2 * H), order: null,
   };
   return {
@@ -325,7 +325,8 @@ export const mockVisits: VisitsBackend = {
     if (body.depositHalalas > body.agreedPriceHalalas) return fail(lang, 'ANIMAL_DEPOSIT_TOO_HIGH', 422);
     // Once per booking (§3.1): only while no live animal of this booking holds the credit.
     const credited = s.animals.some((a) => a.bookingId === b.id && a.status !== 'cancelled' && a.visitFeeCreditHalalas > 0);
-    const credit = credited ? 0 : feeCredit(b);
+    // Capped (A1): deposit + credit never exceeds the agreed price.
+    const credit = credited ? 0 : Math.min(feeCredit(b), body.agreedPriceHalalas - body.depositHalalas);
     const now = new Date().toISOString();
     const noDeposit = body.depositHalalas === 0;
     s.animalSeq += 1;
@@ -336,7 +337,7 @@ export const mockVisits: VisitsBackend = {
       photo: body.photoMediaId ? { id: body.photoMediaId, url: `${PHOTO}?animal=${s.animalSeq}` } : null,
       agreedPriceHalalas: body.agreedPriceHalalas, depositHalalas: body.depositHalalas, visitFeeCreditHalalas: credit,
       remainingBeforeFeesHalalas: Math.max(0, body.agreedPriceHalalas - body.depositHalalas - credit),
-      depositDueAt: noDeposit ? null : plus(now, DEPOSIT_HOURS * H), depositPaidWith: null, refundStatus: null, orderId: null, occasionRequestId: null, cancelReason: null,
+      depositDueAt: noDeposit ? null : plus(now, DEPOSIT_HOURS * H), depositPaidWith: null, refundStatus: null, occasionRequestId: null, cancelReason: null, cancelNote: null,
       registeredAt: now, depositPaidAt: null, scheduledAt: null, slaughteredAt: null, cancelledAt: null, updatedAt: now, order: null,
     };
     s.animals.push(a);
@@ -352,7 +353,7 @@ export const mockVisits: VisitsBackend = {
     if (a.status !== 'reserved' && a.status !== 'deposit_paid') return fail(lang, 'ANIMAL_STATUS_CONFLICT', 409, { status: a.status });
     const now = new Date().toISOString();
     Object.assign(a, {
-      status: 'cancelled', cancelReason: 'vendor_cancelled', cancelledAt: now, updatedAt: now,
+      status: 'cancelled', cancelReason: 'vendor_cancelled', cancelNote: text, cancelledAt: now, updatedAt: now,
       // A paid deposit goes back to its method: the card through the outbox (pending), the wallet at once.
       refundStatus: !a.depositPaidWith || a.depositHalalas === 0 ? null : a.depositPaidWith === 'wallet' ? 'refunded' : 'pending',
     });

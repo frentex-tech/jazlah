@@ -5674,9 +5674,9 @@
       "expired": "Payment expired"
     },
     "animalStatus": {
-      "reserved": "Reserved · deposit due",
+      "reserved": "Deposit due",
       "deposit_paid": "Deposit paid",
-      "scheduled": "Slaughter scheduled",
+      "scheduled": "Scheduled",
       "linked_occasion": "Linked to an occasion",
       "slaughtered": "Slaughtered",
       "cancelled": "Cancelled"

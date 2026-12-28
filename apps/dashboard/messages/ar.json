@@ -5674,9 +5674,9 @@
       "expired": "انتهت مهلة الدفع"
     },
     "animalStatus": {
-      "reserved": "محجوزة · بانتظار العربون",
-      "deposit_paid": "العربون مدفوع",
-      "scheduled": "موعد الذبح محدد",
+      "reserved": "عربون مستحق",
+      "deposit_paid": "عربون مدفوع",
+      "scheduled": "مجدول",
       "linked_occasion": "مرتبطة بطلب مناسبة",
       "slaughtered": "تم الذبح",
       "cancelled": "ملغاة"

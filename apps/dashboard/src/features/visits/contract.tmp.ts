@@ -74,9 +74,9 @@ export type TmpVendorAnimal = {
   depositDueAt: string | null;
   depositPaidWith: 'mada' | 'card' | 'wallet' | null;
   refundStatus: 'pending' | 'refunded' | null;
-  orderId: string | null;
   occasionRequestId: string | null;
   cancelReason: 'deposit_expired' | 'customer_cancelled' | 'vendor_cancelled' | null;
+  cancelNote: string | null;
   registeredAt: string;
   depositPaidAt: string | null;
   scheduledAt: string | null;
@@ -85,7 +85,7 @@ export type TmpVendorAnimal = {
   updatedAt: string;
   customer: { id: string; name: string | null; phone: string };
   vendorAllowedActions: 'cancel'[];
-  order: { id: string; number: string; status: string; fulfilmentDate: string } | null;
+  order: { id: string; number: string; status: string; fulfilmentDate: string; expiresAt: string | null } | null;
 };
 
 /** animals.md (#1043) `GET /v1/vendor/animals/products`. */
