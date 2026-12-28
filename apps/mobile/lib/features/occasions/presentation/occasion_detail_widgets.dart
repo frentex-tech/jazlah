@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:jazlah/app/theme/theme.dart';
 import 'package:jazlah/core/time/time_range.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
-import 'package:jazlah/features/checkout/presentation/checkout_screen.dart' show dayText;
+import 'package:jazlah/features/checkout/presentation/checkout_widgets.dart' show dayText;
 import 'package:jazlah/features/occasions/domain/occasion.dart';
 import 'package:jazlah/l10n/app_localizations.dart';
 

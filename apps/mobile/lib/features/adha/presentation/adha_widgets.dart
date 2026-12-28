@@ -4,7 +4,7 @@ import 'package:jazlah/app/theme/theme.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
 import 'package:jazlah/features/adha/domain/adha.dart';
 import 'package:jazlah/features/checkout/domain/fulfilment.dart' show calendarDate;
-import 'package:jazlah/features/checkout/presentation/checkout_screen.dart' show dayText;
+import 'package:jazlah/features/checkout/presentation/checkout_widgets.dart' show dayText;
 
 /// «الأحد 16 مايو 2027» for a Riyadh `yyyy-MM-dd`.
 String adhaDateText(BuildContext context, String date) {

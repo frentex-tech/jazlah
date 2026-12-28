@@ -2283,6 +2283,10 @@
       "chat": {
         "name": "Chat",
         "body": "In-app chat between a buyer and a feed seller: text, images and read receipts."
+      },
+      "visits": {
+        "name": "Farm visits",
+        "body": "Booking a slot to visit a vendor's farm, with an optional visit fee, and registering the reserved animal."
       }
     }
   },
