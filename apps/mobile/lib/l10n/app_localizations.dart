@@ -8833,6 +8833,360 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تم'**
   String get chatReportDone;
+
+  /// No description provided for @animalDetailTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل الحيوان'**
+  String get animalDetailTitle;
+
+  /// No description provided for @animalName.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} · {tag}'**
+  String animalName(String name, String tag);
+
+  /// No description provided for @animalAge.
+  ///
+  /// In ar, this message translates to:
+  /// **'{months, plural, =0{أقل من شهر} =1{شهر واحد} =2{شهران} few{{months} أشهر} many{{months} شهرًا} other{{months} شهر}}'**
+  String animalAge(int months);
+
+  /// No description provided for @animalAged.
+  ///
+  /// In ar, this message translates to:
+  /// **'{months, plural, =0{عمر أقل من شهر} =1{عمر شهر} =2{عمر شهرين} few{عمر {months} أشهر} many{عمر {months} شهرًا} other{عمر {months} شهر}}'**
+  String animalAged(int months);
+
+  /// No description provided for @animalStatusReserved.
+  ///
+  /// In ar, this message translates to:
+  /// **'عربون مستحق'**
+  String get animalStatusReserved;
+
+  /// No description provided for @animalStatusDepositPaid.
+  ///
+  /// In ar, this message translates to:
+  /// **'عربون مدفوع'**
+  String get animalStatusDepositPaid;
+
+  /// No description provided for @animalStatusScheduled.
+  ///
+  /// In ar, this message translates to:
+  /// **'مجدول: {date}'**
+  String animalStatusScheduled(String date);
+
+  /// No description provided for @animalStatusLinked.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرتبطة بطلب مناسبة'**
+  String get animalStatusLinked;
+
+  /// No description provided for @animalStatusSlaughtered.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم الذبح'**
+  String get animalStatusSlaughtered;
+
+  /// No description provided for @animalStatusCancelled.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملغاة'**
+  String get animalStatusCancelled;
+
+  /// No description provided for @animalStatusUnknown.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيد المتابعة'**
+  String get animalStatusUnknown;
+
+  /// No description provided for @animalsEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد مواشٍ بعد'**
+  String get animalsEmptyTitle;
+
+  /// No description provided for @animalsEmptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد زيارة المزرعة واختيار ذبيحتك ستظهر هنا مع العربون والموعد.'**
+  String get animalsEmptyBody;
+
+  /// No description provided for @animalsBookVisitEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'احجز زيارة'**
+  String get animalsBookVisitEmpty;
+
+  /// No description provided for @animalsBookVisit.
+  ///
+  /// In ar, this message translates to:
+  /// **'حجز زيارة'**
+  String get animalsBookVisit;
+
+  /// No description provided for @animalsLoadError.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل مواشيك'**
+  String get animalsLoadError;
+
+  /// No description provided for @animalLoadError.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل البيانات'**
+  String get animalLoadError;
+
+  /// No description provided for @animalCheckConnection.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحقق من الاتصال ثم أعد المحاولة.'**
+  String get animalCheckConnection;
+
+  /// No description provided for @animalWeight.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوزن'**
+  String get animalWeight;
+
+  /// No description provided for @animalAgeLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'العمر'**
+  String get animalAgeLabel;
+
+  /// No description provided for @animalPrice.
+  ///
+  /// In ar, this message translates to:
+  /// **'السعر'**
+  String get animalPrice;
+
+  /// No description provided for @animalDeposit.
+  ///
+  /// In ar, this message translates to:
+  /// **'العربون'**
+  String get animalDeposit;
+
+  /// No description provided for @animalDepositDue.
+  ///
+  /// In ar, this message translates to:
+  /// **'{amount} · مستحق'**
+  String animalDepositDue(String amount);
+
+  /// No description provided for @animalDepositPaid.
+  ///
+  /// In ar, this message translates to:
+  /// **'{amount} · مدفوع'**
+  String animalDepositPaid(String amount);
+
+  /// No description provided for @animalDepositPaidLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'العربون المدفوع'**
+  String get animalDepositPaidLine;
+
+  /// No description provided for @animalVisitCredit.
+  ///
+  /// In ar, this message translates to:
+  /// **'رسوم الزيارة المخصومة'**
+  String get animalVisitCredit;
+
+  /// No description provided for @animalRemaining.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتبقي قبل التغليف والتوصيل'**
+  String get animalRemaining;
+
+  /// No description provided for @animalSlaughterDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'موعد الذبح'**
+  String get animalSlaughterDay;
+
+  /// No description provided for @animalPayFirstTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ادفع العربون لفتح المواعيد'**
+  String get animalPayFirstTitle;
+
+  /// No description provided for @animalPayFirstBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُحجز الحيوان لك حتى {time}.'**
+  String animalPayFirstBody(String time);
+
+  /// No description provided for @animalPendingTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'جاري تأكيد الدفع'**
+  String get animalPendingTitle;
+
+  /// No description provided for @animalPendingBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سنحدّث الحالة فور وصول النتيجة.'**
+  String get animalPendingBody;
+
+  /// No description provided for @animalPickDayTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر يوم الذبح'**
+  String get animalPickDayTitle;
+
+  /// No description provided for @animalPickDayBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعدها تختار التقطيع والتغليف وتدفع المتبقي.'**
+  String get animalPickDayBody;
+
+  /// No description provided for @animalScheduledTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الذبح {day}'**
+  String animalScheduledTitle(String day);
+
+  /// No description provided for @animalOrderNumber.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الطلب {number}'**
+  String animalOrderNumber(String number);
+
+  /// No description provided for @animalUnpaidTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكمل الدفع لتأكيد الموعد'**
+  String get animalUnpaidTitle;
+
+  /// No description provided for @animalUnpaidBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُلغى الموعد إن لم يكتمل الدفع حتى {time}.'**
+  String animalUnpaidBody(String time);
+
+  /// No description provided for @animalLinkedBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستجد العربون مخصومًا في طلب المناسبة.'**
+  String get animalLinkedBody;
+
+  /// No description provided for @animalPayDeposit.
+  ///
+  /// In ar, this message translates to:
+  /// **'ادفع العربون {amount} ر.س'**
+  String animalPayDeposit(String amount);
+
+  /// No description provided for @animalPayDepositShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'ادفع العربون'**
+  String get animalPayDepositShort;
+
+  /// No description provided for @animalConfirmDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد موعد الذبح'**
+  String get animalConfirmDay;
+
+  /// No description provided for @animalDayConfirmed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تأكيد الموعد'**
+  String get animalDayConfirmed;
+
+  /// No description provided for @animalLinkOccasion.
+  ///
+  /// In ar, this message translates to:
+  /// **'اربطه بطلب مناسبة'**
+  String get animalLinkOccasion;
+
+  /// No description provided for @animalLinkBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر طلب المناسبة الذي يُذبح له الحيوان. لا يمكن فك الربط من التطبيق.'**
+  String get animalLinkBody;
+
+  /// No description provided for @animalLinkEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد طلب مناسبة ينتظر التسعير. أنشئ طلبًا أولًا ثم اربط الحيوان به.'**
+  String get animalLinkEmpty;
+
+  /// No description provided for @animalLinkConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'ربط الحيوان'**
+  String get animalLinkConfirm;
+
+  /// No description provided for @animalViewOccasion.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض طلب المناسبة'**
+  String get animalViewOccasion;
+
+  /// No description provided for @animalCancel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء حجز الحيوان'**
+  String get animalCancel;
+
+  /// No description provided for @animalCancelTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء حجز الحيوان؟'**
+  String get animalCancelTitle;
+
+  /// No description provided for @animalCancelBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيُتاح الحيوان لغيرك.'**
+  String get animalCancelBody;
+
+  /// No description provided for @animalCancelPaidBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'العربون غير مسترد بعد الدفع، وسيُتاح الحيوان لغيرك.'**
+  String get animalCancelPaidBody;
+
+  /// No description provided for @animalCancelledExpired.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهت مهلة دفع العربون'**
+  String get animalCancelledExpired;
+
+  /// No description provided for @animalCancelledCustomer.
+  ///
+  /// In ar, this message translates to:
+  /// **'ألغيتها أنت'**
+  String get animalCancelledCustomer;
+
+  /// No description provided for @animalCancelledVendor.
+  ///
+  /// In ar, this message translates to:
+  /// **'ألغاها البائع'**
+  String get animalCancelledVendor;
+
+  /// No description provided for @animalRefundPending.
+  ///
+  /// In ar, this message translates to:
+  /// **'جاري رد العربون إليك.'**
+  String get animalRefundPending;
+
+  /// No description provided for @animalRefunded.
+  ///
+  /// In ar, this message translates to:
+  /// **'رُدّ العربون إليك.'**
+  String get animalRefunded;
+
+  /// No description provided for @animalErrStatus.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيّرت حالة الحيوان. راجع آخر حالة ثم أعد المحاولة.'**
+  String get animalErrStatus;
+
+  /// No description provided for @animalErrNotLinkable.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يمكن ربط الحيوان بهذا الطلب. اختر طلبًا آخر.'**
+  String get animalErrNotLinkable;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -5144,4 +5144,223 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get chatReportDone => 'تم';
+
+  @override
+  String get animalDetailTitle => 'تفاصيل الحيوان';
+
+  @override
+  String animalName(String name, String tag) {
+    return '$name · $tag';
+  }
+
+  @override
+  String animalAge(int months) {
+    String _temp0 = intl.Intl.pluralLogic(
+      months,
+      locale: localeName,
+      other: '$months شهر',
+      many: '$months شهرًا',
+      few: '$months أشهر',
+      two: 'شهران',
+      one: 'شهر واحد',
+      zero: 'أقل من شهر',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String animalAged(int months) {
+    String _temp0 = intl.Intl.pluralLogic(
+      months,
+      locale: localeName,
+      other: 'عمر $months شهر',
+      many: 'عمر $months شهرًا',
+      few: 'عمر $months أشهر',
+      two: 'عمر شهرين',
+      one: 'عمر شهر',
+      zero: 'عمر أقل من شهر',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get animalStatusReserved => 'عربون مستحق';
+
+  @override
+  String get animalStatusDepositPaid => 'عربون مدفوع';
+
+  @override
+  String animalStatusScheduled(String date) {
+    return 'مجدول: $date';
+  }
+
+  @override
+  String get animalStatusLinked => 'مرتبطة بطلب مناسبة';
+
+  @override
+  String get animalStatusSlaughtered => 'تم الذبح';
+
+  @override
+  String get animalStatusCancelled => 'ملغاة';
+
+  @override
+  String get animalStatusUnknown => 'قيد المتابعة';
+
+  @override
+  String get animalsEmptyTitle => 'لا توجد مواشٍ بعد';
+
+  @override
+  String get animalsEmptyBody => 'بعد زيارة المزرعة واختيار ذبيحتك ستظهر هنا مع العربون والموعد.';
+
+  @override
+  String get animalsBookVisitEmpty => 'احجز زيارة';
+
+  @override
+  String get animalsBookVisit => 'حجز زيارة';
+
+  @override
+  String get animalsLoadError => 'تعذّر تحميل مواشيك';
+
+  @override
+  String get animalLoadError => 'تعذّر تحميل البيانات';
+
+  @override
+  String get animalCheckConnection => 'تحقق من الاتصال ثم أعد المحاولة.';
+
+  @override
+  String get animalWeight => 'الوزن';
+
+  @override
+  String get animalAgeLabel => 'العمر';
+
+  @override
+  String get animalPrice => 'السعر';
+
+  @override
+  String get animalDeposit => 'العربون';
+
+  @override
+  String animalDepositDue(String amount) {
+    return '$amount · مستحق';
+  }
+
+  @override
+  String animalDepositPaid(String amount) {
+    return '$amount · مدفوع';
+  }
+
+  @override
+  String get animalDepositPaidLine => 'العربون المدفوع';
+
+  @override
+  String get animalVisitCredit => 'رسوم الزيارة المخصومة';
+
+  @override
+  String get animalRemaining => 'المتبقي قبل التغليف والتوصيل';
+
+  @override
+  String get animalSlaughterDay => 'موعد الذبح';
+
+  @override
+  String get animalPayFirstTitle => 'ادفع العربون لفتح المواعيد';
+
+  @override
+  String animalPayFirstBody(String time) {
+    return 'يُحجز الحيوان لك حتى $time.';
+  }
+
+  @override
+  String get animalPendingTitle => 'جاري تأكيد الدفع';
+
+  @override
+  String get animalPendingBody => 'سنحدّث الحالة فور وصول النتيجة.';
+
+  @override
+  String get animalPickDayTitle => 'اختر يوم الذبح';
+
+  @override
+  String get animalPickDayBody => 'بعدها تختار التقطيع والتغليف وتدفع المتبقي.';
+
+  @override
+  String animalScheduledTitle(String day) {
+    return 'الذبح $day';
+  }
+
+  @override
+  String animalOrderNumber(String number) {
+    return 'رقم الطلب $number';
+  }
+
+  @override
+  String get animalUnpaidTitle => 'أكمل الدفع لتأكيد الموعد';
+
+  @override
+  String animalUnpaidBody(String time) {
+    return 'يُلغى الموعد إن لم يكتمل الدفع حتى $time.';
+  }
+
+  @override
+  String get animalLinkedBody => 'ستجد العربون مخصومًا في طلب المناسبة.';
+
+  @override
+  String animalPayDeposit(String amount) {
+    return 'ادفع العربون $amount ر.س';
+  }
+
+  @override
+  String get animalPayDepositShort => 'ادفع العربون';
+
+  @override
+  String get animalConfirmDay => 'تأكيد موعد الذبح';
+
+  @override
+  String get animalDayConfirmed => 'تم تأكيد الموعد';
+
+  @override
+  String get animalLinkOccasion => 'اربطه بطلب مناسبة';
+
+  @override
+  String get animalLinkBody => 'اختر طلب المناسبة الذي يُذبح له الحيوان. لا يمكن فك الربط من التطبيق.';
+
+  @override
+  String get animalLinkEmpty => 'لا يوجد طلب مناسبة ينتظر التسعير. أنشئ طلبًا أولًا ثم اربط الحيوان به.';
+
+  @override
+  String get animalLinkConfirm => 'ربط الحيوان';
+
+  @override
+  String get animalViewOccasion => 'عرض طلب المناسبة';
+
+  @override
+  String get animalCancel => 'إلغاء حجز الحيوان';
+
+  @override
+  String get animalCancelTitle => 'إلغاء حجز الحيوان؟';
+
+  @override
+  String get animalCancelBody => 'سيُتاح الحيوان لغيرك.';
+
+  @override
+  String get animalCancelPaidBody => 'العربون غير مسترد بعد الدفع، وسيُتاح الحيوان لغيرك.';
+
+  @override
+  String get animalCancelledExpired => 'انتهت مهلة دفع العربون';
+
+  @override
+  String get animalCancelledCustomer => 'ألغيتها أنت';
+
+  @override
+  String get animalCancelledVendor => 'ألغاها البائع';
+
+  @override
+  String get animalRefundPending => 'جاري رد العربون إليك.';
+
+  @override
+  String get animalRefunded => 'رُدّ العربون إليك.';
+
+  @override
+  String get animalErrStatus => 'تغيّرت حالة الحيوان. راجع آخر حالة ثم أعد المحاولة.';
+
+  @override
+  String get animalErrNotLinkable => 'لا يمكن ربط الحيوان بهذا الطلب. اختر طلبًا آخر.';
 }
