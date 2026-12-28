@@ -619,11 +619,16 @@ describe('Kitchen board (e2e)', () => {
         phone.replace(/^\+966/, '0'),
         phone.replace(/^\+966/, ''),
         'البيت',
-        String(zone.inside.latitude),
-        String(zone.inside.longitude),
       ]) {
         expect(text).not.toContain(secret);
       }
+      // The address point as a number anywhere in the answer (a substring would match a timestamp).
+      expect(numbersIn(answer)).not.toEqual(
+        expect.arrayContaining([zone.inside.latitude]),
+      );
+      expect(numbersIn(answer)).not.toEqual(
+        expect.arrayContaining([zone.inside.longitude]),
+      );
       for (const key of [
         '"customer"',
         '"customerName"',
@@ -736,3 +741,10 @@ describe('Kitchen board (e2e)', () => {
     ).rejects.toThrow();
   });
 });
+
+/** Every number in a JSON answer, at any depth. */
+function numbersIn(value: unknown): number[] {
+  if (typeof value === 'number') return [value];
+  if (value === null || typeof value !== 'object') return [];
+  return Object.values(value).flatMap(numbersIn);
+}
