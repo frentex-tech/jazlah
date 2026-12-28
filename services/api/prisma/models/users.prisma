@@ -106,6 +106,8 @@ model User {
   feedReportsReceived FeedReport[]              @relation("FeedReportedUser")
   feedModerationSteps FeedModerationActionLog[] @relation("FeedModerator")
 
+  reservedAnimals ReservedAnimal[]
+
   @@unique([phone], map: "users_phone_key")
   @@index([feedBannedBy])
   @@index([feedBanReportId])

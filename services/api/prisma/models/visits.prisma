@@ -82,6 +82,8 @@ model VisitBooking {
   user               User      @relation(fields: [userId], references: [id], onDelete: Restrict)
   vendor             Vendor    @relation(fields: [vendorId], references: [id], onDelete: Restrict)
   payments           Payment[]
+  animals            ReservedAnimal[] @relation("ReservedAnimalBooking")
+  creditedAnimals    ReservedAnimal[] @relation("ReservedAnimalCreditedBooking")
 
   @@index([vendorId, startsAt, id], map: "visit_bookings_vendor_id_starts_at_idx")
   @@index([userId, startsAt(sort: Desc), id(sort: Desc)], map: "visit_bookings_user_id_starts_at_idx")

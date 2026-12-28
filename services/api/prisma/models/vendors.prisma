@@ -134,6 +134,8 @@ model Vendor {
   financeAccount   VendorAccount?
   payouts          VendorPayout[]
 
+  reservedAnimals ReservedAnimal[]
+
   @@unique([applicationId], map: "vendors_application_id_key")
   /// One vendor per commercial registration number (null for the platform vendor).
   @@unique([commercialRegistrationNumber], map: "vendors_commercial_registration_number_key")
