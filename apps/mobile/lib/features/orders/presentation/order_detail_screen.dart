@@ -431,6 +431,8 @@ class _Body extends ConsumerWidget {
         pointsDiscount: o.pointsDiscount,
         deliveryFee: delivery ? o.deliveryFee : null,
         serviceFee: o.serviceFee,
+        deposit: o.deposit,
+        visitFeeCredit: o.visitFeeCredit,
         vat: o.vatAmount,
         total: o.total,
       ),
