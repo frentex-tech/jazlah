@@ -1,4 +1,5 @@
 import { validFeedQuery } from "@/features/feed/filters";
+import { closeChat } from "@/server/chat-relay";
 import { isIP } from "node:net";
 import { NextResponse, type NextRequest } from "next/server";
 import createClient from "openapi-fetch";
@@ -151,6 +152,7 @@ async function handle(
       });
     if (match === "/v1/public/auth/logout" && session) {
       const last = await consume(session);
+      closeChat(session.id);
       if (!last?.tokens) return setCookie(reply(null, 204));
       try {
         const { response, error } = await client.POST(match, {
@@ -217,6 +219,7 @@ async function handle(
       });
       if (!data) return failure(response, error);
       if (!valid(data) || !(await consume(session))) return expired();
+      closeChat(session.id);
       const next = await create(data);
       return setCookie(
         reply({
@@ -291,6 +294,7 @@ async function handle(
       response = await call(rotated.tokens.accessToken);
       if (response.ok && method === "delete" && match === "/v1/customer/me") {
         await consume(rotated);
+        closeChat(rotated.id);
         return setCookie(reply(null, 204));
       }
       return setCookie(
@@ -306,6 +310,7 @@ async function handle(
       session
     ) {
       await consume(session);
+      closeChat(session.id);
       return setCookie(reply(null, 204));
     }
     return await resultResponse(response);

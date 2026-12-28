@@ -1,4 +1,5 @@
 "use client";
+import { useLive } from "./live";
 import { useQuery } from "@tanstack/react-query";
 import { Link, Button } from "@jazlah/ui";
 import { sar } from "@jazlah/ui/format";
@@ -86,6 +87,7 @@ function Inbox({ lang, id, user }: Props & { user: string }) {
     queryFn: ({ signal }) =>
       request("/v1/customer/conversations/{id}", "get", { id, signal }),
   });
+  useLive(user);
   const unread = useUnread(user);
   return (
     <div className="grid min-w-0 gap-s20">
