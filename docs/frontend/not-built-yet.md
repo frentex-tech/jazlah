@@ -309,3 +309,13 @@ When one of these lands, its endpoints appear in `openapi.json`, and this file a
 | Badge «قيد المراجعة» | «إشراف الإعلانات»: status column | Posts go live without a review (moderation.md §3.4); «بانتظار المراجعة» lists the reported ones | — |
 | Counts on the status tabs | «طلبات البائعين»: tabs | No counts endpoint for seller applications (§5.2) | FED-API-2 #150 |
 | Drag-to-reorder | «أنواع الأعلاف» | The order is each type's `sortOrder`, edited in the type dialog; the API has no bulk reorder (feed.md §4.7) | — |
+
+### #168 VIS-DSH-1 part B (admin visits)
+
+`docs/design/screens.md` «المواعيد والزيارة» has no admin frame, so `/admin/settings/visits` (default weekly slots, the visit numbers, and the vendors with `visitsEnabled`, fee, credit and farm) and `/admin/visits` (bookings across vendors, read only) follow the existing admin settings and list patterns.
+
+| Not built | Screen | Why | Issue |
+|---|---|---|---|
+| A Figma frame for each admin visits screen | `/admin/settings/visits`, `/admin/visits`, `/admin/visits/[id]` | Figma has the vendor visit screens only (131-78708…) | — |
+| Cancel, refund or move a booking | `/admin/visits/[id]` | The admin only reads bookings in this part (visits.md §11) | — |
+| Partial refund of a visit fee | `/admin/visits/[id]` | visits.md §11 | — |

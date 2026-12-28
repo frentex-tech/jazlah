@@ -16,6 +16,7 @@ import { StateCard } from '@/components/ui/state-card';
 import { Tabs } from '@/components/ui/tabs';
 import { toast } from '@/components/ui/toast';
 import { VendorCapacityTab } from '@/features/operations/vendor-capacity';
+import { useCan } from '@/features/staff/me-context';
 import { Link } from '@/i18n/navigation';
 import { PERMISSION_DENIED, VENDOR_CR_EXISTS, ApiError, panelFetch } from '@/lib/panel-fetch';
 import { bpsOf, percentOf, type Application, type ApplicationDetail, type Review, type Vendor } from './types';
@@ -326,6 +327,7 @@ function Decision({ review: { vendor, application }, name, onOpen }: { review: R
   const locale = useLocale();
   // The checklist helps the reviewer; the API keeps no record of it.
   const [checks, setChecks] = useState({ cr: false, docs: false, location: false });
+  const canVisits = useCan('settings'); // the visits settings page (visits.md §5.4) is the settings area's
 
   if (vendor) {
     const active = vendor.status === 'active';
@@ -337,6 +339,7 @@ function Decision({ review: { vendor, application }, name, onOpen }: { review: R
           <Row label={t('active.commission')} value={`${percentOf(vendor.commissionBasisPoints)}%`} />
           {!active && vendor.suspensionReason && <Row label={t('suspended.reason')} value={vendor.suspensionReason} />}
         </dl>
+        {canVisits && <Link href={{ pathname: '/admin/settings/visits', query: { vendor: vendor.id } }} className="inline-flex min-h-11 items-center self-center text-label-m text-ember">{t('active.visits')}</Link>}
         {active ? (
           <Button variant="danger" className="w-full" onClick={() => onOpen('suspend')}>{t('active.suspend')}</Button>
         ) : (

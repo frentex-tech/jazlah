@@ -1,5 +1,5 @@
 import {
-  Bank, CalendarCheck, Grains, CalendarStar, ChatCircleText, ClipboardText, IdentificationBadge, Camera, ChartLineUp, CookingPot, Gear, ListChecks, Package, PawPrint, Receipt, Star, Storefront, Ticket, Truck, Users, Wallet,
+  Bank, Barn, CalendarCheck, Grains, CalendarStar, ChatCircleText, ClipboardText, IdentificationBadge, Camera, ChartLineUp, CookingPot, Gear, ListChecks, Package, PawPrint, Receipt, Star, Storefront, Ticket, Truck, Users, Wallet,
 } from '@phosphor-icons/react/dist/ssr';
 import type { Icon, IconWeight } from '@phosphor-icons/react';
 import type { FeatureName } from '@/features/flags/types';
@@ -42,6 +42,7 @@ export const NAV: Record<Panel, NavItem[]> = {
     { key: 'delivery', group: 'operations', href: '/admin/delivery', icon: Truck },
     { key: 'cooking', group: 'operations', href: '/admin/cooking', icon: Package, flag: 'kitchens' },
     { key: 'occasions', group: 'operations', href: '/admin/occasions', icon: CalendarCheck, flag: 'occasions' },
+    { key: 'visits', group: 'operations', href: '/admin/visits', icon: Barn, flag: 'visits' },
     // The season is under settings, its board under orders, so a role with orders only goes to the board.
     { key: 'adha', group: 'operations', href: '/admin/adha', orHref: '/admin/adha/board', icon: CalendarStar, flag: 'adha' },
     { key: 'complaints', group: 'operations', href: '/admin/complaints', icon: ChatCircleText, flag: 'complaints' },

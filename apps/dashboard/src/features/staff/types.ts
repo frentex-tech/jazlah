@@ -33,6 +33,7 @@ const SEGMENT: Record<string, Area> = {
   marketing: 'marketing', content: 'marketing', staff: 'staff', 'audit-log': 'audit', settings: 'settings',
   adha: 'settings', // the season (adha contract §2); its board is under orders, below
   occasions: 'orders', // the queue, detail, quoting and rejecting are under orders (occasions contract §2)
+  visits: 'orders', // the bookings list and detail (visits.md §5.4); the visit settings are under /admin/settings
   feed: 'feed', // moderation and the feed types (feed.md D-9); the feed settings are under /admin/settings
 };
 export function areaOf(pathname: string): Area | null {
