@@ -45,7 +45,8 @@ export const SLOTS = { max: 8, capacity: [1, 500], stepMinutes: 15 } as const;
 export const FEE = { max: 100_000 } as const;
 export const FARM = { latitude: [16, 33], longitude: [34, 56], address: [2, 200], instructions: 500 } as const;
 
-const STEP = /^([01]\d|2[0-3]):(00|15|30|45)$/;
+/** §3.6: a time on a 15-minute step. */
+export const STEP = /^([01]\d|2[0-3]):(00|15|30|45)$/;
 /**
  * Why a weekday's slots can't be saved (§3.6: ≤ 8, 15-minute steps, start < end, capacity 1–500, no overlap), with
  * the first bad index; null when they can. The order typed doesn't matter: `sortSlots` puts them in time order before

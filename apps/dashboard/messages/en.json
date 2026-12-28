@@ -5619,7 +5619,7 @@
         "count": "At most {max} slots a day",
         "time": "Pick a time in 15-minute steps",
         "order": "The end must be after the start",
-        "capacity": "Visitors from 1 to 500",
+        "capacity": "Visitors from {min} to {max}",
         "overlap": "Overlaps another slot that day",
         "invalid": "Check this slot"
       }
@@ -5795,7 +5795,8 @@
         "checkedInAt": "Checked in",
         "completedAt": "Visit done",
         "cancelledAt": "Booking cancelled",
-        "noShowAt": "No-show"
+        "noShowAt": "No-show",
+        "expiredAt": "Payment expired"
       },
       "money": "Fee and payment",
       "fee": "Visit fee",
@@ -5806,6 +5807,7 @@
       "feePaidAt": "Paid at",
       "payment": "Payment",
       "cancellation": "Cancellation and refund",
+      "refundTitle": "Refund",
       "cancelledBy": "Cancelled by",
       "by": {
         "customer": "Customer",

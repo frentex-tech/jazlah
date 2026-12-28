@@ -130,8 +130,7 @@ test('the detail: read only, every field, back to the list', async ({ page, cont
   await expect(main).toContainText('أُلغي الحجز');
   // §11: no admin actions; the only button is back.
   await expect(main.getByRole('button')).toHaveText(['رجوع']);
-  await main.getByRole('button', { name: 'رجوع' }).click();
-  await expect(page).toHaveURL(/\/admin\/visits\?status=cancelled/);
+  await follow(page, main.getByRole('button', { name: 'رجوع' }), /\/admin\/visits\?status=cancelled/);
 
   await page.goto(`/admin/visits/${BOOKING}`);
   await expect(page.getByRole('heading', { level: 1, name: /VS-4821/ })).toBeVisible();
@@ -141,4 +140,15 @@ test('the detail: read only, every field, back to the list', async ({ page, cont
 
   await page.goto('/admin/visits/00000000-0000-4000-8000-000000000000');
   await expect(main).toContainText('الحجز غير موجود');
+});
+
+test('an orders-only staff: the list loads, without the vendor filter (its vendors are the settings area\'s)', async ({ page, context }) => {
+  await signInAs(context, ['admin']);
+  expect(await flag(page, true)).toBe(true);
+  // The staff mock's «-orders» token: only the `orders` area, so GET /api/admin/visits/vendors is PERMISSION_DENIED.
+  await context.addCookies([{ url: `http://localhost:${process.env.PORT ?? 3001}`, httpOnly: true, name: 'jz_at_admin', value: 'mock-at-admin-orders' }]);
+  await page.goto('/admin/visits');
+  await expect(dataRows(page)).toHaveCount(5);
+  await expect(page.getByRole('main').getByLabel('من تاريخ')).toBeVisible();
+  await expect(page.getByRole('main').getByLabel('المتجر', { exact: true })).toHaveCount(0);
 });

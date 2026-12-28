@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { fromSlotDrafts, nextSlot, notOfferedReason, readVendorDraft, toSlotDrafts, toVendorDraft } from './settings-form.ts';
+import { fromSlotDrafts, nextSlot, notOfferedReason, readVendorDraft, sheetFieldErrors, templateFieldErrors, toSlotDrafts, toVendorDraft } from './settings-form.ts';
 import { slotsError, sortSlots } from './types.ts';
 
 // §3.6 slot rules (the admin template: an empty day is closed by default).
@@ -52,4 +52,13 @@ assert.deepEqual(readVendorDraft({ ...d, fee: '1000.01' }, true, halalas).errors
 assert.deepEqual(readVendorDraft({ ...d, fee: 'x' }, true, halalas).errors, { fee: true });
 assert.deepEqual(readVendorDraft({ ...d, latitude: '15.9', longitude: '56.1', address: 'x' }, true, halalas).errors, { latitude: true, longitude: true, address: true });
 assert.deepEqual(readVendorDraft({ ...d, longitude: '' }, true, halalas).errors, { longitude: true }); // one coordinate alone
+assert.deepEqual(readVendorDraft({ ...d, latitude: '٢٤٫٧', longitude: '٤٦٫٦' }, true, halalas).value?.farm?.latitude, 24.7); // Arabic keyboard
+
+// A server VALIDATION_FAILED → the inputs it names; nothing mapped → empty (the forms toast «تعذّر الحفظ»).
+assert.deepEqual(templateFieldErrors({ 'defaultSlots.mon.2.capacity': 'x', 'defaultSlots.fri': 'x', bookingHorizonDays: 'x', 'defaultSlots.xyz.0': 'x' }), { nums: ['bookingHorizonDays'], slots: { mon: 2, fri: null } });
+assert.deepEqual(templateFieldErrors({ other: 'x' }), { nums: [], slots: {} });
+assert.deepEqual(sheetFieldErrors({ visitFeeHalalas: 'x', 'farm.instructions.ar': 'x' }), { fee: true, instructionsAr: true });
+assert.deepEqual(sheetFieldErrors({ 'farm.instructions': 'x', farm: 'x' }), { instructionsAr: true, instructionsEn: true, latitude: true });
+assert.deepEqual(sheetFieldErrors({ 'farm.instructions.en': 'x', 'farm.longitude': 'x', 'farm.address': 'x' }), { instructionsEn: true, longitude: true, address: true });
+assert.deepEqual(sheetFieldErrors({ unknown: 'x' }), {});
 console.log('visits: ok');

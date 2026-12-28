@@ -24,16 +24,14 @@ import { hm, nameOf } from '@/features/orders/format';
 import { halalasOf, sar } from '@/lib/money';
 import { ApiError, failedState, panelFetch, PERMISSION_DENIED } from '@/lib/panel-fetch';
 import { cn } from '@/lib/utils';
-import { fromSlotDrafts, nextSlot, notOfferedReason, readVendorDraft, type SlotDraft, toSlotDrafts, toVendorDraft, type VendorDraft, type VendorDraftField } from './settings-form';
-import { type Day, FARM, SETTINGS, SLOTS, slotsError, sortSlots, type VendorVisits, type VisitSettings, type VisitVendor, type VisitVendorPage, WEEKDAYS } from './types';
+import { fromSlotDrafts, nextSlot, notOfferedReason, readVendorDraft, sheetFieldErrors, type SlotDraft, templateFieldErrors, toSlotDrafts, toVendorDraft, type VendorDraft, type VendorDraftField } from './settings-form';
+import { type Day, FARM, SETTINGS, SLOTS, slotsError, STEP, sortSlots, type VendorVisits, type VisitSettings, type VisitVendor, type VisitVendorPage, WEEKDAYS } from './types';
 
 type NumKey = keyof typeof SETTINGS;
 const KEYS = Object.keys(SETTINGS) as NumKey[];
 const URL = '/api/admin/visits/settings';
 type Slots = Record<Day, SlotDraft[]>;
 type SlotError = NonNullable<ReturnType<typeof slotsError>>;
-// slotsError's 15-minute rule, to put a `time` error on the field that breaks it.
-const STEP = /^([01]\d|2[0-3]):(00|15|30|45)$/;
 const grid = 'grid grid-cols-3 gap-x-s16 gap-y-s12 max-md:grid-cols-1';
 
 /**
@@ -111,16 +109,13 @@ function TemplateForm({ onDenied }: { onDenied: () => void }) {
       toast('success', t('saved'));
     } catch (e) {
       const fields = fieldErrors(e);
-      if (fields) {
-        setNumErrors(Object.fromEntries(Object.keys(fields).filter((k) => k in SETTINGS).map((k) => [k, numMessage(k as NumKey, 'range')])));
-        const bad: Partial<Record<Day, number | null>> = {};
-        for (const k of Object.keys(fields)) {
-          const [root, day, index] = k.split('.');
-          if (root === 'defaultSlots' && WEEKDAYS.includes(day as Day)) bad[day as Day] = index !== undefined && /^\d+$/.test(index) ? Number(index) : null;
-        }
-        setServerSlots(bad);
+      const bad = fields && templateFieldErrors(fields);
+      if (bad && (bad.nums.length || Object.keys(bad.slots).length)) {
+        setNumErrors(Object.fromEntries(bad.nums.map((k) => [k, numMessage(k, 'range')])));
+        setServerSlots(bad.slots);
         toast('error', t('invalid'));
-      } else if (e instanceof ApiError && e.code === PERMISSION_DENIED) onDenied();
+      } else if (fields) toast('error', t('failed'));
+      else if (e instanceof ApiError && e.code === PERMISSION_DENIED) onDenied();
       else toast('error', t('failed'));
     } finally {
       setSaving(false);
@@ -137,7 +132,7 @@ function TemplateForm({ onDenied }: { onDenied: () => void }) {
     const s = slots![d][i]!;
     if (e && e.index === i) {
       const on = e.error === 'capacity' ? 'capacity' : e.error === 'overlap' ? 'start' : e.error === 'order' ? 'end' : STEP.test(s.start) ? 'end' : 'start';
-      return on === field ? t(`slots.errors.${e.error}`, { max: SLOTS.max }) : undefined;
+      return on === field ? t(`slots.errors.${e.error}`, { min: SLOTS.capacity[0], max: e.error === 'capacity' ? SLOTS.capacity[1] : SLOTS.max }) : undefined;
     }
     return !e && serverSlots[d] === i && field === 'start' ? t('slots.errors.invalid') : undefined;
   }
@@ -211,7 +206,6 @@ function TemplateForm({ onDenied }: { onDenied: () => void }) {
 
 const FILTERS = { all: undefined, enabled: 'true', disabled: 'false' } as const;
 type Filter = keyof typeof FILTERS;
-const SHEET_FIELD: Record<string, VendorDraftField> = { visitFeeHalalas: 'fee', 'farm.latitude': 'latitude', 'farm.longitude': 'longitude', 'farm.address': 'address', 'farm.instructions.ar': 'instructionsAr', 'farm.instructions.en': 'instructionsEn', farm: 'latitude' };
 const rowId = (id: string) => `visit-vendor-${id}`;
 
 function Vendors({ onDenied }: { onDenied: () => void }) {
@@ -255,15 +249,22 @@ function Vendors({ onDenied }: { onDenied: () => void }) {
     setErrors({});
   };
 
-  async function loadMore() {
-    if (typeof data !== 'object' || !data.next) return;
+  /** The next page; `deepLink` lets the `?vendor=` search go on after it (only when it came, for this filter). */
+  async function loadMore(deepLink = false): Promise<boolean> {
+    if (typeof data !== 'object' || !data.next) return false;
+    const req = latest.current;
     setMore(true);
     try {
       const p = await fetchPage(data.next);
+      if (req !== latest.current) return false; // the filter changed meanwhile: `load` owns the list now
+      if (deepLink) handled.current = false;
       setData({ rows: [...data.rows, ...p.items], next: p.nextCursor });
+      return true;
     } catch (e) {
+      if (req !== latest.current) return false;
       if (e instanceof ApiError && e.code === PERMISSION_DENIED) onDenied();
       else toast('error', t('failed'));
+      return false;
     } finally {
       setMore(false);
     }
@@ -277,7 +278,10 @@ function Vendors({ onDenied }: { onDenied: () => void }) {
       handled.current = true;
       document.getElementById(rowId(v.vendorId))?.scrollIntoView({ block: 'center' });
       open(v);
-    } else if (data.next) void loadMore();
+    } else if (data.next) {
+      handled.current = true; // until the page lands: a failed page ends the search instead of retrying forever
+      void loadMore(true);
+    }
     else handled.current = true; // not a vendor of the list: the page as usual
     // eslint-disable-next-line react-hooks/exhaustive-deps -- loadMore reads `data`, which is a dependency
   }, [asked, data, more]);
@@ -301,7 +305,9 @@ function Vendors({ onDenied }: { onDenied: () => void }) {
 
   async function saveSheet() {
     if (!editing || !draft || saving) return;
-    const r = readVendorDraft(draft, editing.visitsEnabled, halalasOf);
+    // The switch may have moved since the sheet opened: the row as the list has it now.
+    const row = (typeof data === 'object' && data.rows.find((x) => x.vendorId === editing.vendorId)) || editing;
+    const r = readVendorDraft(draft, row.visitsEnabled, halalasOf);
     setErrors(r.errors ?? {});
     if (r.errors) return;
     setSaving(true);
@@ -311,7 +317,9 @@ function Vendors({ onDenied }: { onDenied: () => void }) {
       setEditing(null);
     } catch (e) {
       const fields = fieldErrors(e);
-      if (fields) setErrors(Object.fromEntries(Object.keys(fields).flatMap((k) => (SHEET_FIELD[k] ? [[SHEET_FIELD[k], true]] : []))));
+      const bad = fields && sheetFieldErrors(fields);
+      if (bad && Object.keys(bad).length) setErrors(bad);
+      else if (fields) toast('error', t('failed'));
       else if (e instanceof ApiError && e.code === PERMISSION_DENIED) onDenied();
       else toast('error', t('failed'));
     } finally {

@@ -14,9 +14,8 @@ import { longDay } from '@/lib/calendar';
 import { at } from '@/lib/date';
 import { sar } from '@/lib/money';
 import { ApiError, failedState, panelFetch } from '@/lib/panel-fetch';
-import { refundOf, STATUS_BADGE, timelineOf } from './format';
+import { feeOf, refundOf, slotOf, STATUS_BADGE, timelineOf } from './format';
 import { type AdminVisit, FEATURE_DISABLED } from './types';
-import { feeOf, slotOf } from './visits-list';
 
 const box = 'flex w-full flex-col gap-s12 border-b border-line pb-s20 tabular-nums';
 
@@ -57,7 +56,8 @@ export function VisitDetail({ id }: { id: string }) {
   if (v === 'error') return <>{header(t('detail.title'))}<StateCard kind="error" title={ts('error.title')} body={ts('error.body')} action={<Button onClick={() => void load()}>{ts('error.action')}</Button>} /></>;
 
   const refund = refundOf(v);
-  const steps = timelineOf(v);
+  // §2: no moment is stored for the expiry (the type has no `paymentExpiresAt`), so its step shows without a time.
+  const steps: { key: string; at?: string }[] = [...timelineOf(v), ...(v.status === 'expired' ? [{ key: 'expiredAt' }] : [])];
   const final = ['cancelled', 'no_show', 'expired'].includes(v.status);
   return (
     <>
@@ -80,7 +80,7 @@ export function VisitDetail({ id }: { id: string }) {
           <StatusTimeline label={t('detail.timeline')} steps={steps.map((s, i) => ({
             key: s.key,
             label: t(`detail.events.${s.key}`),
-            time: at(s.at, locale),
+            time: s.at && at(s.at, locale),
             state: i === steps.length - 1 && !final && v.status !== 'completed' ? 'current' : 'done',
             danger: i === steps.length - 1 && final,
           }))} />
@@ -98,7 +98,7 @@ export function VisitDetail({ id }: { id: string }) {
           </section>
           {(v.status === 'cancelled' || refund) && (
             <section aria-labelledby="vis-cancel" className={box}>
-              <h2 id="vis-cancel" className="text-h3 text-ink">{t('detail.cancellation')}</h2>
+              <h2 id="vis-cancel" className="text-h3 text-ink">{t(v.status === 'expired' ? 'detail.refundTitle' : 'detail.cancellation')}</h2>
               <dl className="flex flex-col gap-s12">
                 {v.cancelledBy && <Kv k={t('detail.cancelledBy')} v={t(`detail.by.${v.cancelledBy}`)} />}
                 {v.cancelReason && <Kv k={t('detail.cancelReason')} v={v.cancelReason} />}

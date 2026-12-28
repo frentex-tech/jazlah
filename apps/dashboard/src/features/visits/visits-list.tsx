@@ -20,18 +20,11 @@ import { useListQuery } from '@/features/feed/use-list-query';
 import { dateOf, nameOf } from '@/features/orders/format';
 import { useRouter } from '@/i18n/navigation';
 import { longDay } from '@/lib/calendar';
-import { timeOf } from '@/lib/date';
 import { sar } from '@/lib/money';
 import { ApiError, failedState, panelFetch } from '@/lib/panel-fetch';
-import { refundOf, STATUS_BADGE } from './format';
+import { feeOf, refundOf, slotOf, STATUS_BADGE } from './format';
 import { RANGE_DAYS, rangeOk, VisitQuerySchema } from './schema';
 import { type AdminVisit, type AdminVisitPage, FEATURE_DISABLED, STATUSES, type VisitVendorPage } from './types';
-
-type T = (key: string, values?: Record<string, string | number>) => string;
-/** «48.00 ر.س» or «مجانية» when the booking is free. */
-export const feeOf = (halalas: number, t: T, locale: string) => (halalas === 0 ? t('free') : sar(halalas, locale));
-/** «2:00 م – 5:00 م», Riyadh time. */
-export const slotOf = (v: Pick<AdminVisit, 'startsAt' | 'endsAt'>, locale: string) => `${timeOf(v.startsAt, locale)} – ${timeOf(v.endsAt, locale)}`;
 
 const ok = (k: 'vendorId' | 'status' | 'from' | 'to') => (v: string) => VisitQuerySchema.shape[k].safeParse(v).success;
 
@@ -47,11 +40,26 @@ export function VisitsList() {
   );
   const { vendorId, status, from, to } = view;
   const range = rangeOk(from, to);
-  const [vendors, setVendors] = useState<VisitVendorPage['items']>([]);
+  // null: the vendors list is the `settings` area (§5.4) and this staff can't read it, so there is no vendor filter.
+  const [vendors, setVendors] = useState<VisitVendorPage['items'] | null>([]);
   const [data, setData] = useState<{ rows: AdminVisit[]; next: string | null } | 'loading' | 'error' | 'denied' | 'soon' | 'disabled'>('loading');
 
   useEffect(() => {
-    panelFetch<VisitVendorPage>('admin', '/api/admin/visits/vendors').then((p) => setVendors(p.items), () => setVendors([]));
+    let live = true;
+    (async () => {
+      const all: VisitVendorPage['items'] = [];
+      let cursor: string | null = '';
+      // shortcut: at most 10 pages (about 200 vendors) in the filter; a searchable picker when there are more.
+      for (let i = 0; i < 10 && cursor !== null; i++) {
+        const p: VisitVendorPage = await panelFetch<VisitVendorPage>('admin', `/api/admin/visits/vendors${cursor ? `?${new URLSearchParams({ cursor })}` : ''}`);
+        all.push(...p.items);
+        cursor = p.nextCursor;
+      }
+      return all;
+    })().then((all) => live && setVendors(all), () => live && setVendors(null));
+    return () => {
+      live = false;
+    };
   }, []);
 
   const cursor = cursors[cursors.length - 1];
@@ -143,7 +151,7 @@ export function VisitsList() {
   );
 
   const vendorName = (id: string) => {
-    const v = vendors.find((x) => x.vendorId === id);
+    const v = vendors?.find((x) => x.vendorId === id);
     return v ? nameOf(v.name, locale) : t('vendor');
   };
   const applied = [
@@ -176,10 +184,12 @@ export function VisitsList() {
             ))}
           </div>
           <FiltersBar clearLabel={t('clear')} applied={applied}>
-            <Select aria-label={t('vendor')} value={vendorId} onChange={(e) => set({ vendorId: e.target.value })} className="flex-1">
-              <option value="">{t('allVendors')}</option>
-              {vendors.map((v) => <option key={v.vendorId} value={v.vendorId}>{nameOf(v.name, locale)}</option>)}
-            </Select>
+            {vendors && (
+              <Select aria-label={t('vendor')} value={vendorId} onChange={(e) => set({ vendorId: e.target.value })} className="flex-1">
+                <option value="">{t('allVendors')}</option>
+                {vendors.map((v) => <option key={v.vendorId} value={v.vendorId}>{nameOf(v.name, locale)}</option>)}
+              </Select>
+            )}
             <DatePicker aria-label={t('from')} placeholder={t('from')} value={from} onChange={(v) => set({ from: v })} className="shrink-0" />
             <DatePicker aria-label={t('to')} placeholder={t('to')} value={to} min={from || undefined} onChange={(v) => set({ to: v })} className="shrink-0" />
           </FiltersBar>

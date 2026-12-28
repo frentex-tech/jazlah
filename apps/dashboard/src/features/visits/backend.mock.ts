@@ -1,12 +1,14 @@
 // The in-process mock of backend.ts (DASHBOARD_API_MOCK=1): loaded only through lib/mock-backends.ts. The seeds are
 // the contract's booking (contract.mock.ts BOOKING) moved to each status of §2, over the two VENDORS. While the `visits`
 // flag is off (every flag starts off) the list and the detail answer 404 FEATURE_DISABLED.
-// An admin access token ending in «-limited» is answered PERMISSION_DENIED.
+// An admin access token ending in «-limited» is answered PERMISSION_DENIED. The platform is the admin-vendors mock's JAZLA.
+import { MOCK_PLATFORM } from '../admin-vendors/backend.mock';
 import { mockFlags } from '../flags/backend.mock';
 import type { VisitsBackend } from './backend';
-import { BOOKING, VENDORS } from './contract.mock';
+import { BOOKING as CONTRACT_BOOKING, VENDORS } from './contract.mock';
 import type { AdminVisit } from './types';
 
+const BOOKING: AdminVisit = { ...CONTRACT_BOOKING, vendor: { ...CONTRACT_BOOKING.vendor, id: MOCK_PLATFORM.id } };
 const WADI: AdminVisit['vendor'] = { id: VENDORS[1]!.vendorId, name: VENDORS[1]!.name, logoUrl: null, isPlatform: false };
 /** A Riyadh day and time (UTC+3, no DST) as an instant. */
 const riyadh = (date: string, hm: string) => new Date(Date.parse(`${date}T${hm}:00+03:00`)).toISOString();

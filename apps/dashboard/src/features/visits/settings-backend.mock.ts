@@ -1,7 +1,9 @@
 // The in-process mock of settings-backend.ts (DASHBOARD_API_MOCK=1): loaded only through lib/mock-backends.ts. Seeded
 // from the contract's JSON (contract.mock.ts) plus a suspended partner. Open whatever the `visits` flag (§1). An admin
-// access token ending in «-limited» is answered PERMISSION_DENIED (area `settings`, §5.4).
+// access token ending in «-limited», or a staff mock's area-limited one («-orders», «-finance», «-vendors»: no `settings`), is answered
+// PERMISSION_DENIED (area `settings`, §5.4). The platform row takes the admin-vendors mock's JAZLA id, so its vendor page links here.
 import type { ApiResult } from '@/lib/auth/panel-session';
+import { MOCK_PLATFORM } from '@/features/admin-vendors/backend.mock';
 import { mapsDirections } from '@/features/orders/format';
 import { SETTINGS, VENDORS } from './contract.mock';
 import type { VisitSettingsBackend } from './settings-backend';
@@ -13,13 +15,13 @@ const SUSPENDED: VisitVendor = {
   vendorId: '8b3e4c0a-6d3f-4e5a-9c99-3f4051627282', name: { ar: 'ملحمة النخيل', en: 'Al Nakheel Butchery' }, isPlatform: false, status: 'suspended',
   visitsEnabled: true, visitFeeHalalas: 2500, feeCreditAvailable: false, farm: { latitude: 21.4858, longitude: 39.1925, address: null, instructions: null, directionsUrl: mapsDirections({ latitude: 21.4858, longitude: 39.1925 }) }, offered: false,
 };
-const state = () => (g.__visitSettings ??= { settings: structuredClone(SETTINGS), vendors: structuredClone([...VENDORS, SUSPENDED]) });
+const state = () => (g.__visitSettings ??= { settings: structuredClone(SETTINGS), vendors: structuredClone([...VENDORS, SUSPENDED]).map((v) => (v.isPlatform ? { ...v, vendorId: MOCK_PLATFORM.id } : v)) });
 
 const PAGE = 20;
 const ok = <T>(data: T): ApiResult<T> => ({ ok: true, data: structuredClone(data) });
 const fail = (lang: string, code: string, status: number, message: [string, string], details?: unknown) => ({ ok: false as const, code, status, details, message: message[lang === 'en' ? 1 : 0] });
 const denied = (lang: string) => fail(lang, 'PERMISSION_DENIED', 403, ['ما عندك صلاحية لهالإجراء، كلّم مدير الحساب', 'Your account does not have the permission for this action.'], { permission: 'settings' });
-const limited = (token: string) => token.endsWith('-limited');
+const limited = (token: string) => /-(limited|orders|finance|vendors)$/.test(token);
 const view = ({ vendorId, visitsEnabled, visitFeeHalalas, feeCreditAvailable, farm, offered }: VisitVendor): VendorVisits => ({ vendorId, visitsEnabled, visitFeeHalalas, feeCreditAvailable, farm, offered });
 
 export const mockVisitSettings: VisitSettingsBackend = {

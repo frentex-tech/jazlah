@@ -1,6 +1,14 @@
 // What the admin bookings screens show from a booking (visits.md §2, §3.4, §4.2), pure so the unit test runs it.
 import type { BadgeType } from '@/components/ui/badge';
+import { timeOf } from '../../lib/date.ts';
+import { sar } from '../../lib/money.ts';
 import type { AdminVisit, Status } from './types.ts';
+
+type T = (key: string, values?: Record<string, string | number>) => string;
+/** «48.00 ر.س» or «مجانية» when the booking is free. */
+export const feeOf = (halalas: number, t: T, locale: string) => (halalas === 0 ? t('free') : sar(halalas, locale));
+/** «2:00 م – 5:00 م», Riyadh time. */
+export const slotOf = (v: Pick<AdminVisit, 'startsAt' | 'endsAt'>, locale: string) => `${timeOf(v.startsAt, locale)} – ${timeOf(v.endsAt, locale)}`;
 
 /** §2: one badge colour per status. */
 export const STATUS_BADGE: Record<Status, BadgeType> = {

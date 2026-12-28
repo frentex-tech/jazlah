@@ -14,14 +14,14 @@ const UI = {
   closed: 'مغلق افتراضيًا',
   noFarm: 'لم تُحدد المزرعة',
 } as const;
-const PLATFORM = '6f1c2a8e-4b1d-4c3e-9a77-1d2e3f405060';
+const PLATFORM = '9e000000-0000-4000-8000-000000000001'; // the admin-vendors mock's JAZLA, shared by the visits mocks
 
 const tabs = (page: Page) => page.getByRole('navigation', { name: 'صفحات الإعدادات' });
 const field = (page: Page, label: string) => page.getByLabel(label, { exact: true });
 const row = (page: Page, name: string) => page.getByRole('listitem', { name, exact: true });
 const saveTemplate = async (page: Page) => {
   await page.getByRole('button', { name: UI.save, exact: true }).click();
-  await expect(page.getByText(UI.saved)).toBeVisible();
+  await expect(page.getByText(UI.saved, { exact: true })).toBeVisible();
 };
 const limited = (context: BrowserContext) =>
   context.addCookies([{ url: `http://localhost:${process.env.PORT ?? 3001}`, httpOnly: true, name: 'jz_at_admin', value: 'mock-at-admin-limited' }]);
@@ -88,15 +88,15 @@ test('an invalid slot shows its field error and blocks the save', async ({ page,
   const end = field(page, 'نهاية الموعد 1 يوم الاثنين');
   await end.fill('08:00');
   await expect(end).toHaveAttribute('aria-invalid', 'true');
-  await expect(page.getByText('النهاية بعد البداية')).toBeVisible();
+  await expect(page.getByText('النهاية بعد البداية', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: UI.save, exact: true }).click();
-  await expect(page.getByText(UI.invalid)).toBeVisible();
+  await expect(page.getByText(UI.invalid, { exact: true })).toBeVisible();
 
   await end.fill('12:00');
   const start = field(page, 'بداية الموعد 1 يوم الثلاثاء');
   await start.fill('09:10');
   await expect(start).toHaveAttribute('aria-invalid', 'true');
-  await expect(page.getByText('اختر وقتًا بخطوات 15 دقيقة')).toBeVisible();
+  await expect(page.getByText('اختر وقتًا بخطوات 15 دقيقة', { exact: true })).toBeVisible();
   await field(page, 'مهلة دفع العربون (ساعات)').fill('169'); // 1–168
   await page.getByRole('button', { name: UI.save, exact: true }).click();
   await expect(field(page, 'مهلة دفع العربون (ساعات)')).toHaveAttribute('aria-invalid', 'true');
@@ -113,14 +113,14 @@ test('a vendor\'s visits switch persists after a reload', async ({ page, context
   const sw = page.getByRole('switch', { name: 'تفعيل الزيارات لـ مزرعة الوادي' });
   await expect(sw).toHaveAttribute('aria-checked', 'false');
   await sw.click();
-  await expect(page.getByText('فُعّلت الزيارات لـ مزرعة الوادي')).toBeVisible();
+  await expect(page.getByText('فُعّلت الزيارات لـ مزرعة الوادي', { exact: true })).toBeVisible();
   await expect(sw).toHaveAttribute('aria-checked', 'true');
   await expect(row(page, 'مزرعة الوادي')).toContainText('حدد موقع المزرعة لتظهر للعملاء'); // on, but no farm
   await page.reload();
   await expect(page.getByRole('switch', { name: 'تفعيل الزيارات لـ مزرعة الوادي' })).toHaveAttribute('aria-checked', 'true');
 
   await page.getByRole('switch', { name: 'تفعيل الزيارات لـ مزرعة الوادي' }).click();
-  await expect(page.getByText('أُوقفت الزيارات لـ مزرعة الوادي')).toBeVisible();
+  await expect(page.getByText('أُوقفت الزيارات لـ مزرعة الوادي', { exact: true })).toBeVisible();
   await page.reload();
   await expect(page.getByRole('switch', { name: 'تفعيل الزيارات لـ مزرعة الوادي' })).toHaveAttribute('aria-checked', 'false');
 });
@@ -136,12 +136,12 @@ test('the edit sheet sets the fee, the fee credit and the farm; clearing the far
   await sheet.getByLabel('خط الطول').fill('47.25');
   await sheet.getByLabel('عنوان المزرعة (اختياري)').fill('مزرعة الوادي، الخرج');
   await sheet.getByLabel('تعليمات الوصول (عربي)').fill('  ادخل من البوابة الشرقية  ');
-  await expect(sheet.getByText('23 / 500')).toBeVisible(); // trimmed count
+  await expect(sheet.getByText('23 / 500', { exact: true })).toBeVisible(); // trimmed count
   await sheet.getByRole('button', { name: UI.save, exact: true }).click();
-  await expect(sheet.getByText('خط العرض من 16 إلى 33')).toBeVisible();
+  await expect(sheet.getByText('خط العرض من 16 إلى 33', { exact: true })).toBeVisible();
   await sheet.getByLabel('خط العرض').fill('24.15');
   await sheet.getByRole('button', { name: UI.save, exact: true }).click();
-  await expect(page.getByText('حُفظت زيارات مزرعة الوادي')).toBeVisible();
+  await expect(page.getByText('حُفظت زيارات مزرعة الوادي', { exact: true })).toBeVisible();
   await expect(sheet).toHaveCount(0);
   await page.reload();
   const r = row(page, 'مزرعة الوادي');
@@ -177,6 +177,6 @@ test('an admin without the settings area gets the denied state', async ({ page, 
   await signInAs(context, ['admin']);
   await limited(context);
   await page.goto('/admin/settings/visits');
-  await expect(page.getByText(UI.denied)).toBeVisible();
+  await expect(page.getByText(UI.denied, { exact: true })).toBeVisible();
   await expect(field(page, 'أقصى عدد زوار في الحجز')).toHaveCount(0);
 });

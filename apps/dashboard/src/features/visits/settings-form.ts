@@ -1,5 +1,6 @@
 // The «زيارات المزارع» settings form's pure converters (visit-settings.tsx), kept apart so plain node can test them.
-import { FARM, FEE, type Slot, type VendorVisitsBody, type VisitVendor } from './types.ts';
+import { latinDigits, sarInput } from '../../lib/money.ts';
+import { type Day, FARM, FEE, SETTINGS, type Slot, type VendorVisitsBody, type VisitVendor, WEEKDAYS } from './types.ts';
 
 /** A slot as its inputs hold it: the capacity is text until saved. */
 export type SlotDraft = { start: string; end: string; capacity: string };
@@ -29,7 +30,7 @@ export function notOfferedReason(v: Pick<VisitVendor, 'status' | 'visitsEnabled'
 export type VendorDraft = { fee: string; feeCredit: boolean; latitude: string; longitude: string; address: string; instructionsAr: string; instructionsEn: string };
 export type VendorDraftField = 'fee' | 'latitude' | 'longitude' | 'address' | 'instructionsAr' | 'instructionsEn';
 export const toVendorDraft = (v: Pick<VisitVendor, 'visitFeeHalalas' | 'feeCreditAvailable' | 'farm'>): VendorDraft => ({
-  fee: (v.visitFeeHalalas / 100).toFixed(2),
+  fee: sarInput(v.visitFeeHalalas),
   feeCredit: v.feeCreditAvailable,
   latitude: v.farm ? String(v.farm.latitude) : '',
   longitude: v.farm ? String(v.farm.longitude) : '',
@@ -38,7 +39,10 @@ export const toVendorDraft = (v: Pick<VisitVendor, 'visitFeeHalalas' | 'feeCredi
   instructionsEn: v.farm?.instructions?.en ?? '',
 });
 
-const decimal = (s: string) => (/^-?\d+(\.\d+)?$/.test(s.trim()) ? Number(s.trim()) : NaN);
+const decimal = (s: string) => {
+  const n = latinDigits(s.trim());
+  return /^-?\d+(\.\d+)?$/.test(n) ? Number(n) : NaN;
+};
 const within = (n: number, [min, max]: readonly [number, number]) => n >= min && n <= max;
 
 /**
@@ -66,3 +70,31 @@ export function readVendorDraft(d: VendorDraft, visitsEnabled: boolean, halalas:
   if (Object.keys(errors).length) return { errors };
   return { value: { visitsEnabled, visitFeeHalalas: fee!, feeCreditAvailable: d.feeCredit, farm: noFarm ? null : { latitude: lat, longitude: lng, address: address || null, instructions: ar || en ? { ar: ar || null, en: en || null } : null } } };
 }
+
+/**
+ * A VALIDATION_FAILED's `details.fields` (§5.4) on the template form: the numbers it names, and per weekday the slot
+ * index (`defaultSlots.<day>.<i>[.<field>]`) or null for the whole day. Both empty: nothing maps, the caller says so.
+ */
+export function templateFieldErrors(fields: Record<string, unknown>): { nums: (keyof typeof SETTINGS)[]; slots: Partial<Record<Day, number | null>> } {
+  const keys = Object.keys(fields);
+  const slots: Partial<Record<Day, number | null>> = {};
+  for (const k of keys) {
+    const [root, day, index] = k.split('.');
+    if (root === 'defaultSlots' && WEEKDAYS.includes(day as Day)) slots[day as Day] = index !== undefined && /^\d+$/.test(index) ? Number(index) : null;
+  }
+  return { nums: keys.filter((k): k is keyof typeof SETTINGS => k in SETTINGS), slots };
+}
+
+const SHEET_FIELDS: Record<string, VendorDraftField[]> = {
+  visitFeeHalalas: ['fee'],
+  farm: ['latitude'],
+  'farm.latitude': ['latitude'],
+  'farm.longitude': ['longitude'],
+  'farm.address': ['address'],
+  'farm.instructions': ['instructionsAr', 'instructionsEn'],
+  'farm.instructions.ar': ['instructionsAr'],
+  'farm.instructions.en': ['instructionsEn'],
+};
+/** The same on the vendor sheet: the inputs the server refused; empty when it names none of them. */
+export const sheetFieldErrors = (fields: Record<string, unknown>): Partial<Record<VendorDraftField, true>> =>
+  Object.fromEntries(Object.keys(fields).flatMap((k) => (SHEET_FIELDS[k] ?? []).map((f) => [f, true])));
