@@ -644,7 +644,9 @@
       "holderHint": "As at the bank",
       "iban": "IBAN",
       "ibanHint": "SA followed by 22 characters",
-      "note": "The IBAN is stored encrypted; after saving only its last 4 digits are shown, to you and the JAZLA team."
+      "note": "The IBAN is stored encrypted; after saving only its last 4 digits are shown, to you and the JAZLA team.",
+      "bankName": "Bank name",
+      "bankNameHint": "We couldn't tell the bank from the IBAN; type its name"
     },
     "location": {
       "title": "Facility location",
@@ -689,7 +691,7 @@
       "submit": "The application could not be sent. Try again.",
       "rateLimited": "Too many attempts. Wait a little, then send the application again.",
       "email": "Enter a valid email, like name@example.com",
-      "bankUnknown": "We couldn't tell the bank from this IBAN. Check the number or contact us."
+      "bankName": "Type the bank name, 2 to 100 characters"
     }
   },
   "application": {

@@ -63,8 +63,13 @@ test('a full application, from the phone to the pending status, survives a sessi
   await page.getByLabel('رقم الآيبان (IBAN)').fill('SA03 8000 0000 6080 1016 7518');
   await page.getByRole('button', { name: 'التالي' }).click();
   await expect(page.getByText('آيبان سعودي غير صحيح. يبدأ بـ SA ثم 22 خانة')).toBeVisible();
+  // A bank code we don't know never blocks the application: the bank name is typed instead (vendor-emails.md §3).
+  await page.getByLabel('رقم الآيبان (IBAN)').fill('SA3399000000608010167519');
+  await page.getByRole('button', { name: 'التالي' }).click();
+  await expect(page.getByLabel('اسم البنك')).toHaveAccessibleDescription(/هذا الحقل مطلوب/);
+  await page.getByLabel('اسم البنك').fill('بنك الاختبار');
   await page.getByLabel('رقم الآيبان (IBAN)').fill('sa0380000000608010167519');
-  await expect(page.getByLabel('البنك')).toHaveValue('مصرف الراجحي');
+  await expect(page.getByLabel('البنك', { exact: true })).toHaveValue('مصرف الراجحي');
 
   // The session ends here: signing in again brings the draft back.
   await context.clearCookies();

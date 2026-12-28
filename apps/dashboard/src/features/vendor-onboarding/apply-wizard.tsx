@@ -33,6 +33,8 @@ type Doc = { mediaId: string; name?: string; size?: number }; // no name: a file
 type Values = {
   type: (typeof TYPES)[number];
   email: string;
+  /** Typed only when the IBAN's bank code isn't one we know (never blocks the application). */
+  bankName: string;
   nameAr: string;
   nameEn: string;
   cr: string;
@@ -49,17 +51,17 @@ type Field = Exclude<keyof Values, 'type' | 'docs'> | DocKind;
 type Errors = Partial<Record<Field, string>>; // message keys under `apply`
 
 const blank: Values = {
-  type: 'butchery', email: '', nameAr: '', nameEn: '', cr: '', vat: '', city: '', description: '', holder: '', iban: '', location: null, docs: {}, agreed: false,
+  type: 'butchery', email: '', bankName: '', nameAr: '', nameEn: '', cr: '', vat: '', city: '', description: '', holder: '', iban: '', location: null, docs: {}, agreed: false,
 };
 const STEP_OF: Record<Field, number> = {
   nameAr: 0, nameEn: 0, cr: 0, vat: 0, city: 0, email: 0, description: 0,
   commercial_registration: 1, health_certificate: 1, facility_photo: 1, municipality_licence: 1, national_id: 1,
-  holder: 2, iban: 2, location: 3, agreed: 4,
+  holder: 2, iban: 2, bankName: 2, location: 3, agreed: 4,
 };
 /** API field (VALIDATION_FAILED details) → form field. */
 const FIELD_OF: Record<string, Field> = {
   'name.ar': 'nameAr', 'name.en': 'nameEn', commercialRegistrationNumber: 'cr', vatNumber: 'vat', city: 'city', 'description.ar': 'description',
-  contactEmail: 'email', bankName: 'iban', accountHolderName: 'holder', iban: 'iban', location: 'location', 'location.latitude': 'location', 'location.longitude': 'location',
+  contactEmail: 'email', bankName: 'bankName', accountHolderName: 'holder', iban: 'iban', location: 'location', 'location.latitude': 'location', 'location.longitude': 'location',
 };
 
 /** The checks of one step, mirroring SubmitVendorApplicationDto. */
@@ -78,8 +80,8 @@ function check(step: number, v: Values): Errors {
   if (step === 2) {
     if (!lengthOk(v.holder, 2, 100)) e.holder = v.holder.trim() ? 'errors.holder' : 'errors.required';
     if (!isSaudiIban(v.iban)) e.iban = v.iban.trim() ? 'errors.iban' : 'errors.required';
-    // The bank name is sent with the application (vendor-emails.md §3), so the IBAN's bank must be one we know.
-    else if (!bankOfIban(v.iban)) e.iban = 'errors.bankUnknown';
+    // The bank name is sent with the application (vendor-emails.md §3): read from the IBAN, else typed by the applicant.
+    else if (!bankOfIban(v.iban) && !lengthOk(v.bankName, 2, 100)) e.bankName = v.bankName.trim() ? 'errors.bankName' : 'errors.required';
   }
   if (step === 3 && !v.location) e.location = 'location.pinRequired';
   if (step === 4 && !v.agreed) e.agreed = 'review.agreeRequired';
@@ -91,6 +93,7 @@ const fromApplication = (a: VendorApplication): Values => ({
   ...blank,
   type: TYPES.find((k) => BUSINESS_TYPE[k] === a.businessType) ?? blank.type,
   email: a.contactEmail ?? '',
+  bankName: a.bankName ?? '',
   nameAr: a.name.ar,
   nameEn: a.name.en,
   cr: a.commercialRegistrationNumber,
@@ -191,7 +194,7 @@ export function ApplyWizard({ phone, owner, reapply }: { phone: string; owner: s
       documents: DOC_KINDS.flatMap((kind) => (v.docs[kind] ? [{ kind, mediaId: v.docs[kind].mediaId }] : [])),
       contactEmail: v.email.trim().toLowerCase(),
       businessType: BUSINESS_TYPE[v.type],
-      bankName: bankOfIban(v.iban)!.ar,
+      bankName: bankOfIban(v.iban)?.ar ?? v.bankName.trim(),
     };
     setSending(true);
     setSubmitError(undefined);
@@ -369,9 +372,13 @@ export function ApplyWizard({ phone, owner, reapply }: { phone: string; owner: s
           {step === 2 && (
             <>
               <div className="grid grid-cols-2 gap-s20 max-md:grid-cols-1">
-                <FormField label={t('bank.bank')} hint={t('bank.bankHint')}>
-                  {({ id, describedBy }) => <TextInput id={id} aria-describedby={describedBy} value={bank ? bank[locale === 'en' ? 'en' : 'ar'] : ''} disabled />}
-                </FormField>
+                {isSaudiIban(v.iban) && !bank ? (
+                  <InputField label={t('bank.bankName')} hint={t('bank.bankNameHint')} maxLength={100} value={v.bankName} onChange={(e) => set('bankName', e.target.value)} error={err('bankName')} />
+                ) : (
+                  <FormField label={t('bank.bank')} hint={t('bank.bankHint')}>
+                    {({ id, describedBy }) => <TextInput id={id} aria-describedby={describedBy} value={bank ? bank[locale === 'en' ? 'en' : 'ar'] : ''} disabled />}
+                  </FormField>
+                )}
                 <InputField label={t('bank.holder')} hint={t('bank.holderHint')} value={v.holder} onChange={(e) => set('holder', e.target.value)} error={err('holder')} />
               </div>
               <InputField
@@ -436,7 +443,7 @@ export function ApplyWizard({ phone, owner, reapply }: { phone: string; owner: s
                         optional: DOC_KINDS.filter((k) => !REQUIRED_DOCS.includes(k) && v.docs[k]).length,
                       }),
                     ],
-                    [t('review.bank'), [bank?.[locale === 'en' ? 'en' : 'ar'], ltr(`SA•• •••• ${ibanElectronic(v.iban).slice(-4)}`)].filter(Boolean).join(' · ')],
+                    [t('review.bank'), [bank?.[locale === 'en' ? 'en' : 'ar'] ?? (v.bankName.trim() || undefined), ltr(`SA•• •••• ${ibanElectronic(v.iban).slice(-4)}`)].filter(Boolean).join(' · ')],
                     [t('review.location'), v.city],
                   ].map(([k, val]) => (
                     <Row key={k} label={k!} value={val!} />
