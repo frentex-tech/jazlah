@@ -111,7 +111,9 @@ Vendor `allowedActions`: `cancel` while `reserved` or `deposit_paid`.
   "remainingBeforeFeesHalalas": 155000,
   "depositDueAt": "2026-12-30T09:00:00.000Z",
   "depositPayment": { "id": "7a6b5c4d-3e2f-4a1b-9c8d-7e6f5a4b3c2d", "method": "mada", "status": "captured", "amountHalalas": 50000, "nextAction": null, "createdAt": "2026-12-28T10:05:00.000Z" },
+  "depositPaidWith": "mada",
   "paymentPending": false,
+  "refundStatus": null,
   "orderId": null,
   "occasionRequestId": null,
   "cancelReason": null,
@@ -135,6 +137,8 @@ Field rules:
   - It is fixed at registration and subtracted once, in the order.
 - **`remainingBeforeFeesHalalas`** = agreed − deposit − credit, never below 0. Delivery and packaging come on top (§4.3).
 - **`depositPayment`**: the latest deposit payment attempt, or `null` before any. Same shape as `PaymentResponseDto`.
+- **`depositPaidWith`**: `mada | card | wallet`, or `null` before the deposit is paid. A wallet deposit has no Payment row (payments are `mada | card` only, as visits.md), so `depositPayment` stays `null` for it.
+- **`refundStatus`**: `null`, or `pending | refunded` after a vendor cancel of a paid deposit. A card refund retries through the outbox (`payments.animal-deposit-refund`); a wallet refund is `refunded` at once.
 - **`paymentPending`**: `true` while `depositPayment.status = initiated`. The client shows «جاري تأكيد الدفع» / "Confirming your payment".
 - **`number`**: a readable reference, `AN-` + 6 digits, sequential.
 
@@ -203,7 +207,7 @@ Request:
 ```
 `note` is required, 3–300 characters, and shown to the customer.
 
-Allowed in `reserved` or `deposit_paid`. A paid deposit is refunded in full to the original method (wallet → wallet, card/mada → provider refund). Answers `200 VendorReservedAnimal`.
+Allowed in `reserved` or `deposit_paid`. A paid deposit is refunded in full to the original method: wallet → a wallet credit (`animal_deposit_refund`), card/mada → one full provider refund on the existing `refunds` row for that payment, retried through the outbox `payments.animal-deposit-refund` (the visits.md pattern). `refundStatus` shows the progress. Answers `200 VendorReservedAnimal`.
 
 Errors: `409 ANIMAL_STATUS_CONFLICT` (`details.status`), `404 NOT_FOUND`.
 
@@ -232,7 +236,7 @@ Answer `200`:
 }
 ```
 
-- A wallet payment answers `payment.status = captured` and `nextAction = null`, with the animal already `deposit_paid`.
+- A wallet deposit answers `payment = null` (no Payment row, as visits.md), with the animal already `deposit_paid` and `depositPaidWith = wallet`.
 - The same Idempotency-Key answers the same payment (it reopens the session while it is `initiated`).
 - A new key while one is `initiated` cancels that attempt at the provider first, as occasions do (#962). Allowed only in `reserved`.
 - Errors: `409 ANIMAL_STATUS_CONFLICT`; `409 ANIMAL_DEPOSIT_EXPIRED` (past `depositDueAt`; the job cancels it); `422 WALLET_INSUFFICIENT`; `409 IDEMPOTENCY_KEY_REUSED` (the same key with another body).
