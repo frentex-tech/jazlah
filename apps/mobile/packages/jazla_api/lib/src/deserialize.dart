@@ -436,6 +436,7 @@ import 'package:jazla_api/src/model/reschedule_cooking_job_dto.dart';
 import 'package:jazla_api/src/model/reschedule_day_list_response_dto.dart';
 import 'package:jazla_api/src/model/reschedule_delivery_dto.dart';
 import 'package:jazla_api/src/model/resolve_complaint_dto.dart';
+import 'package:jazla_api/src/model/retry_pending_refunds_response_dto.dart';
 import 'package:jazla_api/src/model/review_page_response_dto.dart';
 import 'package:jazla_api/src/model/review_queue_item_response_dto.dart';
 import 'package:jazla_api/src/model/review_queue_page_response_dto.dart';
@@ -478,6 +479,7 @@ import 'package:jazla_api/src/model/story_page_response_dto.dart';
 import 'package:jazla_api/src/model/story_response_dto.dart';
 import 'package:jazla_api/src/model/story_settings_response_dto.dart';
 import 'package:jazla_api/src/model/story_vendor_response_dto.dart';
+import 'package:jazla_api/src/model/stuck_refund_response_dto.dart';
 import 'package:jazla_api/src/model/submit_vendor_application_dto.dart';
 import 'package:jazla_api/src/model/support_contacts_dto.dart';
 import 'package:jazla_api/src/model/support_contacts_response_dto.dart';
@@ -1633,6 +1635,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return RescheduleDeliveryDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ResolveComplaintDto':
           return ResolveComplaintDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'RetryPendingRefundsResponseDto':
+          return RetryPendingRefundsResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ReviewPageResponseDto':
           return ReviewPageResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ReviewQueueItemResponseDto':
@@ -1732,6 +1736,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return StorySettingsResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'StoryVendorResponseDto':
           return StoryVendorResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'StuckRefundResponseDto':
+          return StuckRefundResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'SubmitVendorApplicationDto':
           return SubmitVendorApplicationDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'SupportContactsDto':

@@ -21,7 +21,9 @@ import 'package:jazla_api/src/model/order_response_dto.dart';
 import 'package:jazla_api/src/model/order_status.dart';
 import 'package:jazla_api/src/model/payment_method.dart';
 import 'package:jazla_api/src/model/put_freshness_dto.dart';
+import 'package:jazla_api/src/model/retry_pending_refunds_response_dto.dart';
 import 'package:jazla_api/src/model/start_preparing_order_dto.dart';
+import 'package:jazla_api/src/model/stuck_refund_response_dto.dart';
 import 'package:jazla_api/src/model/transition_order_dto.dart';
 import 'package:jazla_api/src/model/update_order_internal_note_dto.dart';
 
@@ -564,6 +566,81 @@ _responseData = rawData == null ? null : deserialize<OrderPageResponseDto, Order
     );
   }
 
+  /// List failed or overdue (&gt;24h) card refunds
+  /// Admin dashboard, stuck refunds queue: card refunds that failed permanently or have been pending for more than 24 hours, oldest first.
+  ///
+  /// Parameters:
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [List<StuckRefundResponseDto>] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<List<StuckRefundResponseDto>>> adminListStuckRefunds({ 
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/v1/admin/refunds/stuck';
+    final _options = Options(
+      method: r'GET',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearer',
+          },
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    List<StuckRefundResponseDto>? _responseData;
+
+    try {
+final rawData = _response.data;
+_responseData = rawData == null ? null : deserialize<List<StuckRefundResponseDto>, StuckRefundResponseDto>(rawData, 'List<StuckRefundResponseDto>', growable: true);
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<List<StuckRefundResponseDto>>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
   /// Confirm pickup collection
   /// Only ready pickup orders. Delivery orders cannot be collected. Platform vendor orders only; NOT_FOUND for partner orders. Admin audience represents orders.manage until granular permissions land.
   ///
@@ -981,6 +1058,81 @@ _responseData = rawData == null ? null : deserialize<OrderResponseDto, OrderResp
     }
 
     return Response<OrderResponseDto>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// Retry pending card refunds now
+  /// Admin dashboard, stuck refunds queue: runs one pass of the card-refunds sender immediately.
+  ///
+  /// Parameters:
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [RetryPendingRefundsResponseDto] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<RetryPendingRefundsResponseDto>> adminRetryPendingCardRefunds({ 
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/v1/admin/refunds/retry-pending';
+    final _options = Options(
+      method: r'POST',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearer',
+          },
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    RetryPendingRefundsResponseDto? _responseData;
+
+    try {
+final rawData = _response.data;
+_responseData = rawData == null ? null : deserialize<RetryPendingRefundsResponseDto, RetryPendingRefundsResponseDto>(rawData, 'RetryPendingRefundsResponseDto', growable: true);
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<RetryPendingRefundsResponseDto>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,

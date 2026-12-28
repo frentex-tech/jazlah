@@ -36,6 +36,19 @@ export class InMemoryRefundRepository implements RefundRepository {
     );
   }
 
+  listStuckCard(overdueBefore: Date, limit: number): Promise<RefundRecord[]> {
+    return Promise.resolve(
+      this.rows
+        .filter(
+          (row) =>
+            row.destination === 'original' &&
+            (row.status === 'failed' ||
+              (row.status === 'pending' && row.createdAt < overdueBefore)),
+        )
+        .slice(0, limit),
+    );
+  }
+
   markFailed(id: string): Promise<boolean> {
     const row = this.rows.find(
       (candidate) => candidate.id === id && candidate.status === 'pending',

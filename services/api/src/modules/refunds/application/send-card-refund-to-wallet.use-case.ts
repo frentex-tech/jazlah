@@ -17,6 +17,7 @@ import {
   REFUND_REPOSITORY,
   type RefundRepository,
 } from '../domain/ports/refund.repository.port';
+import { ReadRefundableUseCase } from './read-refundable.use-case';
 import { writeRefundSucceeded } from './write-refund-succeeded';
 
 /**
@@ -53,6 +54,8 @@ export class SendCardRefundToWalletUseCase {
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(SyncRefundPendingUseCase)
     private readonly refundPending: Pick<SyncRefundPendingUseCase, 'execute'>,
+    @Inject(ReadRefundableUseCase)
+    private readonly readRefundable: Pick<ReadRefundableUseCase, 'execute'>,
   ) {}
 
   execute(refundId: string, actorId: string): Promise<RefundOrderResult> {
@@ -69,7 +72,7 @@ export class SendCardRefundToWalletUseCase {
   ): Promise<RefundOrderResult> {
     const found = await this.refunds.find(refundId);
     if (found === null) throw new AppError(ErrorCode.NOT_FOUND);
-    await this.lockOrder.execute(found.orderId);
+    const order = await this.lockOrder.execute(found.orderId);
     // Read again under the lock: the card-refunds job may have moved it meanwhile.
     const refund = await this.refunds.find(refundId);
     if (
@@ -83,6 +86,12 @@ export class SendCardRefundToWalletUseCase {
     ) {
       throw new AppError(ErrorCode.REFUND_NOT_REDIRECTABLE, {
         details: { status: refund?.status ?? found.status },
+      });
+    }
+    const refundable = await this.readRefundable.execute(order);
+    if (refund.amount.isGreaterThan(refundable.total)) {
+      throw new AppError(ErrorCode.REFUND_EXCEEDS_PAID, {
+        details: { refundableHalalas: refundable.total.halalas },
       });
     }
     const toWallet = await this.refunds.create({
