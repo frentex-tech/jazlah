@@ -71,6 +71,8 @@ export function reservedAnimalsKit() {
   const orders = new FixedReservedAnimalOrders();
   const payments = new FixedReservedAnimalPaymentViews();
   const animals = new InMemoryReservedAnimals();
+  /** The `occasions` flag and the customer's linkable occasion request ids the views read (`link_occasion`). */
+  const occasionLinks = { flagOn: true, openRequestIds: [] as string[] };
   const views = new ReservedAnimalViewLoader(
     catalog,
     vendors,
@@ -78,6 +80,8 @@ export function reservedAnimalsKit() {
     photos,
     orders,
     payments,
+    { isEnabled: () => Promise.resolve(occasionLinks.flagOn) },
+    { execute: () => Promise.resolve([...occasionLinks.openRequestIds]) },
   );
   return {
     catalog,
@@ -89,6 +93,7 @@ export function reservedAnimalsKit() {
     payments,
     animals,
     views,
+    occasionLinks,
     settings: new FixedReservedAnimalSettings(),
     notices: new RecordedAnimalNotices(),
     refunds: new RecordedAnimalDepositRefunds(),

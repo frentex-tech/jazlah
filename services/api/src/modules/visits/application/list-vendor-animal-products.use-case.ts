@@ -5,7 +5,7 @@ import {
   type ReservedAnimalCatalog,
 } from '../domain/ports/reserved-animal-catalog.port';
 
-/** The vendor's active carcass products and their sizes, for the register form (animals.md §4.1). */
+/** The vendor's active carcass products with at least one size, for the register form (animals.md §4.1); a product without sizes cannot be registered. */
 @Injectable()
 export class ListVendorAnimalProductsUseCase {
   constructor(
@@ -13,7 +13,8 @@ export class ListVendorAnimalProductsUseCase {
     private readonly catalog: Pick<ReservedAnimalCatalog, 'carcassProductsOf'>,
   ) {}
 
-  execute(vendorId: string): Promise<readonly AnimalProduct[]> {
-    return this.catalog.carcassProductsOf(vendorId);
+  async execute(vendorId: string): Promise<readonly AnimalProduct[]> {
+    const products = await this.catalog.carcassProductsOf(vendorId);
+    return products.filter((product) => product.sizes.length > 0);
   }
 }

@@ -12,6 +12,8 @@ import type { ReservedAnimalRepository } from '../ports/reserved-animal-reposito
 export class InMemoryReservedAnimals implements ReservedAnimalRepository {
   animals: ReservedAnimal[] = [];
   locks: string[] = [];
+  /** The order history rows (`recordOrder`), in order. */
+  orderHistory: { animalId: string; orderId: string }[] = [];
   /** Refuse a live tag the vendor already has, as `reserved_animals_vendor_id_tag_number_key` does; off unless a test turns it on. */
   uniqueTags = false;
   private nextNumber = 1;
@@ -72,6 +74,23 @@ export class InMemoryReservedAnimals implements ReservedAnimalRepository {
   save(animal: ReservedAnimal): Promise<ReservedAnimal> {
     this.animals = this.animals.map((a) => (a.id === animal.id ? animal : a));
     return Promise.resolve(animal);
+  }
+
+  findByOrderId(orderId: string): Promise<ReservedAnimal | null> {
+    return Promise.resolve(
+      this.animals.find((a) => a.orderId === orderId) ?? null,
+    );
+  }
+
+  findByOccasionRequestId(requestId: string): Promise<ReservedAnimal | null> {
+    return Promise.resolve(
+      this.animals.find((a) => a.occasionRequestId === requestId) ?? null,
+    );
+  }
+
+  recordOrder(animalId: string, orderId: string): Promise<void> {
+    this.orderHistory.push({ animalId, orderId });
+    return Promise.resolve();
   }
 
   listForUser(

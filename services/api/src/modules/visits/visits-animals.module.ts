@@ -6,19 +6,23 @@ import { provideWorkers } from '@infra/queue/provide-workers';
 import { QueueRegistrationModule } from '@infra/queue/queue-registration.module';
 import { QUEUE_NAMES } from '@infra/queue/queue-names.constants';
 import { CatalogModule } from '@modules/catalog';
+import { CheckoutModule } from '@modules/checkout';
 import { CustomersModule } from '@modules/customers';
 import { MediaModule } from '@modules/media';
 import { OrdersModule } from '@modules/orders';
 import { ANIMAL_PAYMENT_STATUS, PaymentsModule } from '@modules/payments';
+import { SchedulingModule } from '@modules/scheduling';
 import { SettingsModule } from '@modules/settings';
 import { UsersModule } from '@modules/users';
 import { VendorsModule } from '@modules/vendors';
 import { CustomerAnimalsController } from './api/controllers/customer-animals.controller';
 import { VendorAnimalsController } from './api/controllers/vendor-animals.controller';
+import { AnimalOrderPricer } from './application/animal-order-pricer';
 import { ApplyAnimalDepositPaymentStatusUseCase } from './application/apply-animal-deposit-payment-status.use-case';
 import { CancelMyReservedAnimalUseCase } from './application/cancel-my-reserved-animal.use-case';
 import { CancelReservedAnimalByVendorUseCase } from './application/cancel-reserved-animal-by-vendor.use-case';
 import { ExpireAnimalDepositsUseCase } from './application/expire-animal-deposits.use-case';
+import { FollowAnimalOrderUseCase } from './application/follow-animal-order.use-case';
 import { GetAnimalOptionsUseCase } from './application/get-animal-options.use-case';
 import { GetMyReservedAnimalUseCase } from './application/get-my-reserved-animal.use-case';
 import { GetVendorReservedAnimalUseCase } from './application/get-vendor-reserved-animal.use-case';
@@ -60,6 +64,8 @@ import { PrismaVisitBookingReader } from './infrastructure/prisma-visit-booking-
 import { UsersReservedAnimalCustomers } from './infrastructure/users-reserved-animal-customers';
 import { VendorDirectoryReservedAnimalVendors } from './infrastructure/vendor-directory-reserved-animal-vendors';
 import { VisitsAnimalDepositProcessor } from './visits-animal-deposit.processor';
+import { VisitsAnimalOrderEventsProcessor } from './visits-animal-order-events.processor';
+import { VisitsAnimalOrderEventsSubscriber } from './visits-animal-order-events.subscriber';
 import { VisitsScheduler } from './visits.scheduler';
 
 /**
@@ -67,8 +73,10 @@ import { VisitsScheduler } from './visits.scheduler';
  * `visits` flag. Register, the lists, reads, both cancels and the deposit are built: paying
  * online (mada/card) or from the wallet (`wallet` flag; the wallet module is global), the
  * payment webhook's status, the expiry job and vendor-cancel refunds (wallet at once, card
- * through the outbox and the deposit job). Days, options, quote, schedule and link-occasion
- * still answer NOT_IMPLEMENTED. It joins the visits module once that exists. Global so the
+ * through the outbox and the deposit job), the schedule screen (days, options, quote) and
+ * scheduling a carcass order as place-order makes one (checkout's settings, wallet and
+ * payment answer), followed by the order-events job (a cancel before slaughter gives the
+ * animal back `deposit_paid`, a slaughter makes it `slaughtered`). It joins the visits module once that exists. Global so the
  * payments webhook (orders) reaches `ANIMAL_PAYMENT_STATUS` without importing this module
  * (a file cycle through orders), as charity does.
  */
@@ -81,12 +89,17 @@ import { VisitsScheduler } from './visits.scheduler';
     QueueRegistrationModule.register({
       name: QUEUE_NAMES.visitsAnimalDepositExpiry,
     }),
+    QueueRegistrationModule.register({
+      name: QUEUE_NAMES.visitsAnimalOrderEvents,
+    }),
     CatalogModule,
     MediaModule,
     VendorsModule,
     UsersModule,
     CustomersModule,
     OrdersModule,
+    SchedulingModule,
+    CheckoutModule,
   ],
   controllers: [CustomerAnimalsController, VendorAnimalsController],
   providers: [
@@ -127,7 +140,10 @@ import { VisitsScheduler } from './visits.scheduler';
     ListAnimalDaysUseCase,
     GetAnimalOptionsUseCase,
     QuoteAnimalOrderUseCase,
+    AnimalOrderPricer,
     ScheduleAnimalUseCase,
+    FollowAnimalOrderUseCase,
+    VisitsAnimalOrderEventsSubscriber,
     LinkAnimalOccasionUseCase,
     ApplyAnimalDepositPaymentStatusUseCase,
     RefundAnimalDepositUseCase,
@@ -151,7 +167,11 @@ import { VisitsScheduler } from './visits.scheduler';
       provide: RESERVED_ANIMAL_PAYMENT_VIEWS,
       useClass: PaymentsReservedAnimalPaymentViews,
     },
-    ...provideWorkers(VisitsAnimalDepositProcessor, VisitsScheduler),
+    ...provideWorkers(
+      VisitsAnimalDepositProcessor,
+      VisitsScheduler,
+      VisitsAnimalOrderEventsProcessor,
+    ),
   ],
   exports: [ANIMAL_PAYMENT_STATUS],
 })

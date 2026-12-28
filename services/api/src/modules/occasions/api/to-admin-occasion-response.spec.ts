@@ -17,6 +17,7 @@ it('maps an admin quote as contract Ex B shows it', async () => {
     kit.transactions,
     kit.audit,
     kit.clock,
+    kit.linkedAnimals,
   ).execute('admin-1', request.id, {
     carcassUnit: Money.of(118_000),
     services: Money.of(49_567),

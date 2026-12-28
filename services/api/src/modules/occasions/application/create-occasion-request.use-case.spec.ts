@@ -38,6 +38,7 @@ function setUp() {
     kit.transactions,
     kit.idempotency,
     kit.clock,
+    kit.linkedAnimals,
   );
   return { ...kit, useCase, body: { ...kit.command, idempotencyKey: 'key-1' } };
 }

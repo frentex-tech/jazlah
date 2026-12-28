@@ -13,6 +13,8 @@ function setUp() {
     kit.orders,
     kit.desk,
     kit.operations,
+    kit.linkedAnimals,
+    kit.linkedAnimals,
   );
   return { ...kit, useCase };
 }

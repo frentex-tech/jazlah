@@ -36,6 +36,15 @@ export interface ReservedAnimalRepository {
   /** Writes a locked animal after a transition; answers it as stored. */
   save(animal: ReservedAnimal): Promise<ReservedAnimal>;
 
+  /** The animal whose current schedule order this is; null for none. */
+  findByOrderId(orderId: string): Promise<ReservedAnimal | null>;
+
+  /** The animal linked to this occasion request (`linked_occasion`, or `slaughtered` through it); null for none or one released. */
+  findByOccasionRequestId(requestId: string): Promise<ReservedAnimal | null>;
+
+  /** Adds a schedule order to the animal's order history (`reserved_animal_orders`, `previousOrderIds`). */
+  recordOrder(animalId: string, orderId: string): Promise<void>;
+
   listForUser(
     userId: string,
     filter: ReservedAnimalListFilter,

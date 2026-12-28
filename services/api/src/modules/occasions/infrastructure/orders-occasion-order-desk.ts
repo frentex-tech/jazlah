@@ -12,6 +12,7 @@ import { CancelOrderUseCase } from '@modules/refunds';
 import { SchedulingService } from '@modules/scheduling';
 import { PlatformVendorIdentity, VendorDirectory } from '@modules/vendors';
 import { countOccasionCarcasses } from '../domain/count-occasion-carcasses';
+import type { OccasionLinkedAnimal } from '../domain/occasion-linked-animal.type';
 import type { OccasionOrderCancel } from '../domain/occasion-order-cancel.type';
 import type { OccasionRequest } from '../domain/occasion-request.type';
 import {
@@ -50,6 +51,7 @@ export class OrdersOccasionOrderDesk implements OccasionOrderDesk {
   async place(
     request: OccasionRequest,
     method: 'mada' | 'card',
+    animal: OccasionLinkedAnimal | null,
   ): Promise<string> {
     const vendorId = await this.platform.platformVendorId();
     const [store, commission, contacts] = await Promise.all([
@@ -101,7 +103,12 @@ export class OrdersOccasionOrderDesk implements OccasionOrderDesk {
       adhaSlotId: null,
       occasionRequestId: request.id,
       paymentWindow: 'none',
+      // TODO(#167): `NewOrder` has no `reservedAnimalId`, `depositHalalas`,
+      // `visitFeeCreditHalalas` yet (orders, the schedule track): set them from `animal`
+      // (its id, deposit, visit-fee credit) once they exist, and compare the total below
+      // with the quote less them. Until then a linked animal's order totals the whole quote.
     } satisfies NewOrder);
+    void animal;
     if (
       request.quoted === null ||
       order.total.halalas !== request.quoted.halalas

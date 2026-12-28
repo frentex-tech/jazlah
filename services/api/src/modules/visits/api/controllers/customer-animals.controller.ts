@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Get,
+  Headers,
   HttpCode,
   HttpStatus,
   Param,
@@ -24,13 +25,17 @@ import { CUSTOMER_AUTH_ERRORS } from '@common/decorators/customer-auth-errors.co
 import { IdempotencyKey } from '@common/decorators/idempotency-key.decorator';
 import { IdParamDto } from '@common/dto/id-param.dto';
 import { ErrorCode } from '@common/errors/error-code.enum';
+import { resolveLanguage } from '@common/i18n/resolve-language';
 import { toNextCursor } from '@common/pagination/to-next-cursor';
 import { toPageRequest } from '@common/pagination/to-page-request';
 import { API_TAGS } from '@infra/api-docs/api-tags.constants';
 import {
   CheckoutDayListResponseDto,
+  CheckoutPaymentResponseUseCase,
   OrderWithPaymentResponseDto,
+  toCheckoutDayListResponse,
 } from '@modules/checkout';
+import { OrderDetailResponder } from '@modules/orders';
 import { RequireFeature } from '@modules/settings';
 import type { QuoteAnimalOrderCommand } from '../../application/quote-animal-order-command.type';
 import { CancelMyReservedAnimalUseCase } from '../../application/cancel-my-reserved-animal.use-case';
@@ -54,6 +59,8 @@ import { ReservedAnimalPageResponseDto } from '../dto/reserved-animal-page-respo
 import { ReservedAnimalResponseDto } from '../dto/reserved-animal-response.dto';
 import { ScheduleAnimalDto } from '../dto/schedule-animal.dto';
 import { toAnimalDepositPaymentResponse } from '../to-animal-deposit-payment-response';
+import { toAnimalOptionsResponse } from '../to-animal-options-response';
+import { toAnimalQuoteResponse } from '../to-animal-quote-response';
 import { toReservedAnimalResponse } from '../to-reserved-animal-response';
 
 /** What every route here can answer: the flag, the database, auth. */
@@ -62,9 +69,6 @@ const CUSTOMER_ANIMAL_ERRORS = [
   ErrorCode.SERVICE_UNAVAILABLE,
   ...CUSTOMER_AUTH_ERRORS,
 ] as const;
-
-/** The routes still answering NOT_IMPLEMENTED until the rest of #167 lands. */
-const STUB_ERRORS = [ErrorCode.NOT_IMPLEMENTED] as const;
 
 /** The errors of a route on one animal: its id, another customer's, its status. */
 const ONE_ANIMAL_ERRORS = [
@@ -76,6 +80,8 @@ const ONE_ANIMAL_ERRORS = [
 
 /** The errors of the slaughter choices the quote and the schedule check. */
 const CHOICE_ERRORS = [
+  ErrorCode.PRODUCT_UNAVAILABLE,
+  ErrorCode.SIZE_UNAVAILABLE,
   ErrorCode.ADDRESS_NOT_COVERED,
   ErrorCode.FULFILMENT_NOT_SUPPORTED,
   ErrorCode.OPTION_REQUIRED,
@@ -116,6 +122,8 @@ export class CustomerAnimalsController {
     private readonly quote: QuoteAnimalOrderUseCase,
     private readonly schedule: ScheduleAnimalUseCase,
     private readonly linkOccasion: LinkAnimalOccasionUseCase,
+    private readonly orderDetail: OrderDetailResponder,
+    private readonly paymentResponse: CheckoutPaymentResponseUseCase,
   ) {}
 
   @Get()
@@ -255,19 +263,23 @@ export class CustomerAnimalsController {
     type: CheckoutDayListResponseDto,
     description: 'The days.',
   })
-  @ApiErrorResponses(...ONE_ANIMAL_ERRORS, ...STUB_ERRORS)
-  listAnimalDays(
+  @ApiErrorResponses(...ONE_ANIMAL_ERRORS)
+  async listAnimalDays(
     @CurrentUser() user: AuthenticatedUser,
     @Param() params: IdParamDto,
     @Query() query: AnimalDaysQueryDto,
   ): Promise<CheckoutDayListResponseDto> {
-    return this.listDays.execute({
-      userId: user.userId,
-      animalId: params.id,
-      method: query.method,
-      deliveryAddressId:
-        query.method === 'delivery' ? (query.deliveryAddressId ?? null) : null,
-    });
+    return toCheckoutDayListResponse(
+      await this.listDays.execute({
+        userId: user.userId,
+        animalId: params.id,
+        method: query.method,
+        deliveryAddressId:
+          query.method === 'delivery'
+            ? (query.deliveryAddressId ?? null)
+            : null,
+      }),
+    );
   }
 
   @Get(':id/options')
@@ -281,15 +293,17 @@ export class CustomerAnimalsController {
     type: AnimalOptionsResponseDto,
     description: 'The choices.',
   })
-  @ApiErrorResponses(...ONE_ANIMAL_ERRORS, ...STUB_ERRORS)
-  getAnimalOptions(
+  @ApiErrorResponses(...ONE_ANIMAL_ERRORS, ErrorCode.PRODUCT_UNAVAILABLE)
+  async getAnimalOptions(
     @CurrentUser() user: AuthenticatedUser,
     @Param() params: IdParamDto,
   ): Promise<AnimalOptionsResponseDto> {
-    return this.getOptions.execute({
-      userId: user.userId,
-      animalId: params.id,
-    });
+    return toAnimalOptionsResponse(
+      await this.getOptions.execute({
+        userId: user.userId,
+        animalId: params.id,
+      }),
+    );
   }
 
   @Post(':id/quote')
@@ -304,13 +318,15 @@ export class CustomerAnimalsController {
     type: AnimalQuoteResponseDto,
     description: 'The price.',
   })
-  @ApiErrorResponses(...ONE_ANIMAL_ERRORS, ...STUB_ERRORS, ...CHOICE_ERRORS)
-  quoteAnimalOrder(
+  @ApiErrorResponses(...ONE_ANIMAL_ERRORS, ...CHOICE_ERRORS)
+  async quoteAnimalOrder(
     @CurrentUser() user: AuthenticatedUser,
     @Param() params: IdParamDto,
     @Body() body: AnimalQuoteRequestDto,
   ): Promise<AnimalQuoteResponseDto> {
-    return this.quote.execute(toQuoteCommand(user.userId, params.id, body));
+    return toAnimalQuoteResponse(
+      await this.quote.execute(toQuoteCommand(user.userId, params.id, body)),
+    );
   }
 
   @Post(':id/schedule')
@@ -327,8 +343,9 @@ export class CustomerAnimalsController {
   })
   @ApiErrorResponses(
     ...ONE_ANIMAL_ERRORS,
-    ...STUB_ERRORS,
     ...CHOICE_ERRORS,
+    ErrorCode.PROFILE_INCOMPLETE,
+    ErrorCode.ACCOUNT_DISABLED,
     ErrorCode.DAY_FULL,
     ErrorCode.DAY_NOT_AVAILABLE,
     ErrorCode.PAYMENT_METHOD_NOT_AVAILABLE,
@@ -337,13 +354,14 @@ export class CustomerAnimalsController {
     ErrorCode.IDEMPOTENCY_KEY_REUSED,
     ErrorCode.TRANSACTION_CONFLICT,
   )
-  scheduleAnimal(
+  async scheduleAnimal(
     @CurrentUser() user: AuthenticatedUser,
     @IdempotencyKey() idempotencyKey: string,
+    @Headers('accept-language') language: string | undefined,
     @Param() params: IdParamDto,
     @Body() body: ScheduleAnimalDto,
   ): Promise<OrderWithPaymentResponseDto> {
-    return this.schedule.execute({
+    const order = await this.schedule.execute({
       ...toQuoteCommand(user.userId, params.id, body),
       idempotencyKey,
       paymentMethod: body.paymentMethod,
@@ -351,6 +369,19 @@ export class CustomerAnimalsController {
       channel: body.channel ?? 'app',
       locale: body.locale ?? 'ar',
     });
+    const web = body.channel === 'web';
+    // As place-order answers: the order as its next GET, the payment with its hosted page.
+    return {
+      payment: await this.paymentResponse.execute(
+        order,
+        web ? (body.locale ?? 'ar') : resolveLanguage(language),
+        undefined,
+        undefined,
+        false,
+        web ? (body.locale ?? 'ar') : undefined,
+      ),
+      order: await this.orderDetail.customer(order),
+    };
   }
 
   @Post(':id/link-occasion')
@@ -367,20 +398,21 @@ export class CustomerAnimalsController {
   })
   @ApiErrorResponses(
     ...ONE_ANIMAL_ERRORS,
-    ...STUB_ERRORS,
     ErrorCode.ANIMAL_NOT_LINKABLE,
     ErrorCode.TRANSACTION_CONFLICT,
   )
-  linkAnimalOccasion(
+  async linkAnimalOccasion(
     @CurrentUser() user: AuthenticatedUser,
     @Param() params: IdParamDto,
     @Body() body: LinkAnimalOccasionDto,
   ): Promise<ReservedAnimalResponseDto> {
-    return this.linkOccasion.execute({
-      userId: user.userId,
-      animalId: params.id,
-      occasionRequestId: body.occasionRequestId,
-    });
+    return toReservedAnimalResponse(
+      await this.linkOccasion.execute({
+        userId: user.userId,
+        animalId: params.id,
+        occasionRequestId: body.occasionRequestId,
+      }),
+    );
   }
 }
 

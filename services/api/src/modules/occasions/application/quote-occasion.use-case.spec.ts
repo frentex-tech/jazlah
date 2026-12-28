@@ -23,6 +23,7 @@ function setup() {
     kit.transactions,
     kit.audit,
     kit.clock,
+    kit.linkedAnimals,
   );
   return { kit, useCase };
 }

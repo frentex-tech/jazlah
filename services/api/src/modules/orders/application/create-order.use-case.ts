@@ -1,6 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { AppError } from '@common/errors/app-error';
 import { ErrorCode } from '@common/errors/error-code.enum';
+import { Money } from '@common/money/money';
 import { CLOCK, type Clock } from '@common/time/clock.port';
 import { RiyadhCalendar } from '@common/time/riyadh-calendar';
 import { TransactionRunner } from '@infra/database/transaction-runner';
@@ -54,7 +55,20 @@ export class CreateOrderUseCase {
     return this.transactions.run(async () => {
       const placedAt = this.clock.now();
       const day = RiyadhCalendar.dateOf(placedAt);
-      const status = initialStatusFor(request.paymentMethod);
+      const pricing = priceOrder(
+        request.lines,
+        request.deliveryFee,
+        request.discount,
+        request.pointsDiscount,
+        request.serviceFee,
+        request.deposit,
+        request.visitFeeCredit,
+      );
+      // An animal order whose deposit and credit cover it has nothing to pay: `new`, no payment step (animals.md §4.3).
+      const status =
+        request.reservedAnimalId != null && pricing.total.equals(Money.zero())
+          ? 'new'
+          : initialStatusFor(request.paymentMethod);
       const sequence = await this.orders.nextSequence(day);
       // An Adha order fixes the season's cancel hours now: a later save never moves its deadline (QA ADH-F4).
       const adhaTerms =
@@ -72,13 +86,7 @@ export class CreateOrderUseCase {
           ...request,
           adhaCancelHoursBefore: adhaTerms?.cancelHoursBefore ?? null,
         },
-        pricing: priceOrder(
-          request.lines,
-          request.deliveryFee,
-          request.discount,
-          request.pointsDiscount,
-          request.serviceFee,
-        ),
+        pricing,
         status,
         expiresAt:
           status === 'pending_payment' && request.paymentWindow !== 'none'

@@ -34,6 +34,7 @@ function setUp() {
     kit.transactions,
     idempotency,
     kit.clock,
+    kit.linkedAnimals,
   );
   const command = (
     requestId: string,

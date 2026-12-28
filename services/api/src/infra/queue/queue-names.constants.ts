@@ -37,6 +37,8 @@ export const QUEUE_NAMES = {
   ratingRequests: 'rating-requests',
   /** Expires unpaid reserved-animal deposits, sends their due-soon notices and their provider refunds (visits module). */
   visitsAnimalDepositExpiry: 'visits-animal-deposit-expiry',
+  /** Follows reserved animals' schedule orders: back to `deposit_paid` on a cancel before slaughter, `slaughtered` after (visits module). */
+  visitsAnimalOrderEvents: 'visits-animal-order-events',
   /** Pushes a new chat message to a recipient with no open socket (chat module). */
   chatPush: 'chat-push',
 } as const satisfies Readonly<Record<string, string>>;

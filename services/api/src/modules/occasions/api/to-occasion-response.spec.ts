@@ -9,6 +9,7 @@ describe('toOccasionResponse', () => {
     const body = toOccasionResponse({
       request,
       pickupPoint: null,
+      linkedAnimal: null,
       actorNames: new Map([['user-1', 'أبو خالد']]),
       order: null,
       codBalance: false,
@@ -65,6 +66,7 @@ describe('toOccasionResponse', () => {
     const now = kit.clock.now();
     const view = {
       pickupPoint: null,
+      linkedAnimal: null,
       actorNames: new Map(),
       order: null,
       codBalance: false,
@@ -119,6 +121,7 @@ describe('toOccasionResponse', () => {
     const body = toOccasionResponse({
       request,
       pickupPoint: null,
+      linkedAnimal: null,
       actorNames: new Map(),
       order,
       codBalance: true,
@@ -167,6 +170,7 @@ describe('toOccasionResponse', () => {
     const body = toOccasionResponse({
       request,
       pickupPoint: null,
+      linkedAnimal: null,
       actorNames: new Map(),
       order: null,
       codBalance: false,

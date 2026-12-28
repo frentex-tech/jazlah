@@ -128,4 +128,62 @@ describe('priceOrder', () => {
       ),
     ).toThrow(RangeError);
   });
+
+  describe('with a reserved animal’s deposit and visit-fee credit (animals.md D3, D4)', () => {
+    const animal = (
+      deposit: number,
+      credit: number,
+      unit = 211_500,
+      delivery = 2_500,
+    ) =>
+      priceOrder(
+        [line(unit, 1)],
+        Money.of(delivery),
+        Money.zero(),
+        Money.zero(),
+        Money.zero(),
+        Money.of(deposit),
+        Money.of(credit),
+      );
+
+    it('is the plain order with both zero (the default)', () => {
+      const priced = animal(0, 0);
+      expect(priced.deposit.halalas).toBe(0);
+      expect(priced.visitFeeCredit.halalas).toBe(0);
+      expect(priced.total.halalas).toBe(214_000);
+      expect(priced.vat.halalas).toBe(
+        priceOrder([line(211_500, 1)], Money.of(2_500)).vat.halalas,
+      );
+      expect(priceOrder([line(1, 1)], Money.zero()).deposit.halalas).toBe(0);
+    });
+
+    it('takes one halala of deposit or credit off the total, not off the VAT', () => {
+      expect(animal(1, 0).total.halalas).toBe(213_999);
+      expect(animal(0, 1).total.halalas).toBe(213_999);
+      // round(214000 x 15 / 115) = 27913.04... on the whole sale either way
+      expect(animal(1, 0).vat.halalas).toBe(27_913);
+      expect(animal(0, 1).vat.halalas).toBe(27_913);
+    });
+
+    it('prices the §4.3 worked example: 159,000 paid now, VAT 27,913 on the whole sale', () => {
+      const priced = animal(50_000, 5_000);
+      expect(priced.subtotal.halalas).toBe(211_500);
+      expect(priced.deliveryFee.halalas).toBe(2_500);
+      expect(priced.deposit.halalas).toBe(50_000);
+      expect(priced.visitFeeCredit.halalas).toBe(5_000);
+      expect(priced.total.halalas).toBe(159_000);
+      expect(priced.vat.halalas).toBe(27_913);
+    });
+
+    it('allows deposit + credit equal to the subtotal (a total of the delivery fee alone)', () => {
+      expect(animal(200_000, 11_500).total.halalas).toBe(2_500);
+      expect(animal(211_500, 0, 211_500, 0).total.halalas).toBe(0);
+    });
+
+    it('refuses deposit + credit over the subtotal, or a negative one', () => {
+      expect(() => animal(200_000, 11_501)).toThrow(RangeError);
+      expect(() => animal(-1, 0)).toThrow(RangeError);
+      expect(() => animal(0, -1)).toThrow(RangeError);
+    });
+  });
 });

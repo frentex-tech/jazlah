@@ -13,4 +13,17 @@ describe('ListVendorAnimalProductsUseCase', () => {
     ).toEqual([[KIT.product, [KIT.size]]]);
     expect(await useCase.execute(KIT.otherVendor)).toEqual([]);
   });
+  it('leaves out a product without sizes', async () => {
+    const kit = reservedAnimalsKit();
+    const [product] = kit.catalog.carcass.get(KIT.vendor) ?? [];
+    if (product === undefined) throw new Error('expected a product');
+    kit.catalog.carcass.set(KIT.vendor, [
+      product,
+      { ...product, id: 'product-no-sizes', sizes: [] },
+    ]);
+    const useCase = new ListVendorAnimalProductsUseCase(kit.catalog);
+    expect((await useCase.execute(KIT.vendor)).map((p) => p.id)).toEqual([
+      KIT.product,
+    ]);
+  });
 });

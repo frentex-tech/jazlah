@@ -6,6 +6,10 @@ import { TransactionRunner } from '@infra/database/transaction-runner';
 import { OCCASION_EXPIRY_BATCH } from '../domain/occasion-expiry-batch.constants';
 import { OCCASION_RELEASE_FROM } from '../domain/occasion-release-from.constants';
 import {
+  OCCASION_ANIMAL_RELEASE,
+  type OccasionAnimalRelease,
+} from '../domain/ports/occasion-animal-release.port';
+import {
   OCCASION_DAY_BOOKINGS,
   type OccasionDayBookings,
 } from '../domain/ports/occasion-day-bookings.port';
@@ -66,6 +70,8 @@ export class ExpireOccasionQuotesUseCase {
     private readonly bookings: Pick<OccasionDayBookings, 'release'>,
     @Inject(IdempotencyRunner)
     private readonly idempotency: Pick<IdempotencyRunner, 'runOnce'>,
+    @Inject(OCCASION_ANIMAL_RELEASE)
+    private readonly release: OccasionAnimalRelease,
   ) {}
 
   async execute(): Promise<number> {
@@ -78,7 +84,10 @@ export class ExpireOccasionQuotesUseCase {
     for (const id of due) {
       const done = await this.transactions.run(async () => {
         const request = await this.requests.expireIfDue(id, now);
-        if (request !== null) await this.notices.expired(request);
+        if (request !== null) {
+          await this.release.release(request.id);
+          await this.notices.expired(request);
+        }
         return request !== null;
       });
       if (done) expired += 1;
@@ -88,6 +97,7 @@ export class ExpireOccasionQuotesUseCase {
       orders: this.orders,
       desk: this.desk,
       notices: this.notices,
+      release: this.release,
     };
     for (const {
       requestId,

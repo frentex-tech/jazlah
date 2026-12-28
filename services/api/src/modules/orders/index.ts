@@ -42,6 +42,7 @@ export type { ActiveOrderLookup } from './domain/ports/active-order-lookup.port'
 export { toOrderResponse } from './api/to-order-response';
 export { OrderDetailResponder } from './api/order-detail-responder';
 export type { NewOrder } from './domain/new-order.type';
+export { priceOrder } from './domain/price-order';
 export type { NewOrderLine } from './domain/new-order-line.type';
 export type { Order } from './domain/order.type';
 export type { OrderTransitionActor } from './domain/order-transition-actor.type';

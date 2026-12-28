@@ -100,6 +100,26 @@ describe('ApplyAnimalDepositPaymentStatusUseCase', () => {
     expect(kit.notices.sent).toEqual([]);
   });
 
+  it('refunds in full a capture that lands after the deposit expired', async () => {
+    const { kit, animal, attempt, decide, event } = await setUp();
+    const locked = await kit.animals.lockForWrite(animal.id);
+    if (locked?.depositDueAt == null) throw new Error('expected a due time');
+    await kit.animals.save(
+      ReservedAnimalStateMachine.expireDeposit(locked, locked.depositDueAt),
+    );
+    await kit.applyStatus.execute(
+      attempt,
+      await decide('captured'),
+      event('evt-1'),
+    );
+    expect((await kit.animals.findById(animal.id))?.status).toBe('cancelled');
+    expect(kit.payments.refunds.get(attempt.id)).toEqual({
+      reason: 'late_capture',
+      providerRef: null,
+    });
+    expect(kit.notices.sent).toEqual([]);
+  });
+
   it('moves a failed attempt and leaves the animal reserved', async () => {
     const { kit, animal, attempt, decide, event } = await setUp();
     await kit.applyStatus.execute(

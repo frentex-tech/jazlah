@@ -24,6 +24,7 @@ function followKit() {
     kit.idempotency,
     kit.clock,
     kit.orders,
+    kit.linkedAnimals,
   );
   return { ...kit, useCase };
 }

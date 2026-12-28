@@ -1,4 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { ListLinkableOccasionRequestsUseCase } from '@modules/occasions';
+import { FeatureFlagsService } from '@modules/settings';
 import type { ReservedAnimal } from '../domain/reserved-animal.type';
 import { reservedAnimalAllowedActions } from '../domain/reserved-animal-allowed-actions';
 import {
@@ -25,12 +27,15 @@ import {
   RESERVED_ANIMAL_VENDORS,
   type ReservedAnimalVendors,
 } from '../domain/ports/reserved-animal-vendors.port';
+import type { ReservedAnimalVendor } from '../domain/reserved-animal-vendor.type';
 import type { ReservedAnimalView } from './reserved-animal-view.type';
 
 /**
  * Builds the views of animals the caller already owns (found by customer or vendor):
  * names, photo link, deposit payment and order, and for the customer the deposit's
- * methods and `allowedActions`, for the vendor the customer. One read per source for a
+ * methods and `allowedActions` (`link_occasion` read from the `occasions` flag and the
+ * customer's open requests, only for a paid platform-vendor animal), for the vendor the
+ * customer. One read per source for a
  * whole page. A vendor, product or size an animal refers to always exists (foreign keys):
  * a missing one is a programming error.
  */
@@ -49,6 +54,13 @@ export class ReservedAnimalViewLoader {
     private readonly orders: ReservedAnimalOrders,
     @Inject(RESERVED_ANIMAL_PAYMENT_VIEWS)
     private readonly payments: ReservedAnimalPaymentViews,
+    @Inject(FeatureFlagsService)
+    private readonly flags: Pick<FeatureFlagsService, 'isEnabled'>,
+    @Inject(ListLinkableOccasionRequestsUseCase)
+    private readonly linkable: Pick<
+      ListLinkableOccasionRequestsUseCase,
+      'execute'
+    >,
   ) {}
 
   async load(
@@ -78,6 +90,10 @@ export class ReservedAnimalViewLoader {
             )
           : Promise.resolve(null),
       ]);
+    const link =
+      audience === 'customer'
+        ? await this.linkContext(animals, vendors)
+        : { occasionsFlagOn: false, linkableUsers: new Set<string>() };
     return animals.map((animal, index) => {
       const product = products.get(animal.productId);
       const vendor = vendors.get(animal.vendorId);
@@ -108,15 +124,45 @@ export class ReservedAnimalViewLoader {
           audience === 'customer'
             ? reservedAnimalAllowedActions(animal.status, {
                 vendorIsPlatform: vendor.isPlatform,
-                // TODO(#167): read the `occasions` flag and the customer's open `needs_quote`
-                // request through the occasions module (no export yet); until then
-                // `link_occasion` is never offered.
-                occasionsFlagOn: false,
-                hasLinkableOccasionRequest: false,
+                occasionsFlagOn: link.occasionsFlagOn,
+                hasLinkableOccasionRequest: link.linkableUsers.has(
+                  animal.userId,
+                ),
               })
             : [],
         customer: customers?.get(animal.userId) ?? null,
       };
     });
+  }
+
+  /**
+   * The `occasions` flag and the owners with a linkable request, read only when an animal
+   * could offer `link_occasion` (paid, of the platform vendor, D7).
+   */
+  private async linkContext(
+    animals: readonly ReservedAnimal[],
+    vendors: ReadonlyMap<string, ReservedAnimalVendor>,
+  ): Promise<{ occasionsFlagOn: boolean; linkableUsers: Set<string> }> {
+    const users = [
+      ...new Set(
+        animals
+          .filter(
+            (a) =>
+              a.status === 'deposit_paid' &&
+              vendors.get(a.vendorId)?.isPlatform === true,
+          )
+          .map((a) => a.userId),
+      ),
+    ];
+    const none = { occasionsFlagOn: false, linkableUsers: new Set<string>() };
+    if (users.length === 0 || !(await this.flags.isEnabled('occasions')))
+      return none;
+    const open = await Promise.all(users.map((u) => this.linkable.execute(u)));
+    return {
+      occasionsFlagOn: true,
+      linkableUsers: new Set(
+        users.filter((_, i) => (open[i] ?? []).length > 0),
+      ),
+    };
   }
 }

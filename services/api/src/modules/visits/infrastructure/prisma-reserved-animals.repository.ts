@@ -93,6 +93,24 @@ export class PrismaReservedAnimalsRepository implements ReservedAnimalRepository
     }
   }
 
+  findByOrderId(orderId: string): Promise<ReservedAnimal | null> {
+    return this.findOne({ orderId });
+  }
+
+  findByOccasionRequestId(requestId: string): Promise<ReservedAnimal | null> {
+    return this.findOne({ occasionRequestId: requestId });
+  }
+
+  async recordOrder(animalId: string, orderId: string): Promise<void> {
+    try {
+      await this.db.client.reservedAnimalOrder.create({
+        data: { animalId, orderId },
+      });
+    } catch (error) {
+      mapPrismaError(error);
+    }
+  }
+
   listForUser(
     userId: string,
     filter: ReservedAnimalListFilter,

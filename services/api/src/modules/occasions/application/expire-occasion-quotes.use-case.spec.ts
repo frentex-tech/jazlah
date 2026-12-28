@@ -18,6 +18,7 @@ it('expires the quotes that ran out once, with one notification each, and leaves
     kit.desk,
     kit.bookings,
     kit.idempotency,
+    kit.linkedAnimals,
   );
   kit.clock.set(new Date('2027-01-06T09:00:00.000Z'));
   expect(await useCase.execute()).toBe(1);
@@ -64,6 +65,7 @@ it('expires an accepted request whose order waits unpaid, cancelling the order, 
     kit.desk,
     kit.bookings,
     kit.idempotency,
+    kit.linkedAnimals,
   );
   kit.clock.set(new Date('2027-01-06T09:04:00.000Z'));
   expect(await useCase.execute()).toBe(0);
@@ -126,6 +128,7 @@ it('gives back once the carcasses of a request whose order was cancelled before 
     kit.desk,
     kit.bookings,
     replaying,
+    kit.linkedAnimals,
   );
   await useCase.execute();
   await useCase.execute();
