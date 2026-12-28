@@ -4136,6 +4136,30 @@ abstract class AppLocalizations {
   /// **'سهم الخير'**
   String get walletKindCharityPayment;
 
+  /// No description provided for @walletKindVisitPayment.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفع رسوم زيارة'**
+  String get walletKindVisitPayment;
+
+  /// No description provided for @walletKindVisitRefund.
+  ///
+  /// In ar, this message translates to:
+  /// **'استرداد رسوم زيارة'**
+  String get walletKindVisitRefund;
+
+  /// No description provided for @walletKindAnimalDeposit.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفع عربون حيوان'**
+  String get walletKindAnimalDeposit;
+
+  /// No description provided for @walletKindAnimalDepositRefund.
+  ///
+  /// In ar, this message translates to:
+  /// **'استرداد عربون حيوان'**
+  String get walletKindAnimalDepositRefund;
+
   /// No description provided for @walletKindOther.
   ///
   /// In ar, this message translates to:

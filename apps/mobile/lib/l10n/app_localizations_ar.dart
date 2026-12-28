@@ -2305,6 +2305,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get walletKindCharityPayment => 'سهم الخير';
 
   @override
+  String get walletKindVisitPayment => 'دفع رسوم زيارة';
+
+  @override
+  String get walletKindVisitRefund => 'استرداد رسوم زيارة';
+
+  @override
+  String get walletKindAnimalDeposit => 'دفع عربون حيوان';
+
+  @override
+  String get walletKindAnimalDepositRefund => 'استرداد عربون حيوان';
+
+  @override
   String get walletKindOther => 'حركة';
 
   @override
