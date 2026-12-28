@@ -116,4 +116,11 @@ describe('RiyadhCalendar', () => {
       expect(() => RiyadhCalendar.addDays('2026-02-30', 1)).toThrow(RangeError);
     });
   });
+  it('reads a time of day on a 12 h clock', () => {
+    expect(RiyadhCalendar.clockTimeOf('16:00', 'ar')).toBe('4:00 م');
+    expect(RiyadhCalendar.clockTimeOf('16:00', 'en')).toBe('4:00 PM');
+    expect(RiyadhCalendar.clockTimeOf('09:30', 'ar')).toBe('9:30 ص');
+    expect(RiyadhCalendar.clockTimeOf('00:15', 'en')).toBe('12:15 AM');
+    expect(RiyadhCalendar.clockTimeOf('12:00', 'en')).toBe('12:00 PM');
+  });
 });

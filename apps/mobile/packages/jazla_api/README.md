@@ -290,6 +290,12 @@ Class | Method | HTTP request | Description
 [*AdminVendorsApi*](doc/AdminVendorsApi.md) | [**adminSetVendorCommission**](doc/AdminVendorsApi.md#adminsetvendorcommission) | **PUT** /v1/admin/vendors/{id}/commission | Set a vendor’s commission for future orders
 [*AdminVendorsApi*](doc/AdminVendorsApi.md) | [**adminSuspendVendor**](doc/AdminVendorsApi.md#adminsuspendvendor) | **POST** /v1/admin/vendors/{id}/suspend | Suspend an active vendor
 [*AdminVendorsApi*](doc/AdminVendorsApi.md) | [**adminUpdateVendorProfile**](doc/AdminVendorsApi.md#adminupdatevendorprofile) | **PATCH** /v1/admin/vendors/{id}/profile | Change a vendor’s store profile
+[*AdminVisitsApi*](doc/AdminVisitsApi.md) | [**adminGetVisitBooking**](doc/AdminVisitsApi.md#admingetvisitbooking) | **GET** /v1/admin/visits/{id} | A visit booking
+[*AdminVisitsApi*](doc/AdminVisitsApi.md) | [**adminGetVisitSettings**](doc/AdminVisitsApi.md#admingetvisitsettings) | **GET** /v1/admin/visits/settings | The visit settings
+[*AdminVisitsApi*](doc/AdminVisitsApi.md) | [**adminListVisitBookings**](doc/AdminVisitsApi.md#adminlistvisitbookings) | **GET** /v1/admin/visits | Visit bookings
+[*AdminVisitsApi*](doc/AdminVisitsApi.md) | [**adminListVisitVendors**](doc/AdminVisitsApi.md#adminlistvisitvendors) | **GET** /v1/admin/visits/vendors | Vendors and their visits
+[*AdminVisitsApi*](doc/AdminVisitsApi.md) | [**adminUpdateVendorVisits**](doc/AdminVisitsApi.md#adminupdatevendorvisits) | **PUT** /v1/admin/vendors/{id}/visits | Switch a vendor’s visits
+[*AdminVisitsApi*](doc/AdminVisitsApi.md) | [**adminUpdateVisitSettings**](doc/AdminVisitsApi.md#adminupdatevisitsettings) | **PUT** /v1/admin/visits/settings | Replace the visit settings
 [*AdminWalletsApi*](doc/AdminWalletsApi.md) | [**adminAdjustCustomerWallet**](doc/AdminWalletsApi.md#adminadjustcustomerwallet) | **POST** /v1/admin/customers/{id}/wallet/adjustments | Credit or debit a customer’s wallet
 [*AdminWalletsApi*](doc/AdminWalletsApi.md) | [**adminGetCustomerWallet**](doc/AdminWalletsApi.md#admingetcustomerwallet) | **GET** /v1/admin/customers/{id}/wallet | A customer’s wallet balance
 [*AdminWalletsApi*](doc/AdminWalletsApi.md) | [**adminListCustomerWalletTransactions**](doc/AdminWalletsApi.md#adminlistcustomerwallettransactions) | **GET** /v1/admin/customers/{id}/wallet/transactions | A customer’s wallet history
@@ -388,6 +394,11 @@ Class | Method | HTTP request | Description
 [*CustomerStoriesApi*](doc/CustomerStoriesApi.md) | [**customerListStories**](doc/CustomerStoriesApi.md#customerliststories) | **GET** /v1/customer/stories | My stories
 [*CustomerVendorApplicationsApi*](doc/CustomerVendorApplicationsApi.md) | [**customerGetLatestVendorApplication**](doc/CustomerVendorApplicationsApi.md#customergetlatestvendorapplication) | **GET** /v1/customer/vendor-applications/latest | My newest vendor application
 [*CustomerVendorApplicationsApi*](doc/CustomerVendorApplicationsApi.md) | [**customerSubmitVendorApplication**](doc/CustomerVendorApplicationsApi.md#customersubmitvendorapplication) | **POST** /v1/customer/vendor-applications | Apply to become a vendor
+[*CustomerVisitsApi*](doc/CustomerVisitsApi.md) | [**customerCancelVisitBooking**](doc/CustomerVisitsApi.md#customercancelvisitbooking) | **POST** /v1/customer/visits/{id}/cancel | Cancel a visit booking
+[*CustomerVisitsApi*](doc/CustomerVisitsApi.md) | [**customerCreateVisitBooking**](doc/CustomerVisitsApi.md#customercreatevisitbooking) | **POST** /v1/customer/visits | Book a farm visit
+[*CustomerVisitsApi*](doc/CustomerVisitsApi.md) | [**customerGetVisitBooking**](doc/CustomerVisitsApi.md#customergetvisitbooking) | **GET** /v1/customer/visits/{id} | A visit booking
+[*CustomerVisitsApi*](doc/CustomerVisitsApi.md) | [**customerListVisitBookings**](doc/CustomerVisitsApi.md#customerlistvisitbookings) | **GET** /v1/customer/visits | My visit bookings
+[*CustomerVisitsApi*](doc/CustomerVisitsApi.md) | [**customerPayVisitBooking**](doc/CustomerVisitsApi.md#customerpayvisitbooking) | **POST** /v1/customer/visits/{id}/pay | Pay a pending visit booking
 [*CustomerWalletApi*](doc/CustomerWalletApi.md) | [**customerGetWallet**](doc/CustomerWalletApi.md#customergetwallet) | **GET** /v1/customer/wallet | My wallet balance
 [*CustomerWalletApi*](doc/CustomerWalletApi.md) | [**customerListWalletTransactions**](doc/CustomerWalletApi.md#customerlistwallettransactions) | **GET** /v1/customer/wallet/transactions | My wallet history
 [*HealthApi*](doc/HealthApi.md) | [**healthCheckLiveness**](doc/HealthApi.md#healthcheckliveness) | **GET** /v1/health | Liveness
@@ -436,6 +447,8 @@ Class | Method | HTTP request | Description
 [*PublicStoriesApi*](doc/PublicStoriesApi.md) | [**publicRecordStoryView**](doc/PublicStoriesApi.md#publicrecordstoryview) | **POST** /v1/public/stories/{id}/views | Count a view
 [*PublicVendorsApi*](doc/PublicVendorsApi.md) | [**publicGetVendor**](doc/PublicVendorsApi.md#publicgetvendor) | **GET** /v1/public/vendors/{id} | One active vendor
 [*PublicVendorsApi*](doc/PublicVendorsApi.md) | [**publicListVendors**](doc/PublicVendorsApi.md#publiclistvendors) | **GET** /v1/public/vendors | The active vendors, newest first
+[*PublicVisitsApi*](doc/PublicVisitsApi.md) | [**publicGetVisitSlots**](doc/PublicVisitsApi.md#publicgetvisitslots) | **GET** /v1/public/vendors/{id}/visit-slots | A vendor’s visit slots
+[*PublicVisitsApi*](doc/PublicVisitsApi.md) | [**publicListVisitVendors**](doc/PublicVisitsApi.md#publiclistvisitvendors) | **GET** /v1/public/visit-vendors | Vendors offering farm visits
 [*VendorAccountApi*](doc/VendorAccountApi.md) | [**vendorGetMe**](doc/VendorAccountApi.md#vendorgetme) | **GET** /v1/vendor/me | Who is signed in
 [*VendorAccountApi*](doc/VendorAccountApi.md) | [**vendorLogoutAll**](doc/VendorAccountApi.md#vendorlogoutall) | **POST** /v1/vendor/auth/logout-all | Sign out of every vendor session of this user
 [*VendorCatalogListsApi*](doc/VendorCatalogListsApi.md) | [**vendorListCatalogListEntries**](doc/VendorCatalogListsApi.md#vendorlistcataloglistentries) | **GET** /v1/vendor/lists/{list} | The active entries of a list, for the product form
@@ -475,10 +488,25 @@ Class | Method | HTTP request | Description
 [*VendorScheduleApi*](doc/VendorScheduleApi.md) | [**vendorSetScheduleDay**](doc/VendorScheduleApi.md#vendorsetscheduleday) | **PUT** /v1/vendor/schedule/days/{date} | Open or close one day
 [*VendorStoriesApi*](doc/VendorStoriesApi.md) | [**vendorCreateStory**](doc/VendorStoriesApi.md#vendorcreatestory) | **POST** /v1/vendor/stories | Post a story
 [*VendorStoriesApi*](doc/VendorStoriesApi.md) | [**vendorListStories**](doc/VendorStoriesApi.md#vendorliststories) | **GET** /v1/vendor/stories | The store’s stories
+[*VendorVisitsApi*](doc/VendorVisitsApi.md) | [**vendorCancelVisitBooking**](doc/VendorVisitsApi.md#vendorcancelvisitbooking) | **POST** /v1/vendor/visits/{id}/cancel | Cancel a visit booking
+[*VendorVisitsApi*](doc/VendorVisitsApi.md) | [**vendorCheckInVisitBooking**](doc/VendorVisitsApi.md#vendorcheckinvisitbooking) | **POST** /v1/vendor/visits/{id}/check-in | Check the visitors in
+[*VendorVisitsApi*](doc/VendorVisitsApi.md) | [**vendorDeleteVisitDateOverride**](doc/VendorVisitsApi.md#vendordeletevisitdateoverride) | **DELETE** /v1/vendor/visit-slots/dates/{date} | Reset a date
+[*VendorVisitsApi*](doc/VendorVisitsApi.md) | [**vendorDeleteVisitWeekdayOverride**](doc/VendorVisitsApi.md#vendordeletevisitweekdayoverride) | **DELETE** /v1/vendor/visit-slots/weekdays/{weekday} | Reset a weekday to the default
+[*VendorVisitsApi*](doc/VendorVisitsApi.md) | [**vendorGetVisitBooking**](doc/VendorVisitsApi.md#vendorgetvisitbooking) | **GET** /v1/vendor/visits/{id} | A visit booking
+[*VendorVisitsApi*](doc/VendorVisitsApi.md) | [**vendorGetVisitCalendar**](doc/VendorVisitsApi.md#vendorgetvisitcalendar) | **GET** /v1/vendor/visit-slots | The store’s visit calendar
+[*VendorVisitsApi*](doc/VendorVisitsApi.md) | [**vendorGetVisitOverrides**](doc/VendorVisitsApi.md#vendorgetvisitoverrides) | **GET** /v1/vendor/visit-slots/overrides | The store’s slot overrides
+[*VendorVisitsApi*](doc/VendorVisitsApi.md) | [**vendorGetVisitSettings**](doc/VendorVisitsApi.md#vendorgetvisitsettings) | **GET** /v1/vendor/visit-settings | The store’s visit settings
+[*VendorVisitsApi*](doc/VendorVisitsApi.md) | [**vendorListVisitBookings**](doc/VendorVisitsApi.md#vendorlistvisitbookings) | **GET** /v1/vendor/visits | The store’s visit bookings
+[*VendorVisitsApi*](doc/VendorVisitsApi.md) | [**vendorMarkVisitNoShow**](doc/VendorVisitsApi.md#vendormarkvisitnoshow) | **POST** /v1/vendor/visits/{id}/no-show | Mark a no-show
+[*VendorVisitsApi*](doc/VendorVisitsApi.md) | [**vendorSetVisitDateOverride**](doc/VendorVisitsApi.md#vendorsetvisitdateoverride) | **PUT** /v1/vendor/visit-slots/dates/{date} | Set a date’s slots
+[*VendorVisitsApi*](doc/VendorVisitsApi.md) | [**vendorSetVisitWeekdayOverride**](doc/VendorVisitsApi.md#vendorsetvisitweekdayoverride) | **PUT** /v1/vendor/visit-slots/weekdays/{weekday} | Set a weekday’s slots
+[*VendorVisitsApi*](doc/VendorVisitsApi.md) | [**vendorUpdateVisitSettings**](doc/VendorVisitsApi.md#vendorupdatevisitsettings) | **PUT** /v1/vendor/visit-settings | Replace the store’s visit settings
 [*WebhooksPaymentsApi*](doc/WebhooksPaymentsApi.md) | [**webhooksGetCharityPaymentReturn**](doc/WebhooksPaymentsApi.md#webhooksgetcharitypaymentreturn) | **GET** /v1/webhooks/payments/{provider}/return/charity/{contributionId}/web/{locale} | Return the browser to charity result
 [*WebhooksPaymentsApi*](doc/WebhooksPaymentsApi.md) | [**webhooksGetPaymentReturn**](doc/WebhooksPaymentsApi.md#webhooksgetpaymentreturn) | **GET** /v1/webhooks/payments/{provider}/return/{orderId}/web/{locale} | Return the browser to checkout
+[*WebhooksPaymentsApi*](doc/WebhooksPaymentsApi.md) | [**webhooksGetVisitPaymentReturn**](doc/WebhooksPaymentsApi.md#webhooksgetvisitpaymentreturn) | **GET** /v1/webhooks/payments/{provider}/return/visit/{bookingId}/web/{locale} | Return the browser to the visit booking result
 [*WebhooksPaymentsApi*](doc/WebhooksPaymentsApi.md) | [**webhooksPostCharityPaymentReturn**](doc/WebhooksPaymentsApi.md#webhookspostcharitypaymentreturn) | **POST** /v1/webhooks/payments/{provider}/return/charity/{contributionId}/web/{locale} | Return the browser to charity result
 [*WebhooksPaymentsApi*](doc/WebhooksPaymentsApi.md) | [**webhooksPostPaymentReturn**](doc/WebhooksPaymentsApi.md#webhookspostpaymentreturn) | **POST** /v1/webhooks/payments/{provider}/return/{orderId}/web/{locale} | Return the browser to checkout
+[*WebhooksPaymentsApi*](doc/WebhooksPaymentsApi.md) | [**webhooksPostVisitPaymentReturn**](doc/WebhooksPaymentsApi.md#webhookspostvisitpaymentreturn) | **POST** /v1/webhooks/payments/{provider}/return/visit/{bookingId}/web/{locale} | Return the browser to the visit booking result
 [*WebhooksPaymentsApi*](doc/WebhooksPaymentsApi.md) | [**webhooksReceivePaymentEvent**](doc/WebhooksPaymentsApi.md#webhooksreceivepaymentevent) | **POST** /v1/webhooks/payments/{provider} | A payment provider’s event
 
 
@@ -554,6 +582,11 @@ Class | Method | HTTP request | Description
  - [AdminSellerApplicationResponseDto](doc/AdminSellerApplicationResponseDto.md)
  - [AdminVendorPageResponseDto](doc/AdminVendorPageResponseDto.md)
  - [AdminVendorResponseDto](doc/AdminVendorResponseDto.md)
+ - [AdminVisitBookingPageResponseDto](doc/AdminVisitBookingPageResponseDto.md)
+ - [AdminVisitBookingResponseDto](doc/AdminVisitBookingResponseDto.md)
+ - [AdminVisitSettingsResponseDto](doc/AdminVisitSettingsResponseDto.md)
+ - [AdminVisitVendorPageResponseDto](doc/AdminVisitVendorPageResponseDto.md)
+ - [AdminVisitVendorResponseDto](doc/AdminVisitVendorResponseDto.md)
  - [ApplyCouponDto](doc/ApplyCouponDto.md)
  - [ApplyFeedSellerDto](doc/ApplyFeedSellerDto.md)
  - [AssignComplaintDto](doc/AssignComplaintDto.md)
@@ -576,8 +609,10 @@ Class | Method | HTTP request | Description
  - [CampaignSegmentResponseDto](doc/CampaignSegmentResponseDto.md)
  - [CampaignSkippedResponseDto](doc/CampaignSkippedResponseDto.md)
  - [CampaignStatsResponseDto](doc/CampaignStatsResponseDto.md)
+ - [CancelMyVisitBookingDto](doc/CancelMyVisitBookingDto.md)
  - [CancelOccasionRequestDto](doc/CancelOccasionRequestDto.md)
  - [CancelOrderDto](doc/CancelOrderDto.md)
+ - [CancelVendorVisitBookingDto](doc/CancelVendorVisitBookingDto.md)
  - [CancellationQuoteResponseDto](doc/CancellationQuoteResponseDto.md)
  - [CardRefundToWalletResponseDto](doc/CardRefundToWalletResponseDto.md)
  - [CartCouponResponseDto](doc/CartCouponResponseDto.md)
@@ -685,6 +720,7 @@ Class | Method | HTTP request | Description
  - [CreateRoleDto](doc/CreateRoleDto.md)
  - [CreateStaffDto](doc/CreateStaffDto.md)
  - [CreateStoryDto](doc/CreateStoryDto.md)
+ - [CreateVisitBookingDto](doc/CreateVisitBookingDto.md)
  - [CustomerAddressListResponseDto](doc/CustomerAddressListResponseDto.md)
  - [CustomerAddressResponseDto](doc/CustomerAddressResponseDto.md)
  - [CustomerMeResponseDto](doc/CustomerMeResponseDto.md)
@@ -893,6 +929,7 @@ Class | Method | HTTP request | Description
  - [PageListResponseDto](doc/PageListResponseDto.md)
  - [PageResponseDto](doc/PageResponseDto.md)
  - [PayOccasionDto](doc/PayOccasionDto.md)
+ - [PayVisitBookingDto](doc/PayVisitBookingDto.md)
  - [PaymentMethod](doc/PaymentMethod.md)
  - [PaymentMethodListResponseDto](doc/PaymentMethodListResponseDto.md)
  - [PaymentMethodOptionResponseDto](doc/PaymentMethodOptionResponseDto.md)
@@ -955,6 +992,7 @@ Class | Method | HTTP request | Description
  - [PublicStoryResponseDto](doc/PublicStoryResponseDto.md)
  - [PublicVendorPageResponseDto](doc/PublicVendorPageResponseDto.md)
  - [PublicVendorResponseDto](doc/PublicVendorResponseDto.md)
+ - [PublicVisitSlotsResponseDto](doc/PublicVisitSlotsResponseDto.md)
  - [PutFreshnessDto](doc/PutFreshnessDto.md)
  - [QuoteOccasionDto](doc/QuoteOccasionDto.md)
  - [RatingResponseDto](doc/RatingResponseDto.md)
@@ -1042,6 +1080,8 @@ Class | Method | HTTP request | Description
  - [TranscriptPageResponseDto](doc/TranscriptPageResponseDto.md)
  - [TransitionOrderDto](doc/TransitionOrderDto.md)
  - [UnreadCountDto](doc/UnreadCountDto.md)
+ - [UpdateAdminVendorVisitsDto](doc/UpdateAdminVendorVisitsDto.md)
+ - [UpdateAdminVisitSettingsDto](doc/UpdateAdminVisitSettingsDto.md)
  - [UpdateBannerDto](doc/UpdateBannerDto.md)
  - [UpdateCampaignDto](doc/UpdateCampaignDto.md)
  - [UpdateCartItemDto](doc/UpdateCartItemDto.md)
@@ -1073,6 +1113,7 @@ Class | Method | HTTP request | Description
  - [UpdateStorySettingsDto](doc/UpdateStorySettingsDto.md)
  - [UpdateVendorProfileAsAdminDto](doc/UpdateVendorProfileAsAdminDto.md)
  - [UpdateVendorProfileDto](doc/UpdateVendorProfileDto.md)
+ - [UpdateVendorVisitSettingsDto](doc/UpdateVendorVisitSettingsDto.md)
  - [UploadTicketResponseDto](doc/UploadTicketResponseDto.md)
  - [UserBlockPageResponseDto](doc/UserBlockPageResponseDto.md)
  - [UserBlockResponseDto](doc/UserBlockResponseDto.md)
@@ -1097,7 +1138,36 @@ Class | Method | HTTP request | Description
  - [VendorProfileResponseDto](doc/VendorProfileResponseDto.md)
  - [VendorScheduleDayResponseDto](doc/VendorScheduleDayResponseDto.md)
  - [VendorScheduleResponseDto](doc/VendorScheduleResponseDto.md)
+ - [VendorVisitBookingPageResponseDto](doc/VendorVisitBookingPageResponseDto.md)
+ - [VendorVisitBookingResponseDto](doc/VendorVisitBookingResponseDto.md)
+ - [VendorVisitCalendarResponseDto](doc/VendorVisitCalendarResponseDto.md)
+ - [VendorVisitOverridesResponseDto](doc/VendorVisitOverridesResponseDto.md)
+ - [VendorVisitSettingsResponseDto](doc/VendorVisitSettingsResponseDto.md)
  - [VerifyOtpDto](doc/VerifyOtpDto.md)
+ - [VisitBookingCustomerAction](doc/VisitBookingCustomerAction.md)
+ - [VisitBookingCustomerResponseDto](doc/VisitBookingCustomerResponseDto.md)
+ - [VisitBookingPageResponseDto](doc/VisitBookingPageResponseDto.md)
+ - [VisitBookingResponseDto](doc/VisitBookingResponseDto.md)
+ - [VisitBookingStatus](doc/VisitBookingStatus.md)
+ - [VisitBookingVendorAction](doc/VisitBookingVendorAction.md)
+ - [VisitBookingVendorResponseDto](doc/VisitBookingVendorResponseDto.md)
+ - [VisitCalendarDayResponseDto](doc/VisitCalendarDayResponseDto.md)
+ - [VisitCalendarSlotResponseDto](doc/VisitCalendarSlotResponseDto.md)
+ - [VisitDateOverrideResponseDto](doc/VisitDateOverrideResponseDto.md)
+ - [VisitDaySlotResponseDto](doc/VisitDaySlotResponseDto.md)
+ - [VisitFarmDto](doc/VisitFarmDto.md)
+ - [VisitFarmInstructionsDto](doc/VisitFarmInstructionsDto.md)
+ - [VisitFarmResponseDto](doc/VisitFarmResponseDto.md)
+ - [VisitOverrideDto](doc/VisitOverrideDto.md)
+ - [VisitPaymentMethod](doc/VisitPaymentMethod.md)
+ - [VisitSlotDayResponseDto](doc/VisitSlotDayResponseDto.md)
+ - [VisitSlotDto](doc/VisitSlotDto.md)
+ - [VisitSlotResponseDto](doc/VisitSlotResponseDto.md)
+ - [VisitVendorPageResponseDto](doc/VisitVendorPageResponseDto.md)
+ - [VisitVendorResponseDto](doc/VisitVendorResponseDto.md)
+ - [VisitWeekSlotsDto](doc/VisitWeekSlotsDto.md)
+ - [VisitWeekSlotsResponseDto](doc/VisitWeekSlotsResponseDto.md)
+ - [VisitWeekdayOverrideResponseDto](doc/VisitWeekdayOverrideResponseDto.md)
  - [WaitingOrdersResponseDto](doc/WaitingOrdersResponseDto.md)
  - [WalletResponseDto](doc/WalletResponseDto.md)
  - [WalletTransactionPageResponseDto](doc/WalletTransactionPageResponseDto.md)

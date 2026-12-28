@@ -179,6 +179,12 @@ orderRefund(r'order_refund'),
 @JsonValue(r'charity_payment')
 charityPayment(r'charity_payment'),
     /// Why it moved.
+@JsonValue(r'visit_payment')
+visitPayment(r'visit_payment'),
+    /// Why it moved.
+@JsonValue(r'visit_refund')
+visitRefund(r'visit_refund'),
+    /// Why it moved.
 @JsonValue(r'unknown_default_open_api')
 unknownDefaultOpenApi(r'unknown_default_open_api');
 

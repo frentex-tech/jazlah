@@ -48,6 +48,7 @@ const _$NotificationDataDtoRouteEnumEnumMap = {
   NotificationDataDtoRouteEnum.feedBuyRequest: 'feed_buy_request',
   NotificationDataDtoRouteEnum.feedSeller: 'feed_seller',
   NotificationDataDtoRouteEnum.feed: 'feed',
+  NotificationDataDtoRouteEnum.visit: 'visit',
   NotificationDataDtoRouteEnum.unknownDefaultOpenApi:
       'unknown_default_open_api',
 };

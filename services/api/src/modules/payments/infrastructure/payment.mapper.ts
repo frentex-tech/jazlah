@@ -19,6 +19,9 @@ export function toPaymentAttempt(row: Payment): PaymentAttempt {
       ? { webLocale: row.webLocale }
       : {}),
     ...(row.occasionPart === null ? {} : { occasionPart: row.occasionPart }),
+    ...(row.visitBookingId === null
+      ? {}
+      : { visitBookingId: row.visitBookingId }),
     redirectUrl: row.redirectUrl,
     createdAt: row.createdAt,
   };

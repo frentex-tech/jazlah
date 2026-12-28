@@ -63,6 +63,8 @@ const _$WalletTransactionResponseDtoKindEnumEnumMap = {
   WalletTransactionResponseDtoKindEnum.paymentRestored: 'payment_restored',
   WalletTransactionResponseDtoKindEnum.orderRefund: 'order_refund',
   WalletTransactionResponseDtoKindEnum.charityPayment: 'charity_payment',
+  WalletTransactionResponseDtoKindEnum.visitPayment: 'visit_payment',
+  WalletTransactionResponseDtoKindEnum.visitRefund: 'visit_refund',
   WalletTransactionResponseDtoKindEnum.unknownDefaultOpenApi:
       'unknown_default_open_api',
 };

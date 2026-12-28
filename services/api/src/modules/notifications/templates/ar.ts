@@ -155,6 +155,22 @@ export const AR_TEMPLATES = {
     title: 'العميل ألغى الحجز',
     body: 'ألغى العميل حجز الحيوان ({tag}).',
   },
+  visit_booked: {
+    title: 'تم تأكيد زيارتك',
+    body: 'زيارتك لـ{vendorName} يوم {date} الساعة {time}',
+  },
+  visit_reminder_24h: {
+    title: 'تذكير بزيارتك',
+    body: 'زيارتك لـ{vendorName} يوم {date} الساعة {time}',
+  },
+  visit_reminder_2h: {
+    title: 'زيارتك بعد ساعتين',
+    body: 'موعدك في {vendorName} الساعة {time}، والاتجاهات في تفاصيل الحجز',
+  },
+  visit_cancelled_by_vendor: {
+    title: 'ألغى البائع زيارتك',
+    body: 'ألغى {vendorName} زيارتك يوم {date}{refundNote}',
+  },
 } as const satisfies Record<NotificationKind, NotificationCopy>;
 
 /** The other copy of a kind, picked by the event's `variant` (animals.md §7). */

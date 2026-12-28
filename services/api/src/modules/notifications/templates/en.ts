@@ -163,6 +163,22 @@ export const EN_TEMPLATES = {
     title: 'Customer cancelled',
     body: 'The customer cancelled animal {tag}.',
   },
+  visit_booked: {
+    title: 'Your visit is booked',
+    body: 'Your visit to {vendorName} on {date} at {time}',
+  },
+  visit_reminder_24h: {
+    title: 'Visit reminder',
+    body: 'Your visit to {vendorName} is on {date} at {time}',
+  },
+  visit_reminder_2h: {
+    title: 'Your visit is in 2 hours',
+    body: 'Your visit to {vendorName} is at {time}. Directions are in the booking.',
+  },
+  visit_cancelled_by_vendor: {
+    title: 'The vendor cancelled your visit',
+    body: '{vendorName} cancelled your visit on {date}.{refundNote}',
+  },
 } as const satisfies Record<NotificationKind, NotificationCopy>;
 
 /** The other copy of a kind, picked by the event's `variant` (animals.md §7). */

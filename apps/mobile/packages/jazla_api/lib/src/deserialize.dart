@@ -63,6 +63,11 @@ import 'package:jazla_api/src/model/admin_seller_application_page_response_dto.d
 import 'package:jazla_api/src/model/admin_seller_application_response_dto.dart';
 import 'package:jazla_api/src/model/admin_vendor_page_response_dto.dart';
 import 'package:jazla_api/src/model/admin_vendor_response_dto.dart';
+import 'package:jazla_api/src/model/admin_visit_booking_page_response_dto.dart';
+import 'package:jazla_api/src/model/admin_visit_booking_response_dto.dart';
+import 'package:jazla_api/src/model/admin_visit_settings_response_dto.dart';
+import 'package:jazla_api/src/model/admin_visit_vendor_page_response_dto.dart';
+import 'package:jazla_api/src/model/admin_visit_vendor_response_dto.dart';
 import 'package:jazla_api/src/model/apply_coupon_dto.dart';
 import 'package:jazla_api/src/model/apply_feed_seller_dto.dart';
 import 'package:jazla_api/src/model/assign_complaint_dto.dart';
@@ -85,8 +90,10 @@ import 'package:jazla_api/src/model/campaign_segment_dto.dart';
 import 'package:jazla_api/src/model/campaign_segment_response_dto.dart';
 import 'package:jazla_api/src/model/campaign_skipped_response_dto.dart';
 import 'package:jazla_api/src/model/campaign_stats_response_dto.dart';
+import 'package:jazla_api/src/model/cancel_my_visit_booking_dto.dart';
 import 'package:jazla_api/src/model/cancel_occasion_request_dto.dart';
 import 'package:jazla_api/src/model/cancel_order_dto.dart';
+import 'package:jazla_api/src/model/cancel_vendor_visit_booking_dto.dart';
 import 'package:jazla_api/src/model/cancellation_quote_response_dto.dart';
 import 'package:jazla_api/src/model/card_refund_to_wallet_response_dto.dart';
 import 'package:jazla_api/src/model/cart_coupon_response_dto.dart';
@@ -183,6 +190,7 @@ import 'package:jazla_api/src/model/create_reference_item_dto.dart';
 import 'package:jazla_api/src/model/create_role_dto.dart';
 import 'package:jazla_api/src/model/create_staff_dto.dart';
 import 'package:jazla_api/src/model/create_story_dto.dart';
+import 'package:jazla_api/src/model/create_visit_booking_dto.dart';
 import 'package:jazla_api/src/model/customer_address_list_response_dto.dart';
 import 'package:jazla_api/src/model/customer_address_response_dto.dart';
 import 'package:jazla_api/src/model/customer_me_response_dto.dart';
@@ -347,6 +355,7 @@ import 'package:jazla_api/src/model/packaging_price_dto.dart';
 import 'package:jazla_api/src/model/page_list_response_dto.dart';
 import 'package:jazla_api/src/model/page_response_dto.dart';
 import 'package:jazla_api/src/model/pay_occasion_dto.dart';
+import 'package:jazla_api/src/model/pay_visit_booking_dto.dart';
 import 'package:jazla_api/src/model/payment_method_list_response_dto.dart';
 import 'package:jazla_api/src/model/payment_method_option_response_dto.dart';
 import 'package:jazla_api/src/model/payment_next_action_response_dto.dart';
@@ -405,6 +414,7 @@ import 'package:jazla_api/src/model/public_story_page_response_dto.dart';
 import 'package:jazla_api/src/model/public_story_response_dto.dart';
 import 'package:jazla_api/src/model/public_vendor_page_response_dto.dart';
 import 'package:jazla_api/src/model/public_vendor_response_dto.dart';
+import 'package:jazla_api/src/model/public_visit_slots_response_dto.dart';
 import 'package:jazla_api/src/model/put_freshness_dto.dart';
 import 'package:jazla_api/src/model/quote_occasion_dto.dart';
 import 'package:jazla_api/src/model/rating_response_dto.dart';
@@ -486,6 +496,8 @@ import 'package:jazla_api/src/model/transcript_message_response_dto.dart';
 import 'package:jazla_api/src/model/transcript_page_response_dto.dart';
 import 'package:jazla_api/src/model/transition_order_dto.dart';
 import 'package:jazla_api/src/model/unread_count_dto.dart';
+import 'package:jazla_api/src/model/update_admin_vendor_visits_dto.dart';
+import 'package:jazla_api/src/model/update_admin_visit_settings_dto.dart';
 import 'package:jazla_api/src/model/update_banner_dto.dart';
 import 'package:jazla_api/src/model/update_campaign_dto.dart';
 import 'package:jazla_api/src/model/update_cart_item_dto.dart';
@@ -517,6 +529,7 @@ import 'package:jazla_api/src/model/update_staff_dto.dart';
 import 'package:jazla_api/src/model/update_story_settings_dto.dart';
 import 'package:jazla_api/src/model/update_vendor_profile_as_admin_dto.dart';
 import 'package:jazla_api/src/model/update_vendor_profile_dto.dart';
+import 'package:jazla_api/src/model/update_vendor_visit_settings_dto.dart';
 import 'package:jazla_api/src/model/upload_ticket_response_dto.dart';
 import 'package:jazla_api/src/model/user_block_page_response_dto.dart';
 import 'package:jazla_api/src/model/user_block_response_dto.dart';
@@ -541,7 +554,32 @@ import 'package:jazla_api/src/model/vendor_incompatibility_response_dto.dart';
 import 'package:jazla_api/src/model/vendor_profile_response_dto.dart';
 import 'package:jazla_api/src/model/vendor_schedule_day_response_dto.dart';
 import 'package:jazla_api/src/model/vendor_schedule_response_dto.dart';
+import 'package:jazla_api/src/model/vendor_visit_booking_page_response_dto.dart';
+import 'package:jazla_api/src/model/vendor_visit_booking_response_dto.dart';
+import 'package:jazla_api/src/model/vendor_visit_calendar_response_dto.dart';
+import 'package:jazla_api/src/model/vendor_visit_overrides_response_dto.dart';
+import 'package:jazla_api/src/model/vendor_visit_settings_response_dto.dart';
 import 'package:jazla_api/src/model/verify_otp_dto.dart';
+import 'package:jazla_api/src/model/visit_booking_customer_response_dto.dart';
+import 'package:jazla_api/src/model/visit_booking_page_response_dto.dart';
+import 'package:jazla_api/src/model/visit_booking_response_dto.dart';
+import 'package:jazla_api/src/model/visit_booking_vendor_response_dto.dart';
+import 'package:jazla_api/src/model/visit_calendar_day_response_dto.dart';
+import 'package:jazla_api/src/model/visit_calendar_slot_response_dto.dart';
+import 'package:jazla_api/src/model/visit_date_override_response_dto.dart';
+import 'package:jazla_api/src/model/visit_day_slot_response_dto.dart';
+import 'package:jazla_api/src/model/visit_farm_dto.dart';
+import 'package:jazla_api/src/model/visit_farm_instructions_dto.dart';
+import 'package:jazla_api/src/model/visit_farm_response_dto.dart';
+import 'package:jazla_api/src/model/visit_override_dto.dart';
+import 'package:jazla_api/src/model/visit_slot_day_response_dto.dart';
+import 'package:jazla_api/src/model/visit_slot_dto.dart';
+import 'package:jazla_api/src/model/visit_slot_response_dto.dart';
+import 'package:jazla_api/src/model/visit_vendor_page_response_dto.dart';
+import 'package:jazla_api/src/model/visit_vendor_response_dto.dart';
+import 'package:jazla_api/src/model/visit_week_slots_dto.dart';
+import 'package:jazla_api/src/model/visit_week_slots_response_dto.dart';
+import 'package:jazla_api/src/model/visit_weekday_override_response_dto.dart';
 import 'package:jazla_api/src/model/waiting_orders_response_dto.dart';
 import 'package:jazla_api/src/model/wallet_response_dto.dart';
 import 'package:jazla_api/src/model/wallet_transaction_page_response_dto.dart';
@@ -710,6 +748,16 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return AdminVendorPageResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AdminVendorResponseDto':
           return AdminVendorResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'AdminVisitBookingPageResponseDto':
+          return AdminVisitBookingPageResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'AdminVisitBookingResponseDto':
+          return AdminVisitBookingResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'AdminVisitSettingsResponseDto':
+          return AdminVisitSettingsResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'AdminVisitVendorPageResponseDto':
+          return AdminVisitVendorPageResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'AdminVisitVendorResponseDto':
+          return AdminVisitVendorResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ApplyCouponDto':
           return ApplyCouponDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ApplyFeedSellerDto':
@@ -754,10 +802,14 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return CampaignSkippedResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CampaignStatsResponseDto':
           return CampaignStatsResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'CancelMyVisitBookingDto':
+          return CancelMyVisitBookingDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CancelOccasionRequestDto':
           return CancelOccasionRequestDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CancelOrderDto':
           return CancelOrderDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'CancelVendorVisitBookingDto':
+          return CancelVendorVisitBookingDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CancellationQuoteResponseDto':
           return CancellationQuoteResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CardRefundToWalletResponseDto':
@@ -983,6 +1035,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return CreateStaffDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CreateStoryDto':
           return CreateStoryDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'CreateVisitBookingDto':
+          return CreateVisitBookingDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CustomerAddressListResponseDto':
           return CustomerAddressListResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CustomerAddressResponseDto':
@@ -1443,6 +1497,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return PageResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'PayOccasionDto':
           return PayOccasionDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'PayVisitBookingDto':
+          return PayVisitBookingDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'PaymentMethod':
           
           
@@ -1571,6 +1627,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return PublicVendorPageResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'PublicVendorResponseDto':
           return PublicVendorResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'PublicVisitSlotsResponseDto':
+          return PublicVisitSlotsResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'PutFreshnessDto':
           return PutFreshnessDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'QuoteOccasionDto':
@@ -1751,6 +1809,10 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return TransitionOrderDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'UnreadCountDto':
           return UnreadCountDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'UpdateAdminVendorVisitsDto':
+          return UpdateAdminVendorVisitsDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'UpdateAdminVisitSettingsDto':
+          return UpdateAdminVisitSettingsDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'UpdateBannerDto':
           return UpdateBannerDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'UpdateCampaignDto':
@@ -1813,6 +1875,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return UpdateVendorProfileAsAdminDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'UpdateVendorProfileDto':
           return UpdateVendorProfileDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'UpdateVendorVisitSettingsDto':
+          return UpdateVendorVisitSettingsDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'UploadTicketResponseDto':
           return UploadTicketResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'UserBlockPageResponseDto':
@@ -1861,8 +1925,70 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return VendorScheduleDayResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'VendorScheduleResponseDto':
           return VendorScheduleResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'VendorVisitBookingPageResponseDto':
+          return VendorVisitBookingPageResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'VendorVisitBookingResponseDto':
+          return VendorVisitBookingResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'VendorVisitCalendarResponseDto':
+          return VendorVisitCalendarResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'VendorVisitOverridesResponseDto':
+          return VendorVisitOverridesResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'VendorVisitSettingsResponseDto':
+          return VendorVisitSettingsResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'VerifyOtpDto':
           return VerifyOtpDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'VisitBookingCustomerAction':
+          
+          
+        case 'VisitBookingCustomerResponseDto':
+          return VisitBookingCustomerResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'VisitBookingPageResponseDto':
+          return VisitBookingPageResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'VisitBookingResponseDto':
+          return VisitBookingResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'VisitBookingStatus':
+          
+          
+        case 'VisitBookingVendorAction':
+          
+          
+        case 'VisitBookingVendorResponseDto':
+          return VisitBookingVendorResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'VisitCalendarDayResponseDto':
+          return VisitCalendarDayResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'VisitCalendarSlotResponseDto':
+          return VisitCalendarSlotResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'VisitDateOverrideResponseDto':
+          return VisitDateOverrideResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'VisitDaySlotResponseDto':
+          return VisitDaySlotResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'VisitFarmDto':
+          return VisitFarmDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'VisitFarmInstructionsDto':
+          return VisitFarmInstructionsDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'VisitFarmResponseDto':
+          return VisitFarmResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'VisitOverrideDto':
+          return VisitOverrideDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'VisitPaymentMethod':
+          
+          
+        case 'VisitSlotDayResponseDto':
+          return VisitSlotDayResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'VisitSlotDto':
+          return VisitSlotDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'VisitSlotResponseDto':
+          return VisitSlotResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'VisitVendorPageResponseDto':
+          return VisitVendorPageResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'VisitVendorResponseDto':
+          return VisitVendorResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'VisitWeekSlotsDto':
+          return VisitWeekSlotsDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'VisitWeekSlotsResponseDto':
+          return VisitWeekSlotsResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'VisitWeekdayOverrideResponseDto':
+          return VisitWeekdayOverrideResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'WaitingOrdersResponseDto':
           return WaitingOrdersResponseDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'WalletResponseDto':

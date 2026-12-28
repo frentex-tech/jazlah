@@ -43,6 +43,7 @@ import { ComplaintsModule } from '@modules/complaints';
 import { CmsModule } from '@modules/cms';
 import { AdhaModule } from '@modules/adha';
 import { ChatModule } from '@modules/chat';
+import { VisitsModule } from '@modules/visits';
 import { RatingsModule } from '@modules/ratings';
 import { StaffModule } from '@modules/staff';
 import { KitchensModule } from '@modules/kitchens';
@@ -99,6 +100,7 @@ import { VisitsAnimalsModule } from '@modules/visits';
     ChatModule,
     ModerationModule,
     VisitsAnimalsModule,
+    VisitsModule,
   ],
   providers: [
     // The realtime gateway, registered here (not in RealtimeModule) because its

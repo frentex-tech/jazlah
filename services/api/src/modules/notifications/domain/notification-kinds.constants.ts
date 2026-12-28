@@ -42,4 +42,9 @@ export const NOTIFICATION_KINDS = [
   'animal_deposit_expired',
   'animal_cancelled_by_vendor',
   'animal_cancelled_by_customer',
+  // Contract v11-part5/visits.md §7.1.
+  'visit_booked',
+  'visit_reminder_24h',
+  'visit_reminder_2h',
+  'visit_cancelled_by_vendor',
 ] as const;

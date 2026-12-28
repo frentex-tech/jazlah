@@ -57,7 +57,6 @@ import { RESERVED_ANIMAL_PHOTOS } from './domain/ports/reserved-animal-photos.po
 import { RESERVED_ANIMALS } from './domain/ports/reserved-animal-repository.port';
 import { RESERVED_ANIMAL_SETTINGS } from './domain/ports/reserved-animal-settings.port';
 import { RESERVED_ANIMAL_VENDORS } from './domain/ports/reserved-animal-vendors.port';
-import { VISIT_BOOKING_READER } from './domain/ports/visit-booking-reader.port';
 import { CatalogReservedAnimalCatalog } from './infrastructure/catalog-reserved-animal-catalog';
 import { LedgerAnimalDepositWallet } from './infrastructure/ledger-animal-deposit-wallet';
 import { MediaServiceReservedAnimalPhotos } from './infrastructure/media-service-reserved-animal-photos';
@@ -67,7 +66,6 @@ import { PaymentsReservedAnimalPaymentViews } from './infrastructure/payments-re
 import { PrismaAnimalDepositDeadlines } from './infrastructure/prisma-animal-deposit-deadlines';
 import { PrismaReservedAnimalSettings } from './infrastructure/prisma-reserved-animal-settings.repository';
 import { PrismaReservedAnimalsRepository } from './infrastructure/prisma-reserved-animals.repository';
-import { PrismaVisitBookingReader } from './infrastructure/prisma-visit-booking-reader.repository';
 import { UsersReservedAnimalCustomers } from './infrastructure/users-reserved-animal-customers';
 import { VendorDirectoryReservedAnimalVendors } from './infrastructure/vendor-directory-reserved-animal-vendors';
 import { VisitsAnimalDepositProcessor } from './visits-animal-deposit.processor';
@@ -113,7 +111,6 @@ import { VisitsScheduler } from './visits.scheduler';
   providers: [
     { provide: CLOCK, useClass: SystemClock },
     { provide: RESERVED_ANIMALS, useClass: PrismaReservedAnimalsRepository },
-    { provide: VISIT_BOOKING_READER, useClass: PrismaVisitBookingReader },
     {
       provide: RESERVED_ANIMAL_SETTINGS,
       useClass: PrismaReservedAnimalSettings,

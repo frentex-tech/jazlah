@@ -49,6 +49,9 @@ export class PrismaVendorApplicationRepository implements VendorApplicationRepos
             ibanKeyId: iban.keyId,
             ibanLast4: iban.last4,
             accountHolderName: details.accountHolderName,
+            contactEmail: details.contactEmail,
+            businessType: details.businessType,
+            bankName: details.bankName,
             latitude: details.location.latitude,
             longitude: details.location.longitude,
             documents: {

@@ -19,6 +19,7 @@ export function notificationTargetOf(
     feedUserId: string | null;
     reservedAnimalId?: string | null;
     conversationId?: string | null;
+    visitBookingId?: string | null;
   }>,
   link: CampaignLink | null = null,
 ): NotificationTarget {
@@ -42,6 +43,8 @@ export function notificationTargetOf(
   if (ids.feedUserId !== null) return { route: 'feed', id: ids.feedUserId };
   if (ids.reservedAnimalId != null)
     return { route: 'animal', id: ids.reservedAnimalId };
+  if (ids.visitBookingId != null)
+    return { route: 'visit', id: ids.visitBookingId };
   if (ids.campaignId !== null)
     return {
       route: 'campaign',

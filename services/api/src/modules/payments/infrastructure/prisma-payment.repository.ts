@@ -25,7 +25,10 @@ export class PrismaPaymentRepository implements PaymentRepository {
       Partial<
         Pick<
           PaymentAttempt,
-          'charityContributionId' | 'occasionPart' | 'reservedAnimalId'
+          | 'charityContributionId'
+          | 'occasionPart'
+          | 'reservedAnimalId'
+          | 'visitBookingId'
         >
       >,
     idempotencyKey: string,
@@ -36,6 +39,7 @@ export class PrismaPaymentRepository implements PaymentRepository {
           orderId: payment.orderId,
           charityContributionId: payment.charityContributionId ?? null,
           reservedAnimalId: payment.reservedAnimalId ?? null,
+          visitBookingId: payment.visitBookingId ?? null,
           occasionPart: payment.occasionPart ?? null,
           provider: payment.provider,
           webLocale: payment.webLocale ?? null,
@@ -157,6 +161,16 @@ export class PrismaPaymentRepository implements PaymentRepository {
     return rows.map(toPaymentAttempt);
   }
 
+  async listOfVisitBooking(bookingId: string): Promise<PaymentAttempt[]> {
+    const rows = await this.query(() =>
+      this.db.client.payment.findMany({
+        where: { visitBookingId: bookingId },
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      }),
+    );
+    return rows.map(toPaymentAttempt);
+  }
+
   /** Existing rows lock in this order: order, payment, then capacity if needed. */
   async lockForWrite(id: string): Promise<PaymentAttempt | null> {
     await this.query(
@@ -220,7 +234,10 @@ export class PrismaPaymentRepository implements PaymentRepository {
 
   async startRefund(
     payment: PaymentAttempt,
-    reason = 'late_capture',
+    reason:
+      | 'late_capture'
+      | 'visit_cancel'
+      | 'animal_deposit_refund' = 'late_capture',
   ): Promise<void> {
     await this.query(() =>
       this.db.client.refund.create({

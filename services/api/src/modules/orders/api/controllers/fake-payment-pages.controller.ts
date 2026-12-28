@@ -78,6 +78,13 @@ export class FakePaymentPagesController {
     this.returned();
   }
 
+  /** Where the fake sends the customer back after paying a visit fee. */
+  @Get('return/visit/:id')
+  @Header('Cache-Control', 'no-store')
+  returnedFromVisit(): void {
+    this.returned();
+  }
+
   private async complete(id: string, decision: 'captured' | 'failed') {
     const callback = this.sessions?.resolve(id, decision);
     if (!callback) throw new AppError(ErrorCode.NOT_FOUND);

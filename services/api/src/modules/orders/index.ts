@@ -19,6 +19,7 @@ export { ReconcileOrderPaymentUseCase } from './application/reconcile-order-paym
 export { RetryOrderPaymentUseCase } from './application/retry-order-payment.use-case';
 export { ApplyPaymentStatusUseCase } from './application/apply-payment-status.use-case';
 export { PAYMENT_ATTEMPT_WINDOW_MS } from './domain/payment-attempt-window-ms.constants';
+export { PAYMENT_WINDOW_MS } from './domain/payment-window.constants';
 export { ReadOrderCancellationUseCase } from './application/read-order-cancellation.use-case';
 export { ReadOrderAdhaTermsUseCase } from './application/read-order-adha-terms.use-case';
 export { SumAdhaBookingsUseCase } from './application/sum-adha-bookings.use-case';

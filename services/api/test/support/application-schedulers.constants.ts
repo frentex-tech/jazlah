@@ -10,6 +10,8 @@ import { WalletHoldReleaseScheduler } from '@modules/orders/wallet-hold-release.
 import { RatingsScheduler } from '@modules/ratings/ratings.scheduler';
 import { CardRefundsScheduler } from '@modules/refunds/card-refunds.scheduler';
 import { VisitsScheduler } from '@modules/visits/visits.scheduler';
+import { VisitBookingsScheduler } from '@modules/visits/visit-bookings.scheduler';
+import { VendorApplicationMessagesScheduler } from '@modules/vendors/vendor-application-messages.scheduler';
 
 /**
  * Every application scheduler (each `src/modules/**\/*.scheduler.ts`), which an app built
@@ -30,4 +32,6 @@ export const APPLICATION_SCHEDULERS: readonly Type[] = [
   RatingsScheduler,
   CardRefundsScheduler,
   VisitsScheduler,
+  VisitBookingsScheduler,
+  VendorApplicationMessagesScheduler,
 ];

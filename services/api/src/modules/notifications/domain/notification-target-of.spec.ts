@@ -11,6 +11,12 @@ const NONE = {
   feedUserId: null,
 };
 describe('notificationTargetOf', () => {
+  it('opens the visit booking when the notification is about one', () => {
+    expect(
+      notificationTargetOf({ ...NONE, visitBookingId: 'booking-1' }),
+    ).toEqual({ route: 'visit', id: 'booking-1' });
+  });
+
   it('opens the order when the notification is about one', () => {
     expect(notificationTargetOf({ ...NONE, orderId: 'order-1' })).toEqual({
       route: 'order',

@@ -49,6 +49,11 @@ export class InMemoryCharityPayments implements PaymentRepository {
     return Promise.resolve([]);
   }
 
+  /** Charity payments are not visit fees. */
+  listOfVisitBooking(): Promise<PaymentAttempt[]> {
+    return Promise.resolve([]);
+  }
+
   /** Charity payments have no order. */
   capturedOfOrder(): Promise<PaymentAttempt[]> {
     return Promise.resolve([]);

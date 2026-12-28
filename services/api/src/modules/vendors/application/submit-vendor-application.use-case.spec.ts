@@ -20,10 +20,11 @@ describe('SubmitVendorApplicationUseCase', () => {
   it('stores a pending application, with the IBAN sealed and only its last four kept', async () => {
     const kit = buildVendorsUseCases();
 
-    const application = await kit.submitApplication.execute(
-      applicationInput(kit),
-    );
+    const input = applicationInput(kit);
 
+    const application = await kit.submitApplication.execute(input);
+
+    expect(application.details).toEqual(input.details);
     expect(application).toMatchObject({
       applicantId: APPLICANT,
       status: 'pending',
@@ -190,5 +191,35 @@ describe('SubmitVendorApplicationUseCase', () => {
     await expect(
       kit.submitApplication.execute(applicationInput(kit)),
     ).resolves.toMatchObject({ status: 'pending' });
+  });
+});
+
+describe('SubmitVendorApplicationUseCase: the received email', () => {
+  it('writes one `received` outbox entry for the new application', async () => {
+    const kit = buildVendorsUseCases();
+    const application = await kit.submitApplication.execute(
+      applicationInput(kit),
+    );
+
+    expect(kit.outbox.rows).toEqual([
+      {
+        sourceKey: `vendor-application:${application.id}:received`,
+        topic: 'vendors.application-messages',
+        payload: { applicationId: application.id, kind: 'received' },
+      },
+    ]);
+  });
+
+  it('writes nothing when the application is refused', async () => {
+    const kit = buildVendorsUseCases();
+    await kit.submitApplication.execute(applicationInput(kit));
+    kit.outbox.rows = [];
+
+    await expect(
+      kit.submitApplication.execute(applicationInput(kit)),
+    ).rejects.toMatchObject({
+      code: ErrorCode.VENDOR_APPLICATION_ALREADY_PENDING,
+    });
+    expect(kit.outbox.rows).toEqual([]);
   });
 });
