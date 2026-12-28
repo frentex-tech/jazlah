@@ -18,7 +18,7 @@ import 'package:jazlah/features/cart/presentation/cart_providers.dart';
 import 'package:jazlah/features/cart/presentation/cart_screen.dart';
 import 'package:jazlah/features/catalog/presentation/catalog_widgets.dart';
 import 'package:jazlah/features/checkout/domain/fulfilment.dart' show calendarDate;
-import 'package:jazlah/features/checkout/presentation/checkout_screen.dart' show adhaSlotText, dayText;
+import 'package:jazlah/features/checkout/presentation/checkout_widgets.dart' show adhaSlotText, dayText;
 import 'package:jazlah/features/product/domain/price.dart';
 import 'package:jazlah/features/product/domain/product.dart';
 import 'package:jazlah/features/product/presentation/product_providers.dart';
