@@ -1,3 +1,4 @@
+import { validFeedQuery } from "@/features/feed/filters";
 import { isIP } from "node:net";
 import { NextResponse, type NextRequest } from "next/server";
 import createClient from "openapi-fetch";
@@ -112,6 +113,10 @@ async function handle(
       );
     }
     if (!match) return reply({ code: "NOT_FOUND" }, 404);
+    if (method === "get" && parts[0] === "feed" &&
+        ["listings", "buy-requests"].includes(parts[1]) &&
+        !validFeedQuery(parts[1], parts[2], req.nextUrl.searchParams))
+      return reply({ code: "VALIDATION_FAILED" }, 400);
     const publicRead =
       match.startsWith("/v1/public/coverage/") ||
       match === "/v1/public/settings/client";

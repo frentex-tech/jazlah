@@ -15,6 +15,8 @@ export type Locale = (typeof LOCALES)[number];
 export const PAGES = ['', 'about/', 'products/', 'stores/', 'privacy/', 'terms/', 'delete-account/', 'contact/', 'faq/', 'partners/'] as const;
 // The product page is one static file for every product (?id=…), so it is not in PAGES (the sitemap).
 export type PagePath =
+  | 'feed/'
+  | `feed/${string}/`
   | (typeof PAGES)[number]
   | 'products/item/'
   | `products/${string}/`

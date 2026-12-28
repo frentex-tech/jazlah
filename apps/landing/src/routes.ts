@@ -10,6 +10,10 @@ type Contract = {
   >;
 };
 export const routes = {
+  "/v1/customer/feed/listings": ["get"],
+  "/v1/customer/feed/listings/{id}": ["get"],
+  "/v1/customer/feed/buy-requests": ["get"],
+  "/v1/customer/feed/buy-requests/{id}": ["get"],
   "/v1/public/settings/client": ["get"],
   "/v1/public/auth/otp/request": ["post"],
   "/v1/public/auth/otp/verify": ["post"],
