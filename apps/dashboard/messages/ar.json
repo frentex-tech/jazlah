@@ -5583,5 +5583,38 @@
       "price": "{price} {per}",
       "unitWeight": "{unit} {kg} كجم"
     }
+  },
+  "visits": {
+    "breadcrumb": "الزيارات / الأسبوع",
+    "title": "جدول الزيارات",
+    "openSlots": "فتح مواعيد",
+    "export": "تصدير",
+    "week": {
+      "days": "أيام الأسبوع",
+      "closed": "مغلق",
+      "who": "{name} · {n}",
+      "dayTitle": "اليوم {day}",
+      "line": "{time} · {name}",
+      "visitors": "{n, plural, =1 {زائر واحد} =2 {زائران} few {# زوار} many {# زائرًا} other {# زائر}}",
+      "dayEmpty": "لا حجوزات في هذا اليوم.",
+      "dayClosed": "هذا اليوم مغلق للزيارات.",
+      "closeDay": "إغلاق اليوم"
+    },
+    "animal": {
+      "breadcrumb": "المواشي / تسجيل جديد",
+      "title": "تسجيل حيوان",
+      "submit": "تسجيل الحيوان",
+      "photos": "صور الحيوان",
+      "upload": "رفع صورة",
+      "details": "بيانات الحيوان",
+      "detailsBody": "تظهر للعميل عند حجز الزيارة وفي بطاقة الحيوان.",
+      "tag": "رقم الأذن",
+      "weight": "الوزن (كجم)",
+      "age": "العمر (أشهر)",
+      "price": "السعر (﷼)",
+      "priceHint": "شامل الذبح والتقطيع",
+      "deposit": "العربون (﷼)",
+      "placeholder": "اكتب هنا"
+    }
   }
 }

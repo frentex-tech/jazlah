@@ -5583,5 +5583,38 @@
       "price": "{price} {per}",
       "unitWeight": "{unit} of {kg} kg"
     }
+  },
+  "visits": {
+    "breadcrumb": "Visits / Week",
+    "title": "Visits schedule",
+    "openSlots": "Open slots",
+    "export": "Export",
+    "week": {
+      "days": "Days of the week",
+      "closed": "Closed",
+      "who": "{name} · {n}",
+      "dayTitle": "{day}",
+      "line": "{time} · {name}",
+      "visitors": "{n, plural, =1 {1 visitor} other {# visitors}}",
+      "dayEmpty": "No bookings on this day.",
+      "dayClosed": "This day is closed to visits.",
+      "closeDay": "Close the day"
+    },
+    "animal": {
+      "breadcrumb": "Livestock / New",
+      "title": "Register an animal",
+      "submit": "Register the animal",
+      "photos": "Animal photos",
+      "upload": "Upload a photo",
+      "details": "Animal details",
+      "detailsBody": "The customer sees them in the booking and on the animal card.",
+      "tag": "Ear tag number",
+      "weight": "Weight (kg)",
+      "age": "Age (months)",
+      "price": "Price (SAR)",
+      "priceHint": "Includes slaughter and cutting",
+      "deposit": "Deposit (SAR)",
+      "placeholder": "Type here"
+    }
   }
 }
