@@ -41,6 +41,7 @@ export const AUDIT_ACTIONS = [
   'stories.story.approved', 'stories.story.rejected', 'stories.story.hidden', 'stories.story.posted', 'stories.settings.updated',
   'vendors.application.approved', 'vendors.application.rejected', 'vendors.vendor.created', 'vendors.vendor.profile_updated',
   'vendors.vendor.commission_changed', 'vendors.vendor.suspended', 'vendors.vendor.reinstated',
+  'visits.settings.updated', 'visits.vendor.updated', 'visits.override.set', 'visits.override.deleted',
   'wallet.wallet.adjusted',
 ] as const;
 
@@ -48,7 +49,7 @@ export const AUDIT_ENTITIES = [
   'adha_season', 'campaign', 'charity_sacrifice', 'charity_settings', 'cms_banner', 'cms_page', 'cms_popup', 'cod-settlement', 'complaint', 'conversation', 'cooking_job', 'coupon', 'coverage_zone', 'customer',
   'dish', 'feed_buy_request', 'feed_listing', 'feed_report', 'feed_seller_application', 'feed_settings', 'feed_type', 'finance_settings', 'freshness-record', 'kitchen', 'kitchen_user', 'loyalty_settings', 'occasion_request', 'occasion_settings', 'operations_settings', 'order', 'payment', 'points_transaction',
   'product', 'product_change_request', 'rating', 'shipment', 'staff_member', 'staff_role', 'story', 'story_settings', 'user', 'vendor', 'vendor_application',
-  'vendor_payout',
+  'vendor_payout', 'visit_settings',
 ] as const;
 
 type Translate = { has: (k: string) => boolean; (k: string): string };

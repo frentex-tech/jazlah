@@ -2319,7 +2319,9 @@
       "order_payment": "Order payment",
       "payment_restored": "Payment restored",
       "order_refund": "Order refund",
-      "charity_payment": "Sahm Al-Khair contribution"
+      "charity_payment": "Sahm Al-Khair contribution",
+      "visit_payment": "Visit fee",
+      "visit_refund": "Visit fee refund"
     },
     "empty": {
       "title": "No movements yet",
@@ -2983,6 +2985,18 @@
         "conversation": {
           "transcript_viewed": "Reported conversation viewed"
         }
+      },
+      "visits": {
+        "settings": {
+          "updated": "Visit settings updated"
+        },
+        "vendor": {
+          "updated": "Store visits updated"
+        },
+        "override": {
+          "set": "Visit times changed",
+          "deleted": "Visit times change removed"
+        }
       }
     },
     "system": "System",
@@ -3030,7 +3044,8 @@
       "feed_listing": "Feed listing",
       "feed_buy_request": "Feed buy request",
       "feed_report": "Report",
-      "conversation": "Conversation"
+      "conversation": "Conversation",
+      "visit_settings": "Visit settings"
     },
     "flag": {
       "on": "On",
