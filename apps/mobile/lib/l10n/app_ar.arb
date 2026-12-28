@@ -2223,6 +2223,7 @@
   "animalLinkedBody": "ستجد العربون مخصومًا في طلب المناسبة.",
   "animalPayDeposit": "ادفع العربون {amount} ر.س",
   "@animalPayDeposit": {"placeholders": {"amount": {"type": "String"}}},
+  "occAnimalPrepaid": "المدفوع مسبقًا للحيوان المرتبط",
   "animalPayDepositShort": "ادفع العربون",
   "animalConfirmDay": "تأكيد موعد الذبح",
   "animalDayConfirmed": "تم تأكيد الموعد",

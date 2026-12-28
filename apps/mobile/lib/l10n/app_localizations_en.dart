@@ -5222,6 +5222,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get occAnimalPrepaid => 'Already paid for the linked animal';
+
+  @override
   String get animalPayDepositShort => 'Pay the deposit';
 
   @override

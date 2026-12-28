@@ -5308,6 +5308,9 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get occAnimalPrepaid => 'المدفوع مسبقًا للحيوان المرتبط';
+
+  @override
   String get animalPayDepositShort => 'ادفع العربون';
 
   @override

@@ -1553,6 +1553,7 @@
   "animalUnpaidBody": "The day is released if the payment isn't finished by {time}.",
   "animalLinkedBody": "The deposit is taken off the occasion request.",
   "animalPayDeposit": "Pay the deposit {amount} SAR",
+  "occAnimalPrepaid": "Already paid for the linked animal",
   "animalPayDepositShort": "Pay the deposit",
   "animalConfirmDay": "Confirm the slaughter day",
   "animalDayConfirmed": "The day is confirmed",

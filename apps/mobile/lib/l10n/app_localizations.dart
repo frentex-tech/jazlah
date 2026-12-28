@@ -9074,6 +9074,12 @@ abstract class AppLocalizations {
   /// **'ادفع العربون {amount} ر.س'**
   String animalPayDeposit(String amount);
 
+  /// No description provided for @occAnimalPrepaid.
+  ///
+  /// In ar, this message translates to:
+  /// **'المدفوع مسبقًا للحيوان المرتبط'**
+  String get occAnimalPrepaid;
+
   /// No description provided for @animalPayDepositShort.
   ///
   /// In ar, this message translates to:
