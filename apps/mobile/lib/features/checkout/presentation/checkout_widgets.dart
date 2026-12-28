@@ -405,11 +405,24 @@ class PausedBanner extends StatelessWidget {
 
 /// The days in a row. Disabled days stay tappable: the card below then explains why.
 class DayStrip extends StatelessWidget {
-  const DayStrip({required this.days, required this.selected, required this.onTap, super.key});
+  const DayStrip({
+    required this.days,
+    required this.selected,
+    required this.onTap,
+    super.key,
+    this.locked = false,
+    this.checkIcon = true,
+  });
 
   final List<CheckoutDay> days;
   final String? selected;
   final ValueChanged<String> onTap;
+
+  /// A reserved animal before its deposit: every day is drawn locked and nothing can be tapped.
+  final bool locked;
+
+  /// The chosen day's check mark; the animal's strip (Figma 131-73817) has none.
+  final bool checkIcon;
 
   @override
   Widget build(BuildContext context) => SizedBox(
@@ -421,6 +434,8 @@ class DayStrip extends StatelessWidget {
       itemBuilder: (context, i) => _DayCell(
         day: days[i],
         selected: days[i].date == selected,
+        locked: locked,
+        checkIcon: checkIcon,
         onTap: () => onTap(days[i].date),
       ),
     ),
@@ -429,12 +444,21 @@ class DayStrip extends StatelessWidget {
 
 /// A day of the strip (64×76, weekday and number) or of the calendar ([compact]: 44×44, number only).
 class _DayCell extends StatelessWidget {
-  const _DayCell({required this.day, required this.selected, required this.onTap, this.compact = false});
+  const _DayCell({
+    required this.day,
+    required this.selected,
+    required this.onTap,
+    this.compact = false,
+    this.locked = false,
+    this.checkIcon = true,
+  });
 
   final CheckoutDay day;
   final bool selected;
   final VoidCallback onTap;
   final bool compact;
+  final bool locked;
+  final bool checkIcon;
 
   @override
   Widget build(BuildContext context) {
@@ -443,22 +467,27 @@ class _DayCell extends StatelessWidget {
     final lang = context.lang;
     // A season day reads its name and «10 ذو الحجة» (adha.md §4.3).
     final hijri = day.hijriDay == null ? null : l10n.adhaHijriDay(day.hijriDay!);
-    final chosen = selected && day.available;
-    final fg = chosen ? JColors.paper : (day.available ? JColors.ink : JColors.ink2);
+    final open = day.available && !locked;
+    final chosen = selected && open;
+    final fg = chosen ? JColors.paper : (open ? JColors.ink : JColors.ink2);
     final (reasonIcon, reasonText) = _reason(l10n, day.reason);
-    final icon = chosen ? JIcons.check : (day.available ? null : reasonIcon);
+    final icon = locked
+        ? JIcons.lockSimple
+        : chosen
+        ? (checkIcon ? JIcons.check : null)
+        : (day.available ? null : reasonIcon);
     final cell = GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: onTap,
+      onTap: locked ? null : onTap,
       child: Container(
         width: compact ? 44 : (hijri == null ? 64 : 112),
         height: compact ? 44 : 76,
         decoration: BoxDecoration(
-          color: chosen ? JColors.ember : (day.available ? JColors.paper : JColors.sand),
+          color: chosen ? JColors.ember : (open ? JColors.paper : JColors.sand),
           borderRadius: BorderRadius.circular(JRadius.md),
-          border: selected && !day.available
+          border: selected && !open && !locked
               ? Border.all(color: JColors.ember, width: 2)
-              : day.available && !chosen
+              : open && !chosen
               ? Border.all(color: JColors.line)
               : null,
         ),
@@ -477,22 +506,23 @@ class _DayCell extends StatelessWidget {
               maxLines: 1,
               style: (compact || hijri != null ? JText.labelM : JText.h3).copyWith(color: fg),
             ),
-            if (icon != null) Icon(icon, size: compact ? 14 : 16, color: fg),
+            if (icon != null) Icon(icon, size: compact || !checkIcon ? 14 : 16, color: fg),
           ],
         ),
       ),
     );
     return Semantics(
       button: true,
+      enabled: !locked,
       selected: chosen,
       label: [
         ?day.label?.of(lang),
         ?hijri,
         dayText(context, d),
-        if (!day.available) reasonText,
+        if (!open && !locked) reasonText,
       ].join(lang == 'en' ? ', ' : '، '),
       excludeSemantics: true,
-      child: day.available ? cell : Tooltip(message: reasonText, child: cell),
+      child: open || locked ? cell : Tooltip(message: reasonText, child: cell),
     );
   }
 }
