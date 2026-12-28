@@ -49,6 +49,8 @@ class UpdateFeatureFlagsDto {
      this.feed,
 
      this.chat,
+
+     this.visits,
   });
 
       /// The customer wallet: balance, history, paying with it (WAL-API-1).
@@ -259,6 +261,19 @@ class UpdateFeatureFlagsDto {
 
 
 
+      /// Farm visits: booking a slot at a vendor's farm, with an optional visit fee (VIS-API-1).
+  @JsonKey(
+    
+    name: r'visits',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final bool? visits;
+
+
+
 
 
     @override
@@ -278,7 +293,8 @@ class UpdateFeatureFlagsDto {
       other.kitchens == kitchens &&
       other.adha == adha &&
       other.feed == feed &&
-      other.chat == chat;
+      other.chat == chat &&
+      other.visits == visits;
 
     @override
     int get hashCode =>
@@ -297,7 +313,8 @@ class UpdateFeatureFlagsDto {
         kitchens.hashCode +
         adha.hashCode +
         feed.hashCode +
-        chat.hashCode;
+        chat.hashCode +
+        visits.hashCode;
 
   factory UpdateFeatureFlagsDto.fromJson(Map<String, dynamic> json) => _$UpdateFeatureFlagsDtoFromJson(json);
 
