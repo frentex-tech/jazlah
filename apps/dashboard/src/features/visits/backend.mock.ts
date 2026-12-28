@@ -33,6 +33,8 @@ const two = (): Slot[] => [{ start: '09:00', end: '12:00', capacity: 20 }, { sta
 /** visits.md §8 `visits.defaultSlots`. */
 const DEFAULTS: Record<Weekday, Slot[]> = { sun: two(), mon: two(), tue: two(), wed: two(), thu: two(), fri: [{ start: '16:00', end: '19:00', capacity: 20 }], sat: two() };
 
+/** The mock vendor's own store (animals.md §3.1 `vendor`). */
+const STORE = { id: uid('5d900000', 1), nameAr: 'مزرعة الخير', nameEn: 'Al Khair Farm', isPlatform: false };
 const PRODUCTS: AnimalProduct[] = [
   { id: uid('5d000000', 1), nameAr: 'نعيمي', nameEn: 'Naimi', sizes: [{ id: uid('5f000000', 1), nameAr: 'جذع', nameEn: 'Jadha' }, { id: uid('5f000000', 2), nameAr: 'ثني', nameEn: 'Thani' }] },
   { id: uid('5d000000', 2), nameAr: 'حري', nameEn: 'Harri', sizes: [{ id: uid('5f000000', 3), nameAr: 'حاشي', nameEn: 'Hashi' }] },
@@ -87,6 +89,7 @@ function seed(): State {
   const registeredAt = instant(yesterday, '17:00');
   const animal: Animal = {
     id: uid('5e000000', 1), number: 'AN-000123', status: 'deposit_paid', bookingId: done.id,
+    vendor: STORE, depositPayment: { id: uid('5b100000', 1), method: 'mada', status: 'captured', amountHalalas: 50000, createdAt: plus(registeredAt, H), occasionPart: null },
     product: { id: PRODUCTS[0]!.id, nameAr: 'نعيمي', nameEn: 'Naimi', imageUrl: null }, size: { ...PRODUCTS[0]!.sizes[0]! },
     tagNumber: 'SA-4471', weightKg: 38.5, ageMonths: 14, photo: { id: uid('5b000000', 1), url: `${PHOTO}?animal=1` },
     agreedPriceHalalas: 210000, depositHalalas: 50000, visitFeeCreditHalalas: 5000, remainingBeforeFeesHalalas: 155000,
@@ -116,7 +119,6 @@ const MESSAGES: Record<string, [ar: string, en: string]> = {
   VALIDATION_FAILED: ['تأكد من البيانات المدخلة', 'Check the values you entered.'],
   VISITS_NOT_ENABLED: ['الزيارات غير مفعّلة لمتجرك، كلّم إدارة جزلة', "Visits aren't enabled for your store. Contact Jazlah."],
   VISIT_ACTION_NOT_ALLOWED: ['هذا الإجراء غير متاح لهذه الزيارة', "This action isn't available for this visit."],
-  PRODUCT_NOT_FOUND: ['ما لقينا المنتج أو الحجم', "We couldn't find that product or size."],
   // animals.md §8
   ANIMAL_STATUS_CONFLICT: ['ما تقدر تسوي هذا الحين، حالة الذبيحة تغيّرت. حدّث الصفحة.', "You can't do this now; the animal's status changed. Refresh."],
   ANIMAL_DEPOSIT_TOO_HIGH: ['العربون لازم يكون أقل من السعر المتفق عليه أو يساويه.', "The deposit can't be more than the agreed price."],
@@ -321,7 +323,7 @@ export const mockVisits: VisitsBackend = {
     if (b.status !== 'checked_in' && b.status !== 'completed') return fail(lang, 'VISIT_ACTION_NOT_ALLOWED', 409, { status: b.status, action: 'register_animal' });
     const product = PRODUCTS.find((p) => p.id === body.productId);
     const size = product?.sizes.find((z) => z.id === body.sizeId);
-    if (!product || !size) return fail(lang, 'PRODUCT_NOT_FOUND', 404);
+    if (!product || !size) return notFound(lang);
     const tag = body.tagNumber.trim();
     if (s.animals.some((a) => a.status !== 'cancelled' && a.tagNumber.toLowerCase() === tag.toLowerCase())) return fail(lang, 'ANIMAL_TAG_TAKEN', 409);
     if (body.depositHalalas > body.agreedPriceHalalas) return fail(lang, 'ANIMAL_DEPOSIT_TOO_HIGH', 422);
@@ -334,6 +336,7 @@ export const mockVisits: VisitsBackend = {
     s.animalSeq += 1;
     const a: Animal = {
       id: uid('5e000000', s.animalSeq), number: `AN-${String(s.animalSeq).padStart(6, '0')}`, status: noDeposit ? 'deposit_paid' : 'reserved', bookingId: b.id,
+      vendor: STORE, depositPayment: null,
       product: { id: product.id, nameAr: product.nameAr, nameEn: product.nameEn, imageUrl: null }, size: { ...size },
       tagNumber: tag, weightKg: body.weightKg ?? null, ageMonths: body.ageMonths ?? null,
       photo: body.photoMediaId ? { id: body.photoMediaId, url: `${PHOTO}?animal=${s.animalSeq}` } : null,

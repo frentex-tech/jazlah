@@ -2319,7 +2319,11 @@
       "order_payment": "دفع طلب",
       "payment_restored": "إرجاع دفعة",
       "order_refund": "استرداد طلب",
-      "charity_payment": "مساهمة سهم الخير"
+      "charity_payment": "مساهمة سهم الخير",
+      "visit_payment": "رسوم زيارة",
+      "visit_refund": "استرداد رسوم زيارة",
+      "animal_deposit_payment": "عربون حيوان",
+      "animal_deposit_refund": "استرداد عربون حيوان"
     },
     "empty": {
       "title": "لا توجد حركات بعد",

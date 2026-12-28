@@ -1,9 +1,12 @@
-// The visits shapes. TEMP: from contract.tmp.ts until the generated client has them (then Schemas[...]).
+// The visits shapes. Animals come from the generated client (#167); the visits ones are TEMP from contract.tmp.ts until
+// #166's OpenAPI has them (then Schemas[...]).
+import type { Schemas } from '@/api/client';
 import type {
-  TmpAnimalProduct, TmpBooking, TmpCalendar, TmpCalendarDay, TmpDayRule, TmpOverrides, TmpPage, TmpSlot, TmpVendorAnimal, TmpVisitSettings, TmpVisitSettingsWrite, VisitStatus, Weekday,
+  TmpBooking, TmpCalendar, TmpCalendarDay, TmpDayRule, TmpOverrides, TmpPage, TmpSlot, TmpVisitSettings, TmpVisitSettingsWrite, VisitStatus, Weekday,
 } from './contract.tmp';
 
-export type { AnimalStatus, VendorVisitAction, VisitStatus, Weekday } from './contract.tmp';
+export type { VendorVisitAction, VisitStatus, Weekday } from './contract.tmp';
+export type AnimalStatus = Schemas['ReservedAnimalStatus'];
 export type VisitBooking = TmpBooking;
 export type Calendar = TmpCalendar;
 export type CalendarDay = TmpCalendarDay;
@@ -12,8 +15,8 @@ export type DayRule = TmpDayRule;
 export type Overrides = TmpOverrides;
 export type VisitSettings = TmpVisitSettings;
 export type VisitSettingsWrite = TmpVisitSettingsWrite;
-export type VendorAnimal = TmpVendorAnimal;
-export type AnimalProduct = TmpAnimalProduct;
+export type VendorAnimal = Schemas['VendorReservedAnimalResponseDto'];
+export type AnimalProduct = Schemas['VendorAnimalProductResponseDto'];
 export type Page<T> = TmpPage<T>;
 
 export type BookingQuery = { from?: string; to?: string; status?: VisitStatus[]; cursor?: string };

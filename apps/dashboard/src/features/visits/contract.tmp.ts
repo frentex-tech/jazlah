@@ -4,7 +4,8 @@
 export type Weekday = 'sun' | 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat';
 export type VisitStatus = 'pending_payment' | 'booked' | 'checked_in' | 'completed' | 'cancelled' | 'no_show' | 'expired';
 export type VendorVisitAction = 'check_in' | 'no_show' | 'cancel';
-export type AnimalStatus = 'reserved' | 'deposit_paid' | 'scheduled' | 'linked_occasion' | 'slaughtered' | 'cancelled';
+import type { Schemas } from '@/api/client';
+export type AnimalStatus = Schemas['ReservedAnimalStatus'];
 
 /** visits.md §3.4, the vendor view, with animals.md §4.5 `animals` on the detail only. */
 export type TmpBooking = {
@@ -57,41 +58,5 @@ export type TmpFarm = { latitude: number; longitude: number; address: string; in
 /** visits.md §3.5. */
 export type TmpVisitSettings = { vendorId: string; visitsEnabled: boolean; visitFeeHalalas: number; feeCreditAvailable: boolean; farm: (TmpFarm & { directionsUrl: string }) | null; offered: boolean };
 export type TmpVisitSettingsWrite = { visitFeeHalalas: number; feeCreditAvailable: boolean; farm: TmpFarm | null };
-
-/** animals.md §3.2 (the vendor view of §3.1). */
-export type TmpVendorAnimal = {
-  id: string;
-  number: string;
-  status: AnimalStatus;
-  bookingId: string;
-  product: { id: string; nameAr: string; nameEn: string; imageUrl: string | null };
-  size: { id: string; nameAr: string; nameEn: string };
-  tagNumber: string;
-  weightKg: number | null;
-  ageMonths: number | null;
-  photo: { id: string; url: string } | null;
-  agreedPriceHalalas: number;
-  depositHalalas: number;
-  visitFeeCreditHalalas: number;
-  remainingBeforeFeesHalalas: number;
-  depositDueAt: string | null;
-  depositPaidWith: 'mada' | 'card' | 'wallet' | null;
-  refundStatus: 'pending' | 'refunded' | null;
-  occasionRequestId: string | null;
-  cancelReason: 'deposit_expired' | 'customer_cancelled' | 'vendor_cancelled' | null;
-  cancelNote: string | null;
-  registeredAt: string;
-  depositPaidAt: string | null;
-  scheduledAt: string | null;
-  slaughteredAt: string | null;
-  cancelledAt: string | null;
-  updatedAt: string;
-  customer: { id: string; name: string | null; phone: string };
-  vendorAllowedActions: 'cancel'[];
-  order: { id: string; number: string; status: string; fulfilmentDate: string; expiresAt: string | null } | null;
-};
-
-/** animals.md (#1043) `GET /v1/vendor/animals/products`. */
-export type TmpAnimalProduct = { id: string; nameAr: string; nameEn: string; sizes: { id: string; nameAr: string; nameEn: string }[] };
 
 export type TmpPage<T> = { items: T[]; nextCursor: string | null };
