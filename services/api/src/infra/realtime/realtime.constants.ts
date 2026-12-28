@@ -38,4 +38,14 @@ export const REALTIME_EVENTS = {
    * rooms. Payload: `{ conversationId }`; the client re-reads the conversation.
    */
   chatConversation: 'chat.conversation',
+  /**
+   * A visit booking became `booked`, to room `vendor:{id}` (visits.md §6). Payload:
+   * `{ bookingId, vendorId, status, date, start, end, visitors }`; the dashboard re-reads.
+   */
+  visitBooked: 'visit.booked',
+  /**
+   * A `booked` visit booking was cancelled, to room `vendor:{id}`. Payload: as
+   * `visit.booked` plus `cancelledBy`.
+   */
+  visitCancelled: 'visit.cancelled',
 } as const satisfies Readonly<Record<string, string>>;

@@ -22,7 +22,12 @@ export class PrismaPaymentRepository implements PaymentRepository {
       PaymentAttempt,
       'orderId' | 'provider' | 'method' | 'amount' | 'createdAt' | 'webLocale'
     > &
-      Partial<Pick<PaymentAttempt, 'charityContributionId' | 'occasionPart'>>,
+      Partial<
+        Pick<
+          PaymentAttempt,
+          'charityContributionId' | 'occasionPart' | 'visitBookingId'
+        >
+      >,
     idempotencyKey: string,
   ): Promise<PaymentAttempt> {
     const row = await this.query(() =>
@@ -30,6 +35,7 @@ export class PrismaPaymentRepository implements PaymentRepository {
         data: {
           orderId: payment.orderId,
           charityContributionId: payment.charityContributionId ?? null,
+          visitBookingId: payment.visitBookingId ?? null,
           occasionPart: payment.occasionPart ?? null,
           provider: payment.provider,
           webLocale: payment.webLocale ?? null,
@@ -141,6 +147,16 @@ export class PrismaPaymentRepository implements PaymentRepository {
     return row === null ? null : toPaymentAttempt(row);
   }
 
+  async listOfVisitBooking(bookingId: string): Promise<PaymentAttempt[]> {
+    const rows = await this.query(() =>
+      this.db.client.payment.findMany({
+        where: { visitBookingId: bookingId },
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      }),
+    );
+    return rows.map(toPaymentAttempt);
+  }
+
   /** Existing rows lock in this order: order, payment, then capacity if needed. */
   async lockForWrite(id: string): Promise<PaymentAttempt | null> {
     await this.query(
@@ -202,14 +218,17 @@ export class PrismaPaymentRepository implements PaymentRepository {
     );
   }
 
-  async startRefund(payment: PaymentAttempt): Promise<void> {
+  async startRefund(
+    payment: PaymentAttempt,
+    reason: 'late_capture' | 'visit_cancel' = 'late_capture',
+  ): Promise<void> {
     await this.query(() =>
       this.db.client.refund.create({
         data: {
           paymentId: payment.id,
           amountHalalas: BigInt(payment.amount.halalas),
           status: 'pending',
-          reason: 'late_capture',
+          reason,
         },
       }),
     );

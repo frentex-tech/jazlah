@@ -138,4 +138,20 @@ export const EN_TEMPLATES = {
     title: 'Suspension lifted',
     body: 'Your suspension was lifted. You can use the feed marketplace again',
   },
+  visit_booked: {
+    title: 'Your visit is booked',
+    body: 'Your visit to {vendorName} on {date} at {time}',
+  },
+  visit_reminder_24h: {
+    title: 'Visit reminder',
+    body: 'Your visit to {vendorName} is on {date} at {time}',
+  },
+  visit_reminder_2h: {
+    title: 'Your visit is in 2 hours',
+    body: 'Your visit to {vendorName} is at {time}. Directions are in the booking.',
+  },
+  visit_cancelled_by_vendor: {
+    title: 'The vendor cancelled your visit',
+    body: '{vendorName} cancelled your visit on {date}.{refundNote}',
+  },
 } as const satisfies Record<NotificationKind, NotificationCopy>;

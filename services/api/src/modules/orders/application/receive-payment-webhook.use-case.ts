@@ -10,8 +10,10 @@ import {
 import {
   CHARITY_PAYMENT_STATUS,
   PAYMENT_REPOSITORY,
+  VISIT_PAYMENT_STATUS,
   type CharityPaymentStatus,
   type PaymentRepository,
+  type VisitPaymentStatus,
 } from '@modules/payments';
 import { ApplyPaymentStatusUseCase } from './apply-payment-status.use-case';
 
@@ -30,6 +32,8 @@ export class ReceivePaymentWebhookUseCase {
     private readonly apply: ApplyPaymentStatusUseCase,
     @Inject(CHARITY_PAYMENT_STATUS)
     private readonly applyCharity: CharityPaymentStatus,
+    @Inject(VISIT_PAYMENT_STATUS)
+    private readonly applyVisit: VisitPaymentStatus,
   ) {}
 
   async execute(
@@ -102,6 +106,8 @@ export class ReceivePaymentWebhookUseCase {
     }
     if (payment.charityContributionId !== null)
       await this.applyCharity.execute(payment, verified, event);
+    else if (payment.visitBookingId !== undefined)
+      await this.applyVisit.execute(payment, verified, event);
     else await this.apply.execute(payment, verified, event);
   }
 }

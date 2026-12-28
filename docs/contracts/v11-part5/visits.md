@@ -595,6 +595,8 @@ The routes use the staff areas `settings` (settings and vendor switch) and `orde
 
 Every vendor, platform first, then by Arabic name. `visitsEnabled=true|false` filters.
 
+Staff with the `settings` **or** the `orders` area can read this list (amendment, #166; the `GET /admin/dishes` pattern). The `PUT` routes stay `settings` only.
+
 #### `PUT /v1/admin/vendors/:id/visits` → `VendorVisitSettingsDto` (open while the flag is off)
 
 - Body: `{ "visitsEnabled": true, "visitFeeHalalas": 5000, "feeCreditAvailable": true, "farm": { … } | null }`.

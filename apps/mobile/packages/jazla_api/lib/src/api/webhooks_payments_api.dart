@@ -120,6 +120,57 @@ class WebhooksPaymentsApi {
     return _response;
   }
 
+  /// Return the browser to the visit booking result
+  /// Redirects to the configured localized visit result page. The customer checks the booking through the authenticated API. Provider return fields are ignored.
+  ///
+  /// Parameters:
+  /// * [provider] - Hosted payment provider.
+  /// * [bookingId] - The visit booking, for the authenticated lookup.
+  /// * [locale] - Storefront language. Falls back to Arabic.
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future]
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<void>> webhooksGetVisitPaymentReturn({ 
+    required String provider,
+    required String bookingId,
+    required String locale,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/v1/webhooks/payments/{provider}/return/visit/{bookingId}/web/{locale}'.replaceAll('{' r'provider' '}', provider.toString()).replaceAll('{' r'bookingId' '}', bookingId.toString()).replaceAll('{' r'locale' '}', locale.toString());
+    final _options = Options(
+      method: r'GET',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    return _response;
+  }
+
   /// Return the browser to charity result
   /// Redirects to the configured localized charity result page. The customer must check the contribution through the authenticated API. Provider return fields are ignored.
   ///
@@ -199,6 +250,57 @@ class WebhooksPaymentsApi {
     ProgressCallback? onReceiveProgress,
   }) async {
     final _path = r'/v1/webhooks/payments/{provider}/return/{orderId}/web/{locale}'.replaceAll('{' r'orderId' '}', orderId.toString()).replaceAll('{' r'locale' '}', locale.toString()).replaceAll('{' r'provider' '}', provider.toString());
+    final _options = Options(
+      method: r'POST',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    return _response;
+  }
+
+  /// Return the browser to the visit booking result
+  /// Redirects to the configured localized visit result page. The customer checks the booking through the authenticated API. Provider return fields are ignored.
+  ///
+  /// Parameters:
+  /// * [provider] - Hosted payment provider.
+  /// * [bookingId] - The visit booking, for the authenticated lookup.
+  /// * [locale] - Storefront language. Falls back to Arabic.
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future]
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<void>> webhooksPostVisitPaymentReturn({ 
+    required String provider,
+    required String bookingId,
+    required String locale,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/v1/webhooks/payments/{provider}/return/visit/{bookingId}/web/{locale}'.replaceAll('{' r'provider' '}', provider.toString()).replaceAll('{' r'bookingId' '}', bookingId.toString()).replaceAll('{' r'locale' '}', locale.toString());
     final _options = Options(
       method: r'POST',
       headers: <String, dynamic>{
